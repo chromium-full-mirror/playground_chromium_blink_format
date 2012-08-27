@@ -79,7 +79,8 @@ bool InRegionScroller::setScrollPositionWebKitThread(
 }
 
 InRegionScrollerPrivate::InRegionScrollerPrivate(WebPagePrivate* webPagePrivate)
-    : m_webPage(webPagePrivate) {}
+    : m_webPage(webPagePrivate),
+      m_needsActiveScrollableAreaCalculation(false) {}
 
 void InRegionScrollerPrivate::setNode(WebCore::Node* node) {
   m_inRegionScrollStartingNode = node;
@@ -92,6 +93,7 @@ WebCore::Node* InRegionScrollerPrivate::node() const {
 void InRegionScrollerPrivate::reset() {
   setNode(0);
 
+  m_needsActiveScrollableAreaCalculation = false;
   for (size_t i = 0; i < m_activeInRegionScrollableAreas.size(); ++i)
     delete m_activeInRegionScrollableAreas[i];
   m_activeInRegionScrollableAreas.clear();
@@ -149,14 +151,45 @@ bool InRegionScrollerPrivate::setScrollPositionWebKitThread(
   if (!layer)
     return false;
 
+  calculateActiveAndShrinkCachedScrollableAreas(layer);
+
   // FIXME: Clamp maximum and minimum scroll positions as a last attempt to fix
   // round errors.
   return setLayerScrollPosition(layer, scrollPosition);
 }
 
+void InRegionScrollerPrivate::calculateActiveAndShrinkCachedScrollableAreas(
+    RenderLayer* layer) {
+  if (!m_needsActiveScrollableAreaCalculation)
+    return;
+
+  ASSERT(layer);
+  std::vector<Platform::ScrollViewBase*>::iterator end =
+      m_activeInRegionScrollableAreas.end();
+  std::vector<Platform::ScrollViewBase*>::iterator it =
+      m_activeInRegionScrollableAreas.begin();
+  while (it != end) {
+    InRegionScrollableArea* curr = static_cast<InRegionScrollableArea*>(*it);
+
+    if (layer == curr->layer()) {
+      ++it;
+      continue;
+    }
+
+    delete *it;
+    it = m_activeInRegionScrollableAreas.erase(it);
+    // ::erase invalidates the iterators.
+    end = m_activeInRegionScrollableAreas.end();
+  }
+
+  ASSERT(m_activeInRegionScrollableAreas.size() == 1);
+  m_needsActiveScrollableAreaCalculation = false;
+}
+
 void InRegionScrollerPrivate::calculateInRegionScrollableAreasForPoint(
     const WebCore::IntPoint& point) {
   ASSERT(m_activeInRegionScrollableAreas.empty());
+  m_needsActiveScrollableAreaCalculation = false;
 
   HitTestResult result =
       m_webPage->m_mainFrame->eventHandler()->hitTestResultAtPoint(
@@ -202,6 +235,8 @@ void InRegionScrollerPrivate::calculateInRegionScrollableAreasForPoint(
 
   if (m_activeInRegionScrollableAreas.empty())
     return;
+
+  m_needsActiveScrollableAreaCalculation = true;
 
   // Post-calculate the visible window rects in reverse hit test order so
   // we account for all and any clipping rects.

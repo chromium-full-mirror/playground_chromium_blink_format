@@ -66,6 +66,8 @@ class InRegionScrollerPrivate {
   bool setLayerScrollPosition(WebCore::RenderLayer*,
                               const WebCore::IntPoint& scrollPosition);
 
+  void calculateActiveAndShrinkCachedScrollableAreas(WebCore::RenderLayer*);
+
   void pushBackInRegionScrollable(InRegionScrollableArea*);
 
   void adjustScrollDelta(const WebCore::IntPoint& maxOffset,
@@ -74,6 +76,7 @@ class InRegionScrollerPrivate {
 
   RefPtr<WebCore::Node> m_inRegionScrollStartingNode;
   std::vector<Platform::ScrollViewBase*> m_activeInRegionScrollableAreas;
+  bool m_needsActiveScrollableAreaCalculation;
 };
 }
 }
