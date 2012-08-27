@@ -1154,6 +1154,11 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, arguments,
                                       callStack);
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  if (InspectorDebuggerAgent* debuggerAgent =
+          instrumentingAgents->inspectorDebuggerAgent())
+    debuggerAgent->addMessageToConsole(source, type);
+#endif
 }
 
 void InspectorInstrumentation::addMessageToConsoleImpl(
