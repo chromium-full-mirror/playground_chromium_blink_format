@@ -38,7 +38,6 @@
 #include "PingLoader.h"
 #include "SchemeRegistry.h"
 #include "ScriptCallStack.h"
-#include "ScriptCallStackFactory.h"
 #include "SecurityOrigin.h"
 #include "TextEncoding.h"
 #include <wtf/HashSet.h>
@@ -730,7 +729,8 @@ class CSPDirectiveList {
   bool allowInlineStyle(const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
                         ContentSecurityPolicy::ReportingStatus) const;
-  bool allowEval(ContentSecurityPolicy::ReportingStatus) const;
+  bool allowEval(PassRefPtr<ScriptCallStack>,
+                 ContentSecurityPolicy::ReportingStatus) const;
   bool allowScriptNonce(const String& nonce,
                         const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
@@ -782,12 +782,13 @@ class CSPDirectiveList {
                        OwnPtr<CSPDirectiveType>&);
 
   SourceListDirective* operativeDirective(SourceListDirective*) const;
-  void reportViolation(const String& directiveText,
-                       const String& consoleMessage,
-                       const KURL& blockedURL = KURL(),
-                       const String& contextURL = String(),
-                       const WTF::OrdinalNumber& contextLine =
-                           WTF::OrdinalNumber::beforeFirst()) const;
+  void reportViolation(
+      const String& directiveText,
+      const String& consoleMessage,
+      const KURL& blockedURL = KURL(),
+      const String& contextURL = String(),
+      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
+      PassRefPtr<ScriptCallStack> = 0) const;
 
   bool checkEval(SourceListDirective*) const;
   bool checkInline(SourceListDirective*) const;
@@ -797,11 +798,12 @@ class CSPDirectiveList {
                       const String& type,
                       const String& typeAttribute) const;
 
-  bool checkEvalAndReportViolation(SourceListDirective*,
-                                   const String& consoleMessage,
-                                   const String& contextURL = String(),
-                                   const WTF::OrdinalNumber& contextLine =
-                                       WTF::OrdinalNumber::beforeFirst()) const;
+  bool checkEvalAndReportViolation(
+      SourceListDirective*,
+      const String& consoleMessage,
+      const String& contextURL = String(),
+      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
+      PassRefPtr<ScriptCallStack> = 0) const;
   bool checkInlineAndReportViolation(
       SourceListDirective*,
       const String& consoleMessage,
@@ -873,11 +875,12 @@ void CSPDirectiveList::reportViolation(
     const String& consoleMessage,
     const KURL& blockedURL,
     const String& contextURL,
-    const WTF::OrdinalNumber& contextLine) const {
+    const WTF::OrdinalNumber& contextLine,
+    PassRefPtr<ScriptCallStack> callStack) const {
   String message =
       m_reportOnly ? "[Report Only] " + consoleMessage : consoleMessage;
   m_policy->reportViolation(directiveText, message, blockedURL, m_reportURIs,
-                            m_header, contextURL, contextLine);
+                            m_header, contextURL, contextLine, callStack);
 }
 
 bool CSPDirectiveList::checkEval(SourceListDirective* directive) const {
@@ -917,12 +920,13 @@ bool CSPDirectiveList::checkEvalAndReportViolation(
     SourceListDirective* directive,
     const String& consoleMessage,
     const String& contextURL,
-    const WTF::OrdinalNumber& contextLine) const {
+    const WTF::OrdinalNumber& contextLine,
+    PassRefPtr<ScriptCallStack> callStack) const {
   if (checkEval(directive))
     return true;
   reportViolation(directive->text(),
                   consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
-                  contextURL, contextLine);
+                  contextURL, contextLine, callStack);
   return denyIfEnforcingPolicy();
 }
 
@@ -1065,6 +1069,7 @@ bool CSPDirectiveList::allowInlineStyle(
 }
 
 bool CSPDirectiveList::allowEval(
+    PassRefPtr<ScriptCallStack> callStack,
     ContentSecurityPolicy::ReportingStatus reportingStatus) const {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
                       ("Refused to evaluate script because it violates the "
@@ -1072,7 +1077,7 @@ bool CSPDirectiveList::allowEval(
   return reportingStatus == ContentSecurityPolicy::SendReport
              ? checkEvalAndReportViolation(
                    operativeDirective(m_scriptSrc.get()), consoleMessage,
-                   String(), WTF::OrdinalNumber::beforeFirst())
+                   String(), WTF::OrdinalNumber::beforeFirst(), callStack)
              : checkEval(operativeDirective(m_scriptSrc.get()));
 }
 
@@ -1421,7 +1426,7 @@ void ContentSecurityPolicy::didReceiveHeader(const String& header,
     begin = position;
   }
 
-  if (!allowEval(SuppressReport))
+  if (!allowEval(0, SuppressReport))
     m_scriptExecutionContext->disableEval();
 }
 
@@ -1439,11 +1444,14 @@ ContentSecurityPolicy::HeaderType ContentSecurityPolicy::deprecatedHeaderType()
 }
 
 template <bool (CSPDirectiveList::*allowed)(
+    PassRefPtr<ScriptCallStack>,
     ContentSecurityPolicy::ReportingStatus) const>
-bool isAllowedByAll(const CSPDirectiveListVector& policies,
-                    ContentSecurityPolicy::ReportingStatus reportingStatus) {
+bool isAllowedByAllWithCallStack(
+    const CSPDirectiveListVector& policies,
+    PassRefPtr<ScriptCallStack> callStack,
+    ContentSecurityPolicy::ReportingStatus reportingStatus) {
   for (size_t i = 0; i < policies.size(); ++i) {
-    if (!(policies[i].get()->*allowed)(reportingStatus))
+    if (!(policies[i].get()->*allowed)(callStack, reportingStatus))
       return false;
   }
   return true;
@@ -1534,9 +1542,10 @@ bool ContentSecurityPolicy::allowInlineStyle(
 }
 
 bool ContentSecurityPolicy::allowEval(
+    PassRefPtr<ScriptCallStack> callStack,
     ContentSecurityPolicy::ReportingStatus reportingStatus) const {
-  return isAllowedByAll<&CSPDirectiveList::allowEval>(m_policies,
-                                                      reportingStatus);
+  return isAllowedByAllWithCallStack<&CSPDirectiveList::allowEval>(
+      m_policies, callStack, reportingStatus);
 }
 
 bool ContentSecurityPolicy::allowScriptNonce(
@@ -1656,8 +1665,9 @@ void ContentSecurityPolicy::reportViolation(
     const Vector<KURL>& reportURIs,
     const String& header,
     const String& contextURL,
-    const WTF::OrdinalNumber& contextLine) const {
-  logToConsole(consoleMessage, contextURL, contextLine);
+    const WTF::OrdinalNumber& contextLine,
+    PassRefPtr<ScriptCallStack> callStack) const {
+  logToConsole(consoleMessage, contextURL, contextLine, callStack);
 
   if (reportURIs.isEmpty())
     return;
@@ -1767,14 +1777,10 @@ void ContentSecurityPolicy::reportInvalidSourceExpression(
 void ContentSecurityPolicy::logToConsole(
     const String& message,
     const String& contextURL,
-    const WTF::OrdinalNumber& contextLine) const {
-  RefPtr<ScriptCallStack> callStack;
-  if (InspectorInstrumentation::hasFrontends())
-    callStack =
-        createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
+    const WTF::OrdinalNumber& contextLine,
+    PassRefPtr<ScriptCallStack> callStack) const {
   m_scriptExecutionContext->addConsoleMessage(
       JSMessageSource, LogMessageType, ErrorMessageLevel, message, contextURL,
-      contextLine.oneBasedInt(),
-      (callStack && callStack->size() > 0) ? callStack : 0);
+      contextLine.oneBasedInt(), callStack);
 }
 }

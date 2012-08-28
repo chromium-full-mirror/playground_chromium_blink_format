@@ -321,7 +321,7 @@ bool V8DOMWindowShell::initializeIfNeeded() {
   if (m_frame->document())
     context->AllowCodeGenerationFromStrings(
         m_frame->document()->contentSecurityPolicy()->allowEval(
-            ContentSecurityPolicy::SuppressReport));
+            0, ContentSecurityPolicy::SuppressReport));
 
   m_frame->loader()->client()->didCreateScriptContext(m_context.get(), 0, 0);
 
