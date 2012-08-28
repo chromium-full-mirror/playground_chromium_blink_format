@@ -93,7 +93,7 @@ TestRunner::TestRunner(const std::string& testPathOrURL,
       m_useDeferredFrameLoading(false),
       m_shouldPaintBrokenImage(true),
       m_shouldStayOnPageAfterHandlingBeforeUnload(false),
-      m_areDesktopNotificationPermissionRequestsIgnored(false),
+      m_areLegacyWebNotificationPermissionRequestsIgnored(false),
       m_customFullScreenBehavior(false),
       m_testPathOrURL(testPathOrURL),
       m_expectedPixelHash(expectedPixelHash),
@@ -961,26 +961,6 @@ static JSValueRef goBackCallback(JSContextRef context,
   TestRunner* controller =
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->goBack();
-
-  return JSValueMakeUndefined(context);
-}
-
-static JSValueRef grantDesktopNotificationPermissionCallback(
-    JSContextRef context,
-    JSObjectRef function,
-    JSObjectRef thisObject,
-    size_t argumentCount,
-    const JSValueRef arguments[],
-    JSValueRef* exception) {
-  // Has Windows implementation
-  if (argumentCount < 1)
-    return JSValueMakeUndefined(context);
-
-  TestRunner* controller =
-      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-
-  controller->grantDesktopNotificationPermission(
-      JSValueToStringCopy(context, arguments[0], NULL));
 
   return JSValueMakeUndefined(context);
 }
@@ -3180,7 +3160,7 @@ static bool setGlobalFlagCallback(JSContextRef context,
   return true;
 }
 
-static JSValueRef ignoreDesktopNotificationPermissionRequestsCallback(
+static JSValueRef ignoreLegacyWebNotificationPermissionRequestsCallback(
     JSContextRef context,
     JSObjectRef function,
     JSObjectRef thisObject,
@@ -3189,11 +3169,11 @@ static JSValueRef ignoreDesktopNotificationPermissionRequestsCallback(
     JSValueRef* exception) {
   TestRunner* controller =
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-  controller->ignoreDesktopNotificationPermissionRequests();
+  controller->ignoreLegacyWebNotificationPermissionRequests();
   return JSValueMakeUndefined(context);
 }
 
-static JSValueRef simulateDesktopNotificationClickCallback(
+static JSValueRef simulateLegacyWebNotificationClickCallback(
     JSContextRef context,
     JSObjectRef function,
     JSObjectRef thisObject,
@@ -3204,7 +3184,7 @@ static JSValueRef simulateDesktopNotificationClickCallback(
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   JSRetainPtr<JSStringRef> title(
       Adopt, JSValueToStringCopy(context, arguments[0], exception));
-  controller->simulateDesktopNotificationClick(title.get());
+  controller->simulateLegacyWebNotificationClick(title.get());
   return JSValueMakeUndefined(context);
 }
 
@@ -3277,6 +3257,82 @@ static JSValueRef setStorageDatabaseIdleIntervalCallback(
   TestRunner* controller =
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setStorageDatabaseIdleInterval(interval);
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef grantWebNotificationPermissionCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+
+  JSRetainPtr<JSStringRef> origin(
+      Adopt, JSValueToStringCopy(context, arguments[0], exception));
+  ASSERT(!*exception);
+  controller->grantWebNotificationPermission(origin.get());
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef denyWebNotificationPermissionCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+
+  JSRetainPtr<JSStringRef> origin(
+      Adopt, JSValueToStringCopy(context, arguments[0], exception));
+  ASSERT(!*exception);
+  controller->denyWebNotificationPermission(origin.get());
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef removeAllWebNotificationPermissionsCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+
+  controller->removeAllWebNotificationPermissions();
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef simulateWebNotificationClickCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  // Has Windows implementation
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+
+  controller->simulateWebNotificationClick(arguments[0]);
 
   return JSValueMakeUndefined(context);
 }
@@ -3461,11 +3517,8 @@ JSStaticFunction* TestRunner::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"goBack", goBackCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"grantDesktopNotificationPermission",
-       grantDesktopNotificationPermissionCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"ignoreDesktopNotificationPermissionRequests",
-       ignoreDesktopNotificationPermissionRequestsCallback,
+      {"ignoreLegacyWebNotificationPermissionRequests",
+       ignoreLegacyWebNotificationPermissionRequestsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"isCommandEnabled", isCommandEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -3659,8 +3712,8 @@ JSStaticFunction* TestRunner::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"showWebInspector", showWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"simulateDesktopNotificationClick",
-       simulateDesktopNotificationClickCallback,
+      {"simulateLegacyWebNotificationClick",
+       simulateLegacyWebNotificationClickCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"testOnscreen", testOnscreenCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -3712,6 +3765,15 @@ JSStaticFunction* TestRunner::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setStorageDatabaseIdleInterval", setStorageDatabaseIdleIntervalCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"grantWebNotificationPermission", grantWebNotificationPermissionCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"denyWebNotificationPermission", denyWebNotificationPermissionCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"removeAllWebNotificationPermissions",
+       removeAllWebNotificationPermissionsCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"simulateWebNotificationClick", simulateWebNotificationClickCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {0, 0, 0}};
 
   return staticFunctions;
@@ -3748,22 +3810,8 @@ void TestRunner::queueReload() {
   WorkQueue::shared()->queue(new ReloadItem);
 }
 
-void TestRunner::grantDesktopNotificationPermission(JSStringRef origin) {
-  m_desktopNotificationAllowedOrigins.push_back(JSStringRetain(origin));
-}
-
-bool TestRunner::checkDesktopNotificationPermission(JSStringRef origin) {
-  std::vector<JSStringRef>::iterator i;
-  for (i = m_desktopNotificationAllowedOrigins.begin();
-       i != m_desktopNotificationAllowedOrigins.end(); ++i) {
-    if (JSStringIsEqual(*i, origin))
-      return true;
-  }
-  return false;
-}
-
-void TestRunner::ignoreDesktopNotificationPermissionRequests() {
-  m_areDesktopNotificationPermissionRequestsIgnored = false;
+void TestRunner::ignoreLegacyWebNotificationPermissionRequests() {
+  m_areLegacyWebNotificationPermissionRequestsIgnored = false;
 }
 
 void TestRunner::waitToDumpWatchdogTimerFired() {

@@ -172,8 +172,14 @@ DRTTestRunner::DRTTestRunner(TestShell* shell)
   bindMethod("forceRedSelectionColors",
              &DRTTestRunner::forceRedSelectionColors);
 #if ENABLE(NOTIFICATIONS)
-  bindMethod("grantDesktopNotificationPermission",
-             &DRTTestRunner::grantDesktopNotificationPermission);
+  bindMethod("grantWebNotificationPermission",
+             &DRTTestRunner::grantWebNotificationPermission);
+  bindMethod("denyWebNotificationPermission",
+             &DRTTestRunner::denyWebNotificationPermission);
+  bindMethod("removeAllWebNotificationPermissions",
+             &DRTTestRunner::removeAllWebNotificationPermissions);
+  bindMethod("simulateWebNotificationClick",
+             &DRTTestRunner::simulateWebNotificationClick);
 #endif
   bindMethod("findString", &DRTTestRunner::findString);
   bindMethod("isCommandEnabled", &DRTTestRunner::isCommandEnabled);
@@ -287,8 +293,8 @@ DRTTestRunner::DRTTestRunner(TestShell* shell)
              &DRTTestRunner::setAsynchronousSpellCheckingEnabled);
   bindMethod("showWebInspector", &DRTTestRunner::showWebInspector);
 #if ENABLE(NOTIFICATIONS)
-  bindMethod("simulateDesktopNotificationClick",
-             &DRTTestRunner::simulateDesktopNotificationClick);
+  bindMethod("simulateLegacyWebNotificationClick",
+             &DRTTestRunner::simulateLegacyWebNotificationClick);
 #endif
   bindMethod("startSpeechInput", &DRTTestRunner::startSpeechInput);
   bindMethod("testRepaint", &DRTTestRunner::testRepaint);
@@ -1263,7 +1269,7 @@ void DRTTestRunner::callShouldCloseOnWebView(const CppArgumentList&,
 }
 
 #if ENABLE(NOTIFICATIONS)
-void DRTTestRunner::grantDesktopNotificationPermission(
+void DRTTestRunner::grantWebNotificationPermission(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 1 || !arguments[0].isString()) {
@@ -1277,7 +1283,28 @@ void DRTTestRunner::grantDesktopNotificationPermission(
   result->set(true);
 }
 
-void DRTTestRunner::simulateDesktopNotificationClick(
+void DRTTestRunner::denyWebNotificationPermission(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  // FIXME: Implement.
+  result->setNull();
+}
+
+void DRTTestRunner::removeAllWebNotificationPermissions(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  // FIXME: Implement.
+  result->setNull();
+}
+
+void DRTTestRunner::simulateWebNotificationClick(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  // FIXME: Implement.
+  result->setNull();
+}
+
+void DRTTestRunner::simulateLegacyWebNotificationClick(
     const CppArgumentList& arguments,
     CppVariant* result) {
   if (arguments.size() != 1 || !arguments[0].isString()) {
