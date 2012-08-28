@@ -185,9 +185,9 @@ void RenderFlowThread::layout() {
             style()->direction() == LTR ? ZERO_LAYOUT_UNIT
                                         : logicalWidth() - regionLogicalWidth,
             logicalHeight, regionLogicalWidth, regionLogicalHeight);
-        region->setRegionRect(isHorizontalWritingMode()
-                                  ? regionRect
-                                  : regionRect.transposedRect());
+        region->setFlowThreadPortionRect(isHorizontalWritingMode()
+                                             ? regionRect
+                                             : regionRect.transposedRect());
         logicalHeight += regionLogicalHeight;
       }
     }
@@ -252,9 +252,12 @@ void RenderFlowThread::computeLogicalHeight() {
   setLogicalHeight(logicalHeight);
 }
 
-void RenderFlowThread::paintIntoRegion(PaintInfo& paintInfo,
-                                       RenderRegion* region,
-                                       const LayoutPoint& paintOffset) {
+void RenderFlowThread::paintFlowThreadPortionInRegion(
+    PaintInfo& paintInfo,
+    RenderRegion* region,
+    LayoutRect flowThreadPortionRect,
+    LayoutRect flowThreadPortionOverflowRect,
+    const LayoutPoint& paintOffset) const {
   GraphicsContext* context = paintInfo.context;
   if (!context)
     return;
@@ -262,11 +265,10 @@ void RenderFlowThread::paintIntoRegion(PaintInfo& paintInfo,
   // Adjust the clipping rect for the region.
   // paintOffset contains the offset where the painting should occur
   // adjusted with the region padding and border.
-  LayoutRect regionRect(region->regionRect());
-  LayoutRect regionOversetRect(region->regionOversetRect());
   LayoutRect regionClippingRect(
-      paintOffset + (regionOversetRect.location() - regionRect.location()),
-      regionOversetRect.size());
+      paintOffset + (flowThreadPortionOverflowRect.location() -
+                     flowThreadPortionRect.location()),
+      flowThreadPortionOverflowRect.size());
 
   PaintInfo info(paintInfo);
   info.rect.intersect(pixelSnappedIntRect(regionClippingRect));
@@ -280,16 +282,16 @@ void RenderFlowThread::paintIntoRegion(PaintInfo& paintInfo,
     // offset
     // from the region rect's current position. The amount of offset is equal to
     // the location of
-    // region in flow coordinates.
+    // the flow thread portion in the flow thread's local coordinates.
     IntPoint renderFlowThreadOffset;
     if (style()->isFlippedBlocksWritingMode()) {
-      LayoutRect flippedRegionRect(regionRect);
-      flipForWritingMode(flippedRegionRect);
-      renderFlowThreadOffset =
-          roundedIntPoint(paintOffset - flippedRegionRect.location());
+      LayoutRect flippedFlowThreadPortionRect(flowThreadPortionRect);
+      flipForWritingMode(flippedFlowThreadPortionRect);
+      renderFlowThreadOffset = roundedIntPoint(
+          paintOffset - flippedFlowThreadPortionRect.location());
     } else
       renderFlowThreadOffset =
-          roundedIntPoint(paintOffset - regionRect.location());
+          roundedIntPoint(paintOffset - flowThreadPortionRect.location());
 
     context->translate(renderFlowThreadOffset.x(), renderFlowThreadOffset.y());
     info.rect.moveBy(-renderFlowThreadOffset);
@@ -301,27 +303,30 @@ void RenderFlowThread::paintIntoRegion(PaintInfo& paintInfo,
   }
 }
 
-bool RenderFlowThread::hitTestRegion(RenderRegion* region,
-                                     const HitTestRequest& request,
-                                     HitTestResult& result,
-                                     const HitTestLocation& locationInContainer,
-                                     const LayoutPoint& accumulatedOffset) {
-  LayoutRect regionRect(region->regionRect());
-  LayoutRect regionOversetRect = region->regionOversetRect();
+bool RenderFlowThread::hitTestFlowThreadPortionInRegion(
+    RenderRegion* region,
+    LayoutRect flowThreadPortionRect,
+    LayoutRect flowThreadPortionOverflowRect,
+    const HitTestRequest& request,
+    HitTestResult& result,
+    const HitTestLocation& locationInContainer,
+    const LayoutPoint& accumulatedOffset) const {
   LayoutRect regionClippingRect(
-      accumulatedOffset +
-          (regionOversetRect.location() - regionRect.location()),
-      regionOversetRect.size());
+      accumulatedOffset + (flowThreadPortionOverflowRect.location() -
+                           flowThreadPortionRect.location()),
+      flowThreadPortionOverflowRect.size());
   if (!regionClippingRect.contains(locationInContainer.point()))
     return false;
 
   LayoutSize renderFlowThreadOffset;
   if (style()->isFlippedBlocksWritingMode()) {
-    LayoutRect flippedRegionRect(regionRect);
-    flipForWritingMode(flippedRegionRect);
-    renderFlowThreadOffset = accumulatedOffset - flippedRegionRect.location();
+    LayoutRect flippedFlowThreadPortionRect(flowThreadPortionRect);
+    flipForWritingMode(flippedFlowThreadPortionRect);
+    renderFlowThreadOffset =
+        accumulatedOffset - flippedFlowThreadPortionRect.location();
   } else
-    renderFlowThreadOffset = accumulatedOffset - regionRect.location();
+    renderFlowThreadOffset =
+        accumulatedOffset - flowThreadPortionRect.location();
 
   // Always ignore clipping, since the RenderFlowThread has nothing to do with
   // the bounds of the FrameView.
@@ -362,21 +367,23 @@ void RenderFlowThread::repaintRectangleInRegions(const LayoutRect& repaintRect,
 
     // We only have to issue a repaint in this region if the region rect
     // intersects the repaint rect.
-    LayoutRect flippedRegionRect(region->regionRect());
-    LayoutRect flippedRegionOversetRect(region->regionOversetRect());
-    flipForWritingMode(
-        flippedRegionRect);  // Put the region rects into physical coordinates.
-    flipForWritingMode(flippedRegionOversetRect);
+    LayoutRect flippedFlowThreadPortionRect(region->flowThreadPortionRect());
+    LayoutRect flippedFlowThreadPortionOverflowRect(
+        region->flowThreadPortionOverflowRect());
+    flipForWritingMode(flippedFlowThreadPortionRect);  // Put the region rects
+                                                       // into physical
+                                                       // coordinates.
+    flipForWritingMode(flippedFlowThreadPortionOverflowRect);
 
     LayoutRect clippedRect(repaintRect);
-    clippedRect.intersect(flippedRegionOversetRect);
+    clippedRect.intersect(flippedFlowThreadPortionOverflowRect);
     if (clippedRect.isEmpty())
       continue;
 
     // Put the region rect into the region's physical coordinate space.
     clippedRect.setLocation(
         region->contentBoxRect().location() +
-        (clippedRect.location() - flippedRegionRect.location()));
+        (clippedRect.location() - flippedFlowThreadPortionRect.location()));
 
     // Now switch to the region's writing mode coordinate space and let it
     // repaint itself.
@@ -416,7 +423,7 @@ RenderRegion* RenderFlowThread::renderRegionForLine(
     if (position <= 0)
       return region;
 
-    LayoutRect regionRect = region->regionRect();
+    LayoutRect regionRect = region->flowThreadPortionRect();
 
     if ((useHorizontalWritingMode && position < regionRect.maxY()) ||
         (!useHorizontalWritingMode && position < regionRect.maxX()))
@@ -434,8 +441,8 @@ LayoutUnit RenderFlowThread::regionLogicalTopForLine(
   RenderRegion* region = renderRegionForLine(position);
   if (!region)
     return 0;
-  return isHorizontalWritingMode() ? region->regionRect().y()
-                                   : region->regionRect().x();
+  return isHorizontalWritingMode() ? region->flowThreadPortionRect().y()
+                                   : region->flowThreadPortionRect().x();
 }
 
 LayoutUnit RenderFlowThread::regionLogicalWidthForLine(
@@ -443,8 +450,8 @@ LayoutUnit RenderFlowThread::regionLogicalWidthForLine(
   RenderRegion* region = renderRegionForLine(position, true);
   if (!region)
     return contentLogicalWidth();
-  return isHorizontalWritingMode() ? region->regionRect().width()
-                                   : region->regionRect().height();
+  return isHorizontalWritingMode() ? region->flowThreadPortionRect().width()
+                                   : region->flowThreadPortionRect().height();
 }
 
 LayoutUnit RenderFlowThread::regionLogicalHeightForLine(
@@ -452,8 +459,8 @@ LayoutUnit RenderFlowThread::regionLogicalHeightForLine(
   RenderRegion* region = renderRegionForLine(position);
   if (!region)
     return 0;
-  return isHorizontalWritingMode() ? region->regionRect().height()
-                                   : region->regionRect().width();
+  return isHorizontalWritingMode() ? region->flowThreadPortionRect().height()
+                                   : region->flowThreadPortionRect().width();
 }
 
 LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
@@ -464,15 +471,15 @@ LayoutUnit RenderFlowThread::regionRemainingLogicalHeightForLine(
     return 0;
 
   LayoutUnit regionLogicalBottom = isHorizontalWritingMode()
-                                       ? region->regionRect().maxY()
-                                       : region->regionRect().maxX();
+                                       ? region->flowThreadPortionRect().maxY()
+                                       : region->flowThreadPortionRect().maxX();
   LayoutUnit remainingHeight = regionLogicalBottom - position;
   if (pageBoundaryRule == IncludePageBoundary) {
     // If IncludePageBoundary is set, the line exactly on the top edge of a
     // region will act as being part of the previous region.
     LayoutUnit regionHeight = isHorizontalWritingMode()
-                                  ? region->regionRect().height()
-                                  : region->regionRect().width();
+                                  ? region->flowThreadPortionRect().height()
+                                  : region->flowThreadPortionRect().width();
     remainingHeight = intMod(remainingHeight, regionHeight);
   }
   return remainingHeight;
@@ -498,7 +505,7 @@ RenderRegion* RenderFlowThread::mapFromFlowToRegion(
   if (!renderRegion)
     return 0;
 
-  LayoutRect flippedRegionRect(renderRegion->regionRect());
+  LayoutRect flippedRegionRect(renderRegion->flowThreadPortionRect());
   flipForWritingMode(flippedRegionRect);
 
   transformState.move(renderRegion->contentBoxRect().location() -
@@ -616,8 +623,8 @@ LayoutUnit RenderFlowThread::contentLogicalLeftOfFirstRegion() const {
     RenderRegion* region = *iter;
     if (!region->isValid())
       continue;
-    return isHorizontalWritingMode() ? region->regionRect().x()
-                                     : region->regionRect().y();
+    return isHorizontalWritingMode() ? region->flowThreadPortionRect().x()
+                                     : region->flowThreadPortionRect().y();
   }
   ASSERT_NOT_REACHED();
   return 0;
@@ -766,12 +773,13 @@ void RenderFlowThread::computeOverflowStateForRegions(
       region->setRegionState(RenderRegion::RegionUndefined);
       continue;
     }
-    LayoutUnit flowMin =
-        height - (isHorizontalWritingMode() ? region->regionRect().y()
-                                            : region->regionRect().x());
+    LayoutUnit flowMin = height - (isHorizontalWritingMode()
+                                       ? region->flowThreadPortionRect().y()
+                                       : region->flowThreadPortionRect().x());
     LayoutUnit flowMax =
-        height - (isHorizontalWritingMode() ? region->regionRect().maxY()
-                                            : region->regionRect().maxX());
+        height - (isHorizontalWritingMode()
+                      ? region->flowThreadPortionRect().maxY()
+                      : region->flowThreadPortionRect().maxX());
     RenderRegion::RegionState previousState = region->regionState();
     RenderRegion::RegionState state = RenderRegion::RegionFit;
     if (flowMin <= 0)

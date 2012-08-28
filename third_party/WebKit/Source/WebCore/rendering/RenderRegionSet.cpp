@@ -44,7 +44,7 @@ void RenderRegionSet::expandToEncompassFlowThreadContentsIfNeeded() {
   // of the flow thread content. This is because it is always capable of
   // generating an
   // infinite number of boxes in order to hold all of the remaining content.
-  LayoutRect rect(regionRect());
+  LayoutRect rect(flowThreadPortionRect());
 
   // Get the offset within the flow thread in its block progression direction.
   // Then get the
@@ -62,7 +62,7 @@ void RenderRegionSet::expandToEncompassFlowThreadContentsIfNeeded() {
       (isHorizontal ? layoutRect.maxY() - flowThread()->y()
                     : layoutRect.maxX() - flowThread()->x()) -
       logicalTopOffset;
-  setRegionRect(
+  setFlowThreadPortionRect(
       LayoutRect(rect.x(), rect.y(),
                  isHorizontal ? rect.width() : logicalHeightWithOverflow,
                  isHorizontal ? logicalHeightWithOverflow : rect.height()));
