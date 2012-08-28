@@ -113,7 +113,7 @@ inline JSC::JSObject* getDOMConstructor(JSC::ExecState* exec,
   const_cast<JSDOMGlobalObject*>(globalObject)
       ->constructors()
       .add(&ConstructorClass::s_info, temp)
-      .iterator->value.set(exec->globalData(), globalObject, constructor);
+      .iterator->second.set(exec->globalData(), globalObject, constructor);
   return constructor;
 }
 

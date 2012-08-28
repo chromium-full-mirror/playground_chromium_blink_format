@@ -179,9 +179,9 @@ bool ScriptExecutionContext::canSuspendActiveDOMObjects() {
   for (HashMap<ActiveDOMObject*, void*>::iterator iter =
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
-    ASSERT(iter->key->scriptExecutionContext() == this);
-    ASSERT(iter->key->suspendIfNeededCalled());
-    if (!iter->key->canSuspend()) {
+    ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
+    if (!iter->first->canSuspend()) {
       m_iteratingActiveDOMObjects = false;
       return false;
     }
@@ -200,9 +200,9 @@ void ScriptExecutionContext::suspendActiveDOMObjects(
   for (HashMap<ActiveDOMObject*, void*>::iterator iter =
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
-    ASSERT(iter->key->scriptExecutionContext() == this);
-    ASSERT(iter->key->suspendIfNeededCalled());
-    iter->key->suspend(why);
+    ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
+    iter->first->suspend(why);
   }
   m_iteratingActiveDOMObjects = false;
   m_activeDOMObjectsAreSuspended = true;
@@ -219,9 +219,9 @@ void ScriptExecutionContext::resumeActiveDOMObjects() {
   for (HashMap<ActiveDOMObject*, void*>::iterator iter =
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
-    ASSERT(iter->key->scriptExecutionContext() == this);
-    ASSERT(iter->key->suspendIfNeededCalled());
-    iter->key->resume();
+    ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
+    iter->first->resume();
   }
   m_iteratingActiveDOMObjects = false;
 }
@@ -236,9 +236,9 @@ void ScriptExecutionContext::stopActiveDOMObjects() {
   for (HashMap<ActiveDOMObject*, void*>::iterator iter =
            m_activeDOMObjects.begin();
        iter != activeObjectsEnd; ++iter) {
-    ASSERT(iter->key->scriptExecutionContext() == this);
-    ASSERT(iter->key->suspendIfNeededCalled());
-    iter->key->stop();
+    ASSERT(iter->first->scriptExecutionContext() == this);
+    ASSERT(iter->first->suspendIfNeededCalled());
+    iter->first->stop();
   }
   m_iteratingActiveDOMObjects = false;
 
@@ -410,7 +410,7 @@ void ScriptExecutionContext::adjustMinimumTimerInterval(
   if (minimumTimerInterval() != oldMinimumTimerInterval) {
     for (TimeoutMap::iterator iter = m_timeouts.begin();
          iter != m_timeouts.end(); ++iter) {
-      DOMTimer* timer = iter->value;
+      DOMTimer* timer = iter->second;
       timer->adjustMinimumTimerInterval(oldMinimumTimerInterval);
     }
   }

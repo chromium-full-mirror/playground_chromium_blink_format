@@ -96,7 +96,7 @@ bool RenderSVGResourcePattern::applyResource(RenderObject* object,
     return false;
 
   OwnPtr<PatternData>& patternData =
-      m_patternMap.add(object, nullptr).iterator->value;
+      m_patternMap.add(object, nullptr).iterator->second;
   if (!patternData)
     patternData = adoptPtr(new PatternData);
 

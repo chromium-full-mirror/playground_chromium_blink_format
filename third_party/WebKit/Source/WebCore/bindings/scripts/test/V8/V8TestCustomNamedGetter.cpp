@@ -97,7 +97,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestCustomNamedGetter::GetRawTemplate() {
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
-    return result->value;
+    return result->second;
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ = createRawTemplate();
@@ -110,7 +110,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestCustomNamedGetter::GetTemplate() {
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())
-    return result->value;
+    return result->second;
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =

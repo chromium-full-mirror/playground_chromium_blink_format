@@ -359,7 +359,7 @@ void WebProcess::visitedLinkStateChanged(
     HashMap<uint64_t, RefPtr<WebPageGroupProxy>>::const_iterator end =
         m_pageGroupMap.end();
     for (; it != end; ++it)
-      Page::visitedStateChanged(PageGroup::pageGroup(it->value->identifier()),
+      Page::visitedStateChanged(PageGroup::pageGroup(it->second->identifier()),
                                 linkHashes[i]);
   }
 
@@ -374,7 +374,8 @@ void WebProcess::allVisitedLinkStateChanged() {
   HashMap<uint64_t, RefPtr<WebPageGroupProxy>>::const_iterator end =
       m_pageGroupMap.end();
   for (; it != end; ++it)
-    Page::allVisitedStateChanged(PageGroup::pageGroup(it->value->identifier()));
+    Page::allVisitedStateChanged(
+        PageGroup::pageGroup(it->second->identifier()));
 
   pageCache()->markPagesForVistedLinkStyleRecalc();
 }
@@ -555,7 +556,7 @@ WebPage* WebProcess::focusedWebPage() const {
   for (HashMap<uint64_t, RefPtr<WebPage>>::const_iterator it =
            m_pageMap.begin();
        it != end; ++it) {
-    WebPage* page = (*it).value.get();
+    WebPage* page = (*it).second.get();
     if (page->windowAndWebPageAreFocused())
       return page;
   }
@@ -575,14 +576,14 @@ void WebProcess::createWebPage(uint64_t pageID,
   HashMap<uint64_t, RefPtr<WebPage>>::AddResult result =
       m_pageMap.add(pageID, 0);
   if (result.isNewEntry) {
-    ASSERT(!result.iterator->value);
-    result.iterator->value = WebPage::create(pageID, parameters);
+    ASSERT(!result.iterator->second);
+    result.iterator->second = WebPage::create(pageID, parameters);
 
     // Balanced by an enableTermination in removeWebPage.
     disableTermination();
   }
 
-  ASSERT(result.iterator->value);
+  ASSERT(result.iterator->second);
 }
 
 void WebProcess::removeWebPage(uint64_t pageID) {
@@ -832,11 +833,11 @@ WebPageGroupProxy* WebProcess::webPageGroup(
   HashMap<uint64_t, RefPtr<WebPageGroupProxy>>::AddResult result =
       m_pageGroupMap.add(pageGroupData.pageGroupID, 0);
   if (result.isNewEntry) {
-    ASSERT(!result.iterator->value);
-    result.iterator->value = WebPageGroupProxy::create(pageGroupData);
+    ASSERT(!result.iterator->second);
+    result.iterator->second = WebPageGroupProxy::create(pageGroupData);
   }
 
-  return result.iterator->value.get();
+  return result.iterator->second.get();
 }
 
 #if ENABLE(WEB_INTENTS)
@@ -965,7 +966,7 @@ static void fromCountedSetToHashMap(TypeCountSet* countedSet,
                                     HashMap<String, uint64_t>& map) {
   TypeCountSet::const_iterator end = countedSet->end();
   for (TypeCountSet::const_iterator it = countedSet->begin(); it != end; ++it)
-    map.set(it->key, it->value);
+    map.set(it->first, it->second);
 }
 
 static void getWebCoreMemoryCacheStatistics(
@@ -1171,7 +1172,7 @@ void WebProcess::setTextCheckerState(const TextCheckerState& textCheckerState) {
   HashMap<uint64_t, RefPtr<WebPage>>::iterator end = m_pageMap.end();
   for (HashMap<uint64_t, RefPtr<WebPage>>::iterator it = m_pageMap.begin();
        it != end; ++it) {
-    WebPage* page = (*it).value.get();
+    WebPage* page = (*it).second.get();
     if (continuousSpellCheckingTurnedOff)
       page->unmarkAllMisspellings();
     if (grammarCheckingTurnedOff)

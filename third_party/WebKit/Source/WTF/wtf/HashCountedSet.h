@@ -156,7 +156,7 @@ template <typename Value, typename HashFunctions, typename Traits>
 inline typename HashCountedSet<Value, HashFunctions, Traits>::AddResult
 HashCountedSet<Value, HashFunctions, Traits>::add(const ValueType& value) {
   AddResult result = m_impl.add(value, 0);
-  ++result.iterator->value;
+  ++result.iterator->second;
   return result;
 }
 
@@ -171,11 +171,11 @@ inline bool HashCountedSet<Value, HashFunctions, Traits>::remove(iterator it) {
   if (it == end())
     return false;
 
-  unsigned oldVal = it->value;
+  unsigned oldVal = it->second;
   ASSERT(oldVal);
   unsigned newVal = oldVal - 1;
   if (newVal) {
-    it->value = newVal;
+    it->second = newVal;
     return false;
   }
 
@@ -233,7 +233,7 @@ inline void copyToVector(
   iterator it = collection.begin();
   iterator end = collection.end();
   for (unsigned i = 0; it != end; ++it, ++i)
-    vector[i] = (*it).key;
+    vector[i] = (*it).first;
 }
 
 }  // namespace khtml

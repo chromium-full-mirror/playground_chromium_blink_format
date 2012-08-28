@@ -345,17 +345,17 @@ bool ResourceHandle::start(NetworkingContext* context) {
 
   for (HTTPHeaderMap::const_iterator it = httpHeaderFields.begin();
        it != httpHeaderFields.end(); ++it) {
-    if (equalIgnoringCase(it->key, "Accept") ||
-        equalIgnoringCase(it->key, "Referer") ||
-        equalIgnoringCase(it->key, "User-Agent"))
+    if (equalIgnoringCase(it->first, "Accept") ||
+        equalIgnoringCase(it->first, "Referer") ||
+        equalIgnoringCase(it->first, "User-Agent"))
       continue;
 
     if (!httpHeaders.isEmpty())
       httpHeaders.append('\n');
 
-    httpHeaders.append(it->key.characters(), it->key.length());
+    httpHeaders.append(it->first.characters(), it->first.length());
     httpHeaders.append(':');
-    httpHeaders.append(it->value.characters(), it->value.length());
+    httpHeaders.append(it->second.characters(), it->second.length());
   }
 
   INTERNET_BUFFERSW internetBuffers;

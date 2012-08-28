@@ -207,7 +207,7 @@ class ArgumentsSimplificationPhase : public Phase {
               // Make sure that if it's a variable that we think is aliased to
               // the arguments, that we know that it might actually not be.
               ArgumentsAliasingData& data =
-                  m_argumentsAliasing.find(variableAccessData)->value;
+                  m_argumentsAliasing.find(variableAccessData)->second;
               data.mergeNonArgumentsAssignment();
               data.mergeCallContext(node.codeOrigin.inlineCallFrame);
               break;
@@ -227,7 +227,7 @@ class ArgumentsSimplificationPhase : public Phase {
               break;
             }
             ArgumentsAliasingData& data =
-                m_argumentsAliasing.find(variableAccessData)->value;
+                m_argumentsAliasing.find(variableAccessData)->second;
             data.mergeArgumentsAssignment();
             // This ensures that the variable's uses are in the same context as
             // the arguments it is aliasing.
@@ -242,7 +242,7 @@ class ArgumentsSimplificationPhase : public Phase {
             if (variableAccessData->isCaptured())
               break;
             ArgumentsAliasingData& data =
-                m_argumentsAliasing.find(variableAccessData)->value;
+                m_argumentsAliasing.find(variableAccessData)->second;
             data.mergeCallContext(node.codeOrigin.inlineCallFrame);
             break;
           }
@@ -252,7 +252,7 @@ class ArgumentsSimplificationPhase : public Phase {
             if (variableAccessData->isCaptured())
               break;
             ArgumentsAliasingData& data =
-                m_argumentsAliasing.find(variableAccessData)->value;
+                m_argumentsAliasing.find(variableAccessData)->second;
             data.mergeCallContext(node.codeOrigin.inlineCallFrame);
 
             // If a variable is used in a flush then by definition it escapes.
@@ -265,7 +265,7 @@ class ArgumentsSimplificationPhase : public Phase {
             if (variableAccessData->isCaptured())
               break;
             ArgumentsAliasingData& data =
-                m_argumentsAliasing.find(variableAccessData)->value;
+                m_argumentsAliasing.find(variableAccessData)->second;
             data.mergeNonArgumentsAssignment();
             data.mergeCallContext(node.codeOrigin.inlineCallFrame);
             break;
@@ -357,7 +357,7 @@ class ArgumentsSimplificationPhase : public Phase {
         }
 
         ArgumentsAliasingData& data =
-            m_argumentsAliasing.find(variableAccessData)->value;
+            m_argumentsAliasing.find(variableAccessData)->second;
         if (data.isValid())
           continue;
 
@@ -377,7 +377,7 @@ class ArgumentsSimplificationPhase : public Phase {
         dataLog("Captured");
       else {
         ArgumentsAliasingData& data =
-            m_argumentsAliasing.find(variableAccessData)->value;
+            m_argumentsAliasing.find(variableAccessData)->second;
         bool first = true;
         if (data.callContextIsValid()) {
           if (!first)
@@ -467,7 +467,7 @@ class ArgumentsSimplificationPhase : public Phase {
             // and
             // GetMyArgumentByVal.
             ASSERT(
-                m_argumentsAliasing.find(variableAccessData)->value.isValid());
+                m_argumentsAliasing.find(variableAccessData)->second.isValid());
             changed |= variableAccessData->mergeIsArgumentsAlias(true);
             break;
           }
@@ -750,7 +750,7 @@ class ArgumentsSimplificationPhase : public Phase {
           break;
 
         ArgumentsAliasingData& data =
-            m_argumentsAliasing.find(variableAccessData)->value;
+            m_argumentsAliasing.find(variableAccessData)->second;
         data.escapes = true;
         break;
       }
@@ -796,7 +796,7 @@ class ArgumentsSimplificationPhase : public Phase {
     }
 
     ArgumentsAliasingData& data =
-        m_argumentsAliasing.find(variableAccessData)->value;
+        m_argumentsAliasing.find(variableAccessData)->second;
     data.mergeCallContext(node.codeOrigin.inlineCallFrame);
   }
 
@@ -820,7 +820,7 @@ class ArgumentsSimplificationPhase : public Phase {
           break;
         }
         ArgumentsAliasingData& data =
-            m_argumentsAliasing.find(variableAccessData)->value;
+            m_argumentsAliasing.find(variableAccessData)->second;
         if (!data.isValid())
           break;
 
@@ -858,7 +858,7 @@ class ArgumentsSimplificationPhase : public Phase {
             !m_createsArguments.contains(child.codeOrigin.inlineCallFrame);
         bool isAliasedArgumentsRegister =
             !variableAccessData->isCaptured() &&
-            m_argumentsAliasing.find(variableAccessData)->value.isValid() &&
+            m_argumentsAliasing.find(variableAccessData)->second.isValid() &&
             !m_createsArguments.contains(child.codeOrigin.inlineCallFrame);
         if (!isDeadArgumentsRegister && !isAliasedArgumentsRegister)
           break;

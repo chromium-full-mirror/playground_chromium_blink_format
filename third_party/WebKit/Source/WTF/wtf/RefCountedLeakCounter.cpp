@@ -69,7 +69,7 @@ RefCountedLeakCounter::~RefCountedLeakCounter() {
       // This logs only one reason. Later we could change it so we log all the
       // reasons.
       LOG(RefCountedLeaks, "No leak checking done: %s",
-          leakMessageSuppressionReasons->begin()->key);
+          leakMessageSuppressionReasons->begin()->first);
       loggedSuppressionReason = true;
     }
   }

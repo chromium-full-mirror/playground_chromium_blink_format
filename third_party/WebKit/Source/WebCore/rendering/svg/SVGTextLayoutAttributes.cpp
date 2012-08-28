@@ -59,8 +59,8 @@ void SVGTextLayoutAttributes::dump() const {
   const SVGCharacterDataMap::const_iterator end = m_characterDataMap.end();
   for (SVGCharacterDataMap::const_iterator it = m_characterDataMap.begin();
        it != end; ++it) {
-    const SVGCharacterData& data = it->value;
-    fprintf(stderr, " ---> pos=%i, data={", it->key);
+    const SVGCharacterData& data = it->second;
+    fprintf(stderr, " ---> pos=%i, data={", it->first);
     dumpSVGCharacterDataMapValue("x", data.x);
     dumpSVGCharacterDataMapValue("y", data.y);
     dumpSVGCharacterDataMapValue("dx", data.dx);

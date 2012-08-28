@@ -3133,7 +3133,7 @@ void RenderLayer::paint(GraphicsContext* context,
   OverlapTestRequestMap::iterator end = overlapTestRequests.end();
   for (OverlapTestRequestMap::iterator it = overlapTestRequests.begin();
        it != end; ++it)
-    it->key->setOverlapTestResult(false);
+    it->first->setOverlapTestResult(false);
 }
 
 void RenderLayer::paintOverlayScrollbars(GraphicsContext* context,
@@ -3221,11 +3221,11 @@ static void performOverlapTests(OverlapTestRequestMap& overlapTestRequests,
   LayoutRect boundingBox = layer->boundingBox(rootLayer);
   for (OverlapTestRequestMap::iterator it = overlapTestRequests.begin();
        it != end; ++it) {
-    if (!boundingBox.intersects(it->value))
+    if (!boundingBox.intersects(it->second))
       continue;
 
-    it->key->setOverlapTestResult(true);
-    overlappedRequestClients.append(it->key);
+    it->first->setOverlapTestResult(true);
+    overlappedRequestClients.append(it->first);
   }
   for (size_t i = 0; i < overlappedRequestClients.size(); ++i)
     overlapTestRequests.remove(overlappedRequestClients[i]);

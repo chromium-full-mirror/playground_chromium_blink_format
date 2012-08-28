@@ -118,7 +118,7 @@ EGLDisplayOpenVG::~EGLDisplayOpenVG() {
   for (HashMap<EGLSurface, EGLint>::const_iterator it =
            m_surfaceConfigIds.begin();
        it != end; ++it)
-    destroySurface((*it).key);
+    destroySurface((*it).first);
 
   eglTerminate(m_display);
   ASSERT_EGL_NO_ERROR();
@@ -344,7 +344,7 @@ void EGLDisplayOpenVG::destroySurface(const EGLSurface& surface) {
     // ...but only if there's no other surfaces associated to that context.
     for (HashMap<EGLSurface, EGLint>::iterator it = m_surfaceConfigIds.begin();
          it != end; ++it) {
-      if ((*it).value == surfaceConfigId) {
+      if ((*it).second == surfaceConfigId) {
         isContextReferenced = true;
         break;
       }
@@ -363,7 +363,7 @@ void EGLDisplayOpenVG::destroySurface(const EGLSurface& surface) {
   for (HashMap<EGLNativeWindowType, EGLSurface>::iterator it =
            m_windowSurfaces.begin();
        it != end; ++it) {
-    if ((*it).value == surface) {
+    if ((*it).second == surface) {
       m_windowSurfaces.remove(it);
       break;
     }
@@ -419,7 +419,7 @@ EGLContext EGLDisplayOpenVG::contextForSurface(const EGLSurface& surface) {
 
   for (HashMap<EGLint, EGLContext>::iterator it = m_contexts.begin(); it != end;
        ++it) {
-    eglMakeCurrent(m_display, surface, surface, (*it).value);
+    eglMakeCurrent(m_display, surface, surface, (*it).second);
     if (eglGetError() == EGL_SUCCESS) {
       // Restore previous surface/context.
       if (currentContext != EGL_NO_CONTEXT) {
@@ -428,8 +428,8 @@ EGLContext EGLDisplayOpenVG::contextForSurface(const EGLSurface& surface) {
         ASSERT_EGL_NO_ERROR();
       }
       // Cool, surface is compatible to one of our existing contexts.
-      m_compatibleConfigIds.set(surfaceConfigId, (*it).key);
-      return (*it).value;
+      m_compatibleConfigIds.set(surfaceConfigId, (*it).first);
+      return (*it).second;
     }
   }
   // Restore previous surface/context.

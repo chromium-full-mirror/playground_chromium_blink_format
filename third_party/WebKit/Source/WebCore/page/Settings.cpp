@@ -64,7 +64,7 @@ static inline void setGenericFontFamilyMap(ScriptFontFamilyMap& fontMap,
     if (it == fontMap.end())
       return;
     fontMap.remove(it);
-  } else if (it != fontMap.end() && it->value == family)
+  } else if (it != fontMap.end() && it->second == family)
     return;
   else
     fontMap.set(static_cast<int>(script), family);
@@ -79,7 +79,7 @@ static inline const AtomicString& getGenericFontFamilyForScript(
   ScriptFontFamilyMap::const_iterator it =
       fontMap.find(static_cast<int>(script));
   if (it != fontMap.end())
-    return it->value;
+    return it->second;
   if (script != USCRIPT_COMMON)
     return getGenericFontFamilyForScript(fontMap, USCRIPT_COMMON);
   return emptyAtom;

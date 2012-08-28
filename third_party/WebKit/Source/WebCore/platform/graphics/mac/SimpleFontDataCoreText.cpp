@@ -45,7 +45,7 @@ CFDictionaryRef SimpleFontData::getCFStringAttributes(
   unsigned key = typesettingFeatures + 1;
   HashMap<unsigned, RetainPtr<CFDictionaryRef>>::AddResult addResult =
       m_CFStringAttributes.add(key, RetainPtr<CFDictionaryRef>());
-  RetainPtr<CFDictionaryRef>& attributesDictionary = addResult.iterator->value;
+  RetainPtr<CFDictionaryRef>& attributesDictionary = addResult.iterator->second;
   if (!addResult.isNewEntry)
     return attributesDictionary.get();
 

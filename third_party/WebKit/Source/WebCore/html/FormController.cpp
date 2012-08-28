@@ -240,8 +240,8 @@ void SavedFormState::serializeTo(Vector<String>& stateVector) const {
   for (FormElementStateMap::const_iterator it =
            m_stateForNewFormElements.begin();
        it != m_stateForNewFormElements.end(); ++it) {
-    const FormElementKey& key = it->key;
-    const Deque<FormControlState>& queue = it->value;
+    const FormElementKey& key = it->first;
+    const Deque<FormControlState>& queue = it->second;
     for (Deque<FormControlState>::const_iterator queIterator = queue.begin();
          queIterator != queue.end(); ++queIterator) {
       stateVector.append(key.name());
@@ -257,7 +257,7 @@ void SavedFormState::appendControlState(const AtomicString& name,
   FormElementKey key(name.impl(), type.impl());
   FormElementStateMap::iterator it = m_stateForNewFormElements.find(key);
   if (it != m_stateForNewFormElements.end())
-    it->value.append(state);
+    it->second.append(state);
   else {
     Deque<FormControlState> stateList;
     stateList.append(state);
@@ -274,10 +274,10 @@ FormControlState SavedFormState::takeControlState(const AtomicString& name,
       m_stateForNewFormElements.find(FormElementKey(name.impl(), type.impl()));
   if (it == m_stateForNewFormElements.end())
     return FormControlState();
-  ASSERT(it->value.size());
-  FormControlState state = it->value.takeFirst();
+  ASSERT(it->second.size());
+  FormControlState state = it->second.takeFirst();
   m_controlStateCount--;
-  if (!it->value.size())
+  if (!it->second.size())
     m_stateForNewFormElements.remove(it);
   return state;
 }
@@ -287,10 +287,10 @@ Vector<String> SavedFormState::getReferencedFilePaths() const {
   for (FormElementStateMap::const_iterator it =
            m_stateForNewFormElements.begin();
        it != m_stateForNewFormElements.end(); ++it) {
-    const FormElementKey& key = it->key;
+    const FormElementKey& key = it->first;
     if (AtomicString(key.type()) != AtomicString("file"))
       continue;
-    const Deque<FormControlState>& queue = it->value;
+    const Deque<FormControlState>& queue = it->second;
     for (Deque<FormControlState>::const_iterator queIterator = queue.begin();
          queIterator != queue.end(); ++queIterator) {
       const Vector<FileChooserFileInfo>& selectedFiles =
@@ -370,13 +370,13 @@ AtomicString FormKeyGenerator::formKey(
   }
   FormToKeyMap::const_iterator it = m_formToKeyMap.find(form);
   if (it != m_formToKeyMap.end())
-    return it->value;
+    return it->second;
 
   String signature = formSignature(*form);
   ASSERT(!signature.isNull());
   FormSignatureToNextIndexMap::AddResult result =
       m_formSignatureToNextIndexMap.add(signature, 0);
-  unsigned nextIndex = result.iterator->value++;
+  unsigned nextIndex = result.iterator->second++;
 
   StringBuilder builder;
   builder.append(signature);
@@ -425,9 +425,9 @@ FormController::createSavedFormStateMap(
     SavedFormStateMap::AddResult result =
         stateMap->add(keyGenerator->formKey(*control).impl(), nullptr);
     if (result.isNewEntry)
-      result.iterator->value = SavedFormState::create();
-    result.iterator->value->appendControlState(control->name(), control->type(),
-                                               control->saveFormControlState());
+      result.iterator->second = SavedFormState::create();
+    result.iterator->second->appendControlState(
+        control->name(), control->type(), control->saveFormControlState());
   }
   return stateMap.release();
 }
@@ -440,8 +440,8 @@ Vector<String> FormController::formElementsState() const {
   stateVector.append(formStateSignature());
   for (SavedFormStateMap::const_iterator it = stateMap->begin();
        it != stateMap->end(); ++it) {
-    stateVector.append(it->key.get());
-    it->value->serializeTo(stateVector);
+    stateVector.append(it->first.get());
+    it->second->serializeTo(stateVector);
   }
   bool hasOnlySignature = stateVector.size() == 1;
   if (hasOnlySignature)
@@ -465,8 +465,8 @@ FormControlState FormController::takeStateForFormElement(
   if (it == m_savedFormStateMap.end())
     return FormControlState();
   FormControlState state =
-      it->value->takeControlState(control.name(), control.type());
-  if (it->value->isEmpty())
+      it->second->takeControlState(control.name(), control.type());
+  if (it->second->isEmpty())
     m_savedFormStateMap.remove(it);
   return state;
 }
@@ -537,7 +537,7 @@ Vector<String> FormController::getReferencedFilePaths(
   formStatesFromStateVector(stateVector, map);
   for (SavedFormStateMap::const_iterator it = map.begin(); it != map.end();
        ++it)
-    toReturn.append(it->value->getReferencedFilePaths());
+    toReturn.append(it->second->getReferencedFilePaths());
   return toReturn;
 }
 

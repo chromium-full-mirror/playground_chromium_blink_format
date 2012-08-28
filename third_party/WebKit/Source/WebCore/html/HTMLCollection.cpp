@@ -581,7 +581,7 @@ void HTMLCollectionCacheBase::append(NodeCacheMap& map,
                                      const AtomicString& key,
                                      Element* element) {
   OwnPtr<Vector<Element*>>& vector =
-      map.add(key.impl(), nullptr).iterator->value;
+      map.add(key.impl(), nullptr).iterator->second;
   if (!vector)
     vector = adoptPtr(new Vector<Element*>);
   vector->append(element);

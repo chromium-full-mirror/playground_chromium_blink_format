@@ -117,7 +117,7 @@ void WebNotificationCenter::postNotificationInternal(
 
   // Intentionally make a copy of the list to avoid the possibility of errors
   // from a mutation of the list in the onNotify callback.
-  ObjectObserverList list = it->value;
+  ObjectObserverList list = it->second;
 
   ObserverListIterator end = list.end();
   for (ObserverListIterator it2 = list.begin(); it2 != end; ++it2) {
@@ -144,7 +144,7 @@ HRESULT STDMETHODCALLTYPE WebNotificationCenter::addObserver(
   String name(notificationName, SysStringLen(notificationName));
   MappedObservers::iterator it = d->m_mappedObservers.find(name);
   if (it != d->m_mappedObservers.end())
-    it->value.append(ObjectObserverPair(anObject, observer));
+    it->second.append(ObjectObserverPair(anObject, observer));
   else {
     ObjectObserverList list;
     list.append(ObjectObserverPair(anObject, observer));
@@ -192,7 +192,7 @@ HRESULT STDMETHODCALLTYPE WebNotificationCenter::removeObserver(
   if (it == d->m_mappedObservers.end())
     return E_FAIL;
 
-  ObjectObserverList& observerList = it->value;
+  ObjectObserverList& observerList = it->second;
   ObserverListIterator end = observerList.end();
 
   int i = 0;

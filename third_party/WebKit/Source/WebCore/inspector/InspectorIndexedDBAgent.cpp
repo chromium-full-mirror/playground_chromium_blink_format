@@ -353,7 +353,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
     for (IDBDatabaseMetadata::ObjectStoreMap::const_iterator it =
              databaseMetadata.objectStores.begin();
          it != databaseMetadata.objectStores.end(); ++it) {
-      const IDBObjectStoreMetadata& objectStoreMetadata = it->value;
+      const IDBObjectStoreMetadata& objectStoreMetadata = it->second;
 
       RefPtr<TypeBuilder::Array<TypeBuilder::IndexedDB::ObjectStoreIndex>>
           indexes = TypeBuilder::Array<
@@ -362,7 +362,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
       for (IDBObjectStoreMetadata::IndexMap::const_iterator it =
                objectStoreMetadata.indexes.begin();
            it != objectStoreMetadata.indexes.end(); ++it) {
-        const IDBIndexMetadata& indexMetadata = it->value;
+        const IDBIndexMetadata& indexMetadata = it->second;
 
         RefPtr<ObjectStoreIndex> objectStoreIndex =
             ObjectStoreIndex::create()

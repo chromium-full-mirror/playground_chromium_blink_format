@@ -226,7 +226,7 @@ HashMap<RefPtr<T>, U, V, W, X>::set(const KeyType& key,
   if (!result.isNewEntry) {
     // The inlineAdd call above found an existing hash table entry; we need to
     // set the mapped value.
-    MappedTraits::store(mapped, result.iterator->value);
+    MappedTraits::store(mapped, result.iterator->second);
   }
   return result;
 }
@@ -238,7 +238,7 @@ HashMap<RefPtr<T>, U, V, W, X>::set(RawKeyType key, MappedPassInType mapped) {
   if (!result.isNewEntry) {
     // The inlineAdd call above found an existing hash table entry; we need to
     // set the mapped value.
-    MappedTraits::store(mapped, result.iterator->value);
+    MappedTraits::store(mapped, result.iterator->second);
   }
   return result;
 }
@@ -262,7 +262,7 @@ HashMap<RefPtr<T>, U, V, W, MappedTraits>::get(const KeyType& key) const {
   ValueType* entry = const_cast<HashTableType&>(m_impl).lookup(key);
   if (!entry)
     return MappedTraits::peek(MappedTraits::emptyValue());
-  return MappedTraits::peek(entry->value);
+  return MappedTraits::peek(entry->second);
 }
 
 template <typename T, typename U, typename V, typename W, typename MappedTraits>
@@ -273,7 +273,7 @@ typename HashMap<RefPtr<T>, U, V, W, MappedTraits>::
       const_cast<HashTableType&>(m_impl).template lookup<Translator>(key);
   if (!entry)
     return MappedTraits::peek(MappedTraits::emptyValue());
-  return MappedTraits::peek(entry->value);
+  return MappedTraits::peek(entry->second);
 }
 
 template <typename T, typename U, typename V, typename W, typename MappedTraits>
@@ -311,7 +311,7 @@ HashMap<RefPtr<T>, U, V, W, MappedTraits>::take(const KeyType& key) {
   iterator it = find(key);
   if (it == end())
     return MappedTraits::passOut(MappedTraits::emptyValue());
-  MappedPassOutType result = MappedTraits::passOut(it->value);
+  MappedPassOutType result = MappedTraits::passOut(it->second);
   remove(it);
   return result;
 }
@@ -322,7 +322,7 @@ HashMap<RefPtr<T>, U, V, W, MappedTraits>::take(RawKeyType key) {
   iterator it = find(key);
   if (it == end())
     return MappedTraits::passOut(MappedTraits::emptyValue());
-  MappedPassOutType result = MappedTraits::passOut(it->value);
+  MappedPassOutType result = MappedTraits::passOut(it->second);
   remove(it);
   return result;
 }

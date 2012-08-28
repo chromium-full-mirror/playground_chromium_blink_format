@@ -165,8 +165,8 @@ inline void weakRemove(Map& map, const Key& key, Value value) {
   typename Map::iterator it = map.find(key);
   ASSERT_UNUSED(value, value);
   ASSERT(it != map.end());
-  ASSERT(it->value.was(value));
-  ASSERT(!it->value);
+  ASSERT(it->second.was(value));
+  ASSERT(!it->second);
   map.remove(it);
 }
 

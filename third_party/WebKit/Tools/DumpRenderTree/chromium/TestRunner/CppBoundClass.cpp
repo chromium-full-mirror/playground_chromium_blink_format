@@ -197,11 +197,11 @@ bool CppNPObject::setProperty(NPObject* npObj,
 
 CppBoundClass::~CppBoundClass() {
   for (MethodList::iterator i = m_methods.begin(); i != m_methods.end(); ++i)
-    delete i->value;
+    delete i->second;
 
   for (PropertyList::iterator i = m_properties.begin(); i != m_properties.end();
        ++i)
-    delete i->value;
+    delete i->second;
 
   // Unregister ourselves if we were bound to a frame.
   if (m_boundToFrame)
@@ -230,7 +230,7 @@ bool CppBoundClass::invoke(NPIdentifier ident,
     }
     callback = m_fallbackCallback.get();
   } else
-    callback = (*method).value;
+    callback = (*method).second;
 
   // Build a CppArgumentList argument vector from the NPVariants coming in.
   CppArgumentList cppArguments(argumentCount);
@@ -252,7 +252,7 @@ bool CppBoundClass::getProperty(NPIdentifier ident, NPVariant* result) const {
   }
 
   CppVariant cppValue;
-  if (!callback->value->getValue(&cppValue))
+  if (!callback->second->getValue(&cppValue))
     return false;
   cppValue.copyToNPVariant(result);
   return true;
@@ -265,14 +265,14 @@ bool CppBoundClass::setProperty(NPIdentifier ident, const NPVariant* value) {
 
   CppVariant cppValue;
   cppValue.set(*value);
-  return (*callback).value->setValue(cppValue);
+  return (*callback).second->setValue(cppValue);
 }
 
 void CppBoundClass::bindCallback(const string& name, Callback* callback) {
   NPIdentifier ident = WebBindings::getStringIdentifier(name.c_str());
   MethodList::iterator oldCallback = m_methods.find(ident);
   if (oldCallback != m_methods.end()) {
-    delete oldCallback->value;
+    delete oldCallback->second;
     if (!callback) {
       m_methods.remove(oldCallback);
       return;
@@ -300,7 +300,7 @@ void CppBoundClass::bindProperty(const string& name,
   NPIdentifier ident = WebBindings::getStringIdentifier(name.c_str());
   PropertyList::iterator oldCallback = m_properties.find(ident);
   if (oldCallback != m_properties.end()) {
-    delete oldCallback->value;
+    delete oldCallback->second;
     if (!callback) {
       m_properties.remove(oldCallback);
       return;

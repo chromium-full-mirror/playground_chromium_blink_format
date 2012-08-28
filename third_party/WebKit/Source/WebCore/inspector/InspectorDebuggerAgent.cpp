@@ -267,10 +267,10 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
   ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition);
   for (ScriptsMap::iterator it = m_scripts.begin(); it != m_scripts.end();
        ++it) {
-    if (!matches(it->value.url, url, isRegex))
+    if (!matches(it->second.url, url, isRegex))
       continue;
     RefPtr<TypeBuilder::Debugger::Location> location =
-        resolveBreakpoint(breakpointId, it->key, breakpoint);
+        resolveBreakpoint(breakpointId, it->first, breakpoint);
     if (location)
       locations->addItem(location);
   }
@@ -338,9 +338,9 @@ void InspectorDebuggerAgent::removeBreakpoint(ErrorString*,
   if (debugServerBreakpointIdsIterator ==
       m_breakpointIdToDebugServerBreakpointIds.end())
     return;
-  for (size_t i = 0; i < debugServerBreakpointIdsIterator->value.size(); ++i)
+  for (size_t i = 0; i < debugServerBreakpointIdsIterator->second.size(); ++i)
     scriptDebugServer().removeBreakpoint(
-        debugServerBreakpointIdsIterator->value[i]);
+        debugServerBreakpointIdsIterator->second[i]);
   m_breakpointIdToDebugServerBreakpointIds.remove(
       debugServerBreakpointIdsIterator);
 }
@@ -374,7 +374,7 @@ InspectorDebuggerAgent::resolveBreakpoint(const String& breakpointId,
   ScriptsMap::iterator scriptIterator = m_scripts.find(scriptId);
   if (scriptIterator == m_scripts.end())
     return 0;
-  Script& script = scriptIterator->value;
+  Script& script = scriptIterator->second;
   if (breakpoint.lineNumber < script.startLine ||
       script.endLine < breakpoint.lineNumber)
     return 0;
@@ -394,7 +394,7 @@ InspectorDebuggerAgent::resolveBreakpoint(const String& breakpointId,
     debugServerBreakpointIdsIterator = m_breakpointIdToDebugServerBreakpointIds
                                            .set(breakpointId, Vector<String>())
                                            .iterator;
-  debugServerBreakpointIdsIterator->value.append(debugServerBreakpointId);
+  debugServerBreakpointIdsIterator->second.append(debugServerBreakpointId);
 
   RefPtr<TypeBuilder::Debugger::Location> location =
       TypeBuilder::Debugger::Location::create()
@@ -427,7 +427,7 @@ void InspectorDebuggerAgent::searchInContent(
 
   ScriptsMap::iterator it = m_scripts.find(scriptId);
   if (it != m_scripts.end())
-    results = ContentSearchUtils::searchInTextByLines(it->value.source, query,
+    results = ContentSearchUtils::searchInTextByLines(it->second.source, query,
                                                       caseSensitive, isRegex);
   else
     *error = "No script for id: " + scriptId;
@@ -474,7 +474,7 @@ void InspectorDebuggerAgent::getScriptSource(ErrorString* error,
                                              String* scriptSource) {
   ScriptsMap::iterator it = m_scripts.find(scriptId);
   if (it != m_scripts.end())
-    *scriptSource = it->value.source;
+    *scriptSource = it->second.source;
   else
     *error = "No script for id: " + scriptId;
 }
@@ -749,7 +749,7 @@ void InspectorDebuggerAgent::didParseSource(const String& scriptId,
       m_state->getObject(DebuggerAgentState::javaScriptBreakpoints);
   for (InspectorObject::iterator it = breakpointsCookie->begin();
        it != breakpointsCookie->end(); ++it) {
-    RefPtr<InspectorObject> breakpointObject = it->value->asObject();
+    RefPtr<InspectorObject> breakpointObject = it->second->asObject();
     bool isRegex;
     breakpointObject->getBoolean("isRegex", &isRegex);
     String url;
@@ -761,9 +761,9 @@ void InspectorDebuggerAgent::didParseSource(const String& scriptId,
     breakpointObject->getNumber("columnNumber", &breakpoint.columnNumber);
     breakpointObject->getString("condition", &breakpoint.condition);
     RefPtr<TypeBuilder::Debugger::Location> location =
-        resolveBreakpoint(it->key, scriptId, breakpoint);
+        resolveBreakpoint(it->first, scriptId, breakpoint);
     if (location)
-      m_frontend->breakpointResolved(it->key, location);
+      m_frontend->breakpointResolved(it->first, location);
   }
 }
 

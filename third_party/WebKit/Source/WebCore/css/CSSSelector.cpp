@@ -476,7 +476,7 @@ CSSSelector::PseudoType CSSSelector::parsePseudoType(const AtomicString& name) {
       nameToPseudoTypeMap();
   HashMap<AtomicStringImpl*, CSSSelector::PseudoType>::iterator slot =
       nameToPseudoType->find(name.impl());
-  return slot == nameToPseudoType->end() ? PseudoUnknown : slot->value;
+  return slot == nameToPseudoType->end() ? PseudoUnknown : slot->second;
 }
 
 bool CSSSelector::isUnknownPseudoType(const AtomicString& name) {

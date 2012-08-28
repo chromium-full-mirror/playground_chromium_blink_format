@@ -176,9 +176,9 @@ static String buildHTTPHeaders(const ResourceResponse& response,
   HTTPHeaderMap::const_iterator end = response.httpHeaderFields().end();
   for (HTTPHeaderMap::const_iterator it = response.httpHeaderFields().begin();
        it != end; ++it) {
-    stringBuilder.append(it->key.characters(), it->key.length());
+    stringBuilder.append(it->first.characters(), it->first.length());
     stringBuilder.append(separator.characters(), separator.length());
-    stringBuilder.append(it->value.characters(), it->value.length());
+    stringBuilder.append(it->second.characters(), it->second.length());
     stringBuilder.append('\n');
   }
 
@@ -309,7 +309,7 @@ PluginView::~PluginView() {
   for (FrameLoadMap::iterator it = m_pendingFrameLoads.begin(),
                               end = m_pendingFrameLoads.end();
        it != end; ++it)
-    it->key->setLoadListener(0);
+    it->first->setLoadListener(0);
 
   if (m_plugin) {
     m_isBeingDestroyed = true;

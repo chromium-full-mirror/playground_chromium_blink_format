@@ -66,7 +66,7 @@ class WeakGCMap : private WeakHandleOwner {
   void clear() {
     typename MapType::iterator end = m_map.end();
     for (typename MapType::iterator ptr = m_map.begin(); ptr != end; ++ptr)
-      WeakSet::deallocate(ptr->value);
+      WeakSet::deallocate(ptr->second);
     m_map.clear();
   }
 
@@ -83,8 +83,8 @@ class WeakGCMap : private WeakHandleOwner {
                   globalData.apiLock().currentThreadIsHoldingLock());
     typename MapType::AddResult result = m_map.add(key, 0);
     if (!result.isNewEntry)
-      WeakSet::deallocate(result.iterator->value);
-    result.iterator->value = WeakSet::allocate(
+      WeakSet::deallocate(result.iterator->second);
+    result.iterator->second = WeakSet::allocate(
         value, this, FinalizerCallback::finalizerContextFor(key));
   }
 

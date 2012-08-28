@@ -78,7 +78,7 @@ void LayerTreeCoordinatorProxy::updateTileForLayer(
       surface = ShareableSurface::create(updateInfo.surfaceHandle);
       m_surfaces.add(token, surface);
     } else
-      surface = it->value;
+      surface = it->second;
   } else
     surface = ShareableSurface::create(updateInfo.surfaceHandle);
 #else

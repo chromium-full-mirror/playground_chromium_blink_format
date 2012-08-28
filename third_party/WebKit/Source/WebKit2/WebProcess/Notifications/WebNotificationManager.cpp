@@ -98,8 +98,8 @@ NotificationClient::Permission WebNotificationManager::policyForOrigin(
   HashMap<String, bool>::const_iterator it =
       m_permissionsMap.find(origin->toRawString());
   if (it != m_permissionsMap.end())
-    return it->value ? NotificationClient::PermissionAllowed
-                     : NotificationClient::PermissionDenied;
+    return it->second ? NotificationClient::PermissionAllowed
+                      : NotificationClient::PermissionDenied;
 #endif
 
   return NotificationClient::PermissionNotAllowed;
@@ -124,7 +124,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
       m_notificationContextMap
           .add(notification->scriptExecutionContext(), Vector<uint64_t>())
           .iterator;
-  it->value.append(notificationID);
+  it->second.append(notificationID);
 
 #if ENABLE(NOTIFICATIONS)
   m_process->connection()->send(
@@ -172,7 +172,7 @@ void WebNotificationManager::clearNotifications(
   if (it == m_notificationContextMap.end())
     return;
 
-  Vector<uint64_t>& notificationIDs = it->value;
+  Vector<uint64_t>& notificationIDs = it->second;
   m_process->connection()->send(
       Messages::WebNotificationManagerProxy::ClearNotifications(
           notificationIDs),
@@ -263,10 +263,10 @@ void WebNotificationManager::removeNotificationFromContextMap(
   NotificationContextMap::iterator it =
       m_notificationContextMap.find(notification->scriptExecutionContext());
   ASSERT(it != m_notificationContextMap.end());
-  size_t index = it->value.find(notificationID);
+  size_t index = it->second.find(notificationID);
   ASSERT(index != notFound);
-  it->value.remove(index);
-  if (it->value.isEmpty())
+  it->second.remove(index);
+  if (it->second.isEmpty())
     m_notificationContextMap.remove(it);
 }
 #endif

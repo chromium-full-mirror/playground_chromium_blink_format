@@ -362,7 +362,7 @@ CSSValue* PropertySetCSSStyleDeclaration::cloneAndCacheForCSSOM(
 
   RefPtr<CSSValue>& clonedValue =
       m_cssomCSSValueClones->add(internalValue, RefPtr<CSSValue>())
-          .iterator->value;
+          .iterator->second;
   if (!clonedValue)
     clonedValue = internalValue->cloneForCSSOM();
   return clonedValue.get();

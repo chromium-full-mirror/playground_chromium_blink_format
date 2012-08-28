@@ -467,7 +467,7 @@ IntRect RenderView::selectionBounds(bool clipToVisibleContent) const {
       RenderBlock* cb = os->containingBlock();
       while (cb && !cb->isRenderView()) {
         OwnPtr<RenderSelectionInfo>& blockInfo =
-            selectedObjects.add(cb, nullptr).iterator->value;
+            selectedObjects.add(cb, nullptr).iterator->second;
         if (blockInfo)
           break;
         blockInfo = adoptPtr(new RenderSelectionInfo(cb, clipToVisibleContent));
@@ -482,7 +482,7 @@ IntRect RenderView::selectionBounds(bool clipToVisibleContent) const {
   LayoutRect selRect;
   SelectionMap::iterator end = selectedObjects.end();
   for (SelectionMap::iterator i = selectedObjects.begin(); i != end; ++i) {
-    RenderSelectionInfo* info = i->value.get();
+    RenderSelectionInfo* info = i->second.get();
     // RenderSelectionInfo::rect() is in the coordinates of the
     // repaintContainer, so map to page coordinates.
     LayoutRect currRect = info->rect();
@@ -563,7 +563,7 @@ void RenderView::setSelection(RenderObject* start,
         RenderBlock* cb = os->containingBlock();
         while (cb && !cb->isRenderView()) {
           OwnPtr<RenderBlockSelectionInfo>& blockInfo =
-              oldSelectedBlocks.add(cb, nullptr).iterator->value;
+              oldSelectedBlocks.add(cb, nullptr).iterator->second;
           if (blockInfo)
             break;
           blockInfo = adoptPtr(new RenderBlockSelectionInfo(cb));
@@ -579,7 +579,7 @@ void RenderView::setSelection(RenderObject* start,
   SelectedObjectMap::iterator oldObjectsEnd = oldSelectedObjects.end();
   for (SelectedObjectMap::iterator i = oldSelectedObjects.begin();
        i != oldObjectsEnd; ++i)
-    i->key->setSelectionStateIfNeeded(SelectionNone);
+    i->first->setSelectionStateIfNeeded(SelectionNone);
 
   // set selection start and end
   m_selectionStart = start;
@@ -621,7 +621,7 @@ void RenderView::setSelection(RenderObject* start,
       RenderBlock* cb = o->containingBlock();
       while (cb && !cb->isRenderView()) {
         OwnPtr<RenderBlockSelectionInfo>& blockInfo =
-            newSelectedBlocks.add(cb, nullptr).iterator->value;
+            newSelectedBlocks.add(cb, nullptr).iterator->second;
         if (blockInfo)
           break;
         blockInfo = adoptPtr(new RenderBlockSelectionInfo(cb));
@@ -640,9 +640,9 @@ void RenderView::setSelection(RenderObject* start,
   // Have any of the old selected objects changed compared to the new selection?
   for (SelectedObjectMap::iterator i = oldSelectedObjects.begin();
        i != oldObjectsEnd; ++i) {
-    RenderObject* obj = i->key;
+    RenderObject* obj = i->first;
     RenderSelectionInfo* newInfo = newSelectedObjects.get(obj);
-    RenderSelectionInfo* oldInfo = i->value.get();
+    RenderSelectionInfo* oldInfo = i->second.get();
     if (!newInfo || oldInfo->rect() != newInfo->rect() ||
         oldInfo->state() != newInfo->state() ||
         (m_selectionStart == obj && oldStartPos != m_selectionStartPos) ||
@@ -660,15 +660,15 @@ void RenderView::setSelection(RenderObject* start,
   SelectedObjectMap::iterator newObjectsEnd = newSelectedObjects.end();
   for (SelectedObjectMap::iterator i = newSelectedObjects.begin();
        i != newObjectsEnd; ++i)
-    i->value->repaint();
+    i->second->repaint();
 
   // Have any of the old blocks changed?
   SelectedBlockMap::iterator oldBlocksEnd = oldSelectedBlocks.end();
   for (SelectedBlockMap::iterator i = oldSelectedBlocks.begin();
        i != oldBlocksEnd; ++i) {
-    RenderBlock* block = i->key;
+    RenderBlock* block = i->first;
     RenderBlockSelectionInfo* newInfo = newSelectedBlocks.get(block);
-    RenderBlockSelectionInfo* oldInfo = i->value.get();
+    RenderBlockSelectionInfo* oldInfo = i->second.get();
     if (!newInfo || oldInfo->rects() != newInfo->rects() ||
         oldInfo->state() != newInfo->state()) {
       oldInfo->repaint();
@@ -684,7 +684,7 @@ void RenderView::setSelection(RenderObject* start,
   SelectedBlockMap::iterator newBlocksEnd = newSelectedBlocks.end();
   for (SelectedBlockMap::iterator i = newSelectedBlocks.begin();
        i != newBlocksEnd; ++i)
-    i->value->repaint();
+    i->second->repaint();
 
   m_frameView->endDeferredRepaints();
 }

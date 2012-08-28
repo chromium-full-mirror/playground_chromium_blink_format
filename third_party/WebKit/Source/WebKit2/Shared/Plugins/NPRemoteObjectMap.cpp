@@ -204,7 +204,7 @@ void NPRemoteObjectMap::pluginDestroyed(Plugin* plugin) {
            it = m_registeredNPObjects.begin(),
            end = m_registeredNPObjects.end();
        it != end; ++it) {
-    NPObjectMessageReceiver* npObjectMessageReceiver = it->value;
+    NPObjectMessageReceiver* npObjectMessageReceiver = it->second;
     if (npObjectMessageReceiver->plugin() == plugin)
       messageReceivers.append(npObjectMessageReceiver);
   }

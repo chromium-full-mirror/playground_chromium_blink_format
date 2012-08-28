@@ -118,7 +118,7 @@ bool RenderNamedFlowThread::dependsOn(
   RenderNamedFlowThreadCountedSet::const_iterator end =
       m_layoutBeforeThreadsSet.end();
   for (; iterator != end; ++iterator) {
-    const RenderNamedFlowThread* beforeFlowThread = (*iterator).key;
+    const RenderNamedFlowThread* beforeFlowThread = (*iterator).first;
     if (beforeFlowThread->dependsOn(otherRenderFlowThread))
       return true;
   }
@@ -259,7 +259,7 @@ void RenderNamedFlowThread::pushDependencies(RenderNamedFlowThreadList& list) {
   for (RenderNamedFlowThreadCountedSet::iterator iter =
            m_layoutBeforeThreadsSet.begin();
        iter != m_layoutBeforeThreadsSet.end(); ++iter) {
-    RenderNamedFlowThread* flowThread = (*iter).key;
+    RenderNamedFlowThread* flowThread = (*iter).first;
     if (list.contains(flowThread))
       continue;
     flowThread->pushDependencies(list);

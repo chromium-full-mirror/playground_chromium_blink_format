@@ -156,7 +156,7 @@ HRESULT WCDataObject::createInstance(WCDataObject** result,
 
   for (DragDataMap::const_iterator it = dataMap.begin(); it != dataMap.end();
        ++it)
-    setClipboardData(*result, it->key, it->value);
+    setClipboardData(*result, it->first, it->second);
   return S_OK;
 }
 
