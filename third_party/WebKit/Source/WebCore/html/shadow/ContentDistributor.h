@@ -38,6 +38,7 @@
 
 namespace WebCore {
 
+class ContainerNode;
 class Element;
 class InsertionPoint;
 class Node;
@@ -70,7 +71,7 @@ class ContentDistributor {
   bool needsInvalidation() const { return m_validity != Invalidated; }
 
   void distributeSelectionsTo(InsertionPoint*, ContentDistribution& pool);
-  void distributeShadowChildrenTo(InsertionPoint*, ShadowRoot*);
+  void distributeNodeChildrenTo(InsertionPoint*, ContainerNode*);
   void invalidateDistributionIn(ContentDistribution*);
 
  private:
