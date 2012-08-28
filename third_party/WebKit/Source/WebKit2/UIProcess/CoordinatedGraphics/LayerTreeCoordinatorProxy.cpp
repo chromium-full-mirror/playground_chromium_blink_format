@@ -70,9 +70,9 @@ void LayerTreeCoordinatorProxy::updateTileForLayer(
     const WebKit::SurfaceUpdateInfo& updateInfo) {
   RefPtr<ShareableSurface> surface;
 #if USE(GRAPHICS_SURFACE)
-  int token = updateInfo.surfaceHandle.graphicsSurfaceToken();
+  uint64_t token = updateInfo.surfaceHandle.graphicsSurfaceToken();
   if (token) {
-    HashMap<uint32_t, RefPtr<ShareableSurface>>::iterator it =
+    HashMap<uint64_t, RefPtr<ShareableSurface>>::iterator it =
         m_surfaces.find(token);
     if (it == m_surfaces.end()) {
       surface = ShareableSurface::create(updateInfo.surfaceHandle);
