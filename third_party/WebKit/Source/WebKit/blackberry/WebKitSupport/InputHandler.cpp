@@ -134,7 +134,9 @@ InputHandler::InputHandler(WebPagePrivate* page)
       m_composingTextStart(0),
       m_composingTextEnd(0),
       m_pendingKeyboardVisibilityChange(NoChange),
-      m_delayKeyboardVisibilityChange(false) {}
+      m_delayKeyboardVisibilityChange(false) {
+  pthread_mutex_init(&m_sequenceMapMutex, 0);
+}
 
 InputHandler::~InputHandler() {}
 
@@ -635,6 +637,7 @@ void InputHandler::requestCheckingOfString(
     return;
   }
 
+  BlackBerry::Platform::MutexLocker lock(&m_sequenceMapMutex);
   int32_t transactionId = m_webPage->m_client->checkSpellingOfStringAsync(
       checkingString, paragraphLength);
   free(checkingString);
@@ -654,6 +657,7 @@ void InputHandler::requestCheckingOfString(
 }
 
 int32_t InputHandler::convertTransactionIdToSequenceId(int32_t transactionId) {
+  BlackBerry::Platform::MutexLocker lock(&m_sequenceMapMutex);
   std::map<int32_t, int32_t>::iterator it = m_sequenceMap.find(transactionId);
 
   if (it == m_sequenceMap.end())
@@ -722,6 +726,7 @@ void InputHandler::spellCheckingRequestProcessed(
 }
 
 void InputHandler::cancelAllSpellCheckingRequests() {
+  BlackBerry::Platform::MutexLocker lock(&m_sequenceMapMutex);
   for (std::map<int32_t, int32_t>::iterator it = m_sequenceMap.begin();
        it != m_sequenceMap.end(); ++it)
     spellCheckingRequestCancelled(it->second, true /* isSequenceId */);
@@ -735,7 +740,7 @@ void InputHandler::spellCheckingRequestCancelled(int32_t id,
 
   int32_t sequenceId = isSequenceId ? id : convertTransactionIdToSequenceId(id);
   SpellChecker* spellChecker = getSpellChecker();
-  if (!spellChecker) {
+  if (!spellChecker || !sequenceId) {
     SpellingLog(LogLevelWarn,
                 "InputHandler::spellCheckingRequestCancelled failed to cancel "
                 "the request with sequenceId %d",
@@ -959,6 +964,11 @@ void InputHandler::spellCheckBlock(
   if (!isActiveTextEdit())
     return;
 
+  RefPtr<Range> rangeForSpellChecking = visibleSelection.toNormalizedRange();
+  if (!rangeForSpellChecking || !rangeForSpellChecking->text() ||
+      !rangeForSpellChecking->text().length())
+    return;
+
   SpellChecker* spellChecker = getSpellChecker();
   if (!spellChecker) {
     SpellingLog(LogLevelInfo,
@@ -966,8 +976,6 @@ void InputHandler::spellCheckBlock(
                 "current focused element.");
     return;
   }
-
-  RefPtr<Range> rangeForSpellChecking = visibleSelection.toNormalizedRange();
 
   // If we have a batch request, try to send off the entire block.
   if (textCheckingProcessType == TextCheckingProcessBatch) {
@@ -984,17 +992,21 @@ void InputHandler::spellCheckBlock(
   // ending markers to fire incrementally.
   VisiblePosition startPos = visibleSelection.visibleStart();
   VisiblePosition startOfCurrentLine = startOfLine(startPos);
-  VisiblePosition endOfCurrentLine = endOfLine(startPos);
+  VisiblePosition endOfCurrentLine = endOfLine(startOfCurrentLine);
 
-  while (startOfCurrentLine != endOfCurrentLine) {
+  while (!isEndOfBlock(startOfCurrentLine)) {
     // Create a selection with the start and end points of the line, and convert
     // to Range to create a SpellCheckRequest.
     rangeForSpellChecking =
         VisibleSelection(startOfCurrentLine, endOfCurrentLine)
             .toNormalizedRange();
 
-    if (rangeForSpellChecking->text().length() >=
-        MaxSpellCheckingStringLength) {
+    if (rangeForSpellChecking->text().length() < MaxSpellCheckingStringLength) {
+      startOfCurrentLine = nextLinePosition(
+          startOfCurrentLine,
+          startOfCurrentLine.lineDirectionPointForBlockDirectionNavigation());
+      endOfCurrentLine = endOfLine(startOfCurrentLine);
+    } else {
       // Iterate through words from the start of the line to the end.
       rangeForSpellChecking = getRangeForSpellCheckWithFineGranularity(
           startOfCurrentLine, endOfCurrentLine);
@@ -1006,16 +1018,6 @@ void InputHandler::spellCheckBlock(
       }
       startOfCurrentLine =
           VisiblePosition(rangeForSpellChecking->endPosition());
-    } else {
-      startOfCurrentLine = nextLinePosition(
-          startOfCurrentLine,
-          startOfCurrentLine.lineDirectionPointForBlockDirectionNavigation());
-      endOfCurrentLine = endOfLine(startOfCurrentLine);
-      // If we are at the last line, nextLinePosition will return the position
-      // at the end of the line. If we're not at the end, wrap with a call to
-      // startOfLine to be safe.
-      if (startOfCurrentLine != endOfCurrentLine)
-        startOfCurrentLine = startOfLine(startOfCurrentLine);
     }
 
     SpellingLog(
