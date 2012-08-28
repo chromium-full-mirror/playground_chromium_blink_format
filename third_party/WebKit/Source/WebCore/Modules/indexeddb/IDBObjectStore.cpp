@@ -69,7 +69,7 @@ PassRefPtr<DOMStringList> IDBObjectStore::indexNames() const {
   for (IDBObjectStoreMetadata::IndexMap::const_iterator it =
            m_metadata.indexes.begin();
        it != m_metadata.indexes.end(); ++it)
-    indexNames->append(it->first);
+    indexNames->append(it->key);
   indexNames->sort();
   return indexNames.release();
 }
@@ -231,8 +231,8 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
            m_metadata.indexes.begin();
        it != m_metadata.indexes.end(); ++it) {
     IndexKeys keys;
-    generateIndexKeysForValue(it->second, value, &keys);
-    indexNames.append(it->first);
+    generateIndexKeysForValue(it->value, value, &keys);
+    indexNames.append(it->key);
     indexKeys.append(keys);
   }
   ASSERT(indexKeys.size() == indexNames.size());
@@ -497,7 +497,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
 
   IDBIndexMap::iterator it = m_indexMap.find(name);
   if (it != m_indexMap.end())
-    return it->second;
+    return it->value;
 
   RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->index(name, ec);
   ASSERT(!indexBackend != !ec);  // If we didn't get an index, we should have
@@ -509,8 +509,8 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
       m_metadata.indexes.find(name);
   ASSERT(mdit != m_metadata.indexes.end());
 
-  RefPtr<IDBIndex> index = IDBIndex::create(
-      mdit->second, indexBackend.release(), this, m_transaction.get());
+  RefPtr<IDBIndex> index = IDBIndex::create(mdit->value, indexBackend.release(),
+                                            this, m_transaction.get());
   m_indexMap.set(name, index);
   return index.release();
 }
@@ -533,7 +533,7 @@ void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
   if (!ec) {
     IDBIndexMap::iterator it = m_indexMap.find(name);
     if (it != m_indexMap.end()) {
-      it->second->markDeleted();
+      it->value->markDeleted();
       m_indexMap.remove(name);
     }
 

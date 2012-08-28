@@ -622,7 +622,7 @@ void DocumentLoader::getSubresources(
            allResources.begin();
        it != end; ++it) {
     RefPtr<ArchiveResource> subresource =
-        this->subresource(KURL(ParsedURLString, it->second->url()));
+        this->subresource(KURL(ParsedURLString, it->value->url()));
     if (subresource)
       subresources.append(subresource.release());
   }
@@ -654,8 +654,8 @@ void DocumentLoader::substituteResourceDeliveryTimerFired(
   SubstituteResourceMap::const_iterator end = copy.end();
   for (SubstituteResourceMap::const_iterator it = copy.begin(); it != end;
        ++it) {
-    RefPtr<ResourceLoader> loader = it->first;
-    SubstituteResource* resource = it->second.get();
+    RefPtr<ResourceLoader> loader = it->key;
+    SubstituteResource* resource = it->value.get();
 
     if (resource) {
       SharedBuffer* data = resource->data();

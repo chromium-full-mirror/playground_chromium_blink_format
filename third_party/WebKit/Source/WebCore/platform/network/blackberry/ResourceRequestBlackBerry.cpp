@@ -145,7 +145,7 @@ ResourceRequest::TargetType ResourceRequest::targetTypeFromMimeType(
   if (iter == map.end())
     return ResourceRequest::TargetIsUnspecified;
 
-  return iter->second;
+  return iter->value;
 }
 
 void ResourceRequest::initializePlatformRequest(NetworkRequest& platformRequest,
@@ -219,8 +219,8 @@ void ResourceRequest::initializePlatformRequest(NetworkRequest& platformRequest,
 
     for (HTTPHeaderMap::const_iterator it = httpHeaderFields().begin();
          it != httpHeaderFields().end(); ++it) {
-      String key = it->first;
-      String value = it->second;
+      String key = it->key;
+      String value = it->value;
       if (!key.isEmpty()) {
         if (equalIgnoringCase(key, "Cookie")) {
           // We won't use the old cookies of resourceRequest for new location

@@ -77,7 +77,7 @@ void NotificationPresenterImpl::cancel(Notification* notification) {
   if (it == m_notifications.end())
     return;
 
-  m_platformPresenter->cancel(std::string(it->second.utf8().data()));
+  m_platformPresenter->cancel(std::string(it->value.utf8().data()));
   m_notifications.remove(it);
 }
 
@@ -104,12 +104,12 @@ void NotificationPresenterImpl::onPermission(const std::string& domain,
   String domainString = String::fromUTF8(domain.c_str());
   PermissionRequestMap::iterator it = m_permissionRequests.begin();
   for (; it != m_permissionRequests.end(); ++it) {
-    if (it->first->url().host() != domainString)
+    if (it->key->url().host() != domainString)
       continue;
 
     if (isAllowed) {
       m_allowedDomains.add(domainString);
-      it->second->handleEvent();
+      it->value->handleEvent();
     } else
       m_allowedDomains.remove(domainString);
 
@@ -142,9 +142,9 @@ void NotificationPresenterImpl::notificationClicked(const std::string& id) {
   String idString = String::fromUTF8(id.c_str());
   NotificationMap::iterator it = m_notifications.begin();
   for (; it != m_notifications.end(); ++it) {
-    if (it->second == idString && it->first->scriptExecutionContext()) {
-      RefPtr<Notification> notification = it->first;
-      it->first->dispatchEvent(
+    if (it->value == idString && it->first->scriptExecutionContext()) {
+      RefPtr<Notification> notification = it->key;
+      it->key->dispatchEvent(
           Event::create(eventNames().clickEvent, false, true));
       m_notifications.remove(notification);
       return;

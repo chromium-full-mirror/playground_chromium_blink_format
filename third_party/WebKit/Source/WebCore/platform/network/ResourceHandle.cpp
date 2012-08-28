@@ -86,7 +86,7 @@ PassRefPtr<ResourceHandle> ResourceHandle::create(
       builtinResourceHandleConstructorMap().find(request.url().protocol());
 
   if (protocolMapItem != builtinResourceHandleConstructorMap().end())
-    return protocolMapItem->second(request, client);
+    return protocolMapItem->value(request, client);
 
   RefPtr<ResourceHandle> newHandle(adoptRef(
       new ResourceHandle(request, client, defersLoading, shouldContentSniff)));

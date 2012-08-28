@@ -228,7 +228,7 @@ bool WindowFeatures::boolFeature(const DialogFeaturesMap& features,
   DialogFeaturesMap::const_iterator it = features.find(key);
   if (it == features.end())
     return defaultValue;
-  const String& value = it->second;
+  const String& value = it->value;
   return value.isNull() || value == "1" || value == "yes" || value == "on";
 }
 
@@ -245,7 +245,7 @@ float WindowFeatures::floatFeature(const DialogFeaturesMap& features,
   // return the number 0 and false for ok. But "0q" should yield the minimum
   // rather than the default.
   bool ok;
-  double parsedNumber = it->second.toDouble(&ok);
+  double parsedNumber = it->value.toDouble(&ok);
   if ((parsedNumber == 0 && !ok) || isnan(parsedNumber))
     return defaultValue;
   if (parsedNumber < min || max <= min)

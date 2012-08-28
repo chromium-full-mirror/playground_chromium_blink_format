@@ -172,7 +172,7 @@ bool PluginDatabase::refresh() {
     MIMEToDescriptionsMap::const_iterator map_end =
         (*it)->mimeToDescriptions().end();
     for (; map_it != map_end; ++map_it)
-      m_registeredMIMETypes.add(map_it->first);
+      m_registeredMIMETypes.add(map_it->key);
   }
 
   return true;
@@ -252,9 +252,9 @@ String PluginDatabase::MIMETypeForExtension(const String& extension) const {
     for (MIMEToExtensionsMap::const_iterator mime_it =
              (*it)->mimeToExtensions().begin();
          mime_it != mime_end; ++mime_it) {
-      mimeType = mime_it->first;
+      mimeType = mime_it->key;
       PluginPackage* preferredPlugin = m_preferredPlugins.get(mimeType).get();
-      const Vector<String>& extensions = mime_it->second;
+      const Vector<String>& extensions = mime_it->value;
       bool foundMapping = false;
       for (unsigned i = 0; i < extensions.size(); i++) {
         if (equalIgnoringCase(extensions[i], extension)) {
@@ -344,9 +344,9 @@ void PluginDatabase::remove(PluginPackage* package) {
   MIMEToExtensionsMap::const_iterator end = package->mimeToExtensions().end();
   for (; it != end; ++it) {
     PluginPackageByNameMap::iterator packageInMap =
-        m_preferredPlugins.find(it->first);
+        m_preferredPlugins.find(it->key);
     if (packageInMap != m_preferredPlugins.end() &&
-        packageInMap->second == package)
+        packageInMap->value == package)
       m_preferredPlugins.remove(packageInMap);
   }
 

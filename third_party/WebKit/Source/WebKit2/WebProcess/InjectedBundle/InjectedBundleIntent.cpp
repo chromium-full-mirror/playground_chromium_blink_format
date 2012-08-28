@@ -72,7 +72,7 @@ PassRefPtr<ImmutableDictionary> InjectedBundleIntent::extras() const {
   HashMap<String, String>::const_iterator end = extras.end();
   for (HashMap<String, String>::const_iterator it = extras.begin(); it != end;
        ++it)
-    wkExtras.set(it->first, WebString::create(it->second));
+    wkExtras.set(it->key, WebString::create(it->value));
 
   return ImmutableDictionary::adopt(wkExtras);
 }

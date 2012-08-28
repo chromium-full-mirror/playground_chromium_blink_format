@@ -269,7 +269,7 @@ void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime) {
   ResultElementMap::iterator end = resultsElements.end();
   for (ResultElementMap::iterator it = resultsElements.begin(); it != end;
        ++it) {
-    SVGSMILElement* animation = it->second.get();
+    SVGSMILElement* animation = it->value.get();
     if (contributingElements.contains(animation))
       animationsToApply.append(animation);
   }

@@ -193,10 +193,10 @@ PassRefPtr<Texture> TextureCacheCompositingThread::textureForTiledContents(
     bool isOpaque) {
   HashMap<ContentsKey, TextureMap>::iterator it =
       m_cache.add(key(contents), TextureMap()).iterator;
-  TextureMap& map = (*it).second;
+  TextureMap& map = (*it).value;
 
   TextureMap::iterator jt = map.add(index, RefPtr<Texture>()).iterator;
-  RefPtr<Texture> texture = (*jt).second;
+  RefPtr<Texture> texture = (*jt).value;
   if (!texture) {
     texture = createTexture();
 #if DEBUG_TEXTURE_MEMORY_USAGE
@@ -240,7 +240,7 @@ PassRefPtr<Texture> TextureCacheCompositingThread::textureForColor(
 #endif
     m_colors.set(color, texture);
   } else
-    texture = (*it).second;
+    texture = (*it).value;
 
   // Color textures can't be evicted, so no need for TextureProtector.
 

@@ -31,7 +31,7 @@ void SVGAttributeToPropertyMap::addProperties(SVGAttributeToPropertyMap& map) {
   AttributeToPropertiesMap::iterator end = map.m_map.end();
   for (AttributeToPropertiesMap::iterator it = map.m_map.begin(); it != end;
        ++it) {
-    PropertiesVector* vector = it->second;
+    PropertiesVector* vector = it->value;
     ASSERT(vector);
 
     PropertiesVector::iterator vectorEnd = vector->end();
@@ -86,13 +86,13 @@ void SVGAttributeToPropertyMap::synchronizeProperties(
   ASSERT(contextElement);
   AttributeToPropertiesMap::iterator end = m_map.end();
   for (AttributeToPropertiesMap::iterator it = m_map.begin(); it != end; ++it) {
-    PropertiesVector* vector = it->second;
+    PropertiesVector* vector = it->value;
     ASSERT(vector);
 
     PropertiesVector::iterator vectorEnd = vector->end();
     for (PropertiesVector::iterator vectorIt = vector->begin();
          vectorIt != vectorEnd; ++vectorIt)
-      synchronizeProperty(contextElement, it->first, *vectorIt);
+      synchronizeProperty(contextElement, it->key, *vectorIt);
   }
 }
 

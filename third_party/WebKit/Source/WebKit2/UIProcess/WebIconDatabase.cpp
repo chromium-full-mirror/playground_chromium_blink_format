@@ -277,9 +277,9 @@ void WebIconDatabase::didFinishURLImport() {
     LOG(IconDatabase,
         "WK2 UIProcess performing delayed callback on callback ID %i for page "
         "url %s",
-        (int)i->first, i->second.ascii().data());
+        (int)i->key, i->value.ascii().data());
     IconLoadDecision decision =
-        m_iconDatabaseImpl->synchronousLoadDecisionForIconURL(i->second, 0);
+        m_iconDatabaseImpl->synchronousLoadDecisionForIconURL(i->value, 0);
 
     // Decisions should never be unknown after the inital import is complete
     ASSERT(decision != IconLoadUnknown);
@@ -288,7 +288,7 @@ void WebIconDatabase::didFinishURLImport() {
     // message to.
     m_webContext->sendToAllProcesses(
         Messages::WebIconDatabaseProxy::ReceivedIconLoadDecision(
-            static_cast<int>(decision), i->first));
+            static_cast<int>(decision), i->key));
   }
 
   m_pendingLoadDecisionURLMap.clear();

@@ -3040,7 +3040,7 @@ const Vector<RefPtr<CSSStyleSheet>>* Document::pageGroupUserSheets() const {
   UserStyleSheetMap::const_iterator end = sheetsMap->end();
   for (UserStyleSheetMap::const_iterator it = sheetsMap->begin(); it != end;
        ++it) {
-    const UserStyleSheetVector* sheets = it->second.get();
+    const UserStyleSheetVector* sheets = it->value.get();
     for (unsigned i = 0; i < sheets->size(); ++i) {
       const UserStyleSheet* sheet = sheets->at(i).get();
       if (sheet->injectedFrames() == InjectInTopFrameOnly && ownerElement())
@@ -4926,11 +4926,11 @@ PassRefPtr<HTMLCollection> Document::windowNamedItems(
   NamedCollectionMap::AddResult result =
       m_windowNamedItemCollections.add(name, 0);
   if (!result.isNewEntry)
-    return result.iterator->second;
+    return result.iterator->value;
 
   RefPtr<HTMLNameCollection> collection =
       HTMLNameCollection::create(this, WindowNamedItems, name);
-  result.iterator->second = collection.get();
+  result.iterator->value = collection.get();
   return collection.release();
 }
 
@@ -4939,11 +4939,11 @@ PassRefPtr<HTMLCollection> Document::documentNamedItems(
   NamedCollectionMap::AddResult result =
       m_documentNamedItemCollections.add(name, 0);
   if (!result.isNewEntry)
-    return result.iterator->second;
+    return result.iterator->value;
 
   RefPtr<HTMLNameCollection> collection =
       HTMLNameCollection::create(this, DocumentNamedItems, name);
-  result.iterator->second = collection.get();
+  result.iterator->value = collection.get();
   return collection.release();
 }
 
@@ -5290,7 +5290,7 @@ CanvasRenderingContext* Document::getCSSCanvasContext(const String& type,
 
 HTMLCanvasElement* Document::getCSSCanvasElement(const String& name) {
   RefPtr<HTMLCanvasElement>& element =
-      m_cssCanvasElements.add(name, 0).iterator->second;
+      m_cssCanvasElements.add(name, 0).iterator->value;
   if (!element)
     element = HTMLCanvasElement::create(this);
   return element.get();

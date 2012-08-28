@@ -100,10 +100,10 @@ TEST_F(WebSocketExtensionDispatcherTest, TestParameters) {
   HashMap<String, String>::iterator parameter =
       m_parsedParameters[0].find("max-channels");
   EXPECT_TRUE(parameter != m_parsedParameters[0].end());
-  EXPECT_EQ("4", parameter->second);
+  EXPECT_EQ("4", parameter->value);
   parameter = m_parsedParameters[0].find("flow-control");
   EXPECT_TRUE(parameter != m_parsedParameters[0].end());
-  EXPECT_TRUE(parameter->second.isNull());
+  EXPECT_TRUE(parameter->value.isNull());
 }
 
 TEST_F(WebSocketExtensionDispatcherTest, TestMultiple) {
@@ -132,12 +132,12 @@ TEST_F(WebSocketExtensionDispatcherTest, TestMultiple) {
              expectedParameters.begin();
          iterator != expectedParameters.end(); ++iterator) {
       HashMap<String, String>::const_iterator parsed =
-          parsedParameters.find(iterator->first);
+          parsedParameters.find(iterator->key);
       EXPECT_TRUE(parsed != parsedParameters.end());
-      if (iterator->second.isNull())
-        EXPECT_TRUE(parsed->second.isNull());
+      if (iterator->value.isNull())
+        EXPECT_TRUE(parsed->value.isNull());
       else
-        EXPECT_EQ(iterator->second, parsed->second);
+        EXPECT_EQ(iterator->value, parsed->value);
     }
   }
 }

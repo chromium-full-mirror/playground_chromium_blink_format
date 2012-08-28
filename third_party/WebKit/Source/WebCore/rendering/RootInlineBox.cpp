@@ -908,8 +908,8 @@ void RootInlineBox::ascentAndDescentForBox(
   if (box->isText()) {
     GlyphOverflowAndFallbackFontsMap::iterator it =
         textBoxDataMap.find(toInlineTextBox(box));
-    usedFonts = it == textBoxDataMap.end() ? 0 : &it->second.first;
-    glyphOverflow = it == textBoxDataMap.end() ? 0 : &it->second.second;
+    usedFonts = it == textBoxDataMap.end() ? 0 : &it->value.first;
+    glyphOverflow = it == textBoxDataMap.end() ? 0 : &it->value.second;
   }
 
   bool includeLeading = includeLeadingForBox(box);

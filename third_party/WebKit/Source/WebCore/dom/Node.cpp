@@ -192,7 +192,7 @@ void Node::dumpStatistics() {
         HashMap<String, size_t>::AddResult result =
             perTagCount.add(element->tagName(), 1);
         if (!result.isNewEntry)
-          result.iterator->second++;
+          result.iterator->value++;
 
         if (ElementAttributeData* attributeData = element->attributeData()) {
           attributes += attributeData->length();
@@ -281,7 +281,7 @@ void Node::dumpStatistics() {
   printf("Element tag name distibution:\n");
   for (HashMap<String, size_t>::iterator it = perTagCount.begin();
        it != perTagCount.end(); ++it)
-    printf("  Number of <%s> tags: %zu\n", it->first.utf8().data(), it->second);
+    printf("  Number of <%s> tags: %zu\n", it->key.utf8().data(), it->value);
 
   printf("Attributes:\n");
   printf("  Number of Attributes (non-Node and Node): %zu [%zu]\n", attributes,
@@ -527,7 +527,7 @@ void Node::clearRareData() {
     NodeRareData::NodeRareDataMap& dataMap = NodeRareData::rareDataMap();
     NodeRareData::NodeRareDataMap::iterator it = dataMap.find(this);
     ASSERT(it != dataMap.end());
-    delete it->second;
+    delete it->value;
     dataMap.remove(it);
   }
   clearFlag(HasRareDataFlag);
@@ -2294,12 +2294,12 @@ void NodeListsNodeData::invalidateCaches(const QualifiedName* attrName) {
   for (NodeListAtomicNameCacheMap::const_iterator it =
            m_atomicNameCaches.begin();
        it != atomicNameCacheEnd; ++it)
-    it->second->invalidateCache(attrName);
+    it->value->invalidateCache(attrName);
 
   NodeListNameCacheMap::const_iterator nameCacheEnd = m_nameCaches.end();
   for (NodeListNameCacheMap::const_iterator it = m_nameCaches.begin();
        it != nameCacheEnd; ++it)
-    it->second->invalidateCache(attrName);
+    it->value->invalidateCache(attrName);
 
   if (attrName)
     return;
@@ -2307,7 +2307,7 @@ void NodeListsNodeData::invalidateCaches(const QualifiedName* attrName) {
   TagNodeListCacheNS::iterator tagCacheEnd = m_tagNodeListCacheNS.end();
   for (TagNodeListCacheNS::iterator it = m_tagNodeListCacheNS.begin();
        it != tagCacheEnd; ++it)
-    it->second->invalidateCache();
+    it->value->invalidateCache();
 }
 
 void Node::getSubresourceURLs(ListHashSet<KURL>& urls) const {
@@ -2481,7 +2481,7 @@ void Node::collectMatchingObserversForMutation(
         HashMap<MutationObserver*, MutationRecordDeliveryOptions>::AddResult
             result = observers.add(registration->observer(), deliveryOptions);
         if (!result.isNewEntry)
-          result.iterator->second |= deliveryOptions;
+          result.iterator->value |= deliveryOptions;
       }
     }
   }
@@ -2498,7 +2498,7 @@ void Node::collectMatchingObserversForMutation(
         HashMap<MutationObserver*, MutationRecordDeliveryOptions>::AddResult
             result = observers.add(registration->observer(), deliveryOptions);
         if (!result.isNewEntry)
-          result.iterator->second |= deliveryOptions;
+          result.iterator->value |= deliveryOptions;
       }
     }
   }

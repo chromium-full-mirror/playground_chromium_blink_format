@@ -698,7 +698,7 @@ void RenderFlowThread::setRegionRangeForBox(
   }
 
   // If nothing changed, just bail.
-  RenderRegionRange& range = it->second;
+  RenderRegionRange& range = it->value;
   if (range.startRegion() == startRegion && range.endRegion() == endRegion)
     return;
 
@@ -732,7 +732,7 @@ void RenderFlowThread::getRegionRangeForBox(const RenderBox* box,
   if (it == m_regionRangeMap.end())
     return;
 
-  const RenderRegionRange& range = it->second;
+  const RenderRegionRange& range = it->value;
   startRegion = range.startRegion();
   endRegion = range.endRegion();
   ASSERT(m_regionList.contains(startRegion) &&

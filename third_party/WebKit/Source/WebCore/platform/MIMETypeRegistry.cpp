@@ -690,7 +690,7 @@ String MIMETypeRegistry::getNormalizedMIMEType(const String& mimeType) {
       mimeTypeAssociationMap().find(mimeType);
 
   if (it != mimeTypeAssociationMap().end())
-    return it->second;
+    return it->value;
 #endif
   return mimeType;
 }

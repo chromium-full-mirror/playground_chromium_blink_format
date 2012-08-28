@@ -637,8 +637,8 @@ void CachedResource::switchClientsToRevalidatedResource() {
   HashCountedSet<CachedResourceClient*>::iterator end2 = m_clients.end();
   for (HashCountedSet<CachedResourceClient*>::iterator it = m_clients.begin();
        it != end2; ++it) {
-    CachedResourceClient* client = it->first;
-    unsigned count = it->second;
+    CachedResourceClient* client = it->key;
+    unsigned count = it->value;
     while (count) {
       clientsToMove.append(client);
       --count;
@@ -675,9 +675,9 @@ void CachedResource::updateResponseAfterRevalidation(
   for (HTTPHeaderMap::const_iterator it = newHeaders.begin(); it != end; ++it) {
     // Don't allow 304 response to update content headers, these can't change
     // but some servers send wrong values.
-    if (it->first.startsWith(contentHeaderPrefix, false))
+    if (it->key.startsWith(contentHeaderPrefix, false))
       continue;
-    m_response.setHTTPHeaderField(it->first, it->second);
+    m_response.setHTTPHeaderField(it->key, it->value);
   }
 }
 

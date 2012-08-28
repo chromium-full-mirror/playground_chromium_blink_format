@@ -505,8 +505,8 @@ static WorldMap& worldMap() {
 unsigned TestRunner::worldIDForWorld(WKBundleScriptWorldRef world) {
   WorldMap::const_iterator end = worldMap().end();
   for (WorldMap::const_iterator it = worldMap().begin(); it != end; ++it) {
-    if (it->second == world)
-      return it->first;
+    if (it->value == world)
+      return it->key;
   }
 
   return 0;
@@ -523,7 +523,7 @@ void TestRunner::evaluateScriptInIsolatedWorld(JSContextRef context,
     world.adopt(WKBundleScriptWorldCreateWorld());
   else {
     WKRetainPtr<WKBundleScriptWorldRef>& worldSlot =
-        worldMap().add(worldID, 0).iterator->second;
+        worldMap().add(worldID, 0).iterator->value;
     if (!worldSlot)
       worldSlot.adopt(WKBundleScriptWorldCreateWorld());
     world = worldSlot;

@@ -84,7 +84,7 @@ static AudioBus* getConcatenatedImpulseResponsesForSubject(
     bus = concatenatedImpulseResponses.leakPtr();
     audioBusMap.set(subjectName, bus);
   } else
-    bus = iterator->second;
+    bus = iterator->value;
 
   size_t responseLength = bus->length();
   size_t expectedLength =

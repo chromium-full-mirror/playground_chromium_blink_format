@@ -76,11 +76,11 @@ InjectedScriptHost* InjectedScriptManager::injectedScriptHost() {
 InjectedScript InjectedScriptManager::injectedScriptForId(int id) {
   IdToInjectedScriptMap::iterator it = m_idToInjectedScript.find(id);
   if (it != m_idToInjectedScript.end())
-    return it->second;
+    return it->value;
   for (ScriptStateToId::iterator it = m_scriptStateToId.begin();
        it != m_scriptStateToId.end(); ++it) {
-    if (it->second == id)
-      return injectedScriptFor(it->first);
+    if (it->value == id)
+      return injectedScriptFor(it->key);
   }
   return InjectedScript();
 }
@@ -88,7 +88,7 @@ InjectedScript InjectedScriptManager::injectedScriptForId(int id) {
 int InjectedScriptManager::injectedScriptIdFor(ScriptState* scriptState) {
   ScriptStateToId::iterator it = m_scriptStateToId.find(scriptState);
   if (it != m_scriptStateToId.end())
-    return it->second;
+    return it->value;
   int id = m_nextInjectedScriptId++;
   m_scriptStateToId.set(scriptState, id);
   return id;
@@ -120,11 +120,11 @@ void InjectedScriptManager::discardInjectedScriptsFor(DOMWindow* window) {
   IdToInjectedScriptMap::iterator end = m_idToInjectedScript.end();
   for (IdToInjectedScriptMap::iterator it = m_idToInjectedScript.begin();
        it != end; ++it) {
-    ScriptState* scriptState = it->second.scriptState();
+    ScriptState* scriptState = it->value.scriptState();
     if (window != domWindowFromScriptState(scriptState))
       continue;
     m_scriptStateToId.remove(scriptState);
-    idsToRemove.append(it->first);
+    idsToRemove.append(it->key);
   }
 
   for (size_t i = 0; i < idsToRemove.size(); i++)
@@ -134,7 +134,7 @@ void InjectedScriptManager::discardInjectedScriptsFor(DOMWindow* window) {
   Vector<ScriptState*> scriptStatesToRemove;
   for (ScriptStateToId::iterator it = m_scriptStateToId.begin();
        it != m_scriptStateToId.end(); ++it) {
-    ScriptState* scriptState = it->first;
+    ScriptState* scriptState = it->key;
     if (window == domWindowFromScriptState(scriptState))
       scriptStatesToRemove.append(scriptState);
   }
@@ -149,7 +149,7 @@ bool InjectedScriptManager::canAccessInspectedWorkerContext(ScriptState*) {
 void InjectedScriptManager::releaseObjectGroup(const String& objectGroup) {
   for (IdToInjectedScriptMap::iterator it = m_idToInjectedScript.begin();
        it != m_idToInjectedScript.end(); ++it)
-    it->second.releaseObjectGroup(objectGroup);
+    it->value.releaseObjectGroup(objectGroup);
 }
 
 String InjectedScriptManager::injectedScriptSource() {
@@ -168,9 +168,9 @@ InjectedScript InjectedScriptManager::injectedScriptFor(
     ScriptState* inspectedScriptState) {
   ScriptStateToId::iterator it = m_scriptStateToId.find(inspectedScriptState);
   if (it != m_scriptStateToId.end()) {
-    IdToInjectedScriptMap::iterator it1 = m_idToInjectedScript.find(it->second);
+    IdToInjectedScriptMap::iterator it1 = m_idToInjectedScript.find(it->value);
     if (it1 != m_idToInjectedScript.end())
-      return it1->second;
+      return it1->value;
   }
 
   if (!m_inspectedStateAccessCheck(inspectedScriptState))

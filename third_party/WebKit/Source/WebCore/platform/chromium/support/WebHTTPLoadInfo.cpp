@@ -98,7 +98,7 @@ static void addHeader(HTTPHeaderMap* map,
   // It is important that values are separated by '\n', not comma, otherwise
   // Set-Cookie header is not parseable.
   if (!result.isNewEntry)
-    result.iterator->second += "\n" + String(value);
+    result.iterator->value += "\n" + String(value);
 }
 
 void WebHTTPLoadInfo::addRequestHeader(const WebString& name,
