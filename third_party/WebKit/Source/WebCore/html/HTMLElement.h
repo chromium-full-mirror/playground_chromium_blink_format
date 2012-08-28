@@ -71,6 +71,7 @@ class HTMLElement : public StyledElement {
                           const String& text,
                           ExceptionCode&);
 
+  virtual bool hasCustomFocusLogic() const;
   virtual bool supportsFocus() const;
 
   String contentEditable() const;
