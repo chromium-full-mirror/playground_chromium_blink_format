@@ -102,7 +102,7 @@ TEST(AnimationTranslationUtilTest, createTransformAnimationWithBigRotation) {
   RefPtr<Animation> animation = Animation::create();
   animation->setDuration(duration);
 
-  EXPECT_FALSE(animationCanBeTranslated(values, animation.get()));
+  EXPECT_TRUE(animationCanBeTranslated(values, animation.get()));
 }
 
 TEST(AnimationTranslationUtilTest,
@@ -121,7 +121,7 @@ TEST(AnimationTranslationUtilTest,
   RefPtr<Animation> animation = Animation::create();
   animation->setDuration(duration);
 
-  EXPECT_FALSE(animationCanBeTranslated(values, animation.get()));
+  EXPECT_TRUE(animationCanBeTranslated(values, animation.get()));
 }
 
 TEST(AnimationTranslationUtilTest,
