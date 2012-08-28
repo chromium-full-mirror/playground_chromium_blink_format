@@ -77,7 +77,7 @@ void JSActivation::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   if (!registerArray)
     return;
 
-  visitor.copyAndAppend(reinterpret_cast<void**>(&registerArray),
+  visitor.copyAndAppend(bitwise_cast<void**>(&registerArray),
                         thisObject->registerArraySizeInBytes(),
                         reinterpret_cast<JSValue*>(registerArray),
                         thisObject->registerArraySize());
