@@ -2669,9 +2669,8 @@ bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent) {
   // redundant hit tests.
   IntPoint adjustedPoint = gestureEvent.position();
 #if ENABLE(TOUCH_ADJUSTMENT)
-  if (!gestureEvent.area().isEmpty() &&
-      !adjustGesturePosition(gestureEvent, adjustedPoint))
-    return false;
+  if (!gestureEvent.area().isEmpty())
+    adjustGesturePosition(gestureEvent, adjustedPoint);
 #endif
 
   PlatformMouseEvent fakeMouseMove(
