@@ -165,7 +165,7 @@ class DOMTreeStatistics {
     for (HashMap<String, int>::iterator it = m_nodeNameToCount.begin();
          it != m_nodeNameToCount.end(); ++it) {
       RefPtr<NodeCount> nodeCount =
-          NodeCount::create().setNodeName(it->first).setCount(it->second);
+          NodeCount::create().setNodeName(it->key).setCount(it->value);
       childrenStats->addItem(nodeCount);
     }
     return childrenStats.release();
@@ -179,7 +179,7 @@ class DOMTreeStatistics {
     for (HashMap<AtomicString, int>::iterator it = m_eventTypeToCount.begin();
          it != m_eventTypeToCount.end(); ++it) {
       RefPtr<ListenerCount> listenerCount =
-          ListenerCount::create().setType(it->first).setCount(it->second);
+          ListenerCount::create().setType(it->key).setCount(it->value);
       listenerStats->addItem(listenerCount);
     }
     return listenerStats.release();

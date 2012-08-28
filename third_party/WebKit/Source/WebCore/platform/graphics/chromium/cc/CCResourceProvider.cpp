@@ -83,7 +83,7 @@ bool CCResourceProvider::inUseByConsumer(ResourceId id) {
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  return !!it->second.lockForReadCount || it->second.exported;
+  return !!it->value.lockForReadCount || it->value.exported;
 }
 
 CCResourceProvider::ResourceId CCResourceProvider::createResource(
@@ -177,16 +177,16 @@ void CCResourceProvider::deleteResource(ResourceId id) {
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(!it->second.lockedForWrite);
-  ASSERT(!it->second.lockForReadCount);
+  ASSERT(!it->value.lockedForWrite);
+  ASSERT(!it->value.lockForReadCount);
 
-  if (it->second.glId && !it->second.external) {
+  if (it->value.glId && !it->value.external) {
     WebGraphicsContext3D* context3d = m_context->context3D();
     ASSERT(context3d);
-    GLC(context3d, context3d->deleteTexture(it->second.glId));
+    GLC(context3d, context3d->deleteTexture(it->value.glId));
   }
-  if (it->second.pixels)
-    delete it->second.pixels;
+  if (it->value.pixels)
+    delete it->value.pixels;
 
   m_resources.remove(it);
 }
@@ -196,8 +196,8 @@ void CCResourceProvider::deleteOwnedResources(int pool) {
   ResourceIdArray toDelete;
   for (ResourceMap::iterator it = m_resources.begin(); it != m_resources.end();
        ++it) {
-    if (it->second.pool == pool && !it->second.external)
-      toDelete.append(it->first);
+    if (it->value.pool == pool && !it->value.external)
+      toDelete.append(it->key);
   }
   for (ResourceIdArray::iterator it = toDelete.begin(); it != toDelete.end();
        ++it)
@@ -208,7 +208,7 @@ CCResourceProvider::ResourceType CCResourceProvider::resourceType(
     ResourceId id) {
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  return it->second.type;
+  return it->value.type;
 }
 
 void CCResourceProvider::upload(ResourceId id,
@@ -219,20 +219,20 @@ void CCResourceProvider::upload(ResourceId id,
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(!it->second.lockedForWrite);
-  ASSERT(!it->second.lockForReadCount);
-  ASSERT(!it->second.external);
+  ASSERT(!it->value.lockedForWrite);
+  ASSERT(!it->value.lockForReadCount);
+  ASSERT(!it->value.external);
 
-  if (it->second.glId) {
+  if (it->value.glId) {
     WebGraphicsContext3D* context3d = m_context->context3D();
     ASSERT(context3d);
     ASSERT(m_texSubImage.get());
-    context3d->bindTexture(GraphicsContext3D::TEXTURE_2D, it->second.glId);
+    context3d->bindTexture(GraphicsContext3D::TEXTURE_2D, it->value.glId);
     m_texSubImage->upload(image, imageRect, sourceRect, destOffset,
-                          it->second.format, context3d);
+                          it->value.format, context3d);
   }
 
-  if (it->second.pixels) {
+  if (it->value.pixels) {
     SkBitmap srcFull;
     srcFull.setConfig(SkBitmap::kARGB_8888_Config, imageRect.width(),
                       imageRect.height());
@@ -272,17 +272,17 @@ const CCResourceProvider::Resource* CCResourceProvider::lockForRead(
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(!it->second.lockedForWrite);
-  it->second.lockForReadCount++;
-  return &it->second;
+  ASSERT(!it->value.lockedForWrite);
+  it->value.lockForReadCount++;
+  return &it->value;
 }
 
 void CCResourceProvider::unlockForRead(ResourceId id) {
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(it->second.lockForReadCount > 0);
-  it->second.lockForReadCount--;
+  ASSERT(it->value.lockForReadCount > 0);
+  it->value.lockForReadCount--;
 }
 
 const CCResourceProvider::Resource* CCResourceProvider::lockForWrite(
@@ -290,20 +290,20 @@ const CCResourceProvider::Resource* CCResourceProvider::lockForWrite(
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(!it->second.lockedForWrite);
-  ASSERT(!it->second.lockForReadCount);
-  ASSERT(!it->second.external);
-  it->second.lockedForWrite = true;
-  return &it->second;
+  ASSERT(!it->value.lockedForWrite);
+  ASSERT(!it->value.lockForReadCount);
+  ASSERT(!it->value.external);
+  it->value.lockedForWrite = true;
+  return &it->value;
 }
 
 void CCResourceProvider::unlockForWrite(ResourceId id) {
   ASSERT(CCProxy::isImplThread());
   ResourceMap::iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(it->second.lockedForWrite);
-  ASSERT(!it->second.external);
-  it->second.lockedForWrite = false;
+  ASSERT(it->value.lockedForWrite);
+  ASSERT(!it->value.external);
+  it->value.lockedForWrite = false;
 }
 
 CCResourceProvider::ScopedReadLockGL::ScopedReadLockGL(
@@ -426,7 +426,7 @@ void CCResourceProvider::destroyChild(int child) {
   ASSERT(CCProxy::isImplThread());
   ChildMap::iterator it = m_children.find(child);
   ASSERT(it != m_children.end());
-  deleteOwnedResources(it->second.pool);
+  deleteOwnedResources(it->value.pool);
   m_children.remove(it);
   trimMailboxDeque();
 }
@@ -436,7 +436,7 @@ CCResourceProvider::getChildToParentMap(int child) const {
   ASSERT(CCProxy::isImplThread());
   ChildMap::const_iterator it = m_children.find(child);
   ASSERT(it != m_children.end());
-  return it->second.childToParentMap;
+  return it->value.childToParentMap;
 }
 
 CCResourceProvider::TransferableResourceList
@@ -453,7 +453,7 @@ CCResourceProvider::prepareSendToParent(const ResourceIdArray& resources) {
        it != resources.end(); ++it) {
     TransferableResource resource;
     if (transferResource(context3d, *it, &resource)) {
-      m_resources.find(*it)->second.exported = true;
+      m_resources.find(*it)->value.exported = true;
       list.resources.append(resource);
     }
   }
@@ -473,7 +473,7 @@ CCResourceProvider::prepareSendToChild(int child,
     // FIXME: Implement this path for software compositing.
     return list;
   }
-  Child& childInfo = m_children.find(child)->second;
+  Child& childInfo = m_children.find(child)->value;
   for (ResourceIdArray::const_iterator it = resources.begin();
        it != resources.end(); ++it) {
     TransferableResource resource;
@@ -508,7 +508,7 @@ void CCResourceProvider::receiveFromChild(
     // (and is simpler) to wait.
     GLC(context3d, context3d->waitSyncPoint(resources.syncPoint));
   }
-  Child& childInfo = m_children.find(child)->second;
+  Child& childInfo = m_children.find(child)->value;
   for (Vector<TransferableResource>::const_iterator it =
            resources.resources.begin();
        it != resources.resources.end(); ++it) {
@@ -540,7 +540,7 @@ void CCResourceProvider::receiveFromParent(
   for (Vector<TransferableResource>::const_iterator it =
            resources.resources.begin();
        it != resources.resources.end(); ++it) {
-    Resource& resource = m_resources.find(it->id)->second;
+    Resource& resource = m_resources.find(it->id)->value;
     ASSERT(resource.exported);
     resource.exported = false;
     GLC(context3d,
@@ -557,20 +557,20 @@ bool CCResourceProvider::transferResource(WebGraphicsContext3D* context,
   ASSERT(CCProxy::isImplThread());
   ResourceMap::const_iterator it = m_resources.find(id);
   ASSERT(it != m_resources.end());
-  ASSERT(!it->second.lockedForWrite);
-  ASSERT(!it->second.lockForReadCount);
-  ASSERT(!it->second.external);
-  if (it->second.exported)
+  ASSERT(!it->value.lockedForWrite);
+  ASSERT(!it->value.lockForReadCount);
+  ASSERT(!it->value.external);
+  if (it->value.exported)
     return false;
   resource->id = id;
-  resource->format = it->second.format;
-  resource->size = it->second.size;
+  resource->format = it->value.format;
+  resource->size = it->value.size;
   if (!m_mailboxes.isEmpty())
     resource->mailbox = m_mailboxes.takeFirst();
   else
     GLC(context, context->genMailboxCHROMIUM(resource->mailbox.name));
   GLC(context,
-      context->bindTexture(GraphicsContext3D::TEXTURE_2D, it->second.glId));
+      context->bindTexture(GraphicsContext3D::TEXTURE_2D, it->value.glId));
   GLC(context, context->produceTextureCHROMIUM(GraphicsContext3D::TEXTURE_2D,
                                                resource->mailbox.name));
   return true;
@@ -586,17 +586,17 @@ void CCResourceProvider::trimMailboxDeque() {
   if (m_context->capabilities().hasParentCompositor) {
     for (ResourceMap::iterator it = m_resources.begin();
          it != m_resources.end(); ++it) {
-      if (!it->second.exported && !it->second.external)
+      if (!it->value.exported && !it->value.external)
         ++maxMailboxCount;
     }
   } else {
     HashSet<int> childPoolSet;
     for (ChildMap::iterator it = m_children.begin(); it != m_children.end();
          ++it)
-      childPoolSet.add(it->second.pool);
+      childPoolSet.add(it->value.pool);
     for (ResourceMap::iterator it = m_resources.begin();
          it != m_resources.end(); ++it) {
-      if (childPoolSet.contains(it->second.pool))
+      if (childPoolSet.contains(it->value.pool))
         ++maxMailboxCount;
     }
   }

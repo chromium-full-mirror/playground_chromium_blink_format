@@ -156,7 +156,7 @@ void SVGTextLayoutAttributesBuilder::buildCharacterDataMap(
     data.y = 0;
     m_characterDataMap.set(1, data);
   } else {
-    SVGCharacterData& data = it->second;
+    SVGCharacterData& data = it->value;
     if (data.x == SVGTextLayoutAttributes::emptyValue())
       data.x = 0;
     if (data.y == SVGTextLayoutAttributes::emptyValue())
@@ -230,7 +230,7 @@ void SVGTextLayoutAttributesBuilder::fillCharacterDataMap(
       continue;
     }
 
-    updateCharacterData(i, lastRotation, it->second, lengthContext, xListPtr,
+    updateCharacterData(i, lastRotation, it->value, lengthContext, xListPtr,
                         yListPtr, dxListPtr, dyListPtr, rotateListPtr);
   }
 
@@ -248,7 +248,7 @@ void SVGTextLayoutAttributesBuilder::fillCharacterDataMap(
       continue;
     }
 
-    it->second.rotate = lastRotation;
+    it->value.rotate = lastRotation;
   }
 }
 }

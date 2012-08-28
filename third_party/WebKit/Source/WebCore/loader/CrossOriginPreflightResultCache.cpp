@@ -142,9 +142,9 @@ bool CrossOriginPreflightResultCacheItem::allowsCrossOriginHeaders(
   HTTPHeaderMap::const_iterator end = requestHeaders.end();
   for (HTTPHeaderMap::const_iterator it = requestHeaders.begin(); it != end;
        ++it) {
-    if (!m_headers.contains(it->first) &&
-        !isOnAccessControlSimpleRequestHeaderWhitelist(it->first, it->second)) {
-      errorDescription = "Request header field " + it->first.string() +
+    if (!m_headers.contains(it->key) &&
+        !isOnAccessControlSimpleRequestHeaderWhitelist(it->key, it->value)) {
+      errorDescription = "Request header field " + it->key.string() +
                          " is not allowed by Access-Control-Allow-Headers.";
       return false;
     }
@@ -195,8 +195,7 @@ bool CrossOriginPreflightResultCache::canSkipPreflight(
   if (cacheIt == m_preflightHashMap.end())
     return false;
 
-  if (cacheIt->second->allowsRequest(includeCredentials, method,
-                                     requestHeaders))
+  if (cacheIt->value->allowsRequest(includeCredentials, method, requestHeaders))
     return true;
 
   m_preflightHashMap.remove(cacheIt);

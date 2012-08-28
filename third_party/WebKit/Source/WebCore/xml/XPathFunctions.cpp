@@ -718,7 +718,7 @@ Function* createFunction(const String& name, const Vector<Expression*>& args) {
   FunctionRec* functionRec = 0;
 
   if (functionMapIter == functionMap->end() ||
-      !(functionRec = &functionMapIter->second)->args.contains(args.size()))
+      !(functionRec = &functionMapIter->value)->args.contains(args.size()))
     return 0;
 
   Function* function = functionRec->factoryFn();

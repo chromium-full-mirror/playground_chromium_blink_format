@@ -73,7 +73,7 @@ void GeolocationPermissionRequestManager::cancelRequestForGeolocation(
     return;
 
   m_geolocationToIDMap.remove(it);
-  m_idToGeolocationMap.remove(it->second);
+  m_idToGeolocationMap.remove(it->value);
 }
 
 void GeolocationPermissionRequestManager::
@@ -83,7 +83,7 @@ void GeolocationPermissionRequestManager::
   if (it == m_idToGeolocationMap.end())
     return;
 
-  Geolocation* geolocation = it->second;
+  Geolocation* geolocation = it->value;
   geolocation->setIsAllowed(allowed);
 
   m_idToGeolocationMap.remove(it);

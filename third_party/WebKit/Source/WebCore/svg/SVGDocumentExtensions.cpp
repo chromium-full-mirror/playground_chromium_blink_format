@@ -157,7 +157,7 @@ void SVGDocumentExtensions::removeAnimationElementFromTarget(
       m_animatedElements.find(targetElement);
   ASSERT(it != m_animatedElements.end());
 
-  HashSet<SVGSMILElement*>* animationElementsForTarget = it->second;
+  HashSet<SVGSMILElement*>* animationElementsForTarget = it->value;
   ASSERT(!animationElementsForTarget->isEmpty());
 
   animationElementsForTarget->remove(animationElement);
@@ -175,7 +175,7 @@ void SVGDocumentExtensions::removeAllAnimationElementsFromTarget(
   if (it == m_animatedElements.end())
     return;
 
-  HashSet<SVGSMILElement*>* animationElementsForTarget = it->second;
+  HashSet<SVGSMILElement*>* animationElementsForTarget = it->value;
   Vector<SVGSMILElement*> toBeReset;
 
   HashSet<SVGSMILElement*>::iterator end = animationElementsForTarget->end();
@@ -227,10 +227,10 @@ void SVGDocumentExtensions::addPendingResource(const AtomicString& id,
   // map if the element already exists. So we add with a value of 0, and it
   // either finds the
   // existing element or adds a new one in a single operation. The
-  // ".iterator->second" idiom gets
+  // ".iterator->value" idiom gets
   // us to the iterator from add's result, and then to the value inside the hash
   // table.
-  SVGPendingElements*& set = m_pendingResources.add(id, 0).iterator->second;
+  SVGPendingElements*& set = m_pendingResources.add(id, 0).iterator->value;
   if (!set)
     set = new SVGPendingElements;
   set->add(element);
@@ -259,7 +259,7 @@ bool SVGDocumentExtensions::isElementPendingResources(
   for (HashMap<AtomicString, SVGPendingElements*>::const_iterator it =
            m_pendingResources.begin();
        it != end; ++it) {
-    SVGPendingElements* elements = it->second;
+    SVGPendingElements* elements = it->value;
     ASSERT(elements);
 
     if (elements->contains(element))
@@ -291,13 +291,13 @@ void SVGDocumentExtensions::removeElementFromPendingResources(
     for (HashMap<AtomicString, SVGPendingElements*>::iterator it =
              m_pendingResources.begin();
          it != end; ++it) {
-      SVGPendingElements* elements = it->second;
+      SVGPendingElements* elements = it->value;
       ASSERT(elements);
       ASSERT(!elements->isEmpty());
 
       elements->remove(element);
       if (elements->isEmpty())
-        toBeRemoved.append(it->first);
+        toBeRemoved.append(it->key);
     }
 
     element->clearHasPendingResourcesIfPossible();
@@ -318,13 +318,13 @@ void SVGDocumentExtensions::removeElementFromPendingResources(
     for (HashMap<AtomicString, SVGPendingElements*>::iterator it =
              m_pendingResourcesForRemoval.begin();
          it != end; ++it) {
-      SVGPendingElements* elements = it->second;
+      SVGPendingElements* elements = it->value;
       ASSERT(elements);
       ASSERT(!elements->isEmpty());
 
       elements->remove(element);
       if (elements->isEmpty())
-        toBeRemoved.append(it->first);
+        toBeRemoved.append(it->key);
     }
 
     // We use the removePendingResourceForRemoval function here because it deals
@@ -388,7 +388,7 @@ HashSet<SVGElement*>* SVGDocumentExtensions::setOfElementsReferencingTarget(
       m_elementDependencies.find(referencedElement);
   if (it == m_elementDependencies.end())
     return 0;
-  return it->second.get();
+  return it->value.get();
 }
 
 void SVGDocumentExtensions::addElementReferencingTarget(
@@ -417,8 +417,8 @@ void SVGDocumentExtensions::removeAllTargetReferencesForElement(
   for (HashMap<SVGElement*, OwnPtr<HashSet<SVGElement*>>>::iterator it =
            m_elementDependencies.begin();
        it != end; ++it) {
-    SVGElement* referencedElement = it->first;
-    HashSet<SVGElement*>* referencingElements = it->second.get();
+    SVGElement* referencedElement = it->key;
+    HashSet<SVGElement*>* referencingElements = it->value.get();
     HashSet<SVGElement*>::iterator setIt =
         referencingElements->find(referencingElement);
     if (setIt == referencingElements->end())
@@ -442,10 +442,10 @@ void SVGDocumentExtensions::removeAllElementReferencesForTarget(
       m_elementDependencies.find(referencedElement);
   if (it == m_elementDependencies.end())
     return;
-  ASSERT(it->first == referencedElement);
+  ASSERT(it->key == referencedElement);
   Vector<SVGElement*> toBeNotified;
 
-  HashSet<SVGElement*>* referencingElements = it->second.get();
+  HashSet<SVGElement*>* referencingElements = it->value.get();
   HashSet<SVGElement*>::iterator setEnd = referencingElements->end();
   for (HashSet<SVGElement*>::iterator setIt = referencingElements->begin();
        setIt != setEnd; ++setIt)

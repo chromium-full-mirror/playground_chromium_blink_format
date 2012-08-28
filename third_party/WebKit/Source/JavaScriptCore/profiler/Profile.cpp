@@ -106,7 +106,7 @@ typedef WTF::KeyValuePair<FunctionCallHashCount::ValueType, unsigned>
 
 static inline bool functionNameCountPairComparator(const NameCountPair& a,
                                                    const NameCountPair& b) {
-  return a.second > b.second;
+  return a.value > b.value;
 }
 
 void Profile::debugPrintDataSampleStyle() const {
@@ -124,8 +124,7 @@ void Profile::debugPrintDataSampleStyle() const {
             functionNameCountPairComparator);
   for (NameCountPairVector::iterator it = sortedFunctions.begin();
        it != sortedFunctions.end(); ++it)
-    dataLog("        %-12d%s\n", (*it).second,
-            UString((*it).first).utf8().data());
+    dataLog("        %-12d%s\n", (*it).value, UString((*it).key).utf8().data());
 
   dataLog("\nSort by top of stack, same collapsed (when >= 5):\n");
 }

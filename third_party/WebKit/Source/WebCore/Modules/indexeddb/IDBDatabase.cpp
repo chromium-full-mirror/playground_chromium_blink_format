@@ -107,7 +107,7 @@ PassRefPtr<DOMStringList> IDBDatabase::objectStoreNames() const {
   for (IDBDatabaseMetadata::ObjectStoreMap::const_iterator it =
            m_metadata.objectStores.begin();
        it != m_metadata.objectStores.end(); ++it)
-    objectStoreNames->append(it->first);
+    objectStoreNames->append(it->key);
   objectStoreNames->sort();
   return objectStoreNames.release();
 }

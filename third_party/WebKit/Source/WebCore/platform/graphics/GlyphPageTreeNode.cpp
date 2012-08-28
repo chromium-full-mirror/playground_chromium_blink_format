@@ -74,7 +74,7 @@ size_t GlyphPageTreeNode::treeGlyphPageCount() {
     HashMap<int, GlyphPageTreeNode*>::iterator end = roots->end();
     for (HashMap<int, GlyphPageTreeNode*>::iterator it = roots->begin();
          it != end; ++it)
-      count += it->second->pageCount();
+      count += it->value->pageCount();
   }
 
   if (pageZeroRoot)
@@ -90,7 +90,7 @@ size_t GlyphPageTreeNode::pageCount() const {
   for (HashMap<const FontData*, GlyphPageTreeNode*>::const_iterator it =
            m_children.begin();
        it != end; ++it)
-    count += it->second->pageCount();
+    count += it->value->pageCount();
 
   return count;
 }
@@ -102,7 +102,7 @@ void GlyphPageTreeNode::pruneTreeCustomFontData(const FontData* fontData) {
     HashMap<int, GlyphPageTreeNode*>::iterator end = roots->end();
     for (HashMap<int, GlyphPageTreeNode*>::iterator it = roots->begin();
          it != end; ++it)
-      it->second->pruneCustomFontData(fontData);
+      it->value->pruneCustomFontData(fontData);
   }
 
   if (pageZeroRoot)
@@ -114,7 +114,7 @@ void GlyphPageTreeNode::pruneTreeFontData(const SimpleFontData* fontData) {
     HashMap<int, GlyphPageTreeNode*>::iterator end = roots->end();
     for (HashMap<int, GlyphPageTreeNode*>::iterator it = roots->begin();
          it != end; ++it)
-      it->second->pruneFontData(fontData);
+      it->value->pruneFontData(fontData);
   }
 
   if (pageZeroRoot)
@@ -402,7 +402,7 @@ void GlyphPageTreeNode::pruneCustomFontData(const FontData* fontData) {
   for (HashMap<const FontData*, GlyphPageTreeNode*>::iterator it =
            m_children.begin();
        it != end; ++it)
-    it->second->pruneCustomFontData(fontData);
+    it->value->pruneCustomFontData(fontData);
 }
 
 void GlyphPageTreeNode::pruneFontData(const SimpleFontData* fontData,
@@ -419,7 +419,7 @@ void GlyphPageTreeNode::pruneFontData(const SimpleFontData* fontData,
   HashMap<const FontData*, GlyphPageTreeNode*>::iterator child =
       m_children.find(fontData);
   if (child != m_children.end()) {
-    GlyphPageTreeNode* node = child->second;
+    GlyphPageTreeNode* node = child->value;
     m_children.remove(fontData);
     unsigned customFontCount = node->m_customFontCount;
     delete node;
@@ -437,7 +437,7 @@ void GlyphPageTreeNode::pruneFontData(const SimpleFontData* fontData,
   for (HashMap<const FontData*, GlyphPageTreeNode*>::iterator it =
            m_children.begin();
        it != end; ++it)
-    it->second->pruneFontData(fontData, level);
+    it->value->pruneFontData(fontData, level);
 }
 
 #ifndef NDEBUG
@@ -450,9 +450,9 @@ void GlyphPageTreeNode::showSubtree() {
   for (HashMap<const FontData*, GlyphPageTreeNode*>::iterator it =
            m_children.begin();
        it != end; ++it) {
-    printf("%s\t%p %s\n", indent.data(), it->first,
-           it->first->description().utf8().data());
-    it->second->showSubtree();
+    printf("%s\t%p %s\n", indent.data(), it->key,
+           it->key->description().utf8().data());
+    it->value->showSubtree();
   }
   if (m_systemFallbackChild) {
     printf("%s\t* fallback\n", indent.data());
@@ -471,8 +471,8 @@ void showGlyphPageTrees() {
   for (HashMap<int, WebCore::GlyphPageTreeNode*>::iterator it =
            WebCore::GlyphPageTreeNode::roots->begin();
        it != end; ++it) {
-    printf("\nPage %d:\n", it->first);
-    showGlyphPageTree(it->first);
+    printf("\nPage %d:\n", it->key);
+    showGlyphPageTree(it->key);
   }
 }
 

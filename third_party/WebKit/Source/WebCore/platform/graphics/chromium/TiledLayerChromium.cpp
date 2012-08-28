@@ -227,9 +227,9 @@ void TiledLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
        iter != m_tiler->tiles().end(); ++iter) {
-    int i = iter->first.first;
-    int j = iter->first.second;
-    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
+    int i = iter->key.first;
+    int j = iter->key.second;
+    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->value.get());
     // FIXME: This should not ever be null.
     if (!tile)
       continue;
@@ -261,7 +261,7 @@ void TiledLayerChromium::setLayerTreeHost(CCLayerTreeHost* host) {
     for (CCLayerTilingData::TileMap::const_iterator iter =
              m_tiler->tiles().begin();
          iter != m_tiler->tiles().end(); ++iter) {
-      UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
+      UpdatableTile* tile = static_cast<UpdatableTile*>(iter->value.get());
       // FIXME: This should not ever be null.
       if (!tile)
         continue;
@@ -330,7 +330,7 @@ void TiledLayerChromium::invalidateContentRect(const IntRect& contentRect) {
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
        iter != m_tiler->tiles().end(); ++iter) {
-    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
+    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->value.get());
     ASSERT(tile);
     // FIXME: This should not ever be null.
     if (!tile)
@@ -721,7 +721,7 @@ void TiledLayerChromium::setTexturePriorities(
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
        iter != m_tiler->tiles().end(); ++iter) {
-    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
+    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->value.get());
     // FIXME: This should not ever be null.
     if (!tile)
       continue;
@@ -748,7 +748,7 @@ void TiledLayerChromium::resetUpdateState() {
   for (CCLayerTilingData::TileMap::const_iterator iter =
            m_tiler->tiles().begin();
        iter != end; ++iter) {
-    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->second.get());
+    UpdatableTile* tile = static_cast<UpdatableTile*>(iter->value.get());
     // FIXME: This should not ever be null.
     if (!tile)
       continue;

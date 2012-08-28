@@ -71,7 +71,7 @@ void GtkDragAndDropHelper::handleGetDragData(GdkDragContext* context,
   if (iterator == m_draggingDataObjects.end())
     return;
   PasteboardHelper::defaultPasteboardHelper()->fillSelectionData(
-      selectionData, info, iterator->second.get());
+      selectionData, info, iterator->value.get());
 }
 
 struct HandleDragLaterData {
@@ -116,7 +116,7 @@ void GtkDragAndDropHelper::handleDragLeave(GdkDragContext* gdkContext,
   // the drag-drop signal. We want the actions for drag-leave to happen after
   // those for drag-drop, so schedule them to happen asynchronously here.
   HandleDragLaterData* data = new HandleDragLaterData;
-  data->context = iterator->second;
+  data->context = iterator->value;
   data->context->exitedCallback = exitedCallback;
   data->glue = this;
   g_timeout_add(0, reinterpret_cast<GSourceFunc>(handleDragLeaveLaterCallback),
@@ -146,7 +146,7 @@ PassOwnPtr<DragData> GtkDragAndDropHelper::handleDragMotion(
     m_droppingContexts.set(context, droppingContext);
     queryNewDropContextData(droppingContext, m_widget, time);
   } else {
-    droppingContext = iterator->second;
+    droppingContext = iterator->value;
     droppingContext->lastMotionPosition = position;
   }
 
@@ -171,7 +171,7 @@ PassOwnPtr<DragData> GtkDragAndDropHelper::handleDragDataReceived(
   if (iterator == m_droppingContexts.end())
     return adoptPtr(static_cast<DragData*>(0));
 
-  DroppingContext* droppingContext = iterator->second;
+  DroppingContext* droppingContext = iterator->value;
   droppingContext->pendingDataRequests--;
   PasteboardHelper::defaultPasteboardHelper()->fillDataObjectFromDropData(
       selectionData, info, droppingContext->dataObject.get());
@@ -198,7 +198,7 @@ PassOwnPtr<DragData> GtkDragAndDropHelper::handleDragDrop(
   if (iterator == m_droppingContexts.end())
     return adoptPtr(static_cast<DragData*>(0));
 
-  DroppingContext* droppingContext = iterator->second;
+  DroppingContext* droppingContext = iterator->value;
   droppingContext->dropHappened = true;
 
   return adoptPtr(new DragData(

@@ -65,9 +65,9 @@ void JSSymbolTableObject::getOwnPropertyNames(JSObject* object,
   SymbolTable::const_iterator end = thisObject->symbolTable()->end();
   for (SymbolTable::const_iterator it = thisObject->symbolTable()->begin();
        it != end; ++it) {
-    if (!(it->second.getAttributes() & DontEnum) ||
+    if (!(it->value.getAttributes() & DontEnum) ||
         (mode == IncludeDontEnumProperties))
-      propertyNames.add(Identifier(exec, it->first.get()));
+      propertyNames.add(Identifier(exec, it->key.get()));
   }
 
   JSObject::getOwnPropertyNames(thisObject, exec, propertyNames, mode);

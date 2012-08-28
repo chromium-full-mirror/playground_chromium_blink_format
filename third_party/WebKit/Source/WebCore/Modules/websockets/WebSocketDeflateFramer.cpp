@@ -87,7 +87,7 @@ bool WebSocketExtensionDeflateFrame::processResponse(
   HashMap<String, String>::const_iterator parameter =
       serverParameters.find("max_window_bits");
   if (parameter != serverParameters.end()) {
-    windowBits = parameter->second.toInt();
+    windowBits = parameter->value.toInt();
     if (windowBits < 8 || windowBits > 15) {
       m_failureReason = "Received invalid max_window_bits parameter";
       return false;
@@ -99,7 +99,7 @@ bool WebSocketExtensionDeflateFrame::processResponse(
       WebSocketDeflater::TakeOverContext;
   parameter = serverParameters.find("no_context_takeover");
   if (parameter != serverParameters.end()) {
-    if (!parameter->second.isNull()) {
+    if (!parameter->value.isNull()) {
       m_failureReason = "Received invalid no_context_takeover parameter";
       return false;
     }

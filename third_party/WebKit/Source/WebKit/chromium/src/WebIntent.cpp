@@ -181,7 +181,7 @@ WebString WebIntent::extrasValue(const WebString& name) const {
       m_private->extras().find(name);
   if (val == m_private->extras().end())
     return WebString();
-  return val->second;
+  return val->value;
 #else
   return WebString();
 #endif

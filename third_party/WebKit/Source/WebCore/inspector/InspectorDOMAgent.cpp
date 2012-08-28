@@ -466,7 +466,7 @@ Node* InspectorDOMAgent::nodeForId(int id) {
 
   HashMap<int, Node*>::iterator it = m_idToNode.find(id);
   if (it != m_idToNode.end())
-    return it->second;
+    return it->value;
   return 0;
 }
 
@@ -955,9 +955,9 @@ void InspectorDOMAgent::performSearch(ErrorString*,
 
   for (ListHashSet<Node*>::iterator it = resultCollector.begin();
        it != resultCollector.end(); ++it)
-    resultsIt->second.append(*it);
+    resultsIt->value.append(*it);
 
-  *resultCount = resultsIt->second.size();
+  *resultCount = resultsIt->value.size();
 }
 
 void InspectorDOMAgent::getSearchResults(
@@ -972,7 +972,7 @@ void InspectorDOMAgent::getSearchResults(
     return;
   }
 
-  int size = it->second.size();
+  int size = it->value.size();
   if (fromIndex < 0 || toIndex > size || fromIndex >= toIndex) {
     *errorString = "Invalid search result range";
     return;
@@ -980,7 +980,7 @@ void InspectorDOMAgent::getSearchResults(
 
   nodeIds = TypeBuilder::Array<int>::create();
   for (int i = fromIndex; i < toIndex; ++i)
-    nodeIds->addItem(pushNodePathToFrontend((it->second)[i].get()));
+    nodeIds->addItem(pushNodePathToFrontend((it->value)[i].get()));
 }
 
 void InspectorDOMAgent::discardSearchResults(ErrorString*,

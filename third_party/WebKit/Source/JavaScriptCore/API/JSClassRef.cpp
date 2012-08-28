@@ -116,7 +116,7 @@ OpaqueJSClass::~OpaqueJSClass() {
     for (OpaqueJSClassStaticValuesTable::const_iterator it =
              m_staticValues->begin();
          it != end; ++it)
-      ASSERT(!it->first->isIdentifier());
+      ASSERT(!it->key->isIdentifier());
   }
 
   if (m_staticFunctions) {
@@ -125,7 +125,7 @@ OpaqueJSClass::~OpaqueJSClass() {
     for (OpaqueJSClassStaticFunctionsTable::const_iterator it =
              m_staticFunctions->begin();
          it != end; ++it)
-      ASSERT(!it->first->isIdentifier());
+      ASSERT(!it->key->isIdentifier());
   }
 #endif
 
@@ -167,12 +167,12 @@ OpaqueJSClassContextData::OpaqueJSClassContextData(JSC::JSGlobalData&,
     for (OpaqueJSClassStaticValuesTable::const_iterator it =
              jsClass->m_staticValues->begin();
          it != end; ++it) {
-      ASSERT(!it->first->isIdentifier());
+      ASSERT(!it->key->isIdentifier());
       staticValues->add(
-          StringImpl::create(it->first->characters(), it->first->length()),
-          adoptPtr(new StaticValueEntry(it->second->getProperty,
-                                        it->second->setProperty,
-                                        it->second->attributes)));
+          StringImpl::create(it->key->characters(), it->key->length()),
+          adoptPtr(new StaticValueEntry(it->value->getProperty,
+                                        it->value->setProperty,
+                                        it->value->attributes)));
     }
   }
 
@@ -183,18 +183,18 @@ OpaqueJSClassContextData::OpaqueJSClassContextData(JSC::JSGlobalData&,
     for (OpaqueJSClassStaticFunctionsTable::const_iterator it =
              jsClass->m_staticFunctions->begin();
          it != end; ++it) {
-      ASSERT(!it->first->isIdentifier());
+      ASSERT(!it->key->isIdentifier());
       staticFunctions->add(
-          StringImpl::create(it->first->characters(), it->first->length()),
-          adoptPtr(new StaticFunctionEntry(it->second->callAsFunction,
-                                           it->second->attributes)));
+          StringImpl::create(it->key->characters(), it->key->length()),
+          adoptPtr(new StaticFunctionEntry(it->value->callAsFunction,
+                                           it->value->attributes)));
     }
   }
 }
 
 OpaqueJSClassContextData& OpaqueJSClass::contextData(ExecState* exec) {
   OwnPtr<OpaqueJSClassContextData>& contextData =
-      exec->globalData().opaqueJSClassData.add(this, nullptr).iterator->second;
+      exec->globalData().opaqueJSClassData.add(this, nullptr).iterator->value;
   if (!contextData)
     contextData =
         adoptPtr(new OpaqueJSClassContextData(exec->globalData(), this));

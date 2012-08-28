@@ -132,7 +132,7 @@ DisplayRefreshMonitor* DisplayRefreshMonitorManager::ensureMonitorForClient(
     return result;
   }
 
-  return it->second.get();
+  return it->value.get();
 }
 
 void DisplayRefreshMonitorManager::registerClient(
@@ -152,7 +152,7 @@ void DisplayRefreshMonitorManager::unregisterClient(
   if (it == m_monitors.end())
     return;
 
-  DisplayRefreshMonitor* monitor = it->second.get();
+  DisplayRefreshMonitor* monitor = it->value.get();
   if (monitor->removeClient(client)) {
     if (!monitor->hasClients())
       m_monitors.remove(it);

@@ -811,8 +811,8 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck,
       for (StringJumpTable::StringOffsetTable::iterator it =
                record.jumpTable.stringJumpTable->offsetTable.begin();
            it != end; ++it) {
-        unsigned offset = it->second.branchOffset;
-        it->second.ctiOffset =
+        unsigned offset = it->value.branchOffset;
+        it->value.ctiOffset =
             offset ? patchBuffer.locationOf(m_labels[bytecodeOffset + offset])
                    : record.jumpTable.stringJumpTable->ctiDefault;
       }

@@ -130,7 +130,7 @@ CachedResourceLoader::~CachedResourceLoader() {
   DocumentResourceMap::iterator end = m_documentResources.end();
   for (DocumentResourceMap::iterator it = m_documentResources.begin();
        it != end; ++it)
-    it->second->setOwningCachedResourceLoader(0);
+    it->value->setOwningCachedResourceLoader(0);
 
   // Make sure no requests still point to this CachedResourceLoader
   ASSERT(m_requestCount == 0);
@@ -483,7 +483,7 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
   if (memoryCache()->disabled()) {
     DocumentResourceMap::iterator it = m_documentResources.find(url.string());
     if (it != m_documentResources.end()) {
-      it->second->setOwningCachedResourceLoader(0);
+      it->value->setOwningCachedResourceLoader(0);
       m_documentResources.remove(it);
     }
   }
@@ -734,7 +734,7 @@ void CachedResourceLoader::setAutoLoadImages(bool enable) {
   DocumentResourceMap::iterator end = m_documentResources.end();
   for (DocumentResourceMap::iterator it = m_documentResources.begin();
        it != end; ++it) {
-    CachedResource* resource = it->second.get();
+    CachedResource* resource = it->value.get();
     if (resource->type() == CachedResource::ImageResource) {
       CachedImage* image =
           const_cast<CachedImage*>(static_cast<const CachedImage*>(resource));
@@ -755,7 +755,7 @@ void CachedResourceLoader::removeCachedResource(
 #ifndef NDEBUG
   DocumentResourceMap::iterator it = m_documentResources.find(resource->url());
   if (it != m_documentResources.end())
-    ASSERT(it->second.get() == resource);
+    ASSERT(it->value.get() == resource);
 #endif
   m_documentResources.remove(resource->url());
 }
@@ -788,9 +788,9 @@ void CachedResourceLoader::garbageCollectDocumentResources() {
 
   for (DocumentResourceMap::iterator it = m_documentResources.begin();
        it != m_documentResources.end(); ++it) {
-    if (it->second->hasOneHandle()) {
-      resourcesToDelete.append(it->first);
-      it->second->setOwningCachedResourceLoader(0);
+    if (it->value->hasOneHandle()) {
+      resourcesToDelete.append(it->key);
+      it->value->setOwningCachedResourceLoader(0);
     }
   }
 
@@ -1004,8 +1004,8 @@ void CachedResourceLoader::reportMemoryUsage(
   info.addHashMap(m_documentResources);
   for (DocumentResourceMap::const_iterator i = m_documentResources.begin();
        i != m_documentResources.end(); ++i) {
-    info.addInstrumentedMember(i->first);
-    info.addInstrumentedMember(i->second);
+    info.addInstrumentedMember(i->key);
+    info.addInstrumentedMember(i->value);
   }
   info.addHashSet(m_validatedURLs);
   if (m_preloads)

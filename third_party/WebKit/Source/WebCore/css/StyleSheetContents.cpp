@@ -232,7 +232,7 @@ void StyleSheetContents::parserAddNamespace(const AtomicString& prefix,
   PrefixNamespaceURIMap::AddResult result = m_namespaces.add(prefix, uri);
   if (result.isNewEntry)
     return;
-  result.iterator->second = uri;
+  result.iterator->value = uri;
 }
 
 const AtomicString& StyleSheetContents::determineNamespace(
@@ -245,7 +245,7 @@ const AtomicString& StyleSheetContents::determineNamespace(
   PrefixNamespaceURIMap::const_iterator it = m_namespaces.find(prefix);
   if (it == m_namespaces.end())
     return nullAtom;
-  return it->second;
+  return it->value;
 }
 
 void StyleSheetContents::requestImportedStyleSheets(CSSStyleSheet* rootSheet) {

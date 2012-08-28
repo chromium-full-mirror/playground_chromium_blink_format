@@ -260,7 +260,7 @@ void DatabaseTracker::interruptAllDatabasesForContext(
     DatabaseNameMap::const_iterator dbNameMapEndIt = nameMap->end();
     for (DatabaseNameMap::const_iterator dbNameMapIt = nameMap->begin();
          dbNameMapIt != dbNameMapEndIt; ++dbNameMapIt) {
-      DatabaseSet* databaseSet = dbNameMapIt->second;
+      DatabaseSet* databaseSet = dbNameMapIt->value;
       DatabaseSet::const_iterator dbSetEndIt = databaseSet->end();
       for (DatabaseSet::const_iterator dbSetIt = databaseSet->begin();
            dbSetIt != dbSetEndIt; ++dbSetIt) {

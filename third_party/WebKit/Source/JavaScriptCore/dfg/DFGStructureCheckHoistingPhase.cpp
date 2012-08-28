@@ -134,7 +134,7 @@ class StructureCheckHoistingPhase : public Phase {
           "Zeroing the structure to hoist for %s because the ratio is %lf.\n",
           m_graph.nameOfVariableAccessData(variable), variable->voteRatio());
 #endif
-      iter->second.m_structure = 0;
+      iter->value.m_structure = 0;
     }
 
     // Disable structure check hoisting for variables that cross the OSR entry
@@ -162,7 +162,7 @@ class StructureCheckHoistingPhase : public Phase {
             m_map.find(variable);
         if (iter == m_map.end())
           continue;
-        if (!iter->second.m_structure)
+        if (!iter->value.m_structure)
           continue;
         JSValue value = m_graph.m_mustHandleValues[i];
         if (!value || !value.isCell()) {
@@ -172,18 +172,18 @@ class StructureCheckHoistingPhase : public Phase {
               "value is not a cell: %s.\n",
               m_graph.nameOfVariableAccessData(variable), value.description());
 #endif
-          iter->second.m_structure = 0;
+          iter->value.m_structure = 0;
           continue;
         }
-        if (value.asCell()->structure() != iter->second.m_structure) {
+        if (value.asCell()->structure() != iter->value.m_structure) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
           dataLog(
               "Zeroing the structure to hoist for %s because the OSR entry "
               "value has structure %p and we wanted %p.\n",
               m_graph.nameOfVariableAccessData(variable),
-              value.asCell()->structure(), iter->second.m_structure);
+              value.asCell()->structure(), iter->value.m_structure);
 #endif
-          iter->second.m_structure = 0;
+          iter->value.m_structure = 0;
           continue;
         }
       }
@@ -319,21 +319,21 @@ class StructureCheckHoistingPhase : public Phase {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     for (HashMap<VariableAccessData*, CheckData>::iterator it = m_map.begin();
          it != m_map.end(); ++it) {
-      if (!it->second.m_structure) {
+      if (!it->value.m_structure) {
         dataLog("Not hoisting checks for %s because of heuristics.\n",
-                m_graph.nameOfVariableAccessData(it->first));
+                m_graph.nameOfVariableAccessData(it->key));
         continue;
       }
-      if (it->second.m_isClobbered &&
-          !it->second.m_structure->transitionWatchpointSetIsStillValid()) {
+      if (it->value.m_isClobbered &&
+          !it->value.m_structure->transitionWatchpointSetIsStillValid()) {
         dataLog(
             "Not hoisting checks for %s because the structure is clobbered and "
             "has an invalid watchpoint set.\n",
-            m_graph.nameOfVariableAccessData(it->first));
+            m_graph.nameOfVariableAccessData(it->key));
         continue;
       }
       dataLog("Hoisting checks for %s\n",
-              m_graph.nameOfVariableAccessData(it->first));
+              m_graph.nameOfVariableAccessData(it->key));
     }
 #endif  // DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
 
@@ -376,11 +376,10 @@ class StructureCheckHoistingPhase : public Phase {
                 m_map.find(variable);
             if (iter == m_map.end())
               break;
-            if (!iter->second.m_structure)
+            if (!iter->value.m_structure)
               break;
-            if (iter->second.m_isClobbered &&
-                !iter->second.m_structure
-                     ->transitionWatchpointSetIsStillValid())
+            if (iter->value.m_isClobbered &&
+                !iter->value.m_structure->transitionWatchpointSetIsStillValid())
               break;
 
             node.ref();
@@ -396,7 +395,7 @@ class StructureCheckHoistingPhase : public Phase {
 
             Node checkStructure(
                 CheckStructure, codeOrigin,
-                OpInfo(m_graph.addStructureSet(iter->second.m_structure)),
+                OpInfo(m_graph.addStructureSet(iter->value.m_structure)),
                 getLocalIndex);
             checkStructure.ref();
             NodeIndex checkStructureIndex = m_graph.size();
@@ -419,11 +418,10 @@ class StructureCheckHoistingPhase : public Phase {
                 m_map.find(variable);
             if (iter == m_map.end())
               break;
-            if (!iter->second.m_structure)
+            if (!iter->value.m_structure)
               break;
-            if (iter->second.m_isClobbered &&
-                !iter->second.m_structure
-                     ->transitionWatchpointSetIsStillValid())
+            if (iter->value.m_isClobbered &&
+                !iter->value.m_structure->transitionWatchpointSetIsStillValid())
               break;
 
             // First insert a dead SetLocal to tell OSR that the child's value
@@ -446,7 +444,7 @@ class StructureCheckHoistingPhase : public Phase {
             // one.
             Node checkStructure(
                 ForwardCheckStructure, codeOrigin,
-                OpInfo(m_graph.addStructureSet(iter->second.m_structure)),
+                OpInfo(m_graph.addStructureSet(iter->value.m_structure)),
                 child1);
             checkStructure.ref();
             NodeIndex checkStructureIndex = m_graph.size();
@@ -464,17 +462,16 @@ class StructureCheckHoistingPhase : public Phase {
                 m_map.find(child.variableAccessData());
             if (iter == m_map.end())
               break;
-            if (!iter->second.m_structure)
+            if (!iter->value.m_structure)
               break;
-            if (!iter->second.m_isClobbered) {
+            if (!iter->value.m_isClobbered) {
               node.setOpAndDefaultFlags(Phantom);
               ASSERT(node.refCount() == 1);
               break;
             }
-            if (!iter->second.m_structure
-                     ->transitionWatchpointSetIsStillValid())
+            if (!iter->value.m_structure->transitionWatchpointSetIsStillValid())
               break;
-            ASSERT(iter->second.m_structure ==
+            ASSERT(iter->value.m_structure ==
                    node.structureSet().singletonStructure());
             node.convertToStructureTransitionWatchpoint();
             changed = true;
@@ -498,9 +495,9 @@ class StructureCheckHoistingPhase : public Phase {
         m_map.add(variable, CheckData(structure, false));
     if (result.isNewEntry)
       return;
-    if (result.iterator->second.m_structure == structure)
+    if (result.iterator->value.m_structure == structure)
       return;
-    result.iterator->second.m_structure = 0;
+    result.iterator->value.m_structure = 0;
   }
 
   void noticeStructureCheck(VariableAccessData* variable,
@@ -517,7 +514,7 @@ class StructureCheckHoistingPhase : public Phase {
         m_map.find(variable);
     if (iter == m_map.end())
       return;
-    iter->second.m_isClobbered = true;
+    iter->value.m_isClobbered = true;
   }
 
   void clobber(const Operands<VariableAccessData*>& live) {

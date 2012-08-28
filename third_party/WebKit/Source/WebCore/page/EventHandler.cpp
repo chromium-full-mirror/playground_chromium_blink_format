@@ -4006,7 +4006,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     if (pointState != PlatformTouchPoint::TouchReleased &&
         pointState != PlatformTouchPoint::TouchCancelled) {
       touches->append(touch);
-      targetTouchesIterator->second->append(touch);
+      targetTouchesIterator->value->append(touch);
     }
 
     // Now build up the correct list for changedTouches.

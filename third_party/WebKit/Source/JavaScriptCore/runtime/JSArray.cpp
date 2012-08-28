@@ -230,7 +230,7 @@ inline void SparseArrayValueMap::put(ExecState* exec,
                                      JSValue value,
                                      bool shouldThrow) {
   AddResult result = add(array, i);
-  SparseArrayEntry& entry = result.iterator->second;
+  SparseArrayEntry& entry = result.iterator->value;
 
   // To save a separate find & add, we first always add to the sparse map.
   // In the uncommon case that this is a new property, and the array is not
@@ -276,7 +276,7 @@ inline bool SparseArrayValueMap::putDirect(ExecState* exec,
                                            JSValue value,
                                            bool shouldThrow) {
   AddResult result = add(array, i);
-  SparseArrayEntry& entry = result.iterator->second;
+  SparseArrayEntry& entry = result.iterator->value;
 
   // To save a separate find & add, we first always add to the sparse map.
   // In the uncommon case that this is a new property, and the array is not
@@ -339,7 +339,7 @@ inline JSValue SparseArrayEntry::getNonSparseMode() const {
 inline void SparseArrayValueMap::visitChildren(SlotVisitor& visitor) {
   iterator end = m_map.end();
   for (iterator it = m_map.begin(); it != end; ++it)
-    visitor.append(&it->second);
+    visitor.append(&it->value);
 }
 
 void JSArray::allocateSparseMap(JSGlobalData& globalData) {
@@ -373,7 +373,7 @@ void JSArray::enterDictionaryMode(JSGlobalData& globalData) {
     // write,
     // and attributes are default so no need to set them.
     if (value)
-      map->add(this, i).iterator->second.set(globalData, this, value);
+      map->add(this, i).iterator->value.set(globalData, this, value);
   }
 
   void* newRawStorage = 0;
@@ -460,7 +460,7 @@ bool JSArray::defineOwnNumericProperty(ExecState* exec,
   // 1. Let current be the result of calling the [[GetOwnProperty]] internal
   // method of O with property name P.
   SparseArrayValueMap::AddResult result = map->add(this, index);
-  SparseArrayEntry* entryInMap = &result.iterator->second;
+  SparseArrayEntry* entryInMap = &result.iterator->value;
 
   // 2. Let extensible be the value of the [[Extensible]] internal property of
   // O.
@@ -778,7 +778,7 @@ bool JSArray::getOwnPropertySlotByIndex(JSCell* cell,
   } else if (SparseArrayValueMap* map = thisObject->m_sparseValueMap) {
     SparseArrayValueMap::iterator it = map->find(i);
     if (it != map->notFound()) {
-      it->second.get(slot);
+      it->value.get(slot);
       return true;
     }
   }
@@ -832,7 +832,7 @@ bool JSArray::getOwnPropertyDescriptor(JSObject* object,
     } else if (SparseArrayValueMap* map = thisObject->m_sparseValueMap) {
       SparseArrayValueMap::iterator it = map->find(i);
       if (it != map->notFound()) {
-        it->second.get(descriptor);
+        it->value.get(descriptor);
         return true;
       }
     }
@@ -982,7 +982,7 @@ void JSArray::putByIndexBeyondVectorLength(ExecState* exec,
   WriteBarrier<Unknown>* vector = storage->m_vector;
   SparseArrayValueMap::const_iterator end = map->end();
   for (SparseArrayValueMap::const_iterator it = map->begin(); it != end; ++it)
-    vector[it->first].set(globalData, this, it->second.getNonSparseMode());
+    vector[it->key].set(globalData, this, it->value.getNonSparseMode());
   deallocateSparseMap();
 
   // Store the new property into the vector.
@@ -1063,7 +1063,7 @@ bool JSArray::putDirectIndexBeyondVectorLength(ExecState* exec,
   WriteBarrier<Unknown>* vector = storage->m_vector;
   SparseArrayValueMap::const_iterator end = map->end();
   for (SparseArrayValueMap::const_iterator it = map->begin(); it != end; ++it)
-    vector[it->first].set(globalData, this, it->second.getNonSparseMode());
+    vector[it->key].set(globalData, this, it->value.getNonSparseMode());
   deallocateSparseMap();
 
   // Store the new property into the vector.
@@ -1108,7 +1108,7 @@ bool JSArray::deletePropertyByIndex(JSCell* cell, ExecState* exec, unsigned i) {
   } else if (SparseArrayValueMap* map = thisObject->m_sparseValueMap) {
     SparseArrayValueMap::iterator it = map->find(i);
     if (it != map->notFound()) {
-      if (it->second.attributes & DontDelete)
+      if (it->value.attributes & DontDelete)
         return false;
       map->remove(it);
     }
@@ -1150,8 +1150,8 @@ void JSArray::getOwnPropertyNames(JSObject* object,
     for (SparseArrayValueMap::const_iterator it = map->begin(); it != end;
          ++it) {
       if (mode == IncludeDontEnumProperties ||
-          !(it->second.attributes & DontEnum))
-        keys.append(static_cast<unsigned>(it->first));
+          !(it->value.attributes & DontEnum))
+        keys.append(static_cast<unsigned>(it->key));
     }
 
     qsort(keys.begin(), keys.size(), sizeof(unsigned), compareKeysForQSort);
@@ -1383,7 +1383,7 @@ bool JSArray::setLength(ExecState* exec,
       SparseArrayValueMap::const_iterator end = map->end();
       for (SparseArrayValueMap::const_iterator it = map->begin(); it != end;
            ++it) {
-        unsigned index = static_cast<unsigned>(it->first);
+        unsigned index = static_cast<unsigned>(it->key);
         if (index < length && index >= newLength)
           keys.append(index);
       }
@@ -1399,7 +1399,7 @@ bool JSArray::setLength(ExecState* exec,
           unsigned index = keys[--i];
           SparseArrayValueMap::iterator it = map->find(index);
           ASSERT(it != map->notFound());
-          if (it->second.attributes & DontDelete) {
+          if (it->value.attributes & DontDelete) {
             storage->m_length = index + 1;
             return reject(exec, throwException, "Unable to delete property.");
           }
@@ -1920,7 +1920,7 @@ void JSArray::sort(ExecState* exec,
     for (SparseArrayValueMap::const_iterator it = map->begin(); it != end;
          ++it) {
       tree.abstractor().m_nodes[numDefined].value =
-          it->second.getNonSparseMode();
+          it->value.getNonSparseMode();
       tree.insert(numDefined);
       ++numDefined;
     }
@@ -2039,7 +2039,7 @@ unsigned JSArray::compactForSorting(JSGlobalData& globalData) {
     SparseArrayValueMap::const_iterator end = map->end();
     for (SparseArrayValueMap::const_iterator it = map->begin(); it != end; ++it)
       storage->m_vector[numDefined++].setWithoutWriteBarrier(
-          it->second.getNonSparseMode());
+          it->value.getNonSparseMode());
 
     deallocateSparseMap();
   }
@@ -2086,13 +2086,13 @@ void JSArray::checkConsistency(ConsistencyCheckType type) {
     SparseArrayValueMap::const_iterator end = m_sparseValueMap->end();
     for (SparseArrayValueMap::const_iterator it = m_sparseValueMap->begin();
          it != end; ++it) {
-      unsigned index = it->first;
+      unsigned index = it->key;
       ASSERT(index < storage->m_length);
       ASSERT(index >= m_vectorLength);
       ASSERT(index <= MAX_ARRAY_INDEX);
-      ASSERT(it->second);
+      ASSERT(it->value);
       if (type != DestructorConsistencyCheck)
-        it->second.getNonSparseMode()
+        it->value.getNonSparseMode()
             .isUndefined();  // Likely to crash if the object was deallocated.
     }
   }
