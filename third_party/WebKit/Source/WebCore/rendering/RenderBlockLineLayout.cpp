@@ -1115,7 +1115,7 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
     toRenderInline(containerBlock)
         ->layer()
         ->setStaticInlinePosition(
-            block->startAlignedOffsetForLine(child, blockHeight, false));
+            block->startAlignedOffsetForLine(blockHeight, false));
     toRenderInline(containerBlock)
         ->layer()
         ->setStaticBlockPosition(blockHeight);
@@ -1124,7 +1124,7 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
   if (child->style()->isOriginalDisplayInlineType())
     block->setStaticInlinePositionForChild(
         child, blockHeight,
-        block->startAlignedOffsetForLine(child, blockHeight, false));
+        block->startAlignedOffsetForLine(blockHeight, false));
   else
     block->setStaticInlinePositionForChild(
         child, blockHeight, block->startOffsetForContent(blockHeight));
@@ -3566,8 +3566,7 @@ bool RenderBlock::positionNewFloatOnLine(
   return true;
 }
 
-LayoutUnit RenderBlock::startAlignedOffsetForLine(RenderBox* child,
-                                                  LayoutUnit position,
+LayoutUnit RenderBlock::startAlignedOffsetForLine(LayoutUnit position,
                                                   bool firstLine) {
   ETextAlign textAlign = style()->textAlign();
 
@@ -3576,17 +3575,15 @@ LayoutUnit RenderBlock::startAlignedOffsetForLine(RenderBox* child,
 
   // updateLogicalWidthForAlignment() handles the direction of the block so no
   // need to consider it here
-  float logicalLeft;
-  float availableLogicalWidth;
-  logicalLeft = logicalLeftOffsetForLine(logicalHeight(), false);
-  availableLogicalWidth =
+  float totalLogicalWidth = 0;
+  float logicalLeft = logicalLeftOffsetForLine(logicalHeight(), false);
+  float availableLogicalWidth =
       logicalRightOffsetForLine(logicalHeight(), false) - logicalLeft;
-  float totalLogicalWidth = logicalWidthForChild(child);
   updateLogicalWidthForAlignment(textAlign, 0, logicalLeft, totalLogicalWidth,
                                  availableLogicalWidth, 0);
 
   if (!style()->isLeftToRightDirection())
-    return logicalWidth() - (logicalLeft + totalLogicalWidth);
+    return logicalWidth() - logicalLeft;
   return logicalLeft;
 }
 
