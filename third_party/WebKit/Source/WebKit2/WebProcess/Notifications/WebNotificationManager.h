@@ -72,6 +72,11 @@ class WebNotificationManager {
   WebCore::NotificationClient::Permission policyForOrigin(
       WebCore::SecurityOrigin*) const;
 
+  void didUpdateNotificationDecision(const String& originString, bool allowed);
+
+  // For testing purposes only.
+  void removeAllPermissionsForTesting();
+
  private:
   // Implemented in generated WebNotificationManagerMessageReceiver.cpp
   void didReceiveWebNotificationManagerMessage(CoreIPC::Connection*,
@@ -81,7 +86,6 @@ class WebNotificationManager {
   void didShowNotification(uint64_t notificationID);
   void didClickNotification(uint64_t notificationID);
   void didCloseNotifications(const Vector<uint64_t>& notificationIDs);
-  void didUpdateNotificationDecision(const String& originString, bool allowed);
   void didRemoveNotificationDecisions(const Vector<String>& originStrings);
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)

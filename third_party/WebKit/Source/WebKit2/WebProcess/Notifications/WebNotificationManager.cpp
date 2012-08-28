@@ -105,6 +105,12 @@ NotificationClient::Permission WebNotificationManager::policyForOrigin(
   return NotificationClient::PermissionNotAllowed;
 }
 
+void WebNotificationManager::removeAllPermissionsForTesting() {
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
+  m_permissionsMap.clear();
+#endif
+}
+
 bool WebNotificationManager::show(Notification* notification, WebPage* page) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   if (!notification || !page->corePage()->settings()->notificationsEnabled())
