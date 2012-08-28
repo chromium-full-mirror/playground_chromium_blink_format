@@ -208,7 +208,7 @@ void LinkHighlight::paintContents(WebCanvas* canvas,
 void LinkHighlight::startHighlightAnimation() {
   const float startOpacity = 1;
   // FIXME: Should duration be configurable?
-  const float duration = 2;
+  const float duration = 0.1;
 
   m_contentLayer->layer()->setOpacity(startOpacity);
 
