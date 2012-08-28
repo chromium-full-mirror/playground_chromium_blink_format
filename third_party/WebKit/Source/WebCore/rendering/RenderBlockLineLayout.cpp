@@ -833,8 +833,8 @@ static inline void setLogicalWidthForTextRun(
             .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
             .iterator;
-    ASSERT(it->value.first.isEmpty());
-    copyToVector(fallbackFonts, it->value.first);
+    ASSERT(it->second.first.isEmpty());
+    copyToVector(fallbackFonts, it->second.first);
     run->m_box->parent()->clearDescendantsHaveSameLineHeightAndBaseline();
   }
   if ((glyphOverflow.top || glyphOverflow.bottom || glyphOverflow.left ||
@@ -845,7 +845,7 @@ static inline void setLogicalWidthForTextRun(
             .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
             .iterator;
-    it->value.second = glyphOverflow;
+    it->second.second = glyphOverflow;
     run->m_box->clearKnownToHaveNoOverflow();
   }
 }

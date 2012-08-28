@@ -997,7 +997,7 @@ void XMLHttpRequest::setRequestHeaderInternal(const AtomicString& name,
                                               const String& value) {
   HTTPHeaderMap::AddResult result = m_requestHeaders.add(name, value);
   if (!result.isNewEntry)
-    result.iterator->value += ", " + value;
+    result.iterator->second += ", " + value;
 }
 
 String XMLHttpRequest::getRequestHeader(const AtomicString& name) const {
@@ -1028,19 +1028,19 @@ String XMLHttpRequest::getAllResponseHeaders(ExceptionCode& ec) const {
     //     we don't
     //        know any widely used technique that requires access to them.
     //     3) Firefox has implemented this policy.
-    if (isSetCookieHeader(it->key) &&
+    if (isSetCookieHeader(it->first) &&
         !securityOrigin()->canLoadLocalResources())
       continue;
 
     if (!m_sameOriginRequest &&
-        !isOnAccessControlResponseHeaderWhitelist(it->key) &&
-        !accessControlExposeHeaderSet.contains(it->key))
+        !isOnAccessControlResponseHeaderWhitelist(it->first) &&
+        !accessControlExposeHeaderSet.contains(it->first))
       continue;
 
-    stringBuilder.append(it->key);
+    stringBuilder.append(it->first);
     stringBuilder.append(':');
     stringBuilder.append(' ');
-    stringBuilder.append(it->value);
+    stringBuilder.append(it->second);
     stringBuilder.append('\r');
     stringBuilder.append('\n');
   }

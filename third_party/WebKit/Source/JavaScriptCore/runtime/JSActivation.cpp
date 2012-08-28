@@ -162,12 +162,12 @@ void JSActivation::getOwnPropertyNames(JSObject* object,
   SymbolTable::const_iterator end = thisObject->symbolTable()->end();
   for (SymbolTable::const_iterator it = thisObject->symbolTable()->begin();
        it != end; ++it) {
-    if (it->value.getAttributes() & DontEnum &&
+    if (it->second.getAttributes() & DontEnum &&
         mode != IncludeDontEnumProperties)
       continue;
-    if (it->value.getIndex() >= thisObject->m_numCapturedVars)
+    if (it->second.getIndex() >= thisObject->m_numCapturedVars)
       continue;
-    propertyNames.add(Identifier(exec, it->key.get()));
+    propertyNames.add(Identifier(exec, it->first.get()));
   }
   // Skip the JSVariableObject implementation of getOwnPropertyNames
   JSObject::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
@@ -183,7 +183,7 @@ inline bool JSActivation::symbolTablePutWithAttributes(
   SymbolTable::iterator iter = symbolTable()->find(propertyName.publicName());
   if (iter == symbolTable()->end())
     return false;
-  SymbolTableEntry& entry = iter->value;
+  SymbolTableEntry& entry = iter->second;
   ASSERT(!entry.isNull());
   if (entry.getIndex() >= m_numCapturedVars)
     return false;

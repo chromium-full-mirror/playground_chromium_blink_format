@@ -512,7 +512,7 @@ bool InlineFlowBox::requiresIdeographicBaseline(
       if (curr->isInlineTextBox()) {
         GlyphOverflowAndFallbackFontsMap::const_iterator it =
             textBoxDataMap.find(toInlineTextBox(curr));
-        usedFonts = it == textBoxDataMap.end() ? 0 : &it->value.first;
+        usedFonts = it == textBoxDataMap.end() ? 0 : &it->second.first;
       }
 
       if (usedFonts) {
@@ -1010,7 +1010,7 @@ inline void InlineFlowBox::addTextBoxVisualOverflow(
 
   GlyphOverflowAndFallbackFontsMap::iterator it = textBoxDataMap.find(textBox);
   GlyphOverflow* glyphOverflow =
-      it == textBoxDataMap.end() ? 0 : &it->value.second;
+      it == textBoxDataMap.end() ? 0 : &it->second.second;
   bool isFlippedLine = style->isFlippedLinesWritingMode();
 
   int topGlyphEdge = glyphOverflow ? (isFlippedLine ? glyphOverflow->bottom

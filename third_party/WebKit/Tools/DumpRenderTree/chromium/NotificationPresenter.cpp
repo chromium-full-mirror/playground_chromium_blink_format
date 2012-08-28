@@ -70,7 +70,7 @@ bool NotificationPresenter::simulateClick(const WebString& title) {
   if (m_activeNotifications.find(id) == m_activeNotifications.end())
     return false;
 
-  const WebNotification& notification = m_activeNotifications.find(id)->value;
+  const WebNotification& notification = m_activeNotifications.find(id)->second;
   WebNotification eventTarget(notification);
   eventTarget.dispatchClickEvent();
   return true;
@@ -84,7 +84,7 @@ bool NotificationPresenter::show(const WebNotification& notification) {
                           notification.replaceId().length());
     if (m_replacements.find(replaceId) != m_replacements.end())
       printf("REPLACING NOTIFICATION %s\n",
-             m_replacements.find(replaceId)->value.utf8().data());
+             m_replacements.find(replaceId)->second.utf8().data());
 
     m_replacements.set(replaceId,
                        WTF::String(identifier.data(), identifier.length()));

@@ -105,7 +105,7 @@ String MIMETypeRegistry::getPreferredExtensionForMIMEType(const String& type) {
 
   for (HashMap<String, String>::iterator i = mimetypeMap.begin();
        i != mimetypeMap.end(); ++i) {
-    if (equalIgnoringCase(i->value, type))
+    if (equalIgnoringCase(i->second, type))
       return i->first;
   }
 

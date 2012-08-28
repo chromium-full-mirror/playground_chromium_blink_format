@@ -95,7 +95,7 @@ AXObjectCache::~AXObjectCache() {
   for (HashMap<AXID, RefPtr<AccessibilityObject>>::iterator it =
            m_objects.begin();
        it != end; ++it) {
-    AccessibilityObject* obj = (*it).value.get();
+    AccessibilityObject* obj = (*it).second.get();
     detachWrapper(obj);
     obj->detach();
     removeAXID(obj);

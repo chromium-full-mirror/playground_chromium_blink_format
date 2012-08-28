@@ -86,12 +86,12 @@ PageGroup* PageGroup::pageGroup(const String& groupName) {
   PageGroupMap::AddResult result = pageGroups->add(groupName, 0);
 
   if (result.isNewEntry) {
-    ASSERT(!result.iterator->value);
-    result.iterator->value = new PageGroup(groupName);
+    ASSERT(!result.iterator->second);
+    result.iterator->second = new PageGroup(groupName);
   }
 
-  ASSERT(result.iterator->value);
-  return result.iterator->value;
+  ASSERT(result.iterator->second);
+  return result.iterator->second;
 }
 
 void PageGroup::closeLocalStorage() {
@@ -101,8 +101,8 @@ void PageGroup::closeLocalStorage() {
   PageGroupMap::iterator end = pageGroups->end();
 
   for (PageGroupMap::iterator it = pageGroups->begin(); it != end; ++it) {
-    if (it->value->hasLocalStorage())
-      it->value->localStorage()->close();
+    if (it->second->hasLocalStorage())
+      it->second->localStorage()->close();
   }
 }
 
@@ -112,8 +112,8 @@ void PageGroup::clearLocalStorageForAllOrigins() {
 
   PageGroupMap::iterator end = pageGroups->end();
   for (PageGroupMap::iterator it = pageGroups->begin(); it != end; ++it) {
-    if (it->value->hasLocalStorage())
-      it->value->localStorage()->clearAllOriginsForDeletion();
+    if (it->second->hasLocalStorage())
+      it->second->localStorage()->clearAllOriginsForDeletion();
   }
 }
 
@@ -123,8 +123,8 @@ void PageGroup::clearLocalStorageForOrigin(SecurityOrigin* origin) {
 
   PageGroupMap::iterator end = pageGroups->end();
   for (PageGroupMap::iterator it = pageGroups->begin(); it != end; ++it) {
-    if (it->value->hasLocalStorage())
-      it->value->localStorage()->clearOriginForDeletion(origin);
+    if (it->second->hasLocalStorage())
+      it->second->localStorage()->clearOriginForDeletion(origin);
   }
 }
 
@@ -134,8 +134,8 @@ void PageGroup::syncLocalStorage() {
 
   PageGroupMap::iterator end = pageGroups->end();
   for (PageGroupMap::iterator it = pageGroups->begin(); it != end; ++it) {
-    if (it->value->hasLocalStorage())
-      it->value->localStorage()->sync();
+    if (it->second->hasLocalStorage())
+      it->second->localStorage()->sync();
   }
 }
 
@@ -255,7 +255,7 @@ void PageGroup::addUserScriptToWorld(DOMWrapperWorld* world,
   if (!m_userScripts)
     m_userScripts = adoptPtr(new UserScriptMap);
   OwnPtr<UserScriptVector>& scriptsInWorld =
-      m_userScripts->add(world, nullptr).iterator->value;
+      m_userScripts->add(world, nullptr).iterator->second;
   if (!scriptsInWorld)
     scriptsInWorld = adoptPtr(new UserScriptVector);
   scriptsInWorld->append(userScript.release());
@@ -277,7 +277,7 @@ void PageGroup::addUserStyleSheetToWorld(
   if (!m_userStyleSheets)
     m_userStyleSheets = adoptPtr(new UserStyleSheetMap);
   OwnPtr<UserStyleSheetVector>& styleSheetsInWorld =
-      m_userStyleSheets->add(world, nullptr).iterator->value;
+      m_userStyleSheets->add(world, nullptr).iterator->second;
   if (!styleSheetsInWorld)
     styleSheetsInWorld = adoptPtr(new UserStyleSheetVector);
   styleSheetsInWorld->append(userStyleSheet.release());
@@ -297,7 +297,7 @@ void PageGroup::removeUserScriptFromWorld(DOMWrapperWorld* world,
   if (it == m_userScripts->end())
     return;
 
-  UserScriptVector* scripts = it->value.get();
+  UserScriptVector* scripts = it->second.get();
   for (int i = scripts->size() - 1; i >= 0; --i) {
     if (scripts->at(i)->url() == url)
       scripts->remove(i);
@@ -319,7 +319,7 @@ void PageGroup::removeUserStyleSheetFromWorld(DOMWrapperWorld* world,
   if (it == m_userStyleSheets->end())
     return;
 
-  UserStyleSheetVector* stylesheets = it->value.get();
+  UserStyleSheetVector* stylesheets = it->second.get();
   for (int i = stylesheets->size() - 1; i >= 0; --i) {
     if (stylesheets->at(i)->url() == url) {
       stylesheets->remove(i);

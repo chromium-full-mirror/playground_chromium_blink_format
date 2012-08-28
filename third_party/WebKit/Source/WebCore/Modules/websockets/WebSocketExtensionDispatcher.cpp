@@ -172,10 +172,10 @@ void WebSocketExtensionDispatcher::appendAcceptedExtension(
            extensionParameters.begin();
        iterator != extensionParameters.end(); ++iterator) {
     m_acceptedExtensionsBuilder.append("; ");
-    m_acceptedExtensionsBuilder.append(iterator->key);
-    if (!iterator->value.isNull()) {
+    m_acceptedExtensionsBuilder.append(iterator->first);
+    if (!iterator->second.isNull()) {
       m_acceptedExtensionsBuilder.append("=");
-      m_acceptedExtensionsBuilder.append(iterator->value);
+      m_acceptedExtensionsBuilder.append(iterator->second);
     }
   }
 }

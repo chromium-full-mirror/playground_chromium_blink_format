@@ -78,7 +78,7 @@ struct JSCallbackObjectData : WeakHandleOwner {
           m_propertyMap.find(propertyName.impl());
       if (location == m_propertyMap.end())
         return JSValue();
-      return location->value.get();
+      return location->second.get();
     }
 
     void setPrivateProperty(JSGlobalData& globalData,
@@ -87,7 +87,7 @@ struct JSCallbackObjectData : WeakHandleOwner {
                             JSValue value) {
       WriteBarrier<Unknown> empty;
       m_propertyMap.add(propertyName.impl(), empty)
-          .iterator->value.set(globalData, owner, value);
+          .iterator->second.set(globalData, owner, value);
     }
 
     void deletePrivateProperty(const Identifier& propertyName) {
@@ -97,8 +97,8 @@ struct JSCallbackObjectData : WeakHandleOwner {
     void visitChildren(SlotVisitor& visitor) {
       for (PrivatePropertyMap::iterator ptr = m_propertyMap.begin();
            ptr != m_propertyMap.end(); ++ptr) {
-        if (ptr->value)
-          visitor.append(&ptr->value);
+        if (ptr->second)
+          visitor.append(&ptr->second);
       }
     }
 

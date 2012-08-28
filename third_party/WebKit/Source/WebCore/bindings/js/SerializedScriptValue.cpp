@@ -429,8 +429,8 @@ class CloneSerializer : CloneBase {
     // Handle duplicate references
     if (found != m_objectPool.end()) {
       write(ObjectReferenceTag);
-      ASSERT(static_cast<int32_t>(found->value) < m_objectPool.size());
-      writeObjectIndex(found->value);
+      ASSERT(static_cast<int32_t>(found->second) < m_objectPool.size());
+      writeObjectIndex(found->second);
       return true;
     }
 
@@ -683,7 +683,7 @@ class CloneSerializer : CloneBase {
         ObjectPool::iterator index = m_transferredMessagePorts.find(obj);
         if (index != m_transferredMessagePorts.end()) {
           write(MessagePortReferenceTag);
-          write(index->value);
+          write(index->second);
           return true;
         }
         // MessagePort object could not be found in transferred message ports
@@ -699,7 +699,7 @@ class CloneSerializer : CloneBase {
         ObjectPool::iterator index = m_transferredArrayBuffers.find(obj);
         if (index != m_transferredArrayBuffers.end()) {
           write(ArrayBufferTransferTag);
-          write(index->value);
+          write(index->second);
           return true;
         }
         if (!startObjectInternal(obj))  // handle duplicates
@@ -775,7 +775,7 @@ class CloneSerializer : CloneBase {
         m_constantPool.add(str.impl(), m_constantPool.size());
     if (!addResult.isNewEntry) {
       write(StringPoolTag);
-      writeStringIndex(addResult.iterator->value);
+      writeStringIndex(addResult.iterator->second);
       return;
     }
 

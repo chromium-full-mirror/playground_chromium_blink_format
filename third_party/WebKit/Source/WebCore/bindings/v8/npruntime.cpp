@@ -153,7 +153,7 @@ NPIdentifier _NPN_GetStringIdentifier(const NPUTF8* name) {
     StringIdentifierMap* identMap = getStringIdentifierMap();
     StringIdentifierMap::iterator iter = identMap->find(key);
     if (iter != identMap->end())
-      return static_cast<NPIdentifier>(iter->value);
+      return static_cast<NPIdentifier>(iter->second);
 
     size_t nameLen = key.m_length;
 
@@ -202,7 +202,7 @@ NPIdentifier _NPN_GetIntIdentifier(int32_t intId) {
   IntIdentifierMap* identMap = getIntIdentifierMap();
   IntIdentifierMap::iterator iter = identMap->find(intId);
   if (iter != identMap->end())
-    return static_cast<NPIdentifier>(iter->value);
+    return static_cast<NPIdentifier>(iter->second);
 
   // We never release identifiers, so this dictionary will grow.
   PrivateIdentifier* identifier =
@@ -373,7 +373,7 @@ void _NPN_RegisterObject(NPObject* npObject, NPObject* owner) {
     NPObjectMap::iterator ownerEntry = liveObjectMap().find(owner);
     NPObject* parent = 0;
     if (liveObjectMap().end() != ownerEntry)
-      parent = ownerEntry->value;
+      parent = ownerEntry->second;
 
     if (parent)
       owner = parent;
@@ -392,7 +392,7 @@ void _NPN_UnregisterObject(NPObject* npObject) {
 
   NPObject* owner = 0;
   if (liveObjectMap().find(npObject) != liveObjectMap().end())
-    owner = liveObjectMap().find(npObject)->value;
+    owner = liveObjectMap().find(npObject)->second;
 
   if (!owner) {
     // Unregistering a owner object; also unregister it's descendants.
@@ -428,7 +428,7 @@ void _NPN_UnregisterObject(NPObject* npObject) {
   } else {
     NPRootObjectMap::iterator ownerEntry = rootObjectMap().find(owner);
     if (ownerEntry != rootObjectMap().end()) {
-      NPObjectSet* list = ownerEntry->value;
+      NPObjectSet* list = ownerEntry->second;
       ASSERT(list->find(npObject) != list->end());
       list->remove(npObject);
     }

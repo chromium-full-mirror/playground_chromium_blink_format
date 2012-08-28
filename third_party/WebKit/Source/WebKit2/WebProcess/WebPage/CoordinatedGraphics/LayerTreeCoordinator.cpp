@@ -481,7 +481,7 @@ int64_t LayerTreeCoordinator::adoptImageBackingStore(Image* image) {
       m_directlyCompositedImageRefCounts.find(key);
 
   if (it != m_directlyCompositedImageRefCounts.end()) {
-    ++(it->value);
+    ++(it->second);
     return key;
   }
 
@@ -511,9 +511,9 @@ void LayerTreeCoordinator::releaseImageBackingStore(int64_t key) {
   if (it == m_directlyCompositedImageRefCounts.end())
     return;
 
-  it->value--;
+  it->second--;
 
-  if (it->value)
+  if (it->second)
     return;
 
   m_directlyCompositedImageRefCounts.remove(it);

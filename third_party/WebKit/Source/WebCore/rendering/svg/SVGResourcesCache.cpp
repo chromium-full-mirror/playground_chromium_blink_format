@@ -206,12 +206,12 @@ void SVGResourcesCache::resourceDestroyed(
   for (HashMap<const RenderObject*, SVGResources*>::iterator it =
            cache->m_cache.begin();
        it != end; ++it) {
-    it->value->resourceDestroyed(resource);
+    it->second->resourceDestroyed(resource);
 
     // Mark users of destroyed resources as pending resolution based on the id
     // of the old resource.
     Element* resourceElement = toElement(resource->node());
-    SVGStyledElement* clientElement = toSVGStyledElement(it->key->node());
+    SVGStyledElement* clientElement = toSVGStyledElement(it->first->node());
     SVGDocumentExtensions* extensions =
         clientElement->document()->accessSVGExtensions();
 

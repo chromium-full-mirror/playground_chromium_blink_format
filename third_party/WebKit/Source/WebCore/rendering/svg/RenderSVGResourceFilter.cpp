@@ -386,7 +386,7 @@ void RenderSVGResourceFilter::primitiveAttributeChanged(
       static_cast<SVGFilterPrimitiveStandardAttributes*>(object->node());
 
   for (; it != end; ++it) {
-    FilterData* filterData = it->value;
+    FilterData* filterData = it->second;
     if (!filterData->builded)
       continue;
 
@@ -401,7 +401,7 @@ void RenderSVGResourceFilter::primitiveAttributeChanged(
     builder->clearResultsRecursive(effect);
 
     // Repaint the image on the screen.
-    markClientForInvalidation(it->key, RepaintInvalidation);
+    markClientForInvalidation(it->first, RepaintInvalidation);
   }
 }
 }

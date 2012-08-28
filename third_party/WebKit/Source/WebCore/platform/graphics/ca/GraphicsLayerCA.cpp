@@ -543,7 +543,7 @@ void GraphicsLayerCA::moveOrCopyAnimations(MoveOrCopy operation,
   AnimationsMap::const_iterator end = m_runningAnimations.end();
   for (AnimationsMap::const_iterator it = m_runningAnimations.begin();
        it != end; ++it) {
-    const Vector<LayerPropertyAnimation>& propertyAnimations = it->value;
+    const Vector<LayerPropertyAnimation>& propertyAnimations = it->second;
     size_t numAnimations = propertyAnimations.size();
     for (size_t i = 0; i < numAnimations; ++i) {
       const LayerPropertyAnimation& currAnimation = propertyAnimations[i];
@@ -785,7 +785,7 @@ void GraphicsLayerCA::pauseAnimation(const String& animationName,
   AnimationsToProcessMap::iterator it =
       m_animationsToProcess.find(animationName);
   if (it != m_animationsToProcess.end()) {
-    AnimationProcessingAction& processingInfo = it->value;
+    AnimationProcessingAction& processingInfo = it->second;
     // If an animation is scheduled to be removed, don't change the remove to a
     // pause.
     if (processingInfo.action != Remove)
@@ -931,7 +931,7 @@ void GraphicsLayerCA::layerDidDisplay(PlatformLayer* layer) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      PlatformCALayer* currClone = it->value.get();
+      PlatformCALayer* currClone = it->second.get();
       if (!currClone)
         continue;
 
@@ -1306,10 +1306,10 @@ void GraphicsLayerCA::updateGeometry(float pageScaleFactor,
       LayerMap::const_iterator end = layerCloneMap->end();
       for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
            ++it) {
-        PlatformCALayer* clone = it->value.get();
+        PlatformCALayer* clone = it->second.get();
         FloatPoint clonePosition = layerPosition;
 
-        if (m_replicaLayer && isReplicatedRootClone(it->key)) {
+        if (m_replicaLayer && isReplicatedRootClone(it->first)) {
           // Maintain the special-case position for the root of a clone subtree,
           // which we set up in replicatedLayerRoot().
           clonePosition = positionForCloneRootLayer();
@@ -1338,11 +1338,11 @@ void GraphicsLayerCA::updateGeometry(float pageScaleFactor,
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      PlatformCALayer* clone = it->value.get();
+      PlatformCALayer* clone = it->second.get();
       FloatPoint clonePosition = adjustedPosition;
 
       if (!m_structuralLayer && m_replicaLayer &&
-          isReplicatedRootClone(it->key)) {
+          isReplicatedRootClone(it->first)) {
         // Maintain the special-case position for the root of a clone subtree,
         // which we set up in replicatedLayerRoot().
         clonePosition = positionForCloneRootLayer();
@@ -1362,8 +1362,8 @@ void GraphicsLayerCA::updateTransform() {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      PlatformCALayer* currLayer = it->value.get();
-      if (m_replicaLayer && isReplicatedRootClone(it->key)) {
+      PlatformCALayer* currLayer = it->second.get();
+      if (m_replicaLayer && isReplicatedRootClone(it->first)) {
         // Maintain the special-case transform for the root of a clone subtree,
         // which we set up in replicatedLayerRoot().
         currLayer->setTransform(TransformationMatrix());
@@ -1379,7 +1379,7 @@ void GraphicsLayerCA::updateChildrenTransform() {
   if (LayerMap* layerCloneMap = primaryLayerClones()) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end; ++it)
-      it->value->setSublayerTransform(m_childrenTransform);
+      it->second->setSublayerTransform(m_childrenTransform);
   }
 }
 
@@ -1389,7 +1389,7 @@ void GraphicsLayerCA::updateMasksToBounds() {
   if (LayerMap* layerCloneMap = m_layerClones.get()) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end; ++it)
-      it->value->setMasksToBounds(m_masksToBounds);
+      it->second->setMasksToBounds(m_masksToBounds);
   }
 
   updateDebugIndicators();
@@ -1408,7 +1408,7 @@ void GraphicsLayerCA::updateContentsVisibility() {
       LayerMap::const_iterator end = layerCloneMap->end();
       for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
            ++it)
-        it->value->setContents(0);
+        it->second->setContents(0);
     }
   }
 }
@@ -1419,7 +1419,7 @@ void GraphicsLayerCA::updateContentsOpaque() {
   if (LayerMap* layerCloneMap = m_layerClones.get()) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end; ++it)
-      it->value->setOpaque(m_contentsOpaque);
+      it->second->setOpaque(m_contentsOpaque);
   }
 }
 
@@ -1432,7 +1432,7 @@ void GraphicsLayerCA::updateBackfaceVisibility() {
       LayerMap::const_iterator end = layerCloneMap->end();
       for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
            ++it)
-        it->value->setDoubleSided(m_backfaceVisibility);
+        it->second->setDoubleSided(m_backfaceVisibility);
     }
   }
 
@@ -1441,7 +1441,7 @@ void GraphicsLayerCA::updateBackfaceVisibility() {
   if (LayerMap* layerCloneMap = m_layerClones.get()) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end; ++it)
-      it->value->setDoubleSided(m_backfaceVisibility);
+      it->second->setDoubleSided(m_backfaceVisibility);
   }
 }
 
@@ -1453,10 +1453,10 @@ void GraphicsLayerCA::updateFilters() {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
 
-      it->value->setFilters(m_filters);
+      it->second->setFilters(m_filters);
     }
   }
 }
@@ -1558,7 +1558,7 @@ void GraphicsLayerCA::ensureStructuralLayer(
     LayerMap::const_iterator end = m_layerClones->end();
     for (LayerMap::const_iterator it = m_layerClones->begin(); it != end;
          ++it) {
-      PlatformCALayer* currLayer = it->value.get();
+      PlatformCALayer* currLayer = it->second.get();
       currLayer->setPosition(point);
       currLayer->setAnchorPoint(anchorPoint);
       currLayer->setTransform(TransformationMatrix());
@@ -1607,7 +1607,7 @@ void GraphicsLayerCA::updateLayerDrawsContent(
       LayerMap::const_iterator end = m_layerClones->end();
       for (LayerMap::const_iterator it = m_layerClones->begin(); it != end;
            ++it)
-        it->value->setContents(0);
+        it->second->setContents(0);
     }
   }
   updateDebugIndicators();
@@ -1657,7 +1657,7 @@ void GraphicsLayerCA::updateContentsImage() {
       LayerMap::const_iterator end = m_contentsLayerClones->end();
       for (LayerMap::const_iterator it = m_contentsLayerClones->begin();
            it != end; ++it)
-        it->value->setContents(m_contentsLayer->contents());
+        it->second->setContents(m_contentsLayer->contents());
     }
 
     updateContentsRect();
@@ -1701,8 +1701,8 @@ void GraphicsLayerCA::updateContentsRect() {
     LayerMap::const_iterator end = m_contentsLayerClones->end();
     for (LayerMap::const_iterator it = m_contentsLayerClones->begin();
          it != end; ++it) {
-      it->value->setPosition(point);
-      it->value->setBounds(rect);
+      it->second->setPosition(point);
+      it->second->setBounds(rect);
     }
   }
 }
@@ -1723,8 +1723,8 @@ void GraphicsLayerCA::updateMaskLayer() {
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
       PlatformCALayer* maskClone =
-          maskLayerCloneMap ? maskLayerCloneMap->get(it->key).get() : 0;
-      it->value->setMask(maskClone);
+          maskLayerCloneMap ? maskLayerCloneMap->get(it->first).get() : 0;
+      it->second->setMask(maskClone);
     }
   }
 }
@@ -1792,14 +1792,14 @@ void GraphicsLayerCA::updateLayerAnimations() {
     for (AnimationsToProcessMap::const_iterator it =
              m_animationsToProcess.begin();
          it != end; ++it) {
-      const String& currAnimationName = it->key;
+      const String& currAnimationName = it->first;
       AnimationsMap::iterator animationIt =
           m_runningAnimations.find(currAnimationName);
       if (animationIt == m_runningAnimations.end())
         continue;
 
-      const AnimationProcessingAction& processingInfo = it->value;
-      const Vector<LayerPropertyAnimation>& animations = animationIt->value;
+      const AnimationProcessingAction& processingInfo = it->second;
+      const Vector<LayerPropertyAnimation>& animations = animationIt->second;
       for (size_t i = 0; i < animations.size(); ++i) {
         const LayerPropertyAnimation& currAnimation = animations[i];
         switch (processingInfo.action) {
@@ -1840,7 +1840,7 @@ void GraphicsLayerCA::updateLayerAnimations() {
         animations.append(pendingAnimation);
         m_runningAnimations.add(pendingAnimation.m_name, animations);
       } else {
-        Vector<LayerPropertyAnimation>& animations = it->value;
+        Vector<LayerPropertyAnimation>& animations = it->second;
         animations.append(pendingAnimation);
       }
     }
@@ -1869,11 +1869,11 @@ void GraphicsLayerCA::setAnimationOnLayer(PlatformCAAnimation* caAnim,
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
       // Skip immediate replicas, since they move with the original.
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
 
-      it->value->removeAnimationForKey(animationID);
-      it->value->addAnimationForKey(animationID, caAnim);
+      it->second->removeAnimationForKey(animationID);
+      it->second->addAnimationForKey(animationID, caAnim);
     }
   }
 }
@@ -1910,10 +1910,10 @@ bool GraphicsLayerCA::removeCAAnimationFromLayer(AnimatedPropertyID property,
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
       // Skip immediate replicas, since they move with the original.
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
 
-      it->value->removeAnimationForKey(animationID);
+      it->second->removeAnimationForKey(animationID);
     }
   }
   return true;
@@ -1946,9 +1946,9 @@ void GraphicsLayerCA::pauseCAAnimationOnLayer(AnimatedPropertyID property,
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
       // Skip immediate replicas, since they move with the original.
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
-      it->value->addAnimationForKey(animationID, newAnim.get());
+      it->second->addAnimationForKey(animationID, newAnim.get());
     }
   }
 }
@@ -2631,8 +2631,8 @@ void GraphicsLayerCA::suspendAnimations(double time) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      it->value->setSpeed(0);
-      it->value->setTimeOffset(t);
+      it->second->setSpeed(0);
+      it->second->setTimeOffset(t);
     }
   }
 }
@@ -2646,8 +2646,8 @@ void GraphicsLayerCA::resumeAnimations() {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      it->value->setSpeed(1);
-      it->value->setTimeOffset(0);
+      it->second->setSpeed(1);
+      it->second->setTimeOffset(0);
     }
   }
 }
@@ -2873,14 +2873,14 @@ PassRefPtr<PlatformCALayer> GraphicsLayerCA::findOrMakeClone(
   LayerMap::AddResult addResult = clones->add(cloneID, dummy);
   if (!addResult.isNewEntry) {
     // Value was not added, so it exists already.
-    resultLayer = addResult.iterator->value.get();
+    resultLayer = addResult.iterator->second.get();
   } else {
     resultLayer = cloneLayer(sourceLayer, cloneLevel);
 #ifndef NDEBUG
     resultLayer->setName(String::format("Clone %d of layer %p", cloneID[0U],
                                         sourceLayer->platformLayer()));
 #endif
-    addResult.iterator->value = resultLayer;
+    addResult.iterator->second = resultLayer;
   }
 
   return resultLayer;
@@ -3096,9 +3096,9 @@ void GraphicsLayerCA::setOpacityInternal(float accumulatedOpacity) {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
-      it->value->setOpacity(m_opacity);
+      it->second->setOpacity(m_opacity);
     }
   }
 }
@@ -3110,10 +3110,10 @@ void GraphicsLayerCA::updateOpacityOnLayer() {
     LayerMap::const_iterator end = layerCloneMap->end();
     for (LayerMap::const_iterator it = layerCloneMap->begin(); it != end;
          ++it) {
-      if (m_replicaLayer && isReplicatedRootClone(it->key))
+      if (m_replicaLayer && isReplicatedRootClone(it->first))
         continue;
 
-      it->value->setOpacity(m_opacity);
+      it->second->setOpacity(m_opacity);
     }
   }
 }

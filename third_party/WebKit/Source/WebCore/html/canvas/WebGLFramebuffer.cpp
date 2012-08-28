@@ -323,7 +323,7 @@ WebGLSharedObject* WebGLFramebuffer::getAttachmentObject(
 WebGLFramebuffer::WebGLAttachment* WebGLFramebuffer::getAttachment(
     GC3Denum attachment) const {
   const AttachmentMap::const_iterator it = m_attachments.find(attachment);
-  return (it != m_attachments.end()) ? it->value.get() : 0;
+  return (it != m_attachments.end()) ? it->second.get() : 0;
 }
 
 void WebGLFramebuffer::removeAttachmentFromBoundFramebuffer(
@@ -368,9 +368,9 @@ void WebGLFramebuffer::removeAttachmentFromBoundFramebuffer(
     checkMore = false;
     for (AttachmentMap::iterator it = m_attachments.begin();
          it != m_attachments.end(); ++it) {
-      WebGLAttachment* attachmentObject = it->value.get();
+      WebGLAttachment* attachmentObject = it->second.get();
       if (attachmentObject->isSharedObject(attachment)) {
-        GC3Denum attachmentType = it->key;
+        GC3Denum attachmentType = it->first;
         attachmentObject->unattach(context()->graphicsContext3D(),
                                    attachmentType);
         removeAttachmentFromBoundFramebuffer(attachmentType);
@@ -421,8 +421,8 @@ GC3Denum WebGLFramebuffer::checkStatus(const char** reason) const {
   bool haveDepthStencil = false;
   for (AttachmentMap::const_iterator it = m_attachments.begin();
        it != m_attachments.end(); ++it) {
-    WebGLAttachment* attachment = it->value.get();
-    if (!isAttachmentComplete(attachment, it->key, reason))
+    WebGLAttachment* attachment = it->second.get();
+    if (!isAttachmentComplete(attachment, it->first, reason))
       return GraphicsContext3D::FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
     if (!attachment->isValid()) {
       *reason = "attachment is not valid";
@@ -432,7 +432,7 @@ GC3Denum WebGLFramebuffer::checkStatus(const char** reason) const {
       *reason = "attachment is an unsupported format";
       return GraphicsContext3D::FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
     }
-    switch (it->key) {
+    switch (it->first) {
       case GraphicsContext3D::DEPTH_ATTACHMENT:
         haveDepth = true;
         break;
@@ -494,7 +494,7 @@ void WebGLFramebuffer::deleteObjectImpl(GraphicsContext3D* context3d,
                                         Platform3DObject object) {
   for (AttachmentMap::iterator it = m_attachments.begin();
        it != m_attachments.end(); ++it)
-    it->value->onDetached(context3d);
+    it->second->onDetached(context3d);
 
   context3d->deleteFramebuffer(object);
 }
@@ -506,8 +506,8 @@ bool WebGLFramebuffer::initializeAttachments(GraphicsContext3D* g3d,
 
   for (AttachmentMap::iterator it = m_attachments.begin();
        it != m_attachments.end(); ++it) {
-    GC3Denum attachmentType = it->key;
-    WebGLAttachment* attachment = it->value.get();
+    GC3Denum attachmentType = it->first;
+    WebGLAttachment* attachment = it->second.get();
     if (!attachment->isInitialized())
       mask |= GraphicsContext3D::getClearBitsByAttachmentType(attachmentType);
   }
@@ -583,8 +583,8 @@ bool WebGLFramebuffer::initializeAttachments(GraphicsContext3D* g3d,
 
   for (AttachmentMap::iterator it = m_attachments.begin();
        it != m_attachments.end(); ++it) {
-    GC3Denum attachmentType = it->key;
-    WebGLAttachment* attachment = it->value.get();
+    GC3Denum attachmentType = it->first;
+    WebGLAttachment* attachment = it->second.get();
     GC3Dbitfield bits =
         GraphicsContext3D::getClearBitsByAttachmentType(attachmentType);
     if (bits & mask)

@@ -151,7 +151,7 @@ void ImageQualityController::highQualityRepaintTimerFired(
     m_animatedResizeIsActive = false;
     for (ObjectLayerSizeMap::iterator it = m_objectLayerSizeMap.begin();
          it != m_objectLayerSizeMap.end(); ++it)
-      it->key->repaint();
+      it->first->repaint();
   }
 }
 
@@ -181,14 +181,14 @@ bool ImageQualityController::shouldPaintAtLowQuality(
 
   // Look ourselves up in the hashtables.
   ObjectLayerSizeMap::iterator i = m_objectLayerSizeMap.find(object);
-  LayerSizeMap* innerMap = i != m_objectLayerSizeMap.end() ? &i->value : 0;
+  LayerSizeMap* innerMap = i != m_objectLayerSizeMap.end() ? &i->second : 0;
   LayoutSize oldSize;
   bool isFirstResize = true;
   if (innerMap) {
     LayerSizeMap::iterator j = innerMap->find(layer);
     if (j != innerMap->end()) {
       isFirstResize = false;
-      oldSize = j->value;
+      oldSize = j->second;
     }
   }
 

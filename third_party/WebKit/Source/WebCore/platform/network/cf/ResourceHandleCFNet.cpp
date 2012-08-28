@@ -519,7 +519,7 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
           &kCFTypeDictionaryValueCallBacks));
 #if PLATFORM(WIN)
     wkSetClientCertificateInSSLProperties(sslProps.get(),
-                                          (clientCert->value).get());
+                                          (clientCert->second).get());
 #endif
   }
 

@@ -156,9 +156,9 @@ void PluginStream::startStream() {
     for (HTTPHeaderMap::const_iterator it =
              m_resourceResponse.httpHeaderFields().begin();
          it != end; ++it) {
-      stringBuilder.append(it->key);
+      stringBuilder.append(it->first);
       stringBuilder.append(separator);
-      stringBuilder.append(it->value);
+      stringBuilder.append(it->second);
       stringBuilder.append('\n');
     }
 

@@ -92,7 +92,7 @@ PassRefPtr<MIMEHeader> MIMEHeader::parseHeader(
     // FIXME: make ContentTypeParser more flexible so we don't have to
     // synthesize the "Content-Type:".
     ContentTypeParser contentTypeParser(
-        makeString("Content-Type:", mimeParametersIterator->value));
+        makeString("Content-Type:", mimeParametersIterator->second));
     mimeHeader->m_contentType = contentTypeParser.mimeType();
     if (!mimeHeader->isMultipart())
       mimeHeader->m_charset = contentTypeParser.charset().stripWhiteSpace();
@@ -114,11 +114,11 @@ PassRefPtr<MIMEHeader> MIMEHeader::parseHeader(
   mimeParametersIterator = keyValuePairs.find("content-transfer-encoding");
   if (mimeParametersIterator != keyValuePairs.end())
     mimeHeader->m_contentTransferEncoding =
-        parseContentTransferEncoding(mimeParametersIterator->value);
+        parseContentTransferEncoding(mimeParametersIterator->second);
 
   mimeParametersIterator = keyValuePairs.find("content-location");
   if (mimeParametersIterator != keyValuePairs.end())
-    mimeHeader->m_contentLocation = mimeParametersIterator->value;
+    mimeHeader->m_contentLocation = mimeParametersIterator->second;
 
   return mimeHeader.release();
 }

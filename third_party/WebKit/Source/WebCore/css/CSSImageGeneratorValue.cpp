@@ -53,7 +53,7 @@ void CSSImageGeneratorValue::addClient(RenderObject* renderer,
   if (it == m_clients.end())
     m_clients.add(renderer, SizeAndCount(size, 1));
   else {
-    SizeAndCount& sizeCount = it->value;
+    SizeAndCount& sizeCount = it->second;
     ++sizeCount.count;
   }
 }
@@ -64,7 +64,7 @@ void CSSImageGeneratorValue::removeClient(RenderObject* renderer) {
   ASSERT(it != m_clients.end());
 
   IntSize removedImageSize;
-  SizeAndCount& sizeCount = it->value;
+  SizeAndCount& sizeCount = it->second;
   IntSize size = sizeCount.size;
   if (!size.isEmpty()) {
     m_sizes.remove(size);
@@ -82,7 +82,7 @@ Image* CSSImageGeneratorValue::getImage(RenderObject* renderer,
                                         const IntSize& size) {
   RenderObjectSizeCountMap::iterator it = m_clients.find(renderer);
   if (it != m_clients.end()) {
-    SizeAndCount& sizeCount = it->value;
+    SizeAndCount& sizeCount = it->second;
     IntSize oldSize = sizeCount.size;
     if (oldSize != size) {
       RefPtr<CSSImageGeneratorValue> protect(this);

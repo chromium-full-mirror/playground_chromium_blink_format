@@ -95,14 +95,14 @@ double AnimationControllerPrivate::updateAnimations(
   for (RenderObjectAnimationMap::const_iterator it =
            m_compositeAnimations.begin();
        it != animationsEnd; ++it) {
-    CompositeAnimation* compAnim = it->value.get();
+    CompositeAnimation* compAnim = it->second.get();
     if (!compAnim->suspended() && compAnim->hasAnimations()) {
       double t = compAnim->timeToNextService();
       if (t != -1 && (t < timeToNextService || timeToNextService == -1))
         timeToNextService = t;
       if (!timeToNextService) {
         if (callSetChanged == CallSetChanged) {
-          Node* node = it->key->node();
+          Node* node = it->first->node();
           ASSERT(!node ||
                  (node->document() && !node->document()->inPageCache()));
           node->setNeedsStyleRecalc(SyntheticStyleChange);
@@ -313,9 +313,9 @@ void AnimationControllerPrivate::suspendAnimationsForDocument(
   for (RenderObjectAnimationMap::const_iterator it =
            m_compositeAnimations.begin();
        it != animationsEnd; ++it) {
-    RenderObject* renderer = it->key;
+    RenderObject* renderer = it->first;
     if (renderer->document() == document) {
-      CompositeAnimation* compAnim = it->value.get();
+      CompositeAnimation* compAnim = it->second.get();
       compAnim->suspendAnimations();
     }
   }
@@ -332,9 +332,9 @@ void AnimationControllerPrivate::resumeAnimationsForDocument(
   for (RenderObjectAnimationMap::const_iterator it =
            m_compositeAnimations.begin();
        it != animationsEnd; ++it) {
-    RenderObject* renderer = it->key;
+    RenderObject* renderer = it->first;
     if (renderer->document() == document) {
-      CompositeAnimation* compAnim = it->value.get();
+      CompositeAnimation* compAnim = it->second.get();
       compAnim->resumeAnimations();
     }
   }
@@ -423,8 +423,8 @@ unsigned AnimationControllerPrivate::numberOfActiveAnimations(
   for (RenderObjectAnimationMap::const_iterator it =
            m_compositeAnimations.begin();
        it != animationsEnd; ++it) {
-    RenderObject* renderer = it->key;
-    CompositeAnimation* compAnim = it->value.get();
+    RenderObject* renderer = it->first;
+    CompositeAnimation* compAnim = it->second.get();
     if (renderer->document() == document)
       count += compAnim->numberOfActiveAnimations();
   }

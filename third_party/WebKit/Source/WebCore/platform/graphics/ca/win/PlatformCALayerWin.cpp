@@ -171,7 +171,7 @@ void PlatformCALayer::animationStarted(CFTimeInterval beginTime) {
   for (HashMap<String, RefPtr<PlatformCAAnimation>>::const_iterator it =
            m_animations.begin();
        it != end; ++it)
-    it->value->setActualStartTimeIfNeeded(cacfBeginTime);
+    it->second->setActualStartTimeIfNeeded(cacfBeginTime);
 
   if (m_owner)
     m_owner->platformCALayerAnimationStarted(beginTime);
@@ -183,9 +183,9 @@ static void resubmitAllAnimations(PlatformCALayer* layer) {
   for (HashMap<String, RefPtr<PlatformCAAnimation>>::const_iterator it =
            layer->animations().begin();
        it != end; ++it) {
-    RetainPtr<CFStringRef> s(AdoptCF, it->key.createCFString());
+    RetainPtr<CFStringRef> s(AdoptCF, it->first.createCFString());
     CACFLayerAddAnimation(layer->platformLayer(), s.get(),
-                          it->value->platformAnimation());
+                          it->second->platformAnimation());
   }
 }
 
@@ -325,7 +325,7 @@ PassRefPtr<PlatformCAAnimation> PlatformCALayer::animationForKey(
   if (it == m_animations.end())
     return 0;
 
-  return it->value;
+  return it->second;
 }
 
 PlatformCALayer* PlatformCALayer::mask() const {

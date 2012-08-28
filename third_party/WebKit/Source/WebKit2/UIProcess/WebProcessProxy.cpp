@@ -276,9 +276,9 @@ bool WebProcessProxy::checkURLReceivedFromWebProcess(const KURL& url) {
            iter = m_backForwardListItemMap.begin(),
            end = m_backForwardListItemMap.end();
        iter != end; ++iter) {
-    if (KURL(KURL(), iter->value->url()).fileSystemPath() == path)
+    if (KURL(KURL(), iter->second->url()).fileSystemPath() == path)
       return true;
-    if (KURL(KURL(), iter->value->originalURL()).fileSystemPath() == path)
+    if (KURL(KURL(), iter->second->originalURL()).fileSystemPath() == path)
       return true;
   }
 
@@ -307,18 +307,18 @@ void WebProcessProxy::addBackForwardItem(
   WebBackForwardListItemMap::AddResult result =
       m_backForwardListItemMap.add(itemID, 0);
   if (result.isNewEntry) {
-    result.iterator->value = WebBackForwardListItem::create(
+    result.iterator->second = WebBackForwardListItem::create(
         originalURL, url, title, backForwardData.data(), backForwardData.size(),
         itemID);
     return;
   }
 
   // Update existing item.
-  result.iterator->value->setOriginalURL(originalURL);
-  result.iterator->value->setURL(url);
-  result.iterator->value->setTitle(title);
-  result.iterator->value->setBackForwardData(backForwardData.data(),
-                                             backForwardData.size());
+  result.iterator->second->setOriginalURL(originalURL);
+  result.iterator->second->setURL(url);
+  result.iterator->second->setTitle(title);
+  result.iterator->second->setBackForwardData(backForwardData.data(),
+                                              backForwardData.size());
 }
 
 void WebProcessProxy::sendDidGetPlugins(
@@ -620,7 +620,7 @@ size_t WebProcessProxy::frameCountInPage(WebPageProxy* page) const {
   for (HashMap<uint64_t, RefPtr<WebFrameProxy>>::const_iterator iter =
            m_frameMap.begin();
        iter != m_frameMap.end(); ++iter) {
-    if (iter->value->page() == page)
+    if (iter->second->page() == page)
       ++result;
   }
   return result;

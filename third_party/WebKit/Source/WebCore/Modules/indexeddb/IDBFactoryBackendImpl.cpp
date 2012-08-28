@@ -114,7 +114,7 @@ void IDBFactoryBackendImpl::deleteDatabase(
   if (it != m_databaseBackendMap.end()) {
     // If there are any connections to the database, directly delete the
     // database.
-    it->value->deleteDatabase(callbacks);
+    it->second->deleteDatabase(callbacks);
     return;
   }
 
@@ -148,7 +148,7 @@ PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
   RefPtr<IDBBackingStore> backingStore;
   IDBBackingStoreMap::iterator it2 = m_backingStoreMap.find(fileIdentifier);
   if (it2 != m_backingStoreMap.end())
-    backingStore = it2->value;
+    backingStore = it2->second;
   else {
 #if USE(LEVELDB)
     backingStore = IDBLevelDBBackingStore::open(
@@ -198,7 +198,7 @@ void IDBFactoryBackendImpl::open(const String& name,
       return;
     }
   } else
-    databaseBackend = it->value;
+    databaseBackend = it->second;
 
   if (version == IDBDatabaseMetadata::NoIntVersion)
     databaseBackend->openConnection(callbacks);

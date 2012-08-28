@@ -78,7 +78,7 @@ void InspectorDOMStorageAgent::clearFrontend() {
   DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it)
-    it->value->unbind();
+    it->second->unbind();
   m_frontend = 0;
   disable(0);
 }
@@ -96,7 +96,7 @@ void InspectorDOMStorageAgent::enable(ErrorString*) {
   DOMStorageResourcesMap::iterator resourcesEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != resourcesEnd; ++it)
-    it->value->bind(m_frontend);
+    it->second->bind(m_frontend);
 }
 
 void InspectorDOMStorageAgent::disable(ErrorString*) {
@@ -178,8 +178,8 @@ String InspectorDOMStorageAgent::storageId(SecurityOrigin* securityOrigin,
   DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it) {
-    if (it->value->isSameOriginAndType(securityOrigin, isLocalStorage))
-      return it->key;
+    if (it->second->isSameOriginAndType(securityOrigin, isLocalStorage))
+      return it->first;
   }
   return String();
 }
@@ -189,7 +189,7 @@ InspectorDOMStorageAgent::getDOMStorageResourceForId(const String& storageId) {
   DOMStorageResourcesMap::iterator it = m_resources.find(storageId);
   if (it == m_resources.end())
     return 0;
-  return it->value.get();
+  return it->second.get();
 }
 
 void InspectorDOMStorageAgent::didUseDOMStorage(StorageArea* storageArea,
@@ -198,8 +198,8 @@ void InspectorDOMStorageAgent::didUseDOMStorage(StorageArea* storageArea,
   DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
   for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it) {
-    if (it->value->isSameOriginAndType(frame->document()->securityOrigin(),
-                                       isLocalStorage))
+    if (it->second->isSameOriginAndType(frame->document()->securityOrigin(),
+                                        isLocalStorage))
       return;
   }
 
@@ -239,7 +239,7 @@ size_t InspectorDOMStorageAgent::memoryBytesUsedByStorageCache() const {
   size_t size = 0;
   for (DOMStorageResourcesMap::const_iterator it = m_resources.begin();
        it != m_resources.end(); ++it)
-    size += it->value->storageArea()->memoryBytesUsedByCache();
+    size += it->second->storageArea()->memoryBytesUsedByCache();
   return size;
 }
 

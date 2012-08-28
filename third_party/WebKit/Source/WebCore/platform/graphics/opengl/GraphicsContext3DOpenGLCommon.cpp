@@ -487,7 +487,7 @@ void GraphicsContext3D::compileShader(Platform3DObject shader) {
   if (length) {
     HashMap<Platform3DObject, GraphicsContext3D::ShaderSourceEntry>::iterator
         result = m_shaderSourceMap.find(shader);
-    GraphicsContext3D::ShaderSourceEntry& entry = result->value;
+    GraphicsContext3D::ShaderSourceEntry& entry = result->second;
 
     GLsizei size = 0;
     OwnArrayPtr<GLchar> info = adoptArrayPtr(new GLchar[length]);
@@ -1204,7 +1204,7 @@ void GraphicsContext3D::getShaderiv(Platform3DObject shader,
         *value = static_cast<int>(false);
         return;
       }
-      *value = static_cast<int>(result->value.isValid);
+      *value = static_cast<int>(result->second.isValid);
       break;
     case INFO_LOG_LENGTH:
       if (result == m_shaderSourceMap.end()) {
@@ -1231,7 +1231,7 @@ String GraphicsContext3D::getShaderInfoLog(Platform3DObject shader) {
   if (result == m_shaderSourceMap.end())
     return String();
 
-  ShaderSourceEntry entry = result->value;
+  ShaderSourceEntry entry = result->second;
   if (!entry.isValid)
     return entry.log;
 
@@ -1257,7 +1257,7 @@ String GraphicsContext3D::getShaderSource(Platform3DObject shader) {
   if (result == m_shaderSourceMap.end())
     return String();
 
-  return result->value.source;
+  return result->second.source;
 }
 
 void GraphicsContext3D::getTexParameterfv(GC3Denum target,

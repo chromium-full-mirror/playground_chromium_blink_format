@@ -353,7 +353,7 @@ DocumentMarker* DocumentMarkerController::markerContainingPoint(
   for (MarkerMap::iterator nodeIterator = m_markers.begin();
        nodeIterator != end; ++nodeIterator) {
     // inner loop; process each marker in this node
-    MarkerList* list = nodeIterator->value;
+    MarkerList* list = nodeIterator->second;
     unsigned markerCount = list->size();
     for (unsigned markerIndex = 0; markerIndex < markerCount; ++markerIndex) {
       RenderedDocumentMarker& marker = list->at(markerIndex);
@@ -447,7 +447,7 @@ Vector<IntRect> DocumentMarkerController::renderedRectsForMarkers(
   for (MarkerMap::iterator nodeIterator = m_markers.begin();
        nodeIterator != end; ++nodeIterator) {
     // inner loop; process each marker in this node
-    MarkerList* list = nodeIterator->value;
+    MarkerList* list = nodeIterator->second;
     unsigned markerCount = list->size();
     for (unsigned markerIndex = 0; markerIndex < markerCount; ++markerIndex) {
       const RenderedDocumentMarker& marker = list->at(markerIndex);
@@ -475,7 +475,7 @@ void DocumentMarkerController::removeMarkers(
 
   MarkerMap::iterator iterator = m_markers.find(node);
   if (iterator != m_markers.end())
-    removeMarkersFromList(node, iterator->value, markerTypes);
+    removeMarkersFromList(node, iterator->second, markerTypes);
 }
 
 void DocumentMarkerController::removeMarkers(
@@ -488,7 +488,7 @@ void DocumentMarkerController::removeMarkers(
   MarkerMap markerMapCopy = m_markers;
   MarkerMap::iterator end = markerMapCopy.end();
   for (MarkerMap::iterator i = markerMapCopy.begin(); i != end; ++i)
-    removeMarkersFromList(i->key.get(), i->value, markerTypes);
+    removeMarkersFromList(i->first.get(), i->second, markerTypes);
   m_possiblyExistingMarkerTypes.remove(markerTypes);
 }
 
@@ -547,10 +547,10 @@ void DocumentMarkerController::repaintMarkers(
   // outer loop: process each markered node in the document
   MarkerMap::iterator end = m_markers.end();
   for (MarkerMap::iterator i = m_markers.begin(); i != end; ++i) {
-    Node* node = i->key.get();
+    Node* node = i->first.get();
 
     // inner loop: process each marker in the current node
-    MarkerList* list = i->value;
+    MarkerList* list = i->second;
     bool nodeNeedsRepaint = false;
     for (size_t i = 0; i != list->size(); ++i) {
       DocumentMarker marker = list->at(i);
@@ -577,7 +577,7 @@ void DocumentMarkerController::invalidateRenderedRectsForMarkersInRect(
   MarkerMap::iterator end = m_markers.end();
   for (MarkerMap::iterator i = m_markers.begin(); i != end; ++i) {
     // inner loop: process each rect in the current node
-    MarkerList* list = i->value;
+    MarkerList* list = i->second;
     for (size_t listIndex = 0; listIndex < list->size(); ++listIndex)
       list->at(listIndex).invalidate(r);
   }
@@ -742,9 +742,9 @@ void DocumentMarkerController::showMarkers() const {
   MarkerMap::const_iterator end = m_markers.end();
   for (MarkerMap::const_iterator nodeIterator = m_markers.begin();
        nodeIterator != end; ++nodeIterator) {
-    Node* node = nodeIterator->key.get();
+    Node* node = nodeIterator->first.get();
     fprintf(stderr, "%p", node);
-    MarkerList* list = nodeIterator->value;
+    MarkerList* list = nodeIterator->second;
     for (unsigned markerIndex = 0; markerIndex < list->size(); ++markerIndex) {
       const DocumentMarker& marker = list->at(markerIndex);
       fprintf(stderr, " %d:[%d:%d](%d)", marker.type(), marker.startOffset(),

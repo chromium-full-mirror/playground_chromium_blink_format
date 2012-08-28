@@ -77,13 +77,13 @@ String ScriptDebugServer::setBreakpoint(
     it = m_sourceIdToBreakpoints.set(sourceIDValue, LineToBreakpointMap())
              .iterator;
   LineToBreakpointMap::iterator breaksIt =
-      it->value.find(scriptBreakpoint.lineNumber + 1);
-  if (breaksIt == it->value.end())
+      it->second.find(scriptBreakpoint.lineNumber + 1);
+  if (breaksIt == it->second.end())
     breaksIt =
-        it->value.set(scriptBreakpoint.lineNumber + 1, BreakpointsInLine())
+        it->second.set(scriptBreakpoint.lineNumber + 1, BreakpointsInLine())
             .iterator;
 
-  BreakpointsInLine& breaksVector = breaksIt->value;
+  BreakpointsInLine& breaksVector = breaksIt->second;
   unsigned breaksCount = breaksVector.size();
   for (unsigned i = 0; i < breaksCount; i++) {
     if (breaksVector.at(i).columnNumber == scriptBreakpoint.columnNumber)
@@ -117,11 +117,11 @@ void ScriptDebugServer::removeBreakpoint(const String& breakpointId) {
       m_sourceIdToBreakpoints.find(sourceIDValue);
   if (it == m_sourceIdToBreakpoints.end())
     return;
-  LineToBreakpointMap::iterator breaksIt = it->value.find(lineNumber + 1);
-  if (breaksIt == it->value.end())
+  LineToBreakpointMap::iterator breaksIt = it->second.find(lineNumber + 1);
+  if (breaksIt == it->second.end())
     return;
 
-  BreakpointsInLine& breaksVector = breaksIt->value;
+  BreakpointsInLine& breaksVector = breaksIt->second;
   unsigned breaksCount = breaksVector.size();
   for (unsigned i = 0; i < breaksCount; i++) {
     if (breaksVector.at(i).columnNumber == static_cast<int>(columnNumber)) {
@@ -189,12 +189,13 @@ bool ScriptDebugServer::hasBreakpoint(intptr_t sourceID,
   if (lineNumber < 0 || columnNumber < 0)
     return false;
 
-  LineToBreakpointMap::const_iterator breaksIt = it->value.find(lineNumber + 1);
-  if (breaksIt == it->value.end())
+  LineToBreakpointMap::const_iterator breaksIt =
+      it->second.find(lineNumber + 1);
+  if (breaksIt == it->second.end())
     return false;
 
   bool hit = false;
-  const BreakpointsInLine& breaksVector = breaksIt->value;
+  const BreakpointsInLine& breaksVector = breaksIt->second;
   unsigned breaksCount = breaksVector.size();
   unsigned i;
   for (i = 0; i < breaksCount; i++) {

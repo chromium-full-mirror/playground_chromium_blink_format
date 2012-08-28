@@ -2407,7 +2407,7 @@ static void extractContentTypeFromPluginVector(
     MIMEToDescriptionsMap::const_iterator map_end =
         plugins[i]->mimeToDescriptions().end();
     for (; map_it != map_end; ++map_it)
-      *list << map_it->key;
+      *list << map_it->first;
   }
 }
 
