@@ -33,6 +33,7 @@
 #include "WebContextMenuProxy.h"
 #include "WebPageGroup.h"
 #include "WebPageProxy.h"
+#include "WebPopupMenuProxyEfl.h"
 #include "WebPreferences.h"
 #include "ewk_context.h"
 #include "ewk_context_private.h"
@@ -170,9 +171,8 @@ void PageClientImpl::doneWithTouchEvent(const NativeWebTouchEvent&,
 #endif
 
 PassRefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(
-    WebPageProxy*) {
-  notImplemented();
-  return 0;
+    WebPageProxy* page) {
+  return WebPopupMenuProxyEfl::create(m_viewWidget, page);
 }
 
 PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
