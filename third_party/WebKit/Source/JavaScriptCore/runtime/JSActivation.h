@@ -102,8 +102,8 @@ class JSActivation : public JSVariableObject {
  protected:
   void finishCreation(CallFrame*, FunctionExecutable*);
   static const unsigned StructureFlags =
-      IsEnvironmentRecord | OverridesGetOwnPropertySlot |
-      OverridesVisitChildren | OverridesGetPropertyNames | Base::StructureFlags;
+      OverridesGetOwnPropertySlot | OverridesVisitChildren |
+      OverridesGetPropertyNames | Base::StructureFlags;
 
  private:
   bool symbolTableGet(PropertyName, PropertySlot&);

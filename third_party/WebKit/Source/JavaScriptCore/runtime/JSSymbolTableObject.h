@@ -29,15 +29,15 @@
 #ifndef JSSymbolTableObject_h
 #define JSSymbolTableObject_h
 
-#include "JSObject.h"
+#include "JSScope.h"
 #include "PropertyDescriptor.h"
 #include "SymbolTable.h"
 
 namespace JSC {
 
-class JSSymbolTableObject : public JSNonFinalObject {
+class JSSymbolTableObject : public JSScope {
  public:
-  typedef JSNonFinalObject Base;
+  typedef JSScope Base;
 
   SharedSymbolTable* symbolTable() const { return m_symbolTable.get(); }
 
@@ -55,11 +55,10 @@ class JSSymbolTableObject : public JSNonFinalObject {
                                                     PropertyNameArray&,
                                                     EnumerationMode);
 
-  bool isDynamicScope(bool& requiresDynamicChecks) const;
-
  protected:
   static const unsigned StructureFlags =
-      OverridesVisitChildren | OverridesGetPropertyNames | Base::StructureFlags;
+      IsEnvironmentRecord | OverridesVisitChildren | OverridesGetPropertyNames |
+      Base::StructureFlags;
 
   JSSymbolTableObject(JSGlobalData& globalData, Structure* structure)
       : Base(globalData, structure) {}
