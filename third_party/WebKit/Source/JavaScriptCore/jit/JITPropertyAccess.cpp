@@ -644,6 +644,8 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
                                           StructureChain* chain,
                                           ReturnAddressPtr returnAddress,
                                           bool direct) {
+  peek(regT0, JITSTACKFRAME_ARGS_INDEX);
+
   JumpList failureCases;
   // Check eax is an object of the right Structure.
   failureCases.append(emitJumpIfNotJSCell(regT0));
@@ -1460,7 +1462,7 @@ void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
                             stubInfo->patch.baseline.u.put.structureToCompare),
                         reinterpret_cast<void*>(-1));
-  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
                             stubInfo->patch.baseline.u.put.displacementLabel),
                         0);
 }
