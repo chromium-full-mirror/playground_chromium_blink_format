@@ -124,7 +124,7 @@ bool DOMSecurityPolicy::allowsEval() const {
     return true;
 
   return scriptExecutionContext()->contentSecurityPolicy()->allowEval(
-      0, ContentSecurityPolicy::SuppressReport);
+      ContentSecurityPolicy::SuppressReport);
 }
 
 bool DOMSecurityPolicy::allowsConnectionTo(const String& url) const {

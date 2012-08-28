@@ -40,7 +40,6 @@ class OrdinalNumber;
 namespace WebCore {
 
 class CSPDirectiveList;
-class ScriptCallStack;
 class DOMStringList;
 class ScriptExecutionContext;
 class SecurityOrigin;
@@ -82,8 +81,7 @@ class ContentSecurityPolicy {
   bool allowInlineStyle(const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
                         ReportingStatus = SendReport) const;
-  bool allowEval(PassRefPtr<ScriptCallStack>,
-                 ReportingStatus = SendReport) const;
+  bool allowEval(ReportingStatus = SendReport) const;
   bool allowScriptNonce(const String& nonce,
                         const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
@@ -118,15 +116,14 @@ class ContentSecurityPolicy {
   void reportInvalidSourceExpression(const String& directiveName,
                                      const String& source) const;
   void reportUnrecognizedDirective(const String&) const;
-  void reportViolation(
-      const String& directiveText,
-      const String& consoleMessage,
-      const KURL& blockedURL,
-      const Vector<KURL>& reportURIs,
-      const String& header,
-      const String& contextURL = String(),
-      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
-      PassRefPtr<ScriptCallStack> = 0) const;
+  void reportViolation(const String& directiveText,
+                       const String& consoleMessage,
+                       const KURL& blockedURL,
+                       const Vector<KURL>& reportURIs,
+                       const String& header,
+                       const String& contextURL = String(),
+                       const WTF::OrdinalNumber& contextLine =
+                           WTF::OrdinalNumber::beforeFirst()) const;
 
   const KURL& url() const;
   KURL completeURL(const String&) const;
@@ -136,11 +133,10 @@ class ContentSecurityPolicy {
  private:
   explicit ContentSecurityPolicy(ScriptExecutionContext*);
 
-  void logToConsole(
-      const String& message,
-      const String& contextURL = String(),
-      const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
-      PassRefPtr<ScriptCallStack> = 0) const;
+  void logToConsole(const String& message,
+                    const String& contextURL = String(),
+                    const WTF::OrdinalNumber& contextLine =
+                        WTF::OrdinalNumber::beforeFirst()) const;
 
   ScriptExecutionContext* m_scriptExecutionContext;
   bool m_overrideInlineStyleAllowed;

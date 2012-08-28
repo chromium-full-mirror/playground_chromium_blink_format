@@ -231,7 +231,7 @@ JSDOMWindowShell* ScriptController::initScript(DOMWrapperWorld* world) {
   if (m_frame->document())
     windowShell->window()->setEvalEnabled(
         m_frame->document()->contentSecurityPolicy()->allowEval(
-            0, ContentSecurityPolicy::SuppressReport));
+            ContentSecurityPolicy::SuppressReport));
 
   if (Page* page = m_frame->page()) {
     attachDebugger(windowShell, page->debugger());

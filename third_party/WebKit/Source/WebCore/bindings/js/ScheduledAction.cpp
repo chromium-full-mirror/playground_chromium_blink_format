@@ -58,8 +58,7 @@ PassOwnPtr<ScheduledAction> ScheduledAction::create(
   JSValue v = exec->argument(0);
   CallData callData;
   if (getCallData(v, callData) == CallTypeNone) {
-    RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
-    if (policy && !policy->allowEval(callStack.release()))
+    if (policy && !policy->allowEval())
       return nullptr;
     UString string = v.toString(exec)->value(exec);
     if (exec->hadException())
