@@ -236,6 +236,7 @@ class InputHandler {
       WebCore::VisiblePosition endPosition);
   void cancelAllSpellCheckingRequests();
   WebCore::SpellChecker* getSpellChecker();
+  bool shouldSpellCheckElement(const WebCore::Element*) const;
 
   WebPagePrivate* m_webPage;
 
