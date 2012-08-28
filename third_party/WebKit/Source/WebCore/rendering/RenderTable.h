@@ -244,6 +244,7 @@ class RenderTable : public RenderBlock {
       const RenderTableCell*) const;
   const BorderValue& tableEndBorderAdjoiningCell(const RenderTableCell*) const;
 
+  void addCaption(const RenderTableCaption*);
   void removeCaption(const RenderTableCaption*);
 
  protected:
