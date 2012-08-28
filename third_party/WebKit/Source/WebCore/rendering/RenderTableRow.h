@@ -98,7 +98,7 @@ class RenderTableRow : public RenderBox {
       RenderBoxModelObject* repaintContainer) const;
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 

@@ -797,7 +797,7 @@ FloatRect SVGInlineTextBox::calculateBoundaries() const {
 
 bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
                                    HitTestResult& result,
-                                   const HitTestPoint& pointInContainer,
+                                   const HitTestLocation& locationInContainer,
                                    const LayoutPoint& accumulatedOffset,
                                    LayoutUnit,
                                    LayoutUnit) {
@@ -816,11 +816,12 @@ bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
       FloatPoint boxOrigin(x(), y());
       boxOrigin.moveBy(accumulatedOffset);
       FloatRect rect(boxOrigin, size());
-      if (pointInContainer.intersects(rect)) {
+      if (locationInContainer.intersects(rect)) {
         renderer()->updateHitTestResult(
-            result, pointInContainer.point() - toLayoutSize(accumulatedOffset));
+            result,
+            locationInContainer.point() - toLayoutSize(accumulatedOffset));
         if (!result.addNodeToRectBasedTestResult(renderer()->node(),
-                                                 pointInContainer, rect))
+                                                 locationInContainer, rect))
           return true;
       }
     }

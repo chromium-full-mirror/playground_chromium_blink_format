@@ -72,7 +72,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   virtual LayoutRect controlClipRect(const LayoutPoint&) const;
 
   virtual bool isPointInOverflowControl(HitTestResult&,
-                                        const LayoutPoint& pointInContainer,
+                                        const LayoutPoint& locationInContainer,
                                         const LayoutPoint& accumulatedOffset);
 
   virtual bool scroll(ScrollDirection,
@@ -113,7 +113,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 

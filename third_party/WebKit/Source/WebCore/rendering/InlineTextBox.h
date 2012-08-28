@@ -143,7 +143,7 @@ class InlineTextBox : public InlineBox {
                      LayoutUnit lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom) OVERRIDE;

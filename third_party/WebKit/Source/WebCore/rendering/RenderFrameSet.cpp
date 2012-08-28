@@ -171,13 +171,13 @@ void RenderFrameSet::paint(PaintInfo& paintInfo,
 
 bool RenderFrameSet::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const HitTestPoint& pointInContainer,
+                                 const HitTestLocation& locationInContainer,
                                  const LayoutPoint& accumulatedOffset,
                                  HitTestAction action) {
   if (action != HitTestForeground)
     return false;
 
-  bool inside = RenderBox::nodeAtPoint(request, result, pointInContainer,
+  bool inside = RenderBox::nodeAtPoint(request, result, locationInContainer,
                                        accumulatedOffset, action) ||
                 m_isResizing;
 

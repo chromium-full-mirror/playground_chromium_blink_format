@@ -1389,25 +1389,25 @@ LayoutRect RenderTable::overflowClipRect(
 
 bool RenderTable::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              const HitTestPoint& pointInContainer,
+                              const HitTestLocation& locationInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction action) {
   LayoutPoint adjustedLocation = accumulatedOffset + location();
 
   // Check kids first.
   if (!hasOverflowClip() ||
-      pointInContainer.intersects(
-          overflowClipRect(adjustedLocation, pointInContainer.region()))) {
+      locationInContainer.intersects(
+          overflowClipRect(adjustedLocation, locationInContainer.region()))) {
     for (RenderObject* child = lastChild(); child;
          child = child->previousSibling()) {
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
           (child->isTableSection() || child->isTableCaption())) {
         LayoutPoint childPoint =
             flipForWritingModeForChild(toRenderBox(child), adjustedLocation);
-        if (child->nodeAtPoint(request, result, pointInContainer, childPoint,
+        if (child->nodeAtPoint(request, result, locationInContainer, childPoint,
                                action)) {
           updateHitTestResult(
-              result, toLayoutPoint(pointInContainer.point() - childPoint));
+              result, toLayoutPoint(locationInContainer.point() - childPoint));
           return true;
         }
       }
@@ -1418,11 +1418,11 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
   LayoutRect boundsRect(adjustedLocation, size());
   if (visibleToHitTesting() && (action == HitTestBlockBackground ||
                                 action == HitTestChildBlockBackground) &&
-      pointInContainer.intersects(boundsRect)) {
+      locationInContainer.intersects(boundsRect)) {
     updateHitTestResult(result,
-                        flipForWritingMode(pointInContainer.point() -
+                        flipForWritingMode(locationInContainer.point() -
                                            toLayoutSize(adjustedLocation)));
-    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
+    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
                                              boundsRect))
       return true;
   }

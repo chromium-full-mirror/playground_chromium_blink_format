@@ -47,7 +47,7 @@ class AffineTransform;
 class AnimationController;
 class Cursor;
 class Document;
-class HitTestPoint;
+class HitTestLocation;
 class HitTestResult;
 class InlineBox;
 class InlineFlowBox;
@@ -767,13 +767,13 @@ class RenderObject : public CachedImageClient {
 
   bool hitTest(const HitTestRequest&,
                HitTestResult&,
-               const HitTestPoint& pointInContainer,
+               const HitTestLocation& locationInContainer,
                const LayoutPoint& accumulatedOffset,
                HitTestFilter = HitTestAll);
   virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 

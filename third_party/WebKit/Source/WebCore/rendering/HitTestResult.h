@@ -47,24 +47,26 @@ class Scrollbar;
 
 enum ShadowContentFilterPolicy { DoNotAllowShadowContent, AllowShadowContent };
 
-class HitTestPoint {
+class HitTestLocation {
  public:
-  HitTestPoint();
-  HitTestPoint(const LayoutPoint&);
-  HitTestPoint(const FloatPoint&);
-  HitTestPoint(const FloatPoint&, const FloatQuad&);
+  HitTestLocation();
+  HitTestLocation(const LayoutPoint&);
+  HitTestLocation(const FloatPoint&);
+  HitTestLocation(const FloatPoint&, const FloatQuad&);
   // Pass non-zero padding values to perform a rect-based hit test.
-  HitTestPoint(const LayoutPoint& centerPoint,
-               unsigned topPadding,
-               unsigned rightPadding,
-               unsigned bottomPadding,
-               unsigned leftPadding);
-  // Make a copy the HitTestPoint in a new region by applying given offset to
+  HitTestLocation(const LayoutPoint& centerPoint,
+                  unsigned topPadding,
+                  unsigned rightPadding,
+                  unsigned bottomPadding,
+                  unsigned leftPadding);
+  // Make a copy the HitTestLocation in a new region by applying given offset to
   // internal point and area.
-  HitTestPoint(const HitTestPoint&, const LayoutSize& offset, RenderRegion*);
-  HitTestPoint(const HitTestPoint&);
-  ~HitTestPoint();
-  HitTestPoint& operator=(const HitTestPoint&);
+  HitTestLocation(const HitTestLocation&,
+                  const LayoutSize& offset,
+                  RenderRegion*);
+  HitTestLocation(const HitTestLocation&);
+  ~HitTestLocation();
+  HitTestLocation& operator=(const HitTestLocation&);
 
   LayoutPoint point() const { return m_point; }
   IntPoint roundedPoint() const { return roundedIntPoint(m_point); }
@@ -114,7 +116,7 @@ class HitTestPoint {
   bool m_isRectilinear;
 };
 
-class HitTestResult : public HitTestPoint {
+class HitTestResult : public HitTestLocation {
  public:
   typedef ListHashSet<RefPtr<Node>> NodeSet;
 
@@ -127,7 +129,7 @@ class HitTestResult : public HitTestPoint {
                 unsigned bottomPadding,
                 unsigned leftPadding,
                 ShadowContentFilterPolicy);
-  HitTestResult(const HitTestPoint&, ShadowContentFilterPolicy);
+  HitTestResult(const HitTestLocation&, ShadowContentFilterPolicy);
   HitTestResult(const HitTestResult&);
   ~HitTestResult();
   HitTestResult& operator=(const HitTestResult&);
@@ -141,7 +143,7 @@ class HitTestResult : public HitTestPoint {
 
   void setToNonShadowAncestor();
 
-  const HitTestPoint& hitTestPoint() const { return *this; }
+  const HitTestLocation& hitTestLocation() const { return *this; }
   ShadowContentFilterPolicy shadowContentFilterPolicy() const {
     return m_shadowContentFilterPolicy;
   }
@@ -187,10 +189,10 @@ class HitTestResult : public HitTestPoint {
   // rect is fully
   // enclosed by the boundaries of a node.
   bool addNodeToRectBasedTestResult(Node*,
-                                    const HitTestPoint& pointInContainer,
+                                    const HitTestLocation& locationInContainer,
                                     const LayoutRect& = LayoutRect());
   bool addNodeToRectBasedTestResult(Node*,
-                                    const HitTestPoint& pointInContainer,
+                                    const HitTestLocation& locationInContainer,
                                     const FloatRect&);
   void append(const HitTestResult&);
 

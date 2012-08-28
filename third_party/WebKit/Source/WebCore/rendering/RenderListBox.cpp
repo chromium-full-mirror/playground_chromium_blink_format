@@ -498,7 +498,7 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
 
 bool RenderListBox::isPointInOverflowControl(
     HitTestResult& result,
-    const LayoutPoint& pointInContainer,
+    const LayoutPoint& locationInContainer,
     const LayoutPoint& accumulatedOffset) {
   if (!m_vBar || !m_vBar->shouldParticipateInHitTesting())
     return false;
@@ -508,7 +508,7 @@ bool RenderListBox::isPointInOverflowControl(
       accumulatedOffset.y() + borderTop(), m_vBar->width(),
       height() - borderTop() - borderBottom());
 
-  if (vertRect.contains(pointInContainer)) {
+  if (vertRect.contains(locationInContainer)) {
     result.setScrollbar(m_vBar.get());
     return true;
   }
@@ -730,10 +730,10 @@ void RenderListBox::setScrollTop(int newTop) {
 
 bool RenderListBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const HitTestPoint& pointInContainer,
+                                const HitTestLocation& locationInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) {
-  if (!RenderBlock::nodeAtPoint(request, result, pointInContainer,
+  if (!RenderBlock::nodeAtPoint(request, result, locationInContainer,
                                 accumulatedOffset, hitTestAction))
     return false;
   const Vector<HTMLElement*>& listItems = selectElement()->listItems();
@@ -742,12 +742,12 @@ bool RenderListBox::nodeAtPoint(const HitTestRequest& request,
 
   for (int i = 0; i < size; ++i) {
     if (itemBoundingBoxRect(adjustedLocation, i)
-            .contains(pointInContainer.point())) {
+            .contains(locationInContainer.point())) {
       if (Element* node = listItems[i]) {
         result.setInnerNode(node);
         if (!result.innerNonSharedNode())
           result.setInnerNonSharedNode(node);
-        result.setLocalPoint(pointInContainer.point() -
+        result.setLocalPoint(locationInContainer.point() -
                              toLayoutSize(adjustedLocation));
         break;
       }

@@ -62,7 +62,7 @@ class RenderLineBoxList {
   bool hitTest(RenderBoxModelObject*,
                const HitTestRequest&,
                HitTestResult&,
-               const HitTestPoint& pointInContainer,
+               const HitTestLocation& locationInContainer,
                const LayoutPoint& accumulatedOffset,
                HitTestAction) const;
 

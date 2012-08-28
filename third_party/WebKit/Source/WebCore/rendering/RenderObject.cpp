@@ -2817,31 +2817,31 @@ bool RenderObject::isComposited() const {
 
 bool RenderObject::hitTest(const HitTestRequest& request,
                            HitTestResult& result,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestFilter hitTestFilter) {
   bool inside = false;
   if (hitTestFilter != HitTestSelf) {
     // First test the foreground layer (lines and inlines).
-    inside = nodeAtPoint(request, result, pointInContainer, accumulatedOffset,
-                         HitTestForeground);
+    inside = nodeAtPoint(request, result, locationInContainer,
+                         accumulatedOffset, HitTestForeground);
 
     // Test floats next.
     if (!inside)
-      inside = nodeAtPoint(request, result, pointInContainer, accumulatedOffset,
-                           HitTestFloat);
+      inside = nodeAtPoint(request, result, locationInContainer,
+                           accumulatedOffset, HitTestFloat);
 
     // Finally test to see if the mouse is in the background (within a child
     // block's background).
     if (!inside)
-      inside = nodeAtPoint(request, result, pointInContainer, accumulatedOffset,
-                           HitTestChildBlockBackgrounds);
+      inside = nodeAtPoint(request, result, locationInContainer,
+                           accumulatedOffset, HitTestChildBlockBackgrounds);
   }
 
   // See if the mouse is inside us but not any of our descendants
   if (hitTestFilter != HitTestDescendants && !inside)
-    inside = nodeAtPoint(request, result, pointInContainer, accumulatedOffset,
-                         HitTestBlockBackground);
+    inside = nodeAtPoint(request, result, locationInContainer,
+                         accumulatedOffset, HitTestBlockBackground);
 
   return inside;
 }
@@ -2862,7 +2862,7 @@ void RenderObject::updateHitTestResult(HitTestResult& result,
 
 bool RenderObject::nodeAtPoint(const HitTestRequest&,
                                HitTestResult&,
-                               const HitTestPoint& /*pointInContainer*/,
+                               const HitTestLocation& /*locationInContainer*/,
                                const LayoutPoint& /*accumulatedOffset*/,
                                HitTestAction) {
   return false;

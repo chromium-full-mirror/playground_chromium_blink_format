@@ -289,12 +289,13 @@ void RenderEmbeddedObject::viewCleared() {
   }
 }
 
-bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
-                                       HitTestResult& result,
-                                       const HitTestPoint& pointInContainer,
-                                       const LayoutPoint& accumulatedOffset,
-                                       HitTestAction hitTestAction) {
-  if (!RenderPart::nodeAtPoint(request, result, pointInContainer,
+bool RenderEmbeddedObject::nodeAtPoint(
+    const HitTestRequest& request,
+    HitTestResult& result,
+    const HitTestLocation& locationInContainer,
+    const LayoutPoint& accumulatedOffset,
+    HitTestAction hitTestAction) {
+  if (!RenderPart::nodeAtPoint(request, result, locationInContainer,
                                accumulatedOffset, hitTestAction))
     return false;
 
@@ -302,7 +303,7 @@ bool RenderEmbeddedObject::nodeAtPoint(const HitTestRequest& request,
     return true;
 
   PluginViewBase* view = static_cast<PluginViewBase*>(widget());
-  IntPoint roundedPoint = pointInContainer.roundedPoint();
+  IntPoint roundedPoint = locationInContainer.roundedPoint();
 
   if (Scrollbar* horizontalScrollbar = view->horizontalScrollbar()) {
     if (horizontalScrollbar->shouldParticipateInHitTesting() &&

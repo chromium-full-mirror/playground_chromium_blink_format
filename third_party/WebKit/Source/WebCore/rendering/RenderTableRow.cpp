@@ -212,7 +212,7 @@ LayoutRect RenderTableRow::clippedOverflowRectForRepaint(
 // Hit Testing
 bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const HitTestPoint& pointInContainer,
+                                 const HitTestLocation& locationInContainer,
                                  const LayoutPoint& accumulatedOffset,
                                  HitTestAction action) {
   // Table rows cannot ever be hit tested.  Effectively they do not exist.
@@ -229,10 +229,10 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
     if (child->isTableCell() && !toRenderBox(child)->hasSelfPaintingLayer()) {
       LayoutPoint cellPoint = flipForWritingModeForChild(
           toRenderTableCell(child), accumulatedOffset);
-      if (child->nodeAtPoint(request, result, pointInContainer, cellPoint,
+      if (child->nodeAtPoint(request, result, locationInContainer, cellPoint,
                              action)) {
-        updateHitTestResult(result,
-                            pointInContainer.point() - toLayoutSize(cellPoint));
+        updateHitTestResult(
+            result, locationInContainer.point() - toLayoutSize(cellPoint));
         return true;
       }
     }

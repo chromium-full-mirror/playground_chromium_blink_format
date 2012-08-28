@@ -207,10 +207,10 @@ void RenderTextControlSingleLine::layout() {
 bool RenderTextControlSingleLine::nodeAtPoint(
     const HitTestRequest& request,
     HitTestResult& result,
-    const HitTestPoint& pointInContainer,
+    const HitTestLocation& locationInContainer,
     const LayoutPoint& accumulatedOffset,
     HitTestAction hitTestAction) {
-  if (!RenderTextControl::nodeAtPoint(request, result, pointInContainer,
+  if (!RenderTextControl::nodeAtPoint(request, result, locationInContainer,
                                       accumulatedOffset, hitTestAction))
     return false;
 
@@ -222,7 +222,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(
   if (result.innerNode()->isDescendantOf(innerTextElement()) ||
       result.innerNode() == node() ||
       (container && container == result.innerNode())) {
-    LayoutPoint pointInParent = pointInContainer.point();
+    LayoutPoint pointInParent = locationInContainer.point();
     if (container && innerBlockElement()) {
       if (innerBlockElement()->renderBox())
         pointInParent -=

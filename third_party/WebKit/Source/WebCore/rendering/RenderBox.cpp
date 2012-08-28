@@ -792,7 +792,7 @@ LayoutUnit RenderBox::computeContentBoxLogicalHeight(LayoutUnit height) const {
 // Hit Testing
 bool RenderBox::nodeAtPoint(const HitTestRequest& request,
                             HitTestResult& result,
-                            const HitTestPoint& pointInContainer,
+                            const HitTestLocation& locationInContainer,
                             const LayoutPoint& accumulatedOffset,
                             HitTestAction action) {
   LayoutPoint adjustedLocation = accumulatedOffset + location();
@@ -801,10 +801,10 @@ bool RenderBox::nodeAtPoint(const HitTestRequest& request,
   for (RenderObject* child = lastChild(); child;
        child = child->previousSibling()) {
     if (!child->hasLayer() &&
-        child->nodeAtPoint(request, result, pointInContainer, adjustedLocation,
-                           action)) {
+        child->nodeAtPoint(request, result, locationInContainer,
+                           adjustedLocation, action)) {
       updateHitTestResult(
-          result, pointInContainer.point() - toLayoutSize(adjustedLocation));
+          result, locationInContainer.point() - toLayoutSize(adjustedLocation));
       return true;
     }
   }
@@ -812,13 +812,13 @@ bool RenderBox::nodeAtPoint(const HitTestRequest& request,
   // Check our bounds next. For this purpose always assume that we can only be
   // hit in the
   // foreground phase (which is true for replaced elements like images).
-  LayoutRect boundsRect = borderBoxRectInRegion(pointInContainer.region());
+  LayoutRect boundsRect = borderBoxRectInRegion(locationInContainer.region());
   boundsRect.moveBy(adjustedLocation);
   if (visibleToHitTesting() && action == HitTestForeground &&
-      pointInContainer.intersects(boundsRect)) {
+      locationInContainer.intersects(boundsRect)) {
     updateHitTestResult(
-        result, pointInContainer.point() - toLayoutSize(adjustedLocation));
-    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
+        result, locationInContainer.point() - toLayoutSize(adjustedLocation));
+    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
                                              boundsRect))
       return true;
   }

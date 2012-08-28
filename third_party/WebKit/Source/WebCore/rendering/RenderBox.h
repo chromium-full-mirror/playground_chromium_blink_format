@@ -413,7 +413,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 

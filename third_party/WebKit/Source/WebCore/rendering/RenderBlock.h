@@ -340,7 +340,7 @@ class RenderBlock : public RenderBox {
   void adjustRectForColumns(LayoutRect&) const;
   virtual void adjustForColumns(LayoutSize&, const LayoutPoint&) const;
   void adjustForColumnRect(LayoutSize& offset,
-                           const LayoutPoint& pointInContainer) const;
+                           const LayoutPoint& locationInContainer) const;
 
   void addContinuationWithOutline(RenderInline*);
   bool paintsContinuationOutline(RenderInline*);
@@ -705,7 +705,7 @@ class RenderBlock : public RenderBox {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
@@ -1197,21 +1197,21 @@ class RenderBlock : public RenderBox {
 
   virtual bool hitTestColumns(const HitTestRequest&,
                               HitTestResult&,
-                              const HitTestPoint& pointInContainer,
+                              const HitTestLocation& locationInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction);
   virtual bool hitTestContents(const HitTestRequest&,
                                HitTestResult&,
-                               const HitTestPoint& pointInContainer,
+                               const HitTestLocation& locationInContainer,
                                const LayoutPoint& accumulatedOffset,
                                HitTestAction);
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,
-                     const HitTestPoint& pointInContainer,
+                     const HitTestLocation& locationInContainer,
                      const LayoutPoint& accumulatedOffset);
 
   virtual bool isPointInOverflowControl(HitTestResult&,
-                                        const LayoutPoint& pointInContainer,
+                                        const LayoutPoint& locationInContainer,
                                         const LayoutPoint& accumulatedOffset);
 
   void computeInlinePreferredLogicalWidths();

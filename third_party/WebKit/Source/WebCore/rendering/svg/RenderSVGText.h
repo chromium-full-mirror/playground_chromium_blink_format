@@ -71,7 +71,7 @@ class RenderSVGText : public RenderSVGBlock {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const HitTestPoint& pointInContainer,
+                           const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
   virtual bool nodeAtFloatPoint(const HitTestRequest&,

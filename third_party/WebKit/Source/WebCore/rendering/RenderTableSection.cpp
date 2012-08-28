@@ -1496,7 +1496,7 @@ void RenderTableSection::splitColumn(unsigned pos, unsigned first) {
 // Hit Testing
 bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
                                      HitTestResult& result,
-                                     const HitTestPoint& pointInContainer,
+                                     const HitTestLocation& locationInContainer,
                                      const LayoutPoint& accumulatedOffset,
                                      HitTestAction action) {
   // If we have no children then we have nothing to do.
@@ -1508,8 +1508,8 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
   LayoutPoint adjustedLocation = accumulatedOffset + location();
 
   if (hasOverflowClip() &&
-      !pointInContainer.intersects(
-          overflowClipRect(adjustedLocation, pointInContainer.region())))
+      !locationInContainer.intersects(
+          overflowClipRect(adjustedLocation, locationInContainer.region())))
     return false;
 
   if (hasOverflowingCell()) {
@@ -1525,10 +1525,10 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer()) {
         LayoutPoint childPoint =
             flipForWritingModeForChild(toRenderBox(child), adjustedLocation);
-        if (child->nodeAtPoint(request, result, pointInContainer, childPoint,
+        if (child->nodeAtPoint(request, result, locationInContainer, childPoint,
                                action)) {
           updateHitTestResult(
-              result, toLayoutPoint(pointInContainer.point() - childPoint));
+              result, toLayoutPoint(locationInContainer.point() - childPoint));
           return true;
         }
       }
@@ -1538,7 +1538,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
 
   recalcCellsIfNeeded();
 
-  LayoutRect hitTestRect = pointInContainer.boundingBox();
+  LayoutRect hitTestRect = locationInContainer.boundingBox();
   hitTestRect.moveBy(-adjustedLocation);
 
   LayoutRect tableAlignedRect =
@@ -1562,9 +1562,9 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
         LayoutPoint cellPoint =
             flipForWritingModeForChild(cell, adjustedLocation);
         if (static_cast<RenderObject*>(cell)->nodeAtPoint(
-                request, result, pointInContainer, cellPoint, action)) {
+                request, result, locationInContainer, cellPoint, action)) {
           updateHitTestResult(
-              result, pointInContainer.point() - toLayoutSize(cellPoint));
+              result, locationInContainer.point() - toLayoutSize(cellPoint));
           return true;
         }
       }

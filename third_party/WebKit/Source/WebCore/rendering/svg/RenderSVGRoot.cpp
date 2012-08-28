@@ -481,11 +481,11 @@ void RenderSVGRoot::updateCachedBoundaries() {
 
 bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const HitTestPoint& pointInContainer,
+                                const HitTestLocation& locationInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) {
   LayoutPoint pointInParent =
-      pointInContainer.point() - toLayoutSize(accumulatedOffset);
+      locationInContainer.point() - toLayoutSize(accumulatedOffset);
   LayoutPoint pointInBorderBox = pointInParent - toLayoutSize(location());
 
   // Only test SVG content if the point is in our content box.
@@ -501,7 +501,7 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
       if (child->nodeAtFloatPoint(request, result, localPoint, hitTestAction)) {
         updateHitTestResult(result, pointInBorderBox);
         if (!result.addNodeToRectBasedTestResult(child->node(),
-                                                 pointInContainer))
+                                                 locationInContainer))
           return true;
       }
     }
@@ -518,9 +518,9 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
     // return true here in the 'Foreground' phase, we are not able
     // to detect these hits anymore.
     LayoutRect boundsRect(accumulatedOffset + location(), size());
-    if (pointInContainer.intersects(boundsRect)) {
+    if (locationInContainer.intersects(boundsRect)) {
       updateHitTestResult(result, pointInBorderBox);
-      if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
+      if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
                                                boundsRect))
         return true;
     }

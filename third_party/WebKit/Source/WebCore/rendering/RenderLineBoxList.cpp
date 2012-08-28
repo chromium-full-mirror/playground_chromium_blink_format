@@ -315,7 +315,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
 bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                                 const HitTestRequest& request,
                                 HitTestResult& result,
-                                const HitTestPoint& pointInContainer,
+                                const HitTestLocation& locationInContainer,
                                 const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) const {
   if (hitTestAction != HitTestForeground)
@@ -330,15 +330,15 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
   if (!firstLineBox())
     return false;
 
-  LayoutPoint point = pointInContainer.point();
+  LayoutPoint point = locationInContainer.point();
   LayoutRect rect =
       firstLineBox()->isHorizontal()
-          ? IntRect(point.x(), point.y() - pointInContainer.topPadding(), 1,
-                    pointInContainer.topPadding() +
-                        pointInContainer.bottomPadding() + 1)
-          : IntRect(point.x() - pointInContainer.leftPadding(), point.y(),
-                    pointInContainer.rightPadding() +
-                        pointInContainer.leftPadding() + 1,
+          ? IntRect(point.x(), point.y() - locationInContainer.topPadding(), 1,
+                    locationInContainer.topPadding() +
+                        locationInContainer.bottomPadding() + 1)
+          : IntRect(point.x() - locationInContainer.leftPadding(), point.y(),
+                    locationInContainer.rightPadding() +
+                        locationInContainer.leftPadding() + 1,
                     1);
 
   if (!anyLineIntersectsRect(renderer, rect, accumulatedOffset))
@@ -354,12 +354,13 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
             renderer, curr->logicalTopVisualOverflow(root->lineTop()),
             curr->logicalBottomVisualOverflow(root->lineBottom()), rect,
             accumulatedOffset)) {
-      bool inside = curr->nodeAtPoint(request, result, pointInContainer,
+      bool inside = curr->nodeAtPoint(request, result, locationInContainer,
                                       accumulatedOffset, root->lineTop(),
                                       root->lineBottom());
       if (inside) {
         renderer->updateHitTestResult(
-            result, pointInContainer.point() - toLayoutSize(accumulatedOffset));
+            result,
+            locationInContainer.point() - toLayoutSize(accumulatedOffset));
         return true;
       }
     }

@@ -497,8 +497,8 @@ bool RenderSVGText::nodeAtFloatPoint(const HitTestRequest& request,
       if (!SVGRenderSupport::pointInClippingArea(this, localPoint))
         return false;
 
-      HitTestPoint hitTestPoint(LayoutPoint(flooredIntPoint(localPoint)));
-      return RenderBlock::nodeAtPoint(request, result, hitTestPoint,
+      HitTestLocation hitTestLocation(LayoutPoint(flooredIntPoint(localPoint)));
+      return RenderBlock::nodeAtPoint(request, result, hitTestLocation,
                                       LayoutPoint(), hitTestAction);
     }
   }
@@ -508,7 +508,7 @@ bool RenderSVGText::nodeAtFloatPoint(const HitTestRequest& request,
 
 bool RenderSVGText::nodeAtPoint(const HitTestRequest&,
                                 HitTestResult&,
-                                const HitTestPoint&,
+                                const HitTestLocation&,
                                 const LayoutPoint&,
                                 HitTestAction) {
   ASSERT_NOT_REACHED();

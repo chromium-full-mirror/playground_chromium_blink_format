@@ -304,7 +304,7 @@ void RenderFlowThread::paintIntoRegion(PaintInfo& paintInfo,
 bool RenderFlowThread::hitTestRegion(RenderRegion* region,
                                      const HitTestRequest& request,
                                      HitTestResult& result,
-                                     const HitTestPoint& pointInContainer,
+                                     const HitTestLocation& locationInContainer,
                                      const LayoutPoint& accumulatedOffset) {
   LayoutRect regionRect(region->regionRect());
   LayoutRect regionOversetRect = region->regionOversetRect();
@@ -312,7 +312,7 @@ bool RenderFlowThread::hitTestRegion(RenderRegion* region,
       accumulatedOffset +
           (regionOversetRect.location() - regionRect.location()),
       regionOversetRect.size());
-  if (!regionClippingRect.contains(pointInContainer.point()))
+  if (!regionClippingRect.contains(locationInContainer.point()))
     return false;
 
   LayoutSize renderFlowThreadOffset;
@@ -327,12 +327,12 @@ bool RenderFlowThread::hitTestRegion(RenderRegion* region,
   // the bounds of the FrameView.
   HitTestRequest newRequest(request.type() | HitTestRequest::IgnoreClipping);
 
-  // Make a new temporary hitTestPoint in the new region.
-  HitTestPoint newHitTestPoint(pointInContainer, -renderFlowThreadOffset,
-                               region);
+  // Make a new temporary HitTestLocation in the new region.
+  HitTestLocation newHitTestLocation(locationInContainer,
+                                     -renderFlowThreadOffset, region);
 
   bool isPointInsideFlowThread =
-      layer()->hitTest(newRequest, newHitTestPoint, result);
+      layer()->hitTest(newRequest, newHitTestLocation, result);
 
   // FIXME: Should we set result.m_localPoint back to the RenderRegion's
   // coordinate space or leave it in the RenderFlowThread's coordinate
