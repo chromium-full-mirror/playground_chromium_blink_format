@@ -320,10 +320,10 @@ bool ScrollAnimatorNone::PerAxisData::updateDataFromParameters(
     // up/down.
     double minCoastDelta = m_visibleLength;
 
-    if (abs(remainingDelta) > minCoastDelta) {
+    if (fabs(remainingDelta) > minCoastDelta) {
       double maxCoastDelta =
           parameters->m_maximumCoastTime * targetMaxCoastVelocity;
-      double coastFactor = min(1., (abs(remainingDelta) - minCoastDelta) /
+      double coastFactor = min(1., (fabs(remainingDelta) - minCoastDelta) /
                                        (maxCoastDelta - minCoastDelta));
 
       // We could play with the curve here - linear seems a little soft. Initial
