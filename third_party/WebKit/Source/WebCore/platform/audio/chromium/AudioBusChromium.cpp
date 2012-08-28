@@ -32,11 +32,21 @@
 #include "AudioBus.h"
 
 #include "AudioFileReader.h"
-#include "PlatformSupport.h"
 #include <public/Platform.h>
+#include <public/WebAudioBus.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
+
+PassOwnPtr<AudioBus> decodeAudioFileData(const char* data,
+                                         size_t size,
+                                         double sampleRate) {
+  WebKit::WebAudioBus webAudioBus;
+  if (WebKit::Platform::current()->loadAudioResource(&webAudioBus, data, size,
+                                                     sampleRate))
+    return webAudioBus.release();
+  return nullptr;
+}
 
 PassOwnPtr<AudioBus> AudioBus::loadPlatformResource(const char* name,
                                                     float sampleRate) {
@@ -47,8 +57,8 @@ PassOwnPtr<AudioBus> AudioBus::loadPlatformResource(const char* name,
 
   // FIXME: the sampleRate parameter is ignored. It should be removed from the
   // API.
-  OwnPtr<AudioBus> audioBus = PlatformSupport::decodeAudioFileData(
-      resource.data(), resource.size(), sampleRate);
+  OwnPtr<AudioBus> audioBus =
+      decodeAudioFileData(resource.data(), resource.size(), sampleRate);
 
   if (!audioBus.get())
     return nullptr;
@@ -67,8 +77,8 @@ PassOwnPtr<AudioBus> createBusFromInMemoryAudioFile(const void* data,
                                                     float sampleRate) {
   // FIXME: the sampleRate parameter is ignored. It should be removed from the
   // API.
-  OwnPtr<AudioBus> audioBus = PlatformSupport::decodeAudioFileData(
-      static_cast<const char*>(data), dataSize, sampleRate);
+  OwnPtr<AudioBus> audioBus =
+      decodeAudioFileData(static_cast<const char*>(data), dataSize, sampleRate);
   if (!audioBus.get())
     return nullptr;
 
