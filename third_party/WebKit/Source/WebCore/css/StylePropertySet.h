@@ -92,7 +92,6 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
 
   void mergeAndOverrideOnConflict(const StylePropertySet*);
 
-  void setCSSParserMode(CSSParserMode);
   CSSParserMode cssParserMode() const {
     return static_cast<CSSParserMode>(m_cssParserMode);
   }
@@ -101,9 +100,6 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
                                StyleSheetContents* contextStyleSheet) const;
 
   PassRefPtr<StylePropertySet> copy() const;
-
-  // Used by StyledElement::copyNonAttributeProperties().
-  void copyPropertiesFrom(const StylePropertySet&);
 
   void removeEquivalentProperties(const StylePropertySet*);
   void removeEquivalentProperties(const CSSStyleDeclaration*);
