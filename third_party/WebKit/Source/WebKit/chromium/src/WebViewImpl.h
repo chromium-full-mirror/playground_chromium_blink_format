@@ -307,12 +307,6 @@ class WebViewImpl : public WebView,
       const WebActiveWheelFlingParameters&);
   virtual WebViewBenchmarkSupport* benchmarkSupport();
 
-  virtual WebVector<WebFloatQuad> getTouchHighlightQuads(
-      const WebPoint&,
-      int padding,
-      WebTouchCandidatesInfo& outTouchInfo,
-      WebColor& outTapHighlightColor);
-
   // WebLayerTreeViewClient
   virtual void willBeginFrame();
   virtual void didBeginFrame();
