@@ -235,6 +235,8 @@ class LayerWebKitThread : public RefCounted<LayerWebKitThread>,
 
   void releaseLayerResources();
 
+  static IntRect mapFromTransformed(const IntRect&, double scale);
+
  protected:
   LayerWebKitThread(LayerType, GraphicsLayerBlackBerry* owner);
 
