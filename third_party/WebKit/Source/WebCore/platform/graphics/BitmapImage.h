@@ -78,7 +78,8 @@ struct FrameData {
         m_duration(0),
         m_haveMetadata(false),
         m_isComplete(false),
-        m_hasAlpha(true) {}
+        m_hasAlpha(true),
+        m_frameBytes(0) {}
 
   ~FrameData() { clear(true); }
 
@@ -92,6 +93,7 @@ struct FrameData {
   bool m_haveMetadata : 1;
   bool m_isComplete : 1;
   bool m_hasAlpha : 1;
+  unsigned m_frameBytes;
 };
 
 // =================================================
@@ -256,8 +258,8 @@ class BitmapImage : public Image {
 
   // Generally called by destroyDecodedData(), destroys whole-image metadata
   // and notifies observers that the memory footprint has (hopefully)
-  // decreased by |framesCleared| times the size (in bytes) of a frame.
-  void destroyMetadataAndNotify(int framesCleared);
+  // decreased by |frameBytesCleared|.
+  void destroyMetadataAndNotify(unsigned frameBytesCleared);
 
   // Whether or not size is available yet.
   bool isSizeAvailable();

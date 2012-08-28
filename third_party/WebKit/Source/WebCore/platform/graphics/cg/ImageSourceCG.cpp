@@ -442,6 +442,11 @@ bool ImageSource::frameHasAlphaAtIndex(size_t) {
   // to determine whether or not a transparent color was defined.
   return true;
 }
+
+unsigned ImageSource::frameBytesAtIndex(size_t index) const {
+  IntSize frameSize = frameSizeAtIndex(index, RespectImageOrientation);
+  return frameSize.width() * frameSize.height() * 4;
+}
 }
 
 #endif  // USE(CG)
