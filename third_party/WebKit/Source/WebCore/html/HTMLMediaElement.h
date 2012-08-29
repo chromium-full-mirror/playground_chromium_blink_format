@@ -269,12 +269,13 @@ class HTMLMediaElement : public HTMLElement,
   };
 
   void configureTextTrackGroupForLanguage(const TrackGroup&) const;
-  void configureNewTextTracks();
+  void configureTextTracks();
   void configureTextTrackGroup(const TrackGroup&) const;
 
   bool userIsInterestedInThisTrackKind(String) const;
   bool textTracksAreReady() const;
   void configureTextTrackDisplay();
+  void updateClosedCaptionsControls();
 
   // TextTrackClient
   virtual void textTrackReadyStateChanged(TextTrack*);
@@ -744,6 +745,7 @@ class HTMLMediaElement : public HTMLElement,
 
   CueList m_currentlyActiveCues;
   int m_ignoreTrackDisplayUpdate;
+  bool m_disableCaptions;
 #endif
 
 #if ENABLE(WEB_AUDIO)
