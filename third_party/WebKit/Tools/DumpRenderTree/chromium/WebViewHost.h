@@ -104,6 +104,7 @@ class WebViewHost : public WebKit::WebViewClient,
                               const std::string& value) OVERRIDE;
   virtual void clearEditCommand() OVERRIDE;
   void setPendingExtraData(PassOwnPtr<TestShellExtraData>);
+  void setDeviceScaleFactor(float);
 
   virtual void setGamepadData(const WebKit::WebGamepads&);
 
