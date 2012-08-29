@@ -377,7 +377,6 @@ class RenderObject : public CachedImageClient {
 #endif
 
   virtual bool isRenderFlowThread() const { return false; }
-  virtual bool isRenderFlowThreadContainer() const { return false; }
   virtual bool isRenderNamedFlowThread() const { return false; }
 
   virtual bool isRenderMultiColumnBlock() const { return false; }

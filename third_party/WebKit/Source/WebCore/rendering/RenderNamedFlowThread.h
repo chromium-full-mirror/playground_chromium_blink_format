@@ -73,9 +73,11 @@ class RenderNamedFlowThread : public RenderFlowThread {
     ASSERT(contentNode);
     return m_contentNodes.contains(contentNode);
   }
+  bool isMarkedForDestruction() const;
 
  protected:
-  virtual void willBeDestroyed() OVERRIDE;
+  void setMarkForDestruction();
+  void resetMarkForDestruction();
 
  private:
   virtual const char* renderName() const OVERRIDE;

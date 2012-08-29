@@ -118,7 +118,7 @@ PassRefPtr<NodeList> WebKitNamedFlow::getRegionsByContent(Node* contentNode) {
     for (RenderRegionList::const_iterator iter = regionList.begin();
          iter != regionList.end(); ++iter) {
       const RenderRegion* renderRegion = *iter;
-      // FIXME: Pseudo-elements are not included in the list
+      // FIXME: Pseudo-elements are not included in the list.
       if (!renderRegion->isValid() || !renderRegion->node())
         continue;
       if (m_parentFlowThread->objectInFlowRegion(contentNode->renderer(),
@@ -146,7 +146,7 @@ PassRefPtr<NodeList> WebKitNamedFlow::getRegions() {
   for (RenderRegionList::const_iterator iter = regionList.begin();
        iter != regionList.end(); ++iter) {
     const RenderRegion* renderRegion = *iter;
-    // FIXME: Pseudo-elements are not included in the list
+    // FIXME: Pseudo-elements are not included in the list.
     if (!renderRegion->isValid() || !renderRegion->node())
       continue;
     regionNodes.append(renderRegion->node());
@@ -186,7 +186,7 @@ void WebKitNamedFlow::setRenderer(RenderNamedFlowThread* parentFlowThread) {
   ASSERT((!m_parentFlowThread && parentFlowThread) ||
          (m_parentFlowThread && !parentFlowThread));
 
-  // If parentFlowThread is 0, the flow thread will move in the "NULL" state"
+  // If parentFlowThread is 0, the flow thread will move in the "NULL" state.
   m_parentFlowThread = parentFlowThread;
 }
 
