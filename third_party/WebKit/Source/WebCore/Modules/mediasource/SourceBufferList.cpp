@@ -38,8 +38,11 @@
 
 namespace WebCore {
 
-SourceBufferList::SourceBufferList(ScriptExecutionContext* context)
-    : m_scriptExecutionContext(context), m_lastSourceBufferId(0) {}
+SourceBufferList::SourceBufferList(ScriptExecutionContext* context,
+                                   GenericEventQueue* asyncEventQueue)
+    : m_scriptExecutionContext(context),
+      m_asyncEventQueue(asyncEventQueue),
+      m_lastSourceBufferId(0) {}
 
 unsigned long SourceBufferList::length() const {
   return m_list.size();
@@ -100,10 +103,12 @@ bool SourceBufferList::contains(size_t id) const {
 }
 
 void SourceBufferList::createAndFireEvent(const AtomicString& eventName) {
+  ASSERT(m_asyncEventQueue);
+
   RefPtr<Event> event = Event::create(eventName, false, false);
   event->setTarget(this);
 
-  EventTarget::dispatchEvent(event);
+  m_asyncEventQueue->enqueueEvent(event.release());
 }
 
 const AtomicString& SourceBufferList::interfaceName() const {

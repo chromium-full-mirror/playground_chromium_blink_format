@@ -34,6 +34,7 @@
 #if ENABLE(MEDIA_SOURCE)
 
 #include "ContextDestructionObserver.h"
+#include "GenericEventQueue.h"
 #include "MediaPlayer.h"
 #include "SourceBuffer.h"
 #include "SourceBufferList.h"
@@ -97,6 +98,8 @@ class MediaSource : public RefCounted<MediaSource>,
   virtual void refEventTarget() OVERRIDE { ref(); }
   virtual void derefEventTarget() OVERRIDE { deref(); }
 
+  void scheduleEvent(const AtomicString& eventName);
+
   EventTargetData m_eventTargetData;
 
   String m_readyState;
@@ -104,6 +107,7 @@ class MediaSource : public RefCounted<MediaSource>,
 
   RefPtr<SourceBufferList> m_sourceBuffers;
   RefPtr<SourceBufferList> m_activeSourceBuffers;
+  OwnPtr<GenericEventQueue> m_asyncEventQueue;
 };
 
 }  // namespace WebCore
