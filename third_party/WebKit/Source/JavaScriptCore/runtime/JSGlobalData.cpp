@@ -125,7 +125,11 @@ static bool enableAssembler(ExecutableAllocator& executableAllocator) {
 JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                            ThreadStackType threadStackType,
                            HeapType heapType)
-    : heap(this, heapType),
+    :
+#if ENABLE(ASSEMBLER)
+      executableAllocator(*this),
+#endif
+      heap(this, heapType),
       globalDataType(globalDataType),
       clientData(0),
       topCallFrame(CallFrame::noCaller()),
@@ -153,12 +157,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                           ? wtfThreadData().currentIdentifierTable()
                           : createIdentifierTable()),
       propertyNames(new CommonIdentifiers(this)),
-      emptyList(new MarkedArgumentBuffer)
-#if ENABLE(ASSEMBLER)
-      ,
-      executableAllocator(*this)
-#endif
-      ,
+      emptyList(new MarkedArgumentBuffer),
       parserArena(adoptPtr(new ParserArena)),
       keywords(adoptPtr(new Keywords(this))),
       interpreter(0),
