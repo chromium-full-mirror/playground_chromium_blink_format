@@ -128,7 +128,9 @@ bool WorkerScriptController::isExecutionForbidden() const {
   return m_executionForbidden;
 }
 
-void WorkerScriptController::disableEval() {}
+void WorkerScriptController::disableEval() {
+  m_proxy->setEvalAllowed(false);
+}
 
 void WorkerScriptController::setException(const ScriptValue& exception) {
   throwError(*exception.v8Value());

@@ -67,6 +67,9 @@ class WorkerContextExecutionProxy {
   // events and releases references to their event targets: WorkerContext.
   void trackEvent(Event*);
 
+  // Alow use of eval() and is equivalents in scripts.
+  void setEvalAllowed(bool enable);
+
   // Evaluate a script file in the current execution environment.
   ScriptValue evaluate(const String& script,
                        const String& fileName,
@@ -98,6 +101,8 @@ class WorkerContextExecutionProxy {
   Vector<Event*> m_events;
 
   OwnPtr<V8PerContextData> m_perContextData;
+
+  bool m_disableEvalPending;
 };
 
 }  // namespace WebCore
