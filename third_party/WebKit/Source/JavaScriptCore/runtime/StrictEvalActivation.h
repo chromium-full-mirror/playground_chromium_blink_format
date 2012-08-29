@@ -26,13 +26,13 @@
 #ifndef StrictEvalActivation_h
 #define StrictEvalActivation_h
 
-#include "JSObject.h"
+#include "JSScope.h"
 
 namespace JSC {
 
-class StrictEvalActivation : public JSNonFinalObject {
+class StrictEvalActivation : public JSScope {
  public:
-  typedef JSNonFinalObject Base;
+  typedef JSScope Base;
 
   static StrictEvalActivation* create(ExecState* exec) {
     StrictEvalActivation* activation =
@@ -56,7 +56,7 @@ class StrictEvalActivation : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags =
-      IsEnvironmentRecord | JSNonFinalObject::StructureFlags;
+      IsEnvironmentRecord | Base::StructureFlags;
 
  private:
   StrictEvalActivation(ExecState*);

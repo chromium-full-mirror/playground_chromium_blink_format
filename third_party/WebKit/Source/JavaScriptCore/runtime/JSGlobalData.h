@@ -237,6 +237,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   Strong<Structure> regExpStructure;
   Strong<Structure> sharedSymbolTableStructure;
   Strong<Structure> structureChainStructure;
+  Strong<Structure> withScopeStructure;
 
   IdentifierTable* identifierTable;
   CommonIdentifiers* propertyNames;
