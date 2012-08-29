@@ -4372,7 +4372,6 @@ bool WebPage::touchEvent(const Platform::TouchEvent& event) {
         d->mapFromTransformed(tEvent.m_points[i].m_screenPos);
   }
 
-  Platform::Gesture tapGesture;
   if (event.hasGesture(Platform::Gesture::SingleTap))
     d->m_pluginMayOpenNewTab = true;
   else if (tEvent.m_type == Platform::TouchEvent::TouchStart ||
