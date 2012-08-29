@@ -281,6 +281,12 @@ class TestRunner : public JSWrappable {
     return m_customFullScreenBehavior;
   }
 
+  // Web notifications.
+  void grantWebNotificationPermission(JSStringRef origin);
+  void denyWebNotificationPermission(JSStringRef origin);
+  void removeAllWebNotificationPermissions();
+  void simulateWebNotificationClick(JSValueRef notification);
+
   JSRetainPtr<JSStringRef> platformName();
 
   void setPageVisibility(JSStringRef state);

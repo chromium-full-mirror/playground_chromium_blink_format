@@ -26,6 +26,7 @@
 #ifndef TestController_h
 #define TestController_h
 
+#include "WebNotificationProvider.h"
 #include <WebKit2/WKRetainPtr.h>
 #include <string>
 #include <vector>
@@ -63,6 +64,8 @@ class TestController {
   void setBeforeUnloadReturnValue(bool value) {
     m_beforeUnloadReturnValue = value;
   }
+
+  void simulateWebNotificationClick(uint64_t notificationID);
 
   bool resetStateToConsistentValues();
 
@@ -135,6 +138,8 @@ class TestController {
   std::vector<std::string> m_paths;
   WKRetainPtr<WKStringRef> m_injectedBundlePath;
   WKRetainPtr<WKStringRef> m_testPluginDirectory;
+
+  WebNotificationProvider m_webNotificationProvider;
 
   OwnPtr<PlatformWebView> m_mainWebView;
   WKRetainPtr<WKContextRef> m_context;
