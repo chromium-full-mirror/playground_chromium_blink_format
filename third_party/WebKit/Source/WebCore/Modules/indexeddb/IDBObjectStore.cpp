@@ -581,10 +581,12 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     unsigned short direction,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::openCursor");
+  // FIXME: Is this thread-safe?
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
-      ("Numeric direction values are deprecated in IDBObjectStore.openCursor. "
-       "Use \"next\", \"nextunique\", \"prev\", or \"prevunique\"."));
+      (ASCIILiteral("Numeric direction values are deprecated in "
+                    "IDBObjectStore.openCursor. Use \"next\", \"nextunique\", "
+                    "\"prev\", or \"prevunique\".")));
   context->addConsoleMessage(JSMessageSource, LogMessageType,
                              WarningMessageLevel, consoleMessage);
   const String& directionString = IDBCursor::directionToString(direction, ec);

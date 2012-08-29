@@ -75,7 +75,7 @@ static const float defaultSearchFieldResultsButtonWidth = 18;
 // IE uses MS Shell Dlg there, which we render incorrectly at certain pixel
 // sizes (e.g. 15px). So, for now we just use Arial.
 const String& RenderThemeChromiumSkia::defaultGUIFont() {
-  DEFINE_STATIC_LOCAL(String, fontFace, ("Arial"));
+  DEFINE_STATIC_LOCAL(String, fontFace, (ASCIILiteral("Arial")));
   return fontFace;
 }
 

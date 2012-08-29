@@ -349,7 +349,8 @@ bool InspectorStyle::setPropertyText(unsigned index,
                                      String* oldText,
                                      ExceptionCode& ec) {
   ASSERT(m_parentStyleSheet);
-  DEFINE_STATIC_LOCAL(String, bogusPropertyName, ("-webkit-boguz-propertee"));
+  DEFINE_STATIC_LOCAL(String, bogusPropertyName,
+                      (ASCIILiteral("-webkit-boguz-propertee")));
 
   if (!m_parentStyleSheet->ensureParsedDataReady()) {
     ec = NOT_FOUND_ERR;
@@ -702,7 +703,7 @@ Vector<String> InspectorStyle::longhandProperties(
 }
 
 NewLineAndWhitespace& InspectorStyle::newLineAndWhitespaceDelimiters() const {
-  DEFINE_STATIC_LOCAL(String, defaultPrefix, ("    "));
+  DEFINE_STATIC_LOCAL(String, defaultPrefix, (ASCIILiteral("    ")));
 
   if (m_formatAcquired)
     return m_format;

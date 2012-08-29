@@ -108,8 +108,8 @@ void TextTrackLoader::didReceiveData(CachedResource* resource) {
 
 void TextTrackLoader::corsPolicyPreventedLoad() {
   DEFINE_STATIC_LOCAL(String, consoleMessage,
-                      ("Cross-origin text track load denied by Cross-Origin "
-                       "Resource Sharing policy."));
+                      (ASCIILiteral("Cross-origin text track load denied by "
+                                    "Cross-Origin Resource Sharing policy.")));
   Document* document = static_cast<Document*>(m_scriptExecutionContext);
   document->addConsoleMessage(JSMessageSource, LogMessageType,
                               ErrorMessageLevel, consoleMessage);

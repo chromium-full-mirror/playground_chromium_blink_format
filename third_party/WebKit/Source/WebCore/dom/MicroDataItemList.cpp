@@ -42,6 +42,7 @@ using namespace HTMLNames;
 
 const String& MicroDataItemList::undefinedItemType() {
   DEFINE_STATIC_LOCAL(String, undefinedItemTypeString, (""));
+  // FIXME: Why not just return emptyString(); ?
   return undefinedItemTypeString;
 }
 

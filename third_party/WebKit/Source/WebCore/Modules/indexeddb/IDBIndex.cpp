@@ -94,10 +94,12 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
                                             unsigned short direction,
                                             ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openCursor");
+  // FIXME: Is this thread-safe?
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
-      ("Numeric direction values are deprecated in IDBIndex.openCursor. Use "
-       "\"next\", \"nextunique\", \"prev\", or \"prevunique\"."));
+      (ASCIILiteral("Numeric direction values are deprecated in "
+                    "IDBIndex.openCursor. Use \"next\", \"nextunique\", "
+                    "\"prev\", or \"prevunique\".")));
   context->addConsoleMessage(JSMessageSource, LogMessageType,
                              WarningMessageLevel, consoleMessage);
   const String& directionString = IDBCursor::directionToString(direction, ec);
@@ -196,10 +198,12 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
                                                unsigned short direction,
                                                ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openKeyCursor");
+  // FIXME: Is this thread-safe?
   DEFINE_STATIC_LOCAL(
       String, consoleMessage,
-      ("Numeric direction values are deprecated in IDBIndex.openKeyCursor. Use "
-       "\"next\", \"nextunique\", \"prev\", or \"prevunique\"."));
+      (ASCIILiteral("Numeric direction values are deprecated in "
+                    "IDBIndex.openKeyCursor. Use \"next\", \"nextunique\", "
+                    "\"prev\", or \"prevunique\".")));
   context->addConsoleMessage(JSMessageSource, LogMessageType,
                              WarningMessageLevel, consoleMessage);
   const String& directionString = IDBCursor::directionToString(direction, ec);

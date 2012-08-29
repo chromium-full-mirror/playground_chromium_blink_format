@@ -2031,9 +2031,10 @@ PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
     float sh,
     ExceptionCode& ec) const {
   if (!canvas()->originClean()) {
-    DEFINE_STATIC_LOCAL(String, consoleMessage,
-                        ("Unable to get image data from canvas because the "
-                         "canvas has been tainted by cross-origin data."));
+    DEFINE_STATIC_LOCAL(
+        String, consoleMessage,
+        (ASCIILiteral("Unable to get image data from canvas because the canvas "
+                      "has been tainted by cross-origin data.")));
     canvas()->document()->addConsoleMessage(JSMessageSource, LogMessageType,
                                             ErrorMessageLevel, consoleMessage);
     ec = SECURITY_ERR;

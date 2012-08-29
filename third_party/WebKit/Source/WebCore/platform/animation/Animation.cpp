@@ -122,7 +122,7 @@ bool Animation::animationsMatch(const Animation* o,
 }
 
 const String& Animation::initialAnimationName() {
-  DEFINE_STATIC_LOCAL(String, initialValue, ("none"));
+  DEFINE_STATIC_LOCAL(String, initialValue, (ASCIILiteral("none")));
   return initialValue;
 }
 
