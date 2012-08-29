@@ -36,18 +36,27 @@ namespace WebCore {
 class TextureCopier;
 class TextureUploader;
 
+class CCTextureUpdateControllerClient {
+ public:
+  virtual void updateTexturesCompleted() = 0;
+
+ protected:
+  virtual ~CCTextureUpdateControllerClient() {}
+};
+
 class CCTextureUpdateController : public CCTimerClient {
   WTF_MAKE_NONCOPYABLE(CCTextureUpdateController);
 
  public:
   static PassOwnPtr<CCTextureUpdateController> create(
+      CCTextureUpdateControllerClient* client,
       CCThread* thread,
       PassOwnPtr<CCTextureUpdateQueue> queue,
       CCResourceProvider* resourceProvider,
       TextureCopier* copier,
       TextureUploader* uploader) {
     return adoptPtr(new CCTextureUpdateController(
-        thread, queue, resourceProvider, copier, uploader));
+        client, thread, queue, resourceProvider, copier, uploader));
   }
   static size_t maxPartialTextureUpdates();
   static void updateTextures(CCResourceProvider*,
@@ -58,8 +67,10 @@ class CCTextureUpdateController : public CCTimerClient {
 
   virtual ~CCTextureUpdateController();
 
-  bool hasMoreUpdates() const;
   void updateMoreTextures(double monotonicTimeLimit);
+
+  // Discard all remaining uploads.
+  void discardUploads();
 
   // CCTimerClient implementation.
   virtual void onTimerFired() OVERRIDE;
@@ -70,15 +81,18 @@ class CCTextureUpdateController : public CCTimerClient {
   virtual size_t updateMoreTexturesSize() const;
 
  protected:
-  CCTextureUpdateController(CCThread*,
+  CCTextureUpdateController(CCTextureUpdateControllerClient*,
+                            CCThread*,
                             PassOwnPtr<CCTextureUpdateQueue>,
                             CCResourceProvider*,
                             TextureCopier*,
                             TextureUploader*);
 
-  void updateMoreTexturesIfEnoughTimeRemaining();
+  // This returns true when there were textures left to update.
+  bool updateMoreTexturesIfEnoughTimeRemaining();
   void updateMoreTexturesNow();
 
+  CCTextureUpdateControllerClient* m_client;
   OwnPtr<CCTimer> m_timer;
   OwnPtr<CCTextureUpdateQueue> m_queue;
   bool m_contentsTexturesPurged;
