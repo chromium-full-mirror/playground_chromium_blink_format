@@ -30,6 +30,8 @@
 #ifndef Opcode_h
 #define Opcode_h
 
+#include "LLIntOpcode.h"
+
 #include <algorithm>
 #include <string.h>
 
@@ -160,8 +162,10 @@ namespace JSC {
                           macro(op_debug, 5) macro(op_profile_will_call, 2)    \
                               macro(op_profile_did_call, 2)                    \
                                                                                \
-                                  macro(op_end, 2)  // end must be the last
-                                                    // opcode in the list
+                                  FOR_EACH_LLINT_OPCODE_EXTENSION(macro)       \
+                                                                               \
+                                      macro(op_end, 2)  // end must be the last
+                                                        // opcode in the list
 
 #define OPCODE_ID_ENUM(opcode, length) opcode,
 typedef enum { FOR_EACH_OPCODE_ID(OPCODE_ID_ENUM) } OpcodeID;
