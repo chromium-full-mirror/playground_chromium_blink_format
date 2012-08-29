@@ -24,9 +24,9 @@
 #if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
 
 #include "FloatQuad.h"
+#include "GraphicsContext3D.h"
 #include "IntSize.h"
-#include "OpenGLShims.h"
-#include "TextureMapper.h"
+#include "TextureMapperGL.h"
 #include "TransformationMatrix.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassRefPtr.h>
@@ -45,25 +45,26 @@ class TextureMapperShaderManager;
 class TextureMapperShaderProgram
     : public RefCounted<TextureMapperShaderProgram> {
  public:
-  GLuint id() { return m_id; }
-  GLuint vertexAttrib() { return m_vertexAttrib; }
+  Platform3DObject id() { return m_id; }
+  GC3Duint vertexAttrib() { return m_vertexAttrib; }
 
-  TextureMapperShaderProgram(const char* vertexShaderSource,
+  TextureMapperShaderProgram(GraphicsContext3D*,
+                             const char* vertexShaderSource,
                              const char* fragmentShaderSource);
   virtual ~TextureMapperShaderProgram();
 
   virtual void prepare(float opacity, const BitmapTexture*) {}
-  GLint matrixLocation() const { return m_matrixLocation; }
-  GLint flipLocation() const { return m_flipLocation; }
-  GLint textureSizeLocation() const { return m_textureSizeLocation; }
-  GLint sourceTextureLocation() const { return m_sourceTextureLocation; }
-  GLint maskTextureLocation() const { return m_maskTextureLocation; }
-  GLint opacityLocation() const { return m_opacityLocation; }
+  GC3Dint matrixLocation() const { return m_matrixLocation; }
+  GC3Dint flipLocation() const { return m_flipLocation; }
+  GC3Dint textureSizeLocation() const { return m_textureSizeLocation; }
+  GC3Dint sourceTextureLocation() const { return m_sourceTextureLocation; }
+  GC3Dint maskTextureLocation() const { return m_maskTextureLocation; }
+  GC3Dint opacityLocation() const { return m_opacityLocation; }
 
-  static bool isValidUniformLocation(GLint location) { return location >= 0; }
+  static bool isValidUniformLocation(GC3Dint location) { return location >= 0; }
 
  protected:
-  void getUniformLocation(GLint& var, const char* name);
+  void getUniformLocation(GC3Dint& var, const char* name);
   void initializeProgram();
   virtual void initialize() {}
   const char* vertexShaderSource() const { return m_vertexShaderSource.data(); }
@@ -71,16 +72,17 @@ class TextureMapperShaderProgram
     return m_fragmentShaderSource.data();
   }
 
-  GLuint m_id;
-  GLuint m_vertexAttrib;
-  GLuint m_vertexShader;
-  GLuint m_fragmentShader;
-  GLint m_matrixLocation;
-  GLint m_flipLocation;
-  GLint m_textureSizeLocation;
-  GLint m_sourceTextureLocation;
-  GLint m_opacityLocation;
-  GLint m_maskTextureLocation;
+  GraphicsContext3D* m_context;
+  Platform3DObject m_id;
+  GC3Duint m_vertexAttrib;
+  Platform3DObject m_vertexShader;
+  Platform3DObject m_fragmentShader;
+  GC3Dint m_matrixLocation;
+  GC3Dint m_flipLocation;
+  GC3Dint m_textureSizeLocation;
+  GC3Dint m_sourceTextureLocation;
+  GC3Dint m_opacityLocation;
+  GC3Dint m_maskTextureLocation;
 
  private:
   CString m_vertexShaderSource;
@@ -94,36 +96,41 @@ class StandardFilterProgram : public RefCounted<StandardFilterProgram> {
   virtual void prepare(const FilterOperation&,
                        unsigned pass,
                        const IntSize&,
-                       GLuint contentTexture);
-  static PassRefPtr<StandardFilterProgram> create(
-      FilterOperation::OperationType,
-      unsigned pass);
-  GLuint vertexAttrib() const { return m_vertexAttrib; }
-  GLuint texCoordAttrib() const { return m_texCoordAttrib; }
-  GLuint textureUniform() const { return m_textureUniformLocation; }
+                       GC3Duint contentTexture);
+  static PassRefPtr<StandardFilterProgram>
+  create(GraphicsContext3D*, FilterOperation::OperationType, unsigned pass);
+  GC3Duint vertexAttrib() const { return m_vertexAttrib; }
+  GC3Duint texCoordAttrib() const { return m_texCoordAttrib; }
+  GC3Duint textureUniform() const { return m_textureUniformLocation; }
+
+ protected:
+  GraphicsContext3D* m_context;
 
  private:
-  StandardFilterProgram(FilterOperation::OperationType, unsigned pass);
-  GLuint m_id;
-  GLuint m_vertexShader;
-  GLuint m_fragmentShader;
-  GLuint m_vertexAttrib;
-  GLuint m_texCoordAttrib;
-  GLuint m_textureUniformLocation;
+  StandardFilterProgram();
+  StandardFilterProgram(GraphicsContext3D*,
+                        FilterOperation::OperationType,
+                        unsigned pass);
+  Platform3DObject m_id;
+  Platform3DObject m_vertexShader;
+  Platform3DObject m_fragmentShader;
+  GC3Duint m_vertexAttrib;
+  GC3Duint m_texCoordAttrib;
+  GC3Duint m_textureUniformLocation;
   union {
-    GLuint amount;
+    GC3Duint amount;
 
     struct {
-      GLuint radius;
-      GLuint gaussianKernel;
+      GC3Duint radius;
+      GC3Duint gaussianKernel;
     } blur;
 
     struct {
-      GLuint blurRadius;
-      GLuint color;
-      GLuint offset;
-      GLuint contentTexture;
-      GLuint gaussianKernel;
+      GC3Duint blurRadius;
+      GC3Duint color;
+      GC3Duint offset;
+      GC3Duint contentTexture;
+      GC3Duint gaussianKernel;
     } shadow;
   } m_uniformLocations;
 };
@@ -131,19 +138,27 @@ class StandardFilterProgram : public RefCounted<StandardFilterProgram> {
 
 class TextureMapperShaderProgramSimple : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramSimple> create() {
-    return adoptRef(new TextureMapperShaderProgramSimple());
+  static PassRefPtr<TextureMapperShaderProgramSimple> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramSimple(context));
   }
 
  protected:
+  TextureMapperShaderProgramSimple(GraphicsContext3D*);
+
+ private:
   TextureMapperShaderProgramSimple();
 };
 
 class TextureMapperShaderProgramRectSimple : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramRectSimple> create() {
-    return adoptRef(new TextureMapperShaderProgramRectSimple());
+  static PassRefPtr<TextureMapperShaderProgramRectSimple> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramRectSimple(context));
   }
+
+ protected:
+  TextureMapperShaderProgramRectSimple(GraphicsContext3D*);
 
  private:
   TextureMapperShaderProgramRectSimple();
@@ -152,9 +167,13 @@ class TextureMapperShaderProgramRectSimple : public TextureMapperShaderProgram {
 class TextureMapperShaderProgramOpacityAndMask
     : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramOpacityAndMask> create() {
-    return adoptRef(new TextureMapperShaderProgramOpacityAndMask());
+  static PassRefPtr<TextureMapperShaderProgramOpacityAndMask> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramOpacityAndMask(context));
   }
+
+ protected:
+  TextureMapperShaderProgramOpacityAndMask(GraphicsContext3D*);
 
  private:
   TextureMapperShaderProgramOpacityAndMask();
@@ -163,9 +182,13 @@ class TextureMapperShaderProgramOpacityAndMask
 class TextureMapperShaderProgramRectOpacityAndMask
     : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramRectOpacityAndMask> create() {
-    return adoptRef(new TextureMapperShaderProgramRectOpacityAndMask());
+  static PassRefPtr<TextureMapperShaderProgramRectOpacityAndMask> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramRectOpacityAndMask(context));
   }
+
+ protected:
+  TextureMapperShaderProgramRectOpacityAndMask(GraphicsContext3D*);
 
  private:
   TextureMapperShaderProgramRectOpacityAndMask();
@@ -173,36 +196,44 @@ class TextureMapperShaderProgramRectOpacityAndMask
 
 class TextureMapperShaderProgramSolidColor : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramSolidColor> create() {
-    return adoptRef(new TextureMapperShaderProgramSolidColor());
+  static PassRefPtr<TextureMapperShaderProgramSolidColor> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramSolidColor(context));
   }
 
-  GLint colorLocation() const { return m_colorLocation; }
+  GC3Dint colorLocation() const { return m_colorLocation; }
+
+ protected:
+  TextureMapperShaderProgramSolidColor(GraphicsContext3D*);
 
  private:
   TextureMapperShaderProgramSolidColor();
-  GLint m_colorLocation;
+  GC3Dint m_colorLocation;
 };
 
 class TextureMapperShaderProgramAntialiasingNoMask
     : public TextureMapperShaderProgram {
  public:
-  static PassRefPtr<TextureMapperShaderProgramAntialiasingNoMask> create() {
-    return adoptRef(new TextureMapperShaderProgramAntialiasingNoMask());
+  static PassRefPtr<TextureMapperShaderProgramAntialiasingNoMask> create(
+      GraphicsContext3D* context) {
+    return adoptRef(new TextureMapperShaderProgramAntialiasingNoMask(context));
   }
 
-  GLint expandedQuadVerticesInTextureCoordinatesLocation() {
+  GC3Dint expandedQuadVerticesInTextureCoordinatesLocation() {
     return m_expandedQuadVerticesInTextureCordinatesLocation;
   }
-  GLint expandedQuadEdgesInScreenSpaceLocation() {
+  GC3Dint expandedQuadEdgesInScreenSpaceLocation() {
     return m_expandedQuadEdgesInScreenSpaceLocation;
   }
+
+ protected:
+  TextureMapperShaderProgramAntialiasingNoMask(GraphicsContext3D*);
 
  private:
   TextureMapperShaderProgramAntialiasingNoMask();
 
-  GLint m_expandedQuadVerticesInTextureCordinatesLocation;
-  GLint m_expandedQuadEdgesInScreenSpaceLocation;
+  GC3Dint m_expandedQuadVerticesInTextureCordinatesLocation;
+  GC3Dint m_expandedQuadEdgesInScreenSpaceLocation;
 };
 
 class TextureMapperShaderManager {
@@ -217,7 +248,8 @@ class TextureMapperShaderManager {
     SolidColor
   };
 
-  TextureMapperShaderManager();
+  TextureMapperShaderManager() {}
+  TextureMapperShaderManager(GraphicsContext3D*);
   virtual ~TextureMapperShaderManager();
 
 #if ENABLE(CSS_FILTERS)
@@ -238,6 +270,7 @@ class TextureMapperShaderManager {
                   HashTraits<int>>
       TextureMapperShaderProgramMap;
   TextureMapperShaderProgramMap m_textureMapperShaderProgramMap;
+  GraphicsContext3D* m_context;
 
 #if ENABLE(CSS_FILTERS)
   typedef HashMap<int, RefPtr<StandardFilterProgram>> FilterMap;

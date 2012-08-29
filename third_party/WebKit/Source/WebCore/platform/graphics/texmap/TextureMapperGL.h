@@ -23,8 +23,8 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "FloatQuad.h"
+#include "GraphicsContext3D.h"
 #include "IntSize.h"
-#include "OpenGLShims.h"
 #include "TextureMapper.h"
 #include "TransformationMatrix.h"
 
@@ -40,7 +40,6 @@ class TextureMapperGL : public TextureMapper {
   static PassOwnPtr<TextureMapperGL> create() {
     return adoptPtr(new TextureMapperGL);
   }
-  TextureMapperGL();
   virtual ~TextureMapperGL();
 
   enum Flag { SupportsBlending = 0x01, ShouldFlipTexture = 0x02 };
@@ -73,7 +72,7 @@ class TextureMapperGL : public TextureMapper {
                            const BitmapTexture* maskTexture,
                            unsigned exposedEdges = AllEdges);
 
-#if defined(GL_ARB_texture_rectangle)
+#if !USE(TEXMAP_OPENGL_ES_2)
   virtual void drawTextureRectangleARB(
       uint32_t texture,
       Flags,
@@ -95,6 +94,9 @@ class TextureMapperGL : public TextureMapper {
   }
   virtual PassRefPtr<BitmapTexture> createTexture() OVERRIDE;
   virtual GraphicsContext* graphicsContext() OVERRIDE { return m_context; }
+  inline GraphicsContext3D* graphicsContext3D() const {
+    return m_context3D.get();
+  }
   virtual void setGraphicsContext(GraphicsContext* context) OVERRIDE {
     m_context = context;
   }
@@ -122,7 +124,7 @@ class TextureMapperGL : public TextureMapper {
    public:
     void push();
     void pop();
-    void apply();
+    void apply(GraphicsContext3D*);
     inline ClipState& current() { return clipState; }
     void init(const IntRect&);
 
@@ -142,6 +144,8 @@ class TextureMapperGL : public TextureMapper {
     FloatQuad targetRectMappedToUnitSquare;
   };
 
+  TextureMapperGL();
+
   bool drawTextureWithAntialiasing(uint32_t texture,
                                    Flags,
                                    const FloatRect& originalTargetRect,
@@ -159,15 +163,16 @@ class TextureMapperGL : public TextureMapper {
   void drawQuad(const DrawQuad&,
                 const TransformationMatrix& modelViewMatrix,
                 TextureMapperShaderProgram*,
-                GLenum drawingMode,
+                GC3Denum drawingMode,
                 bool needsBlending);
 
   bool beginScissorClip(const TransformationMatrix&, const FloatRect&);
   void bindDefaultSurface();
   ClipStack& clipStack();
   inline TextureMapperGLData& data() { return *m_data; }
-  TextureMapperGLData* m_data;
   GraphicsContext* m_context;
+  RefPtr<GraphicsContext3D> m_context3D;
+  TextureMapperGLData* m_data;
   ClipStack m_clipStack;
   bool m_enableEdgeDistanceAntialiasing;
 
@@ -184,7 +189,7 @@ class BitmapTextureGL : public BitmapTexture {
   void initializeStencil();
   ~BitmapTextureGL();
   virtual uint32_t id() const { return m_id; }
-  uint32_t textureTarget() const { return GL_TEXTURE_2D; }
+  uint32_t textureTarget() const { return GraphicsContext3D::TEXTURE_2D; }
   IntSize textureSize() const { return m_textureSize; }
   void setTextureMapper(TextureMapperGL* texmap) { m_textureMapper = texmap; }
   void updateContents(Image*, const IntRect&, const IntPoint&);
@@ -201,16 +206,22 @@ class BitmapTextureGL : public BitmapTexture {
 #endif
 
  private:
-  GLuint m_id;
+  Platform3DObject m_id;
   IntSize m_textureSize;
   IntRect m_dirtyRect;
-  GLuint m_fbo;
-  GLuint m_rbo;
+  Platform3DObject m_fbo;
+  Platform3DObject m_rbo;
   bool m_shouldClear;
-  TextureMapperGL* m_textureMapper;
   TextureMapperGL::ClipStack m_clipStack;
-  BitmapTextureGL()
-      : m_id(0), m_fbo(0), m_rbo(0), m_shouldClear(true), m_textureMapper(0) {}
+  TextureMapperGL* m_textureMapper;
+
+  BitmapTextureGL();
+  BitmapTextureGL(TextureMapperGL* textureMapper)
+      : m_id(0),
+        m_fbo(0),
+        m_rbo(0),
+        m_shouldClear(true),
+        m_textureMapper(textureMapper) {}
 
   void clearIfNeeded();
   void createFboIfNeeded();
