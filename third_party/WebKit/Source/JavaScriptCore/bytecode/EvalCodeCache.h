@@ -49,7 +49,7 @@ class EvalCodeCache {
                          const UString& evalSource,
                          ScopeChainNode* scopeChain) {
     if (!inStrictContext && evalSource.length() < maxCacheableSourceLength &&
-        (*scopeChain->begin())->isVariableObject())
+        scopeChain->begin()->isVariableObject())
       return m_cacheMap.get(evalSource.impl()).get();
     return 0;
   }
@@ -67,7 +67,7 @@ class EvalCodeCache {
       return 0;
 
     if (!inStrictContext && evalSource.length() < maxCacheableSourceLength &&
-        (*scopeChain->begin())->isVariableObject() &&
+        scopeChain->begin()->isVariableObject() &&
         m_cacheMap.size() < maxCacheEntries)
       m_cacheMap.set(evalSource.impl(),
                      WriteBarrier<EvalExecutable>(exec->globalData(), owner,

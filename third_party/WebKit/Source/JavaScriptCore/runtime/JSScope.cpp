@@ -58,7 +58,7 @@ JSValue JSScope::resolve(CallFrame* callFrame, const Identifier& identifier) {
   ASSERT(scopeChain);
 
   do {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
     PropertySlot slot(scope);
     if (scope->getPropertySlot(callFrame, identifier, slot))
       return slot.getValue(callFrame, identifier);
@@ -89,7 +89,7 @@ JSValue JSScope::resolveSkip(CallFrame* callFrame,
   }
 
   do {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
     PropertySlot slot(scope);
     if (scope->getPropertySlot(callFrame, identifier, slot))
       return slot.getValue(callFrame, identifier);
@@ -146,7 +146,7 @@ JSValue JSScope::resolveGlobalDynamic(
       scopeChain = scopeChain->next.get();
   }
   while (skip--) {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
     if (!scope->hasCustomProperties())
       continue;
 
@@ -171,7 +171,7 @@ JSValue JSScope::resolveBase(CallFrame* callFrame,
   ASSERT(scopeChain);
 
   do {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
 
     PropertySlot slot(scope);
     if (!scope->getPropertySlot(callFrame, identifier, slot))
@@ -194,7 +194,7 @@ JSValue JSScope::resolveWithBase(CallFrame* callFrame,
   ASSERT(scopeChain);
 
   do {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
 
     PropertySlot slot(scope);
     if (!scope->getPropertySlot(callFrame, identifier, slot))
@@ -219,7 +219,7 @@ JSValue JSScope::resolveWithThis(CallFrame* callFrame,
   ASSERT(scopeChain);
 
   do {
-    JSObject* scope = scopeChain->object.get();
+    JSObject* scope = JSScope::objectAtScope(scopeChain);
 
     PropertySlot slot(scope);
     if (!scope->getPropertySlot(callFrame, identifier, slot))
