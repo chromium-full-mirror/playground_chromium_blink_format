@@ -32,6 +32,7 @@ class CSSPrimitiveValue;
 class CSSValueList;
 class Color;
 class Node;
+class RenderObject;
 class RenderStyle;
 class SVGPaint;
 class ShadowData;
@@ -111,7 +112,7 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
 
   PassRefPtr<CSSValue> valueForShadow(const ShadowData*,
                                       CSSPropertyID,
-                                      RenderStyle*) const;
+                                      const RenderStyle*) const;
   PassRefPtr<CSSPrimitiveValue> currentColorOrValidColor(RenderStyle*,
                                                          const Color&) const;
 #if ENABLE(SVG)
@@ -119,15 +120,9 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
                                                      RenderStyle*) const;
 #endif
 
-#if ENABLE(CSS_SHADERS)
-  PassRefPtr<CSSValue> valueForCustomFilterNumberParameter(
-      const CustomFilterNumberParameter*) const;
-  PassRefPtr<CSSValue> valueForCustomFilterParameter(
-      const CustomFilterParameter*) const;
-#endif
-
 #if ENABLE(CSS_FILTERS)
-  PassRefPtr<CSSValue> valueForFilter(RenderStyle*) const;
+  PassRefPtr<CSSValue> valueForFilter(const RenderObject*,
+                                      const RenderStyle*) const;
 #endif
 
   PassRefPtr<CSSValueList> getCSSPropertyValuesForShorthandProperties(

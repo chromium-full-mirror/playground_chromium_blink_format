@@ -332,7 +332,13 @@ class StyleResolver {
   StyleShader* styleShader(CSSValue*);
   StyleShader* cachedOrPendingStyleShaderFromValue(WebKitCSSShaderValue*);
   bool parseCustomFilterParameterList(CSSValue*, CustomFilterParameterList&);
-  PassRefPtr<CustomFilterParameter> parseCustomFilterNumberParamter(
+  PassRefPtr<CustomFilterParameter> parseCustomFilterParameter(
+      const String& name,
+      CSSValue*);
+  PassRefPtr<CustomFilterParameter> parseCustomFilterNumberParameter(
+      const String& name,
+      CSSValueList*);
+  PassRefPtr<CustomFilterParameter> parseCustomFilterTransformParameter(
       const String& name,
       CSSValueList*);
   PassRefPtr<CustomFilterOperation> createCustomFilterOperation(
