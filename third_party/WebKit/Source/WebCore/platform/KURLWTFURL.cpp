@@ -108,10 +108,8 @@ bool KURL::isValid() const {
 }
 
 const String& KURL::string() const {
-  if (isNull()) {
-    DEFINE_STATIC_LOCAL(const String, nullString, ());
-    return nullString;
-  }
+  if (isNull())
+    return nullAtom();
 
   if (isValid())
     return m_urlImpl->m_parsedURL.spec().string();

@@ -80,29 +80,35 @@ MediaControlElementType AccessibilityMediaControl::controlType() const {
 
 String AccessibilityMediaControl::controlTypeName() const {
   DEFINE_STATIC_LOCAL(const String, mediaEnterFullscreenButtonName,
-                      ("EnterFullscreenButton"));
+                      (ASCIILiteral("EnterFullscreenButton")));
   DEFINE_STATIC_LOCAL(const String, mediaExitFullscreenButtonName,
-                      ("ExitFullscreenButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaMuteButtonName, ("MuteButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaPlayButtonName, ("PlayButton"));
+                      (ASCIILiteral("ExitFullscreenButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaMuteButtonName,
+                      (ASCIILiteral("MuteButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaPlayButtonName,
+                      (ASCIILiteral("PlayButton")));
   DEFINE_STATIC_LOCAL(const String, mediaSeekBackButtonName,
-                      ("SeekBackButton"));
+                      (ASCIILiteral("SeekBackButton")));
   DEFINE_STATIC_LOCAL(const String, mediaSeekForwardButtonName,
-                      ("SeekForwardButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaRewindButtonName, ("RewindButton"));
+                      (ASCIILiteral("SeekForwardButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaRewindButtonName,
+                      (ASCIILiteral("RewindButton")));
   DEFINE_STATIC_LOCAL(const String, mediaReturnToRealtimeButtonName,
-                      ("ReturnToRealtimeButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaUnMuteButtonName, ("UnMuteButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaPauseButtonName, ("PauseButton"));
-  DEFINE_STATIC_LOCAL(const String, mediaStatusDisplayName, ("StatusDisplay"));
+                      (ASCIILiteral("ReturnToRealtimeButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaUnMuteButtonName,
+                      (ASCIILiteral("UnMuteButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaPauseButtonName,
+                      (ASCIILiteral("PauseButton")));
+  DEFINE_STATIC_LOCAL(const String, mediaStatusDisplayName,
+                      (ASCIILiteral("StatusDisplay")));
   DEFINE_STATIC_LOCAL(const String, mediaCurrentTimeDisplay,
-                      ("CurrentTimeDisplay"));
+                      (ASCIILiteral("CurrentTimeDisplay")));
   DEFINE_STATIC_LOCAL(const String, mediaTimeRemainingDisplay,
-                      ("TimeRemainingDisplay"));
+                      (ASCIILiteral("TimeRemainingDisplay")));
   DEFINE_STATIC_LOCAL(const String, mediaShowClosedCaptionsButtonName,
-                      ("ShowClosedCaptionsButton"));
+                      (ASCIILiteral("ShowClosedCaptionsButton")));
   DEFINE_STATIC_LOCAL(const String, mediaHideClosedCaptionsButtonName,
-                      ("HideClosedCaptionsButton"));
+                      (ASCIILiteral("HideClosedCaptionsButton")));
 
   switch (controlType()) {
     case MediaEnterFullscreenButton:
@@ -144,7 +150,8 @@ String AccessibilityMediaControl::controlTypeName() const {
 }
 
 String AccessibilityMediaControl::title() const {
-  DEFINE_STATIC_LOCAL(const String, controlsPanel, ("ControlsPanel"));
+  DEFINE_STATIC_LOCAL(const String, controlsPanel,
+                      (ASCIILiteral("ControlsPanel")));
 
   if (controlType() == MediaControlsPanel)
     return localizedMediaControlElementString(controlsPanel);
@@ -232,8 +239,10 @@ bool AccessibilityMediaControlsContainer::controllingVideoElement() const {
 }
 
 const String AccessibilityMediaControlsContainer::elementTypeName() const {
-  DEFINE_STATIC_LOCAL(const String, videoElement, ("VideoElement"));
-  DEFINE_STATIC_LOCAL(const String, audioElement, ("AudioElement"));
+  DEFINE_STATIC_LOCAL(const String, videoElement,
+                      (ASCIILiteral("VideoElement")));
+  DEFINE_STATIC_LOCAL(const String, audioElement,
+                      (ASCIILiteral("AudioElement")));
 
   if (controllingVideoElement())
     return videoElement;
@@ -263,7 +272,7 @@ String AccessibilityMediaTimeline::valueDescription() const {
 }
 
 String AccessibilityMediaTimeline::helpText() const {
-  DEFINE_STATIC_LOCAL(const String, slider, ("Slider"));
+  DEFINE_STATIC_LOCAL(const String, slider, (ASCIILiteral("Slider")));
   return localizedMediaControlElementHelpText(slider);
 }
 

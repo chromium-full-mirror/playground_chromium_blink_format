@@ -142,7 +142,7 @@ class StyledMarkupAccumulator : public MarkupAccumulator {
                               StylePropertySet*,
                               Document*,
                               bool isBlock = false);
-  const String styleNodeCloseTag(bool isBlock = false);
+  const String& styleNodeCloseTag(bool isBlock = false);
   virtual void appendText(StringBuilder& out, Text*);
   String renderedText(const Node*, const Range*);
   String stringValueForRange(const Node*, const Range*);
@@ -216,17 +216,18 @@ void StyledMarkupAccumulator::appendStyleNodeOpenTag(StringBuilder& out,
   // -webkit-text-decorations-in-effect
   ASSERT(propertyMissingOrEqualToNone(
       style, CSSPropertyWebkitTextDecorationsInEffect));
-  DEFINE_STATIC_LOCAL(const String, divStyle, ("<div style=\""));
-  DEFINE_STATIC_LOCAL(const String, styleSpanOpen, ("<span style=\""));
-  out.append(isBlock ? divStyle : styleSpanOpen);
+  if (isBlock)
+    out.appendLiteral("<div style=\"");
+  else
+    out.appendLiteral("<span style=\"");
   appendAttributeValue(out, style->asText(), document->isHTMLDocument());
   out.append('\"');
   out.append('>');
 }
 
-const String StyledMarkupAccumulator::styleNodeCloseTag(bool isBlock) {
-  DEFINE_STATIC_LOCAL(const String, divClose, ("</div>"));
-  DEFINE_STATIC_LOCAL(const String, styleSpanClose, ("</span>"));
+const String& StyledMarkupAccumulator::styleNodeCloseTag(bool isBlock) {
+  DEFINE_STATIC_LOCAL(const String, divClose, (ASCIILiteral("</div>")));
+  DEFINE_STATIC_LOCAL(const String, styleSpanClose, (ASCIILiteral("</span>")));
   return isBlock ? divClose : styleSpanClose;
 }
 
@@ -370,8 +371,7 @@ void StyledMarkupAccumulator::appendElement(
     }
 
     if (!newInlineStyle->isEmpty()) {
-      DEFINE_STATIC_LOCAL(const String, stylePrefix, (" style=\""));
-      out.append(stylePrefix);
+      out.appendLiteral(" style=\"");
       appendAttributeValue(out, newInlineStyle->style()->asText(),
                            documentIsHTML);
       out.append('\"');
@@ -626,8 +626,9 @@ String createMarkup(const Range* range,
                     EAnnotateForInterchange shouldAnnotate,
                     bool convertBlocksToInlines,
                     EAbsoluteURLs shouldResolveURLs) {
-  DEFINE_STATIC_LOCAL(const String, interchangeNewlineString,
-                      ("<br class=\"" AppleInterchangeNewline "\">"));
+  DEFINE_STATIC_LOCAL(
+      const String, interchangeNewlineString,
+      (ASCIILiteral("<br class=\"" AppleInterchangeNewline "\">")));
 
   if (!range)
     return "";
