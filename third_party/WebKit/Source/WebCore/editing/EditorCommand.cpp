@@ -156,7 +156,7 @@ static bool executeToggleStyleInList(Frame* frame,
 
   RefPtr<CSSValue> selectedCSSValue =
       selectionStyle->style()->getPropertyCSSValue(propertyID);
-  String newStyle = "none";
+  String newStyle = ASCIILiteral("none");
   if (selectedCSSValue->isValueList()) {
     RefPtr<CSSValueList> selectedCSSValueList =
         static_cast<CSSValueList*>(selectedCSSValue.get());

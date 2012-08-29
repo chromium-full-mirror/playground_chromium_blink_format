@@ -81,7 +81,7 @@ JSBlobConstructor::constructJSBlob(ExecState* exec) {
             exec, "First argument of the constructor is not of type Array"));
 
   String type;
-  String endings = "transparent";
+  String endings = ASCIILiteral("transparent");
 
   if (exec->argumentCount() > 1) {
     JSValue blobPropertyBagValue = exec->argument(1);

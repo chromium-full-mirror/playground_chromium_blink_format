@@ -83,7 +83,7 @@ v8::Handle<v8::Value> V8Blob::constructorCallback(const v8::Arguments& args) {
         args.GetIsolate());
 
   String type;
-  String endings = "transparent";
+  String endings = ASCIILiteral("transparent");
 
   if (args.Length() > 1) {
     if (!args[1]->IsObject())
