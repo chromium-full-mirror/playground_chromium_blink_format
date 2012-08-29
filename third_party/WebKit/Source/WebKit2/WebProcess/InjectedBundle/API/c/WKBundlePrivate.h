@@ -200,6 +200,10 @@ WK_EXPORT void WKBundleSetPageVisibilityState(WKBundleRef bundle,
                                               int state,
                                               bool isInitialState);
 
+WK_EXPORT uint64_t WKBundleGetWebNotificationID(WKBundleRef bundle,
+                                                JSContextRef context,
+                                                JSValueRef notificaiton);
+
 #ifdef __cplusplus
 }
 #endif

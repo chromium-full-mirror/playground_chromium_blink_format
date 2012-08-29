@@ -143,6 +143,7 @@ class InjectedBundle : public APIObject {
                                     const String& originString,
                                     bool allowed);
   void removeAllWebNotificationPermissions(WebPage*);
+  uint64_t webNotificationID(JSContextRef, JSValueRef);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,

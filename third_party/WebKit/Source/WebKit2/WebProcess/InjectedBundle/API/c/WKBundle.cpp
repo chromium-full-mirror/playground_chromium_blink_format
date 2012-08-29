@@ -346,3 +346,9 @@ void WKBundleRemoveAllWebNotificationPermissions(WKBundleRef bundleRef,
                                                  WKBundlePageRef pageRef) {
   toImpl(bundleRef)->removeAllWebNotificationPermissions(toImpl(pageRef));
 }
+
+uint64_t WKBundleGetWebNotificationID(WKBundleRef bundleRef,
+                                      JSContextRef context,
+                                      JSValueRef notification) {
+  return toImpl(bundleRef)->webNotificationID(context, notification);
+}
