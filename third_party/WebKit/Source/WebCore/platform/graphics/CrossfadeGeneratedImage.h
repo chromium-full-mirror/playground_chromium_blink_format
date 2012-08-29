@@ -35,6 +35,7 @@
 namespace WebCore {
 
 class CSSCrossfadeValue;
+class MemoryObjectInfo;
 
 class CrossfadeGeneratedImage : public GeneratedImage {
  public:
@@ -53,6 +54,8 @@ class CrossfadeGeneratedImage : public GeneratedImage {
   virtual bool hasRelativeHeight() const { return false; }
 
   virtual IntSize size() const { return m_crossfadeSize; }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  protected:
   virtual void draw(GraphicsContext*,

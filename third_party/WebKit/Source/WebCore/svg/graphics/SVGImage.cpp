@@ -383,6 +383,15 @@ bool SVGImage::dataChanged(bool allDataReceived) {
 String SVGImage::filenameExtension() const {
   return "svg";
 }
+
+void SVGImage::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this,
+                       MemoryInstrumentation::CachedResourceImage);
+  Image::reportMemoryUsage(memoryObjectInfo);
+  info.addMember(m_chromeClient);
+  info.addMember(m_page);
+  info.addInstrumentedMember(m_frameCache);
+}
 }
 
 #endif  // ENABLE(SVG)

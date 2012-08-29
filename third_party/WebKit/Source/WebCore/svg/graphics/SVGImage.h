@@ -61,6 +61,8 @@ class SVGImage : public Image {
   virtual bool hasRelativeWidth() const;
   virtual bool hasRelativeHeight() const;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   friend class SVGImageChromeClient;
   virtual ~SVGImage();

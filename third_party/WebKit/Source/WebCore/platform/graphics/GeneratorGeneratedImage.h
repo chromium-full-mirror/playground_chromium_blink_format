@@ -31,6 +31,7 @@
 #include "Image.h"
 #include "ImageBuffer.h"
 #include "IntSize.h"
+#include "MemoryInstrumentation.h"
 #include "Timer.h"
 #include <wtf/RefPtr.h>
 
@@ -47,6 +48,8 @@ class GeneratorGeneratedImage : public GeneratedImage {
   }
 
   virtual ~GeneratorGeneratedImage() { m_cacheTimer.stop(); }
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  protected:
   virtual void draw(GraphicsContext*,

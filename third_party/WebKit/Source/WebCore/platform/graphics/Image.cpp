@@ -30,9 +30,11 @@
 #include "AffineTransform.h"
 #include "BitmapImage.h"
 #include "GraphicsContext.h"
+#include "ImageObserver.h"
 #include "IntRect.h"
 #include "Length.h"
 #include "MIMETypeRegistry.h"
+#include "MemoryInstrumentation.h"
 #include "SharedBuffer.h"
 #include <math.h>
 #include <wtf/MainThread.h>
@@ -221,5 +223,12 @@ void Image::computeIntrinsicDimensions(Length& intrinsicWidth,
   intrinsicRatio = size();
   intrinsicWidth = Length(intrinsicRatio.width(), Fixed);
   intrinsicHeight = Length(intrinsicRatio.height(), Fixed);
+}
+
+void Image::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this,
+                       MemoryInstrumentation::CachedResourceImage);
+  info.addInstrumentedMember(m_data);
+  info.addMember(m_imageObserver);
 }
 }
