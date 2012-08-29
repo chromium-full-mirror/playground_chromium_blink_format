@@ -8175,7 +8175,7 @@ bool RenderBlock::hasNextPage(LayoutUnit logicalOffset,
   // See if we're in the last region.
   LayoutUnit pageOffset = offsetFromLogicalTopOfFirstPage() + logicalOffset;
   RenderRegion* region =
-      enclosingRenderFlowThread()->renderRegionForLine(pageOffset, this);
+      enclosingRenderFlowThread()->regionAtBlockOffset(pageOffset, this);
   if (!region)
     return false;
   if (region->isLastRegion())
@@ -8289,14 +8289,14 @@ LayoutUnit RenderBlock::pageLogicalTopForOffset(LayoutUnit offset) const {
            roundToInt(cumulativeOffset - firstPageLogicalTop) %
                roundToInt(pageLogicalHeight);
   }
-  return enclosingRenderFlowThread()->regionLogicalTopForLine(cumulativeOffset);
+  return enclosingRenderFlowThread()->pageLogicalTopForOffset(cumulativeOffset);
 }
 
 LayoutUnit RenderBlock::pageLogicalHeightForOffset(LayoutUnit offset) const {
   RenderView* renderView = view();
   if (!inRenderFlowThread())
     return renderView->layoutState()->m_pageLogicalHeight;
-  return enclosingRenderFlowThread()->regionLogicalHeightForLine(
+  return enclosingRenderFlowThread()->pageLogicalHeightForOffset(
       offset + offsetFromLogicalTopOfFirstPage());
 }
 
@@ -8319,7 +8319,7 @@ LayoutUnit RenderBlock::pageRemainingLogicalHeightForOffset(
     return remainingHeight;
   }
 
-  return enclosingRenderFlowThread()->regionRemainingLogicalHeightForLine(
+  return enclosingRenderFlowThread()->pageRemainingLogicalHeightForOffset(
       offset, pageBoundaryRule);
 }
 
@@ -8605,7 +8605,7 @@ RenderRegion* RenderBlock::regionAtBlockOffset(LayoutUnit blockOffset) const {
   if (!flowThread || !flowThread->hasValidRegionInfo())
     return 0;
 
-  return flowThread->renderRegionForLine(
+  return flowThread->regionAtBlockOffset(
       offsetFromLogicalTopOfFirstPage() + blockOffset, true);
 }
 

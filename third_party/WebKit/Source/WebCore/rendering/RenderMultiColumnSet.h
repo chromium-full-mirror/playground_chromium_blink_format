@@ -76,12 +76,18 @@ class RenderMultiColumnSet : public RenderRegionSet {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
-  virtual LayoutUnit logicalWidthForFlowThreadContent() const OVERRIDE {
+  virtual LayoutUnit pageLogicalWidth() const OVERRIDE {
     return m_computedColumnWidth;
   }
-  virtual LayoutUnit logicalHeightForFlowThreadContent() const OVERRIDE {
+  virtual LayoutUnit pageLogicalHeight() const OVERRIDE {
     return m_computedColumnHeight;
-  }  // FIXME: Will be wrong once we have multiple sets.
+  }
+
+  // FIXME: This will change once we have column sets constrained by enclosing
+  // pages, etc.
+  virtual LayoutUnit logicalHeightOfAllFlowThreadContent() const OVERRIDE {
+    return m_computedColumnHeight;
+  }
 
   virtual const char* renderName() const;
 
