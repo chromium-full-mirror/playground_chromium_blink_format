@@ -59,9 +59,7 @@ void RenderRegionSet::expandToEncompassFlowThreadContentsIfNeeded() {
   LayoutUnit logicalTopOffset = isHorizontal ? rect.y() : rect.x();
   LayoutRect layoutRect = flowThread()->layoutOverflowRect();
   LayoutUnit logicalHeightWithOverflow =
-      (isHorizontal ? layoutRect.maxY() - flowThread()->y()
-                    : layoutRect.maxX() - flowThread()->x()) -
-      logicalTopOffset;
+      (isHorizontal ? layoutRect.maxY() : layoutRect.maxX()) - logicalTopOffset;
   setFlowThreadPortionRect(
       LayoutRect(rect.x(), rect.y(),
                  isHorizontal ? rect.width() : logicalHeightWithOverflow,
