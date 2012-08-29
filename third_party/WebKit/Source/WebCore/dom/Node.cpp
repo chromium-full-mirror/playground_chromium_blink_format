@@ -2845,6 +2845,19 @@ bool Node::willRespondToMouseClickEvents() {
          hasEventListeners(eventNames().DOMActivateEvent);
 }
 
+bool Node::willRespondToTouchEvents() {
+#if ENABLE(TOUCH_EVENTS)
+  if (disabled())
+    return false;
+  return hasEventListeners(eventNames().touchstartEvent) ||
+         hasEventListeners(eventNames().touchmoveEvent) ||
+         hasEventListeners(eventNames().touchcancelEvent) ||
+         hasEventListeners(eventNames().touchendEvent);
+#else
+  return false;
+#endif
+}
+
 #if ENABLE(MICRODATA)
 DOMSettableTokenList* Node::itemProp() {
   return ensureRareData()->itemProp();

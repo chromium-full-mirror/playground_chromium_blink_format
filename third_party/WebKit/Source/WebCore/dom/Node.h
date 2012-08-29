@@ -664,6 +664,7 @@ class Node : public EventTarget,
 
   virtual bool willRespondToMouseMoveEvents();
   virtual bool willRespondToMouseClickEvents();
+  virtual bool willRespondToTouchEvents();
 
   PassRefPtr<Element> querySelector(const AtomicString& selectors,
                                     ExceptionCode&);
