@@ -929,6 +929,7 @@ TEST(CCLayerTreeHostCommonTest,
                                IntSize(10, 10), false);
 
   parent->addChild(renderSurface1);
+  parent->setMasksToBounds(true);
   renderSurface1->addChild(child);
   renderSurface1->setForceRenderSurface(true);
 

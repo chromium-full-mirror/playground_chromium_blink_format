@@ -742,6 +742,7 @@ class CCOcclusionTrackerTestChildInRotatedChild
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* child = this->createLayer(
         parent, childTransform, FloatPoint(30, 30), IntSize(500, 500));
     child->setMasksToBounds(true);
@@ -842,6 +843,7 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* child = this->createLayer(
         parent, childTransform, FloatPoint(30, 30), IntSize(500, 500));
     child->setMasksToBounds(true);
@@ -1088,6 +1090,7 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* child = this->createLayer(
         parent, childTransform, FloatPoint(30, 30), IntSize(500, 500));
     child->setMasksToBounds(true);
@@ -1206,6 +1209,7 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* child1 = this->createSurface(
         parent, childTransform, FloatPoint(30, 30), IntSize(10, 10));
     typename Types::LayerType* child2 = this->createSurface(
@@ -1339,6 +1343,7 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* child1 = this->createSurface(
         parent, child1Transform, FloatPoint(30, 20), IntSize(10, 10));
     typename Types::LayerType* child2 = this->createDrawingSurface(
@@ -1465,6 +1470,7 @@ class CCOcclusionTrackerTestFilters
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::ContentLayerType* blurLayer = this->createDrawingLayer(
         parent, layerTransform, FloatPoint(30, 30), IntSize(500, 500), true);
     typename Types::ContentLayerType* opaqueLayer = this->createDrawingLayer(
@@ -1596,6 +1602,7 @@ class CCOcclusionTrackerTestReplicaWithClipping
   void runMyTest() {
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 170));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* surface =
         this->createDrawingSurface(parent, this->identityMatrix,
                                    FloatPoint(0, 100), IntSize(50, 50), true);
@@ -2446,6 +2453,7 @@ class CCOcclusionTrackerTestLargePixelsOccludeInsideClipRect
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(100, 100));
+    parent->setMasksToBounds(true);
     typename Types::ContentLayerType* layer = this->createDrawingLayer(
         parent, transform, FloatPoint(0, 0), IntSize(100, 100), true);
     parent->setPreserves3D(true);
@@ -2832,6 +2840,7 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesWithClipping
   void runMyTest() {
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(300, 300));
+    parent->setMasksToBounds(true);
     typename Types::ContentLayerType* surface =
         this->createDrawingSurface(parent, this->identityMatrix,
                                    FloatPoint(0, 0), IntSize(500, 300), false);
@@ -3172,6 +3181,7 @@ class CCOcclusionTrackerTestSurfaceChildOfClippingSurface
 
     typename Types::ContentLayerType* parent = this->createRoot(
         this->identityMatrix, FloatPoint(0, 0), IntSize(80, 200));
+    parent->setMasksToBounds(true);
     typename Types::LayerType* surface =
         this->createDrawingSurface(parent, this->identityMatrix,
                                    FloatPoint(0, 0), IntSize(100, 100), true);
