@@ -36,10 +36,14 @@ class GraphicsContext3DPrivate
 #endif
 {
  public:
-  static PassOwnPtr<GraphicsContext3DPrivate> create(GraphicsContext3D*);
+  static PassOwnPtr<GraphicsContext3DPrivate> create(
+      GraphicsContext3D*,
+      GraphicsContext3D::RenderStyle);
   ~GraphicsContext3DPrivate();
   bool makeContextCurrent();
   PlatformGraphicsContext3D platformContext();
+
+  GraphicsContext3D::RenderStyle renderStyle() { return m_renderStyle; }
 
 #if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
   virtual void paintToTextureMapper(TextureMapper*,
@@ -50,10 +54,11 @@ class GraphicsContext3DPrivate
 #endif
 
  private:
-  GraphicsContext3DPrivate(GraphicsContext3D*);
+  GraphicsContext3DPrivate(GraphicsContext3D*, GraphicsContext3D::RenderStyle);
 
   GraphicsContext3D* m_context;
   OwnPtr<GLContext> m_glContext;
+  GraphicsContext3D::RenderStyle m_renderStyle;
 };
 }
 
