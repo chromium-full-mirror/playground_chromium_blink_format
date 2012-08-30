@@ -49,6 +49,7 @@ struct CCScheduledActionDrawAndSwapResult {
 class CCSchedulerClient {
  public:
   virtual bool canDraw() = 0;
+  virtual bool hasMoreResourceUpdates() const = 0;
 
   virtual void scheduledActionBeginFrame() = 0;
   virtual CCScheduledActionDrawAndSwapResult
@@ -95,7 +96,7 @@ class CCScheduler : CCFrameRateControllerClient {
   // we are not visible.
   void setNeedsForcedRedraw();
 
-  void beginFrameComplete(bool hasResourceUpdates);
+  void beginFrameComplete();
   void beginFrameAborted();
 
   void setMaxFramesPending(int);
@@ -112,8 +113,6 @@ class CCScheduler : CCFrameRateControllerClient {
   // CCFrameRateControllerClient implementation
   virtual void vsyncTick() OVERRIDE;
 
-  void updateResourcesComplete();
-
  private:
   CCScheduler(CCSchedulerClient*, PassOwnPtr<CCFrameRateController>);
 
@@ -123,7 +122,6 @@ class CCScheduler : CCFrameRateControllerClient {
   CCSchedulerClient* m_client;
   OwnPtr<CCFrameRateController> m_frameRateController;
   CCSchedulerStateMachine m_stateMachine;
-  bool m_hasMoreResourceUpdates;
   bool m_updateMoreResourcesPending;
 };
 }

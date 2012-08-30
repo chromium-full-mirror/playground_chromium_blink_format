@@ -37,6 +37,7 @@
 #include "CCLayerTreeHost.h"
 #include "CCScheduler.h"
 #include "CCScopedThreadProxy.h"
+#include "CCTextureUpdateController.h"
 #include "CCThreadTask.h"
 #include "TraceEvent.h"
 #include <public/WebSharedGraphicsContext3D.h>
@@ -310,8 +311,7 @@ void CCThreadProxy::setNeedsCommit() {
 void CCThreadProxy::didLoseContextOnImplThread() {
   ASSERT(isImplThread());
   TRACE_EVENT0("cc", "CCThreadProxy::didLoseContextOnImplThread");
-  if (m_currentTextureUpdateControllerOnImplThread)
-    m_currentTextureUpdateControllerOnImplThread->discardUploads();
+  m_currentTextureUpdateControllerOnImplThread.clear();
   m_schedulerOnImplThread->didLoseContext();
 }
 
@@ -594,17 +594,14 @@ void CCThreadProxy::beginFrameCompleteOnImplThread(
   } else
     m_resetContentsTexturesPurgedAfterCommitOnImplThread = true;
 
-  bool hasResourceUpdates = queue->hasMoreUpdates();
-  if (hasResourceUpdates)
-    m_currentTextureUpdateControllerOnImplThread =
-        CCTextureUpdateController::create(
-            this, CCProxy::implThread(), queue,
-            m_layerTreeHostImpl->resourceProvider(),
-            m_layerTreeHostImpl->renderer()->textureCopier(),
-            m_layerTreeHostImpl->renderer()->textureUploader());
+  m_currentTextureUpdateControllerOnImplThread =
+      CCTextureUpdateController::create(
+          CCProxy::implThread(), queue, m_layerTreeHostImpl->resourceProvider(),
+          m_layerTreeHostImpl->renderer()->textureCopier(),
+          m_layerTreeHostImpl->renderer()->textureUploader());
   m_commitCompletionEventOnImplThread = completion;
 
-  m_schedulerOnImplThread->beginFrameComplete(hasResourceUpdates);
+  m_schedulerOnImplThread->beginFrameComplete();
 }
 
 void CCThreadProxy::beginFrameAbortedOnImplThread() {
@@ -614,6 +611,12 @@ void CCThreadProxy::beginFrameAbortedOnImplThread() {
   ASSERT(m_schedulerOnImplThread->commitPending());
 
   m_schedulerOnImplThread->beginFrameAborted();
+}
+
+bool CCThreadProxy::hasMoreResourceUpdates() const {
+  if (!m_currentTextureUpdateControllerOnImplThread)
+    return false;
+  return m_currentTextureUpdateControllerOnImplThread->hasMoreUpdates();
 }
 
 bool CCThreadProxy::canDraw() {
@@ -634,6 +637,7 @@ void CCThreadProxy::scheduledActionUpdateMoreResources(
 void CCThreadProxy::scheduledActionCommit() {
   TRACE_EVENT0("cc", "CCThreadProxy::scheduledActionCommit");
   ASSERT(isImplThread());
+  ASSERT(!hasMoreResourceUpdates());
   ASSERT(m_commitCompletionEventOnImplThread);
 
   m_currentTextureUpdateControllerOnImplThread.clear();
@@ -779,11 +783,6 @@ CCThreadProxy::scheduledActionDrawAndSwapIfPossible() {
 CCScheduledActionDrawAndSwapResult
 CCThreadProxy::scheduledActionDrawAndSwapForced() {
   return scheduledActionDrawAndSwapInternal(true);
-}
-
-void CCThreadProxy::updateTexturesCompleted() {
-  ASSERT(isImplThread());
-  m_schedulerOnImplThread->updateResourcesComplete();
 }
 
 void CCThreadProxy::didCommitAndDrawFrame() {

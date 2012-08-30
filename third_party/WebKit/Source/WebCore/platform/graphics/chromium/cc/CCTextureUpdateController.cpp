@@ -121,14 +121,12 @@ void CCTextureUpdateController::updateTextures(
 }
 
 CCTextureUpdateController::CCTextureUpdateController(
-    CCTextureUpdateControllerClient* client,
     CCThread* thread,
     PassOwnPtr<CCTextureUpdateQueue> queue,
     CCResourceProvider* resourceProvider,
     TextureCopier* copier,
     TextureUploader* uploader)
-    : m_client(client),
-      m_timer(adoptPtr(new CCTimer(thread, this))),
+    : m_timer(adoptPtr(new CCTimer(thread, this))),
       m_queue(queue),
       m_resourceProvider(resourceProvider),
       m_copier(copier),
@@ -138,37 +136,31 @@ CCTextureUpdateController::CCTextureUpdateController(
 
 CCTextureUpdateController::~CCTextureUpdateController() {}
 
+bool CCTextureUpdateController::hasMoreUpdates() const {
+  return m_queue->hasMoreUpdates();
+}
+
 void CCTextureUpdateController::updateMoreTextures(double monotonicTimeLimit) {
-  ASSERT(monotonicTimeLimit >= m_monotonicTimeLimit);
   m_monotonicTimeLimit = monotonicTimeLimit;
 
-  // Update already in progress.
-  if (m_timer->isActive())
+  if (!m_queue->hasMoreUpdates())
     return;
 
   // Call updateMoreTexturesNow() directly unless it's the first update
   // attempt. This ensures that we empty the update queue in a finite
   // amount of time.
   if (m_firstUpdateAttempt) {
-    // Post a 0-delay task when no updates were left. When it runs,
-    // updateTexturesCompleted() will be called.
-    if (!updateMoreTexturesIfEnoughTimeRemaining())
-      m_timer->startOneShot(0);
-
+    updateMoreTexturesIfEnoughTimeRemaining();
     m_firstUpdateAttempt = false;
   } else
     updateMoreTexturesNow();
 }
 
-void CCTextureUpdateController::discardUploads() {
-  // CCTextureUpdateControllerClient::updateTexturesCompleted will be
-  // called when all remaining texture copies are done.
-  m_queue->clearUploads();
-}
-
 void CCTextureUpdateController::onTimerFired() {
-  if (!updateMoreTexturesIfEnoughTimeRemaining())
-    m_client->updateTexturesCompleted();
+  if (!m_queue->hasMoreUpdates())
+    return;
+
+  updateMoreTexturesIfEnoughTimeRemaining();
 }
 
 double CCTextureUpdateController::monotonicTimeNow() const {
@@ -183,16 +175,11 @@ size_t CCTextureUpdateController::updateMoreTexturesSize() const {
   return textureUpdatesPerTick;
 }
 
-bool CCTextureUpdateController::updateMoreTexturesIfEnoughTimeRemaining() {
-  if (!m_queue->hasMoreUpdates())
-    return false;
-
+void CCTextureUpdateController::updateMoreTexturesIfEnoughTimeRemaining() {
   bool hasTimeRemaining =
       monotonicTimeNow() < m_monotonicTimeLimit - updateMoreTexturesTime();
   if (hasTimeRemaining)
     updateMoreTexturesNow();
-
-  return true;
 }
 
 void CCTextureUpdateController::updateMoreTexturesNow() {
