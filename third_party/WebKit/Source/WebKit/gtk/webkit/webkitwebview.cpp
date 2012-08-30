@@ -1059,12 +1059,15 @@ static void webkit_web_view_realize(GtkWidget* widget) {
 #ifdef GTK_API_VERSION_2
   attributes.colormap = gtk_widget_get_colormap(widget);
 #endif
-  attributes.event_mask = GDK_VISIBILITY_NOTIFY_MASK | GDK_EXPOSURE_MASK |
-                          GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK |
-                          GDK_SCROLL_MASK | GDK_POINTER_MOTION_MASK |
-                          GDK_KEY_PRESS_MASK | GDK_KEY_RELEASE_MASK |
-                          GDK_BUTTON_MOTION_MASK | GDK_BUTTON1_MOTION_MASK |
-                          GDK_BUTTON2_MOTION_MASK | GDK_BUTTON3_MOTION_MASK;
+  attributes.event_mask =
+      GDK_VISIBILITY_NOTIFY_MASK | GDK_EXPOSURE_MASK | GDK_BUTTON_PRESS_MASK |
+      GDK_BUTTON_RELEASE_MASK | GDK_SCROLL_MASK
+#if GTK_CHECK_VERSION(3, 3, 18)
+      | GDK_SMOOTH_SCROLL_MASK
+#endif
+      | GDK_POINTER_MOTION_MASK | GDK_KEY_PRESS_MASK | GDK_KEY_RELEASE_MASK |
+      GDK_BUTTON_MOTION_MASK | GDK_BUTTON1_MOTION_MASK |
+      GDK_BUTTON2_MOTION_MASK | GDK_BUTTON3_MOTION_MASK;
 
   gint attributes_mask = GDK_WA_X | GDK_WA_Y | GDK_WA_VISUAL;
 #ifdef GTK_API_VERSION_2
