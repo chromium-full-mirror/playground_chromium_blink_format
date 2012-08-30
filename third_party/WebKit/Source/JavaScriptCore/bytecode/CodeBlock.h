@@ -254,12 +254,14 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         m_methodCallLinkInfos.begin(), m_methodCallLinkInfos.size(),
         bytecodeIndex));
   }
+#endif  // ENABLE(JIT)
 
 #if ENABLE(LLINT)
   Instruction* adjustPCIfAtCallSite(Instruction*);
 #endif
   unsigned bytecodeOffset(ExecState*, ReturnAddressPtr);
 
+#if ENABLE(JIT)
   unsigned bytecodeOffsetForCallAtIndex(unsigned index) {
     if (!m_rareData)
       return 1;
@@ -280,6 +282,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   void linkIncomingCall(CallLinkInfo* incoming) {
     m_incomingCalls.push(incoming);
   }
+#endif  // ENABLE(JIT)
+
 #if ENABLE(LLINT)
   void linkIncomingCall(LLIntCallLinkInfo* incoming) {
     m_incomingLLIntCalls.push(incoming);
@@ -287,7 +291,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif  // ENABLE(LLINT)
 
   void unlinkIncomingCalls();
-#endif  // ENABLE(JIT)
 
 #if ENABLE(DFG_JIT) || ENABLE(LLINT)
   void setJITCodeMap(PassOwnPtr<CompactJITCodeMap> jitCodeMap) {

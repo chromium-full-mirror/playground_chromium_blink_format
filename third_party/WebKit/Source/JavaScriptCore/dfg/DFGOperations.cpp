@@ -44,6 +44,8 @@
 #include "Operations.h"
 #include <wtf/InlineASM.h>
 
+#if ENABLE(JIT)
+
 #if ENABLE(DFG_JIT)
 
 #if CPU(X86_64)
@@ -1600,7 +1602,7 @@ extern "C" void DFG_OPERATION triggerReoptimizationNow(CodeBlock* codeBlock) {
 }
 }  // namespace JSC::DFG
 
-#endif
+#endif  // ENABLE(DFG_JIT)
 
 #if COMPILER(GCC)
 
@@ -1661,3 +1663,5 @@ getHostCallReturnValueWithExecState(ExecState* exec) {
 }  // namespace JSC
 
 #endif  // COMPILER(GCC)
+
+#endif  // ENABLE(JIT)

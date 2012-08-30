@@ -158,7 +158,7 @@ class ExecState : private Register {
   CallFrame* callerFrame() const {
     return this[RegisterFile::CallerFrame].callFrame();
   }
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
   ReturnAddressPtr returnPC() const {
     return ReturnAddressPtr(this[RegisterFile::ReturnPC].vPC());
   }

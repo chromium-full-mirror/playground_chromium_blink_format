@@ -61,6 +61,7 @@ void getFunctionEntrypoint(JSGlobalData& globalData,
     return;
   }
 
+#if ENABLE(JIT)
   if (kind == CodeForCall) {
     jitCode = JITCode(globalData.getCTIStub(functionForCallEntryThunkGenerator),
                       JITCode::InterpreterThunk);
@@ -76,6 +77,7 @@ void getFunctionEntrypoint(JSGlobalData& globalData,
   arityCheck =
       globalData.getCTIStub(functionForConstructArityCheckThunkGenerator)
           .code();
+#endif  // ENABLE(JIT)
 }
 
 void getEvalEntrypoint(JSGlobalData& globalData, JITCode& jitCode) {
@@ -85,9 +87,10 @@ void getEvalEntrypoint(JSGlobalData& globalData, JITCode& jitCode) {
                 JITCode::InterpreterThunk);
     return;
   }
-
+#if ENABLE(JIT)
   jitCode = JITCode(globalData.getCTIStub(evalEntryThunkGenerator),
                     JITCode::InterpreterThunk);
+#endif
 }
 
 void getProgramEntrypoint(JSGlobalData& globalData, JITCode& jitCode) {
@@ -97,9 +100,10 @@ void getProgramEntrypoint(JSGlobalData& globalData, JITCode& jitCode) {
         JITCode::InterpreterThunk);
     return;
   }
-
+#if ENABLE(JIT)
   jitCode = JITCode(globalData.getCTIStub(programEntryThunkGenerator),
                     JITCode::InterpreterThunk);
+#endif
 }
 }
 }  // namespace JSC::LLInt

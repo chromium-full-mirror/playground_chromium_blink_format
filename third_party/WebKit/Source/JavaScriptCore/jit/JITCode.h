@@ -26,7 +26,7 @@
 #ifndef JITCode_h
 #define JITCode_h
 
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
 #include "CallFrame.h"
 #include "JSValue.h"
 #include "Disassembler.h"
@@ -42,7 +42,7 @@ class RegisterFile;
 #endif
 
 class JITCode {
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
   typedef MacroAssemblerCodeRef CodeRef;
   typedef MacroAssemblerCodePtr CodePtr;
 #else
@@ -66,7 +66,7 @@ class JITCode {
     return jitType == InterpreterThunk || jitType == BaselineJIT;
   }
 
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
   JITCode() : m_jitType(None) {}
 
   JITCode(const CodeRef ref, JITType jitType) : m_ref(ref), m_jitType(jitType) {
@@ -102,6 +102,7 @@ class JITCode {
     return static_cast<unsigned>(result);
   }
 
+#if ENABLE(JIT)
   // Execute the code!
   inline JSValue execute(RegisterFile* registerFile,
                          CallFrame* callFrame,
@@ -111,6 +112,7 @@ class JITCode {
                       0, 0, globalData));
     return globalData->exception ? jsNull() : result;
   }
+#endif
 
   void* start() const { return m_ref.code().dataLocation(); }
 
@@ -146,7 +148,7 @@ class JITCode {
 
   CodeRef m_ref;
   JITType m_jitType;
-#endif  // ENABLE(JIT)
+#endif  // ENABLE(JIT) || ENABLE(LLINT)
 };
 };
 

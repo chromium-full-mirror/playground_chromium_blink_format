@@ -36,6 +36,8 @@
 #include <wtf/AlwaysInline.h>
 #include <wtf/Vector.h>
 
+#if ENABLE(JIT)
+
 namespace JSC {
 class JSInterfaceJIT : public MacroAssembler {
  public:
@@ -362,6 +364,9 @@ inline JSInterfaceJIT::Address JSInterfaceJIT::addressFor(
   return Address(
       base, (static_cast<unsigned>(virtualRegisterIndex) * sizeof(Register)));
 }
-}
+
+}  // namespace JSC
+
+#endif  // ENABLE(JIT)
 
 #endif  // JSInterfaceJIT_h

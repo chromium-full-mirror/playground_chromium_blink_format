@@ -325,7 +325,7 @@ Interpreter::Interpreter()
 }
 
 Interpreter::~Interpreter() {
-#if ENABLE(LLINT)
+#if ENABLE(LLINT) && ENABLE(COMPUTED_GOTO_OPCODES)
   if (m_classicEnabled)
     delete[] m_opcodeTable;
 #endif
@@ -341,15 +341,16 @@ void Interpreter::initialize(bool canUseJIT) {
     "Building both LLInt and the Classic Interpreter is not supported because it doesn't make sense."
 #endif
 
+#if ENABLE(COMPUTED_GOTO_OPCODES)
 #if ENABLE(LLINT)
   m_opcodeTable = LLInt::opcodeMap();
   for (int i = 0; i < numOpcodeIDs; ++i)
     m_opcodeIDTable.add(m_opcodeTable[i], static_cast<OpcodeID>(i));
   m_classicEnabled = false;
+
 #elif ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
   if (canUseJIT) {
     // If the JIT is present, don't use jump destinations for opcodes.
-
     for (int i = 0; i < numOpcodeIDs; ++i) {
       Opcode opcode = bitwise_cast<void*>(static_cast<uintptr_t>(i));
       m_opcodeTable[i] = opcode;
@@ -363,13 +364,16 @@ void Interpreter::initialize(bool canUseJIT) {
 
     m_classicEnabled = true;
   }
-#else
+#endif  // ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
+
+#else  // !ENABLE(COMPUTED_GOTO_OPCODES)
 #if ENABLE(CLASSIC_INTERPRETER)
   m_classicEnabled = true;
 #else
   m_classicEnabled = false;
 #endif
-#endif  // ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
+#endif  // !ENABLE(COMPUTED_GOTO_OPCODES)
+
 #if !ASSERT_DISABLED
   m_initialized = true;
 #endif
@@ -502,7 +506,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
 #endif
 
 bool Interpreter::isOpcode(Opcode opcode) {
-#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER) || ENABLE(LLINT)
+#if ENABLE(COMPUTED_GOTO_OPCODES)
 #if !ENABLE(LLINT)
   if (!m_classicEnabled)
     return static_cast<OpcodeID>(bitwise_cast<uintptr_t>(opcode)) <= op_end;
@@ -582,7 +586,7 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
         codeBlock->bytecodeOffset(callerFrame, callFrame->returnPC());
   else
     bytecodeOffset = codeBlock->bytecodeOffset(callFrame->returnVPC()) - 1;
-#elif ENABLE(JIT)
+#elif ENABLE(JIT) || ENABLE(LLINT)
   bytecodeOffset =
       codeBlock->bytecodeOffset(callerFrame, callFrame->returnPC());
 #else
@@ -666,7 +670,7 @@ static int getLineNumberForCallFrame(JSGlobalData* globalData,
     return codeBlock->lineNumberForBytecodeOffset(
         callFrame->bytecodeOffsetForNonDFGCode() - 1);
 #endif
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
 #if ENABLE(DFG_JIT)
   if (codeBlock->getJITType() == JITCode::DFGJIT)
     return codeBlock->lineNumberForBytecodeOffset(
@@ -702,7 +706,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
 
   CodeBlock* callerCodeBlock = callerFrame->codeBlock();
 
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
   if (!callFrame->hasReturnPC())
     callframeIsHost = true;
 #endif
@@ -722,7 +726,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
       return callerFrame;
     }
 #endif
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
 #if ENABLE(DFG_JIT)
     if (callerCodeBlock && callerCodeBlock->getJITType() == JITCode::DFGJIT) {
       unsigned codeOriginIndex = callerFrame->codeOriginIndexForDFG();
@@ -741,7 +745,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
       return callerFrame;
     }
 #endif
-#if ENABLE(JIT)
+#if ENABLE(JIT) || ENABLE(LLINT)
 #if ENABLE(DFG_JIT)
     if (callFrame->isInlineCallFrame()) {
       InlineCallFrame* icf = callFrame->inlineCallFrame();
@@ -991,6 +995,9 @@ JSValue Interpreter::execute(ProgramExecutable* program,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
+  // First check if the "program" is actually just a JSON object. If so,
+  // we'll handle the JSON object here. Else, we'll handle real JS code
+  // below at failedJSONP.
   DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
   Vector<JSONPData> JSONPData;
@@ -1118,11 +1125,16 @@ JSValue Interpreter::execute(ProgramExecutable* program,
     return result;
   }
 failedJSONP:
+  // If we get here, then we have already proven that the script is not a JSON
+  // object.
+
+  // Compile source to bytecode if necessary:
   JSObject* error = program->compile(callFrame, scopeChain);
   if (error)
     return checkedReturn(throwError(callFrame, error));
   CodeBlock* codeBlock = &program->generatedBytecode();
 
+  // Reserve stack space for this invocation:
   Register* oldEnd = m_registerFile.end();
   Register* newEnd = oldEnd + codeBlock->numParameters() +
                      RegisterFile::CallFrameHeaderSize +
@@ -1130,6 +1142,7 @@ failedJSONP:
   if (!m_registerFile.grow(newEnd))
     return checkedReturn(throwStackOverflowError(callFrame));
 
+  // Push the call frame for this invocation:
   CallFrame* newCallFrame = CallFrame::create(
       oldEnd + codeBlock->numParameters() + RegisterFile::CallFrameHeaderSize);
   ASSERT(codeBlock->numParameters() == 1);  // 1 parameter for 'this'.
@@ -1141,6 +1154,7 @@ failedJSONP:
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->willExecute(callFrame, program->sourceURL(), program->lineNo());
 
+  // Execute the code:
   JSValue result;
   {
     SamplingTool::CallRecord callRecord(m_sampler.get());
@@ -1151,7 +1165,7 @@ failedJSONP:
       result = program->generatedJITCode().execute(
           &m_registerFile, newCallFrame, scopeChain->globalData);
     else
-#endif
+#endif  // ENABLE(JIT)
       result = privateExecute(Normal, &m_registerFile, newCallFrame);
 
     m_reentryDepth--;
@@ -1237,7 +1251,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
             callData.js.functionExecutable->generatedJITCodeForCall().execute(
                 &m_registerFile, newCallFrame, callDataScopeChain->globalData);
       else
-#endif
+#endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
       m_reentryDepth--;
     }
@@ -1348,7 +1362,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
                 .execute(&m_registerFile, newCallFrame,
                          constructDataScopeChain->globalData);
       else
-#endif
+#endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
       m_reentryDepth--;
     }
@@ -1474,7 +1488,7 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
 #if ENABLE(CLASSIC_INTERPRETER)
     else
 #endif
-#endif
+#endif  // ENABLE(JIT)
 #if ENABLE(CLASSIC_INTERPRETER)
       result = privateExecute(Normal, &m_registerFile, closure.newCallFrame);
 #endif
@@ -1594,7 +1608,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
 #if ENABLE(CLASSIC_INTERPRETER)
     else
 #endif
-#endif
+#endif  // ENABLE(JIT)
 #if ENABLE(CLASSIC_INTERPRETER)
       result = privateExecute(Normal, &m_registerFile, newCallFrame);
 #endif
@@ -1999,9 +2013,9 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 #define DEFINE_OPCODE(opcode) \
   opcode:                     \
   UPDATE_BYTECODE_OFFSET();
-#endif
+#endif  // !ENABLE(OPCODE_STATS)
   NEXT_INSTRUCTION();
-#else
+#else   // !ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
 #define NEXT_INSTRUCTION() \
   SAMPLE(codeBlock, vPC);  \
   goto interpreterLoopStart
@@ -2018,7 +2032,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
   while (1) {  // iterator loop begins
   interpreterLoopStart:;
     switch (vPC->u.opcode)
-#endif
+#endif  // !ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
   {
     DEFINE_OPCODE(op_new_object) {
       /* new_object dst(r)

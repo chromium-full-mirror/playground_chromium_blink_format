@@ -186,7 +186,7 @@ class Interpreter {
 
   Opcode getOpcode(OpcodeID id) {
     ASSERT(m_initialized);
-#if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER) || ENABLE(LLINT)
+#if ENABLE(COMPUTED_GOTO_OPCODES)
     return m_opcodeTable[id];
 #else
     return id;
@@ -195,6 +195,7 @@ class Interpreter {
 
   OpcodeID getOpcodeID(Opcode opcode) {
     ASSERT(m_initialized);
+#if ENABLE(COMPUTED_GOTO_OPCODES)
 #if ENABLE(LLINT)
     ASSERT(isOpcode(opcode));
     return m_opcodeIDTable.get(opcode);
@@ -204,9 +205,10 @@ class Interpreter {
       return static_cast<OpcodeID>(bitwise_cast<uintptr_t>(opcode));
 
     return m_opcodeIDTable.get(opcode);
-#else
+#endif  // ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)
+#else   // !ENABLE(COMPUTED_GOTO_OPCODES)
     return opcode;
-#endif
+#endif  // !ENABLE(COMPUTED_GOTO_OPCODES)
   }
 
   bool classicEnabled() { return m_classicEnabled; }
@@ -337,6 +339,7 @@ class Interpreter {
 
   RegisterFile m_registerFile;
 
+#if ENABLE(COMPUTED_GOTO_OPCODES)
 #if ENABLE(LLINT)
   Opcode* m_opcodeTable;  // Maps OpcodeID => Opcode for compiling
   HashMap<Opcode, OpcodeID>
@@ -346,6 +349,7 @@ class Interpreter {
   HashMap<Opcode, OpcodeID>
       m_opcodeIDTable;  // Maps Opcode => OpcodeID for decompiling
 #endif
+#endif  // ENABLE(COMPUTED_GOTO_OPCODES)
 
 #if !ASSERT_DISABLED
   bool m_initialized;
