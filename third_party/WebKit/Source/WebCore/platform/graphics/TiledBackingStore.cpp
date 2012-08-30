@@ -90,9 +90,9 @@ void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
   Tile::Coordinate bottomRight =
       tileCoordinateForPoint(innerBottomRight(coveredDirtyRect));
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (int yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (int xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       RefPtr<Tile> currentTile =
           tileAt(Tile::Coordinate(xCoordinate, yCoordinate));
@@ -156,9 +156,9 @@ void TiledBackingStore::paint(GraphicsContext* context, const IntRect& rect) {
   Tile::Coordinate bottomRight =
       tileCoordinateForPoint(innerBottomRight(dirtyRect));
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (int yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (int xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       Tile::Coordinate currentCoordinate(xCoordinate, yCoordinate);
       RefPtr<Tile> currentTile = tileAt(currentCoordinate);
@@ -229,9 +229,9 @@ float TiledBackingStore::coverageRatio(
   Tile::Coordinate bottomRight =
       tileCoordinateForPoint(innerBottomRight(dirtyRect));
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (int yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (int xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       Tile::Coordinate currentCoordinate(xCoordinate, yCoordinate);
       RefPtr<Tile> currentTile = tileAt(currentCoordinate);
@@ -292,9 +292,9 @@ void TiledBackingStore::createTiles() {
   Tile::Coordinate topLeft = tileCoordinateForPoint(coverRect.location());
   Tile::Coordinate bottomRight =
       tileCoordinateForPoint(innerBottomRight(coverRect));
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (int yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (int xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       Tile::Coordinate currentCoordinate(xCoordinate, yCoordinate);
       if (tileAt(currentCoordinate))
