@@ -129,8 +129,7 @@ class CookieManager : public BlackBerry::Platform::GuardedPointerBase {
                       CookieFilter = WithHttpOnlyCookies);
 
   CookieMap* findOrCreateCookieMap(CookieMap* protocolMap,
-                                   const String& domain,
-                                   bool findOnly);
+                                   const ParsedCookie& candidateCookie);
 
   void initiateCookieLimitCleanUp();
   void cookieLimitCleanUp(Timer<CookieManager>*);

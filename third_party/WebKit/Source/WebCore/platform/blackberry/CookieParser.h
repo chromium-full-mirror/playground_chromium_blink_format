@@ -54,6 +54,8 @@ class CookieParser {
                                double curTime);
 
   KURL m_defaultCookieURL;
+  String m_defaultCookieHost;
+  bool m_defaultDomainIsIPAddress;
 };
 
 }  // namespace WebCore
