@@ -67,6 +67,8 @@ class AccessibilityNodeObject : public AccessibilityObject {
 
   virtual bool isAccessibilityNodeObject() const { return true; }
 
+  virtual bool canvasHasFallbackContent() const;
+
   virtual bool canSetFocusAttribute() const;
 
   virtual AccessibilityObject* firstChild() const;
