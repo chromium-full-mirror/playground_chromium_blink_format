@@ -40,165 +40,190 @@ namespace WebKit {
 
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryAllowCrossSiteRequests,
-                    ("BlackBerryAllowCrossSiteRequests"));
+                    (ASCIILiteral("BlackBerryAllowCrossSiteRequests")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryAsynchronousSpellChecking,
-                    ("BlackBerryAsynchronousSpellChecking"));
+                    (ASCIILiteral("BlackBerryAsynchronousSpellChecking")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryBackgroundColor,
-                    ("BlackBerryBackgroundColor"));
+                    (ASCIILiteral("BlackBerryBackgroundColor")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryCookiesEnabled,
-                    ("BlackBerryCookiesEnabled"));
+                    (ASCIILiteral("BlackBerryCookiesEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryDirectRenderingToWindowEnabled,
-                    ("BlackBerryDirectRenderingToWindowEnabled"));
+                    (ASCIILiteral("BlackBerryDirectRenderingToWindowEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryDrawBorderWhileLoadingImages,
-                    ("BlackBerryDrawBorderWhileLoadingImages"));
+                    (ASCIILiteral("BlackBerryDrawBorderWhileLoadingImages")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryEmailModeEnabled,
-                    ("BlackBerryEmailModeEnabled"));
+                    (ASCIIliteral("BlackBerryEmailModeEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryGetFocusNodeContextEnabled,
-                    ("BlackBerryGetFocusNodeContextEnabled"));
+                    (ASCIILiteral("BlackBerryGetFocusNodeContextEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryHandlePatternURLs,
-                    ("BlackBerryHandlePatternURLs"));
-DEFINE_STATIC_LOCAL(String, BlackBerryInitialScale, ("BlackBerryInitialScale"));
+                    (ASCIILiteral("BlackBerryHandlePatternURLs")));
+DEFINE_STATIC_LOCAL(String,
+                    BlackBerryInitialScale,
+                    (ASCIILiteral("BlackBerryInitialScale")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryLinksHandledExternallyEnabled,
-                    ("BlackBerryLinksHandledExternallyEnabled"));
+                    (ASCIILiteral("BlackBerryLinksHandledExternallyEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryMaxPluginInstances,
-                    ("BlackBerryMaxPluginInstances"));
+                    (ASCIILiteral("BlackBerryMaxPluginInstances")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryOverScrollColor,
-                    ("BlackBerryOverScrollColor"));
-DEFINE_STATIC_LOCAL(String,
-                    BlackBerryEnableDefaultOverScrollBackground,
-                    ("BlackBerryEnableDefaultOverScrollBackground"));
-DEFINE_STATIC_LOCAL(String,
-                    BlackBerryRenderAnimationsOnScrollOrZoomEnabled,
-                    ("BlackBerryRenderAnimationsOnScrollOrZoomEnabled"));
+                    (ASCIILiteral("BlackBerryOverScrollColor")));
+DEFINE_STATIC_LOCAL(
+    String,
+    BlackBerryEnableDefaultOverScrollBackground,
+    (ASCIILiteral("BlackBerryEnableDefaultOverScrollBackground")));
+DEFINE_STATIC_LOCAL(
+    String,
+    BlackBerryRenderAnimationsOnScrollOrZoomEnabled,
+    (ASCIILiteral("BlackBerryRenderAnimationsOnScrollOrZoomEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryScrollbarsEnabled,
-                    ("BlackBerryScrollbarsEnabled"));
+                    (ASCIILiteral("BlackBerryScrollbarsEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryTextReflowMode,
-                    ("BlackBerryTextReflowMode"));
+                    (ASCIILiteral("BlackBerryTextReflowMode")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryUseRTLWritingDirection,
-                    ("BlackBerryUseRTLWritingDirection"));
+                    (ASCIILiteral("BlackBerryUseRTLWritingDirection")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryUseWebKitCache,
-                    ("BlackBerryUseWebKitCache"));
+                    (ASCIILiteral("BlackBerryUseWebKitCache")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryUserAgentString,
-                    ("BlackBerryUserAgentString"));
+                    (ASCIILiteral("BlackBerryUserAgentString")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryUserScalableEnabled,
-                    ("BlackBerryUserScalableEnabled"));
+                    (ASCIILiteral("BlackBerryUserScalableEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryViewportWidth,
-                    ("BlackBerryViewportWidth"));
+                    (ASCIILiteral("BlackBerryViewportWidth")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryZoomToFitOnLoadEnabled,
-                    ("BlackBerryZoomToFitOnLoadEnabled"));
+                    (ASCIILiteral("BlackBerryZoomToFitOnLoadEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryFullScreenVideoCapable,
-                    ("BlackBerryFullScreenVideoCapable"));
+                    (ASCIILiteral("BlackBerryFullScreenVideoCapable")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryCredentialAutofillEnabled,
-                    ("BlackBerryCredentialAutofillEnabled"));
+                    (ASCIILiteral("BlackBerryCredentialAutofillEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryFormAutofillEnabled,
-                    ("BlackBerryFormAutofillEnabled"));
+                    (ASCIILiteral("BlackBerryFormAutofillEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     BlackBerryDevicePixelRatio,
-                    ("BlackBerryDevicePixelRatio"));
+                    (ASCCIILiteral("BlackBerryDevicePixelRatio")));
 DEFINE_STATIC_LOCAL(String,
                     SpatialNavigationEnabled,
-                    ("SpatialNavigationEnabled"));
-DEFINE_STATIC_LOCAL(String, WebKitDatabasePath, ("WebKitDatabasePath"));
-DEFINE_STATIC_LOCAL(String, WebKitDatabasesEnabled, ("WebKitDatabasesEnabled"));
+                    (ASCIILiteral("SpatialNavigationEnabled")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitDatabasePath,
+                    (ASCIILiteral("WebKitDatabasePath")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitDatabasesEnabled,
+                    (ASCIILiteral("WebKitDatabasesEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitDefaultFixedFontSize,
-                    ("WebKitDefaultFixedFontSize"));
-DEFINE_STATIC_LOCAL(String, WebKitDefaultFontSize, ("WebKitDefaultFontSize"));
+                    (ASCIILiteral("WebKitDefaultFixedFontSize")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitDefaultFontSize,
+                    (ASCIILiteral("WebKitDefaultFontSize")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitDefaultTextEncodingName,
-                    ("WebKitDefaultTextEncodingName"));
+                    (ASCIILiteral("WebKitDefaultTextEncodingName")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitDownloadableBinaryFontsEnabled,
-                    ("WebKitDownloadableBinaryFontsEnabled"));
+                    (ASCIILiteral("WebKitDownloadableBinaryFontsEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitFirstScheduledLayoutDelay,
-                    ("WebKitFirstScheduledLayoutDelay"));
-DEFINE_STATIC_LOCAL(String, WebKitFixedFontFamily, ("WebKitFixedFontFamily"));
+                    (ASCIILiteral("WebKitFirstScheduledLayoutDelay")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitFixedFontFamily,
+                    (ASCIILiteral("WebKitFixedFontFamily")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitFrameFlatteningEnabled,
-                    ("WebKitFrameFlatteningEnabled"));
+                    (ASCIILiteral("WebKitFrameFlatteningEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitGeolocationEnabled,
-                    ("WebKitGeolocationEnabled"));
+                    (ASCIILiteral("WebKitGeolocationEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitIndexedDataBasePath,
-                    ("WebKitIndexedDataBasePath"));
-DEFINE_STATIC_LOCAL(String,
-                    WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled,
-                    ("WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled"));
+                    (ASCIILiteral("WebKitIndexedDataBasePath")));
+DEFINE_STATIC_LOCAL(
+    String,
+    WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled,
+    (ASCIILiteral("WebKitJavaScriptCanOpenWindowsAutomaticallyEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitJavaScriptEnabled,
-                    ("WebKitJavaScriptEnabled"));
+                    (ASCIILiteral("WebKitJavaScriptEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitLoadsImagesAutomatically,
-                    ("WebKitLoadsImagesAutomatically"));
+                    (ASCIILiteral("WebKitLoadsImagesAutomatically")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitLocalStorageEnabled,
-                    ("WebKitLocalStorageEnabled"));
-DEFINE_STATIC_LOCAL(String, WebKitLocalStoragePath, ("WebKitLocalStoragePath"));
+                    (ASCIILiteral("WebKitLocalStorageEnabled")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitLocalStoragePath,
+                    (ASCIILiteral("WebKitLocalStoragePath")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitLocalStorageQuota,
-                    ("WebKitLocalStorageQuota"));
+                    (ASCIILiteral("WebKitLocalStorageQuota")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitSessionStorageQuota,
-                    ("WebKitSessionStorageQuota"));
+                    (ASCIILiteral("WebKitSessionStorageQuota")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitMaximumPagesInCache,
-                    ("WebKitMaximumPagesInCache"));
-DEFINE_STATIC_LOCAL(String, WebKitMinimumFontSize, ("WebKitMinimumFontSize"));
+                    (ASCIILiteral("WebKitMaximumPagesInCache")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitMinimumFontSize,
+                    (ASCIILiteral("WebKitMinimumFontSize")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitOfflineWebApplicationCacheEnabled,
-                    ("WebKitOfflineWebApplicationCacheEnabled"));
+                    (ASCIILiteral("WebKitOfflineWebApplicationCacheEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitOfflineWebApplicationCachePath,
-                    ("WebKitOfflineWebApplicationCachePath"));
-DEFINE_STATIC_LOCAL(String, WebKitPageGroupName, ("WebKitPageGroupName"));
-DEFINE_STATIC_LOCAL(String, WebKitPluginsEnabled, ("WebKitPluginsEnabled"));
+                    (ASCIILiteral("WebKitOfflineWebApplicationCachePath")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitPageGroupName,
+                    (ASCIILiteral("WebKitPageGroupName")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitPluginsEnabled,
+                    (ASCIILiteral("WebKitPluginsEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitPrivateBrowsingEnabled,
-                    ("WebKitPrivateBrowsingEnabled"));
+                    (ASCIILiteral("WebKitPrivateBrowsingEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitDeviceSupportsMouse,
-                    ("WebKitDeviceSupportsMouse"));
+                    (ASCIILiteral("WebKitDeviceSupportsMouse")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitSansSeriffFontFamily,
-                    ("WebKitSansSeriffFontFamily"));
-DEFINE_STATIC_LOCAL(String, WebKitSeriffFontFamily, ("WebKitSeriffFontFamily"));
+                    (ASCIILiteral("WebKitSansSeriffFontFamily")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitSeriffFontFamily,
+                    (ASCIILiteral("WebKitSeriffFontFamily")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitStandardFontFamily,
-                    ("WebKitStandardFontFamily"));
-DEFINE_STATIC_LOCAL(String, WebKitUserStyleSheet, ("WebKitUserStyleSheet"));
+                    (ASCIILiteral("WebKitStandardFontFamily")));
+DEFINE_STATIC_LOCAL(String,
+                    WebKitUserStyleSheet,
+                    (ASCIILiteral("WebKitUserStyleSheet")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitUserStyleSheetLocation,
-                    ("WebKitUserStyleSheetLocation"));
+                    (ASCIILiteral("WebKitUserStyleSheetLocation")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitWebSocketsEnabled,
-                    ("WebKitWebSocketsEnabled"));
+                    (ASCIILiteral("WebKitWebSocketsEnabled")));
 DEFINE_STATIC_LOCAL(String,
                     WebKitXSSAuditorEnabled,
-                    ("WebKitXSSAuditorEnabled"));
+                    (ASCIILiteral("WebKitXSSAuditorEnabled")));
 
 static HashSet<String>* s_supportedObjectMIMETypes;
 
