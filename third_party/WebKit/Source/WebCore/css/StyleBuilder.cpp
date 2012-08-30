@@ -2006,12 +2006,12 @@ class ApplyPropertyDisplay {
 };
 
 #if ENABLE(CSS_EXCLUSIONS)
-template <WrapShape* (RenderStyle::*getterFunction)() const,
-          void (RenderStyle::*setterFunction)(PassRefPtr<WrapShape>),
-          WrapShape* (*initialFunction)()>
+template <BasicShape* (RenderStyle::*getterFunction)() const,
+          void (RenderStyle::*setterFunction)(PassRefPtr<BasicShape>),
+          BasicShape* (*initialFunction)()>
 class ApplyPropertyWrapShape {
  public:
-  static void setValue(RenderStyle* style, PassRefPtr<WrapShape> value) {
+  static void setValue(RenderStyle* style, PassRefPtr<BasicShape> value) {
     (style->*setterFunction)(value);
   }
   static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
@@ -2021,17 +2021,17 @@ class ApplyPropertyWrapShape {
       if (primitiveValue->getIdent() == CSSValueAuto)
         setValue(styleResolver->style(), 0);
       else if (primitiveValue->isShape()) {
-        RefPtr<WrapShape> wrapShape =
-            wrapShapeForValue(styleResolver, primitiveValue->getShapeValue());
+        RefPtr<BasicShape> wrapShape =
+            basicShapeForValue(styleResolver, primitiveValue->getShapeValue());
         setValue(styleResolver->style(), wrapShape.release());
       }
     }
   }
   static PropertyHandler createHandler() {
     PropertyHandler handler =
-        ApplyPropertyDefaultBase<WrapShape*, getterFunction,
-                                 PassRefPtr<WrapShape>, setterFunction,
-                                 WrapShape*, initialFunction>::createHandler();
+        ApplyPropertyDefaultBase<BasicShape*, getterFunction,
+                                 PassRefPtr<BasicShape>, setterFunction,
+                                 BasicShape*, initialFunction>::createHandler();
     return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
                            &applyValue);
   }

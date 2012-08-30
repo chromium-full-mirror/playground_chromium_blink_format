@@ -38,7 +38,7 @@ class Quad;
 class RGBColor;
 class Rect;
 class RenderStyle;
-class CSSWrapShape;
+class CSSBasicShape;
 
 struct Length;
 
@@ -355,7 +355,7 @@ class CSSPrimitiveValue : public CSSValue {
     return m_primitiveUnitType != CSS_DASHBOARD_REGION ? 0 : m_value.region;
   }
 
-  CSSWrapShape* getShapeValue() const {
+  CSSBasicShape* getShapeValue() const {
     return m_primitiveUnitType != CSS_SHAPE ? 0 : m_value.shape;
   }
 
@@ -422,7 +422,7 @@ class CSSPrimitiveValue : public CSSValue {
   void init(PassRefPtr<Quad>);
   void init(PassRefPtr<DashboardRegion>);  // FIXME: Dashboard region should not
                                            // be a primitive value.
-  void init(PassRefPtr<CSSWrapShape>);
+  void init(PassRefPtr<CSSBasicShape>);
   void init(PassRefPtr<CSSCalcValue>);
   bool getDoubleValueInternal(UnitTypes targetUnitType, double* result) const;
 
@@ -441,7 +441,7 @@ class CSSPrimitiveValue : public CSSValue {
     unsigned rgbcolor;
     Pair* pair;
     DashboardRegion* region;
-    CSSWrapShape* shape;
+    CSSBasicShape* shape;
     CSSCalcValue* calc;
   } m_value;
 };
