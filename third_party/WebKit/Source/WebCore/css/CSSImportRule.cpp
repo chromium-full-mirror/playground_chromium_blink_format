@@ -81,6 +81,13 @@ void CSSImportRule::reportDescendantMemoryUsage(
   info.addInstrumentedMember(m_styleSheetCSSOMWrapper);
 }
 
+void CSSImportRule::reattachStyleSheetContents() {
+  ASSERT(m_styleSheetCSSOMWrapper);
+  ASSERT(!parentStyleSheet() || parentStyleSheet()->contents()->hasOneClient());
+  m_importRule->reattachStyleSheetContents(
+      m_styleSheetCSSOMWrapper->contents());
+}
+
 CSSStyleSheet* CSSImportRule::styleSheet() const {
   if (!m_importRule->styleSheet())
     return 0;
