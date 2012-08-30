@@ -43,7 +43,7 @@ class StepRange;
 //  - Year, Month, Day Of Month
 //  - Hour, Minute, Second, Millisecond, AM/PM
 class DateTimeEditElement : public HTMLDivElement,
-                            public DateTimeFieldElement::FieldEventHandler,
+                            public DateTimeFieldElement::FieldOwner,
                             private SpinButtonElement::SpinButtonOwner {
   WTF_MAKE_NONCOPYABLE(DateTimeEditElement);
 
@@ -102,7 +102,7 @@ class DateTimeEditElement : public HTMLDivElement,
   size_t previousFieldIndex() const;
   void updateUIState();
 
-  // DateTimeFieldElement::FieldEventHandler functions.
+  // DateTimeFieldElement::FieldOwner functions.
   virtual void fieldValueChanged() OVERRIDE FINAL;
   virtual void focusOnNextField() OVERRIDE FINAL;
 

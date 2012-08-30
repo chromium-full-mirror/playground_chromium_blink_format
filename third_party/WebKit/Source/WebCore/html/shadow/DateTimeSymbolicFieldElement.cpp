@@ -34,9 +34,9 @@ namespace WebCore {
 
 DateTimeSymbolicFieldElement::DateTimeSymbolicFieldElement(
     Document* document,
-    FieldEventHandler& fieldEventHandler,
+    FieldOwner& fieldOwner,
     const Vector<String>& symbols)
-    : DateTimeFieldElement(document, fieldEventHandler),
+    : DateTimeFieldElement(document, fieldOwner),
       m_symbols(symbols),
       m_selectedIndex(-1) {
   ASSERT(!symbols.isEmpty());
