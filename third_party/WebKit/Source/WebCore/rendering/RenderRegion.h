@@ -120,6 +120,7 @@ class RenderRegion : public RenderReplaced {
   virtual LayoutUnit logicalHeightOfAllFlowThreadContent() const;
 
   virtual void expandToEncompassFlowThreadContentsIfNeeded(){};
+  PassRefPtr<RenderStyle> computeStyleInRegion(const RenderObject*);
 
  protected:
   void setRegionObjectsRegionStyle();
@@ -137,7 +138,6 @@ class RenderRegion : public RenderReplaced {
 
   virtual void installFlowThread();
 
-  PassRefPtr<RenderStyle> computeStyleInRegion(const RenderObject*);
   void computeChildrenStyleInRegion(const RenderObject*);
   void setObjectStyleInRegion(RenderObject*,
                               PassRefPtr<RenderStyle>,

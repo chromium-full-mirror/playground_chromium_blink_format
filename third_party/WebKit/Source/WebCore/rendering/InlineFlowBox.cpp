@@ -173,7 +173,8 @@ void InlineFlowBox::addToLine(InlineBox* child) {
 
   if (!child->renderer()->isOutOfFlowPositioned()) {
     if (child->isText()) {
-      RenderStyle* childStyle = child->renderer()->style(isFirstLineStyle());
+      RenderStyle* childStyle =
+          child->styleInRegion(child->regionDuringLayout());
       if (childStyle->letterSpacing() < 0 || childStyle->textShadow() ||
           childStyle->textEmphasisMark() != TextEmphasisMarkNone ||
           childStyle->textStrokeWidth())
@@ -1006,8 +1007,7 @@ inline void InlineFlowBox::addTextBoxVisualOverflow(
   if (textBox->knownToHaveNoOverflow())
     return;
 
-  RenderStyle* style = textBox->renderer()->style(isFirstLineStyle());
-
+  RenderStyle* style = textBox->styleInRegion(textBox->regionDuringLayout());
   GlyphOverflowAndFallbackFontsMap::iterator it = textBoxDataMap.find(textBox);
   GlyphOverflow* glyphOverflow =
       it == textBoxDataMap.end() ? 0 : &it->second.second;
