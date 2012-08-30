@@ -44,7 +44,9 @@ class MockWebRTCPeerConnectionHandler
   explicit MockWebRTCPeerConnectionHandler(
       WebKit::WebRTCPeerConnectionHandlerClient*);
 
-  virtual bool initialize() OVERRIDE;
+  virtual bool initialize(const WebKit::WebRTCConfiguration&,
+                          const WebKit::WebMediaConstraints&) OVERRIDE;
+
   virtual void stop() OVERRIDE;
 
  private:

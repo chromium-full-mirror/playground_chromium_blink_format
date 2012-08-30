@@ -42,6 +42,8 @@
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
+
+class MediaConstraints;
 class RTCConfiguration;
 
 class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
@@ -79,6 +81,7 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
  private:
   RTCPeerConnection(ScriptExecutionContext*,
                     PassRefPtr<RTCConfiguration>,
+                    PassRefPtr<MediaConstraints>,
                     ExceptionCode&);
 
   static PassRefPtr<RTCConfiguration> parseConfiguration(
