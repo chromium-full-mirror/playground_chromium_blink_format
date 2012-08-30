@@ -29,7 +29,7 @@
 
 #include "config.h"
 
-#include "WrapShapes.h"
+#include "BasicShapes.h"
 
 namespace WebCore {
 

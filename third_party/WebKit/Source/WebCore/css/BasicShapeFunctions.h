@@ -27,8 +27,8 @@
  * SUCH DAMAGE.
  */
 
-#ifndef WrapShapeFunctions_h
-#define WrapShapeFunctions_h
+#ifndef BasicShapeFunctions_h
+#define BasicShapeFunctions_h
 
 #include <wtf/PassRefPtr.h>
 
