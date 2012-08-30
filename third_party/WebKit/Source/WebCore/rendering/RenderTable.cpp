@@ -281,8 +281,15 @@ void RenderTable::computeLogicalWidth() {
       containerLogicalWidthForAutoMargins =
           containingBlockAvailableLineWidthInRegion(
               0, 0);  // FIXME: Work with regions someday.
-    computeInlineDirectionMargins(cb, containerLogicalWidthForAutoMargins,
-                                  logicalWidth());
+    ComputedMarginValues marginValues;
+    bool hasInvertedDirection = cb->style()->isLeftToRightDirection() ==
+                                style()->isLeftToRightDirection();
+    computeInlineDirectionMargins(
+        cb, containerLogicalWidthForAutoMargins, logicalWidth(),
+        hasInvertedDirection ? marginValues.m_start : marginValues.m_end,
+        hasInvertedDirection ? marginValues.m_end : marginValues.m_start);
+    setMarginStart(marginValues.m_start);
+    setMarginEnd(marginValues.m_end);
   } else {
     setMarginStart(minimumValueForLength(style()->marginStart(),
                                          availableLogicalWidth, renderView));

@@ -459,7 +459,9 @@ class RenderBox : public RenderBoxModelObject {
   // of the containing block.
   void computeInlineDirectionMargins(RenderBlock* containingBlock,
                                      LayoutUnit containerWidth,
-                                     LayoutUnit childWidth);
+                                     LayoutUnit childWidth,
+                                     LayoutUnit& marginStart,
+                                     LayoutUnit& marginEnd) const;
 
   // Used to resolve margins in the containing block's block-flow direction.
   void computeBlockDirectionMargins(const RenderBlock* containingBlock);
