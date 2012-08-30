@@ -28,6 +28,7 @@
 
 #include "Disassembler.h"
 #include "ExecutableAllocator.h"
+#include "LLIntData.h"
 #include <wtf/DataLog.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
@@ -286,9 +287,12 @@ class MacroAssemblerCodePtr {
     return result;
   }
 
-  static MacroAssemblerCodePtr createLLIntCodePtr(void (*function)()) {
-    return createFromExecutableAddress(bitwise_cast<void*>(function));
+#if ENABLE(LLINT)
+  static MacroAssemblerCodePtr createLLIntCodePtr(LLIntCode codeId) {
+    return createFromExecutableAddress(LLInt::getCodePtr(codeId));
   }
+#endif
+
   explicit MacroAssemblerCodePtr(ReturnAddressPtr ra) : m_value(ra.value()) {
     ASSERT_VALID_CODE_POINTER(m_value);
   }
@@ -346,12 +350,14 @@ class MacroAssemblerCodeRef {
     return MacroAssemblerCodeRef(codePtr);
   }
 
+#if ENABLE(LLINT)
   // Helper for creating self-managed code refs from LLInt.
-  static MacroAssemblerCodeRef createLLIntCodeRef(void (*function)()) {
+  static MacroAssemblerCodeRef createLLIntCodeRef(LLIntCode codeId) {
     return createSelfManagedCodeRef(
         MacroAssemblerCodePtr::createFromExecutableAddress(
-            bitwise_cast<void*>(function)));
+            LLInt::getCodePtr(codeId)));
   }
+#endif
 
   ExecutableMemoryHandle* executableMemory() const {
     return m_executableMemory.get();

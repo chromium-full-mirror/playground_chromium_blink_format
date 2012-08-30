@@ -55,7 +55,7 @@ ExceptionHandler genericThrow(JSGlobalData* globalData,
     catchPCForInterpreter =
         &callFrame->codeBlock()->instructions()[handler->target];
   } else
-    catchRoutine = FunctionPtr(ctiOpThrowNotCaught).value();
+    catchRoutine = FunctionPtr(LLInt::getCodePtr(ctiOpThrowNotCaught)).value();
 
   globalData->callFrameForThrow = callFrame;
   globalData->targetMachinePCForThrow = catchRoutine;
