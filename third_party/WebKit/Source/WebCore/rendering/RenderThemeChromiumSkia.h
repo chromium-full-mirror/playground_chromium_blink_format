@@ -124,6 +124,9 @@ class RenderThemeChromiumSkia : public RenderTheme {
   virtual bool paintMediaSliderThumb(RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);
+  virtual bool paintMediaToggleClosedCaptionsButton(RenderObject*,
+                                                    const PaintInfo&,
+                                                    const IntRect&);
   virtual bool paintMediaVolumeSliderThumb(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);

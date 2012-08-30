@@ -358,6 +358,18 @@ static bool paintMediaFullscreenButton(RenderObject* object,
   return paintMediaButton(paintInfo.context, rect, mediaFullscreenButton);
 }
 
+static bool paintMediaClosedCaptionsButton(RenderObject* object,
+                                           const PaintInfo& paintInfo,
+                                           const IntRect& rect) {
+  HTMLMediaElement* mediaElement = toParentMediaElement(object);
+  if (!mediaElement)
+    return false;
+
+  static Image* mediaClosedCaptionButton =
+      platformResource("mediaplayerClosedCaption");
+  return paintMediaButton(paintInfo.context, rect, mediaClosedCaptionButton);
+}
+
 bool RenderMediaControlsChromium::paintMediaControlsPart(
     MediaControlElementType part,
     RenderObject* object,
@@ -370,6 +382,8 @@ bool RenderMediaControlsChromium::paintMediaControlsPart(
     case MediaPauseButton:
     case MediaPlayButton:
       return paintMediaPlayButton(object, paintInfo, rect);
+    case MediaShowClosedCaptionsButton:
+      return paintMediaClosedCaptionsButton(object, paintInfo, rect);
     case MediaSlider:
       return paintMediaSlider(object, paintInfo, rect);
     case MediaSliderThumb:
@@ -394,7 +408,6 @@ bool RenderMediaControlsChromium::paintMediaControlsPart(
     case MediaRewindButton:
     case MediaReturnToRealtimeButton:
     case MediaStatusDisplay:
-    case MediaShowClosedCaptionsButton:
     case MediaHideClosedCaptionsButton:
     case MediaTextTrackDisplayContainer:
     case MediaTextTrackDisplay:
