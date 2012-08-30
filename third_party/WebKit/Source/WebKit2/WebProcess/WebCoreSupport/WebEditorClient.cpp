@@ -163,7 +163,7 @@ bool WebEditorClient::shouldMoveRangeAfterDelete(Range*, Range*) {
 void WebEditorClient::didBeginEditing() {
   // FIXME: What good is a notification name, if it's always the same?
   DEFINE_STATIC_LOCAL(String, WebViewDidBeginEditingNotification,
-                      ("WebViewDidBeginEditingNotification"));
+                      (ASCIILiteral("WebViewDidBeginEditingNotification")));
   m_page->injectedBundleEditorClient().didBeginEditing(
       m_page, WebViewDidBeginEditingNotification.impl());
   notImplemented();
@@ -171,7 +171,7 @@ void WebEditorClient::didBeginEditing() {
 
 void WebEditorClient::respondToChangedContents() {
   DEFINE_STATIC_LOCAL(String, WebViewDidChangeNotification,
-                      ("WebViewDidChangeNotification"));
+                      (ASCIILiteral("WebViewDidChangeNotification")));
   m_page->injectedBundleEditorClient().didChange(
       m_page, WebViewDidChangeNotification.impl());
   notImplemented();
@@ -179,7 +179,7 @@ void WebEditorClient::respondToChangedContents() {
 
 void WebEditorClient::respondToChangedSelection(Frame* frame) {
   DEFINE_STATIC_LOCAL(String, WebViewDidChangeSelectionNotification,
-                      ("WebViewDidChangeSelectionNotification"));
+                      (ASCIILiteral("WebViewDidChangeSelectionNotification")));
   m_page->injectedBundleEditorClient().didChangeSelection(
       m_page, WebViewDidChangeSelectionNotification.impl());
   if (!frame)
@@ -206,7 +206,7 @@ void WebEditorClient::respondToChangedSelection(Frame* frame) {
 
 void WebEditorClient::didEndEditing() {
   DEFINE_STATIC_LOCAL(String, WebViewDidEndEditingNotification,
-                      ("WebViewDidEndEditingNotification"));
+                      (ASCIILiteral("WebViewDidEndEditingNotification")));
   m_page->injectedBundleEditorClient().didEndEditing(
       m_page, WebViewDidEndEditingNotification.impl());
   notImplemented();

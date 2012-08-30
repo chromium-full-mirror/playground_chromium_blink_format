@@ -144,7 +144,7 @@ bool WebInspectorServer::didReceiveWebSocketUpgradeHTTPRequest(
 
   // NOTE: Keep this in sync with WebCore/inspector/front-end/inspector.js.
   DEFINE_STATIC_LOCAL(const String, inspectorWebSocketConnectionPathPrefix,
-                      ("/devtools/page/"));
+                      (ASCIILiteral("/devtools/page/")));
 
   // Unknown path requested.
   if (!path.startsWith(inspectorWebSocketConnectionPathPrefix))

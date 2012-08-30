@@ -33,7 +33,7 @@ namespace WebKit {
 
 static String remoteInspectorPagePath() {
   DEFINE_STATIC_LOCAL(String, pagePath,
-                      ("/webkit/inspector/inspector.html?page="));
+                      (ASCIILiteral("/webkit/inspector/inspector.html?page=")));
   return pagePath;
 }
 
