@@ -99,9 +99,10 @@ class RenderBoxModelObject : public RenderObject {
 
   bool hasSelfPaintingLayer() const;
   RenderLayer* layer() const { return m_layer; }
+
   virtual bool requiresLayer() const {
-    return isRoot() || isPositioned() || isTransparent() || hasTransform() ||
-           hasHiddenBackface() || hasMask() || hasReflection() || hasFilter() ||
+    return isRoot() || isPositioned() || createsGroup() || hasTransform() ||
+           hasHiddenBackface() || hasReflection() ||
            style()->specifiesColumns();
   }
 

@@ -103,8 +103,8 @@ class RenderTableRow : public RenderBox {
                            HitTestAction) OVERRIDE;
 
   virtual bool requiresLayer() const OVERRIDE {
-    return isTransparent() || hasOverflowClip() || hasTransform() ||
-           hasHiddenBackface() || hasMask() || hasFilter();
+    return hasOverflowClip() || hasTransform() || hasHiddenBackface() ||
+           createsGroup();
   }
 
   virtual void paint(PaintInfo&, const LayoutPoint&);

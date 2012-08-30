@@ -1546,7 +1546,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     rareNonInheritedData.access()->m_effectiveBlendMode = v;
   }
   bool hasBlendMode() const {
-    return static_cast<BlendMode>(rareNonInheritedData->m_effectiveBlendMode) ==
+    return static_cast<BlendMode>(rareNonInheritedData->m_effectiveBlendMode) !=
            BlendModeNormal;
   }
 #else

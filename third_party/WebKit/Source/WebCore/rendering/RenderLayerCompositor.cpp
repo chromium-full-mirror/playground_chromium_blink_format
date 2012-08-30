@@ -1584,7 +1584,8 @@ bool RenderLayerCompositor::requiresCompositingLayer(
          requiresCompositingForAnimation(renderer) ||
          requiresCompositingForFilters(renderer) ||
          requiresCompositingForPosition(renderer, layer) ||
-         requiresCompositingForOverflowScrolling(layer);
+         requiresCompositingForOverflowScrolling(layer) ||
+         requiresCompositingForBlending(renderer);
 }
 
 bool RenderLayerCompositor::canBeComposited(const RenderLayer* layer) const {
@@ -1615,6 +1616,7 @@ bool RenderLayerCompositor::requiresOwnBackingStore(
        renderer->style()->backfaceVisibility() == BackfaceVisibilityHidden) ||
       requiresCompositingForAnimation(renderer) ||
       requiresCompositingForFilters(renderer) ||
+      requiresCompositingForBlending(renderer) ||
       requiresCompositingForPosition(renderer, layer) ||
       requiresCompositingForOverflowScrolling(layer) ||
       renderer->isTransparent() || renderer->hasMask() ||
@@ -1711,6 +1713,9 @@ const char* RenderLayerCompositor::reasonForCompositing(
 
     if (renderer->hasFilter())
       return "filter with composited descendants";
+
+    if (renderer->hasBlendMode())
+      return "blending with composited descendants";
   }
 
   if (layer->indirectCompositingReason() ==
@@ -1963,8 +1968,8 @@ bool RenderLayerCompositor::requiresCompositingForIndirectReason(
   // filters, masks etc must be implemented
   // via compositing so that they also apply to those composited descdendants.
   if (hasCompositedDescendants &&
-      (layer->transform() || renderer->isTransparent() || renderer->hasMask() ||
-       renderer->hasReflection() || renderer->hasFilter())) {
+      (layer->transform() || renderer->createsGroup() ||
+       renderer->hasReflection())) {
     reason = RenderLayer::IndirectCompositingForGraphicalEffect;
     return true;
   }
@@ -1995,6 +2000,16 @@ bool RenderLayerCompositor::requiresCompositingForFilters(
     return false;
 
   return renderer->hasFilter();
+#else
+  UNUSED_PARAM(renderer);
+  return false;
+#endif
+}
+
+bool RenderLayerCompositor::requiresCompositingForBlending(
+    RenderObject* renderer) const {
+#if ENABLE(CSS_COMPOSITING)
+  return renderer->hasBlendMode();
 #else
   UNUSED_PARAM(renderer);
   return false;

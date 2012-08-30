@@ -50,10 +50,9 @@ class RenderBox : public RenderBoxModelObject {
   // position:static elements that are not flex-items get their z-index coerced
   // to auto.
   virtual bool requiresLayer() const OVERRIDE {
-    return isRoot() || isPositioned() || isTransparent() || hasOverflowClip() ||
-           hasTransform() || hasHiddenBackface() || hasMask() ||
-           hasReflection() || hasFilter() || style()->specifiesColumns() ||
-           !style()->hasAutoZIndex();
+    return isRoot() || isPositioned() || createsGroup() || hasOverflowClip() ||
+           hasTransform() || hasHiddenBackface() || hasReflection() ||
+           style()->specifiesColumns() || !style()->hasAutoZIndex();
   }
 
   // Use this with caution! No type checking is done!

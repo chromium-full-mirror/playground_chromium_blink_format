@@ -166,6 +166,10 @@ RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
       ,
       m_hasFilterInfo(false)
 #endif
+#if ENABLE(CSS_COMPOSITING)
+      ,
+      m_blendMode(BlendModeNormal)
+#endif
       ,
       m_renderer(renderer),
       m_parent(0),
@@ -566,6 +570,17 @@ void RenderLayer::updateLayerPositionsAfterScroll(
   if (m_marquee)
     m_marquee->updateMarqueePosition();
 }
+
+#if ENABLE(CSS_COMPOSITING)
+void RenderLayer::updateBlendMode() {
+  BlendMode newBlendMode = renderer()->style()->blendMode();
+  if (newBlendMode != m_blendMode) {
+    m_blendMode = newBlendMode;
+    if (backing())
+      backing()->setBlendMode(newBlendMode);
+  }
+}
+#endif
 
 void RenderLayer::updateTransform() {
   // hasTransform() on the renderer is also true when there is transform-style:
@@ -5097,6 +5112,9 @@ RenderLayerBacking* RenderLayer::ensureBacking() {
 #if ENABLE(CSS_FILTERS)
     updateOrRemoveFilterEffect();
 #endif
+#if ENABLE(CSS_COMPOSITING)
+    backing()->setBlendMode(m_blendMode);
+#endif
   }
   return m_backing.get();
 }
@@ -5490,6 +5508,9 @@ bool RenderLayer::shouldBeNormalFlowOnly() const {
 #if ENABLE(CSS_FILTERS)
          && !renderer()->hasFilter()
 #endif
+#if ENABLE(CSS_COMPOSITING)
+         && !renderer()->hasBlendMode()
+#endif
          && !isTransparent() && !usesCompositedScrolling();
 }
 
@@ -5649,6 +5670,9 @@ void RenderLayer::styleChanged(StyleDifference, const RenderStyle* oldStyle) {
 
   updateDescendantDependentFlags();
   updateTransform();
+#if ENABLE(CSS_COMPOSITING)
+  updateBlendMode();
+#endif
 
 #if USE(ACCELERATED_COMPOSITING)
   if (compositor()->updateLayerCompositingState(this))

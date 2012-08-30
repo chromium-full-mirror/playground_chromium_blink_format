@@ -155,7 +155,7 @@ class RenderInline : public RenderBoxModelObject {
                            HitTestAction) OVERRIDE;
 
   virtual bool requiresLayer() const {
-    return isInFlowPositioned() || isTransparent() || hasMask() || hasFilter();
+    return isInFlowPositioned() || createsGroup();
   }
 
   virtual LayoutUnit offsetLeft() const;

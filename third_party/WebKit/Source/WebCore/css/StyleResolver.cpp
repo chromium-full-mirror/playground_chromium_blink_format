@@ -2484,7 +2484,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
       ((e && e->document()->documentElement() == e) ||
        style->opacity() < 1.0f || style->hasTransformRelatedProperty() ||
        style->hasMask() || style->boxReflect() || style->hasFilter() ||
-       style->position() == StickyPosition
+       style->hasBlendMode() || style->position() == StickyPosition
 #ifdef FIXED_POSITION_CREATES_STACKING_CONTEXT
        || style->position() == FixedPosition
 #else
