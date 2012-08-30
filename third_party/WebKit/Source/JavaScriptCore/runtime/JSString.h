@@ -365,7 +365,7 @@ ALWAYS_INLINE JSString* jsSingleCharacterSubstring(ExecState* exec,
                                                    unsigned offset) {
   JSGlobalData* globalData = &exec->globalData();
   ASSERT(offset < static_cast<unsigned>(s.length()));
-  UChar c = s[offset];
+  UChar c = s.characterAt(offset);
   if (c <= maxSingleCharacterString)
     return globalData->smallStrings.singleCharacterString(globalData, c);
   return JSString::create(*globalData, StringImpl::create(s.impl(), offset, 1));
@@ -408,7 +408,7 @@ inline JSString* jsString(JSGlobalData* globalData, const String& s) {
   if (!size)
     return globalData->smallStrings.emptyString(globalData);
   if (size == 1) {
-    UChar c = s[0];
+    UChar c = s.characterAt(0);
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
@@ -438,7 +438,7 @@ inline JSString* jsSubstring8(JSGlobalData* globalData,
   if (!length)
     return globalData->smallStrings.emptyString(globalData);
   if (length == 1) {
-    UChar c = s[offset];
+    UChar c = s.characterAt(offset);
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
@@ -456,7 +456,7 @@ inline JSString* jsSubstring(JSGlobalData* globalData,
   if (!length)
     return globalData->smallStrings.emptyString(globalData);
   if (length == 1) {
-    UChar c = s[offset];
+    UChar c = s.characterAt(offset);
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
@@ -469,7 +469,7 @@ inline JSString* jsOwnedString(JSGlobalData* globalData, const String& s) {
   if (!size)
     return globalData->smallStrings.emptyString(globalData);
   if (size == 1) {
-    UChar c = s[0];
+    UChar c = s.characterAt(0);
     if (c <= maxSingleCharacterString)
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
