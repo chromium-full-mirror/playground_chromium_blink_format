@@ -359,7 +359,7 @@ void ResourceRequestBase::addHTTPHeaderField(const AtomicString& name,
   updateResourceRequest();
   HTTPHeaderMap::AddResult result = m_httpHeaderFields.add(name, value);
   if (!result.isNewEntry)
-    result.iterator->second += "," + value;
+    result.iterator->second = result.iterator->second + ',' + value;
 
   if (url().protocolIsInHTTPFamily())
     m_platformRequestUpdated = false;

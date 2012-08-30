@@ -885,9 +885,7 @@ void RenderStyle::setContent(const String& string, bool add) {
       if (lastContent->isText()) {
         TextContentData* textContent =
             static_cast<TextContentData*>(lastContent);
-        String text = textContent->text();
-        text += string;
-        textContent->setText(text);
+        textContent->setText(textContent->text() + string);
       } else
         lastContent->setNext(ContentData::create(string));
 
