@@ -75,6 +75,7 @@ class RangeInputType : public InputType {
   virtual String sanitizeValue(const String& proposedValue) const OVERRIDE;
   virtual bool shouldRespectListAttribute() OVERRIDE;
   virtual HTMLElement* sliderThumbElement() const OVERRIDE;
+  virtual HTMLElement* sliderTrackElement() const OVERRIDE;
 #if ENABLE(DATALIST_ELEMENT)
   virtual void listAttributeTargetChanged() OVERRIDE;
   void updateTickMarkValues();
