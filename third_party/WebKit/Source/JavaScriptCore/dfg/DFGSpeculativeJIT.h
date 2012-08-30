@@ -2512,20 +2512,12 @@ class SpeculativeJIT {
   void compilePeepHoleDoubleBranch(Node&,
                                    NodeIndex branchNodeIndex,
                                    JITCompiler::DoubleCondition);
-  void compilePeepHoleObjectEquality(Node&,
-                                     NodeIndex branchNodeIndex,
-                                     const ClassInfo*,
-                                     SpeculatedTypeChecker);
+  void compilePeepHoleObjectEquality(Node&, NodeIndex branchNodeIndex);
   void compilePeepHoleObjectToObjectOrOtherEquality(Edge leftChild,
                                                     Edge rightChild,
-                                                    NodeIndex branchNodeIndex,
-                                                    const ClassInfo*,
-                                                    SpeculatedTypeChecker);
-  void compileObjectEquality(Node&, const ClassInfo*, SpeculatedTypeChecker);
-  void compileObjectToObjectOrOtherEquality(Edge leftChild,
-                                            Edge rightChild,
-                                            const ClassInfo*,
-                                            SpeculatedTypeChecker);
+                                                    NodeIndex branchNodeIndex);
+  void compileObjectEquality(Node&);
+  void compileObjectToObjectOrOtherEquality(Edge leftChild, Edge rightChild);
   void compileValueAdd(Node&);
   void compileObjectOrOtherLogicalNot(Edge value,
                                       const ClassInfo*,
