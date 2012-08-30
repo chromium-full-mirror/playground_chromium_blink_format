@@ -98,6 +98,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setForceCompositingMode(bool);
   virtual void setFrameFlatteningEnabled(bool);
   virtual void setFullScreenEnabled(bool);
+  virtual void setGestureTapHighlightEnabled(bool);
   virtual void setHyperlinkAuditingEnabled(bool);
   virtual void setImagesEnabled(bool);
   virtual void setInteractiveFormValidationEnabled(bool);
@@ -166,6 +167,7 @@ class WebSettingsImpl : public WebSettings {
   bool applyDefaultDeviceScaleFactorInCompositor() const {
     return m_applyDefaultDeviceScaleFactorInCompositor;
   }
+  bool gestureTapHighlightEnabled() { return m_gestureTapHighlightEnabled; }
   WebSize defaultTileSize() const { return m_defaultTileSize; }
   WebSize maxUntiledLayerSize() const { return m_maxUntiledLayerSize; }
 
@@ -177,6 +179,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_renderVSyncEnabled;
   bool m_viewportEnabled;
   bool m_applyDefaultDeviceScaleFactorInCompositor;
+  bool m_gestureTapHighlightEnabled;
   WebSize m_defaultTileSize;
   WebSize m_maxUntiledLayerSize;
 };
