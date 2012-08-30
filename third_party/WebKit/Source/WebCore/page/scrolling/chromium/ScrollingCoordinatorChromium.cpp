@@ -29,6 +29,7 @@
 
 #include "Frame.h"
 #include "FrameView.h"
+#include "GraphicsLayerChromium.h"
 #include "Page.h"
 #include "Region.h"
 #include "RenderLayerCompositor.h"
@@ -54,7 +55,14 @@ class ScrollingCoordinatorPrivate {
  public:
   ScrollingCoordinatorPrivate() : m_scrollLayer(0) {}
 
-  ~ScrollingCoordinatorPrivate() {}
+  ~ScrollingCoordinatorPrivate() {
+    if (m_horizontalScrollbarLayer)
+      GraphicsLayerChromium::unregisterContentsLayer(
+          m_horizontalScrollbarLayer->layer());
+    if (m_verticalScrollbarLayer)
+      GraphicsLayerChromium::unregisterContentsLayer(
+          m_verticalScrollbarLayer->layer());
+  }
 
   void setScrollLayer(WebLayer* layer) {
     m_scrollLayer = layer;
@@ -158,6 +166,7 @@ static PassOwnPtr<WebScrollbarLayer> createScrollbarLayer(
       new WebKit::WebScrollbarImpl(scrollbar), painter, geometry.leakPtr()));
   scrollbarLayer->setScrollLayer(scrollLayer);
 
+  GraphicsLayerChromium::registerContentsLayer(scrollbarLayer->layer());
   scrollbarGraphicsLayer->setContentsToMedia(scrollbarLayer->layer());
   scrollbarGraphicsLayer->setDrawsContent(false);
   scrollbarLayer->layer()->setOpaque(scrollbarGraphicsLayer->contentsOpaque());
