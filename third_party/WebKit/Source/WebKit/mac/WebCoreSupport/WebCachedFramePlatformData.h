@@ -28,6 +28,7 @@
 
 #import <objc/objc-runtime.h>
 #import <WebCore/CachedFramePlatformData.h>
+#import <wtf/ObjcRuntimeExtras.h>
 #import <wtf/RetainPtr.h>
 
 class WebCachedFramePlatformData : public WebCore::CachedFramePlatformData {
@@ -36,7 +37,8 @@ class WebCachedFramePlatformData : public WebCore::CachedFramePlatformData {
       : m_webDocumentView(webDocumentView) {}
 
   virtual void clear() {
-    objc_msgSend(m_webDocumentView.get(), @selector(closeIfNotCurrentView));
+    wtfObjcMsgSend<void>(m_webDocumentView.get(),
+                         @selector(closeIfNotCurrentView));
   }
 
   id webDocumentView() { return m_webDocumentView.get(); }

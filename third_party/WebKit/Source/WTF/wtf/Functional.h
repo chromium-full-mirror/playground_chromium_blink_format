@@ -34,6 +34,7 @@
 #if PLATFORM(MAC) && COMPILER_SUPPORTS(BLOCKS)
 #include <Block.h>
 #include <objc/objc-runtime.h>
+#include <wtf/ObjcRuntimeExtras.h>
 #endif
 
 namespace WTF {
@@ -624,9 +625,9 @@ class Function<R()> : public FunctionBase {
     //
     //   dispatch_async(queue, bind(...));
     //
-    id copiedBlock = objc_msgSend((id)block, sel_registerName("copy"));
+    id copiedBlock = wtfObjcMsgSend((id)block, sel_registerName("copy"));
     id autoreleasedBlock =
-        objc_msgSend(copiedBlock, sel_registerName("autorelease"));
+        wtfObjcMsgSend(copiedBlock, sel_registerName("autorelease"));
     return (BlockType)autoreleasedBlock;
   }
 #endif
