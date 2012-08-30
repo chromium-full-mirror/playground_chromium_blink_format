@@ -29,8 +29,6 @@ namespace WebCore {
 
 class HitTestRequest;
 class HitTestResult;
-class RenderStyle;
-class RenderRegion;
 class RootInlineBox;
 
 // InlineBox represents a rectangle that occurs on a line.  It corresponds to
@@ -116,8 +114,6 @@ class InlineBox {
                            LayoutUnit lineTop,
                            LayoutUnit lineBottom);
 
-  RenderStyle* styleInRegion(RenderRegion*);
-  RenderRegion* regionDuringLayout();
   // Overloaded new operator.
   void* operator new(size_t, RenderArena*);
 
