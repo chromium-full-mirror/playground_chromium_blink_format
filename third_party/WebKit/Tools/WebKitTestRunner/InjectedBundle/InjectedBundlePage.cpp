@@ -857,7 +857,17 @@ void InjectedBundlePage::didStartProvisionalLoadForFrame(
 }
 
 void InjectedBundlePage::didReceiveServerRedirectForProvisionalLoadForFrame(
-    WKBundleFrameRef frame) {}
+    WKBundleFrameRef frame) {
+  if (!InjectedBundle::shared().isTestRunning())
+    return;
+
+  if (!InjectedBundle::shared().testRunner()->shouldDumpFrameLoadCallbacks())
+    return;
+
+  dumpFrameDescriptionSuitableForTestResult(frame);
+  InjectedBundle::shared().stringBuilder()->append(
+      " - didReceiveServerRedirectForProvisionalLoadForFrame\n");
+}
 
 void InjectedBundlePage::didFailProvisionalLoadWithErrorForFrame(
     WKBundleFrameRef frame,
