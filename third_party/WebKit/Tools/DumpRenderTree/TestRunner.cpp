@@ -70,7 +70,6 @@ TestRunner::TestRunner(const std::string& testPathOrURL,
       m_dumpIconChanges(false),
       m_dumpVisitedLinksCallback(false),
       m_dumpWillCacheResponse(false),
-      m_dumpWebNotificationCallbacks(false),
       m_generatePixelResults(true),
       m_callCloseOnWebViews(true),
       m_canOpenWindows(false),
@@ -370,19 +369,6 @@ static JSValueRef dumpWillCacheResponseCallback(JSContextRef context,
   TestRunner* controller =
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->setDumpWillCacheResponse(true);
-  return JSValueMakeUndefined(context);
-}
-
-static JSValueRef dumpWebNotificationCallbacksCallback(
-    JSContextRef context,
-    JSObjectRef function,
-    JSObjectRef thisObject,
-    size_t argumentCount,
-    const JSValueRef arguments[],
-    JSValueRef* exception) {
-  TestRunner* controller =
-      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-  controller->setDumpWebNotificationCallbacks(true);
   return JSValueMakeUndefined(context);
 }
 
@@ -3510,8 +3496,6 @@ JSStaticFunction* TestRunner::staticFunctions() {
       {"dumpIconChanges", dumpIconChangesCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"dumpWillCacheResponse", dumpWillCacheResponseCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"dumpWebNotificationCallbacks", dumpWebNotificationCallbacksCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"elementDoesAutoCompleteForElementWithId",
        elementDoesAutoCompleteForElementWithIdCallback,
