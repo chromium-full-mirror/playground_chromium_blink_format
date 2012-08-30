@@ -811,6 +811,7 @@ bool WebPagePrivate::executeJavaScript(const char* scriptUTF8,
                              ->globalExec();
   JSGlobalContextRef context = toGlobalRef(exec);
 
+  JSC::JSLockHolder lock(exec);
   JSType type = JSValueGetType(context, toRef(exec, value));
 
   switch (type) {
