@@ -281,7 +281,6 @@ bool _NPN_Evaluate(NPP instance, NPObject* o, NPString* s, NPVariant* variant) {
 
     JSValue returnValue =
         JSC::evaluate(rootObject->globalObject()->globalExec(),
-                      rootObject->globalObject()->globalScopeChain(),
                       makeSource(scriptString), JSC::JSValue());
 
     convertValueToNPVariant(exec, returnValue, variant);

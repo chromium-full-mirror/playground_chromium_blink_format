@@ -46,9 +46,9 @@ class EvalCodeCache {
  public:
   EvalExecutable* tryGet(bool inStrictContext,
                          const String& evalSource,
-                         ScopeChainNode* scopeChain) {
+                         JSScope* scope) {
     if (!inStrictContext && evalSource.length() < maxCacheableSourceLength &&
-        scopeChain->begin()->isVariableObject())
+        scope->begin()->isVariableObject())
       return m_cacheMap.get(evalSource.impl()).get();
     return 0;
   }
@@ -57,16 +57,16 @@ class EvalCodeCache {
                           ScriptExecutable* owner,
                           bool inStrictContext,
                           const String& evalSource,
-                          ScopeChainNode* scopeChain,
+                          JSScope* scope,
                           JSValue& exceptionValue) {
     EvalExecutable* evalExecutable =
         EvalExecutable::create(exec, makeSource(evalSource), inStrictContext);
-    exceptionValue = evalExecutable->compile(exec, scopeChain);
+    exceptionValue = evalExecutable->compile(exec, scope);
     if (exceptionValue)
       return 0;
 
     if (!inStrictContext && evalSource.length() < maxCacheableSourceLength &&
-        scopeChain->begin()->isVariableObject() &&
+        scope->begin()->isVariableObject() &&
         m_cacheMap.size() < maxCacheEntries)
       m_cacheMap.set(evalSource.impl(),
                      WriteBarrier<EvalExecutable>(exec->globalData(), owner,
@@ -79,14 +79,13 @@ class EvalCodeCache {
                       ScriptExecutable* owner,
                       bool inStrictContext,
                       const String& evalSource,
-                      ScopeChainNode* scopeChain,
+                      JSScope* scope,
                       JSValue& exceptionValue) {
-    EvalExecutable* evalExecutable =
-        tryGet(inStrictContext, evalSource, scopeChain);
+    EvalExecutable* evalExecutable = tryGet(inStrictContext, evalSource, scope);
 
     if (!evalExecutable)
-      evalExecutable = getSlow(exec, owner, inStrictContext, evalSource,
-                               scopeChain, exceptionValue);
+      evalExecutable = getSlow(exec, owner, inStrictContext, evalSource, scope,
+                               exceptionValue);
 
     return evalExecutable;
   }

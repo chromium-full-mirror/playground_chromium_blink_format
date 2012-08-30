@@ -42,6 +42,14 @@ class JSWithScope : public JSScope {
     return withScope;
   }
 
+  static JSWithScope* create(ExecState* exec, JSObject* object, JSScope* next) {
+    JSWithScope* withScope =
+        new (NotNull, allocateCell<JSWithScope>(*exec->heap()))
+            JSWithScope(exec, object, next);
+    withScope->finishCreation(exec->globalData());
+    return withScope;
+  }
+
   JSObject* object() { return m_object.get(); }
 
   static void visitChildren(JSCell*, SlotVisitor&);
@@ -53,7 +61,7 @@ class JSWithScope : public JSScope {
                              TypeInfo(WithScopeType, StructureFlags), &s_info);
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
   static const unsigned StructureFlags =
@@ -61,7 +69,19 @@ class JSWithScope : public JSScope {
 
  private:
   JSWithScope(ExecState* exec, JSObject* object)
-      : Base(exec->globalData(), exec->globalData().withScopeStructure.get()),
+      : Base(exec->globalData(),
+             exec->globalData().withScopeStructure.get(),
+             exec->lexicalGlobalObject(),
+             exec->globalThisValue(),
+             exec->scope()),
+        m_object(exec->globalData(), this, object) {}
+
+  JSWithScope(ExecState* exec, JSObject* object, JSScope* next)
+      : Base(exec->globalData(),
+             exec->globalData().withScopeStructure.get(),
+             exec->lexicalGlobalObject(),
+             exec->globalThisValue(),
+             next),
         m_object(exec->globalData(), this, object) {}
 
   WriteBarrier<JSObject> m_object;

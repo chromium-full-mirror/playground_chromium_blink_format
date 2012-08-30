@@ -152,8 +152,7 @@ ScriptValue ScriptController::evaluateInWorld(
 
   exec->globalData().timeoutChecker.start();
   JSValue returnValue = JSMainThreadExecState::evaluate(
-      exec, exec->dynamicGlobalObject()->globalScopeChain(), jsSourceCode,
-      shell, &evaluationException);
+      exec, jsSourceCode, shell, &evaluationException);
   exec->globalData().timeoutChecker.stop();
 
   InspectorInstrumentation::didEvaluateScript(cookie);

@@ -60,12 +60,15 @@ class JSVariableObject : public JSSymbolTableObject {
   }
 
  protected:
-  static const unsigned StructureFlags = JSSymbolTableObject::StructureFlags;
+  static const unsigned StructureFlags = Base::StructureFlags;
 
   JSVariableObject(JSGlobalData& globalData,
                    Structure* structure,
-                   Register* registers)
-      : JSSymbolTableObject(globalData, structure),
+                   Register* registers,
+                   JSGlobalObject* globalObject,
+                   JSObject* globalThis,
+                   JSScope* scope)
+      : Base(globalData, structure, globalObject, globalThis, scope),
         m_registers(reinterpret_cast<WriteBarrierBase<Unknown>*>(registers)) {}
 
   void finishCreation(JSGlobalData& globalData,

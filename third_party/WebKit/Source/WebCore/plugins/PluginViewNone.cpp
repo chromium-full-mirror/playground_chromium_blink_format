@@ -30,7 +30,6 @@
 #if USE(JSC)
 #include "BridgeJSC.h"
 #include <runtime/JSObject.h>
-#include <runtime/ScopeChain.h>
 #endif
 
 using namespace WTF;

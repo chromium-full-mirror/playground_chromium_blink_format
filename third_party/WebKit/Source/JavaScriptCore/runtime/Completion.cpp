@@ -54,7 +54,6 @@ bool checkSyntax(ExecState* exec,
 }
 
 JSValue evaluate(ExecState* exec,
-                 ScopeChainNode* scopeChain,
                  const SourceCode& source,
                  JSValue thisValue,
                  JSValue* returnedException) {
@@ -78,8 +77,7 @@ JSValue evaluate(ExecState* exec,
   if (!thisValue || thisValue.isUndefinedOrNull())
     thisValue = exec->dynamicGlobalObject();
   JSObject* thisObj = thisValue.toThisObject(exec);
-  JSValue result =
-      exec->interpreter()->execute(program, exec, scopeChain, thisObj);
+  JSValue result = exec->interpreter()->execute(program, exec, thisObj);
 
   if (exec->hadException()) {
     if (returnedException)

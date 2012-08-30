@@ -37,7 +37,7 @@ class ArgList;
 class ExecState;
 class FunctionExecutable;
 class JSObject;
-class ScopeChainNode;
+class JSScope;
 
 enum CallType { CallTypeNone, CallTypeHost, CallTypeJS };
 
@@ -49,7 +49,7 @@ union CallData {
   } native;
   struct {
     FunctionExecutable* functionExecutable;
-    ScopeChainNode* scopeChain;
+    JSScope* scope;
   } js;
 };
 

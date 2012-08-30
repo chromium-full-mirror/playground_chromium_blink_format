@@ -41,7 +41,7 @@ class CachedCall {
       : m_valid(false),
         m_interpreter(callFrame->interpreter()),
         m_globalObjectScope(callFrame->globalData(),
-                            function->scope()->globalObject.get()) {
+                            function->scope()->globalObject()) {
     ASSERT(!function->isHostFunction());
     m_closure = m_interpreter->prepareForRepeatCall(
         function->jsExecutable(), callFrame, function, argumentCount + 1,
@@ -58,7 +58,7 @@ class CachedCall {
 
   CallFrame* newCallFrame(ExecState* exec) {
     CallFrame* callFrame = m_closure.newCallFrame;
-    callFrame->setScopeChain(exec->scopeChain());
+    callFrame->setScope(exec->scope());
     return callFrame;
   }
 

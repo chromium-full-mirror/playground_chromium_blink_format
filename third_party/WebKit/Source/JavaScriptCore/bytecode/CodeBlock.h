@@ -462,7 +462,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return getJITCode().getExecutableMemory();
   }
   virtual JSObject* compileOptimized(ExecState*,
-                                     ScopeChainNode*,
+                                     JSScope*,
                                      unsigned bytecodeIndex) = 0;
   virtual void jettison() = 0;
   enum JITCompilationResult{AlreadyCompiled, CouldNotCompile,
@@ -984,7 +984,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       return globalObject();
     // FIXME: if we ever inline based on executable not function, this code will
     // need to change.
-    return codeOrigin.inlineCallFrame->callee->scope()->globalObject.get();
+    return codeOrigin.inlineCallFrame->callee->scope()->globalObject();
   }
 
   // Jump Tables
@@ -1572,7 +1572,7 @@ class ProgramCodeBlock : public GlobalCodeBlock {
 #if ENABLE(JIT)
  protected:
   virtual JSObject* compileOptimized(ExecState*,
-                                     ScopeChainNode*,
+                                     JSScope*,
                                      unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
@@ -1613,7 +1613,7 @@ class EvalCodeBlock : public GlobalCodeBlock {
 #if ENABLE(JIT)
  protected:
   virtual JSObject* compileOptimized(ExecState*,
-                                     ScopeChainNode*,
+                                     JSScope*,
                                      unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);
@@ -1649,7 +1649,7 @@ class FunctionCodeBlock : public CodeBlock {
 #if ENABLE(JIT)
  protected:
   virtual JSObject* compileOptimized(ExecState*,
-                                     ScopeChainNode*,
+                                     JSScope*,
                                      unsigned bytecodeIndex);
   virtual void jettison();
   virtual bool jitCompileImpl(ExecState*);

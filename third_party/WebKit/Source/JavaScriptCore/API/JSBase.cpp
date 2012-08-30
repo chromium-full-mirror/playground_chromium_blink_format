@@ -60,9 +60,8 @@ JSValueRef JSEvaluateScript(JSContextRef ctx,
                    OrdinalNumber::first()));
 
   JSValue evaluationException;
-  JSValue returnValue =
-      evaluate(globalObject->globalExec(), globalObject->globalScopeChain(),
-               source, jsThisObject, &evaluationException);
+  JSValue returnValue = evaluate(globalObject->globalExec(), source,
+                                 jsThisObject, &evaluationException);
 
   if (evaluationException) {
     if (exception)

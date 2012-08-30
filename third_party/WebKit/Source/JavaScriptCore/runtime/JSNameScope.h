@@ -83,7 +83,10 @@ class JSNameScope : public JSVariableObject {
   JSNameScope(ExecState* exec)
       : Base(exec->globalData(),
              exec->globalData().nameScopeStructure.get(),
-             reinterpret_cast<Register*>(&m_registerStore + 1)) {}
+             reinterpret_cast<Register*>(&m_registerStore + 1),
+             exec->lexicalGlobalObject(),
+             exec->globalThisValue(),
+             exec->scope()) {}
 
   WriteBarrier<Unknown> m_registerStore;
 };

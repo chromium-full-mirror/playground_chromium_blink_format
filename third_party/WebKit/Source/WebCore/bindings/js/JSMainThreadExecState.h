@@ -78,13 +78,12 @@ class JSMainThreadExecState {
   }
 
   static JSC::JSValue evaluate(JSC::ExecState* exec,
-                               JSC::ScopeChainNode* chain,
                                const JSC::SourceCode& source,
                                JSC::JSValue thisValue,
                                JSC::JSValue* exception) {
     JSMainThreadExecState currentState(exec);
     JSC::JSLockHolder lock(exec);
-    return JSC::evaluate(exec, chain, source, thisValue, exception);
+    return JSC::evaluate(exec, source, thisValue, exception);
   };
 
  protected:

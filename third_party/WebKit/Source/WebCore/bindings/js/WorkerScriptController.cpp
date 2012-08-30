@@ -160,8 +160,7 @@ void WorkerScriptController::evaluate(const ScriptSourceCode& sourceCode,
   m_workerContextWrapper->globalData().timeoutChecker.start();
 
   JSValue evaluationException;
-  JSC::evaluate(exec, exec->dynamicGlobalObject()->globalScopeChain(),
-                sourceCode.jsSourceCode(), m_workerContextWrapper.get(),
+  JSC::evaluate(exec, sourceCode.jsSourceCode(), m_workerContextWrapper.get(),
                 &evaluationException);
 
   m_workerContextWrapper->globalData().timeoutChecker.stop();

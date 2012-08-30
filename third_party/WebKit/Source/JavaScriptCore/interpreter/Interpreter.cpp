@@ -85,7 +85,7 @@ static CallFrame* getCallerInfo(JSGlobalData*,
                                 unsigned& bytecodeOffset);
 
 // Returns the depth of the scope chain within a given call frame.
-static int depth(CodeBlock* codeBlock, ScopeChainNode* sc) {
+static int depth(CodeBlock* codeBlock, JSScope* sc) {
   if (!codeBlock->needsFullScopeChain())
     return 0;
   return sc->localDepth();
@@ -172,7 +172,7 @@ JSValue eval(CallFrame* callFrame) {
 
   CallFrame* callerFrame = callFrame->callerFrame();
   CodeBlock* callerCodeBlock = callerFrame->codeBlock();
-  ScopeChainNode* callerScopeChain = callerFrame->scopeChain();
+  JSScope* callerScopeChain = callerFrame->scope();
   EvalExecutable* eval = callerCodeBlock->evalCodeCache().tryGet(
       callerCodeBlock->isStrictMode(), programSource, callerScopeChain);
 
@@ -438,8 +438,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
   ++it;
   dataLog("[Callee]                   | %10p | %p \n", it, callFrame->callee());
   ++it;
-  dataLog("[ScopeChain]               | %10p | %p \n", it,
-          callFrame->scopeChain());
+  dataLog("[ScopeChain]               | %10p | %p \n", it, callFrame->scope());
   ++it;
 #if ENABLE(JIT)
   AbstractPC pc = callFrame->abstractReturnPC(callFrame->globalData());
@@ -524,7 +523,7 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
                                                unsigned& bytecodeOffset,
                                                CodeBlock*& codeBlock) {
   CodeBlock* oldCodeBlock = codeBlock;
-  ScopeChainNode* scopeChain = callFrame->scopeChain();
+  JSScope* scope = callFrame->scope();
 
   if (Debugger* debugger = callFrame->dynamicGlobalObject()->debugger()) {
     DebuggerCallFrame debuggerCallFrame(callFrame, exceptionValue);
@@ -544,14 +543,14 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
       oldCodeBlock->needsFullScopeChain()) {
     if (!callFrame->uncheckedR(oldCodeBlock->activationRegister()).jsValue()) {
       oldCodeBlock->createActivation(callFrame);
-      scopeChain = callFrame->scopeChain();
+      scope = callFrame->scope();
     }
-    while (!JSScope::objectAtScope(scopeChain)->inherits(&JSActivation::s_info))
-      scopeChain = scopeChain->pop();
+    while (!scope->inherits(&JSActivation::s_info))
+      scope = scope->next();
 
-    callFrame->setScopeChain(scopeChain);
-    JSActivation* activation = asActivation(JSScope::objectAtScope(scopeChain));
-    activation->tearOff(*scopeChain->globalData);
+    callFrame->setScope(scope);
+    JSActivation* activation = asActivation(scope);
+    activation->tearOff(*scope->globalData());
     if (JSValue arguments = callFrame
                                 ->uncheckedR(unmodifiedArgumentsRegister(
                                     oldCodeBlock->argumentsRegister()))
@@ -957,16 +956,16 @@ NEVER_INLINE HandlerInfo* Interpreter::throwException(CallFrame*& callFrame,
   m_registerFile.shrink(highWaterMark);
 
   // Unwind the scope chain within the exception handler's call frame.
-  ScopeChainNode* scopeChain = callFrame->scopeChain();
+  JSScope* scope = callFrame->scope();
   int scopeDelta = 0;
   if (!codeBlock->needsFullScopeChain() ||
       codeBlock->codeType() != FunctionCode ||
       callFrame->uncheckedR(codeBlock->activationRegister()).jsValue())
-    scopeDelta = depth(codeBlock, scopeChain) - handler->scopeDepth;
+    scopeDelta = depth(codeBlock, scope) - handler->scopeDepth;
   ASSERT(scopeDelta >= 0);
   while (scopeDelta--)
-    scopeChain = scopeChain->pop();
-  callFrame->setScopeChain(scopeChain);
+    scope = scope->next();
+  callFrame->setScope(scope);
 
   return handler;
 }
@@ -983,10 +982,10 @@ static inline JSObject* checkedReturn(JSObject* returnValue) {
 
 JSValue Interpreter::execute(ProgramExecutable* program,
                              CallFrame* callFrame,
-                             ScopeChainNode* scopeChain,
                              JSObject* thisObj) {
+  JSScope* scope = callFrame->scope();
   ASSERT(isValidThisObject(thisObj, callFrame));
-  ASSERT(!scopeChain->globalData->exception);
+  ASSERT(!scope->globalData()->exception);
   ASSERT(!callFrame->globalData().isCollectorBusy());
   if (callFrame->globalData().isCollectorBusy())
     CRASH();
@@ -998,8 +997,8 @@ JSValue Interpreter::execute(ProgramExecutable* program,
   // First check if the "program" is actually just a JSON object. If so,
   // we'll handle the JSON object here. Else, we'll handle real JS code
   // below at failedJSONP.
-  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
-                                             scopeChain->globalObject.get());
+  DynamicGlobalObjectScope globalObjectScope(*scope->globalData(),
+                                             scope->globalObject());
   Vector<JSONPData> JSONPData;
   bool parseResult;
   const String programSource = program->source().toString();
@@ -1009,20 +1008,20 @@ JSValue Interpreter::execute(ProgramExecutable* program,
     LiteralParser<LChar> literalParser(callFrame, programSource.characters8(),
                                        programSource.length(), JSONP);
     parseResult = literalParser.tryJSONPParse(
-        JSONPData,
-        scopeChain->globalObject->globalObjectMethodTable()
-            ->supportsRichSourceInfo(scopeChain->globalObject.get()));
+        JSONPData, scope->globalObject()
+                       ->globalObjectMethodTable()
+                       ->supportsRichSourceInfo(scope->globalObject()));
   } else {
     LiteralParser<UChar> literalParser(callFrame, programSource.characters16(),
                                        programSource.length(), JSONP);
     parseResult = literalParser.tryJSONPParse(
-        JSONPData,
-        scopeChain->globalObject->globalObjectMethodTable()
-            ->supportsRichSourceInfo(scopeChain->globalObject.get()));
+        JSONPData, scope->globalObject()
+                       ->globalObjectMethodTable()
+                       ->supportsRichSourceInfo(scope->globalObject()));
   }
 
   if (parseResult) {
-    JSGlobalObject* globalObject = scopeChain->globalObject.get();
+    JSGlobalObject* globalObject = scope->globalObject();
     JSValue result;
     for (unsigned entry = 0; entry < JSONPData.size(); entry++) {
       Vector<JSONPPathEntry> JSONPPath;
@@ -1129,7 +1128,7 @@ failedJSONP:
   // object.
 
   // Compile source to bytecode if necessary:
-  JSObject* error = program->compile(callFrame, scopeChain);
+  JSObject* error = program->compile(callFrame, scope);
   if (error)
     return checkedReturn(throwError(callFrame, error));
   CodeBlock* codeBlock = &program->generatedBytecode();
@@ -1146,7 +1145,7 @@ failedJSONP:
   CallFrame* newCallFrame = CallFrame::create(
       oldEnd + codeBlock->numParameters() + RegisterFile::CallFrameHeaderSize);
   ASSERT(codeBlock->numParameters() == 1);  // 1 parameter for 'this'.
-  newCallFrame->init(codeBlock, 0, scopeChain, CallFrame::noCaller(),
+  newCallFrame->init(codeBlock, 0, scope, CallFrame::noCaller(),
                      codeBlock->numParameters(), 0);
   newCallFrame->setThisValue(thisObj);
   TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
@@ -1163,7 +1162,7 @@ failedJSONP:
 #if ENABLE(JIT)
     if (!classicEnabled())
       result = program->generatedJITCode().execute(
-          &m_registerFile, newCallFrame, scopeChain->globalData);
+          &m_registerFile, newCallFrame, scope->globalData());
     else
 #endif  // ENABLE(JIT)
       result = privateExecute(Normal, &m_registerFile, newCallFrame);
@@ -1197,7 +1196,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
 
   Register* oldEnd = m_registerFile.end();
   ASSERT(callFrame->frameExtent() <= oldEnd ||
-         callFrame == callFrame->scopeChain()->globalObject->globalExec());
+         callFrame == callFrame->scope()->globalObject()->globalExec());
   int argCount = 1 + args.size();  // implicit "this" parameter
   size_t registerOffset = argCount + RegisterFile::CallFrameHeaderSize;
 
@@ -1210,14 +1209,13 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
     newCallFrame->setArgument(i, args.at(i));
 
   if (callType == CallTypeJS) {
-    ScopeChainNode* callDataScopeChain = callData.js.scopeChain;
+    JSScope* callDataScope = callData.js.scope;
 
-    DynamicGlobalObjectScope globalObjectScope(
-        *callDataScopeChain->globalData,
-        callDataScopeChain->globalObject.get());
+    DynamicGlobalObjectScope globalObjectScope(*callDataScope->globalData(),
+                                               callDataScope->globalObject());
 
     JSObject* compileError = callData.js.functionExecutable->compileForCall(
-        callFrame, callDataScopeChain);
+        callFrame, callDataScope);
     if (UNLIKELY(!!compileError)) {
       m_registerFile.shrink(oldEnd);
       return checkedReturn(throwError(callFrame, compileError));
@@ -1232,7 +1230,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       return checkedReturn(throwStackOverflowError(callFrame));
     }
 
-    newCallFrame->init(newCodeBlock, 0, callDataScopeChain,
+    newCallFrame->init(newCodeBlock, 0, callDataScope,
                        callFrame->addHostCallFrameFlag(), argCount, function);
 
     TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
@@ -1249,7 +1247,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       if (!classicEnabled())
         result =
             callData.js.functionExecutable->generatedJITCodeForCall().execute(
-                &m_registerFile, newCallFrame, callDataScopeChain->globalData);
+                &m_registerFile, newCallFrame, callDataScope->globalData());
       else
 #endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
@@ -1264,14 +1262,14 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   }
 
   ASSERT(callType == CallTypeHost);
-  ScopeChainNode* scopeChain = callFrame->scopeChain();
-  newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
-                     argCount, function);
+  JSScope* scope = callFrame->scope();
+  newCallFrame->init(0, 0, scope, callFrame->addHostCallFrameFlag(), argCount,
+                     function);
 
   TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
-  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
-                                             scopeChain->globalObject.get());
+  DynamicGlobalObjectScope globalObjectScope(*scope->globalData(),
+                                             scope->globalObject());
 
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->willExecute(callFrame, function);
@@ -1318,15 +1316,14 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
     newCallFrame->setArgument(i, args.at(i));
 
   if (constructType == ConstructTypeJS) {
-    ScopeChainNode* constructDataScopeChain = constructData.js.scopeChain;
+    JSScope* constructDataScope = constructData.js.scope;
 
     DynamicGlobalObjectScope globalObjectScope(
-        *constructDataScopeChain->globalData,
-        constructDataScopeChain->globalObject.get());
+        *constructDataScope->globalData(), constructDataScope->globalObject());
 
     JSObject* compileError =
         constructData.js.functionExecutable->compileForConstruct(
-            callFrame, constructDataScopeChain);
+            callFrame, constructDataScope);
     if (UNLIKELY(!!compileError)) {
       m_registerFile.shrink(oldEnd);
       return checkedReturn(throwError(callFrame, compileError));
@@ -1341,7 +1338,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
       return checkedReturn(throwStackOverflowError(callFrame));
     }
 
-    newCallFrame->init(newCodeBlock, 0, constructDataScopeChain,
+    newCallFrame->init(newCodeBlock, 0, constructDataScope,
                        callFrame->addHostCallFrameFlag(), argCount,
                        constructor);
 
@@ -1360,7 +1357,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
         result =
             constructData.js.functionExecutable->generatedJITCodeForConstruct()
                 .execute(&m_registerFile, newCallFrame,
-                         constructDataScopeChain->globalData);
+                         constructDataScope->globalData());
       else
 #endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
@@ -1378,14 +1375,14 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   }
 
   ASSERT(constructType == ConstructTypeHost);
-  ScopeChainNode* scopeChain = callFrame->scopeChain();
-  newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
-                     argCount, constructor);
+  JSScope* scope = callFrame->scope();
+  newCallFrame->init(0, 0, scope, callFrame->addHostCallFrameFlag(), argCount,
+                     constructor);
 
   TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
-  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
-                                             scopeChain->globalObject.get());
+  DynamicGlobalObjectScope globalObjectScope(*scope->globalData(),
+                                             scope->globalObject());
 
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->willExecute(callFrame, constructor);
@@ -1411,8 +1408,8 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     CallFrame* callFrame,
     JSFunction* function,
     int argumentCountIncludingThis,
-    ScopeChainNode* scopeChain) {
-  ASSERT(!scopeChain->globalData->exception);
+    JSScope* scope) {
+  ASSERT(!scope->globalData()->exception);
 
   if (callFrame->globalData().isCollectorBusy())
     return CallFrameClosure();
@@ -1433,7 +1430,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     return CallFrameClosure();
   }
 
-  JSObject* error = functionExecutable->compileForCall(callFrame, scopeChain);
+  JSObject* error = functionExecutable->compileForCall(callFrame, scope);
   if (error) {
     throwError(callFrame, error);
     m_registerFile.shrink(oldEnd);
@@ -1448,17 +1445,16 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     m_registerFile.shrink(oldEnd);
     return CallFrameClosure();
   }
-  newCallFrame->init(codeBlock, 0, scopeChain,
-                     callFrame->addHostCallFrameFlag(),
+  newCallFrame->init(codeBlock, 0, scope, callFrame->addHostCallFrameFlag(),
                      argumentCountIncludingThis, function);
-  scopeChain->globalData->topCallFrame = newCallFrame;
+  scope->globalData()->topCallFrame = newCallFrame;
   CallFrameClosure result = {callFrame,
                              newCallFrame,
                              function,
                              functionExecutable,
-                             scopeChain->globalData,
+                             scope->globalData(),
                              oldEnd,
-                             scopeChain,
+                             scope,
                              codeBlock->numParameters(),
                              argumentCountIncludingThis};
   return result;
@@ -1508,33 +1504,31 @@ void Interpreter::endRepeatCall(CallFrameClosure& closure) {
 JSValue Interpreter::execute(EvalExecutable* eval,
                              CallFrame* callFrame,
                              JSValue thisValue,
-                             ScopeChainNode* scopeChain,
+                             JSScope* scope,
                              int globalRegisterOffset) {
   ASSERT(isValidThisObject(thisValue, callFrame));
-  ASSERT(!scopeChain->globalData->exception);
+  ASSERT(!scope->globalData()->exception);
   ASSERT(!callFrame->globalData().isCollectorBusy());
   if (callFrame->globalData().isCollectorBusy())
     return jsNull();
 
-  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
-                                             scopeChain->globalObject.get());
+  DynamicGlobalObjectScope globalObjectScope(*scope->globalData(),
+                                             scope->globalObject());
 
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  JSObject* compileError = eval->compile(callFrame, scopeChain);
+  JSObject* compileError = eval->compile(callFrame, scope);
   if (UNLIKELY(!!compileError))
     return checkedReturn(throwError(callFrame, compileError));
   EvalCodeBlock* codeBlock = &eval->generatedBytecode();
 
   JSObject* variableObject;
-  for (ScopeChainNode* node = scopeChain;; node = node->next.get()) {
+  for (JSScope* node = scope;; node = node->next()) {
     ASSERT(node);
-    if (JSScope::objectAtScope(node)->isVariableObject() &&
-        !JSScope::objectAtScope(node)->isNameScopeObject()) {
-      variableObject =
-          jsCast<JSSymbolTableObject*>(JSScope::objectAtScope(node));
+    if (node->isVariableObject() && !node->isNameScopeObject()) {
+      variableObject = node;
       break;
     }
   }
@@ -1544,8 +1538,8 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   bool pushedScope = false;
   if (numVariables || numFunctions) {
     if (codeBlock->isStrictMode()) {
-      variableObject = StrictEvalActivation::create(callFrame);
-      scopeChain = scopeChain->push(variableObject);
+      scope = StrictEvalActivation::create(callFrame);
+      variableObject = scope;
       pushedScope = true;
     }
     // Scope for BatchedTransitionOptimizer
@@ -1566,25 +1560,21 @@ JSValue Interpreter::execute(EvalExecutable* eval,
       PutPropertySlot slot;
       variableObject->methodTable()->put(
           variableObject, callFrame, function->name(),
-          function->make(callFrame, scopeChain), slot);
+          function->make(callFrame, scope), slot);
     }
   }
 
   Register* oldEnd = m_registerFile.end();
   Register* newEnd = m_registerFile.begin() + globalRegisterOffset +
                      codeBlock->m_numCalleeRegisters;
-  if (!m_registerFile.grow(newEnd)) {
-    if (pushedScope)
-      scopeChain->pop();
+  if (!m_registerFile.grow(newEnd))
     return checkedReturn(throwStackOverflowError(callFrame));
-  }
 
   CallFrame* newCallFrame =
       CallFrame::create(m_registerFile.begin() + globalRegisterOffset);
 
   ASSERT(codeBlock->numParameters() == 1);  // 1 parameter for 'this'.
-  newCallFrame->init(codeBlock, 0, scopeChain,
-                     callFrame->addHostCallFrameFlag(),
+  newCallFrame->init(codeBlock, 0, scope, callFrame->addHostCallFrameFlag(),
                      codeBlock->numParameters(), 0);
   newCallFrame->setThisValue(thisValue);
 
@@ -1604,7 +1594,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
     if (callFrame->globalData().canUseJIT())
 #endif
       result = eval->generatedJITCode().execute(&m_registerFile, newCallFrame,
-                                                scopeChain->globalData);
+                                                scope->globalData());
 #if ENABLE(CLASSIC_INTERPRETER)
     else
 #endif
@@ -1619,8 +1609,6 @@ JSValue Interpreter::execute(EvalExecutable* eval,
     profiler->didExecute(callFrame, eval->sourceURL(), eval->lineNo());
 
   m_registerFile.shrink(oldEnd);
-  if (pushedScope)
-    scopeChain->pop();
   return checkedReturn(result);
 }
 
@@ -1668,17 +1656,17 @@ NEVER_INLINE void Interpreter::debug(CallFrame* callFrame,
 }
 
 #if ENABLE(CLASSIC_INTERPRETER)
-NEVER_INLINE ScopeChainNode* Interpreter::createExceptionScope(
+NEVER_INLINE JSScope* Interpreter::createExceptionScope(
     CallFrame* callFrame,
     const Instruction* vPC) {
   int dst = vPC[1].u.operand;
   CodeBlock* codeBlock = callFrame->codeBlock();
   Identifier& property = codeBlock->identifier(vPC[2].u.operand);
   JSValue value = callFrame->r(vPC[3].u.operand).jsValue();
-  JSObject* scope = JSNameScope::create(callFrame, property, value, DontDelete);
+  JSNameScope* scope =
+      JSNameScope::create(callFrame, property, value, DontDelete);
   callFrame->uncheckedR(dst) = JSValue(scope);
-
-  return callFrame->scopeChain()->push(scope);
+  return scope;
 }
 
 NEVER_INLINE void Interpreter::tryCachePutByID(CallFrame* callFrame,
@@ -2097,7 +2085,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
       callFrame->uncheckedR(dst) = JSValue(RegExpObject::create(
           *globalData, callFrame->lexicalGlobalObject(),
-          callFrame->scopeChain()->globalObject->regExpStructure(), regExp));
+          callFrame->scope()->globalObject()->regExpStructure(), regExp));
 
       vPC += OPCODE_LENGTH(op_new_regexp);
       NEXT_INSTRUCTION();
@@ -3051,9 +3039,9 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int index = vPC[2].u.operand;
       int skip = vPC[3].u.operand;
 
-      ScopeChainNode* scopeChain = callFrame->scopeChain();
-      ScopeChainIterator iter = scopeChain->begin();
-      ScopeChainIterator end = scopeChain->end();
+      JSScope* scope = callFrame->scope();
+      ScopeChainIterator iter = scope->begin();
+      ScopeChainIterator end = scope->end();
       ASSERT_UNUSED(end, iter != end);
       ASSERT(codeBlock == callFrame->codeBlock());
       bool checkTopLevel = codeBlock->codeType() == FunctionCode &&
@@ -3068,8 +3056,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         ASSERT_UNUSED(end, iter != end);
       }
       ASSERT(iter->isVariableObject());
-      JSVariableObject* scope = jsCast<JSVariableObject*>(iter.get());
-      callFrame->uncheckedR(dst) = scope->registerAt(index).get();
+      JSVariableObject* variableObject = jsCast<JSVariableObject*>(iter.get());
+      callFrame->uncheckedR(dst) = variableObject->registerAt(index).get();
       ASSERT(callFrame->r(dst).jsValue());
       vPC += OPCODE_LENGTH(op_get_scoped_var);
       NEXT_INSTRUCTION();
@@ -3082,9 +3070,9 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int skip = vPC[2].u.operand;
       int value = vPC[3].u.operand;
 
-      ScopeChainNode* scopeChain = callFrame->scopeChain();
-      ScopeChainIterator iter = scopeChain->begin();
-      ScopeChainIterator end = scopeChain->end();
+      JSScope* scope = callFrame->scope();
+      ScopeChainIterator iter = scope->begin();
+      ScopeChainIterator end = scope->end();
       ASSERT(codeBlock == callFrame->codeBlock());
       ASSERT_UNUSED(end, iter != end);
       bool checkTopLevel = codeBlock->codeType() == FunctionCode &&
@@ -3100,10 +3088,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
 
       ASSERT(iter->isVariableObject());
-      JSVariableObject* scope = jsCast<JSVariableObject*>(iter.get());
+      JSVariableObject* variableObject = jsCast<JSVariableObject*>(iter.get());
       ASSERT(callFrame->r(value).jsValue());
-      scope->registerAt(index).set(*globalData, scope,
-                                   callFrame->r(value).jsValue());
+      variableObject->registerAt(index).set(*globalData, variableObject,
+                                            callFrame->r(value).jsValue());
       vPC += OPCODE_LENGTH(op_put_scoped_var);
       NEXT_INSTRUCTION();
     }
@@ -4704,9 +4692,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
              !codeBlock->needsFullScopeChain() ||
              callFrame->r(codeBlock->activationRegister()).jsValue());
       if (!shouldCheck || !callFrame->r(dst).jsValue())
-        callFrame->uncheckedR(dst) =
-            JSValue(codeBlock->functionDecl(func)->make(
-                callFrame, callFrame->scopeChain()));
+        callFrame->uncheckedR(dst) = JSValue(
+            codeBlock->functionDecl(func)->make(callFrame, callFrame->scope()));
 
       vPC += OPCODE_LENGTH(op_new_func);
       NEXT_INSTRUCTION();
@@ -4726,7 +4713,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
              !codeBlock->needsFullScopeChain() ||
              callFrame->r(codeBlock->activationRegister()).jsValue());
       FunctionExecutable* function = codeBlock->functionExpr(funcIndex);
-      JSFunction* func = function->make(callFrame, callFrame->scopeChain());
+      JSFunction* func = function->make(callFrame, callFrame->scope());
 
       /*
           The Identifier in a FunctionExpression can be referenced from inside
@@ -4738,7 +4725,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       if (!function->name().isNull()) {
         JSNameScope* functionScopeObject = JSNameScope::create(
             callFrame, function->name(), func, ReadOnly | DontDelete);
-        func->setScope(*globalData, func->scope()->push(functionScopeObject));
+        func->setScope(*globalData, functionScopeObject);
       }
 
       callFrame->uncheckedR(dst) = JSValue(func);
@@ -4771,7 +4758,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         CallFrame* newCallFrame =
             CallFrame::create(callFrame->registers() + registerOffset);
         newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call_eval),
-                           callFrame->scopeChain(), callFrame, argCount,
+                           callFrame->scope(), callFrame, argCount,
                            jsCast<JSFunction*>(funcVal));
 
         JSValue result = eval(newCallFrame);
@@ -4808,10 +4795,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       CallType callType = getCallData(v, callData);
 
       if (callType == CallTypeJS) {
-        ScopeChainNode* callDataScopeChain = callData.js.scopeChain;
+        JSScope* callDataScope = callData.js.scope;
 
         JSObject* error = callData.js.functionExecutable->compileForCall(
-            callFrame, callDataScopeChain);
+            callFrame, callDataScope);
         if (UNLIKELY(!!error)) {
           exceptionValue = error;
           goto vm_throw;
@@ -4829,7 +4816,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         }
 
         callFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_call),
-                        callDataScopeChain, previousCallFrame, argCount,
+                        callDataScope, previousCallFrame, argCount,
                         jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         ASSERT(codeBlock == callFrame->codeBlock());
@@ -4844,11 +4831,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
 
       if (callType == CallTypeHost) {
-        ScopeChainNode* scopeChain = callFrame->scopeChain();
+        JSScope* scope = callFrame->scope();
         CallFrame* newCallFrame =
             CallFrame::create(callFrame->registers() + registerOffset);
-        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call), scopeChain,
-                           callFrame, argCount, asObject(v));
+        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call), scope, callFrame,
+                           argCount, asObject(v));
         JSValue returnValue;
         {
           *topCallFrameSlot = newCallFrame;
@@ -4896,10 +4883,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       CallType callType = getCallData(v, callData);
 
       if (callType == CallTypeJS) {
-        ScopeChainNode* callDataScopeChain = callData.js.scopeChain;
+        JSScope* callDataScope = callData.js.scope;
 
         JSObject* error = callData.js.functionExecutable->compileForCall(
-            callFrame, callDataScopeChain);
+            callFrame, callDataScope);
         if (UNLIKELY(!!error)) {
           exceptionValue = error;
           goto vm_throw;
@@ -4915,7 +4902,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         }
 
         newCallFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_call_varargs),
-                           callDataScopeChain, callFrame, argCount,
+                           callDataScope, callFrame, argCount,
                            jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         callFrame = newCallFrame;
@@ -4931,8 +4918,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
 
       if (callType == CallTypeHost) {
-        ScopeChainNode* scopeChain = callFrame->scopeChain();
-        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call_varargs), scopeChain,
+        JSScope* scope = callFrame->scope();
+        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call_varargs), scope,
                            callFrame, argCount, asObject(v));
 
         JSValue returnValue;
@@ -5110,7 +5097,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             *globalData, callFrame,
             static_cast<FunctionExecutable*>(codeBlock->ownerExecutable()));
         callFrame->r(activationReg) = JSValue(activation);
-        callFrame->setScopeChain(callFrame->scopeChain()->push(activation));
+        callFrame->setScope(activation);
       }
       vPC += OPCODE_LENGTH(op_create_activation);
       NEXT_INSTRUCTION();
@@ -5219,11 +5206,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       ConstructType constructType = getConstructData(v, constructData);
 
       if (constructType == ConstructTypeJS) {
-        ScopeChainNode* callDataScopeChain = constructData.js.scopeChain;
+        JSScope* callDataScope = constructData.js.scope;
 
         JSObject* error =
             constructData.js.functionExecutable->compileForConstruct(
-                callFrame, callDataScopeChain);
+                callFrame, callDataScope);
         if (UNLIKELY(!!error)) {
           exceptionValue = error;
           goto vm_throw;
@@ -5241,7 +5228,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         }
 
         callFrame->init(newCodeBlock, vPC + OPCODE_LENGTH(op_construct),
-                        callDataScopeChain, previousCallFrame, argCount,
+                        callDataScope, previousCallFrame, argCount,
                         jsCast<JSFunction*>(v));
         codeBlock = newCodeBlock;
         *topCallFrameSlot = callFrame;
@@ -5254,10 +5241,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       }
 
       if (constructType == ConstructTypeHost) {
-        ScopeChainNode* scopeChain = callFrame->scopeChain();
+        JSScope* scope = callFrame->scope();
         CallFrame* newCallFrame =
             CallFrame::create(callFrame->registers() + registerOffset);
-        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_construct), scopeChain,
+        newCallFrame->init(0, vPC + OPCODE_LENGTH(op_construct), scope,
                            callFrame, argCount, asObject(v));
 
         JSValue returnValue;
@@ -5323,8 +5310,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       CHECK_FOR_EXCEPTION();
 
       callFrame->uncheckedR(scope) = JSValue(o);
-      callFrame->setScopeChain(
-          callFrame->scopeChain()->push(JSWithScope::create(callFrame, o)));
+      callFrame->setScope(JSWithScope::create(callFrame, o));
 
       vPC += OPCODE_LENGTH(op_push_scope);
       NEXT_INSTRUCTION();
@@ -5334,7 +5320,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
          Removes the top item from the current scope chain.
       */
-      callFrame->setScopeChain(callFrame->scopeChain()->pop());
+      callFrame->setScope(callFrame->scope()->next());
 
       vPC += OPCODE_LENGTH(op_pop_scope);
       NEXT_INSTRUCTION();
@@ -5417,10 +5403,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int count = vPC[1].u.operand;
       int target = vPC[2].u.operand;
 
-      ScopeChainNode* tmp = callFrame->scopeChain();
+      JSScope* tmp = callFrame->scope();
       while (count--)
-        tmp = tmp->pop();
-      callFrame->setScopeChain(tmp);
+        tmp = tmp->next();
+      callFrame->setScope(tmp);
 
       vPC += target;
       NEXT_INSTRUCTION();
@@ -5438,7 +5424,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
          stored
          in dst for GC.
        */
-      callFrame->setScopeChain(createExceptionScope(callFrame, vPC));
+      callFrame->setScope(createExceptionScope(callFrame, vPC));
 
       vPC += OPCODE_LENGTH(op_push_new_scope);
       NEXT_INSTRUCTION();

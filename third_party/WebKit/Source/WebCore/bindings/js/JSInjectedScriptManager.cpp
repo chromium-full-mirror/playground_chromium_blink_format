@@ -63,8 +63,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
 
   JSValue evaluationException;
   JSValue evaluationReturnValue = JSMainThreadExecState::evaluate(
-      scriptState, globalObject->globalScopeChain(), sourceCode,
-      globalThisValue, &evaluationException);
+      scriptState, sourceCode, globalThisValue, &evaluationException);
   if (evaluationException)
     return ScriptObject();
 

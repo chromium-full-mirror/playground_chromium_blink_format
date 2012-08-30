@@ -2811,7 +2811,7 @@ void CodeBlock::createActivation(CallFrame* callFrame) {
       JSActivation::create(callFrame->globalData(), callFrame,
                            static_cast<FunctionExecutable*>(ownerExecutable()));
   callFrame->uncheckedR(activationRegister()) = JSValue(activation);
-  callFrame->setScopeChain(callFrame->scopeChain()->push(activation));
+  callFrame->setScope(activation);
 }
 
 unsigned CodeBlock::addOrFindConstant(JSValue v) {
@@ -3005,33 +3005,33 @@ CodeBlock* FunctionCodeBlock::replacement() {
 }
 
 JSObject* ProgramCodeBlock::compileOptimized(ExecState* exec,
-                                             ScopeChainNode* scopeChainNode,
+                                             JSScope* scope,
                                              unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<ProgramExecutable*>(ownerExecutable())
-                        ->compileOptimized(exec, scopeChainNode, bytecodeIndex);
+                        ->compileOptimized(exec, scope, bytecodeIndex);
   return error;
 }
 
 JSObject* EvalCodeBlock::compileOptimized(ExecState* exec,
-                                          ScopeChainNode* scopeChainNode,
+                                          JSScope* scope,
                                           unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<EvalExecutable*>(ownerExecutable())
-                        ->compileOptimized(exec, scopeChainNode, bytecodeIndex);
+                        ->compileOptimized(exec, scope, bytecodeIndex);
   return error;
 }
 
 JSObject* FunctionCodeBlock::compileOptimized(ExecState* exec,
-                                              ScopeChainNode* scopeChainNode,
+                                              JSScope* scope,
                                               unsigned bytecodeIndex) {
   if (replacement()->getJITType() == JITCode::nextTierJIT(getJITType()))
     return 0;
   JSObject* error = static_cast<FunctionExecutable*>(ownerExecutable())
                         ->compileOptimizedFor(
-                            exec, scopeChainNode, bytecodeIndex,
+                            exec, scope, bytecodeIndex,
                             m_isConstructor ? CodeForConstruct : CodeForCall);
   return error;
 }

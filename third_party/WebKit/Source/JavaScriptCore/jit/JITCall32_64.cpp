@@ -310,7 +310,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
   m_callStructureStubCompilationInfo[callLinkInfoIndex].bytecodeIndex =
       m_bytecodeOffset;
 
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)), regT1);
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scope)), regT1);
   emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
   m_callStructureStubCompilationInfo[callLinkInfoIndex].hotPathOther =
       emitNakedCall();

@@ -60,8 +60,12 @@ class JSSymbolTableObject : public JSScope {
       IsEnvironmentRecord | OverridesVisitChildren | OverridesGetPropertyNames |
       Base::StructureFlags;
 
-  JSSymbolTableObject(JSGlobalData& globalData, Structure* structure)
-      : Base(globalData, structure) {}
+  JSSymbolTableObject(JSGlobalData& globalData,
+                      Structure* structure,
+                      JSGlobalObject* globalObject,
+                      JSObject* globalThis,
+                      JSScope* scope)
+      : Base(globalData, structure, globalObject, globalThis, scope) {}
 
   void finishCreation(JSGlobalData& globalData,
                       SharedSymbolTable* symbolTable = 0) {

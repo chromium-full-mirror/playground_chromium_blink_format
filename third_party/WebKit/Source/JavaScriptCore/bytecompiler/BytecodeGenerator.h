@@ -49,7 +49,7 @@ namespace JSC {
 
 class Identifier;
 class Label;
-class ScopeChainNode;
+class JSScope;
 
 class CallArguments {
  public:
@@ -283,17 +283,17 @@ class BytecodeGenerator {
   static bool dumpsGeneratedCode();
 
   BytecodeGenerator(ProgramNode*,
-                    ScopeChainNode*,
+                    JSScope*,
                     SymbolTable*,
                     ProgramCodeBlock*,
                     CompilationKind);
   BytecodeGenerator(FunctionBodyNode*,
-                    ScopeChainNode*,
+                    JSScope*,
                     SymbolTable*,
                     CodeBlock*,
                     CompilationKind);
   BytecodeGenerator(EvalNode*,
-                    ScopeChainNode*,
+                    JSScope*,
                     SymbolTable*,
                     EvalCodeBlock*,
                     CompilationKind);
@@ -702,7 +702,7 @@ class BytecodeGenerator {
 
   bool isStrictMode() const { return m_codeBlock->isStrictMode(); }
 
-  ScopeChainNode* scopeChain() const { return m_scopeChain.get(); }
+  JSScope* scope() const { return m_scope.get(); }
 
  private:
   friend class Label;
@@ -855,7 +855,7 @@ class BytecodeGenerator {
   bool m_shouldEmitProfileHooks;
   bool m_shouldEmitRichSourceInfo;
 
-  Strong<ScopeChainNode> m_scopeChain;
+  Strong<JSScope> m_scope;
   SymbolTable* m_symbolTable;
 
 #if ENABLE(BYTECODE_COMMENTS)

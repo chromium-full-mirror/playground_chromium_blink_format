@@ -76,9 +76,9 @@ inline void Recompiler::operator()(JSCell* cell) {
     return;
 
   ExecState* exec =
-      function->scope()->globalObject->JSGlobalObject::globalExec();
+      function->scope()->globalObject()->JSGlobalObject::globalExec();
   executable->clearCodeIfNotCompiling();
-  if (m_debugger == function->scope()->globalObject->debugger())
+  if (m_debugger == function->scope()->globalObject()->debugger())
     m_sourceProviders.add(executable->source().provider(), exec);
 }
 
@@ -131,7 +131,7 @@ JSValue evaluateInGlobalCallFrame(const String& script,
   }
 
   JSValue result = globalData.interpreter->execute(
-      eval, globalCallFrame, globalObject, globalCallFrame->scopeChain());
+      eval, globalCallFrame, globalObject, globalCallFrame->scope());
   if (globalData.exception) {
     exception = globalData.exception;
     globalData.exception = JSValue();

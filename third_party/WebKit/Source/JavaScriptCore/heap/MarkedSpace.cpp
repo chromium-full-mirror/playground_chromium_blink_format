@@ -27,7 +27,6 @@
 #include "JSGlobalObject.h"
 #include "JSLock.h"
 #include "JSObject.h"
-#include "ScopeChain.h"
 
 namespace JSC {
 

@@ -131,7 +131,6 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
     program = builder.toString();
   }
 
-  JSGlobalData& globalData = globalObject->globalData();
   SourceCode source = makeSource(program, sourceURL, position);
   JSObject* exception = 0;
   FunctionExecutable* function = FunctionExecutable::fromGlobalCode(
@@ -142,10 +141,7 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
     return throwError(exec, exception);
   }
 
-  ScopeChainNode* scopeChain =
-      ScopeChainNode::create(exec, 0, globalObject, &globalData, globalObject,
-                             exec->globalThisValue());
-  return JSFunction::create(exec, function, scopeChain);
+  return JSFunction::create(exec, function, globalObject);
 }
 
 // ECMA 15.3.2 The Function Constructor

@@ -227,8 +227,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                             GetterSetter::createStructure(*this, 0, jsNull()));
   apiWrapperStructure.set(
       *this, JSAPIValueWrapper::createStructure(*this, 0, jsNull()));
-  scopeChainNodeStructure.set(
-      *this, ScopeChainNode::createStructure(*this, 0, jsNull()));
+  JSScopeStructure.set(*this, JSScope::createStructure(*this, 0, jsNull()));
   executableStructure.set(*this,
                           ExecutableBase::createStructure(*this, 0, jsNull()));
   nativeExecutableStructure.set(

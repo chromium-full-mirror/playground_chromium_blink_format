@@ -52,7 +52,7 @@ class JSGlobalObject;
 class LLIntOffsetsExtractor;
 class ProgramExecutable;
 class Register;
-class ScopeChainNode;
+class JSScope;
 class SamplingTool;
 struct CallFrameClosure;
 struct HandlerInfo;
@@ -215,10 +215,7 @@ class Interpreter {
 
   bool isOpcode(Opcode);
 
-  JSValue execute(ProgramExecutable*,
-                  CallFrame*,
-                  ScopeChainNode*,
-                  JSObject* thisObj);
+  JSValue execute(ProgramExecutable*, CallFrame*, JSObject* thisObj);
   JSValue executeCall(CallFrame*,
                       JSObject* function,
                       CallType,
@@ -230,14 +227,11 @@ class Interpreter {
                              ConstructType,
                              const ConstructData&,
                              const ArgList&);
+  JSValue execute(EvalExecutable*, CallFrame*, JSValue thisValue, JSScope*);
   JSValue execute(EvalExecutable*,
                   CallFrame*,
                   JSValue thisValue,
-                  ScopeChainNode*);
-  JSValue execute(EvalExecutable*,
-                  CallFrame*,
-                  JSValue thisValue,
-                  ScopeChainNode*,
+                  JSScope*,
                   int globalRegisterOffset);
 
   JSValue retrieveArgumentsFromVMCode(CallFrame*, JSFunction*) const;
@@ -285,13 +279,13 @@ class Interpreter {
                                         CallFrame*,
                                         JSFunction*,
                                         int argumentCountIncludingThis,
-                                        ScopeChainNode*);
+                                        JSScope*);
   void endRepeatCall(CallFrameClosure&);
   JSValue execute(CallFrameClosure&);
 
 #if ENABLE(CLASSIC_INTERPRETER)
-  NEVER_INLINE ScopeChainNode* createExceptionScope(CallFrame*,
-                                                    const Instruction* vPC);
+  NEVER_INLINE JSScope* createExceptionScope(CallFrame*,
+                                             const Instruction* vPC);
 
   void tryCacheGetByID(CallFrame*,
                        CodeBlock*,
@@ -366,8 +360,8 @@ inline bool isValidThisObject(JSValue thisValue, ExecState* exec) {
 inline JSValue Interpreter::execute(EvalExecutable* eval,
                                     CallFrame* callFrame,
                                     JSValue thisValue,
-                                    ScopeChainNode* scopeChain) {
-  return execute(eval, callFrame, thisValue, scopeChain,
+                                    JSScope* scope) {
+  return execute(eval, callFrame, thisValue, scope,
                  m_registerFile.size() + 1 + RegisterFile::CallFrameHeaderSize);
 }
 

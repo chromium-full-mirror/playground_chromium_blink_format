@@ -35,7 +35,10 @@ const ClassInfo StrictEvalActivation::s_info = {
 
 StrictEvalActivation::StrictEvalActivation(ExecState* exec)
     : Base(exec->globalData(),
-           exec->globalData().strictEvalActivationStructure.get()) {}
+           exec->globalData().strictEvalActivationStructure.get(),
+           exec->lexicalGlobalObject(),
+           exec->globalThisValue(),
+           exec->scope()) {}
 
 bool StrictEvalActivation::deleteProperty(JSCell*, ExecState*, PropertyName) {
   return false;

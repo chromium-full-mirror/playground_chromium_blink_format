@@ -38,7 +38,7 @@ class ArgList;
 class ExecState;
 class FunctionExecutable;
 class JSObject;
-class ScopeChainNode;
+class JSScope;
 
 enum ConstructType { ConstructTypeNone, ConstructTypeHost, ConstructTypeJS };
 
@@ -48,7 +48,7 @@ union ConstructData {
   } native;
   struct {
     FunctionExecutable* functionExecutable;
-    ScopeChainNode* scopeChain;
+    JSScope* scope;
   } js;
 };
 

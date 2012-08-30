@@ -1222,10 +1222,9 @@ void SpeculativeJIT::emitCall(Node& node) {
                                            calleePayloadGPR, targetToCheck));
   slowPath.append(m_jit.branch32(MacroAssembler::NotEqual, calleeTagGPR,
                                  TrustedImm32(JSValue::CellTag)));
-  m_jit.loadPtr(
-      MacroAssembler::Address(calleePayloadGPR,
-                              OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
-      resultPayloadGPR);
+  m_jit.loadPtr(MacroAssembler::Address(calleePayloadGPR,
+                                        OBJECT_OFFSETOF(JSFunction, m_scope)),
+                resultPayloadGPR);
   m_jit.storePtr(
       resultPayloadGPR,
       MacroAssembler::Address(
@@ -3880,30 +3879,24 @@ void SpeculativeJIT::compile(Node& node) {
               JITCompiler::Zero,
               JITCompiler::addressFor(static_cast<VirtualRegister>(
                   m_jit.codeBlock()->activationRegister())));
-        m_jit.loadPtr(JITCompiler::Address(
-                          resultGPR, OBJECT_OFFSETOF(ScopeChainNode, next)),
+        m_jit.loadPtr(JITCompiler::Address(resultGPR, JSScope::offsetOfNext()),
                       resultGPR);
         activationNotCreated.link(&m_jit);
       }
       while (skip--)
-        m_jit.loadPtr(JITCompiler::Address(
-                          resultGPR, OBJECT_OFFSETOF(ScopeChainNode, next)),
+        m_jit.loadPtr(JITCompiler::Address(resultGPR, JSScope::offsetOfNext()),
                       resultGPR);
-
-      m_jit.loadPtr(JITCompiler::Address(
-                        resultGPR, OBJECT_OFFSETOF(ScopeChainNode, object)),
-                    resultGPR);
 
       cellResult(resultGPR, m_compileIndex);
       break;
     }
     case GetScopedVar: {
-      SpeculateCellOperand scopeChain(this, node.child1());
+      SpeculateCellOperand scope(this, node.child1());
       GPRTemporary resultTag(this);
       GPRTemporary resultPayload(this);
       GPRReg resultTagGPR = resultTag.gpr();
       GPRReg resultPayloadGPR = resultPayload.gpr();
-      m_jit.loadPtr(JITCompiler::Address(scopeChain.gpr(),
+      m_jit.loadPtr(JITCompiler::Address(scope.gpr(),
                                          JSVariableObject::offsetOfRegisters()),
                     resultPayloadGPR);
       m_jit.load32(JITCompiler::Address(
@@ -3921,10 +3914,10 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
     case PutScopedVar: {
-      SpeculateCellOperand scopeChain(this, node.child1());
+      SpeculateCellOperand scope(this, node.child1());
       GPRTemporary scratchRegister(this);
       GPRReg scratchGPR = scratchRegister.gpr();
-      m_jit.loadPtr(JITCompiler::Address(scopeChain.gpr(),
+      m_jit.loadPtr(JITCompiler::Address(scope.gpr(),
                                          JSVariableObject::offsetOfRegisters()),
                     scratchGPR);
       JSValueOperand value(this, node.child2());
@@ -3938,7 +3931,7 @@ void SpeculativeJIT::compile(Node& node) {
                         scratchGPR, node.varNumber() * sizeof(Register) +
                                         OBJECT_OFFSETOF(EncodedValueDescriptor,
                                                         asBits.payload)));
-      writeBarrier(scopeChain.gpr(), value.tagGPR(), node.child2(),
+      writeBarrier(scope.gpr(), value.tagGPR(), node.child2(),
                    WriteBarrierForVariableAccess, scratchGPR);
       noResult(m_compileIndex);
       break;

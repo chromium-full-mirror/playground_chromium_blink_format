@@ -39,7 +39,6 @@
 #include "ObjectPrototype.h"
 #include "Parser.h"
 #include "PropertyNameArray.h"
-#include "ScopeChainMark.h"
 
 using namespace WTF;
 using namespace Unicode;
@@ -91,16 +90,14 @@ JSFunction::JSFunction(ExecState* exec,
                        Structure* structure)
     : Base(exec->globalData(), structure),
       m_executable(),
-      m_scopeChain(exec->globalData(), this, globalObject->globalScopeChain()) {
-}
+      m_scope(exec->globalData(), this, globalObject) {}
 
 JSFunction::JSFunction(ExecState* exec,
                        FunctionExecutable* executable,
-                       ScopeChainNode* scopeChainNode)
-    : Base(exec->globalData(),
-           scopeChainNode->globalObject->functionStructure()),
+                       JSScope* scope)
+    : Base(exec->globalData(), scope->globalObject()->functionStructure()),
       m_executable(exec->globalData(), this, executable),
-      m_scopeChain(exec->globalData(), this, scopeChainNode) {}
+      m_scope(exec->globalData(), this, scope) {}
 
 void JSFunction::finishCreation(ExecState* exec,
                                 NativeExecutable* executable,
@@ -118,18 +115,17 @@ void JSFunction::finishCreation(ExecState* exec,
 
 void JSFunction::finishCreation(ExecState* exec,
                                 FunctionExecutable* executable,
-                                ScopeChainNode* scopeChainNode) {
+                                JSScope* scope) {
   JSGlobalData& globalData = exec->globalData();
   Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
 
   // Switching the structure here is only safe if we currently have the function
   // structure!
-  ASSERT(structure() == scopeChainNode->globalObject->functionStructure());
+  ASSERT(structure() == scope->globalObject()->functionStructure());
   setStructureAndReallocateStorageIfNecessary(
-      globalData, scopeChainNode->globalObject->namedFunctionStructure());
-  putDirectOffset(globalData,
-                  scopeChainNode->globalObject->functionNameOffset(),
+      globalData, scope->globalObject()->namedFunctionStructure());
+  putDirectOffset(globalData, scope->globalObject()->functionNameOffset(),
                   executable->nameValue());
 }
 
@@ -188,7 +184,7 @@ void JSFunction::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
   Base::visitChildren(thisObject, visitor);
 
-  visitor.append(&thisObject->m_scopeChain);
+  visitor.append(&thisObject->m_scope);
   visitor.append(&thisObject->m_executable);
 }
 
@@ -199,7 +195,7 @@ CallType JSFunction::getCallData(JSCell* cell, CallData& callData) {
     return CallTypeHost;
   }
   callData.js.functionExecutable = thisObject->jsExecutable();
-  callData.js.scopeChain = thisObject->scope();
+  callData.js.scope = thisObject->scope();
   return CallTypeJS;
 }
 
@@ -566,7 +562,7 @@ ConstructType JSFunction::getConstructData(JSCell* cell,
     return ConstructTypeHost;
   }
   constructData.js.functionExecutable = thisObject->jsExecutable();
-  constructData.js.scopeChain = thisObject->scope();
+  constructData.js.scope = thisObject->scope();
   return ConstructTypeJS;
 }
 

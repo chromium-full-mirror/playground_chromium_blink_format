@@ -37,7 +37,7 @@
 #include "JSFunction.h"
 #include "Interpreter.h"
 #include "LowLevelInterpreter.h"
-#include "ScopeChain.h"
+
 #include "StrongInlines.h"
 #include <wtf/text/WTFString.h>
 
@@ -215,7 +215,7 @@ JSObject* BytecodeGenerator::generate() {
   m_codeBlock->instructions() = RefCountedArray<Instruction>(m_instructions);
 
   if (s_dumpsGeneratedCode)
-    m_codeBlock->dump(m_scopeChain->globalObject->globalExec());
+    m_codeBlock->dump(m_scope->globalObject()->globalExec());
 
 #ifdef NDEBUG
   if ((m_codeType == FunctionCode && !m_codeBlock->needsFullScopeChain() &&
@@ -227,7 +227,7 @@ JSObject* BytecodeGenerator::generate() {
   m_codeBlock->shrinkToFit(CodeBlock::EarlyShrink);
 
   if (m_expressionTooDeep)
-    return createOutOfMemoryError(m_scopeChain->globalObject.get());
+    return createOutOfMemoryError(m_scope->globalObject());
   return 0;
 }
 
@@ -269,18 +269,19 @@ void BytecodeGenerator::preserveLastVar() {
 }
 
 BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
-                                     ScopeChainNode* scopeChain,
+                                     JSScope* scope,
                                      SymbolTable* symbolTable,
                                      ProgramCodeBlock* codeBlock,
                                      CompilationKind compilationKind)
-    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+    : m_shouldEmitDebugHooks(scope->globalObject()->debugger()),
       m_shouldEmitProfileHooks(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsProfiling(scopeChain->globalObject.get())),
+          scope->globalObject()->globalObjectMethodTable()->supportsProfiling(
+              scope->globalObject())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
-      m_scopeChain(*scopeChain->globalData, scopeChain),
+          scope->globalObject()
+              ->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scope->globalObject())),
+      m_scope(*scope->globalData(), scope),
       m_symbolTable(symbolTable)
 #if ENABLE(BYTECODE_COMMENTS)
       ,
@@ -299,7 +300,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       m_hasCreatedActivation(true),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(scopeChain->globalData),
+      m_globalData(scope->globalData()),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -325,7 +326,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
   if (compilationKind == OptimizingCompilation)
     return;
 
-  JSGlobalObject* globalObject = scopeChain->globalObject.get();
+  JSGlobalObject* globalObject = scope->globalObject();
   ExecState* exec = globalObject->globalExec();
 
   BatchedTransitionOptimizer optimizer(*m_globalData, globalObject);
@@ -345,7 +346,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
                                             // overwrite existing properties.
 
     JSValue value =
-        JSFunction::create(exec, makeFunction(exec, function), scopeChain);
+        JSFunction::create(exec, makeFunction(exec, function), scope);
     int index = addGlobalVar(function->ident(), IsVariable,
                              !propertyDidExist ? IsFunctionToSpecialize
                                                : NotFunctionOrNotSpecializable);
@@ -364,18 +365,19 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 }
 
 BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
-                                     ScopeChainNode* scopeChain,
+                                     JSScope* scope,
                                      SymbolTable* symbolTable,
                                      CodeBlock* codeBlock,
                                      CompilationKind)
-    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+    : m_shouldEmitDebugHooks(scope->globalObject()->debugger()),
       m_shouldEmitProfileHooks(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsProfiling(scopeChain->globalObject.get())),
+          scope->globalObject()->globalObjectMethodTable()->supportsProfiling(
+              scope->globalObject())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
-      m_scopeChain(*scopeChain->globalData, scopeChain),
+          scope->globalObject()
+              ->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scope->globalObject())),
+      m_scope(*scope->globalData(), scope),
       m_symbolTable(symbolTable)
 #if ENABLE(BYTECODE_COMMENTS)
       ,
@@ -394,7 +396,7 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
       m_hasCreatedActivation(false),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(scopeChain->globalData),
+      m_globalData(scope->globalData()),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -558,18 +560,19 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
 }
 
 BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
-                                     ScopeChainNode* scopeChain,
+                                     JSScope* scope,
                                      SymbolTable* symbolTable,
                                      EvalCodeBlock* codeBlock,
                                      CompilationKind)
-    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+    : m_shouldEmitDebugHooks(scope->globalObject()->debugger()),
       m_shouldEmitProfileHooks(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsProfiling(scopeChain->globalObject.get())),
+          scope->globalObject()->globalObjectMethodTable()->supportsProfiling(
+              scope->globalObject())),
       m_shouldEmitRichSourceInfo(
-          scopeChain->globalObject->globalObjectMethodTable()
-              ->supportsRichSourceInfo(scopeChain->globalObject.get())),
-      m_scopeChain(*scopeChain->globalData, scopeChain),
+          scope->globalObject()
+              ->globalObjectMethodTable()
+              ->supportsRichSourceInfo(scope->globalObject())),
+      m_scope(*scope->globalData(), scope),
       m_symbolTable(symbolTable)
 #if ENABLE(BYTECODE_COMMENTS)
       ,
@@ -588,7 +591,7 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
       m_hasCreatedActivation(true),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(scopeChain->globalData),
+      m_globalData(scope->globalData()),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -1093,9 +1096,9 @@ PassRefPtr<Label> BytecodeGenerator::emitJumpIfNotFunctionCall(RegisterID* cond,
 
   emitOpcode(op_jneq_ptr);
   instructions().append(cond->index());
-  instructions().append(
-      Instruction(*m_globalData, m_codeBlock->ownerExecutable(),
-                  m_scopeChain->globalObject->callFunction()));
+  instructions().append(Instruction(*m_globalData,
+                                    m_codeBlock->ownerExecutable(),
+                                    m_scope->globalObject()->callFunction()));
   instructions().append(target->bind(begin, instructions().size()));
   return target;
 }
@@ -1107,9 +1110,9 @@ PassRefPtr<Label> BytecodeGenerator::emitJumpIfNotFunctionApply(
 
   emitOpcode(op_jneq_ptr);
   instructions().append(cond->index());
-  instructions().append(
-      Instruction(*m_globalData, m_codeBlock->ownerExecutable(),
-                  m_scopeChain->globalObject->applyFunction()));
+  instructions().append(Instruction(*m_globalData,
+                                    m_codeBlock->ownerExecutable(),
+                                    m_scope->globalObject()->applyFunction()));
   instructions().append(target->bind(begin, instructions().size()));
   return target;
 }
@@ -1331,8 +1334,8 @@ ResolveResult BytecodeGenerator::resolve(const Identifier& property) {
   if (property == propertyNames().arguments || !canOptimizeNonLocals())
     return ResolveResult::dynamicResolve(0);
 
-  ScopeChainIterator iter = m_scopeChain->begin();
-  ScopeChainIterator end = m_scopeChain->end();
+  ScopeChainIterator iter = m_scope->begin();
+  ScopeChainIterator end = m_scope->end();
   size_t depth = 0;
   size_t depthOfFirstScopeWithDynamicChecks = 0;
   unsigned flags = 0;
@@ -1406,8 +1409,8 @@ ResolveResult BytecodeGenerator::resolveConstDecl(const Identifier& property) {
   }
 
   // Const declarations in eval code or global code.
-  ScopeChainIterator iter = scopeChain()->begin();
-  ScopeChainIterator end = scopeChain()->end();
+  ScopeChainIterator iter = scope()->begin();
+  ScopeChainIterator end = scope()->end();
   size_t depth = 0;
   for (; iter != end; ++iter, ++depth) {
     JSObject* currentScope = iter.get();

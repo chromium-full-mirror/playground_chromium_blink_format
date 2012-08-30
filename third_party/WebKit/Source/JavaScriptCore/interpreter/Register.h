@@ -40,7 +40,7 @@ class ExecState;
 class JSActivation;
 class JSObject;
 class JSPropertyNameIterator;
-class ScopeChainNode;
+class JSScope;
 
 struct InlineCallFrame;
 struct Instruction;
@@ -60,7 +60,7 @@ class Register {
 
   Register& operator=(CallFrame*);
   Register& operator=(CodeBlock*);
-  Register& operator=(ScopeChainNode*);
+  Register& operator=(JSScope*);
   Register& operator=(Instruction*);
   Register& operator=(InlineCallFrame*);
 
@@ -70,7 +70,7 @@ class Register {
   CodeBlock* codeBlock() const;
   JSObject* function() const;
   JSPropertyNameIterator* propertyNameIterator() const;
-  ScopeChainNode* scopeChain() const;
+  JSScope* scope() const;
   Instruction* vPC() const;
   InlineCallFrame* asInlineCallFrame() const;
   int32_t unboxedInt32() const;
