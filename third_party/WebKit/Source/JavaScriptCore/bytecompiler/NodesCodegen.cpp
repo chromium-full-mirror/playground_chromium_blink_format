@@ -44,7 +44,6 @@
 #include "RegExpCache.h"
 #include "RegExpObject.h"
 #include "SamplingTool.h"
-#include "UStringConcatenate.h"
 #include <wtf/Assertions.h>
 #include <wtf/RefCountedLeakCounter.h>
 #include <wtf/Threading.h>
@@ -84,7 +83,7 @@ namespace JSC {
 
 RegisterID* ThrowableExpressionData::emitThrowReferenceError(
     BytecodeGenerator& generator,
-    const UString& message) {
+    const String& message) {
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
   generator.emitThrowReferenceError(message);
   return generator.newTemporary();
@@ -2153,7 +2152,7 @@ static void processClauseList(ClauseListNode* list,
         typeForTable = SwitchNeither;
         break;
       }
-      const UString& value =
+      const String& value =
           static_cast<StringNode*>(clauseExpression)->value().ustring();
       if (singleCharacterSwitch &= value.length() == 1) {
         int32_t intVal = value[0];

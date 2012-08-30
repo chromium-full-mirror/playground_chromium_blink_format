@@ -288,8 +288,8 @@ JSString* JSValue::toStringSlowCase(ExecState* exec) const {
   return value.toString(exec);
 }
 
-UString JSValue::toUStringSlowCase(ExecState* exec) const {
-  return inlineJSValueNotStringtoUString(*this, exec);
+String JSValue::toWTFStringSlowCase(ExecState* exec) const {
+  return inlineJSValueNotStringtoString(*this, exec);
 }
 
 }  // namespace JSC

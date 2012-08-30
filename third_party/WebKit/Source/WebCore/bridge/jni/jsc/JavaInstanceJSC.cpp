@@ -88,11 +88,11 @@ JSValue JavaInstance::stringValue(ExecState* exec) const {
   // Should throw a JS exception, rather than returning ""? - but better than a
   // null dereference.
   if (!stringValue)
-    return jsString(exec, UString());
+    return jsString(exec, String());  // FIXME: why not jsEmptyString(exec)?
 
   JNIEnv* env = getJNIEnv();
   const jchar* c = getUCharactersFromJStringInEnv(env, stringValue);
-  UString u((const UChar*)c, (int)env->GetStringLength(stringValue));
+  String u((const UChar*)c, (int)env->GetStringLength(stringValue));
   releaseUCharactersForJStringInEnv(env, stringValue, c);
   return jsString(exec, u);
 }
@@ -115,7 +115,7 @@ class JavaRuntimeMethod : public RuntimeMethod {
 
   static JavaRuntimeMethod* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
-                                   const UString& name,
+                                   const String& name,
                                    Bindings::MethodList& list) {
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
@@ -144,7 +144,7 @@ class JavaRuntimeMethod : public RuntimeMethod {
                     Bindings::MethodList& list)
       : RuntimeMethod(globalObject, structure, list) {}
 
-  void finishCreation(JSGlobalData& globalData, const UString& name) {
+  void finishCreation(JSGlobalData& globalData, const String& name) {
     Base::finishCreation(globalData, name);
     ASSERT(inherits(&s_info));
   }
@@ -195,7 +195,7 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
 
   const JavaMethod* jMethod = static_cast<const JavaMethod*>(method);
   LOG(LiveConnect, "JavaInstance::invokeMethod call %s %s on %p",
-      UString(jMethod->name().impl()).utf8().data(), jMethod->signature(),
+      String(jMethod->name().impl()).utf8().data(), jMethod->signature(),
       m_instance->instance());
 
   Vector<jvalue> jArgs(count);

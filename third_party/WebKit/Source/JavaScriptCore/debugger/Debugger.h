@@ -33,7 +33,6 @@ class JSGlobalData;
 class JSGlobalObject;
 class JSValue;
 class SourceProvider;
-class UString;
 
 class JS_EXPORT_PRIVATE Debugger {
  public:
@@ -45,7 +44,7 @@ class JS_EXPORT_PRIVATE Debugger {
   virtual void sourceParsed(ExecState*,
                             SourceProvider*,
                             int errorLineNumber,
-                            const UString& errorMessage) = 0;
+                            const WTF::String& errorMessage) = 0;
 
   virtual void exception(const DebuggerCallFrame&,
                          intptr_t,
@@ -77,7 +76,7 @@ class JS_EXPORT_PRIVATE Debugger {
 
 // This function exists only for backwards compatibility with existing
 // WebScriptDebugger clients.
-JS_EXPORT_PRIVATE JSValue evaluateInGlobalCallFrame(const UString&,
+JS_EXPORT_PRIVATE JSValue evaluateInGlobalCallFrame(const WTF::String&,
                                                     JSValue& exception,
                                                     JSGlobalObject*);
 

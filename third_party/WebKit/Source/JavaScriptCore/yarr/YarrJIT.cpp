@@ -42,7 +42,7 @@ template <YarrJITCompileMode compileMode>
 class YarrGenerator : private MacroAssembler {
   friend void jitCompile(JSGlobalData*,
                          YarrCodeBlock& jitObject,
-                         const UString& pattern,
+                         const String& pattern,
                          unsigned& numSubpatterns,
                          const char*& error,
                          bool ignoreCase,

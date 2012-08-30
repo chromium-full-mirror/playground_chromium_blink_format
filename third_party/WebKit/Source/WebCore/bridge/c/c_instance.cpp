@@ -54,14 +54,12 @@ using namespace WebCore;
 namespace JSC {
 namespace Bindings {
 
-using JSC::UString;
-
-static JSC::UString& globalExceptionString() {
-  DEFINE_STATIC_LOCAL(JSC::UString, exceptionStr, ());
+static String& globalExceptionString() {
+  DEFINE_STATIC_LOCAL(String, exceptionStr, ());
   return exceptionStr;
 }
 
-void CInstance::setGlobalException(UString exception) {
+void CInstance::setGlobalException(String exception) {
   globalExceptionString() = exception;
 }
 
@@ -74,7 +72,7 @@ void CInstance::moveGlobalExceptionToExecState(ExecState* exec) {
     throwError(exec, createError(exec, globalExceptionString()));
   }
 
-  globalExceptionString() = UString();
+  globalExceptionString() = String();
 }
 
 CInstance::CInstance(NPObject* o, PassRefPtr<RootObject> rootObject)
@@ -107,7 +105,7 @@ class CRuntimeMethod : public RuntimeMethod {
 
   static CRuntimeMethod* create(ExecState* exec,
                                 JSGlobalObject* globalObject,
-                                const UString& name,
+                                const String& name,
                                 Bindings::MethodList& list) {
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
@@ -136,7 +134,7 @@ class CRuntimeMethod : public RuntimeMethod {
                  Bindings::MethodList& list)
       : RuntimeMethod(globalObject, structure, list) {}
 
-  void finishCreation(JSGlobalData& globalData, const UString& name) {
+  void finishCreation(JSGlobalData& globalData, const String& name) {
     Base::finishCreation(globalData, name);
     ASSERT(inherits(&s_info));
   }

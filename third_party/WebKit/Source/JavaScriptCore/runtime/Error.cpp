@@ -43,14 +43,13 @@ namespace JSC {
 static const char* linePropertyName = "line";
 static const char* sourceURLPropertyName = "sourceURL";
 
-JSObject* createError(JSGlobalObject* globalObject, const UString& message) {
+JSObject* createError(JSGlobalObject* globalObject, const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(globalObject->globalData(),
                                globalObject->errorStructure(), message);
 }
 
-JSObject* createEvalError(JSGlobalObject* globalObject,
-                          const UString& message) {
+JSObject* createEvalError(JSGlobalObject* globalObject, const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
@@ -58,7 +57,7 @@ JSObject* createEvalError(JSGlobalObject* globalObject,
 }
 
 JSObject* createRangeError(JSGlobalObject* globalObject,
-                           const UString& message) {
+                           const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
@@ -66,7 +65,7 @@ JSObject* createRangeError(JSGlobalObject* globalObject,
 }
 
 JSObject* createReferenceError(JSGlobalObject* globalObject,
-                               const UString& message) {
+                               const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
@@ -74,15 +73,14 @@ JSObject* createReferenceError(JSGlobalObject* globalObject,
 }
 
 JSObject* createSyntaxError(JSGlobalObject* globalObject,
-                            const UString& message) {
+                            const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
       globalObject->syntaxErrorConstructor()->errorStructure(), message);
 }
 
-JSObject* createTypeError(JSGlobalObject* globalObject,
-                          const UString& message) {
+JSObject* createTypeError(JSGlobalObject* globalObject, const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
@@ -93,34 +91,34 @@ JSObject* createNotEnoughArgumentsError(JSGlobalObject* globalObject) {
   return createTypeError(globalObject, "Not enough arguments");
 }
 
-JSObject* createURIError(JSGlobalObject* globalObject, const UString& message) {
+JSObject* createURIError(JSGlobalObject* globalObject, const String& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
       globalObject->globalData(),
       globalObject->URIErrorConstructor()->errorStructure(), message);
 }
 
-JSObject* createError(ExecState* exec, const UString& message) {
+JSObject* createError(ExecState* exec, const String& message) {
   return createError(exec->lexicalGlobalObject(), message);
 }
 
-JSObject* createEvalError(ExecState* exec, const UString& message) {
+JSObject* createEvalError(ExecState* exec, const String& message) {
   return createEvalError(exec->lexicalGlobalObject(), message);
 }
 
-JSObject* createRangeError(ExecState* exec, const UString& message) {
+JSObject* createRangeError(ExecState* exec, const String& message) {
   return createRangeError(exec->lexicalGlobalObject(), message);
 }
 
-JSObject* createReferenceError(ExecState* exec, const UString& message) {
+JSObject* createReferenceError(ExecState* exec, const String& message) {
   return createReferenceError(exec->lexicalGlobalObject(), message);
 }
 
-JSObject* createSyntaxError(ExecState* exec, const UString& message) {
+JSObject* createSyntaxError(ExecState* exec, const String& message) {
   return createSyntaxError(exec->lexicalGlobalObject(), message);
 }
 
-JSObject* createTypeError(ExecState* exec, const UString& message) {
+JSObject* createTypeError(ExecState* exec, const String& message) {
   return createTypeError(exec->lexicalGlobalObject(), message);
 }
 
@@ -128,7 +126,7 @@ JSObject* createNotEnoughArgumentsError(ExecState* exec) {
   return createNotEnoughArgumentsError(exec->lexicalGlobalObject());
 }
 
-JSObject* createURIError(ExecState* exec, const UString& message) {
+JSObject* createURIError(ExecState* exec, const String& message) {
   return createURIError(exec->lexicalGlobalObject(), message);
 }
 
@@ -137,7 +135,7 @@ JSObject* addErrorInfo(CallFrame* callFrame,
                        int line,
                        const SourceCode& source) {
   JSGlobalData* globalData = &callFrame->globalData();
-  const UString& sourceURL = source.provider()->url();
+  const String& sourceURL = source.provider()->url();
 
   if (line != -1)
     error->putDirect(*globalData, Identifier(globalData, linePropertyName),

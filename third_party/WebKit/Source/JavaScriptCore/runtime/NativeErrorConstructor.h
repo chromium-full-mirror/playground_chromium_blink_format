@@ -39,7 +39,7 @@ class NativeErrorConstructor : public InternalFunction {
                                         JSGlobalObject* globalObject,
                                         Structure* structure,
                                         Structure* prototypeStructure,
-                                        const UString& name) {
+                                        const String& name) {
     NativeErrorConstructor* constructor =
         new (NotNull, allocateCell<NativeErrorConstructor>(*exec->heap()))
             NativeErrorConstructor(globalObject, structure);
@@ -62,7 +62,7 @@ class NativeErrorConstructor : public InternalFunction {
   void finishCreation(ExecState* exec,
                       JSGlobalObject* globalObject,
                       Structure* prototypeStructure,
-                      const UString& name) {
+                      const String& name) {
     Base::finishCreation(exec->globalData(), name);
     ASSERT(inherits(&s_info));
 

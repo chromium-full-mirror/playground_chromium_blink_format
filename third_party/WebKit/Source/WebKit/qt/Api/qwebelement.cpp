@@ -721,8 +721,8 @@ QVariant QWebElement::evaluateJavaScript(const QString& scriptSource) {
     return QVariant();
   JSC::ScopeChainNode* scopeChain =
       state->dynamicGlobalObject()->globalScopeChain();
-  JSC::UString script(reinterpret_cast_ptr<const UChar*>(scriptSource.data()),
-                      scriptSource.length());
+  String script(reinterpret_cast_ptr<const UChar*>(scriptSource.data()),
+                scriptSource.length());
 
   JSC::JSValue evaluationException;
   JSC::JSValue evaluationResult =

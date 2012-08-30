@@ -103,7 +103,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
   static ObjcFallbackObjectImp* create(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        ObjcInstance* instance,
-                                       const UString& propertyName) {
+                                       const String& propertyName) {
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
     Structure* domStructure =
@@ -118,7 +118,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
 
   static const ClassInfo s_info;
 
-  const UString& propertyName() const { return _item; }
+  const String& propertyName() const { return m_item; }
 
   static ObjectPrototype* createPrototype(ExecState*,
                                           JSGlobalObject* globalObject) {
@@ -139,7 +139,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
   ObjcFallbackObjectImp(JSGlobalObject*,
                         Structure*,
                         ObjcInstance*,
-                        const UString& propertyName);
+                        const String& propertyName);
   static void destroy(JSCell*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
@@ -164,7 +164,7 @@ class ObjcFallbackObjectImp : public JSNonFinalObject {
                                      // longer term.
 
   RefPtr<ObjcInstance> _instance;
-  UString _item;
+  String m_item;
 };
 
 }  // namespace Bindings

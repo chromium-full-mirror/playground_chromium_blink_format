@@ -59,7 +59,6 @@ class Identifier;
 class JSGlobalData;
 class ProgramNode;
 class SourceCode;
-class UString;
 
 #define fail()              \
   do {                      \
@@ -551,7 +550,7 @@ class Parser {
   }
 
   Parser();
-  UString parseInner();
+  String parseInner();
 
   void didFinishParsing(SourceElements*,
                         ParserArenaData<DeclarationStacks::VarStack>*,
@@ -590,9 +589,9 @@ class Parser {
     return result;
   }
 
-  ALWAYS_INLINE UString getToken() {
+  ALWAYS_INLINE String getToken() {
     SourceProvider* sourceProvider = m_source->provider();
-    return UString(sourceProvider->getRange(tokenStart(), tokenEnd()).impl());
+    return sourceProvider->getRange(tokenStart(), tokenEnd());
   }
 
   ALWAYS_INLINE bool match(JSTokenType expected) {
@@ -840,16 +839,14 @@ class Parser {
     if (!name)
       updateErrorMessageSpecialCase(m_token.m_type);
     else
-      m_errorMessage =
-          UString(String::format("Unexpected token '%s'", name).impl());
+      m_errorMessage = String::format("Unexpected token '%s'", name);
   }
 
   NEVER_INLINE void updateErrorMessage(JSTokenType expectedToken) {
     m_error = true;
     const char* name = getTokenName(expectedToken);
     if (name)
-      m_errorMessage =
-          UString(String::format("Expected token '%s'", name).impl());
+      m_errorMessage = String::format("Expected token '%s'", name);
     else {
       if (!getTokenName(m_token.m_type))
         updateErrorMessageSpecialCase(m_token.m_type);
@@ -859,7 +856,7 @@ class Parser {
   }
 
   NEVER_INLINE void updateErrorWithNameAndMessage(const char* beforeMsg,
-                                                  UString name,
+                                                  String name,
                                                   const char* afterMsg) {
     m_error = true;
     String prefix(beforeMsg);
@@ -873,7 +870,7 @@ class Parser {
 
   NEVER_INLINE void updateErrorMessage(const char* msg) {
     m_error = true;
-    m_errorMessage = UString(msg);
+    m_errorMessage = String(msg);
   }
 
   void startLoop() { currentScope()->startLoop(); }
@@ -1037,7 +1034,7 @@ class Parser {
 
   StackBounds m_stack;
   bool m_error;
-  UString m_errorMessage;
+  String m_errorMessage;
   JSToken m_token;
   bool m_allowsIn;
   int m_lastLine;
@@ -1077,7 +1074,7 @@ PassRefPtr<ParsedNode> Parser<LexerType>::parse(
   ASSERT(lexicalGlobalObject);
   ASSERT(exception && !*exception);
   int errLine;
-  UString errMsg;
+  String errMsg;
 
   if (ParsedNode::scopeIsFunction)
     m_lexer->setIsReparsing();
@@ -1085,13 +1082,13 @@ PassRefPtr<ParsedNode> Parser<LexerType>::parse(
   m_sourceElements = 0;
 
   errLine = -1;
-  errMsg = UString();
+  errMsg = String();
 
-  UString parseError = parseInner();
+  String parseError = parseInner();
 
   int lineNumber = m_lexer->lineNumber();
   bool lexError = m_lexer->sawError();
-  UString lexErrorMessage = lexError ? m_lexer->getErrorMessage() : UString();
+  String lexErrorMessage = lexError ? m_lexer->getErrorMessage() : String();
   ASSERT(lexErrorMessage.isNull() != lexError);
   m_lexer->clear();
 

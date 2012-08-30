@@ -196,9 +196,8 @@ bool NPRuntimeObjectMap::evaluate(NPObject* npObject,
   JSValue thisValue = getOrCreateJSObject(globalObject.get(), npObject);
 
   globalObject->globalData().timeoutChecker.start();
-  JSValue resultValue =
-      JSC::evaluate(exec, globalObject->globalScopeChain(),
-                    makeSource(UString(scriptString.impl())), thisValue);
+  JSValue resultValue = JSC::evaluate(exec, globalObject->globalScopeChain(),
+                                      makeSource(scriptString), thisValue);
   globalObject->globalData().timeoutChecker.stop();
 
   convertJSValueToNPVariant(exec, resultValue, *result);
@@ -272,8 +271,7 @@ void NPRuntimeObjectMap::moveGlobalExceptionToExecState(ExecState* exec) {
 
   {
     JSLockHolder lock(exec);
-    throwError(exec,
-               createError(exec, stringToUString(globalExceptionString())));
+    throwError(exec, createError(exec, globalExceptionString()));
   }
 
   globalExceptionString() = String();

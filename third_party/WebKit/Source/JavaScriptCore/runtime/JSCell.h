@@ -88,9 +88,9 @@ class JSCell {
   const char* className();
 
   // Extracting the value.
-  JS_EXPORT_PRIVATE bool getString(ExecState* exec, UString&) const;
-  JS_EXPORT_PRIVATE UString
-  getString(ExecState* exec) const;         // null string if not a string
+  JS_EXPORT_PRIVATE bool getString(ExecState*, String&) const;
+  JS_EXPORT_PRIVATE String
+  getString(ExecState*) const;              // null string if not a string
   JS_EXPORT_PRIVATE JSObject* getObject();  // NULL if not an object
   const JSObject* getObject() const;        // NULL if not an object
 
@@ -133,7 +133,7 @@ class JSCell {
   // property names, we want a similar interface with appropriate
   // optimizations.)
   bool fastGetOwnPropertySlot(ExecState*, PropertyName, PropertySlot&);
-  JSValue fastGetOwnProperty(ExecState*, const UString&);
+  JSValue fastGetOwnProperty(ExecState*, const String&);
 
   static ptrdiff_t structureOffset() {
     return OBJECT_OFFSETOF(JSCell, m_structure);
@@ -178,7 +178,7 @@ class JSCell {
                                                        ExecState*,
                                                        PropertyNameArray&,
                                                        EnumerationMode);
-  static UString className(const JSObject*);
+  static String className(const JSObject*);
   static bool hasInstance(JSObject*,
                           ExecState*,
                           JSValue,
@@ -245,16 +245,16 @@ inline bool JSValue::isObject() const {
   return isCell() && asCell()->isObject();
 }
 
-inline bool JSValue::getString(ExecState* exec, UString& s) const {
+inline bool JSValue::getString(ExecState* exec, String& s) const {
   return isCell() && asCell()->getString(exec, s);
 }
 
-inline UString JSValue::getString(ExecState* exec) const {
-  return isCell() ? asCell()->getString(exec) : UString();
+inline String JSValue::getString(ExecState* exec) const {
+  return isCell() ? asCell()->getString(exec) : String();
 }
 
 template <typename Base>
-UString HandleConverter<Base, Unknown>::getString(ExecState* exec) const {
+String HandleConverter<Base, Unknown>::getString(ExecState* exec) const {
   return jsValue().getString(exec);
 }
 

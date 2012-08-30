@@ -79,8 +79,8 @@ struct StackFrame {
   StackFrameCodeType codeType;
   Strong<ExecutableBase> executable;
   int line;
-  UString sourceURL;
-  UString toString(CallFrame* callFrame) const {
+  String sourceURL;
+  String toString(CallFrame* callFrame) const {
     StringBuilder traceBuild;
     String functionName = friendlyFunctionName(callFrame);
     String sourceURL = friendlySourceURL();
@@ -243,7 +243,7 @@ class Interpreter {
   JS_EXPORT_PRIVATE void retrieveLastCaller(CallFrame*,
                                             int& lineNumber,
                                             intptr_t& sourceID,
-                                            UString& sourceURL,
+                                            String& sourceURL,
                                             JSValue& function) const;
 
   void getArgumentsData(CallFrame*,
@@ -262,10 +262,10 @@ class Interpreter {
                           int firstLine,
                           int lastLine,
                           int column);
-  static const UString getTraceLine(CallFrame*,
-                                    StackFrameCodeType,
-                                    const UString&,
-                                    int);
+  static const String getTraceLine(CallFrame*,
+                                   StackFrameCodeType,
+                                   const String&,
+                                   int);
   JS_EXPORT_PRIVATE static void getStackTrace(JSGlobalData*,
                                               Vector<StackFrame>& results);
   static void addStackTraceIfNecessary(CallFrame*, JSObject* error);

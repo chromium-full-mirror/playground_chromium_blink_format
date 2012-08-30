@@ -283,8 +283,8 @@ static inline JSValue getPropertyValueFallback(ExecState* exec,
                                                unsigned index) {
   // If the property is a shorthand property (such as "padding"),
   // it can only be accessed using getPropertyValue.
-  return jsString(exec, thisObj->impl()->getPropertyValueInternal(
-                            static_cast<CSSPropertyID>(index)));
+  return jsStringWithCache(exec, thisObj->impl()->getPropertyValueInternal(
+                                     static_cast<CSSPropertyID>(index)));
 }
 
 static inline JSValue cssPropertyGetterPixelOrPosPrefix(
@@ -401,8 +401,7 @@ bool JSCSSStyleDeclaration::putDelegate(ExecState* exec,
 }
 
 JSValue JSCSSStyleDeclaration::getPropertyCSSValue(ExecState* exec) {
-  const String& propertyName(
-      ustringToString(exec->argument(0).toString(exec)->value(exec)));
+  const String& propertyName = exec->argument(0).toString(exec)->value(exec);
   if (exec->hadException())
     return jsUndefined();
 

@@ -56,7 +56,7 @@ ScriptObject InjectedScriptManager::createInjectedScript(
     int id) {
   JSLockHolder lock(scriptState);
 
-  SourceCode sourceCode = makeSource(stringToUString(source));
+  SourceCode sourceCode = makeSource(source);
   JSDOMGlobalObject* globalObject =
       jsCast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
   JSValue globalThisValue = scriptState->globalThisValue();

@@ -53,9 +53,9 @@ class SourceCode {
         m_endChar(end),
         m_firstLine(std::max(firstLine, 1)) {}
 
-  UString toString() const {
+  String toString() const {
     if (!m_provider)
-      return UString();
+      return String();
     return m_provider->getRange(m_startChar, m_endChar);
   }
 
@@ -84,10 +84,10 @@ class SourceCode {
 };
 
 inline SourceCode makeSource(
-    const UString& source,
-    const UString& url = UString(),
+    const String& source,
+    const String& url = String(),
     const TextPosition& startPosition = TextPosition::minimumPosition()) {
-  return SourceCode(UStringSourceProvider::create(source, url, startPosition),
+  return SourceCode(StringSourceProvider::create(source, url, startPosition),
                     startPosition.m_line.oneBasedInt());
 }
 

@@ -42,7 +42,6 @@ class JSGlobalObject;
 class JSObject;
 class JSValue;
 class ProfileGenerator;
-class UString;
 struct CallIdentifier;
 
 class Profiler {
@@ -50,23 +49,23 @@ class Profiler {
 
  public:
   JS_EXPORT_PRIVATE static Profiler* profiler();
-  static CallIdentifier createCallIdentifier(ExecState* exec,
+  static CallIdentifier createCallIdentifier(ExecState*,
                                              JSValue,
-                                             const UString& sourceURL,
+                                             const WTF::String& sourceURL,
                                              int lineNumber);
 
-  JS_EXPORT_PRIVATE void startProfiling(ExecState*, const UString& title);
+  JS_EXPORT_PRIVATE void startProfiling(ExecState*, const WTF::String& title);
   JS_EXPORT_PRIVATE PassRefPtr<Profile> stopProfiling(ExecState*,
-                                                      const UString& title);
+                                                      const WTF::String& title);
   void stopProfiling(JSGlobalObject*);
 
   void willExecute(ExecState* callerCallFrame, JSValue function);
   void willExecute(ExecState* callerCallFrame,
-                   const UString& sourceURL,
+                   const WTF::String& sourceURL,
                    int startingLineNumber);
   void didExecute(ExecState* callerCallFrame, JSValue function);
   void didExecute(ExecState* callerCallFrame,
-                  const UString& sourceURL,
+                  const WTF::String& sourceURL,
                   int startingLineNumber);
 
   void exceptionUnwind(ExecState* handlerCallFrame);

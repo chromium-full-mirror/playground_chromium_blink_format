@@ -182,7 +182,7 @@ class JSCallbackObject : public Parent {
       OverridesGetPropertyNames | Parent::StructureFlags;
 
  private:
-  static UString className(const JSObject*);
+  static String className(const JSObject*);
 
   static void destroy(JSCell*);
 

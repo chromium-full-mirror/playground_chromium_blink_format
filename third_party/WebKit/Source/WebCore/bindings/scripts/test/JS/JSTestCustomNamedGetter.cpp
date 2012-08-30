@@ -238,12 +238,12 @@ jsTestCustomNamedGetterPrototypeFunctionAnotherFunction(ExecState* exec) {
       static_cast<TestCustomNamedGetter*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  const String& str(ustringToString(
+  const String& str(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? UString()
+          ? String()
           : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
                 .toString(exec)
-                ->value(exec)));
+                ->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->anotherFunction(str);

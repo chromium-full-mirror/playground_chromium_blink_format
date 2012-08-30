@@ -51,7 +51,7 @@ JSCallbackFunction::JSCallbackFunction(JSGlobalObject* globalObject,
       m_callback(callback) {}
 
 void JSCallbackFunction::finishCreation(JSGlobalData& globalData,
-                                        const UString& name) {
+                                        const String& name) {
   Base::finishCreation(globalData, name);
   ASSERT(inherits(&s_info));
 }

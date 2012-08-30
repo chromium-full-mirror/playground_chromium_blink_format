@@ -357,7 +357,7 @@ JS_EXPORT_PRIVATE PassOwnPtr<BytecodePattern> byteCompile(
     YarrPattern&,
     BumpPointerAllocator*);
 JS_EXPORT_PRIVATE unsigned interpret(BytecodePattern*,
-                                     const UString& input,
+                                     const String& input,
                                      unsigned start,
                                      unsigned* output);
 unsigned interpret(BytecodePattern*,

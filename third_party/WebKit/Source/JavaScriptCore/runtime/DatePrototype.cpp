@@ -134,7 +134,7 @@ enum LocaleDateTimeFormat { LocaleDateAndTime, LocaleDate, LocaleTime };
 // Instead we should consider using this whenever USE(CF) is true.
 
 static CFDateFormatterStyle styleFromArgString(
-    const UString& string,
+    const String& string,
     CFDateFormatterStyle defaultStyle) {
   if (string == "short")
     return kCFDateFormatterShortStyle;
@@ -159,9 +159,9 @@ static JSCell* formatLocaleDate(ExecState* exec,
                             : kCFDateFormatterNoStyle);
 
   bool useCustomFormat = false;
-  UString customFormatString;
+  String customFormatString;
 
-  UString arg0String = exec->argument(0).toString(exec)->value(exec);
+  String arg0String = exec->argument(0).toString(exec)->value(exec);
   if (arg0String == "custom" && !exec->argument(1).isUndefined()) {
     useCustomFormat = true;
     customFormatString = exec->argument(1).toString(exec)->value(exec);
@@ -206,7 +206,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
 
   CFRelease(string);
 
-  return jsNontrivialString(exec, UString(buffer, length));
+  return jsNontrivialString(exec, String(buffer, length));
 }
 
 #elif USE(ICU_UNICODE) && !UCONFIG_NO_FORMATTING
@@ -230,7 +230,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
   if (status != U_ZERO_ERROR)
     return jsEmptyString(exec);
 
-  return jsNontrivialString(exec, UString(buffer, length));
+  return jsNontrivialString(exec, String(buffer, length));
 }
 
 #else
@@ -279,7 +279,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
   if (length)
     length--;
 
-  return jsNontrivialString(exec, UString(buffer.data(), length));
+  return jsNontrivialString(exec, String(buffer.data(), length));
 
 #else  // OS(WINDOWS)
 
@@ -348,7 +348,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
   if (length != static_cast<size_t>(-1)) {
     for (size_t i = 0; i < length; ++i)
       buffer[i] = static_cast<UChar>(tempbuffer[i]);
-    return jsNontrivialString(exec, UString(buffer, length));
+    return jsNontrivialString(exec, String(buffer, length));
   }
 #endif
 

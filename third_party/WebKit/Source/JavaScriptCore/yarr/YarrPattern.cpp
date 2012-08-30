@@ -883,7 +883,7 @@ class YarrPatternConstructor {
   bool m_invertParentheticalAssertion;
 };
 
-const char* YarrPattern::compile(const UString& patternString) {
+const char* YarrPattern::compile(const String& patternString) {
   YarrPatternConstructor constructor(*this);
 
   if (const char* error = parse(constructor, patternString))
@@ -917,7 +917,7 @@ const char* YarrPattern::compile(const UString& patternString) {
   return 0;
 }
 
-YarrPattern::YarrPattern(const UString& pattern,
+YarrPattern::YarrPattern(const String& pattern,
                          bool ignoreCase,
                          bool multiline,
                          const char** error)

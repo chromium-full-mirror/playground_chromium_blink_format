@@ -45,7 +45,6 @@
 #include "LowLevelInterpreter.h"
 #include "MethodCallLinkStatus.h"
 #include "RepatchBuffer.h"
-#include "UStringConcatenate.h"
 #include <stdio.h>
 #include <wtf/StringExtras.h>
 #include <wtf/UnusedParam.h>
@@ -62,36 +61,36 @@ namespace JSC {
 using namespace DFG;
 #endif
 
-static UString escapeQuotes(const UString& str) {
-  UString result = str;
+static String escapeQuotes(const String& str) {
+  String result = str;
   size_t pos = 0;
   while ((pos = result.find('\"', pos)) != notFound) {
-    result = makeUString(result.substringSharingImpl(0, pos), "\"\\\"\"",
-                         result.substringSharingImpl(pos + 1));
+    result = makeString(result.substringSharingImpl(0, pos), "\"\\\"\"",
+                        result.substringSharingImpl(pos + 1));
     pos += 4;
   }
   return result;
 }
 
-static UString valueToSourceString(ExecState* exec, JSValue val) {
+static String valueToSourceString(ExecState* exec, JSValue val) {
   if (!val)
     return "0";
 
   if (val.isString())
-    return makeUString("\"", escapeQuotes(val.toString(exec)->value(exec)),
-                       "\"");
+    return makeString("\"", escapeQuotes(val.toString(exec)->value(exec)),
+                      "\"");
 
   return val.description();
 }
 
 static CString constantName(ExecState* exec, int k, JSValue value) {
-  return makeUString(valueToSourceString(exec, value), "(@k",
-                     UString::number(k - FirstConstantRegisterIndex), ")")
+  return makeString(valueToSourceString(exec, value), "(@k",
+                    String::number(k - FirstConstantRegisterIndex), ")")
       .utf8();
 }
 
 static CString idName(int id0, const Identifier& ident) {
-  return makeUString(ident.ustring(), "(@id", UString::number(id0), ")").utf8();
+  return makeString(ident.ustring(), "(@id", String::number(id0), ")").utf8();
 }
 
 void CodeBlock::dumpBytecodeCommentAndNewLine(int location) {
@@ -112,10 +111,10 @@ CString CodeBlock::registerName(ExecState* exec, int r) const {
   if (isConstantRegisterIndex(r))
     return constantName(exec, r, getConstant(r));
 
-  return makeUString("r", UString::number(r)).utf8();
+  return makeString("r", String::number(r)).utf8();
 }
 
-static UString regexpToSourceString(RegExp* regExp) {
+static String regexpToSourceString(RegExp* regExp) {
   char postfix[5] = {'/', 0, 0, 0, 0};
   int index = 1;
   if (regExp->global())
@@ -125,16 +124,16 @@ static UString regexpToSourceString(RegExp* regExp) {
   if (regExp->multiline())
     postfix[index] = 'm';
 
-  return makeUString("/", regExp->pattern(), postfix);
+  return makeString("/", regExp->pattern(), postfix);
 }
 
 static CString regexpName(int re, RegExp* regexp) {
-  return makeUString(regexpToSourceString(regexp), "(@re", UString::number(re),
-                     ")")
+  return makeString(regexpToSourceString(regexp), "(@re", String::number(re),
+                    ")")
       .utf8();
 }
 
-static UString pointerToSourceString(void* p) {
+static String pointerToSourceString(void* p) {
   char buffer[2 + 2 * sizeof(void*) + 1];  // 0x [two characters per byte] \0
   snprintf(buffer, sizeof(buffer), "%p", p);
   return buffer;
@@ -703,7 +702,7 @@ void CodeBlock::dump(ExecState* exec) {
             !((i + m_rareData->m_characterSwitchJumpTables[i].min) & ~0xFFFF));
         UChar ch = static_cast<UChar>(
             entry + m_rareData->m_characterSwitchJumpTables[i].min);
-        dataLog("\t\t\"%s\" => %04d\n", UString(&ch, 1).utf8().data(), *iter);
+        dataLog("\t\t\"%s\" => %04d\n", String(&ch, 1).utf8().data(), *iter);
       }
       dataLog("      }\n");
       ++i;
@@ -720,7 +719,7 @@ void CodeBlock::dump(ExecState* exec) {
       for (StringJumpTable::StringOffsetTable::const_iterator iter =
                m_rareData->m_stringSwitchJumpTables[i].offsetTable.begin();
            iter != end; ++iter)
-        dataLog("\t\t\"%s\" => %04d\n", UString(iter->first).utf8().data(),
+        dataLog("\t\t\"%s\" => %04d\n", String(iter->first).utf8().data(),
                 iter->second.branchOffset);
       dataLog("      }\n");
       ++i;
@@ -3308,11 +3307,11 @@ bool CodeBlock::usesOpcode(OpcodeID opcodeID) {
   return false;
 }
 
-UString CodeBlock::nameForRegister(int registerNumber) {
+String CodeBlock::nameForRegister(int registerNumber) {
   SymbolTable::iterator end = m_symbolTable->end();
   for (SymbolTable::iterator ptr = m_symbolTable->begin(); ptr != end; ++ptr) {
     if (ptr->second.getIndex() == registerNumber)
-      return UString(ptr->first);
+      return String(ptr->first);
   }
   if (needsActivation() && registerNumber == activationRegister())
     return "activation";

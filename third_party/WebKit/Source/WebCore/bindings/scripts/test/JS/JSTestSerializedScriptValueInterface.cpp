@@ -133,12 +133,12 @@ EncodedJSValue JSC_HOST_CALL JSTestSerializedScriptValueInterfaceConstructor::
       jsCast<JSTestSerializedScriptValueInterfaceConstructor*>(exec->callee());
   if (exec->argumentCount() < 2)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  const String& hello(ustringToString(
+  const String& hello(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? UString()
+          ? String()
           : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
                 .toString(exec)
-                ->value(exec)));
+                ->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   RefPtr<SerializedScriptValue> data(SerializedScriptValue::create(

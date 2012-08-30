@@ -65,7 +65,7 @@ class PropertyNameArray;
 class Structure;
 struct HashTable;
 
-JS_EXPORT_PRIVATE JSObject* throwTypeError(ExecState*, const UString&);
+JS_EXPORT_PRIVATE JSObject* throwTypeError(ExecState*, const String&);
 extern JS_EXPORTDATA const char* StrictModeReadonlyPropertyWriteError;
 
 // ECMA 262-3 8.6.1
@@ -103,7 +103,7 @@ class JSObject : public JSCell {
 
   JS_EXPORT_PRIVATE static void visitChildren(JSCell*, SlotVisitor&);
 
-  JS_EXPORT_PRIVATE static UString className(const JSObject*);
+  JS_EXPORT_PRIVATE static String className(const JSObject*);
 
   JSValue prototype() const;
   void setPrototype(JSGlobalData&, JSValue prototype);
@@ -699,7 +699,7 @@ ALWAYS_INLINE bool JSCell::fastGetOwnPropertySlot(ExecState* exec,
 // this
 // case by checking whether the hash has yet been set for this string.
 ALWAYS_INLINE JSValue JSCell::fastGetOwnProperty(ExecState* exec,
-                                                 const UString& name) {
+                                                 const String& name) {
   if (!structure()->typeInfo().overridesGetOwnPropertySlot() &&
       !structure()->hasGetterSetterProperties()) {
     PropertyOffset offset =

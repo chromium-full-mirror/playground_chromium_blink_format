@@ -27,10 +27,10 @@
 #include "MatchResult.h"
 #include "RegExpKey.h"
 #include "Structure.h"
-#include "UString.h"
 #include "yarr/Yarr.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
+#include <wtf/text/WTFString.h>
 
 #if ENABLE(YARR_JIT)
 #include "yarr/YarrJIT.h"
@@ -41,14 +41,14 @@ namespace JSC {
 struct RegExpRepresentation;
 class JSGlobalData;
 
-JS_EXPORT_PRIVATE RegExpFlags regExpFlags(const UString&);
+JS_EXPORT_PRIVATE RegExpFlags regExpFlags(const String&);
 
 class RegExp : public JSCell {
  public:
   typedef JSCell Base;
 
   JS_EXPORT_PRIVATE static RegExp* create(JSGlobalData&,
-                                          const UString& pattern,
+                                          const String& pattern,
                                           RegExpFlags);
   static void destroy(JSCell*);
 
@@ -56,7 +56,7 @@ class RegExp : public JSCell {
   bool ignoreCase() const { return m_flags & FlagIgnoreCase; }
   bool multiline() const { return m_flags & FlagMultiline; }
 
-  const UString& pattern() const { return m_patternString; }
+  const String& pattern() const { return m_patternString; }
 
   bool isValid() const {
     return !m_constructionError && m_flags != InvalidFlags;
@@ -64,10 +64,10 @@ class RegExp : public JSCell {
   const char* errorMessage() const { return m_constructionError; }
 
   JS_EXPORT_PRIVATE int match(JSGlobalData&,
-                              const UString&,
+                              const String&,
                               unsigned startOffset,
                               Vector<int, 32>& ovector);
-  MatchResult match(JSGlobalData&, const UString&, unsigned startOffset);
+  MatchResult match(JSGlobalData&, const String&, unsigned startOffset);
   unsigned numSubpatterns() const { return m_numSubpatterns; }
 
   bool hasCode() { return m_state != NotCompiled; }
@@ -94,10 +94,10 @@ class RegExp : public JSCell {
 
  private:
   friend class RegExpCache;
-  RegExp(JSGlobalData&, const UString&, RegExpFlags);
+  RegExp(JSGlobalData&, const String&, RegExpFlags);
 
   static RegExp* createWithoutCaching(JSGlobalData&,
-                                      const UString&,
+                                      const String&,
                                       RegExpFlags);
 
   enum RegExpState { ParseError, JITCode, ByteCode, NotCompiled } m_state;
@@ -109,13 +109,13 @@ class RegExp : public JSCell {
   void compileIfNecessaryMatchOnly(JSGlobalData&, Yarr::YarrCharSize);
 
 #if ENABLE(YARR_JIT_DEBUG)
-  void matchCompareWithInterpreter(const UString&,
+  void matchCompareWithInterpreter(const String&,
                                    int startOffset,
                                    int* offsetVector,
                                    int jitResult);
 #endif
 
-  UString m_patternString;
+  String m_patternString;
   RegExpFlags m_flags;
   const char* m_constructionError;
   unsigned m_numSubpatterns;

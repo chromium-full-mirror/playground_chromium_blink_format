@@ -45,7 +45,7 @@ class JITCompiler;
 JS_EXPORT_PRIVATE EncodedJSValue JSC_HOST_CALL
 callHostFunctionAsConstructor(ExecState*);
 
-JS_EXPORT_PRIVATE UString getCalculatedDisplayName(CallFrame*, JSObject*);
+JS_EXPORT_PRIVATE String getCalculatedDisplayName(CallFrame*, JSObject*);
 
 class JSFunction : public JSNonFinalObject {
   friend class JIT;
@@ -60,7 +60,7 @@ class JSFunction : public JSNonFinalObject {
       ExecState*,
       JSGlobalObject*,
       int length,
-      const UString& name,
+      const String& name,
       NativeFunction,
       Intrinsic = NoIntrinsic,
       NativeFunction nativeConstructor = callHostFunctionAsConstructor);
@@ -76,9 +76,9 @@ class JSFunction : public JSNonFinalObject {
     return function;
   }
 
-  JS_EXPORT_PRIVATE const UString& name(ExecState*);
-  JS_EXPORT_PRIVATE const UString displayName(ExecState*);
-  const UString calculatedDisplayName(ExecState*);
+  JS_EXPORT_PRIVATE const String& name(ExecState*);
+  JS_EXPORT_PRIVATE const String displayName(ExecState*);
+  const String calculatedDisplayName(ExecState*);
 
   ScopeChainNode* scope() {
     ASSERT(!isHostFunctionNonInline());
@@ -149,7 +149,7 @@ class JSFunction : public JSNonFinalObject {
   void finishCreation(ExecState*,
                       NativeExecutable*,
                       int length,
-                      const UString& name);
+                      const String& name);
   void finishCreation(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
   Structure* cacheInheritorID(ExecState*);

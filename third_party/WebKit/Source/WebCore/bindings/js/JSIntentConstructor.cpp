@@ -63,21 +63,19 @@ JSIntentConstructor::constructJSIntent(ExecState* exec) {
         asObject(toJS(exec, castedThis->globalObject(), impl.get())));
   }
 
-  const String& action(ustringToString(
+  const String action(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? UString()
+          ? String()
           : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
-                .toString(exec)
-                ->value(exec)));
+                .toWTFString(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  const String& type(ustringToString(
+  const String type(
       MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined).isEmpty()
-          ? UString()
+          ? String()
           : MAYBE_MISSING_PARAMETER(exec, 1, DefaultIsUndefined)
-                .toString(exec)
-                ->value(exec)));
+                .toWTFString(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 

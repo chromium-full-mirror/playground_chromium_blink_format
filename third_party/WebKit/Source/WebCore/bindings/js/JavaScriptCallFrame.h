@@ -78,8 +78,7 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
   JSC::ExecState* exec() const;
 
   JSC::JSObject* thisObject() const;
-  JSC::JSValue evaluate(const JSC::UString& script,
-                        JSC::JSValue& exception) const;
+  JSC::JSValue evaluate(const String& script, JSC::JSValue& exception) const;
 
  private:
   JavaScriptCallFrame(const JSC::DebuggerCallFrame&,

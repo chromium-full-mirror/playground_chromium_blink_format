@@ -81,7 +81,7 @@
 using namespace JSC;
 using namespace WTF;
 
-static bool fillBufferWithContentsOfFile(const UString& fileName,
+static bool fillBufferWithContentsOfFile(const String& fileName,
                                          Vector<char>& buffer);
 
 static EncodedJSValue JSC_HOST_CALL functionPrint(ExecState*);
@@ -125,7 +125,7 @@ class CommandLine {
   bool m_dump;
   bool m_exitCode;
   Vector<Script> m_scripts;
-  Vector<UString> m_arguments;
+  Vector<String> m_arguments;
 
   void parseArguments(int, char**);
 };
@@ -164,7 +164,7 @@ class GlobalObject : public JSGlobalObject {
 
   static GlobalObject* create(JSGlobalData& globalData,
                               Structure* structure,
-                              const Vector<UString>& arguments) {
+                              const Vector<String>& arguments) {
     GlobalObject* object =
         new (NotNull, allocateCell<GlobalObject>(globalData.heap))
             GlobalObject(globalData, structure);
@@ -188,7 +188,7 @@ class GlobalObject : public JSGlobalObject {
 
  protected:
   void finishCreation(JSGlobalData& globalData,
-                      const Vector<UString>& arguments) {
+                      const Vector<String>& arguments) {
     Base::finishCreation(globalData);
 
     addFunction(globalData, "debug", functionDebug, 1);
@@ -274,7 +274,7 @@ const GlobalObjectMethodTable GlobalObject::s_globalObjectMethodTable = {
 GlobalObject::GlobalObject(JSGlobalData& globalData, Structure* structure)
     : JSGlobalObject(globalData, structure, &s_globalObjectMethodTable) {}
 
-static inline SourceCode jscSource(const char* utf8, const UString& filename) {
+static inline SourceCode jscSource(const char* utf8, const String& filename) {
   // Find the the first non-ascii character, or nul.
   const char* pos = utf8;
   while (*pos > 0)
@@ -283,7 +283,7 @@ static inline SourceCode jscSource(const char* utf8, const UString& filename) {
 
   // Fast case - string is all ascii.
   if (!*pos)
-    return makeSource(UString(utf8, asciiLength), filename);
+    return makeSource(String(utf8, asciiLength), filename);
 
   // Slow case - contains non-ascii characters, use fromUTF8WithLatin1Fallback.
   ASSERT(*pos < 0);
@@ -364,7 +364,7 @@ EncodedJSValue JSC_HOST_CALL functionVersion(ExecState*) {
 }
 
 EncodedJSValue JSC_HOST_CALL functionRun(ExecState* exec) {
-  UString fileName = exec->argument(0).toString(exec)->value(exec);
+  String fileName = exec->argument(0).toString(exec)->value(exec);
   Vector<char> script;
   if (!fillBufferWithContentsOfFile(fileName, script))
     return JSValue::encode(
@@ -373,7 +373,7 @@ EncodedJSValue JSC_HOST_CALL functionRun(ExecState* exec) {
   GlobalObject* globalObject = GlobalObject::create(
       exec->globalData(),
       GlobalObject::createStructure(exec->globalData(), jsNull()),
-      Vector<UString>());
+      Vector<String>());
 
   JSValue exception;
   StopWatch stopWatch;
@@ -391,7 +391,7 @@ EncodedJSValue JSC_HOST_CALL functionRun(ExecState* exec) {
 }
 
 EncodedJSValue JSC_HOST_CALL functionLoad(ExecState* exec) {
-  UString fileName = exec->argument(0).toString(exec)->value(exec);
+  String fileName = exec->argument(0).toString(exec)->value(exec);
   Vector<char> script;
   if (!fillBufferWithContentsOfFile(fileName, script))
     return JSValue::encode(
@@ -409,7 +409,7 @@ EncodedJSValue JSC_HOST_CALL functionLoad(ExecState* exec) {
 }
 
 EncodedJSValue JSC_HOST_CALL functionCheckSyntax(ExecState* exec) {
-  UString fileName = exec->argument(0).toString(exec)->value(exec);
+  String fileName = exec->argument(0).toString(exec)->value(exec);
   Vector<char> script;
   if (!fillBufferWithContentsOfFile(fileName, script))
     return JSValue::encode(
@@ -551,7 +551,7 @@ static bool runWithScripts(GlobalObject* globalObject,
                            const Vector<Script>& scripts,
                            bool dump) {
   const char* script;
-  UString fileName;
+  String fileName;
   Vector<char> scriptBuffer;
 
   if (dump)
@@ -626,7 +626,7 @@ static bool runWithScripts(GlobalObject* globalObject,
 #define RUNNING_FROM_XCODE 0
 
 static void runInteractive(GlobalObject* globalObject) {
-  UString interpreterName("Interpreter");
+  String interpreterName("Interpreter");
 
   while (true) {
 #if HAVE(READLINE) && !RUNNING_FROM_XCODE
@@ -811,7 +811,7 @@ int jscmain(int argc, char** argv) {
   return result;
 }
 
-static bool fillBufferWithContentsOfFile(const UString& fileName,
+static bool fillBufferWithContentsOfFile(const String& fileName,
                                          Vector<char>& buffer) {
   FILE* f = fopen(fileName.utf8().data(), "r");
   if (!f) {

@@ -112,7 +112,7 @@ String eventListenerHandlerBody(Document* document,
     return "";
   ScriptState* scriptState =
       scriptStateFromNode(jsListener->isolatedWorld(), document);
-  return ustringToString(jsFunction->toString(scriptState)->value(scriptState));
+  return jsFunction->toString(scriptState)->value(scriptState);
 }
 
 bool eventListenerHandlerLocation(Document* document,
@@ -134,7 +134,7 @@ bool eventListenerHandlerLocation(Document* document,
   if (!funcExecutable)
     return false;
   lineNumber = funcExecutable->lineNo();
-  sourceName = ustringToString(funcExecutable->sourceURL());
+  sourceName = funcExecutable->sourceURL();
   return true;
 }
 

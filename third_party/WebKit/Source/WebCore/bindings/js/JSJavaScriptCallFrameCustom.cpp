@@ -60,9 +60,9 @@ JSValue JSJavaScriptCallFrame::thisObject(ExecState*) const {
 JSValue JSJavaScriptCallFrame::type(ExecState* exec) const {
   switch (impl()->type()) {
     case DebuggerCallFrame::FunctionType:
-      return jsString(exec, UString("function"));
+      return jsString(exec, ASCIILiteral("function"));
     case DebuggerCallFrame::ProgramType:
-      return jsString(exec, UString("program"));
+      return jsString(exec, ASCIILiteral("program"));
   }
 
   ASSERT_NOT_REACHED();

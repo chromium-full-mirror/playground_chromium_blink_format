@@ -67,7 +67,7 @@ JSObject* constructFunction(ExecState*,
                             JSGlobalObject*,
                             const ArgList&,
                             const Identifier& functionName,
-                            const UString& sourceURL,
+                            const String& sourceURL,
                             const WTF::TextPosition&);
 JSObject* constructFunction(ExecState*, JSGlobalObject*, const ArgList&);
 
@@ -76,7 +76,7 @@ JS_EXPORT_PRIVATE JSObject* constructFunctionSkippingEvalEnabledCheck(
     JSGlobalObject*,
     const ArgList&,
     const Identifier&,
-    const UString&,
+    const String&,
     const WTF::TextPosition&);
 
 }  // namespace JSC

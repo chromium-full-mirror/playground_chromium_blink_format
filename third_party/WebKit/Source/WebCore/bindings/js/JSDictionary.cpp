@@ -106,7 +106,7 @@ void JSDictionary::convertValue(JSC::ExecState* exec,
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 String& result) {
-  result = ustringToString(value.toString(exec)->value(exec));
+  result = value.toString(exec)->value(exec);
 }
 
 void JSDictionary::convertValue(ExecState* exec,
@@ -124,7 +124,7 @@ void JSDictionary::convertValue(ExecState* exec,
     JSValue itemValue = object->get(exec, i);
     if (exec->hadException())
       return;
-    result.append(ustringToString(itemValue.toString(exec)->value(exec)));
+    result.append(itemValue.toString(exec)->value(exec));
   }
 }
 
@@ -197,7 +197,7 @@ void JSDictionary::convertValue(ExecState* exec,
     JSValue itemValue = object->get(exec, i);
     if (exec->hadException())
       return;
-    result.add(ustringToAtomicString(itemValue.toString(exec)->value(exec)));
+    result.add(itemValue.toString(exec)->value(exec));
   }
 }
 #endif
@@ -219,7 +219,7 @@ bool JSDictionary::getWithUndefinedOrNullCheck(const String& propertyName,
       value.isUndefinedOrNull())
     return false;
 
-  result = ustringToString(value.toString(m_exec)->value(m_exec));
+  result = value.toWTFString(m_exec);
   return true;
 }
 

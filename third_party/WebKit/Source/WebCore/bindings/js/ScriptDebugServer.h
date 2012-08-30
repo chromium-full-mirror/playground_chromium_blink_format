@@ -38,12 +38,12 @@
 #include "Timer.h"
 
 #include <debugger/Debugger.h>
-#include <runtime/UString.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 #include <wtf/text/TextPosition.h>
+#include <wtf/text/WTFString.h>
 
 namespace JSC {
 class DebuggerCallFrame;
@@ -166,7 +166,7 @@ class ScriptDebugServer : protected JSC::Debugger {
   virtual void sourceParsed(JSC::ExecState*,
                             JSC::SourceProvider*,
                             int errorLine,
-                            const JSC::UString& errorMsg);
+                            const String& errorMsg);
   virtual void callEvent(const JSC::DebuggerCallFrame&,
                          intptr_t sourceID,
                          int lineNumber,

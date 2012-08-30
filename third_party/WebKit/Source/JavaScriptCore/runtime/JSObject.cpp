@@ -171,7 +171,7 @@ void JSFinalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 #endif
 }
 
-UString JSObject::className(const JSObject* object) {
+String JSObject::className(const JSObject* object) {
   const ClassInfo* info = object->classInfo();
   ASSERT(info);
   return info->className;
@@ -963,7 +963,7 @@ bool JSObject::defineOwnProperty(JSObject* object,
   return true;
 }
 
-JSObject* throwTypeError(ExecState* exec, const UString& message) {
+JSObject* throwTypeError(ExecState* exec, const String& message) {
   return throwError(exec, createTypeError(exec, message));
 }
 

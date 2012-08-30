@@ -31,9 +31,9 @@
 #include "JSString.h"
 #include "Lexer.h"
 #include "StrongInlines.h"
-#include "UStringBuilder.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/dtoa.h>
+#include <wtf/text/StringBuilder.h>
 
 namespace JSC {
 
@@ -374,7 +374,7 @@ ALWAYS_INLINE TokenType
 LiteralParser<CharType>::Lexer::lexString(LiteralParserToken<CharType>& token) {
   ++m_ptr;
   const CharType* runStart = m_ptr;
-  UStringBuilder builder;
+  StringBuilder builder;
   do {
     runStart = m_ptr;
     while (m_ptr < m_end &&
@@ -433,7 +433,7 @@ LiteralParser<CharType>::Lexer::lexString(LiteralParserToken<CharType>& token) {
             if (!isASCIIHexDigit(m_ptr[i])) {
               m_lexErrorMessage =
                   String::format("\"\\%s\" is not a valid unicode escape",
-                                 UString(m_ptr, 5).ascii().data())
+                                 String(m_ptr, 5).ascii().data())
                       .impl();
               return TokError;
             }
@@ -463,11 +463,11 @@ LiteralParser<CharType>::Lexer::lexString(LiteralParserToken<CharType>& token) {
   }
 
   if (builder.isEmpty()) {
-    token.stringBuffer = UString();
+    token.stringBuffer = String();
     setParserTokenString<CharType>(token, runStart);
     token.stringLength = m_ptr - runStart;
   } else {
-    token.stringBuffer = builder.toUString();
+    token.stringBuffer = builder.toString();
     if (token.stringBuffer.is8Bit()) {
       token.stringIs8Bit = 1;
       token.stringToken8 = token.stringBuffer.characters8();
@@ -755,16 +755,16 @@ JSValue LiteralParser<CharType>::parse(ParserState initialState) {
             if (token.stringIs8Bit)
               m_parseErrorMessage =
                   String::format("Unexpected identifier \"%s\"",
-                                 UString(m_lexer.currentToken().stringToken8,
-                                         m_lexer.currentToken().stringLength)
+                                 String(m_lexer.currentToken().stringToken8,
+                                        m_lexer.currentToken().stringLength)
                                      .ascii()
                                      .data())
                       .impl();
             else
               m_parseErrorMessage =
                   String::format("Unexpected identifier \"%s\"",
-                                 UString(m_lexer.currentToken().stringToken16,
-                                         m_lexer.currentToken().stringLength)
+                                 String(m_lexer.currentToken().stringToken16,
+                                        m_lexer.currentToken().stringLength)
                                      .ascii()
                                      .data())
                       .impl();

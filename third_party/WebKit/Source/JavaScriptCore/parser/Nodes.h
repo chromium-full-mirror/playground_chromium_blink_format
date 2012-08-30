@@ -286,7 +286,7 @@ class ThrowableExpressionData {
 
  protected:
   RegisterID* emitThrowReferenceError(BytecodeGenerator&,
-                                      const UString& message);
+                                      const String& message);
 
  private:
   uint32_t m_divot;
@@ -1702,7 +1702,7 @@ class ScopeNode : public StatementNode, public ParserArenaRefCounted {
   }
 
   const SourceCode& source() const { return m_source; }
-  const UString& sourceURL() const { return m_source.provider()->url(); }
+  const String& sourceURL() const { return m_source.provider()->url(); }
   intptr_t sourceID() const { return m_source.providerID(); }
 
   void setFeatures(CodeFeatures features) { m_features = features; }

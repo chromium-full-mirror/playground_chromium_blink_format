@@ -123,7 +123,7 @@ inline const Identifier& IdentifierArena::makeNumericIdentifier(
     JSGlobalData* globalData,
     double number) {
   m_identifiers.append(
-      Identifier(globalData, UString::numberToStringECMAScript(number)));
+      Identifier(globalData, String::numberToStringECMAScript(number)));
   return m_identifiers.last();
 }
 

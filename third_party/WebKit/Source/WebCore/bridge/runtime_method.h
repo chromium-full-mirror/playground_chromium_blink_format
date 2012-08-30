@@ -42,7 +42,7 @@ class RuntimeMethod : public InternalFunction {
   static RuntimeMethod* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure,
-                               const UString& name,
+                               const String& name,
                                Bindings::MethodList& methodList) {
     RuntimeMethod* method =
         new (NotNull, allocateCell<RuntimeMethod>(*exec->heap()))
@@ -69,7 +69,7 @@ class RuntimeMethod : public InternalFunction {
 
  protected:
   RuntimeMethod(JSGlobalObject*, Structure*, Bindings::MethodList&);
-  void finishCreation(JSGlobalData&, const UString&);
+  void finishCreation(JSGlobalData&, const String&);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
   static CallType getCallData(JSCell*, CallData&);

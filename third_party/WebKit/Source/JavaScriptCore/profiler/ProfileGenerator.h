@@ -37,17 +37,16 @@ class ExecState;
 class JSGlobalObject;
 class Profile;
 class ProfileNode;
-class UString;
 struct CallIdentifier;
 
 class ProfileGenerator : public RefCounted<ProfileGenerator> {
  public:
   static PassRefPtr<ProfileGenerator> create(ExecState*,
-                                             const UString& title,
+                                             const WTF::String& title,
                                              unsigned uid);
 
   // Members
-  const UString& title() const;
+  const WTF::String& title() const;
   PassRefPtr<Profile> profile() const { return m_profile; }
   JSGlobalObject* origin() const { return m_origin; }
   unsigned profileGroup() const { return m_profileGroup; }
@@ -66,7 +65,7 @@ class ProfileGenerator : public RefCounted<ProfileGenerator> {
       const CallIdentifier& callIdentifier);
 
  private:
-  ProfileGenerator(ExecState*, const UString& title, unsigned uid);
+  ProfileGenerator(ExecState*, const WTF::String& title, unsigned uid);
   void addParentForConsoleStart(ExecState*);
 
   void removeProfileStart();

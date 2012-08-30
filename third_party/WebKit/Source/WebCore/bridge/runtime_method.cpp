@@ -58,7 +58,7 @@ void RuntimeMethod::destroy(JSCell* cell) {
 }
 
 void RuntimeMethod::finishCreation(JSGlobalData& globalData,
-                                   const UString& ident) {
+                                   const String& ident) {
   Base::finishCreation(globalData, ident);
   ASSERT(inherits(&s_info));
 }

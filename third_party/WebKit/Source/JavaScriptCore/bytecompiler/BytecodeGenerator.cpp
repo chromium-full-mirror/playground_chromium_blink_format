@@ -39,7 +39,7 @@
 #include "LowLevelInterpreter.h"
 #include "ScopeChain.h"
 #include "StrongInlines.h"
-#include "UString.h"
+#include <wtf/text/WTFString.h>
 
 using namespace std;
 
@@ -1219,7 +1219,7 @@ RegisterID* BytecodeGenerator::emitEqualityOp(OpcodeID opcodeID,
     if (src1->index() == dstIndex && src1->isTemporary() &&
         m_codeBlock->isConstantRegisterIndex(src2->index()) &&
         m_codeBlock->constantRegister(src2->index()).get().isString()) {
-      const UString& value =
+      const String& value =
           asString(m_codeBlock->constantRegister(src2->index()).get())
               ->tryGetValue();
       if (value == "undefined") {
@@ -2608,7 +2608,7 @@ RegisterID* BytecodeGenerator::popTryAndEmitCatch(TryData* tryData,
   return targetRegister;
 }
 
-void BytecodeGenerator::emitThrowReferenceError(const UString& message) {
+void BytecodeGenerator::emitThrowReferenceError(const String& message) {
   emitOpcode(op_throw_reference_error);
   instructions().append(
       addConstantValue(jsString(globalData(), message))->index());

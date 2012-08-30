@@ -42,7 +42,7 @@ namespace JSC {
 const ClassInfo RegExp::s_info = {"RegExp", 0, 0, 0,
                                   CREATE_METHOD_TABLE(RegExp)};
 
-RegExpFlags regExpFlags(const UString& string) {
+RegExpFlags regExpFlags(const String& string) {
   RegExpFlags flags = NoFlags;
 
   for (unsigned i = 0; i < string.length(); ++i) {
@@ -84,7 +84,7 @@ class RegExpFunctionalTestCollector {
 
   ~RegExpFunctionalTestCollector();
 
-  void outputOneTest(RegExp*, UString, int, int*, int);
+  void outputOneTest(RegExp*, String, int, int*, int);
   void clearRegExp(RegExp* regExp) {
     if (regExp == m_lastRegExp)
       m_lastRegExp = 0;
@@ -93,7 +93,7 @@ class RegExpFunctionalTestCollector {
  private:
   RegExpFunctionalTestCollector();
 
-  void outputEscapedUString(const UString&, bool escapeSlash = false);
+  void outputEscapedString(const String&, bool escapeSlash = false);
 
   static RegExpFunctionalTestCollector* s_instance;
   FILE* m_file;
@@ -112,14 +112,14 @@ RegExpFunctionalTestCollector* RegExpFunctionalTestCollector::get() {
 }
 
 void RegExpFunctionalTestCollector::outputOneTest(RegExp* regExp,
-                                                  UString s,
+                                                  String s,
                                                   int startOffset,
                                                   int* ovector,
                                                   int result) {
   if ((!m_lastRegExp) || (m_lastRegExp != regExp)) {
     m_lastRegExp = regExp;
     fputc('/', m_file);
-    outputEscapedUString(regExp->pattern(), true);
+    outputEscapedString(regExp->pattern(), true);
     fputc('/', m_file);
     if (regExp->global())
       fputc('g', m_file);
@@ -131,7 +131,7 @@ void RegExpFunctionalTestCollector::outputOneTest(RegExp* regExp,
   }
 
   fprintf(m_file, " \"");
-  outputEscapedUString(s);
+  outputEscapedString(s);
   fprintf(m_file, "\", %d, %d, (", startOffset, result);
   for (unsigned i = 0; i <= regExp->numSubpatterns(); i++) {
     int subpatternBegin = ovector[i * 2];
@@ -160,8 +160,8 @@ RegExpFunctionalTestCollector::~RegExpFunctionalTestCollector() {
   s_instance = 0;
 }
 
-void RegExpFunctionalTestCollector::outputEscapedUString(const UString& s,
-                                                         bool escapeSlash) {
+void RegExpFunctionalTestCollector::outputEscapedString(const String& s,
+                                                        bool escapeSlash) {
   int len = s.length();
 
   for (int i = 0; i < len; ++i) {
@@ -219,7 +219,7 @@ void RegExpFunctionalTestCollector::outputEscapedUString(const UString& s,
 #endif
 
 RegExp::RegExp(JSGlobalData& globalData,
-               const UString& patternString,
+               const String& patternString,
                RegExpFlags flags)
     : JSCell(globalData, globalData.regExpStructure.get()),
       m_state(NotCompiled),
@@ -254,7 +254,7 @@ void RegExp::destroy(JSCell* cell) {
 }
 
 RegExp* RegExp::createWithoutCaching(JSGlobalData& globalData,
-                                     const UString& patternString,
+                                     const String& patternString,
                                      RegExpFlags flags) {
   RegExp* regExp = new (NotNull, allocateCell<RegExp>(globalData.heap))
       RegExp(globalData, patternString, flags);
@@ -263,7 +263,7 @@ RegExp* RegExp::createWithoutCaching(JSGlobalData& globalData,
 }
 
 RegExp* RegExp::create(JSGlobalData& globalData,
-                       const UString& patternString,
+                       const String& patternString,
                        RegExpFlags flags) {
   return globalData.regExpCache()->lookupOrCreate(patternString, flags);
 }
@@ -325,7 +325,7 @@ void RegExp::compileIfNecessary(JSGlobalData& globalData,
 }
 
 int RegExp::match(JSGlobalData& globalData,
-                  const UString& s,
+                  const String& s,
                   unsigned startOffset,
                   Vector<int, 32>& ovector) {
 #if ENABLE(REGEXP_TRACING)
@@ -464,7 +464,7 @@ void RegExp::compileIfNecessaryMatchOnly(JSGlobalData& globalData,
 }
 
 MatchResult RegExp::match(JSGlobalData& globalData,
-                          const UString& s,
+                          const String& s,
                           unsigned startOffset) {
 #if ENABLE(REGEXP_TRACING)
   m_rtMatchCallCount++;
@@ -522,7 +522,7 @@ void RegExp::invalidateCode() {
 }
 
 #if ENABLE(YARR_JIT_DEBUG)
-void RegExp::matchCompareWithInterpreter(const UString& s,
+void RegExp::matchCompareWithInterpreter(const String& s,
                                          int startOffset,
                                          int* offsetVector,
                                          int jitResult) {

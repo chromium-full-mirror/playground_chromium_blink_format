@@ -100,7 +100,7 @@ struct MethodTable {
                                               EnumerationMode);
   GetPropertyNamesFunctionPtr getPropertyNames;
 
-  typedef UString (*ClassNameFunctionPtr)(const JSObject*);
+  typedef String (*ClassNameFunctionPtr)(const JSObject*);
   ClassNameFunctionPtr className;
 
   typedef bool (*HasInstanceFunctionPtr)(JSObject*,

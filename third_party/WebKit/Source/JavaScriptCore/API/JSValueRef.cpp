@@ -36,11 +36,11 @@
 #include <runtime/LiteralParser.h>
 #include <runtime/Operations.h>
 #include <runtime/Protect.h>
-#include <runtime/UString.h>
 #include <runtime/JSValue.h>
 
 #include <wtf/Assertions.h>
 #include <wtf/text/StringHash.h>
+#include <wtf/text/WTFString.h>
 
 #include <algorithm>  // for std::min
 
@@ -230,7 +230,7 @@ JSValueRef JSValueMakeString(JSContextRef ctx, JSStringRef string) {
 JSValueRef JSValueMakeFromJSONString(JSContextRef ctx, JSStringRef string) {
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
-  UString str = string->ustring();
+  String str = string->ustring();
   if (str.is8Bit()) {
     LiteralParser<LChar> parser(exec, str.characters8(), str.length(),
                                 StrictJSON);
@@ -248,7 +248,7 @@ JSStringRef JSValueCreateJSONString(JSContextRef ctx,
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
   JSValue value = toJS(exec, apiValue);
-  UString result = JSONStringify(exec, value, indent);
+  String result = JSONStringify(exec, value, indent);
   if (exception)
     *exception = 0;
   if (exec->hadException()) {

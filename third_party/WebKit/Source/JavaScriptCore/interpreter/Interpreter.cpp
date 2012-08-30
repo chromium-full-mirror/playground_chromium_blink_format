@@ -62,7 +62,6 @@
 #include "SamplingTool.h"
 #include "StrictEvalActivation.h"
 #include "StrongInlines.h"
-#include "UStringConcatenate.h"
 #include <limits.h>
 #include <stdio.h>
 #include <wtf/Threading.h>
@@ -167,7 +166,7 @@ JSValue eval(CallFrame* callFrame) {
     return program;
 
   TopCallFrameSetter topCallFrame(callFrame->globalData(), callFrame);
-  UString programSource = asString(program)->value(callFrame);
+  String programSource = asString(program)->value(callFrame);
   if (callFrame->hadException())
     return JSValue();
 
@@ -413,7 +412,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
   while (it < end) {
     JSValue v = it->jsValue();
     int registerNumber = it - callFrame->registers();
-    UString name = codeBlock->nameForRegister(registerNumber);
+    String name = codeBlock->nameForRegister(registerNumber);
 #if USE(JSVALUE32_64)
     dataLog("[r% 3d %14s]      | %10p | %-16s 0x%llx \n", registerNumber,
             name.ascii().data(), it, v.description(), JSValue::encode(v));
@@ -464,7 +463,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     do {
       JSValue v = it->jsValue();
       int registerNumber = it - callFrame->registers();
-      UString name = codeBlock->nameForRegister(registerNumber);
+      String name = codeBlock->nameForRegister(registerNumber);
 #if USE(JSVALUE32_64)
       dataLog("[r% 3d %14s]      | %10p | %-16s 0x%llx \n", registerNumber,
               name.ascii().data(), it, v.description(), JSValue::encode(v));
@@ -622,10 +621,10 @@ static void appendSourceToError(CallFrame* callFrame,
   if (!jsMessage || !jsMessage.isString())
     return;
 
-  UString message = asString(jsMessage)->value(callFrame);
+  String message = asString(jsMessage)->value(callFrame);
 
   if (expressionStart < expressionStop)
-    message = makeUString(
+    message = makeString(
         message, " (evaluating '",
         codeBlock->source()->getRange(expressionStart, expressionStop), "')");
   else {
@@ -647,8 +646,8 @@ static void appendSourceToError(CallFrame* callFrame,
       stop++;
     while (stop > expressionStart && isStrWhiteSpace((*data)[stop - 1]))
       stop--;
-    message = makeUString(message, " (near '...",
-                          codeBlock->source()->getRange(start, stop), "...')");
+    message = makeString(message, " (near '...",
+                         codeBlock->source()->getRange(start, stop), "...')");
   }
 
   exception->putDirect(*globalData, globalData->propertyNames->message,
@@ -782,7 +781,7 @@ static CallFrame* getCallerInfo(JSGlobalData* globalData,
   return callerFrame;
 }
 
-static ALWAYS_INLINE const UString
+static ALWAYS_INLINE const String
 getSourceURLFromCallFrame(CallFrame* callFrame) {
   ASSERT(!callFrame->hasHostCallFrameFlag());
 #if ENABLE(CLASSIC_INTERPRETER)
@@ -822,7 +821,7 @@ void Interpreter::getStackTrace(JSGlobalData* globalData,
   callFrame = callFrame->trueCallFrameFromVMCode();
 
   while (callFrame && callFrame != CallFrame::noCaller()) {
-    UString sourceURL;
+    String sourceURL;
     if (callFrame->codeBlock()) {
       sourceURL = getSourceURLFromCallFrame(callFrame);
       StackFrame s = {
@@ -835,7 +834,7 @@ void Interpreter::getStackTrace(JSGlobalData* globalData,
     } else {
       StackFrame s = {Strong<JSObject>(*globalData, callFrame->callee()),
                       StackFrameNativeCode, Strong<ExecutableBase>(), -1,
-                      UString()};
+                      String()};
       results.append(s);
     }
     unsigned unusedBytecodeOffset = 0;
@@ -874,7 +873,7 @@ void Interpreter::addStackTraceIfNecessary(CallFrame* callFrame,
   }
 
   error->putDirect(*globalData, globalData->propertyNames->stack,
-                   jsString(globalData, UString(builder.toString().impl())),
+                   jsString(globalData, builder.toString()),
                    ReadOnly | DontDelete);
 }
 
@@ -996,7 +995,7 @@ JSValue Interpreter::execute(ProgramExecutable* program,
                                              scopeChain->globalObject.get());
   Vector<JSONPData> JSONPData;
   bool parseResult;
-  const UString programSource = program->source().toString();
+  const String programSource = program->source().toString();
   if (programSource.isNull())
     return jsUndefined();
   if (programSource.is8Bit()) {
@@ -5479,10 +5478,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
          original constructor, using constant message as the
          message string. The result is thrown.
       */
-      UString message = callFrame->r(vPC[1].u.operand)
-                            .jsValue()
-                            .toString(callFrame)
-                            ->value(callFrame);
+      String message = callFrame->r(vPC[1].u.operand)
+                           .jsValue()
+                           .toString(callFrame)
+                           ->value(callFrame);
       exceptionValue = JSValue(createReferenceError(callFrame, message));
       goto vm_throw;
     }
@@ -5680,11 +5679,11 @@ JSValue Interpreter::retrieveCallerFromVMCode(CallFrame* callFrame,
 void Interpreter::retrieveLastCaller(CallFrame* callFrame,
                                      int& lineNumber,
                                      intptr_t& sourceID,
-                                     UString& sourceURL,
+                                     String& sourceURL,
                                      JSValue& function) const {
   function = JSValue();
   lineNumber = -1;
-  sourceURL = UString();
+  sourceURL = String();
 
   CallFrame* callerFrame = callFrame->callerFrame();
   if (callerFrame->hasHostCallFrameFlag())

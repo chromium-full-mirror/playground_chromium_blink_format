@@ -336,7 +336,7 @@ class ScriptExecutable : public ExecutableBase {
 
   const SourceCode& source() { return m_source; }
   intptr_t sourceID() const { return m_source.providerID(); }
-  const UString& sourceURL() const { return m_source.provider()->url(); }
+  const String& sourceURL() const { return m_source.provider()->url(); }
   int lineNo() const { return m_firstLine; }
   int lastLine() const { return m_lastLine; }
 
@@ -716,7 +716,7 @@ class FunctionExecutable : public ScriptExecutable {
     return m_parameters->size();
   }  // Excluding 'this'!
   unsigned capturedVariableCount() const { return m_numCapturedVariables; }
-  UString paramString() const;
+  String paramString() const;
   SharedSymbolTable* symbolTable() const { return m_symbolTable.get(); }
 
   void clearCodeIfNotCompiling();

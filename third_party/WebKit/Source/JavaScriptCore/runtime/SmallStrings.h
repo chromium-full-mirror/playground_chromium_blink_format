@@ -26,13 +26,17 @@
 #ifndef SmallStrings_h
 #define SmallStrings_h
 
-#include "UString.h"
 #include <wtf/FixedArray.h>
+#include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
 
 #define JSC_COMMON_STRINGS_EACH_NAME(macro)                             \
   macro(boolean) macro(false) macro(function) macro(number) macro(null) \
       macro(object) macro(undefined) macro(string) macro(true)
+
+namespace WTF {
+class StringImpl;
+}
 
 namespace JSC {
 
@@ -64,7 +68,7 @@ class SmallStrings {
     return m_singleCharacterStrings[character];
   }
 
-  JS_EXPORT_PRIVATE StringImpl* singleCharacterStringRep(
+  JS_EXPORT_PRIVATE WTF::StringImpl* singleCharacterStringRep(
       unsigned char character);
 
   void finalizeSmallStrings();

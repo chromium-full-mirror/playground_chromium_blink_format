@@ -394,7 +394,7 @@ static char* toStringWithRadix(RadixBuffer& buffer,
   return startOfResultString;
 }
 
-static UString toUStringWithRadix(int32_t number, unsigned radix) {
+static String toStringWithRadix(int32_t number, unsigned radix) {
   LChar buf[1 +
             32];  // Worst case is radix == 2, which gives us 32 digits + sign.
   LChar* end = buf + WTF_ARRAY_LENGTH(buf);
@@ -416,7 +416,7 @@ static UString toUStringWithRadix(int32_t number, unsigned radix) {
   if (negative)
     *--p = '-';
 
-  return UString(p, static_cast<unsigned>(end - p));
+  return String(p, static_cast<unsigned>(end - p));
 }
 
 // toExponential converts a number to a string, always formatting as an
@@ -442,8 +442,7 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToExponential(ExecState* exec) {
 
   // Handle NaN and Infinity.
   if (!isfinite(x))
-    return JSValue::encode(
-        jsString(exec, UString::numberToStringECMAScript(x)));
+    return JSValue::encode(jsString(exec, String::numberToStringECMAScript(x)));
 
   // Round if the argument is not undefined, always format as exponential.
   char buffer[WTF::NumberToStringBufferLength];
@@ -454,7 +453,7 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToExponential(ExecState* exec) {
   builder.Reset();
   isUndefined ? converter.ToExponential(x, -1, &builder)
               : converter.ToExponential(x, decimalPlacesInExponent, &builder);
-  return JSValue::encode(jsString(exec, UString(builder.Finalize())));
+  return JSValue::encode(jsString(exec, String(builder.Finalize())));
 }
 
 // toFixed converts a number to a string, always formatting as an a decimal
@@ -480,8 +479,7 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToFixed(ExecState* exec) {
   // This also covers Ininity, and structure the check so that NaN
   // values are also handled by numberToString
   if (!(fabs(x) < 1e+21))
-    return JSValue::encode(
-        jsString(exec, UString::numberToStringECMAScript(x)));
+    return JSValue::encode(jsString(exec, String::numberToStringECMAScript(x)));
 
   // The check above will return false for NaN or Infinity, these will be
   // handled by numberToString.
@@ -489,7 +487,7 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToFixed(ExecState* exec) {
 
   NumberToStringBuffer buffer;
   return JSValue::encode(jsString(
-      exec, UString(numberToFixedWidthString(x, decimalPlaces, buffer))));
+      exec, String(numberToFixedWidthString(x, decimalPlaces, buffer))));
 }
 
 // toPrecision converts a number to a string, takeing an argument specifying a
@@ -514,16 +512,14 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToPrecision(ExecState* exec) {
 
   // To precision called with no argument is treated as ToString.
   if (isUndefined)
-    return JSValue::encode(
-        jsString(exec, UString::numberToStringECMAScript(x)));
+    return JSValue::encode(jsString(exec, String::numberToStringECMAScript(x)));
 
   // Handle NaN and Infinity.
   if (!isfinite(x))
-    return JSValue::encode(
-        jsString(exec, UString::numberToStringECMAScript(x)));
+    return JSValue::encode(jsString(exec, String::numberToStringECMAScript(x)));
 
   NumberToStringBuffer buffer;
-  return JSValue::encode(jsString(exec, UString(numberToFixedPrecisionString(
+  return JSValue::encode(jsString(exec, String(numberToFixedPrecisionString(
                                             x, significantFigures, buffer))));
 }
 
@@ -559,7 +555,7 @@ static inline EncodedJSValue integerValueToString(ExecState* exec,
         jsString(globalData, globalData->numericStrings.add(value)));
   }
 
-  return JSValue::encode(jsString(exec, toUStringWithRadix(value, radix)));
+  return JSValue::encode(jsString(exec, toStringWithRadix(value, radix)));
 }
 
 EncodedJSValue JSC_HOST_CALL numberProtoFuncToString(ExecState* exec) {
@@ -585,7 +581,7 @@ EncodedJSValue JSC_HOST_CALL numberProtoFuncToString(ExecState* exec) {
 
   if (!isfinite(doubleValue))
     return JSValue::encode(
-        jsString(exec, UString::numberToStringECMAScript(doubleValue)));
+        jsString(exec, String::numberToStringECMAScript(doubleValue)));
 
   RadixBuffer s;
   return JSValue::encode(

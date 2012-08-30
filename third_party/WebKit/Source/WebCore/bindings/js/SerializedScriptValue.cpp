@@ -393,7 +393,7 @@ class CloneSerializer : CloneBase {
       : CloneBase(exec),
         m_buffer(out),
         m_blobURLs(blobURLs),
-        m_emptyIdentifier(exec, UString("", 0)) {
+        m_emptyIdentifier(exec, emptyString()) {
     write(CurrentVersion);
     fillTransferMap(messagePorts, m_transferredMessagePorts);
     fillTransferMap(arrayBuffers, m_transferredArrayBuffers);
@@ -522,7 +522,7 @@ class CloneSerializer : CloneBase {
     }
   }
 
-  void dumpString(UString str) {
+  void dumpString(String str) {
     if (str.isEmpty())
       write(EmptyStringTag);
     else {
@@ -531,7 +531,7 @@ class CloneSerializer : CloneBase {
     }
   }
 
-  void dumpStringObject(UString str) {
+  void dumpStringObject(String str) {
     if (str.isEmpty())
       write(EmptyStringObjectTag);
     else {
@@ -586,7 +586,7 @@ class CloneSerializer : CloneBase {
     }
 
     if (value.isString()) {
-      UString str = asString(value)->value(m_exec);
+      String str = asString(value)->value(m_exec);
       dumpString(str);
       return true;
     }
@@ -619,7 +619,7 @@ class CloneSerializer : CloneBase {
       if (obj->inherits(&StringObject::s_info)) {
         if (!startObjectInternal(obj))  // handle duplicates
           return true;
-        UString str =
+        String str =
             asString(asStringObject(value)->internalValue())->value(m_exec);
         dumpStringObject(str);
         return true;
@@ -676,7 +676,7 @@ class CloneSerializer : CloneBase {
           flags[flagCount++] = 'm';
         write(RegExpTag);
         write(regExp->regExp()->pattern());
-        write(UString(flags, flagCount));
+        write(String(flags, flagCount));
         return true;
       }
       if (obj->inherits(&JSMessagePort::s_info)) {
@@ -770,7 +770,7 @@ class CloneSerializer : CloneBase {
   }
 
   void write(const Identifier& ident) {
-    UString str = ident.ustring();
+    const String& str = ident.ustring();
     StringConstantPool::AddResult addResult =
         m_constantPool.add(str.impl(), m_constantPool.size());
     if (!addResult.isNewEntry) {
@@ -800,18 +800,11 @@ class CloneSerializer : CloneBase {
       fail();
   }
 
-  void write(const UString& str) {
+  void write(const String& str) {
     if (str.isNull())
       write(m_emptyIdentifier);
     else
       write(Identifier(m_exec, str));
-  }
-
-  void write(const String& str) {
-    if (str.isEmpty())
-      write(m_emptyIdentifier);
-    else
-      write(Identifier(m_exec, str.impl()));
   }
 
   void write(const File* file) {
@@ -1017,7 +1010,7 @@ class CloneDeserializer : CloneBase {
     const uint8_t* start = value.begin();
     const uint8_t* end = value.end();
     const uint32_t length = value.size() / sizeof(UChar);
-    UString str;
+    String str;
     if (!CloneDeserializer::readString(start, end, str, length))
       return String();
 
@@ -1036,7 +1029,7 @@ class CloneDeserializer : CloneBase {
     uint32_t length;
     if (!readLittleEndian(ptr, end, length) || length >= StringPoolTag)
       return String();
-    UString str;
+    String str;
     if (!readString(ptr, end, str, length))
       return String();
     return String(str.impl());
@@ -1059,17 +1052,18 @@ class CloneDeserializer : CloneBase {
 
  private:
   struct CachedString {
-    CachedString(const UString& string) : m_string(string) {}
+    CachedString(const String& string) : m_string(string) {}
 
     JSValue jsString(ExecState* exec) {
       if (!m_jsString)
         m_jsString = JSC::jsString(exec, m_string);
       return m_jsString;
     }
-    const UString& ustring() { return m_string; }
+    // FIXME: rename to string().
+    const String& ustring() { return m_string; }
 
    private:
-    UString m_string;
+    String m_string;
     JSValue m_jsString;
   };
 
@@ -1205,7 +1199,7 @@ class CloneDeserializer : CloneBase {
 
   static bool readString(const uint8_t*& ptr,
                          const uint8_t* end,
-                         UString& str,
+                         String& str,
                          unsigned length) {
     if (length >= numeric_limits<int32_t>::max() / sizeof(UChar))
       return false;
@@ -1215,7 +1209,7 @@ class CloneDeserializer : CloneBase {
       return false;
 
 #if ASSUME_LITTLE_ENDIAN
-    str = UString(reinterpret_cast<const UChar*>(ptr), length);
+    str = String(reinterpret_cast<const UChar*>(ptr), length);
     ptr += length * sizeof(UChar);
 #else
     Vector<UChar> buffer;
@@ -1225,7 +1219,7 @@ class CloneDeserializer : CloneBase {
       readLittleEndian(ptr, end, ch);
       buffer.append(ch);
     }
-    str = UString::adopt(buffer);
+    str = String::adopt(buffer);
 #endif
     return true;
   }
@@ -1258,7 +1252,7 @@ class CloneDeserializer : CloneBase {
       cachedString = CachedStringRef(&m_constantPool, index);
       return true;
     }
-    UString str;
+    String str;
     if (!readString(m_ptr, m_end, str, length)) {
       fail();
       return false;

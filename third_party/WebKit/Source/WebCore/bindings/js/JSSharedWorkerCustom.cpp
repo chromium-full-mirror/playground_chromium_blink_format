@@ -63,8 +63,8 @@ JSSharedWorkerConstructor::constructJSSharedWorker(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
 
-  UString scriptURL = exec->argument(0).toString(exec)->value(exec);
-  UString name;
+  String scriptURL = exec->argument(0).toString(exec)->value(exec);
+  String name;
   if (exec->argumentCount() > 1)
     name = exec->argument(1).toString(exec)->value(exec);
 
@@ -76,8 +76,7 @@ JSSharedWorkerConstructor::constructJSSharedWorker(ExecState* exec) {
   DOMWindow* window = asJSDOMWindow(exec->lexicalGlobalObject())->impl();
   ExceptionCode ec = 0;
   RefPtr<SharedWorker> worker =
-      SharedWorker::create(window->document(), ustringToString(scriptURL),
-                           ustringToString(name), ec);
+      SharedWorker::create(window->document(), scriptURL, name, ec);
   if (ec) {
     setDOMException(exec, ec);
     return JSValue::encode(JSValue());

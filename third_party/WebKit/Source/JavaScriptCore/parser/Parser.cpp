@@ -83,8 +83,8 @@ template <typename LexerType>
 Parser<LexerType>::~Parser() {}
 
 template <typename LexerType>
-UString Parser<LexerType>::parseInner() {
-  UString parseError = UString();
+String Parser<LexerType>::parseInner() {
+  String parseError = String();
 
   unsigned oldFunctionCacheSize =
       m_functionCache ? m_functionCache->byteSize() : 0;

@@ -106,7 +106,7 @@ bool Arguments::getOwnPropertySlotByIndex(JSCell* cell,
   }
 
   return JSObject::getOwnPropertySlot(
-      thisObject, exec, Identifier(exec, UString::number(i)), slot);
+      thisObject, exec, Identifier(exec, String::number(i)), slot);
 }
 
 void Arguments::createStrictModeCallerIfNecessary(ExecState* exec) {
@@ -215,7 +215,7 @@ void Arguments::getOwnPropertyNames(JSObject* object,
   Arguments* thisObject = jsCast<Arguments*>(object);
   for (unsigned i = 0; i < thisObject->d->numArguments; ++i) {
     if (!thisObject->d->deletedArguments || !thisObject->d->deletedArguments[i])
-      propertyNames.add(Identifier(exec, UString::number(i)));
+      propertyNames.add(Identifier(exec, String::number(i)));
   }
   if (mode == IncludeDontEnumProperties) {
     propertyNames.add(exec->propertyNames().callee);
@@ -238,7 +238,7 @@ void Arguments::putByIndex(JSCell* cell,
   }
 
   PutPropertySlot slot(shouldThrow);
-  JSObject::put(thisObject, exec, Identifier(exec, UString::number(i)), value,
+  JSObject::put(thisObject, exec, Identifier(exec, String::number(i)), value,
                 slot);
 }
 
@@ -302,7 +302,7 @@ bool Arguments::deletePropertyByIndex(JSCell* cell,
   }
 
   return JSObject::deleteProperty(thisObject, exec,
-                                  Identifier(exec, UString::number(i)));
+                                  Identifier(exec, String::number(i)));
 }
 
 bool Arguments::deleteProperty(JSCell* cell,

@@ -49,7 +49,6 @@
 namespace JSC {
 
 class ExecState;
-class UString;
 
 void msToGregorianDateTime(ExecState*,
                            double,
@@ -62,7 +61,7 @@ double gregorianDateTimeToMS(ExecState*,
 double getUTCOffset(ExecState*);
 double parseDateFromNullTerminatedCharacters(ExecState*,
                                              const char* dateString);
-double parseDate(ExecState*, const UString&);
+double parseDate(ExecState*, const WTF::String&);
 
 }  // namespace JSC
 

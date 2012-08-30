@@ -70,13 +70,13 @@ class RegExpConstructor : public InternalFunction {
   MatchResult performMatch(JSGlobalData&,
                            RegExp*,
                            JSString*,
-                           const UString&,
+                           const String&,
                            int startOffset,
                            int** ovector);
   MatchResult performMatch(JSGlobalData&,
                            RegExp*,
                            JSString*,
-                           const UString&,
+                           const String&,
                            int startOffset);
 
   void setMultiline(bool multiline) { m_multiline = multiline; }
@@ -134,7 +134,7 @@ ALWAYS_INLINE MatchResult
 RegExpConstructor::performMatch(JSGlobalData& globalData,
                                 RegExp* regExp,
                                 JSString* string,
-                                const UString& input,
+                                const String& input,
                                 int startOffset,
                                 int** ovector) {
   int position = regExp->match(globalData, input, startOffset, m_ovector);
@@ -159,7 +159,7 @@ ALWAYS_INLINE MatchResult
 RegExpConstructor::performMatch(JSGlobalData& globalData,
                                 RegExp* regExp,
                                 JSString* string,
-                                const UString& input,
+                                const String& input,
                                 int startOffset) {
   MatchResult result = regExp->match(globalData, input, startOffset);
   if (result)

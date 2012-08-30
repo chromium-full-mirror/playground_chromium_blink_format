@@ -34,7 +34,6 @@
 #include "Nodes.h"
 #include "Parser.h"
 #include "SourceCode.h"
-#include "UString.h"
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/StringHash.h>
@@ -46,7 +45,7 @@ class SlotVisitor;
 class EvalCodeCache {
  public:
   EvalExecutable* tryGet(bool inStrictContext,
-                         const UString& evalSource,
+                         const String& evalSource,
                          ScopeChainNode* scopeChain) {
     if (!inStrictContext && evalSource.length() < maxCacheableSourceLength &&
         scopeChain->begin()->isVariableObject())
@@ -57,7 +56,7 @@ class EvalCodeCache {
   EvalExecutable* getSlow(ExecState* exec,
                           ScriptExecutable* owner,
                           bool inStrictContext,
-                          const UString& evalSource,
+                          const String& evalSource,
                           ScopeChainNode* scopeChain,
                           JSValue& exceptionValue) {
     EvalExecutable* evalExecutable =
@@ -79,7 +78,7 @@ class EvalCodeCache {
   EvalExecutable* get(ExecState* exec,
                       ScriptExecutable* owner,
                       bool inStrictContext,
-                      const UString& evalSource,
+                      const String& evalSource,
                       ScopeChainNode* scopeChain,
                       JSValue& exceptionValue) {
     EvalExecutable* evalExecutable =

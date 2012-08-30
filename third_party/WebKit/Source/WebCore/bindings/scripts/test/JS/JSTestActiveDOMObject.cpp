@@ -266,12 +266,12 @@ jsTestActiveDOMObjectPrototypeFunctionPostMessage(ExecState* exec) {
       static_cast<TestActiveDOMObject*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  const String& message(ustringToString(
+  const String& message(
       MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? UString()
+          ? String()
           : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
                 .toString(exec)
-                ->value(exec)));
+                ->value(exec));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
   impl->postMessage(message);

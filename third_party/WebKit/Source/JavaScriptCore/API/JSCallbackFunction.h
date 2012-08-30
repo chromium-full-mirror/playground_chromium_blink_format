@@ -34,7 +34,7 @@ namespace JSC {
 class JSCallbackFunction : public InternalFunction {
  protected:
   JSCallbackFunction(JSGlobalObject*, JSObjectCallAsFunctionCallback);
-  void finishCreation(JSGlobalData&, const UString& name);
+  void finishCreation(JSGlobalData&, const String& name);
 
  public:
   typedef InternalFunction Base;
@@ -42,7 +42,7 @@ class JSCallbackFunction : public InternalFunction {
   static JSCallbackFunction* create(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     JSObjectCallAsFunctionCallback callback,
-                                    const UString& name) {
+                                    const String& name) {
     JSCallbackFunction* function =
         new (NotNull, allocateCell<JSCallbackFunction>(*exec->heap()))
             JSCallbackFunction(globalObject, callback);

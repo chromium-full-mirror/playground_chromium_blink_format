@@ -50,7 +50,7 @@ JSValue toJS(ExecState* exec,
     return jsNull();
   if (itemValue->isNode())
     return toJS(exec, globalObject, itemValue->getNode());
-  return jsString(exec, itemValue->getString());
+  return jsStringWithCache(exec, itemValue->getString());
 }
 }
 

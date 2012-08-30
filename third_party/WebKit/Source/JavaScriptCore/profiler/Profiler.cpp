@@ -39,7 +39,6 @@
 #include "Profile.h"
 #include "ProfileGenerator.h"
 #include "ProfileNode.h"
-#include "UStringConcatenate.h"
 #include <stdio.h>
 
 namespace JSC {
@@ -51,7 +50,7 @@ static unsigned ProfilesUID = 0;
 static CallIdentifier createCallIdentifierFromFunctionImp(
     ExecState*,
     JSObject*,
-    const UString& defaultSourceURL,
+    const String& defaultSourceURL,
     int defaultLineNumber);
 
 Profiler* Profiler::s_sharedProfiler = 0;
@@ -62,7 +61,7 @@ Profiler* Profiler::profiler() {
   return s_sharedProfiler;
 }
 
-void Profiler::startProfiling(ExecState* exec, const UString& title) {
+void Profiler::startProfiling(ExecState* exec, const String& title) {
   ASSERT_ARG(title, !title.isNull());
 
   // Check if we currently have a Profile for this global ExecState and title.
@@ -83,7 +82,7 @@ void Profiler::startProfiling(ExecState* exec, const UString& title) {
 }
 
 PassRefPtr<Profile> Profiler::stopProfiling(ExecState* exec,
-                                            const UString& title) {
+                                            const String& title) {
   JSGlobalObject* origin = exec ? exec->lexicalGlobalObject() : 0;
   for (ptrdiff_t i = m_currentProfiles.size() - 1; i >= 0; --i) {
     ProfileGenerator* profileGenerator = m_currentProfiles[i].get();
@@ -138,7 +137,7 @@ void Profiler::willExecute(ExecState* callerCallFrame, JSValue function) {
 }
 
 void Profiler::willExecute(ExecState* callerCallFrame,
-                           const UString& sourceURL,
+                           const String& sourceURL,
                            int startingLineNumber) {
   ASSERT(!m_currentProfiles.isEmpty());
 
@@ -160,7 +159,7 @@ void Profiler::didExecute(ExecState* callerCallFrame, JSValue function) {
 }
 
 void Profiler::didExecute(ExecState* callerCallFrame,
-                          const UString& sourceURL,
+                          const String& sourceURL,
                           int startingLineNumber) {
   ASSERT(!m_currentProfiles.isEmpty());
 
@@ -182,7 +181,7 @@ void Profiler::exceptionUnwind(ExecState* handlerCallFrame) {
 
 CallIdentifier Profiler::createCallIdentifier(ExecState* exec,
                                               JSValue functionValue,
-                                              const UString& defaultSourceURL,
+                                              const String& defaultSourceURL,
                                               int defaultLineNumber) {
   if (!functionValue)
     return CallIdentifier(GlobalCodeExecution, defaultSourceURL,
@@ -194,19 +193,19 @@ CallIdentifier Profiler::createCallIdentifier(ExecState* exec,
     return createCallIdentifierFromFunctionImp(
         exec, asObject(functionValue), defaultSourceURL, defaultLineNumber);
   return CallIdentifier(
-      makeUString("(", asObject(functionValue)
-                           ->methodTable()
-                           ->className(asObject(functionValue)),
-                  " object)"),
+      makeString("(", asObject(functionValue)
+                          ->methodTable()
+                          ->className(asObject(functionValue)),
+                 " object)"),
       defaultSourceURL, defaultLineNumber);
 }
 
 CallIdentifier createCallIdentifierFromFunctionImp(
     ExecState* exec,
     JSObject* function,
-    const UString& defaultSourceURL,
+    const String& defaultSourceURL,
     int defaultLineNumber) {
-  const UString& name = getCalculatedDisplayName(exec, function);
+  const String& name = getCalculatedDisplayName(exec, function);
   JSFunction* jsFunction = jsDynamicCast<JSFunction*>(function);
   if (jsFunction && !jsFunction->isHostFunction())
     return CallIdentifier(name.isEmpty() ? AnonymousFunction : name,

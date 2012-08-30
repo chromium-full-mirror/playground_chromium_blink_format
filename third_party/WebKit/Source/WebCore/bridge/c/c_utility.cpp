@@ -78,7 +78,7 @@ void convertValueToNPVariant(ExecState* exec,
   VOID_TO_NPVARIANT(*result);
 
   if (value.isString()) {
-    UString ustring = value.toString(exec)->value(exec);
+    String ustring = value.toString(exec)->value(exec);
     CString cstring = ustring.utf8();
     NPString string = {(const NPUTF8*)cstring.data(),
                        static_cast<uint32_t>(cstring.length())};
@@ -129,7 +129,7 @@ JSValue convertNPVariantToValue(ExecState* exec,
   if (type == NPVariantType_Double)
     return jsNumber(NPVARIANT_TO_DOUBLE(*variant));
   if (type == NPVariantType_String)
-    return WebCore::jsString(
+    return WebCore::jsStringWithCache(
         exec, convertNPStringToUTF16(&variant->value.stringValue));
   if (type == NPVariantType_Object) {
     NPObject* obj = variant->value.objectValue;
@@ -151,8 +151,7 @@ String convertNPStringToUTF16(const NPString* string) {
 }
 
 Identifier identifierFromNPIdentifier(ExecState* exec, const NPUTF8* name) {
-  return Identifier(exec, WebCore::stringToUString(
-                              convertUTF8ToUTF16WithLatin1Fallback(name, -1)));
+  return Identifier(exec, convertUTF8ToUTF16WithLatin1Fallback(name, -1));
 }
 }
 }

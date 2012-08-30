@@ -32,8 +32,7 @@
 #include "Lexer.h"
 #include "Nodes.h"
 #include "Parser.h"
-#include "UStringBuilder.h"
-#include "UStringConcatenate.h"
+#include <wtf/text/StringBuilder.h>
 
 namespace JSC {
 
@@ -91,7 +90,7 @@ JSObject* constructFunction(ExecState* exec,
                             JSGlobalObject* globalObject,
                             const ArgList& args,
                             const Identifier& functionName,
-                            const UString& sourceURL,
+                            const String& sourceURL,
                             const TextPosition& position) {
   if (!globalObject->evalEnabled())
     return throwError(
@@ -105,21 +104,21 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
     JSGlobalObject* globalObject,
     const ArgList& args,
     const Identifier& functionName,
-    const UString& sourceURL,
+    const String& sourceURL,
     const TextPosition& position) {
   // Functions need to have a space following the opening { due to for web
   // compatibility
   // see https://bugs.webkit.org/show_bug.cgi?id=24350
   // We also need \n before the closing } to handle // comments at the end of
   // the last line
-  UString program;
+  String program;
   if (args.isEmpty())
     program = "(function() { \n})";
   else if (args.size() == 1)
-    program = makeUString("(function() { ",
-                          args.at(0).toString(exec)->value(exec), "\n})");
+    program = makeString("(function() { ",
+                         args.at(0).toString(exec)->value(exec), "\n})");
   else {
-    UStringBuilder builder;
+    StringBuilder builder;
     builder.append("(function(");
     builder.append(args.at(0).toString(exec)->value(exec));
     for (size_t i = 1; i < args.size() - 1; i++) {
@@ -129,7 +128,7 @@ JSObject* constructFunctionSkippingEvalEnabledCheck(
     builder.append(") { ");
     builder.append(args.at(args.size() - 1).toString(exec)->value(exec));
     builder.append("\n})");
-    program = builder.toUString();
+    program = builder.toString();
   }
 
   JSGlobalData& globalData = globalObject->globalData();
@@ -154,7 +153,7 @@ JSObject* constructFunction(ExecState* exec,
                             JSGlobalObject* globalObject,
                             const ArgList& args) {
   return constructFunction(exec, globalObject, args,
-                           Identifier(exec, "anonymous"), UString(),
+                           Identifier(exec, "anonymous"), String(),
                            TextPosition::minimumPosition());
 }
 

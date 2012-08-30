@@ -25,7 +25,6 @@
 #include "JSGlobalObject.h"
 #include "JSString.h"
 #include "NativeErrorConstructor.h"
-#include "UString.h"
 
 namespace JSC {
 
@@ -37,7 +36,7 @@ NativeErrorPrototype::NativeErrorPrototype(ExecState* exec,
 
 void NativeErrorPrototype::finishCreation(ExecState* exec,
                                           JSGlobalObject* globalObject,
-                                          const UString& nameAndMessage,
+                                          const WTF::String& nameAndMessage,
                                           NativeErrorConstructor* constructor) {
   Base::finishCreation(exec, globalObject);
   putDirect(exec->globalData(), exec->propertyNames().name,

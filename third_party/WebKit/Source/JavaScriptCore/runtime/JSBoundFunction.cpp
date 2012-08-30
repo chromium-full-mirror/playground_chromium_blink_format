@@ -83,7 +83,7 @@ JSBoundFunction* JSBoundFunction::create(ExecState* exec,
                                          JSValue boundThis,
                                          JSValue boundArgs,
                                          int length,
-                                         const UString& name) {
+                                         const String& name) {
   ConstructData constructData;
   ConstructType constructType =
       JSC::getConstructData(targetFunction, constructData);
@@ -131,7 +131,7 @@ JSBoundFunction::JSBoundFunction(ExecState* exec,
 void JSBoundFunction::finishCreation(ExecState* exec,
                                      NativeExecutable* executable,
                                      int length,
-                                     const UString& name) {
+                                     const String& name) {
   Base::finishCreation(exec, executable, length, name);
   ASSERT(inherits(&s_info));
 

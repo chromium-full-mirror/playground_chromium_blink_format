@@ -37,7 +37,7 @@ class NativeErrorPrototype : public ErrorPrototype {
   static NativeErrorPrototype* create(ExecState* exec,
                                       JSGlobalObject* globalObject,
                                       Structure* structure,
-                                      const UString& name,
+                                      const String& name,
                                       NativeErrorConstructor* constructor) {
     NativeErrorPrototype* prototype =
         new (NotNull, allocateCell<NativeErrorPrototype>(*exec->heap()))
@@ -49,7 +49,7 @@ class NativeErrorPrototype : public ErrorPrototype {
  protected:
   void finishCreation(ExecState*,
                       JSGlobalObject*,
-                      const UString& nameAndMessage,
+                      const String& nameAndMessage,
                       NativeErrorConstructor*);
 };
 
