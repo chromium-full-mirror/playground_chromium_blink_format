@@ -46,6 +46,7 @@ class GeoTrackerListener;
 class IntRectRegion;
 class NetworkRequest;
 class NetworkStreamFactory;
+class WebUserMediaRequest;
 
 namespace Graphics {
 class Window;
@@ -410,6 +411,9 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual void unregisterProtocolHandler(const WebString& /*scheme*/,
                                          const WebString& /*baseURL*/,
                                          const WebString& /*url*/) = 0;
+
+  virtual void requestUserMedia(const Platform::WebUserMediaRequest&) = 0;
+  virtual void cancelUserMediaRequest(const Platform::WebUserMediaRequest&) = 0;
 };
 }  // namespace WebKit
 }  // namespace BlackBerry
