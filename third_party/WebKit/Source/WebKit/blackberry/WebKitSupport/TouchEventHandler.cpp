@@ -260,7 +260,8 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
             m_webPage->m_inputHandler
                 ->shouldRequestSpellCheckingOptionsForPoint(
                     point.m_pos,
-                    m_lastFatFingersResult.nodeAsElementIfApplicable(),
+                    m_lastFatFingersResult.nodeAsElementIfApplicable(
+                        FatFingersResult::ShadowContentNotAllowed),
                     spellCheckOptionRequest);
 
       // Apply any suppressed changes. This does not eliminate the need
