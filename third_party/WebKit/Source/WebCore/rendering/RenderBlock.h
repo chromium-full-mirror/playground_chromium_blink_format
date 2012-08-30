@@ -1403,6 +1403,9 @@ class RenderBlock : public RenderBox {
     bool canCollapseMarginAfterWithChildren() const {
       return m_canCollapseMarginAfterWithChildren;
     }
+    void setCanCollapseMarginAfterWithChildren(bool collapse) {
+      m_canCollapseMarginAfterWithChildren = collapse;
+    }
     bool quirkContainer() const { return m_quirkContainer; }
     bool determinedMarginBeforeQuirk() const {
       return m_determinedMarginBeforeQuirk;
