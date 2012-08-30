@@ -97,6 +97,14 @@ FakeFloatAnimationCurve::FakeFloatAnimationCurve() {}
 
 FakeFloatAnimationCurve::~FakeFloatAnimationCurve() {}
 
+double FakeFloatAnimationCurve::duration() const {
+  return 1;
+}
+
+float FakeFloatAnimationCurve::getValue(double now) const {
+  return 0;
+}
+
 PassOwnPtr<WebCore::CCAnimationCurve> FakeFloatAnimationCurve::clone() const {
   return adoptPtr(new FakeFloatAnimationCurve);
 }
@@ -105,6 +113,10 @@ FakeTransformTransition::FakeTransformTransition(double duration)
     : m_duration(duration) {}
 
 FakeTransformTransition::~FakeTransformTransition() {}
+
+double FakeTransformTransition::duration() const {
+  return m_duration;
+}
 
 WebKit::WebTransformationMatrix FakeTransformTransition::getValue(
     double time) const {
@@ -120,6 +132,10 @@ FakeFloatTransition::FakeFloatTransition(double duration, float from, float to)
 
 FakeFloatTransition::~FakeFloatTransition() {}
 
+double FakeFloatTransition::duration() const {
+  return m_duration;
+}
+
 float FakeFloatTransition::getValue(double time) const {
   time /= m_duration;
   if (time >= 1)
@@ -131,6 +147,29 @@ FakeLayerAnimationControllerClient::FakeLayerAnimationControllerClient()
     : m_opacity(0) {}
 
 FakeLayerAnimationControllerClient::~FakeLayerAnimationControllerClient() {}
+
+int FakeLayerAnimationControllerClient::id() const {
+  return 0;
+}
+
+void FakeLayerAnimationControllerClient::setOpacityFromAnimation(
+    float opacity) {
+  m_opacity = opacity;
+}
+
+float FakeLayerAnimationControllerClient::opacity() const {
+  return m_opacity;
+}
+
+void FakeLayerAnimationControllerClient::setTransformFromAnimation(
+    const WebKit::WebTransformationMatrix& transform) {
+  m_transform = transform;
+}
+
+const WebKit::WebTransformationMatrix&
+FakeLayerAnimationControllerClient::transform() const {
+  return m_transform;
+}
 
 PassOwnPtr<WebCore::CCAnimationCurve> FakeFloatTransition::clone() const {
   return adoptPtr(new FakeFloatTransition(*this));

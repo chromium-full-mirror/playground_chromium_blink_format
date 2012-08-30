@@ -86,6 +86,11 @@ PassOwnPtr<LayerTextureUpdater::Texture> FakeLayerTextureUpdater::createTexture(
   return adoptPtr(new Texture(this, CCPrioritizedTexture::create(manager)));
 }
 
+LayerTextureUpdater::SampledTexelFormat
+    FakeLayerTextureUpdater::sampledTexelFormat(GC3Denum) {
+  return SampledTexelFormatRGBA;
+}
+
 FakeCCTiledLayerImpl::FakeCCTiledLayerImpl(int id) : CCTiledLayerImpl(id) {}
 
 FakeCCTiledLayerImpl::~FakeCCTiledLayerImpl() {}
@@ -102,6 +107,10 @@ FakeTiledLayerChromium::FakeTiledLayerChromium(
                         // tests expect to return false from drawsContent() for
                         // other reasons.
 }
+
+FakeTiledLayerWithScaledBounds::FakeTiledLayerWithScaledBounds(
+    CCPrioritizedTextureManager* textureManager)
+    : FakeTiledLayerChromium(textureManager) {}
 
 FakeTiledLayerChromium::~FakeTiledLayerChromium() {}
 
@@ -128,8 +137,28 @@ void FakeTiledLayerChromium::setTexturePriorities(
   }
 }
 
-FakeTiledLayerWithScaledBounds::FakeTiledLayerWithScaledBounds(
-    CCPrioritizedTextureManager* textureManager)
-    : FakeTiledLayerChromium(textureManager) {}
+WebCore::CCPrioritizedTextureManager* FakeTiledLayerChromium::textureManager()
+    const {
+  return m_textureManager;
+}
+
+WebCore::LayerTextureUpdater* FakeTiledLayerChromium::textureUpdater() const {
+  return m_fakeTextureUpdater.get();
+}
+
+WebCore::IntSize FakeTiledLayerWithScaledBounds::contentBounds() const {
+  return m_forcedContentBounds;
+}
+
+bool FakeTextureUploader::isBusy() {
+  return false;
+}
+
+void FakeTextureUploader::uploadTexture(
+    WebCore::CCResourceProvider* resourceProvider,
+    Parameters upload) {
+  upload.texture->updateRect(resourceProvider, upload.sourceRect,
+                             upload.destOffset);
+}
 
 }  // namespace
