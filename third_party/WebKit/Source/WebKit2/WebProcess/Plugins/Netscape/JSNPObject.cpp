@@ -278,6 +278,13 @@ bool JSNPObject::getOwnPropertySlot(JSCell* cell,
 
   NPIdentifier npIdentifier = npIdentifierFromIdentifier(propertyName);
 
+  // Calling NPClass::invoke will call into plug-in code, and there's no telling
+  // what the plug-in can do.
+  // (including destroying the plug-in). Because of this, we make sure to keep
+  // the plug-in alive until
+  // the call has finished.
+  NPRuntimeObjectMap::PluginProtector protector(thisObject->m_objectMap);
+
   // First, check if the NPObject has a property with this name.
   if (thisObject->m_npObject->_class->hasProperty &&
       thisObject->m_npObject->_class->hasProperty(thisObject->m_npObject,
@@ -309,6 +316,13 @@ bool JSNPObject::getOwnPropertyDescriptor(JSObject* object,
   }
 
   NPIdentifier npIdentifier = npIdentifierFromIdentifier(propertyName);
+
+  // Calling NPClass::invoke will call into plug-in code, and there's no telling
+  // what the plug-in can do.
+  // (including destroying the plug-in). Because of this, we make sure to keep
+  // the plug-in alive until
+  // the call has finished.
+  NPRuntimeObjectMap::PluginProtector protector(thisObject->m_objectMap);
 
   // First, check if the NPObject has a property with this name.
   if (thisObject->m_npObject->_class->hasProperty &&
