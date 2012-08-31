@@ -963,6 +963,9 @@ inline bool equalIgnoringCase(const LChar* a, const UChar* b, unsigned length) {
 inline bool equalIgnoringCase(const char* a, const UChar* b, unsigned length) {
   return equalIgnoringCase(b, reinterpret_cast<const LChar*>(a), length);
 }
+inline bool equalIgnoringCase(const char* a, const LChar* b, unsigned length) {
+  return equalIgnoringCase(b, reinterpret_cast<const LChar*>(a), length);
+}
 
 WTF_EXPORT_STRING_API bool equalIgnoringNullity(StringImpl*, StringImpl*);
 
