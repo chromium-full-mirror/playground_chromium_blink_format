@@ -121,7 +121,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
                      WebCore::GraphicsContext&,
                      WebCore::GraphicsLayerPaintingPhase,
                      const WebCore::IntRect&) {}
-  void callOnMainTread(const Function<void()>&);
+  void dispatchOnMainThread(const Function<void()>&);
   void adjustPositionForFixedLayers();
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
