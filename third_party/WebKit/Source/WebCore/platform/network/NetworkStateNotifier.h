@@ -45,6 +45,10 @@ typedef const struct __SCDynamicStore* SCDynamicStoreRef;
 
 #include <QtCore/qglobal.h>
 
+#elif PLATFORM(EFL)
+
+typedef struct _Ecore_Fd_Handler Ecore_Fd_Handler;
+
 #endif
 
 namespace WebCore {
@@ -59,14 +63,19 @@ class NetworkStateNotifier {
 
  public:
   NetworkStateNotifier();
+#if PLATFORM(EFL)
+  ~NetworkStateNotifier();
+#endif
   void setNetworkStateChangedFunction(void (*)());
 
   bool onLine() const { return m_isOnLine; }
 
 #if (PLATFORM(QT) && !defined(QT_NO_BEARERMANAGEMENT))
   void setNetworkAccessAllowed(bool);
-#elif PLATFORM(CHROMIUM) || PLATFORM(EFL)
+#elif PLATFORM(CHROMIUM)
   void setOnLine(bool);
+#elif PLATFORM(EFL)
+  void networkInterfaceChanged();
 #endif
 
 #if PLATFORM(BLACKBERRY)
@@ -98,6 +107,9 @@ class NetworkStateNotifier {
   HANDLE m_waitHandle;
   OVERLAPPED m_overlapped;
 
+#elif PLATFORM(EFL)
+  Ecore_Fd_Handler* m_fdHandler;
+
 #elif (PLATFORM(QT) && !defined(QT_NO_BEARERMANAGEMENT))
   friend class NetworkStateNotifierPrivate;
   NetworkStateNotifierPrivate* p;
@@ -106,7 +118,7 @@ class NetworkStateNotifier {
 
 #if !PLATFORM(MAC) && !PLATFORM(WIN) &&                    \
     !(PLATFORM(QT) && !defined(QT_NO_BEARERMANAGEMENT)) && \
-    !PLATFORM(BLACKBERRY)
+    !PLATFORM(BLACKBERRY) && !PLATFORM(EFL)
 
 inline NetworkStateNotifier::NetworkStateNotifier()
     : m_isOnLine(true), m_networkStateChangedFunction(0) {}
