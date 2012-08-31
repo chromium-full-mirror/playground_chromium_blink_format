@@ -324,8 +324,8 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
   OwnPtr<WebKit::WebAnimation> webAnimation;
   if (WebCompositorSupport* compositorSupport =
           WebKit::Platform::current()->compositorSupport())
-    webAnimation =
-        compositorSupport->createAnimation(*curve, targetProperty, animationId);
+    webAnimation = adoptPtr(compositorSupport->createAnimation(
+        *curve, targetProperty, animationId));
   else
     webAnimation = adoptPtr(
         WebKit::WebAnimation::create(*curve, targetProperty, animationId));
@@ -352,7 +352,7 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     OwnPtr<WebTransformAnimationCurve> curve;
     if (WebCompositorSupport* compositorSupport =
             WebKit::Platform::current()->compositorSupport())
-      curve = compositorSupport->createTransformAnimationCurve();
+      curve = adoptPtr(compositorSupport->createTransformAnimationCurve());
     else
       curve = adoptPtr(WebTransformAnimationCurve::create());
     return createWebAnimation<TransformAnimationValue, WebTransformKeyframe,
@@ -365,7 +365,7 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     OwnPtr<WebFloatAnimationCurve> curve;
     if (WebCompositorSupport* compositorSupport =
             WebKit::Platform::current()->compositorSupport())
-      curve = compositorSupport->createFloatAnimationCurve();
+      curve = adoptPtr(compositorSupport->createFloatAnimationCurve());
     else
       curve = adoptPtr(WebFloatAnimationCurve::create());
     return createWebAnimation<FloatAnimationValue, WebFloatKeyframe,
