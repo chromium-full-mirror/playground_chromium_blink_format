@@ -137,6 +137,9 @@ WK_EXPORT void WKBundleSetWebNotificationPermission(WKBundleRef bundle,
 WK_EXPORT void WKBundleRemoveAllWebNotificationPermissions(
     WKBundleRef bundle,
     WKBundlePageRef page);
+WK_EXPORT uint64_t WKBundleGetWebNotificationID(WKBundleRef bundle,
+                                                JSContextRef context,
+                                                JSValueRef notification);
 
 // UserContent API
 WK_EXPORT void WKBundleAddUserScript(
@@ -199,10 +202,6 @@ WK_EXPORT void WKBundleSetPageVisibilityState(WKBundleRef bundle,
                                               WKBundlePageRef page,
                                               int state,
                                               bool isInitialState);
-
-WK_EXPORT uint64_t WKBundleGetWebNotificationID(WKBundleRef bundle,
-                                                JSContextRef context,
-                                                JSValueRef notificaiton);
 
 #ifdef __cplusplus
 }

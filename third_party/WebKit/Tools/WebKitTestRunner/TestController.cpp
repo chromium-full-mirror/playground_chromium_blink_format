@@ -32,6 +32,7 @@
 #include <WebKit2/WKContextPrivate.h>
 #include <WebKit2/WKNotification.h>
 #include <WebKit2/WKNotificationManager.h>
+#include <WebKit2/WKNotificationPermissionRequest.h>
 #include <WebKit2/WKNumber.h>
 #include <WebKit2/WKPageGroup.h>
 #include <WebKit2/WKPagePrivate.h>
@@ -367,8 +368,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       adoptPtr(new PlatformWebView(m_context.get(), m_pageGroup.get()));
 
   WKPageUIClient pageUIClient = {
-      kWKPageUIClientCurrentVersion,
-      this,
+      kWKPageUIClientCurrentVersion, this,
       0,  // createNewPage_deprecatedForUseWithV0
       0,  // showPage
       0,  // close
@@ -391,8 +391,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // setStatusBarIsVisible
       0,  // isResizable
       0,  // setIsResizable
-      getWindowFrameMainPage,
-      setWindowFrameMainPage,
+      getWindowFrameMainPage, setWindowFrameMainPage,
       runBeforeUnloadConfirmPanel,
       0,  // didDraw
       0,  // pageDidScroll
@@ -409,8 +408,8 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // saveDataToFileInDownloadsFolder
       0,  // shouldInterruptJavaScript
       createOtherPage,
-      0,  // mouseDidMoveOverElement
-      0,  // decidePolicyForNotificationPermissionRequest
+      0,                                             // mouseDidMoveOverElement
+      decidePolicyForNotificationPermissionRequest,  // decidePolicyForNotificationPermissionRequest
       0,  // unavailablePluginButtonClicked
   };
   WKPageSetPageUIClient(m_mainWebView->page(), &pageUIClient);
@@ -1061,6 +1060,22 @@ void TestController::processDidCrash() {
 
 void TestController::simulateWebNotificationClick(uint64_t notificationID) {
   m_webNotificationProvider.simulateWebNotificationClick(notificationID);
+}
+
+void TestController::decidePolicyForNotificationPermissionRequest(
+    WKPageRef page,
+    WKSecurityOriginRef origin,
+    WKNotificationPermissionRequestRef request,
+    const void* clientInfo) {
+  static_cast<TestController*>(const_cast<void*>(clientInfo))
+      ->decidePolicyForNotificationPermissionRequest(page, origin, request);
+}
+
+void TestController::decidePolicyForNotificationPermissionRequest(
+    WKPageRef,
+    WKSecurityOriginRef,
+    WKNotificationPermissionRequestRef request) {
+  WKNotificationPermissionRequestAllow(request);
 }
 
 }  // namespace WTR

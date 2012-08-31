@@ -136,13 +136,13 @@ NotificationPermissionRequestManager::permissionLevel(
 
 void NotificationPermissionRequestManager::setPermissionLevelForTesting(
     const String& originString,
-    WebCore::NotificationClient::Permission permission) {
+    bool allowed) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   WebProcess::shared().notificationManager().didUpdateNotificationDecision(
-      originString, permission);
+      originString, allowed);
 #else
   UNUSED_PARAM(originString);
-  UNUSED_PARAM(permission);
+  UNUSED_PARAM(allowed);
 #endif
 }
 

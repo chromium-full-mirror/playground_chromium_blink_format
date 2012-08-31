@@ -116,6 +116,16 @@ class TestController {
   static void processDidCrash(WKPageRef, const void* clientInfo);
   void processDidCrash();
 
+  static void decidePolicyForNotificationPermissionRequest(
+      WKPageRef,
+      WKSecurityOriginRef,
+      WKNotificationPermissionRequestRef,
+      const void*);
+  void decidePolicyForNotificationPermissionRequest(
+      WKPageRef,
+      WKSecurityOriginRef,
+      WKNotificationPermissionRequestRef);
+
   static WKPageRef createOtherPage(WKPageRef oldPage,
                                    WKURLRequestRef,
                                    WKDictionaryRef,

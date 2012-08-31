@@ -667,8 +667,7 @@ void InjectedBundle::setWebNotificationPermission(WebPage* page,
                                                   bool allowed) {
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   page->notificationPermissionRequestManager()->setPermissionLevelForTesting(
-      originString, allowed ? NotificationClient::PermissionAllowed
-                            : NotificationClient::PermissionDenied);
+      originString, allowed);
 #else
   UNUSED_PARAM(page);
   UNUSED_PARAM(originString);
