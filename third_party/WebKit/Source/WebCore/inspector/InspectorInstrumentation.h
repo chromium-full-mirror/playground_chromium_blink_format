@@ -174,6 +174,7 @@ class InspectorInstrumentation {
   static void didInvalidateLayout(Frame*);
   static InspectorInstrumentationCookie willLayout(Frame*);
   static void didLayout(const InspectorInstrumentationCookie&);
+  static void didScroll(Page*);
   static InspectorInstrumentationCookie willLoadXHR(ScriptExecutionContext*,
                                                     XMLHttpRequest*);
   static void didLoadXHR(const InspectorInstrumentationCookie&);
@@ -535,6 +536,7 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*,
                                                        Frame*);
   static void didLayoutImpl(const InspectorInstrumentationCookie&);
+  static void didScrollImpl(InstrumentingAgents*);
   static InspectorInstrumentationCookie willLoadXHRImpl(
       InstrumentingAgents*,
       XMLHttpRequest*,
@@ -1274,6 +1276,15 @@ inline void InspectorInstrumentation::didLayout(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didLayoutImpl(cookie);
+#endif
+}
+
+inline void InspectorInstrumentation::didScroll(Page* page) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForPage(page))
+    didScrollImpl(instrumentingAgents);
 #endif
 }
 
