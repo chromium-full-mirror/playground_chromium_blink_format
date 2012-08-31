@@ -1379,7 +1379,7 @@ inline SlowPathReturnType setUpCall(ExecState* execCallee,
   MacroAssemblerCodePtr codePtr;
   CodeBlock* codeBlock = 0;
   if (executable->isHostFunction())
-    codePtr = executable->generatedJITCodeFor(kind).addressForCall();
+    codePtr = executable->hostCodeEntryFor(kind);
   else {
     FunctionExecutable* functionExecutable =
         static_cast<FunctionExecutable*>(executable);
@@ -1391,9 +1391,9 @@ inline SlowPathReturnType setUpCall(ExecState* execCallee,
     ASSERT(codeBlock);
     if (execCallee->argumentCountIncludingThis() <
         static_cast<size_t>(codeBlock->numParameters()))
-      codePtr = functionExecutable->generatedJITCodeWithArityCheckFor(kind);
+      codePtr = functionExecutable->jsCodeWithArityCheckEntryFor(kind);
     else
-      codePtr = functionExecutable->generatedJITCodeFor(kind).addressForCall();
+      codePtr = functionExecutable->jsCodeEntryFor(kind);
   }
 
   if (callLinkInfo) {
