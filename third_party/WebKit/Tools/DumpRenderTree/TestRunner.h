@@ -535,6 +535,10 @@ class TestRunner : public RefCounted<TestRunner> {
 
   void setStorageDatabaseIdleInterval(double);
 
+  bool hasPendingWebNotificationClick() const {
+    return m_hasPendingWebNotificationClick;
+  }
+
  private:
   TestRunner(const std::string& testPathOrURL,
              const std::string& expectedPixelHash);
@@ -593,6 +597,7 @@ class TestRunner : public RefCounted<TestRunner> {
   // migrated the tests from fast/notifications to http/tests/notifications.
   bool m_areLegacyWebNotificationPermissionRequestsIgnored;
   bool m_customFullScreenBehavior;
+  bool m_hasPendingWebNotificationClick;
 
   std::string m_authenticationUsername;
   std::string m_authenticationPassword;
