@@ -128,6 +128,7 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
   void lastChanceToFinalize();
 
   Heap* heap() const;
+  JSGlobalData* globalData() const;
   WeakSet& weakSet();
 
   enum SweepMode { SweepOnly, SweepToFreeList };
@@ -260,6 +261,10 @@ inline void MarkedBlock::lastChanceToFinalize() {
 
 inline Heap* MarkedBlock::heap() const {
   return m_weakSet.heap();
+}
+
+inline JSGlobalData* MarkedBlock::globalData() const {
+  return m_weakSet.globalData();
 }
 
 inline WeakSet& MarkedBlock::weakSet() {

@@ -26,6 +26,8 @@
 #include "config.h"
 #include "StrictEvalActivation.h"
 
+#include "JSGlobalObject.h"
+
 namespace JSC {
 
 ASSERT_HAS_TRIVIAL_DESTRUCTOR(StrictEvalActivation);
@@ -35,9 +37,7 @@ const ClassInfo StrictEvalActivation::s_info = {
 
 StrictEvalActivation::StrictEvalActivation(ExecState* exec)
     : Base(exec->globalData(),
-           exec->globalData().strictEvalActivationStructure.get(),
-           exec->lexicalGlobalObject(),
-           exec->globalThisValue(),
+           exec->lexicalGlobalObject()->strictEvalActivationStructure(),
            exec->scope()) {}
 
 bool StrictEvalActivation::deleteProperty(JSCell*, ExecState*, PropertyName) {

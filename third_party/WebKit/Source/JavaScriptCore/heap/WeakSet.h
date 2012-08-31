@@ -38,11 +38,12 @@ class WeakSet {
   static WeakImpl* allocate(JSValue, WeakHandleOwner* = 0, void* context = 0);
   static void deallocate(WeakImpl*);
 
-  WeakSet(Heap*);
+  WeakSet(JSGlobalData*);
   ~WeakSet();
   void lastChanceToFinalize();
 
   Heap* heap() const;
+  JSGlobalData* globalData() const;
 
   bool isEmpty() const;
 
@@ -61,14 +62,14 @@ class WeakSet {
   WeakBlock::FreeCell* m_allocator;
   WeakBlock* m_nextAllocator;
   DoublyLinkedList<WeakBlock> m_blocks;
-  Heap* m_heap;
+  JSGlobalData* m_globalData;
 };
 
-inline WeakSet::WeakSet(Heap* heap)
-    : m_allocator(0), m_nextAllocator(0), m_heap(heap) {}
+inline WeakSet::WeakSet(JSGlobalData* globalData)
+    : m_allocator(0), m_nextAllocator(0), m_globalData(globalData) {}
 
-inline Heap* WeakSet::heap() const {
-  return m_heap;
+inline JSGlobalData* WeakSet::globalData() const {
+  return m_globalData;
 }
 
 inline bool WeakSet::isEmpty() const {
