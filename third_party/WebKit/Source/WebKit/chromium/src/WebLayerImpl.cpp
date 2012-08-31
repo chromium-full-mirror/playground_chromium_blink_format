@@ -77,8 +77,10 @@ SkMatrix44 skMatrix44FromTransformationMatrix(
 }  // anonymous namespace
 
 WebLayer* WebLayer::create() {
-  return new WebLayerImpl(LayerChromium::create());
+  return new WebLayerImpl();
 }
+
+WebLayerImpl::WebLayerImpl() : m_layer(LayerChromium::create()) {}
 
 WebLayerImpl::WebLayerImpl(PassRefPtr<LayerChromium> layer) : m_layer(layer) {}
 

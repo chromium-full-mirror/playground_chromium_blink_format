@@ -43,7 +43,7 @@ class WebAnimationImpl : public WebAnimation {
   WebAnimationImpl(const WebAnimationCurve&,
                    TargetProperty,
                    int animationId,
-                   int groupId);
+                   int groupId = 0);
   virtual ~WebAnimationImpl();
 
   // WebAnimation implementation
