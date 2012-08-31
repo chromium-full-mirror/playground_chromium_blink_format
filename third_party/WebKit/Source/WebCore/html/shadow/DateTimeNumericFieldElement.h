@@ -63,6 +63,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
 
  private:
   // DateTimeFieldElement functions.
+  virtual void didBlur() OVERRIDE FINAL;
   virtual void handleKeyboardEvent(KeyboardEvent*) OVERRIDE FINAL;
   virtual void setEmptyValue(const DateComponents& dateForReadOnlyField,
                              EventBehavior) OVERRIDE FINAL;

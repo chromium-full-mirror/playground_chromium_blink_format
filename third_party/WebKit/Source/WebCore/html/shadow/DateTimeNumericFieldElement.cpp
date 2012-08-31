@@ -69,6 +69,11 @@ DateTimeNumericFieldElement::DateTimeNumericFieldElement(Document* document,
       m_value(0),
       m_hasValue(false) {}
 
+void DateTimeNumericFieldElement::didBlur() {
+  m_lastDigitCharTime = 0;
+  DateTimeFieldElement::didBlur();
+}
+
 void DateTimeNumericFieldElement::handleKeyboardEvent(
     KeyboardEvent* keyboardEvent) {
   if (isReadOnly())
