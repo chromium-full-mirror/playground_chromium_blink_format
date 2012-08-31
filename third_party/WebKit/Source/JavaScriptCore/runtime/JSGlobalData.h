@@ -226,13 +226,17 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
 
   Strong<Structure> structureStructure;
   Strong<Structure> debuggerActivationStructure;
+  Strong<Structure> activationStructure;
   Strong<Structure> interruptedExecutionErrorStructure;
   Strong<Structure> terminatedExecutionErrorStructure;
+  Strong<Structure> nameScopeStructure;
+  Strong<Structure> strictEvalActivationStructure;
   Strong<Structure> stringStructure;
   Strong<Structure> notAnObjectStructure;
   Strong<Structure> propertyNameIteratorStructure;
   Strong<Structure> getterSetterStructure;
   Strong<Structure> apiWrapperStructure;
+  Strong<Structure> JSScopeStructure;
   Strong<Structure> executableStructure;
   Strong<Structure> nativeExecutableStructure;
   Strong<Structure> evalExecutableStructure;
@@ -241,6 +245,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   Strong<Structure> regExpStructure;
   Strong<Structure> sharedSymbolTableStructure;
   Strong<Structure> structureChainStructure;
+  Strong<Structure> withScopeStructure;
 
   IdentifierTable* identifierTable;
   CommonIdentifiers* propertyNames;
@@ -466,10 +471,6 @@ inline void JSGlobalData::setInitializingObjectClass(
   m_initializingObjectClass = initializingObjectClass;
 }
 #endif
-
-inline Heap* WeakSet::heap() const {
-  return &m_globalData->heap;
-}
 
 }  // namespace JSC
 
