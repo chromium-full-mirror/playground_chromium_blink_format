@@ -91,6 +91,9 @@ class RenderMultiColumnSet : public RenderRegionSet {
     return m_computedColumnHeight;
   }
 
+  virtual void repaintFlowThreadContent(const LayoutRect& repaintRect,
+                                        bool immediate) const OVERRIDE;
+
   virtual const char* renderName() const;
 
   void paintColumnRules(PaintInfo&, const LayoutPoint& paintOffset);
@@ -105,6 +108,8 @@ class RenderMultiColumnSet : public RenderRegionSet {
                                            unsigned index,
                                            unsigned colCount,
                                            int colGap) const;
+
+  unsigned columnIndexAtOffset(LayoutUnit) const;
 
   unsigned m_computedColumnCount;
   LayoutUnit m_computedColumnWidth;
