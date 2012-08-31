@@ -26,7 +26,10 @@
 #include "CSSComputedStyleDeclaration.h"
 
 #include "AnimationController.h"
+#include "BasicShapeFunctions.h"
+#include "BasicShapes.h"
 #include "CSSAspectRatioValue.h"
+#include "CSSBasicShapes.h"
 #include "CSSBorderImage.h"
 #include "CSSLineBoxContainValue.h"
 #include "CSSParser.h"
@@ -60,12 +63,6 @@
 #include "WebKitCSSTransformValue.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/text/StringBuilder.h>
-
-#if ENABLE(CSS_EXCLUSIONS)
-#include "BasicShapeFunctions.h"
-#include "BasicShapes.h"
-#include "CSSBasicShapes.h"
-#endif
 
 #if ENABLE(CSS_SHADERS)
 #include "CustomFilterNumberParameter.h"
@@ -162,13 +159,14 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitBoxFlexGroup, CSSPropertyWebkitBoxLines,
     CSSPropertyWebkitBoxOrdinalGroup, CSSPropertyWebkitBoxOrient,
     CSSPropertyWebkitBoxPack, CSSPropertyWebkitBoxReflect,
-    CSSPropertyWebkitBoxShadow, CSSPropertyWebkitColorCorrection,
-    CSSPropertyWebkitColumnBreakAfter, CSSPropertyWebkitColumnBreakBefore,
-    CSSPropertyWebkitColumnBreakInside, CSSPropertyWebkitColumnAxis,
-    CSSPropertyWebkitColumnCount, CSSPropertyWebkitColumnGap,
-    CSSPropertyWebkitColumnProgression, CSSPropertyWebkitColumnRuleColor,
-    CSSPropertyWebkitColumnRuleStyle, CSSPropertyWebkitColumnRuleWidth,
-    CSSPropertyWebkitColumnSpan, CSSPropertyWebkitColumnWidth,
+    CSSPropertyWebkitBoxShadow, CSSPropertyWebkitClipPath,
+    CSSPropertyWebkitColorCorrection, CSSPropertyWebkitColumnBreakAfter,
+    CSSPropertyWebkitColumnBreakBefore, CSSPropertyWebkitColumnBreakInside,
+    CSSPropertyWebkitColumnAxis, CSSPropertyWebkitColumnCount,
+    CSSPropertyWebkitColumnGap, CSSPropertyWebkitColumnProgression,
+    CSSPropertyWebkitColumnRuleColor, CSSPropertyWebkitColumnRuleStyle,
+    CSSPropertyWebkitColumnRuleWidth, CSSPropertyWebkitColumnSpan,
+    CSSPropertyWebkitColumnWidth,
 #if ENABLE(DASHBOARD_SUPPORT)
     CSSPropertyWebkitDashboardRegion,
 #endif
@@ -2670,6 +2668,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return counterToCSSValue(style.get(), propertyID);
     case CSSPropertyCounterReset:
       return counterToCSSValue(style.get(), propertyID);
+    case CSSPropertyWebkitClipPath:
+      if (!style->clipPath())
+        return cssValuePool().createIdentifierValue(CSSValueNone);
+      return valueForBasicShape(style->clipPath());
 #if ENABLE(CSS_REGIONS)
     case CSSPropertyWebkitFlowInto:
       if (style->flowThread().isNull())

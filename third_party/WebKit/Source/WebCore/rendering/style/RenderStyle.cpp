@@ -785,6 +785,10 @@ StyleDifference RenderStyle::diff(
       other->rareNonInheritedData->m_wrapShapeOutside)
     return StyleDifferenceRepaint;
 
+  if (rareNonInheritedData->m_clipPath !=
+      other->rareNonInheritedData->m_clipPath)
+    return StyleDifferenceRepaint;
+
 #if USE(ACCELERATED_COMPOSITING)
   if (rareNonInheritedData.get() != other->rareNonInheritedData.get()) {
     if (rareNonInheritedData->m_transformStyle3D !=

@@ -2005,6 +2005,37 @@ class ApplyPropertyDisplay {
   }
 };
 
+template <BasicShape* (RenderStyle::*getterFunction)() const,
+          void (RenderStyle::*setterFunction)(PassRefPtr<BasicShape>),
+          BasicShape* (*initialFunction)()>
+class ApplyPropertyClipPath {
+ public:
+  static void setValue(RenderStyle* style, PassRefPtr<BasicShape> value) {
+    (style->*setterFunction)(value);
+  }
+  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+    if (value->isPrimitiveValue()) {
+      CSSPrimitiveValue* primitiveValue =
+          static_cast<CSSPrimitiveValue*>(value);
+      if (primitiveValue->getIdent() == CSSValueNone)
+        setValue(styleResolver->style(), 0);
+      else if (primitiveValue->isShape()) {
+        RefPtr<BasicShape> clipPathShape =
+            basicShapeForValue(styleResolver, primitiveValue->getShapeValue());
+        setValue(styleResolver->style(), clipPathShape.release());
+      }
+    }
+  }
+  static PropertyHandler createHandler() {
+    PropertyHandler handler =
+        ApplyPropertyDefaultBase<BasicShape*, getterFunction,
+                                 PassRefPtr<BasicShape>, setterFunction,
+                                 BasicShape*, initialFunction>::createHandler();
+    return PropertyHandler(handler.inheritFunction(), handler.initialFunction(),
+                           &applyValue);
+  }
+};
+
 #if ENABLE(CSS_EXCLUSIONS)
 template <BasicShape* (RenderStyle::*getterFunction)() const,
           void (RenderStyle::*setterFunction)(PassRefPtr<BasicShape>),
@@ -3443,6 +3474,11 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<EUserSelect, &RenderStyle::userSelect, EUserSelect,
                            &RenderStyle::setUserSelect, EUserSelect,
                            &RenderStyle::initialUserSelect>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitClipPath,
+      ApplyPropertyClipPath<&RenderStyle::clipPath, &RenderStyle::setClipPath,
+                            &RenderStyle::initialClipPath>::createHandler());
+
 #if ENABLE(CSS_EXCLUSIONS)
   setPropertyHandler(
       CSSPropertyWebkitWrap,
