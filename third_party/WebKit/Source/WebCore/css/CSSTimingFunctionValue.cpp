@@ -41,16 +41,8 @@ void CSSLinearTimingFunctionValue::reportDescendantMemoryUsage(
 }
 
 String CSSCubicBezierTimingFunctionValue::customCssText() const {
-  String text("cubic-bezier(");
-  text += String::number(m_x1);
-  text += ", ";
-  text += String::number(m_y1);
-  text += ", ";
-  text += String::number(m_x2);
-  text += ", ";
-  text += String::number(m_y2);
-  text += ")";
-  return text;
+  return "cubic-bezier(" + String::number(m_x1) + ", " + String::number(m_y1) +
+         ", " + String::number(m_x2) + ", " + String::number(m_y2) + ")";
 }
 
 void CSSCubicBezierTimingFunctionValue::reportDescendantMemoryUsage(
@@ -59,12 +51,8 @@ void CSSCubicBezierTimingFunctionValue::reportDescendantMemoryUsage(
 }
 
 String CSSStepsTimingFunctionValue::customCssText() const {
-  String text("steps(");
-  text += String::number(m_steps);
-  text += ", ";
-  text += m_stepAtStart ? "start" : "end";
-  text += ")";
-  return text;
+  return "steps(" + String::number(m_steps) + ", " +
+         (m_stepAtStart ? "start" : "end") + ')';
 }
 
 void CSSStepsTimingFunctionValue::reportDescendantMemoryUsage(

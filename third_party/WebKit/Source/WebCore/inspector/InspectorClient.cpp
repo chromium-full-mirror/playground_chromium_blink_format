@@ -55,9 +55,8 @@ bool InspectorClient::doDispatchMessageOnFrontendPage(Page* frontendPage,
   if (!scriptController)
     return false;
 
-  String dispatchToFrontend("WebInspector.dispatchMessageFromBackend(");
-  dispatchToFrontend += message;
-  dispatchToFrontend += ");";
+  String dispatchToFrontend =
+      "WebInspector.dispatchMessageFromBackend(" + message + ");";
 
   // FIXME: This should execute the script in the appropriate world.
   scriptController->evaluate(ScriptSourceCode(dispatchToFrontend));
