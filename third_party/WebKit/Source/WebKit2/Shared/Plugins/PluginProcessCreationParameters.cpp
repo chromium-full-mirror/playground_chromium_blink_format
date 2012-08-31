@@ -39,6 +39,7 @@ void PluginProcessCreationParameters::encode(
     CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(pluginPath);
   encoder->encode(supportsAsynchronousPluginInitialization);
+  encoder->encode(terminationTimeout);
 
 #if PLATFORM(MAC)
   encoder->encode(parentProcessName);
@@ -53,7 +54,8 @@ bool PluginProcessCreationParameters::decode(
     return false;
   if (!decoder->decode(result.supportsAsynchronousPluginInitialization))
     return false;
-
+  if (!decoder->decode(result.terminationTimeout))
+    return false;
 #if PLATFORM(MAC)
   if (!decoder->decode(result.parentProcessName))
     return false;

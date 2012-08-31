@@ -47,6 +47,8 @@ using namespace WebCore;
 
 namespace WebKit {
 
+static const double shutdownTimeout = 15;
+
 PassRefPtr<PluginProcessProxy> PluginProcessProxy::create(
     PluginProcessManager* PluginProcessManager,
     const PluginModuleInfo& pluginInfo) {
@@ -231,6 +233,8 @@ void PluginProcessProxy::didFinishLaunching(
   PluginProcessCreationParameters parameters;
 
   parameters.pluginPath = m_pluginInfo.path;
+
+  parameters.terminationTimeout = shutdownTimeout;
 
   platformInitializePluginProcess(parameters);
 
