@@ -181,8 +181,8 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
       return true;
     updateHitTestResult(
         result, locationInContainer.point() - toLayoutSize(adjustedLocation));
-    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
-                                             boundsRect))
+    if (!result.addNodeToRectBasedTestResult(generatingNode(),
+                                             locationInContainer, boundsRect))
       return true;
   }
 
@@ -192,6 +192,8 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
 void RenderRegion::checkRegionStyle() {
   ASSERT(m_flowThread);
   bool customRegionStyle = false;
+
+  // FIXME: Region styling doesn't work for pseudo elements.
   if (node()) {
     Element* regionElement = static_cast<Element*>(node());
     customRegionStyle =
@@ -452,6 +454,8 @@ PassRefPtr<RenderStyle> RenderRegion::computeStyleInRegion(
   ASSERT(!object->isAnonymous());
   ASSERT(object->node() && object->node()->isElementNode());
 
+  // FIXME: Region styling fails for pseudo-elements because the renderers don't
+  // have a node.
   Element* element = toElement(object->node());
   RefPtr<RenderStyle> renderObjectRegionStyle =
       object->view()->document()->styleResolver()->styleForElement(
