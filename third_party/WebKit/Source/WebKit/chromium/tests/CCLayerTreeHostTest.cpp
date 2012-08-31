@@ -38,6 +38,7 @@
 #include "CCThreadedTest.h"
 #include "CCTimingFunction.h"
 #include "ContentLayerChromium.h"
+#include "ContentLayerChromiumClient.h"
 #include "Extensions3DChromium.h"
 #include "FakeWebCompositorOutputSurface.h"
 #include <gmock/gmock.h>
@@ -1026,7 +1027,7 @@ TEST_F(CCLayerTreeHostTestSetVisible, runMultiThread) {
   runTest(true);
 }
 
-class TestOpacityChangeLayerDelegate : public ContentLayerDelegate {
+class TestOpacityChangeLayerDelegate : public ContentLayerChromiumClient {
  public:
   TestOpacityChangeLayerDelegate(CCLayerTreeHostTest* test) : m_test(test) {}
 
@@ -1042,8 +1043,8 @@ class TestOpacityChangeLayerDelegate : public ContentLayerDelegate {
 class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
  public:
   static PassRefPtr<ContentLayerChromiumWithUpdateTracking> create(
-      ContentLayerDelegate* delegate) {
-    return adoptRef(new ContentLayerChromiumWithUpdateTracking(delegate));
+      ContentLayerChromiumClient* client) {
+    return adoptRef(new ContentLayerChromiumWithUpdateTracking(client));
   }
 
   int paintContentsCount() { return m_paintContentsCount; }
@@ -1058,8 +1059,8 @@ class ContentLayerChromiumWithUpdateTracking : public ContentLayerChromium {
 
  private:
   explicit ContentLayerChromiumWithUpdateTracking(
-      ContentLayerDelegate* delegate)
-      : ContentLayerChromium(delegate), m_paintContentsCount(0) {
+      ContentLayerChromiumClient* client)
+      : ContentLayerChromium(client), m_paintContentsCount(0) {
     setAnchorPoint(FloatPoint(0, 0));
     setBounds(IntSize(10, 10));
     setIsDrawable(true);
@@ -1105,7 +1106,7 @@ TEST_F(CCLayerTreeHostTestOpacityChange, runMultiThread) {
   runTest(true);
 }
 
-class MockContentLayerDelegate : public ContentLayerDelegate {
+class MockContentLayerChromiumClient : public ContentLayerChromiumClient {
  public:
   bool drawsContent() const { return true; }
   MOCK_CONST_METHOD0(preserves3D, bool());
@@ -1117,8 +1118,8 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
     : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers()
-      : m_rootLayer(ContentLayerChromium::create(&m_delegate)),
-        m_childLayer(ContentLayerChromium::create(&m_delegate)) {}
+      : m_rootLayer(ContentLayerChromium::create(&m_client)),
+        m_childLayer(ContentLayerChromium::create(&m_client)) {}
 
   virtual void beginTest() OVERRIDE {
     m_layerTreeHost->setViewportSize(IntSize(40, 40), IntSize(60, 60));
@@ -1205,7 +1206,7 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
   }
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<ContentLayerChromium> m_rootLayer;
   RefPtr<ContentLayerChromium> m_childLayer;
 };
@@ -1219,7 +1220,7 @@ TEST_F(CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers,
 class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAtomicCommit()
-      : m_layer(ContentLayerChromiumWithUpdateTracking::create(&m_delegate)) {
+      : m_layer(ContentLayerChromiumWithUpdateTracking::create(&m_client)) {
     // Make sure partial texture updates are turned off.
     m_settings.maxPartialTextureUpdates = 0;
   }
@@ -1288,7 +1289,7 @@ class CCLayerTreeHostTestAtomicCommit : public CCLayerTreeHostTest {
   virtual void afterTest() OVERRIDE {}
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_layer;
 };
 
@@ -1318,8 +1319,8 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
     : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestAtomicCommitWithPartialUpdate()
-      : m_parent(ContentLayerChromiumWithUpdateTracking::create(&m_delegate)),
-        m_child(ContentLayerChromiumWithUpdateTracking::create(&m_delegate)),
+      : m_parent(ContentLayerChromiumWithUpdateTracking::create(&m_client)),
+        m_child(ContentLayerChromiumWithUpdateTracking::create(&m_client)),
         m_numCommits(0) {
     // Allow one partial texture update.
     m_settings.maxPartialTextureUpdates = 1;
@@ -1442,7 +1443,7 @@ class CCLayerTreeHostTestAtomicCommitWithPartialUpdate
   virtual void afterTest() OVERRIDE {}
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_parent;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_child;
   int m_numCommits;
@@ -2202,7 +2203,7 @@ class CCLayerTreeHostTestScrollChildLayer : public CCLayerTreeHostTest,
  private:
   const IntSize m_scrollAmount;
   IntSize m_reportedScrollAmount;
-  MockContentLayerDelegate m_mockDelegate;
+  MockContentLayerChromiumClient m_mockDelegate;
   RefPtr<LayerChromium> m_childLayer;
   RefPtr<LayerChromium> m_rootScrollLayer;
 };
@@ -2309,7 +2310,7 @@ class CCLayerTreeHostTestSurfaceNotAllocatedForLayersOutsideMemoryLimit
   }
 
  private:
-  MockContentLayerDelegate m_mockDelegate;
+  MockContentLayerChromiumClient m_mockDelegate;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_rootLayer;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_surfaceLayer1;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_replicaLayer1;
@@ -2558,7 +2559,7 @@ class CCLayerTreeHostTestEvictTextures : public CCLayerTreeHostTest {
   virtual void afterTest() OVERRIDE {}
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<EvictionTestLayer> m_layer;
   CCLayerTreeHostImpl* m_implForEvictTextures;
   int m_numCommits;
@@ -2644,7 +2645,7 @@ class CCLayerTreeHostTestLostContextAfterEvictTextures
   virtual void afterTest() OVERRIDE {}
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<EvictionTestLayer> m_layer;
   CCLayerTreeHostImpl* m_implForEvictTextures;
   int m_numCommits;
@@ -2698,11 +2699,11 @@ class CCLayerTreeHostTestLostContextWhileUpdatingResources
     : public CCLayerTreeHostTest {
  public:
   CCLayerTreeHostTestLostContextWhileUpdatingResources()
-      : m_parent(ContentLayerChromiumWithUpdateTracking::create(&m_delegate)),
+      : m_parent(ContentLayerChromiumWithUpdateTracking::create(&m_client)),
         m_numChildren(50) {
     for (int i = 0; i < m_numChildren; i++)
       m_children.append(
-          ContentLayerChromiumWithUpdateTracking::create(&m_delegate));
+          ContentLayerChromiumWithUpdateTracking::create(&m_client));
   }
 
   virtual PassOwnPtr<WebKit::WebCompositorOutputSurface> createOutputSurface() {
@@ -2741,7 +2742,7 @@ class CCLayerTreeHostTestLostContextWhileUpdatingResources
   virtual void afterTest() {}
 
  private:
-  MockContentLayerDelegate m_delegate;
+  MockContentLayerChromiumClient m_client;
   RefPtr<ContentLayerChromiumWithUpdateTracking> m_parent;
   int m_numChildren;
   Vector<RefPtr<ContentLayerChromiumWithUpdateTracking>> m_children;

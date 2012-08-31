@@ -38,6 +38,7 @@
 #include "BitmapSkPictureCanvasLayerTextureUpdater.h"
 #include "CCLayerTreeHost.h"
 #include "CCSettings.h"
+#include "ContentLayerChromiumClient.h"
 #include "FrameBufferSkPictureCanvasLayerTextureUpdater.h"
 #include "LayerPainterChromium.h"
 #include <public/Platform.h>
@@ -45,19 +46,19 @@
 
 namespace WebCore {
 
-ContentLayerPainter::ContentLayerPainter(ContentLayerDelegate* delegate)
-    : m_delegate(delegate) {}
+ContentLayerPainter::ContentLayerPainter(ContentLayerChromiumClient* client)
+    : m_client(client) {}
 
 PassOwnPtr<ContentLayerPainter> ContentLayerPainter::create(
-    ContentLayerDelegate* delegate) {
-  return adoptPtr(new ContentLayerPainter(delegate));
+    ContentLayerChromiumClient* client) {
+  return adoptPtr(new ContentLayerPainter(client));
 }
 
 void ContentLayerPainter::paint(SkCanvas* canvas,
                                 const IntRect& contentRect,
                                 FloatRect& opaque) {
   double paintStart = currentTime();
-  m_delegate->paintContents(canvas, contentRect, opaque);
+  m_client->paintContents(canvas, contentRect, opaque);
   double paintEnd = currentTime();
   double pixelsPerSec =
       (contentRect.width() * contentRect.height()) / (paintEnd - paintStart);
@@ -70,17 +71,17 @@ void ContentLayerPainter::paint(SkCanvas* canvas,
 }
 
 PassRefPtr<ContentLayerChromium> ContentLayerChromium::create(
-    ContentLayerDelegate* delegate) {
-  return adoptRef(new ContentLayerChromium(delegate));
+    ContentLayerChromiumClient* client) {
+  return adoptRef(new ContentLayerChromium(client));
 }
 
-ContentLayerChromium::ContentLayerChromium(ContentLayerDelegate* delegate)
-    : TiledLayerChromium(), m_delegate(delegate) {}
+ContentLayerChromium::ContentLayerChromium(ContentLayerChromiumClient* client)
+    : TiledLayerChromium(), m_client(client) {}
 
 ContentLayerChromium::~ContentLayerChromium() {}
 
 bool ContentLayerChromium::drawsContent() const {
-  return TiledLayerChromium::drawsContent() && m_delegate;
+  return TiledLayerChromium::drawsContent() && m_client;
 }
 
 void ContentLayerChromium::setTexturePriorities(
@@ -108,13 +109,13 @@ void ContentLayerChromium::createTextureUpdaterIfNeeded() {
     return;
   if (layerTreeHost()->settings().acceleratePainting)
     m_textureUpdater = FrameBufferSkPictureCanvasLayerTextureUpdater::create(
-        ContentLayerPainter::create(m_delegate));
+        ContentLayerPainter::create(m_client));
   else if (CCSettings::perTilePaintingEnabled())
     m_textureUpdater = BitmapSkPictureCanvasLayerTextureUpdater::create(
-        ContentLayerPainter::create(m_delegate));
+        ContentLayerPainter::create(m_client));
   else
     m_textureUpdater = BitmapCanvasLayerTextureUpdater::create(
-        ContentLayerPainter::create(m_delegate));
+        ContentLayerPainter::create(m_client));
   m_textureUpdater->setOpaque(opaque());
 
   GC3Denum textureFormat =

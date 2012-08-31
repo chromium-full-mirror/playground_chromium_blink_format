@@ -32,6 +32,7 @@
 #include "BitmapCanvasLayerTextureUpdater.h"
 #include "CCLayerTreeTestCommon.h"
 #include "CCRenderingStats.h"
+#include "ContentLayerChromiumClient.h"
 #include "GraphicsContext.h"
 #include "OpaqueRectTrackingContentLayerDelegate.h"
 #include "skia/ext/platform_canvas.h"
@@ -67,9 +68,9 @@ class OpaqueRectDrawingGraphicsContextPainter : public GraphicsContextPainter {
   IntRect m_contentRect;
 };
 
-class MockContentLayerDelegate : public ContentLayerDelegate {
+class MockContentLayerChromiumClient : public ContentLayerChromiumClient {
  public:
-  explicit MockContentLayerDelegate(
+  explicit MockContentLayerChromiumClient(
       OpaqueRectTrackingContentLayerDelegate* client)
       : m_client(client) {}
 
@@ -100,10 +101,11 @@ TEST(ContentLayerChromiumTest, ContentLayerPainterWithDeviceScale) {
                                                   contentRect);
   OpaqueRectTrackingContentLayerDelegate opaqueRectTrackingContentLayerDelegate(
       &painter);
-  MockContentLayerDelegate delegate(&opaqueRectTrackingContentLayerDelegate);
+  MockContentLayerChromiumClient client(
+      &opaqueRectTrackingContentLayerDelegate);
   RefPtr<BitmapCanvasLayerTextureUpdater> updater =
       BitmapCanvasLayerTextureUpdater::create(
-          ContentLayerPainter::create(&delegate));
+          ContentLayerPainter::create(&client));
 
   IntRect resultingOpaqueRect;
   CCRenderingStats stats;
