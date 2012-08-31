@@ -53,7 +53,8 @@ RenderFlowThread::RenderFlowThread(Node* node)
       m_regionsHaveUniformLogicalHeight(true),
       m_overset(true),
       m_hasRegionsWithStyling(false),
-      m_dispatchRegionLayoutUpdateEvent(false) {
+      m_dispatchRegionLayoutUpdateEvent(false),
+      m_pageLogicalHeightChanged(false) {
   ASSERT(node->document()->cssRegionsEnabled());
   setIsAnonymous(false);
   setInRenderFlowThread();
@@ -128,7 +129,7 @@ class CurrentRenderFlowThreadDisabler {
 };
 
 void RenderFlowThread::layout() {
-  bool regionsChanged = m_regionsInvalidated && everHadLayout();
+  m_pageLogicalHeightChanged = m_regionsInvalidated && everHadLayout();
   if (m_regionsInvalidated) {
     m_regionsInvalidated = false;
     m_hasValidRegions = false;
@@ -191,15 +192,15 @@ void RenderFlowThread::layout() {
   }
 
   CurrentRenderFlowThreadMaintainer currentFlowThreadSetter(this);
-  LayoutStateMaintainer statePusher(view(), this, regionsChanged);
   RenderBlock::layout();
-  statePusher.pop();
 
-  if (shouldDispatchRegionLayoutUpdateEvent())
-    dispatchRegionLayoutUpdateEvent();
+  m_pageLogicalHeightChanged = false;
 
   if (lastRegion())
     lastRegion()->expandToEncompassFlowThreadContentsIfNeeded();
+
+  if (shouldDispatchRegionLayoutUpdateEvent())
+    dispatchRegionLayoutUpdateEvent();
 }
 
 void RenderFlowThread::computeLogicalWidth() {
@@ -420,12 +421,11 @@ RenderRegion* RenderFlowThread::regionAtBlockOffset(
       return region;
 
     LayoutRect regionRect = region->flowThreadPortionRect();
-
     if ((useHorizontalWritingMode && offset < regionRect.maxY()) ||
         (!useHorizontalWritingMode && offset < regionRect.maxX()))
       return region;
 
-    if (extendLastRegion)
+    if (extendLastRegion || region->isRenderRegionSet())
       lastValidRegion = region;
   }
 
@@ -434,10 +434,7 @@ RenderRegion* RenderFlowThread::regionAtBlockOffset(
 
 LayoutUnit RenderFlowThread::pageLogicalTopForOffset(LayoutUnit offset) const {
   RenderRegion* region = regionAtBlockOffset(offset);
-  if (!region)
-    return ZERO_LAYOUT_UNIT;
-  return isHorizontalWritingMode() ? region->flowThreadPortionRect().y()
-                                   : region->flowThreadPortionRect().x();
+  return region ? region->pageLogicalTopForOffset(offset) : ZERO_LAYOUT_UNIT;
 }
 
 LayoutUnit RenderFlowThread::pageLogicalWidthForOffset(
@@ -459,17 +456,14 @@ LayoutUnit RenderFlowThread::pageRemainingLogicalHeightForOffset(
   if (!region)
     return ZERO_LAYOUT_UNIT;
 
-  LayoutUnit regionLogicalBottom = isHorizontalWritingMode()
-                                       ? region->flowThreadPortionRect().maxY()
-                                       : region->flowThreadPortionRect().maxX();
-  LayoutUnit remainingHeight = regionLogicalBottom - offset;
+  LayoutUnit pageLogicalTop = region->pageLogicalTopForOffset(offset);
+  LayoutUnit pageLogicalHeight = region->pageLogicalHeight();
+  LayoutUnit pageLogicalBottom = pageLogicalTop + pageLogicalHeight;
+  LayoutUnit remainingHeight = pageLogicalBottom - offset;
   if (pageBoundaryRule == IncludePageBoundary) {
     // If IncludePageBoundary is set, the line exactly on the top edge of a
     // region will act as being part of the previous region.
-    LayoutUnit regionHeight = isHorizontalWritingMode()
-                                  ? region->flowThreadPortionRect().height()
-                                  : region->flowThreadPortionRect().width();
-    remainingHeight = intMod(remainingHeight, regionHeight);
+    remainingHeight = intMod(remainingHeight, pageLogicalHeight);
   }
   return remainingHeight;
 }

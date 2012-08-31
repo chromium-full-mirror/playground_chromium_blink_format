@@ -169,6 +169,8 @@ class RenderFlowThread : public RenderBlock {
   // thread.
   bool objectInFlowRegion(const RenderObject*, const RenderRegion*) const;
 
+  bool pageLogicalHeightChanged() const { return m_pageLogicalHeightChanged; }
+
  protected:
   virtual const char* renderName() const = 0;
 
@@ -224,6 +226,7 @@ class RenderFlowThread : public RenderBlock {
   bool m_overset;
   bool m_hasRegionsWithStyling;
   bool m_dispatchRegionLayoutUpdateEvent;
+  bool m_pageLogicalHeightChanged;
 };
 
 inline RenderFlowThread* toRenderFlowThread(RenderObject* object) {

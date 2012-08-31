@@ -83,6 +83,8 @@ class RenderMultiColumnSet : public RenderRegionSet {
     return m_computedColumnHeight;
   }
 
+  virtual LayoutUnit pageLogicalTopForOffset(LayoutUnit offset) const OVERRIDE;
+
   // FIXME: This will change once we have column sets constrained by enclosing
   // pages, etc.
   virtual LayoutUnit logicalHeightOfAllFlowThreadContent() const OVERRIDE {

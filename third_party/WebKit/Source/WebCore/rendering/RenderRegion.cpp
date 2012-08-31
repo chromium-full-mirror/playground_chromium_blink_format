@@ -121,6 +121,12 @@ LayoutRect RenderRegion::overflowRectForFlowThreadPortion(
   return clipRect;
 }
 
+LayoutUnit RenderRegion::pageLogicalTopForOffset(
+    LayoutUnit /* offset */) const {
+  return flowThread()->isHorizontalWritingMode() ? flowThreadPortionRect().y()
+                                                 : flowThreadPortionRect().x();
+}
+
 bool RenderRegion::isFirstRegion() const {
   ASSERT(isValid() && m_flowThread);
   return m_flowThread->firstRegion() == this;
@@ -217,7 +223,7 @@ void RenderRegion::layout() {
     if (!isHorizontalWritingMode())
       oldRegionRect = oldRegionRect.transposedRect();
     if (oldRegionRect.width() != pageLogicalWidth() ||
-        oldRegionRect.height() != logicalHeightOfAllFlowThreadContent())
+        oldRegionRect.height() != pageLogicalHeight())
       m_flowThread->invalidateRegions();
   }
 

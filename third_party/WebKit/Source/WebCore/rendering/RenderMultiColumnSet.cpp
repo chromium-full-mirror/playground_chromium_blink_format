@@ -43,6 +43,15 @@ RenderMultiColumnSet::RenderMultiColumnSet(Node* node,
       m_computedColumnWidth(ZERO_LAYOUT_UNIT),
       m_computedColumnHeight(ZERO_LAYOUT_UNIT) {}
 
+LayoutUnit RenderMultiColumnSet::pageLogicalTopForOffset(
+    LayoutUnit offset) const {
+  LayoutUnit portionLogicalTop =
+      (isHorizontalWritingMode() ? flowThreadPortionRect().y()
+                                 : flowThreadPortionRect().x());
+  unsigned columnIndex = (offset - portionLogicalTop) / computedColumnHeight();
+  return portionLogicalTop + columnIndex * computedColumnHeight();
+}
+
 void RenderMultiColumnSet::computeLogicalWidth() {
   // Our logical width starts off matching the column block itself.
   // This width will be fixed up after the flow thread lays out once it is

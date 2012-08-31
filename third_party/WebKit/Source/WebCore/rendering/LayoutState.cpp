@@ -97,7 +97,7 @@ LayoutState::LayoutState(LayoutState* prev,
   // first page.
   // We can compare this later on to figure out what part of the page we're
   // actually on,
-  if (pageLogicalHeight || m_columnInfo) {
+  if (pageLogicalHeight || m_columnInfo || renderer->isRenderFlowThread()) {
     m_pageLogicalHeight = pageLogicalHeight;
     bool isFlipped = renderer->style()->isFlippedBlocksWritingMode();
     m_pageOffset = LayoutSize(
@@ -131,7 +131,8 @@ LayoutState::LayoutState(LayoutState* prev,
 
   m_layoutDelta = m_next->m_layoutDelta;
 
-  m_isPaginated = m_pageLogicalHeight || m_columnInfo;
+  m_isPaginated =
+      m_pageLogicalHeight || m_columnInfo || renderer->isRenderFlowThread();
 
   if (lineGrid() && renderer->hasColumns() &&
       renderer->style()->hasInlineColumnAxis())
@@ -144,28 +145,6 @@ LayoutState::LayoutState(LayoutState* prev,
 
   // FIXME: <http://bugs.webkit.org/show_bug.cgi?id=13443> Apply control clip if
   // present.
-}
-
-LayoutState::LayoutState(LayoutState* prev,
-                         RenderFlowThread* flowThread,
-                         bool regionsChanged)
-    : m_clipped(false),
-      m_isPaginated(true),
-      m_pageLogicalHeight(1)  // Use a fake height here. That value is not
-                              // important, just needs to be non-zero.
-      ,
-      m_pageLogicalHeightChanged(regionsChanged),
-      m_columnInfo(0),
-      m_lineGrid(0),
-      m_next(prev)
-#ifndef NDEBUG
-      ,
-      m_renderer(flowThread)
-#endif
-{
-#ifdef NDEBUG
-  UNUSED_PARAM(flowThread);
-#endif
 }
 
 LayoutState::LayoutState(RenderObject* root)
