@@ -28,24 +28,24 @@
 #ifndef WTF_ObjcRuntimeExtras_h
 #define WTF_ObjcRuntimeExtras_h
 
-template <typename RetType = id>
+template <typename RetType>
 RetType wtfObjcMsgSend(id target, SEL selector) {
   return reinterpret_cast<RetType (*)(id, SEL)>(objc_msgSend)(target, selector);
 }
 
-template <typename RetType = id, typename Arg1Type>
+template <typename RetType, typename Arg1Type>
 RetType wtfObjcMsgSend(id target, SEL selector, Arg1Type arg1) {
   return reinterpret_cast<RetType (*)(id, SEL, Arg1Type)>(objc_msgSend)(
       target, selector, arg1);
 }
 
-template <typename RetType = id, typename Arg1Type, typename Arg2Type>
+template <typename RetType, typename Arg1Type, typename Arg2Type>
 RetType wtfObjcMsgSend(id target, SEL selector, Arg1Type arg1, Arg2Type arg2) {
   return reinterpret_cast<RetType (*)(id, SEL, Arg1Type, Arg2Type)>(
       objc_msgSend)(target, selector, arg1, arg2);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type>
@@ -58,7 +58,7 @@ RetType wtfObjcMsgSend(id target,
       objc_msgSend)(target, selector, arg1, arg2, arg3);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type,
@@ -74,7 +74,7 @@ RetType wtfObjcMsgSend(id target,
       target, selector, arg1, arg2, arg3, arg4);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type,
@@ -92,19 +92,19 @@ RetType wtfObjcMsgSend(id target,
       target, selector, arg1, arg2, arg3, arg4, arg5);
 }
 
-template <typename RetType = id>
+template <typename RetType>
 RetType wtfCallIMP(IMP implementation, id target, SEL selector) {
   return reinterpret_cast<RetType (*)(id, SEL)>(implementation)(target,
                                                                 selector);
 }
 
-template <typename RetType = id, typename Arg1Type>
+template <typename RetType, typename Arg1Type>
 RetType wtfCallIMP(IMP implementation, id target, SEL selector, Arg1Type arg1) {
   return reinterpret_cast<RetType (*)(id, SEL, Arg1Type)>(implementation)(
       target, selector, arg1);
 }
 
-template <typename RetType = id, typename Arg1Type, typename Arg2Type>
+template <typename RetType, typename Arg1Type, typename Arg2Type>
 RetType wtfCallIMP(IMP implementation,
                    id target,
                    SEL selector,
@@ -114,7 +114,7 @@ RetType wtfCallIMP(IMP implementation,
       implementation)(target, selector, arg1, arg2);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type>
@@ -128,7 +128,7 @@ RetType wtfCallIMP(IMP implementation,
       implementation)(target, selector, arg1, arg2, arg3);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type,
@@ -145,7 +145,7 @@ RetType wtfCallIMP(IMP implementation,
       target, selector, arg1, arg2, arg3, arg4);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type,
@@ -164,7 +164,7 @@ RetType wtfCallIMP(IMP implementation,
       target, selector, arg1, arg2, arg3, arg4, arg5);
 }
 
-template <typename RetType = id,
+template <typename RetType,
           typename Arg1Type,
           typename Arg2Type,
           typename Arg3Type,

@@ -625,9 +625,9 @@ class Function<R()> : public FunctionBase {
     //
     //   dispatch_async(queue, bind(...));
     //
-    id copiedBlock = wtfObjcMsgSend((id)block, sel_registerName("copy"));
+    id copiedBlock = wtfObjcMsgSend<id>((id)block, sel_registerName("copy"));
     id autoreleasedBlock =
-        wtfObjcMsgSend(copiedBlock, sel_registerName("autorelease"));
+        wtfObjcMsgSend<id>(copiedBlock, sel_registerName("autorelease"));
     return (BlockType)autoreleasedBlock;
   }
 #endif
