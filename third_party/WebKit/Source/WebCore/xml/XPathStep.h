@@ -27,11 +27,12 @@
 #ifndef XPathStep_h
 #define XPathStep_h
 
-#include "Node.h"
 #include "XPathExpressionNode.h"
 #include "XPathNodeSet.h"
 
 namespace WebCore {
+
+class Node;
 
 namespace XPath {
 
@@ -94,7 +95,7 @@ class Step : public ParseNode {
   };
 
   Step(Axis,
-       const NodeTest& nodeTest,
+       const NodeTest&,
        const Vector<Predicate*>& predicates = Vector<Predicate*>());
   ~Step();
 
@@ -119,7 +120,9 @@ class Step : public ParseNode {
 };
 
 void optimizeStepPair(Step*, Step*, bool& dropSecondStep);
-}
-}
+
+}  // namespace XPath
+
+}  // namespace WebCore
 
 #endif  // XPathStep_h

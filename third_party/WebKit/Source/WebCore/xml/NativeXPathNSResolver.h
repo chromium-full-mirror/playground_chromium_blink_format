@@ -27,10 +27,11 @@
 #define NativeXPathNSResolver_h
 
 #include "XPathNSResolver.h"
-#include "Node.h"
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+class Node;
 
 class NativeXPathNSResolver : public XPathNSResolver {
  public:
