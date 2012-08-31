@@ -2979,7 +2979,6 @@ StyleBuilder::StyleBuilder() {
           float, &RenderStyle::columnWidth, &RenderStyle::setColumnWidth,
           &RenderStyle::hasAutoColumnWidth, &RenderStyle::setHasAutoColumnWidth,
           ComputeLength>::createHandler());
-#if ENABLE(CSS3_FLEXBOX)
   setPropertyHandler(
       CSSPropertyWebkitAlignContent,
       ApplyPropertyDefault<EAlignContent, &RenderStyle::alignContent,
@@ -3042,7 +3041,6 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyDefault<int, &RenderStyle::order, int,
                            &RenderStyle::setOrder, int,
                            &RenderStyle::initialOrder>::createHandler());
-#endif
 #if ENABLE(CSS_REGIONS)
   setPropertyHandler(
       CSSPropertyWebkitFlowFrom,

@@ -501,10 +501,8 @@ enum EDisplay {
   TABLE_CAPTION,
   BOX,
   INLINE_BOX,
-#if ENABLE(CSS3_FLEXBOX)
   FLEX,
   INLINE_FLEX,
-#endif
   GRID,
   INLINE_GRID,
   NONE

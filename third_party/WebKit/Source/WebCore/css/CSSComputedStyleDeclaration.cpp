@@ -175,37 +175,32 @@ static const CSSPropertyID computedProperties[] = {
 #if ENABLE(CSS_FILTERS)
     CSSPropertyWebkitFilter,
 #endif
-#if ENABLE(CSS3_FLEXBOX)
     CSSPropertyWebkitAlignContent, CSSPropertyWebkitAlignItems,
     CSSPropertyWebkitAlignSelf, CSSPropertyWebkitFlexBasis,
     CSSPropertyWebkitFlexGrow, CSSPropertyWebkitFlexShrink,
     CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexWrap,
-    CSSPropertyWebkitJustifyContent,
-#endif
-    CSSPropertyWebkitFontKerning, CSSPropertyWebkitFontSmoothing,
-    CSSPropertyWebkitFontVariantLigatures, CSSPropertyWebkitGridColumns,
-    CSSPropertyWebkitGridRows, CSSPropertyWebkitGridColumn,
-    CSSPropertyWebkitGridRow, CSSPropertyWebkitHighlight,
-    CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
-    CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphenateLimitLines,
-    CSSPropertyWebkitHyphens, CSSPropertyWebkitLineAlign,
-    CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
-    CSSPropertyWebkitLineClamp, CSSPropertyWebkitLineGrid,
-    CSSPropertyWebkitLineSnap, CSSPropertyWebkitLocale,
-    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
-    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
-    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
-    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode,
-#if ENABLE(CSS3_FLEXBOX)
+    CSSPropertyWebkitJustifyContent, CSSPropertyWebkitFontKerning,
+    CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitFontVariantLigatures,
+    CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
+    CSSPropertyWebkitGridColumn, CSSPropertyWebkitGridRow,
+    CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
+    CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
+    CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
+    CSSPropertyWebkitLineAlign, CSSPropertyWebkitLineBoxContain,
+    CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
+    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLineSnap,
+    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
+    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
+    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
+    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
     CSSPropertyWebkitOrder,
-#endif
 #if ENABLE(OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
@@ -1841,7 +1836,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createValue(style->display());
     case CSSPropertyEmptyCells:
       return cssValuePool().createValue(style->emptyCells());
-#if ENABLE(CSS3_FLEXBOX)
     case CSSPropertyWebkitAlignContent:
       return cssValuePool().createValue(style->alignContent());
     case CSSPropertyWebkitAlignItems:
@@ -1875,7 +1869,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitOrder:
       return cssValuePool().createValue(style->order(),
                                         CSSPrimitiveValue::CSS_NUMBER);
-#endif
     case CSSPropertyFloat:
       return cssValuePool().createValue(style->floating());
     case CSSPropertyFont: {
