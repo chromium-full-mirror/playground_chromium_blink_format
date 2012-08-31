@@ -319,12 +319,6 @@ JSValue QtInstance::valueOf(ExecState* exec) const {
   return stringValue(exec);
 }
 
-// In qt_runtime.cpp
-QVariant convertValueToQVariant(ExecState*,
-                                JSValue,
-                                QMetaType::Type hint,
-                                int* distance);
-
 QByteArray QtField::name() const {
   if (m_type == MetaProperty)
     return m_property.name();
@@ -382,7 +376,13 @@ void QtField::setValueToInstance(ExecState* exec,
       argtype = (QMetaType::Type)m_property.userType();
 
     // dynamic properties just get any QVariant
-    QVariant val = convertValueToQVariant(exec, aValue, argtype, 0);
+    JSValueRef exception = 0;
+    QVariant val = convertValueToQVariant(toRef(exec), toRef(exec, aValue),
+                                          argtype, 0, &exception);
+    if (exception) {
+      throwError(exec, toJS(exec, exception));
+      return;
+    }
     if (m_type == MetaProperty) {
       if (m_property.isWritable())
         m_property.write(obj, val);

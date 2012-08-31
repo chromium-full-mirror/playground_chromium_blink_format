@@ -1568,10 +1568,12 @@ QVariant QWebFrame::evaluateJavaScript(const QString& scriptSource) {
     JSC::JSValue v = d->frame->script()
                          ->executeScript(ScriptSourceCode(scriptSource))
                          .jsValue();
-
-    rc = JSC::Bindings::convertValueToQVariant(
-        proxy->globalObject(mainThreadNormalWorld())->globalExec(), v,
-        QMetaType::Void, &distance);
+    JSC::ExecState* exec =
+        proxy->globalObject(mainThreadNormalWorld())->globalExec();
+    JSValueRef* ignoredException = 0;
+    rc = JSC::Bindings::convertValueToQVariant(toRef(exec), toRef(exec, v),
+                                               QMetaType::Void, &distance,
+                                               ignoredException);
   }
   return rc;
 }

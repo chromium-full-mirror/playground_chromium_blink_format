@@ -156,7 +156,7 @@ WebCore::Node* QtDRTNodeRuntime::get(const QDRTNode& node) {
 
 static QVariant convertJSValueToNodeVariant(JSC::JSObject* object,
                                             int* distance,
-                                            HashSet<JSC::JSObject*>*) {
+                                            HashSet<JSObjectRef>*) {
   if (!object || !object->inherits(&JSNode::s_info))
     return QVariant();
   return QVariant::fromValue<QDRTNode>(

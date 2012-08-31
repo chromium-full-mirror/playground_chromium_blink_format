@@ -20,6 +20,7 @@
 #include "config.h"
 #include "qwebelement.h"
 
+#include "APICast.h"
 #include "qwebelement_p.h"
 #include "CSSComputedStyleDeclaration.h"
 #include "CSSParser.h"
@@ -729,8 +730,10 @@ QVariant QWebElement::evaluateJavaScript(const QString& scriptSource) {
     return QVariant();
 
   int distance = 0;
-  return JSC::Bindings::convertValueToQVariant(state, evaluationResult,
-                                               QMetaType::Void, &distance);
+  JSValueRef* ignoredException = 0;
+  return JSC::Bindings::convertValueToQVariant(
+      toRef(state), toRef(state, evaluationResult), QMetaType::Void, &distance,
+      ignoredException);
 }
 
 /*!
@@ -2084,7 +2087,7 @@ Element* QtWebElementRuntime::get(const QWebElement& element) {
 static QVariant convertJSValueToWebElementVariant(
     JSC::JSObject* object,
     int* distance,
-    HashSet<JSC::JSObject*>* visitedObjects) {
+    HashSet<JSObjectRef>* visitedObjects) {
   Element* element = 0;
   QVariant ret;
   if (object && object->inherits(&JSElement::s_info)) {
@@ -2092,7 +2095,7 @@ static QVariant convertJSValueToWebElementVariant(
     *distance = 0;
     // Allow other objects to reach this one. This won't cause our algorithm to
     // loop since when we find an Element we do not recurse.
-    visitedObjects->remove(object);
+    visitedObjects->remove(toRef(object));
   } else if (object && object->inherits(&JSDocument::s_info)) {
     // To support TestRunnerQt::nodesFromRect(), used in DRT, we do an implicit
     // conversion from 'document' to the QWebElement representing the

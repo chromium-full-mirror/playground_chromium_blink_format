@@ -72,24 +72,6 @@ class QtField : public Field {
   QPointer<QObject> m_childObject;
 };
 
-template <typename T>
-class QtArray : public Array {
- public:
-  QtArray(QList<T> list, QMetaType::Type type, PassRefPtr<RootObject>);
-  virtual ~QtArray();
-
-  RootObject* rootObject() const;
-
-  virtual void setValueAt(ExecState*, unsigned index, JSValue) const;
-  virtual JSValue valueAt(ExecState*, unsigned index) const;
-  virtual unsigned int getLength() const { return m_length; }
-
- private:
-  mutable QList<T> m_list;  // setValueAt is const!
-  unsigned int m_length;
-  QMetaType::Type m_type;
-};
-
 class QtRuntimeMethod {
  public:
   enum MethodFlags { MethodIsSignal = 1, AllowPrivate = 2 };
@@ -180,7 +162,7 @@ class QtConnectionObject : public QObject {
 typedef QVariant (*ConvertToVariantFunction)(
     JSObject* object,
     int* distance,
-    HashSet<JSObject*>* visitedObjects);
+    HashSet<JSObjectRef>* visitedObjects);
 typedef JSValue (*ConvertToJSValueFunction)(
     ExecState* exec,
     WebCore::JSDOMGlobalObject* globalObject,
@@ -190,10 +172,11 @@ void registerCustomType(int qtMetaTypeId,
                         ConvertToVariantFunction,
                         ConvertToJSValueFunction);
 
-QVariant convertValueToQVariant(ExecState* exec,
-                                JSValue value,
+QVariant convertValueToQVariant(JSContextRef,
+                                JSValueRef,
                                 QMetaType::Type hint,
-                                int* distance);
+                                int* distance,
+                                JSValueRef* exception);
 JSValueRef convertQVariantToValue(JSContextRef,
                                   PassRefPtr<RootObject>,
                                   const QVariant&,
