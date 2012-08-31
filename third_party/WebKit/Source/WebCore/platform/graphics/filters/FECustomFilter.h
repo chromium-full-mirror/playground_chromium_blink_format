@@ -51,6 +51,7 @@ class CustomFilterMesh;
 class CustomFilterNumberParameter;
 class CustomFilterProgram;
 class CustomFilterTransformParameter;
+class CustomFilterValidatedProgram;
 class DrawingBuffer;
 class GraphicsContext3D;
 class IntSize;
@@ -58,14 +59,15 @@ class Texture;
 
 class FECustomFilter : public FilterEffect {
  public:
-  static PassRefPtr<FECustomFilter> create(Filter*,
-                                           CustomFilterGlobalContext*,
-                                           PassRefPtr<CustomFilterProgram>,
-                                           const CustomFilterParameterList&,
-                                           unsigned meshRows,
-                                           unsigned meshColumns,
-                                           CustomFilterOperation::MeshBoxType,
-                                           CustomFilterOperation::MeshType);
+  static PassRefPtr<FECustomFilter> create(
+      Filter*,
+      CustomFilterGlobalContext*,
+      PassRefPtr<CustomFilterValidatedProgram>,
+      const CustomFilterParameterList&,
+      unsigned meshRows,
+      unsigned meshColumns,
+      CustomFilterOperation::MeshBoxType,
+      CustomFilterOperation::MeshType);
 
   virtual void platformApplySoftware();
   virtual void dump();
@@ -75,7 +77,7 @@ class FECustomFilter : public FilterEffect {
  private:
   FECustomFilter(Filter*,
                  CustomFilterGlobalContext*,
-                 PassRefPtr<CustomFilterProgram>,
+                 PassRefPtr<CustomFilterValidatedProgram>,
                  const CustomFilterParameterList&,
                  unsigned meshRows,
                  unsigned meshColumns,
@@ -90,7 +92,7 @@ class FECustomFilter : public FilterEffect {
   void resizeContext(const IntSize& newContextSize);
   void bindVertexAttribute(int attributeLocation,
                            unsigned size,
-                           unsigned& offset);
+                           unsigned offset);
   void bindProgramNumberParameters(int uniformLocation,
                                    CustomFilterNumberParameter*);
   void bindProgramTransformParameter(int uniformLocation,
@@ -103,6 +105,7 @@ class FECustomFilter : public FilterEffect {
 
   RefPtr<GraphicsContext3D> m_context;
   RefPtr<Texture> m_inputTexture;
+  RefPtr<CustomFilterValidatedProgram> m_validatedProgram;
   RefPtr<CustomFilterCompiledProgram> m_compiledProgram;
   RefPtr<CustomFilterMesh> m_mesh;
   IntSize m_contextSize;

@@ -46,6 +46,7 @@
 #include "CustomFilterGlobalContext.h"
 #include "CustomFilterProgram.h"
 #include "CustomFilterOperation.h"
+#include "CustomFilterValidatedProgram.h"
 #include "FECustomFilter.h"
 #include "RenderView.h"
 #include "Settings.h"
@@ -86,6 +87,31 @@ static bool isCSSCustomFilterEnabled(Document* document) {
   Settings* settings = document->settings();
   return settings && settings->isCSSCustomFilterEnabled() &&
          settings->webGLEnabled();
+}
+
+static PassRefPtr<FECustomFilter> createCustomFilterEffect(
+    Filter* filter,
+    Document* document,
+    CustomFilterOperation* operation) {
+  if (!isCSSCustomFilterEnabled(document))
+    return 0;
+
+  RefPtr<CustomFilterProgram> program = operation->program();
+  if (!program->isLoaded())
+    return 0;
+
+  CustomFilterGlobalContext* globalContext =
+      document->renderView()->customFilterGlobalContext();
+  globalContext->prepareContextIfNeeded(document->view()->hostWindow());
+  RefPtr<CustomFilterValidatedProgram> validatedProgram =
+      globalContext->getValidatedProgram(program->programInfo());
+  if (!validatedProgram->isInitialized())
+    return 0;
+
+  return FECustomFilter::create(
+      filter, globalContext, validatedProgram, operation->parameters(),
+      operation->meshRows(), operation->meshColumns(), operation->meshBoxType(),
+      operation->meshType());
 }
 #endif
 
@@ -383,28 +409,14 @@ bool FilterEffectRenderer::build(Document* document,
             dropShadowOperation->y(), dropShadowOperation->color(), 1);
         break;
       }
-#if ENABLE(CSS_SHADERS)
+#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
       case FilterOperation::CUSTOM: {
-#if ENABLE(WEBGL)
-        if (!isCSSCustomFilterEnabled(document))
-          continue;
-
         CustomFilterOperation* customFilterOperation =
             static_cast<CustomFilterOperation*>(filterOperation);
-        RefPtr<CustomFilterProgram> program = customFilterOperation->program();
-        if (program->isLoaded()) {
-          CustomFilterGlobalContext* globalContext =
-              document->renderView()->customFilterGlobalContext();
-          globalContext->prepareContextIfNeeded(document->view()->hostWindow());
-          effect = FECustomFilter::create(this, globalContext, program,
-                                          customFilterOperation->parameters(),
-                                          customFilterOperation->meshRows(),
-                                          customFilterOperation->meshColumns(),
-                                          customFilterOperation->meshBoxType(),
-                                          customFilterOperation->meshType());
+        effect =
+            createCustomFilterEffect(this, document, customFilterOperation);
+        if (effect)
           m_hasCustomShaderFilter = true;
-        }
-#endif
         break;
       }
 #endif
