@@ -50,6 +50,7 @@
 #include "JSPropertyNameIterator.h"
 #include "JSString.h"
 #include "JSWithScope.h"
+#include "LLIntCLoop.h"
 #include "LiteralParser.h"
 #include "NameInstance.h"
 #include "ObjectPrototype.h"
@@ -1159,6 +1160,9 @@ failedJSONP:
     SamplingTool::CallRecord callRecord(m_sampler.get());
 
     m_reentryDepth++;
+#if ENABLE(LLINT_C_LOOP)
+    result = LLInt::CLoop::execute(newCallFrame, llint_program_prologue);
+#else  // !ENABLE(LLINT_C_LOOP)
 #if ENABLE(JIT)
     if (!classicEnabled())
       result = program->generatedJITCode().execute(
@@ -1166,6 +1170,7 @@ failedJSONP:
     else
 #endif  // ENABLE(JIT)
       result = privateExecute(Normal, &m_registerFile, newCallFrame);
+#endif  // !ENABLE(LLINT_C_LOOP)
 
     m_reentryDepth--;
   }
@@ -1243,6 +1248,10 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       SamplingTool::CallRecord callRecord(m_sampler.get());
 
       m_reentryDepth++;
+#if ENABLE(LLINT_C_LOOP)
+      result =
+          LLInt::CLoop::execute(newCallFrame, llint_function_for_call_prologue);
+#else  // ENABLE(LLINT_C_LOOP)
 #if ENABLE(JIT)
       if (!classicEnabled())
         result =
@@ -1251,6 +1260,8 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       else
 #endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
+#endif  // !ENABLE(LLINT_C_LOOP)
+
       m_reentryDepth--;
     }
 
@@ -1352,6 +1363,10 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
       SamplingTool::CallRecord callRecord(m_sampler.get());
 
       m_reentryDepth++;
+#if ENABLE(LLINT_C_LOOP)
+      result = LLInt::CLoop::execute(newCallFrame,
+                                     llint_function_for_construct_prologue);
+#else  // !ENABLE(LLINT_C_LOOP)
 #if ENABLE(JIT)
       if (!classicEnabled())
         result =
@@ -1361,6 +1376,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
       else
 #endif  // ENABLE(JIT)
         result = privateExecute(Normal, &m_registerFile, newCallFrame);
+#endif  // !ENABLE(LLINT_C_LOOP)
       m_reentryDepth--;
     }
 
@@ -1475,6 +1491,10 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
     SamplingTool::CallRecord callRecord(m_sampler.get());
 
     m_reentryDepth++;
+#if ENABLE(LLINT_C_LOOP)
+    result = LLInt::CLoop::execute(closure.newCallFrame,
+                                   llint_function_for_call_prologue);
+#else  // !ENABLE(LLINT_C_LOOP)
 #if ENABLE(JIT)
 #if ENABLE(CLASSIC_INTERPRETER)
     if (closure.newCallFrame->globalData().canUseJIT())
@@ -1488,6 +1508,8 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
 #if ENABLE(CLASSIC_INTERPRETER)
       result = privateExecute(Normal, &m_registerFile, closure.newCallFrame);
 #endif
+#endif  // !ENABLE(LLINT_C_LOOP)
+
     m_reentryDepth--;
   }
 
@@ -1587,6 +1609,9 @@ JSValue Interpreter::execute(EvalExecutable* eval,
 
     m_reentryDepth++;
 
+#if ENABLE(LLINT_C_LOOP)
+    result = LLInt::CLoop::execute(newCallFrame, llint_eval_prologue);
+#else  // !ENABLE(LLINT_C_LOOP)
 #if ENABLE(JIT)
 #if ENABLE(CLASSIC_INTERPRETER)
     if (callFrame->globalData().canUseJIT())
@@ -1600,6 +1625,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
 #if ENABLE(CLASSIC_INTERPRETER)
       result = privateExecute(Normal, &m_registerFile, newCallFrame);
 #endif
+#endif  // !ENABLE(LLINT_C_LOOP)
     m_reentryDepth--;
   }
 
@@ -1906,6 +1932,8 @@ NEVER_INLINE void Interpreter::uncacheGetByID(CodeBlock*, Instruction* vPC) {
 }
 
 #endif  // ENABLE(CLASSIC_INTERPRETER)
+
+#if !ENABLE(LLINT_C_LOOP)
 
 JSValue Interpreter::privateExecute(ExecutionFlag flag,
                                     RegisterFile* registerFile,
@@ -5610,6 +5638,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 #undef CHECK_FOR_TIMEOUT
 #endif  // ENABLE(CLASSIC_INTERPRETER)
 }
+
+#endif  // !ENABLE(LLINT_C_LOOP)
 
 JSValue Interpreter::retrieveArgumentsFromVMCode(CallFrame* callFrame,
                                                  JSFunction* function) const {
