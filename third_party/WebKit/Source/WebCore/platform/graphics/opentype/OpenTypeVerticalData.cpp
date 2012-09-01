@@ -605,5 +605,4 @@ void OpenTypeVerticalData::substituteWithVerticalGlyphs(
 }
 
 }  // namespace WebCore
-
 #endif  // ENABLE(OPENTYPE_VERTICAL)
