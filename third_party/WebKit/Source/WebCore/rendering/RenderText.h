@@ -46,6 +46,11 @@ class RenderText : public RenderObject {
 
   virtual PassRefPtr<StringImpl> originalText() const;
 
+  void updateTextIfNeeded() {
+    if (preferredLogicalWidthsDirty())
+      updateText();
+  }
+
   void extractTextBox(InlineTextBox*);
   void attachTextBox(InlineTextBox*);
   void removeTextBox(InlineTextBox*);
@@ -183,6 +188,7 @@ class RenderText : public RenderObject {
   virtual void styleWillChange(StyleDifference, const RenderStyle*) {}
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
+  virtual void updateText() {}
   virtual void setTextInternal(PassRefPtr<StringImpl>);
   virtual UChar previousCharacter() const;
 
