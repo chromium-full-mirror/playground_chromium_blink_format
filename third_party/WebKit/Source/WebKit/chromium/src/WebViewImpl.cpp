@@ -1187,7 +1187,7 @@ void WebViewImpl::computeScaleAndScrollForHitRect(const WebRect& hitRect,
 }
 
 static bool highlightConditions(Node* node) {
-  return node->isLink() || node->supportsFocus() ||
+  return node->supportsFocus() ||
          node->hasEventListeners(eventNames().clickEvent) ||
          node->hasEventListeners(eventNames().mousedownEvent) ||
          node->hasEventListeners(eventNames().mouseupEvent);
@@ -1212,9 +1212,15 @@ Node* WebViewImpl::bestTouchLinkNode(IntPoint touchEventLocation) {
     bestTouchNode = bestTouchNode->parentNode();
 
   // If the document has click handlers installed, we don't want to default to
-  // applying the highlight to the entire RenderView.
+  // applying the highlight to the entire RenderView, or the
+  // entire body. Also, if the node has non-auto Z-index, we cannot be sure of
+  // it's ordering with respect to other possible target nodes.
+  RenderObject* touchNodeRenderer =
+      bestTouchNode ? bestTouchNode->renderer() : 0;
   if (bestTouchNode &&
-      (!bestTouchNode->renderer() || bestTouchNode->renderer()->isRenderView()))
+      (!touchNodeRenderer || touchNodeRenderer->isRenderView() ||
+       touchNodeRenderer->isBody() ||
+       !touchNodeRenderer->style()->hasAutoZIndex()))
     return 0;
 
   return bestTouchNode;
