@@ -200,7 +200,7 @@ void XMLDocumentParser::doEnd() {
 #if ENABLE(XSLT)
   if (m_sawXSLTransform) {
     document()->setTransformSource(
-        adoptPtr(new TransformSource(m_originalSourceForTransform)));
+        adoptPtr(new TransformSource(m_originalSourceForTransform.toString())));
     document()->setParsing(
         false);  // Make the doc think it's done, so it will apply xsl sheets.
     document()->styleResolverChanged(RecalcStyleImmediately);

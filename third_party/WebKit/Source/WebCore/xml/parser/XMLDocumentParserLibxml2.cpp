@@ -1373,7 +1373,7 @@ void XMLDocumentParser::doEnd() {
 
   if (m_sawXSLTransform) {
     void* doc = xmlDocPtrForString(document()->cachedResourceLoader(),
-                                   m_originalSourceForTransform,
+                                   m_originalSourceForTransform.toString(),
                                    document()->url().string());
     document()->setTransformSource(adoptPtr(new TransformSource(doc)));
 
