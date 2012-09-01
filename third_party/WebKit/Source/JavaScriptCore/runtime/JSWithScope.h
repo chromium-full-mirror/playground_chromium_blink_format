@@ -26,7 +26,7 @@
 #ifndef JSWithScope_h
 #define JSWithScope_h
 
-#include "JSScope.h"
+#include "JSGlobalObject.h"
 
 namespace JSC {
 
@@ -70,7 +70,7 @@ class JSWithScope : public JSScope {
  private:
   JSWithScope(ExecState* exec, JSObject* object)
       : Base(exec->globalData(),
-             exec->globalData().withScopeStructure.get(),
+             exec->lexicalGlobalObject()->withScopeStructure(),
              exec->lexicalGlobalObject(),
              exec->globalThisValue(),
              exec->scope()),
@@ -78,7 +78,7 @@ class JSWithScope : public JSScope {
 
   JSWithScope(ExecState* exec, JSObject* object, JSScope* next)
       : Base(exec->globalData(),
-             exec->globalData().withScopeStructure.get(),
+             exec->lexicalGlobalObject()->withScopeStructure(),
              exec->lexicalGlobalObject(),
              exec->globalThisValue(),
              next),
