@@ -117,5 +117,4 @@ struct TableBase {
 
 }  // namespace OpenType
 }  // namespace WebCore
-
 #endif  // OpenTypeTypes_h
