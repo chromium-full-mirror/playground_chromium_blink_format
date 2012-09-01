@@ -161,7 +161,7 @@ void RenderTableRow::layout() {
         cell->setChildNeedsLayout(true, MarkOnlyThis);
 
       if (child->needsLayout()) {
-        cell->computeBlockDirectionMargins(table());
+        cell->computeAndSetBlockDirectionMargins(table());
         cell->layout();
       }
     }

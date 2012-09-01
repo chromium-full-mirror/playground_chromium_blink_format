@@ -2484,7 +2484,7 @@ void RenderBlock::marginBeforeEstimateForChild(
   // Make sure to update the block margins now for the grandchild box so that
   // we're looking at current values.
   if (grandchildBox->needsLayout()) {
-    grandchildBox->computeBlockDirectionMargins(this);
+    grandchildBox->computeAndSetBlockDirectionMargins(this);
     grandchildBox->setMarginBeforeQuirk(
         grandchildBox->style()->marginBefore().quirk());
     grandchildBox->setMarginAfterQuirk(
@@ -2797,7 +2797,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
 
   // The child is a normal flow object.  Compute the margins we will use for
   // collapsing now.
-  child->computeBlockDirectionMargins(this);
+  child->computeAndSetBlockDirectionMargins(this);
 
   // Do not allow a collapse if the margin-before-collapse style is set to
   // SEPARATE.
@@ -4497,7 +4497,7 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
     o->layoutIfNeeded();
   else {
     o->computeLogicalWidth();
-    o->computeBlockDirectionMargins(this);
+    o->computeAndSetBlockDirectionMargins(this);
   }
   setLogicalWidthForFloat(
       newObj,
