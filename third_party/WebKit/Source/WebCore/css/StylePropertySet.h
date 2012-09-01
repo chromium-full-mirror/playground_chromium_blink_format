@@ -100,6 +100,7 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
                                StyleSheetContents* contextStyleSheet) const;
 
   PassRefPtr<StylePropertySet> copy() const;
+  PassRefPtr<StylePropertySet> immutableCopyIfNeeded() const;
 
   void removeEquivalentProperties(const StylePropertySet*);
   void removeEquivalentProperties(const CSSStyleDeclaration*);
