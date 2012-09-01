@@ -30,10 +30,10 @@
 #include "CCOcclusionTracker.h"
 
 #include "CCAnimationTestCommon.h"
+#include "CCGeometryTestUtils.h"
 #include "CCLayerAnimationController.h"
 #include "CCLayerImpl.h"
 #include "CCLayerTreeHostCommon.h"
-#include "CCLayerTreeTestCommon.h"
 #include "CCMathUtil.h"
 #include "CCOcclusionTrackerTestCommon.h"
 #include "CCOverdrawMetrics.h"
@@ -502,11 +502,11 @@ class CCOcclusionTrackerTestIdentityTransforms
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(30, 30, 70, 70)));
@@ -525,28 +525,28 @@ class CCOcclusionTrackerTestIdentityTransforms
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 30, 70, 70))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 30, 1, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 30, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 29, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 29, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(31, 29, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 30, 1, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 30, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(31, 31, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 31, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 100, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 31, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 31, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 31, 70, 70)));
   }
@@ -578,11 +578,11 @@ class CCOcclusionTrackerTestRotatedChild
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(30, 30, 70, 70)));
@@ -601,28 +601,28 @@ class CCOcclusionTrackerTestRotatedChild
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 30, 70, 70))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 30, 1, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 30, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 29, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 29, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(31, 29, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 29, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 30, 1, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 30, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(31, 31, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(31, 31, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 100, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 31, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 31, 70, 70),
         occlusion.unoccludedContentRect(parent, IntRect(29, 31, 70, 70)));
   }
@@ -652,11 +652,11 @@ class CCOcclusionTrackerTestTranslatedChild
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(50, 50, 50, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(50, 50, 50, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(50, 50, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(50, 50, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(50, 50, 50, 50)));
@@ -675,44 +675,44 @@ class CCOcclusionTrackerTestTranslatedChild
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(50, 50, 50, 50))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 50, 1, 50),
         occlusion.unoccludedContentRect(parent, IntRect(49, 50, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 49, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(49, 49, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 49, 50, 1),
         occlusion.unoccludedContentRect(parent, IntRect(50, 49, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(51, 49, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(51, 49, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 50, 1, 50),
         occlusion.unoccludedContentRect(parent, IntRect(51, 50, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(51, 51, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(51, 51, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 100, 50, 1),
         occlusion.unoccludedContentRect(parent, IntRect(50, 51, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 51, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(49, 51, 50, 50)));
 
     occlusion.useDefaultLayerClipRect();
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(50, 50, 50, 50))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 50, 1, 50),
         occlusion.unoccludedContentRect(parent, IntRect(49, 50, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 49, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(49, 49, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 49, 50, 1),
         occlusion.unoccludedContentRect(parent, IntRect(50, 49, 50, 50)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(51, 49, 49, 1),
         occlusion.unoccludedContentRect(parent, IntRect(51, 49, 50, 50)));
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(51, 50, 50, 50))
@@ -721,7 +721,7 @@ class CCOcclusionTrackerTestTranslatedChild
                     .isEmpty());
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(50, 51, 50, 50))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(49, 51, 1, 49),
         occlusion.unoccludedContentRect(parent, IntRect(49, 51, 50, 50)));
     occlusion.setLayerClipRect(IntRect(0, 0, 1000, 1000));
@@ -759,21 +759,21 @@ class CCOcclusionTrackerTestChildInRotatedChild
     this->visitLayer(layer, occlusion);
     this->enterContributingSurface(child, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(10, 430, 60, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 430, 60, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->leaveContributingSurface(child, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(30, 40, 70, 60)));
@@ -865,29 +865,29 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
 
     this->visitLayer(child2, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 60, 20),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 60, 20),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 60, 20),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 60, 20),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(layer, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(10, 430, 60, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 430, 60, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->enterContributingSurface(child, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(10, 430, 60, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 430, 60, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // Occlusion in |child2| should get merged with the |child| surface we are
@@ -895,15 +895,15 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
     this->leaveContributingSurface(child, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(30, 30, 70, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(90, 30, 10, 10),
         occlusion.unoccludedContentRect(parent, IntRect(30, 30, 70, 70)));
 
@@ -919,13 +919,13 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 30, 60, 10))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 30, 1, 10),
         occlusion.unoccludedContentRect(parent, IntRect(29, 30, 60, 10)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 29, 60, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 29, 60, 10)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(90, 30, 1, 10),
         occlusion.unoccludedContentRect(parent, IntRect(31, 30, 60, 10)));
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 31, 60, 10))
@@ -933,25 +933,25 @@ class CCOcclusionTrackerTestVisitTargetTwoTimes
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 40, 70, 60))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 40, 1, 60),
         occlusion.unoccludedContentRect(parent, IntRect(29, 40, 70, 60)));
     // This rect is mostly occluded by |child2|.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(90, 39, 10, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 39, 70, 60)));
     // This rect extends past top/right ends of |child2|.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 29, 70, 11),
         occlusion.unoccludedContentRect(parent, IntRect(30, 29, 70, 70)));
     // This rect extends past left/right ends of |child2|.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(20, 39, 80, 60),
         occlusion.unoccludedContentRect(parent, IntRect(20, 39, 80, 60)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 40, 1, 60),
         occlusion.unoccludedContentRect(parent, IntRect(31, 40, 70, 60)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 100, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 41, 70, 60)));
 
@@ -1030,10 +1030,10 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
     this->visitLayer(layer, occlusion);
     this->enterContributingSurface(child, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(clippedLayerInChild,
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(clippedLayerInChild,
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child, clippedLayerInChild));
@@ -1063,16 +1063,14 @@ class CCOcclusionTrackerTestSurfaceRotatedOffAxis
     this->leaveContributingSurface(child, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(), occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(75, 55, 1, 1)));
-    EXPECT_INT_RECT_EQ(
-        IntRect(75, 55, 1, 1),
-        occlusion.unoccludedContentRect(parent, IntRect(75, 55, 1, 1)));
+    EXPECT_RECT_EQ(IntRect(75, 55, 1, 1), occlusion.unoccludedContentRect(
+                                              parent, IntRect(75, 55, 1, 1)));
   }
 };
 
@@ -1111,11 +1109,11 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
     this->visitLayer(layer1, occlusion);
     this->enterContributingSurface(child, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(10, 430, 60, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 430, 60, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child, IntRect(10, 430, 60, 70)));
@@ -1126,27 +1124,26 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(child, IntRect(10, 430, 60, 70))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
-        IntRect(9, 430, 1, 70),
-        occlusion.unoccludedContentRect(child, IntRect(9, 430, 60, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(IntRect(9, 430, 1, 70), occlusion.unoccludedContentRect(
+                                               child, IntRect(9, 430, 60, 70)));
+    EXPECT_RECT_EQ(
         IntRect(10, 429, 60, 1),
         occlusion.unoccludedContentRect(child, IntRect(10, 429, 60, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(70, 430, 1, 70),
         occlusion.unoccludedContentRect(child, IntRect(11, 430, 60, 70)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(10, 500, 60, 1),
         occlusion.unoccludedContentRect(child, IntRect(10, 431, 60, 70)));
 
     this->leaveContributingSurface(child, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 40, 70, 60),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 40, 70, 60),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(30, 40, 70, 60)));
@@ -1155,16 +1152,16 @@ class CCOcclusionTrackerTestSurfaceWithTwoOpaqueChildren
 
     EXPECT_TRUE(occlusion.unoccludedContentRect(parent, IntRect(30, 40, 70, 60))
                     .isEmpty());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(29, 40, 1, 60),
         occlusion.unoccludedContentRect(parent, IntRect(29, 40, 70, 60)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 39, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 39, 70, 60)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 40, 1, 60),
         occlusion.unoccludedContentRect(parent, IntRect(31, 40, 70, 60)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(30, 100, 70, 1),
         occlusion.unoccludedContentRect(parent, IntRect(30, 41, 70, 60)));
 
@@ -1230,11 +1227,11 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
     this->visitLayer(layer2, occlusion);
     this->enterContributingSurface(child2, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(20, 30, 80, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(20, 30, 80, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(-10, 420, 70, 80),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(-10, 420, 70, 80),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child2, IntRect(-10, 420, 70, 80)));
@@ -1252,19 +1249,19 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
     occlusion.setLayerClipRect(IntRect(-20, -20, 1000, 1000));
 
     // There is nothing above child2's surface in the z-order.
-    EXPECT_INT_RECT_EQ(IntRect(-10, 420, 70, 80),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child2, false, IntRect(-10, 420, 70, 80)));
+    EXPECT_RECT_EQ(IntRect(-10, 420, 70, 80),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child2, false, IntRect(-10, 420, 70, 80)));
 
     this->leaveContributingSurface(child2, occlusion);
     this->visitLayer(layer1, occlusion);
     this->enterContributingSurface(child1, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(20, 20, 80, 80),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(20, 20, 80, 80),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(-10, 430, 80, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(-10, 430, 80, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child1, IntRect(-10, 430, 80, 70)));
@@ -1274,18 +1271,18 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblings
     EXPECT_FALSE(occlusion.occluded(child1, IntRect(-10, 430, 80, 71)));
 
     // child2's contents will occlude child1 below it.
-    EXPECT_INT_RECT_EQ(IntRect(-10, 430, 10, 70),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child1, false, IntRect(-10, 430, 80, 70)));
+    EXPECT_RECT_EQ(IntRect(-10, 430, 10, 70),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child1, false, IntRect(-10, 430, 80, 70)));
 
     this->leaveContributingSurface(child1, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(20, 20, 80, 80),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(20, 20, 80, 80),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(20, 20, 80, 80),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(20, 20, 80, 80),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(20, 20, 80, 80)));
@@ -1364,11 +1361,11 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
     this->visitLayer(layer2, occlusion);
     this->enterLayer(child2, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(20, 30, 80, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(20, 30, 80, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(-10, 420, 70, 80),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(-10, 420, 70, 80),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child2, IntRect(-10, 420, 70, 80)));
@@ -1381,19 +1378,19 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
     this->enterContributingSurface(child2, occlusion);
 
     // There is nothing above child2's surface in the z-order.
-    EXPECT_INT_RECT_EQ(IntRect(-10, 420, 70, 80),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child2, false, IntRect(-10, 420, 70, 80)));
+    EXPECT_RECT_EQ(IntRect(-10, 420, 70, 80),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child2, false, IntRect(-10, 420, 70, 80)));
 
     this->leaveContributingSurface(child2, occlusion);
     this->visitLayer(layer1, occlusion);
     this->enterContributingSurface(child1, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(10, 20, 90, 80),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 20, 90, 80),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(420, -20, 80, 90),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(420, -20, 80, 90),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(child1, IntRect(420, -20, 80, 90)));
@@ -1403,24 +1400,24 @@ class CCOcclusionTrackerTestOverlappingSurfaceSiblingsWithTwoTransforms
     EXPECT_FALSE(occlusion.occluded(child1, IntRect(421, -20, 80, 90)));
 
     // child2's contents will occlude child1 below it.
-    EXPECT_INT_RECT_EQ(IntRect(420, -20, 80, 90),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child1, false, IntRect(420, -20, 80, 90)));
-    EXPECT_INT_RECT_EQ(IntRect(490, -10, 10, 80),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child1, false, IntRect(420, -10, 80, 90)));
-    EXPECT_INT_RECT_EQ(IntRect(420, -20, 70, 10),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           child1, false, IntRect(420, -20, 70, 90)));
+    EXPECT_RECT_EQ(IntRect(420, -20, 80, 90),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child1, false, IntRect(420, -20, 80, 90)));
+    EXPECT_RECT_EQ(IntRect(490, -10, 10, 80),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child1, false, IntRect(420, -10, 80, 90)));
+    EXPECT_RECT_EQ(IntRect(420, -20, 70, 10),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       child1, false, IntRect(420, -20, 70, 90)));
 
     this->leaveContributingSurface(child1, occlusion);
     this->enterLayer(parent, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(10, 20, 90, 80),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 20, 90, 80),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(10, 20, 90, 80),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(10, 20, 90, 80),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(10, 20, 90, 80)));
@@ -1513,20 +1510,20 @@ class CCOcclusionTrackerTestFilters
     this->visitLayer(opaqueLayer, occlusion);
     this->enterContributingSurface(opaqueLayer, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 430, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 430, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // And it gets translated to the parent surface.
     this->leaveContributingSurface(opaqueLayer, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The blur layer needs to throw away any occlusion from outside its
@@ -1544,11 +1541,11 @@ class CCOcclusionTrackerTestFilters
     // But the opaque layer's occlusion is preserved on the parent.
     this->leaveContributingSurface(blurLayer, occlusion);
     this->enterLayer(parent, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(30, 30, 70, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(30, 30, 70, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -1576,19 +1573,19 @@ class CCOcclusionTrackerTestReplicaDoesOcclude
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 50, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 50, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitContributingSurface(surface, occlusion);
     this->enterLayer(parent, occlusion);
 
     // The surface and replica should both be occluding the parent.
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -1617,19 +1614,19 @@ class CCOcclusionTrackerTestReplicaWithClipping
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 50, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 50, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitContributingSurface(surface, occlusion);
     this->enterLayer(parent, occlusion);
 
     // The surface and replica should both be occluding the parent.
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 100, 70),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 100, 70),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -1658,11 +1655,11 @@ class CCOcclusionTrackerTestReplicaWithMask
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 50, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 50, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitContributingSurface(surface, occlusion);
@@ -1670,8 +1667,8 @@ class CCOcclusionTrackerTestReplicaWithMask
 
     // The replica should not be occluding the parent, since it has a mask
     // applied to it.
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -1721,7 +1718,7 @@ class CCOcclusionTrackerTestLayerClipRectOutsideChild
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(100, 200, 100, 100)));
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(200, 200, 100, 100)));
 
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 100, 100),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
   }
@@ -1772,7 +1769,7 @@ class CCOcclusionTrackerTestViewportRectOutsideChild
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(100, 200, 100, 100)));
     EXPECT_TRUE(occlusion.occluded(parent, IntRect(200, 200, 100, 100)));
 
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 100, 100),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
   }
@@ -1908,19 +1905,19 @@ class CCOcclusionTrackerTestLayerClipRectPartlyOverChild
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(100, 200, 100, 100)));
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(200, 200, 100, 100)));
 
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 50, 200, 200),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 50, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 50, 100),
         occlusion.unoccludedContentRect(parent, IntRect(0, 100, 300, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 50, 100),
         occlusion.unoccludedContentRect(parent, IntRect(200, 100, 100, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 200, 100, 50),
         occlusion.unoccludedContentRect(parent, IntRect(100, 200, 100, 100)));
   }
@@ -1966,19 +1963,19 @@ class CCOcclusionTrackerTestViewportRectPartlyOverChild
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(100, 200, 100, 100)));
     EXPECT_FALSE(occlusion.occluded(parent, IntRect(200, 200, 100, 100)));
 
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 50, 200, 200),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 50, 50, 50),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 50, 100),
         occlusion.unoccludedContentRect(parent, IntRect(0, 100, 300, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 100, 50, 100),
         occlusion.unoccludedContentRect(parent, IntRect(200, 100, 100, 100)));
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 200, 100, 50),
         occlusion.unoccludedContentRect(parent, IntRect(100, 200, 100, 100)));
   }
@@ -2193,8 +2190,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
       this->visitLayer(layer, occlusion);
       this->enterLayer(parent, occlusion);
 
-      EXPECT_INT_RECT_EQ(IntRect(100, 100, 100, 100),
-                         occlusion.occlusionInScreenSpace().bounds());
+      EXPECT_RECT_EQ(IntRect(100, 100, 100, 100),
+                     occlusion.occlusionInScreenSpace().bounds());
       EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
 
       EXPECT_FALSE(occlusion.occluded(parent, IntRect(0, 100, 100, 100)));
@@ -2212,8 +2209,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
       this->visitLayer(layer, occlusion);
       this->enterLayer(parent, occlusion);
 
-      EXPECT_INT_RECT_EQ(IntRect(120, 120, 180, 180),
-                         occlusion.occlusionInScreenSpace().bounds());
+      EXPECT_RECT_EQ(IntRect(120, 120, 180, 180),
+                     occlusion.occlusionInScreenSpace().bounds());
       EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
 
       EXPECT_FALSE(occlusion.occluded(parent, IntRect(0, 100, 100, 100)));
@@ -2231,8 +2228,8 @@ class CCOcclusionTrackerTestOpaqueContentsRegionNonEmpty
       this->visitLayer(layer, occlusion);
       this->enterLayer(parent, occlusion);
 
-      EXPECT_INT_RECT_EQ(IntRect(250, 250, 50, 50),
-                         occlusion.occlusionInScreenSpace().bounds());
+      EXPECT_RECT_EQ(IntRect(250, 250, 50, 50),
+                     occlusion.occlusionInScreenSpace().bounds());
       EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
 
       EXPECT_FALSE(occlusion.occluded(parent, IntRect(0, 100, 100, 100)));
@@ -2267,7 +2264,7 @@ class CCOcclusionTrackerTest3dTransform
 
     // The layer is rotated in 3d but without preserving 3d, so it only gets
     // resized.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 200, 200),
         occlusion.unoccludedContentRect(layer, IntRect(0, 0, 200, 200)));
   }
@@ -2349,7 +2346,7 @@ class CCOcclusionTrackerTestPerspectiveTransform
         occlusion(IntRect(0, 0, 1000, 1000));
     this->enterLayer(layer, occlusion);
 
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 200, 200),
         occlusion.unoccludedContentRect(layer, IntRect(0, 0, 200, 200)));
   }
@@ -2469,11 +2466,11 @@ class CCOcclusionTrackerTestLargePixelsOccludeInsideClipRect
     // Ensure that those pixels don't occlude things outside the clipRect.
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
   }
 };
@@ -2526,35 +2523,35 @@ class CCOcclusionTrackerTestAnimationOpacity1OnMainThread
     this->visitLayer(topmost, occlusion);
     this->enterLayer(parent2, occlusion);
     // This occlusion will affect all surfaces.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 250, 300),
         occlusion.unoccludedContentRect(parent2, IntRect(0, 0, 300, 300)));
     this->leaveLayer(parent2, occlusion);
 
     this->visitLayer(surfaceChild2, occlusion);
     this->enterLayer(surfaceChild, occlusion);
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 0, 100, 300),
         occlusion.unoccludedContentRect(surfaceChild, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surfaceChild, occlusion);
     this->enterLayer(surface, occlusion);
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 0, 50, 300),
         occlusion.unoccludedContentRect(surface, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surface, occlusion);
 
     this->enterContributingSurface(surface, occlusion);
     // Occlusion within the surface is lost when leaving the animating surface.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 250, 300),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 300, 300)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 250, 300),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 300, 300)));
     this->leaveContributingSurface(surface, occlusion);
 
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
 
     // Occlusion is not added for the animating |layer|.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 250, 300),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
   }
@@ -2605,35 +2602,35 @@ class CCOcclusionTrackerTestAnimationOpacity0OnMainThread
     this->visitLayer(topmost, occlusion);
     this->enterLayer(parent2, occlusion);
     // This occlusion will affect all surfaces.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 250, 300),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
     this->leaveLayer(parent2, occlusion);
 
     this->visitLayer(surfaceChild2, occlusion);
     this->enterLayer(surfaceChild, occlusion);
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 0, 100, 300),
         occlusion.unoccludedContentRect(surfaceChild, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surfaceChild, occlusion);
     this->enterLayer(surface, occlusion);
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(200, 0, 50, 300),
         occlusion.unoccludedContentRect(surface, IntRect(0, 0, 300, 300)));
     this->leaveLayer(surface, occlusion);
 
     this->enterContributingSurface(surface, occlusion);
     // Occlusion within the surface is lost when leaving the animating surface.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 250, 300),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 300, 300)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 250, 300),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 300, 300)));
     this->leaveContributingSurface(surface, occlusion);
 
     this->visitLayer(layer, occlusion);
     this->enterLayer(parent, occlusion);
 
     // Occlusion is not added for the animating |layer|.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 250, 300),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
   }
@@ -2689,8 +2686,8 @@ class CCOcclusionTrackerTestAnimationTranslateOnMainThread
     this->visitLayer(surface2, occlusion);
     this->enterContributingSurface(surface2, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 300),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 300),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
 
     this->leaveContributingSurface(surface2, occlusion);
@@ -2700,28 +2697,28 @@ class CCOcclusionTrackerTestAnimationTranslateOnMainThread
     // so occlusion should happen in its target space only.
     // It also means that things occluding in screen space (e.g. surface2)
     // cannot occlude this layer.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 300),
-                       occlusion.unoccludedContentRect(
-                           surfaceChild2, IntRect(0, 0, 100, 300)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 300),
+                   occlusion.unoccludedContentRect(surfaceChild2,
+                                                   IntRect(0, 0, 100, 300)));
     EXPECT_FALSE(occlusion.occluded(surfaceChild, IntRect(0, 0, 50, 300)));
 
     this->leaveLayer(surfaceChild2, occlusion);
     this->enterLayer(surfaceChild, occlusion);
     EXPECT_FALSE(occlusion.occluded(surfaceChild, IntRect(0, 0, 100, 300)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 300),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 300),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 300),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 300),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 0, 200, 300),
         occlusion.unoccludedContentRect(surface, IntRect(0, 0, 300, 300)));
 
     // The surfaceChild is occluded by the surfaceChild2, but is moving relative
     // its target and the screen, so it
     // can't be occluded.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(0, 0, 200, 300),
         occlusion.unoccludedContentRect(surfaceChild, IntRect(0, 0, 200, 300)));
     EXPECT_FALSE(occlusion.occluded(surfaceChild, IntRect(0, 0, 50, 300)));
@@ -2730,40 +2727,39 @@ class CCOcclusionTrackerTestAnimationTranslateOnMainThread
     this->enterLayer(surface, occlusion);
     // The surfaceChild is moving in screen space but not relative to its
     // target, so occlusion should happen in its target space only.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 300),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 300),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 300),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 300),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(100, 0, 200, 300),
         occlusion.unoccludedContentRect(surface, IntRect(0, 0, 300, 300)));
 
     this->leaveLayer(surface, occlusion);
     // The surface's owning layer is moving in screen space but not relative to
     // its target, so occlusion should happen in its target space only.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 300),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 300),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 300),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 300),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
-    EXPECT_INT_RECT_EQ(
-        IntRect(0, 0, 0, 0),
-        occlusion.unoccludedContentRect(surface, IntRect(0, 0, 300, 300)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 0, 0), occlusion.unoccludedContentRect(
+                                            surface, IntRect(0, 0, 300, 300)));
 
     this->enterContributingSurface(surface, occlusion);
     // The contributing |surface| is animating so it can't be occluded.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 300),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 300, 300)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 300),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 300, 300)));
     this->leaveContributingSurface(surface, occlusion);
 
     this->enterLayer(layer, occlusion);
     // The |surface| is moving in the screen and in its target, so all occlusion
     // within the surface is lost when leaving it.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 0, 250, 300),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
     this->leaveLayer(layer, occlusion);
@@ -2771,7 +2767,7 @@ class CCOcclusionTrackerTestAnimationTranslateOnMainThread
     this->enterLayer(parent, occlusion);
     // The |layer| is animating in the screen and in its target, so no occlusion
     // is added.
-    EXPECT_INT_RECT_EQ(
+    EXPECT_RECT_EQ(
         IntRect(50, 0, 250, 300),
         occlusion.unoccludedContentRect(parent, IntRect(0, 0, 300, 300)));
   }
@@ -2807,11 +2803,11 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesToParent
     this->visitLayer(surface2, occlusion);
     this->visitContributingSurface(surface2, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(50, 50, 200, 200),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(50, 50, 200, 200),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(50, 50, 200, 200),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(50, 50, 200, 200),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // Clear any stored occlusion.
@@ -2821,11 +2817,11 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesToParent
     this->visitLayer(surface, occlusion);
     this->visitContributingSurface(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 400, 400),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 400, 400),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 400, 400),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 400, 400),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -2854,11 +2850,11 @@ class CCOcclusionTrackerTestSurfaceOcclusionTranslatesWithClipping
     this->visitLayer(surface, occlusion);
     this->visitContributingSurface(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 200),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 200),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 200),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 200),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -2891,28 +2887,28 @@ class CCOcclusionTrackerTestReplicaOccluded
     // |topmost| occludes the replica, but not the surface itself.
     this->visitLayer(topmost, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 100, 100),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 100, 100),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 100, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 100, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 200),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 200),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->enterContributingSurface(surface, occlusion);
 
     // Surface is not occluded so it shouldn't think it is.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 100, 100)));
   }
 };
 
@@ -2943,31 +2939,31 @@ class CCOcclusionTrackerTestSurfaceWithReplicaUnoccluded
     // |topmost| occludes the surface, but not the entire surface's replica.
     this->visitLayer(topmost, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 110),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 110),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 110),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 110),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 110),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 110),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->enterContributingSurface(surface, occlusion);
 
     // Surface is occluded, but only the top 10px of the replica.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 0, 0),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 10, 100, 90),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, true, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 0, 0),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 10, 100, 90),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, true, IntRect(0, 0, 100, 100)));
   }
 };
 
@@ -3002,31 +2998,31 @@ class CCOcclusionTrackerTestSurfaceAndReplicaOccludedDifferently
     this->visitLayer(overReplica, occlusion);
     this->visitLayer(overSurface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 200),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 200),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 200),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 200),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(surface, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 200),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 200),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->enterContributingSurface(surface, occlusion);
 
     // Surface and replica are occluded different amounts.
-    EXPECT_INT_RECT_EQ(IntRect(40, 0, 60, 100),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(50, 0, 50, 100),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, true, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(40, 0, 60, 100),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(50, 0, 50, 100),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, true, IntRect(0, 0, 100, 100)));
   }
 };
 
@@ -3061,22 +3057,22 @@ class CCOcclusionTrackerTestSurfaceChildOfSurface
     // at all.
     this->visitLayer(topmost, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(surfaceChild, occlusion);
 
     // surfaceChild increases the occlusion in the screen by a narrow sliver.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
     // In its own surface, surfaceChild is at 0,0 as is its occlusion.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The root layer always has a clipRect. So the parent of |surface| has a
@@ -3089,27 +3085,27 @@ class CCOcclusionTrackerTestSurfaceChildOfSurface
     // The surfaceChild's parent does not have a clipRect as it owns a render
     // surface. Make sure the unoccluded rect
     // does not get clipped away inappropriately.
-    EXPECT_INT_RECT_EQ(IntRect(0, 40, 100, 10),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surfaceChild, false, IntRect(0, 0, 100, 50)));
+    EXPECT_RECT_EQ(IntRect(0, 40, 100, 10),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surfaceChild, false, IntRect(0, 0, 100, 50)));
     this->leaveContributingSurface(surfaceChild, occlusion);
 
     // When the surfaceChild's occlusion is transformed up to its parent, make
     // sure it is not clipped away inappropriately also.
     this->enterLayer(surface, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 60),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 60),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 10, 100, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 10, 100, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
     this->leaveLayer(surface, occlusion);
 
     this->enterContributingSurface(surface, occlusion);
     // The surface's parent does have a clipRect as it is the root layer.
-    EXPECT_INT_RECT_EQ(IntRect(0, 50, 100, 50),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 50, 100, 50),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 100, 100)));
   }
 };
 
@@ -3143,9 +3139,9 @@ class CCOcclusionTrackerTestTopmostSurfaceIsClippedToViewport
       this->enterContributingSurface(surface, occlusion);
       // Make sure the parent's clipRect clips the unoccluded region of the
       // child surface.
-      EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 200),
-                         occlusion.unoccludedContributingSurfaceContentRect(
-                             surface, false, IntRect(0, 0, 100, 300)));
+      EXPECT_RECT_EQ(IntRect(0, 0, 100, 200),
+                     occlusion.unoccludedContributingSurfaceContentRect(
+                         surface, false, IntRect(0, 0, 100, 300)));
     }
     this->resetLayerIterator();
     {
@@ -3161,9 +3157,9 @@ class CCOcclusionTrackerTestTopmostSurfaceIsClippedToViewport
       this->enterContributingSurface(surface, occlusion);
       // Make sure the viewport rect clips the unoccluded region of the child
       // surface.
-      EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 100),
-                         occlusion.unoccludedContributingSurfaceContentRect(
-                             surface, false, IntRect(0, 0, 100, 300)));
+      EXPECT_RECT_EQ(IntRect(0, 0, 100, 100),
+                     occlusion.unoccludedContributingSurfaceContentRect(
+                         surface, false, IntRect(0, 0, 100, 300)));
     }
   }
 };
@@ -3201,22 +3197,22 @@ class CCOcclusionTrackerTestSurfaceChildOfClippingSurface
     // at all.
     this->visitLayer(topmost, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 80, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 80, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 80, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 80, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     // surfaceChild is not opaque and does not occlude, so we have a non-empty
     // unoccluded area on surface.
     this->visitLayer(surfaceChild, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 80, 50),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 80, 50),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 0, 0),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 0, 0),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The root layer always has a clipRect. So the parent of |surface| has a
@@ -3228,17 +3224,17 @@ class CCOcclusionTrackerTestSurfaceChildOfClippingSurface
     this->enterContributingSurface(surfaceChild, occlusion);
     // The surfaceChild's parent does not have a clipRect as it owns a render
     // surface.
-    EXPECT_INT_RECT_EQ(IntRect(0, 50, 80, 50),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surfaceChild, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 50, 80, 50),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surfaceChild, false, IntRect(0, 0, 100, 100)));
     this->leaveContributingSurface(surfaceChild, occlusion);
 
     this->visitLayer(surface, occlusion);
     this->enterContributingSurface(surface, occlusion);
     // The surface's parent does have a clipRect as it is the root layer.
-    EXPECT_INT_RECT_EQ(IntRect(0, 50, 80, 50),
-                       occlusion.unoccludedContributingSurfaceContentRect(
-                           surface, false, IntRect(0, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 50, 80, 50),
+                   occlusion.unoccludedContributingSurfaceContentRect(
+                       surface, false, IntRect(0, 0, 100, 100)));
   }
 };
 
@@ -3304,49 +3300,49 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
     this->visitLayer(occludingLayer2, occlusion);
     this->visitLayer(occludingLayer1, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInTargetSurface().rects().size());
 
     // Everything outside the surface/replica is occluded but the
     // surface/replica itself is not.
     this->enterLayer(filteredSurface, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(1, 0, 99, 100),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(1, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 1, 100, 99),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(0, 1, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 99, 100),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(-1, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 100, 99),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(0, -1, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(1, 0, 99, 100),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(1, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 1, 100, 99),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(0, 1, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 99, 100),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(-1, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 100, 99),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(0, -1, 100, 100)));
 
-    EXPECT_INT_RECT_EQ(IntRect(300 + 1, 0, 99, 100),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(300 + 1, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(300 + 0, 1, 100, 99),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(300 + 0, 1, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(300 + 0, 0, 99, 100),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(300 - 1, 0, 100, 100)));
-    EXPECT_INT_RECT_EQ(IntRect(300 + 0, 0, 100, 99),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(300 + 0, -1, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(300 + 1, 0, 99, 100),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(300 + 1, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(300 + 0, 1, 100, 99),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(300 + 0, 1, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(300 + 0, 0, 99, 100),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(300 - 1, 0, 100, 100)));
+    EXPECT_RECT_EQ(IntRect(300 + 0, 0, 100, 99),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(300 + 0, -1, 100, 100)));
     this->leaveLayer(filteredSurface, occlusion);
 
     // The filtered layer/replica does not occlude.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 0, 0),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 0, 0),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The surface has a background blur, so it needs pixels that are currently
@@ -3356,11 +3352,11 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
     this->visitContributingSurface(filteredSurface, occlusion);
 
     this->enterLayer(parent, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInTargetSurface().rects().size());
 
     IntRect outsetRect;
@@ -3371,28 +3367,28 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
         IntRect(50 - outsetLeft, 50 - outsetTop, 50 + outsetLeft + outsetRight,
                 50 + outsetTop + outsetBottom);
     testRect = outsetRect;
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
 
     // Stuff outside the blur outsets is still occluded though.
     testRect = outsetRect;
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.move(-1, 0);
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.move(0, -1);
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
 
     // Nothing in the blur outsets for the filteredSurface's replica is
     // occluded.
@@ -3400,28 +3396,28 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilter
         IntRect(200 - outsetLeft, 50 - outsetTop, 50 + outsetLeft + outsetRight,
                 50 + outsetTop + outsetBottom);
     testRect = outsetRect;
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
 
     // Stuff outside the blur outsets is still occluded though.
     testRect = outsetRect;
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.move(-1, 0);
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
     testRect = outsetRect;
     testRect.move(0, -1);
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(outsetRect,
-                       occlusion.unoccludedContentRect(parent, testRect));
+    EXPECT_RECT_EQ(outsetRect,
+                   occlusion.unoccludedContentRect(parent, testRect));
   }
 };
 
@@ -3469,11 +3465,11 @@ class CCOcclusionTrackerTestTwoBackgroundFiltersReduceOcclusionTwice
     occlusion.setLayerClipRect(IntRect(0, 0, 1000, 1000));
 
     this->visitLayer(occludingLayerAbove, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(100 / 2, 100 / 2, 50 / 2, 50 / 2),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(100 / 2, 100 / 2, 50 / 2, 50 / 2),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(100, 100, 50, 50),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(100, 100, 50, 50),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
 
     this->visitLayer(filteredSurface2, occlusion);
@@ -3489,8 +3485,8 @@ class CCOcclusionTrackerTestTwoBackgroundFiltersReduceOcclusionTwice
         IntRect(100 + outsetRight * 2, 100 + outsetBottom * 2,
                 50 - (outsetLeft + outsetRight) * 2,
                 50 - (outsetTop + outsetBottom) * 2);
-    EXPECT_INT_RECT_EQ(expectedOcclusion,
-                       occlusion.occlusionInTargetSurface().rects()[0]);
+    EXPECT_RECT_EQ(expectedOcclusion,
+                   occlusion.occlusionInTargetSurface().rects()[0]);
 
     // Test expectations in the screen. Take the ceiling of half of the outsets.
     outsetTop = (outsetTop + 1) / 2;
@@ -3502,8 +3498,8 @@ class CCOcclusionTrackerTestTwoBackgroundFiltersReduceOcclusionTwice
                 50 / 2 - (outsetLeft + outsetRight) * 2,
                 50 / 2 - (outsetTop + outsetBottom) * 2);
 
-    EXPECT_INT_RECT_EQ(expectedOcclusion,
-                       occlusion.occlusionInScreenSpace().rects()[0]);
+    EXPECT_RECT_EQ(expectedOcclusion,
+                   occlusion.occlusionInScreenSpace().rects()[0]);
   }
 };
 
@@ -3571,49 +3567,49 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilterWithClip
     this->visitLayer(occludingLayer2, occlusion);
     this->visitLayer(occludingLayer1, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInTargetSurface().rects().size());
 
     // Everything outside the surface/replica is occluded but the
     // surface/replica itself is not.
     this->enterLayer(filteredSurface, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(1, 0, 49, 50),
-                       occlusion.unoccludedContentRect(filteredSurface,
-                                                       IntRect(1, 0, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 1, 50, 49),
-                       occlusion.unoccludedContentRect(filteredSurface,
-                                                       IntRect(0, 1, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 49, 50),
-                       occlusion.unoccludedContentRect(filteredSurface,
-                                                       IntRect(-1, 0, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 50, 49),
-                       occlusion.unoccludedContentRect(filteredSurface,
-                                                       IntRect(0, -1, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(1, 0, 49, 50),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(1, 0, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(0, 1, 50, 49),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(0, 1, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 49, 50),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(-1, 0, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(0, 0, 50, 49),
+                   occlusion.unoccludedContentRect(filteredSurface,
+                                                   IntRect(0, -1, 50, 50)));
 
-    EXPECT_INT_RECT_EQ(IntRect(150 + 1, 0, 49, 50),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(150 + 1, 0, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(150 + 0, 1, 50, 49),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(150 + 0, 1, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(150 + 0, 0, 49, 50),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(150 - 1, 0, 50, 50)));
-    EXPECT_INT_RECT_EQ(IntRect(150 + 0, 0, 50, 49),
-                       occlusion.unoccludedContentRect(
-                           filteredSurface, IntRect(150 + 0, -1, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(150 + 1, 0, 49, 50),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(150 + 1, 0, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(150 + 0, 1, 50, 49),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(150 + 0, 1, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(150 + 0, 0, 49, 50),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(150 - 1, 0, 50, 50)));
+    EXPECT_RECT_EQ(IntRect(150 + 0, 0, 50, 49),
+                   occlusion.unoccludedContentRect(
+                       filteredSurface, IntRect(150 + 0, -1, 50, 50)));
     this->leaveLayer(filteredSurface, occlusion);
 
     // The filtered layer/replica does not occlude.
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 0, 0),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 0, 0),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The surface has a background blur, so it needs pixels that are currently
@@ -3623,8 +3619,8 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilterWithClip
     this->visitContributingSurface(filteredSurface, occlusion);
 
     this->enterContributingSurface(clippingSurface, occlusion);
-    EXPECT_INT_RECT_EQ(IntRect(0, 0, 300, 150),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(0, 0, 300, 150),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(5u, occlusion.occlusionInScreenSpace().rects().size());
 
     IntRect outsetRect;
@@ -3641,28 +3637,28 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilterWithClip
                                          300 + outsetLeft + outsetRight,
                                          70 + outsetTop + outsetBottom));
     testRect = outsetRect;
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
 
     // Stuff outside the (clipped) blur outsets is still occluded though.
     testRect = outsetRect;
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.move(-1, 0);
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.move(0, -1);
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
 
     // Nothing in the (clipped) blur outsets for the filteredSurface's replica
     // is occluded.
@@ -3674,28 +3670,28 @@ class CCOcclusionTrackerTestDontOccludePixelsNeededForBackgroundFilterWithClip
                                          300 + outsetLeft + outsetRight,
                                          70 + outsetTop + outsetBottom));
     testRect = outsetRect;
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
 
     // Stuff outside the (clipped) blur outsets is still occluded though.
     testRect = outsetRect;
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.move(-1, 0);
     testRect.expand(1, 0);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
     testRect = outsetRect;
     testRect.move(0, -1);
     testRect.expand(0, 1);
-    EXPECT_INT_RECT_EQ(clippedOutsetRect, occlusion.unoccludedContentRect(
-                                              clippingSurface, testRect));
+    EXPECT_RECT_EQ(clippedOutsetRect,
+                   occlusion.unoccludedContentRect(clippingSurface, testRect));
   }
 };
 
@@ -3756,11 +3752,11 @@ class CCOcclusionTrackerTestDontReduceOcclusionBelowBackgroundFilter
 
     IntRect expectedOpaqueBounds =
         unionRect(occlusionBehindSurface, occlusionBehindReplica);
-    EXPECT_INT_RECT_EQ(expectedOpaqueBounds,
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(expectedOpaqueBounds,
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(expectedOpaqueBounds,
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(expectedOpaqueBounds,
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -3821,11 +3817,11 @@ class CCOcclusionTrackerTestDontReduceOcclusionIfBackgroundFilterIsOccluded
 
     IntRect expectedOpaqueBounds =
         unionRect(occlusionAboveSurface, occlusionAboveReplica);
-    EXPECT_INT_RECT_EQ(expectedOpaqueBounds,
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(expectedOpaqueBounds,
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(expectedOpaqueBounds,
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(expectedOpaqueBounds,
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(2u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };
@@ -3955,20 +3951,19 @@ class CCOcclusionTrackerTestMinimumTrackingSize
     // The small layer is not tracked because it is too small.
     this->visitLayer(small, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(), occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(0u, occlusion.occlusionInTargetSurface().rects().size());
 
     // The large layer is tracked as it is large enough.
     this->visitLayer(large, occlusion);
 
-    EXPECT_INT_RECT_EQ(IntRect(IntPoint(), trackingSize),
-                       occlusion.occlusionInScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(IntPoint(), trackingSize),
+                   occlusion.occlusionInScreenSpace().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInScreenSpace().rects().size());
-    EXPECT_INT_RECT_EQ(IntRect(IntPoint(), trackingSize),
-                       occlusion.occlusionInTargetSurface().bounds());
+    EXPECT_RECT_EQ(IntRect(IntPoint(), trackingSize),
+                   occlusion.occlusionInTargetSurface().bounds());
     EXPECT_EQ(1u, occlusion.occlusionInTargetSurface().rects().size());
   }
 };

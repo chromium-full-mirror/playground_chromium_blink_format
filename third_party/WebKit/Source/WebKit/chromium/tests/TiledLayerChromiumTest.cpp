@@ -31,7 +31,7 @@
 
 #include "BitmapCanvasLayerTextureUpdater.h"
 #include "CCAnimationTestCommon.h"
-#include "CCLayerTreeTestCommon.h"
+#include "CCGeometryTestUtils.h"
 #include "CCOverdrawMetrics.h"
 #include "CCRenderingStats.h"
 #include "CCSingleThreadProxy.h"  // For DebugScopedSetImplThread
@@ -48,12 +48,6 @@ using namespace WebCore;
 using namespace WebKitTests;
 using namespace WTF;
 using WebKit::WebTransformationMatrix;
-
-#define EXPECT_EQ_RECT(a, b)       \
-  EXPECT_EQ(a.x(), b.x());         \
-  EXPECT_EQ(a.y(), b.y());         \
-  EXPECT_EQ(a.width(), b.width()); \
-  EXPECT_EQ(a.height(), b.height());
 
 namespace {
 
@@ -1283,7 +1277,7 @@ TEST_F(TiledLayerChromiumTest, visibleContentOpaqueRegion) {
   layer->update(m_queue, &occluded, m_stats);
   updateTextures();
   opaqueContents = layer->visibleContentOpaqueRegion();
-  EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
+  EXPECT_RECT_EQ(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
   EXPECT_EQ(1u, opaqueContents.rects().size());
 
@@ -1298,7 +1292,7 @@ TEST_F(TiledLayerChromiumTest, visibleContentOpaqueRegion) {
   layer->update(m_queue, &occluded, m_stats);
   updateTextures();
   opaqueContents = layer->visibleContentOpaqueRegion();
-  EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
+  EXPECT_RECT_EQ(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
   EXPECT_EQ(1u, opaqueContents.rects().size());
 
@@ -1316,7 +1310,7 @@ TEST_F(TiledLayerChromiumTest, visibleContentOpaqueRegion) {
   layer->update(m_queue, &occluded, m_stats);
   updateTextures();
   opaqueContents = layer->visibleContentOpaqueRegion();
-  EXPECT_EQ_RECT(intersection(opaquePaintRect, visibleBounds),
+  EXPECT_RECT_EQ(intersection(opaquePaintRect, visibleBounds),
                  opaqueContents.bounds());
   EXPECT_EQ(1u, opaqueContents.rects().size());
 
@@ -1334,7 +1328,7 @@ TEST_F(TiledLayerChromiumTest, visibleContentOpaqueRegion) {
   layer->update(m_queue, &occluded, m_stats);
   updateTextures();
   opaqueContents = layer->visibleContentOpaqueRegion();
-  EXPECT_EQ_RECT(intersection(IntRect(10, 100, 90, 100), visibleBounds),
+  EXPECT_RECT_EQ(intersection(IntRect(10, 100, 90, 100), visibleBounds),
                  opaqueContents.bounds());
   EXPECT_EQ(1u, opaqueContents.rects().size());
 
@@ -1630,7 +1624,7 @@ TEST_F(TiledLayerChromiumTest,
   layer->update(m_queue, 0, m_stats);
   layer->trackingLayerPainter()->resetPaintedRect();
 
-  EXPECT_INT_RECT_EQ(IntRect(), layer->trackingLayerPainter()->paintedRect());
+  EXPECT_RECT_EQ(IntRect(), layer->trackingLayerPainter()->paintedRect());
   updateTextures();
 
   // Invalidate the entire layer in content space. When painting, the rect given
@@ -1638,7 +1632,7 @@ TEST_F(TiledLayerChromiumTest,
   layer->invalidateContentRect(contentRect);
   layer->update(m_queue, 0, m_stats);
 
-  EXPECT_INT_RECT_EQ(layerRect, layer->trackingLayerPainter()->paintedRect());
+  EXPECT_RECT_EQ(layerRect, layer->trackingLayerPainter()->paintedRect());
 }
 
 TEST_F(TiledLayerChromiumTest,
@@ -1662,7 +1656,7 @@ TEST_F(TiledLayerChromiumTest,
   layer->update(m_queue, 0, m_stats);
   layer->trackingLayerPainter()->resetPaintedRect();
 
-  EXPECT_INT_RECT_EQ(IntRect(), layer->trackingLayerPainter()->paintedRect());
+  EXPECT_RECT_EQ(IntRect(), layer->trackingLayerPainter()->paintedRect());
   updateTextures();
 
   // Invalidate the entire layer in layer space. When painting, the rect given
@@ -1670,7 +1664,7 @@ TEST_F(TiledLayerChromiumTest,
   layer->setNeedsDisplayRect(layerRect);
   layer->update(m_queue, 0, m_stats);
 
-  EXPECT_INT_RECT_EQ(layerRect, layer->trackingLayerPainter()->paintedRect());
+  EXPECT_RECT_EQ(layerRect, layer->trackingLayerPainter()->paintedRect());
 }
 
 }  // namespace

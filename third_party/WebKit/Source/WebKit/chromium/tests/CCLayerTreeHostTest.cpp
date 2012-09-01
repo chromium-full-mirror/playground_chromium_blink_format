@@ -29,6 +29,7 @@
 
 #include "CCLayerTreeHost.h"
 
+#include "CCGeometryTestUtils.h"
 #include "CCGraphicsContext.h"
 #include "CCLayerTreeHostImpl.h"
 #include "CCOcclusionTrackerTestCommon.h"
@@ -49,12 +50,6 @@
 using namespace WebCore;
 using namespace WebKit;
 using namespace WebKitTests;
-
-#define EXPECT_EQ_RECT(a, b)       \
-  EXPECT_EQ(a.x(), b.x());         \
-  EXPECT_EQ(a.y(), b.y());         \
-  EXPECT_EQ(a.width(), b.width()); \
-  EXPECT_EQ(a.height(), b.height());
 
 namespace {
 
@@ -1175,7 +1170,7 @@ class CCLayerTreeHostTestDeviceScaleFactorScalesViewportAndLayers
     ASSERT_EQ(2u, root->renderSurface()->layerList().size());
 
     // The root render surface is the size of the viewport.
-    EXPECT_EQ_RECT(IntRect(0, 0, 60, 60), root->renderSurface()->contentRect());
+    EXPECT_RECT_EQ(IntRect(0, 0, 60, 60), root->renderSurface()->contentRect());
 
     WebTransformationMatrix scaleTransform;
     scaleTransform.scale(impl->deviceScaleFactor());
@@ -1536,12 +1531,12 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1562,12 +1557,12 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
+    EXPECT_RECT_EQ(IntRect(30, 30, 170, 170),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1590,15 +1585,15 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
+    EXPECT_RECT_EQ(IntRect(30, 30, 170, 170),
                    child2->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 20, 170, 180),
+    EXPECT_RECT_EQ(IntRect(30, 20, 170, 180),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1621,15 +1616,15 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 30, 170, 170),
+    EXPECT_RECT_EQ(IntRect(30, 30, 170, 170),
                    child2->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 30, 190, 170),
+    EXPECT_RECT_EQ(IntRect(10, 30, 190, 170),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1655,14 +1650,14 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1689,15 +1684,15 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
+    EXPECT_RECT_EQ(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1724,14 +1719,14 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1759,15 +1754,15 @@ class CCLayerTreeHostTestLayerOcclusion : public CCLayerTreeHostTest {
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
+    EXPECT_RECT_EQ(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1832,15 +1827,15 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 40, 190, 160),
+    EXPECT_RECT_EQ(IntRect(10, 40, 190, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(2u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1872,14 +1867,14 @@ class CCLayerTreeHostTestLayerOcclusionWithFilters
     m_layerTreeHost->updateLayers(queue, std::numeric_limits<size_t>::max());
     m_layerTreeHost->commitComplete();
 
-    EXPECT_EQ_RECT(IntRect(), child2->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), child2->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, child2->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(), grandChild->occludedScreenSpace().bounds());
+    EXPECT_RECT_EQ(IntRect(), grandChild->occludedScreenSpace().bounds());
     EXPECT_EQ(0u, grandChild->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(30, 40, 170, 160),
+    EXPECT_RECT_EQ(IntRect(30, 40, 170, 160),
                    child->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, child->occludedScreenSpace().rects().size());
-    EXPECT_EQ_RECT(IntRect(10, 70, 190, 130),
+    EXPECT_RECT_EQ(IntRect(10, 70, 190, 130),
                    rootLayer->occludedScreenSpace().bounds());
     EXPECT_EQ(1u, rootLayer->occludedScreenSpace().rects().size());
 
@@ -1945,7 +1940,7 @@ class CCLayerTreeHostTestManySurfaces : public CCLayerTreeHostTest {
     for (int i = 0; i < numSurfaces - 1; ++i) {
       IntRect expectedOcclusion(i + 1, i + 1, 200 - i - 1, 200 - i - 1);
 
-      EXPECT_EQ_RECT(expectedOcclusion,
+      EXPECT_RECT_EQ(expectedOcclusion,
                      layers[i]->occludedScreenSpace().bounds());
       EXPECT_EQ(1u, layers[i]->occludedScreenSpace().rects().size());
     }
