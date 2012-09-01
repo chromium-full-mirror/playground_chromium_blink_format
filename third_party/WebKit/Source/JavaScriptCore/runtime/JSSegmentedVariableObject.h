@@ -93,14 +93,8 @@ class JSSegmentedVariableObject : public JSSymbolTableObject {
 
   JSSegmentedVariableObject(JSGlobalData& globalData,
                             Structure* structure,
-                            JSGlobalObject* globalObject,
-                            JSObject* globalThis,
                             JSScope* scope)
-      : JSSymbolTableObject(globalData,
-                            structure,
-                            globalObject,
-                            globalThis,
-                            scope) {}
+      : JSSymbolTableObject(globalData, structure, scope) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);

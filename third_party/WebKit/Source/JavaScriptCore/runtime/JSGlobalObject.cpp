@@ -116,7 +116,7 @@ JSGlobalObject::JSGlobalObject(
     JSGlobalData& globalData,
     Structure* structure,
     const GlobalObjectMethodTable* globalObjectMethodTable)
-    : Base(globalData, structure, this, this, 0),
+    : Base(globalData, structure, 0),
       m_masqueradesAsUndefinedWatchpoint(
           adoptRef(new WatchpointSet(InitializedWatching))),
       m_weakRandom(Options::forceWeakRandomSeed()
@@ -139,6 +139,11 @@ JSGlobalObject::~JSGlobalObject() {
 
 void JSGlobalObject::destroy(JSCell* cell) {
   static_cast<JSGlobalObject*>(cell)->JSGlobalObject::~JSGlobalObject();
+}
+
+void JSGlobalObject::setGlobalThis(JSGlobalData& globalData,
+                                   JSObject* globalThis) {
+  m_globalThis.set(globalData, this, globalThis);
 }
 
 void JSGlobalObject::init(JSObject* thisValue) {
@@ -596,6 +601,7 @@ void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   ASSERT(thisObject->structure()->typeInfo().overridesVisitChildren());
   Base::visitChildren(thisObject, visitor);
 
+  visitor.append(&thisObject->m_globalThis);
   visitor.append(&thisObject->m_methodCallDummy);
 
   visitor.append(&thisObject->m_regExpConstructor);

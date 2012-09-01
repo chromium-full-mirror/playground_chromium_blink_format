@@ -92,6 +92,7 @@ class JSGlobalObject : public JSSegmentedVariableObject {
  protected:
   Register m_globalCallFrame[RegisterFile::CallFrameHeaderSize];
 
+  WriteBarrier<JSObject> m_globalThis;
   WriteBarrier<JSObject> m_methodCallDummy;
 
   WriteBarrier<RegExpConstructor> m_regExpConstructor;
@@ -393,6 +394,7 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   void resetPrototype(JSGlobalData&, JSValue prototype);
 
   JSGlobalData& globalData() const { return *Heap::heap(this)->globalData(); }
+  JSObject* globalThis() const;
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
@@ -435,6 +437,7 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   // FIXME: Fold reset into init.
   JS_EXPORT_PRIVATE void init(JSObject* thisValue);
   void reset(JSValue prototype);
+  void setGlobalThis(JSGlobalData&, JSObject* globalThis);
 
   void createThrowTypeError(ExecState*);
 
@@ -575,6 +578,14 @@ class DynamicGlobalObjectScope {
 
 inline bool JSGlobalObject::isDynamicScope(bool&) const {
   return true;
+}
+
+inline JSObject* JSScope::globalThis() {
+  return globalObject()->globalThis();
+}
+
+inline JSObject* JSGlobalObject::globalThis() const {
+  return m_globalThis.get();
 }
 
 }  // namespace JSC

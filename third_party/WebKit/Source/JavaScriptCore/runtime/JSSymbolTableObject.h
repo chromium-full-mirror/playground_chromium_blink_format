@@ -62,10 +62,8 @@ class JSSymbolTableObject : public JSScope {
 
   JSSymbolTableObject(JSGlobalData& globalData,
                       Structure* structure,
-                      JSGlobalObject* globalObject,
-                      JSObject* globalThis,
                       JSScope* scope)
-      : Base(globalData, structure, globalObject, globalThis, scope) {}
+      : Base(globalData, structure, scope) {}
 
   void finishCreation(JSGlobalData& globalData,
                       SharedSymbolTable* symbolTable = 0) {

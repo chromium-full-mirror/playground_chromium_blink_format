@@ -71,16 +71,12 @@ class JSWithScope : public JSScope {
   JSWithScope(ExecState* exec, JSObject* object)
       : Base(exec->globalData(),
              exec->lexicalGlobalObject()->withScopeStructure(),
-             exec->lexicalGlobalObject(),
-             exec->globalThisValue(),
              exec->scope()),
         m_object(exec->globalData(), this, object) {}
 
   JSWithScope(ExecState* exec, JSObject* object, JSScope* next)
       : Base(exec->globalData(),
              exec->lexicalGlobalObject()->withScopeStructure(),
-             exec->lexicalGlobalObject(),
-             exec->globalThisValue(),
              next),
         m_object(exec->globalData(), this, object) {}
 
