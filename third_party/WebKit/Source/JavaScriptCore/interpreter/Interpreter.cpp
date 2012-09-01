@@ -4139,8 +4139,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       JSValue arrayValue = callFrame->r(base).jsValue();
       ASSERT(isJSArray(arrayValue));
       asArray(arrayValue)
-          ->putDirectIndex(callFrame, property, callFrame->r(value).jsValue(),
-                           false);
+          ->putDirectIndex(callFrame, property, callFrame->r(value).jsValue());
 
       vPC += OPCODE_LENGTH(op_put_by_index);
       NEXT_INSTRUCTION();

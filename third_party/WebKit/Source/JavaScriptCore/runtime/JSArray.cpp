@@ -274,17 +274,18 @@ inline bool SparseArrayValueMap::putDirect(ExecState* exec,
                                            JSArray* array,
                                            unsigned i,
                                            JSValue value,
-                                           bool shouldThrow) {
+                                           PutDirectIndexMode mode) {
   AddResult result = add(array, i);
   SparseArrayEntry& entry = result.iterator->second;
 
   // To save a separate find & add, we first always add to the sparse map.
   // In the uncommon case that this is a new property, and the array is not
   // extensible, this is not the right thing to have done - so remove again.
-  if (result.isNewEntry && !array->isExtensible()) {
+  if (mode != PutDirectIndexLikePutDirect && result.isNewEntry &&
+      !array->isExtensible()) {
     remove(result.iterator);
     return reject(
-        exec, shouldThrow,
+        exec, mode == PutDirectIndexShouldThrow,
         "Attempting to define property on object that is not extensible.");
   }
 
@@ -448,7 +449,9 @@ bool JSArray::defineOwnNumericProperty(ExecState* exec,
     // needing to entering 'SparseMode').
     if (!descriptor.attributes()) {
       ASSERT(!descriptor.isAccessorDescriptor());
-      return putDirectIndex(exec, index, descriptor.value(), throwException);
+      return putDirectIndex(exec, index, descriptor.value(),
+                            throwException ? PutDirectIndexShouldThrow
+                                           : PutDirectIndexShouldNotThrow);
     }
 
     enterDictionaryMode(exec->globalData());
@@ -995,7 +998,7 @@ void JSArray::putByIndexBeyondVectorLength(ExecState* exec,
 bool JSArray::putDirectIndexBeyondVectorLength(ExecState* exec,
                                                unsigned i,
                                                JSValue value,
-                                               bool shouldThrow) {
+                                               PutDirectIndexMode mode) {
   JSGlobalData& globalData = exec->globalData();
 
   // i should be a valid array index that is outside of the current vector.
@@ -1030,19 +1033,22 @@ bool JSArray::putDirectIndexBeyondVectorLength(ExecState* exec,
     // a sparse map & add the value.
     allocateSparseMap(exec->globalData());
     map = m_sparseValueMap;
-    return map->putDirect(exec, this, i, value, shouldThrow);
+    return map->putDirect(exec, this, i, value, mode);
   }
 
   // Update m_length if necessary.
   unsigned length = storage->m_length;
   if (i >= length) {
     // Prohibit growing the array if length is not writable.
-    if (map->lengthIsReadOnly())
-      return reject(exec, shouldThrow, StrictModeReadonlyPropertyWriteError);
-    if (!isExtensible())
-      return reject(
-          exec, shouldThrow,
-          "Attempting to define property on object that is not extensible.");
+    if (mode != PutDirectIndexLikePutDirect) {
+      if (map->lengthIsReadOnly())
+        return reject(exec, mode == PutDirectIndexShouldThrow,
+                      StrictModeReadonlyPropertyWriteError);
+      if (!isExtensible())
+        return reject(
+            exec, mode == PutDirectIndexShouldThrow,
+            "Attempting to define property on object that is not extensible.");
+    }
     length = i + 1;
     storage->m_length = length;
   }
@@ -1053,7 +1059,7 @@ bool JSArray::putDirectIndexBeyondVectorLength(ExecState* exec,
   unsigned numValuesInArray = storage->m_numValuesInVector + map->size();
   if (map->sparseMode() || !isDenseEnoughForVector(length, numValuesInArray) ||
       !increaseVectorLength(exec->globalData(), length))
-    return map->putDirect(exec, this, i, value, shouldThrow);
+    return map->putDirect(exec, this, i, value, mode);
 
   // Reread m_storage afterincreaseVectorLength, update m_numValuesInVector.
   storage = m_storage;

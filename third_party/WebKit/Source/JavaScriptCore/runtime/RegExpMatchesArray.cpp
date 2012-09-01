@@ -70,10 +70,9 @@ void RegExpMatchesArray::reifyAllProperties(ExecState* exec) {
       if (start >= 0)
         putDirectIndex(exec, i,
                        jsSubstring(exec, m_input.get(), start,
-                                   subpatternResults[2 * i + 1] - start),
-                       false);
+                                   subpatternResults[2 * i + 1] - start));
       else
-        putDirectIndex(exec, i, jsUndefined(), false);
+        putDirectIndex(exec, i, jsUndefined());
     }
   }
 
@@ -89,8 +88,7 @@ void RegExpMatchesArray::reifyMatchProperty(ExecState* exec) {
   ASSERT(m_state == ReifiedNone);
   ASSERT(m_result);
   putDirectIndex(exec, 0, jsSubstring(exec, m_input.get(), m_result.start,
-                                      m_result.end - m_result.start),
-                 false);
+                                      m_result.end - m_result.start));
   m_state = ReifiedMatch;
 }
 

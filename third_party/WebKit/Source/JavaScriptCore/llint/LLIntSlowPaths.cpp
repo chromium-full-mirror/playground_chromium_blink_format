@@ -1126,7 +1126,7 @@ LLINT_SLOW_PATH_DECL(slow_path_put_by_index) {
   JSValue arrayValue = LLINT_OP_C(1).jsValue();
   ASSERT(isJSArray(arrayValue));
   asArray(arrayValue)
-      ->putDirectIndex(exec, pc[2].u.operand, LLINT_OP_C(3).jsValue(), false);
+      ->putDirectIndex(exec, pc[2].u.operand, LLINT_OP_C(3).jsValue());
   LLINT_END();
 }
 
