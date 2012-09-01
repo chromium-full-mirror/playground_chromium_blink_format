@@ -41,7 +41,8 @@
 using namespace WebKit;
 
 MockWebRTCPeerConnectionHandler::MockWebRTCPeerConnectionHandler(
-    WebRTCPeerConnectionHandlerClient* client) {}
+    WebRTCPeerConnectionHandlerClient* client)
+    : m_client(client) {}
 
 static bool isSupportedConstraint(const WebString& constraint) {
   return constraint == "valid_and_supported_1" ||
@@ -85,6 +86,18 @@ bool MockWebRTCPeerConnectionHandler::initialize(
   }
 
   return true;
+}
+
+bool MockWebRTCPeerConnectionHandler::addStream(
+    const WebMediaStreamDescriptor& stream,
+    const WebMediaConstraints&) {
+  m_client->didAddRemoteStream(stream);
+  return true;
+}
+
+void MockWebRTCPeerConnectionHandler::removeStream(
+    const WebMediaStreamDescriptor& stream) {
+  m_client->didRemoveRemoteStream(stream);
 }
 
 void MockWebRTCPeerConnectionHandler::stop() {}

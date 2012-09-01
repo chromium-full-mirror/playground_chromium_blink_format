@@ -457,7 +457,7 @@ bool Dictionary::get(const String& key, ArrayValue& value) const {
 }
 
 bool Dictionary::getOwnPropertiesAsStringHashMap(
-    WTF::HashMap<String, String>& hashMap) const {
+    HashMap<String, String>& hashMap) const {
   if (!isObject())
     return false;
 
@@ -483,7 +483,7 @@ bool Dictionary::getOwnPropertiesAsStringHashMap(
   return true;
 }
 
-bool Dictionary::getOwnPropertyNames(WTF::Vector<String>& names) const {
+bool Dictionary::getOwnPropertyNames(Vector<String>& names) const {
   if (!isObject())
     return false;
 

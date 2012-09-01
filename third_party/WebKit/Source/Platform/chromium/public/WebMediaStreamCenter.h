@@ -50,11 +50,7 @@ class WebMediaStreamCenter {
   virtual void didDisableMediaStreamTrack(const WebMediaStreamDescriptor&,
                                           const WebMediaStreamComponent&) = 0;
   virtual void didStopLocalMediaStream(const WebMediaStreamDescriptor&) = 0;
-  virtual void didCreateMediaStream(WebMediaStreamDescriptor&) {}
-
-  // DEPRECATED
-  virtual void didConstructMediaStream(const WebMediaStreamDescriptor&) {}
-
+  virtual void didCreateMediaStream(WebMediaStreamDescriptor&) = 0;
   virtual WebString constructSDP(const WebICECandidateDescriptor&) = 0;
   virtual WebString constructSDP(const WebSessionDescriptionDescriptor&) = 0;
 };
