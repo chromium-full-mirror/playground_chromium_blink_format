@@ -208,8 +208,6 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   structureStructure.set(*this, Structure::createStructure(*this));
   debuggerActivationStructure.set(
       *this, DebuggerActivation::createStructure(*this, 0, jsNull()));
-  activationStructure.set(*this,
-                          JSActivation::createStructure(*this, 0, jsNull()));
   interruptedExecutionErrorStructure.set(
       *this, InterruptedExecutionError::createStructure(*this, 0, jsNull()));
   terminatedExecutionErrorStructure.set(

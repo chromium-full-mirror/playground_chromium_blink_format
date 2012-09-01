@@ -1682,12 +1682,14 @@ void JIT::emit_op_resolve_global_dynamic(Instruction* currentInstruction) {
     if (checkTopLevel)
       activationNotCreated =
           branchTestPtr(Zero, addressFor(m_codeBlock->activationRegister()));
-    addSlowCase(checkStructure(regT0, m_globalData->activationStructure.get()));
+    addSlowCase(checkStructure(
+        regT0, m_codeBlock->globalObject()->activationStructure()));
     loadPtr(Address(regT0, JSScope::offsetOfNext()), regT0);
     activationNotCreated.link(this);
   }
   while (skip--) {
-    addSlowCase(checkStructure(regT0, m_globalData->activationStructure.get()));
+    addSlowCase(checkStructure(
+        regT0, m_codeBlock->globalObject()->activationStructure()));
     loadPtr(Address(regT0, JSScope::offsetOfNext()), regT0);
   }
   emit_op_resolve_global(currentInstruction, true);
