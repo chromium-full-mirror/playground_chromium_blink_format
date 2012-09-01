@@ -2523,11 +2523,10 @@ class SpeculativeJIT {
                                       const ClassInfo*,
                                       bool needSpeculationCheck);
   void compileLogicalNot(Node&);
-  void emitObjectOrOtherBranch(Edge value,
-                               BlockIndex taken,
-                               BlockIndex notTaken,
-                               const ClassInfo*,
-                               bool needSpeculationCheck);
+  void emitNonStringCellOrOtherBranch(Edge value,
+                                      BlockIndex taken,
+                                      BlockIndex notTaken,
+                                      bool needSpeculationCheck);
   void emitBranch(Node&);
 
   void compileIntegerCompare(Node&, MacroAssembler::RelationalCondition);
