@@ -224,8 +224,8 @@ class FrameView : public ScrollView {
 
   void beginDeferredRepaints();
   void endDeferredRepaints();
-  void checkStopDelayingDeferredRepaints();
-  void stopDelayingDeferredRepaints();
+  void checkFlushDeferredRepaintsAfterLoadComplete();
+  void flushDeferredRepaints();
   void startDeferredRepaintTimer(double delay);
   void resetDeferredRepaintDelay();
 
@@ -293,7 +293,6 @@ class FrameView : public ScrollView {
   }  // returns 0 if not painting
 
   void updateLayoutAndStyleIfNeededRecursive();
-  void flushDeferredRepaints();
 
   void incrementVisuallyNonEmptyCharacterCount(unsigned);
   void incrementVisuallyNonEmptyPixelCount(const IntSize&);
@@ -501,9 +500,10 @@ class FrameView : public ScrollView {
 
   virtual void notifyPageThatContentAreaWillPaint() const;
 
+  bool shouldUseLoadTimeDeferredRepaintDelay() const;
   void deferredRepaintTimerFired(Timer<FrameView>*);
   void doDeferredRepaints();
-  void updateDeferredRepaintDelay();
+  void updateDeferredRepaintDelayAfterRepaint();
   double adjustedDeferredRepaintDelay() const;
 
   bool updateWidgets();
@@ -620,7 +620,7 @@ class FrameView : public ScrollView {
   OwnPtr<ScrollableAreaSet> m_scrollableAreas;
   OwnPtr<FixedObjectSet> m_fixedObjects;
 
-  static double s_deferredRepaintDelay;
+  static double s_normalDeferredRepaintDelay;
   static double s_initialDeferredRepaintDelayDuringLoading;
   static double s_maxDeferredRepaintDelayDuringLoading;
   static double s_deferredRepaintDelayIncrementDuringLoading;

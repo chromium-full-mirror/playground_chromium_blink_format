@@ -101,7 +101,7 @@ double FrameView::sCurrentPaintTimeStamp = 0.0;
 // Should be removed when applications start using runtime configuration.
 #if ENABLE(REPAINT_THROTTLING)
 // Normal delay
-double FrameView::s_deferredRepaintDelay = 0.025;
+double FrameView::s_normalDeferredRepaintDelay = 0.016;
 // Negative value would mean that first few repaints happen without a delay
 double FrameView::s_initialDeferredRepaintDelayDuringLoading = 0;
 // The delay grows on each repaint to this maximum value
@@ -114,7 +114,7 @@ double FrameView::s_deferredRepaintDelayIncrementDuringLoading = 0.5;
 // desktop.
 // More hooks may be needed to reset the delay on things like GIF and CSS
 // animations.
-double FrameView::s_deferredRepaintDelay = 0;
+double FrameView::s_normalDeferredRepaintDelay = 0;
 double FrameView::s_initialDeferredRepaintDelayDuringLoading = 0;
 double FrameView::s_maxDeferredRepaintDelayDuringLoading = 0;
 double FrameView::s_deferredRepaintDelayIncrementDuringLoading = 0;
@@ -823,7 +823,7 @@ bool FrameView::syncCompositingStateForThisFrame(Frame* rootFrameForSync) {
   // is time for a
   // visible flash to occur. Instead, stop the deferred repaint timer and
   // repaint immediately.
-  stopDelayingDeferredRepaints();
+  flushDeferredRepaints();
 
   root->compositor()->flushPendingLayerChanges(rootFrameForSync == m_frame);
 
@@ -2054,21 +2054,17 @@ void FrameView::startDeferredRepaintTimer(double delay) {
   m_deferredRepaintTimer.startOneShot(delay);
 }
 
-void FrameView::checkStopDelayingDeferredRepaints() {
-  Document* document = m_frame->document();
-  if (document &&
-      (document->parsing() || document->cachedResourceLoader()->requestCount()))
+void FrameView::checkFlushDeferredRepaintsAfterLoadComplete() {
+  if (shouldUseLoadTimeDeferredRepaintDelay())
     return;
-
-  stopDelayingDeferredRepaints();
+  m_deferredRepaintDelay = s_normalDeferredRepaintDelay;
+  flushDeferredRepaints();
 }
 
-void FrameView::stopDelayingDeferredRepaints() {
+void FrameView::flushDeferredRepaints() {
   if (!m_deferredRepaintTimer.isActive())
     return;
-
   m_deferredRepaintTimer.stop();
-
   doDeferredRepaints();
 }
 
@@ -2097,21 +2093,32 @@ void FrameView::doDeferredRepaints() {
   m_repaintRects.clear();
   m_repaintCount = 0;
 
-  updateDeferredRepaintDelay();
+  updateDeferredRepaintDelayAfterRepaint();
 }
 
-void FrameView::updateDeferredRepaintDelay() {
+bool FrameView::shouldUseLoadTimeDeferredRepaintDelay() const {
+  // Don't defer after the initial load of the page has been completed.
+  if (m_frame->tree()->top()->loader()->isComplete())
+    return false;
   Document* document = m_frame->document();
-  if (!document || (!document->parsing() &&
-                    !document->cachedResourceLoader()->requestCount())) {
-    m_deferredRepaintDelay = s_deferredRepaintDelay;
+  if (!document)
+    return false;
+  if (document->parsing())
+    return true;
+  if (document->cachedResourceLoader()->requestCount())
+    return true;
+  return false;
+}
+
+void FrameView::updateDeferredRepaintDelayAfterRepaint() {
+  if (!shouldUseLoadTimeDeferredRepaintDelay()) {
+    m_deferredRepaintDelay = s_normalDeferredRepaintDelay;
     return;
   }
-  if (m_deferredRepaintDelay < s_maxDeferredRepaintDelayDuringLoading) {
-    m_deferredRepaintDelay += s_deferredRepaintDelayIncrementDuringLoading;
-    if (m_deferredRepaintDelay > s_maxDeferredRepaintDelayDuringLoading)
-      m_deferredRepaintDelay = s_maxDeferredRepaintDelayDuringLoading;
-  }
+  double incrementedRepaintDelay =
+      m_deferredRepaintDelay + s_deferredRepaintDelayIncrementDuringLoading;
+  m_deferredRepaintDelay =
+      std::min(incrementedRepaintDelay, s_maxDeferredRepaintDelayDuringLoading);
 }
 
 void FrameView::resetDeferredRepaintDelay() {
@@ -3417,13 +3424,6 @@ void FrameView::updateLayoutAndStyleIfNeededRecursive() {
   ASSERT(!needsLayout());
 }
 
-void FrameView::flushDeferredRepaints() {
-  if (!m_deferredRepaintTimer.isActive())
-    return;
-  m_deferredRepaintTimer.stop();
-  doDeferredRepaints();
-}
-
 void FrameView::enableAutoSizeMode(bool enable,
                                    const IntSize& minSize,
                                    const IntSize& maxSize) {
@@ -3710,7 +3710,7 @@ IntPoint FrameView::convertFromContainingView(
 
 // Normal delay
 void FrameView::setRepaintThrottlingDeferredRepaintDelay(double p) {
-  s_deferredRepaintDelay = p;
+  s_normalDeferredRepaintDelay = p;
 }
 
 // Negative value would mean that first few repaints happen without a delay
