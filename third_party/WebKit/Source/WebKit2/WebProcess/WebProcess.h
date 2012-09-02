@@ -390,8 +390,6 @@ class WebProcess : public ChildProcess,
 
   String m_localStorageDirectory;
 
-  RefPtr<SandboxExtension> m_applicationCachePathExtension;
-
 #if ENABLE(PLUGIN_PROCESS)
   PluginProcessConnectionManager m_pluginProcessConnectionManager;
   bool m_disablePluginProcessMessageTimeout;
