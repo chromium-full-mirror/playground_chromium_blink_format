@@ -1680,16 +1680,14 @@ NEVER_INLINE void Interpreter::debug(CallFrame* callFrame,
 }
 
 #if ENABLE(CLASSIC_INTERPRETER)
-NEVER_INLINE JSScope* Interpreter::createExceptionScope(
-    CallFrame* callFrame,
-    const Instruction* vPC) {
-  int dst = vPC[1].u.operand;
+NEVER_INLINE JSScope* Interpreter::createNameScope(CallFrame* callFrame,
+                                                   const Instruction* vPC) {
   CodeBlock* codeBlock = callFrame->codeBlock();
-  Identifier& property = codeBlock->identifier(vPC[2].u.operand);
-  JSValue value = callFrame->r(vPC[3].u.operand).jsValue();
+  Identifier& property = codeBlock->identifier(vPC[1].u.operand);
+  JSValue value = callFrame->r(vPC[2].u.operand).jsValue();
+  unsigned attributes = vPC[3].u.operand;
   JSNameScope* scope =
-      JSNameScope::create(callFrame, property, value, DontDelete);
-  callFrame->uncheckedR(dst) = JSValue(scope);
+      JSNameScope::create(callFrame, property, value, attributes);
   return scope;
 }
 
@@ -5322,22 +5320,20 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       NEXT_INSTRUCTION();
     }
-    DEFINE_OPCODE(op_push_scope) {
-      /* push_scope scope(r)
+    DEFINE_OPCODE(op_push_with_scope) {
+      /* push_with_scope scope(r)
 
          Converts register scope to object, and pushes it onto the top
-         of the current scope chain.  The contents of the register scope
-         are replaced by the result of toObject conversion of the scope.
+         of the scope chain.
       */
       int scope = vPC[1].u.operand;
       JSValue v = callFrame->r(scope).jsValue();
       JSObject* o = v.toObject(callFrame);
       CHECK_FOR_EXCEPTION();
 
-      callFrame->uncheckedR(scope) = JSValue(o);
       callFrame->setScope(JSWithScope::create(callFrame, o));
 
-      vPC += OPCODE_LENGTH(op_push_scope);
+      vPC += OPCODE_LENGTH(op_push_with_scope);
       NEXT_INSTRUCTION();
     }
     DEFINE_OPCODE(op_pop_scope) {
@@ -5440,18 +5436,15 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
     // Appease GCC
     goto*(&&skip_new_scope);
 #endif
-    DEFINE_OPCODE(op_push_new_scope) {
-      /* new_scope dst(r) property(id) value(r)
+    DEFINE_OPCODE(op_push_name_scope) {
+      /* new_scope property(id) value(r) attributes(unsigned)
 
-         Constructs a new NameScopeObject with property set to value.  That
-         scope
-         object is then pushed onto the ScopeChain.  The scope object is then
-         stored
-         in dst for GC.
+         Constructs a name scope of the form { property<attributes>: value },
+         and pushes it onto the scope chain.
        */
-      callFrame->setScope(createExceptionScope(callFrame, vPC));
+      callFrame->setScope(createNameScope(callFrame, vPC));
 
-      vPC += OPCODE_LENGTH(op_push_new_scope);
+      vPC += OPCODE_LENGTH(op_push_name_scope);
       NEXT_INSTRUCTION();
     }
 #if ENABLE(COMPUTED_GOTO_CLASSIC_INTERPRETER)

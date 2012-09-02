@@ -1081,8 +1081,8 @@ void JIT::emit_op_next_pname(Instruction* currentInstruction) {
   end.link(this);
 }
 
-void JIT::emit_op_push_scope(Instruction* currentInstruction) {
-  JITStubCall stubCall(this, cti_op_push_scope);
+void JIT::emit_op_push_with_scope(Instruction* currentInstruction) {
+  JITStubCall stubCall(this, cti_op_push_with_scope);
   stubCall.addArgument(currentInstruction[1].u.operand, regT2);
   stubCall.call(currentInstruction[1].u.operand);
 }
@@ -1147,12 +1147,13 @@ void JIT::emit_op_to_jsnumber(Instruction* currentInstruction) {
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
 
-void JIT::emit_op_push_new_scope(Instruction* currentInstruction) {
-  JITStubCall stubCall(this, cti_op_push_new_scope);
+void JIT::emit_op_push_name_scope(Instruction* currentInstruction) {
+  JITStubCall stubCall(this, cti_op_push_name_scope);
   stubCall.addArgument(
-      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
-  stubCall.addArgument(currentInstruction[3].u.operand, regT2);
-  stubCall.call(currentInstruction[1].u.operand);
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[1].u.operand)));
+  stubCall.addArgument(currentInstruction[2].u.operand, regT2);
+  stubCall.addArgument(TrustedImm32(currentInstruction[3].u.operand));
+  stubCall.call();
 }
 
 void JIT::emit_op_catch(Instruction* currentInstruction) {
