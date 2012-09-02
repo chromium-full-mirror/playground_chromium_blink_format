@@ -101,6 +101,8 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
   bool consume();
   bool consumePermanently();
 
+  static bool consumePermanently(const Handle&);
+
  private:
   explicit SandboxExtension(const Handle&);
 
