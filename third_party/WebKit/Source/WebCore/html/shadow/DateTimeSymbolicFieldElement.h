@@ -59,6 +59,10 @@ class DateTimeSymbolicFieldElement : public DateTimeFieldElement {
   virtual String visibleValue() const OVERRIDE FINAL;
 
   const Vector<String> m_symbols;
+
+  // We use AtomicString to share visible empty value among multiple
+  // DateTimeEditElements in the page.
+  const AtomicString m_visibleEmptyValue;
   int m_selectedIndex;
 };
 
