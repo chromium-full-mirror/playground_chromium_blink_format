@@ -1627,7 +1627,9 @@ void WebPage::highlightPotentialActivation(const IntPoint& point,
     // Instead find the enclosing link or focusable element, or the last
     // enclosing inline element.
     for (Node* node = adjustedNode; node; node = node->parentOrHostNode()) {
-      if (node->isMouseFocusable() || node->isLink()) {
+      if (node->isDocumentNode() || node->isFrameOwnerElement())
+        break;
+      if (node->isMouseFocusable() || node->willRespondToMouseClickEvents()) {
         activationNode = node;
         break;
       }
