@@ -865,6 +865,27 @@ COMPILE_ASSERT_MATCHING_ENUM(
 COMPILE_ASSERT_MATCHING_ENUM(
     WebRTCPeerConnectionHandlerClient::ReadyStateClosed,
     RTCPeerConnectionHandlerClient::ReadyStateClosed);
+
+COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateNew,
+                             RTCPeerConnectionHandlerClient::IceStateNew);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEStateGathering,
+    RTCPeerConnectionHandlerClient::IceStateGathering);
+COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateWaiting,
+                             RTCPeerConnectionHandlerClient::IceStateWaiting);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEStateChecking,
+    RTCPeerConnectionHandlerClient::IceStateChecking);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEStateConnected,
+    RTCPeerConnectionHandlerClient::IceStateConnected);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEStateCompleted,
+    RTCPeerConnectionHandlerClient::IceStateCompleted);
+COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateFailed,
+                             RTCPeerConnectionHandlerClient::IceStateFailed);
+COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateClosed,
+                             RTCPeerConnectionHandlerClient::IceStateClosed);
 #endif
 
 #if ENABLE(SCRIPTED_SPEECH)
