@@ -1469,6 +1469,8 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
                HitTestResult::rectForPoint(point, topPadding, rightPadding,
                                            bottomPadding, leftPadding)))
     return 0;
+  if (allowShadowContent)
+    type |= HitTestRequest::AllowShadowContent;
 
   HitTestRequest request(type);
 
@@ -1480,10 +1482,8 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
     return handleZeroPadding(request, result);
   }
 
-  enum ShadowContentFilterPolicy shadowContentFilterPolicy =
-      allowShadowContent ? AllowShadowContent : DoNotAllowShadowContent;
   HitTestResult result(point, topPadding, rightPadding, bottomPadding,
-                       leftPadding, shadowContentFilterPolicy);
+                       leftPadding);
   renderView()->hitTest(request, result);
 
   return StaticHashSetNodeList::adopt(result.rectBasedTestResult());

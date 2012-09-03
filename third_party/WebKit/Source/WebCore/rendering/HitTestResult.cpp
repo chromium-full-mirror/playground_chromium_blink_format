@@ -104,7 +104,6 @@ HitTestLocation::HitTestLocation(const HitTestLocation& other,
       m_boundingBox(other.m_boundingBox),
       m_transformedPoint(other.m_transformedPoint),
       m_transformedRect(other.m_transformedRect),
-      m_region(region),
       m_isRectBased(other.m_isRectBased),
       m_isRectilinear(other.m_isRectilinear) {
   move(offset);
@@ -190,35 +189,25 @@ IntRect HitTestLocation::rectForPoint(const LayoutPoint& point,
   return IntRect(actualPoint, actualPadding);
 }
 
-HitTestResult::HitTestResult()
-    : HitTestLocation(),
-      m_isOverWidget(false),
-      m_shadowContentFilterPolicy(DoNotAllowShadowContent) {}
+HitTestResult::HitTestResult() : HitTestLocation(), m_isOverWidget(false) {}
 
 HitTestResult::HitTestResult(const LayoutPoint& point)
-    : HitTestLocation(point),
-      m_isOverWidget(false),
-      m_shadowContentFilterPolicy(DoNotAllowShadowContent) {}
+    : HitTestLocation(point), m_isOverWidget(false) {}
 
 HitTestResult::HitTestResult(const LayoutPoint& centerPoint,
                              unsigned topPadding,
                              unsigned rightPadding,
                              unsigned bottomPadding,
-                             unsigned leftPadding,
-                             ShadowContentFilterPolicy allowShadowContent)
+                             unsigned leftPadding)
     : HitTestLocation(centerPoint,
                       topPadding,
                       rightPadding,
                       bottomPadding,
                       leftPadding),
-      m_isOverWidget(false),
-      m_shadowContentFilterPolicy(allowShadowContent) {}
+      m_isOverWidget(false) {}
 
-HitTestResult::HitTestResult(const HitTestLocation& other,
-                             ShadowContentFilterPolicy allowShadowContent)
-    : HitTestLocation(other),
-      m_isOverWidget(false),
-      m_shadowContentFilterPolicy(allowShadowContent) {}
+HitTestResult::HitTestResult(const HitTestLocation& other)
+    : HitTestLocation(other), m_isOverWidget(false) {}
 
 HitTestResult::HitTestResult(const HitTestResult& other)
     : HitTestLocation(other),
@@ -227,8 +216,7 @@ HitTestResult::HitTestResult(const HitTestResult& other)
       m_localPoint(other.localPoint()),
       m_innerURLElement(other.URLElement()),
       m_scrollbar(other.scrollbar()),
-      m_isOverWidget(other.isOverWidget()),
-      m_shadowContentFilterPolicy(other.shadowContentFilterPolicy()) {
+      m_isOverWidget(other.isOverWidget()) {
   // Only copy the NodeSet in case of rect hit test.
   m_rectBasedTestResult = adoptPtr(
       other.m_rectBasedTestResult ? new NodeSet(*other.m_rectBasedTestResult)
@@ -250,7 +238,6 @@ HitTestResult& HitTestResult::operator=(const HitTestResult& other) {
   m_rectBasedTestResult = adoptPtr(
       other.m_rectBasedTestResult ? new NodeSet(*other.m_rectBasedTestResult)
                                   : 0);
-  m_shadowContentFilterPolicy = other.shadowContentFilterPolicy();
 
   return *this;
 }
@@ -676,6 +663,7 @@ bool HitTestResult::isContentEditable() const {
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
+    const HitTestRequest& request,
     const HitTestLocation& locationInContainer,
     const LayoutRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
@@ -687,7 +675,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
   if (!node)
     return true;
 
-  if (m_shadowContentFilterPolicy == DoNotAllowShadowContent)
+  if (!request.allowsShadowContent())
     node = node->shadowAncestorNode();
 
   mutableRectBasedTestResult().add(node);
@@ -716,6 +704,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
+    const HitTestRequest& request,
     const HitTestLocation& locationInContainer,
     const FloatRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
@@ -727,7 +716,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
   if (!node)
     return true;
 
-  if (m_shadowContentFilterPolicy == DoNotAllowShadowContent)
+  if (!request.allowsShadowContent())
     node = node->shadowAncestorNode();
 
   mutableRectBasedTestResult().add(node);

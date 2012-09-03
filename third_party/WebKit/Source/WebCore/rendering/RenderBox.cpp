@@ -796,8 +796,8 @@ bool RenderBox::nodeAtPoint(const HitTestRequest& request,
       locationInContainer.intersects(boundsRect)) {
     updateHitTestResult(
         result, locationInContainer.point() - toLayoutSize(adjustedLocation));
-    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
-                                             boundsRect))
+    if (!result.addNodeToRectBasedTestResult(node(), request,
+                                             locationInContainer, boundsRect))
       return true;
   }
 

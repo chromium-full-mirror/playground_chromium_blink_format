@@ -5658,7 +5658,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                                adjustedLocation)) {
     updateHitTestResult(result, locationInContainer.point() - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
-    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer))
+    if (!result.addNodeToRectBasedTestResult(node(), request,
+                                             locationInContainer))
       return true;
   }
 
@@ -5706,8 +5707,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
       updateHitTestResult(
           result,
           flipForWritingMode(locationInContainer.point() - localOffset));
-      if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
-                                               boundsRect))
+      if (!result.addNodeToRectBasedTestResult(node(), request,
+                                               locationInContainer, boundsRect))
         return true;
     }
   }

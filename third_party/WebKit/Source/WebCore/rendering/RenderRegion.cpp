@@ -181,7 +181,7 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
       return true;
     updateHitTestResult(
         result, locationInContainer.point() - toLayoutSize(adjustedLocation));
-    if (!result.addNodeToRectBasedTestResult(generatingNode(),
+    if (!result.addNodeToRectBasedTestResult(generatingNode(), request,
                                              locationInContainer, boundsRect))
       return true;
   }

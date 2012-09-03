@@ -372,7 +372,7 @@ bool InlineTextBox::isLineBreak() const {
           (*textRenderer()->text())[start()] == '\n');
 }
 
-bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
+bool InlineTextBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
                                 const HitTestLocation& locationInContainer,
                                 const LayoutPoint& accumulatedOffset,
@@ -389,7 +389,7 @@ bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
     renderer()->updateHitTestResult(
         result, flipForWritingMode(locationInContainer.point() -
                                    toLayoutSize(accumulatedOffset)));
-    if (!result.addNodeToRectBasedTestResult(renderer()->node(),
+    if (!result.addNodeToRectBasedTestResult(renderer()->node(), request,
                                              locationInContainer, rect))
       return true;
   }

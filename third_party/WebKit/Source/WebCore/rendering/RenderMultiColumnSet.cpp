@@ -406,8 +406,8 @@ bool RenderMultiColumnSet::nodeAtPoint(
 
   updateHitTestResult(
       result, locationInContainer.point() - toLayoutSize(adjustedLocation));
-  return !result.addNodeToRectBasedTestResult(node(), locationInContainer,
-                                              boundsRect);
+  return !result.addNodeToRectBasedTestResult(node(), request,
+                                              locationInContainer, boundsRect);
 }
 
 void RenderMultiColumnSet::repaintFlowThreadContent(

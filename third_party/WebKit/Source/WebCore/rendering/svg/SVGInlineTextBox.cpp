@@ -820,7 +820,7 @@ bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
         renderer()->updateHitTestResult(
             result,
             locationInContainer.point() - toLayoutSize(accumulatedOffset));
-        if (!result.addNodeToRectBasedTestResult(renderer()->node(),
+        if (!result.addNodeToRectBasedTestResult(renderer()->node(), request,
                                                  locationInContainer, rect))
           return true;
       }

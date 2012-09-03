@@ -34,7 +34,8 @@ class HitTestRequest {
     Release = 1 << 4,
     IgnoreClipping = 1 << 5,
     SVGClipContent = 1 << 6,
-    TouchEvent = 1 << 7
+    TouchEvent = 1 << 7,
+    AllowShadowContent = 1 << 8
   };
 
   typedef unsigned HitTestRequestType;
@@ -49,6 +50,9 @@ class HitTestRequest {
   bool svgClipContent() const { return m_requestType & SVGClipContent; }
   bool touchEvent() const { return m_requestType & TouchEvent; }
   bool mouseEvent() const { return !touchEvent(); }
+  bool allowsShadowContent() const {
+    return m_requestType & AllowShadowContent;
+  }
 
   // Convenience functions
   bool touchMove() const { return move() && touchEvent(); }

@@ -45,8 +45,6 @@ class Node;
 class RenderRegion;
 class Scrollbar;
 
-enum ShadowContentFilterPolicy { DoNotAllowShadowContent, AllowShadowContent };
-
 class HitTestLocation {
  public:
   HitTestLocation();
@@ -127,9 +125,8 @@ class HitTestResult : public HitTestLocation {
                 unsigned topPadding,
                 unsigned rightPadding,
                 unsigned bottomPadding,
-                unsigned leftPadding,
-                ShadowContentFilterPolicy);
-  HitTestResult(const HitTestLocation&, ShadowContentFilterPolicy);
+                unsigned leftPadding);
+  HitTestResult(const HitTestLocation&);
   HitTestResult(const HitTestResult&);
   ~HitTestResult();
   HitTestResult& operator=(const HitTestResult&);
@@ -144,9 +141,6 @@ class HitTestResult : public HitTestLocation {
   void setToNonShadowAncestor();
 
   const HitTestLocation& hitTestLocation() const { return *this; }
-  ShadowContentFilterPolicy shadowContentFilterPolicy() const {
-    return m_shadowContentFilterPolicy;
-  }
 
   void setInnerNode(Node*);
   void setInnerNonSharedNode(Node*);
@@ -189,10 +183,12 @@ class HitTestResult : public HitTestLocation {
   // rect is fully
   // enclosed by the boundaries of a node.
   bool addNodeToRectBasedTestResult(Node*,
-                                    const HitTestLocation& locationInContainer,
+                                    const HitTestRequest&,
+                                    const HitTestLocation& pointInContainer,
                                     const LayoutRect& = LayoutRect());
   bool addNodeToRectBasedTestResult(Node*,
-                                    const HitTestLocation& locationInContainer,
+                                    const HitTestRequest&,
+                                    const HitTestLocation& pointInContainer,
                                     const FloatRect&);
   void append(const HitTestResult&);
 
@@ -225,8 +221,6 @@ class HitTestResult : public HitTestLocation {
   RefPtr<Scrollbar> m_scrollbar;
   bool m_isOverWidget;  // Returns true if we are over a widget (and not in the
                         // border/padding area of a RenderWidget for example).
-
-  ShadowContentFilterPolicy m_shadowContentFilterPolicy;
 
   mutable OwnPtr<NodeSet> m_rectBasedTestResult;
 };

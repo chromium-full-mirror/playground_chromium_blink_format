@@ -1273,7 +1273,7 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
                                                                // coords in the
                                                                // containing
                                                                // block's space.
-    if (!result.addNodeToRectBasedTestResult(renderer()->node(),
+    if (!result.addNodeToRectBasedTestResult(renderer()->node(), request,
                                              locationInContainer, rect))
       return true;
   }

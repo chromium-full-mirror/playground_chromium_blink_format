@@ -545,8 +545,7 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request,
                               const HitTestLocation& locationInContainer,
                               const LayoutPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
-  HitTestResult tempResult(result.hitTestLocation(),
-                           result.shadowContentFilterPolicy());
+  HitTestResult tempResult(result.hitTestLocation());
   bool inside =
       RenderReplaced::nodeAtPoint(request, tempResult, locationInContainer,
                                   accumulatedOffset, hitTestAction);

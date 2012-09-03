@@ -1424,8 +1424,8 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
     updateHitTestResult(result,
                         flipForWritingMode(locationInContainer.point() -
                                            toLayoutSize(adjustedLocation)));
-    if (!result.addNodeToRectBasedTestResult(node(), locationInContainer,
-                                             boundsRect))
+    if (!result.addNodeToRectBasedTestResult(node(), request,
+                                             locationInContainer, boundsRect))
       return true;
   }
 
