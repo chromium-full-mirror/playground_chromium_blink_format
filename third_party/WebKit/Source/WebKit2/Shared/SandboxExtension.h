@@ -161,6 +161,9 @@ inline bool SandboxExtension::consume() {
 inline bool SandboxExtension::consumePermanently() {
   return true;
 }
+inline bool SandboxExtension::consumePermanently(const Handle&) {
+  return true;
+}
 #endif
 
 }  // namespace WebKit
