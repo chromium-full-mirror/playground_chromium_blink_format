@@ -172,12 +172,12 @@ void PageRuntimeAgent::notifyContextCreated(const String& frameId,
   int executionContextId =
       injectedScriptManager()->injectedScriptIdFor(scriptState);
   String name = securityOrigin ? securityOrigin->toString() : "";
-  m_frontend->isolatedContextCreated(ExecutionContextDescription::create()
-                                         .setId(executionContextId)
-                                         .setIsPageContext(isPageContext)
-                                         .setName(name)
-                                         .setFrameId(frameId)
-                                         .release());
+  m_frontend->executionContextCreated(ExecutionContextDescription::create()
+                                          .setId(executionContextId)
+                                          .setIsPageContext(isPageContext)
+                                          .setName(name)
+                                          .setFrameId(frameId)
+                                          .release());
 }
 
 }  // namespace WebCore
