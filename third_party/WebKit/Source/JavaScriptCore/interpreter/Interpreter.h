@@ -284,8 +284,7 @@ class Interpreter {
   JSValue execute(CallFrameClosure&);
 
 #if ENABLE(CLASSIC_INTERPRETER)
-  NEVER_INLINE JSScope* createExceptionScope(CallFrame*,
-                                             const Instruction* vPC);
+  NEVER_INLINE JSScope* createNameScope(CallFrame*, const Instruction* vPC);
 
   void tryCacheGetByID(CallFrame*,
                        CodeBlock*,
