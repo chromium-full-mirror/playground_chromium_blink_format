@@ -1870,6 +1870,9 @@ bool InputHandler::openSelectPopup(HTMLSelectElement* select) {
           selectClient, elementRectInRootView))
     m_webPage->m_client->openPopupList(multiple, size, labels, enableds,
                                        itemTypes, selecteds);
+  delete[] enableds;
+  delete[] itemTypes;
+  delete[] selecteds;
   return true;
 }
 
