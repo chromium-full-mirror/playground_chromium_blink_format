@@ -57,6 +57,7 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
 
   bool isActive() const;
   bool isPaused() const;
+  bool isStarted() const;
 
   void begin();
   void pause();

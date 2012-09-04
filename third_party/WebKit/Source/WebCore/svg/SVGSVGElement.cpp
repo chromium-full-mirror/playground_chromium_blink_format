@@ -490,7 +490,7 @@ Node::InsertionNotificationRequest SVGSVGElement::insertedInto(
     // example) we need
     // to initialize the time container here.
     if (!document()->parsing() && !document()->processingLoadEvent() &&
-        document()->loadEventFinished())
+        document()->loadEventFinished() && !timeContainer()->isStarted())
       timeContainer()->begin();
   }
   return SVGStyledLocatableElement::insertedInto(rootParent);

@@ -213,10 +213,10 @@ Node::InsertionNotificationRequest SVGSMILElement::insertedInto(
   if (!fastHasAttribute(SVGNames::beginAttr))
     m_beginTimes.append(SMILTimeWithOrigin());
 
-  if (m_isWaitingForFirstInterval) {
+  if (m_isWaitingForFirstInterval)
     resolveFirstInterval();
-    reschedule();
-  }
+
+  reschedule();
 
   return InsertionDone;
 }
