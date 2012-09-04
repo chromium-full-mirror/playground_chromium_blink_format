@@ -398,7 +398,7 @@ void NotificationPresenterClientQt::sendDisplayEvent(
     NotificationWrapper* wrapper) {
   Notification* notification = notificationForWrapper(wrapper);
   if (notification)
-    sendEvent(notification, "display");
+    sendEvent(notification, "show");
 }
 
 void NotificationPresenterClientQt::sendEvent(Notification* notification,
