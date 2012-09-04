@@ -61,7 +61,7 @@ class HitTestLocation {
   // internal point and area.
   HitTestLocation(const HitTestLocation&,
                   const LayoutSize& offset,
-                  RenderRegion*);
+                  RenderRegion* = 0);
   HitTestLocation(const HitTestLocation&);
   ~HitTestLocation();
   HitTestLocation& operator=(const HitTestLocation&);

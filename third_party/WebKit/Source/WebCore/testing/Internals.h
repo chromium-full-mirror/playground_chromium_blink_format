@@ -236,6 +236,7 @@ class Internals : public RefCounted<Internals>,
                                      unsigned leftPadding,
                                      bool ignoreClipping,
                                      bool allowShadowContent,
+                                     bool allowChildFrameContent,
                                      ExceptionCode&) const;
 
   void emitInspectorDidBeginFrame();

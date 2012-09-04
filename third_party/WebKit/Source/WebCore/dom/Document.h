@@ -410,7 +410,8 @@ class Document : public ContainerNode,
                                      unsigned bottomPadding,
                                      unsigned leftPadding,
                                      bool ignoreClipping,
-                                     bool allowShadowContent) const;
+                                     bool allowShadowContent,
+                                     bool allowChildFrameContent = false) const;
   Element* elementFromPoint(int x, int y) const;
   PassRefPtr<Range> caretRangeFromPoint(int x, int y);
 

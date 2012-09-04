@@ -3897,7 +3897,8 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
     // after a drag has
     // exited the WebView, and so hit testing over a scrollbar hits the content
     // document.
-    if ((request.active() || request.release()) && isRootLayer()) {
+    if (!request.isChildFrameHitTest() &&
+        (request.active() || request.release()) && isRootLayer()) {
       renderer()->updateHitTestResult(
           result, toRenderView(renderer())->flipForWritingMode(result.point()));
       insideLayer = this;
