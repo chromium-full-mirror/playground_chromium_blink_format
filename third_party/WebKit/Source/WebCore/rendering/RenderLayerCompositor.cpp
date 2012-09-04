@@ -1210,6 +1210,13 @@ void RenderLayerCompositor::frameViewDidScroll() {
       FloatPoint(-scrollPosition.x(), -scrollPosition.y()));
 }
 
+void RenderLayerCompositor::scrollingLayerDidChange(RenderLayer* layer) {
+  RenderLayerBacking* backing = layer->backing();
+  if (ScrollingCoordinator* scrollingCoordinator = this->scrollingCoordinator())
+    scrollingCoordinator->scrollableAreaScrollLayerDidChange(
+        layer, backing ? backing->scrollingContentsLayer() : 0);
+}
+
 String RenderLayerCompositor::layerTreeAsText(bool showDebugInfo) {
   updateCompositingLayers(CompositingUpdateAfterLayout);
 

@@ -69,5 +69,8 @@ void ScrollingCoordinator::setLayerIsContainerForFixedPositionLayers(
 
 void ScrollingCoordinator::setLayerIsFixedToContainerLayer(GraphicsLayer*,
                                                            bool) {}
+
+void ScrollingCoordinator::scrollableAreaScrollLayerDidChange(ScrollableArea*,
+                                                              GraphicsLayer*) {}
 #endif  // !ENABLE(THREADED_SCROLLING)
 }

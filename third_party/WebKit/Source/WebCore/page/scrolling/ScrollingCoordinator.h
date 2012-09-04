@@ -48,6 +48,7 @@ class FrameView;
 class GraphicsLayer;
 class Page;
 class Region;
+class ScrollableArea;
 class ScrollingCoordinatorPrivate;
 class ScrollingTreeState;
 
@@ -99,6 +100,10 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   void frameViewVerticalScrollbarLayerDidChange(
       FrameView*,
       GraphicsLayer* verticalScrollbarLayer);
+
+  // Should be called whenever the scrollable layer for the given scroll area
+  // changes.
+  void scrollableAreaScrollLayerDidChange(ScrollableArea*, GraphicsLayer*);
 
   // Requests that the scrolling coordinator updates the scroll position of the
   // given frame view. If this function returns true, it means that the

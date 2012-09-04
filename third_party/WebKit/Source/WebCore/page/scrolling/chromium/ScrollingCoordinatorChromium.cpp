@@ -255,4 +255,9 @@ void ScrollingCoordinator::setLayerIsFixedToContainerLayer(GraphicsLayer* layer,
   if (WebLayer* scrollableLayer = scrollableLayerForGraphicsLayer(layer))
     scrollableLayer->setFixedToContainerLayer(enable);
 }
+
+void ScrollingCoordinator::scrollableAreaScrollLayerDidChange(ScrollableArea*,
+                                                              GraphicsLayer*) {
+  // FIXME: Implement.
+}
 }

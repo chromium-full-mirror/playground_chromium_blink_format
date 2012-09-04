@@ -125,6 +125,11 @@ static Region computeNonFastScrollableRegion(Frame* frame,
              end = scrollableAreas->end();
          it != end; ++it) {
       ScrollableArea* scrollableArea = *it;
+#if USE(ACCELERATED_COMPOSITING)
+      // Composited scrollable areas can be scrolled off the main thread.
+      if (scrollableArea->usesCompositedScrolling())
+        continue;
+#endif
       IntRect box = scrollableArea->scrollableAreaBoundingBox();
       box.moveBy(offset);
       nonFastScrollableRegion.unite(box);
@@ -517,6 +522,11 @@ void ScrollingCoordinator::setLayerIsContainerForFixedPositionLayers(
 void ScrollingCoordinator::setLayerIsFixedToContainerLayer(GraphicsLayer*,
                                                            bool) {
   // FIXME: Implement!
+}
+
+void ScrollingCoordinator::scrollableAreaScrollLayerDidChange(ScrollableArea*,
+                                                              GraphicsLayer*) {
+  // FIXME: Implement.
 }
 #endif  // !ENABLE(THREADED_SCROLLING)
 
