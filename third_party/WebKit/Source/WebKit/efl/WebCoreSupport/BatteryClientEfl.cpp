@@ -29,6 +29,10 @@
 BatteryClientEfl::BatteryClientEfl(Evas_Object* view)
     : m_view(view), m_provider(this) {}
 
+BatteryClientEfl::~BatteryClientEfl() {
+  m_provider.stopUpdating();
+}
+
 void BatteryClientEfl::startUpdating() {
   m_provider.startUpdating();
 }
