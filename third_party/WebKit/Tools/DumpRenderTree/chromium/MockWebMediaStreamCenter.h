@@ -50,6 +50,12 @@ class MockWebMediaStreamCenter : public WebKit::WebMediaStreamCenter {
   virtual void didDisableMediaStreamTrack(
       const WebKit::WebMediaStreamDescriptor&,
       const WebKit::WebMediaStreamComponent&) OVERRIDE;
+  virtual bool didAddMediaStreamTrack(
+      const WebKit::WebMediaStreamDescriptor&,
+      const WebKit::WebMediaStreamComponent&) OVERRIDE;
+  virtual bool didRemoveMediaStreamTrack(
+      const WebKit::WebMediaStreamDescriptor&,
+      const WebKit::WebMediaStreamComponent&) OVERRIDE;
   virtual void didStopLocalMediaStream(
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
   virtual void didCreateMediaStream(WebKit::WebMediaStreamDescriptor&) OVERRIDE;

@@ -65,9 +65,9 @@ class MediaStreamCenterChromium : public MediaStreamCenter,
       PassRefPtr<MediaStreamSourcesQueryClient>) OVERRIDE;
   virtual void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                              MediaStreamComponent*) OVERRIDE;
-  virtual void didAddMediaStreamTrack(MediaStreamDescriptor*,
+  virtual bool didAddMediaStreamTrack(MediaStreamDescriptor*,
                                       MediaStreamComponent*) OVERRIDE;
-  virtual void didRemoveMediaStreamTrack(MediaStreamDescriptor*,
+  virtual bool didRemoveMediaStreamTrack(MediaStreamDescriptor*,
                                          MediaStreamComponent*) OVERRIDE;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual void didCreateMediaStream(MediaStreamDescriptor*) OVERRIDE;

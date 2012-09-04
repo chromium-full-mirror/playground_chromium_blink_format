@@ -63,6 +63,18 @@ void MediaStreamCenterBlackBerry::didSetMediaStreamTrackEnabled(
     MediaStreamDescriptor*,
     MediaStreamComponent*) {}
 
+bool MediaStreamCenterBlackBerry::didAddMediaStreamTrack(
+    MediaStreamDescriptor*,
+    MediaStreamComponent*) {
+  return false;
+}
+
+bool MediaStreamCenterBlackBerry::didRemoveMediaStreamTrack(
+    MediaStreamDescriptor*,
+    MediaStreamComponent*) {
+  return false;
+}
+
 void MediaStreamCenterBlackBerry::didStopLocalMediaStream(
     MediaStreamDescriptor*) {}
 

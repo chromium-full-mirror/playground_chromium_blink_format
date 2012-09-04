@@ -59,9 +59,9 @@ class MediaStreamCenter {
   // Calls from the DOM objects to notify the platform
   virtual void didSetMediaStreamTrackEnabled(MediaStreamDescriptor*,
                                              MediaStreamComponent*) = 0;
-  virtual void didAddMediaStreamTrack(MediaStreamDescriptor*,
+  virtual bool didAddMediaStreamTrack(MediaStreamDescriptor*,
                                       MediaStreamComponent*) = 0;
-  virtual void didRemoveMediaStreamTrack(MediaStreamDescriptor*,
+  virtual bool didRemoveMediaStreamTrack(MediaStreamDescriptor*,
                                          MediaStreamComponent*) = 0;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) = 0;
   virtual void didCreateMediaStream(MediaStreamDescriptor*) = 0;
