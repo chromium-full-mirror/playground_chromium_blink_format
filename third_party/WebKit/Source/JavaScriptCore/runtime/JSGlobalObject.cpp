@@ -261,10 +261,10 @@ void JSGlobalObject::reset(JSValue prototype) {
   GetterSetter* protoAccessor = GetterSetter::create(exec);
   protoAccessor->setGetter(
       exec->globalData(),
-      JSFunction::create(exec, this, 0, "", globalFuncProtoGetter));
+      JSFunction::create(exec, this, 0, String(), globalFuncProtoGetter));
   protoAccessor->setSetter(
       exec->globalData(),
-      JSFunction::create(exec, this, 0, "", globalFuncProtoSetter));
+      JSFunction::create(exec, this, 0, String(), globalFuncProtoSetter));
   m_objectPrototype->putDirectAccessor(exec->globalData(),
                                        exec->propertyNames().underscoreProto,
                                        protoAccessor, Accessor | DontEnum);
@@ -432,32 +432,36 @@ void JSGlobalObject::reset(JSValue prototype) {
                                             m_errorPrototype.get());
   Structure* nativeErrorStructure = NativeErrorConstructor::createStructure(
       exec->globalData(), this, m_functionPrototype.get());
-  m_evalErrorConstructor.set(exec->globalData(), this,
-                             NativeErrorConstructor::create(
-                                 exec, this, nativeErrorStructure,
-                                 nativeErrorPrototypeStructure, "EvalError"));
-  m_rangeErrorConstructor.set(exec->globalData(), this,
-                              NativeErrorConstructor::create(
-                                  exec, this, nativeErrorStructure,
-                                  nativeErrorPrototypeStructure, "RangeError"));
+  m_evalErrorConstructor.set(
+      exec->globalData(), this,
+      NativeErrorConstructor::create(exec, this, nativeErrorStructure,
+                                     nativeErrorPrototypeStructure,
+                                     ASCIILiteral("EvalError")));
+  m_rangeErrorConstructor.set(
+      exec->globalData(), this,
+      NativeErrorConstructor::create(exec, this, nativeErrorStructure,
+                                     nativeErrorPrototypeStructure,
+                                     ASCIILiteral("RangeError")));
   m_referenceErrorConstructor.set(
       exec->globalData(), this,
       NativeErrorConstructor::create(exec, this, nativeErrorStructure,
                                      nativeErrorPrototypeStructure,
-                                     "ReferenceError"));
+                                     ASCIILiteral("ReferenceError")));
   m_syntaxErrorConstructor.set(
       exec->globalData(), this,
       NativeErrorConstructor::create(exec, this, nativeErrorStructure,
                                      nativeErrorPrototypeStructure,
-                                     "SyntaxError"));
-  m_typeErrorConstructor.set(exec->globalData(), this,
-                             NativeErrorConstructor::create(
-                                 exec, this, nativeErrorStructure,
-                                 nativeErrorPrototypeStructure, "TypeError"));
-  m_URIErrorConstructor.set(exec->globalData(), this,
-                            NativeErrorConstructor::create(
-                                exec, this, nativeErrorStructure,
-                                nativeErrorPrototypeStructure, "URIError"));
+                                     ASCIILiteral("SyntaxError")));
+  m_typeErrorConstructor.set(
+      exec->globalData(), this,
+      NativeErrorConstructor::create(exec, this, nativeErrorStructure,
+                                     nativeErrorPrototypeStructure,
+                                     ASCIILiteral("TypeError")));
+  m_URIErrorConstructor.set(
+      exec->globalData(), this,
+      NativeErrorConstructor::create(exec, this, nativeErrorStructure,
+                                     nativeErrorPrototypeStructure,
+                                     ASCIILiteral("URIError")));
 
   m_objectPrototype->putDirectWithoutTransition(
       exec->globalData(), exec->propertyNames().constructor, objectConstructor,
@@ -575,7 +579,7 @@ void JSGlobalObject::reset(JSValue prototype) {
 
 void JSGlobalObject::createThrowTypeError(ExecState* exec) {
   JSFunction* thrower =
-      JSFunction::create(exec, this, 0, "", globalFuncThrowTypeError);
+      JSFunction::create(exec, this, 0, String(), globalFuncThrowTypeError);
   GetterSetter* getterSetter = GetterSetter::create(exec);
   getterSetter->setGetter(exec->globalData(), thrower);
   getterSetter->setSetter(exec->globalData(), thrower);

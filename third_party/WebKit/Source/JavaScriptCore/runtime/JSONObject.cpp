@@ -388,7 +388,7 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
     return StringifyFailedDueToUndefinedValue;
 
   if (value.isNull()) {
-    builder.append("null");
+    builder.appendLiteral("null");
     return StringifySucceeded;
   }
 
@@ -398,7 +398,10 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
     return StringifyFailed;
 
   if (value.isBoolean()) {
-    builder.append(value.isTrue() ? "true" : "false");
+    if (value.isTrue())
+      builder.appendLiteral("true");
+    else
+      builder.appendLiteral("false");
     return StringifySucceeded;
   }
 
@@ -411,7 +414,7 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
   if (value.isNumber()) {
     double number = value.asNumber();
     if (!isfinite(number))
-      builder.append("null");
+      builder.appendLiteral("null");
     else
       builder.append(String::numberToStringECMAScript(number));
     return StringifySucceeded;
@@ -425,7 +428,7 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
   CallData callData;
   if (object->methodTable()->getCallData(object, callData) != CallTypeNone) {
     if (holder->inherits(&JSArray::s_info)) {
-      builder.append("null");
+      builder.appendLiteral("null");
       return StringifySucceeded;
     }
     return StringifyFailedDueToUndefinedValue;
@@ -437,7 +440,9 @@ Stringifier::StringifyResult Stringifier::appendStringifiedValue(
       throwError(
           m_exec,
           createTypeError(
-              m_exec, "JSON.stringify cannot serialize cyclic structures."));
+              m_exec,
+              ASCIILiteral(
+                  "JSON.stringify cannot serialize cyclic structures.")));
       return StringifyFailed;
     }
   }
@@ -609,7 +614,7 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
 
   switch (stringifyResult) {
     case StringifyFailed:
-      builder.append("null");
+      builder.appendLiteral("null");
       break;
     case StringifySucceeded:
       break;
@@ -883,7 +888,9 @@ NEVER_INLINE JSValue Walker::walk(JSValue unfiltered) {
 EncodedJSValue JSC_HOST_CALL JSONProtoFuncParse(ExecState* exec) {
   if (!exec->argumentCount())
     return throwVMError(
-        exec, createError(exec, "JSON.parse requires at least one parameter"));
+        exec,
+        createError(
+            exec, ASCIILiteral("JSON.parse requires at least one parameter")));
   String source = exec->argument(0).toString(exec)->value(exec);
   if (exec->hadException())
     return JSValue::encode(jsNull());
@@ -923,7 +930,8 @@ EncodedJSValue JSC_HOST_CALL JSONProtoFuncParse(ExecState* exec) {
 // ECMA-262 v5 15.12.3
 EncodedJSValue JSC_HOST_CALL JSONProtoFuncStringify(ExecState* exec) {
   if (!exec->argumentCount())
-    return throwVMError(exec, createError(exec, "No input to stringify"));
+    return throwVMError(
+        exec, createError(exec, ASCIILiteral("No input to stringify")));
   LocalScope scope(exec->globalData());
   Local<Unknown> value(exec->globalData(), exec->argument(0));
   Local<Unknown> replacer(exec->globalData(), exec->argument(1));

@@ -63,8 +63,6 @@ JSString* jsSubstring(ExecState*,
 // These functions are faster than just calling jsString.
 JSString* jsNontrivialString(JSGlobalData*, const String&);
 JSString* jsNontrivialString(ExecState*, const String&);
-JSString* jsNontrivialString(JSGlobalData*, const char*);
-JSString* jsNontrivialString(ExecState*, const char*);
 
 // Should be used for strings that are owned by an object that will
 // likely outlive the JSValue this makes, such as the parse tree or a
@@ -371,13 +369,6 @@ ALWAYS_INLINE JSString* jsSingleCharacterSubstring(ExecState* exec,
   return JSString::create(*globalData, StringImpl::create(s.impl(), offset, 1));
 }
 
-inline JSString* jsNontrivialString(JSGlobalData* globalData, const char* s) {
-  ASSERT(s);
-  ASSERT(s[0]);
-  ASSERT(s[1]);
-  return JSString::create(*globalData, String(s).impl());
-}
-
 inline JSString* jsNontrivialString(JSGlobalData* globalData, const String& s) {
   ASSERT(s.length() > 1);
   return JSString::create(*globalData, s.impl());
@@ -502,9 +493,6 @@ inline JSString* jsSubstring(ExecState* exec,
   return jsSubstring(&exec->globalData(), s, offset, length);
 }
 inline JSString* jsNontrivialString(ExecState* exec, const String& s) {
-  return jsNontrivialString(&exec->globalData(), s);
-}
-inline JSString* jsNontrivialString(ExecState* exec, const char* s) {
   return jsNontrivialString(&exec->globalData(), s);
 }
 inline JSString* jsOwnedString(ExecState* exec, const String& s) {

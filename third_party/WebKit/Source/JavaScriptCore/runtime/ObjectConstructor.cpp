@@ -163,7 +163,9 @@ EncodedJSValue JSC_HOST_CALL objectConstructorGetPrototypeOf(ExecState* exec) {
     return throwVMError(
         exec,
         createTypeError(
-            exec, "Requested prototype of a value that is not an object."));
+            exec,
+            ASCIILiteral(
+                "Requested prototype of a value that is not an object.")));
   JSObject* object = asObject(exec->argument(0));
   if (!object->allowsAccessFrom(exec->trueCallerFrame()))
     return JSValue::encode(jsUndefined());
@@ -175,9 +177,8 @@ objectConstructorGetOwnPropertyDescriptor(ExecState* exec) {
   if (!exec->argument(0).isObject())
     return throwVMError(
         exec,
-        createTypeError(
-            exec,
-            "Requested property descriptor of a value that is not an object."));
+        createTypeError(exec, ASCIILiteral("Requested property descriptor of a "
+                                           "value that is not an object.")));
   String propertyName = exec->argument(1).toString(exec)->value(exec);
   if (exec->hadException())
     return JSValue::encode(jsNull());
@@ -221,7 +222,8 @@ objectConstructorGetOwnPropertyNames(ExecState* exec) {
         exec,
         createTypeError(
             exec,
-            "Requested property names of a value that is not an object."));
+            ASCIILiteral(
+                "Requested property names of a value that is not an object.")));
   PropertyNameArray properties(exec);
   asObject(exec->argument(0))
       ->methodTable()
@@ -238,8 +240,10 @@ objectConstructorGetOwnPropertyNames(ExecState* exec) {
 EncodedJSValue JSC_HOST_CALL objectConstructorKeys(ExecState* exec) {
   if (!exec->argument(0).isObject())
     return throwVMError(
-        exec, createTypeError(
-                  exec, "Requested keys of a value that is not an object."));
+        exec,
+        createTypeError(
+            exec,
+            ASCIILiteral("Requested keys of a value that is not an object.")));
   PropertyNameArray properties(exec);
   asObject(exec->argument(0))
       ->methodTable()
@@ -258,7 +262,9 @@ static bool toPropertyDescriptor(ExecState* exec,
                                  PropertyDescriptor& desc) {
   if (!in.isObject()) {
     throwError(
-        exec, createTypeError(exec, "Property description must be an object."));
+        exec,
+        createTypeError(
+            exec, ASCIILiteral("Property description must be an object.")));
     return false;
   }
   JSObject* description = asObject(in);
@@ -309,7 +315,8 @@ static bool toPropertyDescriptor(ExecState* exec,
     if (!get.isUndefined()) {
       CallData callData;
       if (getCallData(get, callData) == CallTypeNone) {
-        throwError(exec, createTypeError(exec, "Getter must be a function."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Getter must be a function.")));
         return false;
       }
     }
@@ -324,7 +331,8 @@ static bool toPropertyDescriptor(ExecState* exec,
     if (!set.isUndefined()) {
       CallData callData;
       if (getCallData(set, callData) == CallTypeNone) {
-        throwError(exec, createTypeError(exec, "Setter must be a function."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Setter must be a function.")));
         return false;
       }
     }
@@ -335,16 +343,18 @@ static bool toPropertyDescriptor(ExecState* exec,
     return true;
 
   if (desc.value()) {
-    throwError(exec, createTypeError(exec,
-                                     "Invalid property.  'value' present on "
-                                     "property with getter or setter."));
+    throwError(exec,
+               createTypeError(
+                   exec, ASCIILiteral("Invalid property.  'value' present on "
+                                      "property with getter or setter.")));
     return false;
   }
 
   if (desc.writablePresent()) {
-    throwError(exec, createTypeError(exec,
-                                     "Invalid property.  'writable' present on "
-                                     "property with getter or setter."));
+    throwError(exec,
+               createTypeError(
+                   exec, ASCIILiteral("Invalid property.  'writable' present "
+                                      "on property with getter or setter.")));
     return false;
   }
   return true;
@@ -354,7 +364,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorDefineProperty(ExecState* exec) {
   if (!exec->argument(0).isObject())
     return throwVMError(
         exec,
-        createTypeError(exec, "Properties can only be defined on Objects."));
+        createTypeError(
+            exec, ASCIILiteral("Properties can only be defined on Objects.")));
   JSObject* O = asObject(exec->argument(0));
   String propertyName = exec->argument(1).toString(exec)->value(exec);
   if (exec->hadException())
@@ -414,7 +425,8 @@ objectConstructorDefineProperties(ExecState* exec) {
   if (!exec->argument(0).isObject())
     return throwVMError(
         exec,
-        createTypeError(exec, "Properties can only be defined on Objects."));
+        createTypeError(
+            exec, ASCIILiteral("Properties can only be defined on Objects.")));
   return JSValue::encode(defineProperties(exec, asObject(exec->argument(0)),
                                           exec->argument(1).toObject(exec)));
 }
@@ -422,8 +434,10 @@ objectConstructorDefineProperties(ExecState* exec) {
 EncodedJSValue JSC_HOST_CALL objectConstructorCreate(ExecState* exec) {
   if (!exec->argument(0).isObject() && !exec->argument(0).isNull())
     return throwVMError(
-        exec, createTypeError(
-                  exec, "Object prototype may only be an Object or null."));
+        exec,
+        createTypeError(
+            exec,
+            ASCIILiteral("Object prototype may only be an Object or null.")));
   JSValue proto = exec->argument(0);
   JSObject* newObject =
       proto.isObject()
@@ -437,7 +451,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorCreate(ExecState* exec) {
   if (!exec->argument(1).isObject())
     return throwVMError(
         exec,
-        createTypeError(exec, "Property descriptor list must be an Object."));
+        createTypeError(
+            exec, ASCIILiteral("Property descriptor list must be an Object.")));
   return JSValue::encode(
       defineProperties(exec, newObject, asObject(exec->argument(1))));
 }
@@ -448,7 +463,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorSeal(ExecState* exec) {
   if (!obj.isObject())
     return throwVMError(
         exec,
-        createTypeError(exec, "Object.seal can only be called on Objects."));
+        createTypeError(
+            exec, ASCIILiteral("Object.seal can only be called on Objects.")));
   JSObject* object = asObject(obj);
 
   if (isJSFinalObject(object)) {
@@ -490,8 +506,9 @@ EncodedJSValue JSC_HOST_CALL objectConstructorFreeze(ExecState* exec) {
   JSValue obj = exec->argument(0);
   if (!obj.isObject())
     return throwVMError(
-        exec,
-        createTypeError(exec, "Object.freeze can only be called on Objects."));
+        exec, createTypeError(
+                  exec, ASCIILiteral(
+                            "Object.freeze can only be called on Objects.")));
   JSObject* object = asObject(obj);
 
   if (isJSFinalObject(object)) {
@@ -539,7 +556,9 @@ objectConstructorPreventExtensions(ExecState* exec) {
     return throwVMError(
         exec,
         createTypeError(
-            exec, "Object.preventExtensions can only be called on Objects."));
+            exec,
+            ASCIILiteral(
+                "Object.preventExtensions can only be called on Objects.")));
   asObject(obj)->preventExtensions(exec->globalData());
   return JSValue::encode(obj);
 }
@@ -550,7 +569,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorIsSealed(ExecState* exec) {
   if (!obj.isObject())
     return throwVMError(
         exec, createTypeError(
-                  exec, "Object.isSealed can only be called on Objects."));
+                  exec, ASCIILiteral(
+                            "Object.isSealed can only be called on Objects.")));
   JSObject* object = asObject(obj);
 
   if (isJSFinalObject(object))
@@ -585,7 +605,8 @@ EncodedJSValue JSC_HOST_CALL objectConstructorIsFrozen(ExecState* exec) {
   if (!obj.isObject())
     return throwVMError(
         exec, createTypeError(
-                  exec, "Object.isFrozen can only be called on Objects."));
+                  exec, ASCIILiteral(
+                            "Object.isFrozen can only be called on Objects.")));
   JSObject* object = asObject(obj);
 
   if (isJSFinalObject(object))
@@ -620,8 +641,10 @@ EncodedJSValue JSC_HOST_CALL objectConstructorIsExtensible(ExecState* exec) {
   JSValue obj = exec->argument(0);
   if (!obj.isObject())
     return throwVMError(
-        exec, createTypeError(
-                  exec, "Object.isExtensible can only be called on Objects."));
+        exec,
+        createTypeError(
+            exec, ASCIILiteral(
+                      "Object.isExtensible can only be called on Objects.")));
   return JSValue::encode(jsBoolean(asObject(obj)->isExtensible()));
 }
 

@@ -320,7 +320,7 @@ jsSpliceSubstrings(ExecState* exec,
     totalLength += substringRanges[i].length;
 
   if (!totalLength)
-    return jsString(exec, "");
+    return jsEmptyString(exec);
 
   if (source.is8Bit()) {
     LChar* buffer;
@@ -393,7 +393,7 @@ jsSpliceSubstringsWithSeparators(ExecState* exec,
   }
 
   if (!totalLength)
-    return jsString(exec, "");
+    return jsEmptyString(exec);
 
   if (source.is8Bit() && allSeperators8Bit) {
     LChar* buffer;

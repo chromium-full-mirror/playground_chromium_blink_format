@@ -632,10 +632,10 @@ JSValue JSCallbackObject<Parent>::staticFunctionGetter(
     }
   }
 
-  return throwError(exec,
-                    createReferenceError(exec,
-                                         "Static function property defined "
-                                         "with NULL callAsFunction callback."));
+  return throwError(
+      exec, createReferenceError(
+                exec, ASCIILiteral("Static function property defined with NULL "
+                                   "callAsFunction callback.")));
 }
 
 template <class Parent>
@@ -670,10 +670,10 @@ JSValue JSCallbackObject<Parent>::callbackGetter(ExecState* exec,
     }
   }
 
-  return throwError(exec,
-                    createReferenceError(exec,
-                                         "hasProperty callback returned true "
-                                         "for a property that doesn't exist."));
+  return throwError(
+      exec, createReferenceError(
+                exec, ASCIILiteral("hasProperty callback returned true for a "
+                                   "property that doesn't exist.")));
 }
 
 }  // namespace JSC

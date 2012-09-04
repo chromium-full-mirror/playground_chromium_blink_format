@@ -97,7 +97,7 @@ JSObjectRef JSObjectMakeFunctionWithCallback(
   APIEntryShim entryShim(exec);
   return toRef(JSCallbackFunction::create(
       exec, exec->lexicalGlobalObject(), callAsFunction,
-      name ? name->ustring() : "anonymous"));
+      name ? name->ustring() : ASCIILiteral("anonymous")));
 }
 
 JSObjectRef JSObjectMakeConstructor(

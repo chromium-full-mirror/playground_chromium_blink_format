@@ -868,6 +868,8 @@ void Interpreter::addStackTraceIfNecessary(CallFrame* callFrame,
     globalObject = globalData->dynamicGlobalObject;
   else
     globalObject = error->globalObject();
+
+  // FIXME: JSStringJoiner could be more efficient than StringBuilder here.
   StringBuilder builder;
   for (unsigned i = 0; i < stackTrace.size(); i++) {
     builder.append(

@@ -209,7 +209,8 @@ void JSObject::put(JSCell* cell,
                 globalData, propertyName, value, 0, slot,
                 getCallableObject(value)) &&
             slot.isStrictMode())
-          throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
+          throwTypeError(exec,
+                         ASCIILiteral(StrictModeReadonlyPropertyWriteError));
         return;
       }
     }
@@ -223,8 +224,10 @@ void JSObject::put(JSCell* cell,
     if (offset != invalidOffset) {
       if (attributes & ReadOnly) {
         if (slot.isStrictMode())
-          throwError(exec, createTypeError(
-                               exec, StrictModeReadonlyPropertyWriteError));
+          throwError(
+              exec,
+              createTypeError(
+                  exec, ASCIILiteral(StrictModeReadonlyPropertyWriteError)));
         return;
       }
 
@@ -233,9 +236,11 @@ void JSObject::put(JSCell* cell,
         JSObject* setterFunc = asGetterSetter(gs)->setter();
         if (!setterFunc) {
           if (slot.isStrictMode())
-            throwError(exec,
-                       createTypeError(
-                           exec, "setting a property that has only a getter"));
+            throwError(
+                exec,
+                createTypeError(
+                    exec,
+                    ASCIILiteral("setting a property that has only a getter")));
           return;
         }
 
@@ -265,7 +270,7 @@ void JSObject::put(JSCell* cell,
   if (!thisObject->putDirectInternal<PutModePut>(
           globalData, propertyName, value, 0, slot, getCallableObject(value)) &&
       slot.isStrictMode())
-    throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
+    throwTypeError(exec, ASCIILiteral(StrictModeReadonlyPropertyWriteError));
   return;
 }
 
@@ -459,7 +464,8 @@ JSValue JSObject::defaultValue(const JSObject* object,
 
   ASSERT(!exec->hadException());
 
-  return throwError(exec, createTypeError(exec, "No default value"));
+  return throwError(exec,
+                    createTypeError(exec, ASCIILiteral("No default value")));
 }
 
 const HashEntry* JSObject::findPropertyHashEntry(
@@ -482,9 +488,10 @@ bool JSObject::hasInstance(JSObject*,
     return false;
 
   if (!proto.isObject()) {
-    throwError(exec, createTypeError(exec,
-                                     "instanceof called on an object with an "
-                                     "invalid prototype property."));
+    throwError(exec,
+               createTypeError(
+                   exec, ASCIILiteral("instanceof called on an object with an "
+                                      "invalid prototype property.")));
     return false;
   }
 
@@ -827,9 +834,10 @@ bool JSObject::defineOwnProperty(JSObject* object,
     // unless extensions are prevented!
     if (!object->isExtensible()) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to define property on "
-                                         "object that is not extensible."));
+        throwError(exec,
+                   createTypeError(
+                       exec, ASCIILiteral("Attempting to define property on "
+                                          "object that is not extensible.")));
       return false;
     }
     PropertyDescriptor oldDescriptor;
@@ -848,18 +856,19 @@ bool JSObject::defineOwnProperty(JSObject* object,
   if (!current.configurable()) {
     if (descriptor.configurable()) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to configurable attribute "
-                                         "of unconfigurable property."));
+        throwError(
+            exec, createTypeError(
+                      exec, ASCIILiteral("Attempting to configurable attribute "
+                                         "of unconfigurable property.")));
       return false;
     }
     if (descriptor.enumerablePresent() &&
         descriptor.enumerable() != current.enumerable()) {
       if (throwException)
-        throwError(exec,
-                   createTypeError(exec,
-                                   "Attempting to change enumerable attribute "
-                                   "of unconfigurable property."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Attempting to change "
+                                                "enumerable attribute of "
+                                                "unconfigurable property.")));
       return false;
     }
   }
@@ -880,10 +889,10 @@ bool JSObject::defineOwnProperty(JSObject* object,
   if (descriptor.isDataDescriptor() != current.isDataDescriptor()) {
     if (!current.configurable()) {
       if (throwException)
-        throwError(exec,
-                   createTypeError(exec,
-                                   "Attempting to change access mechanism for "
-                                   "an unconfigurable property."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Attempting to change access "
+                                                "mechanism for an "
+                                                "unconfigurable property.")));
       return false;
     }
     object->methodTable()->deleteProperty(object, exec, propertyName);
@@ -897,10 +906,10 @@ bool JSObject::defineOwnProperty(JSObject* object,
     if (!current.configurable()) {
       if (!current.writable() && descriptor.writable()) {
         if (throwException)
-          throwError(exec,
-                     createTypeError(exec,
-                                     "Attempting to change writable attribute "
-                                     "of unconfigurable property."));
+          throwError(exec, createTypeError(
+                               exec, ASCIILiteral("Attempting to change "
+                                                  "writable attribute of "
+                                                  "unconfigurable property.")));
         return false;
       }
       if (!current.writable()) {
@@ -911,7 +920,8 @@ bool JSObject::defineOwnProperty(JSObject* object,
                 exec,
                 createTypeError(
                     exec,
-                    "Attempting to change value of a readonly property."));
+                    ASCIILiteral(
+                        "Attempting to change value of a readonly property.")));
           return false;
         }
       }
@@ -931,18 +941,20 @@ bool JSObject::defineOwnProperty(JSObject* object,
         !(current.setterPresent() &&
           JSValue::strictEqual(exec, current.setter(), descriptor.setter()))) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to change the setter of "
-                                         "an unconfigurable property."));
+        throwError(exec,
+                   createTypeError(
+                       exec, ASCIILiteral("Attempting to change the setter of "
+                                          "an unconfigurable property.")));
       return false;
     }
     if (descriptor.getterPresent() &&
         !(current.getterPresent() &&
           JSValue::strictEqual(exec, current.getter(), descriptor.getter()))) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to change the getter of "
-                                         "an unconfigurable property."));
+        throwError(exec,
+                   createTypeError(
+                       exec, ASCIILiteral("Attempting to change the getter of "
+                                          "an unconfigurable property.")));
       return false;
     }
   }

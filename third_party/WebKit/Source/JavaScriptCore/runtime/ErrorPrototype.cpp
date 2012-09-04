@@ -59,7 +59,7 @@ void ErrorPrototype::finishCreation(ExecState* exec, JSGlobalObject*) {
   Base::finishCreation(exec->globalData(), "");
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().name,
-            jsNontrivialString(exec, "Error"), DontEnum);
+            jsNontrivialString(exec, String(ASCIILiteral("Error"))), DontEnum);
 }
 
 bool ErrorPrototype::getOwnPropertySlot(JSCell* cell,
@@ -107,7 +107,7 @@ EncodedJSValue JSC_HOST_CALL errorProtoFuncToString(ExecState* exec) {
   // ToString(name).
   String nameString;
   if (name.isUndefined())
-    nameString = "Error";
+    nameString = ASCIILiteral("Error");
   else {
     nameString = name.toString(exec)->value(exec);
     if (exec->hadException())
@@ -127,7 +127,7 @@ EncodedJSValue JSC_HOST_CALL errorProtoFuncToString(ExecState* exec) {
   // ToString(msg).
   String messageString;
   if (message.isUndefined())
-    messageString = "";
+    messageString = String();
   else {
     messageString = message.toString(exec)->value(exec);
     if (exec->hadException())

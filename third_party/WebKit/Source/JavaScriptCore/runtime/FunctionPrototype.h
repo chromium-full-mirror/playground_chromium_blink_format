@@ -36,7 +36,7 @@ class FunctionPrototype : public InternalFunction {
     FunctionPrototype* prototype =
         new (NotNull, allocateCell<FunctionPrototype>(*exec->heap()))
             FunctionPrototype(globalObject, structure);
-    prototype->finishCreation(exec, "");
+    prototype->finishCreation(exec, String());
     return prototype;
   }
 

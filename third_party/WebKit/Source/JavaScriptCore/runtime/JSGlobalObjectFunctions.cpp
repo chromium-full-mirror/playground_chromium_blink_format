@@ -54,8 +54,9 @@ static JSValue encode(ExecState* exec, const char* doNotEscape) {
   CString cstr = exec->argument(0).toString(exec)->value(exec).utf8(true);
   if (!cstr.data())
     return throwError(
-        exec,
-        createURIError(exec, "String contained an illegal UTF-16 sequence."));
+        exec, createURIError(
+                  exec, ASCIILiteral(
+                            "String contained an illegal UTF-16 sequence.")));
 
   JSStringBuilder builder;
   const char* p = cstr.data();
@@ -119,7 +120,8 @@ ALWAYS_INLINE static JSValue decode(ExecState* exec,
       }
       if (charLen == 0) {
         if (strict)
-          return throwError(exec, createURIError(exec, "URI error"));
+          return throwError(exec,
+                            createURIError(exec, ASCIILiteral("URI error")));
         // The only case where we don't use "strict" mode is the "unescape"
         // function.
         // For that, it's good to support the wonky "%u" syntax for
@@ -512,9 +514,10 @@ EncodedJSValue JSC_HOST_CALL globalFuncEval(ExecState* exec) {
       jsCast<JSGlobalObject*>(unwrappedObject)->evalFunction() !=
           exec->callee())
     return throwVMError(
-        exec, createEvalError(exec,
-                              "The \"this\" value passed to eval must be the "
-                              "global object from which eval originated"));
+        exec,
+        createEvalError(
+            exec, ASCIILiteral("The \"this\" value passed to eval must be the "
+                               "global object from which eval originated")));
 
   JSValue x = exec->argument(0);
   if (!x.isString())

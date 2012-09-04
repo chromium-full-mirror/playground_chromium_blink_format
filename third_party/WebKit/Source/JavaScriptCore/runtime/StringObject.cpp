@@ -101,40 +101,42 @@ bool StringObject::defineOwnProperty(JSObject* object,
   if (propertyName == exec->propertyNames().length) {
     if (!object->isExtensible()) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to define property on "
-                                         "object that is not extensible."));
+        throwError(exec,
+                   createTypeError(
+                       exec, ASCIILiteral("Attempting to define property on "
+                                          "object that is not extensible.")));
       return false;
     }
     if (descriptor.configurablePresent() && descriptor.configurable()) {
       if (throwException)
-        throwError(exec, createTypeError(exec,
-                                         "Attempting to configurable attribute "
-                                         "of unconfigurable property."));
+        throwError(
+            exec, createTypeError(
+                      exec, ASCIILiteral("Attempting to configurable attribute "
+                                         "of unconfigurable property.")));
       return false;
     }
     if (descriptor.enumerablePresent() && descriptor.enumerable()) {
       if (throwException)
-        throwError(exec,
-                   createTypeError(exec,
-                                   "Attempting to change enumerable attribute "
-                                   "of unconfigurable property."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Attempting to change "
+                                                "enumerable attribute of "
+                                                "unconfigurable property.")));
       return false;
     }
     if (descriptor.isAccessorDescriptor()) {
       if (throwException)
-        throwError(exec,
-                   createTypeError(exec,
-                                   "Attempting to change access mechanism for "
-                                   "an unconfigurable property."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Attempting to change access "
+                                                "mechanism for an "
+                                                "unconfigurable property.")));
       return false;
     }
     if (descriptor.writablePresent() && descriptor.writable()) {
       if (throwException)
-        throwError(exec,
-                   createTypeError(exec,
-                                   "Attempting to change writable attribute of "
-                                   "unconfigurable property."));
+        throwError(exec, createTypeError(
+                             exec, ASCIILiteral("Attempting to change writable "
+                                                "attribute of unconfigurable "
+                                                "property.")));
       return false;
     }
     if (!descriptor.value())
@@ -147,7 +149,8 @@ bool StringObject::defineOwnProperty(JSObject* object,
       throwError(
           exec,
           createTypeError(
-              exec, "Attempting to change value of a readonly property."));
+              exec, ASCIILiteral(
+                        "Attempting to change value of a readonly property.")));
     return false;
   }
 

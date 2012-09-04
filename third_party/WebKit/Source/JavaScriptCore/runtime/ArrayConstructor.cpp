@@ -102,7 +102,8 @@ static inline JSObject* constructArrayWithSizeQuirk(ExecState* exec,
       return throwError(
           exec,
           createRangeError(
-              exec, "Array size is not a small enough positive integer."));
+              exec, ASCIILiteral(
+                        "Array size is not a small enough positive integer.")));
     return constructEmptyArray(exec, globalObject, n);
   }
 

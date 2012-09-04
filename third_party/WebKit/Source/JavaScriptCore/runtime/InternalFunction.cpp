@@ -47,8 +47,7 @@ void InternalFunction::finishCreation(JSGlobalData& globalData,
   ASSERT(methodTable()->getCallData !=
          InternalFunction::s_info.methodTable.getCallData);
   putDirect(globalData, globalData.propertyNames->name,
-            jsString(&globalData, name.isNull() ? "" : name),
-            DontDelete | ReadOnly | DontEnum);
+            jsString(&globalData, name), DontDelete | ReadOnly | DontEnum);
 }
 
 const String& InternalFunction::name(ExecState* exec) {

@@ -100,7 +100,7 @@ class StrictModeTypeErrorFunction : public InternalFunction {
     StrictModeTypeErrorFunction* function =
         new (NotNull, allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
             StrictModeTypeErrorFunction(globalObject, structure, message);
-    function->finishCreation(exec->globalData(), "");
+    function->finishCreation(exec->globalData(), String());
     return function;
   }
 

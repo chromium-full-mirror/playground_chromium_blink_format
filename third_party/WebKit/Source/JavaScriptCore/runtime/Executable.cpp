@@ -243,7 +243,8 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
     m_evalCodeBlock = newCodeBlock.release();
   } else {
     if (!lexicalGlobalObject->evalEnabled())
-      return throwError(exec, createEvalError(exec, "Eval is disabled"));
+      return throwError(
+          exec, createEvalError(exec, ASCIILiteral("Eval is disabled")));
     RefPtr<EvalNode> evalNode = parse<EvalNode>(
         globalData, lexicalGlobalObject, m_source, 0,
         isStrictMode() ? JSParseStrict : JSParseNormal,
@@ -800,7 +801,7 @@ String FunctionExecutable::paramString() const {
   StringBuilder builder;
   for (size_t pos = 0; pos < parameters.size(); ++pos) {
     if (!builder.isEmpty())
-      builder.append(", ");
+      builder.appendLiteral(", ");
     builder.append(parameters[pos].ustring());
   }
   return builder.toString();
