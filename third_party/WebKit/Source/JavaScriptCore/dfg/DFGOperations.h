@@ -63,9 +63,6 @@ extern "C" {
 */
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_E)(ExecState*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EA)(ExecState*, JSArray*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EAZ)(ExecState*,
-                                                           JSArray*,
-                                                           int32_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECC)(ExecState*,
                                                            JSCell*,
                                                            JSCell*);
@@ -199,9 +196,6 @@ EncodedJSValue DFG_OPERATION
 operationGetByValCell(ExecState*,
                       JSCell*,
                       EncodedJSValue encodedProperty) WTF_INTERNAL;
-EncodedJSValue DFG_OPERATION operationGetByValArrayInt(ExecState*,
-                                                       JSArray*,
-                                                       int32_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationGetById(ExecState*,
                                               EncodedJSValue,
                                               Identifier*) WTF_INTERNAL;
