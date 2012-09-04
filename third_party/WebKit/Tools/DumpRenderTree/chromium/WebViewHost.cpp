@@ -852,10 +852,8 @@ bool WebViewHost::requestPointerLock() {
       postDelayedTask(
           new HostMethodTask(this, &WebViewHost::didAcquirePointerLock), 0);
       return true;
-    case PointerLockWillFailAsync:
+    case PointerLockWillRespondAsync:
       ASSERT(!m_pointerLocked);
-      postDelayedTask(
-          new HostMethodTask(this, &WebViewHost::didNotAcquirePointerLock), 0);
       return true;
     case PointerLockWillFailSync:
       ASSERT(!m_pointerLocked);
@@ -878,12 +876,18 @@ bool WebViewHost::isPointerLocked() {
 void WebViewHost::didAcquirePointerLock() {
   m_pointerLocked = true;
   webWidget()->didAcquirePointerLock();
+
+  // Reset planned result to default.
+  m_pointerLockPlannedResult = PointerLockWillSucceed;
 }
 
 void WebViewHost::didNotAcquirePointerLock() {
   ASSERT(!m_pointerLocked);
   m_pointerLocked = false;
   webWidget()->didNotAcquirePointerLock();
+
+  // Reset planned result to default.
+  m_pointerLockPlannedResult = PointerLockWillSucceed;
 }
 
 void WebViewHost::didLosePointerLock() {

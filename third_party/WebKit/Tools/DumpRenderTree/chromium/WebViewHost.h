@@ -141,9 +141,11 @@ class WebViewHost : public WebKit::WebViewClient,
 #endif
 
 #if ENABLE(POINTER_LOCK)
+  void didAcquirePointerLock();
+  void didNotAcquirePointerLock();
   void didLosePointerLock();
-  void setPointerLockWillFailAsynchronously() {
-    m_pointerLockPlannedResult = PointerLockWillFailAsync;
+  void setPointerLockWillRespondAsynchronously() {
+    m_pointerLockPlannedResult = PointerLockWillRespondAsync;
   }
   void setPointerLockWillFailSynchronously() {
     m_pointerLockPlannedResult = PointerLockWillFailSync;
@@ -446,11 +448,6 @@ class WebViewHost : public WebKit::WebViewClient,
   void resetScrollRect();
   void discardBackingStore();
 
-#if ENABLE(POINTER_LOCK)
-  void didAcquirePointerLock();
-  void didNotAcquirePointerLock();
-#endif
-
 #if ENABLE(MEDIA_STREAM)
   WebKit::WebUserMediaClientMock* userMediaClientMock();
   webkit_support::TestMediaStreamClient* testMediaStreamClient();
@@ -556,7 +553,7 @@ class WebViewHost : public WebKit::WebViewClient,
   bool m_pointerLocked;
   enum {
     PointerLockWillSucceed,
-    PointerLockWillFailAsync,
+    PointerLockWillRespondAsync,
     PointerLockWillFailSync
   } m_pointerLockPlannedResult;
 #endif
