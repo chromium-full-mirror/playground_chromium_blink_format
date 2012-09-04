@@ -2433,7 +2433,7 @@ LayoutUnit RenderBlock::clearFloatsIfNeeded(RenderBox* child,
   // won't get picked up for relayout even though the logical top estimate was
   // wrong - so add the newly intruding float now.
   if (containsFloats() && child->isRenderBlock() &&
-      !toRenderBlock(child)->containsFloats() &&
+      !toRenderBlock(child)->containsFloats() && !child->avoidsFloats() &&
       lowestFloatLogicalBottom() > logicalTop)
     toRenderBlock(child)->addIntrudingFloats(
         this, logicalLeftOffsetForContent(), logicalTop);
@@ -5414,6 +5414,8 @@ bool RenderBlock::hasOverhangingFloat(RenderBox* renderer) {
 void RenderBlock::addIntrudingFloats(RenderBlock* prev,
                                      LayoutUnit logicalLeftOffset,
                                      LayoutUnit logicalTopOffset) {
+  ASSERT(!avoidsFloats());
+
   // If the parent or previous sibling doesn't have any floats to add, don't
   // bother.
   if (!prev->m_floatingObjects)
