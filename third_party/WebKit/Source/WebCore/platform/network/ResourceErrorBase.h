@@ -66,11 +66,17 @@ class ResourceErrorBase {
   }
   bool isCancellation() const { return m_isCancellation; }
 
+  void setIsTimeout(bool isTimeout) { m_isTimeout = isTimeout; }
+  bool isTimeout() const { return m_isTimeout; }
+
   static bool compare(const ResourceError&, const ResourceError&);
 
  protected:
   ResourceErrorBase()
-      : m_errorCode(0), m_isNull(true), m_isCancellation(false) {}
+      : m_errorCode(0),
+        m_isNull(true),
+        m_isCancellation(false),
+        m_isTimeout(false) {}
 
   ResourceErrorBase(const String& domain,
                     int errorCode,
@@ -81,7 +87,8 @@ class ResourceErrorBase {
         m_failingURL(failingURL),
         m_localizedDescription(localizedDescription),
         m_isNull(false),
-        m_isCancellation(false) {}
+        m_isCancellation(false),
+        m_isTimeout(false) {}
 
   void lazyInit() const;
 
@@ -105,6 +112,7 @@ class ResourceErrorBase {
   String m_localizedDescription;
   bool m_isNull;
   bool m_isCancellation;
+  bool m_isTimeout;
 };
 
 inline bool operator==(const ResourceError& a, const ResourceError& b) {
