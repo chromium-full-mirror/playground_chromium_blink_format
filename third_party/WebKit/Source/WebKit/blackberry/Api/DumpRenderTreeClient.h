@@ -43,6 +43,7 @@ class WebPage;
 
 class BLACKBERRY_EXPORT DumpRenderTreeClient {
  public:
+  virtual ~DumpRenderTreeClient() {}
   virtual void runTests() = 0;
 
   // FrameLoaderClient delegates
@@ -57,7 +58,7 @@ class BLACKBERRY_EXPORT DumpRenderTreeClient {
   virtual void didClearWindowObjectInWorld(WebCore::DOMWrapperWorld*,
                                            JSGlobalContextRef,
                                            JSObjectRef windowObject) = 0;
-  virtual void didReceiveTitleForFrame(const WTF::String& title,
+  virtual void didReceiveTitleForFrame(const String& title,
                                        WebCore::Frame*) = 0;
   virtual void didDecidePolicyForNavigationAction(
       const WebCore::NavigationAction&,
@@ -66,17 +67,17 @@ class BLACKBERRY_EXPORT DumpRenderTreeClient {
   virtual void didHandleOnloadEventsForFrame(WebCore::Frame*) = 0;
 
   // ChromeClient delegates
-  virtual void addMessageToConsole(const WTF::String& message,
+  virtual void addMessageToConsole(const String& message,
                                    unsigned int lineNumber,
-                                   const WTF::String& sourceID) = 0;
-  virtual void runJavaScriptAlert(const WTF::String& message) = 0;
-  virtual bool runJavaScriptConfirm(const WTF::String& message) = 0;
-  virtual WTF::String runJavaScriptPrompt(const WTF::String& message,
-                                          const WTF::String& defaultValue) = 0;
-  virtual bool runBeforeUnloadConfirmPanel(const WTF::String& message) = 0;
-  virtual void setStatusText(const WTF::String&) = 0;
+                                   const String& sourceID) = 0;
+  virtual void runJavaScriptAlert(const String& message) = 0;
+  virtual bool runJavaScriptConfirm(const String& message) = 0;
+  virtual String runJavaScriptPrompt(const String& message,
+                                     const String& defaultValue) = 0;
+  virtual bool runBeforeUnloadConfirmPanel(const String& message) = 0;
+  virtual void setStatusText(const String&) = 0;
   virtual void exceededDatabaseQuota(WebCore::SecurityOrigin*,
-                                     const WTF::String& name) = 0;
+                                     const String& name) = 0;
   virtual bool allowsOpeningWindow() = 0;
   virtual void windowCreated(WebPage*) = 0;
 
@@ -97,7 +98,7 @@ class BLACKBERRY_EXPORT DumpRenderTreeClient {
   virtual bool shouldInsertNode(WebCore::Node*,
                                 WebCore::Range*,
                                 int insertAction) = 0;
-  virtual bool shouldInsertText(const WTF::String&,
+  virtual bool shouldInsertText(const String&,
                                 WebCore::Range*,
                                 int insertAction) = 0;
   virtual bool isSelectTrailingWhitespaceEnabled() const = 0;
