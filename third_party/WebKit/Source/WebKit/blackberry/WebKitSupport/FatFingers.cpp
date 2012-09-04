@@ -543,7 +543,7 @@ void FatFingers::getPaddings(unsigned& top,
 
 FatFingers::CachedResultsStrategy FatFingers::cachingStrategy() const {
   switch (m_matchingApproach) {
-    case ClickableElement:
+    case ClickableByDefault:
       return GetFromRenderTree;
     case MadeClickableByTheWebpage:
       return GetFromCache;
