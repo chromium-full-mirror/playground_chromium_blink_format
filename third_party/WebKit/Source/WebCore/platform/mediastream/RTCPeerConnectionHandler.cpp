@@ -50,6 +50,8 @@ class RTCPeerConnectionHandlerDummy : public RTCPeerConnectionHandler {
   virtual bool initialize(PassRefPtr<RTCConfiguration>,
                           PassRefPtr<MediaConstraints>) OVERRIDE;
 
+  virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
+                           PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual bool updateIce(PassRefPtr<RTCConfiguration>,
                          PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual bool addIceCandidate(PassRefPtr<RTCIceCandidateDescriptor>) OVERRIDE;
@@ -79,6 +81,10 @@ bool RTCPeerConnectionHandlerDummy::initialize(PassRefPtr<RTCConfiguration>,
                                                PassRefPtr<MediaConstraints>) {
   return false;
 }
+
+void RTCPeerConnectionHandlerDummy::createOffer(
+    PassRefPtr<RTCSessionDescriptionRequest>,
+    PassRefPtr<MediaConstraints>) {}
 
 bool RTCPeerConnectionHandlerDummy::addStream(PassRefPtr<MediaStreamDescriptor>,
                                               PassRefPtr<MediaConstraints>) {

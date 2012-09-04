@@ -43,6 +43,8 @@ class MediaConstraints;
 class RTCConfiguration;
 class RTCIceCandidateDescriptor;
 class RTCPeerConnectionHandlerClient;
+class RTCSessionDescriptionDescriptor;
+class RTCSessionDescriptionRequest;
 
 class RTCPeerConnectionHandler {
  public:
@@ -53,6 +55,8 @@ class RTCPeerConnectionHandler {
   virtual bool initialize(PassRefPtr<RTCConfiguration>,
                           PassRefPtr<MediaConstraints>) = 0;
 
+  virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
+                           PassRefPtr<MediaConstraints>) = 0;
   virtual bool updateIce(PassRefPtr<RTCConfiguration>,
                          PassRefPtr<MediaConstraints>) = 0;
   virtual bool addIceCandidate(PassRefPtr<RTCIceCandidateDescriptor>) = 0;

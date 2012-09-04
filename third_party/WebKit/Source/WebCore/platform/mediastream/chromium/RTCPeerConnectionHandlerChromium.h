@@ -57,6 +57,8 @@ class RTCPeerConnectionHandlerChromium
   virtual bool initialize(PassRefPtr<RTCConfiguration>,
                           PassRefPtr<MediaConstraints>) OVERRIDE;
 
+  virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
+                           PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual bool updateIce(PassRefPtr<RTCConfiguration>,
                          PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual bool addIceCandidate(PassRefPtr<RTCIceCandidateDescriptor>) OVERRIDE;
