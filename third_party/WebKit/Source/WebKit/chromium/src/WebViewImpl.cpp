@@ -738,7 +738,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
         // Single candidate case is currently handled by:
         // https://bugs.webkit.org/show_bug.cgi?id=85101
         if (goodTargets.size() >= 2 && m_client &&
-            m_client->handleDisambiguationPopup(event, goodTargets))
+            m_client->didTapMultipleTargets(event, goodTargets))
           return true;
       }
 

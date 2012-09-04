@@ -1155,7 +1155,7 @@ TEST_F(WebFrameTest, SelectRange) {
 
 class DisambiguationPopupTestWebViewClient : public WebViewClient {
  public:
-  virtual bool handleDisambiguationPopup(
+  virtual bool didTapMultipleTargets(
       const WebGestureEvent&,
       const WebVector<WebRect>& targetRects) OVERRIDE {
     EXPECT_GE(targetRects.size(), 2u);

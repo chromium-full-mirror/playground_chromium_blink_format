@@ -327,9 +327,8 @@ class WebViewClient : virtual public WebWidgetClient {
 
   // Return true to swallow the input event if the embedder will start a
   // disambiguation popup
-  virtual bool handleDisambiguationPopup(
-      const WebGestureEvent&,
-      const WebVector<WebRect>& targetRects) {
+  virtual bool didTapMultipleTargets(const WebGestureEvent&,
+                                     const WebVector<WebRect>& targetRects) {
     return false;
   }
 
