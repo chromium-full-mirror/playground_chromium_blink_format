@@ -522,21 +522,34 @@ void InspectorCSSAgent::mediaQueryResultChanged() {
 }
 
 void InspectorCSSAgent::didCreateNamedFlow(Document* document,
-                                           const AtomicString& name) {
-  int nodeId = m_domAgent->boundNodeId(document);
-  if (!nodeId || !m_namedFlowCollectionsRequested.contains(nodeId))
+                                           WebKitNamedFlow* namedFlow) {
+  int documentNodeId = documentNodeWithRequestedFlowsId(document);
+  if (!documentNodeId)
     return;
 
-  m_frontend->namedFlowCreated(nodeId, name.string());
+  ErrorString errorString;
+  m_frontend->namedFlowCreated(
+      buildObjectForNamedFlow(&errorString, namedFlow, documentNodeId));
 }
 
-void InspectorCSSAgent::didRemoveNamedFlow(Document* document,
-                                           const AtomicString& name) {
-  int nodeId = m_domAgent->boundNodeId(document);
-  if (!nodeId || !m_namedFlowCollectionsRequested.contains(nodeId))
+void InspectorCSSAgent::willRemoveNamedFlow(Document* document,
+                                            WebKitNamedFlow* namedFlow) {
+  int documentNodeId = documentNodeWithRequestedFlowsId(document);
+  if (!documentNodeId)
     return;
 
-  m_frontend->namedFlowRemoved(nodeId, name.string());
+  m_frontend->namedFlowRemoved(documentNodeId, namedFlow->name().string());
+}
+
+void InspectorCSSAgent::didUpdateRegionLayout(Document* document,
+                                              WebKitNamedFlow* namedFlow) {
+  int documentNodeId = documentNodeWithRequestedFlowsId(document);
+  if (!documentNodeId)
+    return;
+
+  ErrorString errorString;
+  m_frontend->regionLayoutUpdated(
+      buildObjectForNamedFlow(&errorString, namedFlow, documentNodeId));
 }
 
 bool InspectorCSSAgent::forcePseudoState(Element* element,
@@ -902,6 +915,7 @@ void InspectorCSSAgent::getNamedFlowCollection(
     return;
 
   m_namedFlowCollectionsRequested.add(documentNodeId);
+
   Vector<RefPtr<WebKitNamedFlow>> namedFlowsVector =
       document->namedFlows()->namedFlows();
   RefPtr<TypeBuilder::Array<TypeBuilder::CSS::NamedFlow>> namedFlows =
@@ -913,27 +927,6 @@ void InspectorCSSAgent::getNamedFlowCollection(
         buildObjectForNamedFlow(errorString, it->get(), documentNodeId));
 
   result = namedFlows.release();
-}
-
-void InspectorCSSAgent::getFlowByName(
-    ErrorString* errorString,
-    int documentNodeId,
-    const String& flowName,
-    RefPtr<TypeBuilder::CSS::NamedFlow>& result) {
-  Document* document = m_domAgent->assertDocument(errorString, documentNodeId);
-  if (!document)
-    return;
-
-  WebKitNamedFlow* webkitNamedFlow =
-      document->namedFlows()->flowByName(flowName);
-  if (!webkitNamedFlow) {
-    *errorString = "No target CSS Named Flow found";
-    return;
-  }
-
-  RefPtr<WebKitNamedFlow> protector(webkitNamedFlow);
-  result =
-      buildObjectForNamedFlow(errorString, webkitNamedFlow, documentNodeId);
 }
 
 void InspectorCSSAgent::startSelectorProfiler(ErrorString*) {
@@ -1013,6 +1006,15 @@ Element* InspectorCSSAgent::elementForId(ErrorString* errorString, int nodeId) {
     return 0;
   }
   return toElement(node);
+}
+
+int InspectorCSSAgent::documentNodeWithRequestedFlowsId(Document* document) {
+  int documentNodeId = m_domAgent->boundNodeId(document);
+  if (!documentNodeId ||
+      !m_namedFlowCollectionsRequested.contains(documentNodeId))
+    return 0;
+
+  return documentNodeId;
 }
 
 void InspectorCSSAgent::collectStyleSheets(

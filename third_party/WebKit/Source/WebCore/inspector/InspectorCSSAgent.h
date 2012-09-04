@@ -103,8 +103,9 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void disable(ErrorString*);
   void reset();
   void mediaQueryResultChanged();
-  void didCreateNamedFlow(Document*, const AtomicString& name);
-  void didRemoveNamedFlow(Document*, const AtomicString& name);
+  void didCreateNamedFlow(Document*, WebKitNamedFlow*);
+  void willRemoveNamedFlow(Document*, WebKitNamedFlow*);
+  void didUpdateRegionLayout(Document*, WebKitNamedFlow*);
 
   virtual void getComputedStyleForNode(
       ErrorString*,
@@ -168,10 +169,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       ErrorString*,
       int documentNodeId,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::NamedFlow>>& result);
-  virtual void getFlowByName(ErrorString*,
-                             int documentNodeId,
-                             const String& flowName,
-                             RefPtr<TypeBuilder::CSS::NamedFlow>& result);
 
   virtual void startSelectorProfiler(ErrorString*);
   virtual void stopSelectorProfiler(ErrorString*,
@@ -207,6 +204,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
 
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
   Element* elementForId(ErrorString*, int nodeId);
+  int documentNodeWithRequestedFlowsId(Document*);
   void collectStyleSheets(
       CSSStyleSheet*,
       TypeBuilder::Array<WebCore::TypeBuilder::CSS::CSSStyleSheetHeader>*);
