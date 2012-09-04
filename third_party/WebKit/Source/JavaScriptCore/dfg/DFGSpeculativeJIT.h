@@ -2519,9 +2519,8 @@ class SpeculativeJIT {
   void compileObjectEquality(Node&);
   void compileObjectToObjectOrOtherEquality(Edge leftChild, Edge rightChild);
   void compileValueAdd(Node&);
-  void compileObjectOrOtherLogicalNot(Edge value,
-                                      const ClassInfo*,
-                                      bool needSpeculationCheck);
+  void compileNonStringCellOrOtherLogicalNot(Edge value,
+                                             bool needSpeculationCheck);
   void compileLogicalNot(Node&);
   void emitNonStringCellOrOtherBranch(Edge value,
                                       BlockIndex taken,
