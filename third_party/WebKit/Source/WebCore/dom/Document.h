@@ -85,6 +85,7 @@ class DocumentWeakReference;
 class DynamicNodeListCacheBase;
 class EditingText;
 class Element;
+class ElementAttributeData;
 class EntityReference;
 class Event;
 class EventListener;
@@ -211,6 +212,12 @@ enum NodeListInvalidationType {
   InvalidateOnAnyAttrChange,
 };
 const int numNodeListInvalidationTypes = InvalidateOnAnyAttrChange + 1;
+
+struct ImmutableAttributeDataCacheEntry;
+typedef HashMap<unsigned,
+                OwnPtr<ImmutableAttributeDataCacheEntry>,
+                AlreadyHashed>
+    ImmutableAttributeDataCache;
 
 class Document : public ContainerNode,
                  public TreeScope,
@@ -1335,6 +1342,10 @@ class Document : public ContainerNode,
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
+  PassRefPtr<ElementAttributeData> cachedImmutableAttributeData(
+      const Element*,
+      const Vector<Attribute>&);
+
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
@@ -1757,6 +1768,8 @@ class Document : public ContainerNode,
 #if ENABLE(CSP_NEXT)
   RefPtr<DOMSecurityPolicy> m_domSecurityPolicy;
 #endif
+
+  ImmutableAttributeDataCache m_immutableAttributeDataCache;
 
 #ifndef NDEBUG
   bool m_didDispatchViewportPropertiesChanged;
