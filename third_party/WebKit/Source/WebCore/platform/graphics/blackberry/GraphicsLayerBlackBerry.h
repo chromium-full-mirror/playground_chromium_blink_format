@@ -86,8 +86,6 @@ class GraphicsLayerBlackBerry : public GraphicsLayer {
   const FilterOperations& filters() const { return m_filters; }
 #endif
 
-  virtual void setBoundsOrigin(const FloatPoint&);
-
   virtual void setBackgroundColor(const Color&);
   virtual void clearBackgroundColor();
 
@@ -150,7 +148,6 @@ class GraphicsLayerBlackBerry : public GraphicsLayer {
   void updateLayerPosition();
   void updateLayerSize();
   void updateAnchorPoint();
-  void updateBoundsOrigin();
   void updateTransform();
   void updateChildrenTransform();
   void updateMasksToBounds();

@@ -890,7 +890,6 @@ void LayerRenderer::updateLayersRecursive(
   // The matrix passed down to the sublayers is therefore:
   // M[s] = M * Tr[-center]
   localMatrix.translate3d(-bounds.width() * 0.5, -bounds.height() * 0.5, 0);
-  localMatrix.translate(-layer->boundsOrigin().x(), -layer->boundsOrigin().y());
 
   const Vector<RefPtr<LayerCompositingThread>>& sublayers =
       layer->getSublayers();

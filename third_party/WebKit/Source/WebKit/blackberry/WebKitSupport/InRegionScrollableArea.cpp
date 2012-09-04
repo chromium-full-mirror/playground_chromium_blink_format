@@ -106,9 +106,9 @@ InRegionScrollableArea::InRegionScrollableArea(WebPagePrivate* webPage,
       m_supportsCompositedScrolling = true;
       ASSERT(m_layer->backing()->hasScrollingLayer());
       m_camouflagedCompositedScrollableLayer = reinterpret_cast<unsigned>(
-          m_layer->backing()->scrollingLayer()->platformLayer());
+          m_layer->backing()->scrollingContentsLayer()->platformLayer());
       m_cachedCompositedScrollableLayer =
-          m_layer->backing()->scrollingLayer()->platformLayer();
+          m_layer->backing()->scrollingContentsLayer()->platformLayer();
       ASSERT(!m_cachedNonCompositedScrollableNode);
     } else {
       m_camouflagedCompositedScrollableLayer =
