@@ -49,7 +49,7 @@ void MemoryInstrumentationImpl::processDeferredInstrumentedPointers() {
   }
 }
 
-void MemoryInstrumentationImpl::countObjectSize(ObjectType objectType,
+void MemoryInstrumentationImpl::countObjectSize(MemoryObjectType objectType,
                                                 size_t size) {
   TypeToSizeMap::AddResult result = m_totalSizes.add(objectType, size);
   if (!result.isNewEntry)
