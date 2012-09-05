@@ -53,6 +53,7 @@
 
 namespace WebKit {
 class WebAnimationDelegate;
+class WebLayerScrollClient;
 }
 
 namespace WebCore {
@@ -66,15 +67,6 @@ class CCTextureUpdateQueue;
 class ScrollbarLayerChromium;
 struct CCAnimationEvent;
 struct CCRenderingStats;
-
-// Delegate for handling scroll input for a LayerChromium.
-class LayerChromiumScrollDelegate {
- public:
-  virtual void didScroll(const IntSize&) = 0;
-
- protected:
-  virtual ~LayerChromiumScrollDelegate() {}
-};
 
 // Base class for composited layers. Special layer types are derived from
 // this class.
@@ -194,11 +186,9 @@ class LayerChromium : public RefCounted<LayerChromium>,
   void setNonFastScrollableRegionChanged() {
     m_nonFastScrollableRegionChanged = true;
   }
-  void setLayerScrollDelegate(
-      LayerChromiumScrollDelegate* layerScrollDelegate) {
-    m_layerScrollDelegate = layerScrollDelegate;
+  void setLayerScrollClient(WebKit::WebLayerScrollClient* layerScrollClient) {
+    m_layerScrollClient = layerScrollClient;
   }
-  void scrollBy(const IntSize&);
 
   void setDrawCheckerboardForMissingTiles(bool);
   bool drawCheckerboardForMissingTiles() const {
@@ -464,7 +454,7 @@ class LayerChromium : public RefCounted<LayerChromium>,
   float m_contentsScale;
 
   WebKit::WebAnimationDelegate* m_layerAnimationDelegate;
-  LayerChromiumScrollDelegate* m_layerScrollDelegate;
+  WebKit::WebLayerScrollClient* m_layerScrollClient;
 };
 
 void sortLayers(Vector<RefPtr<LayerChromium>>::iterator,
