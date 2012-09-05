@@ -347,9 +347,11 @@ static bool tryCacheGetByID(ExecState* exec,
 
     MacroAssembler::JumpList failureCases;
 
+    stubJit.loadPtr(MacroAssembler::Address(baseGPR, JSCell::structureOffset()),
+                    scratchGPR);
     failureCases.append(stubJit.branchPtr(
         MacroAssembler::NotEqual,
-        MacroAssembler::Address(baseGPR, JSCell::classInfoOffset()),
+        MacroAssembler::Address(scratchGPR, Structure::classInfoOffset()),
         MacroAssembler::TrustedImmPtr(&JSArray::s_info)));
 
     stubJit.loadPtr(MacroAssembler::Address(baseGPR, JSArray::storageOffset()),
