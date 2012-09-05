@@ -104,7 +104,7 @@ class RenderTableRow : public RenderBox {
 
   virtual bool requiresLayer() const OVERRIDE {
     return hasOverflowClip() || hasTransform() || hasHiddenBackface() ||
-           createsGroup();
+           hasClipPath() || createsGroup();
   }
 
   virtual void paint(PaintInfo&, const LayoutPoint&);

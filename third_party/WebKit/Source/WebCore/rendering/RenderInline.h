@@ -153,7 +153,7 @@ class RenderInline : public RenderBoxModelObject {
                            HitTestAction) OVERRIDE;
 
   virtual bool requiresLayer() const {
-    return isInFlowPositioned() || createsGroup();
+    return isInFlowPositioned() || createsGroup() || hasClipPath();
   }
 
   virtual LayoutUnit offsetLeft() const;

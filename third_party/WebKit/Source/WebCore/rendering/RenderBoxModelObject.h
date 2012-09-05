@@ -101,8 +101,8 @@ class RenderBoxModelObject : public RenderObject {
   RenderLayer* layer() const { return m_layer; }
 
   virtual bool requiresLayer() const {
-    return isRoot() || isPositioned() || createsGroup() || hasTransform() ||
-           hasHiddenBackface() || hasReflection() ||
+    return isRoot() || isPositioned() || createsGroup() || hasClipPath() ||
+           hasTransform() || hasHiddenBackface() || hasReflection() ||
            style()->specifiesColumns();
   }
 
