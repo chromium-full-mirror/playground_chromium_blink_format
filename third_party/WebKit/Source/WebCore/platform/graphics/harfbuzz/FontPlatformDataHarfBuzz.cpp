@@ -29,24 +29,26 @@
  */
 
 #include "config.h"
-#include "FontPlatformData.h"
+#include "FontPlatformDataHarfBuzz.h"
 
 #include "NotImplemented.h"
 #include "PlatformString.h"
-#include "PlatformSupport.h"
-
 #include "SkAdvancedTypefaceMetrics.h"
 #include "SkFontHost.h"
 #include "SkPaint.h"
 #include "SkTypeface.h"
-
-#include <wtf/text/StringImpl.h>
 
 #if USE(HARFBUZZ_NG)
 #include "HarfBuzzNGFace.h"
 #else
 #include "HarfBuzzSkia.h"
 #endif
+
+#include <public/linux/WebFontInfo.h>
+#include <public/linux/WebFontRenderStyle.h>
+#include <public/linux/WebSandboxSupport.h>
+#include <public/Platform.h>
+#include <wtf/text/StringImpl.h>
 
 namespace WebCore {
 
@@ -280,10 +282,28 @@ HarfbuzzFace* FontPlatformData::harfbuzzFace() const {
 }
 #endif
 
+void FontPlatformData::getRenderStyleForStrike(const char* font,
+                                               int sizeAndStyle) {
+  WebKit::WebFontRenderStyle style;
+
+#if OS(ANDROID)
+  style.setDefaults();
+#else
+  if (!font || !*font)
+    style.setDefaults();  // It's probably a webfont. Take the system defaults.
+  else if (WebKit::Platform::current()->sandboxSupport())
+    WebKit::Platform::current()->sandboxSupport()->getRenderStyleForStrike(
+        font, sizeAndStyle, &style);
+  else
+    WebKit::WebFontInfo::renderStyleForStrike(font, sizeAndStyle, &style);
+#endif
+
+  style.toFontRenderStyle(&m_style);
+}
+
 void FontPlatformData::querySystemForRenderStyle() {
-  PlatformSupport::getRenderStyleForStrike(
-      m_family.data(), (((int)m_textSize) << 2) | (m_typeface->style() & 3),
-      &m_style);
+  getRenderStyleForStrike(m_family.data(),
+                          (((int)m_textSize) << 2) | (m_typeface->style() & 3));
 
   // Fix FontRenderStyle::NoPreference to actual styles.
   if (m_style.useAntiAlias == FontRenderStyle::NoPreference)

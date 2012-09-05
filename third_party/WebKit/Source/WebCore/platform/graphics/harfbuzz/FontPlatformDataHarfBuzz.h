@@ -137,6 +137,7 @@ class FontPlatformData {
   static void setSubpixelPositioning(bool);
 
  private:
+  void getRenderStyleForStrike(const char*, int);
   void querySystemForRenderStyle();
 
   // FIXME: Could SkAutoUnref be used here?
