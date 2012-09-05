@@ -2876,6 +2876,13 @@ void RenderLayer::updateScrollInfoAfterLayout() {
 
   if (originalScrollOffset != scrollOffset())
     scrollToOffsetWithoutAnimation(toPoint(scrollOffset()));
+
+#if USE(ACCELERATED_COMPOSITING)
+  // Composited scrolling may need to be enabled or disabled if the amount of
+  // overflow changed.
+  if (renderer()->view() && compositor()->updateLayerCompositingState(this))
+    compositor()->setCompositingLayersNeedRebuild();
+#endif
 }
 
 void RenderLayer::paintOverflowControls(GraphicsContext* context,
@@ -5526,10 +5533,10 @@ bool RenderLayer::shouldBeNormalFlowOnly() const {
 
 bool RenderLayer::shouldBeSelfPaintingLayer() const {
   return !isNormalFlowOnly() || hasOverlayScrollbars() ||
-         renderer()->hasReflection() || renderer()->hasMask() ||
-         renderer()->isTableRow() || renderer()->isCanvas() ||
-         renderer()->isVideo() || renderer()->isEmbeddedObject() ||
-         renderer()->isRenderIFrame();
+         usesCompositedScrolling() || renderer()->hasReflection() ||
+         renderer()->hasMask() || renderer()->isTableRow() ||
+         renderer()->isCanvas() || renderer()->isVideo() ||
+         renderer()->isEmbeddedObject() || renderer()->isRenderIFrame();
 }
 
 void RenderLayer::updateSelfPaintingLayer() {
