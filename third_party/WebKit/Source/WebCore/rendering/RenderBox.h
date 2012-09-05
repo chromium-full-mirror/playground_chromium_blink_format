@@ -100,7 +100,7 @@ class RenderBox : public RenderBoxModelObject {
       RenderBlock*,
       RenderRegion* = 0,
       LayoutUnit offsetFromLogicalTopOfFirstPage = ZERO_LAYOUT_UNIT);
-  LayoutUnit constrainLogicalHeightByMinMax(LayoutUnit);
+  LayoutUnit constrainLogicalHeightByMinMax(LayoutUnit) const;
 
   int pixelSnappedLogicalHeight() const {
     return style()->isHorizontalWritingMode() ? pixelSnappedHeight()
@@ -513,6 +513,7 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual void computeLogicalWidth();
   virtual void computeLogicalHeight();
+  void computeLogicalHeight(LogicalExtentComputedValues&) const;
 
   RenderBoxRegionInfo* renderBoxRegionInfo(
       RenderRegion*,
@@ -558,9 +559,10 @@ class RenderBox : public RenderBoxModelObject {
       const RenderBlock* containingBlock,
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage);
-  LayoutUnit computeLogicalHeightUsing(SizeType, const Length& height);
+  LayoutUnit computeLogicalHeightUsing(SizeType, const Length& height) const;
   LayoutUnit computeLogicalClientHeight(SizeType, const Length& height);
-  LayoutUnit computeContentLogicalHeightUsing(SizeType, const Length& height);
+  LayoutUnit computeContentLogicalHeightUsing(SizeType,
+                                              const Length& height) const;
   LayoutUnit computeReplacedLogicalWidthUsing(SizeType, Length width) const;
   LayoutUnit computeReplacedLogicalWidthRespectingMinMaxWidth(
       LayoutUnit logicalWidth,
@@ -573,7 +575,7 @@ class RenderBox : public RenderBoxModelObject {
       bool includeMaxWidth = true) const;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
 
-  LayoutUnit computePercentageLogicalHeight(const Length& height);
+  LayoutUnit computePercentageLogicalHeight(const Length& height) const;
 
   // Block flows subclass availableWidth/Height to handle multi column layout
   // (shrinking the width/height available to children when laying out.)
