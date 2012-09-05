@@ -449,6 +449,23 @@ operationGetByValCell(ExecState* exec,
   return JSValue::encode(JSValue(base).get(exec, ident));
 }
 
+EncodedJSValue DFG_OPERATION operationGetByValArrayInt(ExecState* exec,
+                                                       JSArray* base,
+                                                       int32_t index) {
+  JSGlobalData* globalData = &exec->globalData();
+  NativeCallFrameTracer tracer(globalData, exec);
+
+  if (index < 0) {
+    // Go the slowest way possible becase negative indices don't use indexed
+    // storage.
+    return JSValue::encode(
+        JSValue(base).get(exec, Identifier::from(exec, index)));
+  }
+
+  // Use this since we know that the value is out of bounds.
+  return JSValue::encode(JSValue(base).get(exec, index));
+}
+
 EncodedJSValue DFG_OPERATION operationGetById(ExecState* exec,
                                               EncodedJSValue base,
                                               Identifier* propertyName) {
