@@ -239,7 +239,6 @@ class TestRunner : public QObject {
   void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                 const QString& scheme);
   int workerThreadCount();
-  int numberOfPages(float width = maxViewWidth, float height = maxViewHeight);
   bool callShouldCloseOnWebView();
   // For now, this is a no-op. This may change depending on outcome of
   // https://bugs.webkit.org/show_bug.cgi?id=33333
@@ -302,14 +301,6 @@ class TestRunner : public QObject {
   void evaluateScriptInIsolatedWorldAndReturnValue(int worldID,
                                                    const QString& script);
   void evaluateScriptInIsolatedWorld(int worldID, const QString& script);
-  QString pageSizeAndMarginsInPixels(int pageIndex,
-                                     int width,
-                                     int height,
-                                     int marginTop,
-                                     int marginRight,
-                                     int marginBottom,
-                                     int marginLeft);
-  QString pageProperty(const QString& propertyName, int pageNumber);
   void addUserStyleSheet(const QString& sourceCode);
 
   void setMinimumTimerInterval(double);

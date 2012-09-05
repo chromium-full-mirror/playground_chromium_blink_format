@@ -58,20 +58,6 @@ class DumpRenderTreeSupportGtk {
   static GSList* getFrameChildren(WebKitWebFrame*);
   static WTF::CString getInnerText(WebKitWebFrame*);
   static WTF::CString dumpRenderTree(WebKitWebFrame*);
-  static int numberOfPagesForFrame(WebKitWebFrame*,
-                                   float pageWidth,
-                                   float pageHeight);
-  static WTF::CString pageProperty(WebKitWebFrame*,
-                                   const char* propertyName,
-                                   int pageNumber);
-  static WTF::CString pageSizeAndMarginsInPixels(WebKitWebFrame*,
-                                                 int pageNumber,
-                                                 int width,
-                                                 int height,
-                                                 int marginTop,
-                                                 int marginRight,
-                                                 int marginBottom,
-                                                 int marginLeft);
   static void addUserStyleSheet(WebKitWebFrame*,
                                 const char* sourceCode,
                                 bool allFrames);

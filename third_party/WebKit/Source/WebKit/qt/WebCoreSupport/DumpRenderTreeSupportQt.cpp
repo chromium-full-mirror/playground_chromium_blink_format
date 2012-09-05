@@ -376,16 +376,6 @@ void DumpRenderTreeSupportQt::garbageCollectorCollectOnAlternateThread(
   gcController().garbageCollectOnAlternateThreadForDebugging(waitUntilDone);
 }
 
-int DumpRenderTreeSupportQt::numberOfPages(QWebFrame* frame,
-                                           float width,
-                                           float height) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
-  if (!coreFrame)
-    return -1;
-
-  return PrintContext::numberOfPages(coreFrame, FloatSize(width, height));
-}
-
 // Suspend active DOM objects in this frame.
 void DumpRenderTreeSupportQt::suspendActiveDOMObjects(QWebFrame* frame) {
   Frame* coreFrame = QWebFramePrivate::core(frame);
@@ -880,28 +870,6 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
   if (!proxy)
     return;
   proxy->executeScriptInWorld(scriptWorld->world(), script, true);
-}
-
-QString DumpRenderTreeSupportQt::pageSizeAndMarginsInPixels(QWebFrame* frame,
-                                                            int pageIndex,
-                                                            int width,
-                                                            int height,
-                                                            int marginTop,
-                                                            int marginRight,
-                                                            int marginBottom,
-                                                            int marginLeft) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
-  return PrintContext::pageSizeAndMarginsInPixels(
-      coreFrame, pageIndex, width, height, marginTop, marginRight, marginBottom,
-      marginLeft);
-}
-
-QString DumpRenderTreeSupportQt::pageProperty(QWebFrame* frame,
-                                              const QString& propertyName,
-                                              int pageNumber) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
-  return PrintContext::pageProperty(
-      coreFrame, propertyName.toUtf8().constData(), pageNumber);
 }
 
 void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPage* page,
