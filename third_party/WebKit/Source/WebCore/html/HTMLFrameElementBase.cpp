@@ -169,9 +169,9 @@ Node::InsertionNotificationRequest HTMLFrameElementBase::insertedInto(
   return InsertionDone;
 }
 
-void HTMLFrameElementBase::didNotifySubtreeInsertions(
-    ContainerNode* insertionPoint) {
-  ASSERT_UNUSED(insertionPoint, insertionPoint->inDocument());
+void HTMLFrameElementBase::didNotifySubtreeInsertions(ContainerNode*) {
+  if (!inDocument())
+    return;
 
   // DocumentFragments don't kick of any loads.
   if (!document()->frame())

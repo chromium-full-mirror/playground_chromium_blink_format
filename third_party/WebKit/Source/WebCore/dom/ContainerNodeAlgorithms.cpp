@@ -111,7 +111,7 @@ void ChildNodeRemovalNotifier::notifyDescendantRemovedFromTree(
 void ChildFrameDisconnector::collectDescendant(ElementShadow* shadow) {
   for (ShadowRoot* root = shadow->youngestShadowRoot(); root;
        root = root->olderShadowRoot())
-    collectDescendant(root);
+    collectDescendant(root, IncludeRoot);
 }
 
 void ChildFrameDisconnector::Target::disconnect() {
