@@ -203,6 +203,12 @@ class EmptyChromeClient : public ChromeClient {
                                                       const Color&) OVERRIDE;
 #endif
 
+#if ENABLE(CALENDAR_PICKER)
+  virtual PassOwnPtr<DateTimeChooser> openDateTimeChooser(
+      DateTimeChooserClient*,
+      const DateTimeChooserParameters&) OVERRIDE;
+#endif
+
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>) OVERRIDE;
   virtual void loadIconForFiles(const Vector<String>&, FileIconLoader*) {}
 
