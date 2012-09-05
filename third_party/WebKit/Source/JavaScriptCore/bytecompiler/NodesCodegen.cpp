@@ -687,8 +687,7 @@ RegisterID* ApplyFunctionCallDotNode::emitBytecode(BytecodeGenerator& generator,
   return finalDestinationOrIgnored.get();
 }
 
-// ------------------------------ PostfixResolveNode
-// ----------------------------------
+// ------------------------------ PostfixNode ----------------------------------
 
 static RegisterID* emitPreIncOrDec(BytecodeGenerator& generator,
                                    RegisterID* srcDst,
@@ -707,9 +706,13 @@ static RegisterID* emitPostIncOrDec(BytecodeGenerator& generator,
                               : generator.emitPostDec(dst, srcDst);
 }
 
-RegisterID* PostfixResolveNode::emitBytecode(BytecodeGenerator& generator,
-                                             RegisterID* dst) {
-  ResolveResult resolveResult = generator.resolve(m_ident);
+RegisterID* PostfixNode::emitResolve(BytecodeGenerator& generator,
+                                     RegisterID* dst) {
+  ASSERT(m_expr->isResolveNode());
+  ResolveNode* resolve = static_cast<ResolveNode*>(m_expr);
+  const Identifier& ident = resolve->identifier();
+
+  ResolveResult resolveResult = generator.resolve(ident);
 
   if (RegisterID* local = resolveResult.local()) {
     if (resolveResult.isReadOnly()) {
@@ -724,7 +727,7 @@ RegisterID* PostfixResolveNode::emitBytecode(BytecodeGenerator& generator,
 
   if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
     RefPtr<RegisterID> value = generator.emitGetStaticVar(
-        generator.newTemporary(), resolveResult, m_ident);
+        generator.newTemporary(), resolveResult, ident);
     RegisterID* oldValue;
     if (dst == generator.ignoredResult()) {
       oldValue = 0;
@@ -733,14 +736,14 @@ RegisterID* PostfixResolveNode::emitBytecode(BytecodeGenerator& generator,
       oldValue = emitPostIncOrDec(generator, generator.finalDestination(dst),
                                   value.get(), m_operator);
     }
-    generator.emitPutStaticVar(resolveResult, m_ident, value.get());
+    generator.emitPutStaticVar(resolveResult, ident, value.get());
     return oldValue;
   }
 
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
   RefPtr<RegisterID> value = generator.newTemporary();
   RefPtr<RegisterID> base = generator.emitResolveWithBase(
-      generator.newTemporary(), value.get(), resolveResult, m_ident);
+      generator.newTemporary(), value.get(), resolveResult, ident);
   RegisterID* oldValue;
   if (dst == generator.ignoredResult()) {
     oldValue = 0;
@@ -749,21 +752,24 @@ RegisterID* PostfixResolveNode::emitBytecode(BytecodeGenerator& generator,
     oldValue = emitPostIncOrDec(generator, generator.finalDestination(dst),
                                 value.get(), m_operator);
   }
-  generator.emitPutById(base.get(), m_ident, value.get());
+  generator.emitPutById(base.get(), ident, value.get());
   return oldValue;
 }
 
-// ------------------------------ PostfixBracketNode
-// ----------------------------------
+RegisterID* PostfixNode::emitBracket(BytecodeGenerator& generator,
+                                     RegisterID* dst) {
+  ASSERT(m_expr->isBracketAccessorNode());
+  BracketAccessorNode* bracketAccessor =
+      static_cast<BracketAccessorNode*>(m_expr);
+  ExpressionNode* baseNode = bracketAccessor->base();
+  ExpressionNode* subscript = bracketAccessor->subscript();
 
-RegisterID* PostfixBracketNode::emitBytecode(BytecodeGenerator& generator,
-                                             RegisterID* dst) {
-  RefPtr<RegisterID> base = generator.emitNode(m_base);
-  RefPtr<RegisterID> property = generator.emitNode(m_subscript);
+  RefPtr<RegisterID> base = generator.emitNode(baseNode);
+  RefPtr<RegisterID> property = generator.emitNode(subscript);
 
-  generator.emitExpressionInfo(divot() - m_subexpressionDivotOffset,
-                               startOffset() - m_subexpressionDivotOffset,
-                               m_subexpressionEndOffset);
+  generator.emitExpressionInfo(bracketAccessor->divot(),
+                               bracketAccessor->startOffset(),
+                               bracketAccessor->endOffset());
   RefPtr<RegisterID> value = generator.emitGetByVal(generator.newTemporary(),
                                                     base.get(), property.get());
   RegisterID* oldValue;
@@ -785,18 +791,19 @@ RegisterID* PostfixBracketNode::emitBytecode(BytecodeGenerator& generator,
   return oldValue;
 }
 
-// ------------------------------ PostfixDotNode
-// ----------------------------------
+RegisterID* PostfixNode::emitDot(BytecodeGenerator& generator,
+                                 RegisterID* dst) {
+  ASSERT(m_expr->isDotAccessorNode());
+  DotAccessorNode* dotAccessor = static_cast<DotAccessorNode*>(m_expr);
+  ExpressionNode* baseNode = dotAccessor->base();
+  const Identifier& ident = dotAccessor->identifier();
 
-RegisterID* PostfixDotNode::emitBytecode(BytecodeGenerator& generator,
-                                         RegisterID* dst) {
-  RefPtr<RegisterID> base = generator.emitNode(m_base);
+  RefPtr<RegisterID> base = generator.emitNode(baseNode);
 
-  generator.emitExpressionInfo(divot() - m_subexpressionDivotOffset,
-                               startOffset() - m_subexpressionDivotOffset,
-                               m_subexpressionEndOffset);
+  generator.emitExpressionInfo(dotAccessor->divot(), dotAccessor->startOffset(),
+                               dotAccessor->endOffset());
   RefPtr<RegisterID> value =
-      generator.emitGetById(generator.newTemporary(), base.get(), m_ident);
+      generator.emitGetById(generator.newTemporary(), base.get(), ident);
   RegisterID* oldValue;
   if (dst == generator.ignoredResult()) {
     oldValue = 0;
@@ -812,15 +819,21 @@ RegisterID* PostfixDotNode::emitBytecode(BytecodeGenerator& generator,
                                            value.get());
   }
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
-  generator.emitPutById(base.get(), m_ident, value.get());
+  generator.emitPutById(base.get(), ident, value.get());
   return oldValue;
 }
 
-// ------------------------------ PostfixErrorNode
-// -----------------------------------
+RegisterID* PostfixNode::emitBytecode(BytecodeGenerator& generator,
+                                      RegisterID* dst) {
+  if (m_expr->isResolveNode())
+    return emitResolve(generator, dst);
 
-RegisterID* PostfixErrorNode::emitBytecode(BytecodeGenerator& generator,
-                                           RegisterID*) {
+  if (m_expr->isBracketAccessorNode())
+    return emitBracket(generator, dst);
+
+  if (m_expr->isDotAccessorNode())
+    return emitDot(generator, dst);
+
   return emitThrowReferenceError(
       generator,
       m_operator == OpPlusPlus
@@ -925,12 +938,15 @@ RegisterID* TypeOfValueNode::emitBytecode(BytecodeGenerator& generator,
   return generator.emitTypeOf(generator.finalDestination(dst), src.get());
 }
 
-// ------------------------------ PrefixResolveNode
-// ----------------------------------
+// ------------------------------ PrefixNode ----------------------------------
 
-RegisterID* PrefixResolveNode::emitBytecode(BytecodeGenerator& generator,
-                                            RegisterID* dst) {
-  ResolveResult resolveResult = generator.resolve(m_ident);
+RegisterID* PrefixNode::emitResolve(BytecodeGenerator& generator,
+                                    RegisterID* dst) {
+  ASSERT(m_expr->isResolveNode());
+  ResolveNode* resolve = static_cast<ResolveNode*>(m_expr);
+  const Identifier& ident = resolve->identifier();
+
+  ResolveResult resolveResult = generator.resolve(ident);
   if (RegisterID* local = resolveResult.local()) {
     if (resolveResult.isReadOnly()) {
       generator.emitReadOnlyExceptionIfNeeded();
@@ -948,33 +964,36 @@ RegisterID* PrefixResolveNode::emitBytecode(BytecodeGenerator& generator,
 
   if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
     RefPtr<RegisterID> propDst = generator.emitGetStaticVar(
-        generator.tempDestination(dst), resolveResult, m_ident);
+        generator.tempDestination(dst), resolveResult, ident);
     emitPreIncOrDec(generator, propDst.get(), m_operator);
-    generator.emitPutStaticVar(resolveResult, m_ident, propDst.get());
+    generator.emitPutStaticVar(resolveResult, ident, propDst.get());
     return generator.moveToDestinationIfNeeded(dst, propDst.get());
   }
 
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
   RefPtr<RegisterID> propDst = generator.tempDestination(dst);
   RefPtr<RegisterID> base = generator.emitResolveWithBase(
-      generator.newTemporary(), propDst.get(), resolveResult, m_ident);
+      generator.newTemporary(), propDst.get(), resolveResult, ident);
   emitPreIncOrDec(generator, propDst.get(), m_operator);
-  generator.emitPutById(base.get(), m_ident, propDst.get());
+  generator.emitPutById(base.get(), ident, propDst.get());
   return generator.moveToDestinationIfNeeded(dst, propDst.get());
 }
 
-// ------------------------------ PrefixBracketNode
-// ----------------------------------
+RegisterID* PrefixNode::emitBracket(BytecodeGenerator& generator,
+                                    RegisterID* dst) {
+  ASSERT(m_expr->isBracketAccessorNode());
+  BracketAccessorNode* bracketAccessor =
+      static_cast<BracketAccessorNode*>(m_expr);
+  ExpressionNode* baseNode = bracketAccessor->base();
+  ExpressionNode* subscript = bracketAccessor->subscript();
 
-RegisterID* PrefixBracketNode::emitBytecode(BytecodeGenerator& generator,
-                                            RegisterID* dst) {
-  RefPtr<RegisterID> base = generator.emitNode(m_base);
-  RefPtr<RegisterID> property = generator.emitNode(m_subscript);
+  RefPtr<RegisterID> base = generator.emitNode(baseNode);
+  RefPtr<RegisterID> property = generator.emitNode(subscript);
   RefPtr<RegisterID> propDst = generator.tempDestination(dst);
 
-  generator.emitExpressionInfo(divot() + m_subexpressionDivotOffset,
-                               m_subexpressionStartOffset,
-                               endOffset() - m_subexpressionDivotOffset);
+  generator.emitExpressionInfo(bracketAccessor->divot(),
+                               bracketAccessor->startOffset(),
+                               bracketAccessor->endOffset());
   RegisterID* value =
       generator.emitGetByVal(propDst.get(), base.get(), property.get());
   if (m_operator == OpPlusPlus)
@@ -986,32 +1005,38 @@ RegisterID* PrefixBracketNode::emitBytecode(BytecodeGenerator& generator,
   return generator.moveToDestinationIfNeeded(dst, propDst.get());
 }
 
-// ------------------------------ PrefixDotNode
-// ----------------------------------
+RegisterID* PrefixNode::emitDot(BytecodeGenerator& generator, RegisterID* dst) {
+  ASSERT(m_expr->isDotAccessorNode());
+  DotAccessorNode* dotAccessor = static_cast<DotAccessorNode*>(m_expr);
+  ExpressionNode* baseNode = dotAccessor->base();
+  const Identifier& ident = dotAccessor->identifier();
 
-RegisterID* PrefixDotNode::emitBytecode(BytecodeGenerator& generator,
-                                        RegisterID* dst) {
-  RefPtr<RegisterID> base = generator.emitNode(m_base);
+  RefPtr<RegisterID> base = generator.emitNode(baseNode);
   RefPtr<RegisterID> propDst = generator.tempDestination(dst);
 
-  generator.emitExpressionInfo(divot() + m_subexpressionDivotOffset,
-                               m_subexpressionStartOffset,
-                               endOffset() - m_subexpressionDivotOffset);
-  RegisterID* value = generator.emitGetById(propDst.get(), base.get(), m_ident);
+  generator.emitExpressionInfo(dotAccessor->divot(), dotAccessor->startOffset(),
+                               dotAccessor->endOffset());
+  RegisterID* value = generator.emitGetById(propDst.get(), base.get(), ident);
   if (m_operator == OpPlusPlus)
     generator.emitPreInc(value);
   else
     generator.emitPreDec(value);
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
-  generator.emitPutById(base.get(), m_ident, value);
+  generator.emitPutById(base.get(), ident, value);
   return generator.moveToDestinationIfNeeded(dst, propDst.get());
 }
 
-// ------------------------------ PrefixErrorNode
-// -----------------------------------
+RegisterID* PrefixNode::emitBytecode(BytecodeGenerator& generator,
+                                     RegisterID* dst) {
+  if (m_expr->isResolveNode())
+    return emitResolve(generator, dst);
 
-RegisterID* PrefixErrorNode::emitBytecode(BytecodeGenerator& generator,
-                                          RegisterID*) {
+  if (m_expr->isBracketAccessorNode())
+    return emitBracket(generator, dst);
+
+  if (m_expr->isDotAccessorNode())
+    return emitDot(generator, dst);
+
   return emitThrowReferenceError(
       generator,
       m_operator == OpPlusPlus
