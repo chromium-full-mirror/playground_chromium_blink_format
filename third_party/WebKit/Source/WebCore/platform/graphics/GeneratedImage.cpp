@@ -47,7 +47,7 @@ void GeneratedImage::computeIntrinsicDimensions(Length& intrinsicWidth,
 void GeneratedImage::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
-                       MemoryInstrumentation::CachedResourceImage);
+                       WebCoreMemoryTypes::CachedResourceImage);
   Image::reportMemoryUsage(memoryObjectInfo);
 }
 }

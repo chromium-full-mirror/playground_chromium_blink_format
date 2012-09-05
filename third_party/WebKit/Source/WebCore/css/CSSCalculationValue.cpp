@@ -101,7 +101,7 @@ bool CSSCalcValue::hasVariableReference() const {
 
 void CSSCalcValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
 }
 
 double CSSCalcValue::clampToPermittedRange(double value) const {
@@ -213,7 +213,7 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
 
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     info.addInstrumentedMember(m_value);
   }
 
@@ -324,7 +324,7 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
 
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     info.addInstrumentedMember(m_leftSide);
     info.addInstrumentedMember(m_rightSide);
   }

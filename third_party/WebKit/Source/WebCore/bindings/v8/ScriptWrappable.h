@@ -50,7 +50,7 @@ class ScriptWrappable {
   void clearWrapper() { m_wrapper = 0; }
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addMember(m_wrapper);
   }
 

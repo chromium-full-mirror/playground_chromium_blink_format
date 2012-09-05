@@ -227,7 +227,7 @@ void Image::computeIntrinsicDimensions(Length& intrinsicWidth,
 
 void Image::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
-                       MemoryInstrumentation::CachedResourceImage);
+                       WebCoreMemoryTypes::CachedResourceImage);
   info.addInstrumentedMember(m_data);
   info.addMember(m_imageObserver);
 }

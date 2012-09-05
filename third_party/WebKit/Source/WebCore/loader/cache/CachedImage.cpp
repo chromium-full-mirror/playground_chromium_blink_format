@@ -475,7 +475,7 @@ void CachedImage::changedInRect(const Image* image, const IntRect& rect) {
 
 void CachedImage::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
-                       MemoryInstrumentation::CachedResourceImage);
+                       WebCoreMemoryTypes::CachedResourceImage);
   CachedResource::reportMemoryUsage(memoryObjectInfo);
   info.addInstrumentedMember(m_image);
 #if ENABLE(SVG)

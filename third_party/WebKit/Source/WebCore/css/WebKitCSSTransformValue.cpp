@@ -99,7 +99,7 @@ PassRefPtr<WebKitCSSTransformValue> WebKitCSSTransformValue::cloneForCSSOM()
 
 void WebKitCSSTransformValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSValueList::reportDescendantMemoryUsage(memoryObjectInfo);
 }
 }

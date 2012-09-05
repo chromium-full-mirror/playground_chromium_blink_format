@@ -49,7 +49,7 @@ class CSSVariableValue : public CSSValue {
   const String& value() const { return m_value; }
 
   void reportDescendantMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     info.addInstrumentedMember(m_name);
     info.addInstrumentedMember(m_value);
   }

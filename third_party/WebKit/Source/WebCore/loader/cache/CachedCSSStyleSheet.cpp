@@ -213,7 +213,7 @@ void CachedCSSStyleSheet::saveParsedStyleSheet(
 void CachedCSSStyleSheet::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
-                       MemoryInstrumentation::CachedResourceCSS);
+                       WebCoreMemoryTypes::CachedResourceCSS);
   CachedResource::reportMemoryUsage(memoryObjectInfo);
   info.addMember(m_decoder);
   info.addInstrumentedMember(m_parsedStyleSheetCache);

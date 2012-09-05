@@ -138,8 +138,7 @@ class WeakReferenceMap : public AbstractWeakReferenceMap<KeyType, ValueType> {
 
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
-    MemoryClassInfo info(memoryObjectInfo, this,
-                         MemoryInstrumentation::Binding);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::Binding);
     info.addHashMap(m_map);
   }
 

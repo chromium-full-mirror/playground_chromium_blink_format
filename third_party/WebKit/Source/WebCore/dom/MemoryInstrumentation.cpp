@@ -37,26 +37,25 @@
 
 namespace WebCore {
 
-MemoryObjectType MemoryInstrumentation::Other = "Other";
-MemoryObjectType MemoryInstrumentation::DOM = "DOM";
-MemoryObjectType MemoryInstrumentation::CSS = "CSS";
-MemoryObjectType MemoryInstrumentation::Binding = "Binding";
-MemoryObjectType MemoryInstrumentation::Loader = "Loader";
-MemoryObjectType MemoryInstrumentation::MemoryCacheStructures =
+MemoryObjectType GenericMemoryTypes::Other = "Other";
+
+MemoryObjectType WebCoreMemoryTypes::DOM = "DOM";
+MemoryObjectType WebCoreMemoryTypes::CSS = "CSS";
+MemoryObjectType WebCoreMemoryTypes::Binding = "Binding";
+MemoryObjectType WebCoreMemoryTypes::Loader = "Loader";
+MemoryObjectType WebCoreMemoryTypes::MemoryCacheStructures =
     "MemoryCacheStructures";
-MemoryObjectType MemoryInstrumentation::CachedResource = "CachedResource";
-MemoryObjectType MemoryInstrumentation::CachedResourceCSS = "CachedResourceCSS";
-MemoryObjectType MemoryInstrumentation::CachedResourceFont =
-    "CachedResourceFont";
-MemoryObjectType MemoryInstrumentation::CachedResourceImage =
+MemoryObjectType WebCoreMemoryTypes::CachedResource = "CachedResource";
+MemoryObjectType WebCoreMemoryTypes::CachedResourceCSS = "CachedResourceCSS";
+MemoryObjectType WebCoreMemoryTypes::CachedResourceFont = "CachedResourceFont";
+MemoryObjectType WebCoreMemoryTypes::CachedResourceImage =
     "CachedResourceImage";
-MemoryObjectType MemoryInstrumentation::CachedResourceScript =
+MemoryObjectType WebCoreMemoryTypes::CachedResourceScript =
     "CachedResourceScript";
-MemoryObjectType MemoryInstrumentation::CachedResourceSVG = "CachedResourceSVG";
-MemoryObjectType MemoryInstrumentation::CachedResourceShader =
+MemoryObjectType WebCoreMemoryTypes::CachedResourceSVG = "CachedResourceSVG";
+MemoryObjectType WebCoreMemoryTypes::CachedResourceShader =
     "CachedResourceShader";
-MemoryObjectType MemoryInstrumentation::CachedResourceXSLT =
-    "CachedResourceXSLT";
+MemoryObjectType WebCoreMemoryTypes::CachedResourceXSLT = "CachedResourceXSLT";
 
 template <>
 void MemoryInstrumentationTraits::addInstrumentedObject<String>(

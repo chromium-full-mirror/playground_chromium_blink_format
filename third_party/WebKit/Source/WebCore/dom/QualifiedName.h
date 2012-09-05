@@ -54,7 +54,7 @@ class QualifiedName {
     mutable AtomicString m_localNameUpper;
 
     void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-      MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+      MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
       info.addInstrumentedMember(m_prefix);
       info.addInstrumentedMember(m_localName);
       info.addInstrumentedMember(m_namespace);
@@ -123,7 +123,7 @@ class QualifiedName {
   static void init();
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addInstrumentedMember(m_impl);
   }
 

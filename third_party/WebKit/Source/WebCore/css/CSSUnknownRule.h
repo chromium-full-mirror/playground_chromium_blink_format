@@ -32,7 +32,7 @@ class CSSUnknownRule : public CSSRule {
   CSSUnknownRule() : CSSRule(0, CSSRule::UNKNOWN_RULE) {}
 
   void reportDescendantMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
   }
 };

@@ -497,40 +497,40 @@ class DOMTreesIterator : public NodeWrapperVisitor {
         TypeBuilder::Array<InspectorMemoryBlock>::create();
     totalSize += addMemoryBlockFor(
         children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::MemoryCacheStructures),
+                            WebCoreMemoryTypes::MemoryCacheStructures),
         MemoryBlockName::memoryCacheStructures);
+    totalSize += addMemoryBlockFor(
+        children.get(),
+        m_memoryInstrumentation.totalSize(WebCoreMemoryTypes::CachedResource),
+        MemoryBlockName::cachedResource);
     totalSize += addMemoryBlockFor(children.get(),
                                    m_memoryInstrumentation.totalSize(
-                                       MemoryInstrumentation::CachedResource),
-                                   MemoryBlockName::cachedResource);
+                                       WebCoreMemoryTypes::CachedResourceCSS),
+                                   MemoryBlockName::cachedResourceCSS);
+    totalSize += addMemoryBlockFor(children.get(),
+                                   m_memoryInstrumentation.totalSize(
+                                       WebCoreMemoryTypes::CachedResourceFont),
+                                   MemoryBlockName::cachedResourceFont);
+    totalSize += addMemoryBlockFor(children.get(),
+                                   m_memoryInstrumentation.totalSize(
+                                       WebCoreMemoryTypes::CachedResourceImage),
+                                   MemoryBlockName::cachedResourceImage);
     totalSize += addMemoryBlockFor(
         children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceCSS),
-        MemoryBlockName::cachedResourceCSS);
-    totalSize += addMemoryBlockFor(
-        children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceFont),
-        MemoryBlockName::cachedResourceFont);
-    totalSize += addMemoryBlockFor(
-        children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceImage),
-        MemoryBlockName::cachedResourceImage);
-    totalSize += addMemoryBlockFor(
-        children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceScript),
+                            WebCoreMemoryTypes::CachedResourceScript),
         MemoryBlockName::cachedResourceScript);
+    totalSize += addMemoryBlockFor(children.get(),
+                                   m_memoryInstrumentation.totalSize(
+                                       WebCoreMemoryTypes::CachedResourceSVG),
+                                   MemoryBlockName::cachedResourceSVG);
     totalSize += addMemoryBlockFor(
         children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceSVG),
-        MemoryBlockName::cachedResourceSVG);
-    totalSize += addMemoryBlockFor(
-        children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceShader),
+                            WebCoreMemoryTypes::CachedResourceShader),
         MemoryBlockName::cachedResourceShader);
-    totalSize += addMemoryBlockFor(
-        children.get(), m_memoryInstrumentation.totalSize(
-                            MemoryInstrumentation::CachedResourceXSLT),
-        MemoryBlockName::cachedResourceXSLT);
+    totalSize += addMemoryBlockFor(children.get(),
+                                   m_memoryInstrumentation.totalSize(
+                                       WebCoreMemoryTypes::CachedResourceXSLT),
+                                   MemoryBlockName::cachedResourceXSLT);
 
     RefPtr<InspectorMemoryBlock> block =
         InspectorMemoryBlock::create().setName(MemoryBlockName::memoryCache);
@@ -546,23 +546,23 @@ class DOMTreesIterator : public NodeWrapperVisitor {
         TypeBuilder::Array<InspectorMemoryBlock>::create();
     totalSize += addMemoryBlockFor(
         domChildren.get(),
-        m_memoryInstrumentation.totalSize(MemoryInstrumentation::Other),
+        m_memoryInstrumentation.totalSize(GenericMemoryTypes::Other),
         MemoryBlockName::domTreeOther);
     totalSize += addMemoryBlockFor(
         domChildren.get(),
-        m_memoryInstrumentation.totalSize(MemoryInstrumentation::DOM),
+        m_memoryInstrumentation.totalSize(WebCoreMemoryTypes::DOM),
         MemoryBlockName::domTreeDOM);
     totalSize += addMemoryBlockFor(
         domChildren.get(),
-        m_memoryInstrumentation.totalSize(MemoryInstrumentation::CSS),
+        m_memoryInstrumentation.totalSize(WebCoreMemoryTypes::CSS),
         MemoryBlockName::domTreeCSS);
     totalSize += addMemoryBlockFor(
         domChildren.get(),
-        m_memoryInstrumentation.totalSize(MemoryInstrumentation::Binding),
+        m_memoryInstrumentation.totalSize(WebCoreMemoryTypes::Binding),
         MemoryBlockName::domTreeBinding);
     totalSize += addMemoryBlockFor(
         domChildren.get(),
-        m_memoryInstrumentation.totalSize(MemoryInstrumentation::Loader),
+        m_memoryInstrumentation.totalSize(WebCoreMemoryTypes::Loader),
         MemoryBlockName::domTreeLoader);
 
     RefPtr<InspectorMemoryBlock> dom =

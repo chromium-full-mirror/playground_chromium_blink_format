@@ -309,7 +309,7 @@ void ElementAttributeData::reportMemoryUsage(
   size_t actualSize = m_isMutable
                           ? sizeof(ElementAttributeData)
                           : immutableElementAttributeDataSize(m_arraySize);
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM,
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM,
                        actualSize);
   info.addInstrumentedMember(m_inlineStyleDecl);
   info.addInstrumentedMember(m_attributeStyle);

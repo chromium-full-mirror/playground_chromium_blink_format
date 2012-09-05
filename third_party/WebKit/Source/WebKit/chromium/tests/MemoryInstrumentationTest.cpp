@@ -57,7 +57,7 @@ class Instrumented {
   virtual ~Instrumented() { delete m_notInstrumented; }
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addMember(m_notInstrumented);
   }
   NotInstrumented* m_notInstrumented;
@@ -120,7 +120,7 @@ class InstrumentedRefPtr : public RefCounted<InstrumentedRefPtr> {
   }
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addMember(m_notInstrumented);
   }
   NotInstrumented* m_notInstrumented;
@@ -154,7 +154,7 @@ class InstrumentedWithOwnPtr : public Instrumented {
       : m_notInstrumentedOwnPtr(adoptPtr(new NotInstrumented)) {}
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     Instrumented::reportMemoryUsage(memoryObjectInfo);
     info.addMember(m_notInstrumentedOwnPtr);
   }
@@ -175,7 +175,7 @@ class InstrumentedOther {
   InstrumentedOther() : m_data(0) {}
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::Other);
+    MemoryClassInfo info(memoryObjectInfo, this, GenericMemoryTypes::Other);
   }
   int m_data;
 };
@@ -185,7 +185,7 @@ class InstrumentedDOM {
   InstrumentedDOM() : m_instrumentedOther(adoptPtr(new InstrumentedOther)) {}
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addInstrumentedMember(m_instrumentedOther);
   }
   OwnPtr<InstrumentedOther> m_instrumentedOther;
@@ -199,14 +199,14 @@ TEST(MemoryInstrumentationTest, ownerTypePropagation) {
   EXPECT_EQ(sizeof(InstrumentedDOM) + sizeof(InstrumentedOther),
             impl.reportedSizeForAllTypes());
   EXPECT_EQ(sizeof(InstrumentedDOM) + sizeof(InstrumentedOther),
-            impl.totalSize(MemoryInstrumentation::DOM));
+            impl.totalSize(WebCoreMemoryTypes::DOM));
   EXPECT_EQ(2, visitedObjects.size());
 }
 
 class NonVirtualInstrumented {
  public:
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::DOM);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     info.addInstrumentedMember(m_instrumented);
   }
 

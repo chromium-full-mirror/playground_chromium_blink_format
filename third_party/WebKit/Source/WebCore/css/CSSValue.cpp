@@ -84,7 +84,7 @@ class TextCloneCSSValue : public CSSValue {
   String cssText() const { return m_cssText; }
 
   void reportDescendantMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
     info.addInstrumentedMember(m_cssText);
   }
 

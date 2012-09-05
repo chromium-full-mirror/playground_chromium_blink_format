@@ -37,7 +37,7 @@ String CSSLinearTimingFunctionValue::customCssText() const {
 
 void CSSLinearTimingFunctionValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
 }
 
 String CSSCubicBezierTimingFunctionValue::customCssText() const {
@@ -47,7 +47,7 @@ String CSSCubicBezierTimingFunctionValue::customCssText() const {
 
 void CSSCubicBezierTimingFunctionValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
 }
 
 String CSSStepsTimingFunctionValue::customCssText() const {
@@ -57,7 +57,7 @@ String CSSStepsTimingFunctionValue::customCssText() const {
 
 void CSSStepsTimingFunctionValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this, MemoryInstrumentation::CSS);
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
 }
 
 }  // namespace WebCore
