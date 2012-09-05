@@ -121,13 +121,13 @@ void CustomFilterValidatedProgram::rewriteMixVertexShader() {
   // We write our own "main" function and call "css_main" from it.
   // This makes rewriting easy and ensures that our code runs after all author
   // code.
-  m_validatedVertexShader += SHADER(attribute mediump vec2 css_a_texCoord;
-                                    varying mediump vec2 css_v_texCoord;
+  m_validatedVertexShader.append(SHADER(attribute mediump vec2 css_a_texCoord;
+                                        varying mediump vec2 css_v_texCoord;
 
-                                    void main() {
-                                      css_main();
-                                      css_v_texCoord = css_a_texCoord;
-                                    });
+                                        void main() {
+                                          css_main();
+                                          css_v_texCoord = css_a_texCoord;
+                                        }));
 }
 
 void CustomFilterValidatedProgram::rewriteMixFragmentShader() {
