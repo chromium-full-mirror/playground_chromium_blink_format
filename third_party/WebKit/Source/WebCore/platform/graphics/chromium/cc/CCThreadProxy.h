@@ -87,6 +87,7 @@ class CCThreadProxy : public CCProxy,
   virtual void onSwapBuffersCompleteOnImplThread() OVERRIDE;
   virtual void onVSyncParametersChanged(double monotonicTimebase,
                                         double intervalInSeconds) OVERRIDE;
+  virtual void onCanDrawStateChanged(bool canDraw) OVERRIDE;
   virtual void setNeedsRedrawOnImplThread() OVERRIDE;
   virtual void setNeedsCommitOnImplThread() OVERRIDE;
   virtual void postAnimationEventsToMainThreadOnImplThread(
@@ -94,8 +95,8 @@ class CCThreadProxy : public CCProxy,
       double wallClockTime) OVERRIDE;
 
   // CCSchedulerClient implementation
-  virtual bool canDraw() OVERRIDE;
   virtual bool hasMoreResourceUpdates() const OVERRIDE;
+
   virtual void scheduledActionBeginFrame() OVERRIDE;
   virtual CCScheduledActionDrawAndSwapResult
   scheduledActionDrawAndSwapIfPossible() OVERRIDE;

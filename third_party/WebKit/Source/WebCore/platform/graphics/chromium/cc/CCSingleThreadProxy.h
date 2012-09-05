@@ -82,6 +82,7 @@ class CCSingleThreadProxy : public CCProxy, CCLayerTreeHostImplClient {
   }
   virtual void onVSyncParametersChanged(double monotonicTimebase,
                                         double intervalInSeconds) OVERRIDE {}
+  virtual void onCanDrawStateChanged(bool canDraw) OVERRIDE {}
   virtual void setNeedsRedrawOnImplThread() OVERRIDE {
     m_layerTreeHost->scheduleComposite();
   }

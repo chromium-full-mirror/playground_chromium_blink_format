@@ -48,7 +48,6 @@ struct CCScheduledActionDrawAndSwapResult {
 
 class CCSchedulerClient {
  public:
-  virtual bool canDraw() = 0;
   virtual bool hasMoreResourceUpdates() const = 0;
 
   virtual void scheduledActionBeginFrame() = 0;
@@ -81,6 +80,7 @@ class CCScheduler : CCFrameRateControllerClient {
   void setCanBeginFrame(bool);
 
   void setVisible(bool);
+  void setCanDraw(bool);
 
   void setNeedsCommit();
 
@@ -117,7 +117,6 @@ class CCScheduler : CCFrameRateControllerClient {
  private:
   CCScheduler(CCSchedulerClient*, PassOwnPtr<CCFrameRateController>);
 
-  CCSchedulerStateMachine::Action nextAction();
   void processScheduledActions();
 
   CCSchedulerClient* m_client;

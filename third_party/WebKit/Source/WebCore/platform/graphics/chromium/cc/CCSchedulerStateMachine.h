@@ -29,6 +29,7 @@
 #define CCSchedulerStateMachine_h
 
 #include <wtf/Noncopyable.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
@@ -151,6 +152,8 @@ class CCSchedulerStateMachine {
 
   // Exposed for testing purposes.
   void setMaximumNumberOfFailedDrawsBeforeDrawIsForced(int);
+
+  String toString();
 
  protected:
   bool shouldDrawForced() const;

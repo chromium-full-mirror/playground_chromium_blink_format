@@ -74,7 +74,9 @@ class CCLayerTreeHostImplTest : public testing::Test,
                                 public CCLayerTreeHostImplClient {
  public:
   CCLayerTreeHostImplTest()
-      : m_didRequestCommit(false), m_didRequestRedraw(false) {
+      : m_onCanDrawStateChangedCalled(false),
+        m_didRequestCommit(false),
+        m_didRequestRedraw(false) {
     CCLayerTreeSettings settings;
     settings.minimumOcclusionTrackingSize = IntSize();
 
@@ -86,6 +88,9 @@ class CCLayerTreeHostImplTest : public testing::Test,
   virtual void didLoseContextOnImplThread() OVERRIDE {}
   virtual void onSwapBuffersCompleteOnImplThread() OVERRIDE {}
   virtual void onVSyncParametersChanged(double, double) OVERRIDE {}
+  virtual void onCanDrawStateChanged(bool canDraw) OVERRIDE {
+    m_onCanDrawStateChangedCalled = true;
+  }
   virtual void setNeedsRedrawOnImplThread() OVERRIDE {
     m_didRequestRedraw = true;
   }
@@ -195,6 +200,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
   DebugScopedSetMainThreadBlocked m_alwaysMainThreadBlocked;
 
   OwnPtr<CCLayerTreeHostImpl> m_hostImpl;
+  bool m_onCanDrawStateChangedCalled;
   bool m_didRequestCommit;
   bool m_didRequestRedraw;
   CCScopedSettings m_scopedSettings;
@@ -205,6 +211,52 @@ class FakeWebGraphicsContext3DMakeCurrentFails
  public:
   virtual bool makeContextCurrent() { return false; }
 };
+
+TEST_F(CCLayerTreeHostImplTest, notifyIfCanDrawChanged) {
+  // Note: It is not possible to disable the renderer once it has been set,
+  // so we do not need to test that disabling the renderer notifies us
+  // that canDraw changed.
+  EXPECT_FALSE(m_hostImpl->canDraw());
+  m_onCanDrawStateChangedCalled = false;
+
+  setupScrollAndContentsLayers(IntSize(100, 100));
+  EXPECT_TRUE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  // Toggle the root layer to make sure it toggles canDraw
+  m_hostImpl->setRootLayer(adoptPtr<CCLayerImpl>(0));
+  EXPECT_FALSE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  setupScrollAndContentsLayers(IntSize(100, 100));
+  EXPECT_TRUE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  // Toggle the device viewport size to make sure it toggles canDraw.
+  m_hostImpl->setViewportSize(IntSize(100, 100), IntSize(0, 0));
+  EXPECT_FALSE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  m_hostImpl->setViewportSize(IntSize(100, 100), IntSize(100, 100));
+  EXPECT_TRUE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  // Toggle contents textures purged to make sure it toggles canDraw
+  m_hostImpl->releaseContentsTextures();
+  EXPECT_FALSE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+
+  m_hostImpl->resetContentsTexturesPurged();
+  EXPECT_TRUE(m_hostImpl->canDraw());
+  EXPECT_TRUE(m_onCanDrawStateChangedCalled);
+  m_onCanDrawStateChangedCalled = false;
+}
 
 TEST_F(CCLayerTreeHostImplTest, scrollDeltaNoLayers) {
   ASSERT_FALSE(m_hostImpl->rootLayer());
