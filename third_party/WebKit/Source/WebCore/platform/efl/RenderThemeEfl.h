@@ -114,8 +114,6 @@ class RenderThemeEfl : public RenderTheme {
   }
   virtual Color platformFocusRingColor() const { return m_focusRingColor; }
 
-  virtual void themeChanged();
-
   // Set platform colors and notify they changed
   void setActiveSelectionColor(int foreR,
                                int foreG,
@@ -339,10 +337,11 @@ class RenderThemeEfl : public RenderTheme {
   static float defaultFontSize;
 
  private:
-  void createCanvas();
-  void createEdje();
+  Evas_Object* edje();
+
   void applyEdjeColors();
   void applyPartDescriptions();
+
   const char* edjeGroupFromFormType(FormType) const;
   void applyEdjeStateFromForm(Evas_Object*, ControlStates);
   bool paintThemePart(RenderObject*,
