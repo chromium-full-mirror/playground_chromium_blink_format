@@ -157,6 +157,10 @@ class InjectedBundlePage {
                                      uint64_t identifier,
                                      WKErrorRef,
                                      const void*);
+  static bool shouldCacheResponse(WKBundlePageRef,
+                                  WKBundleFrameRef,
+                                  uint64_t identifier,
+                                  const void*);
   static void didReceiveIntentForFrame(WKBundlePageRef,
                                        WKBundleFrameRef,
                                        WKBundleIntentRequestRef,
@@ -216,6 +220,9 @@ class InjectedBundlePage {
                               WKBundleFrameRef,
                               uint64_t identifier,
                               WKErrorRef);
+  bool shouldCacheResponse(WKBundlePageRef,
+                           WKBundleFrameRef,
+                           uint64_t identifier);
 
   // WKBundlePagePolicyClient
   static WKBundlePagePolicyAction decidePolicyForNavigationAction(
