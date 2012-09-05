@@ -55,18 +55,22 @@ class InPageSearchManager {
                        WebCore::Range*,
                        WebCore::Frame*,
                        const WebCore::FindOptions&,
-                       bool);
+                       bool /* isNewSearch */,
+                       bool /* startFromSelection */);
   bool shouldSearchForText(const String&);
   void scopeStringMatches(const String& text,
                           bool reset,
+                          bool locateActiveMatchOnly,
                           WebCore::Frame* scopingFrame = 0);
   void scopeStringMatchesSoon(WebCore::Frame* scopingFrame,
                               const String& text,
-                              bool reset);
+                              bool reset,
+                              bool locateActiveMatchOnly);
   void callScopeStringMatches(DeferredScopeStringMatches* caller,
                               WebCore::Frame* scopingFrame,
                               const String& text,
-                              bool reset);
+                              bool reset,
+                              bool locateActiveMatchOnly);
   void cancelPendingScopingEffort();
 
   Vector<DeferredScopeStringMatches*> m_deferredScopingWork;
