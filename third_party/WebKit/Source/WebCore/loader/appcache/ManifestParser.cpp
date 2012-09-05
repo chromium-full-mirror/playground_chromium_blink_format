@@ -50,7 +50,7 @@ bool parseManifest(const KURL& manifestURL,
   RefPtr<TextResourceDecoder> decoder =
       TextResourceDecoder::create("text/cache-manifest", "UTF-8");
   String s = decoder->decode(data, length);
-  s += decoder->flush();
+  s.append(decoder->flush());
 
   // Look for the magic signature: "^\xFEFF?CACHE MANIFEST[ \t]?" (the BOM is
   // removed by TextResourceDecoder).

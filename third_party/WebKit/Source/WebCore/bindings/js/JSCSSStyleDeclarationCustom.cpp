@@ -381,7 +381,7 @@ bool JSCSSStyleDeclaration::putDelegate(ExecState* exec,
 
   String propValue = valueToStringWithNullCheck(exec, value);
   if (propertyInfo.hadPixelOrPosPrefix)
-    propValue += "px";
+    propValue.append("px");
 
   bool important = false;
   if (Settings::shouldRespectPriorityInCSSAttributeSetters()) {
