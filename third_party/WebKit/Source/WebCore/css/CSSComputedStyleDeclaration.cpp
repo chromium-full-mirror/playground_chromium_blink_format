@@ -121,13 +121,14 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyMarginRight, CSSPropertyMarginTop, CSSPropertyMaxHeight,
     CSSPropertyMaxWidth, CSSPropertyMinHeight, CSSPropertyMinWidth,
     CSSPropertyOpacity, CSSPropertyOrphans, CSSPropertyOutlineColor,
-    CSSPropertyOutlineStyle, CSSPropertyOutlineWidth, CSSPropertyOverflowX,
-    CSSPropertyOverflowY, CSSPropertyPaddingBottom, CSSPropertyPaddingLeft,
-    CSSPropertyPaddingRight, CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
-    CSSPropertyPageBreakBefore, CSSPropertyPageBreakInside,
-    CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
-    CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
-    CSSPropertyTabSize, CSSPropertyTextAlign, CSSPropertyTextDecoration,
+    CSSPropertyOutlineStyle, CSSPropertyOutlineWidth, CSSPropertyOverflowWrap,
+    CSSPropertyOverflowX, CSSPropertyOverflowY, CSSPropertyPaddingBottom,
+    CSSPropertyPaddingLeft, CSSPropertyPaddingRight, CSSPropertyPaddingTop,
+    CSSPropertyPageBreakAfter, CSSPropertyPageBreakBefore,
+    CSSPropertyPageBreakInside, CSSPropertyPointerEvents, CSSPropertyPosition,
+    CSSPropertyResize, CSSPropertyRight, CSSPropertySpeak,
+    CSSPropertyTableLayout, CSSPropertyTabSize, CSSPropertyTextAlign,
+    CSSPropertyTextDecoration,
 #if ENABLE(CSS3_TEXT_DECORATION)
     CSSPropertyWebkitTextDecorationLine, CSSPropertyWebkitTextDecorationStyle,
 #endif  // CSS3_TEXT_DECORATION
@@ -2105,6 +2106,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyOverflow:
       return cssValuePool().createValue(
           max(style->overflowX(), style->overflowY()));
+    case CSSPropertyOverflowWrap:
+      return cssValuePool().createValue(style->overflowWrap());
     case CSSPropertyOverflowX:
       return cssValuePool().createValue(style->overflowX());
     case CSSPropertyOverflowY:
@@ -2266,7 +2269,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWordSpacing:
       return zoomAdjustedPixelValue(style->wordSpacing(), style.get());
     case CSSPropertyWordWrap:
-      return cssValuePool().createValue(style->wordWrap());
+      return cssValuePool().createValue(style->overflowWrap());
     case CSSPropertyWebkitLineBreak:
       return cssValuePool().createValue(style->khtmlLineBreak());
     case CSSPropertyWebkitNbspMode:

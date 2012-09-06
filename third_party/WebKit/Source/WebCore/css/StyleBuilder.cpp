@@ -2617,6 +2617,12 @@ StyleBuilder::StyleBuilder() {
       ApplyPropertyExpanding<ExpandValue, CSSPropertyOverflowX,
                              CSSPropertyOverflowY>::createHandler());
   setPropertyHandler(
+      CSSPropertyOverflowWrap,
+      ApplyPropertyDefault<EOverflowWrap, &RenderStyle::overflowWrap,
+                           EOverflowWrap, &RenderStyle::setOverflowWrap,
+                           EOverflowWrap,
+                           &RenderStyle::initialOverflowWrap>::createHandler());
+  setPropertyHandler(
       CSSPropertyOverflowX,
       ApplyPropertyDefault<EOverflow, &RenderStyle::overflowX, EOverflow,
                            &RenderStyle::setOverflowX, EOverflow,
@@ -3539,11 +3545,14 @@ StyleBuilder::StyleBuilder() {
           int, &RenderStyle::wordSpacing, &RenderStyle::setWordSpacing,
           &RenderStyle::initialLetterWordSpacing, NormalEnabled,
           ThicknessDisabled, SVGZoomEnabled>::createHandler());
+  // UAs must treat 'word-wrap' as an alternate name for the 'overflow-wrap'
+  // property. So using the same handlers.
   setPropertyHandler(
       CSSPropertyWordWrap,
-      ApplyPropertyDefault<EWordWrap, &RenderStyle::wordWrap, EWordWrap,
-                           &RenderStyle::setWordWrap, EWordWrap,
-                           &RenderStyle::initialWordWrap>::createHandler());
+      ApplyPropertyDefault<EOverflowWrap, &RenderStyle::overflowWrap,
+                           EOverflowWrap, &RenderStyle::setOverflowWrap,
+                           EOverflowWrap,
+                           &RenderStyle::initialOverflowWrap>::createHandler());
   setPropertyHandler(
       CSSPropertyZIndex,
       ApplyPropertyAuto<int, &RenderStyle::zIndex, &RenderStyle::setZIndex,

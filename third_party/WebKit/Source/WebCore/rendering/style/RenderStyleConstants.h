@@ -270,7 +270,7 @@ enum EUserSelect { SELECT_NONE, SELECT_TEXT, SELECT_ALL };
 
 enum EWordBreak { NormalWordBreak, BreakAllWordBreak, BreakWordBreak };
 
-enum EWordWrap { NormalWordWrap, BreakWordWrap };
+enum EOverflowWrap { NormalOverflowWrap, BreakOverflowWrap };
 
 enum ENBSPMode { NBNORMAL, SPACE };
 

@@ -502,7 +502,8 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->textSizeAdjust !=
             other->rareInheritedData->textSizeAdjust ||
         rareInheritedData->wordBreak != other->rareInheritedData->wordBreak ||
-        rareInheritedData->wordWrap != other->rareInheritedData->wordWrap ||
+        rareInheritedData->overflowWrap !=
+            other->rareInheritedData->overflowWrap ||
         rareInheritedData->nbspMode != other->rareInheritedData->nbspMode ||
         rareInheritedData->khtmlLineBreak !=
             other->rareInheritedData->khtmlLineBreak ||

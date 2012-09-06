@@ -680,6 +680,11 @@ static inline bool isValidKeywordPropertyAndValue(
           (valueID >= CSSValueInset && valueID <= CSSValueDouble))
         return true;
       break;
+    case CSSPropertyOverflowWrap:  // normal | break-word
+    case CSSPropertyWordWrap:
+      if (valueID == CSSValueNormal || valueID == CSSValueBreakWord)
+        return true;
+      break;
     case CSSPropertyOverflowX:  // visible | hidden | scroll | auto | marquee |
                                 // overlay | inherit
       if (valueID == CSSValueVisible || valueID == CSSValueHidden ||
@@ -1035,10 +1040,6 @@ static inline bool isValidKeywordPropertyAndValue(
           valueID == CSSValueBreakWord)
         return true;
       break;
-    case CSSPropertyWordWrap:  // normal | break-word
-      if (valueID == CSSValueNormal || valueID == CSSValueBreakWord)
-        return true;
-      break;
     default:
       ASSERT_NOT_REACHED();
       return false;
@@ -1065,6 +1066,7 @@ static inline bool isKeywordPropertyID(CSSPropertyID propertyId) {
     case CSSPropertyListStylePosition:
     case CSSPropertyListStyleType:
     case CSSPropertyOutlineStyle:
+    case CSSPropertyOverflowWrap:
     case CSSPropertyOverflowX:
     case CSSPropertyOverflowY:
     case CSSPropertyPageBreakAfter:
@@ -3112,6 +3114,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
     case CSSPropertyListStylePosition:
     case CSSPropertyListStyleType:
     case CSSPropertyOutlineStyle:
+    case CSSPropertyOverflowWrap:
     case CSSPropertyOverflowX:
     case CSSPropertyOverflowY:
     case CSSPropertyPageBreakAfter:

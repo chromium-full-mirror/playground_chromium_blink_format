@@ -2620,30 +2620,30 @@ inline CSSPrimitiveValue::operator EWordBreak() const {
 }
 
 template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(EWordWrap e)
+inline CSSPrimitiveValue::CSSPrimitiveValue(EOverflowWrap e)
     : CSSValue(PrimitiveClass) {
   m_primitiveUnitType = CSS_IDENT;
   switch (e) {
-    case NormalWordWrap:
+    case NormalOverflowWrap:
       m_value.ident = CSSValueNormal;
       break;
-    case BreakWordWrap:
+    case BreakOverflowWrap:
       m_value.ident = CSSValueBreakWord;
       break;
   }
 }
 
 template <>
-inline CSSPrimitiveValue::operator EWordWrap() const {
+inline CSSPrimitiveValue::operator EOverflowWrap() const {
   switch (m_value.ident) {
     case CSSValueBreakWord:
-      return BreakWordWrap;
+      return BreakOverflowWrap;
     case CSSValueNormal:
-      return NormalWordWrap;
+      return NormalOverflowWrap;
   }
 
   ASSERT_NOT_REACHED();
-  return NormalWordWrap;
+  return NormalOverflowWrap;
 }
 
 template <>

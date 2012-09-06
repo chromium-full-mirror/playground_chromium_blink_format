@@ -159,7 +159,7 @@ void RenderTextControl::computeLogicalHeight() {
     // scroll, or if its auto and there's no word wrap.
     if (style()->overflowX() == OSCROLL ||
         (style()->overflowX() == OAUTO &&
-         innerText->renderer()->style()->wordWrap() == NormalWordWrap))
+         innerText->renderer()->style()->overflowWrap() == NormalOverflowWrap))
       setHeight(height() + scrollbarThickness());
   }
 

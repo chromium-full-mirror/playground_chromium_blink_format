@@ -73,7 +73,7 @@ StyleRareInheritedData::StyleRareInheritedData()
       textSecurity(RenderStyle::initialTextSecurity()),
       userModify(READ_ONLY),
       wordBreak(RenderStyle::initialWordBreak()),
-      wordWrap(RenderStyle::initialWordWrap()),
+      overflowWrap(RenderStyle::initialOverflowWrap()),
       nbspMode(NBNORMAL),
       khtmlLineBreak(LBNORMAL),
       textSizeAdjust(RenderStyle::initialTextSizeAdjust()),
@@ -143,7 +143,7 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       textSecurity(o.textSecurity),
       userModify(o.userModify),
       wordBreak(o.wordBreak),
-      wordWrap(o.wordWrap),
+      overflowWrap(o.overflowWrap),
       nbspMode(o.nbspMode),
       khtmlLineBreak(o.khtmlLineBreak),
       textSizeAdjust(o.textSizeAdjust),
@@ -223,7 +223,7 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          indent == o.indent && m_effectiveZoom == o.m_effectiveZoom &&
          widows == o.widows && orphans == o.orphans &&
          textSecurity == o.textSecurity && userModify == o.userModify &&
-         wordBreak == o.wordBreak && wordWrap == o.wordWrap &&
+         wordBreak == o.wordBreak && overflowWrap == o.overflowWrap &&
          nbspMode == o.nbspMode && khtmlLineBreak == o.khtmlLineBreak
 #if ENABLE(OVERFLOW_SCROLLING)
          && useTouchOverflowScrolling == o.useTouchOverflowScrolling
