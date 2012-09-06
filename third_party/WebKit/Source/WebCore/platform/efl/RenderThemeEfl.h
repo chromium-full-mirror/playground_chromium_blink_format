@@ -331,6 +331,9 @@ class RenderThemeEfl : public RenderTheme {
                                      const PaintInfo&,
                                      const IntRect&);
 #endif
+  virtual bool shouldShowPlaceholderWhenFocused() const OVERRIDE {
+    return true;
+  }
 
   void setThemePath(const String&);
   String themePath() { return m_themePath; }
