@@ -63,7 +63,8 @@ class XSLTProcessor : public RefCounted<XSLTProcessor> {
 
   // DOM methods
   void importStylesheet(PassRefPtr<Node> style) {
-    m_stylesheetRootNode = style;
+    if (style)
+      m_stylesheetRootNode = style;
   }
   PassRefPtr<DocumentFragment> transformToFragment(Node* source,
                                                    Document* ouputDoc);
