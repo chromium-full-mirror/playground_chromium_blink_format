@@ -48,7 +48,8 @@ class RTCSessionDescriptionRequestImpl : public RTCSessionDescriptionRequest,
   static PassRefPtr<RTCSessionDescriptionRequestImpl> create(
       ScriptExecutionContext*,
       PassRefPtr<RTCSessionDescriptionCallback>,
-      PassRefPtr<RTCErrorCallback>);
+      PassRefPtr<RTCErrorCallback>,
+      PassRefPtr<RTCPeerConnection>);
   virtual ~RTCSessionDescriptionRequestImpl();
 
   virtual void requestSucceeded(
@@ -61,12 +62,14 @@ class RTCSessionDescriptionRequestImpl : public RTCSessionDescriptionRequest,
  private:
   RTCSessionDescriptionRequestImpl(ScriptExecutionContext*,
                                    PassRefPtr<RTCSessionDescriptionCallback>,
-                                   PassRefPtr<RTCErrorCallback>);
+                                   PassRefPtr<RTCErrorCallback>,
+                                   PassRefPtr<RTCPeerConnection>);
 
   void clear();
 
   RefPtr<RTCSessionDescriptionCallback> m_successCallback;
   RefPtr<RTCErrorCallback> m_errorCallback;
+  RefPtr<RTCPeerConnection> m_owner;
 };
 
 }  // namespace WebCore
