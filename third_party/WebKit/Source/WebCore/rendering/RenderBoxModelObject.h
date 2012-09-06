@@ -51,6 +51,7 @@ enum ContentChangeType {
 };
 
 class KeyframeList;
+class StickyPositionViewportConstraints;
 
 // This class is the base for all objects that adhere to the CSS box model as
 // described
@@ -68,6 +69,8 @@ class RenderBoxModelObject : public RenderObject {
                : relativePositionOffset().transposedSize();
   }
 
+  void computeStickyPositionConstraints(StickyPositionViewportConstraints&,
+                                        const FloatRect& viewportRect) const;
   LayoutSize stickyPositionOffset() const;
   LayoutSize stickyPositionLogicalOffset() const {
     return style()->isHorizontalWritingMode()
