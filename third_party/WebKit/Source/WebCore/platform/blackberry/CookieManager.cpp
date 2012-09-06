@@ -332,7 +332,7 @@ void CookieManager::getRawCookies(Vector<ParsedCookie*>& stackOfCookies,
         path.length());
     if (!equalIgnoringCase(path, requestURL.path()) &&
         !path.endsWith("/", false))
-      path += "/";
+      path = path + "/";
 
     // Only secure connections have access to secure cookies. Unless
     // specialCaseForLocal is true
