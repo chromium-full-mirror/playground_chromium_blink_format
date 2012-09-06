@@ -42,6 +42,7 @@
 namespace WebCore {
 class Frame;
 class HTMLPlugInElement;
+class RenderBoxModelObject;
 }
 
 namespace WebKit {

@@ -42,6 +42,7 @@
 namespace WebCore {
 class Frame;
 class HTMLFrameOwnerElement;
+class IntRect;
 #if ENABLE(WEB_INTENTS)
 class Intent;
 #endif
