@@ -165,12 +165,6 @@ class RuntimeEnabledFeatures {
   static bool webkitAudioContextEnabled() { return isWebAudioEnabled; }
 #endif
 
-  static void setPushStateEnabled(bool isEnabled) {
-    isPushStateEnabled = isEnabled;
-  }
-  static bool pushStateEnabled() { return isPushStateEnabled; }
-  static bool replaceStateEnabled() { return isPushStateEnabled; }
-
 #if ENABLE(TOUCH_EVENTS)
   static bool touchEnabled() { return isTouchEnabled; }
   static void setTouchEnabled(bool isEnabled) { isTouchEnabled = isEnabled; }
@@ -380,7 +374,6 @@ class RuntimeEnabledFeatures {
   static bool isGeolocationEnabled;
   static bool isIndexedDBEnabled;
   static bool isWebAudioEnabled;
-  static bool isPushStateEnabled;
   static bool isTouchEnabled;
   static bool isDeviceMotionEnabled;
   static bool isDeviceOrientationEnabled;

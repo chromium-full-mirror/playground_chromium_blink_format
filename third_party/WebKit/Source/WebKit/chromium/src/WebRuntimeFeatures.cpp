@@ -182,12 +182,10 @@ bool WebRuntimeFeatures::isWebAudioEnabled() {
 #endif
 }
 
-void WebRuntimeFeatures::enablePushState(bool enable) {
-  RuntimeEnabledFeatures::setPushStateEnabled(enable);
-}
+void WebRuntimeFeatures::enablePushState(bool) {}
 
 bool WebRuntimeFeatures::isPushStateEnabled(bool enable) {
-  return RuntimeEnabledFeatures::pushStateEnabled();
+  return true;
 }
 
 void WebRuntimeFeatures::enableTouch(bool enable) {
