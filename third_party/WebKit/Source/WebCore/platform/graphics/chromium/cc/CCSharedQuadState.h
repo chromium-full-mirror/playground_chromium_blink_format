@@ -54,7 +54,8 @@ struct CCSharedQuadState {
                     const IntRect& clippedRectInTarget,
                     float opacity,
                     bool opaque);
-  bool isLayerAxisAlignedIntRect() const;
+
+  PassOwnPtr<CCSharedQuadState> copy() const;
 };
 }
 

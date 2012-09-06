@@ -53,4 +53,11 @@ CCSharedQuadState::CCSharedQuadState(
       clippedRectInTarget(clippedRectInTarget),
       opacity(opacity),
       opaque(opaque) {}
+
+PassOwnPtr<CCSharedQuadState> CCSharedQuadState::copy() const {
+  OwnPtr<CCSharedQuadState> copiedState(create(
+      quadTransform, visibleContentRect, clippedRectInTarget, opacity, opaque));
+  copiedState->id = id;
+  return copiedState.release();
+}
 }
