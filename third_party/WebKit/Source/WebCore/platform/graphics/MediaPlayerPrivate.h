@@ -202,6 +202,7 @@ class MediaPlayerPrivateInterface {
     return false;
   }
   virtual bool sourceAbort(const String& id) { return false; }
+  virtual void sourceSetDuration(double) {}
   virtual void sourceEndOfStream(MediaPlayer::EndOfStreamStatus){};
   virtual bool sourceSetTimestampOffset(const String& id, double offset) {
     return false;

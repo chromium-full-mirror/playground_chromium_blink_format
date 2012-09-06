@@ -195,6 +195,7 @@ class WebMediaPlayer {
     return false;
   }
   virtual bool sourceAbort(const WebString& id) { return false; }
+  virtual void sourceSetDuration(double) {}
   virtual void sourceEndOfStream(EndOfStreamStatus) {}
   virtual bool sourceSetTimestampOffset(const WebString& id, double offset) {
     return false;

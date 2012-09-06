@@ -169,6 +169,7 @@ class NullMediaPlayerPrivate : public MediaPlayerPrivateInterface {
     return false;
   }
   virtual bool sourceAbort(const String&) { return false; }
+  virtual void sourceSetDuration(double) {}
   virtual void sourceEndOfStream(MediaPlayer::EndOfStreamStatus) {}
   virtual bool sourceSetTimestampOffset(const String&, double) { return false; }
 #endif
@@ -543,6 +544,10 @@ bool MediaPlayer::sourceAppend(const String& id,
 
 bool MediaPlayer::sourceAbort(const String& id) {
   return m_private->sourceAbort(id);
+}
+
+void MediaPlayer::sourceSetDuration(double duration) {
+  m_private->sourceSetDuration(duration);
 }
 
 void MediaPlayer::sourceEndOfStream(MediaPlayer::EndOfStreamStatus status) {

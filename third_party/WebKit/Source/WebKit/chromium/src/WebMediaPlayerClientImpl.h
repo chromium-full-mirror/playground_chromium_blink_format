@@ -182,6 +182,7 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
                             const unsigned char* data,
                             unsigned length);
   virtual bool sourceAbort(const String&);
+  virtual void sourceSetDuration(double);
   virtual void sourceEndOfStream(WebCore::MediaPlayer::EndOfStreamStatus);
   virtual bool sourceSetTimestampOffset(const String&, double offset);
 #endif
