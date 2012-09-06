@@ -48,13 +48,12 @@ class CachedXSLStyleSheet : public CachedResource {
   virtual void setEncoding(const String&);
   virtual String encoding() const;
   virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
-  virtual void error(CachedResource::Status);
-
-  void checkNotify();
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  protected:
+  virtual void checkNotify();
+
   String m_sheet;
   RefPtr<TextResourceDecoder> m_decoder;
 };
