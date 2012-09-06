@@ -234,7 +234,7 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
   storePtr(regT1,
            currentInstruction[4].u.arrayProfile->addressOfLastSeenStructure());
 #endif
-  addSlowCase(branchPtr(NotEqual, Address(regT1, JSCell::classInfoOffset()),
+  addSlowCase(branchPtr(NotEqual, Address(regT1, Structure::classInfoOffset()),
                         TrustedImmPtr(&JSArray::s_info)));
 
   loadPtr(Address(regT0, JSArray::storageOffset()), regT3);
