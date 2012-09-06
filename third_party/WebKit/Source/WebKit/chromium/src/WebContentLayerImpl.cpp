@@ -60,8 +60,13 @@ void WebContentLayerImpl::setDoubleSided(bool doubleSided) {
   m_layer->layer()->setDoubleSided(doubleSided);
 }
 
-void WebContentLayerImpl::setContentsScale(float scale) {
-  m_layer->layer()->setContentsScale(scale);
+void WebContentLayerImpl::setBoundsContainPageScale(
+    bool boundsContainPageScale) {
+  return m_layer->layer()->setBoundsContainPageScale(boundsContainPageScale);
+}
+
+bool WebContentLayerImpl::boundsContainPageScale() const {
+  return m_layer->layer()->boundsContainPageScale();
 }
 
 void WebContentLayerImpl::setUseLCDText(bool enable) {

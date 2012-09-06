@@ -419,10 +419,10 @@ class GraphicsLayer {
     return m_maintainsPixelAlignment;
   }
 
-  void setAppliesPageScale(bool appliesScale = true) {
+  virtual void setAppliesPageScale(bool appliesScale = true) {
     m_appliesPageScale = appliesScale;
   }
-  bool appliesPageScale() const { return m_appliesPageScale; }
+  virtual bool appliesPageScale() const { return m_appliesPageScale; }
 
   float pageScaleFactor() const {
     return m_client ? m_client->pageScaleFactor() : 1;
