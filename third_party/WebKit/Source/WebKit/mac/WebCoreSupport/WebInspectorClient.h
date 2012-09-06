@@ -29,12 +29,12 @@
 #import <WebCore/InspectorClient.h>
 #import <WebCore/InspectorFrontendChannel.h>
 #import <WebCore/InspectorFrontendClientLocal.h>
-#import <WebCore/PlatformString.h>
 
 #import <wtf/Forward.h>
 #import <wtf/HashMap.h>
 #import <wtf/RetainPtr.h>
 #import <wtf/text/StringHash.h>
+#import <wtf/text/WTFString.h>
 
 #ifdef __OBJC__
 @class WebInspectorWindowController;
@@ -70,7 +70,7 @@ class WebInspectorClient : public WebCore::InspectorClient,
   virtual void highlight() OVERRIDE;
   virtual void hideHighlight() OVERRIDE;
 
-  virtual bool sendMessageToFrontend(const WTF::String&) OVERRIDE;
+  virtual bool sendMessageToFrontend(const String&) OVERRIDE;
 
   bool inspectorStartsAttached();
   void setInspectorStartsAttached(bool);
@@ -78,7 +78,7 @@ class WebInspectorClient : public WebCore::InspectorClient,
   void releaseFrontend();
 
  private:
-  WTF::PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
+  PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
   createFrontendSettings();
 
   WebView* m_webView;
@@ -94,12 +94,12 @@ class WebInspectorFrontendClient
                              WebInspectorWindowController*,
                              WebCore::InspectorController*,
                              WebCore::Page*,
-                             WTF::PassOwnPtr<Settings>);
+                             PassOwnPtr<Settings>);
 
   virtual void frontendLoaded();
 
-  virtual WTF::String localizedStringsURL();
-  virtual WTF::String hiddenPanels();
+  virtual String localizedStringsURL();
+  virtual String hiddenPanels();
 
   virtual void bringToFront();
   virtual void closeWindow();
@@ -109,12 +109,12 @@ class WebInspectorFrontendClient
   virtual void detachWindow();
 
   virtual void setAttachedWindowHeight(unsigned height);
-  virtual void inspectedURLChanged(const WTF::String& newURL);
+  virtual void inspectedURLChanged(const String& newURL);
 
  private:
   void updateWindowTitle() const;
 
   WebView* m_inspectedWebView;
   RetainPtr<WebInspectorWindowController> m_windowController;
-  WTF::String m_inspectedURL;
+  String m_inspectedURL;
 };

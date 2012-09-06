@@ -28,10 +28,10 @@
 #ifndef NetscapePluginHostManager_h
 #define NetscapePluginHostManager_h
 
-#import <WebCore/PlatformString.h>
 #import <wtf/HashMap.h>
 #import <wtf/PassRefPtr.h>
 #import <wtf/text/StringHash.h>
+#import <wtf/text/WTFString.h>
 
 @class WebHostedNetscapePluginView;
 
@@ -45,9 +45,9 @@ class NetscapePluginHostManager {
   static NetscapePluginHostManager& shared();
 
   PassRefPtr<NetscapePluginInstanceProxy> instantiatePlugin(
-      const WTF::String& pluginPath,
+      const String& pluginPath,
       cpu_type_t pluginArchitecture,
-      const WTF::String& bundleIdentifier,
+      const String& bundleIdentifier,
       WebHostedNetscapePluginView*,
       NSString* mimeType,
       NSArray* attributeKeys,
@@ -67,14 +67,14 @@ class NetscapePluginHostManager {
   void didCreateWindow();
 
  private:
-  NetscapePluginHostProxy* hostForPlugin(const WTF::String& pluginPath,
+  NetscapePluginHostProxy* hostForPlugin(const String& pluginPath,
                                          cpu_type_t pluginArchitecture,
-                                         const WTF::String& bundleIdentifier);
+                                         const String& bundleIdentifier);
 
   NetscapePluginHostManager();
   ~NetscapePluginHostManager();
 
-  bool spawnPluginHost(const WTF::String& pluginPath,
+  bool spawnPluginHost(const String& pluginPath,
                        cpu_type_t pluginArchitecture,
                        mach_port_t clientPort,
                        mach_port_t& pluginHostPort,
@@ -86,7 +86,7 @@ class NetscapePluginHostManager {
 
   // FIXME: This should really be a HashMap of RetainPtrs, but that doesn't work
   // right now.
-  typedef HashMap<WTF::String, NetscapePluginHostProxy*> PluginHostMap;
+  typedef HashMap<String, NetscapePluginHostProxy*> PluginHostMap;
   PluginHostMap m_pluginHosts;
 };
 
