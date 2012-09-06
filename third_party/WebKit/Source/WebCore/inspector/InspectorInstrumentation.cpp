@@ -267,25 +267,17 @@ void InspectorInstrumentation::willPopShadowRootImpl(
 void InspectorInstrumentation::didCreateNamedFlowImpl(
     InstrumentingAgents* instrumentingAgents,
     Document* document,
-    WebKitNamedFlow* namedFlow) {
+    const AtomicString& name) {
   if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
-    cssAgent->didCreateNamedFlow(document, namedFlow);
+    cssAgent->didCreateNamedFlow(document, name);
 }
 
-void InspectorInstrumentation::willRemoveNamedFlowImpl(
+void InspectorInstrumentation::didRemoveNamedFlowImpl(
     InstrumentingAgents* instrumentingAgents,
     Document* document,
-    WebKitNamedFlow* namedFlow) {
+    const AtomicString& name) {
   if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
-    cssAgent->willRemoveNamedFlow(document, namedFlow);
-}
-
-void InspectorInstrumentation::didUpdateRegionLayoutImpl(
-    InstrumentingAgents* instrumentingAgents,
-    Document* document,
-    WebKitNamedFlow* namedFlow) {
-  if (InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent())
-    cssAgent->didUpdateRegionLayout(document, namedFlow);
+    cssAgent->didRemoveNamedFlow(document, name);
 }
 
 void InspectorInstrumentation::mouseDidMoveOverElementImpl(
