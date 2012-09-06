@@ -340,6 +340,11 @@ class WebMouseWheelEvent : public WebMouseEvent {
 
 class WebGestureEvent : public WebInputEvent {
  public:
+  enum SourceDevice {
+    Touchpad,
+    Touchscreen,
+  };
+
   int x;
   int y;
   int globalX;
@@ -373,6 +378,7 @@ class WebGestureEvent : public WebInputEvent {
     struct {
       float velocityX;
       float velocityY;
+      SourceDevice sourceDevice;
     } flingStart;
 
     struct {

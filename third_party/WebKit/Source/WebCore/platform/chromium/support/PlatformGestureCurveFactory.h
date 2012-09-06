@@ -37,8 +37,9 @@ class PlatformGestureCurveFactory {
   static PlatformGestureCurveFactory* get();
 
   PassOwnPtr<WebCore::PlatformGestureCurve> createCurve(
+      int deviceSource,
       const WebCore::FloatPoint&,
-      const WebCore::IntRect& range);
+      WebCore::IntPoint cumulativeScroll = WebCore::IntPoint());
   void setWebFlingAnimatorForTest(PassOwnPtr<WebFlingAnimator>);
 
  private:
