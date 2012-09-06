@@ -709,7 +709,8 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       // FIXME: Make the curve parametrizable from the browser.
       m_gestureAnimation = ActivePlatformGestureAnimation::create(
           TouchpadFlingPlatformGestureCurve::create(
-              FloatPoint(event.deltaX, event.deltaY)),
+              FloatPoint(event.data.flingStart.velocityX,
+                         event.data.flingStart.velocityY)),
           this);
       scheduleAnimation();
       return true;
