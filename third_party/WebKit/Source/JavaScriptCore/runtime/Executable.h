@@ -569,45 +569,21 @@ class FunctionExecutable : public ScriptExecutable {
  public:
   typedef ScriptExecutable Base;
 
-  static FunctionExecutable* create(ExecState* exec,
-                                    const Identifier& name,
-                                    const Identifier& inferredName,
-                                    const SourceCode& source,
-                                    bool forceUsesArguments,
-                                    FunctionParameters* parameters,
-                                    bool isInStrictContext,
-                                    int firstLine,
-                                    int lastLine) {
-    FunctionExecutable* executable = new (
-        NotNull, allocateCell<FunctionExecutable>(*exec->heap()))
-        FunctionExecutable(exec, name, inferredName, source, forceUsesArguments,
-                           parameters, isInStrictContext);
-    executable->finishCreation(exec->globalData(), name, firstLine, lastLine);
-    return executable;
-  }
-
   static FunctionExecutable* create(JSGlobalData& globalData,
-                                    const Identifier& name,
-                                    const Identifier& inferredName,
-                                    const SourceCode& source,
-                                    bool forceUsesArguments,
-                                    FunctionParameters* parameters,
-                                    bool isInStrictContext,
-                                    int firstLine,
-                                    int lastLine) {
-    FunctionExecutable* executable = new (
-        NotNull, allocateCell<FunctionExecutable>(globalData.heap))
-        FunctionExecutable(globalData, name, inferredName, source,
-                           forceUsesArguments, parameters, isInStrictContext);
-    executable->finishCreation(globalData, name, firstLine, lastLine);
+                                    FunctionBodyNode* node) {
+    FunctionExecutable* executable =
+        new (NotNull, allocateCell<FunctionExecutable>(globalData.heap))
+            FunctionExecutable(globalData, node);
+    executable->finishCreation(globalData);
     return executable;
   }
+  static FunctionExecutable* fromGlobalCode(const Identifier& name,
+                                            ExecState*,
+                                            Debugger*,
+                                            const SourceCode&,
+                                            JSObject** exception);
 
   static void destroy(JSCell*);
-
-  JSFunction* make(ExecState* exec, JSScope* scope) {
-    return JSFunction::create(exec, this, scope);
-  }
 
   // Returns either call or construct bytecode. This can be appropriate
   // for answering questions that that don't vary between call and construct --
@@ -755,11 +731,6 @@ class FunctionExecutable : public ScriptExecutable {
 
   void clearCodeIfNotCompiling();
   static void visitChildren(JSCell*, SlotVisitor&);
-  static FunctionExecutable* fromGlobalCode(const Identifier&,
-                                            ExecState*,
-                                            Debugger*,
-                                            const SourceCode&,
-                                            JSObject** exception);
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
@@ -775,31 +746,13 @@ class FunctionExecutable : public ScriptExecutable {
   void clearCode();
 
  protected:
-  void finishCreation(JSGlobalData& globalData,
-                      const Identifier& name,
-                      int firstLine,
-                      int lastLine) {
+  void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
-    m_firstLine = firstLine;
-    m_lastLine = lastLine;
-    m_nameValue.set(globalData, this, jsString(&globalData, name.ustring()));
+    m_nameValue.set(globalData, this, jsString(&globalData, name().ustring()));
   }
 
  private:
-  FunctionExecutable(JSGlobalData&,
-                     const Identifier& name,
-                     const Identifier& inferredName,
-                     const SourceCode&,
-                     bool forceUsesArguments,
-                     FunctionParameters*,
-                     bool);
-  FunctionExecutable(ExecState*,
-                     const Identifier& name,
-                     const Identifier& inferredName,
-                     const SourceCode&,
-                     bool forceUsesArguments,
-                     FunctionParameters*,
-                     bool);
+  FunctionExecutable(JSGlobalData&, FunctionBodyNode*);
 
   JSObject* compileForCallInternal(ExecState*,
                                    JSScope*,
