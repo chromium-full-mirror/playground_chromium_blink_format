@@ -158,7 +158,7 @@ bool CachedRawResource::canReuse(const ResourceRequest& newRequest) const {
 void CachedRawResource::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
-                       WebCoreMemoryTypes::CachedResource);
+                       WebCoreMemoryTypes::CachedResourceRaw);
   CachedResource::reportMemoryUsage(memoryObjectInfo);
 }
 

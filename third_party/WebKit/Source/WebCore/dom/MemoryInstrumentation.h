@@ -50,7 +50,7 @@ typedef const char* MemoryObjectType;
 
 class GenericMemoryTypes {
  public:
-  static MemoryObjectType Other;
+  static MemoryObjectType Undefined;
 };
 
 enum MemoryOwningType { byPointer, byReference };
@@ -75,7 +75,7 @@ class MemoryInstrumentation {
 
   template <typename T>
   void addRootObject(const T& t) {
-    addInstrumentedObject(t, GenericMemoryTypes::Other);
+    addInstrumentedObject(t, GenericMemoryTypes::Undefined);
     processDeferredInstrumentedPointers();
   }
 
@@ -257,7 +257,7 @@ class MemoryObjectInfo {
   void reportObjectInfo(MemoryObjectType objectType, size_t actualSize) {
     if (!m_objectSize) {
       m_objectSize = actualSize ? actualSize : sizeof(T);
-      if (objectType != GenericMemoryTypes::Other)
+      if (objectType != GenericMemoryTypes::Undefined)
         m_objectType = objectType;
     }
   }
@@ -632,12 +632,16 @@ void MemoryInstrumentationTraits::addObject<const AtomicString>(
 
 class WebCoreMemoryTypes {
  public:
+  static MemoryObjectType Page;
   static MemoryObjectType DOM;
   static MemoryObjectType CSS;
   static MemoryObjectType Binding;
   static MemoryObjectType Loader;
+
+  static MemoryObjectType MemoryCache;
   static MemoryObjectType MemoryCacheStructures;
   static MemoryObjectType CachedResource;
+  static MemoryObjectType CachedResourceRaw;
   static MemoryObjectType CachedResourceCSS;
   static MemoryObjectType CachedResourceFont;
   static MemoryObjectType CachedResourceImage;
