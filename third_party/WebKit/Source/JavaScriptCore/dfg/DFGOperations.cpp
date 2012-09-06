@@ -1444,9 +1444,8 @@ JSCell* DFG_OPERATION operationNewFunction(ExecState* exec,
   ASSERT(functionExecutable->inherits(&FunctionExecutable::s_info));
   JSGlobalData& globalData = exec->globalData();
   NativeCallFrameTracer tracer(&globalData, exec);
-  return JSFunction::create(
-      exec, static_cast<FunctionExecutable*>(functionExecutable),
-      exec->scope());
+  return static_cast<FunctionExecutable*>(functionExecutable)
+      ->make(exec, exec->scope());
 }
 
 JSCell* DFG_OPERATION
@@ -1455,7 +1454,13 @@ operationNewFunctionExpression(ExecState* exec,
   ASSERT(functionExecutableAsCell->inherits(&FunctionExecutable::s_info));
   FunctionExecutable* functionExecutable =
       static_cast<FunctionExecutable*>(functionExecutableAsCell);
-  return JSFunction::create(exec, functionExecutable, exec->scope());
+  JSFunction* function = functionExecutable->make(exec, exec->scope());
+  if (!functionExecutable->name().isNull()) {
+    JSNameScope* functionScopeObject = JSNameScope::create(
+        exec, functionExecutable->name(), function, ReadOnly | DontDelete);
+    function->setScope(exec->globalData(), functionScopeObject);
+  }
+  return function;
 }
 
 size_t DFG_OPERATION operationIsObject(ExecState* exec, EncodedJSValue value) {

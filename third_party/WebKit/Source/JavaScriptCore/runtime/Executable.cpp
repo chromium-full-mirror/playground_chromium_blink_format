@@ -143,21 +143,42 @@ const ClassInfo FunctionExecutable::s_info = {
     CREATE_METHOD_TABLE(FunctionExecutable)};
 
 FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
-                                       FunctionBodyNode* node)
+                                       const Identifier& name,
+                                       const Identifier& inferredName,
+                                       const SourceCode& source,
+                                       bool forceUsesArguments,
+                                       FunctionParameters* parameters,
+                                       bool inStrictContext)
     : ScriptExecutable(globalData.functionExecutableStructure.get(),
                        globalData,
-                       node->source(),
-                       node->isStrictMode()),
+                       source,
+                       inStrictContext),
       m_numCapturedVariables(0),
-      m_forceUsesArguments(node->usesArguments()),
-      m_parameters(node->parameters()),
-      m_name(node->ident()),
-      m_inferredName(node->inferredName().isNull()
+      m_forceUsesArguments(forceUsesArguments),
+      m_parameters(parameters),
+      m_name(name),
+      m_inferredName(inferredName.isNull()
                          ? globalData.propertyNames->emptyIdentifier
-                         : node->inferredName()) {
-  m_firstLine = node->lineNo();
-  m_lastLine = node->lastLine();
-}
+                         : inferredName) {}
+
+FunctionExecutable::FunctionExecutable(ExecState* exec,
+                                       const Identifier& name,
+                                       const Identifier& inferredName,
+                                       const SourceCode& source,
+                                       bool forceUsesArguments,
+                                       FunctionParameters* parameters,
+                                       bool inStrictContext)
+    : ScriptExecutable(exec->globalData().functionExecutableStructure.get(),
+                       exec,
+                       source,
+                       inStrictContext),
+      m_numCapturedVariables(0),
+      m_forceUsesArguments(forceUsesArguments),
+      m_parameters(parameters),
+      m_name(name),
+      m_inferredName(inferredName.isNull()
+                         ? exec->globalData().propertyNames->emptyIdentifier
+                         : inferredName) {}
 
 void FunctionExecutable::destroy(JSCell* cell) {
   static_cast<FunctionExecutable*>(cell)
@@ -225,7 +246,7 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
       return throwError(
           exec, createEvalError(exec, ASCIILiteral("Eval is disabled")));
     RefPtr<EvalNode> evalNode = parse<EvalNode>(
-        globalData, lexicalGlobalObject, m_source, 0, Identifier(),
+        globalData, lexicalGlobalObject, m_source, 0,
         isStrictMode() ? JSParseStrict : JSParseNormal,
         EvalNode::isFunctionNode ? JSParseFunctionCode : JSParseProgramCode,
         lexicalGlobalObject->debugger(), exec, &exception);
@@ -318,7 +339,7 @@ JSObject* ProgramExecutable::checkSyntax(ExecState* exec) {
   JSGlobalData* globalData = &exec->globalData();
   JSGlobalObject* lexicalGlobalObject = exec->lexicalGlobalObject();
   RefPtr<ProgramNode> programNode = parse<ProgramNode>(
-      globalData, lexicalGlobalObject, m_source, 0, Identifier(), JSParseNormal,
+      globalData, lexicalGlobalObject, m_source, 0, JSParseNormal,
       ProgramNode::isFunctionNode ? JSParseFunctionCode : JSParseProgramCode,
       lexicalGlobalObject->debugger(), exec, &exception);
   if (programNode)
@@ -371,7 +392,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
     m_programCodeBlock = newCodeBlock.release();
   } else {
     RefPtr<ProgramNode> programNode = parse<ProgramNode>(
-        globalData, lexicalGlobalObject, m_source, 0, Identifier(),
+        globalData, lexicalGlobalObject, m_source, 0,
         isStrictMode() ? JSParseStrict : JSParseNormal,
         ProgramNode::isFunctionNode ? JSParseFunctionCode : JSParseProgramCode,
         lexicalGlobalObject->debugger(), exec, &exception);
@@ -541,7 +562,7 @@ PassOwnPtr<FunctionCodeBlock> FunctionExecutable::produceCodeBlockFor(
   JSGlobalData* globalData = scope->globalData();
   JSGlobalObject* globalObject = scope->globalObject();
   RefPtr<FunctionBodyNode> body = parse<FunctionBodyNode>(
-      globalData, globalObject, m_source, m_parameters.get(), name(),
+      globalData, globalObject, m_source, m_parameters.get(),
       isStrictMode() ? JSParseStrict : JSParseNormal,
       FunctionBodyNode::isFunctionNode ? JSParseFunctionCode
                                        : JSParseProgramCode,
@@ -741,15 +762,15 @@ void FunctionExecutable::unlinkCalls() {
 #endif
 }
 
-FunctionExecutable* FunctionExecutable::fromGlobalCode(const Identifier& name,
-                                                       ExecState* exec,
-                                                       Debugger* debugger,
-                                                       const SourceCode& source,
-                                                       JSObject** exception) {
+FunctionExecutable* FunctionExecutable::fromGlobalCode(
+    const Identifier& functionName,
+    ExecState* exec,
+    Debugger* debugger,
+    const SourceCode& source,
+    JSObject** exception) {
   JSGlobalObject* lexicalGlobalObject = exec->lexicalGlobalObject();
   RefPtr<ProgramNode> program = parse<ProgramNode>(
-      &exec->globalData(), lexicalGlobalObject, source, 0, Identifier(),
-      JSParseNormal,
+      &exec->globalData(), lexicalGlobalObject, source, 0, JSParseNormal,
       ProgramNode::isFunctionNode ? JSParseFunctionCode : JSParseProgramCode,
       debugger, exec, exception);
   if (!program) {
@@ -757,8 +778,8 @@ FunctionExecutable* FunctionExecutable::fromGlobalCode(const Identifier& name,
     return 0;
   }
 
-  // This function assumes an input string that would result in a single
-  // anonymous function expression.
+  // Uses of this function that would not result in a single function expression
+  // are invalid.
   StatementNode* exprStatement = program->singleStatement();
   ASSERT(exprStatement);
   ASSERT(exprStatement->isExprStatement());
@@ -768,14 +789,11 @@ FunctionExecutable* FunctionExecutable::fromGlobalCode(const Identifier& name,
   ASSERT(funcExpr->isFuncExprNode());
   FunctionBodyNode* body = static_cast<FuncExprNode*>(funcExpr)->body();
   ASSERT(body);
-  ASSERT(body->ident().isNull());
 
-  FunctionExecutable* functionExecutable =
-      FunctionExecutable::create(exec->globalData(), body);
-  functionExecutable->m_nameValue.set(
-      exec->globalData(), functionExecutable,
-      jsString(&exec->globalData(), name.ustring()));
-  return functionExecutable;
+  return FunctionExecutable::create(
+      exec->globalData(), functionName, functionName, body->source(),
+      body->usesArguments(), body->parameters(), body->isStrictMode(),
+      body->lineNo(), body->lastLine());
 }
 
 String FunctionExecutable::paramString() const {

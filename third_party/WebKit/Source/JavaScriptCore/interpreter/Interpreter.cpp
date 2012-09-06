@@ -1582,7 +1582,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
       PutPropertySlot slot;
       variableObject->methodTable()->put(
           variableObject, callFrame, function->name(),
-          JSFunction::create(callFrame, function, scope), slot);
+          function->make(callFrame, scope), slot);
     }
   }
 
@@ -4740,6 +4740,19 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       FunctionExecutable* function = codeBlock->functionExpr(funcIndex);
       JSFunction* func =
           JSFunction::create(callFrame, function, callFrame->scope());
+
+      /*
+          The Identifier in a FunctionExpression can be referenced from inside
+          the FunctionExpression's FunctionBody to allow the function to call
+          itself recursively. However, unlike in a FunctionDeclaration, the
+          Identifier in a FunctionExpression cannot be referenced from and
+          does not affect the scope enclosing the FunctionExpression.
+       */
+      if (!function->name().isNull()) {
+        JSNameScope* functionScopeObject = JSNameScope::create(
+            callFrame, function->name(), func, ReadOnly | DontDelete);
+        func->setScope(*globalData, functionScopeObject);
+      }
 
       callFrame->uncheckedR(dst) = JSValue(func);
 
