@@ -100,7 +100,7 @@ extern const HashTable stringConstructorTable;
 #if ENABLE(ASSEMBLER) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
 static bool enableAssembler(ExecutableAllocator& executableAllocator) {
   if (!executableAllocator.isValid() ||
-      (!Options::useJIT() && !Options::useYarrJIT()))
+      (!Options::useJIT() && !Options::useRegExpJIT()))
     return false;
 
 #if USE(CF)
@@ -199,7 +199,9 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       m_newStringsSinceLastHashConst(0)
 #if ENABLE(ASSEMBLER) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
       ,
-      m_canUseAssembler(enableAssembler(executableAllocator))
+      m_canUseAssembler(enableAssembler(executableAllocator)),
+      m_canUseJIT(m_canUseAssembler && Options::useJIT()),
+      m_canUseRegExpJIT(m_canUseAssembler && Options::useRegExpJIT())
 #endif
 #if ENABLE(GC_VALIDATION)
       ,

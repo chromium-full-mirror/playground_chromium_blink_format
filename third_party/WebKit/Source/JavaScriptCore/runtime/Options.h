@@ -62,7 +62,7 @@ namespace JSC {
 // ensure that the new values set are sane and reasonable for your own run.
 
 #define JSC_OPTIONS(v)                                                                \
-  v(bool, useJIT, true) v(bool, useDFGJIT, true) v(bool, useYarrJIT, true)            \
+  v(bool, useJIT, true) v(bool, useDFGJIT, true) v(bool, useRegExpJIT, true)          \
                                                                                       \
       /* showDisassembly implies showDFGDisassembly. */                               \
       v(bool, showDisassembly, false) v(bool, showDFGDisassembly, false)              \

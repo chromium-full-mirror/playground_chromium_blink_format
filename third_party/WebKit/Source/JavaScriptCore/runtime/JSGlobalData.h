@@ -277,7 +277,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
 #elif !ENABLE(CLASSIC_INTERPRETER) && !ENABLE(LLINT)
   bool canUseJIT() { return true; }        // jit only
 #else
-  bool canUseJIT() { return m_canUseAssembler; }
+  bool canUseJIT() { return m_canUseJIT; }
 #endif
 
 #if !ENABLE(YARR_JIT)
@@ -285,7 +285,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
 #elif !ENABLE(CLASSIC_INTERPRETER) && !ENABLE(LLINT)
   bool canUseRegExpJIT() { return true; }  // jit only
 #else
-  bool canUseRegExpJIT() { return m_canUseAssembler; }
+  bool canUseRegExpJIT() { return m_canUseRegExpJIT; }
 #endif
 
   PrivateName m_inheritorIDKey;
@@ -440,6 +440,8 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   void createNativeThunk();
 #if ENABLE(ASSEMBLER) && (ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
   bool m_canUseAssembler;
+  bool m_canUseJIT;
+  bool m_canUseRegExpJIT;
 #endif
 #if ENABLE(GC_VALIDATION)
   const ClassInfo* m_initializingObjectClass;
