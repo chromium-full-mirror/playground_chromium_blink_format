@@ -248,13 +248,6 @@ class BLACKBERRY_EXPORT WebPageClient {
                              const bool* enableds,
                              const int* itemType,
                              const bool* selecteds) = 0;
-  virtual void openDateTimePopup(int type,
-                                 const WebString& value,
-                                 const WebString& min,
-                                 const WebString& max,
-                                 double step) = 0;
-  virtual void openColorPopup(const WebString& value) = 0;
-
   virtual bool chooseFilenames(bool allowMultiple,
                                const SharedArray<WebString>& acceptTypes,
                                const SharedArray<WebString>& initialFiles,
