@@ -3146,6 +3146,9 @@ void WebPageProxy::showPopupMenu(const IntRect& rect,
 
   m_activePopupMenu = m_pageClient->createPopupMenuProxy(this);
 
+  if (!m_activePopupMenu)
+    return;
+
   // Since showPopupMenu() can spin a nested run loop we need to turn off the
   // responsiveness timer.
   m_process->responsivenessTimer()->stop();
