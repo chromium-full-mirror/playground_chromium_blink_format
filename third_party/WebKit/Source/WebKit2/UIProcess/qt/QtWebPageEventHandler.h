@@ -46,7 +46,7 @@ class IntRect;
 namespace WebKit {
 
 class NativeWebTouchEvent;
-class QtViewportHandler;
+class PageViewportControllerClientQt;
 class ShareableBitmap;
 class WebGestureEvent;
 class WebPageProxy;
@@ -75,7 +75,7 @@ class QtWebPageEventHandler : public QObject {
   void handleInputMethodEvent(QInputMethodEvent*);
   void handleTouchEvent(QTouchEvent*);
 
-  void setViewportHandler(QtViewportHandler*);
+  void setViewportController(PageViewportControllerClientQt*);
 
   void activateTapHighlight(const QTouchEvent::TouchPoint&);
   void deactivateTapHighlight();
@@ -92,14 +92,16 @@ class QtWebPageEventHandler : public QObject {
   void handleInputEvent(const QInputEvent*);
   void resetGestureRecognizers();
 
-  QtViewportHandler* viewportHandler() { return m_viewportHandler; }
+  PageViewportControllerClientQt* viewportController() {
+    return m_viewportController;
+  }
 
   void startDrag(const WebCore::DragData&,
                  PassRefPtr<ShareableBitmap> dragImage);
 
  protected:
   WebPageProxy* m_webPageProxy;
-  QtViewportHandler* m_viewportHandler;
+  PageViewportControllerClientQt* m_viewportController;
   QtPanGestureRecognizer m_panGestureRecognizer;
   QtPinchGestureRecognizer m_pinchGestureRecognizer;
   QtTapGestureRecognizer m_tapGestureRecognizer;
