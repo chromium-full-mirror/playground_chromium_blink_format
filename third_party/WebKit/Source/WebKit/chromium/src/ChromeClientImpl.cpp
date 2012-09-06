@@ -613,6 +613,8 @@ void ChromeClientImpl::dispatchViewportPropertiesDidChange(
       deviceRect.height, dpi / ViewportArguments::deprecatedTargetDPI,
       IntSize(deviceRect.width, deviceRect.height));
 
+  restrictScaleFactorToInitialScaleIfNotUserScalable(computed);
+
   if (m_webView->ignoreViewportTagMaximumScale()) {
     computed.maximumScale =
         max(computed.maximumScale, m_webView->maxPageScaleFactor);
