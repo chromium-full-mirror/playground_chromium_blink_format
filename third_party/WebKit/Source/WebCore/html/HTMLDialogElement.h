@@ -45,6 +45,7 @@ class HTMLDialogElement : public HTMLElement {
  private:
   HTMLDialogElement(const QualifiedName&, Document*);
 
+  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
 };
 
