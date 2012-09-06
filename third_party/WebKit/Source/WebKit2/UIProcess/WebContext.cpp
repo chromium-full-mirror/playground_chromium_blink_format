@@ -274,6 +274,12 @@ void WebContext::setProcessModel(ProcessModel processModel) {
   if (!m_processes.isEmpty())
     CRASH();
 
+#if !ENABLE(PLUGIN_PROCESS)
+  // Plugin process is required for multiple web process mode.
+  if (processModel != ProcessModelSharedSecondaryProcess)
+    CRASH();
+#endif
+
   m_processModel = processModel;
 }
 
@@ -395,7 +401,8 @@ PassRefPtr<WebProcessProxy> WebContext::createNewWebProcess() {
         CoreIPC::In(message.first,
                     WebContextUserMessageEncoder(message.second.get())));
   }
-  // FIXME (Multi-WebProcess): What does this mean in the brave new world?
+  // FIXME (Multi-WebProcess) (94368): What does this mean in the brave new
+  // world?
   m_pendingMessagesToPostToInjectedBundle.clear();
 
   return process.release();
@@ -479,9 +486,9 @@ void WebContext::disconnectProcess(WebProcessProxy* process) {
 
   m_visitedLinkProvider.processDidClose(process);
 
-  // FIXME (Multi-WebProcess): All the invalidation calls below are still
-  // necessary in multi-process mode, but they should only affect data
-  // structures pertaining to the process being disconnected.
+  // FIXME (Multi-WebProcess): <rdar://problem/12239765> All the invalidation
+  // calls below are still necessary in multi-process mode, but they should only
+  // affect data structures pertaining to the process being disconnected.
   // Clearing everything causes assertion failures, so it's less trouble to skip
   // that for now.
   if (m_processModel != ProcessModelSharedSecondaryProcess) {
@@ -549,6 +556,10 @@ PassRefPtr<WebPageProxy> WebContext::createWebPage(PageClient* pageClient,
     process = m_processes[0];
   } else {
     // FIXME (Multi-WebProcess): Add logic for sharing a process.
+    // <rdar://problem/12218164> window.open() should create pages in the same
+    // process.
+    // <rdar://problem/12239661> Consider limiting the number of web processes
+    // in per-tab process model
     if (m_haveInitialEmptyProcess) {
       process = m_processes.last();
       m_haveInitialEmptyProcess = false;
@@ -594,7 +605,8 @@ DownloadProxy* WebContext::download(WebPageProxy* initiatingPage,
     return download;
 
   } else {
-    // FIXME: (Multi-WebProcess): Implement.
+    // FIXME (Multi-WebProcess): <rdar://problem/12239483> Make downloading
+    // work.
     return 0;
   }
 }
@@ -1006,7 +1018,8 @@ void WebContext::getWebCoreStatistics(PassRefPtr<DictionaryCallback> callback) {
                          0);
 
   } else {
-    // FIXME (Multi-WebProcess): Implement.
+    // FIXME (Multi-WebProcess): <rdar://problem/12239483> Make downloading
+    // work.
     callback->invalidate();
   }
 }

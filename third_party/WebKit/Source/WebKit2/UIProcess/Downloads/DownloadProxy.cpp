@@ -58,8 +58,8 @@ void DownloadProxy::cancel() {
   if (!m_webContext)
     return;
 
-  // FIXME (Multi-WebProcess): Downloads shouldn't be handled in the web
-  // process.
+  // FIXME (Multi-WebProcess): <rdar://problem/12239483> Downloads shouldn't be
+  // handled in the web process.
   m_webContext->sendToAllProcesses(
       Messages::WebProcess::CancelDownload(m_downloadID));
 }
@@ -91,7 +91,9 @@ void DownloadProxy::didReceiveAuthenticationChallenge(
   if (!m_webContext)
     return;
 
-  // FIXME (Multi-WebProcess): Get rid of deprecatedSharedProcess.
+  // FIXME (Multi-WebProcess): <rdar://problem/12239483> Downloads shouldn't be
+  // handled in the web process.
+  // Once this is fixed, remove WebContext::deprecatedSharedProcess().
   RefPtr<AuthenticationChallengeProxy> authenticationChallengeProxy =
       AuthenticationChallengeProxy::create(
           authenticationChallenge, challengeID,
@@ -192,8 +194,8 @@ void DownloadProxy::startTransfer(const String& filename) {
   if (!m_webContext)
     return;
 
-  // FIXME (Multi-WebProcess): Downloads shouldn't be handled in the web
-  // process.
+  // FIXME (Multi-WebProcess): <rdar://problem/12239483> Downloads shouldn't be
+  // handled in the web process.
   m_webContext->sendToAllProcesses(
       Messages::WebProcess::StartTransfer(m_downloadID, filename));
 }
