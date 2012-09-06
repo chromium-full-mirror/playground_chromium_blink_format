@@ -36,9 +36,9 @@
 #include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3D.h"
+#include "WebCompositorInitializer.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include <public/WebCompositor.h>
 #include <public/WebTransformationMatrix.h>
 
 using namespace WebCore;
@@ -155,17 +155,13 @@ class CCRendererGLTest : public testing::Test {
   CCRendererGLTest()
       : m_suggestHaveBackbufferYes(1, true),
         m_suggestHaveBackbufferNo(1, false),
+        m_compositorInitializer(0),
         m_context(FakeWebCompositorOutputSurface::create(
             adoptPtr(new FrameCountingMemoryAllocationSettingContext()))),
         m_resourceProvider(CCResourceProvider::create(m_context.get())),
         m_renderer(&m_mockClient, m_resourceProvider.get()) {}
 
-  virtual void SetUp() {
-    WebKit::WebCompositor::initialize(0);
-    m_renderer.initialize();
-  }
-
-  virtual void TearDown() { WebKit::WebCompositor::shutdown(); }
+  virtual void SetUp() { m_renderer.initialize(); }
 
   void swapBuffers() { m_renderer.swapBuffers(); }
 
@@ -177,6 +173,7 @@ class CCRendererGLTest : public testing::Test {
   WebGraphicsMemoryAllocation m_suggestHaveBackbufferYes;
   WebGraphicsMemoryAllocation m_suggestHaveBackbufferNo;
 
+  WebCompositorInitializer m_compositorInitializer;
   OwnPtr<CCGraphicsContext> m_context;
   FakeCCRendererClient m_mockClient;
   OwnPtr<CCResourceProvider> m_resourceProvider;

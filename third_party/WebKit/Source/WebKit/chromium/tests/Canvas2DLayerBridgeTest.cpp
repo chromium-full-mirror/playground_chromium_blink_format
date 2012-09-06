@@ -33,8 +33,8 @@
 #include "FakeWebGraphicsContext3D.h"
 #include "GraphicsContext3DPrivate.h"
 #include "ImageBuffer.h"
+#include "WebCompositorInitializer.h"
 #include <public/Platform.h>
-#include <public/WebCompositor.h>
 #include <public/WebThread.h>
 
 #include <gmock/gmock.h>
@@ -86,7 +86,7 @@ class Canvas2DLayerBridgeTest : public Test {
     if (threadMode == Threaded)
       thread = adoptPtr(
           WebKit::Platform::current()->createThread("Canvas2DLayerBridgeTest"));
-    WebCompositor::initialize(thread.get());
+    WebKitTests::WebCompositorInitializer initializer(thread.get());
 
     WebGLId backTextureId = 1;
     WebGLId frontTextureId = 1;
@@ -117,8 +117,6 @@ class Canvas2DLayerBridgeTest : public Test {
       EXPECT_CALL(mainMock, flush());
     }
     bridge.clear();
-
-    WebCompositor::shutdown();
   }
 };
 

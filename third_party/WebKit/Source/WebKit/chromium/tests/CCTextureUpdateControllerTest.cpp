@@ -34,8 +34,8 @@
 #include "CCTiledLayerTestCommon.h"
 #include "FakeWebCompositorOutputSurface.h"
 #include "FakeWebGraphicsContext3D.h"
+#include "WebCompositorInitializer.h"
 #include <gtest/gtest.h>
-#include <public/WebCompositor.h>
 #include <public/WebThread.h>
 #include <wtf/RefPtr.h>
 
@@ -98,6 +98,7 @@ class CCTextureUpdateControllerTest : public Test {
   CCTextureUpdateControllerTest()
       : m_queue(adoptPtr(new CCTextureUpdateQueue)),
         m_uploader(this),
+        m_compositorInitializer(m_thread.get()),
         m_fullUploadCountExpected(0),
         m_partialCountExpected(0),
         m_totalUploadCountExpected(0),
@@ -173,16 +174,11 @@ class CCTextureUpdateControllerTest : public Test {
 
  protected:
   virtual void SetUp() {
-    OwnPtr<WebThread> thread;
-    WebCompositor::initialize(thread.get());
-
     m_context = FakeWebCompositorOutputSurface::create(
         adoptPtr(new WebGraphicsContext3DForUploadTest(this)));
     DebugScopedSetImplThread implThread;
     m_resourceProvider = CCResourceProvider::create(m_context.get());
   }
-
-  virtual void TearDown() { WebCompositor::shutdown(); }
 
   void appendFullUploadsToUpdateQueue(int count) {
     m_fullUploadCountExpected += count;
@@ -216,6 +212,8 @@ class CCTextureUpdateControllerTest : public Test {
   TextureForUploadTest m_texture;
   FakeTextureCopier m_copier;
   TextureUploaderForUploadTest m_uploader;
+  OwnPtr<WebThread> m_thread;
+  WebCompositorInitializer m_compositorInitializer;
 
   // Properties / expectations of this test
   int m_fullUploadCountExpected;
