@@ -219,6 +219,10 @@ class Font {
   static bool isCJKIdeograph(UChar32);
   static bool isCJKIdeographOrSymbol(UChar32);
 
+  static unsigned expansionOpportunityCount(const LChar*,
+                                            size_t length,
+                                            TextDirection,
+                                            bool& isAfterExpansion);
   static unsigned expansionOpportunityCount(const UChar*,
                                             size_t length,
                                             TextDirection,
@@ -234,6 +238,9 @@ class Font {
 
   enum CodePath { Auto, Simple, Complex, SimpleWithGlyphOverflow };
   CodePath codePath(const TextRun&) const;
+  static CodePath characterRangeCodePath(const LChar*, unsigned) {
+    return Simple;
+  }
   static CodePath characterRangeCodePath(const UChar*, unsigned len);
 
  private:
@@ -362,6 +369,7 @@ class Font {
     return character;
   }
 
+  static String normalizeSpaces(const LChar*, unsigned length);
   static String normalizeSpaces(const UChar*, unsigned length);
 
   bool needsTranscoding() const { return m_needsTranscoding; }

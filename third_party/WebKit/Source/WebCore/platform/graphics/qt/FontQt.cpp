@@ -188,7 +188,7 @@ void Font::drawComplexText(GraphicsContext* ctx,
                            const FloatPoint& point,
                            int from,
                            int to) const {
-  String sanitized = Font::normalizeSpaces(run.characters(), run.length());
+  String sanitized = Font::normalizeSpaces(run.characters16(), run.length());
   const QString string = fromRawDataWithoutRef(sanitized);
   QTextLayout layout(string);
   layout.setRawFont(rawFont());
@@ -212,7 +212,7 @@ float Font::floatWidthForComplexText(const TextRun& run,
 
   if (run.length() == 1 && treatAsSpace(run[0]))
     return primaryFont()->spaceWidth() + run.expansion();
-  String sanitized = Font::normalizeSpaces(run.characters(), run.length());
+  String sanitized = Font::normalizeSpaces(run.characters16(), run.length());
   QString string = fromRawDataWithoutRef(sanitized);
 
   QTextLayout layout(string);
@@ -229,7 +229,7 @@ float Font::floatWidthForComplexText(const TextRun& run,
 int Font::offsetForPositionForComplexText(const TextRun& run,
                                           float position,
                                           bool) const {
-  String sanitized = Font::normalizeSpaces(run.characters(), run.length());
+  String sanitized = Font::normalizeSpaces(run.characters16(), run.length());
   QString string = fromRawDataWithoutRef(sanitized);
 
   QTextLayout layout(string);
@@ -244,7 +244,7 @@ FloatRect Font::selectionRectForComplexText(const TextRun& run,
                                             int h,
                                             int from,
                                             int to) const {
-  String sanitized = Font::normalizeSpaces(run.characters(), run.length());
+  String sanitized = Font::normalizeSpaces(run.characters16(), run.length());
   QString string = fromRawDataWithoutRef(sanitized);
 
   QTextLayout layout(string);

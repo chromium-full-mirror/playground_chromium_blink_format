@@ -152,7 +152,7 @@ ComplexTextController::ComplexTextController(
   else {
     bool isAfterExpansion = m_afterExpansion;
     unsigned expansionOpportunityCount = Font::expansionOpportunityCount(
-        m_run.characters(), m_end, m_run.ltr() ? LTR : RTL, isAfterExpansion);
+        m_run.characters16(), m_end, m_run.ltr() ? LTR : RTL, isAfterExpansion);
     if (isAfterExpansion && !m_run.allowsTrailingExpansion())
       expansionOpportunityCount--;
 
@@ -324,7 +324,7 @@ void ComplexTextController::collectComplexTextRuns() {
     return;
 
   // We break up glyph run generation for the string by FontData.
-  const UChar* cp = m_run.characters();
+  const UChar* cp = m_run.characters16();
 
   if (m_font.isSmallCaps())
     m_smallCapsBuffer.resize(m_end);
@@ -718,7 +718,7 @@ void ComplexTextController::adjustGlyphsAndAdvances() {
 
           // Account for word-spacing.
           if (treatAsSpace && characterIndex > 0 &&
-              !Font::treatAsSpace(*m_run.data(characterIndex - 1)) &&
+              !Font::treatAsSpace(m_run[characterIndex - 1]) &&
               m_font.wordSpacing())
             advance.width += m_font.wordSpacing();
         } else

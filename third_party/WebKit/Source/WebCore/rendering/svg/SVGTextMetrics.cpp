@@ -48,7 +48,8 @@ SVGTextMetrics::SVGTextMetrics(RenderSVGInlineText* textRenderer,
   m_width = scaledFont.width(run, length, m_glyph.name) / scalingFactor;
   m_height = scaledFont.fontMetrics().floatHeight() / scalingFactor;
 
-  m_glyph.unicodeString = String(run.characters(), length);
+  m_glyph.unicodeString = run.is8Bit() ? String(run.characters8(), length)
+                                       : String(run.characters16(), length);
   m_glyph.isValid = true;
 
   ASSERT(length >= 0);

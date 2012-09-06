@@ -306,7 +306,7 @@ void Font::drawComplexText(GraphicsContext* context,
   setPangoAttributes(this, run, layout);
 
   gchar* utf8 =
-      convertUniCharToUTF8(run.characters(), run.length(), 0, run.length());
+      convertUniCharToUTF8(run.characters16(), run.length(), 0, run.length());
   pango_layout_set_text(layout, utf8, -1);
 
   // Our layouts are single line
@@ -403,7 +403,7 @@ float Font::floatWidthForComplexText(
   setPangoAttributes(this, run, layout);
 
   gchar* utf8 =
-      convertUniCharToUTF8(run.characters(), run.length(), 0, run.length());
+      convertUniCharToUTF8(run.characters16(), run.length(), 0, run.length());
   pango_layout_set_text(layout, utf8, -1);
 
   int width;
@@ -432,7 +432,7 @@ int Font::offsetForPositionForComplexText(const TextRun& run,
   setPangoAttributes(this, run, layout);
 
   gchar* utf8 =
-      convertUniCharToUTF8(run.characters(), run.length(), 0, run.length());
+      convertUniCharToUTF8(run.characters16(), run.length(), 0, run.length());
   pango_layout_set_text(layout, utf8, -1);
 
   int index, trailing;
@@ -461,7 +461,7 @@ FloatRect Font::selectionRectForComplexText(const TextRun& run,
   setPangoAttributes(this, run, layout);
 
   gchar* utf8 =
-      convertUniCharToUTF8(run.characters(), run.length(), 0, run.length());
+      convertUniCharToUTF8(run.characters16(), run.length(), 0, run.length());
   pango_layout_set_text(layout, utf8, -1);
 
   char* start = g_utf8_offset_to_pointer(utf8, from);

@@ -142,7 +142,7 @@ bool SVGFontData::applySVGGlyphSelection(WidthIterator& iterator,
   ASSERT(int(run.charactersLength()) >= currentCharacter);
 
   // Associate text with arabic forms, if needed.
-  String remainingTextInRun(run.data(currentCharacter),
+  String remainingTextInRun(run.data16(currentCharacter),
                             run.charactersLength() - currentCharacter);
   remainingTextInRun = Font::normalizeSpaces(remainingTextInRun.characters(),
                                              remainingTextInRun.length());

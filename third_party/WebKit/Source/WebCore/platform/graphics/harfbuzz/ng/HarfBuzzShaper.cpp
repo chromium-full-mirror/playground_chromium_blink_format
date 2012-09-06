@@ -169,7 +169,7 @@ HarfBuzzShaper::HarfBuzzShaper(const Font* font, const TextRun& run)
     : HarfBuzzShaperBase(font, run), m_fromIndex(0), m_toIndex(m_run.length()) {
   m_normalizedBuffer = adoptArrayPtr(new UChar[m_run.length() + 1]);
   m_normalizedBufferLength = m_run.length();
-  normalizeCharacters(m_run.characters(), m_normalizedBuffer.get(),
+  normalizeCharacters(m_run.characters16(), m_normalizedBuffer.get(),
                       m_normalizedBufferLength);
   setPadding(m_run.expansion());
   setFontFeatures();
