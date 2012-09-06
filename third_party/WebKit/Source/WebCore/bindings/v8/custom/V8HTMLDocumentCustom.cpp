@@ -52,7 +52,7 @@
 
 namespace WebCore {
 
-v8::Local<v8::Object> V8HTMLDocument::WrapInShadowObject(
+v8::Local<v8::Object> V8HTMLDocument::wrapInShadowObject(
     v8::Local<v8::Object> wrapper,
     Node* impl) {
   DEFINE_STATIC_LOCAL(v8::Persistent<v8::FunctionTemplate>, shadowTemplate, ());
@@ -83,7 +83,7 @@ v8::Local<v8::Object> V8HTMLDocument::WrapInShadowObject(
   return shadow;
 }
 
-v8::Handle<v8::Value> V8HTMLDocument::GetNamedProperty(
+v8::Handle<v8::Value> V8HTMLDocument::getNamedProperty(
     HTMLDocument* htmlDocument,
     const AtomicString& key,
     v8::Isolate* isolate) {
