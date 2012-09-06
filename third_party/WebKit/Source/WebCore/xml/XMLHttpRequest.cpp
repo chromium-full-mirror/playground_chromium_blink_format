@@ -475,46 +475,15 @@ bool XMLHttpRequest::isAllowedHTTPHeader(const String& name) {
 }
 
 void XMLHttpRequest::open(const String& method,
-                          const String& url,
+                          const KURL& url,
                           ExceptionCode& ec) {
-  internalOpen(method, scriptExecutionContext()->completeURL(url), true, ec);
+  open(method, url, true, ec);
 }
 
 void XMLHttpRequest::open(const String& method,
-                          const String& url,
+                          const KURL& url,
                           bool async,
                           ExceptionCode& ec) {
-  internalOpen(method, scriptExecutionContext()->completeURL(url), async, ec);
-}
-
-void XMLHttpRequest::open(const String& method,
-                          const String& url,
-                          bool async,
-                          const String& user,
-                          ExceptionCode& ec) {
-  KURL urlWithCredentials(scriptExecutionContext()->completeURL(url));
-  urlWithCredentials.setUser(user);
-
-  internalOpen(method, urlWithCredentials, async, ec);
-}
-
-void XMLHttpRequest::open(const String& method,
-                          const String& url,
-                          bool async,
-                          const String& user,
-                          const String& password,
-                          ExceptionCode& ec) {
-  KURL urlWithCredentials(scriptExecutionContext()->completeURL(url));
-  urlWithCredentials.setUser(user);
-  urlWithCredentials.setPass(password);
-
-  internalOpen(method, urlWithCredentials, async, ec);
-}
-
-void XMLHttpRequest::internalOpen(const String& method,
-                                  const KURL& url,
-                                  bool async,
-                                  ExceptionCode& ec) {
   internalAbort();
   State previousState = m_state;
   m_state = UNSENT;
@@ -585,6 +554,30 @@ void XMLHttpRequest::internalOpen(const String& method,
     changeState(OPENED);
   else
     m_state = OPENED;
+}
+
+void XMLHttpRequest::open(const String& method,
+                          const KURL& url,
+                          bool async,
+                          const String& user,
+                          ExceptionCode& ec) {
+  KURL urlWithCredentials(url);
+  urlWithCredentials.setUser(user);
+
+  open(method, urlWithCredentials, async, ec);
+}
+
+void XMLHttpRequest::open(const String& method,
+                          const KURL& url,
+                          bool async,
+                          const String& user,
+                          const String& password,
+                          ExceptionCode& ec) {
+  KURL urlWithCredentials(url);
+  urlWithCredentials.setUser(user);
+  urlWithCredentials.setPass(password);
+
+  open(method, urlWithCredentials, async, ec);
 }
 
 bool XMLHttpRequest::initSend(ExceptionCode& ec) {

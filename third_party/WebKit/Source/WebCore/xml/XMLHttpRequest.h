@@ -89,18 +89,15 @@ class XMLHttpRequest : public RefCounted<XMLHttpRequest>,
   State readyState() const;
   bool withCredentials() const { return m_includeCredentials; }
   void setWithCredentials(bool, ExceptionCode&);
-  void open(const String& method, const String& url, ExceptionCode&);
+  void open(const String& method, const KURL&, ExceptionCode&);
+  void open(const String& method, const KURL&, bool async, ExceptionCode&);
   void open(const String& method,
-            const String& url,
-            bool async,
-            ExceptionCode&);
-  void open(const String& method,
-            const String& url,
+            const KURL&,
             bool async,
             const String& user,
             ExceptionCode&);
   void open(const String& method,
-            const String& url,
+            const KURL&,
             bool async,
             const String& user,
             const String& password,
@@ -161,11 +158,6 @@ class XMLHttpRequest : public RefCounted<XMLHttpRequest>,
 
  private:
   XMLHttpRequest(ScriptExecutionContext*, PassRefPtr<SecurityOrigin>);
-
-  void internalOpen(const String& method,
-                    const KURL&,
-                    bool async,
-                    ExceptionCode&);
 
   virtual void refEventTarget() { ref(); }
   virtual void derefEventTarget() { deref(); }
