@@ -208,6 +208,8 @@ bool FECustomFilter::applyShader() {
   m_context->drawElements(GraphicsContext3D::TRIANGLES, m_mesh->indicesCount(),
                           GraphicsContext3D::UNSIGNED_SHORT, 0);
 
+  unbindVertexAttributes();
+
   ASSERT(static_cast<size_t>(newContextSize.width() * newContextSize.height() *
                              4) == dstPixelArray->length());
   m_context->readPixels(0, 0, newContextSize.width(), newContextSize.height(),
@@ -296,6 +298,11 @@ void FECustomFilter::bindVertexAttribute(int attributeLocation,
                                    m_mesh->bytesPerVertex(), offset);
     m_context->enableVertexAttribArray(attributeLocation);
   }
+}
+
+void FECustomFilter::unbindVertexAttribute(int attributeLocation) {
+  if (attributeLocation != -1)
+    m_context->disableVertexAttribArray(attributeLocation);
 }
 
 void FECustomFilter::bindProgramNumberParameters(
@@ -436,6 +443,15 @@ void FECustomFilter::bindProgramAndBuffers(Uint8ClampedArray* srcPixelArray) {
                         TriangleAttribSize, TriangleAttribOffset);
 
   bindProgramParameters();
+}
+
+void FECustomFilter::unbindVertexAttributes() {
+  unbindVertexAttribute(m_compiledProgram->positionAttribLocation());
+  unbindVertexAttribute(m_compiledProgram->texAttribLocation());
+  unbindVertexAttribute(m_compiledProgram->internalTexCoordAttribLocation());
+  unbindVertexAttribute(m_compiledProgram->meshAttribLocation());
+  if (m_meshType == CustomFilterOperation::DETACHED)
+    unbindVertexAttribute(m_compiledProgram->triangleAttribLocation());
 }
 
 void FECustomFilter::dump() {}
