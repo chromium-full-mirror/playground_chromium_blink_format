@@ -55,7 +55,7 @@ Canvas2DLayerBridge::Canvas2DLayerBridge(PassRefPtr<GraphicsContext3D> context,
       // on GPU resource monitoring and other factors to chose between single
       // and double buffering.
       ,
-      m_useDoubleBuffering(WebKit::WebCompositor::threadingEnabled() &&
+      m_useDoubleBuffering(WebKit::WebCompositor::isThreadingEnabled() &&
                            deferralMode == NonDeferred),
       m_frontBufferTexture(0),
       m_backBufferTexture(textureId),
@@ -105,7 +105,7 @@ Canvas2DLayerBridge::Canvas2DLayerBridge(PassRefPtr<GraphicsContext3D> context,
     m_layer = adoptPtr(WebKit::WebExternalTextureLayer::create(this));
 
   m_layer->setTextureId(textureId);
-  m_layer->setRateLimitContext(!WebKit::WebCompositor::threadingEnabled() ||
+  m_layer->setRateLimitContext(!WebKit::WebCompositor::isThreadingEnabled() ||
                                m_useDoubleBuffering);
   GraphicsLayerChromium::registerContentsLayer(m_layer->layer());
 }
