@@ -112,6 +112,8 @@ class V8PerIsolateData {
   int incrementRecursionLevel() { return ++m_recursionLevel; }
   int decrementRecursionLevel() { return --m_recursionLevel; }
 
+  int nextDependentRetainedId() { return m_nextDependentRetainedId++; }
+
 #ifndef NDEBUG
   GlobalHandleMap& globalHandleMap() { return m_globalHandleMap; }
 
@@ -160,6 +162,7 @@ class V8PerIsolateData {
   friend class ConstructorMode;
 
   int m_recursionLevel;
+  int m_nextDependentRetainedId;
 
 #ifndef NDEBUG
   GlobalHandleMap m_globalHandleMap;
