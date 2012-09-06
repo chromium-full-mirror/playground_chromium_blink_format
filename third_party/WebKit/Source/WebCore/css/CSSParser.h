@@ -68,6 +68,7 @@ class StyleSheetContents;
 class StyledElement;
 
 #if ENABLE(CSS_SHADERS)
+class WebKitCSSArrayFunctionValue;
 class WebKitCSSMixFunctionValue;
 #endif
 
@@ -282,6 +283,8 @@ class CSSParser {
       CSSParserValueList*,
       WebKitCSSFilterValue::FilterOperationType);
 #if ENABLE(CSS_SHADERS)
+  PassRefPtr<WebKitCSSArrayFunctionValue> parseCustomFilterArrayFunction(
+      CSSParserValue*);
   PassRefPtr<WebKitCSSMixFunctionValue> parseMixFunction(CSSParserValue*);
   PassRefPtr<WebKitCSSFilterValue> parseCustomFilter(CSSParserValue*);
   PassRefPtr<CSSValueList> parseCustomFilterTransform(CSSParserValueList*);

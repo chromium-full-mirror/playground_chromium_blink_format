@@ -117,6 +117,9 @@ class CSSValue : public RefCounted<CSSValue> {
     return m_classType == WebKitCSSFilterClass;
   }
 #if ENABLE(CSS_SHADERS)
+  bool isWebKitCSSArrayFunctionValue() const {
+    return m_classType == WebKitCSSArrayFunctionValueClass;
+  }
   bool isWebKitCSSMixFunctionValue() const {
     return m_classType == WebKitCSSMixFunctionValueClass;
   }
@@ -212,6 +215,7 @@ class CSSValue : public RefCounted<CSSValue> {
 #if ENABLE(CSS_FILTERS)
     WebKitCSSFilterClass,
 #if ENABLE(CSS_SHADERS)
+    WebKitCSSArrayFunctionValueClass,
     WebKitCSSMixFunctionValueClass,
 #endif
 #endif
