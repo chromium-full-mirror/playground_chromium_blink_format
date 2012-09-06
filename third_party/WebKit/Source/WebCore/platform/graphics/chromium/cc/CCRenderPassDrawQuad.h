@@ -66,6 +66,10 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
   float maskTexCoordOffsetX() const { return m_maskTexCoordOffsetX; }
   float maskTexCoordOffsetY() const { return m_maskTexCoordOffsetY; }
 
+  PassOwnPtr<CCRenderPassDrawQuad> copy(
+      const CCSharedQuadState* copiedSharedQuadState,
+      int copiedRenderPassId) const;
+
  private:
   CCRenderPassDrawQuad(const CCSharedQuadState*,
                        const IntRect&,
