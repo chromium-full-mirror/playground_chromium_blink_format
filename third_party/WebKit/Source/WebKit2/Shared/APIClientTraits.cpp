@@ -38,6 +38,7 @@ const size_t
     APIClientTraits<WKBundlePageLoaderClient>::interfaceSizesByVersion[] = {
         offsetof(WKBundlePageLoaderClient, didLayoutForFrame),
         offsetof(WKBundlePageLoaderClient, didFinishProgress),
+        offsetof(WKBundlePageLoaderClient, didReceiveIntentForFrame),
         sizeof(WKBundlePageLoaderClient)};
 
 const size_t APIClientTraits<
@@ -58,6 +59,7 @@ const size_t
 
 const size_t APIClientTraits<WKPageLoaderClient>::interfaceSizesByVersion[] = {
     offsetof(WKPageLoaderClient, didDetectXSSForFrame),
+    offsetof(WKPageLoaderClient, didReceiveIntentForFrame),
     sizeof(WKPageLoaderClient)};
 
 const size_t APIClientTraits<WKPageUIClient>::interfaceSizesByVersion[] = {
