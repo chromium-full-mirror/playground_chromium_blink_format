@@ -28,7 +28,6 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
-#include "CCRenderPass.h"
 #include "CCSharedQuadState.h"
 #include "FloatRect.h"
 #include "IntRect.h"
@@ -40,6 +39,7 @@ namespace WebCore {
 
 class CCDamageTracker;
 class CCQuadSink;
+class CCRenderPass;
 class CCRenderPassSink;
 class CCLayerImpl;
 class TextStream;
@@ -141,13 +141,11 @@ class CCRenderSurface {
 
   CCDamageTracker* damageTracker() const { return m_damageTracker.get(); }
 
-  CCRenderPass::Id renderPassId();
-
   void appendRenderPasses(CCRenderPassSink&);
   void appendQuads(CCQuadSink&,
                    CCAppendQuadsData&,
                    bool forReplica,
-                   CCRenderPass::Id renderPassId);
+                   int renderPassId);
 
  private:
   CCLayerImpl* m_owningLayer;

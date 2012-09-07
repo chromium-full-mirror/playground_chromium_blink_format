@@ -32,7 +32,7 @@ namespace WebCore {
 PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCRenderPass::Id renderPassId,
+    int renderPassId,
     bool isReplica,
     const CCResourceProvider::ResourceId maskResourceId,
     const IntRect& contentsChangedSinceLastFrame,
@@ -49,7 +49,7 @@ PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::create(
 CCRenderPassDrawQuad::CCRenderPassDrawQuad(
     const CCSharedQuadState* sharedQuadState,
     const IntRect& quadRect,
-    CCRenderPass::Id renderPassId,
+    int renderPassId,
     bool isReplica,
     CCResourceProvider::ResourceId maskResourceId,
     const IntRect& contentsChangedSinceLastFrame,
@@ -66,8 +66,7 @@ CCRenderPassDrawQuad::CCRenderPassDrawQuad(
       m_maskTexCoordScaleY(maskTexCoordScaleY),
       m_maskTexCoordOffsetX(maskTexCoordOffsetX),
       m_maskTexCoordOffsetY(maskTexCoordOffsetY) {
-  ASSERT(m_renderPassId.first > 0);
-  ASSERT(m_renderPassId.second >= 0);
+  ASSERT(m_renderPassId > 0);
 }
 
 const CCRenderPassDrawQuad* CCRenderPassDrawQuad::materialCast(
@@ -78,7 +77,7 @@ const CCRenderPassDrawQuad* CCRenderPassDrawQuad::materialCast(
 
 PassOwnPtr<CCRenderPassDrawQuad> CCRenderPassDrawQuad::copy(
     const CCSharedQuadState* copiedSharedQuadState,
-    CCRenderPass::Id copiedRenderPassId) const {
+    int copiedRenderPassId) const {
   unsigned bytes = size();
   ASSERT(bytes);
 

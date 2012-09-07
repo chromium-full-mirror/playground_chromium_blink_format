@@ -47,8 +47,7 @@ class CCDirectRenderer : public CCRenderer {
 
   virtual void decideRenderPassAllocationsForFrame(
       const CCRenderPassList& renderPassesInDrawOrder) OVERRIDE;
-  virtual bool haveCachedResourcesForRenderPassId(
-      CCRenderPass::Id) const OVERRIDE;
+  virtual bool haveCachedResourcesForRenderPassId(int id) const OVERRIDE;
   virtual void drawFrame(
       const CCRenderPassList& renderPassesInDrawOrder,
       const CCRenderPassIdHashMap& renderPassesById) OVERRIDE;
@@ -110,7 +109,7 @@ class CCDirectRenderer : public CCRenderer {
   static IntRect moveScissorToWindowSpace(const DrawingFrame&,
                                           FloatRect scissorRect);
 
-  bool haveCachedResources(CCRenderPass::Id) const;
+  bool haveCachedResources(int renderPassId) const;
   static IntSize renderPassTextureSize(const CCRenderPass*);
   static GC3Denum renderPassTextureFormat(const CCRenderPass*);
 
@@ -129,7 +128,7 @@ class CCDirectRenderer : public CCRenderer {
   virtual void beginDrawingFrame(DrawingFrame&) = 0;
   virtual void finishDrawingFrame(DrawingFrame&) = 0;
 
-  HashMap<CCRenderPass::Id, OwnPtr<CachedTexture>> m_renderPassTextures;
+  HashMap<int, OwnPtr<CachedTexture>> m_renderPassTextures;
   CCResourceProvider* m_resourceProvider;
 };
 }
