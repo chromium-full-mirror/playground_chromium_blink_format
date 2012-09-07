@@ -41,7 +41,10 @@ class V8TestNode {
     return reinterpret_cast<TestNode*>(
         object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
-  inline static v8::Handle<v8::Object> wrap(TestNode*, v8::Isolate* = 0);
+  inline static v8::Handle<v8::Object> wrap(
+      TestNode*,
+      v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+      v8::Isolate* = 0);
   static void derefObject(void*);
   static void visitDOMWrapper(DOMDataStore*, void*, v8::Persistent<v8::Object>);
   static WrapperTypeInfo info;
@@ -49,24 +52,34 @@ class V8TestNode {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestNode>, v8::Isolate*);
+  static v8::Handle<v8::Object> wrapSlow(
+      PassRefPtr<TestNode>,
+      v8::Handle<v8::Context> creationContext,
+      v8::Isolate*);
 };
 
-v8::Handle<v8::Object> V8TestNode::wrap(TestNode* impl, v8::Isolate* isolate) {
+v8::Handle<v8::Object> V8TestNode::wrap(TestNode* impl,
+                                        v8::Handle<v8::Context> creationContext,
+                                        v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = V8DOMWrapper::getCachedWrapper(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return V8TestNode::wrapSlow(impl, isolate);
+  return V8TestNode::wrapSlow(impl, creationContext, isolate);
 }
 
-inline v8::Handle<v8::Value> toV8(TestNode* impl, v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Value> toV8(
+    TestNode* impl,
+    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Isolate* isolate = 0) {
   if (!impl)
     return v8NullWithCheck(isolate);
-  return V8TestNode::wrap(impl, isolate);
+  return V8TestNode::wrap(impl, creationContext, isolate);
 }
-inline v8::Handle<v8::Value> toV8(PassRefPtr<TestNode> impl,
-                                  v8::Isolate* isolate = 0) {
-  return toV8(impl.get(), isolate);
+inline v8::Handle<v8::Value> toV8(
+    PassRefPtr<TestNode> impl,
+    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Isolate* isolate = 0) {
+  return toV8(impl.get(), creationContext, isolate);
 }
 }
 

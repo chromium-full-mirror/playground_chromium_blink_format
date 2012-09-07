@@ -105,8 +105,10 @@ bool V8TestException::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestException::wrapSlow(PassRefPtr<TestException> impl,
-                                                 v8::Isolate* isolate) {
+v8::Handle<v8::Object> V8TestException::wrapSlow(
+    PassRefPtr<TestException> impl,
+    v8::Handle<v8::Context> creationContext,
+    v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
   Frame* frame = 0;
   wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());

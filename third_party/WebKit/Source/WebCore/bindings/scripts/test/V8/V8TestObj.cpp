@@ -110,7 +110,8 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
                    : v8Undefined();
   if (wrapper.IsEmpty()) {
-    wrapper = toV8(result.get(), info.GetIsolate());
+    wrapper =
+        toV8(result.get(), info.Holder()->CreationContext(), info.GetIsolate());
     if (!wrapper.IsEmpty())
       V8DOMWrapper::setNamedHiddenReference(info.Holder(),
                                             "readOnlyTestObjAttr", wrapper);
@@ -252,7 +253,7 @@ static v8::Handle<v8::Value> testObjAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.testObjAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return toV8(imp->testObjAttr(), info.GetIsolate());
+  return toV8(imp->testObjAttr(), v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void testObjAttrAttrSetter(v8::Local<v8::String> name,
@@ -272,7 +273,7 @@ static v8::Handle<v8::Value> XMLObjAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.XMLObjAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return toV8(imp->xmlObjAttr(), info.GetIsolate());
+  return toV8(imp->xmlObjAttr(), v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void XMLObjAttrAttrSetter(v8::Local<v8::String> name,
@@ -498,7 +499,8 @@ static v8::Handle<v8::Value> typedArrayAttrAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.typedArrayAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return toV8(imp->typedArrayAttr(), info.GetIsolate());
+  return toV8(imp->typedArrayAttr(), v8::Handle<v8::Context>(),
+              info.GetIsolate());
 }
 
 static void typedArrayAttrAttrSetter(v8::Local<v8::String> name,
@@ -643,7 +645,7 @@ static v8::Handle<v8::Value> withScriptExecutionContextAttributeAttrGetter(
   if (!scriptContext)
     return v8Undefined();
   return toV8(imp->withScriptExecutionContextAttribute(scriptContext),
-              info.GetIsolate());
+              v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptExecutionContextAttributeAttrSetter(
@@ -676,7 +678,7 @@ static v8::Handle<v8::Value> withScriptStateAttributeRaisesAttrGetter(
     return setDOMException(ec, info.GetIsolate());
   if (state.hadException())
     return throwError(state.exception(), info.GetIsolate());
-  return toV8(v.release(), info.GetIsolate());
+  return toV8(v.release(), v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptStateAttributeRaisesAttrSetter(
@@ -714,7 +716,7 @@ withScriptExecutionContextAttributeRaisesAttrGetter(
       imp->withScriptExecutionContextAttributeRaises(scriptContext, ec);
   if (UNLIKELY(ec))
     return setDOMException(ec, info.GetIsolate());
-  return toV8(v.release(), info.GetIsolate());
+  return toV8(v.release(), v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptExecutionContextAttributeRaisesAttrSetter(
@@ -752,7 +754,7 @@ withScriptExecutionContextAndScriptStateAttributeAttrGetter(
     return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateAttribute(
                   state, scriptContext),
-              info.GetIsolate());
+              v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptExecutionContextAndScriptStateAttributeAttrSetter(
@@ -800,7 +802,7 @@ withScriptExecutionContextAndScriptStateAttributeRaisesAttrGetter(
     return setDOMException(ec, info.GetIsolate());
   if (state.hadException())
     return throwError(state.exception(), info.GetIsolate());
-  return toV8(v.release(), info.GetIsolate());
+  return toV8(v.release(), v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
@@ -846,7 +848,7 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrGetter(
     return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateWithSpacesAttribute(
                   state, scriptContext),
-              info.GetIsolate());
+              v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void
@@ -883,7 +885,7 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackAttributeAttrGetter(
   if (!callStack)
     return v8Undefined();
   return toV8(imp->withScriptArgumentsAndCallStackAttribute(callStack),
-              info.GetIsolate());
+              v8::Handle<v8::Context>(), info.GetIsolate());
 }
 
 static void withScriptArgumentsAndCallStackAttributeAttrSetter(
@@ -990,7 +992,8 @@ static v8::Handle<v8::Value> cachedAttribute1AttrGetter(
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
                    : v8Undefined();
   if (wrapper.IsEmpty()) {
-    wrapper = toV8(result.get(), info.GetIsolate());
+    wrapper =
+        toV8(result.get(), info.Holder()->CreationContext(), info.GetIsolate());
     if (!wrapper.IsEmpty())
       V8DOMWrapper::setNamedHiddenReference(info.Holder(), "cachedAttribute1",
                                             wrapper);
@@ -1008,7 +1011,8 @@ static v8::Handle<v8::Value> cachedAttribute2AttrGetter(
       result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
                    : v8Undefined();
   if (wrapper.IsEmpty()) {
-    wrapper = toV8(result.get(), info.GetIsolate());
+    wrapper =
+        toV8(result.get(), info.Holder()->CreationContext(), info.GetIsolate());
     if (!wrapper.IsEmpty())
       V8DOMWrapper::setNamedHiddenReference(info.Holder(), "cachedAttribute2",
                                             wrapper);
@@ -1133,7 +1137,8 @@ static v8::Handle<v8::Value> contentDocumentAttrGetter(
                                                 imp->contentDocument()))
     return v8::Handle<v8::Value>(v8::Null(info.GetIsolate()));
 
-  return toV8(imp->contentDocument(), info.GetIsolate());
+  return toV8(imp->contentDocument(), v8::Handle<v8::Context>(),
+              info.GetIsolate());
 }
 
 static v8::Handle<v8::Value> mutablePointAttrGetter(
@@ -1143,7 +1148,7 @@ static v8::Handle<v8::Value> mutablePointAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8(WTF::getPtr(SVGStaticPropertyTearOff<TestObj, FloatPoint>::create(
                   imp, imp->mutablePoint(), &TestObj::updateMutablePoint)),
-              info.GetIsolate());
+              info.Holder()->CreationContext(), info.GetIsolate());
 }
 
 static void mutablePointAttrSetter(v8::Local<v8::String> name,
@@ -1166,7 +1171,7 @@ static v8::Handle<v8::Value> immutablePointAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                   imp->immutablePoint())),
-              info.GetIsolate());
+              info.Holder()->CreationContext(), info.GetIsolate());
 }
 
 static void immutablePointAttrSetter(v8::Local<v8::String> name,
@@ -1334,7 +1339,7 @@ static v8::Handle<v8::Value> MethodWithArgsCallback(const v8::Arguments& args) {
 static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.objMethod");
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  return toV8(imp->objMethod(), args.GetIsolate());
+  return toV8(imp->objMethod(), v8::Handle<v8::Context>(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> objMethodWithArgsCallback(
@@ -1355,7 +1360,8 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
           : 0);
-  return toV8(imp->objMethodWithArgs(Arg, strArg, objArg), args.GetIsolate());
+  return toV8(imp->objMethodWithArgs(Arg, strArg, objArg),
+              v8::Handle<v8::Context>(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> methodWithSequenceArgCallback(
@@ -1404,7 +1410,7 @@ static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
         imp->methodThatRequiresAllArgsAndThrows(strArg, objArg, ec);
     if (UNLIKELY(ec))
       goto fail;
-    return toV8(result.release(), args.GetIsolate());
+    return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -1524,7 +1530,7 @@ static v8::Handle<v8::Value> withScriptStateObjCallback(
   RefPtr<TestObj> result = imp->withScriptStateObj(&state);
   if (state.hadException())
     return throwError(state.exception(), args.GetIsolate());
-  return toV8(result.release(), args.GetIsolate());
+  return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> withScriptStateVoidExceptionCallback(
@@ -1557,7 +1563,7 @@ static v8::Handle<v8::Value> withScriptStateObjExceptionCallback(
       goto fail;
     if (state.hadException())
       return throwError(state.exception(), args.GetIsolate());
-    return toV8(result.release(), args.GetIsolate());
+    return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -1606,7 +1612,7 @@ withScriptExecutionContextAndScriptStateObjExceptionCallback(
       goto fail;
     if (state.hadException())
       return throwError(state.exception(), args.GetIsolate());
-    return toV8(result.release(), args.GetIsolate());
+    return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -1626,7 +1632,7 @@ withScriptExecutionContextAndScriptStateWithSpacesCallback(
                                                               scriptContext);
   if (state.hadException())
     return throwError(state.exception(), args.GetIsolate());
-  return toV8(result.release(), args.GetIsolate());
+  return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> withScriptArgumentsAndCallStackCallback(
@@ -2160,7 +2166,7 @@ static v8::Handle<v8::Value> getSVGDocumentCallback(const v8::Arguments& args) {
     RefPtr<SVGDocument> result = imp->getSVGDocument(ec);
     if (UNLIKELY(ec))
       goto fail;
-    return toV8(result.release(), args.GetIsolate());
+    return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -2232,7 +2238,7 @@ static v8::Handle<v8::Value> mutablePointFunctionCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return toV8(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                   imp->mutablePointFunction())),
-              args.GetIsolate());
+              args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> immutablePointFunctionCallback(
@@ -2241,7 +2247,7 @@ static v8::Handle<v8::Value> immutablePointFunctionCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return toV8(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                   imp->immutablePointFunction())),
-              args.GetIsolate());
+              args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> orangeCallback(const v8::Arguments& args) {
@@ -2270,7 +2276,7 @@ static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
     RefPtr<bool> result = imp->strictFunction(str, a, b, ec);
     if (UNLIKELY(ec))
       goto fail;
-    return toV8(result.release(), args.GetIsolate());
+    return toV8(result.release(), v8::Handle<v8::Context>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -3014,8 +3020,10 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
   }
 }
 
-v8::Handle<v8::Object> V8TestObj::wrapSlow(PassRefPtr<TestObj> impl,
-                                           v8::Isolate* isolate) {
+v8::Handle<v8::Object> V8TestObj::wrapSlow(
+    PassRefPtr<TestObj> impl,
+    v8::Handle<v8::Context> creationContext,
+    v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
   Frame* frame = 0;
   wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());
