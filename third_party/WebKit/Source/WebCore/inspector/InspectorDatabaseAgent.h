@@ -32,6 +32,7 @@
 #if ENABLE(INSPECTOR) && ENABLE(SQL_DATABASE)
 
 #include "InspectorBaseAgent.h"
+#include "InspectorFrontend.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/text/WTFString.h>
@@ -51,8 +52,6 @@ class InspectorDatabaseAgent
     : public InspectorBaseAgent<InspectorDatabaseAgent>,
       public InspectorBackendDispatcher::DatabaseCommandHandler {
  public:
-  class FrontendProvider;
-
   static PassOwnPtr<InspectorDatabaseAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state) {
@@ -75,8 +74,7 @@ class InspectorDatabaseAgent
   virtual void executeSQL(ErrorString*,
                           const String& databaseId,
                           const String& query,
-                          bool* success,
-                          int* transactionId);
+                          PassRefPtr<ExecuteSQLCallback>);
 
   // Called from the injected script.
   String databaseId(Database*);
@@ -92,10 +90,10 @@ class InspectorDatabaseAgent
   Database* databaseForId(const String& databaseId);
   InspectorDatabaseResource* findByFileName(const String& fileName);
 
+  InspectorFrontend::Database* m_frontend;
   typedef HashMap<String, RefPtr<InspectorDatabaseResource>>
       DatabaseResourcesMap;
   DatabaseResourcesMap m_resources;
-  RefPtr<FrontendProvider> m_frontendProvider;
   bool m_enabled;
 };
 
