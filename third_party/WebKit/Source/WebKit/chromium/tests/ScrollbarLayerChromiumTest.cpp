@@ -34,7 +34,6 @@
 #include "CCSingleThreadProxy.h"
 #include "FakeWebScrollbarThemeGeometry.h"
 #include "TreeSynchronizer.h"
-#include "WebScrollbarImpl.h"
 #include <gtest/gtest.h>
 #include <public/WebScrollbar.h>
 #include <public/WebScrollbarThemeGeometry.h>
@@ -85,7 +84,7 @@ class FakeWebScrollbar : public WebKit::WebScrollbar {
 TEST(ScrollbarLayerChromiumTest, resolveScrollLayerPointer) {
   DebugScopedSetImplThread impl;
 
-  WebKit::WebScrollbarThemePainter painter(0, 0);
+  WebKit::WebScrollbarThemePainter painter;
 
   {
     OwnPtr<WebKit::WebScrollbar> scrollbar(FakeWebScrollbar::create());
@@ -133,7 +132,7 @@ TEST(ScrollbarLayerChromiumTest, resolveScrollLayerPointer) {
 TEST(ScrollbarLayerChromiumTest, scrollOffsetSynchronization) {
   DebugScopedSetImplThread impl;
 
-  WebKit::WebScrollbarThemePainter painter(0, 0);
+  WebKit::WebScrollbarThemePainter painter;
 
   OwnPtr<WebKit::WebScrollbar> scrollbar(FakeWebScrollbar::create());
   RefPtr<LayerChromium> layerTreeRoot = LayerChromium::create();
