@@ -832,8 +832,9 @@ class RenderBox : public RenderBoxModelObject {
 #endif
 
   void computePositionedLogicalWidth(
+      LogicalExtentComputedValues&,
       RenderRegion* = 0,
-      LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
+      LayoutUnit offsetFromLogicalTopOfFirstPage = 0) const;
 
   virtual bool shouldComputeSizeAsReplaced() const {
     return isReplaced() && !isInlineBlockOrInlineTable();
@@ -888,10 +889,7 @@ class RenderBox : public RenderBoxModelObject {
       Length logicalRight,
       Length marginLogicalLeft,
       Length marginLogicalRight,
-      LayoutUnit& logicalWidthValue,
-      LayoutUnit& marginLogicalLeftValue,
-      LayoutUnit& marginLogicalRightValue,
-      LayoutUnit& logicalLeftPos);
+      LogicalExtentComputedValues&) const;
   void computePositionedLogicalHeightUsing(
       SizeType,
       Length logicalHeight,
@@ -906,7 +904,8 @@ class RenderBox : public RenderBoxModelObject {
 
   void computePositionedLogicalHeightReplaced(
       LogicalExtentComputedValues&) const;
-  void computePositionedLogicalWidthReplaced();
+  void computePositionedLogicalWidthReplaced(
+      LogicalExtentComputedValues&) const;
 
   // This function calculates the minimum and maximum preferred widths for an
   // object.

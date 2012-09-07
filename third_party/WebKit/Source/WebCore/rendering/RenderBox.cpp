@@ -1860,7 +1860,13 @@ void RenderBox::computeLogicalWidthInRegion(
   if (isOutOfFlowPositioned()) {
     // FIXME: This calculation is not patched for block-flow yet.
     // https://bugs.webkit.org/show_bug.cgi?id=46500
-    computePositionedLogicalWidth(region, offsetFromLogicalTopOfFirstPage);
+    LogicalExtentComputedValues computedValues;
+    computePositionedLogicalWidth(computedValues, region,
+                                  offsetFromLogicalTopOfFirstPage);
+    setLogicalWidth(computedValues.m_extent);
+    setLogicalLeft(computedValues.m_position);
+    setMarginStart(computedValues.m_margins.m_start);
+    setMarginEnd(computedValues.m_margins.m_end);
     return;
   }
 
@@ -3054,12 +3060,14 @@ static void computeInlineStaticDistance(
 }
 
 void RenderBox::computePositionedLogicalWidth(
+    LogicalExtentComputedValues& computedValues,
     RenderRegion* region,
-    LayoutUnit offsetFromLogicalTopOfFirstPage) {
+    LayoutUnit offsetFromLogicalTopOfFirstPage) const {
   if (isReplaced()) {
-    computePositionedLogicalWidthReplaced();  // FIXME: Patch for regions when
-                                              // we add replaced element
-                                              // support.
+    computePositionedLogicalWidthReplaced(computedValues);  // FIXME: Patch for
+                                                            // regions when we
+                                                            // add replaced
+                                                            // element support.
     return;
   }
 
@@ -3103,10 +3111,6 @@ void RenderBox::computePositionedLogicalWidth(
       isHorizontal ? style()->marginLeft() : style()->marginTop();
   const Length marginLogicalRight =
       isHorizontal ? style()->marginRight() : style()->marginBottom();
-  LayoutUnit& marginLogicalLeftAlias =
-      m_marginBox.mutableLogicalLeft(style()->writingMode());
-  LayoutUnit& marginLogicalRightAlias =
-      m_marginBox.mutableLogicalRight(style()->writingMode());
 
   Length logicalLeftLength = style()->logicalLeft();
   Length logicalRightLength = style()->logicalRight();
@@ -3146,82 +3150,64 @@ void RenderBox::computePositionedLogicalWidth(
                               containerBlock, containerLogicalWidth, region);
 
   // Calculate constraint equation values for 'width' case.
-  LayoutUnit logicalWidthResult;
-  LayoutUnit logicalLeftResult;
   computePositionedLogicalWidthUsing(
       MainOrPreferredSize, style()->logicalWidth(), containerBlock,
       containerDirection, containerLogicalWidth, bordersPlusPadding,
       logicalLeftLength, logicalRightLength, marginLogicalLeft,
-      marginLogicalRight, logicalWidthResult, marginLogicalLeftAlias,
-      marginLogicalRightAlias, logicalLeftResult);
-  setLogicalWidth(logicalWidthResult);
-  setLogicalLeft(logicalLeftResult);
+      marginLogicalRight, computedValues);
 
   // Calculate constraint equation values for 'max-width' case.
   if (!style()->logicalMaxWidth().isUndefined()) {
-    LayoutUnit maxLogicalWidth;
-    LayoutUnit maxMarginLogicalLeft;
-    LayoutUnit maxMarginLogicalRight;
-    LayoutUnit maxLogicalLeftPos;
+    LogicalExtentComputedValues maxValues;
 
     computePositionedLogicalWidthUsing(
         MaxSize, style()->logicalMaxWidth(), containerBlock, containerDirection,
         containerLogicalWidth, bordersPlusPadding, logicalLeftLength,
-        logicalRightLength, marginLogicalLeft, marginLogicalRight,
-        maxLogicalWidth, maxMarginLogicalLeft, maxMarginLogicalRight,
-        maxLogicalLeftPos);
+        logicalRightLength, marginLogicalLeft, marginLogicalRight, maxValues);
 
-    if (logicalWidth() > maxLogicalWidth) {
-      setLogicalWidth(maxLogicalWidth);
-      marginLogicalLeftAlias = maxMarginLogicalLeft;
-      marginLogicalRightAlias = maxMarginLogicalRight;
-      setLogicalLeft(maxLogicalLeftPos);
+    if (computedValues.m_extent > maxValues.m_extent) {
+      computedValues.m_extent = maxValues.m_extent;
+      computedValues.m_position = maxValues.m_position;
+      computedValues.m_margins.m_start = maxValues.m_margins.m_start;
+      computedValues.m_margins.m_end = maxValues.m_margins.m_end;
     }
   }
 
   // Calculate constraint equation values for 'min-width' case.
   if (!style()->logicalMinWidth().isZero()) {
-    LayoutUnit minLogicalWidth;
-    LayoutUnit minMarginLogicalLeft;
-    LayoutUnit minMarginLogicalRight;
-    LayoutUnit minLogicalLeftPos;
+    LogicalExtentComputedValues minValues;
 
     computePositionedLogicalWidthUsing(
         MinSize, style()->logicalMinWidth(), containerBlock, containerDirection,
         containerLogicalWidth, bordersPlusPadding, logicalLeftLength,
-        logicalRightLength, marginLogicalLeft, marginLogicalRight,
-        minLogicalWidth, minMarginLogicalLeft, minMarginLogicalRight,
-        minLogicalLeftPos);
+        logicalRightLength, marginLogicalLeft, marginLogicalRight, minValues);
 
-    if (logicalWidth() < minLogicalWidth) {
-      setLogicalWidth(minLogicalWidth);
-      marginLogicalLeftAlias = minMarginLogicalLeft;
-      marginLogicalRightAlias = minMarginLogicalRight;
-      setLogicalLeft(minLogicalLeftPos);
+    if (computedValues.m_extent < minValues.m_extent) {
+      computedValues.m_extent = minValues.m_extent;
+      computedValues.m_position = minValues.m_position;
+      computedValues.m_margins.m_start = minValues.m_margins.m_start;
+      computedValues.m_margins.m_end = minValues.m_margins.m_end;
     }
   }
 
   if (stretchesToMinIntrinsicLogicalWidth() &&
-      logicalWidth() < minPreferredLogicalWidth() - bordersPlusPadding) {
+      computedValues.m_extent <
+          minPreferredLogicalWidth() - bordersPlusPadding) {
     computePositionedLogicalWidthUsing(
         MainOrPreferredSize,
         Length(minPreferredLogicalWidth() - bordersPlusPadding, Fixed),
         containerBlock, containerDirection, containerLogicalWidth,
         bordersPlusPadding, logicalLeftLength, logicalRightLength,
-        marginLogicalLeft, marginLogicalRight, logicalWidthResult,
-        marginLogicalLeftAlias, marginLogicalRightAlias, logicalLeftResult);
-    setLogicalWidth(logicalWidthResult);
-    setLogicalLeft(logicalLeftResult);
+        marginLogicalLeft, marginLogicalRight, computedValues);
   }
 
-  // Put logicalWidth() into correct form.
-  setLogicalWidth(logicalWidth() + bordersPlusPadding);
+  computedValues.m_extent += bordersPlusPadding;
 
   // Adjust logicalLeft if we need to for the flipped version of our writing
   // mode in regions.
   if (inRenderFlowThread() && !region && isWritingModeRoot() &&
       isHorizontalWritingMode() == containerBlock->isHorizontalWritingMode()) {
-    LayoutUnit logicalLeftPos = logicalLeft();
+    LayoutUnit logicalLeftPos = computedValues.m_position;
     const RenderBlock* cb = toRenderBlock(containerBlock);
     LayoutUnit cbPageOffset = offsetFromLogicalTopOfFirstPage - logicalTop();
     RenderRegion* cbRegion = cb->regionAtBlockOffset(cbPageOffset);
@@ -3231,7 +3217,7 @@ void RenderBox::computePositionedLogicalWidth(
           cb->renderBoxRegionInfo(cbRegion, cbPageOffset);
       if (boxInfo) {
         logicalLeftPos += boxInfo->logicalLeft();
-        setLogicalLeft(logicalLeftPos);
+        computedValues.m_position = logicalLeftPos;
       }
     }
   }
@@ -3271,10 +3257,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
     Length logicalRight,
     Length marginLogicalLeft,
     Length marginLogicalRight,
-    LayoutUnit& logicalWidthValue,
-    LayoutUnit& marginLogicalLeftValue,
-    LayoutUnit& marginLogicalRightValue,
-    LayoutUnit& logicalLeftPos) {
+    LogicalExtentComputedValues& computedValues) const {
   if (widthSizeType == MinSize && logicalWidth.isAuto())
     logicalWidth = Length(0, Fixed);
 
@@ -3288,6 +3271,12 @@ void RenderBox::computePositionedLogicalWidthUsing(
   bool logicalLeftIsAuto = logicalLeft.isAuto();
   bool logicalRightIsAuto = logicalRight.isAuto();
   RenderView* renderView = view();
+  LayoutUnit& marginLogicalLeftValue = style()->isLeftToRightDirection()
+                                           ? computedValues.m_margins.m_start
+                                           : computedValues.m_margins.m_end;
+  LayoutUnit& marginLogicalRightValue = style()->isLeftToRightDirection()
+                                            ? computedValues.m_margins.m_end
+                                            : computedValues.m_margins.m_start;
 
   if (!logicalLeftIsAuto && !logicalWidthIsAuto && !logicalRightIsAuto) {
     /*-----------------------------------------------------------------------*\
@@ -3307,12 +3296,12 @@ void RenderBox::computePositionedLogicalWidthUsing(
 
     logicalLeftValue =
         valueForLength(logicalLeft, containerLogicalWidth, renderView);
-    logicalWidthValue = computeContentBoxLogicalWidth(
+    computedValues.m_extent = computeContentBoxLogicalWidth(
         valueForLength(logicalWidth, containerLogicalWidth, renderView));
 
     const LayoutUnit availableSpace =
         containerLogicalWidth -
-        (logicalLeftValue + logicalWidthValue +
+        (logicalLeftValue + computedValues.m_extent +
          valueForLength(logicalRight, containerLogicalWidth, renderView) +
          bordersPlusPadding);
 
@@ -3423,10 +3412,10 @@ void RenderBox::computePositionedLogicalWidthUsing(
       LayoutUnit preferredMinWidth =
           minPreferredLogicalWidth() - bordersPlusPadding;
       LayoutUnit availableWidth = availableSpace - logicalRightValue;
-      logicalWidthValue =
+      computedValues.m_extent =
           min(max(preferredMinWidth, availableWidth), preferredWidth);
       logicalLeftValue =
-          availableSpace - (logicalWidthValue + logicalRightValue);
+          availableSpace - (computedValues.m_extent + logicalRightValue);
     } else if (!logicalLeftIsAuto && logicalWidthIsAuto && logicalRightIsAuto) {
       // RULE 3: (use shrink-to-fit for width, and no need solve of right)
       logicalLeftValue =
@@ -3438,23 +3427,23 @@ void RenderBox::computePositionedLogicalWidthUsing(
       LayoutUnit preferredMinWidth =
           minPreferredLogicalWidth() - bordersPlusPadding;
       LayoutUnit availableWidth = availableSpace - logicalLeftValue;
-      logicalWidthValue =
+      computedValues.m_extent =
           min(max(preferredMinWidth, availableWidth), preferredWidth);
     } else if (logicalLeftIsAuto && !logicalWidthIsAuto &&
                !logicalRightIsAuto) {
       // RULE 4: (solve for left)
-      logicalWidthValue = computeContentBoxLogicalWidth(
+      computedValues.m_extent = computeContentBoxLogicalWidth(
           valueForLength(logicalWidth, containerLogicalWidth, renderView));
       logicalLeftValue =
           availableSpace -
-          (logicalWidthValue +
+          (computedValues.m_extent +
            valueForLength(logicalRight, containerLogicalWidth, renderView));
     } else if (!logicalLeftIsAuto && logicalWidthIsAuto &&
                !logicalRightIsAuto) {
       // RULE 5: (solve for width)
       logicalLeftValue =
           valueForLength(logicalLeft, containerLogicalWidth, renderView);
-      logicalWidthValue =
+      computedValues.m_extent =
           availableSpace -
           (logicalLeftValue +
            valueForLength(logicalRight, containerLogicalWidth, renderView));
@@ -3463,7 +3452,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
       // RULE 6: (no need solve for right)
       logicalLeftValue =
           valueForLength(logicalLeft, containerLogicalWidth, renderView);
-      logicalWidthValue = computeContentBoxLogicalWidth(
+      computedValues.m_extent = computeContentBoxLogicalWidth(
           valueForLength(logicalWidth, containerLogicalWidth, renderView));
     }
   }
@@ -3481,16 +3470,18 @@ void RenderBox::computePositionedLogicalWidthUsing(
     InlineFlowBox* firstLine = flow->firstLineBox();
     InlineFlowBox* lastLine = flow->lastLineBox();
     if (firstLine && lastLine && firstLine != lastLine) {
-      logicalLeftPos = logicalLeftValue + marginLogicalLeftValue +
-                       lastLine->borderLogicalLeft() +
-                       (lastLine->logicalLeft() - firstLine->logicalLeft());
+      computedValues.m_position =
+          logicalLeftValue + marginLogicalLeftValue +
+          lastLine->borderLogicalLeft() +
+          (lastLine->logicalLeft() - firstLine->logicalLeft());
       return;
     }
   }
 
-  logicalLeftPos = logicalLeftValue + marginLogicalLeftValue;
-  computeLogicalLeftPositionedOffset(logicalLeftPos, this, logicalWidthValue,
-                                     containerBlock, containerLogicalWidth);
+  computedValues.m_position = logicalLeftValue + marginLogicalLeftValue;
+  computeLogicalLeftPositionedOffset(computedValues.m_position, this,
+                                     computedValues.m_extent, containerBlock,
+                                     containerLogicalWidth);
 }
 
 static void computeBlockStaticDistance(
@@ -3842,7 +3833,8 @@ void RenderBox::computePositionedLogicalHeightUsing(
                                     containerLogicalHeight);
 }
 
-void RenderBox::computePositionedLogicalWidthReplaced() {
+void RenderBox::computePositionedLogicalWidthReplaced(
+    LogicalExtentComputedValues& computedValues) const {
   // The following is based off of the W3C Working Draft from April 11, 2006 of
   // CSS 2.1: Section 10.3.8 "Absolutely positioned, replaced elements"
   // <http://www.w3.org/TR/2005/WD-CSS21-20050613/visudet.html#abs-replaced-width>
@@ -3869,10 +3861,12 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
       isHorizontal ? style()->marginLeft() : style()->marginTop();
   Length marginLogicalRight =
       isHorizontal ? style()->marginRight() : style()->marginBottom();
-  LayoutUnit& marginLogicalLeftAlias =
-      m_marginBox.mutableLogicalLeft(style()->writingMode());
-  LayoutUnit& marginLogicalRightAlias =
-      m_marginBox.mutableLogicalRight(style()->writingMode());
+  LayoutUnit& marginLogicalLeftAlias = style()->isLeftToRightDirection()
+                                           ? computedValues.m_margins.m_start
+                                           : computedValues.m_margins.m_end;
+  LayoutUnit& marginLogicalRightAlias = style()->isLeftToRightDirection()
+                                            ? computedValues.m_margins.m_end
+                                            : computedValues.m_margins.m_start;
 
   /*-----------------------------------------------------------------------*\
    * 1. The used value of 'width' is determined as for inline replaced
@@ -3882,10 +3876,11 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
   // are dealt with in computeReplacedWidth().  This means that the steps to
   // produce
   // correct max/min in the non-replaced version, are not necessary.
-  setLogicalWidth(computeReplacedLogicalWidth() +
-                  borderAndPaddingLogicalWidth());
+  computedValues.m_extent =
+      computeReplacedLogicalWidth() + borderAndPaddingLogicalWidth();
 
-  const LayoutUnit availableSpace = containerLogicalWidth - logicalWidth();
+  const LayoutUnit availableSpace =
+      containerLogicalWidth - computedValues.m_extent;
 
   /*-----------------------------------------------------------------------*\
    * 2. If both 'left' and 'right' have the value 'auto', then if 'direction'
@@ -4013,7 +4008,7 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     // If the containing block is right-to-left, then push the left position as
     // far to the right as possible
     if (containerDirection == RTL) {
-      int totalLogicalWidth = logicalWidth() + logicalLeftValue +
+      int totalLogicalWidth = computedValues.m_extent + logicalLeftValue +
                               logicalRightValue + marginLogicalLeftAlias +
                               marginLogicalRightAlias;
       logicalLeftValue =
@@ -4048,17 +4043,19 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     InlineFlowBox* firstLine = flow->firstLineBox();
     InlineFlowBox* lastLine = flow->lastLineBox();
     if (firstLine && lastLine && firstLine != lastLine) {
-      setLogicalLeft(logicalLeftValue + marginLogicalLeftAlias +
-                     lastLine->borderLogicalLeft() +
-                     (lastLine->logicalLeft() - firstLine->logicalLeft()));
+      computedValues.m_position =
+          logicalLeftValue + marginLogicalLeftAlias +
+          lastLine->borderLogicalLeft() +
+          (lastLine->logicalLeft() - firstLine->logicalLeft());
       return;
     }
   }
 
   LayoutUnit logicalLeftPos = logicalLeftValue + marginLogicalLeftAlias;
-  computeLogicalLeftPositionedOffset(logicalLeftPos, this, logicalWidth(),
-                                     containerBlock, containerLogicalWidth);
-  setLogicalLeft(logicalLeftPos.round());
+  computeLogicalLeftPositionedOffset(logicalLeftPos, this,
+                                     computedValues.m_extent, containerBlock,
+                                     containerLogicalWidth);
+  computedValues.m_position = logicalLeftPos.round();
 }
 
 void RenderBox::computePositionedLogicalHeightReplaced(
