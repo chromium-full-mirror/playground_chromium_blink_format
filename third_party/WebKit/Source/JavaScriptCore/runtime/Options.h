@@ -61,90 +61,96 @@ namespace JSC {
 // values after the sanity checks (for your own testing), then you're liable to
 // ensure that the new values set are sane and reasonable for your own run.
 
-#define JSC_OPTIONS(v)                                                                \
-  v(bool, useJIT, true) v(bool, useDFGJIT, true) v(bool, useRegExpJIT, true)          \
-                                                                                      \
-      /* showDisassembly implies showDFGDisassembly. */                               \
-      v(bool, showDisassembly, false) v(bool, showDFGDisassembly, false)              \
-                                                                                      \
-          v(unsigned, maximumOptimizationCandidateInstructionCount, 10000)            \
-                                                                                      \
-              v(unsigned,                                                             \
-                maximumFunctionForCallInlineCandidateInstructionCount, 180)           \
-                  v(unsigned,                                                         \
-                    maximumFunctionForConstructInlineCandidateInstructionCount,       \
-                    100)                                                              \
-                                                                                      \
-      /* Depth of inline stack, so 1 = no inlining, 2 = one level, etc. */            \
-      v(unsigned, maximumInliningDepth, 5)                                            \
-                                                                                      \
-          v(int32, thresholdForJITAfterWarmUp, 100) v(                                \
-              int32, thresholdForJITSoon, 100)                                        \
-                                                                                      \
-              v(int32, thresholdForOptimizeAfterWarmUp, 1000) v(                      \
-                  int32, thresholdForOptimizeAfterLongWarmUp,                         \
-                  5000) v(int32, thresholdForOptimizeSoon, 1000)                      \
-                                                                                      \
-                  v(int32, executionCounterIncrementForLoop, 1) v(                    \
-                      int32, executionCounterIncrementForReturn, 15)                  \
-                                                                                      \
-                      v(bool, randomizeExecutionCountsBetweenCheckpoints,             \
-                        false) v(int32,                                               \
-                                 maximumExecutionCountsBetweenCheckpoints,            \
-                                 1000)                                                \
-                                                                                      \
-                          v(double, likelyToTakeSlowCaseThreshold, 0.15) v(           \
-                              double, couldTakeSlowCaseThreshold,                     \
-                              0.05) v(unsigned,                                       \
-                                      likelyToTakeSlowCaseMinimumCount,               \
-                                      100) v(unsigned,                                \
-                                             couldTakeSlowCaseMinimumCount,           \
-                                             10)                                      \
-                                                                                      \
-                              v(double, osrExitProminenceForFrequentExitSite,         \
-                                0.3) v(unsigned,                                      \
-                                       osrExitCountForReoptimization,                 \
-                                       100) v(unsigned,                               \
-                                              osrExitCountForReoptimizationFromLoop,  \
-                                              5)                                      \
-                                                                                      \
-                                  v(unsigned, reoptimizationRetryCounterMax,          \
-                                    0) v(unsigned,                                    \
-                                         reoptimizationRetryCounterStep, 1)           \
-                                                                                      \
-                                      v(unsigned, minimumOptimizationDelay, 1) v(     \
-                                          unsigned, maximumOptimizationDelay,         \
-                                          5) v(double,                                \
-                                               desiredProfileLivenessRate,            \
-                                               0.75) v(double,                        \
-                                                       desiredProfileFullnessRate,    \
-                                                       0.35)                          \
-                                                                                      \
-                                          v(double,                                   \
-                                            doubleVoteRatioForDoubleFormat,           \
-                                            2) v(double,                              \
-                                                 structureCheckVoteRatioForHoisting,  \
-                                                 1)                                   \
-                                                                                      \
-                                              v(unsigned,                             \
-                                                minimumNumberOfScansBetweenRebalance, \
-                                                100) v(unsigned,                      \
-                                                       gcMarkStackSegmentSize,        \
-                                                       pageSize())                    \
-                                                  v(unsigned,                         \
-                                                    numberOfGCMarkers,                \
-                                                    computeNumberOfGCMarkers(         \
-                                                        7))                           \
-                                                      v(unsigned,                     \
-                                                        opaqueRootMergeThreshold,     \
-                                                        1000)                         \
-                                                                                      \
-                                                          v(bool,                     \
-                                                            forceWeakRandomSeed,      \
-                                                            false)                    \
-                                                              v(unsigned,             \
-                                                                forcedWeakRandomSeed, \
-                                                                0)
+#define JSC_OPTIONS(v)                                                                  \
+  v(bool, useJIT, true) v(bool, useDFGJIT, true) v(bool, useRegExpJIT, true)            \
+                                                                                        \
+      /* showDisassembly implies showDFGDisassembly. */                                 \
+      v(bool, showDisassembly, false) v(bool, showDFGDisassembly, false)                \
+                                                                                        \
+          v(unsigned, maximumOptimizationCandidateInstructionCount, 10000)              \
+                                                                                        \
+              v(unsigned,                                                               \
+                maximumFunctionForCallInlineCandidateInstructionCount, 180)             \
+                  v(unsigned,                                                           \
+                    maximumFunctionForConstructInlineCandidateInstructionCount,         \
+                    100)                                                                \
+                                                                                        \
+      /* Depth of inline stack, so 1 = no inlining, 2 = one level, etc. */              \
+      v(unsigned, maximumInliningDepth, 5)                                              \
+                                                                                        \
+          v(int32, thresholdForJITAfterWarmUp, 100) v(                                  \
+              int32, thresholdForJITSoon, 100)                                          \
+                                                                                        \
+              v(int32, thresholdForOptimizeAfterWarmUp, 1000) v(                        \
+                  int32, thresholdForOptimizeAfterLongWarmUp,                           \
+                  5000) v(int32, thresholdForOptimizeSoon, 1000)                        \
+                                                                                        \
+                  v(int32, executionCounterIncrementForLoop, 1) v(                      \
+                      int32, executionCounterIncrementForReturn, 15)                    \
+                                                                                        \
+                      v(bool, randomizeExecutionCountsBetweenCheckpoints,               \
+                        false) v(int32,                                                 \
+                                 maximumExecutionCountsBetweenCheckpoints,              \
+                                 1000)                                                  \
+                                                                                        \
+                          v(double, likelyToTakeSlowCaseThreshold, 0.15) v(             \
+                              double, couldTakeSlowCaseThreshold,                       \
+                              0.05) v(unsigned,                                         \
+                                      likelyToTakeSlowCaseMinimumCount,                 \
+                                      100) v(unsigned,                                  \
+                                             couldTakeSlowCaseMinimumCount,             \
+                                             10)                                        \
+                                                                                        \
+                              v(double, osrExitProminenceForFrequentExitSite,           \
+                                0.3) v(unsigned,                                        \
+                                       osrExitCountForReoptimization,                   \
+                                       100) v(unsigned,                                 \
+                                              osrExitCountForReoptimizationFromLoop,    \
+                                              5)                                        \
+                                                                                        \
+                                  v(unsigned, reoptimizationRetryCounterMax,            \
+                                    0) v(unsigned,                                      \
+                                         reoptimizationRetryCounterStep, 1)             \
+                                                                                        \
+                                      v(unsigned, minimumOptimizationDelay, 1) v(       \
+                                          unsigned, maximumOptimizationDelay,           \
+                                          5) v(double,                                  \
+                                               desiredProfileLivenessRate,              \
+                                               0.75) v(double,                          \
+                                                       desiredProfileFullnessRate,      \
+                                                       0.35)                            \
+                                                                                        \
+                                          v(double,                                     \
+                                            doubleVoteRatioForDoubleFormat,             \
+                                            2) v(double,                                \
+                                                 structureCheckVoteRatioForHoisting,    \
+                                                 1)                                     \
+                                                                                        \
+                                              v(unsigned,                               \
+                                                minimumNumberOfScansBetweenRebalance,   \
+                                                100) v(unsigned,                        \
+                                                       gcMarkStackSegmentSize,          \
+                                                       pageSize())                      \
+                                                  v(unsigned,                           \
+                                                    numberOfGCMarkers,                  \
+                                                    computeNumberOfGCMarkers(           \
+                                                        7)) v(unsigned,                 \
+                                                              opaqueRootMergeThreshold, \
+                                                              1000)                     \
+                                                                                        \
+                                                      v(bool,                           \
+                                                        forceWeakRandomSeed,            \
+                                                        false)                          \
+                                                          v(unsigned,                   \
+                                                            forcedWeakRandomSeed,       \
+                                                            0)                          \
+                                                                                        \
+                                                              v(bool,                   \
+                                                                useZombieMode,          \
+                                                                false)                  \
+                                                                  v(bool,               \
+                                                                    zombiesAreImmortal, \
+                                                                    false)
 
 class Options {
  public:
