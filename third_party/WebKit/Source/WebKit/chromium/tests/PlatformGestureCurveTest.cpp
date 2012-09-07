@@ -29,7 +29,7 @@
 
 #include "ActivePlatformGestureAnimation.h"
 #include "PlatformGestureCurveTarget.h"
-#include "TouchpadFlingPlatformGestureCurve.h"
+#include "TouchFlingPlatformGestureCurve.h"
 #include "WheelFlingPlatformGestureCurve.h"
 #include <gtest/gtest.h>
 #include <wtf/OwnPtr.h>
@@ -104,7 +104,7 @@ TEST(PlatformGestureCurve, flingCurveTouch) {
   MockPlatformGestureCurveTarget target;
   OwnPtr<ActivePlatformGestureAnimation> animation =
       ActivePlatformGestureAnimation::create(
-          TouchpadFlingPlatformGestureCurve::create(
+          TouchFlingPlatformGestureCurve::createForTouchPad(
               FloatPoint(initialVelocity, 0)),
           &target);
 
