@@ -78,29 +78,17 @@ using WebCore::TypeBuilder::IndexedDB::KeyRange;
 using WebCore::TypeBuilder::IndexedDB::ObjectStore;
 using WebCore::TypeBuilder::IndexedDB::ObjectStoreIndex;
 
+typedef WebCore::InspectorBackendDispatcher::IndexedDBCommandHandler::
+    RequestDatabaseNamesForFrameCallback RequestDatabaseNamesForFrameCallback;
+typedef WebCore::InspectorBackendDispatcher::IndexedDBCommandHandler::
+    RequestDatabaseCallback RequestDatabaseCallback;
+typedef WebCore::InspectorBackendDispatcher::IndexedDBCommandHandler::
+    RequestDataCallback RequestDataCallback;
+
 namespace WebCore {
 
 namespace IndexedDBAgentState {
 static const char indexedDBAgentEnabled[] = "indexedDBAgentEnabled";
-};
-
-class InspectorIndexedDBAgent::FrontendProvider
-    : public RefCounted<InspectorIndexedDBAgent::FrontendProvider> {
- public:
-  static PassRefPtr<FrontendProvider> create(
-      InspectorFrontend* inspectorFrontend) {
-    return adoptRef(new FrontendProvider(inspectorFrontend));
-  }
-
-  virtual ~FrontendProvider() {}
-
-  InspectorFrontend::IndexedDB* frontend() { return m_inspectorFrontend; }
-  void clearFrontend() { m_inspectorFrontend = 0; }
-
- private:
-  FrontendProvider(InspectorFrontend* inspectorFrontend)
-      : m_inspectorFrontend(inspectorFrontend->indexeddb()) {}
-  InspectorFrontend::IndexedDB* m_inspectorFrontend;
 };
 
 namespace {
@@ -166,17 +154,16 @@ class InspectorIDBTransactionCallback : public IDBTransactionCallbacks {
 class GetDatabaseNamesCallback : public InspectorIDBCallback {
  public:
   static PassRefPtr<GetDatabaseNamesCallback> create(
-      InspectorIndexedDBAgent::FrontendProvider* frontendProvider,
-      int requestId,
+      PassRefPtr<RequestDatabaseNamesForFrameCallback> requestCallback,
       const String& securityOrigin) {
-    return adoptRef(new GetDatabaseNamesCallback(frontendProvider, requestId,
-                                                 securityOrigin));
+    return adoptRef(
+        new GetDatabaseNamesCallback(requestCallback, securityOrigin));
   }
 
   virtual ~GetDatabaseNamesCallback() {}
 
   virtual void onSuccess(PassRefPtr<DOMStringList> databaseNamesList) {
-    if (!m_frontendProvider->frontend())
+    if (!m_requestCallback->isActive())
       return;
 
     RefPtr<TypeBuilder::Array<String>> databaseNames =
@@ -189,19 +176,15 @@ class GetDatabaseNamesCallback : public InspectorIDBCallback {
             .setSecurityOrigin(m_securityOrigin)
             .setDatabaseNames(databaseNames);
 
-    m_frontendProvider->frontend()->databaseNamesLoaded(m_requestId, result);
+    m_requestCallback->sendSuccess(result);
   }
 
  private:
   GetDatabaseNamesCallback(
-      InspectorIndexedDBAgent::FrontendProvider* frontendProvider,
-      int requestId,
+      PassRefPtr<RequestDatabaseNamesForFrameCallback> requestCallback,
       const String& securityOrigin)
-      : m_frontendProvider(frontendProvider),
-        m_requestId(requestId),
-        m_securityOrigin(securityOrigin) {}
-  RefPtr<InspectorIndexedDBAgent::FrontendProvider> m_frontendProvider;
-  int m_requestId;
+      : m_requestCallback(requestCallback), m_securityOrigin(securityOrigin) {}
+  RefPtr<RequestDatabaseNamesForFrameCallback> m_requestCallback;
   String m_securityOrigin;
 };
 
@@ -331,9 +314,8 @@ static PassRefPtr<KeyPath> keyPathFromIDBKeyPath(const IDBKeyPath& idbKeyPath) {
 class DatabaseLoaderCallback : public ExecutableWithDatabase {
  public:
   static PassRefPtr<DatabaseLoaderCallback> create(
-      InspectorIndexedDBAgent::FrontendProvider* frontendProvider,
-      int requestId) {
-    return adoptRef(new DatabaseLoaderCallback(frontendProvider, requestId));
+      PassRefPtr<RequestDatabaseCallback> requestCallback) {
+    return adoptRef(new DatabaseLoaderCallback(requestCallback));
   }
 
   virtual ~DatabaseLoaderCallback() {}
@@ -341,7 +323,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface> prpDatabase) {
     RefPtr<IDBDatabaseBackendInterface> idbDatabase = prpDatabase;
     m_connection.connect(idbDatabase);
-    if (!m_frontendProvider->frontend())
+    if (!m_requestCallback->isActive())
       return;
 
     const IDBDatabaseMetadata databaseMetadata = idbDatabase->metadata();
@@ -387,16 +369,13 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
             .setVersion(databaseMetadata.version)
             .setObjectStores(objectStores);
 
-    m_frontendProvider->frontend()->databaseLoaded(m_requestId, result);
+    m_requestCallback->sendSuccess(result);
   }
 
  private:
-  DatabaseLoaderCallback(
-      InspectorIndexedDBAgent::FrontendProvider* frontendProvider,
-      int requestId)
-      : m_frontendProvider(frontendProvider), m_requestId(requestId) {}
-  RefPtr<InspectorIndexedDBAgent::FrontendProvider> m_frontendProvider;
-  int m_requestId;
+  DatabaseLoaderCallback(PassRefPtr<RequestDatabaseCallback> requestCallback)
+      : m_requestCallback(requestCallback) {}
+  RefPtr<RequestDatabaseCallback> m_requestCallback;
   DatabaseConnection m_connection;
 };
 
@@ -519,20 +498,16 @@ class DataLoaderCallback;
 
 class OpenCursorCallback : public InspectorIDBCallback {
  public:
-  enum CursorType { ObjectStoreDataCursor, IndexDataCursor };
-
   static PassRefPtr<OpenCursorCallback> create(
-      PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
       InjectedScript injectedScript,
       PassRefPtr<DataLoaderCallback> dataLoaderCallback,
       PassRefPtr<IDBTransactionBackendInterface> idbTransaction,
-      CursorType cursorType,
-      int requestId,
+      PassRefPtr<RequestDataCallback> requestCallback,
       int skipCount,
       unsigned pageSize) {
-    return adoptRef(new OpenCursorCallback(
-        frontendProvider, injectedScript, dataLoaderCallback, idbTransaction,
-        cursorType, requestId, skipCount, pageSize));
+    return adoptRef(new OpenCursorCallback(injectedScript, dataLoaderCallback,
+                                           idbTransaction, requestCallback,
+                                           skipCount, pageSize));
   }
 
   virtual ~OpenCursorCallback() {}
@@ -582,53 +557,37 @@ class OpenCursorCallback : public InspectorIDBCallback {
 
   void end(bool hasMore) {
     m_dataLoaderCallback.clear();
-    if (!m_frontendProvider->frontend())
+    if (!m_requestCallback->isActive())
       return;
 
     if (m_idbCursor)
       m_idbCursor->postSuccessHandlerCallback();
     m_idbTransaction->didCompleteTaskEvents();
 
-    switch (m_cursorType) {
-      case ObjectStoreDataCursor:
-        m_frontendProvider->frontend()->objectStoreDataLoaded(
-            m_requestId, m_result.release(), hasMore);
-        break;
-      case IndexDataCursor:
-        m_frontendProvider->frontend()->indexDataLoaded(
-            m_requestId, m_result.release(), hasMore);
-        break;
-    }
+    m_requestCallback->sendSuccess(m_result.release(), hasMore);
   }
 
  private:
-  OpenCursorCallback(
-      PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
-      InjectedScript injectedScript,
-      PassRefPtr<DataLoaderCallback> dataLoaderCallback,
-      PassRefPtr<IDBTransactionBackendInterface> idbTransaction,
-      CursorType cursorType,
-      int requestId,
-      int skipCount,
-      unsigned pageSize)
-      : m_frontendProvider(frontendProvider),
-        m_injectedScript(injectedScript),
+  OpenCursorCallback(InjectedScript injectedScript,
+                     PassRefPtr<DataLoaderCallback> dataLoaderCallback,
+                     PassRefPtr<IDBTransactionBackendInterface> idbTransaction,
+                     PassRefPtr<RequestDataCallback> requestCallback,
+                     int skipCount,
+                     unsigned pageSize)
+      : m_injectedScript(injectedScript),
         m_dataLoaderCallback(dataLoaderCallback),
         m_idbTransaction(idbTransaction),
-        m_cursorType(cursorType),
-        m_requestId(requestId),
+        m_requestCallback(requestCallback),
         m_skipCount(skipCount),
         m_pageSize(pageSize) {
     m_result = Array<DataEntry>::create();
     m_idbTransaction->setCallbacks(
         InspectorIDBTransactionCallback::create().get());
   }
-  RefPtr<InspectorIndexedDBAgent::FrontendProvider> m_frontendProvider;
   InjectedScript m_injectedScript;
   RefPtr<DataLoaderCallback> m_dataLoaderCallback;
   RefPtr<IDBTransactionBackendInterface> m_idbTransaction;
-  CursorType m_cursorType;
-  int m_requestId;
+  RefPtr<RequestDataCallback> m_requestCallback;
   int m_skipCount;
   unsigned m_pageSize;
   RefPtr<Array<DataEntry>> m_result;
@@ -638,17 +597,16 @@ class OpenCursorCallback : public InspectorIDBCallback {
 class DataLoaderCallback : public ExecutableWithDatabase {
  public:
   static PassRefPtr<DataLoaderCallback> create(
-      PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
-      int requestId,
+      PassRefPtr<RequestDataCallback> requestCallback,
       const InjectedScript& injectedScript,
       const String& objectStoreName,
       const String& indexName,
       PassRefPtr<IDBKeyRange> idbKeyRange,
       int skipCount,
       unsigned pageSize) {
-    return adoptRef(new DataLoaderCallback(
-        frontendProvider, requestId, injectedScript, objectStoreName, indexName,
-        idbKeyRange, skipCount, pageSize));
+    return adoptRef(new DataLoaderCallback(requestCallback, injectedScript,
+                                           objectStoreName, indexName,
+                                           idbKeyRange, skipCount, pageSize));
   }
 
   virtual ~DataLoaderCallback() {}
@@ -656,7 +614,7 @@ class DataLoaderCallback : public ExecutableWithDatabase {
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface> prpDatabase) {
     RefPtr<IDBDatabaseBackendInterface> idbDatabase = prpDatabase;
     m_connection.connect(idbDatabase);
-    if (!m_frontendProvider->frontend())
+    if (!m_requestCallback->isActive())
       return;
 
     RefPtr<IDBTransactionBackendInterface> idbTransaction =
@@ -668,28 +626,20 @@ class DataLoaderCallback : public ExecutableWithDatabase {
     if (!idbObjectStore)
       return;
 
+    RefPtr<OpenCursorCallback> openCursorCallback =
+        OpenCursorCallback::create(m_injectedScript, this, idbTransaction.get(),
+                                   m_requestCallback, m_skipCount, m_pageSize);
+
     if (!m_indexName.isEmpty()) {
       RefPtr<IDBIndexBackendInterface> idbIndex =
           indexForObjectStore(idbObjectStore.get(), m_indexName);
       if (!idbIndex)
         return;
 
-      RefPtr<OpenCursorCallback> openCursorCallback =
-          OpenCursorCallback::create(m_frontendProvider, m_injectedScript, this,
-                                     idbTransaction.get(),
-                                     OpenCursorCallback::IndexDataCursor,
-                                     m_requestId, m_skipCount, m_pageSize);
-
       ExceptionCode ec = 0;
       idbIndex->openCursor(m_idbKeyRange, IDBCursor::NEXT, openCursorCallback,
                            idbTransaction.get(), ec);
     } else {
-      RefPtr<OpenCursorCallback> openCursorCallback =
-          OpenCursorCallback::create(m_frontendProvider, m_injectedScript, this,
-                                     idbTransaction.get(),
-                                     OpenCursorCallback::ObjectStoreDataCursor,
-                                     m_requestId, m_skipCount, m_pageSize);
-
       ExceptionCode ec = 0;
       idbObjectStore->openCursor(
           m_idbKeyRange, IDBCursor::NEXT, openCursorCallback,
@@ -698,25 +648,21 @@ class DataLoaderCallback : public ExecutableWithDatabase {
   }
 
  private:
-  DataLoaderCallback(
-      PassRefPtr<InspectorIndexedDBAgent::FrontendProvider> frontendProvider,
-      int requestId,
-      const InjectedScript& injectedScript,
-      const String& objectStoreName,
-      const String& indexName,
-      PassRefPtr<IDBKeyRange> idbKeyRange,
-      int skipCount,
-      unsigned pageSize)
-      : m_frontendProvider(frontendProvider),
-        m_requestId(requestId),
+  DataLoaderCallback(PassRefPtr<RequestDataCallback> requestCallback,
+                     const InjectedScript& injectedScript,
+                     const String& objectStoreName,
+                     const String& indexName,
+                     PassRefPtr<IDBKeyRange> idbKeyRange,
+                     int skipCount,
+                     unsigned pageSize)
+      : m_requestCallback(requestCallback),
         m_injectedScript(injectedScript),
         m_objectStoreName(objectStoreName),
         m_indexName(indexName),
         m_idbKeyRange(idbKeyRange),
         m_skipCount(skipCount),
         m_pageSize(pageSize) {}
-  RefPtr<InspectorIndexedDBAgent::FrontendProvider> m_frontendProvider;
-  int m_requestId;
+  RefPtr<RequestDataCallback> m_requestCallback;
   InjectedScript m_injectedScript;
   String m_objectStoreName;
   String m_indexName;
@@ -741,13 +687,7 @@ InspectorIndexedDBAgent::InspectorIndexedDBAgent(
 
 InspectorIndexedDBAgent::~InspectorIndexedDBAgent() {}
 
-void InspectorIndexedDBAgent::setFrontend(InspectorFrontend* frontend) {
-  m_frontendProvider = FrontendProvider::create(frontend);
-}
-
 void InspectorIndexedDBAgent::clearFrontend() {
-  m_frontendProvider->clearFrontend();
-  m_frontendProvider.clear();
   disable(0);
 }
 
@@ -813,8 +753,8 @@ static IDBFactoryBackendInterface* assertIDBFactory(ErrorString* errorString,
 
 void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
     ErrorString* errorString,
-    int requestId,
-    const String& frameId) {
+    const String& frameId,
+    PassRefPtr<RequestDatabaseNamesForFrameCallback> requestCallback) {
   Document* document = assertDocument(errorString, frameId, m_pageAgent);
   if (!document)
     return;
@@ -823,19 +763,19 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
   if (!idbFactory)
     return;
 
-  RefPtr<GetDatabaseNamesCallback> callback =
-      GetDatabaseNamesCallback::create(m_frontendProvider.get(), requestId,
-                                       document->securityOrigin()->toString());
+  RefPtr<GetDatabaseNamesCallback> callback = GetDatabaseNamesCallback::create(
+      requestCallback, document->securityOrigin()->toString());
   GroupSettings* groupSettings = document->page()->group().groupSettings();
   idbFactory->getDatabaseNames(callback.get(), document->securityOrigin(),
                                document,
                                groupSettings->indexedDBDatabasePath());
 }
 
-void InspectorIndexedDBAgent::requestDatabase(ErrorString* errorString,
-                                              int requestId,
-                                              const String& frameId,
-                                              const String& databaseName) {
+void InspectorIndexedDBAgent::requestDatabase(
+    ErrorString* errorString,
+    const String& frameId,
+    const String& databaseName,
+    PassRefPtr<RequestDatabaseCallback> requestCallback) {
   Document* document = assertDocument(errorString, frameId, m_pageAgent);
   if (!document)
     return;
@@ -845,21 +785,21 @@ void InspectorIndexedDBAgent::requestDatabase(ErrorString* errorString,
     return;
 
   RefPtr<DatabaseLoaderCallback> databaseLoaderCallback =
-      DatabaseLoaderCallback::create(m_frontendProvider.get(), requestId);
+      DatabaseLoaderCallback::create(requestCallback);
   databaseLoaderCallback->start(idbFactory, document->securityOrigin(),
                                 document, databaseName);
 }
 
 void InspectorIndexedDBAgent::requestData(
     ErrorString* errorString,
-    int requestId,
     const String& frameId,
     const String& databaseName,
     const String& objectStoreName,
     const String& indexName,
     int skipCount,
     int pageSize,
-    const RefPtr<InspectorObject>* keyRange) {
+    const RefPtr<InspectorObject>* keyRange,
+    PassRefPtr<RequestDataCallback> requestCallback) {
   Frame* frame = assertFrame(errorString, frameId, m_pageAgent);
   if (!frame)
     return;
@@ -882,8 +822,8 @@ void InspectorIndexedDBAgent::requestData(
   }
 
   RefPtr<DataLoaderCallback> dataLoaderCallback = DataLoaderCallback::create(
-      m_frontendProvider, requestId, injectedScript, objectStoreName, indexName,
-      idbKeyRange, skipCount, pageSize);
+      requestCallback, injectedScript, objectStoreName, indexName, idbKeyRange,
+      skipCount, pageSize);
   dataLoaderCallback->start(idbFactory, document->securityOrigin(), document,
                             databaseName);
 }

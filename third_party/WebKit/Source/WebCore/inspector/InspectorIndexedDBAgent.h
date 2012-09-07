@@ -48,8 +48,6 @@ class InspectorIndexedDBAgent
     : public InspectorBaseAgent<InspectorIndexedDBAgent>,
       public InspectorBackendDispatcher::IndexedDBCommandHandler {
  public:
-  class FrontendProvider;
-
   static PassOwnPtr<InspectorIndexedDBAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state,
@@ -60,29 +58,29 @@ class InspectorIndexedDBAgent
   }
   ~InspectorIndexedDBAgent();
 
-  virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
   virtual void restore();
 
   // Called from the front-end.
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
-  virtual void requestDatabaseNamesForFrame(ErrorString*,
-                                            int requestId,
-                                            const String& frameId);
+  virtual void requestDatabaseNamesForFrame(
+      ErrorString*,
+      const String& frameId,
+      PassRefPtr<RequestDatabaseNamesForFrameCallback>);
   virtual void requestDatabase(ErrorString*,
-                               int requestId,
                                const String& frameId,
-                               const String& databaseName);
+                               const String& databaseName,
+                               PassRefPtr<RequestDatabaseCallback>);
   virtual void requestData(ErrorString*,
-                           int requestId,
                            const String& frameId,
                            const String& databaseName,
                            const String& objectStoreName,
                            const String& indexName,
                            int skipCount,
                            int pageSize,
-                           const RefPtr<InspectorObject>* keyRange);
+                           const RefPtr<InspectorObject>* keyRange,
+                           PassRefPtr<RequestDataCallback>);
 
  private:
   InspectorIndexedDBAgent(InstrumentingAgents*,
@@ -92,7 +90,6 @@ class InspectorIndexedDBAgent
 
   InjectedScriptManager* m_injectedScriptManager;
   InspectorPageAgent* m_pageAgent;
-  RefPtr<FrontendProvider> m_frontendProvider;
 };
 
 }  // namespace WebCore
