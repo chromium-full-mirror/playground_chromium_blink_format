@@ -50,6 +50,8 @@ class WebRTCPeerConnectionHandler {
 
   virtual void createOffer(const WebRTCSessionDescriptionRequest&,
                            const WebMediaConstraints&) = 0;
+  virtual void createAnswer(const WebRTCSessionDescriptionRequest&,
+                            const WebMediaConstraints&) = 0;
   virtual void setLocalDescription(
       const WebRTCVoidRequest&,
       const WebRTCSessionDescriptionDescriptor&) = 0;

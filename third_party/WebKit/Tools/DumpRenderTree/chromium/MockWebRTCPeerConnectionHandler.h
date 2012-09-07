@@ -53,6 +53,8 @@ class MockWebRTCPeerConnectionHandler
 
   virtual void createOffer(const WebKit::WebRTCSessionDescriptionRequest&,
                            const WebKit::WebMediaConstraints&) OVERRIDE;
+  virtual void createAnswer(const WebKit::WebRTCSessionDescriptionRequest&,
+                            const WebKit::WebMediaConstraints&) OVERRIDE;
   virtual void setLocalDescription(
       const WebKit::WebRTCVoidRequest&,
       const WebKit::WebRTCSessionDescriptionDescriptor&) OVERRIDE;

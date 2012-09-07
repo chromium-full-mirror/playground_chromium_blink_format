@@ -70,6 +70,11 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
                    const Dictionary& mediaConstraints,
                    ExceptionCode&);
 
+  void createAnswer(PassRefPtr<RTCSessionDescriptionCallback>,
+                    PassRefPtr<RTCErrorCallback>,
+                    const Dictionary& mediaConstraints,
+                    ExceptionCode&);
+
   void setLocalDescription(PassRefPtr<RTCSessionDescription>,
                            PassRefPtr<VoidCallback>,
                            PassRefPtr<RTCErrorCallback>,

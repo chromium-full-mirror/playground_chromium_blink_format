@@ -58,6 +58,8 @@ class RTCPeerConnectionHandler {
 
   virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
                            PassRefPtr<MediaConstraints>) = 0;
+  virtual void createAnswer(PassRefPtr<RTCSessionDescriptionRequest>,
+                            PassRefPtr<MediaConstraints>) = 0;
   virtual void setLocalDescription(
       PassRefPtr<RTCVoidRequest>,
       PassRefPtr<RTCSessionDescriptionDescriptor>) = 0;

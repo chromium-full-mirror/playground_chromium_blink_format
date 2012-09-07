@@ -59,6 +59,8 @@ class RTCPeerConnectionHandlerChromium
 
   virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
                            PassRefPtr<MediaConstraints>) OVERRIDE;
+  virtual void createAnswer(PassRefPtr<RTCSessionDescriptionRequest>,
+                            PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual void setLocalDescription(
       PassRefPtr<RTCVoidRequest>,
       PassRefPtr<RTCSessionDescriptionDescriptor>) OVERRIDE;

@@ -53,6 +53,8 @@ class RTCPeerConnectionHandlerDummy : public RTCPeerConnectionHandler {
 
   virtual void createOffer(PassRefPtr<RTCSessionDescriptionRequest>,
                            PassRefPtr<MediaConstraints>) OVERRIDE;
+  virtual void createAnswer(PassRefPtr<RTCSessionDescriptionRequest>,
+                            PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual void setLocalDescription(
       PassRefPtr<RTCVoidRequest>,
       PassRefPtr<RTCSessionDescriptionDescriptor>) OVERRIDE;
@@ -94,6 +96,10 @@ bool RTCPeerConnectionHandlerDummy::initialize(PassRefPtr<RTCConfiguration>,
 }
 
 void RTCPeerConnectionHandlerDummy::createOffer(
+    PassRefPtr<RTCSessionDescriptionRequest>,
+    PassRefPtr<MediaConstraints>) {}
+
+void RTCPeerConnectionHandlerDummy::createAnswer(
     PassRefPtr<RTCSessionDescriptionRequest>,
     PassRefPtr<MediaConstraints>) {}
 
