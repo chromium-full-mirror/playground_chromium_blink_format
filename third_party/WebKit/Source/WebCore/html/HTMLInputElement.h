@@ -316,6 +316,9 @@ class HTMLInputElement : public HTMLTextFormControlElement,
                    bool createdByParser);
   void createShadowSubtree();
   virtual void defaultEventHandler(Event*);
+  // FIXME: Author shadows should be allowed
+  // https://bugs.webkit.org/show_bug.cgi?id=92608
+  virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
  private:
   enum AutoCompleteSetting { Uninitialized, On, Off };
