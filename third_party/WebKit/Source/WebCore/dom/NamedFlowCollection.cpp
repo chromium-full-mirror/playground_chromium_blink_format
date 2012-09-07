@@ -80,7 +80,7 @@ PassRefPtr<WebKitNamedFlow> NamedFlowCollection::ensureFlowWithName(
   RefPtr<WebKitNamedFlow> newFlow = WebKitNamedFlow::create(this, flowName);
   m_namedFlows.add(newFlow.get());
 
-  InspectorInstrumentation::didCreateNamedFlow(m_document, newFlow.get());
+  InspectorInstrumentation::didCreateNamedFlow(m_document, newFlow->name());
 
   return newFlow.release();
 }
@@ -94,9 +94,9 @@ void NamedFlowCollection::discardNamedFlow(WebKitNamedFlow* namedFlow) {
   ASSERT(namedFlow->flowState() == WebKitNamedFlow::FlowStateNull);
   ASSERT(m_namedFlows.contains(namedFlow));
 
-  InspectorInstrumentation::willRemoveNamedFlow(m_document, namedFlow);
-
   m_namedFlows.remove(namedFlow);
+
+  InspectorInstrumentation::didRemoveNamedFlow(m_document, namedFlow->name());
 }
 
 void NamedFlowCollection::documentDestroyed() {

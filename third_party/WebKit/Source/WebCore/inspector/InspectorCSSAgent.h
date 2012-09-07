@@ -58,7 +58,6 @@ class Node;
 class NodeList;
 class SelectorProfile;
 class StyleResolver;
-class UpdateRegionLayoutTask;
 
 #if ENABLE(INSPECTOR)
 
@@ -104,10 +103,8 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   virtual void disable(ErrorString*);
   void reset();
   void mediaQueryResultChanged();
-  void didCreateNamedFlow(Document*, WebKitNamedFlow*);
-  void willRemoveNamedFlow(Document*, WebKitNamedFlow*);
-  void didUpdateRegionLayout(Document*, WebKitNamedFlow*);
-  void regionLayoutUpdated(WebKitNamedFlow*, int documentNodeId);
+  void didCreateNamedFlow(Document*, const AtomicString& name);
+  void didRemoveNamedFlow(Document*, const AtomicString& name);
 
   virtual void getComputedStyleForNode(
       ErrorString*,
@@ -171,6 +168,10 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       ErrorString*,
       int documentNodeId,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::NamedFlow>>& result);
+  virtual void getFlowByName(ErrorString*,
+                             int documentNodeId,
+                             const String& flowName,
+                             RefPtr<TypeBuilder::CSS::NamedFlow>& result);
 
   virtual void startSelectorProfiler(ErrorString*);
   virtual void stopSelectorProfiler(ErrorString*,
@@ -206,7 +207,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
 
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
   Element* elementForId(ErrorString*, int nodeId);
-  int documentNodeWithRequestedFlowsId(Document*);
   void collectStyleSheets(
       CSSStyleSheet*,
       TypeBuilder::Array<WebCore::TypeBuilder::CSS::CSSStyleSheetHeader>*);
@@ -246,7 +246,6 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   DocumentToViaInspectorStyleSheet m_documentToInspectorStyleSheet;
   NodeIdToForcedPseudoState m_nodeIdToForcedPseudoState;
   HashSet<int> m_namedFlowCollectionsRequested;
-  OwnPtr<UpdateRegionLayoutTask> m_updateRegionLayoutTask;
 
   int m_lastStyleSheetId;
 
