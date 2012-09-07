@@ -2929,8 +2929,7 @@ PassRefPtr<Node> WebPagePrivate::contextNode(TargetDetectionStrategy strategy) {
     return result.node(FatFingersResult::ShadowContentNotAllowed);
   }
 
-  HitTestResult result = eventHandler->hitTestResultAtPoint(
-      contentPos, false /*allowShadowContent*/);
+  HitTestResult result = eventHandler->hitTestResultAtPoint(contentPos);
   return result.innerNode();
 }
 
@@ -3004,7 +3003,7 @@ Node* WebPagePrivate::nodeForZoomUnderPoint(const IntPoint& point) {
     return 0;
 
   HitTestResult result = m_mainFrame->eventHandler()->hitTestResultAtPoint(
-      mapFromTransformed(point), false);
+      mapFromTransformed(point));
 
   Node* node = result.innerNonSharedNode();
 
@@ -4292,8 +4291,7 @@ bool WebPagePrivate::handleMouseEvent(PlatformMouseEvent& mouseEvent) {
 
   if (!node) {
     HitTestResult result = eventHandler->hitTestResultAtPoint(
-        mapFromViewportToContents(mouseEvent.position()),
-        false /*allowShadowContent*/);
+        mapFromViewportToContents(mouseEvent.position()));
     node = result.innerNode();
   }
 
@@ -5500,7 +5498,7 @@ WebDOMDocument WebPage::document() const {
 
 WebDOMNode WebPage::nodeAtPoint(int x, int y) {
   HitTestResult result = d->m_mainFrame->eventHandler()->hitTestResultAtPoint(
-      d->mapFromTransformed(IntPoint(x, y)), false);
+      d->mapFromTransformed(IntPoint(x, y)));
   Node* node = result.innerNonSharedNode();
   return WebDOMNode(node);
 }

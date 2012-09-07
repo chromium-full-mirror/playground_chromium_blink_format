@@ -38,6 +38,7 @@
 #include "HTMLNames.h"
 #include "HTMLPlugInElement.h"
 #include "HistoryItem.h"
+#include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "IntSize.h"
 #include "KURL.h"
@@ -724,7 +725,8 @@ Ewk_Hit_Test* ewk_frame_hit_test_new(const Evas_Object* ewkFrame,
   WebCore::HitTestResult result =
       smartData->frame->eventHandler()->hitTestResultAtPoint(
           view->windowToContents(WebCore::IntPoint(x, y)),
-          /*allowShadowContent*/ false, /*ignoreClipping*/ true);
+          WebCore::HitTestRequest::ReadOnly | WebCore::HitTestRequest::Active |
+              WebCore::HitTestRequest::IgnoreClipping);
 
   if (result.scrollbar())
     return 0;

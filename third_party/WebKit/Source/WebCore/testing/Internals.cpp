@@ -1041,10 +1041,17 @@ PassRefPtr<NodeList> Internals::nodesFromRect(Document* document,
     ec = INVALID_ACCESS_ERR;
     return 0;
   }
+  HitTestRequest::HitTestRequestType hitType =
+      HitTestRequest::ReadOnly | HitTestRequest::Active;
+  if (ignoreClipping)
+    hitType |= HitTestRequest::IgnoreClipping;
+  if (allowShadowContent)
+    hitType |= HitTestRequest::AllowShadowContent;
+  if (allowChildFrameContent)
+    hitType |= HitTestRequest::AllowChildFrameContent;
 
   return document->nodesFromRect(x, y, topPadding, rightPadding, bottomPadding,
-                                 leftPadding, ignoreClipping,
-                                 allowShadowContent, allowChildFrameContent);
+                                 leftPadding, hitType);
 }
 
 void Internals::emitInspectorDidBeginFrame() {

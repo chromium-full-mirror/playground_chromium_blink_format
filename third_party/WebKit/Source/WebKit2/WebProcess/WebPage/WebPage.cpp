@@ -1344,7 +1344,7 @@ static bool handleContextMenuEvent(const PlatformMouseEvent& platformMouseEvent,
       platformMouseEvent.position());
   HitTestResult result =
       page->corePage()->mainFrame()->eventHandler()->hitTestResultAtPoint(
-          point, false);
+          point);
 
   Frame* frame = page->corePage()->mainFrame();
   if (result.innerNonSharedNode())
@@ -1621,7 +1621,8 @@ void WebPage::highlightPotentialActivation(const IntPoint& point,
 #else
     HitTestResult result = mainframe->eventHandler()->hitTestResultAtPoint(
         mainframe->view()->windowToContents(point),
-        /*allowShadowContent*/ false, /*ignoreClipping*/ true);
+        HitTestRequest::ReadOnly | HitTestRequest::Active |
+            HitTestRequest::AllowShadowContent);
     adjustedNode = result.innerNode();
 #endif
     // Find the node to highlight. This is not the same as the node responding
@@ -2942,8 +2943,9 @@ void WebPage::findZoomableAreaForPoint(const WebCore::IntPoint& point,
   UNUSED_PARAM(area);
   Frame* mainframe = m_mainFrame->coreFrame();
   HitTestResult result = mainframe->eventHandler()->hitTestResultAtPoint(
-      mainframe->view()->windowToContents(point), /*allowShadowContent*/ false,
-      /*ignoreClipping*/ true);
+      mainframe->view()->windowToContents(point),
+      HitTestRequest::ReadOnly | HitTestRequest::Active |
+          HitTestRequest::IgnoreClipping);
 
   Node* node = result.innerNode();
 

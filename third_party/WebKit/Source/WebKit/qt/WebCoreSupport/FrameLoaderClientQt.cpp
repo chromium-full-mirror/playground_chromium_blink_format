@@ -1315,7 +1315,7 @@ void FrameLoaderClientQt::dispatchDecidePolicyForNavigationAction(
         const MouseEvent* mouseEvent = static_cast<const MouseEvent*>(event);
         node = QWebFramePrivate::core(m_webFrame)
                    ->eventHandler()
-                   ->hitTestResultAtPoint(mouseEvent->absoluteLocation(), false)
+                   ->hitTestResultAtPoint(mouseEvent->absoluteLocation())
                    .innerNonSharedNode();
         break;
       }

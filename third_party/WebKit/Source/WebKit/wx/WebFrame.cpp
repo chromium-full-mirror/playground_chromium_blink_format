@@ -662,7 +662,7 @@ WebViewDOMElementInfo WebFrame::HitTest(const wxPoint& pos) const {
   if (m_impl->frame->view()) {
     WebCore::HitTestResult result =
         m_impl->frame->eventHandler()->hitTestResultAtPoint(
-            m_impl->frame->view()->windowToContents(pos), false);
+            m_impl->frame->view()->windowToContents(pos));
     if (result.innerNode()) {
       domInfo.SetLink(result.absoluteLinkURL().string());
       domInfo.SetText(result.textContent());
