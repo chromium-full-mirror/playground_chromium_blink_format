@@ -690,33 +690,39 @@ static ProtectionSpace generateProtectionSpaceFromMMRAuthChallenge(
           authChallenge.authScheme()));
 }
 
-bool MediaPlayerPrivate::onAuthenticationNeeded(
+void MediaPlayerPrivate::onAuthenticationNeeded(
     MMRAuthChallenge& authChallenge) {
   KURL url(ParsedURLString, String(authChallenge.url().c_str()));
   if (!url.isValid())
-    return false;
+    return;
 
   ProtectionSpace protectionSpace =
       generateProtectionSpaceFromMMRAuthChallenge(authChallenge);
   Credential credential = CredentialStorage::get(protectionSpace);
-  bool isConfirmed = false;
-  if (credential.isEmpty()) {
-    isConfirmed =
-        m_webCorePlayer->mediaPlayerClient()
-            ->mediaPlayerHostWindow()
-            ->platformPageClient()
-            ->authenticationChallenge(url, protectionSpace, credential);
+  if (!credential.isEmpty()) {
+    notifyChallengeResult(url, protectionSpace, AuthenticationChallengeSuccess,
+                          credential);
+    return;
+  }
 
-  } else
-    isConfirmed = true;
+  if (frameView() && frameView()->hostWindow())
+    frameView()->hostWindow()->platformPageClient()->authenticationChallenge(
+        url, protectionSpace, credential, this);
+}
 
-  if (isConfirmed)
-    authChallenge.setCredential(
-        credential.user().utf8().data(), credential.password().utf8().data(),
-        static_cast<MMRAuthChallenge::CredentialPersistence>(
-            credential.persistence()));
+void MediaPlayerPrivate::notifyChallengeResult(
+    const KURL& url,
+    const ProtectionSpace& protectionSpace,
+    AuthenticationChallengeResult result,
+    const Credential& credential) {
+  if (result != AuthenticationChallengeSuccess || !url.isValid())
+    return;
 
-  return isConfirmed;
+  m_platformPlayer->reloadWithCredential(
+      credential.user().utf8(true).data(),
+      credential.password().utf8(true).data(),
+      static_cast<MMRAuthChallenge::CredentialPersistence>(
+          credential.persistence()));
 }
 
 void MediaPlayerPrivate::onAuthenticationAccepted(

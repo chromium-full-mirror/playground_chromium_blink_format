@@ -46,6 +46,7 @@
 #define DEFAULT_MAX_LAYOUT_HEIGHT 768
 
 namespace WebCore {
+class AuthenticationChallengeClient;
 class AutofillManager;
 class DOMWrapperWorld;
 class Document;
@@ -257,9 +258,10 @@ class WebPagePrivate : public PageClientBlackBerry,
   virtual int showAlertDialog(WebPageClient::AlertType atype);
   virtual bool isActive() const;
   virtual bool isVisible() const { return m_visible; }
-  virtual bool authenticationChallenge(const WebCore::KURL&,
+  virtual void authenticationChallenge(const WebCore::KURL&,
                                        const WebCore::ProtectionSpace&,
-                                       WebCore::Credential&);
+                                       const WebCore::Credential&,
+                                       WebCore::AuthenticationChallengeClient*);
   virtual SaveCredentialType notifyShouldSaveCredential(bool);
   virtual void syncProxyCredential(const WebCore::Credential&);
 
