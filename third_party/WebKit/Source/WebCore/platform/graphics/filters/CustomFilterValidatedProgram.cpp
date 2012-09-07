@@ -65,6 +65,7 @@ CustomFilterValidatedProgram::CustomFilterValidatedProgram(
     const CustomFilterProgramInfo& programInfo)
     : m_globalContext(globalContext),
       m_programInfo(programInfo),
+      m_platformCompiledProgram(0),
       m_isInitialized(false) {
   String originalVertexShader = programInfo.vertexShaderString();
   if (originalVertexShader.isNull())
@@ -104,7 +105,8 @@ CustomFilterValidatedProgram::CustomFilterValidatedProgram(
 
 PassRefPtr<CustomFilterCompiledProgram>
 CustomFilterValidatedProgram::compiledProgram() {
-  ASSERT(m_isInitialized && !m_validatedVertexShader.isNull() &&
+  ASSERT(m_isInitialized && m_globalContext &&
+         !m_validatedVertexShader.isNull() &&
          !m_validatedFragmentShader.isNull());
   if (!m_compiledProgram)
     m_compiledProgram = CustomFilterCompiledProgram::create(
@@ -264,9 +266,20 @@ String CustomFilterValidatedProgram::compositeFunctionString(
 }
 
 CustomFilterValidatedProgram::~CustomFilterValidatedProgram() {
+  platformDestroy();
+
   if (m_globalContext)
     m_globalContext->removeValidatedProgram(this);
 }
+
+#if !PLATFORM(BLACKBERRY)
+PlatformCompiledProgram*
+CustomFilterValidatedProgram::platformCompiledProgram() {
+  return 0;
+}
+
+void CustomFilterValidatedProgram::platformDestroy() {}
+#endif
 
 }  // namespace WebCore
 
