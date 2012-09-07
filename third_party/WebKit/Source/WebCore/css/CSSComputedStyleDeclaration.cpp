@@ -1337,11 +1337,11 @@ static PassRefPtr<CSSValue> counterToCSSValue(const RenderStyle* style,
   RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
   for (CounterDirectiveMap::const_iterator it = map->begin(); it != map->end();
        ++it) {
-    list->append(cssValuePool().createValue(it->first.get(),
-                                            CSSPrimitiveValue::CSS_STRING));
+    list->append(
+        cssValuePool().createValue(it->first, CSSPrimitiveValue::CSS_STRING));
     short number = propertyID == CSSPropertyCounterIncrement
-                       ? it->second.m_incrementValue
-                       : it->second.m_resetValue;
+                       ? it->second.incrementValue()
+                       : it->second.resetValue();
     list->append(cssValuePool().createValue((double)number,
                                             CSSPrimitiveValue::CSS_NUMBER));
   }
