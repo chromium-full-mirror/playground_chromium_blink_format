@@ -65,10 +65,7 @@ class CCRenderPass {
     int layerId;
     int index;
 
-    Id(int layerId, int index) : layerId(layerId), index(index) {
-      ASSERT(layerId > 0);
-      ASSERT(index >= 0);
-    }
+    Id(int layerId, int index) : layerId(layerId), index(index) {}
 
     bool operator==(const Id& other) const {
       return layerId == other.layerId && index == other.index;
