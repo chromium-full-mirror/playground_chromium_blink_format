@@ -886,7 +886,7 @@ inline FuncExprNode::FuncExprNode(const JSTokenLocation& location,
                                   const SourceCode& source,
                                   ParameterNode* parameter)
     : ExpressionNode(location), m_body(body) {
-  m_body->finishParsing(source, parameter, ident);
+  m_body->finishParsing(source, parameter, ident, FunctionNameIsInScope);
 }
 
 inline FuncDeclNode::FuncDeclNode(const JSTokenLocation& location,
@@ -895,7 +895,7 @@ inline FuncDeclNode::FuncDeclNode(const JSTokenLocation& location,
                                   const SourceCode& source,
                                   ParameterNode* parameter)
     : StatementNode(location), m_body(body) {
-  m_body->finishParsing(source, parameter, ident);
+  m_body->finishParsing(source, parameter, ident, FunctionNameIsNotInScope);
 }
 
 inline CaseClauseNode::CaseClauseNode(ExpressionNode* expr,

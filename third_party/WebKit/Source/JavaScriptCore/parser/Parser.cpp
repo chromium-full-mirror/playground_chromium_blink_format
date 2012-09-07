@@ -44,6 +44,7 @@ template <typename LexerType>
 Parser<LexerType>::Parser(JSGlobalData* globalData,
                           const SourceCode& source,
                           FunctionParameters* parameters,
+                          const Identifier& name,
                           JSParserStrictness strictness,
                           JSParserMode parserMode)
     : m_globalData(globalData),
@@ -75,6 +76,8 @@ Parser<LexerType>::Parser(JSGlobalData* globalData,
     for (unsigned i = 0; i < parameters->size(); i++)
       scope->declareParameter(&parameters->at(i));
   }
+  if (!name.isNull())
+    scope->declareCallee(&name);
   next();
   m_lexer->setLastLineNumber(tokenLine());
 }
