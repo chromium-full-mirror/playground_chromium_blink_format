@@ -39,14 +39,14 @@ using WebKit::WebTransformationMatrix;
 namespace WebCore {
 
 PassOwnPtr<CCRenderPass> CCRenderPass::create(
-    int id,
+    Id id,
     IntRect outputRect,
     const WebKit::WebTransformationMatrix& transformToRootTarget) {
   return adoptPtr(new CCRenderPass(id, outputRect, transformToRootTarget));
 }
 
 CCRenderPass::CCRenderPass(
-    int id,
+    Id id,
     IntRect outputRect,
     const WebKit::WebTransformationMatrix& transformToRootTarget)
     : m_id(id),
@@ -54,10 +54,11 @@ CCRenderPass::CCRenderPass(
       m_outputRect(outputRect),
       m_hasTransparentBackground(true),
       m_hasOcclusionFromOutsideTargetSurface(false) {
-  ASSERT(id > 0);
+  ASSERT(id.first > 0);
+  ASSERT(id.second >= 0);
 }
 
-PassOwnPtr<CCRenderPass> CCRenderPass::copy(int newId) const {
+PassOwnPtr<CCRenderPass> CCRenderPass::copy(Id newId) const {
   ASSERT(newId != m_id);
 
   OwnPtr<CCRenderPass> copyPass(

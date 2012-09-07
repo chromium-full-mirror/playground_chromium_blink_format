@@ -27,13 +27,12 @@
 #define CCRenderPassDrawQuad_h
 
 #include "CCDrawQuad.h"
+#include "CCRenderPass.h"
 #include "CCResourceProvider.h"
 #include "IntRect.h"
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
-
-class CCRenderPass;
 
 class CCRenderPassDrawQuad : public CCDrawQuad {
   WTF_MAKE_NONCOPYABLE(CCRenderPassDrawQuad);
@@ -42,7 +41,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
   static PassOwnPtr<CCRenderPassDrawQuad> create(
       const CCSharedQuadState*,
       const IntRect&,
-      int renderPassId,
+      CCRenderPass::Id renderPassId,
       bool isReplica,
       CCResourceProvider::ResourceId maskResourceId,
       const IntRect& contentsChangedSinceLastFrame,
@@ -51,7 +50,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
       float maskTexCoordOffsetX,
       float maskTexCoordOffsetY);
 
-  int renderPassId() const { return m_renderPassId; }
+  CCRenderPass::Id renderPassId() const { return m_renderPassId; }
   bool isReplica() const { return m_isReplica; }
   CCResourceProvider::ResourceId maskResourceId() const {
     return m_maskResourceId;
@@ -68,12 +67,12 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
 
   PassOwnPtr<CCRenderPassDrawQuad> copy(
       const CCSharedQuadState* copiedSharedQuadState,
-      int copiedRenderPassId) const;
+      CCRenderPass::Id copiedRenderPassId) const;
 
  private:
   CCRenderPassDrawQuad(const CCSharedQuadState*,
                        const IntRect&,
-                       int renderPassId,
+                       CCRenderPass::Id renderPassId,
                        bool isReplica,
                        CCResourceProvider::ResourceId maskResourceId,
                        const IntRect& contentsChangedSinceLastFrame,
@@ -82,7 +81,7 @@ class CCRenderPassDrawQuad : public CCDrawQuad {
                        float maskTexCoordOffsetX,
                        float maskTexCoordOffsetY);
 
-  int m_renderPassId;
+  CCRenderPass::Id m_renderPassId;
   bool m_isReplica;
   CCResourceProvider::ResourceId m_maskResourceId;
   IntRect m_contentsChangedSinceLastFrame;

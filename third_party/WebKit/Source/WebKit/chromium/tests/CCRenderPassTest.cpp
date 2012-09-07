@@ -65,7 +65,7 @@ struct CCRenderPassSize {
 };
 
 TEST(CCRenderPassTest, copyShouldBeIdenticalExceptIdAndQuads) {
-  int id = 3;
+  CCRenderPass::Id id(3, 2);
   IntRect outputRect(45, 22, 120, 13);
   WebTransformationMatrix transformToRoot(1, 0.5, 0.5, -0.5, -1, 0);
 
@@ -95,7 +95,7 @@ TEST(CCRenderPassTest, copyShouldBeIdenticalExceptIdAndQuads) {
   testPass->quadList().append(CCCheckerboardDrawQuad::create(
       testPass->sharedQuadStateList().last().get(), IntRect()));
 
-  int newId = 63;
+  CCRenderPass::Id newId(63, 4);
 
   OwnPtr<CCRenderPass> copy(pass->copy(newId));
   EXPECT_EQ(newId, copy->id());
