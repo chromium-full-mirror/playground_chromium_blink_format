@@ -1,4 +1,3 @@
-
 /*
  * Copyright (C) 2012 Google Inc. All rights reserved.
  *
@@ -40,9 +39,8 @@
 
 namespace WebCore {
 
-template <typename T>
-class DataRef;
 class KURL;
+class MemoryClassInfo;
 class MemoryObjectInfo;
 class MemoryInstrumentation;
 
@@ -189,10 +187,6 @@ class MemoryInstrumentation {
                                  MemoryObjectType,
                                  MemoryOwningType);
   template <typename T>
-  void addInstrumentedObjectImpl(const DataRef<T>* const&,
-                                 MemoryObjectType,
-                                 MemoryOwningType);
-  template <typename T>
   void addInstrumentedObjectImpl(const OwnPtr<T>* const&,
                                  MemoryObjectType,
                                  MemoryOwningType);
@@ -203,10 +197,6 @@ class MemoryInstrumentation {
 
   template <typename T>
   void addObjectImpl(const T* const&, MemoryObjectType, MemoryOwningType);
-  template <typename T>
-  void addObjectImpl(const DataRef<T>* const&,
-                     MemoryObjectType,
-                     MemoryOwningType);
   template <typename T>
   void addObjectImpl(const OwnPtr<T>* const&,
                      MemoryObjectType,
@@ -243,6 +233,8 @@ class MemoryObjectInfo {
         m_objectType(ownerObjectType),
         m_objectSize(0) {}
 
+  typedef MemoryClassInfo ClassInfo;
+
   MemoryObjectType objectType() const { return m_objectType; }
   size_t objectSize() const { return m_objectSize; }
 
@@ -272,7 +264,7 @@ class MemoryClassInfo {
   template <typename T>
   MemoryClassInfo(MemoryObjectInfo* memoryObjectInfo,
                   const T*,
-                  MemoryObjectType objectType,
+                  MemoryObjectType objectType = 0,
                   size_t actualSize = 0)
       : m_memoryObjectInfo(memoryObjectInfo),
         m_memoryInstrumentation(memoryObjectInfo->memoryInstrumentation()) {
@@ -368,16 +360,6 @@ void MemoryInstrumentation::addInstrumentedObjectImpl(
 
 template <typename T>
 void MemoryInstrumentation::addInstrumentedObjectImpl(
-    const DataRef<T>* const& object,
-    MemoryObjectType ownerObjectType,
-    MemoryOwningType owningType) {
-  if (owningType == byPointer)
-    countObjectSize(ownerObjectType, sizeof(*object));
-  addInstrumentedObjectImpl(object->get(), ownerObjectType, byPointer);
-}
-
-template <typename T>
-void MemoryInstrumentation::addInstrumentedObjectImpl(
     const OwnPtr<T>* const& object,
     MemoryObjectType ownerObjectType,
     MemoryOwningType owningType) {
@@ -394,15 +376,6 @@ void MemoryInstrumentation::addInstrumentedObjectImpl(
   if (owningType == byPointer)
     countObjectSize(ownerObjectType, sizeof(*object));
   addInstrumentedObjectImpl(object->get(), ownerObjectType, byPointer);
-}
-
-template <typename T>
-void MemoryInstrumentation::addObjectImpl(const DataRef<T>* const& object,
-                                          MemoryObjectType ownerObjectType,
-                                          MemoryOwningType owningType) {
-  if (owningType == byPointer)
-    countObjectSize(ownerObjectType, sizeof(*object));
-  addObjectImpl(object->get(), ownerObjectType, byPointer);
 }
 
 template <typename T>
