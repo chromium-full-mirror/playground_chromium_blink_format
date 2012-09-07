@@ -42,7 +42,8 @@ v8::Handle<v8::Value> V8HTMLOutputElement::htmlForAccessorGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.HTMLOutputElement.htmlFor._get");
   HTMLOutputElement* imp = V8HTMLOutputElement::toNative(info.Holder());
-  return toV8(imp->htmlFor(), info.GetIsolate());
+  return toV8(imp->htmlFor(), info.Holder()->CreationContext(),
+              info.GetIsolate());
 }
 
 void V8HTMLOutputElement::htmlForAccessorSetter(v8::Local<v8::String> name,

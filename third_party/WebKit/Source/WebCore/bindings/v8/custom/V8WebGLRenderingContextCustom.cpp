@@ -113,6 +113,7 @@ static int* jsArrayToIntArray(v8::Handle<v8::Array> array, uint32_t len) {
 }
 
 static v8::Handle<v8::Value> toV8Object(const WebGLGetInfo& info,
+                                        v8::Handle<v8::Context> creationContext,
                                         v8::Isolate* isolate) {
   switch (info.getType()) {
     case WebGLGetInfo::kTypeBool:
@@ -135,27 +136,28 @@ static v8::Handle<v8::Value> toV8Object(const WebGLGetInfo& info,
     case WebGLGetInfo::kTypeUnsignedInt:
       return v8UnsignedInteger(info.getUnsignedInt(), isolate);
     case WebGLGetInfo::kTypeWebGLBuffer:
-      return toV8(info.getWebGLBuffer(), isolate);
+      return toV8(info.getWebGLBuffer(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLFloatArray:
-      return toV8(info.getWebGLFloatArray(), isolate);
+      return toV8(info.getWebGLFloatArray(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLFramebuffer:
-      return toV8(info.getWebGLFramebuffer(), isolate);
+      return toV8(info.getWebGLFramebuffer(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLIntArray:
-      return toV8(info.getWebGLIntArray(), isolate);
+      return toV8(info.getWebGLIntArray(), creationContext, isolate);
     // FIXME: implement WebGLObjectArray
     // case WebGLGetInfo::kTypeWebGLObjectArray:
     case WebGLGetInfo::kTypeWebGLProgram:
-      return toV8(info.getWebGLProgram(), isolate);
+      return toV8(info.getWebGLProgram(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLRenderbuffer:
-      return toV8(info.getWebGLRenderbuffer(), isolate);
+      return toV8(info.getWebGLRenderbuffer(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLTexture:
-      return toV8(info.getWebGLTexture(), isolate);
+      return toV8(info.getWebGLTexture(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLUnsignedByteArray:
-      return toV8(info.getWebGLUnsignedByteArray(), isolate);
+      return toV8(info.getWebGLUnsignedByteArray(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLUnsignedIntArray:
-      return toV8(info.getWebGLUnsignedIntArray(), isolate);
+      return toV8(info.getWebGLUnsignedIntArray(), creationContext, isolate);
     case WebGLGetInfo::kTypeWebGLVertexArrayObjectOES:
-      return toV8(info.getWebGLVertexArrayObjectOES(), isolate);
+      return toV8(info.getWebGLVertexArrayObjectOES(), creationContext,
+                  isolate);
     default:
       notImplemented();
       return v8::Undefined();
@@ -171,47 +173,50 @@ static v8::Handle<v8::Value> toV8Object(WebGLExtension* extension,
   const char* referenceName = 0;
   switch (extension->getName()) {
     case WebGLExtension::WebKitWebGLLoseContextName:
-      extensionObject =
-          toV8(static_cast<WebGLLoseContext*>(extension), isolate);
+      extensionObject = toV8(static_cast<WebGLLoseContext*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "webKitWebGLLoseContextName";
       break;
     case WebGLExtension::EXTTextureFilterAnisotropicName:
       extensionObject =
-          toV8(static_cast<EXTTextureFilterAnisotropic*>(extension), isolate);
+          toV8(static_cast<EXTTextureFilterAnisotropic*>(extension),
+               contextObject->CreationContext(), isolate);
       referenceName = "extTextureFilterAnisotropicName";
       break;
     case WebGLExtension::OESStandardDerivativesName:
-      extensionObject =
-          toV8(static_cast<OESStandardDerivatives*>(extension), isolate);
+      extensionObject = toV8(static_cast<OESStandardDerivatives*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "oesStandardDerivativesName";
       break;
     case WebGLExtension::OESTextureFloatName:
-      extensionObject = toV8(static_cast<OESTextureFloat*>(extension), isolate);
+      extensionObject = toV8(static_cast<OESTextureFloat*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "oesTextureFloatName";
       break;
     case WebGLExtension::OESVertexArrayObjectName:
-      extensionObject =
-          toV8(static_cast<OESVertexArrayObject*>(extension), isolate);
+      extensionObject = toV8(static_cast<OESVertexArrayObject*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "oesVertexArrayObjectName";
       break;
     case WebGLExtension::WebGLDebugRendererInfoName:
-      extensionObject =
-          toV8(static_cast<WebGLDebugRendererInfo*>(extension), isolate);
+      extensionObject = toV8(static_cast<WebGLDebugRendererInfo*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "webGLDebugRendererInfoName";
       break;
     case WebGLExtension::WebGLDebugShadersName:
-      extensionObject =
-          toV8(static_cast<WebGLDebugShaders*>(extension), isolate);
+      extensionObject = toV8(static_cast<WebGLDebugShaders*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "webGLDebugShadersName";
       break;
     case WebGLExtension::WebKitWebGLCompressedTextureS3TCName:
       extensionObject =
-          toV8(static_cast<WebGLCompressedTextureS3TC*>(extension), isolate);
+          toV8(static_cast<WebGLCompressedTextureS3TC*>(extension),
+               contextObject->CreationContext(), isolate);
       referenceName = "webKitWebGLCompressedTextureS3TCName";
       break;
     case WebGLExtension::WebKitWebGLDepthTextureName:
-      extensionObject =
-          toV8(static_cast<WebGLDepthTexture*>(extension), isolate);
+      extensionObject = toV8(static_cast<WebGLDepthTexture*>(extension),
+                             contextObject->CreationContext(), isolate);
       referenceName = "webKitWebGLDepthTextureName";
       break;
   }
@@ -254,7 +259,7 @@ static v8::Handle<v8::Value> getObjectParameter(const v8::Arguments& args,
   }
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 static WebGLUniformLocation* toWebGLUniformLocation(v8::Handle<v8::Value> value,
@@ -298,7 +303,8 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getAttachedShadersCallback(
   v8::Local<v8::Array> array = v8::Array::New(shaders.size());
   for (size_t ii = 0; ii < shaders.size(); ++ii)
     array->Set(v8Integer(ii, args.GetIsolate()),
-               toV8(shaders[ii].get(), args.GetIsolate()));
+               toV8(shaders[ii].get(), args.Holder()->CreationContext(),
+                    args.GetIsolate()));
   return array;
 }
 
@@ -337,7 +343,7 @@ V8WebGLRenderingContext::getFramebufferAttachmentParameterCallback(
       context->getFramebufferAttachmentParameter(target, attachment, pname, ec);
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
@@ -354,7 +360,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getParameterCallback(
   WebGLGetInfo info = context->getParameter(pname, ec);
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
@@ -378,7 +384,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getProgramParameterCallback(
   WebGLGetInfo info = context->getProgramParameter(program, pname, ec);
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WebGLRenderingContext::getRenderbufferParameterCallback(
@@ -408,7 +414,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getShaderParameterCallback(
   WebGLGetInfo info = context->getShaderParameter(shader, pname, ec);
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WebGLRenderingContext::getSupportedExtensionsCallback(
@@ -458,7 +464,7 @@ v8::Handle<v8::Value> V8WebGLRenderingContext::getUniformCallback(
   WebGLGetInfo info = context->getUniform(program, location, ec);
   if (ec)
     return setDOMException(ec, args.GetIsolate());
-  return toV8Object(info, args.GetIsolate());
+  return toV8Object(info, args.Holder()->CreationContext(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8WebGLRenderingContext::getVertexAttribCallback(

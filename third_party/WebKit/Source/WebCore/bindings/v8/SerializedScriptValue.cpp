@@ -639,13 +639,15 @@ class Serializer {
       for (size_t i = 0; i < messagePorts->size(); i++)
         m_transferredMessagePorts.set(
             V8MessagePort::wrap(messagePorts->at(i).get(),
+                                v8::Handle<v8::Context>(),
                                 m_writer.getIsolate()),
             i);
     }
     if (arrayBuffers) {
       for (size_t i = 0; i < arrayBuffers->size(); i++) {
         v8::Handle<v8::Object> v8ArrayBuffer = V8ArrayBuffer::wrap(
-            arrayBuffers->at(i).get(), m_writer.getIsolate());
+            arrayBuffers->at(i).get(), v8::Handle<v8::Context>(),
+            m_writer.getIsolate());
         // Coalesce multiple occurences of the same buffer to the first index.
         if (!m_transferredArrayBuffers.contains(v8ArrayBuffer))
           m_transferredArrayBuffers.set(v8ArrayBuffer, i);
@@ -1046,7 +1048,8 @@ class Serializer {
     if (!arrayBufferView->buffer())
       return handleError(DataCloneError, next);
     v8::Handle<v8::Value> underlyingBuffer =
-        toV8(arrayBufferView->buffer(), m_writer.getIsolate());
+        toV8(arrayBufferView->buffer(), v8::Handle<v8::Context>(),
+             m_writer.getIsolate());
     if (underlyingBuffer.IsEmpty())
       return handleError(DataCloneError, next);
     StateBase* stateOut = doSerialize(underlyingBuffer, 0);
@@ -1627,7 +1630,7 @@ class Reader {
     ASSERT(pixelArray->length() >= pixelDataLength);
     memcpy(pixelArray->data(), m_buffer + m_position, pixelDataLength);
     m_position += pixelDataLength;
-    *value = toV8(imageData.release(), m_isolate);
+    *value = toV8(imageData.release(), v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 
@@ -1648,7 +1651,7 @@ class Reader {
     RefPtr<ArrayBuffer> arrayBuffer = doReadArrayBuffer();
     if (!arrayBuffer)
       return false;
-    *value = toV8(arrayBuffer.release(), m_isolate);
+    *value = toV8(arrayBuffer.release(), v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 
@@ -1676,17 +1679,17 @@ class Reader {
       case ByteArrayTag:
         *value = toV8(
             Int8Array::create(arrayBuffer.release(), byteOffset, byteLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       case UnsignedByteArrayTag:
         *value = toV8(
             Uint8Array::create(arrayBuffer.release(), byteOffset, byteLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       case UnsignedByteClampedArrayTag:
         *value = toV8(Uint8ClampedArray::create(arrayBuffer.release(),
                                                 byteOffset, byteLength),
-                      m_isolate);
+                      v8::Handle<v8::Context>(), m_isolate);
         break;
       case ShortArrayTag: {
         uint32_t shortLength = byteLength / sizeof(int16_t);
@@ -1694,7 +1697,7 @@ class Reader {
           return false;
         *value = toV8(
             Int16Array::create(arrayBuffer.release(), byteOffset, shortLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case UnsignedShortArrayTag: {
@@ -1703,7 +1706,7 @@ class Reader {
           return false;
         *value = toV8(
             Uint16Array::create(arrayBuffer.release(), byteOffset, shortLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case IntArrayTag: {
@@ -1712,7 +1715,7 @@ class Reader {
           return false;
         *value = toV8(
             Int32Array::create(arrayBuffer.release(), byteOffset, intLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case UnsignedIntArrayTag: {
@@ -1721,7 +1724,7 @@ class Reader {
           return false;
         *value = toV8(
             Uint32Array::create(arrayBuffer.release(), byteOffset, intLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case FloatArrayTag: {
@@ -1730,7 +1733,7 @@ class Reader {
           return false;
         *value = toV8(Float32Array::create(arrayBuffer.release(), byteOffset,
                                            floatLength),
-                      m_isolate);
+                      v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case DoubleArrayTag: {
@@ -1739,13 +1742,13 @@ class Reader {
           return false;
         *value = toV8(Float64Array::create(arrayBuffer.release(), byteOffset,
                                            floatLength),
-                      m_isolate);
+                      v8::Handle<v8::Context>(), m_isolate);
         break;
       }
       case DataViewTag:
         *value = toV8(
             DataView::create(arrayBuffer.release(), byteOffset, byteLength),
-            m_isolate);
+            v8::Handle<v8::Context>(), m_isolate);
         break;
       default:
         return false;
@@ -1782,7 +1785,7 @@ class Reader {
       return false;
     PassRefPtr<Blob> blob =
         Blob::create(KURL(ParsedURLString, url), type, size);
-    *value = toV8(blob, m_isolate);
+    *value = toV8(blob, v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 
@@ -1801,7 +1804,7 @@ class Reader {
         getScriptExecutionContext(), name,
         static_cast<WebCore::FileSystemType>(type), KURL(ParsedURLString, url),
         AsyncFileSystem::create());
-    *value = toV8(fs.release(), m_isolate);
+    *value = toV8(fs.release(), v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 #endif
@@ -1818,7 +1821,7 @@ class Reader {
       return false;
     PassRefPtr<File> file =
         File::create(path, KURL(ParsedURLString, url), type);
-    *value = toV8(file, m_isolate);
+    *value = toV8(file, v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 
@@ -1840,7 +1843,7 @@ class Reader {
       fileList->append(
           File::create(path, KURL(ParsedURLString, urlString), type));
     }
-    *value = toV8(fileList, m_isolate);
+    *value = toV8(fileList, v8::Handle<v8::Context>(), m_isolate);
     return true;
   }
 
@@ -2025,8 +2028,9 @@ class Deserializer : public CompositeCreator {
       return false;
     if (index >= m_transferredMessagePorts->size())
       return false;
-    *object = V8MessagePort::wrap(m_transferredMessagePorts->at(index).get(),
-                                  m_reader.getIsolate());
+    *object =
+        V8MessagePort::wrap(m_transferredMessagePorts->at(index).get(),
+                            v8::Handle<v8::Context>(), m_reader.getIsolate());
     return true;
   }
 
@@ -2040,7 +2044,7 @@ class Deserializer : public CompositeCreator {
     if (result.IsEmpty()) {
       result = V8ArrayBuffer::wrap(
           ArrayBuffer::create(m_arrayBufferContents->at(index)).get(),
-          m_reader.getIsolate());
+          v8::Handle<v8::Context>(), m_reader.getIsolate());
       m_arrayBuffers[index] = result;
     }
     *object = result;

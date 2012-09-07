@@ -80,7 +80,8 @@ v8::Handle<v8::Value> V8PopStateEvent::stateAccessorGetter(
 
   if (isSameState) {
     v8::Handle<v8::Object> v8History =
-        toV8(history, info.GetIsolate()).As<v8::Object>();
+        toV8(history, info.Holder()->CreationContext(), info.GetIsolate())
+            .As<v8::Object>();
     if (!history->stateChanged()) {
       result = v8History->GetHiddenValue(V8HiddenPropertyName::state());
       if (!result.IsEmpty())

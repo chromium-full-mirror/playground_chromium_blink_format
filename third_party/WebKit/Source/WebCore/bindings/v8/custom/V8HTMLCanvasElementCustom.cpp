@@ -93,7 +93,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
 
   if (result->is2d())
     return toV8(static_cast<CanvasRenderingContext2D*>(result),
-                args.GetIsolate());
+                args.Holder()->CreationContext(), args.GetIsolate());
 #if ENABLE(WEBGL)
   else if (result->is3d()) {
     // 3D canvas contexts can hold on to lots of GPU resources, and we want to
@@ -106,7 +106,8 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     perIsolateData->setShouldCollectGarbageSoon();
 
     v8::Handle<v8::Value> v8Result =
-        toV8(static_cast<WebGLRenderingContext*>(result), args.GetIsolate());
+        toV8(static_cast<WebGLRenderingContext*>(result),
+             args.Holder()->CreationContext(), args.GetIsolate());
     if (InspectorInstrumentation::hasFrontends()) {
       ScriptState* scriptState =
           ScriptState::forContext(v8::Context::GetCurrent());

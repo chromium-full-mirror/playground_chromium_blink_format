@@ -57,7 +57,8 @@ v8::Handle<v8::Value> V8NodeList::namedPropertyGetter(
   if (!result)
     return v8Undefined();
 
-  return toV8(result.release(), info.GetIsolate());
+  return toV8(result.release(), info.Holder()->CreationContext(),
+              info.GetIsolate());
 }
 
 void V8NodeList::visitDOMWrapper(DOMDataStore* store,

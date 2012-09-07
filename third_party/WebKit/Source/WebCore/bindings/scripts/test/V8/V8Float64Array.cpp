@@ -64,7 +64,8 @@ static v8::Handle<v8::Value> fooCallback(const v8::Arguments& args) {
           ? V8Float32Array::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  return toV8(imp->foo(array), args.GetIsolate());
+  return toV8(imp->foo(array), args.Holder()->CreationContext(),
+              args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> setCallback(const v8::Arguments& args) {
