@@ -39,17 +39,6 @@
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
-// PlatformCompiledProgram defines a type that is compatible with the framework
-// used to implement accelerated compositing on a particular platform.
-#if PLATFORM(BLACKBERRY)
-namespace WebCore {
-class LayerCompiledProgram;
-}
-typedef WebCore::LayerCompiledProgram PlatformCompiledProgram;
-#else
-typedef void PlatformCompiledProgram;
-#endif
-
 namespace WebCore {
 
 class ANGLEWebKitBridge;
@@ -93,8 +82,6 @@ class CustomFilterValidatedProgram
   const CustomFilterProgramInfo& programInfo() const { return m_programInfo; }
   PassRefPtr<CustomFilterCompiledProgram> compiledProgram();
 
-  PlatformCompiledProgram* platformCompiledProgram();
-
   bool isInitialized() const { return m_isInitialized; }
 
   // 'detachFromGlobalContext' is called when the CustomFilterGlobalContext is
@@ -106,8 +93,6 @@ class CustomFilterValidatedProgram
  private:
   CustomFilterValidatedProgram(CustomFilterGlobalContext*,
                                const CustomFilterProgramInfo&);
-
-  void platformDestroy();
 
   static String defaultVertexShaderString();
   static String defaultFragmentShaderString();
@@ -125,7 +110,6 @@ class CustomFilterValidatedProgram
   String m_validatedFragmentShader;
 
   RefPtr<CustomFilterCompiledProgram> m_compiledProgram;
-  PlatformCompiledProgram* m_platformCompiledProgram;
 
   bool m_isInitialized;
 };
