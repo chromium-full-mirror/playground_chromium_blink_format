@@ -102,17 +102,16 @@ JSValue JSGeolocation::getCurrentPosition(ExecState* exec) {
   // (optional)PositionOptions
 
   RefPtr<PositionCallback> positionCallback =
-      createFunctionOnlyCallback<JSPositionCallback>(
-          exec, jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject()),
-          exec->argument(0));
+      createFunctionOnlyCallback<JSPositionCallback>(exec, globalObject(),
+                                                     exec->argument(0));
   if (exec->hadException())
     return jsUndefined();
   ASSERT(positionCallback);
 
   RefPtr<PositionErrorCallback> positionErrorCallback =
       createFunctionOnlyCallback<JSPositionErrorCallback>(
-          exec, jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject()),
-          exec->argument(1), CallbackAllowUndefined | CallbackAllowNull);
+          exec, globalObject(), exec->argument(1),
+          CallbackAllowUndefined | CallbackAllowNull);
   if (exec->hadException())
     return jsUndefined();
 
@@ -133,17 +132,16 @@ JSValue JSGeolocation::watchPosition(ExecState* exec) {
   // (optional)PositionOptions
 
   RefPtr<PositionCallback> positionCallback =
-      createFunctionOnlyCallback<JSPositionCallback>(
-          exec, jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject()),
-          exec->argument(0));
+      createFunctionOnlyCallback<JSPositionCallback>(exec, globalObject(),
+                                                     exec->argument(0));
   if (exec->hadException())
     return jsUndefined();
   ASSERT(positionCallback);
 
   RefPtr<PositionErrorCallback> positionErrorCallback =
       createFunctionOnlyCallback<JSPositionErrorCallback>(
-          exec, jsCast<JSDOMGlobalObject*>(exec->lexicalGlobalObject()),
-          exec->argument(1), CallbackAllowUndefined | CallbackAllowNull);
+          exec, globalObject(), exec->argument(1),
+          CallbackAllowUndefined | CallbackAllowNull);
   if (exec->hadException())
     return jsUndefined();
 
