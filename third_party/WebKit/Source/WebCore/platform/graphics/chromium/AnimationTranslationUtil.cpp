@@ -197,9 +197,15 @@ bool appendKeyframeWithStandardTimingFunction<TransformAnimationValue,
     const TransformAnimationValue* lastValue,
     WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType,
     const FloatSize& boxSize) {
+  bool canBlend = !lastValue;
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
-  if (operations.apply().isInvertible()) {
+  if (!canBlend) {
+    WebTransformOperations lastOperations =
+        toWebTransformOperations(*lastValue->value(), boxSize);
+    canBlend = lastOperations.canBlendWith(operations);
+  }
+  if (canBlend) {
     curve->add(WebTransformKeyframe(keyTime, operations), timingFunctionType);
     return true;
   }
@@ -219,9 +225,15 @@ bool appendKeyframeWithCustomBezierTimingFunction<TransformAnimationValue,
     double x2,
     double y2,
     const FloatSize& boxSize) {
+  bool canBlend = !lastValue;
   WebTransformOperations operations =
       toWebTransformOperations(*value->value(), boxSize);
-  if (operations.apply().isInvertible()) {
+  if (!canBlend) {
+    WebTransformOperations lastOperations =
+        toWebTransformOperations(*lastValue->value(), boxSize);
+    canBlend = lastOperations.canBlendWith(operations);
+  }
+  if (canBlend) {
     curve->add(WebTransformKeyframe(keyTime, operations), x1, y1, x2, y2);
     return true;
   }
