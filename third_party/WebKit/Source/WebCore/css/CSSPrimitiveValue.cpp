@@ -481,8 +481,12 @@ Length CSSPrimitiveValue::computeLength(RenderStyle* style,
                                         float multiplier,
                                         bool computingFontSize) {
 #if ENABLE(SUBPIXEL_LAYOUT)
-  return Length(static_cast<float>(computeLengthDouble(
-                    style, rootStyle, multiplier, computingFontSize)),
+  double value =
+      computeLengthDouble(style, rootStyle, multiplier, computingFontSize);
+  return Length(static_cast<float>(value > intMaxForLayoutUnit ||
+                                           value < intMinForLayoutUnit
+                                       ? 0.0
+                                       : value),
                 Fixed);
 #else
   return Length(roundForImpreciseConversion<float>(computeLengthDouble(
