@@ -102,7 +102,7 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
 #endif
 
   void setScrollingPerformanceLoggingEnabled(bool flag);
-  bool scrollingPeformanceLoggingEnabled();
+  bool scrollingPerformanceLoggingEnabled();
 
  private:
   explicit ScrollingTree(ScrollingCoordinator*);
