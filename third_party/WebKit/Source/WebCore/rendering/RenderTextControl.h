@@ -70,7 +70,7 @@ class RenderTextControl : public RenderBlock {
   virtual RenderStyle* textBaseStyle() const = 0;
 
   virtual void updateFromElement();
-  virtual void computeLogicalHeight();
+  virtual void computeLogicalHeight() OVERRIDE;
   virtual RenderObject* layoutSpecialExcludedChild(bool relayoutChildren);
 
  private:

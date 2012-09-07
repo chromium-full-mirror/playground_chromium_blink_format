@@ -186,7 +186,7 @@ class RenderTableCell : public RenderBlock {
 
   virtual void willBeRemovedFromTree() OVERRIDE;
 
-  virtual void computeLogicalWidth();
+  virtual void computeLogicalWidth() OVERRIDE;
 
   virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);
   virtual void paintMask(PaintInfo&, const LayoutPoint&);

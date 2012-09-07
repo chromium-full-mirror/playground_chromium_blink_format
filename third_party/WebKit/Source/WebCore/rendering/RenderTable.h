@@ -282,7 +282,7 @@ class RenderTable : public RenderBlock {
 
   virtual void setCellLogicalWidths();
 
-  virtual void computeLogicalWidth();
+  virtual void computeLogicalWidth() OVERRIDE;
 
   LayoutUnit convertStyleLogicalWidthToComputedWidth(
       const Length& styleLogicalWidth,

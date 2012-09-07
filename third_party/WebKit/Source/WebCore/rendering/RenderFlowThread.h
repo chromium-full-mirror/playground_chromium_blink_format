@@ -78,8 +78,8 @@ class RenderFlowThread : public RenderBlock {
   virtual void removeRegionFromThread(RenderRegion*);
   const RenderRegionList& renderRegionList() const { return m_regionList; }
 
-  void computeLogicalWidth();
-  void computeLogicalHeight();
+  virtual void computeLogicalWidth() OVERRIDE;
+  virtual void computeLogicalHeight() OVERRIDE;
 
   void paintFlowThreadPortionInRegion(PaintInfo&,
                                       RenderRegion*,
