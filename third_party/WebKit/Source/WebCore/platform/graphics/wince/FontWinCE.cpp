@@ -155,7 +155,7 @@ static int generateComponents(TextRunComponents* components,
       if (Font::treatAsSpace(run[i])) {
         int add = 0;
         if (i - start > 0) {
-          components->append(TextRunComponent(run.characters() + start,
+          components->append(TextRunComponent(run.characters16() + start,
                                               i - start, run, font, offset));
           offset += components->last().m_width + letterSpacing;
         }
@@ -171,15 +171,15 @@ static int generateComponents(TextRunComponents* components,
         continue;
       }
       if (i - start > 0) {
-        components->append(TextRunComponent(run.characters() + start, i - start,
-                                            run, font, offset));
+        components->append(TextRunComponent(run.characters16() + start,
+                                            i - start, run, font, offset));
         offset += components->last().m_width + letterSpacing;
       }
       start = i;
     }
     if (run.length() - start > 0) {
       components->append(TextRunComponent(
-          run.characters() + start, run.length() - start, run, font, offset));
+          run.characters16() + start, run.length() - start, run, font, offset));
       offset += components->last().m_width;
     }
     offset += letterSpacing;
@@ -188,7 +188,7 @@ static int generateComponents(TextRunComponents* components,
     for (int i = 0; i < run.length(); ++i) {
       if (Font::treatAsSpace(run[i])) {
         if (i - start > 0) {
-          components->append(TextRunComponent(run.characters() + start,
+          components->append(TextRunComponent(run.characters16() + start,
                                               i - start, run, font, offset));
           offset += components->last().m_width;
         }
@@ -207,7 +207,7 @@ static int generateComponents(TextRunComponents* components,
     }
     if (run.length() - start > 0) {
       components->append(TextRunComponent(
-          run.characters() + start, run.length() - start, run, font, offset));
+          run.characters16() + start, run.length() - start, run, font, offset));
       offset += components->last().m_width;
     }
   }
