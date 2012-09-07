@@ -83,6 +83,7 @@ class EAPI DumpRenderTreeSupportEfl {
   static void setLoadsSiteIconsIgnoringImageLoadingSetting(
       Evas_Object* ewkView,
       bool loadsSiteIconsIgnoringImageLoadingPreferences);
+  static void setMinimumLogicalFontSize(Evas_Object* ewkView, int size);
 
   static void addUserScript(const Evas_Object* ewkView,
                             const String& sourceCode,

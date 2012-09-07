@@ -69,6 +69,10 @@ WK_EXPORT void WKBundleSetAllowFileAccessFromFileURLs(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
     bool enabled);
+WK_EXPORT void WKBundleSetMinimumLogicalFontSize(
+    WKBundleRef bundleRef,
+    WKBundlePageGroupRef pageGroupRef,
+    int size);
 WK_EXPORT void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundle,
                                                  WKBundlePageGroupRef pageGroup,
                                                  bool enabled);

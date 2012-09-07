@@ -116,6 +116,7 @@ class InjectedBundle : public APIObject {
                                               bool enabled);
   void setAllowUniversalAccessFromFileURLs(WebPageGroupProxy*, bool);
   void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
+  void setMinimumLogicalFontSize(WebPageGroupProxy*, int size);
   void setFrameFlatteningEnabled(WebPageGroupProxy*, bool);
   void setPluginsEnabled(WebPageGroupProxy*, bool);
   void setGeoLocationPermission(WebPageGroupProxy*, bool);

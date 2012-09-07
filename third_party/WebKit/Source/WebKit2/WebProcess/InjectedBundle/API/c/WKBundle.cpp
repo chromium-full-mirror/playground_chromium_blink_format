@@ -185,6 +185,12 @@ void WKBundleSetAllowFileAccessFromFileURLs(WKBundleRef bundleRef,
                                                     enabled);
 }
 
+void WKBundleSetMinimumLogicalFontSize(WKBundleRef bundleRef,
+                                       WKBundlePageGroupRef pageGroupRef,
+                                       int size) {
+  toImpl(bundleRef)->setMinimumLogicalFontSize(toImpl(pageGroupRef), size);
+}
+
 void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundleRef,
                                        WKBundlePageGroupRef pageGroupRef,
                                        bool enabled) {
