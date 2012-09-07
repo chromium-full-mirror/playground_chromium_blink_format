@@ -56,12 +56,12 @@
 #if ENABLE(MEMORY_SAMPLER)
 
 #include "SandboxExtension.h"
-#include <WebCore/Timer.h>
 #include <WebCore/FileSystem.h>
+#include <WebCore/Timer.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/RefPtr.h>
-#include <wtf/text/WTFString.h>
 #include <wtf/Vector.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebKit {
 
@@ -105,7 +105,6 @@ class WebMemorySampler {
 
   WebCore::PlatformFileHandle m_sampleLogFile;
   String m_sampleLogFilePath;
-  String m_separator;
   WebCore::Timer<WebMemorySampler> m_sampleTimer;
   WebCore::Timer<WebMemorySampler> m_stopTimer;
   bool m_isRunning;
