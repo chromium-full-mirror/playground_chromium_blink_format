@@ -516,7 +516,8 @@ class ASTBuilder {
         parameters);
     if (*name == m_globalData->propertyNames->arguments)
       usesArguments();
-    m_scope.m_funcDeclarations->data.append(decl->body());
+    m_scope.m_funcDeclarations->data.append(
+        DeclarationStacks::FunctionDeclaration(decl->body()));
     body->setLoc(bodyStartLine, bodyEndLine, location.column);
     return decl;
   }
@@ -812,7 +813,8 @@ class ASTBuilder {
   void addVar(const Identifier* ident, int attrs) {
     if (m_globalData->propertyNames->arguments == *ident)
       usesArguments();
-    m_scope.m_varDeclarations->data.append(std::make_pair(ident, attrs));
+    m_scope.m_varDeclarations->data.append(
+        DeclarationStacks::VarDeclaration(ident, attrs));
   }
 
   ExpressionNode* combineCommaNodes(const JSTokenLocation& location,

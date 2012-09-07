@@ -767,11 +767,22 @@ class BytecodeGenerator {
   // Returns the index of the added var.
   enum ConstantMode { IsConstant, IsVariable };
   enum FunctionMode { IsFunctionToSpecialize, NotFunctionOrNotSpecializable };
+  enum VarType { Captured, NotCaptured };
   int addGlobalVar(const Identifier&, ConstantMode, FunctionMode);
+  void declareParameter(const Identifier&, int parameterIndex);
 
-  void addParameter(const Identifier&, int parameterIndex);
-  RegisterID* resolveCallee(FunctionBodyNode*);
-  void addCallee(FunctionBodyNode*, RegisterID*);
+  void allocateCapturedVars();
+  void allocateUncapturedVars();
+  void allocateActivationVar();
+  void allocateArgumentsVars();
+  void allocateCalleeVarUndeclared();
+  void declareParameters();
+  void declareCallee();
+  void initCalleeVar();
+  void initArgumentsVars();
+  void initActivationVar();
+  void initThisParameter();
+  void initFunctionDeclarations();
 
   void preserveLastVar();
   bool shouldAvoidResolveGlobal();
@@ -888,9 +899,6 @@ class BytecodeGenerator {
 
   int m_globalVarStorageOffset;
 
-  bool m_hasCreatedActivation;
-  int m_firstLazyFunction;
-  int m_lastLazyFunction;
   HashMap<unsigned int,
           FunctionBodyNode*,
           WTF::IntHash<unsigned int>,
