@@ -79,6 +79,9 @@ class RenderThemeChromiumMac : public RenderThemeMac {
   virtual bool paintMediaFullscreenButton(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&);
+  virtual bool paintMediaToggleClosedCaptionsButton(RenderObject*,
+                                                    const PaintInfo&,
+                                                    const IntRect&);
 #endif
 
   virtual bool usesTestModeFocusRingColor() const;
