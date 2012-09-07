@@ -43,7 +43,7 @@ enum ProgressEventAction { DoNotFlushProgressEvent, FlushProgressEvent };
 // about every 50ms or for every byte received, whichever is least frequent".
 class XMLHttpRequestProgressEventThrottle : public TimerBase {
  public:
-  XMLHttpRequestProgressEventThrottle(EventTarget*);
+  explicit XMLHttpRequestProgressEventThrottle(EventTarget*);
   virtual ~XMLHttpRequestProgressEventThrottle();
 
   void dispatchProgressEvent(bool lengthComputable,

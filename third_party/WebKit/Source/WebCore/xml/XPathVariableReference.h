@@ -35,7 +35,7 @@ namespace XPath {
 // Variable references are not used with XPathEvaluator.
 class VariableReference : public Expression {
  public:
-  VariableReference(const String& name);
+  explicit VariableReference(const String& name);
 
  private:
   virtual Value evaluate() const;

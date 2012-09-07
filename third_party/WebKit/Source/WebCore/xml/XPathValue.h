@@ -49,8 +49,8 @@ class ValueData : public RefCounted<ValueData> {
 
  private:
   ValueData() {}
-  ValueData(const NodeSet& nodeSet) : m_nodeSet(nodeSet) {}
-  ValueData(const String& string) : m_string(string) {}
+  explicit ValueData(const NodeSet& nodeSet) : m_nodeSet(nodeSet) {}
+  explicit ValueData(const String& string) : m_string(string) {}
 };
 
 // Copying Value objects makes their data partially shared, so care has to be

@@ -36,7 +36,7 @@ namespace XPath {
 
 class Number : public Expression {
  public:
-  Number(double);
+  explicit Number(double);
 
  private:
   virtual Value evaluate() const;
@@ -47,7 +47,7 @@ class Number : public Expression {
 
 class StringExpression : public Expression {
  public:
-  StringExpression(const String&);
+  explicit StringExpression(const String&);
 
  private:
   virtual Value evaluate() const;
@@ -111,7 +111,7 @@ class Predicate {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  Predicate(Expression*);
+  explicit Predicate(Expression*);
   ~Predicate();
   bool evaluate() const;
 
