@@ -331,7 +331,8 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
   for (CCLayerIteratorType it =
            CCLayerIteratorType::begin(frame.renderSurfaceLayerList);
        it != end; ++it) {
-    int targetRenderPassId = it.targetRenderSurfaceLayer()->id();
+    CCRenderPass::Id targetRenderPassId =
+        it.targetRenderSurfaceLayer()->renderSurface()->renderPassId();
     CCRenderPass* targetRenderPass =
         frame.renderPassesById.get(targetRenderPassId);
 
@@ -340,7 +341,8 @@ bool CCLayerTreeHostImpl::calculateRenderPasses(FrameData& frame) {
     CCAppendQuadsData appendQuadsData;
 
     if (it.representsContributingRenderSurface()) {
-      int contributingRenderPassId = it->id();
+      CCRenderPass::Id contributingRenderPassId =
+          it->renderSurface()->renderPassId();
       CCRenderPass* contributingRenderPass =
           frame.renderPassesById.get(contributingRenderPassId);
       targetRenderPass->appendQuadsForRenderSurfaceLayer(
@@ -454,7 +456,7 @@ IntSize CCLayerTreeHostImpl::contentSize() const {
 }
 
 static inline CCRenderPass* findRenderPassById(
-    int renderPassId,
+    CCRenderPass::Id renderPassId,
     const CCLayerTreeHostImpl::FrameData& frame) {
   CCRenderPassIdHashMap::const_iterator it =
       frame.renderPassesById.find(renderPassId);
@@ -462,7 +464,7 @@ static inline CCRenderPass* findRenderPassById(
   return it->second.get();
 }
 
-static void removeRenderPassesRecursive(int removeRenderPassId,
+static void removeRenderPassesRecursive(CCRenderPass::Id removeRenderPassId,
                                         CCLayerTreeHostImpl::FrameData& frame) {
   CCRenderPass* removeRenderPass =
       findRenderPassById(removeRenderPassId, frame);
@@ -486,7 +488,7 @@ static void removeRenderPassesRecursive(int removeRenderPassId,
     if (currentQuad->material() != CCDrawQuad::RenderPass)
       continue;
 
-    int nextRemoveRenderPassId =
+    CCRenderPass::Id nextRemoveRenderPassId =
         CCRenderPassDrawQuad::materialCast(currentQuad)->renderPassId();
     removeRenderPassesRecursive(nextRemoveRenderPassId, frame);
   }

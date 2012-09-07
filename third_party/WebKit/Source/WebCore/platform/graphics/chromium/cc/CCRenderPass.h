@@ -61,13 +61,32 @@ class CCRenderPass {
   WTF_MAKE_NONCOPYABLE(CCRenderPass);
 
  public:
+  struct Id {
+    int layerId;
+    int index;
+
+    Id(int layerId, int index) : layerId(layerId), index(index) {
+      ASSERT(layerId > 0);
+      ASSERT(index >= 0);
+    }
+
+    bool operator==(const Id& other) const {
+      return layerId == other.layerId && index == other.index;
+    }
+    bool operator!=(const Id& other) const { return !(*this == other); }
+    bool operator<(const Id& other) const {
+      return layerId < other.layerId ||
+             (layerId == other.layerId && index < other.index);
+    }
+  };
+
   static PassOwnPtr<CCRenderPass> create(
-      int id,
+      Id,
       IntRect outputRect,
       const WebKit::WebTransformationMatrix& transformToRootTarget);
 
   // A shallow copy of the render pass, which does not include its quads.
-  PassOwnPtr<CCRenderPass> copy(int newId) const;
+  PassOwnPtr<CCRenderPass> copy(Id newId) const;
 
   void appendQuadsForLayer(CCLayerImpl*,
                            CCOcclusionTrackerImpl*,
@@ -83,7 +102,7 @@ class CCRenderPass {
 
   const CCQuadList& quadList() const { return m_quadList; }
 
-  int id() const { return m_id; }
+  Id id() const { return m_id; }
 
   // FIXME: Modify this transform when merging the RenderPass into a parent
   // compositor.
@@ -127,11 +146,11 @@ class CCRenderPass {
   }
 
  protected:
-  CCRenderPass(int id,
+  CCRenderPass(Id,
                IntRect outputRect,
                const WebKit::WebTransformationMatrix& transformToRootTarget);
 
-  int m_id;
+  Id m_id;
   CCQuadList m_quadList;
   CCSharedQuadStateList m_sharedQuadStateList;
   WebKit::WebTransformationMatrix m_transformToRootTarget;
@@ -143,8 +162,44 @@ class CCRenderPass {
   WebKit::WebFilterOperations m_backgroundFilters;
 };
 
+}  // namespace WebCore
+
+namespace WTF {
+template <>
+struct HashTraits<WebCore::CCRenderPass::Id>
+    : GenericHashTraits<WebCore::CCRenderPass::Id> {
+  static const bool emptyValueIsZero = false;
+  static const bool needsDestruction = false;
+  static WebCore::CCRenderPass::Id emptyValue() {
+    return WebCore::CCRenderPass::Id(0, 0);
+  }
+  static void constructDeletedValue(WebCore::CCRenderPass::Id& slot) {
+    slot = WebCore::CCRenderPass::Id(-1, -1);
+  }
+  static bool isDeletedValue(WebCore::CCRenderPass::Id value) {
+    return value.layerId == -1 && value.index == -1;
+  }
+};
+template <>
+struct IntHash<WebCore::CCRenderPass::Id> {
+  static unsigned hash(const WebCore::CCRenderPass::Id& key) {
+    return PairHash<int, int>::hash(std::make_pair(key.layerId, key.index));
+  }
+  static bool equal(const WebCore::CCRenderPass::Id& a,
+                    const WebCore::CCRenderPass::Id& b) {
+    return a == b;
+  }
+  static const bool safeToCompareToEmptyOrDeleted = true;
+};
+template <>
+struct DefaultHash<WebCore::CCRenderPass::Id> {
+  typedef IntHash<WebCore::CCRenderPass::Id> Hash;
+};
+}  // namespace WTF
+
+namespace WebCore {
 typedef Vector<CCRenderPass*> CCRenderPassList;
-typedef HashMap<int, OwnPtr<CCRenderPass>> CCRenderPassIdHashMap;
-}
+typedef HashMap<CCRenderPass::Id, OwnPtr<CCRenderPass>> CCRenderPassIdHashMap;
+}  // namespace WebCore
 
 #endif
