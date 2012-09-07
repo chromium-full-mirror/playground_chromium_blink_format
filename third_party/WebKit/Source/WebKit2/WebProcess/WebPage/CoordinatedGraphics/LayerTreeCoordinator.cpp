@@ -393,7 +393,7 @@ void LayerTreeCoordinator::syncFixedLayers() {
            ->acceleratedCompositingForFixedPositionEnabled())
     return;
 
-  if (!m_webPage->mainFrame()->view()->hasFixedObjects())
+  if (!m_webPage->mainFrame()->view()->hasViewportConstrainedObjects())
     return;
 
   RenderLayer* rootRenderLayer = m_webPage->mainFrame()
