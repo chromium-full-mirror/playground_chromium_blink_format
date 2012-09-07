@@ -556,6 +556,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #endif
 #endif
 
+#if PLATFORM(QT)
+  bool handleMouseReleaseEvent(const WebCore::PlatformMouseEvent&);
+#endif
+
   void setCompositionForTesting(const String& compositionString,
                                 uint64_t from,
                                 uint64_t length);

@@ -137,7 +137,9 @@ class WebEditorClient : public WebCore::EditorClient,
                                     bool) OVERRIDE;
   void getEditorCommandsForKeyEvent(const WebCore::KeyboardEvent*,
                                     Vector<WTF::String>&) OVERRIDE;
-  void setSelectionPrimaryClipboardIfNeeded(WebCore::Frame*) OVERRIDE;
+#endif
+#if PLATFORM(GTK) || PLATFORM(QT)
+  void updateGlobalSelection(WebCore::Frame*);
 #endif
 
   TextCheckerClient* textChecker() OVERRIDE { return this; }
@@ -180,6 +182,9 @@ class WebEditorClient : public WebCore::EditorClient,
 #if PLATFORM(GTK)
   virtual bool shouldShowUnicodeMenu() OVERRIDE;
 #endif
+
+  virtual bool supportsGlobalSelection() OVERRIDE;
+
   WebPage* m_page;
 };
 

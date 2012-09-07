@@ -49,6 +49,7 @@
 #include "InsertListCommand.h"
 #include "KillRing.h"
 #include "Page.h"
+#include "Pasteboard.h"
 #include "RenderBox.h"
 #include "ReplaceSelectionCommand.h"
 #include "Scrollbar.h"
@@ -1258,6 +1259,22 @@ static bool executePaste(Frame* frame,
   return true;
 }
 
+static bool executePasteGlobalSelection(Frame* frame,
+                                        Event*,
+                                        EditorCommandSource source,
+                                        const String&) {
+  if (!frame->editor()->client()->supportsGlobalSelection())
+    return false;
+  ASSERT_UNUSED(source, source == CommandFromMenuOrKeyBinding);
+  UserTypingGestureIndicator typingGestureIndicator(frame);
+
+  bool oldSelectionMode = Pasteboard::generalPasteboard()->isSelectionMode();
+  Pasteboard::generalPasteboard()->setSelectionMode(true);
+  frame->editor()->paste();
+  Pasteboard::generalPasteboard()->setSelectionMode(oldSelectionMode);
+  return true;
+}
+
 static bool executePasteAndMatchStyle(Frame* frame,
                                       Event*,
                                       EditorCommandSource source,
@@ -2248,6 +2265,9 @@ static const CommandMap& createCommandMap() {
     {"PasteAsPlainText",
      {executePasteAsPlainText, supportedPaste, enabledPaste, stateNone,
       valueNull, notTextInsertion, allowExecutionWhenDisabled}},
+    {"PasteGlobalSelection",
+     {executePasteGlobalSelection, supportedFromMenuOrKeyBinding, enabledPaste,
+      stateNone, valueNull, notTextInsertion, allowExecutionWhenDisabled}},
     {"Print",
      {executePrint, supported, enabled, stateNone, valueNull, notTextInsertion,
       doNotAllowExecutionWhenDisabled}},
