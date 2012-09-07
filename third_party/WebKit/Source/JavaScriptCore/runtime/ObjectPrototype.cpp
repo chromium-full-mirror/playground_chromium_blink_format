@@ -175,7 +175,7 @@ EncodedJSValue JSC_HOST_CALL objectProtoFuncDefineGetter(ExecState* exec) {
   CallData callData;
   if (getCallData(get, callData) == CallTypeNone)
     return throwVMError(
-        exec, createSyntaxError(exec, ASCIILiteral("invalid getter usage")));
+        exec, createTypeError(exec, ASCIILiteral("invalid getter usage")));
 
   PropertyDescriptor descriptor;
   descriptor.setGetter(get);
@@ -198,7 +198,7 @@ EncodedJSValue JSC_HOST_CALL objectProtoFuncDefineSetter(ExecState* exec) {
   CallData callData;
   if (getCallData(set, callData) == CallTypeNone)
     return throwVMError(
-        exec, createSyntaxError(exec, ASCIILiteral("invalid setter usage")));
+        exec, createTypeError(exec, ASCIILiteral("invalid setter usage")));
 
   PropertyDescriptor descriptor;
   descriptor.setSetter(set);
