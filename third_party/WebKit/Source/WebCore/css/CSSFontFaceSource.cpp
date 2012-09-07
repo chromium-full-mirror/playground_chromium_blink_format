@@ -211,12 +211,7 @@ SimpleFontData* CSSFontFaceSource::getFontData(
         adoptPtr(new SimpleFontData(temporaryFont->platformData(), true, true));
   }
 
-  if (Document* document = fontSelector->document()) {
-    cachedData = fontData.get();
-    document->registerCustomFont(fontData.release());
-  }
-
-  return cachedData;
+  return fontData.leakPtr();
 }
 
 #if ENABLE(SVG_FONTS)

@@ -92,7 +92,6 @@ class Event;
 class EventListener;
 class FloatRect;
 class FloatQuad;
-class FontData;
 class FormController;
 class Frame;
 class FrameView;
@@ -627,8 +626,6 @@ class Document : public ContainerNode,
   void updateLayoutIgnorePendingStylesheets();
   PassRefPtr<RenderStyle> styleForElementIgnoringPendingStylesheets(Element*);
   PassRefPtr<RenderStyle> styleForPage(int pageIndex);
-
-  void registerCustomFont(PassOwnPtr<FontData>);
 
   // Returns true if page box (margin boxes and page borders) is visible.
   bool isPageBoxVisible(int pageIndex);
@@ -1424,8 +1421,6 @@ class Document : public ContainerNode,
   void seamlessParentUpdatedStylesheets();
   void notifySeamlessChildDocumentsOfStylesheetUpdate() const;
 
-  void deleteCustomFonts();
-
   PassRefPtr<NodeList> handleZeroPadding(const HitTestRequest&,
                                          HitTestResult&) const;
 
@@ -1462,7 +1457,6 @@ class Document : public ContainerNode,
   OwnPtr<StyleResolver> m_styleResolver;
   bool m_didCalculateStyleResolver;
   bool m_hasDirtyStyleResolver;
-  Vector<OwnPtr<FontData>> m_customFonts;
 
   Frame* m_frame;
   RefPtr<DOMWindow> m_domWindow;
