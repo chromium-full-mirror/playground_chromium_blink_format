@@ -3209,6 +3209,8 @@ void WebPageProxy::internalShowContextMenu(
   }
 
   m_activeContextMenu = m_pageClient->createContextMenuProxy(this);
+  if (!m_activeContextMenu)
+    return;
 
   // Since showContextMenu() can spin a nested run loop we need to turn off the
   // responsiveness timer.
