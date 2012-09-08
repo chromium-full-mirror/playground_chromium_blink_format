@@ -43,10 +43,9 @@ namespace WebCore {
 // See https://bugs.webkit.org/show_bug.cgi?id=24664.
 
 template <class T>
-static v8::Handle<v8::Value> getV8Object(
-    T* implementation,
-    v8::Handle<v8::Context> creationContext,
-    v8::Isolate* isolate) {
+static v8::Handle<v8::Value> getV8Object(T* implementation,
+                                         v8::Handle<v8::Object> creationContext,
+                                         v8::Isolate* isolate) {
   if (!implementation)
     return v8Undefined();
   return toV8(implementation, creationContext, isolate);
@@ -59,10 +58,9 @@ static Collection* toNativeCollection(v8::Local<v8::Object> object) {
 }
 
 template <class T>
-static v8::Handle<v8::Value> getV8Object(
-    PassRefPtr<T> implementation,
-    v8::Handle<v8::Context> creationContext,
-    v8::Isolate* isolate) {
+static v8::Handle<v8::Value> getV8Object(PassRefPtr<T> implementation,
+                                         v8::Handle<v8::Object> creationContext,
+                                         v8::Isolate* isolate) {
   return getV8Object(implementation.get(), creationContext, isolate);
 }
 
@@ -71,7 +69,7 @@ template <class Collection, class ItemType>
 static v8::Handle<v8::Value> getNamedPropertyOfCollection(
     v8::Local<v8::String> name,
     v8::Local<v8::Object> object,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   // FIXME: assert object is a collection type
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
@@ -93,7 +91,7 @@ static v8::Handle<v8::Value> collectionNamedPropertyGetter(
     return v8Undefined();
 
   return getNamedPropertyOfCollection<Collection, ItemType>(
-      name, info.Holder(), info.Holder()->CreationContext(), info.GetIsolate());
+      name, info.Holder(), info.Holder(), info.GetIsolate());
 }
 
 // Returns the property at the index of a collection.
@@ -101,7 +99,7 @@ template <class Collection, class ItemType>
 static v8::Handle<v8::Value> getIndexedPropertyOfCollection(
     uint32_t index,
     v8::Local<v8::Object> object,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   // FIXME: Assert that object must be a collection type.
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
@@ -117,8 +115,7 @@ static v8::Handle<v8::Value> collectionIndexedPropertyGetter(
     uint32_t index,
     const v8::AccessorInfo& info) {
   return getIndexedPropertyOfCollection<Collection, ItemType>(
-      index, info.Holder(), info.Holder()->CreationContext(),
-      info.GetIsolate());
+      index, info.Holder(), info.Holder(), info.GetIsolate());
 }
 
 // Get an array containing the names of indexed properties of HTMLSelectElement

@@ -49,7 +49,7 @@ class V8TestNamedConstructor {
   }
   inline static v8::Handle<v8::Object> wrap(
       TestNamedConstructor*,
-      v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+      v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
       v8::Isolate* = 0);
   static void derefObject(void*);
   static void visitDOMWrapper(DOMDataStore*, void*, v8::Persistent<v8::Object>);
@@ -58,15 +58,14 @@ class V8TestNamedConstructor {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(
-      PassRefPtr<TestNamedConstructor>,
-      v8::Handle<v8::Context> creationContext,
-      v8::Isolate*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestNamedConstructor>,
+                                         v8::Handle<v8::Object> creationContext,
+                                         v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestNamedConstructor::wrap(
     TestNamedConstructor* impl,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = getActiveDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
@@ -76,7 +75,7 @@ v8::Handle<v8::Object> V8TestNamedConstructor::wrap(
 
 inline v8::Handle<v8::Value> toV8(
     TestNamedConstructor* impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   if (!impl)
     return v8NullWithCheck(isolate);
@@ -84,7 +83,7 @@ inline v8::Handle<v8::Value> toV8(
 }
 inline v8::Handle<v8::Value> toV8(
     PassRefPtr<TestNamedConstructor> impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   return toV8(impl.get(), creationContext, isolate);
 }

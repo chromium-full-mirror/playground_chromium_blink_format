@@ -57,8 +57,8 @@ v8::Handle<v8::Value> V8TrackEvent::trackAccessorGetter(
       break;
 
     case TrackBase::TextTrack:
-      return toV8(static_cast<TextTrack*>(track),
-                  info.Holder()->CreationContext(), info.GetIsolate());
+      return toV8(static_cast<TextTrack*>(track), info.Holder(),
+                  info.GetIsolate());
       break;
 
     case TrackBase::AudioTrack:

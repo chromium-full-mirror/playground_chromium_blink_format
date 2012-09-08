@@ -61,7 +61,7 @@ v8::Handle<v8::Value> V8DataView::constructorCallback(
 }
 
 v8::Handle<v8::Value> toV8(DataView* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate) {
   if (!impl)
     return v8NullWithCheck(isolate);

@@ -86,7 +86,7 @@ v8::Local<v8::Object> V8HTMLDocument::wrapInShadowObject(
 v8::Handle<v8::Value> V8HTMLDocument::getNamedProperty(
     HTMLDocument* htmlDocument,
     const AtomicString& key,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   if (!htmlDocument->hasNamedItem(key.impl()) &&
       !htmlDocument->hasExtraNamedItem(key.impl()))
@@ -182,8 +182,7 @@ v8::Handle<v8::Value> V8HTMLDocument::allAccessorGetter(
   INC_STATS("DOM.HTMLDocument.all._get");
   v8::Handle<v8::Object> holder = info.Holder();
   HTMLDocument* htmlDocument = V8HTMLDocument::toNative(holder);
-  return toV8(htmlDocument->all(), info.Holder()->CreationContext(),
-              info.GetIsolate());
+  return toV8(htmlDocument->all(), info.Holder(), info.GetIsolate());
 }
 
 void V8HTMLDocument::allAccessorSetter(v8::Local<v8::String> name,
@@ -194,7 +193,7 @@ void V8HTMLDocument::allAccessorSetter(v8::Local<v8::String> name,
 }
 
 v8::Handle<v8::Value> toV8(HTMLDocument* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate,
                            bool forceNewObject) {
   if (!impl)

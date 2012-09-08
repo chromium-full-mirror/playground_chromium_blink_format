@@ -44,7 +44,7 @@
 namespace WebCore {
 
 v8::Handle<v8::Value> toV8(Blob* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate) {
   if (!impl)
     return v8NullWithCheck(isolate);
@@ -75,8 +75,7 @@ v8::Handle<v8::Value> V8Blob::constructorCallback(const v8::Arguments& args) {
 
   if (!args.Length()) {
     RefPtr<Blob> blob = Blob::create();
-    return toV8(blob.get(), args.Holder()->CreationContext(),
-                args.GetIsolate());
+    return toV8(blob.get(), args.Holder(), args.GetIsolate());
   }
 
   v8::Local<v8::Value> firstArg = args[0];
@@ -154,7 +153,7 @@ v8::Handle<v8::Value> V8Blob::constructorCallback(const v8::Arguments& args) {
   }
 
   RefPtr<Blob> blob = blobBuilder->getBlob(type, BlobConstructedByConstructor);
-  return toV8(blob.get(), args.Holder()->CreationContext(), args.GetIsolate());
+  return toV8(blob.get(), args.Holder(), args.GetIsolate());
 }
 
 }  // namespace WebCore

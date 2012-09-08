@@ -54,8 +54,7 @@ v8::Handle<v8::Value> V8HTMLSelectElement::indexedPropertyGetter(
   if (!result)
     return v8Undefined();
 
-  return toV8(result.release(), info.Holder()->CreationContext(),
-              info.GetIsolate());
+  return toV8(result.release(), info.Holder(), info.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8HTMLSelectElement::indexedPropertySetter(

@@ -139,7 +139,7 @@ v8::Handle<v8::Value> V8WorkerContext::setIntervalCallback(
 }
 
 v8::Handle<v8::Value> toV8(WorkerContext* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate) {
   // Notice that we explicitly ignore creationContext because the WorkerContext
   // is its own creationContext.

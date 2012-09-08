@@ -61,8 +61,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createHTMLNotificationCallback(
     return setDOMException(ec, args.GetIsolate());
 
   notification->ref();
-  return toV8(notification.get(), args.Holder()->CreationContext(),
-              args.GetIsolate());
+  return toV8(notification.get(), args.Holder(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
@@ -80,8 +79,7 @@ v8::Handle<v8::Value> V8NotificationCenter::createNotificationCallback(
     return setDOMException(ec, args.GetIsolate());
 
   notification->ref();
-  return toV8(notification.get(), args.Holder()->CreationContext(),
-              args.GetIsolate());
+  return toV8(notification.get(), args.Holder(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8NotificationCenter::requestPermissionCallback(

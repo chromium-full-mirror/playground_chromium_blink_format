@@ -48,10 +48,10 @@ static void domExceptionStackSetter(v8::Local<v8::String> name,
   info.Data()->ToObject()->Set(v8String("stack", info.GetIsolate()), value);
 }
 
-#define TRY_TO_CREATE_EXCEPTION(interfaceName)            \
-  case interfaceName##Type:                               \
-    exception = toV8(interfaceName::create(description),  \
-                     v8::Context::GetCurrent(), isolate); \
+#define TRY_TO_CREATE_EXCEPTION(interfaceName)           \
+  case interfaceName##Type:                              \
+    exception = toV8(interfaceName::create(description), \
+                     v8::Handle<v8::Object>(), isolate); \
     break;
 
 v8::Handle<v8::Value> V8ThrowException::setDOMException(int ec,

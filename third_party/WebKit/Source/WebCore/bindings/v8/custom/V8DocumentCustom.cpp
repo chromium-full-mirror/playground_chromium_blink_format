@@ -92,8 +92,7 @@ v8::Handle<v8::Value> V8Document::evaluateCallback(const v8::Arguments& args) {
   if (ec)
     return setDOMException(ec, args.GetIsolate());
 
-  return toV8(result.release(), args.Holder()->CreationContext(),
-              args.GetIsolate());
+  return toV8(result.release(), args.Holder(), args.GetIsolate());
 }
 
 v8::Handle<v8::Value> V8Document::getCSSCanvasContextCallback(
@@ -110,19 +109,19 @@ v8::Handle<v8::Value> V8Document::getCSSCanvasContextCallback(
   if (!result)
     return v8::Undefined();
   if (result->is2d())
-    return toV8(static_cast<CanvasRenderingContext2D*>(result),
-                args.Holder()->CreationContext(), args.GetIsolate());
+    return toV8(static_cast<CanvasRenderingContext2D*>(result), args.Holder(),
+                args.GetIsolate());
 #if ENABLE(WEBGL)
   else if (result->is3d())
-    return toV8(static_cast<WebGLRenderingContext*>(result),
-                args.Holder()->CreationContext(), args.GetIsolate());
+    return toV8(static_cast<WebGLRenderingContext*>(result), args.Holder(),
+                args.GetIsolate());
 #endif  // ENABLE(WEBGL)
   ASSERT_NOT_REACHED();
   return v8::Undefined();
 }
 
 v8::Handle<v8::Value> toV8(Document* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate,
                            bool forceNewObject) {
   if (!impl)
@@ -158,8 +157,7 @@ v8::Handle<v8::Value> V8Document::createTouchListCallback(
     touchList->append(touch);
   }
 
-  return toV8(touchList.release(), args.Holder()->CreationContext(),
-              args.GetIsolate());
+  return toV8(touchList.release(), args.Holder(), args.GetIsolate());
 }
 #endif
 

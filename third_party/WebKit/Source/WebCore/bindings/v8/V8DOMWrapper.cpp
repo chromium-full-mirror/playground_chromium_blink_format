@@ -270,7 +270,7 @@ bool V8DOMWrapper::isWrapperOfType(v8::Handle<v8::Value> value,
 // classes.
 v8::Handle<v8::Value> V8DOMWrapper::convertEventTargetToV8Object(
     EventTarget* target,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   if (!target)
     return v8NullWithCheck(isolate);

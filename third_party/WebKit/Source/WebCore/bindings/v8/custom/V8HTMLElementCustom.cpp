@@ -41,7 +41,7 @@
 namespace WebCore {
 
 v8::Handle<v8::Value> toV8(HTMLElement* impl,
-                           v8::Handle<v8::Context> creationContext,
+                           v8::Handle<v8::Object> creationContext,
                            v8::Isolate* isolate,
                            bool forceNewObject) {
   if (!impl)
@@ -54,8 +54,7 @@ v8::Handle<v8::Value> V8HTMLElement::itemValueAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   HTMLElement* impl = V8HTMLElement::toNative(info.Holder());
-  return toV8(impl->itemValue().get(), info.Holder()->CreationContext(),
-              info.GetIsolate());
+  return toV8(impl->itemValue().get(), info.Holder(), info.GetIsolate());
 }
 
 void V8HTMLElement::itemValueAccessorSetter(v8::Local<v8::String> name,

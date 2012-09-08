@@ -58,7 +58,7 @@ static v8::Handle<v8::Value> itemCallback(const v8::Arguments& args) {
       ec = INDEX_SIZE_ERR;
       goto fail;
     }
-    return toV8(imp->item(index), v8::Handle<v8::Context>(), args.GetIsolate());
+    return toV8(imp->item(index), v8::Handle<v8::Object>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -196,11 +196,24 @@ bool V8TestEventTarget::HasInstance(v8::Handle<v8::Value> value) {
 
 v8::Handle<v8::Object> V8TestEventTarget::wrapSlow(
     PassRefPtr<TestEventTarget> impl,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
   Frame* frame = 0;
+
+  v8::Handle<v8::Context> context;
+  if (!creationContext.IsEmpty() &&
+      creationContext->CreationContext() != v8::Context::GetCurrent()) {
+    // For performance, we enter the context only if the currently running
+    // context
+    // is different from the context that we are about to enter.
+    context = v8::Local<v8::Context>::New(creationContext->CreationContext());
+    ASSERT(!context.IsEmpty());
+    context->Enter();
+  }
   wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());
+  if (!context.IsEmpty())
+    context->Exit();
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
   v8::Persistent<v8::Object> wrapperHandle =

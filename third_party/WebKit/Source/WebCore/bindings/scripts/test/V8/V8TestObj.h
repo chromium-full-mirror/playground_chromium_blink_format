@@ -43,7 +43,7 @@ class V8TestObj {
   }
   inline static v8::Handle<v8::Object> wrap(
       TestObj*,
-      v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+      v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
       v8::Isolate* = 0);
   static void derefObject(void*);
   static void visitDOMWrapper(DOMDataStore*, void*, v8::Persistent<v8::Object>);
@@ -63,14 +63,13 @@ class V8TestObj {
   static void installPerContextProperties(v8::Handle<v8::Object>, TestObj*);
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(
-      PassRefPtr<TestObj>,
-      v8::Handle<v8::Context> creationContext,
-      v8::Isolate*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestObj>,
+                                         v8::Handle<v8::Object> creationContext,
+                                         v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestObj::wrap(TestObj* impl,
-                                       v8::Handle<v8::Context> creationContext,
+                                       v8::Handle<v8::Object> creationContext,
                                        v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = getDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
@@ -80,7 +79,7 @@ v8::Handle<v8::Object> V8TestObj::wrap(TestObj* impl,
 
 inline v8::Handle<v8::Value> toV8(
     TestObj* impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   if (!impl)
     return v8NullWithCheck(isolate);
@@ -88,7 +87,7 @@ inline v8::Handle<v8::Value> toV8(
 }
 inline v8::Handle<v8::Value> toV8(
     PassRefPtr<TestObj> impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   return toV8(impl.get(), creationContext, isolate);
 }

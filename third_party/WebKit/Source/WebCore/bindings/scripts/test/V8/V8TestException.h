@@ -43,7 +43,7 @@ class V8TestException {
   }
   inline static v8::Handle<v8::Object> wrap(
       TestException*,
-      v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+      v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
       v8::Isolate* = 0);
   static void derefObject(void*);
   static void visitDOMWrapper(DOMDataStore*, void*, v8::Persistent<v8::Object>);
@@ -51,15 +51,14 @@ class V8TestException {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
 
  private:
-  static v8::Handle<v8::Object> wrapSlow(
-      PassRefPtr<TestException>,
-      v8::Handle<v8::Context> creationContext,
-      v8::Isolate*);
+  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestException>,
+                                         v8::Handle<v8::Object> creationContext,
+                                         v8::Isolate*);
 };
 
 v8::Handle<v8::Object> V8TestException::wrap(
     TestException* impl,
-    v8::Handle<v8::Context> creationContext,
+    v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper = getDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
@@ -69,7 +68,7 @@ v8::Handle<v8::Object> V8TestException::wrap(
 
 inline v8::Handle<v8::Value> toV8(
     TestException* impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   if (!impl)
     return v8NullWithCheck(isolate);
@@ -77,7 +76,7 @@ inline v8::Handle<v8::Value> toV8(
 }
 inline v8::Handle<v8::Value> toV8(
     PassRefPtr<TestException> impl,
-    v8::Handle<v8::Context> creationContext = v8::Handle<v8::Context>(),
+    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
     v8::Isolate* isolate = 0) {
   return toV8(impl.get(), creationContext, isolate);
 }
