@@ -719,12 +719,12 @@ JSValue LiteralParser<CharType>::parse(ParserState initialState) {
               lastValue =
                   jsString(m_exec, makeIdentifier(stringToken.stringToken8,
                                                   stringToken.stringLength)
-                                       .ustring());
+                                       .string());
             else
               lastValue =
                   jsString(m_exec, makeIdentifier(stringToken.stringToken16,
                                                   stringToken.stringLength)
-                                       .ustring());
+                                       .string());
             break;
           }
           case TokNumber: {

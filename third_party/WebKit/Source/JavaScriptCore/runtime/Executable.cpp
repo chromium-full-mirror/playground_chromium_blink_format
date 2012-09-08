@@ -775,7 +775,7 @@ FunctionExecutable* FunctionExecutable::fromGlobalCode(const Identifier& name,
       FunctionExecutable::create(exec->globalData(), body);
   functionExecutable->m_nameValue.set(
       exec->globalData(), functionExecutable,
-      jsString(&exec->globalData(), name.ustring()));
+      jsString(&exec->globalData(), name.string()));
   return functionExecutable;
 }
 
@@ -785,7 +785,7 @@ String FunctionExecutable::paramString() const {
   for (size_t pos = 0; pos < parameters.size(); ++pos) {
     if (!builder.isEmpty())
       builder.appendLiteral(", ");
-    builder.append(parameters[pos].ustring());
+    builder.append(parameters[pos].string());
   }
   return builder.toString();
 }

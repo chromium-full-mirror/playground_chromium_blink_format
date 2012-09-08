@@ -485,7 +485,7 @@ bool _NPN_Enumerate(NPP,
 
     for (unsigned i = 0; i < size; ++i)
       identifiers[i] =
-          _NPN_GetStringIdentifier(propertyNames[i].ustring().utf8().data());
+          _NPN_GetStringIdentifier(propertyNames[i].string().utf8().data());
 
     *identifier = identifiers;
     *count = size;

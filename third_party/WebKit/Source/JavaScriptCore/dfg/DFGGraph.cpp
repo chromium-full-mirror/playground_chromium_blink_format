@@ -252,7 +252,7 @@ void Graph::dump(const char* prefix, NodeIndex nodeIndex) {
   if (node.hasIdentifier()) {
     dataLog("%sid%u{%s}", hasPrinted ? ", " : "", node.identifierNumber(),
             m_codeBlock->identifier(node.identifierNumber())
-                .ustring()
+                .string()
                 .utf8()
                 .data());
     hasPrinted = true;
@@ -279,7 +279,7 @@ void Graph::dump(const char* prefix, NodeIndex nodeIndex) {
     dataLog("%sid%u{%s}", hasPrinted ? ", " : "",
             storageAccessData.identifierNumber,
             m_codeBlock->identifier(storageAccessData.identifierNumber)
-                .ustring()
+                .string()
                 .utf8()
                 .data());
 

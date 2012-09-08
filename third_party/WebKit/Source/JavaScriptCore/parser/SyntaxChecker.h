@@ -237,7 +237,7 @@ class SyntaxChecker {
                               const Identifier& pattern,
                               const Identifier&,
                               int) {
-    return Yarr::checkSyntax(pattern.ustring()) ? 0 : RegExpExpr;
+    return Yarr::checkSyntax(pattern.string()) ? 0 : RegExpExpr;
   }
   ExpressionType createNewExpr(const JSTokenLocation&,
                                ExpressionType,

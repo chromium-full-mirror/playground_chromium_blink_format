@@ -3156,7 +3156,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       PropertySlot slot(baseVal);
       if (!baseObject->getPropertySlot(callFrame, ident, slot)) {
         exceptionValue =
-            createErrorForInvalidGlobalAssignment(callFrame, ident.ustring());
+            createErrorForInvalidGlobalAssignment(callFrame, ident.string());
         goto vm_throw;
       }
 

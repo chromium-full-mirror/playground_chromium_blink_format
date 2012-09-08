@@ -217,7 +217,7 @@ JSValue JSScope::resolveBase(CallFrame* callFrame,
     return callFrame->lexicalGlobalObject();
 
   return throwError(callFrame, createErrorForInvalidGlobalAssignment(
-                                   callFrame, identifier.ustring()));
+                                   callFrame, identifier.string()));
 }
 
 JSValue JSScope::resolveWithBase(CallFrame* callFrame,

@@ -444,8 +444,8 @@ static KeyEventInfo* keyPadNameFromJSValue(JSStringRef character,
   if (equals(character, "delete"))
     return new KeyEventInfo("KP_Delete", modifiers);
 
-  return new KeyEventInfo(character->ustring().utf8(), modifiers,
-                          character->ustring().utf8());
+  return new KeyEventInfo(character->string().utf8(), modifiers,
+                          character->string().utf8());
 }
 
 static KeyEventInfo* keyNameFromJSValue(JSStringRef character,
@@ -526,8 +526,8 @@ static KeyEventInfo* keyNameFromJSValue(JSStringRef character,
   if ((character->length() == 1) && (charCode >= 'A' && charCode <= 'Z'))
     modifiers |= EvasKeyModifierShift;
 
-  return new KeyEventInfo(character->ustring().utf8(), modifiers,
-                          character->ustring().utf8());
+  return new KeyEventInfo(character->string().utf8(), modifiers,
+                          character->string().utf8());
 }
 
 static KeyEventInfo* createKeyEventInfo(JSContextRef context,

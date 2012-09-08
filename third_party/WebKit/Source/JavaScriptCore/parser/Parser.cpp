@@ -1679,7 +1679,7 @@ TreeExpression Parser<LexerType>::parsePrimaryExpression(TreeBuilder& context) {
       TreeExpression re =
           context.createRegExp(location, *pattern, *flags, start);
       if (!re) {
-        const char* yarrErrorMsg = Yarr::checkSyntax(pattern->ustring());
+        const char* yarrErrorMsg = Yarr::checkSyntax(pattern->string());
         ASSERT(!m_errorMessage.isNull());
         failWithMessage(yarrErrorMsg);
       }

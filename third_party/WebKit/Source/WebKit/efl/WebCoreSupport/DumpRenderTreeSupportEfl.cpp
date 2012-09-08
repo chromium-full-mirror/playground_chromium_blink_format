@@ -607,7 +607,7 @@ void DumpRenderTreeSupportEfl::sendWebIntentResponse(
     Ewk_Intent_Request* request,
     JSStringRef response) {
 #if ENABLE(WEB_INTENTS)
-  String responseString = response->ustring();
+  String responseString = response->string();
   if (responseString.isNull())
     ewk_intent_request_failure_post(
         request,
@@ -635,12 +635,11 @@ void DumpRenderTreeSupportEfl::deliverWebIntent(Evas_Object* ewkFrame,
                                                 JSStringRef data) {
 #if ENABLE(WEB_INTENTS)
   RefPtr<WebCore::SerializedScriptValue> serializedData =
-      WebCore::SerializedScriptValue::create(String(data->ustring().impl()));
+      WebCore::SerializedScriptValue::create(data->string());
   WebCore::ExceptionCode ec = 0;
   WebCore::MessagePortArray ports;
   RefPtr<WebCore::Intent> coreIntent = WebCore::Intent::create(
-      String(action->ustring().impl()), String(type->ustring().impl()),
-      serializedData.get(), ports, ec);
+      action->string(), type->string(), serializedData.get(), ports, ec);
   if (ec)
     return;
   Ewk_Intent* ewkIntent = ewk_intent_new(coreIntent.get());

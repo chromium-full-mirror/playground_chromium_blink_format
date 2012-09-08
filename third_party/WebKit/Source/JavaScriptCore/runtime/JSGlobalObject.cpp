@@ -526,7 +526,7 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_evalFunction.set(
       exec->globalData(), this,
-      JSFunction::create(exec, this, 1, exec->propertyNames().eval.ustring(),
+      JSFunction::create(exec, this, 1, exec->propertyNames().eval.string(),
                          globalFuncEval));
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().eval,
                              m_evalFunction.get(), DontEnum);

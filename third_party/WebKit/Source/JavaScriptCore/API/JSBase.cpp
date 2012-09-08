@@ -55,7 +55,7 @@ JSValueRef JSEvaluateScript(JSContextRef ctx,
   // evaluate sets "this" to the global object if it is NULL
   JSGlobalObject* globalObject = exec->dynamicGlobalObject();
   SourceCode source = makeSource(
-      script->ustring(), sourceURL->ustring(),
+      script->string(), sourceURL->string(),
       TextPosition(OrdinalNumber::fromOneBasedInt(startingLineNumber),
                    OrdinalNumber::first()));
 
@@ -85,7 +85,7 @@ bool JSCheckScriptSyntax(JSContextRef ctx,
   APIEntryShim entryShim(exec);
 
   SourceCode source = makeSource(
-      script->ustring(), sourceURL->ustring(),
+      script->string(), sourceURL->string(),
       TextPosition(OrdinalNumber::fromOneBasedInt(startingLineNumber),
                    OrdinalNumber::first()));
 

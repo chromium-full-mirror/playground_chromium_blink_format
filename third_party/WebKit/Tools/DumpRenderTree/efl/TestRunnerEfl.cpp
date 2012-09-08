@@ -165,7 +165,7 @@ void TestRunner::queueLoad(JSStringRef url, JSStringRef target) {
   WebCore::KURL baseURL(
       WebCore::KURL(),
       String::fromUTF8(ewk_frame_uri_get(browser->mainFrame())));
-  WebCore::KURL absoluteURL(baseURL, WTF::String(url->ustring().impl()));
+  WebCore::KURL absoluteURL(baseURL, url->string());
 
   JSRetainPtr<JSStringRef> jsAbsoluteURL(
       Adopt, JSStringCreateWithUTF8CString(absoluteURL.string().utf8().data()));
@@ -205,9 +205,9 @@ void TestRunner::addOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
   kurl.setProtocol(String(protocol->characters(), protocol->length()));
   kurl.setHost(String(host->characters(), host->length()));
 
-  ewk_security_policy_whitelist_origin_add(
-      sourceOrigin->ustring().utf8().data(), kurl.string().utf8().data(),
-      includeSubdomains);
+  ewk_security_policy_whitelist_origin_add(sourceOrigin->string().utf8().data(),
+                                           kurl.string().utf8().data(),
+                                           includeSubdomains);
 }
 
 void TestRunner::removeOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
@@ -218,9 +218,9 @@ void TestRunner::removeOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
   kurl.setProtocol(String(protocol->characters(), protocol->length()));
   kurl.setHost(String(host->characters(), host->length()));
 
-  ewk_security_policy_whitelist_origin_del(
-      sourceOrigin->ustring().utf8().data(), kurl.string().utf8().data(),
-      includeSubdomains);
+  ewk_security_policy_whitelist_origin_del(sourceOrigin->string().utf8().data(),
+                                           kurl.string().utf8().data(),
+                                           includeSubdomains);
 }
 
 void TestRunner::setMainFrameIsFirstResponder(bool) {
@@ -245,7 +245,7 @@ void TestRunner::setUserStyleSheetEnabled(bool flag) {
 }
 
 void TestRunner::setUserStyleSheetLocation(JSStringRef path) {
-  gUserStyleSheet = path->ustring().utf8();
+  gUserStyleSheet = path->string().utf8();
 
   if (gUserStyleSheetEnabled)
     setUserStyleSheetEnabled(true);
@@ -254,8 +254,8 @@ void TestRunner::setUserStyleSheetLocation(JSStringRef path) {
 void TestRunner::setValueForUser(JSContextRef context,
                                  JSValueRef nodeObject,
                                  JSStringRef value) {
-  DumpRenderTreeSupportEfl::setValueForUser(
-      context, nodeObject, WTF::String(value->ustring().impl()));
+  DumpRenderTreeSupportEfl::setValueForUser(context, nodeObject,
+                                            value->string());
 }
 
 void TestRunner::setViewModeMediaFeature(JSStringRef mode) {
@@ -435,7 +435,7 @@ void TestRunner::setPluginsEnabled(bool flag) {
 }
 
 bool TestRunner::elementDoesAutoCompleteForElementWithId(JSStringRef id) {
-  const String elementId(id->ustring().impl());
+  const String elementId(id->string());
   const Evas_Object* mainFrame = browser->mainFrame();
   return DumpRenderTreeSupportEfl::elementDoesAutoCompleteForElementWithId(
       mainFrame, elementId);
@@ -443,8 +443,8 @@ bool TestRunner::elementDoesAutoCompleteForElementWithId(JSStringRef id) {
 
 void TestRunner::execCommand(JSStringRef name, JSStringRef value) {
   DumpRenderTreeSupportEfl::executeCoreCommandByName(
-      browser->mainView(), name->ustring().utf8().data(),
-      value->ustring().utf8().data());
+      browser->mainView(), name->string().utf8().data(),
+      value->string().utf8().data());
 }
 
 bool TestRunner::findString(JSContextRef context,
@@ -483,13 +483,13 @@ bool TestRunner::findString(JSContextRef context,
       options |= WebCore::StartInSelection;
   }
 
-  return DumpRenderTreeSupportEfl::findString(
-      browser->mainView(), WTF::String(target->ustring().impl()), options);
+  return DumpRenderTreeSupportEfl::findString(browser->mainView(),
+                                              target->string(), options);
 }
 
 bool TestRunner::isCommandEnabled(JSStringRef name) {
   return DumpRenderTreeSupportEfl::isCommandEnabled(
-      browser->mainView(), name->ustring().utf8().data());
+      browser->mainView(), name->string().utf8().data());
 }
 
 void TestRunner::setCacheModel(int cacheModel) {
@@ -557,7 +557,7 @@ void TestRunner::setApplicationCacheOriginQuota(unsigned long long quota) {
 
 void TestRunner::clearApplicationCacheForOrigin(OpaqueJSString* url) {
   Ewk_Security_Origin* origin =
-      ewk_security_origin_new_from_string(url->ustring().utf8().data());
+      ewk_security_origin_new_from_string(url->string().utf8().data());
   ewk_security_origin_application_cache_clear(origin);
   ewk_security_origin_free(origin);
 }
@@ -614,7 +614,7 @@ void TestRunner::syncLocalStorage() {
 void TestRunner::setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                           JSStringRef scheme) {
   DumpRenderTreeSupportEfl::setDomainRelaxationForbiddenForURLScheme(
-      forbidden, WTF::String(scheme->ustring().impl()));
+      forbidden, scheme->string());
 }
 
 void TestRunner::goBack() {
@@ -633,16 +633,16 @@ bool TestRunner::pauseAnimationAtTimeOnElementWithId(JSStringRef animationName,
                                                      double time,
                                                      JSStringRef elementId) {
   return DumpRenderTreeSupportEfl::pauseAnimation(
-      browser->mainFrame(), animationName->ustring().utf8().data(),
-      elementId->ustring().utf8().data(), time);
+      browser->mainFrame(), animationName->string().utf8().data(),
+      elementId->string().utf8().data(), time);
 }
 
 bool TestRunner::pauseTransitionAtTimeOnElementWithId(JSStringRef propertyName,
                                                       double time,
                                                       JSStringRef elementId) {
   return DumpRenderTreeSupportEfl::pauseTransition(
-      browser->mainFrame(), propertyName->ustring().utf8().data(),
-      elementId->ustring().utf8().data(), time);
+      browser->mainFrame(), propertyName->string().utf8().data(),
+      elementId->string().utf8().data(), time);
 }
 
 unsigned TestRunner::numberOfActiveAnimations() const {
@@ -654,7 +654,7 @@ static inline bool toBool(JSStringRef value) {
 }
 
 static inline int toInt(JSStringRef value) {
-  return atoi(value->ustring().utf8().data());
+  return atoi(value->string().utf8().data());
 }
 
 void TestRunner::overridePreference(JSStringRef key, JSStringRef value) {
@@ -692,20 +692,19 @@ void TestRunner::overridePreference(JSStringRef key, JSStringRef value) {
     fprintf(stderr,
             "TestRunner::overridePreference tried to override unknown "
             "preference '%s'.\n",
-            value->ustring().utf8().data());
+            value->string().utf8().data());
 }
 
 void TestRunner::addUserScript(JSStringRef source,
                                bool runAtStart,
                                bool allFrames) {
-  DumpRenderTreeSupportEfl::addUserScript(browser->mainView(),
-                                          String(source->ustring().impl()),
+  DumpRenderTreeSupportEfl::addUserScript(browser->mainView(), source->string(),
                                           runAtStart, allFrames);
 }
 
 void TestRunner::addUserStyleSheet(JSStringRef source, bool allFrames) {
-  DumpRenderTreeSupportEfl::addUserStyleSheet(
-      browser->mainView(), WTF::String(source->ustring().impl()), allFrames);
+  DumpRenderTreeSupportEfl::addUserStyleSheet(browser->mainView(),
+                                              source->string(), allFrames);
 }
 
 void TestRunner::setDeveloperExtrasEnabled(bool enabled) {
@@ -726,8 +725,8 @@ void TestRunner::closeWebInspector() {
 }
 
 void TestRunner::evaluateInWebInspector(long callId, JSStringRef script) {
-  DumpRenderTreeSupportEfl::evaluateInWebInspector(
-      browser->mainView(), callId, String(script->ustring().impl()));
+  DumpRenderTreeSupportEfl::evaluateInWebInspector(browser->mainView(), callId,
+                                                   script->string());
 }
 
 void TestRunner::evaluateScriptInIsolatedWorldAndReturnValue(unsigned,
@@ -740,8 +739,7 @@ void TestRunner::evaluateScriptInIsolatedWorld(unsigned worldID,
                                                JSObjectRef globalObject,
                                                JSStringRef script) {
   DumpRenderTreeSupportEfl::evaluateScriptInIsolatedWorld(
-      browser->mainFrame(), worldID, globalObject,
-      String(script->ustring().impl()));
+      browser->mainFrame(), worldID, globalObject, script->string());
 }
 
 void TestRunner::removeAllVisitedLinks() {
@@ -811,7 +809,7 @@ void TestRunner::setTextDirection(JSStringRef direction) {
     fprintf(
         stderr,
         "TestRunner::setTextDirection called with unknown direction: '%s'.\n",
-        direction->ustring().utf8().data());
+        direction->string().utf8().data());
     return;
   }
 

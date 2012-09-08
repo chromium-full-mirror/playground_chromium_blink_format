@@ -63,7 +63,7 @@ bool Dictionary::getOwnPropertiesAsStringHashMap(
                                 ExcludeDontEnumProperties);
   for (PropertyNameArray::const_iterator it = propertyNames.begin();
        it != propertyNames.end(); it++) {
-    String stringKey = it->ustring();
+    String stringKey = it->string();
     if (stringKey.isEmpty())
       continue;
     JSValue value = object->get(exec, *it);
@@ -89,7 +89,7 @@ bool Dictionary::getOwnPropertyNames(Vector<String>& names) const {
                                 ExcludeDontEnumProperties);
   for (PropertyNameArray::const_iterator it = propertyNames.begin();
        it != propertyNames.end(); it++) {
-    String stringKey = it->ustring();
+    String stringKey = it->string();
     if (!stringKey.isEmpty())
       names.append(stringKey);
   }
