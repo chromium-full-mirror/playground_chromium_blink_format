@@ -58,7 +58,7 @@ static v8::Handle<v8::Value> itemCallback(const v8::Arguments& args) {
       ec = INDEX_SIZE_ERR;
       goto fail;
     }
-    return toV8(imp->item(index), args.Holder(), args.GetIsolate());
+    return toV8(imp->item(index), v8::Handle<v8::Object>(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -199,6 +199,7 @@ v8::Handle<v8::Object> V8TestEventTarget::wrapSlow(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
+  Frame* frame = 0;
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -210,12 +211,9 @@ v8::Handle<v8::Object> V8TestEventTarget::wrapSlow(
     ASSERT(!context.IsEmpty());
     context->Enter();
   }
-
-  wrapper = V8DOMWrapper::instantiateV8Object(&info, impl.get());
-
+  wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());
   if (!context.IsEmpty())
     context->Exit();
-
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
   v8::Persistent<v8::Object> wrapperHandle =

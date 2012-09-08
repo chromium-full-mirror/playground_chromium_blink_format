@@ -84,7 +84,8 @@ bool V8TestCallback::callbackWithClass1Param(Class1* class1Param) {
 
   v8::Context::Scope scope(v8Context);
 
-  v8::Handle<v8::Value> class1ParamHandle = toV8(class1Param);
+  v8::Handle<v8::Value> class1ParamHandle =
+      toV8(class1Param, v8::Handle<v8::Object>());
   if (class1ParamHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
@@ -112,7 +113,8 @@ bool V8TestCallback::callbackWithClass2Param(Class2* class2Param,
 
   v8::Context::Scope scope(v8Context);
 
-  v8::Handle<v8::Value> class2ParamHandle = toV8(class2Param);
+  v8::Handle<v8::Value> class2ParamHandle =
+      toV8(class2Param, v8::Handle<v8::Object>());
   if (class2ParamHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
@@ -145,7 +147,8 @@ bool V8TestCallback::callbackWithStringList(RefPtr<DOMStringList> listParam) {
 
   v8::Context::Scope scope(v8Context);
 
-  v8::Handle<v8::Value> listParamHandle = toV8(listParam);
+  v8::Handle<v8::Value> listParamHandle =
+      toV8(listParam, v8::Handle<v8::Object>());
   if (listParamHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
@@ -202,13 +205,15 @@ bool V8TestCallback::callbackRequiresThisToPass(Class8* class8Param,
 
   v8::Context::Scope scope(v8Context);
 
-  v8::Handle<v8::Value> class8ParamHandle = toV8(class8Param);
+  v8::Handle<v8::Value> class8ParamHandle =
+      toV8(class8Param, v8::Handle<v8::Object>());
   if (class8ParamHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
     return true;
   }
-  v8::Handle<v8::Value> thisClassParamHandle = toV8(thisClassParam);
+  v8::Handle<v8::Value> thisClassParamHandle =
+      toV8(thisClassParam, v8::Handle<v8::Object>());
   if (thisClassParamHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
