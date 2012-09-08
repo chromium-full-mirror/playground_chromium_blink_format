@@ -27,6 +27,7 @@
 
 #include "config.h"
 
+#include "CCInputHandler.h"
 #include "CCLayerTreeHost.h"
 #include "CompositorFakeWebGraphicsContext3D.h"
 #include "FakeWebCompositorOutputSurface.h"
@@ -49,6 +50,9 @@ class FakeCCLayerTreeHostClient : public CCLayerTreeHostClient {
         WebKit::CompositorFakeWebGraphicsContext3D::create(attrs));
   }
   virtual void didRecreateOutputSurface(bool success) OVERRIDE {}
+  virtual PassOwnPtr<CCInputHandler> createInputHandler() OVERRIDE {
+    return nullptr;
+  }
   virtual void willCommit() OVERRIDE {}
   virtual void didCommit() OVERRIDE {}
   virtual void didCommitAndDrawFrame() OVERRIDE {}

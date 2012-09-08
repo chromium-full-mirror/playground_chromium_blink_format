@@ -52,7 +52,6 @@ class WebLayerTreeViewImpl : public WebLayerTreeView,
   virtual void setSurfaceReady() OVERRIDE;
   virtual void setRootLayer(const WebLayer&) OVERRIDE;
   virtual void clearRootLayer() OVERRIDE;
-  virtual int compositorIdentifier() OVERRIDE;
   virtual void setViewportSize(
       const WebSize& layoutViewportSize,
       const WebSize& deviceViewportSize = WebSize()) OVERRIDE;
@@ -92,6 +91,7 @@ class WebLayerTreeViewImpl : public WebLayerTreeView,
                                    float pageScale) OVERRIDE;
   virtual PassOwnPtr<WebCompositorOutputSurface> createOutputSurface() OVERRIDE;
   virtual void didRecreateOutputSurface(bool success) OVERRIDE;
+  virtual PassOwnPtr<WebCore::CCInputHandler> createInputHandler() OVERRIDE;
   virtual void willCommit() OVERRIDE;
   virtual void didCommit() OVERRIDE;
   virtual void didCommitAndDrawFrame() OVERRIDE;

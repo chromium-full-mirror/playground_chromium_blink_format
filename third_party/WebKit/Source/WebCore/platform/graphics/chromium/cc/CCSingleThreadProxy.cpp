@@ -49,7 +49,6 @@ PassOwnPtr<CCProxy> CCSingleThreadProxy::create(
 CCSingleThreadProxy::CCSingleThreadProxy(CCLayerTreeHost* layerTreeHost)
     : m_layerTreeHost(layerTreeHost),
       m_contextLost(false),
-      m_compositorIdentifier(-1),
       m_rendererInitialized(false),
       m_nextFrameIsNewlyCommittedFrame(false) {
   TRACE_EVENT0("cc", "CCSingleThreadProxy::CCSingleThreadProxy");

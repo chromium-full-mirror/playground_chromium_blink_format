@@ -31,6 +31,7 @@
 
 #include "CCActiveAnimation.h"
 #include "CCAnimationTestCommon.h"
+#include "CCInputHandler.h"
 #include "CCLayerAnimationController.h"
 #include "CCLayerImpl.h"
 #include "CCLayerTreeHostImpl.h"
@@ -239,6 +240,14 @@ class MockLayerTreeHostClient : public MockCCLayerTreeHostClient {
     return m_testHooks->createOutputSurface();
   }
 
+  virtual void didRecreateOutputSurface(bool succeeded) OVERRIDE {
+    m_testHooks->didRecreateOutputSurface(succeeded);
+  }
+
+  virtual PassOwnPtr<CCInputHandler> createInputHandler() OVERRIDE {
+    return nullptr;
+  }
+
   virtual void willCommit() OVERRIDE {}
 
   virtual void didCommit() OVERRIDE { m_testHooks->didCommit(); }
@@ -248,10 +257,6 @@ class MockLayerTreeHostClient : public MockCCLayerTreeHostClient {
   }
 
   virtual void didCompleteSwapBuffers() OVERRIDE {}
-
-  virtual void didRecreateOutputSurface(bool succeeded) OVERRIDE {
-    m_testHooks->didRecreateOutputSurface(succeeded);
-  }
 
   virtual void scheduleComposite() OVERRIDE {
     m_testHooks->scheduleComposite();
