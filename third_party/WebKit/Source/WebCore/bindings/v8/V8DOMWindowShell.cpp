@@ -177,11 +177,6 @@ static void checkDocumentWrapper(v8::Handle<v8::Object> wrapper,
               wrapper->GetPrototype())) == document));
 }
 
-static v8::Handle<v8::Object> toInnerGlobalObject(
-    v8::Handle<v8::Context> context) {
-  return v8::Handle<v8::Object>::Cast(context->Global()->GetPrototype());
-}
-
 PassRefPtr<V8DOMWindowShell> V8DOMWindowShell::create(Frame* frame) {
   return adoptRef(new V8DOMWindowShell(frame));
 }
@@ -194,6 +189,8 @@ bool V8DOMWindowShell::isContextInitialized() {
 }
 
 void V8DOMWindowShell::disposeContext() {
+  m_perContextData.clear();
+
   if (!m_context.isEmpty()) {
     m_frame->loader()->client()->willReleaseScriptContext(m_context.get(), 0);
     m_context.clear();
@@ -205,8 +202,6 @@ void V8DOMWindowShell::disposeContext() {
         m_frame->page() && (m_frame->page()->mainFrame() == m_frame);
     V8GCForContextDispose::instance().notifyContextDisposed(isMainFrame);
   }
-
-  m_perContextData.clear();
 }
 
 void V8DOMWindowShell::destroyGlobal() {
