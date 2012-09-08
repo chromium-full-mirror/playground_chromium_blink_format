@@ -169,7 +169,6 @@ v8::Handle<v8::Object> V8TestEventConstructor::wrapSlow(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
-  Frame* frame = 0;
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -181,9 +180,12 @@ v8::Handle<v8::Object> V8TestEventConstructor::wrapSlow(
     ASSERT(!context.IsEmpty());
     context->Enter();
   }
-  wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());
+
+  wrapper = V8DOMWrapper::instantiateV8Object(&info, impl.get());
+
   if (!context.IsEmpty())
     context->Exit();
+
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
   v8::Persistent<v8::Object> wrapperHandle =

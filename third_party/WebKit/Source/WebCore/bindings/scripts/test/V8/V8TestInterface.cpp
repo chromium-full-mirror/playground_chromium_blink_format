@@ -135,7 +135,7 @@ static v8::Handle<v8::Value> supplementalNodeAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalNode._get");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  return toV8(TestSupplemental::supplementalNode(imp), v8::Handle<v8::Object>(),
+  return toV8(TestSupplemental::supplementalNode(imp), info.Holder(),
               info.GetIsolate());
 }
 
@@ -196,7 +196,7 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
         scriptContext, imp, strArg, objArg, ec);
     if (UNLIKELY(ec))
       goto fail;
-    return toV8(result.release(), v8::Handle<v8::Object>(), args.GetIsolate());
+    return toV8(result.release(), args.Holder(), args.GetIsolate());
   }
 fail:
   return setDOMException(ec, args.GetIsolate());
@@ -424,7 +424,6 @@ v8::Handle<v8::Object> V8TestInterface::wrapSlow(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
-  Frame* frame = 0;
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -436,9 +435,12 @@ v8::Handle<v8::Object> V8TestInterface::wrapSlow(
     ASSERT(!context.IsEmpty());
     context->Enter();
   }
-  wrapper = V8DOMWrapper::instantiateV8Object(frame, &info, impl.get());
+
+  wrapper = V8DOMWrapper::instantiateV8Object(&info, impl.get());
+
   if (!context.IsEmpty())
     context->Exit();
+
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
   v8::Persistent<v8::Object> wrapperHandle =
