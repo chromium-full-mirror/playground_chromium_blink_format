@@ -333,14 +333,9 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
       return nullptr;
   }
 
-  OwnPtr<WebKit::WebAnimation> webAnimation;
-  if (WebCompositorSupport* compositorSupport =
-          WebKit::Platform::current()->compositorSupport())
-    webAnimation = adoptPtr(compositorSupport->createAnimation(
-        *curve, targetProperty, animationId));
-  else
-    webAnimation = adoptPtr(
-        WebKit::WebAnimation::create(*curve, targetProperty, animationId));
+  OwnPtr<WebKit::WebAnimation> webAnimation =
+      adoptPtr(Platform::current()->compositorSupport()->createAnimation(
+          *curve, targetProperty, animationId));
 
   int iterations = (animation && animation->isIterationCountSet())
                        ? animation->iterationCount()
@@ -361,12 +356,10 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
     double timeOffset,
     const FloatSize& boxSize) {
   if (values.property() == AnimatedPropertyWebkitTransform) {
-    OwnPtr<WebTransformAnimationCurve> curve;
-    if (WebCompositorSupport* compositorSupport =
-            WebKit::Platform::current()->compositorSupport())
-      curve = adoptPtr(compositorSupport->createTransformAnimationCurve());
-    else
-      curve = adoptPtr(WebTransformAnimationCurve::create());
+    OwnPtr<WebTransformAnimationCurve> curve =
+        adoptPtr(Platform::current()
+                     ->compositorSupport()
+                     ->createTransformAnimationCurve());
     return createWebAnimation<TransformAnimationValue, WebTransformKeyframe,
                               WebTransformAnimationCurve>(
         values, animation, animationId, timeOffset, curve.get(),
@@ -374,12 +367,8 @@ PassOwnPtr<WebKit::WebAnimation> createWebAnimation(
   }
 
   if (values.property() == AnimatedPropertyOpacity) {
-    OwnPtr<WebFloatAnimationCurve> curve;
-    if (WebCompositorSupport* compositorSupport =
-            WebKit::Platform::current()->compositorSupport())
-      curve = adoptPtr(compositorSupport->createFloatAnimationCurve());
-    else
-      curve = adoptPtr(WebFloatAnimationCurve::create());
+    OwnPtr<WebFloatAnimationCurve> curve = adoptPtr(
+        Platform::current()->compositorSupport()->createFloatAnimationCurve());
     return createWebAnimation<FloatAnimationValue, WebFloatKeyframe,
                               WebFloatAnimationCurve>(
         values, animation, animationId, timeOffset, curve.get(),
