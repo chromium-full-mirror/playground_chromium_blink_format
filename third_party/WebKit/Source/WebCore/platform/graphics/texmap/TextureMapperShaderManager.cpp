@@ -30,7 +30,7 @@
 
 namespace WebCore {
 
-#define STRINGIFY(src...) #src
+#define STRINGIFY(...) #__VA_ARGS__
 
 static const char* fragmentShaderSourceOpacityAndMask =
     STRINGIFY(precision mediump float; uniform sampler2D s_source;
@@ -367,11 +367,11 @@ StandardFilterProgram::StandardFilterProgram(
                   gl_Position = a_vertex;
                 });
 
-#define STANDARD_FILTER(x...)                                      \
+#define STANDARD_FILTER(...)                                       \
   "precision mediump float;\n"                                     \
   "varying highp vec2 v_texCoord;\n"                               \
   "uniform highp float u_amount;\n"                                \
-  "uniform sampler2D u_texture;\n" #x                              \
+  "uniform sampler2D u_texture;\n" #__VA_ARGS__                    \
   "void main(void)\n { gl_FragColor = shade(texture2D(u_texture, " \
   "v_texCoord)); }"
 
