@@ -31,6 +31,8 @@ using std::pair;
 
 namespace WTF {
 
+class AtomicString;
+
 template <bool isPod, typename T>
 struct VectorTraitsBase;
 
@@ -73,6 +75,9 @@ struct VectorTraits<RefPtr<P>> : SimpleClassVectorTraits {};
 
 template <typename P>
 struct VectorTraits<OwnPtr<P>> : SimpleClassVectorTraits {};
+
+template <>
+struct VectorTraits<AtomicString> : SimpleClassVectorTraits {};
 
 template <typename First, typename Second>
 struct VectorTraits<pair<First, Second>> {
