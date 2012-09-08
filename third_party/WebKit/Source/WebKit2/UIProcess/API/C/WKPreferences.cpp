@@ -805,15 +805,16 @@ bool WKPreferencesGetRequestAnimationFrameEnabled(
   return toImpl(preferencesRef)->requestAnimationFrameEnabled();
 }
 
-void WKPreferencesSetThirdPartyStorageBlockingEnabled(
-    WKPreferencesRef preferencesRef,
-    bool flag) {
-  toImpl(preferencesRef)->setThirdPartyStorageBlockingEnabled(flag);
+void WKPreferencesSetStorageBlockingPolicy(WKPreferencesRef preferencesRef,
+                                           WKStorageBlockingPolicy policy) {
+  toImpl(preferencesRef)
+      ->setStorageBlockingPolicy(toStorageBlockingPolicy(policy));
 }
 
-bool WKPreferencesGetThirdPartyStorageBlockingEnabled(
+WKStorageBlockingPolicy WKPreferencesGetStorageBlockingPolicy(
     WKPreferencesRef preferencesRef) {
-  return toImpl(preferencesRef)->thirdPartyStorageBlockingEnabled();
+  return toAPI(static_cast<WebCore::SecurityOrigin::StorageBlockingPolicy>(
+      toImpl(preferencesRef)->storageBlockingPolicy()));
 }
 
 void WKPreferencesResetTestRunnerOverrides(WKPreferencesRef preferencesRef) {

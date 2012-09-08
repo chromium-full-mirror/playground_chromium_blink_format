@@ -2296,8 +2296,10 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
 
   settings->setShouldRespectImageOrientation(store.getBoolValueForKey(
       WebPreferencesKey::shouldRespectImageOrientationKey()));
-  settings->setThirdPartyStorageBlockingEnabled(store.getBoolValueForKey(
-      WebPreferencesKey::thirdPartyStorageBlockingEnabledKey()));
+  settings->setStorageBlockingPolicy(
+      static_cast<SecurityOrigin::StorageBlockingPolicy>(
+          store.getUInt32ValueForKey(
+              WebPreferencesKey::storageBlockingPolicyKey())));
 
   settings->setDiagnosticLoggingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::diagnosticLoggingEnabledKey()));

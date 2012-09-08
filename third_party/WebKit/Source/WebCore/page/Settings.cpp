@@ -146,7 +146,8 @@ Settings::Settings(Page* page)
       m_deviceHeight(0),
       m_sessionStorageQuota(StorageMap::noQuota),
       m_editingBehaviorType(editingBehaviorTypeForPlatform()),
-      m_maximumHTMLParserDOMTreeDepth(defaultMaximumHTMLParserDOMTreeDepth)
+      m_maximumHTMLParserDOMTreeDepth(defaultMaximumHTMLParserDOMTreeDepth),
+      m_storageBlockingPolicy(SecurityOrigin::AllowAllStorage)
 #if ENABLE(TEXT_AUTOSIZING)
       ,
       m_textAutosizingFontScaleFactor(1)
@@ -318,7 +319,6 @@ Settings::Settings(Page* page)
       m_cookieEnabled(true),
       m_windowFocusRestricted(true),
       m_diagnosticLoggingEnabled(false),
-      m_thirdPartyStorageBlockingEnabled(false),
       m_scrollingPerformanceLoggingEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
