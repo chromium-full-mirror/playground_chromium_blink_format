@@ -155,6 +155,7 @@ bool CCSingleThreadProxy::recreateContext() {
 
   bool initialized;
   {
+    DebugScopedSetMainThreadBlocked mainThreadBlocked;
     DebugScopedSetImplThread impl;
     if (!m_layerTreeHostImpl->contentsTexturesPurged())
       m_layerTreeHost->deleteContentsTexturesOnImplThread(
@@ -297,8 +298,11 @@ bool CCSingleThreadProxy::commitAndComposite() {
   if (!m_layerTreeHost->initializeRendererIfNeeded())
     return false;
 
-  if (m_layerTreeHostImpl->contentsTexturesPurged())
-    m_layerTreeHost->evictAllContentTextures();
+  if (m_layerTreeHostImpl->contentsTexturesPurged()) {
+    m_layerTreeHost->unlinkAllContentTextures();
+    DebugScopedSetImplThreadAndMainThreadBlocked implAndMainBlocked;
+    m_layerTreeHost->deleteUnlinkedTextures();
+  }
 
   CCTextureUpdateQueue queue;
   m_layerTreeHost->updateLayers(
