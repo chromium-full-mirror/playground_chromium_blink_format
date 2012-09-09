@@ -184,7 +184,8 @@ PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
 #if ENABLE(INPUT_TYPE_COLOR)
 PassRefPtr<WebColorChooserProxy> PageClientImpl::createColorChooserProxy(
     WebPageProxy*,
-    const WebCore::Color&) {
+    const WebCore::Color&,
+    const WebCore::IntRect&) {
   notImplemented();
   return 0;
 }

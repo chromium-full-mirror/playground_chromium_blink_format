@@ -202,8 +202,10 @@ PassRefPtr<WebContextMenuProxy> QtPageClient::createContextMenuProxy(
 #if ENABLE(INPUT_TYPE_COLOR)
 PassRefPtr<WebColorChooserProxy> QtPageClient::createColorChooserProxy(
     WebPageProxy* webPageProxy,
-    const WebCore::Color& initialColor) {
-  return WebColorChooserProxyQt::create(webPageProxy, m_webView, initialColor);
+    const WebCore::Color& initialColor,
+    const WebCore::IntRect& elementRect) {
+  return WebColorChooserProxyQt::create(webPageProxy, m_webView, initialColor,
+                                        elementRect);
 }
 #endif
 

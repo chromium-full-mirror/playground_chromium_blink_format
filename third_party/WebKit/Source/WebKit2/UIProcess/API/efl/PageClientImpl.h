@@ -88,7 +88,8 @@ class PageClientImpl : public PageClient {
 #if ENABLE(INPUT_TYPE_COLOR)
   virtual PassRefPtr<WebColorChooserProxy> createColorChooserProxy(
       WebPageProxy*,
-      const WebCore::Color& initialColor);
+      const WebCore::Color& initialColor,
+      const WebCore::IntRect&);
 #endif
 
   virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool, bool);

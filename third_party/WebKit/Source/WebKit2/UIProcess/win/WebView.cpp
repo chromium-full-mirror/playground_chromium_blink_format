@@ -1549,7 +1549,8 @@ PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(
 #if ENABLE(INPUT_TYPE_COLOR)
 PassRefPtr<WebColorChooserProxy> WebView::createColorChooserProxy(
     WebPageProxy*,
-    const WebCore::Color&) {
+    const WebCore::Color&,
+    const WebCore::IntRect&) {
   notImplemented();
   return 0;
 }

@@ -196,7 +196,8 @@ QRawWebViewPrivate::createContextMenuProxy(WebKit::WebPageProxy* webPageProxy) {
 #if ENABLE(INPUT_TYPE_COLOR)
 PassRefPtr<WebKit::WebColorChooserProxy>
 QRawWebViewPrivate::createColorChooserProxy(WebKit::WebPageProxy*,
-                                            const WebCore::Color& intialColor) {
+                                            const WebCore::Color& intialColor,
+                                            const WebCore::IntRect&) {
   notImplemented();
   return PassRefPtr<WebKit::WebColorChooserProxy>();
 }

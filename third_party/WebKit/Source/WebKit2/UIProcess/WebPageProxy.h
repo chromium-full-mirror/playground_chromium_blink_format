@@ -1107,7 +1107,8 @@ class WebPageProxy : public APIObject
 #endif
 
 #if ENABLE(INPUT_TYPE_COLOR)
-  void showColorChooser(const WebCore::Color& initialColor);
+  void showColorChooser(const WebCore::Color& initialColor,
+                        const WebCore::IntRect&);
   void setColorChooserColor(const WebCore::Color&);
   void endColorChooser();
   void didChooseColor(const WebCore::Color&);

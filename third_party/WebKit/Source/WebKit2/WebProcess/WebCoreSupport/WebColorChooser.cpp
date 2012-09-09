@@ -44,7 +44,9 @@ WebColorChooser::WebColorChooser(WebPage* page,
     : m_colorChooserClient(client), m_page(page) {
   m_page->setActiveColorChooser(this);
   WebProcess::shared().connection()->send(
-      Messages::WebPageProxy::ShowColorChooser(initialColor), m_page->pageID());
+      Messages::WebPageProxy::ShowColorChooser(
+          initialColor, client->elementRectRelativeToRootView()),
+      m_page->pageID());
 }
 
 WebColorChooser::~WebColorChooser() {

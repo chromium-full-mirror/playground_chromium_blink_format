@@ -21,6 +21,7 @@
 #ifndef WebColorChooserProxyQt_h
 #define WebColorChooserProxyQt_h
 
+#include "IntRect.h"
 #include "WebColorChooserProxy.h"
 #include <QtCore/QObject>
 #include <wtf/OwnPtr.h>
@@ -46,8 +47,10 @@ class WebColorChooserProxyQt : public QObject, public WebColorChooserProxy {
   static PassRefPtr<WebColorChooserProxy> create(
       WebColorChooserProxy::Client* client,
       QQuickWebView* webView,
-      const WebCore::Color& initialColor) {
-    return adoptRef(new WebColorChooserProxyQt(client, webView, initialColor));
+      const WebCore::Color& initialColor,
+      const WebCore::IntRect& elementRect) {
+    return adoptRef(
+        new WebColorChooserProxyQt(client, webView, initialColor, elementRect));
   }
   ~WebColorChooserProxyQt();
 
@@ -62,7 +65,8 @@ class WebColorChooserProxyQt : public QObject, public WebColorChooserProxy {
  private:
   WebColorChooserProxyQt(WebColorChooserProxy::Client*,
                          QQuickWebView*,
-                         const WebCore::Color&);
+                         const WebCore::Color&,
+                         const WebCore::IntRect&);
 
   void createItem(QObject*);
   void createContext(QQmlComponent*, QObject*);

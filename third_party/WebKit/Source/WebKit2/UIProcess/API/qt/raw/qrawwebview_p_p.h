@@ -120,7 +120,8 @@ class QRawWebViewPrivate : public WebKit::PageClient {
 #if ENABLE(INPUT_TYPE_COLOR)
   virtual PassRefPtr<WebKit::WebColorChooserProxy> createColorChooserProxy(
       WebKit::WebPageProxy*,
-      const WebCore::Color& intialColor);
+      const WebCore::Color& intialColor,
+      const WebCore::IntRect&);
 #endif
 
   QRawWebViewPrivate(WebKit::WebContext*,
