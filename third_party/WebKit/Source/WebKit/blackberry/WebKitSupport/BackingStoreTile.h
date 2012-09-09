@@ -33,6 +33,8 @@ struct Buffer;
 }
 }
 
+namespace WebKit {
+
 // Represents a fence that has been inserted into the command stream. You can
 // wait on the corresponding platform sync
 // object to make sure that previous commands have been completed.
@@ -56,13 +58,14 @@ class Fence : public RefCounted<Fence> {
     return tmp;
   }
 
+  ~Fence();
+
  private:
   Fence(void* platformSync) : m_platformSync(platformSync) {}
 
   void* m_platformSync;
 };
 
-namespace WebKit {
 class TileBuffer {
  public:
   TileBuffer(const Platform::IntSize&);
