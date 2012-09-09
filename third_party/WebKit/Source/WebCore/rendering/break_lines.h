@@ -27,16 +27,19 @@ namespace WebCore {
 
 class LazyLineBreakIterator;
 
-int nextBreakablePosition(LazyLineBreakIterator&,
-                          int pos,
-                          bool breakNBSP = false);
+int nextBreakablePositionIgnoringNBSP(LazyLineBreakIterator&, int pos);
+int nextBreakablePosition(LazyLineBreakIterator&, int pos);
 
 inline bool isBreakable(LazyLineBreakIterator& lazyBreakIterator,
                         int pos,
                         int& nextBreakable,
-                        bool breakNBSP = false) {
-  if (pos > nextBreakable)
-    nextBreakable = nextBreakablePosition(lazyBreakIterator, pos, breakNBSP);
+                        bool breakNBSP) {
+  if (pos > nextBreakable) {
+    if (breakNBSP)
+      nextBreakable = nextBreakablePosition(lazyBreakIterator, pos);
+    else
+      nextBreakable = nextBreakablePositionIgnoringNBSP(lazyBreakIterator, pos);
+  }
   return pos == nextBreakable;
 }
 
