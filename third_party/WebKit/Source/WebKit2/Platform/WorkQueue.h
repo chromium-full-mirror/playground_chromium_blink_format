@@ -89,7 +89,7 @@ class WorkQueue {
                                     MachPortEventType,
                                     const Function<void()>&);
   void unregisterMachPortEventHandler(mach_port_t);
-#elif PLATFORM(WIN)
+#elif OS(WINDOWS)
   void registerHandle(HANDLE, const Function<void()>&);
   void unregisterAndCloseHandle(HANDLE);
 #elif PLATFORM(QT)
@@ -124,7 +124,7 @@ class WorkQueue {
   HashMap<mach_port_t, EventSource*> m_eventSources;
   dispatch_queue_t m_dispatchQueue;
 #endif
-#elif PLATFORM(WIN)
+#elif OS(WINDOWS)
   class WorkItemWin : public ThreadSafeRefCounted<WorkItemWin> {
    public:
     static PassRefPtr<WorkItemWin> create(const Function<void()>&, WorkQueue*);

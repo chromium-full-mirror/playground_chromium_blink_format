@@ -163,7 +163,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   static bool identifierIsNull(Identifier identifier) {
     return identifier.port == MACH_PORT_NULL;
   }
-#elif PLATFORM(WIN)
+#elif OS(WINDOWS)
   typedef HANDLE Identifier;
   static bool createServerAndClientIdentifiers(Identifier& serverIdentifier,
                                                Identifier& clientIdentifier);
@@ -427,7 +427,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   xpc_connection_t m_xpcConnection;
 #endif
 
-#elif PLATFORM(WIN)
+#elif OS(WINDOWS)
   // Called on the connection queue.
   void readEventHandler();
   void writeEventHandler();
