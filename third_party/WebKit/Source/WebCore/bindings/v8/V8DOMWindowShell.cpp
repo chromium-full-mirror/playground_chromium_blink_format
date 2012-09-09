@@ -177,8 +177,8 @@ static void checkDocumentWrapper(v8::Handle<v8::Object> wrapper,
               wrapper->GetPrototype())) == document));
 }
 
-PassRefPtr<V8DOMWindowShell> V8DOMWindowShell::create(Frame* frame) {
-  return adoptRef(new V8DOMWindowShell(frame));
+PassOwnPtr<V8DOMWindowShell> V8DOMWindowShell::create(Frame* frame) {
+  return adoptPtr(new V8DOMWindowShell(frame));
 }
 
 V8DOMWindowShell::V8DOMWindowShell(Frame* frame) : m_frame(frame) {}
