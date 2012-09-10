@@ -75,7 +75,7 @@ class DownloadClient : public ResourceHandleClient {
 
     bool overwrite;
     String destinationURI = m_download->decideDestinationWithSuggestedFilename(
-        suggestedFilename.utf8().data(), overwrite);
+        suggestedFilename, overwrite);
     if (destinationURI.isEmpty()) {
 #if PLATFORM(GTK)
       GOwnPtr<char> buffer(
