@@ -4620,40 +4620,37 @@ void SpeculativeJIT::compile(Node& node) {
       ASSERT(!node.codeOrigin.inlineCallFrame);
 
       JSValueOperand activationValue(this, node.child1());
-      JSValueOperand argumentsValue(this, node.child2());
       GPRReg activationValueGPR = activationValue.gpr();
-      GPRReg argumentsValueGPR = argumentsValue.gpr();
 
-      JITCompiler::JumpList created;
-      created.append(
-          m_jit.branchTestPtr(JITCompiler::NonZero, activationValueGPR));
-      created.append(
-          m_jit.branchTestPtr(JITCompiler::NonZero, argumentsValueGPR));
+      JITCompiler::Jump created =
+          m_jit.branchTestPtr(JITCompiler::NonZero, activationValueGPR);
 
-      addSlowPathGenerator(slowPathCall(
-          created, this, operationTearOffActivation, NoResult,
-          activationValueGPR,
-          static_cast<int32_t>(node.unmodifiedArgumentsRegister())));
+      addSlowPathGenerator(slowPathCall(created, this,
+                                        operationTearOffActivation, NoResult,
+                                        activationValueGPR));
 
       noResult(m_compileIndex);
       break;
     }
 
     case TearOffArguments: {
-      JSValueOperand argumentsValue(this, node.child1());
-      GPRReg argumentsValueGPR = argumentsValue.gpr();
+      JSValueOperand unmodifiedArgumentsValue(this, node.child1());
+      JSValueOperand activationValue(this, node.child2());
+      GPRReg unmodifiedArgumentsValueGPR = unmodifiedArgumentsValue.gpr();
+      GPRReg activationValueGPR = activationValue.gpr();
 
-      JITCompiler::Jump created =
-          m_jit.branchTestPtr(JITCompiler::NonZero, argumentsValueGPR);
+      JITCompiler::Jump created = m_jit.branchTestPtr(
+          JITCompiler::NonZero, unmodifiedArgumentsValueGPR);
 
       if (node.codeOrigin.inlineCallFrame) {
-        addSlowPathGenerator(slowPathCall(
-            created, this, operationTearOffInlinedArguments, NoResult,
-            argumentsValueGPR, node.codeOrigin.inlineCallFrame));
+        addSlowPathGenerator(
+            slowPathCall(created, this, operationTearOffInlinedArguments,
+                         NoResult, unmodifiedArgumentsValueGPR,
+                         activationValueGPR, node.codeOrigin.inlineCallFrame));
       } else {
-        addSlowPathGenerator(slowPathCall(created, this,
-                                          operationTearOffArguments, NoResult,
-                                          argumentsValueGPR));
+        addSlowPathGenerator(
+            slowPathCall(created, this, operationTearOffArguments, NoResult,
+                         unmodifiedArgumentsValueGPR, activationValueGPR));
       }
 
       noResult(m_compileIndex);

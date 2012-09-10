@@ -150,11 +150,16 @@ typedef void DFG_OPERATION (*V_DFGOperation_EC)(ExecState*, JSCell*);
 typedef void DFG_OPERATION (*V_DFGOperation_ECIcf)(ExecState*,
                                                    JSCell*,
                                                    InlineCallFrame*);
+typedef void DFG_OPERATION (*V_DFGOperation_ECCIcf)(ExecState*,
+                                                    JSCell*,
+                                                    JSCell*,
+                                                    InlineCallFrame*);
 typedef void DFG_OPERATION (*V_DFGOperation_ECJJ)(ExecState*,
                                                   JSCell*,
                                                   EncodedJSValue,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_ECZ)(ExecState*, JSCell*, int32_t);
+typedef void DFG_OPERATION (*V_DFGOperation_ECC)(ExecState*, JSCell*, JSCell*);
 typedef void DFG_OPERATION (*V_DFGOperation_EJCI)(ExecState*,
                                                   EncodedJSValue,
                                                   JSCell*,
@@ -384,14 +389,12 @@ JSCell* DFG_OPERATION operationCreateActivation(ExecState*) WTF_INTERNAL;
 JSCell* DFG_OPERATION operationCreateArguments(ExecState*) WTF_INTERNAL;
 JSCell* DFG_OPERATION
 operationCreateInlinedArguments(ExecState*, InlineCallFrame*) WTF_INTERNAL;
+void DFG_OPERATION operationTearOffActivation(ExecState*, JSCell*) WTF_INTERNAL;
+void DFG_OPERATION operationTearOffArguments(ExecState*,
+                                             JSCell*,
+                                             JSCell*) WTF_INTERNAL;
 void DFG_OPERATION
-operationTearOffActivation(ExecState*,
-                           JSCell*,
-                           int32_t unmodifiedArgumentsRegister) WTF_INTERNAL;
-void DFG_OPERATION operationTearOffArguments(ExecState*, JSCell*) WTF_INTERNAL;
-void DFG_OPERATION operationTearOffInlinedArguments(ExecState*,
-                                                    JSCell*,
-                                                    InlineCallFrame*)
+operationTearOffInlinedArguments(ExecState*, JSCell*, JSCell*, InlineCallFrame*)
     WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationGetArgumentsLength(ExecState*,
                                                          int32_t) WTF_INTERNAL;
