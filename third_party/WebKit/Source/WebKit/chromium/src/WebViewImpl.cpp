@@ -731,9 +731,12 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       hideSelectPopup();
       ASSERT(!m_selectPopup);
 
-      if (!event.boundingBox.isEmpty()) {
+      if (event.data.tap.width > 0) {
+        IntRect boundingBox(event.x - event.data.tap.width / 2,
+                            event.y - event.data.tap.height / 2,
+                            event.data.tap.width, event.data.tap.height);
         Vector<IntRect> goodTargets;
-        findGoodTouchTargets(event.boundingBox, mainFrameImpl()->frame(),
+        findGoodTouchTargets(boundingBox, mainFrameImpl()->frame(),
                              pageScaleFactor(), goodTargets);
         // FIXME: replace touch adjustment code when numberOfGoodTargets == 1?
         // Single candidate case is currently handled by:
