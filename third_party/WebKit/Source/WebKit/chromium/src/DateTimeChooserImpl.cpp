@@ -127,8 +127,9 @@ void DateTimeChooserImpl::setValueAndClosePopup(int numValue,
 }
 
 void DateTimeChooserImpl::didClosePopup() {
-  m_client->didEndChooser();
+  ASSERT(m_client);
   m_popup = 0;
+  m_client->didEndChooser();
 }
 
 }  // namespace WebKit
