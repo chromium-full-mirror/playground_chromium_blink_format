@@ -260,7 +260,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
 
   LayoutSize previousSize = size();
 
-  computeLogicalWidth();
+  updateLogicalWidth();
   computeLogicalHeight();
 
   m_overflow.clear();

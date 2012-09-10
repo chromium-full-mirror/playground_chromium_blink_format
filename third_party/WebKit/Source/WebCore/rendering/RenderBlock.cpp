@@ -1610,11 +1610,11 @@ void RenderBlock::computeRegionRangeForBlock() {
         this, offsetFromLogicalTopOfFirstPage());
 }
 
-bool RenderBlock::recomputeLogicalWidth() {
+bool RenderBlock::updateLogicalWidthAndColumnWidth() {
   LayoutUnit oldWidth = logicalWidth();
   LayoutUnit oldColumnWidth = desiredColumnWidth();
 
-  computeLogicalWidth();
+  updateLogicalWidth();
   calcColumnWidth();
 
   return oldWidth != logicalWidth() || oldColumnWidth != desiredColumnWidth();
@@ -1669,7 +1669,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren,
 
   LayoutRepainter repainter(*this, checkForRepaintDuringLayout());
 
-  if (recomputeLogicalWidth())
+  if (updateLogicalWidthAndColumnWidth())
     relayoutChildren = true;
 
   m_overflow.clear();
@@ -3090,7 +3090,7 @@ void RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
       if (isHorizontalWritingMode() == r->isHorizontalWritingMode())
         r->computeLogicalHeight();
       else
-        r->computeLogicalWidth();
+        r->updateLogicalWidth();
       oldLogicalTop = logicalTopForChild(r);
     }
 
@@ -4496,7 +4496,7 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
       isWritingModeRoot())  // We are unsplittable if we're a block flow root.
     o->layoutIfNeeded();
   else {
-    o->computeLogicalWidth();
+    o->updateLogicalWidth();
     o->computeAndSetBlockDirectionMargins(this);
   }
   setLogicalWidthForFloat(
@@ -5588,7 +5588,7 @@ LayoutUnit RenderBlock::getClearDelta(RenderBox* child, LayoutUnit logicalTop) {
       LayoutUnit childOldLogicalTop = child->logicalTop();
 
       child->setLogicalTop(newLogicalTop);
-      child->computeLogicalWidth();
+      child->updateLogicalWidth();
       region = regionAtBlockOffset(logicalTopForChild(child));
       borderBox = child->borderBoxRectInRegion(
           region, offsetFromLogicalTopOfFirstPage() + logicalTopForChild(child),

@@ -83,7 +83,7 @@ class RenderSVGForeignObject : public RenderSVGBlock {
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
 
  private:
-  virtual void computeLogicalWidth() OVERRIDE;
+  virtual void updateLogicalWidth() OVERRIDE;
   virtual void computeLogicalHeight() OVERRIDE;
 
   virtual const AffineTransform& localToParentTransform() const;

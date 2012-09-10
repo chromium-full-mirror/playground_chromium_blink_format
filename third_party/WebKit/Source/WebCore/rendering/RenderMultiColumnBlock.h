@@ -51,7 +51,7 @@ class RenderMultiColumnBlock : public RenderBlock {
 
   virtual const char* renderName() const;
 
-  virtual bool recomputeLogicalWidth() OVERRIDE;
+  virtual bool updateLogicalWidthAndColumnWidth() OVERRIDE;
   virtual void checkForPaginationLogicalHeightChange(
       LayoutUnit& pageLogicalHeight,
       bool& pageLogicalHeightChanged,

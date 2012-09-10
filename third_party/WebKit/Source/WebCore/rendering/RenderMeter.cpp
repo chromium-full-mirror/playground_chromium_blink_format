@@ -46,8 +46,8 @@ HTMLMeterElement* RenderMeter::meterElement() const {
   return toHTMLMeterElement(node()->shadowHost());
 }
 
-void RenderMeter::computeLogicalWidth() {
-  RenderBox::computeLogicalWidth();
+void RenderMeter::updateLogicalWidth() {
+  RenderBox::updateLogicalWidth();
   setWidth(theme()
                ->meterSizeForBounds(this, pixelSnappedIntRect(frameRect()))
                .width());

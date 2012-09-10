@@ -235,7 +235,7 @@ void RenderImage::imageDimensionsChanged(bool imageSizeChanged,
     LayoutUnit oldheight = height();
     if (!preferredLogicalWidthsDirty())
       setPreferredLogicalWidthsDirty(true);
-    computeLogicalWidth();
+    updateLogicalWidth();
     computeLogicalHeight();
 
     if (imageSizeChanged || width() != oldwidth || height() != oldheight) {

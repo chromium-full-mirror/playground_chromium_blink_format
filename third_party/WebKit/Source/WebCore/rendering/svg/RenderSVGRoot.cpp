@@ -261,7 +261,7 @@ void RenderSVGRoot::layout() {
                             checkForRepaintDuringLayout() && needsLayout);
 
   LayoutSize oldSize = size();
-  computeLogicalWidth();
+  updateLogicalWidth();
   computeLogicalHeight();
   buildLocalToBorderBoxTransform();
 

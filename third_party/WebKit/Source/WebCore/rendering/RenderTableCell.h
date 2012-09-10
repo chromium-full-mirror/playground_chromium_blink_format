@@ -78,7 +78,7 @@ class RenderTableCell : public RenderBlock {
 
   virtual void computePreferredLogicalWidths();
 
-  void updateLogicalWidth(LayoutUnit);
+  void setCellLogicalWidth(LayoutUnit);
 
   virtual int borderLeft() const;
   virtual int borderRight() const;
@@ -186,7 +186,7 @@ class RenderTableCell : public RenderBlock {
 
   virtual void willBeRemovedFromTree() OVERRIDE;
 
-  virtual void computeLogicalWidth() OVERRIDE;
+  virtual void updateLogicalWidth() OVERRIDE;
 
   virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);
   virtual void paintMask(PaintInfo&, const LayoutPoint&);

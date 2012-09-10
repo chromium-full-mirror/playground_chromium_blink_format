@@ -71,8 +71,8 @@ void RenderMultiColumnBlock::computeColumnCountAndWidth() {
   }
 }
 
-bool RenderMultiColumnBlock::recomputeLogicalWidth() {
-  bool relayoutChildren = RenderBlock::recomputeLogicalWidth();
+bool RenderMultiColumnBlock::updateLogicalWidthAndColumnWidth() {
+  bool relayoutChildren = RenderBlock::updateLogicalWidthAndColumnWidth();
   LayoutUnit oldColumnWidth = m_columnWidth;
   computeColumnCountAndWidth();
   if (m_columnWidth != oldColumnWidth)
