@@ -113,6 +113,7 @@ class WebInputEvent {
     GestureFlingCancel,
     GestureTap,
     GestureTapDown,
+    GestureTapCancel,
     GestureDoubleTap,
     GestureTwoFingerTap,
     GestureLongPress,
@@ -192,9 +193,10 @@ class WebInputEvent {
            type == GestureFlingCancel || type == GesturePinchBegin ||
            type == GesturePinchEnd || type == GesturePinchUpdate ||
            type == GestureTap || type == GestureTapDown ||
-           type == GestureDoubleTap || type == GestureTwoFingerTap ||
-           type == GestureLongPress || type == GesturePinchBegin ||
-           type == GesturePinchEnd || type == GesturePinchUpdate;
+           type == GestureTapCancel || type == GestureDoubleTap ||
+           type == GestureTwoFingerTap || type == GestureLongPress ||
+           type == GesturePinchBegin || type == GesturePinchEnd ||
+           type == GesturePinchUpdate;
   }
 };
 

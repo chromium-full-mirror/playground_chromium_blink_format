@@ -419,6 +419,9 @@ bool TestWebPlugin::handleInputEvent(const WebKit::WebInputEvent& event,
     case WebKit::WebInputEvent::GestureTapDown:
       eventName = "GestureTapDown";
       break;
+    case WebKit::WebInputEvent::GestureTapCancel:
+      eventName = "GestureTapCancel";
+      break;
     case WebKit::WebInputEvent::GestureDoubleTap:
       eventName = "GestureDoubleTap";
       break;
