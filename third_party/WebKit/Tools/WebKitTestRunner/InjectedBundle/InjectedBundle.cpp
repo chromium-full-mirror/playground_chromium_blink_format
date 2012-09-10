@@ -266,6 +266,7 @@ void InjectedBundle::beginTesting(WKDictionaryRef settings) {
 
   m_testRunner->setShouldDumpFrameLoadCallbacks(
       booleanForKey(settings, "DumpFrameLoadDelegates"));
+  m_testRunner->setUserStyleSheetEnabled(false);
 
   page()->prepare();
 
