@@ -142,6 +142,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
       Messages::WebPageProxy::ShowNotification(
           notification->title(), notification->body(),
           notification->iconURL().string(), notification->tag(),
+          notification->lang(), notification->dir(),
           notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());
@@ -150,6 +151,7 @@ bool WebNotificationManager::show(Notification* notification, WebPage* page) {
       Messages::WebPageProxy::ShowNotification(
           notification->title(), notification->body(),
           notification->iconURL().string(), notification->replaceId(),
+          notification->lang(), notification->dir(),
           notification->scriptExecutionContext()->securityOrigin()->toString(),
           notificationID),
       page->pageID());

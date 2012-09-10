@@ -65,6 +65,8 @@ class WebNotificationManagerProxy : public APIObject {
             const String& body,
             const String& iconURL,
             const String& tag,
+            const String& lang,
+            const String& dir,
             const String& originString,
             uint64_t notificationID);
 
