@@ -192,8 +192,6 @@ JSStringRef JSContextCreateBacktrace(JSContextRef ctx, unsigned maxStackSize) {
     String urlString;
     JSValue function;
 
-    String levelStr = String::number(count);
-
     exec->interpreter()->retrieveLastCaller(callFrame, signedLineNumber,
                                             sourceID, urlString, function);
 
@@ -210,7 +208,7 @@ JSStringRef JSContextCreateBacktrace(JSContextRef ctx, unsigned maxStackSize) {
     if (!builder.isEmpty())
       builder.append('\n');
     builder.append('#');
-    builder.append(levelStr);
+    builder.appendNumber(count);
     builder.append(' ');
     builder.append(functionName);
     builder.appendLiteral("() at ");
