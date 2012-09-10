@@ -130,6 +130,13 @@ class StringBuilder {
     append(characters, charactersCount - 1);
   }
 
+  WTF_EXPORT_PRIVATE void appendNumber(int);
+  WTF_EXPORT_PRIVATE void appendNumber(unsigned int);
+  WTF_EXPORT_PRIVATE void appendNumber(long);
+  WTF_EXPORT_PRIVATE void appendNumber(unsigned long);
+  WTF_EXPORT_PRIVATE void appendNumber(long long);
+  WTF_EXPORT_PRIVATE void appendNumber(unsigned long long);
+
   String toString() {
     shrinkToFit();
     if (m_string.isNull())

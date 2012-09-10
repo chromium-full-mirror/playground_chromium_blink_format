@@ -52,7 +52,7 @@ static void appendProxyServerString(StringBuilder& builder,
 
   builder.append(':');
   ASSERT(proxyServer.port() != -1);
-  builder.append(String::number(proxyServer.port()));
+  builder.appendNumber(proxyServer.port());
 }
 
 String toString(const Vector<ProxyServer>& proxyServers) {
