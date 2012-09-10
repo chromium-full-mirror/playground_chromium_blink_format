@@ -432,7 +432,7 @@ void InspectorOverlay::drawRectHighlight() {
   buildRectHighlight(m_page, m_highlightRect.get(), m_rectHighlightConfig,
                      &highlight);
   evaluateInOverlay(
-      "highlightRect",
+      "drawRectHighlight",
       buildObjectForHighlight(m_page->mainFrame()->view(), highlight));
 }
 
