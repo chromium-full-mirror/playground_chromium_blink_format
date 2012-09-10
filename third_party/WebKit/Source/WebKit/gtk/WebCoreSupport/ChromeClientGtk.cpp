@@ -810,7 +810,8 @@ void ChromeClient::mouseDidMoveOverElement(const HitTestResult& hit,
     Frame* frame = node->document()->frame();
     FrameView* view = frame ? frame->view() : 0;
     m_webView->priv->tooltipArea =
-        view ? view->contentsToWindow(node->getPixelSnappedRect()) : IntRect();
+        view ? view->contentsToWindow(node->pixelSnappedBoundingBox())
+             : IntRect();
   } else
     m_webView->priv->tooltipArea = IntRect();
 }

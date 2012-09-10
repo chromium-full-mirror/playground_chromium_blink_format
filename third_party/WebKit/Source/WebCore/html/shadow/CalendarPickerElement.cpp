@@ -130,7 +130,7 @@ void CalendarPickerElement::openPopup() {
   else
     parameters.step = step.toDouble();
   parameters.anchorRectInRootView = document()->view()->contentsToRootView(
-      hostInput()->getPixelSnappedRect());
+      hostInput()->pixelSnappedBoundingBox());
   parameters.currentValue = input->value();
   // FIXME: parameters.suggestionValues and suggestionLabels will be used when
   // we support datalist.

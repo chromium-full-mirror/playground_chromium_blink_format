@@ -1063,7 +1063,7 @@ WebRect WebViewImpl::computeBlockBounds(const WebRect& rect,
 
   // Return the bounding box in the window coordinate system.
   if (node) {
-    IntRect rect = node->Node::getPixelSnappedRect();
+    IntRect rect = node->Node::pixelSnappedBoundingBox();
     Frame* frame = node->document()->frame();
     return frame->view()->contentsToWindow(rect);
   }
@@ -3336,7 +3336,7 @@ void WebViewImpl::applyAutofillSuggestions(const WebNode& node,
     refreshAutofillPopup();
   } else {
     m_autofillPopupShowing = true;
-    m_autofillPopup->showInRect(focusedNode->getPixelSnappedRect(),
+    m_autofillPopup->showInRect(focusedNode->pixelSnappedBoundingBox(),
                                 focusedNode->ownerDocument()->view(), 0);
   }
 }
@@ -3641,7 +3641,7 @@ void WebViewImpl::refreshAutofillPopup() {
   }
 
   WebRect newWidgetRect =
-      m_autofillPopup->refresh(focusedWebCoreNode()->getPixelSnappedRect());
+      m_autofillPopup->refresh(focusedWebCoreNode()->pixelSnappedBoundingBox());
   // Let's resize the backing window if necessary.
   WebPopupMenuImpl* popupMenu =
       static_cast<WebPopupMenuImpl*>(m_autofillPopup->client());

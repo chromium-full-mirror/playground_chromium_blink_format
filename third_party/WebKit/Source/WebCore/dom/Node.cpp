@@ -802,7 +802,7 @@ RenderBoxModelObject* Node::renderBoxModelObject() const {
              : 0;
 }
 
-LayoutRect Node::getRect() const {
+LayoutRect Node::boundingBox() const {
   if (renderer())
     return renderer()->absoluteBoundingBoxRect();
   return LayoutRect();
