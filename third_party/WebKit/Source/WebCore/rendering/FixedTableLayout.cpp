@@ -148,7 +148,7 @@ int FixedTableLayout::calcWidthArray(int) {
     int fixedBorderBoxLogicalWidth = 0;
     if (logicalWidth.isFixed() && logicalWidth.isPositive()) {
       fixedBorderBoxLogicalWidth =
-          cell->computeBorderBoxLogicalWidth(logicalWidth.value());
+          cell->adjustBorderBoxLogicalWidthForBoxSizing(logicalWidth.value());
       logicalWidth.setValue(fixedBorderBoxLogicalWidth);
     }
 
