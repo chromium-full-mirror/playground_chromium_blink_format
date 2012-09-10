@@ -2293,7 +2293,7 @@ void Element::createMutableAttributeData() {
   if (!m_attributeData)
     m_attributeData = ElementAttributeData::create();
   else
-    m_attributeData = m_attributeData->makeMutableCopy();
+    m_attributeData = m_attributeData->makeMutable();
 }
 
 }  // namespace WebCore
