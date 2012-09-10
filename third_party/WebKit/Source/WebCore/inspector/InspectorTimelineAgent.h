@@ -176,17 +176,20 @@ class InspectorTimelineAgent
                         PassRefPtr<InspectorObject> data,
                         PassRefPtr<InspectorArray> children,
                         const String& type,
-                        const String& frameId)
+                        const String& frameId,
+                        size_t usedHeapSizeAtStart)
         : record(record),
           data(data),
           children(children),
           type(type),
-          frameId(frameId) {}
+          frameId(frameId),
+          usedHeapSizeAtStart(usedHeapSizeAtStart) {}
     RefPtr<InspectorObject> record;
     RefPtr<InspectorObject> data;
     RefPtr<InspectorArray> children;
     String type;
     String frameId;
+    size_t usedHeapSizeAtStart;
   };
 
   InspectorTimelineAgent(InstrumentingAgents*,
