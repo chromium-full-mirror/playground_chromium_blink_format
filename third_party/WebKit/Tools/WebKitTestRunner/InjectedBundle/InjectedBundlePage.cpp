@@ -314,9 +314,9 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       0,                  // willDestroyGlobalObjectForDOMWindowExtension
       didFinishProgress,  // didFinishProgress
       0,                  // shouldForceUniversalAccessFromLocalURL
-      didReceiveIntentForFrame,      // didReceiveIntentForFrame
-      registerIntentServiceForFrame  // registerIntentServiceForFrame
-  };
+      didReceiveIntentForFrame,       // didReceiveIntentForFrame
+      registerIntentServiceForFrame,  // registerIntentServiceForFrame
+      shouldSendDoNotTrackHTTPHeader};
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 
   WKBundlePageResourceLoadClient resourceLoadClient = {
@@ -685,6 +685,13 @@ void InjectedBundlePage::registerIntentServiceForFrame(
 #endif
 }
 
+bool InjectedBundlePage::shouldSendDoNotTrackHTTPHeader(
+    WKBundlePageRef page,
+    const void* clientInfo) {
+  return static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
+      ->shouldSendDoNotTrackHTTPHeader();
+}
+
 void InjectedBundlePage::didFinishDocumentLoadForFrame(WKBundlePageRef page,
                                                        WKBundleFrameRef frame,
                                                        WKTypeRef*,
@@ -916,6 +923,12 @@ void InjectedBundlePage::didFinishProgress() {
 
   InjectedBundle::shared().stringBuilder()->append(
       "postProgressFinishedNotification\n");
+}
+
+bool InjectedBundlePage::shouldSendDoNotTrackHTTPHeader() {
+  return InjectedBundle::shared()
+      .testRunner()
+      ->shouldSendDoNotTrackHTTPHeader();
 }
 
 enum FrameNamePolicy { ShouldNotIncludeFrameName, ShouldIncludeFrameName };

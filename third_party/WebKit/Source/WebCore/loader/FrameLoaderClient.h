@@ -471,6 +471,8 @@ class FrameLoaderClient {
       DOMWindowExtension*) {}
   virtual void dispatchWillDestroyGlobalObjectForDOMWindowExtension(
       DOMWindowExtension*) {}
+
+  virtual bool shouldSendDoNotTrackHTTPHeader() const { return false; }
 };
 
 }  // namespace WebCore

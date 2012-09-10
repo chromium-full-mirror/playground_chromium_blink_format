@@ -89,7 +89,8 @@ TestRunner::TestRunner()
       m_globalFlag(false),
       m_customFullScreenBehavior(false),
       m_userStyleSheetEnabled(false),
-      m_userStyleSheetLocation(adoptWK(WKStringCreateWithUTF8CString(""))) {
+      m_userStyleSheetLocation(adoptWK(WKStringCreateWithUTF8CString(""))),
+      m_shouldSendDoNotTrackHTTPHeader(false) {
   platformInitialize();
 }
 

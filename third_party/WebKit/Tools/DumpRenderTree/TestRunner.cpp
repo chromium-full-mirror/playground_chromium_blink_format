@@ -96,6 +96,7 @@ TestRunner::TestRunner(const std::string& testPathOrURL,
       m_areLegacyWebNotificationPermissionRequestsIgnored(false),
       m_customFullScreenBehavior(false),
       m_hasPendingWebNotificationClick(false),
+      m_shouldSendDoNotTrackHTTPHeader(false),
       m_testPathOrURL(testPathOrURL),
       m_expectedPixelHash(expectedPixelHash),
       m_titleTextDirection("ltr") {}
@@ -1063,6 +1064,23 @@ static JSValueRef notifyDoneCallback(JSContextRef context,
   TestRunner* controller =
       static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
   controller->notifyDone();
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef setShouldSendDoNotTrackHTTPHeaderCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  TestRunner* controller =
+      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
+  controller->setShouldSendDoNotTrackHTTPHeader(
+      JSValueToBoolean(context, arguments[0]));
   return JSValueMakeUndefined(context);
 }
 
@@ -3580,6 +3598,9 @@ JSStaticFunction* TestRunner::staticFunctions() {
        removeAllWebNotificationPermissionsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"simulateWebNotificationClick", simulateWebNotificationClickCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setShouldSendDoNotTrackHTTPHeader",
+       setShouldSendDoNotTrackHTTPHeaderCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {0, 0, 0}};
 
