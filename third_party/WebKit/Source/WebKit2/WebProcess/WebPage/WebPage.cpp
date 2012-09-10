@@ -2231,6 +2231,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
   settings->setEnableScrollAnimator(
       store.getBoolValueForKey(WebPreferencesKey::scrollAnimatorEnabledKey()));
 #endif
+  settings->setInteractiveFormValidationEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::interactiveFormValidationEnabledKey()));
 
 // <rdar://problem/10697417>: It is necessary to force compositing when
 // accelerate drawing
