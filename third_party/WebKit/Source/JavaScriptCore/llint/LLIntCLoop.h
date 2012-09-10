@@ -44,7 +44,7 @@ class CLoop {
  public:
   static void initialize();
   static JSValue execute(CallFrame*,
-                         OpcodeID bootstrapOpcodeId = llint_unused,
+                         OpcodeID bootstrapOpcodeId,
                          bool isInitializationPass = false);
 
   static void* catchRoutineFor(Instruction* catchPCForInterpreter);
