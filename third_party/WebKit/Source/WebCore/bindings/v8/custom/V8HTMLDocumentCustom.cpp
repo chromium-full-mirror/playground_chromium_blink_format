@@ -125,9 +125,8 @@ static String writeHelperGetString(const v8::Arguments& args) {
 v8::Handle<v8::Value> V8HTMLDocument::writeCallback(const v8::Arguments& args) {
   INC_STATS("DOM.HTMLDocument.write()");
   HTMLDocument* htmlDocument = V8HTMLDocument::toNative(args.Holder());
-  Frame* frame = activeFrame(BindingState::instance());
   htmlDocument->write(writeHelperGetString(args),
-                      frame ? frame->document() : NULL);
+                      activeDOMWindow(BindingState::instance())->document());
   return v8::Undefined();
 }
 
@@ -135,9 +134,8 @@ v8::Handle<v8::Value> V8HTMLDocument::writelnCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.HTMLDocument.writeln()");
   HTMLDocument* htmlDocument = V8HTMLDocument::toNative(args.Holder());
-  Frame* frame = activeFrame(BindingState::instance());
   htmlDocument->writeln(writeHelperGetString(args),
-                        frame ? frame->document() : NULL);
+                        activeDOMWindow(BindingState::instance())->document());
   return v8::Undefined();
 }
 
@@ -170,9 +168,7 @@ v8::Handle<v8::Value> V8HTMLDocument::openCallback(const v8::Arguments& args) {
     }
   }
 
-  Frame* frame = activeFrame(BindingState::instance());
-  htmlDocument->open(frame ? frame->document() : NULL);
-  // Return the document.
+  htmlDocument->open(activeDOMWindow(BindingState::instance())->document());
   return args.Holder();
 }
 
