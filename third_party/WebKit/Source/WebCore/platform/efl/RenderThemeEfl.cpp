@@ -934,6 +934,8 @@ void RenderThemeEfl::adjustMenuListStyle(StyleResolver* styleResolver,
   adjustSizeConstraints(style, ComboBox);
   style->resetBorder();
   style->setWhiteSpace(PRE);
+
+  style->setLineHeight(RenderStyle::initialLineHeight());
 }
 
 bool RenderThemeEfl::paintMenuList(RenderObject* object,
