@@ -252,7 +252,7 @@ const HashSet<SVGElementInstance*>& SVGElement::instancesForElement() const {
   return svgRareData()->elementInstances();
 }
 
-bool SVGElement::boundingBox(
+bool SVGElement::getBoundingBox(
     FloatRect& rect,
     SVGLocatable::StyleUpdateStrategy styleUpdateStrategy) {
   if (isStyledLocatable()) {

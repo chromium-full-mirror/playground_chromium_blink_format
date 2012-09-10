@@ -84,7 +84,7 @@ class SVGElement : public StyledElement {
 
   const HashSet<SVGElementInstance*>& instancesForElement() const;
 
-  bool boundingBox(
+  bool getBoundingBox(
       FloatRect&,
       SVGLocatable::StyleUpdateStrategy = SVGLocatable::AllowStyleUpdate);
 
