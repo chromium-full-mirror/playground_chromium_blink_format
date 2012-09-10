@@ -28,8 +28,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebRTCSessionDescriptionDescriptor_h
-#define WebRTCSessionDescriptionDescriptor_h
+#ifndef WebRTCSessionDescription_h
+#define WebRTCSessionDescription_h
 
 #include "WebCommon.h"
 #include "WebNonCopyable.h"
@@ -54,23 +54,20 @@ class WebString;
 //  a remote party indicates what the local side is willing to decode,
 //  and what the remote party should send.
 
-// FIXME: Invent less convoluted name.
-class WebRTCSessionDescriptionDescriptor {
+class WebRTCSessionDescription {
  public:
-  WebRTCSessionDescriptionDescriptor() {}
-  WebRTCSessionDescriptionDescriptor(
-      const WebRTCSessionDescriptionDescriptor& other) {
+  WebRTCSessionDescription() {}
+  WebRTCSessionDescription(const WebRTCSessionDescription& other) {
     assign(other);
   }
-  ~WebRTCSessionDescriptionDescriptor() { reset(); }
+  ~WebRTCSessionDescription() { reset(); }
 
-  WebRTCSessionDescriptionDescriptor& operator=(
-      const WebRTCSessionDescriptionDescriptor& other) {
+  WebRTCSessionDescription& operator=(const WebRTCSessionDescription& other) {
     assign(other);
     return *this;
   }
 
-  WEBKIT_EXPORT void assign(const WebRTCSessionDescriptionDescriptor&);
+  WEBKIT_EXPORT void assign(const WebRTCSessionDescription&);
 
   WEBKIT_EXPORT void initialize(const WebString& type, const WebString& sdp);
   WEBKIT_EXPORT void reset();
@@ -82,7 +79,7 @@ class WebRTCSessionDescriptionDescriptor {
   WEBKIT_EXPORT void setSDP(const WebString&);
 
 #if WEBKIT_IMPLEMENTATION
-  WebRTCSessionDescriptionDescriptor(
+  WebRTCSessionDescription(
       const WTF::PassRefPtr<WebCore::RTCSessionDescriptionDescriptor>&);
 
   operator WTF::PassRefPtr<WebCore::RTCSessionDescriptionDescriptor>() const;
@@ -94,4 +91,4 @@ class WebRTCSessionDescriptionDescriptor {
 
 }  // namespace WebKit
 
-#endif  // WebRTCSessionDescriptionDescriptor_h
+#endif  // WebRTCSessionDescription_h

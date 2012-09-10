@@ -28,58 +28,61 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebRTCICECandidateDescriptor_h
-#define WebRTCICECandidateDescriptor_h
+#include "config.h"
 
-#include "WebCommon.h"
-#include "WebPrivatePtr.h"
+#if ENABLE(MEDIA_STREAM)
 
-namespace WebCore {
-class RTCIceCandidateDescriptor;
-}
+#include <public/WebRTCICECandidate.h>
+
+#include "RTCIceCandidateDescriptor.h"
+#include <public/WebString.h>
+
+using namespace WebCore;
 
 namespace WebKit {
 
-class WebString;
+WebRTCICECandidate::WebRTCICECandidate(RTCIceCandidateDescriptor* iceCandidate)
+    : m_private(iceCandidate) {}
 
-class WebRTCICECandidateDescriptor {
- public:
-  WebRTCICECandidateDescriptor() {}
-  WebRTCICECandidateDescriptor(const WebRTCICECandidateDescriptor& other) {
-    assign(other);
-  }
-  ~WebRTCICECandidateDescriptor() { reset(); }
+WebRTCICECandidate::WebRTCICECandidate(
+    PassRefPtr<RTCIceCandidateDescriptor> iceCandidate)
+    : m_private(iceCandidate) {}
 
-  WebRTCICECandidateDescriptor& operator=(
-      const WebRTCICECandidateDescriptor& other) {
-    assign(other);
-    return *this;
-  }
+void WebRTCICECandidate::assign(const WebRTCICECandidate& other) {
+  m_private = other.m_private;
+}
 
-  WEBKIT_EXPORT void assign(const WebRTCICECandidateDescriptor&);
+void WebRTCICECandidate::reset() {
+  m_private.reset();
+}
 
-  WEBKIT_EXPORT void initialize(const WebString& candidate,
-                                const WebString& sdpMid,
-                                unsigned short sdpMLineIndex);
-  WEBKIT_EXPORT void reset();
-  bool isNull() const { return m_private.isNull(); }
+void WebRTCICECandidate::initialize(const WebString& candidate,
+                                    const WebString& sdpMid,
+                                    unsigned short sdpMLineIndex) {
+  m_private =
+      RTCIceCandidateDescriptor::create(candidate, sdpMid, sdpMLineIndex);
+}
 
-  WEBKIT_EXPORT WebString candidate() const;
-  WEBKIT_EXPORT WebString sdpMid() const;
-  WEBKIT_EXPORT unsigned short sdpMLineIndex() const;
+WebRTCICECandidate::operator PassRefPtr<WebCore::RTCIceCandidateDescriptor>()
+    const {
+  return m_private.get();
+}
 
-#if WEBKIT_IMPLEMENTATION
-  WebRTCICECandidateDescriptor(WebCore::RTCIceCandidateDescriptor*);
-  WebRTCICECandidateDescriptor(
-      WTF::PassRefPtr<WebCore::RTCIceCandidateDescriptor>);
+WebString WebRTCICECandidate::candidate() const {
+  ASSERT(!m_private.isNull());
+  return m_private->candidate();
+}
 
-  operator WTF::PassRefPtr<WebCore::RTCIceCandidateDescriptor>() const;
-#endif
+WebString WebRTCICECandidate::sdpMid() const {
+  ASSERT(!m_private.isNull());
+  return m_private->sdpMid();
+}
 
- private:
-  WebPrivatePtr<WebCore::RTCIceCandidateDescriptor> m_private;
-};
+unsigned short WebRTCICECandidate::sdpMLineIndex() const {
+  ASSERT(!m_private.isNull());
+  return m_private->sdpMLineIndex();
+}
 
 }  // namespace WebKit
 
-#endif  // WebRTCICECandidateDescriptor_h
+#endif  // ENABLE(MEDIA_STREAM)

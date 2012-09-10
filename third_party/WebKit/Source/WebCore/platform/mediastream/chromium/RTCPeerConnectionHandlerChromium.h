@@ -42,7 +42,7 @@
 
 namespace WebKit {
 class WebMediaStreamDescriptor;
-class WebRTCICECandidateDescriptor;
+class WebRTCICECandidate;
 }
 
 namespace WebCore {
@@ -81,7 +81,7 @@ class RTCPeerConnectionHandlerChromium
 
   // WebKit::WebRTCPeerConnectionHandlerClient implementation.
   virtual void didGenerateICECandidate(
-      const WebKit::WebRTCICECandidateDescriptor&) OVERRIDE;
+      const WebKit::WebRTCICECandidate&) OVERRIDE;
   virtual void didChangeReadyState(
       WebKit::WebRTCPeerConnectionHandlerClient::ReadyState) OVERRIDE;
   virtual void didChangeICEState(
