@@ -109,7 +109,7 @@ class WebContext : public APIObject {
 
   PassRefPtr<WebPageProxy> createWebPage(PageClient*,
                                          WebPageGroup*,
-                                         WebPageProxy* relatedPage);
+                                         WebPageProxy* relatedPage = 0);
 
   WebProcessProxy* relaunchProcessIfNecessary();
 
