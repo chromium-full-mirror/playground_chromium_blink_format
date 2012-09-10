@@ -421,7 +421,7 @@ inline ProxyingRefPtr<WebGrammarDetail> toAPI(
 
 }  // namespace WebKit
 
-#if defined(WIN32) || defined(_WIN32)
+#if (defined(WIN32) || defined(_WIN32)) && !defined(BUILDING_QT__)
 #include "WKAPICastWin.h"
 #endif
 
