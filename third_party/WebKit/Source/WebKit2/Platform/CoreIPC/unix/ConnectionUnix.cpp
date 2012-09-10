@@ -39,8 +39,8 @@
 #include <wtf/OwnArrayPtr.h>
 
 #if PLATFORM(QT)
+#include <QPointer>
 #include <QSocketNotifier>
-#include <QWeakPointer>
 #elif PLATFORM(GTK)
 #include <glib.h>
 #endif
@@ -166,7 +166,7 @@ class SocketNotifierResourceGuard {
   }
 
  private:
-  QWeakPointer<QSocketNotifier> const m_socketNotifier;
+  QPointer<QSocketNotifier> const m_socketNotifier;
 };
 #endif
 

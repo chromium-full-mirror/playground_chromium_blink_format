@@ -104,7 +104,7 @@ void WebProcess::platformSetCacheModel(CacheModel cacheModel) {
   // We use 1024 * 1023 for now to keep the estimation error down to +/- ~1 MiB.
   uint64_t freeVolumeSpace =
       WebCore::getVolumeFreeSizeForPath(
-          diskCache->cacheDirectory().toAscii().constData()) /
+          diskCache->cacheDirectory().toLocal8Bit().constData()) /
       1024 / 1023;
 
   // The following variables are initialised to 0 because
