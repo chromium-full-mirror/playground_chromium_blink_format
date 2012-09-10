@@ -229,9 +229,6 @@ typedef void (*WKBundlePageRegisterIntentServiceForFrameCallback)(
     WKIntentServiceInfoRef serviceInfo,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef bool (*WKBundlePageShouldSendDoNotTrackHTTPHeaderCallback)(
-    WKBundlePageRef page,
-    const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
   int version;
@@ -293,14 +290,10 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
   WKBundlePageRegisterIntentServiceForFrameCallback
       registerIntentServiceForFrame;
-
-  // Version 4
-  WKBundlePageShouldSendDoNotTrackHTTPHeaderCallback
-      shouldSendDoNotTrackHTTPHeader;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
-enum { kWKBundlePageLoaderClientCurrentVersion = 4 };
+enum { kWKBundlePageLoaderClientCurrentVersion = 3 };
 
 enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
 typedef uint32_t WKBundlePagePolicyAction;
