@@ -129,13 +129,6 @@ bool PluginProxy::canInitializeAsynchronously() const {
           controller()->asynchronousPluginInitializationEnabledForAllPlugins());
 }
 
-void PluginProxy::waitForAsynchronousInitialization() {
-  ASSERT(!m_isStarted);
-  ASSERT(m_waitingOnAsynchronousInitialization);
-
-  initializeSynchronously();
-}
-
 bool PluginProxy::initializeSynchronously() {
   ASSERT(m_pendingPluginCreationParameters);
 
