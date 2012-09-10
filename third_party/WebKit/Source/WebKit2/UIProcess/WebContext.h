@@ -107,7 +107,9 @@ class WebContext : public APIObject {
   // Disconnect the process from the context.
   void disconnectProcess(WebProcessProxy*);
 
-  PassRefPtr<WebPageProxy> createWebPage(PageClient*, WebPageGroup*);
+  PassRefPtr<WebPageProxy> createWebPage(PageClient*,
+                                         WebPageGroup*,
+                                         WebPageProxy* relatedPage);
 
   WebProcessProxy* relaunchProcessIfNecessary();
 
