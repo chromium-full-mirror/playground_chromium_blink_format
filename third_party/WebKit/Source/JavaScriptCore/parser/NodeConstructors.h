@@ -938,8 +938,7 @@ inline ForInNode::ForInNode(const JSTokenLocation& location,
       m_init(0),
       m_lexpr(l),
       m_expr(expr),
-      m_statement(statement),
-      m_identIsVarDecl(false) {}
+      m_statement(statement) {}
 
 inline ForInNode::ForInNode(JSGlobalData* globalData,
                             const JSTokenLocation& location,
@@ -955,8 +954,7 @@ inline ForInNode::ForInNode(JSGlobalData* globalData,
       m_lexpr(new (globalData)
                   ResolveNode(location, ident, divot - startOffset)),
       m_expr(expr),
-      m_statement(statement),
-      m_identIsVarDecl(true) {
+      m_statement(statement) {
   if (in) {
     AssignResolveNode* node =
         new (globalData) AssignResolveNode(location, ident, in);

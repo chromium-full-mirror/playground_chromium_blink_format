@@ -126,8 +126,12 @@ HTMLInputElement::HTMLInputElement(const QualifiedName& tagName,
       m_parsingInProgress(createdByParser),
       m_valueAttributeWasUpdatedAfterParsing(false),
       m_wasModifiedByUser(false),
-      m_canReceiveDroppedFiles(false),
-      m_hasTouchEventHandler(false),
+      m_canReceiveDroppedFiles(false)
+#if ENABLE(TOUCH_EVENTS)
+      ,
+      m_hasTouchEventHandler(false)
+#endif
+      ,
       m_inputType(InputType::createText(this)) {
   ASSERT(hasTagName(inputTag) || hasTagName(isindexTag));
 }
