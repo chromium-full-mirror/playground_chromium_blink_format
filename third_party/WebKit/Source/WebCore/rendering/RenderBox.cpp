@@ -2522,7 +2522,7 @@ LayoutUnit RenderBox::computeContentLogicalHeightUsing(
 
 LayoutUnit RenderBox::computePercentageLogicalHeight(
     const Length& height) const {
-  LayoutUnit result = -1;
+  LayoutUnit availableHeight = -1;
 
   // In quirks mode, blocks with auto height are skipped, and we keep looking
   // for an enclosing
@@ -2588,7 +2588,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
           return 0;
         return -1;
       }
-      result = cb->overrideLogicalContentHeight();
+      availableHeight = cb->overrideLogicalContentHeight();
       includeBorderPadding = true;
     }
   } else if (cbstyle->logicalHeight().isFixed()) {
@@ -2597,7 +2597,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     LayoutUnit contentBoxHeightWithScrollbar =
         cb->adjustContentBoxLogicalHeightForBoxSizing(
             cbstyle->logicalHeight().value());
-    result = max<LayoutUnit>(
+    availableHeight = max<LayoutUnit>(
         0, contentBoxHeightWithScrollbar - cb->scrollbarLogicalHeight());
   } else if (cbstyle->logicalHeight().isPercent() &&
              !isOutOfFlowPositionedWithSpecifiedHeight) {
@@ -2608,7 +2608,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     if (heightWithScrollbar != -1) {
       LayoutUnit contentBoxHeightWithScrollbar =
           cb->adjustContentBoxLogicalHeightForBoxSizing(heightWithScrollbar);
-      result = max<LayoutUnit>(
+      availableHeight = max<LayoutUnit>(
           0, contentBoxHeightWithScrollbar - cb->scrollbarLogicalHeight());
     }
   } else if (cb->isRenderView() ||
@@ -2619,19 +2619,22 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     // can get called while the block is still laying out its kids.
     LayoutUnit oldHeight = cb->logicalHeight();
     cb->updateLogicalHeight();
-    result = cb->contentLogicalHeight();
+    availableHeight = cb->contentLogicalHeight();
     cb->setLogicalHeight(oldHeight);
   }
 
-  if (result != -1) {
-    result = valueForLength(height, result);
-    if (includeBorderPadding) {
-      // It is necessary to use the border-box to match WinIE's broken
-      // box model.  This is essential for sizing inside
-      // table cells using percentage heights.
-      result -= borderAndPaddingLogicalHeight();
-      result = max<LayoutUnit>(0, result);
-    }
+  if (availableHeight == -1)
+    return availableHeight;
+
+  LayoutUnit result = valueForLength(height, availableHeight);
+  if (includeBorderPadding) {
+    // FIXME: Table cells should default to box-sizing: border-box so we can
+    // avoid this hack.
+    // It is necessary to use the border-box to match WinIE's broken
+    // box model. This is essential for sizing inside
+    // table cells using percentage heights.
+    result -= borderAndPaddingLogicalHeight();
+    return max<LayoutUnit>(0, result);
   }
   return result;
 }
