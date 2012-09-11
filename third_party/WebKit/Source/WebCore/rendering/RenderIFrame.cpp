@@ -40,8 +40,8 @@ using namespace HTMLNames;
 
 RenderIFrame::RenderIFrame(Element* element) : RenderFrameBase(element) {}
 
-void RenderIFrame::computeLogicalHeight() {
-  RenderPart::computeLogicalHeight();
+void RenderIFrame::updateLogicalHeight() {
+  RenderPart::updateLogicalHeight();
   if (!flattenFrame())
     return;
 
@@ -179,7 +179,7 @@ void RenderIFrame::layoutSeamlessly() {
                        // in case.
     setLogicalHeight(childFrameView->contentsHeight() + borderTop() +
                      borderBottom());
-  computeLogicalHeight();
+  updateLogicalHeight();
 
   updateWidgetPosition();  // Notify the Widget of our final height.
 
@@ -197,7 +197,7 @@ void RenderIFrame::layout() {
 
   if (flattenFrame()) {
     RenderPart::updateLogicalWidth();
-    RenderPart::computeLogicalHeight();
+    RenderPart::updateLogicalHeight();
     layoutWithFlattening(style()->width().isFixed(),
                          style()->height().isFixed());
     // FIXME: Is early return really OK here? What about transform/overflow code
@@ -209,7 +209,7 @@ void RenderIFrame::layout() {
   } else {
     updateLogicalWidth();
     // No kids to layout as a replaced element.
-    computeLogicalHeight();
+    updateLogicalHeight();
   }
 
   m_overflow.clear();

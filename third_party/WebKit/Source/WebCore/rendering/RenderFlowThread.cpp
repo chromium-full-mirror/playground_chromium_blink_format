@@ -234,7 +234,7 @@ void RenderFlowThread::updateLogicalWidth() {
   }
 }
 
-void RenderFlowThread::computeLogicalHeight() {
+void RenderFlowThread::updateLogicalHeight() {
   LayoutUnit logicalHeight = 0;
 
   for (RenderRegionList::iterator iter = m_regionList.begin();

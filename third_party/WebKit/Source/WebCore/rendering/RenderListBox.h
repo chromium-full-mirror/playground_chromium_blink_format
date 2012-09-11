@@ -90,7 +90,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual void computeLogicalHeight() OVERRIDE;
+  virtual void updateLogicalHeight() OVERRIDE;
 
   virtual void layout();
 

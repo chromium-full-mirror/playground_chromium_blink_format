@@ -69,7 +69,7 @@ void RenderMultiColumnSet::updateLogicalWidth() {
                                     // are contained inside regions.
 }
 
-void RenderMultiColumnSet::computeLogicalHeight() {
+void RenderMultiColumnSet::updateLogicalHeight() {
   // Make sure our column height is up to date.
   RenderMultiColumnBlock* parentBlock = toRenderMultiColumnBlock(parent());
   setComputedColumnHeight(parentBlock->columnHeight());  // FIXME: Once we make

@@ -59,7 +59,7 @@ class RenderView : public RenderBlock {
 
   virtual void layout() OVERRIDE;
   virtual void updateLogicalWidth() OVERRIDE;
-  virtual void computeLogicalHeight() OVERRIDE;
+  virtual void updateLogicalHeight() OVERRIDE;
   // FIXME: This override is not needed and should be removed
   // it only exists to make computePreferredLogicalWidths public.
   virtual void computePreferredLogicalWidths() OVERRIDE;

@@ -513,7 +513,7 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit perpendicularContainingBlockLogicalHeight() const;
 
   virtual void updateLogicalWidth();
-  virtual void computeLogicalHeight();
+  virtual void updateLogicalHeight();
   void computeLogicalHeight(LogicalExtentComputedValues&) const;
 
   RenderBoxRegionInfo* renderBoxRegionInfo(
@@ -678,7 +678,7 @@ class RenderBox : public RenderBoxModelObject {
     // layout.
     if (oldWidth != width())
       return false;
-    computeLogicalHeight();
+    updateLogicalHeight();
     return true;
   }
 

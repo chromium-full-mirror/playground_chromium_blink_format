@@ -143,7 +143,7 @@ int RenderTextControl::scrollbarThickness() const {
   return ScrollbarTheme::theme()->scrollbarThickness();
 }
 
-void RenderTextControl::computeLogicalHeight() {
+void RenderTextControl::updateLogicalHeight() {
   HTMLElement* innerText = innerTextElement();
   ASSERT(innerText);
   if (RenderBox* innerTextBox = innerText->renderBox()) {
@@ -163,7 +163,7 @@ void RenderTextControl::computeLogicalHeight() {
       setHeight(height() + scrollbarThickness());
   }
 
-  RenderBlock::computeLogicalHeight();
+  RenderBlock::updateLogicalHeight();
 }
 
 void RenderTextControl::hitInnerTextElement(

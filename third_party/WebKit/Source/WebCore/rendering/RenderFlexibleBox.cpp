@@ -288,7 +288,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
   layoutFlexItems(*m_orderIterator, lineContexts);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
-  computeLogicalHeight();
+  updateLogicalHeight();
   repositionLogicalHeightDependentFlexItems(*m_orderIterator, lineContexts,
                                             oldClientAfterEdge);
 
@@ -1214,7 +1214,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     // items since the start depends
     // on the height of the flexbox, which we only know after we've positioned
     // all the flex items.
-    computeLogicalHeight();
+    updateLogicalHeight();
     layoutColumnReverse(children, childSizes, crossAxisOffset,
                         availableFreeSpace);
   }

@@ -53,8 +53,8 @@ void RenderMeter::updateLogicalWidth() {
                .width());
 }
 
-void RenderMeter::computeLogicalHeight() {
-  RenderBox::computeLogicalHeight();
+void RenderMeter::updateLogicalHeight() {
+  RenderBox::updateLogicalHeight();
   setHeight(theme()
                 ->meterSizeForBounds(this, pixelSnappedIntRect(frameRect()))
                 .height());

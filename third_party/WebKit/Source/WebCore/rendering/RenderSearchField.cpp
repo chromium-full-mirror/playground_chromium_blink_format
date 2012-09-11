@@ -149,7 +149,7 @@ LayoutUnit RenderSearchField::computeControlHeight(
   HTMLElement* resultsButton = resultsButtonElement();
   if (RenderBox* resultsRenderer =
           resultsButton ? resultsButton->renderBox() : 0) {
-    resultsRenderer->computeLogicalHeight();
+    resultsRenderer->updateLogicalHeight();
     nonContentHeight =
         max(nonContentHeight, resultsRenderer->borderAndPaddingHeight() +
                                   resultsRenderer->marginHeight());
@@ -158,7 +158,7 @@ LayoutUnit RenderSearchField::computeControlHeight(
   HTMLElement* cancelButton = cancelButtonElement();
   if (RenderBox* cancelRenderer =
           cancelButton ? cancelButton->renderBox() : 0) {
-    cancelRenderer->computeLogicalHeight();
+    cancelRenderer->updateLogicalHeight();
     nonContentHeight =
         max(nonContentHeight, cancelRenderer->borderAndPaddingHeight() +
                                   cancelRenderer->marginHeight());

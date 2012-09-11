@@ -2323,7 +2323,7 @@ static bool shouldFlipBeforeAfterMargins(
   return shouldFlip;
 }
 
-void RenderBox::computeLogicalHeight() {
+void RenderBox::updateLogicalHeight() {
   LogicalExtentComputedValues computedValues;
   computeLogicalHeight(computedValues);
 
@@ -2618,7 +2618,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     // this
     // can get called while the block is still laying out its kids.
     LayoutUnit oldHeight = cb->logicalHeight();
-    cb->computeLogicalHeight();
+    cb->updateLogicalHeight();
     result = cb->contentLogicalHeight();
     cb->setLogicalHeight(oldHeight);
   }
@@ -2738,7 +2738,7 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
         ASSERT(cb->isRenderBlock());
         RenderBlock* block = toRenderBlock(cb);
         LayoutUnit oldHeight = block->height();
-        block->computeLogicalHeight();
+        block->updateLogicalHeight();
         LayoutUnit newHeight = block->adjustContentBoxLogicalHeightForBoxSizing(
             block->contentHeight());
         block->setHeight(oldHeight);
@@ -2831,7 +2831,7 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
       !(style()->top().isAuto() || style()->bottom().isAuto())) {
     RenderBlock* block = const_cast<RenderBlock*>(toRenderBlock(this));
     LayoutUnit oldHeight = block->logicalHeight();
-    block->computeLogicalHeight();
+    block->updateLogicalHeight();
     LayoutUnit newHeight = block->adjustContentBoxLogicalHeightForBoxSizing(
         block->contentLogicalHeight());
     block->setLogicalHeight(oldHeight);
