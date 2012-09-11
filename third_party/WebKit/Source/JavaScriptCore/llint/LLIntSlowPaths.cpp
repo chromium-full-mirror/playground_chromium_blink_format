@@ -889,6 +889,17 @@ LLINT_SLOW_PATH_DECL(slow_path_get_by_id) {
     }
   }
 
+  if (!LLINT_ALWAYS_ACCESS_SLOW && isJSArray(baseValue) &&
+      ident == exec->propertyNames().length) {
+    pc[0].u.opcode = LLInt::getOpcode(llint_op_get_array_length);
+#if ENABLE(VALUE_PROFILER)
+    ArrayProfile* arrayProfile =
+        codeBlock->getOrAddArrayProfile(pc - codeBlock->instructions().begin());
+    arrayProfile->observeStructure(baseValue.asCell()->structure());
+    pc[4].u.arrayProfile = arrayProfile;
+#endif
+  }
+
 #if ENABLE(VALUE_PROFILER)
   pc[OPCODE_LENGTH(op_get_by_id) - 1].u.profile->m_buckets[0] =
       JSValue::encode(result);
