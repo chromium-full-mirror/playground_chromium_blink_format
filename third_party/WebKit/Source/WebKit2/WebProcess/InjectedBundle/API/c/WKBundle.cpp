@@ -299,6 +299,13 @@ uint64_t WKBundleGetAppCacheUsageForOrigin(WKBundleRef bundleRef,
   return toImpl(bundleRef)->appCacheUsageForOrigin(toImpl(origin)->string());
 }
 
+void WKBundleSetApplicationCacheOriginQuota(WKBundleRef bundleRef,
+                                            WKStringRef origin,
+                                            uint64_t bytes) {
+  return toImpl(bundleRef)->setApplicationCacheOriginQuota(
+      toImpl(origin)->string(), bytes);
+}
+
 void WKBundleSetMinimumTimerInterval(WKBundleRef bundleRef,
                                      WKBundlePageGroupRef pageGroupRef,
                                      double seconds) {
