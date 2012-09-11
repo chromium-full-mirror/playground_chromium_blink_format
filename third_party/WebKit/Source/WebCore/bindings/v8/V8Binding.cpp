@@ -305,9 +305,9 @@ v8::Local<v8::Context> toV8Context(ScriptExecutionContext* context,
 }
 
 V8PerContextData* perContextDataForCurrentWorld(Frame* frame) {
-  V8IsolatedContext* isolatedContext;
-  if (UNLIKELY(!!(isolatedContext = V8IsolatedContext::getEntered())))
-    return isolatedContext->perContextData();
+  V8DOMWindowShell* isolatedShell;
+  if (UNLIKELY(!!(isolatedShell = V8DOMWindowShell::getEntered())))
+    return isolatedShell->perContextData();
   return frame->script()->windowShell()->perContextData();
 }
 

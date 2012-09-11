@@ -34,7 +34,7 @@
 #include "V8SVGDocument.h"
 
 #include "Frame.h"
-#include "V8IsolatedContext.h"
+#include "V8DOMWindowShell.h"
 
 namespace WebCore {
 
@@ -48,7 +48,7 @@ v8::Handle<v8::Value> toV8(SVGDocument* impl,
       V8SVGDocument::wrap(impl, creationContext, isolate, forceNewObject);
   if (wrapper.IsEmpty())
     return wrapper;
-  if (!V8IsolatedContext::getEntered()) {
+  if (!V8DOMWindowShell::getEntered()) {
     if (Frame* frame = impl->frame())
       frame->script()->windowShell()->updateDocumentWrapper(wrapper);
   }
