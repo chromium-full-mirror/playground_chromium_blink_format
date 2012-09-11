@@ -1,6 +1,6 @@
 /*
  **********************************************************************
- *   Copyright (C) 2005-2006, International Business Machines
+ *   Copyright (C) 2005-2010, International Business Machines
  *   Corporation and others.  All Rights Reserved.
  **********************************************************************
  *   file name:  ucsdet.h
@@ -22,6 +22,8 @@
 #include "unicode/utypes.h"
 
 #if !UCONFIG_NO_CONVERSION
+
+#include "unicode/localpointer.h"
 #include "unicode/uenum.h"
 
 /**
@@ -48,7 +50,7 @@
 struct UCharsetDetector;
 /**
   * Structure representing a charset detector
-  * @draft ICU 3.6
+  * @stable ICU 3.6
   */
 typedef struct UCharsetDetector UCharsetDetector;
 
@@ -56,7 +58,7 @@ struct UCharsetMatch;
 /**
   *  Opaque structure representing a match that was identified
   *  from a charset detection operation.
-  *  @draft ICU 3.6
+  *  @stable ICU 3.6
   */
 typedef struct UCharsetMatch UCharsetMatch;
 
@@ -66,9 +68,9 @@ typedef struct UCharsetMatch UCharsetMatch;
   *  @param status Any error conditions occurring during the open
   *                operation are reported back in this variable.
   *  @return the newly opened charset detector.
-  *  @draft ICU 3.6
+  *  @stable ICU 3.6
   */
-U_DRAFT UCharsetDetector* U_EXPORT2 ucsdet_open(UErrorCode* status);
+U_STABLE UCharsetDetector* U_EXPORT2 ucsdet_open(UErrorCode* status);
 
 /**
   * Close a charset detector.  All storage and any other resources
@@ -77,9 +79,30 @@ U_DRAFT UCharsetDetector* U_EXPORT2 ucsdet_open(UErrorCode* status);
   *   memory leaks in the application.
   *
   *  @param ucsd  The charset detector to be closed.
-  *  @draft ICU 3.6
+  *  @stable ICU 3.6
   */
-U_DRAFT void U_EXPORT2 ucsdet_close(UCharsetDetector* ucsd);
+U_STABLE void U_EXPORT2 ucsdet_close(UCharsetDetector* ucsd);
+
+#if U_SHOW_CPLUSPLUS_API
+
+U_NAMESPACE_BEGIN
+
+/**
+ * \class LocalUCharsetDetectorPointer
+ * "Smart pointer" class, closes a UCharsetDetector via ucsdet_close().
+ * For most methods see the LocalPointerBase base class.
+ *
+ * @see LocalPointerBase
+ * @see LocalPointer
+ * @stable ICU 4.4
+ */
+U_DEFINE_LOCAL_OPEN_POINTER(LocalUCharsetDetectorPointer,
+                            UCharsetDetector,
+                            ucsdet_close);
+
+U_NAMESPACE_END
+
+#endif
 
 /**
   * Set the input byte data whose charset is to detected.
@@ -94,12 +117,12 @@ U_DRAFT void U_EXPORT2 ucsdet_close(UCharsetDetector* ucsd);
   *               is NUL terminated.
   * @param status any error conditions are reported back in this variable.
   *
-  * @draft ICU 3.6
+  * @stable ICU 3.6
   */
-U_DRAFT void U_EXPORT2 ucsdet_setText(UCharsetDetector* ucsd,
-                                      const char* textIn,
-                                      int32_t len,
-                                      UErrorCode* status);
+U_STABLE void U_EXPORT2 ucsdet_setText(UCharsetDetector* ucsd,
+                                       const char* textIn,
+                                       int32_t len,
+                                       UErrorCode* status);
 
 /** Set the declared encoding for charset detection.
  *  The declared encoding of an input text is an encoding obtained
@@ -117,12 +140,12 @@ U_DRAFT void U_EXPORT2 ucsdet_setText(UCharsetDetector* ucsd,
  *                  is NUL terminated.
  * @param status    any error conditions are reported back in this variable.
  *
- * @draft ICU 3.6
+ * @stable ICU 3.6
  */
-U_DRAFT void U_EXPORT2 ucsdet_setDeclaredEncoding(UCharsetDetector* ucsd,
-                                                  const char* encoding,
-                                                  int32_t length,
-                                                  UErrorCode* status);
+U_STABLE void U_EXPORT2 ucsdet_setDeclaredEncoding(UCharsetDetector* ucsd,
+                                                   const char* encoding,
+                                                   int32_t length,
+                                                   UErrorCode* status);
 
 /**
  * Return the charset that best matches the supplied input data.
@@ -147,10 +170,10 @@ U_DRAFT void U_EXPORT2 ucsdet_setDeclaredEncoding(UCharsetDetector* ucsd,
  * @return          a UCharsetMatch  representing the best matching charset,
  *                  or NULL if no charset matches the byte data.
  *
- * @draft ICU 3.6
+ * @stable ICU 3.6
  */
-U_DRAFT const UCharsetMatch* U_EXPORT2 ucsdet_detect(UCharsetDetector* ucsd,
-                                                     UErrorCode* status);
+U_STABLE const UCharsetMatch* U_EXPORT2 ucsdet_detect(UCharsetDetector* ucsd,
+                                                      UErrorCode* status);
 
 /**
  *  Find all charset matches that appear to be consistent with the input,
@@ -183,11 +206,12 @@ U_DRAFT const UCharsetMatch* U_EXPORT2 ucsdet_detect(UCharsetDetector* ucsd,
  *                      are owned by the UCharsetDetector, and will remain valid
  * until
  *                      the detector is closed or modified.
- * @draft ICU 3.4
+ * @stable ICU 3.6
  */
-U_DRAFT const UCharsetMatch** U_EXPORT2 ucsdet_detectAll(UCharsetDetector* ucsd,
-                                                         int32_t* matchesFound,
-                                                         UErrorCode* status);
+U_STABLE const UCharsetMatch** U_EXPORT2
+ucsdet_detectAll(UCharsetDetector* ucsd,
+                 int32_t* matchesFound,
+                 UErrorCode* status);
 
 /**
  *  Get the name of the charset represented by a UCharsetMatch.
@@ -202,10 +226,10 @@ U_DRAFT const UCharsetMatch** U_EXPORT2 ucsdet_detectAll(UCharsetDetector* ucsd,
  *  @param status  Any error conditions are reported back in this variable.
  *  @return        The name of the matching charset.
  *
- *  @draft ICU 3.6
+ *  @stable ICU 3.6
  */
-U_DRAFT const char* U_EXPORT2 ucsdet_getName(const UCharsetMatch* ucsm,
-                                             UErrorCode* status);
+U_STABLE const char* U_EXPORT2 ucsdet_getName(const UCharsetMatch* ucsm,
+                                              UErrorCode* status);
 
 /**
  *  Get a confidence number for the quality of the match of the byte
@@ -228,10 +252,10 @@ U_DRAFT const char* U_EXPORT2 ucsdet_getName(const UCharsetMatch* ucsm,
  *  @param status  Any error conditions are reported back in this variable.
  *  @return        A confidence number for the charset match.
  *
- *  @draft ICU 3.6
+ *  @stable ICU 3.6
  */
-U_DRAFT int32_t U_EXPORT2 ucsdet_getConfidence(const UCharsetMatch* ucsm,
-                                               UErrorCode* status);
+U_STABLE int32_t U_EXPORT2 ucsdet_getConfidence(const UCharsetMatch* ucsm,
+                                                UErrorCode* status);
 
 /**
  *  Get the RFC 3066 code for the language of the input data.
@@ -260,10 +284,10 @@ U_DRAFT int32_t U_EXPORT2 ucsdet_getConfidence(const UCharsetMatch* ucsm,
  *  @return        The RFC 3066 code for the language of the input data, or
  *                 an empty string if the language could not be determined.
  *
- *  @draft ICU 3.6
+ *  @stable ICU 3.6
  */
-U_DRAFT const char* U_EXPORT2 ucsdet_getLanguage(const UCharsetMatch* ucsm,
-                                                 UErrorCode* status);
+U_STABLE const char* U_EXPORT2 ucsdet_getLanguage(const UCharsetMatch* ucsm,
+                                                  UErrorCode* status);
 
 /**
   *  Get the entire input text as a UChar string, placing it into
@@ -285,12 +309,12 @@ U_DRAFT const char* U_EXPORT2 ucsdet_getLanguage(const UCharsetMatch* ucsm,
   * @param status  Any error conditions are reported back in this variable.
   * @return        The number of UChars in the output string.
   *
-  * @draft ICU 3.6
+  * @stable ICU 3.6
   */
-U_DRAFT int32_t U_EXPORT2 ucsdet_getUChars(const UCharsetMatch* ucsm,
-                                           UChar* buf,
-                                           int32_t cap,
-                                           UErrorCode* status);
+U_STABLE int32_t U_EXPORT2 ucsdet_getUChars(const UCharsetMatch* ucsm,
+                                            UChar* buf,
+                                            int32_t cap,
+                                            UErrorCode* status);
 
 /**
   *  Get an iterator over the set of all detectable charsets -
@@ -309,10 +333,9 @@ U_DRAFT int32_t U_EXPORT2 ucsdet_getUChars(const UCharsetMatch* ucsm,
   *  @param ucsd a Charset detector.
   *  @param status  Any error conditions are reported back in this variable.
   *  @return an iterator providing access to the detectable charset names.
-  *  @draft ICU 3.6
+  *  @stable ICU 3.6
   */
-
-U_DRAFT UEnumeration* U_EXPORT2
+U_STABLE UEnumeration* U_EXPORT2
 ucsdet_getAllDetectableCharsets(const UCharsetDetector* ucsd,
                                 UErrorCode* status);
 
@@ -324,9 +347,9 @@ ucsdet_getAllDetectableCharsets(const UCharsetDetector* ucsd,
   *
   *  @param ucsd  The charset detector to check.
   *  @return TRUE if filtering is enabled.
-  *  @draft ICU 3.4
+  *  @stable ICU 3.6
   */
-U_DRAFT UBool U_EXPORT2
+U_STABLE UBool U_EXPORT2
 ucsdet_isInputFilterEnabled(const UCharsetDetector* ucsd);
 
 /**
@@ -338,10 +361,10 @@ ucsdet_isInputFilterEnabled(const UCharsetDetector* ucsd);
  * @param filter <code>true</code> to enable input text filtering.
  * @return The previous setting.
  *
- * @draft ICU 3.6
+ * @stable ICU 3.6
  */
-U_DRAFT UBool U_EXPORT2 ucsdet_enableInputFilter(UCharsetDetector* ucsd,
-                                                 UBool filter);
+U_STABLE UBool U_EXPORT2 ucsdet_enableInputFilter(UCharsetDetector* ucsd,
+                                                  UBool filter);
 
 #endif
 #endif /* __UCSDET_H */
