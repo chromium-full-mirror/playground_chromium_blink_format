@@ -70,6 +70,8 @@ class WK_EXPORT WKEinaSharedString {
                     : 0;
   }
 
+  static WKEinaSharedString adopt(Eina_Stringshare*);
+
  private:
   const char* m_string;
 };
