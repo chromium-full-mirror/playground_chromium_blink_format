@@ -75,8 +75,6 @@ class MediaControlPanelEnclosureElement
     : public MediaControlChromiumEnclosureElement {
  public:
   static PassRefPtr<MediaControlPanelEnclosureElement> create(Document*);
-  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) OVERRIDE;
-  void updatePadding(int mediaWidth);
 
  private:
   explicit MediaControlPanelEnclosureElement(Document*);
@@ -112,16 +110,6 @@ class MediaControlRootElementChromium : public MediaControls {
   void changedClosedCaptionsVisibility();
 
   void showVolumeSlider();
-  void hideVolumeSlider();
-  void showTimeDisplay();
-  void hideTimeDisplay();
-  void showMuteButton();
-  void hideMuteButton();
-  void showFullscreenButton();
-  void hideFullscreenButton();
-  void showTimeline();
-  void hideTimeline();
-
   void updateTimeDisplay();
   void updateStatusDisplay();
 
@@ -173,7 +161,6 @@ class MediaControlRootElementChromium : public MediaControls {
   Timer<MediaControlRootElementChromium> m_hideFullscreenControlsTimer;
   bool m_isMouseOverControls;
   bool m_isFullscreen;
-  bool m_hiddenTimeDisplay;
 };
 }
 
