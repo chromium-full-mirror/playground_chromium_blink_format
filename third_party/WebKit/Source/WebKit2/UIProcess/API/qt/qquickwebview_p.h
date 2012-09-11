@@ -97,7 +97,12 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
     // Experimental.
     IgnoreRequest = 0xFF
   };
-  enum LoadStatus { LoadStartedStatus, LoadSucceededStatus, LoadFailedStatus };
+  enum LoadStatus {
+    LoadStartedStatus,
+    LoadStoppedStatus,
+    LoadSucceededStatus,
+    LoadFailedStatus
+  };
   enum ErrorDomain {
     NoErrorDomain,
     InternalErrorDomain,
