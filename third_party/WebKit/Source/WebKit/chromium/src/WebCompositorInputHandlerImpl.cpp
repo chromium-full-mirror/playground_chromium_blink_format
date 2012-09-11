@@ -236,6 +236,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
           WebInputHandlerClient::ScrollInputTypeGesture);
   switch (scrollStatus) {
     case WebInputHandlerClient::ScrollStatusStarted: {
+      m_inputHandlerClient->scrollEnd();
       m_wheelFlingCurve = PlatformGestureCurveFactory::get()->createCurve(
           gestureEvent.data.flingStart.sourceDevice,
           FloatPoint(gestureEvent.data.flingStart.velocityX,
