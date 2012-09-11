@@ -112,7 +112,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
           RuntimeEnabledFeatures::dialogElementEnabled())
 #endif
       ,
-      m_canStartMedia(page->canStartMedia()) {
+      m_canStartMedia(page->canStartMedia()),
+      m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled()) {
 }
 
 void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
@@ -150,6 +151,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
       m_originalDialogElementEnabled);
 #endif
   page->setCanStartMedia(m_canStartMedia);
+  settings->setMockScrollbarsEnabled(m_originalMockScrollbarsEnabled);
 }
 
 InternalSettings* InternalSettings::from(Page* page) {

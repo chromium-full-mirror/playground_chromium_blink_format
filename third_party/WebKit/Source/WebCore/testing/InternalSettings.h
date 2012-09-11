@@ -79,6 +79,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     bool m_originalDialogElementEnabled;
 #endif
     bool m_canStartMedia;
+    bool m_originalMockScrollbarsEnabled;
   };
 
   typedef RefCountedSupplement<Page, InternalSettings> SuperType;
