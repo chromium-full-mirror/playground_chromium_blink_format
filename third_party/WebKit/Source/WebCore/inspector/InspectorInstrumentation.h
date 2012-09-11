@@ -65,6 +65,7 @@ class InspectorTimelineAgent;
 class InstrumentingAgents;
 class KURL;
 class Node;
+class RenderObject;
 class ResourceRequest;
 class ResourceResponse;
 class ScriptArguments;
@@ -173,7 +174,7 @@ class InspectorInstrumentation {
   static void didCancelFrame(Page*);
   static void didInvalidateLayout(Frame*);
   static InspectorInstrumentationCookie willLayout(Frame*);
-  static void didLayout(const InspectorInstrumentationCookie&);
+  static void didLayout(const InspectorInstrumentationCookie&, RenderObject*);
   static void didScroll(Page*);
   static InspectorInstrumentationCookie willLoadXHR(ScriptExecutionContext*,
                                                     XMLHttpRequest*);
@@ -535,7 +536,8 @@ class InspectorInstrumentation {
   static void didInvalidateLayoutImpl(InstrumentingAgents*, Frame*);
   static InspectorInstrumentationCookie willLayoutImpl(InstrumentingAgents*,
                                                        Frame*);
-  static void didLayoutImpl(const InspectorInstrumentationCookie&);
+  static void didLayoutImpl(const InspectorInstrumentationCookie&,
+                            RenderObject*);
   static void didScrollImpl(InstrumentingAgents*);
   static InspectorInstrumentationCookie willLoadXHRImpl(
       InstrumentingAgents*,
@@ -1271,11 +1273,12 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willLayout(
 }
 
 inline void InspectorInstrumentation::didLayout(
-    const InspectorInstrumentationCookie& cookie) {
+    const InspectorInstrumentationCookie& cookie,
+    RenderObject* root) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
-    didLayoutImpl(cookie);
+    didLayoutImpl(cookie, root);
 #endif
 }
 

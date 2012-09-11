@@ -553,12 +553,13 @@ InspectorInstrumentationCookie InspectorInstrumentation::willLayoutImpl(
 }
 
 void InspectorInstrumentation::didLayoutImpl(
-    const InspectorInstrumentationCookie& cookie) {
+    const InspectorInstrumentationCookie& cookie,
+    RenderObject* root) {
   if (!cookie.first)
     return;
 
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
-    timelineAgent->didLayout();
+    timelineAgent->didLayout(root);
 
   if (InspectorPageAgent* pageAgent = cookie.first->inspectorPageAgent())
     pageAgent->didLayout();
