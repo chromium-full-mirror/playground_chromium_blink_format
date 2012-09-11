@@ -29,15 +29,15 @@
  */
 
 #include "config.h"
-#include "NumberLocalizer.h"
+#include "Localizer.h"
 
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
 
-NumberLocalizer::~NumberLocalizer() {}
+Localizer::~Localizer() {}
 
-void NumberLocalizer::setNumberLocalizerData(
+void Localizer::setLocalizerData(
     const Vector<String, DecimalSymbolsSize>& symbols,
     const String& positivePrefix,
     const String& positiveSuffix,
@@ -53,12 +53,12 @@ void NumberLocalizer::setNumberLocalizerData(
   m_negativeSuffix = negativeSuffix;
   ASSERT(!m_positivePrefix.isEmpty() || !m_positiveSuffix.isEmpty() ||
          !m_negativePrefix.isEmpty() || !m_negativeSuffix.isEmpty());
-  m_hasNumberLocalizerData = true;
+  m_hasLocalizerData = true;
 }
 
-String NumberLocalizer::convertToLocalizedNumber(const String& input) {
-  initializeNumberLocalizerData();
-  if (!m_hasNumberLocalizerData || input.isEmpty())
+String Localizer::convertToLocalizedNumber(const String& input) {
+  initializeLocalizerData();
+  if (!m_hasLocalizerData || input.isEmpty())
     return input;
 
   unsigned i = 0;
@@ -112,10 +112,10 @@ static bool matches(const String& text, unsigned position, const String& part) {
   return true;
 }
 
-bool NumberLocalizer::detectSignAndGetDigitRange(const String& input,
-                                                 bool& isNegative,
-                                                 unsigned& startIndex,
-                                                 unsigned& endIndex) {
+bool Localizer::detectSignAndGetDigitRange(const String& input,
+                                           bool& isNegative,
+                                           unsigned& startIndex,
+                                           unsigned& endIndex) {
   startIndex = 0;
   endIndex = input.length();
   if (m_negativePrefix.isEmpty() && m_negativeSuffix.isEmpty()) {
@@ -145,8 +145,8 @@ bool NumberLocalizer::detectSignAndGetDigitRange(const String& input,
   return true;
 }
 
-unsigned NumberLocalizer::matchedDecimalSymbolIndex(const String& input,
-                                                    unsigned& position) {
+unsigned Localizer::matchedDecimalSymbolIndex(const String& input,
+                                              unsigned& position) {
   for (unsigned symbolIndex = 0; symbolIndex < DecimalSymbolsSize;
        ++symbolIndex) {
     if (m_decimalSymbols[symbolIndex].length() &&
@@ -158,10 +158,10 @@ unsigned NumberLocalizer::matchedDecimalSymbolIndex(const String& input,
   return DecimalSymbolsSize;
 }
 
-String NumberLocalizer::convertFromLocalizedNumber(const String& localized) {
-  initializeNumberLocalizerData();
+String Localizer::convertFromLocalizedNumber(const String& localized) {
+  initializeLocalizerData();
   String input = localized.stripWhiteSpace();
-  if (!m_hasNumberLocalizerData || input.isEmpty())
+  if (!m_hasLocalizerData || input.isEmpty())
     return input;
 
   bool isNegative;
@@ -192,8 +192,8 @@ String NumberLocalizer::convertFromLocalizedNumber(const String& localized) {
 }
 
 #if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
-String NumberLocalizer::localizedDecimalSeparator() {
-  initializeNumberLocalizerData();
+String Localizer::localizedDecimalSeparator() {
+  initializeLocalizerData();
   return m_decimalSymbols[DecimalSeparatorIndex];
 }
 #endif
