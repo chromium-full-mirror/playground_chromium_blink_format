@@ -239,6 +239,12 @@ void WKBundleSetAuthorAndUserStylesEnabled(WKBundleRef bundleRef,
                                                    enabled);
 }
 
+void WKBundleSetSpatialNavigationEnabled(WKBundleRef bundleRef,
+                                         WKBundlePageGroupRef pageGroupRef,
+                                         bool enabled) {
+  toImpl(bundleRef)->setSpatialNavigationEnabled(toImpl(pageGroupRef), enabled);
+}
+
 void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundleRef,
                                            WKStringRef sourceOrigin,
                                            WKStringRef destinationProtocol,

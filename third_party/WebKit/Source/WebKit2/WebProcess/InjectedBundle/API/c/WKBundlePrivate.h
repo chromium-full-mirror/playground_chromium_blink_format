@@ -98,6 +98,10 @@ WK_EXPORT void WKBundleSetAuthorAndUserStylesEnabled(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
     bool enabled);
+WK_EXPORT void WKBundleSetSpatialNavigationEnabled(
+    WKBundleRef bundle,
+    WKBundlePageGroupRef pageGroup,
+    bool enabled);
 WK_EXPORT void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundle,
                                                      WKStringRef,
                                                      WKStringRef,
