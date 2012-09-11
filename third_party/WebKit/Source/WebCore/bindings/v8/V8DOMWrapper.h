@@ -140,7 +140,9 @@ class V8DOMWrapper {
                                       const char* name,
                                       v8::Handle<v8::Value> child);
 
-  static v8::Local<v8::Object> instantiateV8Object(WrapperTypeInfo*, void*);
+  static v8::Local<v8::Object> instantiateV8Object(Document*,
+                                                   WrapperTypeInfo*,
+                                                   void*);
 
   static v8::Handle<v8::Object> getCachedWrapper(Node* node) {
     ASSERT(isMainThread());

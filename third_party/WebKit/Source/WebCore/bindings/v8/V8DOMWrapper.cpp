@@ -150,9 +150,17 @@ PassRefPtr<NodeFilter> V8DOMWrapper::wrapNativeNodeFilter(
   return NodeFilter::create(V8NodeFilterCondition::create(filter));
 }
 
-v8::Local<v8::Object> V8DOMWrapper::instantiateV8Object(WrapperTypeInfo* type,
+v8::Local<v8::Object> V8DOMWrapper::instantiateV8Object(Document* document,
+                                                        WrapperTypeInfo* type,
                                                         void* impl) {
-  V8PerContextData* perContextData = V8PerContextData::current();
+  V8PerContextData* perContextData = 0;
+
+  // If we have a pointer to the frame, we cna get the V8PerContextData
+  // directly, which is faster than going through V8.
+  if (document && document->frame())
+    perContextData = perContextDataForCurrentWorld(document->frame());
+  else
+    perContextData = V8PerContextData::current();
 
   v8::Local<v8::Object> instance =
       perContextData ? perContextData->createWrapperFromCache(type)
