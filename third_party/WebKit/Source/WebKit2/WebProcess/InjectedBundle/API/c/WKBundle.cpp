@@ -288,6 +288,12 @@ uint64_t WKBundleGetAppCacheUsageForOrigin(WKBundleRef bundleRef,
   return toImpl(bundleRef)->appCacheUsageForOrigin(toImpl(origin)->string());
 }
 
+void WKBundleSetMinimumTimerInterval(WKBundleRef bundleRef,
+                                     WKBundlePageGroupRef pageGroupRef,
+                                     double seconds) {
+  toImpl(bundleRef)->setMinimumTimerInterval(toImpl(pageGroupRef), seconds);
+}
+
 int WKBundleNumberOfPages(WKBundleRef bundleRef,
                           WKBundleFrameRef frameRef,
                           double pageWidthInPixels,

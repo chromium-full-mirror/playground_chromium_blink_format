@@ -140,6 +140,7 @@ class InjectedBundle : public APIObject {
   pageSizeAndMarginsInPixels(WebFrame*, int, int, int, int, int, int, int);
   bool isPageBoxVisible(WebFrame*, int);
   void setUserStyleSheetLocation(WebPageGroupProxy*, const String&);
+  void setMinimumTimerInterval(WebPageGroupProxy*, double seconds);
   void setWebNotificationPermission(WebPage*,
                                     const String& originString,
                                     bool allowed);

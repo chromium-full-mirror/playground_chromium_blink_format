@@ -690,6 +690,15 @@ void InjectedBundle::setUserStyleSheetLocation(WebPageGroupProxy* pageGroup,
     (*iter)->settings()->setUserStyleSheetLocation(KURL(KURL(), location));
 }
 
+void InjectedBundle::setMinimumTimerInterval(WebPageGroupProxy* pageGroup,
+                                             double seconds) {
+  const HashSet<Page*>& pages =
+      PageGroup::pageGroup(pageGroup->identifier())->pages();
+  for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
+       ++iter)
+    (*iter)->settings()->setMinDOMTimerInterval(seconds);
+}
+
 void InjectedBundle::setWebNotificationPermission(WebPage* page,
                                                   const String& originString,
                                                   bool allowed) {
