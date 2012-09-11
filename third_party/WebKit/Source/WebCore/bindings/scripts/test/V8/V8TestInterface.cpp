@@ -190,8 +190,6 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
             : 0);
     ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-    if (!scriptContext)
-      return v8Undefined();
     RefPtr<TestObj> result = TestSupplemental::supplementalMethod2(
         scriptContext, imp, strArg, objArg, ec);
     if (UNLIKELY(ec))
@@ -319,11 +317,6 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
 
   ScriptExecutionContext* context = getScriptExecutionContext();
-  if (!context)
-    return throwError(
-        ReferenceError,
-        "TestInterface constructor's associated context is not available",
-        args.GetIsolate());
 
   RefPtr<TestInterface> impl = TestInterface::create(context, str1, str2, ec);
   v8::Handle<v8::Object> wrapper = args.Holder();

@@ -116,10 +116,8 @@ v8::Handle<v8::Value> V8XMLHttpRequest::openCallback(
 
   String method = toWebCoreString(args[0]);
   String urlstring = toWebCoreString(args[1]);
-  ScriptExecutionContext* context = getScriptExecutionContext();
-  if (!context)
-    return v8::Undefined();
 
+  ScriptExecutionContext* context = getScriptExecutionContext();
   KURL url = context->completeURL(urlstring);
 
   ExceptionCode ec = 0;

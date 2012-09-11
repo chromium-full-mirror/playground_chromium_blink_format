@@ -640,8 +640,6 @@ static v8::Handle<v8::Value> withScriptExecutionContextAttributeAttrGetter(
   INC_STATS("DOM.TestObj.withScriptExecutionContextAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAttribute(scriptContext),
               info.Holder(), info.GetIsolate());
 }
@@ -656,8 +654,6 @@ static void withScriptExecutionContextAttributeAttrSetter(
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return;
   imp->setWithScriptExecutionContextAttribute(scriptContext, WTF::getPtr(v));
   return;
 }
@@ -708,8 +704,6 @@ withScriptExecutionContextAttributeRaisesAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   RefPtr<TestObj> v =
       imp->withScriptExecutionContextAttributeRaises(scriptContext, ec);
   if (UNLIKELY(ec))
@@ -728,8 +722,6 @@ static void withScriptExecutionContextAttributeRaisesAttrSetter(
                    : 0;
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return;
   imp->setWithScriptExecutionContextAttributeRaises(scriptContext,
                                                     WTF::getPtr(v), ec);
   if (UNLIKELY(ec))
@@ -748,8 +740,6 @@ withScriptExecutionContextAndScriptStateAttributeAttrGetter(
   if (!state)
     return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateAttribute(
                   state, scriptContext),
               info.Holder(), info.GetIsolate());
@@ -769,8 +759,6 @@ static void withScriptExecutionContextAndScriptStateAttributeAttrSetter(
   if (!state)
     return;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return;
   imp->setWithScriptExecutionContextAndScriptStateAttribute(
       state, scriptContext, WTF::getPtr(v));
   if (state.hadException())
@@ -791,8 +779,6 @@ withScriptExecutionContextAndScriptStateAttributeRaisesAttrGetter(
   if (!state)
     return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   RefPtr<TestObj> v =
       imp->withScriptExecutionContextAndScriptStateAttributeRaises(
           state, scriptContext, ec);
@@ -819,8 +805,6 @@ static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
   if (!state)
     return;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return;
   imp->setWithScriptExecutionContextAndScriptStateAttributeRaises(
       state, scriptContext, WTF::getPtr(v), ec);
   if (UNLIKELY(ec))
@@ -842,8 +826,6 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrGetter(
   if (!state)
     return v8Undefined();
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   return toV8(imp->withScriptExecutionContextAndScriptStateWithSpacesAttribute(
                   state, scriptContext),
               info.Holder(), info.GetIsolate());
@@ -865,8 +847,6 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrSetter(
   if (!state)
     return;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return;
   imp->setWithScriptExecutionContextAndScriptStateWithSpacesAttribute(
       state, scriptContext, WTF::getPtr(v));
   if (state.hadException())
@@ -1569,8 +1549,6 @@ static v8::Handle<v8::Value> withScriptExecutionContextCallback(
   INC_STATS("DOM.TestObj.withScriptExecutionContext");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   imp->withScriptExecutionContext(scriptContext);
   return v8Undefined();
 }
@@ -1581,8 +1559,6 @@ static v8::Handle<v8::Value> withScriptExecutionContextAndScriptStateCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EmptyScriptState state;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   imp->withScriptExecutionContextAndScriptState(&state, scriptContext);
   if (state.hadException())
     return throwError(state.exception(), args.GetIsolate());
@@ -1598,8 +1574,6 @@ withScriptExecutionContextAndScriptStateObjExceptionCallback(
   {
     EmptyScriptState state;
     ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-    if (!scriptContext)
-      return v8Undefined();
     RefPtr<TestObj> result =
         imp->withScriptExecutionContextAndScriptStateObjException(
             &state, scriptContext, ec);
@@ -1620,8 +1594,6 @@ withScriptExecutionContextAndScriptStateWithSpacesCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EmptyScriptState state;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
-  if (!scriptContext)
-    return v8Undefined();
   RefPtr<TestObj> result =
       imp->withScriptExecutionContextAndScriptStateWithSpaces(&state,
                                                               scriptContext);
