@@ -98,6 +98,9 @@ class PluginProcess : ChildProcess {
 
   void platformInitialize(const PluginProcessCreationParameters&);
 
+  void setMinimumLifetime(double);
+  void minimumLifetimeTimerFired();
+
   // The connection to the UI process.
   RefPtr<CoreIPC::Connection> m_connection;
 
@@ -111,6 +114,8 @@ class PluginProcess : ChildProcess {
   RefPtr<NetscapePluginModule> m_pluginModule;
 
   bool m_supportsAsynchronousPluginInitialization;
+
+  WebCore::RunLoop::Timer<PluginProcess> m_minimumLifetimeTimer;
 
 #if USE(ACCELERATED_COMPOSITING) && PLATFORM(MAC)
   // The Mach port used for accelerated compositing.

@@ -51,6 +51,7 @@ struct PluginProcessCreationParameters {
   String pluginPath;
   bool supportsAsynchronousPluginInitialization;
 
+  double minimumLifetime;
   double terminationTimeout;
 
 #if PLATFORM(MAC)
