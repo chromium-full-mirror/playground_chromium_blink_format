@@ -112,6 +112,9 @@ class RenderRegion : public RenderReplaced {
   virtual LayoutUnit pageLogicalWidth() const;
   virtual LayoutUnit pageLogicalHeight() const;
 
+  virtual LayoutUnit minPreferredLogicalWidth() const OVERRIDE;
+  virtual LayoutUnit maxPreferredLogicalWidth() const OVERRIDE;
+
   // This method represents the logical height of the entire flow thread portion
   // used by the region or set.
   // For RenderRegions it matches logicalPaginationHeight(), but for sets it is
@@ -150,6 +153,18 @@ class RenderRegion : public RenderReplaced {
 
  private:
   virtual const char* renderName() const { return "RenderRegion"; }
+
+  // FIXME: these functions should be revisited once RenderRegion inherits from
+  // RenderBlock
+  // instead of RenderReplaced (see
+  // https://bugs.webkit.org/show_bug.cgi?id=74132 )
+  // When width is auto, use normal block/box sizing code except when inline.
+  virtual bool isInlineBlockOrInlineTable() const OVERRIDE {
+    return isInline() && style()->logicalWidth().isAuto();
+  }
+  virtual bool shouldComputeSizeAsReplaced() const OVERRIDE {
+    return !style()->logicalWidth().isAuto();
+  }
 
   virtual void insertedIntoTree() OVERRIDE;
   virtual void willBeRemovedFromTree() OVERRIDE;
