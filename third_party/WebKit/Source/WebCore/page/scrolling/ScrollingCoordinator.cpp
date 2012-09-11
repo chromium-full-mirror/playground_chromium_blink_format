@@ -36,6 +36,7 @@
 #include "Region.h"
 #include "RenderView.h"
 #include "ScrollAnimator.h"
+#include "ScrollingTreeState.h"
 #include <wtf/MainThread.h>
 
 #if USE(ACCELERATED_COMPOSITING)
@@ -45,7 +46,6 @@
 #if ENABLE(THREADED_SCROLLING)
 #include "ScrollingThread.h"
 #include "ScrollingTree.h"
-#include "ScrollingTreeState.h"
 #include <wtf/Functional.h>
 #include <wtf/PassRefPtr.h>
 #endif
@@ -213,7 +213,7 @@ void ScrollingCoordinator::frameViewHasSlowRepaintObjectsDidChange(
   if (!coordinatesScrollingForFrameView(frameView))
     return;
 
-  updateShouldUpdateScrollLayerPositionOnMainThreadReason();
+  updateShouldUpdateScrollLayerPositionOnMainThread();
 }
 
 void ScrollingCoordinator::frameViewFixedObjectsDidChange(
@@ -224,7 +224,7 @@ void ScrollingCoordinator::frameViewFixedObjectsDidChange(
   if (!coordinatesScrollingForFrameView(frameView))
     return;
 
-  updateShouldUpdateScrollLayerPositionOnMainThreadReason();
+  updateShouldUpdateScrollLayerPositionOnMainThread();
 }
 
 static GraphicsLayer* scrollLayerForFrameView(FrameView* frameView) {
@@ -251,7 +251,7 @@ void ScrollingCoordinator::frameViewRootLayerDidChange(FrameView* frameView) {
 
   frameViewLayoutUpdated(frameView);
   recomputeWheelEventHandlerCount();
-  updateShouldUpdateScrollLayerPositionOnMainThreadReason();
+  updateShouldUpdateScrollLayerPositionOnMainThread();
   setScrollLayer(scrollLayerForFrameView(frameView));
 }
 
@@ -381,8 +381,7 @@ void ScrollingCoordinator::recomputeWheelEventHandlerCount() {
   setWheelEventHandlerCount(wheelEventHandlerCount);
 }
 
-bool ScrollingCoordinator::hasNonLayerViewportConstrainedObjects(
-    FrameView* frameView) {
+bool ScrollingCoordinator::hasNonLayerFixedObjects(FrameView* frameView) {
   const FrameView::ViewportConstrainedObjectSet* viewportConstrainedObjects =
       frameView->viewportConstrainedObjects();
   if (!viewportConstrainedObjects)
@@ -408,36 +407,16 @@ bool ScrollingCoordinator::hasNonLayerViewportConstrainedObjects(
 #endif
 }
 
-void ScrollingCoordinator::
-    updateShouldUpdateScrollLayerPositionOnMainThreadReason() {
-#if ENABLE(THREADED_SCROLLING)
+void ScrollingCoordinator::updateShouldUpdateScrollLayerPositionOnMainThread() {
   FrameView* frameView = m_page->mainFrame()->view();
 
-  ReasonForUpdatingScrollLayerPositionOnMainThreadFlags
-      reasonsForUpdatingScrollLayerPositionOnMainThread =
-          (ReasonForUpdatingScrollLayerPositionOnMainThreadFlags)0;
-
-  if (m_forceMainThreadScrollLayerPositionUpdates)
-    reasonsForUpdatingScrollLayerPositionOnMainThread |=
-        ScrollingTreeState::ForcedOnMainThread;
-  if (frameView->hasSlowRepaintObjects())
-    reasonsForUpdatingScrollLayerPositionOnMainThread |=
-        ScrollingTreeState::HasSlowRepaintObjects;
-  if (!supportsFixedPositionLayers() &&
-      frameView->hasViewportConstrainedObjects())
-    reasonsForUpdatingScrollLayerPositionOnMainThread |=
-        ScrollingTreeState::HasNonCompositedViewportConstrainedObjects;
-  if (supportsFixedPositionLayers() &&
-      hasNonLayerViewportConstrainedObjects(frameView))
-    reasonsForUpdatingScrollLayerPositionOnMainThread |=
-        ScrollingTreeState::HasNonLayerViewportConstrainedObjects;
-  if (m_page->mainFrame()->document()->isImageDocument())
-    reasonsForUpdatingScrollLayerPositionOnMainThread |=
-        ScrollingTreeState::IsImageDocument;
-
-  setShouldUpdateScrollLayerPositionOnMainThreadReason(
-      reasonsForUpdatingScrollLayerPositionOnMainThread);
-#endif
+  setShouldUpdateScrollLayerPositionOnMainThread(
+      m_forceMainThreadScrollLayerPositionUpdates ||
+      frameView->hasSlowRepaintObjects() ||
+      (!supportsFixedPositionLayers() &&
+       frameView->hasViewportConstrainedObjects()) ||
+      (supportsFixedPositionLayers() && hasNonLayerFixedObjects(frameView)) ||
+      m_page->mainFrame()->document()->isImageDocument());
 }
 
 void ScrollingCoordinator::setForceMainThreadScrollLayerPositionUpdates(
@@ -448,7 +427,7 @@ void ScrollingCoordinator::setForceMainThreadScrollLayerPositionUpdates(
 
   m_forceMainThreadScrollLayerPositionUpdates =
       forceMainThreadScrollLayerPositionUpdates;
-  updateShouldUpdateScrollLayerPositionOnMainThreadReason();
+  updateShouldUpdateScrollLayerPositionOnMainThread();
 }
 
 #if ENABLE(THREADED_SCROLLING)
@@ -489,21 +468,19 @@ void ScrollingCoordinator::setWheelEventHandlerCount(
   scheduleTreeStateCommit();
 }
 
-#if ENABLE(THREADED_SCROLLING)
-void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThreadReason(
-    ReasonForUpdatingScrollLayerPositionOnMainThreadFlags reasons) {
+void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThread(
+    bool shouldUpdateScrollLayerPositionOnMainThread) {
   // The FrameView's GraphicsLayer is likely to be out-of-synch with the
   // PlatformLayer
   // at this point. So we'll update it before we switch back to main thread
   // scrolling
   // in order to avoid layer positioning bugs.
-  if (reasons)
+  if (shouldUpdateScrollLayerPositionOnMainThread)
     updateMainFrameScrollLayerPosition();
-  m_scrollingTreeState->setShouldUpdateScrollLayerPositionOnMainThreadReason(
-      reasons);
+  m_scrollingTreeState->setShouldUpdateScrollLayerPositionOnMainThread(
+      shouldUpdateScrollLayerPositionOnMainThread);
   scheduleTreeStateCommit();
 }
-#endif
 
 void ScrollingCoordinator::scheduleTreeStateCommit() {
   if (m_scrollingTreeStateCommitterTimer.isActive())

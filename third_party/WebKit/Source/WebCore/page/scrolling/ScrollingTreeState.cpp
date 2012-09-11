@@ -37,7 +37,7 @@ PassOwnPtr<ScrollingTreeState> ScrollingTreeState::create() {
 ScrollingTreeState::ScrollingTreeState()
     : m_changedProperties(0),
       m_wheelEventHandlerCount(0),
-      m_shouldUpdateScrollLayerPositionOnMainThreadReason(0),
+      m_shouldUpdateScrollLayerPositionOnMainThread(false),
       m_horizontalScrollElasticity(ScrollElasticityNone),
       m_verticalScrollElasticity(ScrollElasticityNone),
       m_hasEnabledHorizontalScrollbar(false),
@@ -81,14 +81,15 @@ void ScrollingTreeState::setWheelEventHandlerCount(
   m_changedProperties |= WheelEventHandlerCount;
 }
 
-void ScrollingTreeState::setShouldUpdateScrollLayerPositionOnMainThreadReason(
-    ReasonForUpdatingScrollLayerPositionOnMainThreadFlags reasons) {
-  if ((bool)m_shouldUpdateScrollLayerPositionOnMainThreadReason ==
-      (bool)reasons)
+void ScrollingTreeState::setShouldUpdateScrollLayerPositionOnMainThread(
+    bool shouldUpdateScrollLayerPositionOnMainThread) {
+  if (m_shouldUpdateScrollLayerPositionOnMainThread ==
+      shouldUpdateScrollLayerPositionOnMainThread)
     return;
 
-  m_shouldUpdateScrollLayerPositionOnMainThreadReason = reasons;
-  m_changedProperties |= ShouldUpdateScrollLayerPositionOnMainThreadReason;
+  m_shouldUpdateScrollLayerPositionOnMainThread =
+      shouldUpdateScrollLayerPositionOnMainThread;
+  m_changedProperties |= ShouldUpdateScrollLayerPositionOnMainThread;
 }
 
 void ScrollingTreeState::setHorizontalScrollElasticity(
