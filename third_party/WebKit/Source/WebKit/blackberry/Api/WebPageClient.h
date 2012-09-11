@@ -121,7 +121,7 @@ class BLACKBERRY_EXPORT WebPageClient {
 
   virtual void notifyRunLayoutTestsFinished() = 0;
 
-  virtual void notifyInRegionScrollingStartingPointChanged(
+  virtual void notifyInRegionScrollableAreasChanged(
       const std::vector<Platform::ScrollViewBase*>&) = 0;
   virtual void notifyNoMouseMoveOrTouchMoveHandlers() = 0;
 
