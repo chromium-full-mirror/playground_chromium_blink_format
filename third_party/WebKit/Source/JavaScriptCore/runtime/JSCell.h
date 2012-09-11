@@ -111,7 +111,6 @@ class JSCell {
 
   // Object operations, with the toObject operation included.
   const ClassInfo* classInfo() const;
-  const ClassInfo* validatedClassInfo() const;
   const MethodTable* methodTable() const;
   static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
   static void putByIndex(JSCell*,
@@ -138,10 +137,6 @@ class JSCell {
 
   static ptrdiff_t structureOffset() {
     return OBJECT_OFFSETOF(JSCell, m_structure);
-  }
-
-  static ptrdiff_t classInfoOffset() {
-    return OBJECT_OFFSETOF(JSCell, m_classInfo);
   }
 
   void* structureAddress() { return &m_structure; }
@@ -202,7 +197,6 @@ class JSCell {
  private:
   friend class LLIntOffsetsExtractor;
 
-  const ClassInfo* m_classInfo;
   WriteBarrier<Structure> m_structure;
 };
 
