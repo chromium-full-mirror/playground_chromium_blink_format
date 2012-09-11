@@ -1357,7 +1357,6 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   virtual String value() = 0;
   virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
   objectStoreRecordIdentifier() = 0;
-  virtual int64_t indexDataId() = 0;
   virtual void close() {}
 
   virtual bool loadCurrentRow() = 0;
@@ -1528,6 +1527,67 @@ bool CursorImplCommon::isPastBounds() const {
   return compareIndexKeys(m_iterator->key(), m_cursorOptions.lowKey) < 0;
 }
 
+class ObjectStoreKeyCursorImpl : public CursorImplCommon {
+ public:
+  static PassRefPtr<ObjectStoreKeyCursorImpl> create(
+      LevelDBTransaction* transaction,
+      const CursorOptions& cursorOptions) {
+    return adoptRef(new ObjectStoreKeyCursorImpl(transaction, cursorOptions));
+  }
+
+  virtual PassRefPtr<IDBBackingStore::Cursor> clone() {
+    return adoptRef(new ObjectStoreKeyCursorImpl(this));
+  }
+
+  // CursorImplCommon
+  virtual String value() {
+    ASSERT_NOT_REACHED();
+    return String();
+  }
+  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  objectStoreRecordIdentifier() OVERRIDE {
+    return m_identifier;
+  }
+  virtual bool loadCurrentRow();
+
+ private:
+  ObjectStoreKeyCursorImpl(LevelDBTransaction* transaction,
+                           const CursorOptions& cursorOptions)
+      : CursorImplCommon(transaction, cursorOptions) {}
+
+  ObjectStoreKeyCursorImpl(const ObjectStoreKeyCursorImpl* other)
+      : CursorImplCommon(other) {}
+
+  RefPtr<LevelDBRecordIdentifier> m_identifier;
+};
+
+bool ObjectStoreKeyCursorImpl::loadCurrentRow() {
+  const char* keyPosition = m_iterator->key().begin();
+  const char* keyLimit = m_iterator->key().end();
+
+  ObjectStoreDataKey objectStoreDataKey;
+  keyPosition =
+      ObjectStoreDataKey::decode(keyPosition, keyLimit, &objectStoreDataKey);
+  ASSERT(keyPosition);
+  if (!keyPosition)
+    return false;
+
+  m_currentKey = objectStoreDataKey.userKey();
+
+  int64_t version;
+  const char* valuePosition = decodeVarInt(m_iterator->value().begin(),
+                                           m_iterator->value().end(), version);
+  ASSERT(valuePosition);
+  if (!valuePosition)
+    return false;
+
+  // FIXME: This re-encodes what was just decoded; try and optimize.
+  m_identifier =
+      LevelDBRecordIdentifier::create(encodeIDBKey(*m_currentKey), version);
+
+  return true;
+}
+
 class ObjectStoreCursorImpl : public CursorImplCommon {
  public:
   static PassRefPtr<ObjectStoreCursorImpl> create(
@@ -1546,10 +1606,6 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
   objectStoreRecordIdentifier() OVERRIDE {
     return m_identifier;
   }
-  virtual int64_t indexDataId() {
-    ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual bool loadCurrentRow();
 
  private:
@@ -1565,29 +1621,30 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
 };
 
 bool ObjectStoreCursorImpl::loadCurrentRow() {
-  const char* p = m_iterator->key().begin();
+  const char* keyPosition = m_iterator->key().begin();
   const char* keyLimit = m_iterator->key().end();
 
   ObjectStoreDataKey objectStoreDataKey;
-  p = ObjectStoreDataKey::decode(p, keyLimit, &objectStoreDataKey);
-  ASSERT(p);
-  if (!p)
+  keyPosition =
+      ObjectStoreDataKey::decode(keyPosition, keyLimit, &objectStoreDataKey);
+  ASSERT(keyPosition);
+  if (!keyPosition)
     return false;
 
   m_currentKey = objectStoreDataKey.userKey();
 
   int64_t version;
-  const char* q = decodeVarInt(m_iterator->value().begin(),
-                               m_iterator->value().end(), version);
-  ASSERT(q);
-  if (!q)
+  const char* valuePosition = decodeVarInt(m_iterator->value().begin(),
+                                           m_iterator->value().end(), version);
+  ASSERT(valuePosition);
+  if (!valuePosition)
     return false;
 
   // FIXME: This re-encodes what was just decoded; try and optimize.
   m_identifier =
       LevelDBRecordIdentifier::create(encodeIDBKey(*m_currentKey), version);
 
-  m_currentValue = decodeString(q, m_iterator->value().end());
+  m_currentValue = decodeString(valuePosition, m_iterator->value().end());
 
   return true;
 }
@@ -1615,10 +1672,6 @@ class IndexKeyCursorImpl : public CursorImplCommon {
     ASSERT_NOT_REACHED();
     return 0;
   }
-  virtual int64_t indexDataId() {
-    ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual bool loadCurrentRow();
 
  private:
@@ -1633,23 +1686,25 @@ class IndexKeyCursorImpl : public CursorImplCommon {
 };
 
 bool IndexKeyCursorImpl::loadCurrentRow() {
-  const char* p = m_iterator->key().begin();
+  const char* keyPosition = m_iterator->key().begin();
   const char* keyLimit = m_iterator->key().end();
+
   IndexDataKey indexDataKey;
-  p = IndexDataKey::decode(p, keyLimit, &indexDataKey);
+  keyPosition = IndexDataKey::decode(keyPosition, keyLimit, &indexDataKey);
 
   m_currentKey = indexDataKey.userKey();
 
   int64_t indexDataVersion;
-  const char* q = decodeVarInt(m_iterator->value().begin(),
-                               m_iterator->value().end(), indexDataVersion);
-  ASSERT(q);
-  if (!q)
+  const char* valuePosition = decodeVarInt(
+      m_iterator->value().begin(), m_iterator->value().end(), indexDataVersion);
+  ASSERT(valuePosition);
+  if (!valuePosition)
     return false;
 
-  q = decodeIDBKey(q, m_iterator->value().end(), m_primaryKey);
-  ASSERT(q);
-  if (!q)
+  valuePosition =
+      decodeIDBKey(valuePosition, m_iterator->value().end(), m_primaryKey);
+  ASSERT(valuePosition);
+  if (!valuePosition)
     return false;
 
   Vector<char> primaryLevelDBKey = ObjectStoreDataKey::encode(
@@ -1696,10 +1751,6 @@ class IndexCursorImpl : public CursorImplCommon {
     ASSERT_NOT_REACHED();
     return 0;
   }
-  virtual int64_t indexDataId() {
-    ASSERT_NOT_REACHED();
-    return 0;
-  }
   bool loadCurrentRow();
 
  private:
@@ -1719,25 +1770,25 @@ class IndexCursorImpl : public CursorImplCommon {
 };
 
 bool IndexCursorImpl::loadCurrentRow() {
-  const char* p = m_iterator->key().begin();
-  const char* limit = m_iterator->key().end();
+  const char* keyPosition = m_iterator->key().begin();
+  const char* keyLimit = m_iterator->key().end();
 
   IndexDataKey indexDataKey;
-  p = IndexDataKey::decode(p, limit, &indexDataKey);
+  keyPosition = IndexDataKey::decode(keyPosition, keyLimit, &indexDataKey);
 
   m_currentKey = indexDataKey.userKey();
 
-  const char* q = m_iterator->value().begin();
+  const char* valuePosition = m_iterator->value().begin();
   const char* valueLimit = m_iterator->value().end();
 
   int64_t indexDataVersion;
-  q = decodeVarInt(q, valueLimit, indexDataVersion);
-  ASSERT(q);
-  if (!q)
+  valuePosition = decodeVarInt(valuePosition, valueLimit, indexDataVersion);
+  ASSERT(valuePosition);
+  if (!valuePosition)
     return false;
-  q = decodeIDBKey(q, valueLimit, m_primaryKey);
-  ASSERT(q);
-  if (!q)
+  valuePosition = decodeIDBKey(valuePosition, valueLimit, m_primaryKey);
+  ASSERT(valuePosition);
+  if (!valuePosition)
     return false;
 
   m_primaryLevelDBKey = ObjectStoreDataKey::encode(
@@ -1764,17 +1815,13 @@ bool IndexCursorImpl::loadCurrentRow() {
   m_value = decodeString(t, result.end());
   return true;
 }
-}
 
-PassRefPtr<IDBBackingStore::Cursor>
-IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
-                                              int64_t objectStoreId,
-                                              const IDBKeyRange* range,
-                                              IDBCursor::Direction direction) {
-  IDB_TRACE("IDBLevelDBBackingStore::openObjectStoreCursor");
-  ASSERT(m_currentTransaction);
-  CursorOptions cursorOptions;
-
+bool objectStoreCursorOptions(LevelDBTransaction* transaction,
+                              int64_t databaseId,
+                              int64_t objectStoreId,
+                              const IDBKeyRange* range,
+                              IDBCursor::Direction direction,
+                              CursorOptions& cursorOptions) {
   bool lowerBound = range && range->lower();
   bool upperBound = range && range->upper();
   cursorOptions.forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
@@ -1800,10 +1847,9 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
       cursorOptions.highOpen = true;  // Not included.
     else {
       // We need a key that exists.
-      if (!findGreatestKeyLessThanOrEqual(m_currentTransaction.get(),
-                                          cursorOptions.highKey,
+      if (!findGreatestKeyLessThanOrEqual(transaction, cursorOptions.highKey,
                                           cursorOptions.highKey))
-        return 0;
+        return false;
       cursorOptions.highOpen = false;
     }
   } else {
@@ -1814,9 +1860,9 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
     if (!cursorOptions.forward) {
       // For reverse cursors, we need a key that exists.
       Vector<char> foundHighKey;
-      if (!findGreatestKeyLessThanOrEqual(m_currentTransaction.get(),
-                                          cursorOptions.highKey, foundHighKey))
-        return 0;
+      if (!findGreatestKeyLessThanOrEqual(transaction, cursorOptions.highKey,
+                                          foundHighKey))
+        return false;
 
       // If the target key should not be included, but we end up with a smaller
       // key, we should include that.
@@ -1828,23 +1874,17 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
     }
   }
 
-  RefPtr<ObjectStoreCursorImpl> cursor =
-      ObjectStoreCursorImpl::create(m_currentTransaction.get(), cursorOptions);
-  if (!cursor->firstSeek())
-    return 0;
-
-  return cursor.release();
+  return true;
 }
 
-PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
-    int64_t databaseId,
-    int64_t objectStoreId,
-    int64_t indexId,
-    const IDBKeyRange* range,
-    IDBCursor::Direction direction) {
-  IDB_TRACE("IDBLevelDBBackingStore::openIndexKeyCursor");
-  ASSERT(m_currentTransaction);
-  CursorOptions cursorOptions;
+bool indexCursorOptions(LevelDBTransaction* transaction,
+                        int64_t databaseId,
+                        int64_t objectStoreId,
+                        int64_t indexId,
+                        const IDBKeyRange* range,
+                        IDBCursor::Direction direction,
+                        CursorOptions& cursorOptions) {
+  ASSERT(transaction);
   bool lowerBound = range && range->lower();
   bool upperBound = range && range->upper();
   cursorOptions.forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
@@ -1868,10 +1908,9 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
     cursorOptions.highOpen = false;  // Included.
 
     if (!cursorOptions.forward) {  // We need a key that exists.
-      if (!findGreatestKeyLessThanOrEqual(m_currentTransaction.get(),
-                                          cursorOptions.highKey,
+      if (!findGreatestKeyLessThanOrEqual(transaction, cursorOptions.highKey,
                                           cursorOptions.highKey))
-        return 0;
+        return false;
       cursorOptions.highOpen = false;
     }
   } else {
@@ -1880,11 +1919,11 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
     cursorOptions.highOpen = range->upperOpen();
 
     Vector<char> foundHighKey;
-    if (!findGreatestKeyLessThanOrEqual(
-            m_currentTransaction.get(), cursorOptions.highKey,
-            foundHighKey))  // Seek to the *last* key in the set of non-unique
-                            // keys.
-      return 0;
+    if (!findGreatestKeyLessThanOrEqual(transaction, cursorOptions.highKey,
+                                        foundHighKey))  // Seek to the *last*
+                                                        // key in the set of
+                                                        // non-unique keys.
+      return false;
 
     // If the target key should not be included, but we end up with a smaller
     // key, we should include that.
@@ -1895,6 +1934,61 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
     cursorOptions.highKey = foundHighKey;
   }
 
+  return true;
+}
+}
+
+PassRefPtr<IDBBackingStore::Cursor>
+IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
+                                              int64_t objectStoreId,
+                                              const IDBKeyRange* range,
+                                              IDBCursor::Direction direction) {
+  IDB_TRACE("IDBLevelDBBackingStore::openObjectStoreCursor");
+  ASSERT(m_currentTransaction);
+  CursorOptions cursorOptions;
+  if (!objectStoreCursorOptions(m_currentTransaction.get(), databaseId,
+                                objectStoreId, range, direction, cursorOptions))
+    return 0;
+  RefPtr<ObjectStoreCursorImpl> cursor =
+      ObjectStoreCursorImpl::create(m_currentTransaction.get(), cursorOptions);
+  if (!cursor->firstSeek())
+    return 0;
+
+  return cursor.release();
+}
+
+PassRefPtr<IDBBackingStore::Cursor>
+IDBLevelDBBackingStore::openObjectStoreKeyCursor(
+    int64_t databaseId,
+    int64_t objectStoreId,
+    const IDBKeyRange* range,
+    IDBCursor::Direction direction) {
+  IDB_TRACE("IDBLevelDBBackingStore::openObjectStoreKeyCursor");
+  ASSERT(m_currentTransaction);
+  CursorOptions cursorOptions;
+  if (!objectStoreCursorOptions(m_currentTransaction.get(), databaseId,
+                                objectStoreId, range, direction, cursorOptions))
+    return 0;
+  RefPtr<ObjectStoreKeyCursorImpl> cursor = ObjectStoreKeyCursorImpl::create(
+      m_currentTransaction.get(), cursorOptions);
+  if (!cursor->firstSeek())
+    return 0;
+
+  return cursor.release();
+}
+
+PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
+    int64_t databaseId,
+    int64_t objectStoreId,
+    int64_t indexId,
+    const IDBKeyRange* range,
+    IDBCursor::Direction direction) {
+  IDB_TRACE("IDBLevelDBBackingStore::openIndexKeyCursor");
+  ASSERT(m_currentTransaction);
+  CursorOptions cursorOptions;
+  if (!indexCursorOptions(m_currentTransaction.get(), databaseId, objectStoreId,
+                          indexId, range, direction, cursorOptions))
+    return 0;
   RefPtr<IndexKeyCursorImpl> cursor =
       IndexKeyCursorImpl::create(m_currentTransaction.get(), cursorOptions);
   if (!cursor->firstSeek())
@@ -1912,56 +2006,9 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
   IDB_TRACE("IDBLevelDBBackingStore::openIndexCursor");
   ASSERT(m_currentTransaction);
   CursorOptions cursorOptions;
-  bool lowerBound = range && range->lower();
-  bool upperBound = range && range->upper();
-  cursorOptions.forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
-                           direction == IDBCursor::NEXT);
-  cursorOptions.unique = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
-                          direction == IDBCursor::PREV_NO_DUPLICATE);
-
-  if (!lowerBound) {
-    cursorOptions.lowKey =
-        IndexDataKey::encodeMinKey(databaseId, objectStoreId, indexId);
-    cursorOptions.lowOpen = false;  // Included.
-  } else {
-    cursorOptions.lowKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                indexId, *range->lower());
-    cursorOptions.lowOpen = range->lowerOpen();
-  }
-
-  if (!upperBound) {
-    cursorOptions.highKey =
-        IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
-    cursorOptions.highOpen = false;  // Included.
-
-    if (!cursorOptions.forward) {  // We need a key that exists.
-      if (!findGreatestKeyLessThanOrEqual(m_currentTransaction.get(),
-                                          cursorOptions.highKey,
-                                          cursorOptions.highKey))
-        return 0;
-      cursorOptions.highOpen = false;
-    }
-  } else {
-    cursorOptions.highKey = IndexDataKey::encode(databaseId, objectStoreId,
-                                                 indexId, *range->upper());
-    cursorOptions.highOpen = range->upperOpen();
-
-    Vector<char> foundHighKey;
-    if (!findGreatestKeyLessThanOrEqual(
-            m_currentTransaction.get(), cursorOptions.highKey,
-            foundHighKey))  // Seek to the *last* key in the set of non-unique
-                            // keys.
-      return 0;
-
-    // If the target key should not be included, but we end up with a smaller
-    // key, we should include that.
-    if (cursorOptions.highOpen &&
-        compareIndexKeys(foundHighKey, cursorOptions.highKey) < 0)
-      cursorOptions.highOpen = false;
-
-    cursorOptions.highKey = foundHighKey;
-  }
-
+  if (!indexCursorOptions(m_currentTransaction.get(), databaseId, objectStoreId,
+                          indexId, range, direction, cursorOptions))
+    return 0;
   RefPtr<IndexCursorImpl> cursor =
       IndexCursorImpl::create(m_currentTransaction.get(), cursorOptions);
   if (!cursor->firstSeek())

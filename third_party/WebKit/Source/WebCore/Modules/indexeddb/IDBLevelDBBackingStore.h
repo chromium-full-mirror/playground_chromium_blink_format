@@ -137,6 +137,10 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                 const IDBKey& indexKey,
                                 RefPtr<IDBKey>& foundPrimaryKey);
 
+  virtual PassRefPtr<Cursor> openObjectStoreKeyCursor(int64_t databaseId,
+                                                      int64_t objectStoreId,
+                                                      const IDBKeyRange*,
+                                                      IDBCursor::Direction);
   virtual PassRefPtr<Cursor> openObjectStoreCursor(int64_t databaseId,
                                                    int64_t objectStoreId,
                                                    const IDBKeyRange*,

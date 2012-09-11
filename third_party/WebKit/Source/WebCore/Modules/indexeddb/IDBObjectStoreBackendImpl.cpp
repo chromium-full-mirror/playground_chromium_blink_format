@@ -702,7 +702,7 @@ void IDBObjectStoreBackendImpl::countInternal(
   IDB_TRACE("IDBObjectStoreBackendImpl::countInternal");
   uint32_t count = 0;
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
-      objectStore->backingStore()->openObjectStoreCursor(
+      objectStore->backingStore()->openObjectStoreKeyCursor(
           objectStore->databaseId(), objectStore->id(), range.get(),
           IDBCursor::NEXT);
   if (!backingStoreCursor) {

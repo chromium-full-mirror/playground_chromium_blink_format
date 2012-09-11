@@ -167,6 +167,13 @@ class IDBFakeBackingStore : public IDBBackingStore {
     return false;
   }
 
+  virtual PassRefPtr<Cursor> openObjectStoreKeyCursor(
+      int64_t databaseId,
+      int64_t objectStoreId,
+      const IDBKeyRange*,
+      IDBCursor::Direction) OVERRIDE {
+    return PassRefPtr<Cursor>();
+  }
   virtual PassRefPtr<Cursor> openObjectStoreCursor(
       int64_t databaseId,
       int64_t objectStoreId,
