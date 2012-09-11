@@ -2325,7 +2325,7 @@ static bool shouldFlipBeforeAfterMargins(
 
 void RenderBox::updateLogicalHeight() {
   LogicalExtentComputedValues computedValues;
-  computeLogicalHeight(computedValues);
+  computeLogicalHeight(logicalHeight(), logicalTop(), computedValues);
 
   setLogicalHeight(computedValues.m_extent);
   setLogicalTop(computedValues.m_position);
@@ -2334,9 +2334,11 @@ void RenderBox::updateLogicalHeight() {
 }
 
 void RenderBox::computeLogicalHeight(
+    LayoutUnit logicalHeight,
+    LayoutUnit logicalTop,
     LogicalExtentComputedValues& computedValues) const {
-  computedValues.m_extent = logicalHeight();
-  computedValues.m_position = logicalTop();
+  computedValues.m_extent = logicalHeight;
+  computedValues.m_position = logicalTop;
 
   // Cell height is managed by the table and inline non-replaced elements do not
   // support a height property.
@@ -2367,7 +2369,8 @@ void RenderBox::computeLogicalHeight(
         bool shouldFlipBeforeAfter =
             shouldFlipBeforeAfterMargins(cb->style(), style());
         computeInlineDirectionMargins(
-            cb, containingBlockLogicalWidthForContent(), logicalHeight(),
+            cb, containingBlockLogicalWidthForContent(),
+            computedValues.m_extent,
             shouldFlipBeforeAfter ? computedValues.m_margins.m_after
                                   : computedValues.m_margins.m_before,
             shouldFlipBeforeAfter ? computedValues.m_margins.m_before
@@ -2416,7 +2419,7 @@ void RenderBox::computeLogicalHeight(
       heightResult = computeLogicalHeightUsing(MainOrPreferredSize,
                                                style()->logicalHeight());
       if (heightResult == -1)
-        heightResult = logicalHeight();
+        heightResult = computedValues.m_extent;
       heightResult = constrainLogicalHeightByMinMax(heightResult);
     } else {
       // The only times we don't check min/max height are when a fixed length
@@ -3570,10 +3573,12 @@ void RenderBox::computePositionedLogicalHeight(
                              containerBlock);
 
   // Calculate constraint equation values for 'height' case.
+  LayoutUnit logicalHeight = computedValues.m_extent;
   computePositionedLogicalHeightUsing(
       MainOrPreferredSize, styleToUse->logicalHeight(), containerBlock,
-      containerLogicalHeight, bordersPlusPadding, logicalTopLength,
-      logicalBottomLength, marginBefore, marginAfter, computedValues);
+      containerLogicalHeight, bordersPlusPadding, logicalHeight,
+      logicalTopLength, logicalBottomLength, marginBefore, marginAfter,
+      computedValues);
 
   // Avoid doing any work in the common case (where the values of min-height and
   // max-height are their defaults).
@@ -3583,10 +3588,11 @@ void RenderBox::computePositionedLogicalHeight(
   if (!styleToUse->logicalMaxHeight().isUndefined()) {
     LogicalExtentComputedValues maxValues;
 
-    computePositionedLogicalHeightUsing(
-        MaxSize, styleToUse->logicalMaxHeight(), containerBlock,
-        containerLogicalHeight, bordersPlusPadding, logicalTopLength,
-        logicalBottomLength, marginBefore, marginAfter, maxValues);
+    computePositionedLogicalHeightUsing(MaxSize, styleToUse->logicalMaxHeight(),
+                                        containerBlock, containerLogicalHeight,
+                                        bordersPlusPadding, logicalHeight,
+                                        logicalTopLength, logicalBottomLength,
+                                        marginBefore, marginAfter, maxValues);
 
     if (computedValues.m_extent > maxValues.m_extent) {
       computedValues.m_extent = maxValues.m_extent;
@@ -3600,10 +3606,11 @@ void RenderBox::computePositionedLogicalHeight(
   if (!styleToUse->logicalMinHeight().isZero()) {
     LogicalExtentComputedValues minValues;
 
-    computePositionedLogicalHeightUsing(
-        MinSize, styleToUse->logicalMinHeight(), containerBlock,
-        containerLogicalHeight, bordersPlusPadding, logicalTopLength,
-        logicalBottomLength, marginBefore, marginAfter, minValues);
+    computePositionedLogicalHeightUsing(MinSize, styleToUse->logicalMinHeight(),
+                                        containerBlock, containerLogicalHeight,
+                                        bordersPlusPadding, logicalHeight,
+                                        logicalTopLength, logicalBottomLength,
+                                        marginBefore, marginAfter, minValues);
 
     if (computedValues.m_extent < minValues.m_extent) {
       computedValues.m_extent = minValues.m_extent;
@@ -3678,6 +3685,7 @@ void RenderBox::computePositionedLogicalHeightUsing(
     const RenderBoxModelObject* containerBlock,
     LayoutUnit containerLogicalHeight,
     LayoutUnit bordersPlusPadding,
+    LayoutUnit logicalHeight,
     Length logicalTop,
     Length logicalBottom,
     Length marginBefore,
@@ -3691,7 +3699,7 @@ void RenderBox::computePositionedLogicalHeightUsing(
   ASSERT(!(logicalTop.isAuto() && logicalBottom.isAuto()));
 
   LayoutUnit logicalHeightValue;
-  LayoutUnit contentLogicalHeight = logicalHeight() - bordersPlusPadding;
+  LayoutUnit contentLogicalHeight = logicalHeight - bordersPlusPadding;
 
   LayoutUnit logicalTopValue = 0;
 
