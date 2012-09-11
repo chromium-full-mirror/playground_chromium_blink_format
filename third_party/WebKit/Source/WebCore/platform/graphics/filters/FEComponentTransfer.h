@@ -81,6 +81,9 @@ class FEComponentTransfer : public FilterEffect {
   void setAlphaFunction(const ComponentTransferFunction&);
 
   virtual void platformApplySoftware();
+#if USE(SKIA)
+  virtual bool platformApplySkia();
+#endif
   virtual void dump();
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
@@ -91,6 +94,11 @@ class FEComponentTransfer : public FilterEffect {
                       const ComponentTransferFunction& greenFunc,
                       const ComponentTransferFunction& blueFunc,
                       const ComponentTransferFunction& alphaFunc);
+
+  void getValues(unsigned char rValues[256],
+                 unsigned char gValues[256],
+                 unsigned char bValues[256],
+                 unsigned char aValues[256]);
 
   ComponentTransferFunction m_redFunc;
   ComponentTransferFunction m_greenFunc;
