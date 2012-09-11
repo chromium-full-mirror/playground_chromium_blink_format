@@ -73,7 +73,8 @@ SelectionHandler::SelectionHandler(WebPagePrivate* page)
     : m_webPage(page),
       m_selectionActive(false),
       m_caretActive(false),
-      m_lastUpdatedEndPointIsValid(false) {}
+      m_lastUpdatedEndPointIsValid(false),
+      m_didSuppressCaretPositionChangedNotification(false) {}
 
 SelectionHandler::~SelectionHandler() {}
 
@@ -318,6 +319,11 @@ void SelectionHandler::setCaretPosition(const WebCore::IntPoint& position) {
   SelectionLog(
       LogLevelInfo,
       "SelectionHandler::setCaretPosition point valid, cursor updated");
+}
+
+void SelectionHandler::inputHandlerDidFinishProcessingChange() {
+  if (m_didSuppressCaretPositionChangedNotification)
+    notifyCaretPositionChangedIfNeeded();
 }
 
 // This function makes sure we are not reducing the selection to a caret
@@ -1051,15 +1057,15 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
   if (m_webPage->m_inputHandler->isInputMode() &&
       m_webPage->m_inputHandler->processingChange()) {
     m_webPage->m_client->cancelSelectionVisuals();
+
+    // Since we're not calling notifyCaretPositionChangedIfNeeded now, we have
+    // to do so at the end of processing
+    // to avoid dropping a notification.
+    m_didSuppressCaretPositionChangedNotification = true;
     return;
   }
 
-  if (m_caretActive ||
-      (m_webPage->m_inputHandler->isInputMode() &&
-       m_webPage->focusedOrMainFrame()->selection()->isCaret())) {
-    // This may update the caret to no longer be active.
-    caretPositionChanged();
-  }
+  notifyCaretPositionChangedIfNeeded();
 
   // Enter selection mode if selection type is RangeSelection, and disable
   // selection if
@@ -1185,6 +1191,17 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
       LogLevelInfo,
       "SelectionHandler::selectionPositionChanged completed at %f",
       m_timer.elapsed());
+}
+
+void SelectionHandler::notifyCaretPositionChangedIfNeeded() {
+  m_didSuppressCaretPositionChangedNotification = false;
+
+  if (m_caretActive ||
+      (m_webPage->m_inputHandler->isInputMode() &&
+       m_webPage->focusedOrMainFrame()->selection()->isCaret())) {
+    // This may update the caret to no longer be active.
+    caretPositionChanged();
+  }
 }
 
 // NOTE: This function is not in WebKit coordinates.
