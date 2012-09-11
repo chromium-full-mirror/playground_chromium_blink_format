@@ -2814,13 +2814,21 @@ void FrameView::setVisibleScrollerThumbRect(const IntRect& scrollerThumb) {
   page->chrome()->client()->notifyScrollerThumbIsVisibleInRect(scrollerThumb);
 }
 
-bool FrameView::isOnActivePage() const {
+bool FrameView::scrollbarsCanBeActive() const {
   if (!m_frame)
     return false;
+
   if (m_frame->view() != this)
     return false;
+
+  if (Page* page = m_frame->page()) {
+    if (page->shouldSuppressScrollbarAnimations())
+      return false;
+  }
+
   if (Document* document = m_frame->document())
     return !document->inPageCache();
+
   return false;
 }
 
@@ -2909,7 +2917,7 @@ void FrameView::setAnimatorsAreActive() {
        it != end; ++it) {
     ScrollableArea* scrollableArea = *it;
 
-    ASSERT(scrollableArea->isOnActivePage());
+    ASSERT(scrollableArea->scrollbarsCanBeActive());
     scrollableArea->scrollAnimator()->setIsActive();
   }
 }
@@ -2930,7 +2938,7 @@ void FrameView::notifyPageThatContentAreaWillPaint() const {
        it != end; ++it) {
     ScrollableArea* scrollableArea = *it;
 
-    if (!scrollableArea->isOnActivePage())
+    if (!scrollableArea->scrollbarsCanBeActive())
       continue;
 
     scrollableArea->contentAreaWillPaint();

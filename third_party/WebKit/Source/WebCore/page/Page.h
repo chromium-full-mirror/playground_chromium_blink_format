@@ -284,6 +284,11 @@ class Page : public Supplementable<Page> {
   float deviceScaleFactor() const { return m_deviceScaleFactor; }
   void setDeviceScaleFactor(float);
 
+  bool shouldSuppressScrollbarAnimations() const {
+    return m_suppressScrollbarAnimations;
+  }
+  void setShouldSuppressScrollbarAnimations(bool suppressAnimations);
+
   // Page and FrameView both store a Pagination value. Page::pagination() is set
   // only by API,
   // and FrameView::pagination() is set only by CSS. Page::pagination() will
@@ -454,6 +459,8 @@ class Page : public Supplementable<Page> {
 
   float m_pageScaleFactor;
   float m_deviceScaleFactor;
+
+  bool m_suppressScrollbarAnimations;
 
   Pagination m_pagination;
 

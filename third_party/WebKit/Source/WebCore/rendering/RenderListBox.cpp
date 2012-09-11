@@ -864,8 +864,11 @@ bool RenderListBox::shouldSuspendScrollAnimations() const {
   return view->frameView()->shouldSuspendScrollAnimations();
 }
 
-bool RenderListBox::isOnActivePage() const {
-  return !document()->inPageCache();
+bool RenderListBox::scrollbarsCanBeActive() const {
+  RenderView* view = this->view();
+  if (!view)
+    return false;
+  return view->frameView()->scrollbarsCanBeActive();
 }
 
 ScrollableArea* RenderListBox::enclosingScrollableArea() const {

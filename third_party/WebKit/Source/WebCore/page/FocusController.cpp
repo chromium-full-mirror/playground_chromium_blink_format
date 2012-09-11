@@ -803,7 +803,8 @@ void FocusController::setContainingWindowIsVisible(
              end = scrollableAreas->end();
          it != end; ++it) {
       ScrollableArea* scrollableArea = *it;
-      ASSERT(scrollableArea->isOnActivePage());
+      ASSERT(scrollableArea->scrollbarsCanBeActive() ||
+             m_page->shouldSuppressScrollbarAnimations());
 
       contentAreaDidShowOrHide(scrollableArea, containingWindowIsVisible);
     }

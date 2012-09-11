@@ -2413,8 +2413,11 @@ bool RenderLayer::shouldSuspendScrollAnimations() const {
   return view->frameView()->shouldSuspendScrollAnimations();
 }
 
-bool RenderLayer::isOnActivePage() const {
-  return !m_renderer->document()->inPageCache();
+bool RenderLayer::scrollbarsCanBeActive() const {
+  RenderView* view = renderer()->view();
+  if (!view)
+    return false;
+  return view->frameView()->scrollbarsCanBeActive();
 }
 
 IntPoint RenderLayer::currentMousePosition() const {

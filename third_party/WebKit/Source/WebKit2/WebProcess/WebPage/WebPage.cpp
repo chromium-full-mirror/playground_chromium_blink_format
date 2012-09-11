@@ -1161,6 +1161,10 @@ void WebPage::setFixedLayoutSize(const IntSize& size) {
     view->forceLayout();
 }
 
+void WebPage::setSuppressScrollbarAnimations(bool suppressAnimations) {
+  m_page->setShouldSuppressScrollbarAnimations(suppressAnimations);
+}
+
 void WebPage::setPaginationMode(uint32_t mode) {
   Pagination pagination = m_page->pagination();
   pagination.mode = static_cast<Pagination::Mode>(mode);
@@ -3529,7 +3533,7 @@ static bool pageContainsAnyHorizontalScrollbars(Frame* mainFrame) {
              end = scrollableAreas->end();
          it != end; ++it) {
       ScrollableArea* scrollableArea = *it;
-      if (!scrollableArea->isOnActivePage())
+      if (!scrollableArea->scrollbarsCanBeActive())
         continue;
 
       if (hasEnabledHorizontalScrollbar(scrollableArea))
