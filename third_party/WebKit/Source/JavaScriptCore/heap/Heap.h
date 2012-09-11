@@ -203,7 +203,7 @@ class Heap {
 
   void* allocateWithDestructor(size_t);
   void* allocateWithoutDestructor(size_t);
-  void* allocateStructure();
+  void* allocateStructure(size_t);
 
   static const size_t minExtraCost = 256;
   static const size_t maxExtraCost = 1024 * 1024;
@@ -378,8 +378,8 @@ inline void* Heap::allocateWithoutDestructor(size_t bytes) {
   return m_objectSpace.allocateWithoutDestructor(bytes);
 }
 
-inline void* Heap::allocateStructure() {
-  return m_objectSpace.allocateStructure();
+inline void* Heap::allocateStructure(size_t bytes) {
+  return m_objectSpace.allocateStructure(bytes);
 }
 
 inline CheckedBoolean Heap::tryAllocateStorage(size_t bytes, void** outPtr) {

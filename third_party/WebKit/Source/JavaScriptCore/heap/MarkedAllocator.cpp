@@ -26,7 +26,7 @@ bool MarkedAllocator::isPagedOut(double deadline) {
   return false;
 }
 
-inline void* MarkedAllocator::tryAllocateHelper() {
+inline void* MarkedAllocator::tryAllocateHelper(size_t bytes) {
   if (!m_freeList.head) {
     if (m_onlyContainsStructures && !m_heap->isSafeToSweepStructures()) {
       if (m_currentBlock) {
@@ -40,12 +40,21 @@ inline void* MarkedAllocator::tryAllocateHelper() {
     }
 
     for (MarkedBlock*& block = m_blocksToSweep; block; block = block->next()) {
-      m_freeList = block->sweep(MarkedBlock::SweepToFreeList);
-      if (m_freeList.head) {
-        m_currentBlock = block;
-        break;
+      MarkedBlock::FreeList freeList =
+          block->sweep(MarkedBlock::SweepToFreeList);
+      if (!freeList.head) {
+        block->didConsumeFreeList();
+        continue;
       }
-      block->didConsumeFreeList();
+
+      if (bytes > block->cellSize()) {
+        block->zapFreeList(freeList);
+        continue;
+      }
+
+      m_currentBlock = block;
+      m_freeList = freeList;
+      break;
     }
 
     if (!m_freeList.head) {
@@ -60,15 +69,15 @@ inline void* MarkedAllocator::tryAllocateHelper() {
   return head;
 }
 
-inline void* MarkedAllocator::tryAllocate() {
+inline void* MarkedAllocator::tryAllocate(size_t bytes) {
   ASSERT(!m_heap->isBusy());
   m_heap->m_operationInProgress = Allocation;
-  void* result = tryAllocateHelper();
+  void* result = tryAllocateHelper(bytes);
   m_heap->m_operationInProgress = NoOperation;
   return result;
 }
 
-void* MarkedAllocator::allocateSlowCase() {
+void* MarkedAllocator::allocateSlowCase(size_t bytes) {
   ASSERT(m_heap->globalData()->apiLock().currentThreadIsHoldingLock());
 #if COLLECT_ON_EVERY_ALLOCATION
   m_heap->collectAllGarbage();
@@ -78,7 +87,7 @@ void* MarkedAllocator::allocateSlowCase() {
   ASSERT(!m_freeList.head);
   m_heap->didAllocate(m_freeList.bytes);
 
-  void* result = tryAllocate();
+  void* result = tryAllocate(bytes);
 
   if (LIKELY(result != 0))
     return result;
@@ -86,28 +95,45 @@ void* MarkedAllocator::allocateSlowCase() {
   if (m_heap->shouldCollect()) {
     m_heap->collect(Heap::DoNotSweep);
 
-    result = tryAllocate();
+    result = tryAllocate(bytes);
     if (result)
       return result;
   }
 
   ASSERT(!m_heap->shouldCollect());
 
-  MarkedBlock* block = allocateBlock();
+  MarkedBlock* block = allocateBlock(bytes);
   ASSERT(block);
   addBlock(block);
 
-  result = tryAllocate();
+  result = tryAllocate(bytes);
   ASSERT(result);
   return result;
 }
 
-MarkedBlock* MarkedAllocator::allocateBlock() {
-  MarkedBlock* block = MarkedBlock::create(
-      m_heap->blockAllocator().allocate(), m_heap, m_cellSize,
-      m_cellsNeedDestruction, m_onlyContainsStructures);
-  m_markedSpace->didAddBlock(block);
-  return block;
+MarkedBlock* MarkedAllocator::allocateBlock(size_t bytes) {
+  size_t minBlockSize = MarkedBlock::blockSize;
+  size_t minAllocationSize =
+      WTF::roundUpToMultipleOf(WTF::pageSize(), sizeof(MarkedBlock) + bytes);
+  size_t blockSize = std::max(minBlockSize, minAllocationSize);
+
+  size_t cellSize =
+      m_cellSize ? m_cellSize
+                 : WTF::roundUpToMultipleOf<MarkedBlock::atomSize>(bytes);
+
+  if (blockSize == MarkedBlock::blockSize) {
+    PageAllocationAligned allocation = m_heap->blockAllocator().allocate();
+    return MarkedBlock::create(allocation, m_heap, cellSize,
+                               m_cellsNeedDestruction,
+                               m_onlyContainsStructures);
+  }
+
+  PageAllocationAligned allocation = PageAllocationAligned::allocate(
+      blockSize, MarkedBlock::blockSize, OSAllocator::JSGCHeapPages);
+  if (!static_cast<bool>(allocation))
+    CRASH();
+  return MarkedBlock::create(allocation, m_heap, cellSize,
+                             m_cellsNeedDestruction, m_onlyContainsStructures);
 }
 
 void MarkedAllocator::addBlock(MarkedBlock* block) {
@@ -117,6 +143,7 @@ void MarkedAllocator::addBlock(MarkedBlock* block) {
   m_blockList.append(block);
   m_blocksToSweep = m_currentBlock = block;
   m_freeList = block->sweep(MarkedBlock::SweepToFreeList);
+  m_markedSpace->didAddBlock(block);
 }
 
 void MarkedAllocator::removeBlock(MarkedBlock* block) {
