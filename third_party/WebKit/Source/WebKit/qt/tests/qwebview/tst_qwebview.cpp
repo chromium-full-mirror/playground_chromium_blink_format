@@ -133,7 +133,7 @@ void tst_QWebView::reusePage() {
 
   QFETCH(QString, html);
   QWebView* view1 = new QWebView;
-  QWeakPointer<QWebPage> page = new QWebPage;
+  QPointer<QWebPage> page = new QWebPage;
   view1->setPage(page.data());
   page.data()->settings()->setAttribute(QWebSettings::PluginsEnabled, true);
   QWebFrame* mainFrame = page.data()->mainFrame();
@@ -145,7 +145,7 @@ void tst_QWebView::reusePage() {
   }
 
   view1->show();
-  QTest::qWaitForWindowShown(view1);
+  QTest::qWaitForWindowExposed(view1);
   delete view1;
   QVERIFY(page != 0);  // deleting view must not have deleted the page, since
                        // it's not a child of view
@@ -154,7 +154,7 @@ void tst_QWebView::reusePage() {
   view2->setPage(page.data());
   view2->show();  // in Windowless mode, you should still be able to see the
                   // plugin here
-  QTest::qWaitForWindowShown(view2);
+  QTest::qWaitForWindowExposed(view2);
   delete view2;
 
   delete page.data();  // must not crash
@@ -227,7 +227,7 @@ void tst_QWebView::microFocusCoordinates() {
 void tst_QWebView::focusInputTypes() {
   QWebView webView;
   webView.show();
-  QTest::qWaitForWindowShown(&webView);
+  QTest::qWaitForWindowExposed(&webView);
 
   QUrl url("qrc:///resources/input_types.html");
   QWebFrame* const mainFrame = webView.page()->mainFrame();
@@ -375,11 +375,11 @@ void tst_QWebView::setPalette() {
   view1.page()->setViewportSize(view1.page()->currentFrame()->contentsSize());
   view1.show();
 
-  QTest::qWaitForWindowShown(&view1);
+  QTest::qWaitForWindowExposed(&view1);
 
   if (!active) {
     controlView.show();
-    QTest::qWaitForWindowShown(&controlView);
+    QTest::qWaitForWindowExposed(&controlView);
     activeView = &controlView;
     controlView.activateWindow();
   } else {
@@ -422,11 +422,11 @@ void tst_QWebView::setPalette() {
   view2.page()->setViewportSize(view2.page()->currentFrame()->contentsSize());
   view2.show();
 
-  QTest::qWaitForWindowShown(&view2);
+  QTest::qWaitForWindowExposed(&view2);
 
   if (!active) {
     controlView.show();
-    QTest::qWaitForWindowShown(&controlView);
+    QTest::qWaitForWindowExposed(&controlView);
     activeView = &controlView;
     controlView.activateWindow();
   } else {
@@ -464,7 +464,7 @@ void tst_QWebView::renderingAfterMaxAndBack() {
 
   view.page()->settings()->setMaximumPagesInCache(3);
 
-  QTest::qWaitForWindowShown(&view);
+  QTest::qWaitForWindowExposed(&view);
 
   QPixmap reference(view.page()->viewportSize());
   reference.fill(Qt::red);
@@ -486,7 +486,7 @@ void tst_QWebView::renderingAfterMaxAndBack() {
 
   view.showMaximized();
 
-  QTest::qWaitForWindowShown(&view);
+  QTest::qWaitForWindowExposed(&view);
 
   QPixmap reference2(view.page()->viewportSize());
   reference2.fill(Qt::blue);

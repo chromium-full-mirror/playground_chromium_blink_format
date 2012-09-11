@@ -57,6 +57,7 @@ class PopupMenuItemModel : public QAbstractListModel {
     return m_items.size();
   }
   virtual QVariant data(const QModelIndex&, int role = Qt::DisplayRole) const;
+  virtual QHash<int, QByteArray> roleNames() const;
 
   Q_INVOKABLE void select(int);
 
@@ -171,9 +172,12 @@ PopupMenuItemModel::PopupMenuItemModel(
     const Vector<WebPopupItem>& webPopupItems,
     bool multiple)
     : m_selectedModelIndex(-1), m_allowMultiples(multiple) {
-  static QHash<int, QByteArray> roles = createRoleNamesHash();
-  setRoleNames(roles);
   buildItems(webPopupItems);
+}
+
+QHash<int, QByteArray> PopupMenuItemModel::roleNames() const {
+  static QHash<int, QByteArray> roles = createRoleNamesHash();
+  return roles;
 }
 
 QVariant PopupMenuItemModel::data(const QModelIndex& index, int role) const {

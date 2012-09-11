@@ -91,9 +91,7 @@ bool MiniBrowserApplication::notify(QObject* target, QEvent* event) {
       !m_windowOptions.touchMockingEnabled())
     return QGuiApplication::notify(target, event);
 
-  if (isTouchEvent(event) &&
-      static_cast<QTouchEvent*>(event)->deviceType() ==
-          QTouchEvent::TouchScreen) {
+  if (isTouchEvent(event)) {
     if (m_pendingFakeTouchEventCount)
       --m_pendingFakeTouchEventCount;
     else

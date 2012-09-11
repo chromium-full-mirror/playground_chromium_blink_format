@@ -80,7 +80,7 @@ class WebView : public QObject, public QRawWebViewClient {
   void load(const QString& html) {
     m_frameLoaded = false;
     WKPageLoadURL(m_webView->pageRef(),
-                  WKURLCreateWithUTF8CString(html.toAscii().data()));
+                  WKURLCreateWithUTF8CString(html.toLocal8Bit().data()));
     QVERIFY(::waitForSignal(this, SIGNAL(loaded()), 5000));
   }
 
