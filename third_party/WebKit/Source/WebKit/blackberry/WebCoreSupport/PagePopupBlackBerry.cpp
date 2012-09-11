@@ -81,12 +81,12 @@ void PagePopupBlackBerry::generateHTML(WebPage* webpage) {
   StringBuilder source;
   // FIXME: the hardcoding padding will be removed soon.
   int screenWidth = webpage->d->screenSize().width() - PADDING;
-  source.append(
+  source.appendLiteral(
       "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; "
       "charset=UTF-8\"/>\n");
   source.append("<meta name=\"viewport\" content=\"width=" +
                 String::number(screenWidth));
-  source.append("; user-scalable=no\" />\n");
+  source.appendLiteral("; user-scalable=no\" />\n");
   writer->addData(source.toString().utf8().data(),
                   source.toString().utf8().length());
 
