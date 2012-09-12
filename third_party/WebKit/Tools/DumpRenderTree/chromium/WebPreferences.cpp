@@ -240,6 +240,7 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setMediaPlaybackRequiresUserGesture(
       mediaPlaybackRequiresUserGesture);
   settings->setMockScrollbarsEnabled(mockScrollbarsEnabled);
+  settings->setApplyDefaultDeviceScaleFactorInCompositor(forceCompositingMode);
 
   // Fixed values.
   settings->setTextDirectionSubmenuInclusionBehaviorNeverIncluded();
