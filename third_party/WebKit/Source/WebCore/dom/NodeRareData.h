@@ -215,13 +215,7 @@ class NodeRareData {
         m_tabIndex(0),
         m_tabIndexWasSetExplicitly(false),
         m_isFocused(false),
-        m_needsFocusAppearanceUpdateSoonAfterAttach(false)
-#if ENABLE(STYLE_SCOPED)
-        ,
-        m_numberOfScopedHTMLStyleChildren(0)
-#endif
-  {
-  }
+        m_needsFocusAppearanceUpdateSoonAfterAttach(false) {}
 
   virtual ~NodeRareData() {}
 
@@ -343,24 +337,6 @@ class NodeRareData {
   }
 #endif
 
-#if ENABLE(STYLE_SCOPED)
-  void registerScopedHTMLStyleChild() { ++m_numberOfScopedHTMLStyleChildren; }
-
-  void unregisterScopedHTMLStyleChild() {
-    ASSERT(m_numberOfScopedHTMLStyleChildren > 0);
-    if (m_numberOfScopedHTMLStyleChildren > 0)
-      --m_numberOfScopedHTMLStyleChildren;
-  }
-
-  bool hasScopedHTMLStyleChild() const {
-    return m_numberOfScopedHTMLStyleChildren;
-  }
-
-  size_t numberOfScopedHTMLStyleChildren() const {
-    return m_numberOfScopedHTMLStyleChildren;
-  }
-#endif
-
   bool isFocused() const { return m_isFocused; }
   void setFocused(bool focused) { m_isFocused = focused; }
 
@@ -394,10 +370,6 @@ class NodeRareData {
   mutable RefPtr<DOMSettableTokenList> m_itemProp;
   mutable RefPtr<DOMSettableTokenList> m_itemRef;
   mutable RefPtr<DOMSettableTokenList> m_itemType;
-#endif
-
-#if ENABLE(STYLE_SCOPED)
-  size_t m_numberOfScopedHTMLStyleChildren;
 #endif
 };
 
