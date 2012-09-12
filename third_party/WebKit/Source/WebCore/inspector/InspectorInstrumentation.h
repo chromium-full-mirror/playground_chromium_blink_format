@@ -122,8 +122,9 @@ class InspectorInstrumentation {
   static void mediaQueryResultChanged(Document*);
   static void didPushShadowRoot(Element* host, ShadowRoot*);
   static void willPopShadowRoot(Element* host, ShadowRoot*);
-  static void didCreateNamedFlow(Document*, const AtomicString& name);
-  static void didRemoveNamedFlow(Document*, const AtomicString& name);
+  static void didCreateNamedFlow(Document*, WebKitNamedFlow*);
+  static void willRemoveNamedFlow(Document*, WebKitNamedFlow*);
+  static void didUpdateRegionLayout(Document*, WebKitNamedFlow*);
 
   static void mouseDidMoveOverElement(Page*,
                                       const HitTestResult&,
@@ -466,10 +467,13 @@ class InspectorInstrumentation {
                                     ShadowRoot*);
   static void didCreateNamedFlowImpl(InstrumentingAgents*,
                                      Document*,
-                                     const AtomicString& name);
-  static void didRemoveNamedFlowImpl(InstrumentingAgents*,
-                                     Document*,
-                                     const AtomicString& name);
+                                     WebKitNamedFlow*);
+  static void willRemoveNamedFlowImpl(InstrumentingAgents*,
+                                      Document*,
+                                      WebKitNamedFlow*);
+  static void didUpdateRegionLayoutImpl(InstrumentingAgents*,
+                                        Document*,
+                                        WebKitNamedFlow*);
 
   static void mouseDidMoveOverElementImpl(InstrumentingAgents*,
                                           const HitTestResult&,
@@ -956,23 +960,34 @@ inline void InspectorInstrumentation::willPopShadowRoot(Element* host,
 
 inline void InspectorInstrumentation::didCreateNamedFlow(
     Document* document,
-    const AtomicString& name) {
+    WebKitNamedFlow* namedFlow) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didCreateNamedFlowImpl(instrumentingAgents, document, name);
+    didCreateNamedFlowImpl(instrumentingAgents, document, namedFlow);
 #endif
 }
 
-inline void InspectorInstrumentation::didRemoveNamedFlow(
+inline void InspectorInstrumentation::willRemoveNamedFlow(
     Document* document,
-    const AtomicString& name) {
+    WebKitNamedFlow* namedFlow) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    didRemoveNamedFlowImpl(instrumentingAgents, document, name);
+    willRemoveNamedFlowImpl(instrumentingAgents, document, namedFlow);
+#endif
+}
+
+inline void InspectorInstrumentation::didUpdateRegionLayout(
+    Document* document,
+    WebKitNamedFlow* namedFlow) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForDocument(document))
+    didUpdateRegionLayoutImpl(instrumentingAgents, document, namedFlow);
 #endif
 }
 
