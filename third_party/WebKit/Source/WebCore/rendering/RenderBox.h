@@ -564,9 +564,10 @@ class RenderBox : public RenderBoxModelObject {
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const;
   LayoutUnit computeLogicalHeightUsing(SizeType, const Length& height) const;
-  LayoutUnit computeLogicalClientHeight(SizeType, const Length& height);
-  LayoutUnit computeContentLogicalHeightUsing(SizeType,
-                                              const Length& height) const;
+  LayoutUnit computeContentLogicalHeight(SizeType, const Length& height);
+  LayoutUnit computeContentAndScrollbarLogicalHeightUsing(
+      SizeType,
+      const Length& height) const;
   LayoutUnit computeReplacedLogicalWidthUsing(SizeType, Length width) const;
   LayoutUnit computeReplacedLogicalWidthRespectingMinMaxWidth(
       LayoutUnit logicalWidth,

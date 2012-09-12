@@ -2492,16 +2492,16 @@ void RenderBox::computeLogicalHeight(
 LayoutUnit RenderBox::computeLogicalHeightUsing(SizeType heightType,
                                                 const Length& height) const {
   LayoutUnit logicalHeight =
-      computeContentLogicalHeightUsing(heightType, height);
+      computeContentAndScrollbarLogicalHeightUsing(heightType, height);
   if (logicalHeight != -1)
     logicalHeight = adjustBorderBoxLogicalHeightForBoxSizing(logicalHeight);
   return logicalHeight;
 }
 
-LayoutUnit RenderBox::computeLogicalClientHeight(SizeType heightType,
-                                                 const Length& height) {
+LayoutUnit RenderBox::computeContentLogicalHeight(SizeType heightType,
+                                                  const Length& height) {
   LayoutUnit heightIncludingScrollbar =
-      computeContentLogicalHeightUsing(heightType, height);
+      computeContentAndScrollbarLogicalHeightUsing(heightType, height);
   if (heightIncludingScrollbar == -1)
     return -1;
   return std::max<LayoutUnit>(
@@ -2509,7 +2509,7 @@ LayoutUnit RenderBox::computeLogicalClientHeight(SizeType heightType,
              scrollbarLogicalHeight());
 }
 
-LayoutUnit RenderBox::computeContentLogicalHeightUsing(
+LayoutUnit RenderBox::computeContentAndScrollbarLogicalHeightUsing(
     SizeType heightType,
     const Length& height) const {
   if (height.isAuto())
@@ -2823,7 +2823,7 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
   }
 
   LayoutUnit heightIncludingScrollbar =
-      computeContentLogicalHeightUsing(MainOrPreferredSize, h);
+      computeContentAndScrollbarLogicalHeightUsing(MainOrPreferredSize, h);
   if (heightIncludingScrollbar != -1)
     return std::max<LayoutUnit>(
         0, adjustContentBoxLogicalHeightForBoxSizing(heightIncludingScrollbar) -
