@@ -208,6 +208,8 @@ WK_EXPORT void WKBundleSetApplicationCacheOriginQuota(WKBundleRef bundle,
                                                       uint64_t bytes);
 WK_EXPORT void WKBundleResetApplicationCacheOriginQuota(WKBundleRef bundle,
                                                         WKStringRef origin);
+WK_EXPORT WKArrayRef
+WKBundleCopyOriginsWithApplicationCache(WKBundleRef bundle);
 
 // Garbage collection API
 WK_EXPORT void WKBundleGarbageCollectJavaScriptObjects(WKBundleRef bundle);
