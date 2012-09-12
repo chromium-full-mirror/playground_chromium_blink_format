@@ -105,13 +105,6 @@ class V8DOMWrapper {
   // Wrap JS node filter in C++.
   static PassRefPtr<NodeFilter> wrapNativeNodeFilter(v8::Handle<v8::Value>);
 
-  static v8::Local<v8::Function> constructorForType(WrapperTypeInfo*,
-                                                    DOMWindow*);
-#if ENABLE(WORKERS)
-  static v8::Local<v8::Function> constructorForType(WrapperTypeInfo*,
-                                                    WorkerContext*);
-#endif
-
   template <typename T>
   static v8::Persistent<v8::Object> setJSWrapperForDOMObject(
       PassRefPtr<T>,
