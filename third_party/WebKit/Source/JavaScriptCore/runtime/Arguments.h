@@ -115,9 +115,6 @@ class Arguments : public JSNonFinalObject {
     d->activation.set(globalData, this, activation);
     d->registers = &activation->registerAt(0);
   }
-  void setRegisters(WriteBarrierBase<Unknown>* registers) {
-    d->registers = registers;
-  }
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,

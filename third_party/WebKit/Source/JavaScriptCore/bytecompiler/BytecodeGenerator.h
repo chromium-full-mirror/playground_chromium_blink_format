@@ -284,17 +284,17 @@ class BytecodeGenerator {
 
   BytecodeGenerator(ProgramNode*,
                     JSScope*,
-                    SymbolTable*,
+                    SharedSymbolTable*,
                     ProgramCodeBlock*,
                     CompilationKind);
   BytecodeGenerator(FunctionBodyNode*,
                     JSScope*,
-                    SymbolTable*,
+                    SharedSymbolTable*,
                     CodeBlock*,
                     CompilationKind);
   BytecodeGenerator(EvalNode*,
                     JSScope*,
-                    SymbolTable*,
+                    SharedSymbolTable*,
                     EvalCodeBlock*,
                     CompilationKind);
 
@@ -806,7 +806,7 @@ class BytecodeGenerator {
  public:
   Vector<Instruction>& instructions() { return m_instructions; }
 
-  SymbolTable& symbolTable() { return *m_symbolTable; }
+  SharedSymbolTable& symbolTable() { return *m_symbolTable; }
 #if ENABLE(BYTECODE_COMMENTS)
   Vector<Comment>& comments() { return m_comments; }
 #endif
@@ -847,7 +847,7 @@ class BytecodeGenerator {
   bool m_shouldEmitRichSourceInfo;
 
   Strong<JSScope> m_scope;
-  SymbolTable* m_symbolTable;
+  SharedSymbolTable* m_symbolTable;
 
 #if ENABLE(BYTECODE_COMMENTS)
   Vector<Comment> m_comments;

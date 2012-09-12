@@ -538,32 +538,27 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
                                   codeBlock->ownerExecutable()->lastLine(), 0);
   }
 
-  // If this call frame created an activation or an 'arguments' object, tear it
-  // off.
+  JSValue activation;
   if (oldCodeBlock->codeType() == FunctionCode &&
-      oldCodeBlock->needsFullScopeChain()) {
-    if (!callFrame->uncheckedR(oldCodeBlock->activationRegister()).jsValue()) {
-      oldCodeBlock->createActivation(callFrame);
-      scope = callFrame->scope();
-    }
-    while (!scope->inherits(&JSActivation::s_info))
-      scope = scope->next();
+      oldCodeBlock->needsActivation()) {
+    activation =
+        callFrame->uncheckedR(oldCodeBlock->activationRegister()).jsValue();
+    if (activation)
+      jsCast<JSActivation*>(activation)->tearOff(*scope->globalData());
+  }
 
-    callFrame->setScope(scope);
-    JSActivation* activation = asActivation(scope);
-    activation->tearOff(*scope->globalData());
+  if (oldCodeBlock->codeType() == FunctionCode &&
+      oldCodeBlock->usesArguments()) {
     if (JSValue arguments = callFrame
                                 ->uncheckedR(unmodifiedArgumentsRegister(
                                     oldCodeBlock->argumentsRegister()))
-                                .jsValue())
-      asArguments(arguments)->didTearOffActivation(callFrame->globalData(),
-                                                   activation);
-  } else if (oldCodeBlock->usesArguments() && !oldCodeBlock->isStrictMode()) {
-    if (JSValue arguments = callFrame
-                                ->uncheckedR(unmodifiedArgumentsRegister(
-                                    oldCodeBlock->argumentsRegister()))
-                                .jsValue())
-      asArguments(arguments)->tearOff(callFrame);
+                                .jsValue()) {
+      if (activation)
+        jsCast<Arguments*>(arguments)->didTearOffActivation(
+            callFrame->globalData(), jsCast<JSActivation*>(activation));
+      else
+        jsCast<Arguments*>(arguments)->tearOff(callFrame);
+    }
   }
 
   CallFrame* callerFrame = callFrame->callerFrame();

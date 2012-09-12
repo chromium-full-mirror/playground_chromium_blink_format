@@ -265,10 +265,10 @@ class ExecState : private Register {
   size_t argumentCountIncludingThis() const {
     return this[RegisterFile::ArgumentCount].payload();
   }
-  static int argumentOffset(size_t argument) {
+  static int argumentOffset(int argument) {
     return s_firstArgumentOffset - argument;
   }
-  static int argumentOffsetIncludingThis(size_t argument) {
+  static int argumentOffsetIncludingThis(int argument) {
     return s_thisArgumentOffset - argument;
   }
 
