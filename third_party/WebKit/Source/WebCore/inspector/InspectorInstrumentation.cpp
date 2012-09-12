@@ -384,7 +384,7 @@ void InspectorInstrumentation::didCallFunctionImpl(
 }
 
 InspectorInstrumentationCookie
-InspectorInstrumentation::willChangeXHRReadyStateImpl(
+InspectorInstrumentation::willDispatchXHRReadyStateChangeEventImpl(
     InstrumentingAgents* instrumentingAgents,
     XMLHttpRequest* request,
     ScriptExecutionContext* context) {
@@ -393,7 +393,7 @@ InspectorInstrumentation::willChangeXHRReadyStateImpl(
       instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent &&
       request->hasEventListeners(eventNames().readystatechangeEvent)) {
-    timelineAgent->willChangeXHRReadyState(
+    timelineAgent->willDispatchXHRReadyStateChangeEvent(
         request->url().string(), request->readyState(),
         frameForScriptExecutionContext(context));
     timelineAgentId = timelineAgent->id();
@@ -401,10 +401,10 @@ InspectorInstrumentation::willChangeXHRReadyStateImpl(
   return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
-void InspectorInstrumentation::didChangeXHRReadyStateImpl(
+void InspectorInstrumentation::didDispatchXHRReadyStateChangeEventImpl(
     const InspectorInstrumentationCookie& cookie) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
-    timelineAgent->didChangeXHRReadyState();
+    timelineAgent->didDispatchXHRReadyStateChangeEvent();
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willDispatchEventImpl(
@@ -565,7 +565,8 @@ void InspectorInstrumentation::didLayoutImpl(
     pageAgent->didLayout();
 }
 
-InspectorInstrumentationCookie InspectorInstrumentation::willLoadXHRImpl(
+InspectorInstrumentationCookie
+InspectorInstrumentation::willDispatchXHRLoadEventImpl(
     InstrumentingAgents* instrumentingAgents,
     XMLHttpRequest* request,
     ScriptExecutionContext* context) {
@@ -573,17 +574,17 @@ InspectorInstrumentationCookie InspectorInstrumentation::willLoadXHRImpl(
   InspectorTimelineAgent* timelineAgent =
       instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent && request->hasEventListeners(eventNames().loadEvent)) {
-    timelineAgent->willLoadXHR(request->url(),
-                               frameForScriptExecutionContext(context));
+    timelineAgent->willDispatchXHRLoadEvent(
+        request->url(), frameForScriptExecutionContext(context));
     timelineAgentId = timelineAgent->id();
   }
   return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
-void InspectorInstrumentation::didLoadXHRImpl(
+void InspectorInstrumentation::didDispatchXHRLoadEventImpl(
     const InspectorInstrumentationCookie& cookie) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
-    timelineAgent->didLoadXHR();
+    timelineAgent->didDispatchXHRLoadEvent();
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willPaintImpl(

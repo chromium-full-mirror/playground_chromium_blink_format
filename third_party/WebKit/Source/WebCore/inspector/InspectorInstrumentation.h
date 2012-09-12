@@ -145,10 +145,11 @@ class InspectorInstrumentation {
       const String& scriptName,
       int scriptLine);
   static void didCallFunction(const InspectorInstrumentationCookie&);
-  static InspectorInstrumentationCookie willChangeXHRReadyState(
+  static InspectorInstrumentationCookie willDispatchXHRReadyStateChangeEvent(
       ScriptExecutionContext*,
-      XMLHttpRequest* request);
-  static void didChangeXHRReadyState(const InspectorInstrumentationCookie&);
+      XMLHttpRequest*);
+  static void didDispatchXHRReadyStateChangeEvent(
+      const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willDispatchEvent(
       Document*,
       const Event& event,
@@ -176,9 +177,10 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willLayout(Frame*);
   static void didLayout(const InspectorInstrumentationCookie&, RenderObject*);
   static void didScroll(Page*);
-  static InspectorInstrumentationCookie willLoadXHR(ScriptExecutionContext*,
-                                                    XMLHttpRequest*);
-  static void didLoadXHR(const InspectorInstrumentationCookie&);
+  static InspectorInstrumentationCookie willDispatchXHRLoadEvent(
+      ScriptExecutionContext*,
+      XMLHttpRequest*);
+  static void didDispatchXHRLoadEvent(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willPaint(Frame*,
                                                   GraphicsContext*,
                                                   const LayoutRect&);
@@ -497,11 +499,12 @@ class InspectorInstrumentation {
       int scriptLine,
       ScriptExecutionContext*);
   static void didCallFunctionImpl(const InspectorInstrumentationCookie&);
-  static InspectorInstrumentationCookie willChangeXHRReadyStateImpl(
-      InstrumentingAgents*,
-      XMLHttpRequest*,
-      ScriptExecutionContext*);
-  static void didChangeXHRReadyStateImpl(const InspectorInstrumentationCookie&);
+  static InspectorInstrumentationCookie
+  willDispatchXHRReadyStateChangeEventImpl(InstrumentingAgents*,
+                                           XMLHttpRequest*,
+                                           ScriptExecutionContext*);
+  static void didDispatchXHRReadyStateChangeEventImpl(
+      const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willDispatchEventImpl(
       InstrumentingAgents*,
       const Event&,
@@ -539,11 +542,12 @@ class InspectorInstrumentation {
   static void didLayoutImpl(const InspectorInstrumentationCookie&,
                             RenderObject*);
   static void didScrollImpl(InstrumentingAgents*);
-  static InspectorInstrumentationCookie willLoadXHRImpl(
+  static InspectorInstrumentationCookie willDispatchXHRLoadEventImpl(
       InstrumentingAgents*,
       XMLHttpRequest*,
       ScriptExecutionContext*);
-  static void didLoadXHRImpl(const InspectorInstrumentationCookie&);
+  static void didDispatchXHRLoadEventImpl(
+      const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willPaintImpl(InstrumentingAgents*,
                                                       GraphicsContext*,
                                                       const LayoutRect&,
@@ -1088,24 +1092,25 @@ inline void InspectorInstrumentation::didCallFunction(
 }
 
 inline InspectorInstrumentationCookie
-InspectorInstrumentation::willChangeXHRReadyState(
+InspectorInstrumentation::willDispatchXHRReadyStateChangeEvent(
     ScriptExecutionContext* context,
     XMLHttpRequest* request) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willChangeXHRReadyStateImpl(instrumentingAgents, request, context);
+    return willDispatchXHRReadyStateChangeEventImpl(instrumentingAgents,
+                                                    request, context);
 #endif
   return InspectorInstrumentationCookie();
 }
 
-inline void InspectorInstrumentation::didChangeXHRReadyState(
+inline void InspectorInstrumentation::didDispatchXHRReadyStateChangeEvent(
     const InspectorInstrumentationCookie& cookie) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
-    didChangeXHRReadyStateImpl(cookie);
+    didDispatchXHRReadyStateChangeEventImpl(cookie);
 #endif
 }
 
@@ -1291,24 +1296,25 @@ inline void InspectorInstrumentation::didScroll(Page* page) {
 #endif
 }
 
-inline InspectorInstrumentationCookie InspectorInstrumentation::willLoadXHR(
+inline InspectorInstrumentationCookie
+InspectorInstrumentation::willDispatchXHRLoadEvent(
     ScriptExecutionContext* context,
     XMLHttpRequest* request) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    return willLoadXHRImpl(instrumentingAgents, request, context);
+    return willDispatchXHRLoadEventImpl(instrumentingAgents, request, context);
 #endif
   return InspectorInstrumentationCookie();
 }
 
-inline void InspectorInstrumentation::didLoadXHR(
+inline void InspectorInstrumentation::didDispatchXHRLoadEvent(
     const InspectorInstrumentationCookie& cookie) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
-    didLoadXHRImpl(cookie);
+    didDispatchXHRLoadEventImpl(cookie);
 #endif
 }
 
