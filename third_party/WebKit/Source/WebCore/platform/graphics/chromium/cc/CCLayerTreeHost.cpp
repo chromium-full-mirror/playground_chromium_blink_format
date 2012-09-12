@@ -414,16 +414,34 @@ void CCLayerTreeHost::setVisible(bool visible) {
   m_proxy->setVisible(visible);
 }
 
-void CCLayerTreeHost::unlinkAllContentTextures() {
-  ASSERT(CCProxy::isMainThread());
+void CCLayerTreeHost::reduceContentsTexturesMemoryOnImplThread(
+    size_t limitBytes,
+    CCResourceProvider* resourceProvider) {
+  ASSERT(CCProxy::isImplThread());
   ASSERT(m_contentsTextureManager.get());
-  m_contentsTextureManager->unlinkAllBackings();
+  m_contentsTextureManager->reduceMemoryOnImplThread(limitBytes,
+                                                     resourceProvider);
 }
 
-void CCLayerTreeHost::deleteUnlinkedTextures() {
+void CCLayerTreeHost::getEvictedContentTexturesBackings(
+    CCPrioritizedTextureManager::BackingVector& evictedBackings) {
+  ASSERT(CCProxy::isImplThread());
+  evictedBackings.clear();
+  if (m_rendererInitialized)
+    m_contentsTextureManager->getEvictedBackings(evictedBackings);
+}
+
+void CCLayerTreeHost::unlinkEvictedContentTexturesBackings(
+    const CCPrioritizedTextureManager::BackingVector& evictedBackings) {
+  ASSERT(CCProxy::isMainThread());
+  ASSERT(m_contentsTextureManager.get());
+  m_contentsTextureManager->unlinkEvictedBackings(evictedBackings);
+}
+
+bool CCLayerTreeHost::deleteEvictedContentTexturesBackings() {
   ASSERT(CCProxy::isImplThread() && CCProxy::isMainThreadBlocked());
   ASSERT(m_contentsTextureManager.get());
-  m_contentsTextureManager->deleteAllUnlinkedBackings();
+  return m_contentsTextureManager->deleteEvictedBackings();
 }
 
 void CCLayerTreeHost::startPageScaleAnimation(const IntSize& targetPosition,

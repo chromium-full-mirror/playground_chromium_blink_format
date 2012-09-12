@@ -58,6 +58,8 @@ class CCPrioritizedTextureManager {
   }
   ~CCPrioritizedTextureManager();
 
+  typedef Vector<CCPrioritizedTexture::Backing*> BackingVector;
+
   // FIXME (http://crbug.com/137094): This 64MB default is a straggler from the
   // old texture manager and is just to give us a default memory allocation
   // before
@@ -84,12 +86,20 @@ class CCPrioritizedTextureManager {
   void prioritizeTextures();
   void clearPriorities();
 
+  void reduceMemoryOnImplThread(size_t limitBytes, CCResourceProvider*);
+  void getEvictedBackings(BackingVector& evictedBackings);
+  void unlinkEvictedBackings(const BackingVector& evictedBackings);
+  // Deletes all evicted backings, unlinking them from their owning textures if
+  // needed.
+  // Returns true if this function to unlinked any backings from their owning
+  // texture while
+  // destroying them.
+  bool deleteEvictedBackings();
+
   bool requestLate(CCPrioritizedTexture*);
 
   void reduceMemory(CCResourceProvider*);
   void clearAllMemory(CCResourceProvider*);
-  void unlinkAllBackings();
-  void deleteAllUnlinkedBackings();
 
   void acquireBackingTextureIfNeeded(CCPrioritizedTexture*,
                                      CCResourceProvider*);
@@ -100,6 +110,11 @@ class CCPrioritizedTextureManager {
 
  private:
   friend class CCPrioritizedTextureTest;
+
+  enum EvictionPriorityPolicy {
+    RespectManagerPriorityCutoff,
+    DoNotRespectManagerPriorityCutoff,
+  };
 
   // Compare textures. Highest priority first.
   static inline bool compareTextures(CCPrioritizedTexture* a,
@@ -130,11 +145,14 @@ class CCPrioritizedTextureManager {
                               int pool);
 
   void updateBackingsPriorities();
-  void reduceMemory(size_t limit, CCResourceProvider*);
+  void evictBackingsToReduceMemory(size_t limitBytes,
+                                   EvictionPriorityPolicy,
+                                   CCResourceProvider*);
   CCPrioritizedTexture::Backing* createBacking(IntSize,
                                                GC3Denum format,
                                                CCResourceProvider*);
-  void destroyBacking(CCPrioritizedTexture::Backing*, CCResourceProvider*);
+  void evictBackingResource(CCPrioritizedTexture::Backing*,
+                            CCResourceProvider*);
 
 #if !ASSERT_DISABLED
   void assertInvariants();
@@ -150,10 +168,10 @@ class CCPrioritizedTextureManager {
   typedef HashSet<CCPrioritizedTexture*> TextureSet;
   typedef ListHashSet<CCPrioritizedTexture::Backing*> BackingSet;
   typedef Vector<CCPrioritizedTexture*> TextureVector;
-  typedef Vector<CCPrioritizedTexture::Backing*> BackingVector;
 
   TextureSet m_textures;
   BackingSet m_backings;
+  BackingVector m_evictedBackings;
 
   TextureVector m_tempTextureVector;
   BackingVector m_tempBackingVector;

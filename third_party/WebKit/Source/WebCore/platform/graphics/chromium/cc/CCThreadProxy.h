@@ -92,6 +92,7 @@ class CCThreadProxy : public CCProxy,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE;
+  virtual void releaseContentsTexturesOnImplThread() OVERRIDE;
 
   // CCSchedulerClient implementation
   virtual bool hasMoreResourceUpdates() const OVERRIDE;
@@ -117,7 +118,7 @@ class CCThreadProxy : public CCProxy,
 
     double monotonicFrameBeginTime;
     OwnPtr<CCScrollAndScaleSet> scrollInfo;
-    bool contentsTexturesWereDeleted;
+    CCPrioritizedTextureManager::BackingVector evictedContentsTexturesBackings;
     size_t memoryAllocationLimitBytes;
   };
   OwnPtr<BeginFrameAndCommitState> m_pendingBeginFrameRequest;
@@ -140,8 +141,7 @@ class CCThreadProxy : public CCProxy,
   };
   void forceBeginFrameOnImplThread(CCCompletionEvent*);
   void beginFrameCompleteOnImplThread(CCCompletionEvent*,
-                                      PassOwnPtr<CCTextureUpdateQueue>,
-                                      bool contentsTexturesWereDeleted);
+                                      PassOwnPtr<CCTextureUpdateQueue>);
   void beginFrameAbortedOnImplThread();
   void requestReadbackOnImplThread(ReadbackRequest*);
   void requestStartPageScaleAnimationOnImplThread(IntSize targetPosition,

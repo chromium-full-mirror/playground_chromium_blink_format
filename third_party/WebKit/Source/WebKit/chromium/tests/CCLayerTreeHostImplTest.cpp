@@ -100,6 +100,7 @@ class CCLayerTreeHostImplTest : public testing::Test,
   virtual void postAnimationEventsToMainThreadOnImplThread(
       PassOwnPtr<CCAnimationEventsVector>,
       double wallClockTime) OVERRIDE {}
+  virtual void releaseContentsTexturesOnImplThread() OVERRIDE {}
 
   PassOwnPtr<CCLayerTreeHostImpl> createLayerTreeHost(
       bool partialSwap,

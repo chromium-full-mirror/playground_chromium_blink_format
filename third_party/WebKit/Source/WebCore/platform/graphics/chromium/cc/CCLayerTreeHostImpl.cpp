@@ -597,8 +597,8 @@ bool CCLayerTreeHostImpl::prepareToDraw(FrameData& frame) {
 void CCLayerTreeHostImpl::releaseContentsTextures() {
   if (m_contentsTexturesPurged)
     return;
-  m_resourceProvider->deleteOwnedResources(CCRenderer::ContentPool);
-  m_contentsTexturesPurged = true;
+  m_client->releaseContentsTexturesOnImplThread();
+  setContentsTexturesPurged();
   m_client->setNeedsCommitOnImplThread();
   m_client->onCanDrawStateChanged(canDraw());
 }
@@ -805,6 +805,11 @@ bool CCLayerTreeHostImpl::initializeRenderer(
   m_client->onCanDrawStateChanged(canDraw());
 
   return m_renderer;
+}
+
+void CCLayerTreeHostImpl::setContentsTexturesPurged() {
+  m_contentsTexturesPurged = true;
+  m_client->onCanDrawStateChanged(canDraw());
 }
 
 void CCLayerTreeHostImpl::resetContentsTexturesPurged() {
