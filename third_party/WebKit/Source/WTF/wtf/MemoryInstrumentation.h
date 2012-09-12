@@ -43,6 +43,11 @@ class MemoryInstrumentation;
 
 typedef const char* MemoryObjectType;
 
+class GenericMemoryTypes {
+ public:
+  static MemoryObjectType Undefined;
+};
+
 enum MemoryOwningType { byPointer, byReference };
 
 class MemoryInstrumentationTraits {
@@ -65,7 +70,7 @@ class MemoryInstrumentation {
 
   template <typename T>
   void addRootObject(const T& t) {
-    addInstrumentedObject(t, 0);
+    addInstrumentedObject(t, GenericMemoryTypes::Undefined);
     processDeferredInstrumentedPointers();
   }
 
@@ -241,7 +246,7 @@ class MemoryObjectInfo {
   void reportObjectInfo(MemoryObjectType objectType, size_t actualSize) {
     if (!m_objectSize) {
       m_objectSize = actualSize ? actualSize : sizeof(T);
-      if (!objectType)
+      if (objectType != GenericMemoryTypes::Undefined)
         m_objectType = objectType;
     }
   }
@@ -256,7 +261,7 @@ class MemoryClassInfo {
   template <typename T>
   MemoryClassInfo(MemoryObjectInfo* memoryObjectInfo,
                   const T*,
-                  MemoryObjectType objectType = 0,
+                  MemoryObjectType objectType = GenericMemoryTypes::Undefined,
                   size_t actualSize = 0)
       : m_memoryObjectInfo(memoryObjectInfo),
         m_memoryInstrumentation(memoryObjectInfo->memoryInstrumentation()) {
