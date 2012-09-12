@@ -295,6 +295,10 @@ class InjectedBundlePage {
                                       WKStringRef defaultValue,
                                       WKBundleFrameRef frame,
                                       const void* clientInfo);
+  static void didReachApplicationCacheOriginQuota(WKBundlePageRef,
+                                                  WKSecurityOriginRef,
+                                                  int64_t totalBytesNeeded,
+                                                  const void* clientInfo);
   void willAddMessageToConsole(WKStringRef message, uint32_t lineNumber);
   void willSetStatusbarText(WKStringRef statusbarText);
   void willRunJavaScriptAlert(WKStringRef message, WKBundleFrameRef);
@@ -302,6 +306,8 @@ class InjectedBundlePage {
   void willRunJavaScriptPrompt(WKStringRef message,
                                WKStringRef defaultValue,
                                WKBundleFrameRef);
+  void didReachApplicationCacheOriginQuota(WKSecurityOriginRef,
+                                           int64_t totalBytesNeeded);
 
 #if ENABLE(FULLSCREEN_API)
   // Full Screen client

@@ -70,6 +70,10 @@ const size_t
         offsetof(WKBundlePageFormClient, willSendSubmitEvent),
         sizeof(WKBundlePageFormClient)};
 
+const size_t APIClientTraits<WKBundlePageUIClient>::interfaceSizesByVersion[] =
+    {offsetof(WKBundlePageUIClient, didReachApplicationCacheOriginQuota),
+     sizeof(WKBundlePageUIClient)};
+
 const size_t APIClientTraits<
     WKContextInjectedBundleClient>::interfaceSizesByVersion[] = {
     offsetof(WKContextInjectedBundleClient,
