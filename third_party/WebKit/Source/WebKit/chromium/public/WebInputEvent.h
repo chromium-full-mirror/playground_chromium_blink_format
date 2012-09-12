@@ -346,12 +346,6 @@ class WebGestureEvent : public WebInputEvent {
   int globalX;
   int globalY;
 
-  // FIXME: These are currently overloaded. We're in the process of moving
-  // to the union below. http://wkb.ug/93123
-  float deltaX;
-  float deltaY;
-  WebRect boundingBox;
-
   union {
     struct {
       int tapCount;
@@ -383,13 +377,7 @@ class WebGestureEvent : public WebInputEvent {
   } data;
 
   WebGestureEvent(unsigned sizeParam = sizeof(WebGestureEvent))
-      : WebInputEvent(sizeParam),
-        x(0),
-        y(0),
-        globalX(0),
-        globalY(0),
-        deltaX(0.0f),
-        deltaY(0.0f) {
+      : WebInputEvent(sizeParam), x(0), y(0), globalX(0), globalY(0) {
     memset(&data, 0, sizeof(data));
   }
 };
