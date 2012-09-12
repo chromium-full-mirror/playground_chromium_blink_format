@@ -69,12 +69,12 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   bool autoIncrement() const { return m_metadata.autoIncrement; }
 
   PassRefPtr<IDBRequest> add(ScriptExecutionContext* context,
-                             PassRefPtr<SerializedScriptValue> value,
+                             ScriptValue& value,
                              ExceptionCode& ec) {
     return add(context, value, 0, ec);
   }
   PassRefPtr<IDBRequest> put(ScriptExecutionContext* context,
-                             PassRefPtr<SerializedScriptValue> value,
+                             ScriptValue& value,
                              ExceptionCode& ec) {
     return put(context, value, 0, ec);
   }
@@ -124,11 +124,11 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                              PassRefPtr<IDBKeyRange>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> add(ScriptExecutionContext*,
-                             PassRefPtr<SerializedScriptValue>,
+                             ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> put(ScriptExecutionContext*,
-                             PassRefPtr<SerializedScriptValue>,
+                             ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
@@ -185,7 +185,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBRequest> put(IDBObjectStoreBackendInterface::PutMode,
                              PassRefPtr<IDBAny> source,
                              ScriptExecutionContext*,
-                             PassRefPtr<SerializedScriptValue>,
+                             ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
   void markDeleted() { m_deleted = true; }

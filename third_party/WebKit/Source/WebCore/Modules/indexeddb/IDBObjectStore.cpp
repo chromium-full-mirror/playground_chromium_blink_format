@@ -110,13 +110,12 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
   return get(context, keyRange.release(), ec);
 }
 
-static void generateIndexKeysForValue(
-    const IDBIndexMetadata& indexMetadata,
-    PassRefPtr<SerializedScriptValue> objectValue,
-    IDBObjectStore::IndexKeys* indexKeys) {
+static void generateIndexKeysForValue(const IDBIndexMetadata& indexMetadata,
+                                      const ScriptValue& objectValue,
+                                      IDBObjectStore::IndexKeys* indexKeys) {
   ASSERT(indexKeys);
-  RefPtr<IDBKey> indexKey = createIDBKeyFromSerializedValueAndKeyPath(
-      objectValue, indexMetadata.keyPath);
+  RefPtr<IDBKey> indexKey =
+      createIDBKeyFromScriptValueAndKeyPath(objectValue, indexMetadata.keyPath);
 
   if (!indexKey)
     return;
@@ -136,21 +135,19 @@ static void generateIndexKeysForValue(
   }
 }
 
-PassRefPtr<IDBRequest> IDBObjectStore::add(
-    ScriptExecutionContext* context,
-    PassRefPtr<SerializedScriptValue> value,
-    PassRefPtr<IDBKey> key,
-    ExceptionCode& ec) {
+PassRefPtr<IDBRequest> IDBObjectStore::add(ScriptExecutionContext* context,
+                                           ScriptValue& value,
+                                           PassRefPtr<IDBKey> key,
+                                           ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::add");
   return put(IDBObjectStoreBackendInterface::AddOnly, IDBAny::create(this),
              context, value, key, ec);
 }
 
-PassRefPtr<IDBRequest> IDBObjectStore::put(
-    ScriptExecutionContext* context,
-    PassRefPtr<SerializedScriptValue> value,
-    PassRefPtr<IDBKey> key,
-    ExceptionCode& ec) {
+PassRefPtr<IDBRequest> IDBObjectStore::put(ScriptExecutionContext* context,
+                                           ScriptValue& value,
+                                           PassRefPtr<IDBKey> key,
+                                           ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
   return put(IDBObjectStoreBackendInterface::AddOrUpdate, IDBAny::create(this),
              context, value, key, ec);
@@ -160,11 +157,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     IDBObjectStoreBackendInterface::PutMode putMode,
     PassRefPtr<IDBAny> source,
     ScriptExecutionContext* context,
-    PassRefPtr<SerializedScriptValue> prpValue,
+    ScriptValue& value,
     PassRefPtr<IDBKey> prpKey,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
-  RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
   if (m_deleted) {
     ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
@@ -178,7 +174,15 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     ec = IDBDatabaseException::READ_ONLY_ERR;
     return 0;
   }
-  if (value->blobURLs().size() > 0) {
+
+  ScriptState* state = ScriptState::current();
+  RefPtr<SerializedScriptValue> serializedValue = value.serialize(state);
+  if (state->hadException()) {
+    ec = IDBDatabaseException::IDB_DATA_CLONE_ERR;
+    return 0;
+  }
+
+  if (serializedValue->blobURLs().size() > 0) {
     // FIXME: Add Blob/File/FileList support
     ec = IDBDatabaseException::IDB_DATA_CLONE_ERR;
     return 0;
@@ -199,7 +203,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
   }
   if (usesInLineKeys) {
     RefPtr<IDBKey> keyPathKey =
-        createIDBKeyFromSerializedValueAndKeyPath(value, keyPath);
+        createIDBKeyFromScriptValueAndKeyPath(value, keyPath);
     if (keyPathKey && !keyPathKey->isValid()) {
       ec = IDBDatabaseException::DATA_ERR;
       return 0;
@@ -209,10 +213,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
       return 0;
     }
     if (hasKeyGenerator && !keyPathKey) {
-      RefPtr<IDBKey> dummyKey = IDBKey::createNumber(-1);
-      RefPtr<SerializedScriptValue> valueAfterInjection =
-          injectIDBKeyIntoSerializedValue(dummyKey, value, keyPath);
-      if (!valueAfterInjection) {
+      if (!canInjectIDBKeyIntoScriptValue(value, keyPath)) {
         ec = IDBDatabaseException::DATA_ERR;
         return 0;
       }
@@ -239,9 +240,9 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, source, m_transaction.get());
-  m_backend->putWithIndexKeys(value.release(), key.release(), putMode, request,
-                              m_transaction->backend(), indexNames, indexKeys,
-                              ec);
+  m_backend->putWithIndexKeys(serializedValue.release(), key.release(), putMode,
+                              request, m_transaction->backend(), indexNames,
+                              indexKeys, ec);
   if (ec) {
     request->markEarlyDeath();
     return 0;
@@ -345,7 +346,7 @@ class IndexPopulator : public EventListener {
         m_transaction(transaction),
         m_indexMetadata(indexMetadata) {}
 
-  virtual void handleEvent(ScriptExecutionContext*, Event* event) {
+  virtual void handleEvent(ScriptExecutionContext* context, Event* event) {
     ASSERT(event->type() == eventNames().successEvent);
     EventTarget* target = event->target();
     IDBRequest* request = static_cast<IDBRequest*>(target);
@@ -367,7 +368,9 @@ class IndexPopulator : public EventListener {
       RefPtr<IDBAny> valueAny = cursor->value();
 
       ASSERT(valueAny->type() == IDBAny::SerializedScriptValueType);
-      RefPtr<SerializedScriptValue> value = valueAny->serializedScriptValue();
+      RefPtr<SerializedScriptValue> serializedValue =
+          valueAny->serializedScriptValue();
+      ScriptValue value(deserializeIDBValue(context, serializedValue));
 
       IDBObjectStore::IndexKeys indexKeys;
       generateIndexKeysForValue(m_indexMetadata, value, &indexKeys);
