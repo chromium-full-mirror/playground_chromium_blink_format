@@ -68,16 +68,17 @@ class JSFunction : public JSNonFinalObject {
   static JSFunction* create(ExecState* exec,
                             FunctionExecutable* executable,
                             JSScope* scope) {
+    JSGlobalData& globalData = exec->globalData();
     JSFunction* function =
-        new (NotNull, allocateCell<JSFunction>(*exec->heap()))
-            JSFunction(exec, executable, scope);
+        new (NotNull, allocateCell<JSFunction>(globalData.heap))
+            JSFunction(globalData, executable, scope);
     ASSERT(function->structure()->globalObject());
-    function->finishCreation(exec, executable, scope);
+    function->finishCreation(globalData);
     return function;
   }
 
-  JS_EXPORT_PRIVATE const String& name(ExecState*);
-  JS_EXPORT_PRIVATE const String displayName(ExecState*);
+  JS_EXPORT_PRIVATE String name(ExecState*);
+  JS_EXPORT_PRIVATE String displayName(ExecState*);
   const String calculatedDisplayName(ExecState*);
 
   JSScope* scope() {
@@ -144,13 +145,13 @@ class JSFunction : public JSNonFinalObject {
       JSObject::StructureFlags;
 
   JS_EXPORT_PRIVATE JSFunction(ExecState*, JSGlobalObject*, Structure*);
-  JSFunction(ExecState*, FunctionExecutable*, JSScope*);
+  JSFunction(JSGlobalData&, FunctionExecutable*, JSScope*);
 
   void finishCreation(ExecState*,
                       NativeExecutable*,
                       int length,
                       const String& name);
-  void finishCreation(ExecState*, FunctionExecutable*, JSScope*);
+  using Base::finishCreation;
 
   Structure* cacheInheritorID(ExecState*);
 
@@ -186,6 +187,7 @@ class JSFunction : public JSNonFinalObject {
   static JSValue argumentsGetter(ExecState*, JSValue, PropertyName);
   static JSValue callerGetter(ExecState*, JSValue, PropertyName);
   static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
+  static JSValue nameGetter(ExecState*, JSValue, PropertyName);
 
   WriteBarrier<ExecutableBase> m_executable;
   WriteBarrier<JSScope> m_scope;
