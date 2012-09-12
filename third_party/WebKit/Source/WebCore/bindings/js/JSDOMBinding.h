@@ -493,7 +493,7 @@ inline JSC::JSValue jsStringWithCache(JSC::ExecState* exec, const String& s) {
     return jsEmptyString(exec);
 
   if (stringImpl->length() == 1) {
-    UChar singleCharacter = (*stringImpl)[0];
+    UChar singleCharacter = (*stringImpl)[0u];
     if (singleCharacter <= JSC::maxSingleCharacterString) {
       JSC::JSGlobalData* globalData = &exec->globalData();
       return globalData->smallStrings.singleCharacterString(
