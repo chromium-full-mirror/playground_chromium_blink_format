@@ -120,7 +120,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::open(ScriptExecutionContext* context,
     return 0;
 
   RefPtr<IDBOpenDBRequest> request =
-      IDBOpenDBRequest::create(context, IDBAny::create(this), version);
+      IDBOpenDBRequest::create(context, IDBAny::createNull(), version);
   m_backend->open(name, version, request, context->securityOrigin(), context,
                   getIndexedDBDatabasePath(context));
   return request;
