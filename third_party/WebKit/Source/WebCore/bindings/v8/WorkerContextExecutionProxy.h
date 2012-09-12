@@ -81,8 +81,6 @@ class WorkerContextExecutionProxy {
     return v8::Local<v8::Context>::New(m_context);
   }
 
-  V8PerContextData* perContextData() { return m_perContextData.get(); }
-
  private:
   void initIsolate();
   bool initializeIfNeeded();
