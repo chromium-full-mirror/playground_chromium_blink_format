@@ -60,6 +60,7 @@ class HTMLFieldSetElement : public HTMLFormControlElement {
                                Node* beforeChange,
                                Node* afterChange,
                                int childCountDelta) OVERRIDE;
+  virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   static void invalidateDisabledStateUnder(Element*);
   void refreshElementsIfNeeded() const;

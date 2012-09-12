@@ -192,6 +192,7 @@ class HTMLSelectElement : public HTMLFormControlElementWithState {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
+  virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   // m_listItems contains HTMLOptionElement, HTMLOptGroupElement, and
   // HTMLHRElement objects.
