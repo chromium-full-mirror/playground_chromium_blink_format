@@ -62,6 +62,7 @@ class V8HiddenPropertyName {
 
   static v8::Handle<v8::String> hiddenReferenceName(
       const char*,
+      unsigned,
       V8HiddenPropertyCreationType = NewSymbol);
 
  private:
