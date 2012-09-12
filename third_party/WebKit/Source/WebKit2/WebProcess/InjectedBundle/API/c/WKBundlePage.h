@@ -484,11 +484,6 @@ typedef WKBundlePageUIElementVisibility (*WKBundlePageMenuBarIsVisibleCallback)(
 typedef WKBundlePageUIElementVisibility (
     *WKBundlePageToolbarsAreVisibleCallback)(WKBundlePageRef page,
                                              const void* clientInfo);
-typedef void (*WKBundlePageReachedAppCacheOriginQuotaCallback)(
-    WKBundlePageRef page,
-    WKSecurityOriginRef origin,
-    int64_t totalBytesNeeded,
-    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -507,14 +502,10 @@ struct WKBundlePageUIClient {
   WKBundlePageStatusBarIsVisibleCallback statusBarIsVisible;
   WKBundlePageMenuBarIsVisibleCallback menuBarIsVisible;
   WKBundlePageToolbarsAreVisibleCallback toolbarsAreVisible;
-
-  // Version 1.
-  WKBundlePageReachedAppCacheOriginQuotaCallback
-      didReachApplicationCacheOriginQuota;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 
-enum { kWKBundlePageUIClientCurrentVersion = 1 };
+enum { kWKBundlePageUIClientCurrentVersion = 0 };
 
 // Editor client
 typedef bool (*WKBundlePageShouldBeginEditingCallback)(

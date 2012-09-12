@@ -206,8 +206,6 @@ WK_EXPORT uint64_t WKBundleGetAppCacheUsageForOrigin(WKBundleRef bundle,
 WK_EXPORT void WKBundleSetApplicationCacheOriginQuota(WKBundleRef bundle,
                                                       WKStringRef origin,
                                                       uint64_t bytes);
-WK_EXPORT void WKBundleResetApplicationCacheOriginQuota(WKBundleRef bundle,
-                                                        WKStringRef origin);
 
 // Garbage collection API
 WK_EXPORT void WKBundleGarbageCollectJavaScriptObjects(WKBundleRef bundle);
