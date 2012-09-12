@@ -200,7 +200,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
     CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
     CSSPropertyWebkitOrder,
-#if ENABLE(OVERFLOW_SCROLLING)
+#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
     CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
@@ -2505,7 +2505,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitMarginTopCollapse:
     case CSSPropertyWebkitMarginBeforeCollapse:
       return cssValuePool().createValue(style->marginBeforeCollapse());
-#if ENABLE(OVERFLOW_SCROLLING)
+#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
     case CSSPropertyWebkitOverflowScrolling:
       if (!style->useTouchOverflowScrolling())
         return cssValuePool().createIdentifierValue(CSSValueAuto);

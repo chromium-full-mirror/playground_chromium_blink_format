@@ -1470,7 +1470,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareInheritedData->tapHighlightColor;
   }
 #endif
-#if ENABLE(OVERFLOW_SCROLLING)
+#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
   bool useTouchOverflowScrolling() const {
     return rareInheritedData->useTouchOverflowScrolling;
   }
@@ -2364,7 +2364,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareInheritedData, tapHighlightColor, c);
   }
 #endif
-#if ENABLE(OVERFLOW_SCROLLING)
+#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
   void setUseTouchOverflowScrolling(bool v) {
     SET_VAR(rareInheritedData, useTouchOverflowScrolling, v);
   }
@@ -2804,7 +2804,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 #if ENABLE(TOUCH_EVENTS)
   static Color initialTapHighlightColor();
 #endif
-#if ENABLE(OVERFLOW_SCROLLING)
+#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
   static bool initialUseTouchOverflowScrolling() { return false; }
 #endif
 #if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
