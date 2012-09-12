@@ -115,9 +115,6 @@ class PlatformSupport {
                                          FontFamily*);
 #endif
 
-  // Forms --------------------------------------------------------------
-  static void notifyFormStateChanged(const Document*);
-
   // IndexedDB ----------------------------------------------------------
   static PassRefPtr<IDBFactoryBackendInterface> idbFactory();
 
