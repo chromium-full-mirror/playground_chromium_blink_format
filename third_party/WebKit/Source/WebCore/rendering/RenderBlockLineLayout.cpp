@@ -1497,7 +1497,8 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
       // before layout started.  Luckily the layer has cached the repaint rect
       // for its original
       // position and size, and so we can use that to make a repaint happen now.
-      repaintUsingContainer(containerForRepaint(), layer()->repaintRect());
+      repaintUsingContainer(containerForRepaint(),
+                            pixelSnappedIntRect(layer()->repaintRect()));
     }
   }
 

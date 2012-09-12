@@ -913,7 +913,7 @@ class RenderObject : public CachedImageClient {
   // in the coordinate space
   // of repaintContainer. If repaintContainer is 0, repaint via the view.
   void repaintUsingContainer(RenderBoxModelObject* repaintContainer,
-                             const LayoutRect&,
+                             const IntRect&,
                              bool immediate = false) const;
 
   // Repaint the entire object.  Called when, e.g., the color of a border

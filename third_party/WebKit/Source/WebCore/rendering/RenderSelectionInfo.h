@@ -68,7 +68,8 @@ class RenderSelectionInfo : public RenderSelectionInfoBase {
                    : LayoutRect()) {}
 
   void repaint() {
-    m_object->repaintUsingContainer(m_repaintContainer, m_rect);
+    m_object->repaintUsingContainer(m_repaintContainer,
+                                    enclosingIntRect(m_rect));
   }
 
   LayoutRect rect() const { return m_rect; }
@@ -88,7 +89,8 @@ class RenderBlockSelectionInfo : public RenderSelectionInfoBase {
                     : GapRects()) {}
 
   void repaint() {
-    m_object->repaintUsingContainer(m_repaintContainer, m_rects);
+    m_object->repaintUsingContainer(m_repaintContainer,
+                                    enclosingIntRect(m_rects));
   }
 
   RenderBlock* block() const { return toRenderBlock(m_object); }
