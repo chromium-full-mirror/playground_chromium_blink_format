@@ -39,6 +39,7 @@ class WebDOMSVGPoint;
 class WebDOMString;
 class WebDOMTestObj;
 class WebDOMa;
+class WebDOMany;
 class WebDOMb;
 class WebDOMbool;
 class WebDOMd;
@@ -129,6 +130,8 @@ class WebDOMTestObj : public WebDOMObject {
   int conditionalAttr3() const;
   void setConditionalAttr3(int);
 #endif
+  WebDOMany anyAttribute() const;
+  void setAnyAttribute(const WebDOMany&);
   WebDOMDocument contentDocument() const;
   WebDOMSVGPoint mutablePoint() const;
   void setMutablePoint(const WebDOMSVGPoint&);
