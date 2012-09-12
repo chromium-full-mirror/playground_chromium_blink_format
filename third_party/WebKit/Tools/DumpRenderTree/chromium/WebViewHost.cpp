@@ -241,7 +241,7 @@ static string textAffinityDescription(WebTextAffinity affinity) {
 
 // WebViewClient -------------------------------------------------------------
 
-WebView* WebViewHost::createView(WebFrame*,
+WebView* WebViewHost::createView(WebFrame* creator,
                                  const WebURLRequest& request,
                                  const WebWindowFeatures&,
                                  const WebString&,
@@ -250,6 +250,7 @@ WebView* WebViewHost::createView(WebFrame*,
     return 0;
   if (testRunner()->shouldDumpCreateView())
     fprintf(stdout, "createView(%s)\n", URLDescription(request.url()).c_str());
+  creator->consumeUserGesture();
   return m_shell->createNewWindow(WebURL())->webView();
 }
 
