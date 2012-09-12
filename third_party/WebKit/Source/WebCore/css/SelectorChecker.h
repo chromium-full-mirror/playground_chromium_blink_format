@@ -87,7 +87,9 @@ class SelectorChecker {
   bool checkSelector(CSSSelector*,
                      Element*,
                      bool isFastCheckableSelector = false) const;
-  SelectorMatch checkSelector(const SelectorCheckingContext&, PseudoId&) const;
+  SelectorMatch checkSelector(const SelectorCheckingContext&,
+                              PseudoId&,
+                              bool& hasUnknownPseudoElements) const;
   static bool isFastCheckableSelector(const CSSSelector*);
   bool fastCheckSelector(const CSSSelector*, const Element*) const;
 
@@ -119,9 +121,6 @@ class SelectorChecker {
   PseudoId pseudoStyle() const { return m_pseudoStyle; }
   void setPseudoStyle(PseudoId pseudoId) { m_pseudoStyle = pseudoId; }
 
-  bool hasUnknownPseudoElements() const { return m_hasUnknownPseudoElements; }
-  void clearHasUnknownPseudoElements() { m_hasUnknownPseudoElements = false; }
-
   static bool tagMatches(const Element*, const CSSSelector*);
   static bool attributeNameMatches(const Attribute*, const QualifiedName&);
   static bool isCommonPseudoClassSelector(const CSSSelector*);
@@ -150,7 +149,9 @@ class SelectorChecker {
       const HashSet<AtomicStringImpl*>& classScopes);
 
  private:
-  bool checkOneSelector(const SelectorCheckingContext&, PseudoId&) const;
+  bool checkOneSelector(const SelectorCheckingContext&,
+                        PseudoId&,
+                        bool& hasUnknownPseudoElements) const;
   bool checkScrollbarPseudoClass(CSSSelector*, PseudoId& dynamicPseudo) const;
   static bool isFrameFocused(const Element*);
 
@@ -171,7 +172,6 @@ class SelectorChecker {
   bool m_documentIsHTML;
   Mode m_mode;
   PseudoId m_pseudoStyle;
-  mutable bool m_hasUnknownPseudoElements;
   mutable HashSet<LinkHash, LinkHashHash> m_linksCheckedForVisitedState;
 
   struct ParentStackFrame {
