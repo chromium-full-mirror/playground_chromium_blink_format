@@ -109,6 +109,8 @@ v8::Handle<v8::Object> V8TestException::wrapSlow(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
+  Document* document = 0;
+  UNUSED_PARAM(document);
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -121,7 +123,7 @@ v8::Handle<v8::Object> V8TestException::wrapSlow(
     context->Enter();
   }
 
-  wrapper = V8DOMWrapper::instantiateV8Object(&info, impl.get());
+  wrapper = V8DOMWrapper::instantiateV8Object(document, &info, impl.get());
 
   if (!context.IsEmpty())
     context->Exit();
