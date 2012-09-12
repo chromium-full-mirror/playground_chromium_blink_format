@@ -92,6 +92,9 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
 
   static PassRefPtr<SandboxExtension> create(const Handle&);
   static void createHandle(const String& path, Type type, Handle&);
+  static void createHandleForReadWriteDirectory(
+      const String& path,
+      Handle&);  // Will attempt to create the directory.
   static String createHandleForTemporaryFile(const String& prefix,
                                              Type type,
                                              Handle&);
@@ -142,9 +145,9 @@ inline bool SandboxExtension::HandleArray::decode(CoreIPC::ArgumentDecoder*,
 inline PassRefPtr<SandboxExtension> SandboxExtension::create(const Handle&) {
   return 0;
 }
-inline void SandboxExtension::createHandle(const String& path,
-                                           Type type,
-                                           Handle&) {}
+inline void SandboxExtension::createHandle(const String&, Type, Handle&) {}
+inline void SandboxExtension::createHandleForReadWriteDirectory(const String&,
+                                                                Handle&) {}
 inline String SandboxExtension::createHandleForTemporaryFile(
     const String& prefix,
     Type type,
