@@ -4172,17 +4172,12 @@ inline int32_t UnicodeString::extract(int32_t start,
   // http://bugs.icu-project.org/trac/ticket/8197
   return extract(start, _length, dst, dst != 0 ? 0xffffffff : 0, codepage);
 }
-extract(int32_t start,
-        int32_t startLength,
-        char* target,
-        uint32_t targetLength,
-        const char* codepage)
 #endif
 
-    inline void UnicodeString::extractBetween(int32_t start,
-                                              int32_t limit,
-                                              UChar* dst,
-                                              int32_t dstStart) const {
+inline void UnicodeString::extractBetween(int32_t start,
+                                          int32_t limit,
+                                          UChar* dst,
+                                          int32_t dstStart) const {
   pinIndex(start);
   pinIndex(limit);
   doExtract(start, limit - start, dst, dstStart);
