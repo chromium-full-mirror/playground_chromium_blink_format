@@ -222,6 +222,8 @@ WK_EXPORT void WKBundleSetPageVisibilityState(WKBundleRef bundle,
                                               int state,
                                               bool isInitialState);
 
+WK_EXPORT size_t WKBundleGetWorkerThreadCount(WKBundleRef bundle);
+
 #ifdef __cplusplus
 }
 #endif
