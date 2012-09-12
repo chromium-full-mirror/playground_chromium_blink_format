@@ -328,6 +328,8 @@ class MemoryClassInfo {
     m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);
   }
 
+  void addWeakPointer(void*) {}
+
  private:
   MemoryObjectInfo* m_memoryObjectInfo;
   MemoryInstrumentation* m_memoryInstrumentation;
