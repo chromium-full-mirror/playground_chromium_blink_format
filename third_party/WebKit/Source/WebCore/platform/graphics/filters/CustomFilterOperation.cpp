@@ -68,6 +68,7 @@ static bool checkCustomFilterParametersOrder(
 void blendCustomFilterParameters(const CustomFilterParameterList& fromList,
                                  const CustomFilterParameterList& toList,
                                  double progress,
+                                 const LayoutSize& size,
                                  CustomFilterParameterList& resultList) {
   // This method expects both lists to be sorted by parameter name and the
   // result list is also sorted.
@@ -78,7 +79,7 @@ void blendCustomFilterParameters(const CustomFilterParameterList& fromList,
     CustomFilterParameter* paramFrom = fromList.at(fromListIndex).get();
     CustomFilterParameter* paramTo = toList.at(toListIndex).get();
     if (paramFrom->name() == paramTo->name()) {
-      resultList.append(paramTo->blend(paramFrom, progress));
+      resultList.append(paramTo->blend(paramFrom, progress, size));
       ++fromListIndex;
       ++toListIndex;
       continue;
@@ -122,6 +123,7 @@ CustomFilterOperation::~CustomFilterOperation() {}
 PassRefPtr<FilterOperation> CustomFilterOperation::blend(
     const FilterOperation* from,
     double progress,
+    const LayoutSize& size,
     bool blendToPassthrough) {
   // FIXME: There's no way to decide what is the "passthrough filter" for
   // shaders using the current CSS Syntax.
@@ -141,7 +143,7 @@ PassRefPtr<FilterOperation> CustomFilterOperation::blend(
 
   CustomFilterParameterList animatedParameters;
   blendCustomFilterParameters(fromOp->m_parameters, m_parameters, progress,
-                              animatedParameters);
+                              size, animatedParameters);
   return CustomFilterOperation::create(m_program, animatedParameters,
                                        m_meshRows, m_meshColumns, m_meshBoxType,
                                        m_meshType);

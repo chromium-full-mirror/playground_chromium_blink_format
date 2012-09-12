@@ -56,7 +56,8 @@ class CustomFilterParameter : public RefCounted<CustomFilterParameter> {
   }
 
   virtual PassRefPtr<CustomFilterParameter> blend(const CustomFilterParameter*,
-                                                  double progress) = 0;
+                                                  double progress,
+                                                  const LayoutSize&) = 0;
   virtual bool operator==(const CustomFilterParameter&) const = 0;
   bool operator!=(const CustomFilterParameter& o) const {
     return !(*this == o);

@@ -33,6 +33,7 @@
 #if ENABLE(CSS_SHADERS)
 #include "CustomFilterProgram.h"
 #include "FilterOperation.h"
+#include "LayoutTypes.h"
 
 #include <wtf/text/WTFString.h>
 
@@ -48,6 +49,7 @@ bool customFilterParametersEqual(const CustomFilterParameterList&,
 void blendCustomFilterParameters(const CustomFilterParameterList& listFrom,
                                  const CustomFilterParameterList& listTo,
                                  double progress,
+                                 const LayoutSize&,
                                  CustomFilterParameterList& resultList);
 
 class CustomFilterOperation : public FilterOperation {
@@ -82,9 +84,11 @@ class CustomFilterOperation : public FilterOperation {
 
   virtual bool affectsOpacity() const { return true; }
   virtual bool movesPixels() const { return true; }
+  virtual bool blendingNeedsRendererSize() const { return true; }
 
   virtual PassRefPtr<FilterOperation> blend(const FilterOperation* from,
                                             double progress,
+                                            const LayoutSize&,
                                             bool blendToPassthrough = false);
 
  private:
