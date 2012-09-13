@@ -1295,7 +1295,7 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(
   if (region) {
     LayoutUnit offsetFromLogicalTopOfRegion =
         region
-            ? region->offsetFromLogicalTopOfFirstPage() -
+            ? region->logicalTopForFlowThreadContent() -
                   offsetFromLogicalTopOfFirstPage
             : ZERO_LAYOUT_UNIT;
     logicalTopPosition = max(logicalTopPosition,
@@ -1380,7 +1380,7 @@ LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
   if (region) {
     LayoutUnit offsetFromLogicalTopOfRegion =
         region
-            ? region->offsetFromLogicalTopOfFirstPage() -
+            ? region->logicalTopForFlowThreadContent() -
                   offsetFromLogicalTopOfFirstPage
             : ZERO_LAYOUT_UNIT;
     logicalTopPosition = max(logicalTopPosition,
@@ -3035,7 +3035,7 @@ static void computeInlineStaticDistance(
           const RenderBlock* cb = toRenderBlock(curr);
           region = cb->clampToStartAndEndRegions(region);
           RenderBoxRegionInfo* boxInfo = cb->renderBoxRegionInfo(
-              region, region->offsetFromLogicalTopOfFirstPage());
+              region, region->logicalTopForFlowThreadContent());
           if (boxInfo)
             staticPosition += boxInfo->logicalLeft();
         }
@@ -3057,7 +3057,7 @@ static void computeInlineStaticDistance(
           const RenderBlock* cb = toRenderBlock(curr);
           region = cb->clampToStartAndEndRegions(region);
           RenderBoxRegionInfo* boxInfo = cb->renderBoxRegionInfo(
-              region, region->offsetFromLogicalTopOfFirstPage());
+              region, region->logicalTopForFlowThreadContent());
           if (boxInfo) {
             if (curr != containerBlock)
               staticPosition -= cb->logicalWidth() - (boxInfo->logicalLeft() +

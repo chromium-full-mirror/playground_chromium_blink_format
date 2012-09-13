@@ -90,8 +90,6 @@ class RenderRegion : public RenderReplaced {
 
   void deleteAllRenderBoxRegionInfo();
 
-  LayoutUnit offsetFromLogicalTopOfFirstPage() const;
-
   bool isFirstRegion() const;
   bool isLastRegion() const;
 
@@ -114,6 +112,17 @@ class RenderRegion : public RenderReplaced {
 
   virtual LayoutUnit minPreferredLogicalWidth() const OVERRIDE;
   virtual LayoutUnit maxPreferredLogicalWidth() const OVERRIDE;
+
+  LayoutUnit logicalTopOfFlowThreadContentRect(const LayoutRect&) const;
+  LayoutUnit logicalBottomOfFlowThreadContentRect(const LayoutRect&) const;
+  LayoutUnit logicalTopForFlowThreadContent() const {
+    return logicalTopOfFlowThreadContentRect(flowThreadPortionRect());
+  };
+  LayoutUnit logicalBottomForFlowThreadContent() const {
+    return logicalBottomOfFlowThreadContentRect(flowThreadPortionRect());
+  };
+
+  void getRanges(Vector<RefPtr<Range>>&) const;
 
   // This method represents the logical height of the entire flow thread portion
   // used by the region or set.

@@ -74,6 +74,7 @@ class RenderNamedFlowThread : public RenderFlowThread {
     return m_contentNodes.contains(contentNode);
   }
   bool isMarkedForDestruction() const;
+  void getRanges(Vector<RefPtr<Range>>&, const RenderRegion*) const;
 
  protected:
   void setMarkForDestruction();
