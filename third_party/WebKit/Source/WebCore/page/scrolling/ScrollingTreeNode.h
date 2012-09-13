@@ -30,6 +30,7 @@
 
 #include "IntRect.h"
 #include "ScrollTypes.h"
+#include "ScrollingCoordinator.h"
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
@@ -47,7 +48,8 @@ class ScrollingTreeNode {
   virtual void handleWheelEvent(const PlatformWheelEvent&) = 0;
   virtual void setScrollPosition(const IntPoint&) = 0;
 
-  bool shouldUpdateScrollLayerPositionOnMainThread() const {
+  MainThreadScrollingReasons shouldUpdateScrollLayerPositionOnMainThread()
+      const {
     return m_shouldUpdateScrollLayerPositionOnMainThread;
   }
 
@@ -87,7 +89,7 @@ class ScrollingTreeNode {
   IntSize m_contentsSize;
   IntPoint m_scrollOrigin;
 
-  bool m_shouldUpdateScrollLayerPositionOnMainThread;
+  MainThreadScrollingReasons m_shouldUpdateScrollLayerPositionOnMainThread;
 
   ScrollElasticity m_horizontalScrollElasticity;
   ScrollElasticity m_verticalScrollElasticity;

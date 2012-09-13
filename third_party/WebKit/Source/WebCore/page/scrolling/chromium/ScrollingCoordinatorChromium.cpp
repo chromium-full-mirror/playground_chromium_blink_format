@@ -235,12 +235,12 @@ void ScrollingCoordinator::setWheelEventHandlerCount(
 }
 
 void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThread(
-    bool should) {
+    MainThreadScrollingReasons reasons) {
   // We won't necessarily get a setScrollLayer() call before this one, so grab
   // the root ourselves.
   setScrollLayer(scrollLayerForFrameView(m_page->mainFrame()->view()));
   if (m_private->scrollLayer())
-    m_private->scrollLayer()->setShouldScrollOnMainThread(should);
+    m_private->scrollLayer()->setShouldScrollOnMainThread(reasons);
 }
 
 bool ScrollingCoordinator::supportsFixedPositionLayers() const {

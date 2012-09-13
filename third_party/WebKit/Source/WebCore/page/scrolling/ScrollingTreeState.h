@@ -32,6 +32,7 @@
 #include "IntRect.h"
 #include "Region.h"
 #include "ScrollTypes.h"
+#include "ScrollingCoordinator.h"
 #include <wtf/PassOwnPtr.h>
 
 #if PLATFORM(MAC)
@@ -87,10 +88,12 @@ class ScrollingTreeState {
   unsigned wheelEventHandlerCount() const { return m_wheelEventHandlerCount; }
   void setWheelEventHandlerCount(unsigned);
 
-  bool shouldUpdateScrollLayerPositionOnMainThread() const {
+  MainThreadScrollingReasons shouldUpdateScrollLayerPositionOnMainThread()
+      const {
     return m_shouldUpdateScrollLayerPositionOnMainThread;
   }
-  void setShouldUpdateScrollLayerPositionOnMainThread(bool);
+  void setShouldUpdateScrollLayerPositionOnMainThread(
+      MainThreadScrollingReasons);
 
   ScrollElasticity horizontalScrollElasticity() const {
     return m_horizontalScrollElasticity;
@@ -149,7 +152,7 @@ class ScrollingTreeState {
 
   unsigned m_wheelEventHandlerCount;
 
-  bool m_shouldUpdateScrollLayerPositionOnMainThread;
+  MainThreadScrollingReasons m_shouldUpdateScrollLayerPositionOnMainThread;
 
   ScrollElasticity m_horizontalScrollElasticity;
   ScrollElasticity m_verticalScrollElasticity;

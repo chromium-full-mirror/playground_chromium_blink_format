@@ -57,7 +57,7 @@ void ScrollingCoordinator::setScrollParameters(const ScrollParameters&) {}
 void ScrollingCoordinator::setWheelEventHandlerCount(unsigned) {}
 
 void ScrollingCoordinator::setShouldUpdateScrollLayerPositionOnMainThread(
-    bool) {}
+    MainThreadScrollingReasons) {}
 
 bool ScrollingCoordinator::supportsFixedPositionLayers() const {
   return false;
