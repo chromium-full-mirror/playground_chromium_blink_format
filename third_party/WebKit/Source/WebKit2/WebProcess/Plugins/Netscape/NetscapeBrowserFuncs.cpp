@@ -700,6 +700,9 @@ static bool NPN_Invoke(NPP npp,
                        const NPVariant* arguments,
                        uint32_t argumentCount,
                        NPVariant* result) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+  PluginDestructionProtector protector(plugin.get());
+
   if (npObject->_class->invoke)
     return npObject->_class->invoke(npObject, methodName, arguments,
                                     argumentCount, result);
@@ -707,11 +710,14 @@ static bool NPN_Invoke(NPP npp,
   return false;
 }
 
-static bool NPN_InvokeDefault(NPP,
+static bool NPN_InvokeDefault(NPP npp,
                               NPObject* npObject,
                               const NPVariant* arguments,
                               uint32_t argumentCount,
                               NPVariant* result) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+  PluginDestructionProtector protector(plugin.get());
+
   if (npObject->_class->invokeDefault)
     return npObject->_class->invokeDefault(npObject, arguments, argumentCount,
                                            result);
