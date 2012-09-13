@@ -35,11 +35,10 @@ class Latin1TextIterator {
   Latin1TextIterator(const LChar* characters,
                      int currentCharacter,
                      int lastCharacter,
-                     int endCharacter)
+                     int /*endCharacter*/)
       : m_characters(characters),
         m_currentCharacter(currentCharacter),
-        m_lastCharacter(lastCharacter),
-        m_endCharacter(endCharacter) {}
+        m_lastCharacter(lastCharacter) {}
 
   bool consume(UChar32& character, unsigned& clusterLength) {
     if (m_currentCharacter >= m_lastCharacter)
@@ -62,7 +61,6 @@ class Latin1TextIterator {
   const LChar* m_characters;
   int m_currentCharacter;
   int m_lastCharacter;
-  int m_endCharacter;
 };
 }
 
