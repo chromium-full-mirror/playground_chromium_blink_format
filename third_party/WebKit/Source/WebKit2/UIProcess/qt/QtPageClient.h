@@ -31,7 +31,7 @@ namespace WebKit {
 class DrawingAreaProxy;
 class LayerTreeContext;
 class QtWebPageEventHandler;
-class QtWebUndoController;
+class DefaultUndoController;
 class ShareableBitmap;
 
 class QtPageClient : public PageClient {
@@ -41,7 +41,7 @@ class QtPageClient : public PageClient {
 
   void initialize(QQuickWebView*,
                   QtWebPageEventHandler*,
-                  WebKit::QtWebUndoController*);
+                  WebKit::DefaultUndoController*);
 
   // QQuickWebView.
   virtual void setViewNeedsDisplay(const WebCore::IntRect&);
@@ -90,7 +90,7 @@ class QtPageClient : public PageClient {
   virtual void setCursorHiddenUntilMouseMoves(bool);
   virtual void toolTipChanged(const String&, const String&);
 
-  // QtWebUndoController
+  // DefaultUndoController
   virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,
                                    WebPageProxy::UndoOrRedo);
   virtual void clearAllEditCommands();
@@ -143,7 +143,7 @@ class QtPageClient : public PageClient {
  private:
   QQuickWebView* m_webView;
   QtWebPageEventHandler* m_eventHandler;
-  QtWebUndoController* m_undoController;
+  DefaultUndoController* m_undoController;
 };
 
 }  // namespace WebKit

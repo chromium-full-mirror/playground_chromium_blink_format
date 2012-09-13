@@ -21,10 +21,10 @@
 #include "config.h"
 #include "QtPageClient.h"
 
+#include "DefaultUndoController.h"
 #include "DrawingAreaProxy.h"
 #include "LayerTreeContext.h"
 #include "QtWebPageEventHandler.h"
-#include "QtWebUndoController.h"
 #include "ShareableBitmap.h"
 #if ENABLE(INPUT_TYPE_COLOR)
 #include "WebColorChooserProxyQt.h"
@@ -52,7 +52,7 @@ QtPageClient::~QtPageClient() {}
 
 void QtPageClient::initialize(QQuickWebView* webView,
                               QtWebPageEventHandler* eventHandler,
-                              QtWebUndoController* undoController) {
+                              DefaultUndoController* undoController) {
   m_webView = webView;
   m_eventHandler = eventHandler;
   m_undoController = undoController;

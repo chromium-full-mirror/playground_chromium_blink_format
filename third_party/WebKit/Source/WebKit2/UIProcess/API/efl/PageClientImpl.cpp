@@ -121,22 +121,22 @@ void PageClientImpl::didChangeViewportProperties(
   notImplemented();
 }
 
-void PageClientImpl::registerEditCommand(PassRefPtr<WebEditCommandProxy>,
-                                         WebPageProxy::UndoOrRedo) {
-  notImplemented();
+void PageClientImpl::registerEditCommand(
+    PassRefPtr<WebEditCommandProxy> command,
+    WebPageProxy::UndoOrRedo undoOrRedo) {
+  m_undoController.registerEditCommand(command, undoOrRedo);
 }
 
 void PageClientImpl::clearAllEditCommands() {
-  notImplemented();
+  m_undoController.clearAllEditCommands();
 }
 
-bool PageClientImpl::canUndoRedo(WebPageProxy::UndoOrRedo) {
-  notImplemented();
-  return false;
+bool PageClientImpl::canUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
+  return m_undoController.canUndoRedo(undoOrRedo);
 }
 
-void PageClientImpl::executeUndoRedo(WebPageProxy::UndoOrRedo) {
-  notImplemented();
+void PageClientImpl::executeUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
+  m_undoController.executeUndoRedo(undoOrRedo);
 }
 
 FloatRect PageClientImpl::convertToDeviceSpace(const FloatRect& viewRect) {
