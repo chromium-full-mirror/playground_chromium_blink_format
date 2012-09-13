@@ -107,8 +107,8 @@ TEST(PlatformGestureCurve, flingCurveTouch) {
   OwnPtr<ActivePlatformGestureAnimation> animation =
       ActivePlatformGestureAnimation::create(
           TouchFlingPlatformGestureCurve::create(FloatPoint(initialVelocity, 0),
-                                                 -5.70762e+03, 1.72e+02,
-                                                 3.7e+00, 1.3),
+                                                 -5.70762e+03f, 1.72e+02f,
+                                                 3.7e+00f, 1.3f),
           &target);
 
   // Note: the expectations below are dependent on the curve parameters hard
