@@ -656,8 +656,6 @@ class RenderLayer : public ScrollableArea {
       const RenderLayer* ancestorLayer,
       CalculateLayerBoundsFlags = DefaultCalculateLayerBoundsFlags);
 
-  void updateHoverActiveState(const HitTestRequest&, HitTestResult&);
-
   // WARNING: This method returns the offset for the parent as this is what
   // updateLayerPositions expects.
   LayoutPoint computeOffsetFromRoot(bool& hasLayerOffset) const;

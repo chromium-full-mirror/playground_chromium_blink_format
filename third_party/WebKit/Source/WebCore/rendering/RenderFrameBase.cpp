@@ -136,8 +136,8 @@ bool RenderFrameBase::nodeAtPoint(const HitTestRequest& request,
       HitTestRequest newHitTestRequest(request.type() |
                                        HitTestRequest::ChildFrameHitTest);
 
-      bool isInsideChildFrame = childRoot->layer()->hitTest(
-          newHitTestRequest, newHitTestLocation, result);
+      bool isInsideChildFrame =
+          childRoot->hitTest(newHitTestRequest, newHitTestLocation, result);
       if (isInsideChildFrame)
         return true;
 
