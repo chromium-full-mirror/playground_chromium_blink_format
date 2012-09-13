@@ -31,8 +31,6 @@
 
 namespace WebCore {
 
-class MemoryObjectInfo;
-
 class CSSProperty {
  public:
   CSSProperty(CSSPropertyID propID,

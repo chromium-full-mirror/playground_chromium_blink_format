@@ -55,7 +55,6 @@ class ArchiveResourceCollection;
 class Frame;
 class FrameLoader;
 class MainResourceLoader;
-class MemoryObjectInfo;
 class Page;
 class ResourceLoader;
 class SchedulePair;

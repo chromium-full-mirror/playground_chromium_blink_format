@@ -44,7 +44,6 @@ class DocumentLoader;
 class Frame;
 class FrameLoader;
 class KURL;
-class MemoryObjectInfo;
 class ResourceHandle;
 class SharedBuffer;
 

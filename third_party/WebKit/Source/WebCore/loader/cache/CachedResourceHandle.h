@@ -30,8 +30,6 @@
 
 namespace WebCore {
 
-class MemoryObjectInfo;
-
 class CachedResourceHandleBase {
  public:
   ~CachedResourceHandleBase() {

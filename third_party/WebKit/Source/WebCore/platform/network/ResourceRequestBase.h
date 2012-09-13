@@ -46,7 +46,6 @@ enum ResourceRequestCachePolicy {
                             // cache
 };
 
-class MemoryObjectInfo;
 class ResourceRequest;
 struct CrossThreadResourceRequestData;
 
