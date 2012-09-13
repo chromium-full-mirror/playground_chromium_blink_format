@@ -883,6 +883,7 @@ void FrameLoaderClientEfl::download(ResourceHandle*,
   Ewk_Download download;
 
   download.url = url.data();
+  download.suggested_name = 0;
   ewk_view_download_request(m_view, &download);
 }
 
@@ -960,14 +961,16 @@ void FrameLoaderClientEfl::setMainDocumentError(DocumentLoader* loader,
 }
 
 void FrameLoaderClientEfl::startDownload(const ResourceRequest& request,
-                                         const String& /* suggestedName */) {
+                                         const String& suggestedName) {
   if (!m_view)
     return;
 
   CString url = request.url().string().utf8();
+  CString suggestedNameString = suggestedName.utf8();
   Ewk_Download download;
 
   download.url = url.data();
+  download.suggested_name = suggestedNameString.data();
   ewk_view_download_request(m_view, &download);
 }
 
