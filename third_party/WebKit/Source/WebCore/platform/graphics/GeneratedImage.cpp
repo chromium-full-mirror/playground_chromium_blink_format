@@ -32,7 +32,7 @@
 #include "GeneratedImage.h"
 
 #include "FloatSize.h"
-#include "WebCoreMemoryInstrumentation.h"
+#include "PlatformMemoryInstrumentation.h"
 
 namespace WebCore {
 
@@ -46,8 +46,7 @@ void GeneratedImage::computeIntrinsicDimensions(Length& intrinsicWidth,
 
 void GeneratedImage::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
-  MemoryClassInfo info(memoryObjectInfo, this,
-                       WebCoreMemoryTypes::CachedResourceImage);
+  MemoryClassInfo info(memoryObjectInfo, this, PlatformMemoryTypes::Image);
   Image::reportMemoryUsage(memoryObjectInfo);
 }
 }
