@@ -28,6 +28,7 @@
 namespace WebCore {
 class Frame;
 class Node;
+class RenderBox;
 class RenderObject;
 class RenderLayer;
 }
@@ -57,6 +58,8 @@ class InRegionScrollerPrivate {
       const;
 
   void clearDocumentData(const WebCore::Document*);
+
+  static bool canScrollRenderBox(WebCore::RenderBox*);
 
   WebPagePrivate* m_webPage;
   bool m_needsActiveScrollableAreaCalculation;
