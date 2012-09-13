@@ -94,6 +94,12 @@ struct MethodTable {
                                                  EnumerationMode);
   GetOwnPropertyNamesFunctionPtr getOwnPropertyNames;
 
+  typedef void (*GetOwnNonIndexPropertyNamesFunctionPtr)(JSObject*,
+                                                         ExecState*,
+                                                         PropertyNameArray&,
+                                                         EnumerationMode);
+  GetOwnNonIndexPropertyNamesFunctionPtr getOwnNonIndexPropertyNames;
+
   typedef void (*GetPropertyNamesFunctionPtr)(JSObject*,
                                               ExecState*,
                                               PropertyNameArray&,
@@ -150,28 +156,29 @@ struct MethodTable {
 
 #define HAS_MEMBER_NAMED(klass, name) (MemberCheck##name<klass>::has)
 
-#define CREATE_METHOD_TABLE(ClassName)       \
-  {                                          \
-      &ClassName::destroy,                   \
-      &ClassName::visitChildren,             \
-      &ClassName::getCallData,               \
-      &ClassName::getConstructData,          \
-      &ClassName::put,                       \
-      &ClassName::putByIndex,                \
-      &ClassName::deleteProperty,            \
-      &ClassName::deletePropertyByIndex,     \
-      &ClassName::getOwnPropertySlot,        \
-      &ClassName::getOwnPropertySlotByIndex, \
-      &ClassName::toThisObject,              \
-      &ClassName::defaultValue,              \
-      &ClassName::getOwnPropertyNames,       \
-      &ClassName::getPropertyNames,          \
-      &ClassName::className,                 \
-      &ClassName::hasInstance,               \
-      &ClassName::putDirectVirtual,          \
-      &ClassName::defineOwnProperty,         \
-      &ClassName::getOwnPropertyDescriptor,  \
-  },                                         \
+#define CREATE_METHOD_TABLE(ClassName)         \
+  {                                            \
+      &ClassName::destroy,                     \
+      &ClassName::visitChildren,               \
+      &ClassName::getCallData,                 \
+      &ClassName::getConstructData,            \
+      &ClassName::put,                         \
+      &ClassName::putByIndex,                  \
+      &ClassName::deleteProperty,              \
+      &ClassName::deletePropertyByIndex,       \
+      &ClassName::getOwnPropertySlot,          \
+      &ClassName::getOwnPropertySlotByIndex,   \
+      &ClassName::toThisObject,                \
+      &ClassName::defaultValue,                \
+      &ClassName::getOwnPropertyNames,         \
+      &ClassName::getOwnNonIndexPropertyNames, \
+      &ClassName::getPropertyNames,            \
+      &ClassName::className,                   \
+      &ClassName::hasInstance,                 \
+      &ClassName::putDirectVirtual,            \
+      &ClassName::defineOwnProperty,           \
+      &ClassName::getOwnPropertyDescriptor,    \
+  },                                           \
       ClassName::TypedArrayStorageType
 
 struct ClassInfo {

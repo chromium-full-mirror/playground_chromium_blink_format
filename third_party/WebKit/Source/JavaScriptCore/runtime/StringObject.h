@@ -64,8 +64,14 @@ class StringObject : public JSWrapperObject {
                                        PropertyDescriptor&);
 
   static void put(JSCell*, ExecState*, PropertyName, JSValue, PutPropertySlot&);
+  static void putByIndex(JSCell*,
+                         ExecState*,
+                         unsigned propertyName,
+                         JSValue,
+                         bool shouldThrow);
 
   static bool deleteProperty(JSCell*, ExecState*, PropertyName);
+  static bool deletePropertyByIndex(JSCell*, ExecState*, unsigned propertyName);
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,
                                   PropertyNameArray&,
@@ -91,9 +97,10 @@ class StringObject : public JSWrapperObject {
 
  protected:
   JS_EXPORT_PRIVATE void finishCreation(JSGlobalData&, JSString*);
-  static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
-                                         OverridesGetPropertyNames |
-                                         JSWrapperObject::StructureFlags;
+  static const unsigned StructureFlags =
+      OverridesGetOwnPropertySlot |
+      InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      OverridesGetPropertyNames | JSWrapperObject::StructureFlags;
   JS_EXPORT_PRIVATE StringObject(JSGlobalData&, Structure*);
 };
 

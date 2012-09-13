@@ -142,8 +142,8 @@ typedef size_t DFG_OPERATION (*S_DFGOperation_EJJ)(ExecState*,
                                                    EncodedJSValue,
                                                    EncodedJSValue);
 typedef size_t DFG_OPERATION (*S_DFGOperation_J)(EncodedJSValue);
-typedef void DFG_OPERATION (*V_DFGOperation_EAZJ)(ExecState*,
-                                                  JSArray*,
+typedef void DFG_OPERATION (*V_DFGOperation_EOZJ)(ExecState*,
+                                                  JSObject*,
                                                   int32_t,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_EC)(ExecState*, JSCell*);
@@ -178,8 +178,12 @@ typedef void DFG_OPERATION (*V_DFGOperation_EPZJ)(ExecState*,
                                                   EncodedJSValue);
 typedef void DFG_OPERATION (*V_DFGOperation_W)(WatchpointSet*);
 typedef char* DFG_OPERATION (*P_DFGOperation_E)(ExecState*);
-typedef char* DFG_OPERATION (*P_DFGOperation_ES)(ExecState*, size_t);
+typedef char* DFG_OPERATION (*P_DFGOperation_EO)(ExecState*, JSObject*);
+typedef char* DFG_OPERATION (*P_DFGOperation_EOS)(ExecState*,
+                                                  JSObject*,
+                                                  size_t);
 typedef char* DFG_OPERATION (*P_DFGOperation_EPS)(ExecState*, void*, size_t);
+typedef char* DFG_OPERATION (*P_DFGOperation_ES)(ExecState*, size_t);
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
@@ -279,12 +283,12 @@ operationPutByValCellNonStrict(ExecState*,
                                EncodedJSValue encodedValue) WTF_INTERNAL;
 void DFG_OPERATION operationPutByValBeyondArrayBoundsStrict(
     ExecState*,
-    JSArray*,
+    JSObject*,
     int32_t index,
     EncodedJSValue encodedValue) WTF_INTERNAL;
 void DFG_OPERATION operationPutByValBeyondArrayBoundsNonStrict(
     ExecState*,
-    JSArray*,
+    JSObject*,
     int32_t index,
     EncodedJSValue encodedValue) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
@@ -420,6 +424,14 @@ char* DFG_OPERATION
 operationAllocatePropertyStorageWithInitialCapacity(ExecState*) WTF_INTERNAL;
 char* DFG_OPERATION operationAllocatePropertyStorage(ExecState*, size_t newSize)
     WTF_INTERNAL;
+char* DFG_OPERATION
+operationReallocateButterflyToHavePropertyStorageWithInitialCapacity(ExecState*,
+                                                                     JSObject*)
+    WTF_INTERNAL;
+char* DFG_OPERATION
+operationReallocateButterflyToGrowPropertyStorage(ExecState*,
+                                                  JSObject*,
+                                                  size_t newSize) WTF_INTERNAL;
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

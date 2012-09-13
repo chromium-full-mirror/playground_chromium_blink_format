@@ -1899,7 +1899,7 @@ void ByteCodeParser::handleGetByOffset(int destinationOperand,
   if (isInlineOffset(offset))
     propertyStorage = base;
   else
-    propertyStorage = addToGraph(GetPropertyStorage, base);
+    propertyStorage = addToGraph(GetButterfly, base);
   set(destinationOperand,
       addToGraph(GetByOffset, OpInfo(m_graph.m_storageAccessData.size()),
                  OpInfo(prediction), propertyStorage));
@@ -2613,7 +2613,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           if (isInlineOffset(putByIdStatus.offset()))
             propertyStorage = base;
           else
-            propertyStorage = addToGraph(GetPropertyStorage, base);
+            propertyStorage = addToGraph(GetButterfly, base);
           addToGraph(PutByOffset, OpInfo(m_graph.m_storageAccessData.size()),
                      propertyStorage, base, value);
 
@@ -2667,13 +2667,13 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             } else {
               propertyStorage =
                   addToGraph(ReallocatePropertyStorage, OpInfo(transitionData),
-                             base, addToGraph(GetPropertyStorage, base));
+                             base, addToGraph(GetButterfly, base));
             }
           } else {
             if (isInlineOffset(putByIdStatus.offset()))
               propertyStorage = base;
             else
-              propertyStorage = addToGraph(GetPropertyStorage, base);
+              propertyStorage = addToGraph(GetButterfly, base);
           }
 
           addToGraph(PutStructure, OpInfo(transitionData), base);

@@ -77,6 +77,12 @@ bool JSStorage::deleteProperty(JSCell* cell,
   return true;
 }
 
+bool JSStorage::deletePropertyByIndex(JSCell* cell,
+                                      ExecState* exec,
+                                      unsigned propertyName) {
+  return deleteProperty(cell, exec, Identifier::from(exec, propertyName));
+}
+
 void JSStorage::getOwnPropertyNames(JSObject* object,
                                     ExecState* exec,
                                     PropertyNameArray& propertyNames,

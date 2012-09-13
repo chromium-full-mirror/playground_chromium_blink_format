@@ -190,6 +190,15 @@ bool JSCallbackObject<Parent>::getOwnPropertySlot(JSCell* cell,
 }
 
 template <class Parent>
+bool JSCallbackObject<Parent>::getOwnPropertySlotByIndex(JSCell* cell,
+                                                         ExecState* exec,
+                                                         unsigned propertyName,
+                                                         PropertySlot& slot) {
+  return cell->methodTable()->getOwnPropertySlot(
+      cell, exec, Identifier::from(exec, propertyName), slot);
+}
+
+template <class Parent>
 JSValue JSCallbackObject<Parent>::defaultValue(const JSObject* object,
                                                ExecState* exec,
                                                PreferredPrimitiveType hint) {
@@ -497,7 +506,7 @@ EncodedJSValue JSCallbackObject<Parent>::call(ExecState* exec) {
 }
 
 template <class Parent>
-void JSCallbackObject<Parent>::getOwnPropertyNames(
+void JSCallbackObject<Parent>::getOwnNonIndexPropertyNames(
     JSObject* object,
     ExecState* exec,
     PropertyNameArray& propertyNames,
@@ -542,7 +551,7 @@ void JSCallbackObject<Parent>::getOwnPropertyNames(
     }
   }
 
-  Parent::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
+  Parent::getOwnNonIndexPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
 template <class Parent>

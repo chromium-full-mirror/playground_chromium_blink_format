@@ -1272,10 +1272,17 @@ class SpeculativeJIT {
     m_jit.setupArgumentsExecState();
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(P_DFGOperation_ES operation,
+  JITCompiler::Call callOperation(P_DFGOperation_EO operation,
                                   GPRReg result,
+                                  GPRReg object) {
+    m_jit.setupArgumentsWithExecState(object);
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(P_DFGOperation_EOS operation,
+                                  GPRReg result,
+                                  GPRReg object,
                                   size_t size) {
-    m_jit.setupArgumentsWithExecState(TrustedImmPtr(size));
+    m_jit.setupArgumentsWithExecState(object, TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(P_DFGOperation_EPS operation,
@@ -1283,6 +1290,12 @@ class SpeculativeJIT {
                                   GPRReg old,
                                   size_t size) {
     m_jit.setupArgumentsWithExecState(old, TrustedImmPtr(size));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(P_DFGOperation_ES operation,
+                                  GPRReg result,
+                                  size_t size) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_E operation, GPRReg result) {
@@ -1570,7 +1583,7 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1, arg2, arg3);
     return appendCallWithExceptionCheck(operation);
   }
-  JITCompiler::Call callOperation(V_DFGOperation_EAZJ operation,
+  JITCompiler::Call callOperation(V_DFGOperation_EOZJ operation,
                                   GPRReg arg1,
                                   GPRReg arg2,
                                   GPRReg arg3) {
@@ -1661,6 +1674,26 @@ class SpeculativeJIT {
 
   JITCompiler::Call callOperation(P_DFGOperation_E operation, GPRReg result) {
     m_jit.setupArgumentsExecState();
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(P_DFGOperation_EO operation,
+                                  GPRReg result,
+                                  GPRReg arg1) {
+    m_jit.setupArgumentsWithExecState(arg1);
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(P_DFGOperation_EOS operation,
+                                  GPRReg result,
+                                  GPRReg arg1,
+                                  size_t arg2) {
+    m_jit.setupArgumentsWithExecState(arg1, TrustedImmPtr(arg2));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(P_DFGOperation_EPS operation,
+                                  GPRReg result,
+                                  GPRReg old,
+                                  size_t size) {
+    m_jit.setupArgumentsWithExecState(old, TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(P_DFGOperation_ES operation,
@@ -2086,7 +2119,7 @@ class SpeculativeJIT {
         arg1, arg2, EABI_32BIT_DUMMY_ARG arg3Payload, arg3Tag);
     return appendCallWithExceptionCheck(operation);
   }
-  JITCompiler::Call callOperation(V_DFGOperation_EAZJ operation,
+  JITCompiler::Call callOperation(V_DFGOperation_EOZJ operation,
                                   GPRReg arg1,
                                   GPRReg arg2,
                                   GPRReg arg3Tag,
@@ -2684,9 +2717,9 @@ class SpeculativeJIT {
                                   resultGPR, JSCell::structureOffset()));
 
     // Initialize the object's property storage pointer.
-    m_jit.storePtr(MacroAssembler::TrustedImmPtr(0),
-                   MacroAssembler::Address(
-                       resultGPR, ClassType::offsetOfOutOfLineStorage()));
+    m_jit.storePtr(
+        MacroAssembler::TrustedImmPtr(0),
+        MacroAssembler::Address(resultGPR, JSObject::butterflyOffset()));
   }
 
   template <typename T>

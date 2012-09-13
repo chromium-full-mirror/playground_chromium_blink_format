@@ -76,6 +76,12 @@ bool JSDOMStringMap::deleteProperty(JSCell* cell,
   return !ec;
 }
 
+bool JSDOMStringMap::deletePropertyByIndex(JSCell* cell,
+                                           ExecState* exec,
+                                           unsigned index) {
+  return deleteProperty(cell, exec, Identifier::from(exec, index));
+}
+
 bool JSDOMStringMap::putDelegate(ExecState* exec,
                                  PropertyName propertyName,
                                  JSValue value,

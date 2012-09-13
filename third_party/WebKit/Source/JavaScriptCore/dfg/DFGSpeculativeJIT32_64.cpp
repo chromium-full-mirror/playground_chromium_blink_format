@@ -556,8 +556,7 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
 
   JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
       m_jit.convertibleLoadPtr(
-          JITCompiler::Address(basePayloadGPR,
-                               JSObject::offsetOfOutOfLineStorage()),
+          JITCompiler::Address(basePayloadGPR, JSObject::butterflyOffset()),
           resultPayloadGPR);
   JITCompiler::DataLabelCompact tagLoadWithPatch =
       m_jit.load32WithCompactAddressOffsetPatch(
@@ -638,8 +637,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
 
   JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
       m_jit.convertibleLoadPtr(
-          JITCompiler::Address(basePayloadGPR,
-                               JSObject::offsetOfOutOfLineStorage()),
+          JITCompiler::Address(basePayloadGPR, JSObject::butterflyOffset()),
           scratchGPR);
   JITCompiler::DataLabel32 tagStoreWithPatch =
       m_jit.store32WithAddressOffsetPatch(
@@ -2954,7 +2952,7 @@ void SpeculativeJIT::compile(Node& node) {
           jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
           break;
         }
-        case Array::JSArray: {
+        case IN_BOUNDS_ARRAY_STORAGE_MODES: {
           SpeculateStrictInt32Operand property(this, node.child2());
           StorageOperand storage(this, node.child3());
           GPRReg propertyReg = property.gpr();
@@ -2963,21 +2961,12 @@ void SpeculativeJIT::compile(Node& node) {
           if (!m_compileOkay)
             return;
 
-          // Check that base is an array, and that property is contained within
-          // m_vector (< m_vectorLength).
-          // If we have predicted the base to be type array, we can skip the
-          // check.
-          {
-            SpeculateCellOperand base(this, node.child1());
-            GPRReg baseReg = base.gpr();
-            // We've already speculated that it's some kind of array, at this
-            // point.
-            speculationCheck(
-                OutOfBounds, JSValueRegs(), NoNode,
-                m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
-                               MacroAssembler::Address(
-                                   baseReg, JSArray::vectorLengthOffset())));
-          }
+          speculationCheck(
+              OutOfBounds, JSValueRegs(), NoNode,
+              m_jit.branch32(
+                  MacroAssembler::AboveOrEqual, propertyReg,
+                  MacroAssembler::Address(storageReg,
+                                          ArrayStorage::vectorLengthOffset())));
 
           GPRTemporary resultTag(this);
           GPRTemporary resultPayload(this);
@@ -3000,12 +2989,13 @@ void SpeculativeJIT::compile(Node& node) {
           jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
           break;
         }
-        case Array::JSArrayOutOfBounds: {
+        case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES: {
           SpeculateCellOperand base(this, node.child1());
           SpeculateStrictInt32Operand property(this, node.child2());
           StorageOperand storage(this, node.child3());
           GPRReg propertyReg = property.gpr();
           GPRReg storageReg = storage.gpr();
+          GPRReg baseReg = base.gpr();
 
           if (!m_compileOkay)
             return;
@@ -3015,16 +3005,10 @@ void SpeculativeJIT::compile(Node& node) {
           GPRReg resultTagReg = resultTag.gpr();
           GPRReg resultPayloadReg = resultPayload.gpr();
 
-          // Check that base is an array, and that property is contained within
-          // m_vector (< m_vectorLength).
-          // If we have predicted the base to be type array, we can skip the
-          // check.
-          GPRReg baseReg = base.gpr();
-          // We've already speculated that it's some kind of array, at this
-          // point.
           JITCompiler::Jump outOfBounds = m_jit.branch32(
               MacroAssembler::AboveOrEqual, propertyReg,
-              MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset()));
+              MacroAssembler::Address(storageReg,
+                                      ArrayStorage::vectorLengthOffset()));
 
           m_jit.load32(MacroAssembler::BaseIndex(
                            storageReg, propertyReg, MacroAssembler::TimesEight,
@@ -3166,8 +3150,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg propertyReg = property.gpr();
 
       switch (arrayMode) {
-        case Array::JSArray:
-        case Array::JSArrayOutOfBounds: {
+        case ALL_ARRAY_STORAGE_MODES: {
           JSValueOperand value(this, child3);
 
           GPRReg valueTagReg = value.tagGPR();
@@ -3208,8 +3191,9 @@ void SpeculativeJIT::compile(Node& node) {
 
           MacroAssembler::Jump beyondArrayBounds = m_jit.branch32(
               MacroAssembler::AboveOrEqual, propertyReg,
-              MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset()));
-          if (arrayMode == Array::JSArray)
+              MacroAssembler::Address(storageReg,
+                                      ArrayStorage::vectorLengthOffset()));
+          if (isInBoundsAccess(node.arrayMode()))
             speculationCheck(OutOfBounds, JSValueRegs(), NoNode,
                              beyondArrayBounds);
 
@@ -3233,15 +3217,14 @@ void SpeculativeJIT::compile(Node& node) {
                           OBJECT_OFFSETOF(ArrayStorage, m_numValuesInVector)));
 
           // If we're writing to a hole we might be growing the array;
-          MacroAssembler::Jump lengthDoesNotNeedUpdate = m_jit.branch32(
-              MacroAssembler::Below, propertyReg,
-              MacroAssembler::Address(storageReg,
-                                      OBJECT_OFFSETOF(ArrayStorage, m_length)));
+          MacroAssembler::Jump lengthDoesNotNeedUpdate =
+              m_jit.branch32(MacroAssembler::Below, propertyReg,
+                             MacroAssembler::Address(
+                                 storageReg, ArrayStorage::lengthOffset()));
           m_jit.add32(TrustedImm32(1), propertyReg);
-          m_jit.store32(
-              propertyReg,
-              MacroAssembler::Address(storageReg,
-                                      OBJECT_OFFSETOF(ArrayStorage, m_length)));
+          m_jit.store32(propertyReg,
+                        MacroAssembler::Address(storageReg,
+                                                ArrayStorage::lengthOffset()));
           m_jit.sub32(TrustedImm32(1), propertyReg);
 
           lengthDoesNotNeedUpdate.link(&m_jit);
@@ -3259,7 +3242,7 @@ void SpeculativeJIT::compile(Node& node) {
                             OBJECT_OFFSETOF(ArrayStorage, m_vector[0]) +
                                 OBJECT_OFFSETOF(JSValue, u.asBits.payload)));
 
-          if (arrayMode == Array::JSArrayOutOfBounds) {
+          if (!isInBoundsAccess(node.arrayMode())) {
             addSlowPathGenerator(slowPathCall(
                 beyondArrayBounds, this,
                 m_jit.codeBlock()->isStrictMode()
@@ -3413,18 +3396,19 @@ void SpeculativeJIT::compile(Node& node) {
       StorageOperand storage(this, node.child3());
       GPRReg storageGPR = storage.gpr();
 
-      m_jit.load32(MacroAssembler::Address(
-                       storageGPR, OBJECT_OFFSETOF(ArrayStorage, m_length)),
-                   storageLengthGPR);
+      m_jit.load32(
+          MacroAssembler::Address(storageGPR, ArrayStorage::lengthOffset()),
+          storageLengthGPR);
 
       // Refuse to handle bizarre lengths.
       speculationCheck(Uncountable, JSValueRegs(), NoNode,
                        m_jit.branch32(MacroAssembler::Above, storageLengthGPR,
                                       TrustedImm32(0x7ffffffe)));
 
-      MacroAssembler::Jump slowPath = m_jit.branch32(
-          MacroAssembler::AboveOrEqual, storageLengthGPR,
-          MacroAssembler::Address(baseGPR, JSArray::vectorLengthOffset()));
+      MacroAssembler::Jump slowPath =
+          m_jit.branch32(MacroAssembler::AboveOrEqual, storageLengthGPR,
+                         MacroAssembler::Address(
+                             storageGPR, ArrayStorage::vectorLengthOffset()));
 
       m_jit.store32(
           valueTagGPR,
@@ -3440,9 +3424,9 @@ void SpeculativeJIT::compile(Node& node) {
                   OBJECT_OFFSETOF(JSValue, u.asBits.payload)));
 
       m_jit.add32(TrustedImm32(1), storageLengthGPR);
-      m_jit.store32(storageLengthGPR,
-                    MacroAssembler::Address(
-                        storageGPR, OBJECT_OFFSETOF(ArrayStorage, m_length)));
+      m_jit.store32(
+          storageLengthGPR,
+          MacroAssembler::Address(storageGPR, ArrayStorage::lengthOffset()));
       m_jit.add32(
           TrustedImm32(1),
           MacroAssembler::Address(
@@ -3473,9 +3457,9 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg storageGPR = storage.gpr();
       GPRReg storageLengthGPR = storageLength.gpr();
 
-      m_jit.load32(MacroAssembler::Address(
-                       storageGPR, OBJECT_OFFSETOF(ArrayStorage, m_length)),
-                   storageLengthGPR);
+      m_jit.load32(
+          MacroAssembler::Address(storageGPR, ArrayStorage::lengthOffset()),
+          storageLengthGPR);
 
       JITCompiler::JumpList setUndefinedCases;
       setUndefinedCases.append(
@@ -3483,9 +3467,10 @@ void SpeculativeJIT::compile(Node& node) {
 
       m_jit.sub32(TrustedImm32(1), storageLengthGPR);
 
-      MacroAssembler::Jump slowCase = m_jit.branch32(
-          MacroAssembler::AboveOrEqual, storageLengthGPR,
-          MacroAssembler::Address(baseGPR, JSArray::vectorLengthOffset()));
+      MacroAssembler::Jump slowCase =
+          m_jit.branch32(MacroAssembler::AboveOrEqual, storageLengthGPR,
+                         MacroAssembler::Address(
+                             storageGPR, ArrayStorage::vectorLengthOffset()));
 
       m_jit.load32(MacroAssembler::BaseIndex(
                        storageGPR, storageLengthGPR, MacroAssembler::TimesEight,
@@ -3498,9 +3483,9 @@ void SpeculativeJIT::compile(Node& node) {
                            OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
                    valuePayloadGPR);
 
-      m_jit.store32(storageLengthGPR,
-                    MacroAssembler::Address(
-                        storageGPR, OBJECT_OFFSETOF(ArrayStorage, m_length)));
+      m_jit.store32(
+          storageLengthGPR,
+          MacroAssembler::Address(storageGPR, ArrayStorage::lengthOffset()));
 
       setUndefinedCases.append(
           m_jit.branch32(MacroAssembler::Equal,
@@ -4294,16 +4279,15 @@ void SpeculativeJIT::compile(Node& node) {
       compileReallocatePropertyStorage(node);
       break;
 
-    case GetPropertyStorage: {
+    case GetButterfly: {
       SpeculateCellOperand base(this, node.child1());
       GPRTemporary result(this, base);
 
       GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
 
-      m_jit.loadPtr(
-          JITCompiler::Address(baseGPR, JSObject::offsetOfOutOfLineStorage()),
-          resultGPR);
+      m_jit.loadPtr(JITCompiler::Address(baseGPR, JSObject::butterflyOffset()),
+                    resultGPR);
 
       storageResult(resultGPR, m_compileIndex);
       break;
@@ -4758,9 +4742,9 @@ void SpeculativeJIT::compile(Node& node) {
           JITCompiler::Address(globalObjectGPR, JSCell::structureOffset()));
 
       // Fast case
-      m_jit.loadPtr(JITCompiler::Address(globalObjectGPR,
-                                         JSObject::offsetOfOutOfLineStorage()),
-                    resultPayloadGPR);
+      m_jit.loadPtr(
+          JITCompiler::Address(globalObjectGPR, JSObject::butterflyOffset()),
+          resultPayloadGPR);
       m_jit.load32(
           JITCompiler::Address(resolveInfoGPR,
                                OBJECT_OFFSETOF(GlobalResolveInfo, offset)),

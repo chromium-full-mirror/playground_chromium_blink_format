@@ -453,7 +453,7 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
-      case GetPropertyStorage:
+      case GetButterfly:
       case GetIndexedPropertyStorage:
       case AllocatePropertyStorage:
       case ReallocatePropertyStorage: {

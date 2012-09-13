@@ -580,7 +580,7 @@ class CSEPhase : public Phase {
 
       Node& node = m_graph[index];
       switch (node.op()) {
-        case GetPropertyStorage:
+        case GetButterfly:
           if (node.child1() == child1)
             return index;
           break;
@@ -1180,7 +1180,7 @@ class CSEPhase : public Phase {
         break;
       }
 
-      case GetPropertyStorage:
+      case GetButterfly:
         setReplacement(
             getPropertyStorageLoadElimination(node.child1().index()));
         break;

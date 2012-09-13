@@ -884,7 +884,7 @@ LLINT_SLOW_PATH_DECL(slow_path_get_by_id) {
       } else {
         pc[0].u.opcode = LLInt::getOpcode(llint_op_get_by_id_out_of_line);
         pc[5].u.operand =
-            offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue);
+            offsetInButterfly(slot.cachedOffset()) * sizeof(JSValue);
       }
     }
   }
@@ -959,7 +959,7 @@ LLINT_SLOW_PATH_DECL(slow_path_put_by_id) {
                 JSObject::offsetOfInlineStorage();
           else
             pc[5].u.operand =
-                offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue);
+                offsetInButterfly(slot.cachedOffset()) * sizeof(JSValue);
           pc[6].u.structure.set(globalData, codeBlock->ownerExecutable(),
                                 structure);
           StructureChain* chain = structure->prototypeChain(exec);
@@ -994,7 +994,7 @@ LLINT_SLOW_PATH_DECL(slow_path_put_by_id) {
         } else {
           pc[0].u.opcode = LLInt::getOpcode(llint_op_put_by_id_out_of_line);
           pc[5].u.operand =
-              offsetInOutOfLineStorage(slot.cachedOffset()) * sizeof(JSValue);
+              offsetInButterfly(slot.cachedOffset()) * sizeof(JSValue);
         }
       }
     }
@@ -1073,13 +1073,13 @@ LLINT_SLOW_PATH_DECL(slow_path_put_by_val) {
 
   if (LIKELY(subscript.isUInt32())) {
     uint32_t i = subscript.asUInt32();
-    if (isJSArray(baseValue)) {
-      JSArray* jsArray = asArray(baseValue);
-      if (jsArray->canSetIndex(i))
-        jsArray->setIndex(globalData, i, value);
+    if (baseValue.isObject()) {
+      JSObject* object = asObject(baseValue);
+      if (object->canSetIndexQuickly(i))
+        object->setIndexQuickly(globalData, i, value);
       else
-        JSArray::putByIndex(jsArray, exec, i, value,
-                            exec->codeBlock()->isStrictMode());
+        object->methodTable()->putByIndex(object, exec, i, value,
+                                          exec->codeBlock()->isStrictMode());
       LLINT_END();
     }
     baseValue.putByIndex(exec, i, value, exec->codeBlock()->isStrictMode());
@@ -1159,9 +1159,8 @@ LLINT_SLOW_PATH_DECL(slow_path_put_getter_setter) {
     accessor->setGetter(globalData, asObject(getter));
   if (!setter.isUndefined())
     accessor->setSetter(globalData, asObject(setter));
-  baseObj->putDirectAccessor(globalData,
-                             exec->codeBlock()->identifier(pc[2].u.operand),
-                             accessor, Accessor);
+  baseObj->putDirectAccessor(
+      exec, exec->codeBlock()->identifier(pc[2].u.operand), accessor, Accessor);
   LLINT_END();
 }
 

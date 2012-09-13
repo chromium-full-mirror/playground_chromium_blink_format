@@ -178,6 +178,7 @@ class JSCallbackObject : public Parent {
  protected:
   static const unsigned StructureFlags =
       ProhibitsPropertyCaching | OverridesGetOwnPropertySlot |
+      InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
       ImplementsHasInstance | OverridesHasInstance | OverridesVisitChildren |
       OverridesGetPropertyNames | Parent::StructureFlags;
 
@@ -194,6 +195,10 @@ class JSCallbackObject : public Parent {
                                  ExecState*,
                                  PropertyName,
                                  PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSCell*,
+                                        ExecState*,
+                                        unsigned propertyName,
+                                        PropertySlot&);
   static bool getOwnPropertyDescriptor(JSObject*,
                                        ExecState*,
                                        PropertyName,
@@ -206,10 +211,10 @@ class JSCallbackObject : public Parent {
 
   static bool hasInstance(JSObject*, ExecState*, JSValue, JSValue proto);
 
-  static void getOwnPropertyNames(JSObject*,
-                                  ExecState*,
-                                  PropertyNameArray&,
-                                  EnumerationMode);
+  static void getOwnNonIndexPropertyNames(JSObject*,
+                                          ExecState*,
+                                          PropertyNameArray&,
+                                          EnumerationMode);
 
   static ConstructType getConstructData(JSCell*, ConstructData&);
   static CallType getCallData(JSCell*, CallData&);

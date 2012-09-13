@@ -114,10 +114,10 @@ inline bool JSActivation::symbolTablePut(ExecState* exec,
   return true;
 }
 
-void JSActivation::getOwnPropertyNames(JSObject* object,
-                                       ExecState* exec,
-                                       PropertyNameArray& propertyNames,
-                                       EnumerationMode mode) {
+void JSActivation::getOwnNonIndexPropertyNames(JSObject* object,
+                                               ExecState* exec,
+                                               PropertyNameArray& propertyNames,
+                                               EnumerationMode mode) {
   JSActivation* thisObject = jsCast<JSActivation*>(object);
 
   if (mode == IncludeDontEnumProperties && !thisObject->isTornOff())
@@ -133,8 +133,8 @@ void JSActivation::getOwnPropertyNames(JSObject* object,
       continue;
     propertyNames.add(Identifier(exec, it->first.get()));
   }
-  // Skip the JSVariableObject implementation of getOwnPropertyNames
-  JSObject::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
+  // Skip the JSVariableObject implementation of getOwnNonIndexPropertyNames
+  JSObject::getOwnNonIndexPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
 inline bool JSActivation::symbolTablePutWithAttributes(

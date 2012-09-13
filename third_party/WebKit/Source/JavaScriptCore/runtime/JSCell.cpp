@@ -191,6 +191,13 @@ void JSCell::getOwnPropertyNames(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
+void JSCell::getOwnNonIndexPropertyNames(JSObject*,
+                                         ExecState*,
+                                         PropertyNameArray&,
+                                         EnumerationMode) {
+  ASSERT_NOT_REACHED();
+}
+
 String JSCell::className(const JSObject*) {
   ASSERT_NOT_REACHED();
   return String();

@@ -301,8 +301,7 @@ bool Arguments::deletePropertyByIndex(JSCell* cell,
     }
   }
 
-  return JSObject::deleteProperty(thisObject, exec,
-                                  Identifier(exec, String::number(i)));
+  return JSObject::deletePropertyByIndex(thisObject, exec, i);
 }
 
 bool Arguments::deleteProperty(JSCell* cell,
@@ -367,8 +366,8 @@ bool Arguments::defineOwnProperty(JSObject* object,
     if ((!thisObject->d->deletedArguments ||
          !thisObject->d->deletedArguments[i]) &&
         !JSObject::getOwnPropertySlot(thisObject, exec, propertyName, slot))
-      object->putDirect(exec->globalData(), propertyName,
-                        thisObject->argument(i).get(), 0);
+      object->putDirectMayBeIndex(exec, propertyName,
+                                  thisObject->argument(i).get());
     if (!Base::defineOwnProperty(object, exec, propertyName, descriptor,
                                  shouldThrow))
       return false;

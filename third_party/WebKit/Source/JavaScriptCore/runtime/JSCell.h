@@ -172,6 +172,11 @@ class JSCell {
                                                           ExecState*,
                                                           PropertyNameArray&,
                                                           EnumerationMode);
+  static NO_RETURN_DUE_TO_ASSERT void getOwnNonIndexPropertyNames(
+      JSObject*,
+      ExecState*,
+      PropertyNameArray&,
+      EnumerationMode);
   static NO_RETURN_DUE_TO_ASSERT void getPropertyNames(JSObject*,
                                                        ExecState*,
                                                        PropertyNameArray&,

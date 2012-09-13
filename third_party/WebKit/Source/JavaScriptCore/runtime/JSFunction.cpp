@@ -245,7 +245,7 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
           Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
       if (!result) {
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -273,7 +273,7 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
           Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
       if (!result) {
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
@@ -311,7 +311,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
                                                    propertyName, descriptor);
       if (!result) {
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
@@ -345,7 +345,7 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
                                                    propertyName, descriptor);
       if (!result) {
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
         result = Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
@@ -364,10 +364,10 @@ bool JSFunction::getOwnPropertyDescriptor(JSObject* object,
                                         descriptor);
 }
 
-void JSFunction::getOwnPropertyNames(JSObject* object,
-                                     ExecState* exec,
-                                     PropertyNameArray& propertyNames,
-                                     EnumerationMode mode) {
+void JSFunction::getOwnNonIndexPropertyNames(JSObject* object,
+                                             ExecState* exec,
+                                             PropertyNameArray& propertyNames,
+                                             EnumerationMode mode) {
   JSFunction* thisObject = jsCast<JSFunction*>(object);
   if (!thisObject->isHostFunction() && (mode == IncludeDontEnumProperties)) {
     // Make sure prototype has been reified.
@@ -380,7 +380,7 @@ void JSFunction::getOwnPropertyNames(JSObject* object,
     propertyNames.add(exec->propertyNames().length);
     propertyNames.add(exec->propertyNames().name);
   }
-  Base::getOwnPropertyNames(thisObject, exec, propertyNames, mode);
+  Base::getOwnNonIndexPropertyNames(thisObject, exec, propertyNames, mode);
 }
 
 void JSFunction::put(JSCell* cell,
@@ -473,7 +473,7 @@ bool JSFunction::defineOwnProperty(JSObject* object,
       if (!Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                           descriptor))
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
       return Base::defineOwnProperty(object, exec, propertyName, descriptor,
@@ -488,7 +488,7 @@ bool JSFunction::defineOwnProperty(JSObject* object,
       if (!Base::getOwnPropertyDescriptor(thisObject, exec, propertyName,
                                           descriptor))
         thisObject->putDirectAccessor(
-            exec->globalData(), propertyName,
+            exec, propertyName,
             thisObject->globalObject()->throwTypeErrorGetterSetter(exec),
             DontDelete | DontEnum | Accessor);
       return Base::defineOwnProperty(object, exec, propertyName, descriptor,

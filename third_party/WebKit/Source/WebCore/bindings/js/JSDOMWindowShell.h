@@ -91,6 +91,10 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                                  JSC::ExecState*,
                                  JSC::PropertyName,
                                  JSC::PropertySlot&);
+  static bool getOwnPropertySlotByIndex(JSC::JSCell*,
+                                        JSC::ExecState*,
+                                        unsigned,
+                                        JSC::PropertySlot&);
   static bool getOwnPropertyDescriptor(JSC::JSObject*,
                                        JSC::ExecState*,
                                        JSC::PropertyName,
@@ -100,12 +104,18 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
                   JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
+  static void putByIndex(JSC::JSCell*,
+                         JSC::ExecState*,
+                         unsigned,
+                         JSC::JSValue,
+                         bool shouldThrow);
   static void putDirectVirtual(JSC::JSObject*,
                                JSC::ExecState*,
                                JSC::PropertyName,
                                JSC::JSValue,
                                unsigned attributes);
   static bool deleteProperty(JSC::JSCell*, JSC::ExecState*, JSC::PropertyName);
+  static bool deletePropertyByIndex(JSC::JSCell*, JSC::ExecState*, unsigned);
   static void getOwnPropertyNames(JSC::JSObject*,
                                   JSC::ExecState*,
                                   JSC::PropertyNameArray&,

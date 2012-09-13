@@ -104,6 +104,15 @@ bool JSDOMWindowShell::getOwnPropertySlot(JSCell* cell,
       thisObject->window(), exec, propertyName, slot);
 }
 
+bool JSDOMWindowShell::getOwnPropertySlotByIndex(JSCell* cell,
+                                                 ExecState* exec,
+                                                 unsigned propertyName,
+                                                 PropertySlot& slot) {
+  JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
+  return thisObject->window()->methodTable()->getOwnPropertySlotByIndex(
+      thisObject->window(), exec, propertyName, slot);
+}
+
 bool JSDOMWindowShell::getOwnPropertyDescriptor(
     JSObject* object,
     ExecState* exec,
@@ -122,6 +131,16 @@ void JSDOMWindowShell::put(JSCell* cell,
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
   thisObject->window()->methodTable()->put(thisObject->window(), exec,
                                            propertyName, value, slot);
+}
+
+void JSDOMWindowShell::putByIndex(JSCell* cell,
+                                  ExecState* exec,
+                                  unsigned propertyName,
+                                  JSValue value,
+                                  bool shouldThrow) {
+  JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
+  thisObject->window()->methodTable()->putByIndex(
+      thisObject->window(), exec, propertyName, value, shouldThrow);
 }
 
 void JSDOMWindowShell::putDirectVirtual(JSObject* object,
@@ -149,6 +168,14 @@ bool JSDOMWindowShell::deleteProperty(JSCell* cell,
                                       PropertyName propertyName) {
   JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
   return thisObject->window()->methodTable()->deleteProperty(
+      thisObject->window(), exec, propertyName);
+}
+
+bool JSDOMWindowShell::deletePropertyByIndex(JSCell* cell,
+                                             ExecState* exec,
+                                             unsigned propertyName) {
+  JSDOMWindowShell* thisObject = jsCast<JSDOMWindowShell*>(cell);
+  return thisObject->window()->methodTable()->deletePropertyByIndex(
       thisObject->window(), exec, propertyName);
 }
 

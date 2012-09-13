@@ -234,12 +234,12 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
   storePtr(regT1,
            currentInstruction[4].u.arrayProfile->addressOfLastSeenStructure());
 #endif
-  addSlowCase(branchPtr(NotEqual, Address(regT1, Structure::classInfoOffset()),
-                        TrustedImmPtr(&JSArray::s_info)));
+  addSlowCase(branchTest8(Zero, Address(regT1, Structure::indexingTypeOffset()),
+                          TrustedImm32(HasArrayStorage)));
 
-  loadPtr(Address(regT0, JSArray::storageOffset()), regT3);
+  loadPtr(Address(regT0, JSObject::butterflyOffset()), regT3);
   addSlowCase(branch32(AboveOrEqual, regT2,
-                       Address(regT0, JSArray::vectorLengthOffset())));
+                       Address(regT3, ArrayStorage::vectorLengthOffset())));
 
   load32(BaseIndex(regT3, regT2, TimesEight,
                    OBJECT_OFFSETOF(ArrayStorage, m_vector[0]) +
@@ -303,14 +303,14 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
   storePtr(regT1,
            currentInstruction[4].u.arrayProfile->addressOfLastSeenStructure());
 #endif
-  addSlowCase(branchPtr(NotEqual, Address(regT1, Structure::classInfoOffset()),
-                        TrustedImmPtr(&JSArray::s_info)));
+  addSlowCase(branchTest8(Zero, Address(regT1, Structure::indexingTypeOffset()),
+                          TrustedImm32(HasArrayStorage)));
+  loadPtr(Address(regT0, JSObject::butterflyOffset()), regT3);
   addSlowCase(branch32(AboveOrEqual, regT2,
-                       Address(regT0, JSArray::vectorLengthOffset())));
+                       Address(regT3, ArrayStorage::vectorLengthOffset())));
 
   emitWriteBarrier(regT0, regT1, regT1, regT3, UnconditionalWriteBarrier,
                    WriteBarrierForPropertyAccess);
-  loadPtr(Address(regT0, JSArray::storageOffset()), regT3);
 
   Jump empty =
       branch32(Equal, BaseIndex(regT3, regT2, TimesEight,
@@ -332,12 +332,11 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
   empty.link(this);
   add32(TrustedImm32(1),
         Address(regT3, OBJECT_OFFSETOF(ArrayStorage, m_numValuesInVector)));
-  branch32(Below, regT2,
-           Address(regT3, OBJECT_OFFSETOF(ArrayStorage, m_length)))
+  branch32(Below, regT2, Address(regT3, ArrayStorage::lengthOffset()))
       .linkTo(storeResult, this);
 
   add32(TrustedImm32(1), regT2, regT0);
-  store32(regT0, Address(regT3, OBJECT_OFFSETOF(ArrayStorage, m_length)));
+  store32(regT0, Address(regT3, ArrayStorage::lengthOffset()));
   jump().linkTo(storeResult, this);
 
   end.link(this);
@@ -392,8 +391,8 @@ void JIT::compileGetByIdHotPath() {
       TrustedImmPtr(reinterpret_cast<void*>(patchGetByIdDefaultStructure)));
   addSlowCase(structureCheck);
 
-  ConvertibleLoadLabel propertyStorageLoad = convertibleLoadPtr(
-      Address(regT0, JSObject::offsetOfOutOfLineStorage()), regT2);
+  ConvertibleLoadLabel propertyStorageLoad =
+      convertibleLoadPtr(Address(regT0, JSObject::butterflyOffset()), regT2);
   DataLabelCompact displacementLabel1 = loadPtrWithCompactAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT0);  // payload
   DataLabelCompact displacementLabel2 = loadPtrWithCompactAddressOffsetPatch(
@@ -478,8 +477,8 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
       NotEqual, Address(regT0, JSCell::structureOffset()), structureToCompare,
       TrustedImmPtr(reinterpret_cast<void*>(patchGetByIdDefaultStructure))));
 
-  ConvertibleLoadLabel propertyStorageLoad = convertibleLoadPtr(
-      Address(regT0, JSObject::offsetOfOutOfLineStorage()), regT1);
+  ConvertibleLoadLabel propertyStorageLoad =
+      convertibleLoadPtr(Address(regT0, JSObject::butterflyOffset()), regT1);
   DataLabel32 displacementLabel1 = storePtrWithAddressOffsetPatch(
       regT2, Address(regT1, patchPutByIdDefaultOffset));  // payload
   DataLabel32 displacementLabel2 = storePtrWithAddressOffsetPatch(
@@ -523,7 +522,7 @@ void JIT::compilePutDirectOffset(RegisterID base,
                                  RegisterID valuePayload,
                                  PropertyOffset cachedOffset) {
   if (isOutOfLineOffset(cachedOffset))
-    loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), base);
+    loadPtr(Address(base, JSObject::butterflyOffset()), base);
   emitStore(indexRelativeToBase(cachedOffset), valueTag, valuePayload, base);
 }
 
@@ -538,7 +537,7 @@ void JIT::compileGetDirectOffset(RegisterID base,
   }
 
   RegisterID temp = resultPayload;
-  loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), temp);
+  loadPtr(Address(base, JSObject::butterflyOffset()), temp);
   emitLoad(indexRelativeToBase(cachedOffset), resultTag, resultPayload, temp);
 }
 
@@ -555,12 +554,12 @@ void JIT::compileGetDirectOffset(JSObject* base,
     return;
   }
 
-  loadPtr(base->addressOfOutOfLineStorage(), resultTag);
-  load32(Address(resultTag, offsetInOutOfLineStorage(cachedOffset) *
+  loadPtr(base->butterflyAddress(), resultTag);
+  load32(Address(resultTag, offsetInButterfly(cachedOffset) *
                                     sizeof(WriteBarrier<Unknown>) +
                                 OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
          resultPayload);
-  load32(Address(resultTag, offsetInOutOfLineStorage(cachedOffset) *
+  load32(Address(resultTag, offsetInButterfly(cachedOffset) *
                                     sizeof(WriteBarrier<Unknown>) +
                                 OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
          resultTag);
@@ -808,12 +807,12 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
                       ->addressOfLastSeenStructure());
 #endif
   Jump failureCases1 =
-      branchPtr(NotEqual, Address(regT2, Structure::classInfoOffset()),
-                TrustedImmPtr(&JSArray::s_info));
+      branch8(NotEqual, Address(regT2, Structure::indexingTypeOffset()),
+              TrustedImm32(ArrayWithArrayStorage));
 
   // Checks out okay! - get the length from the storage
-  loadPtr(Address(regT0, JSArray::storageOffset()), regT2);
-  load32(Address(regT2, OBJECT_OFFSETOF(ArrayStorage, m_length)), regT2);
+  loadPtr(Address(regT0, JSArray::butterflyOffset()), regT2);
+  load32(Address(regT2, ArrayStorage::lengthOffset()), regT2);
 
   Jump failureCases2 = branch32(Above, regT2, TrustedImm32(INT_MAX));
   move(regT2, regT0);
@@ -1348,7 +1347,7 @@ void JIT::compileGetDirectOffset(RegisterID base,
   if (finalObjectMode == MayBeFinal) {
     Jump isInline =
         branch32(LessThan, offset, TrustedImm32(inlineStorageCapacity));
-    loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), base);
+    loadPtr(Address(base, JSObject::butterflyOffset()), base);
     neg32(offset);
     Jump done = jump();
     isInline.link(this);
@@ -1363,7 +1362,7 @@ void JIT::compileGetDirectOffset(RegisterID base,
     breakpoint();
     isOutOfLine.link(this);
 #endif
-    loadPtr(Address(base, JSObject::offsetOfOutOfLineStorage()), base);
+    loadPtr(Address(base, JSObject::butterflyOffset()), base);
     neg32(offset);
   }
   load32(BaseIndex(base, offset, TimesEight,
