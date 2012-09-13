@@ -29,9 +29,9 @@
 
 static Ewk_View_Smart_Class _parent_sc = EWK_VIEW_SMART_CLASS_INIT_NULL;
 
-static Eina_Bool _ewk_view_tiled_render_cb(void* data,
-                                           Ewk_Tile* tile,
-                                           const Eina_Rectangle* area) {
+static bool _ewk_view_tiled_render_cb(void* data,
+                                      Ewk_Tile* tile,
+                                      const Eina_Rectangle* area) {
   Ewk_View_Private_Data* priv = static_cast<Ewk_View_Private_Data*>(data);
   Eina_Rectangle rect = {area->x + tile->x, area->y + tile->y, area->w,
                          area->h};
@@ -42,7 +42,7 @@ static Eina_Bool _ewk_view_tiled_render_cb(void* data,
       pixels, tile->width, tile->height, tile->cspace);
 
   ewk_paint_context_translate(context, -tile->x, -tile->y);
-  Eina_Bool result = ewk_view_paint_contents(priv, context, &rect);
+  bool result = ewk_view_paint_contents(priv, context, &rect);
   ewk_paint_context_free(context);
 
   evas_object_image_data_set(tile->image, pixels);
