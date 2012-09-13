@@ -231,7 +231,7 @@ static v8::Handle<v8::Value> multiTransferListCallback(
 }  // namespace TestSerializedScriptValueInterfaceV8Internal
 
 static const V8DOMConfiguration::BatchedAttribute
-    TestSerializedScriptValueInterfaceAttrs[] = {
+    V8TestSerializedScriptValueInterfaceAttrs[] = {
         // Attribute 'value' (Type: 'attribute' ExtAttr: '')
         {"value", TestSerializedScriptValueInterfaceV8Internal::valueAttrGetter,
          TestSerializedScriptValueInterfaceV8Internal::valueAttrSetter,
@@ -262,7 +262,7 @@ static const V8DOMConfiguration::BatchedAttribute
 };
 
 static const V8DOMConfiguration::BatchedCallback
-    TestSerializedScriptValueInterfaceCallbacks[] = {
+    V8TestSerializedScriptValueInterfaceCallbacks[] = {
         {"acceptTransferList", TestSerializedScriptValueInterfaceV8Internal::
                                    acceptTransferListCallback},
         {"multiTransferList", TestSerializedScriptValueInterfaceV8Internal::
@@ -319,10 +319,10 @@ ConfigureV8TestSerializedScriptValueInterfaceTemplate(
       desc, "TestSerializedScriptValueInterface",
       v8::Persistent<v8::FunctionTemplate>(),
       V8TestSerializedScriptValueInterface::internalFieldCount,
-      TestSerializedScriptValueInterfaceAttrs,
-      WTF_ARRAY_LENGTH(TestSerializedScriptValueInterfaceAttrs),
-      TestSerializedScriptValueInterfaceCallbacks,
-      WTF_ARRAY_LENGTH(TestSerializedScriptValueInterfaceCallbacks));
+      V8TestSerializedScriptValueInterfaceAttrs,
+      WTF_ARRAY_LENGTH(V8TestSerializedScriptValueInterfaceAttrs),
+      V8TestSerializedScriptValueInterfaceCallbacks,
+      WTF_ARRAY_LENGTH(V8TestSerializedScriptValueInterfaceCallbacks));
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(
       V8TestSerializedScriptValueInterface::constructorCallback);

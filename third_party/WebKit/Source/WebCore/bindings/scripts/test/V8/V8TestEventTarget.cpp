@@ -118,11 +118,13 @@ fail:
 
 }  // namespace TestEventTargetV8Internal
 
-static const V8DOMConfiguration::BatchedCallback TestEventTargetCallbacks[] = {
-    {"item", TestEventTargetV8Internal::itemCallback},
-    {"addEventListener", TestEventTargetV8Internal::addEventListenerCallback},
-    {"removeEventListener",
-     TestEventTargetV8Internal::removeEventListenerCallback},
+static const V8DOMConfiguration::BatchedCallback V8TestEventTargetCallbacks[] =
+    {
+        {"item", TestEventTargetV8Internal::itemCallback},
+        {"addEventListener",
+         TestEventTargetV8Internal::addEventListenerCallback},
+        {"removeEventListener",
+         TestEventTargetV8Internal::removeEventListenerCallback},
 };
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
@@ -132,8 +134,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
   v8::Local<v8::Signature> defaultSignature;
   defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestEventTarget", v8::Persistent<v8::FunctionTemplate>(),
-      V8TestEventTarget::internalFieldCount, 0, 0, TestEventTargetCallbacks,
-      WTF_ARRAY_LENGTH(TestEventTargetCallbacks));
+      V8TestEventTarget::internalFieldCount, 0, 0, V8TestEventTargetCallbacks,
+      WTF_ARRAY_LENGTH(V8TestEventTargetCallbacks));
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   v8::Local<v8::ObjectTemplate> instance = desc->InstanceTemplate();
   v8::Local<v8::ObjectTemplate> proto = desc->PrototypeTemplate();

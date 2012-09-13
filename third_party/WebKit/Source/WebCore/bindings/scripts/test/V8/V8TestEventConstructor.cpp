@@ -61,8 +61,8 @@ static v8::Handle<v8::Value> attr2AttrGetter(v8::Local<v8::String> name,
 
 }  // namespace TestEventConstructorV8Internal
 
-static const V8DOMConfiguration::BatchedAttribute TestEventConstructorAttrs[] =
-    {
+static const V8DOMConfiguration::BatchedAttribute
+    V8TestEventConstructorAttrs[] = {
         // Attribute 'attr1' (Type: 'readonly attribute' ExtAttr: '')
         {"attr1", TestEventConstructorV8Internal::attr1AttrGetter, 0,
          0 /* no data */, static_cast<v8::AccessControl>(v8::DEFAULT),
@@ -121,8 +121,8 @@ ConfigureV8TestEventConstructorTemplate(
   v8::Local<v8::Signature> defaultSignature;
   defaultSignature = V8DOMConfiguration::configureTemplate(
       desc, "TestEventConstructor", v8::Persistent<v8::FunctionTemplate>(),
-      V8TestEventConstructor::internalFieldCount, TestEventConstructorAttrs,
-      WTF_ARRAY_LENGTH(TestEventConstructorAttrs), 0, 0);
+      V8TestEventConstructor::internalFieldCount, V8TestEventConstructorAttrs,
+      WTF_ARRAY_LENGTH(V8TestEventConstructorAttrs), 0, 0);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(V8TestEventConstructor::constructorCallback);
 
