@@ -165,12 +165,14 @@ PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
   return 0;
 }
 
-void IDBFactoryBackendImpl::open(const String& name,
-                                 int64_t version,
-                                 PassRefPtr<IDBCallbacks> callbacks,
-                                 PassRefPtr<SecurityOrigin> prpSecurityOrigin,
-                                 ScriptExecutionContext*,
-                                 const String& dataDirectory) {
+void IDBFactoryBackendImpl::open(
+    const String& name,
+    int64_t version,
+    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+    PassRefPtr<SecurityOrigin> prpSecurityOrigin,
+    ScriptExecutionContext*,
+    const String& dataDirectory) {
   RefPtr<SecurityOrigin> securityOrigin = prpSecurityOrigin;
   const String uniqueIdentifier =
       computeUniqueIdentifier(name, securityOrigin.get());
@@ -201,9 +203,10 @@ void IDBFactoryBackendImpl::open(const String& name,
     databaseBackend = it->second;
 
   if (version == IDBDatabaseMetadata::NoIntVersion)
-    databaseBackend->openConnection(callbacks);
+    databaseBackend->openConnection(callbacks, databaseCallbacks);
   else
-    databaseBackend->openConnectionWithVersion(callbacks, version);
+    databaseBackend->openConnectionWithVersion(callbacks, databaseCallbacks,
+                                               version);
 }
 
 }  // namespace WebCore

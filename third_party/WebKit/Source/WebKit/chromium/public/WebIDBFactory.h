@@ -61,7 +61,8 @@ class WebIDBFactory {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
-  // FIXME: This overload should be removed when WK90411 lands.
+  // FIXME: Remove this overload after WK90411 cleanup is complete on the
+  // Chromium side.
   // The WebKit implementation of open ignores the WebFrame* parameter.
   virtual void open(const WebString& name,
                     long long version,

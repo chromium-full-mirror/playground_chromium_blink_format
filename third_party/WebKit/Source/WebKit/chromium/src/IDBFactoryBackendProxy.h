@@ -55,6 +55,7 @@ class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
   virtual void open(const String& name,
                     int64_t version,
                     PassRefPtr<WebCore::IDBCallbacks>,
+                    PassRefPtr<WebCore::IDBDatabaseCallbacks>,
                     PassRefPtr<WebCore::SecurityOrigin>,
                     WebCore::ScriptExecutionContext*,
                     const String& dataDir);
