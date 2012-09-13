@@ -36,6 +36,7 @@
 #include "RenderTheme.h"
 
 #include <cairo.h>
+#include <wtf/efl/RefPtrEfl.h>
 
 typedef struct _Ecore_Evas Ecore_Evas;
 typedef struct _Evas_Object Evas_Object;
@@ -362,7 +363,7 @@ class RenderThemeEfl : public RenderTheme {
   String m_themePath;
   // Order so that the canvas gets destroyed at last.
   OwnPtr<Ecore_Evas> m_canvas;
-  OwnPtr<Evas_Object> m_edje;
+  RefPtr<Evas_Object> m_edje;
 
   struct ThemePartDesc {
     FormType type;
@@ -389,7 +390,7 @@ class RenderThemeEfl : public RenderTheme {
    private:
     // Order so that the canvas gets destroyed at last.
     OwnPtr<Ecore_Evas> m_canvas;
-    OwnPtr<Evas_Object> m_edje;
+    RefPtr<Evas_Object> m_edje;
     RefPtr<cairo_surface_t> m_surface;
   };
 
