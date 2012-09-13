@@ -25,6 +25,7 @@
 
 #include "Font.h"
 #include "GlyphBuffer.h"
+#include "Latin1TextIterator.h"
 #include "SimpleFontData.h"
 #include "SurrogatePairAwareTextIterator.h"
 #include "TextRun.h"
@@ -97,13 +98,9 @@ GlyphData WidthIterator::glyphDataForCharacter(UChar32 character,
   return m_font->glyphDataForCharacter(character, mirror);
 }
 
-unsigned WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
-  if (offset > m_run.length())
-    offset = m_run.length();
-
-  if (int(m_currentCharacter) >= offset)
-    return 0;
-
+template <typename TextIterator>
+inline unsigned WidthIterator::advanceInternal(TextIterator& textIterator,
+                                               GlyphBuffer* glyphBuffer) {
   bool rtl = m_run.rtl();
   bool hasExtraSpacing =
       (m_font->letterSpacing() || m_font->wordSpacing() || m_expansion) &&
@@ -121,9 +118,7 @@ unsigned WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
 
   UChar32 character = 0;
   unsigned clusterLength = 0;
-  SurrogatePairAwareTextIterator textIterator(m_run.data16(m_currentCharacter),
-                                              m_currentCharacter, offset,
-                                              m_run.length());
+
   while (textIterator.consume(character, clusterLength)) {
     unsigned advanceLength = clusterLength;
     const GlyphData& glyphData = glyphDataForCharacter(
@@ -299,6 +294,26 @@ unsigned WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
   m_runWidthSoFar += widthSinceLastRounding;
   m_finalRoundingWidth = lastRoundingWidth;
   return consumedCharacters;
+}
+
+unsigned WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
+  int length = m_run.length();
+
+  if (offset > length)
+    offset = length;
+
+  if (m_currentCharacter >= static_cast<unsigned>(offset))
+    return 0;
+
+  if (m_run.is8Bit()) {
+    Latin1TextIterator textIterator(m_run.data8(m_currentCharacter),
+                                    m_currentCharacter, offset, length);
+    return advanceInternal(textIterator, glyphBuffer);
+  }
+
+  SurrogatePairAwareTextIterator textIterator(
+      m_run.data16(m_currentCharacter), m_currentCharacter, offset, length);
+  return advanceInternal(textIterator, glyphBuffer);
 }
 
 bool WidthIterator::advanceOneCharacter(float& width,
