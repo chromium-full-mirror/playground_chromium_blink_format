@@ -128,8 +128,11 @@ bool RenderFrameBase::nodeAtPoint(const HitTestRequest& request,
 
     if (childRoot) {
       LayoutPoint adjustedLocation = accumulatedOffset + location();
+      LayoutPoint contentOffset = LayoutPoint(borderLeft() + paddingLeft(),
+                                              borderTop() + paddingTop()) -
+                                  childFrameView->scrollOffset();
       HitTestLocation newHitTestLocation(locationInContainer,
-                                         -toLayoutSize(adjustedLocation));
+                                         -adjustedLocation - contentOffset);
       HitTestRequest newHitTestRequest(request.type() |
                                        HitTestRequest::ChildFrameHitTest);
 
