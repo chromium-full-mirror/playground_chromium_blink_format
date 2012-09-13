@@ -53,7 +53,6 @@ class WebIDBFactoryImpl : public WebIDBFactory {
   virtual void open(const WebString& name,
                     long long version,
                     WebIDBCallbacks*,
-                    WebIDBDatabaseCallbacks*,
                     const WebSecurityOrigin&,
                     WebFrame*,
                     const WebString& dataDir);

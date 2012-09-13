@@ -29,7 +29,6 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "IDBDatabase.h"
-#include "IDBDatabaseCallbacksImpl.h"
 #include "IDBPendingTransactionMonitor.h"
 #include "IDBTracing.h"
 #include "IDBUpgradeNeededEvent.h"
@@ -40,24 +39,20 @@ namespace WebCore {
 PassRefPtr<IDBOpenDBRequest> IDBOpenDBRequest::create(
     ScriptExecutionContext* context,
     PassRefPtr<IDBAny> source,
-    PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
     int64_t version) {
   RefPtr<IDBOpenDBRequest> request(
-      adoptRef(new IDBOpenDBRequest(context, source, callbacks, version)));
+      adoptRef(new IDBOpenDBRequest(context, source, version)));
   request->suspendIfNeeded();
   return request.release();
 }
 
-IDBOpenDBRequest::IDBOpenDBRequest(
-    ScriptExecutionContext* context,
-    PassRefPtr<IDBAny> source,
-    PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
-    int64_t version)
+IDBOpenDBRequest::IDBOpenDBRequest(ScriptExecutionContext* context,
+                                   PassRefPtr<IDBAny> source,
+                                   int64_t version)
     : IDBRequest(context,
                  source,
                  IDBTransactionBackendInterface::NormalTask,
                  0),
-      m_databaseCallbacks(callbacks),
       m_version(version) {
   ASSERT(!m_result);
 }
@@ -83,15 +78,11 @@ void IDBOpenDBRequest::onUpgradeNeeded(
   if (!shouldEnqueueEvent())
     return;
 
-  ASSERT(m_databaseCallbacks);
-
   RefPtr<IDBDatabaseBackendInterface> databaseBackend = prpDatabaseBackend;
   RefPtr<IDBTransactionBackendInterface> transactionBackend =
       prpTransactionBackend;
-  RefPtr<IDBDatabase> idbDatabase = IDBDatabase::create(
-      scriptExecutionContext(), databaseBackend, m_databaseCallbacks);
-  m_databaseCallbacks->connect(idbDatabase.get());
-  m_databaseCallbacks = 0;
+  RefPtr<IDBDatabase> idbDatabase =
+      IDBDatabase::create(scriptExecutionContext(), databaseBackend);
 
   RefPtr<IDBTransaction> frontend = IDBTransaction::create(
       scriptExecutionContext(), transactionBackend,
@@ -118,15 +109,11 @@ void IDBOpenDBRequest::onSuccess(
   if (m_result) {
     idbDatabase = m_result->idbDatabase();
     ASSERT(idbDatabase);
-    ASSERT(!m_databaseCallbacks);
   } else {
-    ASSERT(m_databaseCallbacks);
-    idbDatabase = IDBDatabase::create(scriptExecutionContext(), backend,
-                                      m_databaseCallbacks);
-    m_databaseCallbacks->connect(idbDatabase.get());
-    m_databaseCallbacks = 0;
+    idbDatabase = IDBDatabase::create(scriptExecutionContext(), backend);
     m_result = IDBAny::create(idbDatabase.get());
   }
+  idbDatabase->registerFrontendCallbacks();
   enqueueEvent(Event::create(eventNames().successEvent, false, false));
 }
 

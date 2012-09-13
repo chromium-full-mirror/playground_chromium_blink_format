@@ -35,10 +35,8 @@
 
 #include "DOMStringList.h"
 #include "IDBCallbacksProxy.h"
-#include "IDBDatabaseCallbacksProxy.h"
 #include "IDBFactoryBackendImpl.h"
 #include "SecurityOrigin.h"
-#include "WebIDBDatabaseCallbacks.h"
 #include "WebIDBDatabaseError.h"
 #include <wtf/OwnPtr.h>
 
@@ -66,17 +64,12 @@ void WebIDBFactoryImpl::getDatabaseNames(WebIDBCallbacks* callbacks,
 void WebIDBFactoryImpl::open(const WebString& name,
                              long long version,
                              WebIDBCallbacks* callbacks,
-                             WebIDBDatabaseCallbacks* databaseCallbacks,
                              const WebSecurityOrigin& origin,
                              WebFrame*,
                              const WebString& dataDir) {
-  RefPtr<IDBCallbacksProxy> callbacksProxy =
-      IDBCallbacksProxy::create(adoptPtr(callbacks));
-  RefPtr<IDBDatabaseCallbacksProxy> databaseCallbacksProxy =
-      IDBDatabaseCallbacksProxy::create(adoptPtr(databaseCallbacks));
-  callbacksProxy->setDatabaseCallbacks(databaseCallbacksProxy);
-  m_idbFactoryBackend->open(name, version, callbacksProxy.get(),
-                            databaseCallbacksProxy.get(), origin, 0, dataDir);
+  m_idbFactoryBackend->open(
+      name, version, IDBCallbacksProxy::create(adoptPtr(callbacks)).get(),
+      origin, 0, dataDir);
 }
 
 void WebIDBFactoryImpl::deleteDatabase(const WebString& name,

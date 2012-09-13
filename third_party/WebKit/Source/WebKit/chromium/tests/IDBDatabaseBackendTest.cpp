@@ -27,7 +27,6 @@
 #include "IDBBackingStore.h"
 #include "IDBCursorBackendInterface.h"
 #include "IDBDatabaseBackendImpl.h"
-#include "IDBDatabaseCallbacksProxy.h"
 #include "IDBFactoryBackendImpl.h"
 #include "IDBFakeBackingStore.h"
 #include "IDBIndexBackendImpl.h"
@@ -41,10 +40,9 @@
 #if ENABLE(INDEXED_DATABASE)
 
 using namespace WebCore;
-using WebKit::IDBDatabaseCallbacksProxy;
 using WebKit::WebIDBDatabase;
-using WebKit::WebIDBDatabaseImpl;
 using WebKit::WebIDBDatabaseCallbacksImpl;
+using WebKit::WebIDBDatabaseImpl;
 
 namespace {
 
@@ -141,17 +139,21 @@ TEST(IDBDatabaseBackendTest, ConnectionLifecycle) {
   EXPECT_GT(backingStore->refCount(), 1);
 
   RefPtr<MockIDBCallbacks> request1 = MockIDBCallbacks::create();
+  db->openConnection(request1);
+
   RefPtr<FakeIDBDatabaseCallbacks> connection1 =
       FakeIDBDatabaseCallbacks::create();
-  db->openConnection(request1, connection1);
+  db->registerFrontendCallbacks(connection1);
 
   RefPtr<MockIDBCallbacks> request2 = MockIDBCallbacks::create();
-  RefPtr<FakeIDBDatabaseCallbacks> connection2 =
-      FakeIDBDatabaseCallbacks::create();
-  db->openConnection(request2, connection2);
+  db->openConnection(request2);
 
   db->close(connection1);
   EXPECT_GT(backingStore->refCount(), 1);
+
+  RefPtr<FakeIDBDatabaseCallbacks> connection2 =
+      FakeIDBDatabaseCallbacks::create();
+  db->registerFrontendCallbacks(connection2);
 
   db->close(connection2);
   EXPECT_TRUE(backingStore->hasOneRef());
@@ -164,7 +166,9 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
     return adoptRef(new MockIDBDatabaseBackendProxy(database));
   }
 
-  ~MockIDBDatabaseBackendProxy() { EXPECT_TRUE(m_wasCloseCalled); }
+  ~MockIDBDatabaseBackendProxy() {
+    EXPECT_TRUE(m_wasRegisterFrontendCallbacksCalled);
+  }
 
   virtual IDBDatabaseMetadata metadata() const { return IDBDatabaseMetadata(); }
   virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
@@ -191,11 +195,19 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
     m_wasCloseCalled = true;
     m_webDatabase.close();
   }
+  virtual void registerFrontendCallbacks(
+      PassRefPtr<IDBDatabaseCallbacks> connection) {
+    m_wasRegisterFrontendCallbacksCalled = true;
+    m_webDatabase.open(new WebIDBDatabaseCallbacksImpl(connection));
+  }
 
  private:
   MockIDBDatabaseBackendProxy(WebIDBDatabaseImpl& webDatabase)
-      : m_wasCloseCalled(false), m_webDatabase(webDatabase) {}
+      : m_wasRegisterFrontendCallbacksCalled(false),
+        m_wasCloseCalled(false),
+        m_webDatabase(webDatabase) {}
 
+  bool m_wasRegisterFrontendCallbacksCalled;
   bool m_wasCloseCalled;
 
   WebIDBDatabaseImpl& m_webDatabase;
@@ -212,24 +224,19 @@ TEST(IDBDatabaseBackendTest, ForcedClose) {
       "db", backingStore.get(), coordinator, factory, "uniqueid");
   EXPECT_GT(backingStore->refCount(), 1);
 
-  RefPtr<FakeIDBDatabaseCallbacks> connection =
-      FakeIDBDatabaseCallbacks::create();
-  RefPtr<IDBDatabaseCallbacksProxy> connectionProxy =
-      IDBDatabaseCallbacksProxy::create(
-          adoptPtr(new WebIDBDatabaseCallbacksImpl(connection)));
-  WebIDBDatabaseImpl webDatabase(backend, connectionProxy);
+  WebIDBDatabaseImpl webDatabase(backend);
+
+  RefPtr<MockIDBCallbacks> request1 = MockIDBCallbacks::create();
+  backend->openConnection(request1);
 
   RefPtr<MockIDBDatabaseBackendProxy> proxy =
       MockIDBDatabaseBackendProxy::create(webDatabase);
-  RefPtr<MockIDBCallbacks> request = MockIDBCallbacks::create();
-  backend->openConnection(request, connectionProxy);
 
   ScriptExecutionContext* context = 0;
-  RefPtr<IDBDatabase> idbDatabase =
-      IDBDatabase::create(context, proxy, connection);
+  RefPtr<IDBDatabase> idbDatabase = IDBDatabase::create(context, proxy);
+  idbDatabase->registerFrontendCallbacks();
 
   webDatabase.forceClose();
-
   EXPECT_TRUE(backingStore->hasOneRef());
 }
 

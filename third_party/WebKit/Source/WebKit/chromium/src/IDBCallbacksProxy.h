@@ -39,7 +39,6 @@
 namespace WebKit {
 
 class WebIDBCallbacks;
-class IDBDatabaseCallbacksProxy;
 
 class IDBCallbacksProxy : public WebCore::IDBCallbacks {
  public:
@@ -73,13 +72,10 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
       PassRefPtr<WebCore::IDBTransactionBackendInterface>,
       PassRefPtr<WebCore::IDBDatabaseBackendInterface>);
 
-  void setDatabaseCallbacks(PassRefPtr<IDBDatabaseCallbacksProxy>);
-
  private:
   IDBCallbacksProxy(PassOwnPtr<WebIDBCallbacks>);
 
   OwnPtr<WebIDBCallbacks> m_callbacks;
-  RefPtr<IDBDatabaseCallbacksProxy> m_databaseCallbacks;
 };
 
 }  // namespace WebKit

@@ -53,9 +53,9 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
                     public EventTarget,
                     public ActiveDOMObject {
  public:
-  static PassRefPtr<IDBDatabase> create(ScriptExecutionContext*,
-                                        PassRefPtr<IDBDatabaseBackendInterface>,
-                                        PassRefPtr<IDBDatabaseCallbacks>);
+  static PassRefPtr<IDBDatabase> create(
+      ScriptExecutionContext*,
+      PassRefPtr<IDBDatabaseBackendInterface>);
   ~IDBDatabase();
 
   void transactionCreated(IDBTransaction*);
@@ -112,6 +112,7 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   virtual ScriptExecutionContext* scriptExecutionContext() const;
 
   void forceClose();
+  void registerFrontendCallbacks();
   const IDBDatabaseMetadata metadata() const { return m_metadata; }
   void enqueueEvent(PassRefPtr<Event>);
   bool dispatchEvent(PassRefPtr<Event> event, ExceptionCode& ec) {
@@ -123,9 +124,7 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   using RefCounted<IDBDatabase>::deref;
 
  private:
-  IDBDatabase(ScriptExecutionContext*,
-              PassRefPtr<IDBDatabaseBackendInterface>,
-              PassRefPtr<IDBDatabaseCallbacks>);
+  IDBDatabase(ScriptExecutionContext*, PassRefPtr<IDBDatabaseBackendInterface>);
 
   // EventTarget
   virtual void refEventTarget() { ref(); }
@@ -149,7 +148,7 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   // database so that we can cancel them if the database closes.
   Vector<RefPtr<Event>> m_enqueuedEvents;
 
-  RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
+  RefPtr<IDBDatabaseCallbacksImpl> m_databaseCallbacks;
 };
 
 }  // namespace WebCore
