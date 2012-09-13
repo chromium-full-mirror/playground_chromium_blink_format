@@ -73,7 +73,8 @@ class SelectorChecker {
           visitedMatchType(visitedMatchType),
           elementStyle(0),
           elementParentStyle(0),
-          isSubSelector(false) {}
+          isSubSelector(false),
+          pseudoStyle(NOPSEUDO) {}
 
     CSSSelector* selector;
     Element* element;
@@ -82,6 +83,7 @@ class SelectorChecker {
     RenderStyle* elementStyle;
     RenderStyle* elementParentStyle;
     bool isSubSelector;
+    PseudoId pseudoStyle;
   };
 
   bool checkSelector(CSSSelector*,
@@ -117,9 +119,6 @@ class SelectorChecker {
 
   Mode mode() const { return m_mode; }
   void setMode(Mode mode) { m_mode = mode; }
-
-  PseudoId pseudoStyle() const { return m_pseudoStyle; }
-  void setPseudoStyle(PseudoId pseudoId) { m_pseudoStyle = pseudoId; }
 
   static bool tagMatches(const Element*, const CSSSelector*);
   static bool attributeNameMatches(const Attribute*, const QualifiedName&);
@@ -171,7 +170,6 @@ class SelectorChecker {
   bool m_strictParsing;
   bool m_documentIsHTML;
   Mode m_mode;
-  PseudoId m_pseudoStyle;
   mutable HashSet<LinkHash, LinkHashHash> m_linksCheckedForVisitedState;
 
   struct ParentStackFrame {

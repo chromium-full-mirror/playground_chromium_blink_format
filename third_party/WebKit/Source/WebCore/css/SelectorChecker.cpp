@@ -71,8 +71,7 @@ SelectorChecker::SelectorChecker(Document* document, bool strictParsing)
     : m_document(document),
       m_strictParsing(strictParsing),
       m_documentIsHTML(document->isHTMLDocument()),
-      m_mode(ResolvingStyle),
-      m_pseudoStyle(NOPSEUDO) {}
+      m_mode(ResolvingStyle) {}
 
 // Salt to separate otherwise identical string hashes so a class-selector like
 // .article won't match <article> elements.
@@ -518,7 +517,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       return SelectorFailsCompletely;
 
     // Bail-out if this selector is irrelevant for the pseudoStyle
-    if (m_pseudoStyle != NOPSEUDO && m_pseudoStyle != dynamicPseudo)
+    if (context.pseudoStyle != NOPSEUDO && context.pseudoStyle != dynamicPseudo)
       return SelectorFailsCompletely;
 
     // Disable :visited matching when we see the first link or try to match
