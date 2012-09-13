@@ -28,6 +28,7 @@
 #define KURL_h
 
 #include "KURLWTFURLImpl.h"
+#include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/text/WTFString.h>
 
@@ -234,6 +235,8 @@ class KURL {
 #ifndef NDEBUG
   void print() const;
 #endif
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   void invalidate();

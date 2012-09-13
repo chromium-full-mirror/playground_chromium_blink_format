@@ -29,6 +29,7 @@
 
 #include "DecodeEscapeSequences.h"
 #include "TextEncoding.h"
+#include "WebCoreMemoryInstrumentation.h"
 #include <stdio.h>
 #include <wtf/HashMap.h>
 #if !USE(WTFURL)
@@ -1999,5 +2000,16 @@ String mimeTypeFromDataURL(const String& url) {
                           // text/plain.
   }
   return "";
+}
+
+void KURL::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this);
+#if USE(GOOGLEURL)
+  info.addInstrumentedMember(m_url);
+#elif USE(WTFURL)
+  info.addInstrumentedMember(m_urlImpl);
+#else  // !USE(GOOGLEURL)
+  info.addInstrumentedMember(m_string);
+#endif
 }
 }
