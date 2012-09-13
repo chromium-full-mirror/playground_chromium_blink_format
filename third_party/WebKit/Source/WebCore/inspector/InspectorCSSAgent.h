@@ -204,6 +204,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       DocumentToViaInspectorStyleSheet;  // "via inspector" stylesheets
   typedef HashMap<int, unsigned> NodeIdToForcedPseudoState;
 
+  void resetNonPersistentData();
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
   Element* elementForId(ErrorString*, int nodeId);
   int documentNodeWithRequestedFlowsId(Document*);
