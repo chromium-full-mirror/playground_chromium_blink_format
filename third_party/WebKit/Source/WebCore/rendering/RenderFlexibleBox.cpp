@@ -435,15 +435,14 @@ LayoutUnit RenderFlexibleBox::mainAxisContentExtent() {
 LayoutUnit RenderFlexibleBox::computeMainAxisExtentForChild(
     RenderBox* child,
     SizeType sizeType,
-    const Length& size,
-    LayoutUnit maximumValue) {
+    const Length& size) {
   // FIXME: This is wrong for orthogonal flows. It should use the flexbox's
   // writing-mode, not the child's in order
   // to figure out the logical height/width.
   if (isColumnFlow())
     return child->computeContentLogicalHeight(sizeType, size);
   return child->adjustContentBoxLogicalWidthForBoxSizing(
-      valueForLength(size, maximumValue, view()));
+      valueForLength(size, contentLogicalWidth(), view()));
 }
 
 WritingMode RenderFlexibleBox::transformedWritingMode() const {
@@ -642,8 +641,7 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
     return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child);
   }
   return std::max(LayoutUnit(0), computeMainAxisExtentForChild(
-                                     child, MainOrPreferredSize, flexBasis,
-                                     mainAxisContentExtent()));
+                                     child, MainOrPreferredSize, flexBasis));
 }
 
 LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
@@ -807,20 +805,19 @@ LayoutUnit RenderFlexibleBox::marginBoxAscentForChild(RenderBox* child) {
   return ascent + flowAwareMarginBeforeForChild(child);
 }
 
-LayoutUnit RenderFlexibleBox::computeMarginValue(Length margin,
-                                                 LayoutUnit availableSize,
-                                                 RenderView* view) {
-  // CSS always computes percent margins with respect to the containing block's
-  // width, even for margin-top/margin-bottom.
-  if (margin.isPercent())
-    availableSize = logicalWidth();
+LayoutUnit RenderFlexibleBox::computeChildMarginValue(Length margin,
+                                                      RenderView* view) {
+  // When resolving the margins, we use the content size for resolving percent
+  // and calc (for percents in calc expressions) margins.
+  // Fortunately, percent margins are always computed with respect to the
+  // block's width, even for margin-top and margin-bottom.
+  LayoutUnit availableSize = contentLogicalWidth();
   return minimumValueForLength(margin, availableSize, view);
 }
 
 void RenderFlexibleBox::computeMainAxisPreferredSizes(
     bool relayoutChildren,
     OrderHashSet& orderValues) {
-  LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   RenderView* renderView = view();
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
@@ -845,19 +842,15 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
     // Also, if we're not auto sizing, we don't do a layout that computes the
     // start/end margins.
     if (isHorizontalFlow()) {
-      child->setMarginLeft(computeMarginValue(child->style()->marginLeft(),
-                                              flexboxAvailableContentExtent,
-                                              renderView));
-      child->setMarginRight(computeMarginValue(child->style()->marginRight(),
-                                               flexboxAvailableContentExtent,
-                                               renderView));
+      child->setMarginLeft(
+          computeChildMarginValue(child->style()->marginLeft(), renderView));
+      child->setMarginRight(
+          computeChildMarginValue(child->style()->marginRight(), renderView));
     } else {
-      child->setMarginTop(computeMarginValue(child->style()->marginTop(),
-                                             flexboxAvailableContentExtent,
-                                             renderView));
-      child->setMarginBottom(computeMarginValue(child->style()->marginBottom(),
-                                                flexboxAvailableContentExtent,
-                                                renderView));
+      child->setMarginTop(
+          computeChildMarginValue(child->style()->marginTop(), renderView));
+      child->setMarginBottom(
+          computeChildMarginValue(child->style()->marginBottom(), renderView));
     }
   }
 }
@@ -875,14 +868,12 @@ LayoutUnit RenderFlexibleBox::lineBreakLength() {
 
 LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
     RenderBox* child,
-    LayoutUnit childSize,
-    LayoutUnit flexboxAvailableContentExtent) {
+    LayoutUnit childSize) {
   // FIXME: Support intrinsic min/max lengths.
   Length max = isHorizontalFlow() ? child->style()->maxWidth()
                                   : child->style()->maxHeight();
   if (max.isSpecified()) {
-    LayoutUnit maxExtent = computeMainAxisExtentForChild(
-        child, MaxSize, max, flexboxAvailableContentExtent);
+    LayoutUnit maxExtent = computeMainAxisExtentForChild(child, MaxSize, max);
     if (maxExtent != -1 && childSize > maxExtent)
       childSize = maxExtent;
   }
@@ -891,8 +882,7 @@ LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
                                   : child->style()->minHeight();
   LayoutUnit minExtent = 0;
   if (min.isSpecified())
-    minExtent = computeMainAxisExtentForChild(child, MinSize, min,
-                                              flexboxAvailableContentExtent);
+    minExtent = computeMainAxisExtentForChild(child, MinSize, min);
   else if (min.isAuto()) {
     minExtent = hasOrthogonalFlow(child) ? child->logicalHeight()
                                          : child->minPreferredLogicalWidth();
@@ -916,7 +906,6 @@ bool RenderFlexibleBox::computeNextFlexLine(
   if (!iterator.currentChild())
     return false;
 
-  LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   LayoutUnit lineBreak = lineBreakLength();
 
   for (RenderBox* child = iterator.currentChild(); child;
@@ -943,8 +932,8 @@ bool RenderFlexibleBox::computeNextFlexLine(
     totalWeightedFlexShrink +=
         child->style()->flexShrink() * childMainAxisExtent;
 
-    LayoutUnit childMinMaxAppliedMainAxisExtent = adjustChildSizeForMinAndMax(
-        child, childMainAxisExtent, flexboxAvailableContentExtent);
+    LayoutUnit childMinMaxAppliedMainAxisExtent =
+        adjustChildSizeForMinAndMax(child, childMainAxisExtent);
     minMaxAppliedMainAxisExtent += childMinMaxAppliedMainAxisExtent -
                                    childMainAxisExtent +
                                    childMainAxisMarginBoxExtent;
@@ -981,7 +970,6 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
     InflexibleFlexItemSize& inflexibleItems,
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
-  LayoutUnit flexboxAvailableContentExtent = mainAxisContentExtent();
   LayoutUnit totalViolation = 0;
   LayoutUnit usedFreeSpace = 0;
   WTF::Vector<Violation> minViolations;
@@ -1010,8 +998,8 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
             availableFreeSpace * child->style()->flexShrink() *
             preferredChildSize / totalWeightedFlexShrink);
 
-      LayoutUnit adjustedChildSize = adjustChildSizeForMinAndMax(
-          child, childSize, flexboxAvailableContentExtent);
+      LayoutUnit adjustedChildSize =
+          adjustChildSizeForMinAndMax(child, childSize);
       childSizes.append(adjustedChildSize);
       usedFreeSpace += adjustedChildSize - preferredChildSize;
 

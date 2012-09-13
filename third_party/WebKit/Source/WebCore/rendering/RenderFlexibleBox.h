@@ -92,8 +92,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisContentExtent();
   LayoutUnit computeMainAxisExtentForChild(RenderBox* child,
                                            SizeType,
-                                           const Length& size,
-                                           LayoutUnit maximumValue);
+                                           const Length& size);
   WritingMode transformedWritingMode() const;
   LayoutUnit flowAwareBorderStart() const;
   LayoutUnit flowAwareBorderEnd() const;
@@ -134,15 +133,10 @@ class RenderFlexibleBox : public RenderBlock {
                                              RenderBox*);
   LayoutUnit marginBoxAscentForChild(RenderBox*);
 
-  LayoutUnit computeMarginValue(Length margin,
-                                LayoutUnit availableSize,
-                                RenderView*);
+  LayoutUnit computeChildMarginValue(Length margin, RenderView*);
   void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
   LayoutUnit lineBreakLength();
-  LayoutUnit adjustChildSizeForMinAndMax(
-      RenderBox*,
-      LayoutUnit childSize,
-      LayoutUnit flexboxAvailableContentExtent);
+  LayoutUnit adjustChildSizeForMinAndMax(RenderBox*, LayoutUnit childSize);
   bool computeNextFlexLine(OrderIterator&,
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
