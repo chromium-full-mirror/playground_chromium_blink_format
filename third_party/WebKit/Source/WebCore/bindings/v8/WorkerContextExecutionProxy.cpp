@@ -208,6 +208,8 @@ ScriptValue WorkerContextExecutionProxy::evaluate(
     const String& fileName,
     const TextPosition& scriptStartPosition,
     WorkerContextExecutionState* state) {
+  V8GCController::checkMemoryUsage();
+
   v8::HandleScope hs;
 
   if (!initializeIfNeeded())

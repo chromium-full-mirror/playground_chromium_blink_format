@@ -43,9 +43,6 @@ class V8GCController {
   static void checkMemoryUsage();
   static void hintForCollectGarbage();
   static void collectGarbage();
-
- private:
-  static int workingSetEstimateMB;
 };
 }
 
