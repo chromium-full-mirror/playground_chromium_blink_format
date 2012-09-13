@@ -1482,22 +1482,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
   WritingMode writingMode() const {
     return static_cast<WritingMode>(inherited_flags.m_writingMode);
   }
-  // Lines have horizontal orientation; modes horizontal-tb or horizontal-bt.
   bool isHorizontalWritingMode() const {
-    return writingMode() == TopToBottomWritingMode ||
-           writingMode() == BottomToTopWritingMode;
+    return WebCore::isHorizontalWritingMode(writingMode());
   }
-  // Bottom of the line occurs earlier in the block; modes vertical-rl or
-  // horizontal-bt.
   bool isFlippedLinesWritingMode() const {
-    return writingMode() == LeftToRightWritingMode ||
-           writingMode() == BottomToTopWritingMode;
+    return WebCore::isFlippedLinesWritingMode(writingMode());
   }
-  // Block progression increases in the opposite direction to normal; modes
-  // vertical-rl or horizontal-bt.
   bool isFlippedBlocksWritingMode() const {
-    return writingMode() == RightToLeftWritingMode ||
-           writingMode() == BottomToTopWritingMode;
+    return WebCore::isFlippedBlocksWritingMode(writingMode());
   }
 
 #if ENABLE(CSS_IMAGE_ORIENTATION)
