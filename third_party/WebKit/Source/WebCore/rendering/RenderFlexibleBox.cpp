@@ -421,10 +421,11 @@ LayoutUnit RenderFlexibleBox::crossAxisContentExtent() const {
   return isHorizontalFlow() ? contentHeight() : contentWidth();
 }
 
-LayoutUnit RenderFlexibleBox::mainAxisContentExtent() {
+LayoutUnit RenderFlexibleBox::mainAxisContentExtent(
+    LayoutUnit contentLogicalHeight) {
   if (isColumnFlow()) {
     LogicalExtentComputedValues computedValues;
-    computeLogicalHeight(logicalHeight(), logicalTop(), computedValues);
+    computeLogicalHeight(contentLogicalHeight, logicalTop(), computedValues);
     return std::max(LayoutUnit(0), computedValues.m_extent -
                                        borderAndPaddingLogicalHeight() -
                                        scrollbarLogicalHeight());
@@ -644,22 +645,6 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
                                      child, MainOrPreferredSize, flexBasis));
 }
 
-LayoutUnit RenderFlexibleBox::computeAvailableFreeSpace(
-    LayoutUnit preferredMainAxisExtent) {
-  LayoutUnit contentExtent = 0;
-  if (!isColumnFlow())
-    contentExtent = mainAxisContentExtent();
-  else {
-    // FIXME: Refactor to avoid similar code in mainAxisContentExtent().
-    LogicalExtentComputedValues computedValues;
-    computeLogicalHeight(preferredMainAxisExtent, logicalTop(), computedValues);
-    contentExtent = computedValues.m_extent - borderAndPaddingLogicalHeight() -
-                    scrollbarLogicalHeight();
-  }
-
-  return contentExtent - preferredMainAxisExtent;
-}
-
 void RenderFlexibleBox::layoutFlexItems(
     OrderIterator& iterator,
     WTF::Vector<LineContext>& lineContexts) {
@@ -675,7 +660,8 @@ void RenderFlexibleBox::layoutFlexItems(
                              totalFlexGrow, totalWeightedFlexShrink,
                              minMaxAppliedMainAxisExtent)) {
     LayoutUnit availableFreeSpace =
-        computeAvailableFreeSpace(preferredMainAxisExtent);
+        mainAxisContentExtent(preferredMainAxisExtent) -
+        preferredMainAxisExtent;
     FlexSign flexSign = (minMaxAppliedMainAxisExtent <
                          preferredMainAxisExtent + availableFreeSpace)
                             ? PositiveFlexibility
@@ -855,17 +841,6 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
   }
 }
 
-LayoutUnit RenderFlexibleBox::lineBreakLength() {
-  if (!isColumnFlow())
-    return mainAxisContentExtent();
-
-  // FIXME: Refactor to avoid similar code in mainAxisContentExtent().
-  LogicalExtentComputedValues computedValues;
-  computeLogicalHeight(MAX_LAYOUT_UNIT, logicalTop(), computedValues);
-  return computedValues.m_extent - borderAndPaddingLogicalHeight() -
-         scrollbarLogicalHeight();
-}
-
 LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
     RenderBox* child,
     LayoutUnit childSize) {
@@ -906,7 +881,7 @@ bool RenderFlexibleBox::computeNextFlexLine(
   if (!iterator.currentChild())
     return false;
 
-  LayoutUnit lineBreak = lineBreakLength();
+  LayoutUnit lineBreakLength = mainAxisContentExtent(MAX_LAYOUT_UNIT);
 
   for (RenderBox* child = iterator.currentChild(); child;
        child = iterator.next()) {
@@ -923,7 +898,8 @@ bool RenderFlexibleBox::computeNextFlexLine(
         isHorizontalFlow() ? child->marginWidth() : child->marginHeight();
 
     if (isMultiline() &&
-        preferredMainAxisExtent + childMainAxisMarginBoxExtent > lineBreak &&
+        preferredMainAxisExtent + childMainAxisMarginBoxExtent >
+            lineBreakLength &&
         orderedChildren.size() > 0)
       break;
     orderedChildren.append(child);

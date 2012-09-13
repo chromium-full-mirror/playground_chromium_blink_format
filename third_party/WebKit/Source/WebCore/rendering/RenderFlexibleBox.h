@@ -89,7 +89,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit crossAxisExtent() const;
   LayoutUnit mainAxisExtent() const;
   LayoutUnit crossAxisContentExtent() const;
-  LayoutUnit mainAxisContentExtent();
+  LayoutUnit mainAxisContentExtent(LayoutUnit contentLogicalHeight);
   LayoutUnit computeMainAxisExtentForChild(RenderBox* child,
                                            SizeType,
                                            const Length& size);
@@ -135,7 +135,6 @@ class RenderFlexibleBox : public RenderBlock {
 
   LayoutUnit computeChildMarginValue(Length margin, RenderView*);
   void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
-  LayoutUnit lineBreakLength();
   LayoutUnit adjustChildSizeForMinAndMax(RenderBox*, LayoutUnit childSize);
   bool computeNextFlexLine(OrderIterator&,
                            OrderedFlexItemList& orderedChildren,
@@ -143,7 +142,6 @@ class RenderFlexibleBox : public RenderBlock {
                            float& totalFlexGrow,
                            float& totalWeightedFlexShrink,
                            LayoutUnit& minMaxAppliedMainAxisExtent);
-  LayoutUnit computeAvailableFreeSpace(LayoutUnit preferredMainAxisExtent);
 
   bool resolveFlexibleLengths(FlexSign,
                               const OrderedFlexItemList&,
