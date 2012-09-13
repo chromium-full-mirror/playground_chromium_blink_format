@@ -191,7 +191,7 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
 #endif
 
   template <typename Functor>
-  void forEachCell(Functor&);
+  void forEachLiveCell(Functor&);
   template <typename Functor>
   void forEachDeadCell(Functor&);
 
@@ -392,7 +392,7 @@ inline bool MarkedBlock::isLiveCell(const void* p) {
 }
 
 template <typename Functor>
-inline void MarkedBlock::forEachCell(Functor& functor) {
+inline void MarkedBlock::forEachLiveCell(Functor& functor) {
   for (size_t i = firstAtom(); i < m_endAtom; i += m_atomsPerCell) {
     JSCell* cell = reinterpret_cast_ptr<JSCell*>(&atoms()[i]);
     if (!isLive(cell))
