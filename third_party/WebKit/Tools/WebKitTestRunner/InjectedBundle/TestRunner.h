@@ -305,6 +305,8 @@ class TestRunner : public JSWrappable {
   void setPageVisibility(JSStringRef state);
   void resetPageVisibility();
 
+  bool callShouldCloseOnWebView();
+
  private:
   static const double waitToDumpWatchdogTimerInterval;
 
