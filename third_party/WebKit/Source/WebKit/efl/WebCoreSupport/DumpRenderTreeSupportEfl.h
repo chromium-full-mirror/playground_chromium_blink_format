@@ -73,6 +73,7 @@ class EAPI DumpRenderTreeSupportEfl {
   static String responseMimeType(const Evas_Object* ewkFrame);
   static WebCore::IntRect selectionRectangle(const Evas_Object* ewkFrame);
   static String suitableDRTFrameName(const Evas_Object* ewkFrame);
+  static String layerTreeAsText(const Evas_Object* ewkFrame);
   static void setValueForUser(JSContextRef,
                               JSValueRef nodeObject,
                               const String& value);
