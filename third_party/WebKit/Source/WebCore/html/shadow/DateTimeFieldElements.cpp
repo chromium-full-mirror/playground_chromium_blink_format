@@ -28,6 +28,7 @@
 #include "DateTimeFieldElements.h"
 
 #include "DateComponents.h"
+#include "LocalizedStrings.h"
 #include <wtf/DateMath.h>
 
 namespace WebCore {
@@ -46,7 +47,7 @@ PassRefPtr<DateTimeAMPMFieldElement> DateTimeAMPMFieldElement::create(
                       ("-webkit-datetime-edit-ampm-field"));
   RefPtr<DateTimeAMPMFieldElement> field =
       adoptRef(new DateTimeAMPMFieldElement(document, fieldOwner, ampmLabels));
-  field->initialize(ampmPsuedoId);
+  field->initialize(ampmPsuedoId, AXAMPMFieldText());
   return field.release();
 }
 
@@ -79,7 +80,7 @@ PassRefPtr<DateTimeHourFieldElement> DateTimeHourFieldElement::create(
                       ("-webkit-datetime-edit-hour-field"));
   RefPtr<DateTimeHourFieldElement> field = adoptRef(
       new DateTimeHourFieldElement(document, fieldOwner, minimum, maximum));
-  field->initialize(hourPsuedoId);
+  field->initialize(hourPsuedoId, AXHourFieldText());
   return field.release();
 }
 
@@ -118,7 +119,7 @@ DateTimeMillisecondFieldElement::create(Document* document,
                       ("-webkit-datetime-edit-millisecond-field"));
   RefPtr<DateTimeMillisecondFieldElement> field =
       adoptRef(new DateTimeMillisecondFieldElement(document, fieldOwner));
-  field->initialize(millisecondPsuedoId);
+  field->initialize(millisecondPsuedoId, AXMillisecondFieldText());
   return field.release();
 }
 
@@ -144,7 +145,7 @@ PassRefPtr<DateTimeMinuteFieldElement> DateTimeMinuteFieldElement::create(
                       ("-webkit-datetime-edit-minute-field"));
   RefPtr<DateTimeMinuteFieldElement> field =
       adoptRef(new DateTimeMinuteFieldElement(document, fieldOwner));
-  field->initialize(minutePsuedoId);
+  field->initialize(minutePsuedoId, AXMinuteFieldText());
   return field.release();
 }
 
@@ -169,7 +170,7 @@ PassRefPtr<DateTimeSecondFieldElement> DateTimeSecondFieldElement::create(
                       ("-webkit-datetime-edit-second-field"));
   RefPtr<DateTimeSecondFieldElement> field =
       adoptRef(new DateTimeSecondFieldElement(document, fieldOwner));
-  field->initialize(secondPsuedoId);
+  field->initialize(secondPsuedoId, AXSecondFieldText());
   return field.release();
 }
 

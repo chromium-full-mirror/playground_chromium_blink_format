@@ -50,6 +50,8 @@ class DateTimeSymbolicFieldElement : public DateTimeFieldElement {
   // DateTimeFieldElement functions.
   virtual void handleKeyboardEvent(KeyboardEvent*) OVERRIDE FINAL;
   virtual bool hasValue() const OVERRIDE FINAL;
+  virtual int maximum() const OVERRIDE FINAL;
+  virtual int minimum() const OVERRIDE FINAL;
   virtual void setEmptyValue(const DateComponents& dateForReadOnlyField,
                              EventBehavior = DispatchNoEvent) OVERRIDE FINAL;
   virtual void stepDown() OVERRIDE FINAL;
