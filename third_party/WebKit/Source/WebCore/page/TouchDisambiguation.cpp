@@ -99,7 +99,8 @@ void findGoodTouchTargets(const IntRect& touchBox,
   IntPoint contentsPoint = mainFrame->view()->windowToContents(touchPoint);
 
   HitTestResult result = mainFrame->eventHandler()->hitTestResultAtPoint(
-      contentsPoint, HitTestRequest::ReadOnly | HitTestRequest::Active,
+      contentsPoint, false, false, DontHitTestScrollbars,
+      HitTestRequest::Active | HitTestRequest::ReadOnly,
       IntSize(padding, padding));
   const ListHashSet<RefPtr<Node>>& hitResults = result.rectBasedTestResult();
 

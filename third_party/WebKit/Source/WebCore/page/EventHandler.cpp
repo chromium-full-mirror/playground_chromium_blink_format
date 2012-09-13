@@ -1056,9 +1056,7 @@ void EventHandler::updateAutoscrollRenderer() {
   if (!m_autoscrollRenderer)
     return;
 
-  HitTestResult hitTest = hitTestResultAtPoint(
-      m_panScrollStartPos, HitTestRequest::ReadOnly | HitTestRequest::Active |
-                               HitTestRequest::AllowShadowContent);
+  HitTestResult hitTest = hitTestResultAtPoint(m_panScrollStartPos, true);
 
   if (Node* nodeAtPoint = hitTest.innerNode())
     m_autoscrollRenderer = nodeAtPoint->renderer();
@@ -1091,6 +1089,9 @@ DragSourceAction EventHandler::updateDragSourceActionsAllowed() const {
 
 HitTestResult EventHandler::hitTestResultAtPoint(
     const LayoutPoint& point,
+    bool allowShadowContent,
+    bool ignoreClipping,
+    HitTestScrollbars testScrollbars,
     HitTestRequest::HitTestRequestType hitType,
     const LayoutSize& padding) {
   HitTestResult result(point, padding.height(), padding.width(),
@@ -1098,11 +1099,16 @@ HitTestResult EventHandler::hitTestResultAtPoint(
 
   if (!m_frame->contentRenderer())
     return result;
+  if (ignoreClipping)
+    hitType |= HitTestRequest::IgnoreClipping;
+  if (allowShadowContent)
+    hitType |= HitTestRequest::AllowShadowContent;
+  if (testScrollbars == ShouldHitTestScrollbars)
+    hitType |= HitTestRequest::TestChildFrameScrollBars;
   // We always need to handle child frame content.
   hitType |= HitTestRequest::AllowChildFrameContent;
 
-  HitTestRequest request(hitType);
-  m_frame->contentRenderer()->hitTest(request, result);
+  m_frame->contentRenderer()->hitTest(HitTestRequest(hitType), result);
 
   // If our HitTestResult is not visible, then we started hit testing too far
   // down the frame chain.
@@ -1120,12 +1126,13 @@ HitTestResult EventHandler::hitTestResultAtPoint(
         IntPoint mainFramePoint = mainView->rootViewToContents(
             resultView->contentsToRootView(roundedIntPoint(result.point())));
         result = mainFrame->eventHandler()->hitTestResultAtPoint(
-            mainFramePoint, hitType, padding);
+            mainFramePoint, allowShadowContent, ignoreClipping, testScrollbars,
+            hitType, padding);
       }
     }
   }
 
-  if (!request.allowsShadowContent())
+  if (!allowShadowContent)
     result.setToNonShadowAncestor();
 
   return result;
@@ -2575,7 +2582,9 @@ bool EventHandler::handleGestureEvent(
     eventTarget = m_scrollGestureHandlingNode.get();
 
   if (!eventTarget) {
-    HitTestResult result = hitTestResultAtPoint(gestureEvent.position());
+    HitTestResult result = hitTestResultAtPoint(
+        gestureEvent.position(), false, false, DontHitTestScrollbars,
+        HitTestRequest::ReadOnly | HitTestRequest::Active);
     eventTarget = result.targetNode();
   }
 
@@ -2695,11 +2704,12 @@ bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                                   const IntSize& touchRadius,
                                                   IntPoint& targetPoint,
                                                   Node*& targetNode) {
+  HitTestRequest::HitTestRequestType hitType =
+      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active |
-                        HitTestRequest::AllowShadowContent,
-      touchRadius);
+      hitTestPoint, /*allowShadowContent*/ true, /*ignoreClipping*/ false,
+      DontHitTestScrollbars, hitType, touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -2723,11 +2733,12 @@ bool EventHandler::bestContextMenuNodeForTouchPoint(const IntPoint& touchCenter,
                                                     const IntSize& touchRadius,
                                                     IntPoint& targetPoint,
                                                     Node*& targetNode) {
+  HitTestRequest::HitTestRequestType hitType =
+      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active |
-                        HitTestRequest::AllowShadowContent,
-      touchRadius);
+      hitTestPoint, /*allowShadowContent*/ true, /*ignoreClipping*/ false,
+      DontHitTestScrollbars, hitType, touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -2740,10 +2751,12 @@ bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
                                                  const IntSize& touchRadius,
                                                  IntRect& targetArea,
                                                  Node*& targetNode) {
+  HitTestRequest::HitTestRequestType hitType =
+      HitTestRequest::ReadOnly | HitTestRequest::Active;
   IntPoint hitTestPoint = m_frame->view()->windowToContents(touchCenter);
   HitTestResult result = hitTestResultAtPoint(
-      hitTestPoint, HitTestRequest::ReadOnly | HitTestRequest::Active,
-      touchRadius);
+      hitTestPoint, /*allowShadowContent*/ false, /*ignoreClipping*/ false,
+      DontHitTestScrollbars, hitType, touchRadius);
 
   IntRect touchRect(touchCenter - touchRadius, touchRadius + touchRadius);
   RefPtr<StaticHashSetNodeList> nodeList =
@@ -3889,7 +3902,9 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     unsigned touchPointTargetKey = point.id() + 1;
     RefPtr<EventTarget> touchTarget;
     if (pointState == PlatformTouchPoint::TouchPressed) {
-      HitTestResult result = hitTestResultAtPoint(pagePoint, hitType);
+      HitTestResult result =
+          hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ false, false,
+                               DontHitTestScrollbars, hitType);
       Node* node = result.innerNode();
       ASSERT(node);
 
@@ -3909,7 +3924,8 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
                pointState == PlatformTouchPoint::TouchCancelled) {
       // We only perform a hittest on release or cancel to unset :active or
       // :hover state.
-      hitTestResultAtPoint(pagePoint, hitType);
+      hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ false, false,
+                           DontHitTestScrollbars, hitType);
       // The target should be the original target for this touch, so get it from
       // the hashmap. As it's a release or cancel
       // we also remove it from the map.

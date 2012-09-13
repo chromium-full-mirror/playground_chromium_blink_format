@@ -147,7 +147,7 @@ PassOwnPtr<ContextMenu> ContextMenuController::createContextMenu(Event* event) {
 
   if (Frame* frame = event->target()->toNode()->document()->frame())
     result = frame->eventHandler()->hitTestResultAtPoint(
-        mouseEvent->absoluteLocation());
+        mouseEvent->absoluteLocation(), false);
 
   if (!result.innerNonSharedNode())
     return nullptr;

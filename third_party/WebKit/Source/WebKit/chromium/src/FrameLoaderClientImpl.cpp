@@ -993,10 +993,11 @@ void FrameLoaderClientImpl::dispatchDecidePolicyForNavigationAction(
            event = event->underlyingEvent()) {
         if (event->isMouseEvent()) {
           const MouseEvent* mouseEvent = static_cast<const MouseEvent*>(event);
-          node = m_webFrame->frame()
-                     ->eventHandler()
-                     ->hitTestResultAtPoint(mouseEvent->absoluteLocation())
-                     .innerNonSharedNode();
+          node =
+              m_webFrame->frame()
+                  ->eventHandler()
+                  ->hitTestResultAtPoint(mouseEvent->absoluteLocation(), false)
+                  .innerNonSharedNode();
           break;
         }
       }

@@ -1443,7 +1443,9 @@ PassRefPtr<NodeList> Document::nodesFromRect(
     unsigned rightPadding,
     unsigned bottomPadding,
     unsigned leftPadding,
-    HitTestRequest::HitTestRequestType hitType) const {
+    bool ignoreClipping,
+    bool allowShadowContent,
+    bool allowChildFrameContent) const {
   // FIXME: Share code between this, elementFromPoint and caretRangeFromPoint.
   if (!renderer())
     return 0;
@@ -1459,14 +1461,22 @@ PassRefPtr<NodeList> Document::nodesFromRect(
       roundedLayoutPoint(FloatPoint(centerX * zoomFactor + view()->scrollX(),
                                     centerY * zoomFactor + view()->scrollY()));
 
-  HitTestRequest request(hitType);
+  int type = HitTestRequest::ReadOnly | HitTestRequest::Active;
 
   // When ignoreClipping is false, this method returns null for coordinates
   // outside of the viewport.
-  if (!request.ignoreClipping() &&
-      !frameView->visibleContentRect().intersects(HitTestResult::rectForPoint(
-          point, topPadding, rightPadding, bottomPadding, leftPadding)))
+  if (ignoreClipping)
+    type |= HitTestRequest::IgnoreClipping;
+  else if (!frameView->visibleContentRect().intersects(
+               HitTestResult::rectForPoint(point, topPadding, rightPadding,
+                                           bottomPadding, leftPadding)))
     return 0;
+  if (allowShadowContent)
+    type |= HitTestRequest::AllowShadowContent;
+  if (allowChildFrameContent)
+    type |= HitTestRequest::AllowChildFrameContent;
+
+  HitTestRequest request(type);
 
   // Passing a zero padding will trigger a rect hit test, however for the
   // purposes of nodesFromRect,

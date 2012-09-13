@@ -120,7 +120,7 @@ HRESULT STDMETHODCALLTYPE WebActionPropertyBag::Read(LPCOLESTR pszPropName,
       V_VT(pVar) = VT_UNKNOWN;
       V_UNKNOWN(pVar) = WebElementPropertyBag::createInstance(
           m_frame->eventHandler()->hitTestResultAtPoint(
-              mouseEvent->absoluteLocation()));
+              mouseEvent->absoluteLocation(), false));
       return S_OK;
     }
   }

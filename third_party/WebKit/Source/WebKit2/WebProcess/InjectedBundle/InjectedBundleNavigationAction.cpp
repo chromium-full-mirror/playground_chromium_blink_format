@@ -101,7 +101,7 @@ InjectedBundleNavigationAction::InjectedBundleNavigationAction(
           mouseEventForNavigationAction(navigationAction)) {
     m_hitTestResult = InjectedBundleHitTestResult::create(
         frame->coreFrame()->eventHandler()->hitTestResultAtPoint(
-            mouseEvent->absoluteLocation()));
+            mouseEvent->absoluteLocation(), false));
     m_mouseButton = mouseButtonForMouseEvent(mouseEvent);
   }
 

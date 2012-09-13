@@ -852,10 +852,7 @@ static void updateFocusCandidateIfNeeded(FocusDirection direction,
             ->page()
             ->mainFrame()
             ->eventHandler()
-            ->hitTestResultAtPoint(IntPoint(x, y),
-                                   HitTestRequest::ReadOnly |
-                                       HitTestRequest::Active |
-                                       HitTestRequest::IgnoreClipping);
+            ->hitTestResultAtPoint(IntPoint(x, y), false, true);
     if (candidate.visibleNode->contains(result.innerNode())) {
       closest = candidate;
       return;

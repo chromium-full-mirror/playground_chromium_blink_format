@@ -88,6 +88,8 @@ extern const int TextDragHysteresis;
 extern const int GeneralDragHysteresis;
 #endif  // ENABLE(DRAG_SUPPORT)
 
+enum HitTestScrollbars { ShouldHitTestScrollbars, DontHitTestScrollbars };
+
 class EventHandler {
   WTF_MAKE_NONCOPYABLE(EventHandler);
 
@@ -116,6 +118,9 @@ class EventHandler {
 
   HitTestResult hitTestResultAtPoint(
       const LayoutPoint&,
+      bool allowShadowContent,
+      bool ignoreClipping = false,
+      HitTestScrollbars scrollbars = DontHitTestScrollbars,
       HitTestRequest::HitTestRequestType hitType = HitTestRequest::ReadOnly |
                                                    HitTestRequest::Active,
       const LayoutSize& padding = LayoutSize());

@@ -492,7 +492,8 @@ bool WebPluginContainerImpl::isRectTopmost(const WebRect& rect) {
   LayoutSize padding((documentRect.width() - 1) / 2,
                      (documentRect.height() - 1) / 2);
   HitTestResult result = frame->eventHandler()->hitTestResultAtPoint(
-      center, HitTestRequest::ReadOnly | HitTestRequest::Active, padding);
+      center, false, false, DontHitTestScrollbars,
+      HitTestRequest::ReadOnly | HitTestRequest::Active, padding);
   const HitTestResult::NodeSet& nodes = result.rectBasedTestResult();
   if (nodes.size() != 1)
     return false;
