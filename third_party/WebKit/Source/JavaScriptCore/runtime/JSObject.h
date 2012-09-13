@@ -156,7 +156,7 @@ class JSObject : public JSCell {
   unsigned getArrayLength() const {
     switch (structure()->indexingType()) {
       case NonArray:
-      case Array:
+      case ArrayClass:
         return 0;
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
@@ -170,7 +170,7 @@ class JSObject : public JSCell {
   unsigned getVectorLength() {
     switch (structure()->indexingType()) {
       case NonArray:
-      case Array:
+      case ArrayClass:
         return 0;
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
@@ -222,7 +222,7 @@ class JSObject : public JSCell {
   bool canGetIndexQuickly(unsigned i) {
     switch (structure()->indexingType()) {
       case NonArray:
-      case Array:
+      case ArrayClass:
         return false;
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
@@ -248,7 +248,7 @@ class JSObject : public JSCell {
   bool canSetIndexQuickly(unsigned i) {
     switch (structure()->indexingType()) {
       case NonArray:
-      case Array:
+      case ArrayClass:
         return false;
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
@@ -330,7 +330,7 @@ class JSObject : public JSCell {
   bool inSparseIndexingMode() {
     switch (structure()->indexingType()) {
       case NonArray:
-      case Array:
+      case ArrayClass:
         return false;
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
@@ -646,7 +646,7 @@ class JSObject : public JSCell {
         return m_butterfly->arrayStorage();
 
       case NonArray:
-      case Array:
+      case ArrayClass:
         return createInitialArrayStorage(globalData);
 
       default:

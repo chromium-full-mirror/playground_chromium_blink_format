@@ -95,7 +95,7 @@ class RuntimeArray : public JSArray {
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags), &s_info,
-                             Array);
+                             ArrayClass);
   }
 
  protected:

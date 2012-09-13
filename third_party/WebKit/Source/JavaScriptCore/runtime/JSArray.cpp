@@ -482,7 +482,7 @@ JSValue JSArray::pop(ExecState* exec) {
   checkIndexingConsistency();
 
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return jsUndefined();
 
     case ArrayWithArrayStorage: {
@@ -543,7 +543,7 @@ void JSArray::push(ExecState* exec, JSValue value) {
   checkIndexingConsistency();
 
   switch (structure()->indexingType()) {
-    case Array: {
+    case ArrayClass: {
       putByIndexBeyondVectorLengthWithArrayStorage(
           exec, 0, value, true, createInitialArrayStorage(exec->globalData()));
       break;
@@ -664,7 +664,7 @@ void JSArray::sortNumeric(ExecState* exec,
   ASSERT(!inSparseIndexingMode());
 
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return;
 
     case ArrayWithArrayStorage: {
@@ -712,7 +712,7 @@ void JSArray::sort(ExecState* exec) {
   ASSERT(!inSparseIndexingMode());
 
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return;
 
     case ArrayWithArrayStorage: {
@@ -905,7 +905,7 @@ void JSArray::sort(ExecState* exec,
   ASSERT(!inSparseIndexingMode());
 
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return;
 
     case ArrayWithArrayStorage: {
@@ -1043,7 +1043,7 @@ void JSArray::sort(ExecState* exec,
 
 void JSArray::fillArgList(ExecState* exec, MarkedArgumentBuffer& args) {
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return;
 
     case ArrayWithArrayStorage: {
@@ -1074,7 +1074,7 @@ void JSArray::copyToArguments(ExecState* exec,
                               uint32_t length) {
   ASSERT(length == this->length());
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return;
 
     case ArrayWithArrayStorage: {
@@ -1105,7 +1105,7 @@ unsigned JSArray::compactForSorting(JSGlobalData& globalData) {
   checkIndexingConsistency();
 
   switch (structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
       return 0;
 
     case ArrayWithArrayStorage: {

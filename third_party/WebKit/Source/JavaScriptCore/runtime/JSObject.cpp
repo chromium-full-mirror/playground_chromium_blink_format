@@ -263,7 +263,7 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
 
   switch (thisObject->structure()->indexingType()) {
     case NonArray:
-    case Array:
+    case ArrayClass:
       break;
 
     case NonArrayWithArrayStorage:
@@ -410,7 +410,7 @@ void JSObject::putByIndex(JSCell* cell,
 
   switch (thisObject->structure()->indexingType()) {
     case NonArray:
-    case Array:
+    case ArrayClass:
       break;
 
     case NonArrayWithArrayStorage:
@@ -500,7 +500,7 @@ ArrayStorage* JSObject::createArrayStorage(JSGlobalData& globalData,
                                            unsigned length,
                                            unsigned vectorLength) {
   IndexingType oldType = structure()->indexingType();
-  ASSERT_UNUSED(oldType, oldType == NonArray || oldType == Array);
+  ASSERT_UNUSED(oldType, oldType == NonArray || oldType == ArrayClass);
   Butterfly* newButterfly = m_butterfly->growArrayRight(
       globalData, structure(), structure()->outOfLineCapacity(), false, 0,
       ArrayStorage::sizeFor(vectorLength));
@@ -534,7 +534,7 @@ ArrayStorage* JSObject::ensureArrayStorageExistsAndEnterDictionaryIndexingMode(
       return enterDictionaryIndexingModeWhenArrayStorageAlreadyExists(
           globalData, m_butterfly->arrayStorage());
 
-    case Array:
+    case ArrayClass:
     case NonArray: {
       createArrayStorage(globalData, 0, 0);
       SparseArrayValueMap* map = allocateSparseIndexMap(globalData);
@@ -680,7 +680,7 @@ bool JSObject::deletePropertyByIndex(JSCell* cell,
                                                      Identifier::from(exec, i));
 
   switch (thisObject->structure()->indexingType()) {
-    case Array:
+    case ArrayClass:
     case NonArray:
       return true;
 
@@ -873,7 +873,7 @@ void JSObject::getOwnPropertyNames(JSObject* object,
   // which almost certainly means a different structure for PropertyNameArray.
   switch (object->structure()->indexingType()) {
     case NonArray:
-    case Array:
+    case ArrayClass:
       break;
 
     case NonArrayWithArrayStorage:
@@ -1385,7 +1385,7 @@ void JSObject::putByIndexBeyondVectorLength(ExecState* exec,
 
   switch (structure()->indexingType()) {
     case NonArray:
-    case Array: {
+    case ArrayClass: {
       if (indexingShouldBeSparse()) {
         putByIndexBeyondVectorLengthWithArrayStorage(
             exec, i, value, shouldThrow,
@@ -1516,7 +1516,7 @@ bool JSObject::putDirectIndexBeyondVectorLength(ExecState* exec,
 
   switch (structure()->indexingType()) {
     case NonArray:
-    case Array: {
+    case ArrayClass: {
       if (indexingShouldBeSparse() || attributes)
         return putDirectIndexBeyondVectorLengthWithArrayStorage(
             exec, i, value, attributes, mode,
@@ -1580,7 +1580,7 @@ ALWAYS_INLINE unsigned JSObject::getNewVectorLength(unsigned desiredLength) {
 
   switch (structure()->indexingType()) {
     case NonArray:
-    case Array:
+    case ArrayClass:
       vectorLength = 0;
       length = 0;
       break;
@@ -1717,7 +1717,7 @@ bool JSObject::getOwnPropertyDescriptor(JSObject* object,
 
   switch (object->structure()->indexingType()) {
     case NonArray:
-    case Array:
+    case ArrayClass:
       return false;
 
     case NonArrayWithArrayStorage:
