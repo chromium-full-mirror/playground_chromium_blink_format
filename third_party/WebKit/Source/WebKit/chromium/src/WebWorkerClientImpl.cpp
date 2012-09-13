@@ -109,6 +109,7 @@ void WebWorkerClientImpl::startWorkerContext(const KURL& scriptURL,
 }
 
 void WebWorkerClientImpl::terminateWorkerContext() {
+  m_webFrame = 0;
   m_proxy->terminateWorkerContext();
 }
 
@@ -214,7 +215,7 @@ void WebWorkerClientImpl::openFileSystem(WebFileSystem::Type type,
                                          long long size,
                                          bool create,
                                          WebFileSystemCallbacks* callbacks) {
-  if (!m_webFrame->client()) {
+  if (m_proxy->askedToTerminate()) {
     callbacks->didFail(WebFileErrorAbort);
     return;
   }
