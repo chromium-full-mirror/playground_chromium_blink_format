@@ -86,7 +86,9 @@ class JSTestException : public JSDOMWrapper {
                   PassRefPtr<TestException>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 };
 
 class JSTestExceptionOwner : public JSC::WeakHandleOwner {

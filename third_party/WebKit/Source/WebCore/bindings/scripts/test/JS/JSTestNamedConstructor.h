@@ -87,7 +87,9 @@ class JSTestNamedConstructor : public JSDOMWrapper {
                          PassRefPtr<TestNamedConstructor>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 };
 
 class JSTestNamedConstructorOwner : public JSC::WeakHandleOwner {

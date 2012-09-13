@@ -58,6 +58,11 @@ class JSTestInterface : public JSDOMWrapper {
                   JSC::PropertyName,
                   JSC::JSValue,
                   JSC::PutPropertySlot&);
+  static void putByIndex(JSC::JSCell*,
+                         JSC::ExecState*,
+                         unsigned propertyName,
+                         JSC::JSValue,
+                         bool shouldThrow);
   bool putDelegate(JSC::ExecState*,
                    JSC::PropertyName,
                    JSC::JSValue,
@@ -110,7 +115,9 @@ class JSTestInterface : public JSDOMWrapper {
                   PassRefPtr<TestInterface>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 };
 
 class JSTestInterfaceOwner : public JSC::WeakHandleOwner {

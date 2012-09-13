@@ -88,7 +88,9 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
                                PassRefPtr<TestMediaQueryListListener>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 };
 
 class JSTestMediaQueryListListenerOwner : public JSC::WeakHandleOwner {

@@ -99,6 +99,7 @@ class JSTestEventTarget : public JSDOMWrapper {
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
       JSC::OverridesGetPropertyNames | JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
       JSC::OverridesVisitChildren | JSC::MasqueradesAsUndefined |
       Base::StructureFlags;
   static JSC::JSValue indexGetter(JSC::ExecState*, JSC::JSValue, unsigned);

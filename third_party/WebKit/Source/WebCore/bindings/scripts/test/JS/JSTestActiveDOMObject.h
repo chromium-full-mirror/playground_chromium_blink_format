@@ -87,7 +87,9 @@ class JSTestActiveDOMObject : public JSDOMWrapper {
                         PassRefPtr<TestActiveDOMObject>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 };
 
 class JSTestActiveDOMObjectOwner : public JSC::WeakHandleOwner {

@@ -53,6 +53,10 @@ class JSTestCustomNamedGetter : public JSDOMWrapper {
                                        JSC::ExecState*,
                                        JSC::PropertyName,
                                        JSC::PropertyDescriptor&);
+  static bool getOwnPropertySlotByIndex(JSC::JSCell*,
+                                        JSC::ExecState*,
+                                        unsigned propertyName,
+                                        JSC::PropertySlot&);
   static void destroy(JSC::JSCell*);
   ~JSTestCustomNamedGetter();
   static const JSC::ClassInfo s_info;
@@ -88,7 +92,9 @@ class JSTestCustomNamedGetter : public JSDOMWrapper {
                           PassRefPtr<TestCustomNamedGetter>);
   void finishCreation(JSC::JSGlobalData&);
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
+      JSC::OverridesGetOwnPropertySlot |
+      JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 
  private:
   static bool canGetItemsForName(JSC::ExecState*,
