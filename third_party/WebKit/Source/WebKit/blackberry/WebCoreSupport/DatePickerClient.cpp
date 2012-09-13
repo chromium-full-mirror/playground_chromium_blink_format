@@ -79,6 +79,8 @@ void DatePickerClient::generateHTML(
       source.appendLiteral("window.popupcontrol.show(\"DateTimeLocal\", ");
       break;
     case BlackBerry::Platform::InputTypeMonth:
+      source.appendLiteral("window.popupcontrol.show(\"Month\", ");
+      break;
     case BlackBerry::Platform::InputTypeWeek:
     default:
       break;
