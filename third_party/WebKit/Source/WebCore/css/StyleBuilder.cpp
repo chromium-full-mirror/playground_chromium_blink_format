@@ -63,63 +63,71 @@ template <ExpandValueBehavior expandValue,
 class ApplyPropertyExpanding {
  public:
   template <CSSPropertyID id>
-  static inline void applyInheritValue(StyleResolver* styleResolver) {
+  static inline void applyInheritValue(CSSPropertyID propertyID,
+                                       StyleResolver* styleResolver) {
     if (id == CSSPropertyInvalid)
       return;
 
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyInheritValue(styleResolver);
+      handler.applyInheritValue(propertyID, styleResolver);
   }
 
-  static void applyInheritValue(StyleResolver* styleResolver) {
-    applyInheritValue<one>(styleResolver);
-    applyInheritValue<two>(styleResolver);
-    applyInheritValue<three>(styleResolver);
-    applyInheritValue<four>(styleResolver);
-    applyInheritValue<five>(styleResolver);
+  static void applyInheritValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
+    applyInheritValue<one>(propertyID, styleResolver);
+    applyInheritValue<two>(propertyID, styleResolver);
+    applyInheritValue<three>(propertyID, styleResolver);
+    applyInheritValue<four>(propertyID, styleResolver);
+    applyInheritValue<five>(propertyID, styleResolver);
   }
 
   template <CSSPropertyID id>
-  static inline void applyInitialValue(StyleResolver* styleResolver) {
+  static inline void applyInitialValue(CSSPropertyID propertyID,
+                                       StyleResolver* styleResolver) {
     if (id == CSSPropertyInvalid)
       return;
 
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyInitialValue(styleResolver);
+      handler.applyInitialValue(propertyID, styleResolver);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
-    applyInitialValue<one>(styleResolver);
-    applyInitialValue<two>(styleResolver);
-    applyInitialValue<three>(styleResolver);
-    applyInitialValue<four>(styleResolver);
-    applyInitialValue<five>(styleResolver);
+  static void applyInitialValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
+    applyInitialValue<one>(propertyID, styleResolver);
+    applyInitialValue<two>(propertyID, styleResolver);
+    applyInitialValue<three>(propertyID, styleResolver);
+    applyInitialValue<four>(propertyID, styleResolver);
+    applyInitialValue<five>(propertyID, styleResolver);
   }
 
   template <CSSPropertyID id>
-  static inline void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static inline void applyValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver,
+                                CSSValue* value) {
     if (id == CSSPropertyInvalid)
       return;
 
     const StyleBuilder& table = StyleBuilder::sharedStyleBuilder();
     const PropertyHandler& handler = table.propertyHandler(id);
     if (handler.isValid())
-      handler.applyValue(styleResolver, value);
+      handler.applyValue(propertyID, styleResolver, value);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID propertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!expandValue)
       return;
 
-    applyValue<one>(styleResolver, value);
-    applyValue<two>(styleResolver, value);
-    applyValue<three>(styleResolver, value);
-    applyValue<four>(styleResolver, value);
-    applyValue<five>(styleResolver, value);
+    applyValue<one>(propertyID, styleResolver, value);
+    applyValue<two>(propertyID, styleResolver, value);
+    applyValue<three>(propertyID, styleResolver, value);
+    applyValue<four>(propertyID, styleResolver, value);
+    applyValue<five>(propertyID, styleResolver, value);
   }
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
@@ -141,13 +149,13 @@ class ApplyPropertyDefaultBase {
     return (style->*getterFunction)();
   }
   static InitialType initial() { return (*initialFunction)(); }
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     setValue(styleResolver->style(), value(styleResolver->parentStyle()));
   }
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     setValue(styleResolver->style(), initial());
   }
-  static void applyValue(StyleResolver*, CSSValue*) {}
+  static void applyValue(CSSPropertyID, StyleResolver*, CSSValue*) {}
   static PropertyHandler createHandler() {
     return PropertyHandler(&applyInheritValue, &applyInitialValue, &applyValue);
   }
@@ -164,7 +172,9 @@ class ApplyPropertyDefault {
   static void setValue(RenderStyle* style, SetterType value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (value->isPrimitiveValue())
       setValue(styleResolver->style(), *static_cast<CSSPrimitiveValue*>(value));
   }
@@ -188,7 +198,9 @@ class ApplyPropertyNumber {
   static void setValue(RenderStyle* style, NumberType value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -215,7 +227,9 @@ template <StyleImage* (RenderStyle::*getterFunction)() const,
           CSSPropertyID property>
 class ApplyPropertyStyleImage {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     (styleResolver->style()->*setterFunction)(
         styleResolver->styleImage(property, value));
   }
@@ -248,18 +262,20 @@ class ApplyPropertyAuto {
   }
   static void setAuto(RenderStyle* style) { (style->*setAutoFunction)(); }
 
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     if (hasAuto(styleResolver->parentStyle()))
       setAuto(styleResolver->style());
     else
       setValue(styleResolver->style(), value(styleResolver->parentStyle()));
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     setAuto(styleResolver->style());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -291,22 +307,25 @@ class ApplyPropertyClip {
   }
 
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     RenderStyle* parentStyle = styleResolver->parentStyle();
     if (!parentStyle->hasClip())
-      return applyInitialValue(styleResolver);
+      return applyInitialValue(propertyID, styleResolver);
     styleResolver->style()->setClip(
         parentStyle->clipTop(), parentStyle->clipRight(),
         parentStyle->clipBottom(), parentStyle->clipLeft());
     styleResolver->style()->setHasClip(true);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setClip(Length(), Length(), Length(), Length());
     styleResolver->style()->setHasClip(false);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -343,7 +362,7 @@ template <ColorInherit inheritColorFromParent,
           Color (*initialFunction)() = &defaultInitialColor>
 class ApplyPropertyColor {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     // Visited link style can never explicitly inherit from parent visited link
     // style so no separate getters are needed.
     Color color = (styleResolver->parentStyle()->*getterFunction)();
@@ -353,18 +372,20 @@ class ApplyPropertyColor {
                         : (styleResolver->parentStyle()->*defaultFunction)());
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     applyColorValue(styleResolver, initialFunction());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID propertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
     if (inheritColorFromParent &&
         primitiveValue->getIdent() == CSSValueCurrentcolor)
-      applyInheritValue(styleResolver);
+      applyInheritValue(propertyID, styleResolver);
     else {
       if (styleResolver->applyPropertyToRegularStyle())
         (styleResolver->style()->*setterFunction)(
@@ -394,10 +415,13 @@ template <TextDirection (RenderStyle::*getterFunction)() const,
           TextDirection (*initialFunction)()>
 class ApplyPropertyDirection {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID propertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     ApplyPropertyDefault<TextDirection, getterFunction, TextDirection,
                          setterFunction, TextDirection,
-                         initialFunction>::applyValue(styleResolver, value);
+                         initialFunction>::applyValue(propertyID, styleResolver,
+                                                      value);
     Element* element = styleResolver->element();
     if (element &&
         styleResolver->element() == element->document()->documentElement())
@@ -436,7 +460,9 @@ class ApplyPropertyLength {
   static void setValue(RenderStyle* style, Length value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -508,7 +534,9 @@ class ApplyPropertyString {
   static void setValue(RenderStyle* style, const AtomicString& value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -537,7 +565,9 @@ class ApplyPropertyBorderRadius {
   static void setValue(RenderStyle* style, LengthSize value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -623,7 +653,7 @@ template <
         CSSToStyleMap::*mapFillFunction)(CSSPropertyID, FillLayer*, CSSValue*)>
 class ApplyPropertyFillLayer {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
     const FillLayer* currParent =
@@ -647,7 +677,7 @@ class ApplyPropertyFillLayer {
     }
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
     (currChild->*setFunction)((*initialFunction)(fillLayerType));
     for (currChild = currChild->next(); currChild;
@@ -655,7 +685,9 @@ class ApplyPropertyFillLayer {
       (currChild->*clearFunction)();
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     FillLayer* currChild = (styleResolver->style()->*accessLayersFunction)();
     FillLayer* prevChild = 0;
     if (value->isValueList()
@@ -709,7 +741,9 @@ class ApplyPropertyComputeLength {
   static void setValue(RenderStyle* style, T value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     // note: CSSPropertyLetter/WordSpacing right now sets to zero if it's not a
     // primitive value for some reason...
     if (!value->isPrimitiveValue())
@@ -765,20 +799,22 @@ template <typename T,
           T initialValue>
 class ApplyPropertyFont {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     FontDescription fontDescription = styleResolver->fontDescription();
     (fontDescription.*setterFunction)(
         (styleResolver->parentFontDescription().*getterFunction)());
     styleResolver->setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     FontDescription fontDescription = styleResolver->fontDescription();
     (fontDescription.*setterFunction)(initialValue);
     styleResolver->setFontDescription(fontDescription);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -813,7 +849,7 @@ class ApplyPropertyFontSize {
   }
 
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     float size =
         styleResolver->parentStyle()->fontDescription().specifiedSize();
 
@@ -828,7 +864,7 @@ class ApplyPropertyFontSize {
     return;
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     FontDescription fontDescription = styleResolver->style()->fontDescription();
     float size = styleResolver->fontSizeForKeyword(
         styleResolver->document(), CSSValueMedium,
@@ -843,7 +879,9 @@ class ApplyPropertyFontSize {
     return;
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -934,7 +972,9 @@ class ApplyPropertyFontSize {
 
 class ApplyPropertyFontWeight {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
@@ -966,7 +1006,7 @@ class ApplyPropertyFontWeight {
 
 class ApplyPropertyFontVariantLigatures {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     const FontDescription& parentFontDescription =
         styleResolver->parentFontDescription();
     FontDescription fontDescription = styleResolver->fontDescription();
@@ -981,7 +1021,7 @@ class ApplyPropertyFontVariantLigatures {
     styleResolver->setFontDescription(fontDescription);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     FontDescription fontDescription = styleResolver->fontDescription();
 
     fontDescription.setCommonLigaturesState(
@@ -994,7 +1034,9 @@ class ApplyPropertyFontVariantLigatures {
     styleResolver->setFontDescription(fontDescription);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     FontDescription::LigaturesState commonLigaturesState =
         FontDescription::NormalLigaturesState;
     FontDescription::LigaturesState discretionaryLigaturesState =
@@ -1066,7 +1108,9 @@ template <BorderImageType borderImageType,
           void (RenderStyle::*setterFunction)(const NinePieceImage&)>
 class ApplyPropertyBorderImage {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     NinePieceImage image;
     if (borderImageType == Mask)
       image.setMaskDefaults();
@@ -1097,7 +1141,7 @@ class ApplyPropertyBorderImageModifier {
   }
 
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     NinePieceImage image(getValue(styleResolver->style()));
     switch (modifier) {
       case Outset:
@@ -1116,7 +1160,7 @@ class ApplyPropertyBorderImageModifier {
     setValue(styleResolver->style(), image);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     NinePieceImage image(getValue(styleResolver->style()));
     switch (modifier) {
       case Outset:
@@ -1148,7 +1192,9 @@ class ApplyPropertyBorderImageModifier {
     setValue(styleResolver->style(), image);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     NinePieceImage image(getValue(styleResolver->style()));
     switch (modifier) {
       case Outset:
@@ -1180,7 +1226,9 @@ template <CSSPropertyID id,
           StyleImage* (*initialFunction)()>
 class ApplyPropertyBorderImageSource {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     (styleResolver->style()->*setterFunction)(
         styleResolver->styleImage(id, value));
   }
@@ -1198,8 +1246,8 @@ enum CounterBehavior { Increment = 0, Reset };
 template <CounterBehavior counterBehavior>
 class ApplyPropertyCounter {
  public:
-  static void emptyFunction(StyleResolver*) {}
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void emptyFunction(CSSPropertyID, StyleResolver*) {}
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     CounterDirectiveMap& map =
         styleResolver->style()->accessCounterDirectives();
     CounterDirectiveMap& parentMap =
@@ -1217,7 +1265,9 @@ class ApplyPropertyCounter {
       }
     }
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isValueList())
       return;
 
@@ -1264,18 +1314,20 @@ class ApplyPropertyCounter {
 
 class ApplyPropertyCursor {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setCursor(styleResolver->parentStyle()->cursor());
     styleResolver->style()->setCursorList(
         styleResolver->parentStyle()->cursors());
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->clearCursorList();
     styleResolver->style()->setCursor(RenderStyle::initialCursor());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     styleResolver->style()->clearCursorList();
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
@@ -1315,7 +1367,9 @@ class ApplyPropertyCursor {
 
 class ApplyPropertyTextAlign {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1347,7 +1401,9 @@ class ApplyPropertyTextAlign {
 
 class ApplyPropertyTextDecoration {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     ETextDecoration t = RenderStyle::initialTextDecoration();
     for (CSSValueListIterator i(value); i.hasMore(); i.advance()) {
       CSSValue* item = i.value();
@@ -1368,7 +1424,9 @@ class ApplyPropertyTextDecoration {
 
 class ApplyPropertyLineHeight {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1499,9 +1557,11 @@ class ApplyPropertyPageSize {
   }
 
  public:
-  static void applyInheritValue(StyleResolver*) {}
-  static void applyInitialValue(StyleResolver*) {}
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver*) {}
+  static void applyInitialValue(CSSPropertyID, StyleResolver*) {}
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     styleResolver->style()->resetPageSizeType();
     Length width;
     Length height;
@@ -1580,7 +1640,7 @@ class ApplyPropertyPageSize {
 
 class ApplyPropertyTextEmphasisStyle {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setTextEmphasisFill(
         styleResolver->parentStyle()->textEmphasisFill());
     styleResolver->style()->setTextEmphasisMark(
@@ -1589,7 +1649,7 @@ class ApplyPropertyTextEmphasisStyle {
         styleResolver->parentStyle()->textEmphasisCustomMark());
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setTextEmphasisFill(
         RenderStyle::initialTextEmphasisFill());
     styleResolver->style()->setTextEmphasisMark(
@@ -1598,7 +1658,9 @@ class ApplyPropertyTextEmphasisStyle {
         RenderStyle::initialTextEmphasisCustomMark());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (value->isValueList()) {
       CSSValueList* list = static_cast<CSSValueList*>(value);
       ASSERT(list->length() == 2);
@@ -1684,7 +1746,7 @@ class ApplyPropertyAnimation {
     return (style->*immutableAnimationGetterFunction)();
   }
 
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     AnimationList* list = accessAnimations(styleResolver->style());
     const AnimationList* parentList = animations(styleResolver->parentStyle());
     size_t i = 0, parentSize = parentList ? parentList->size() : 0;
@@ -1701,16 +1763,21 @@ class ApplyPropertyAnimation {
       clear(list->animation(i));
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     AnimationList* list = accessAnimations(styleResolver->style());
     if (list->isEmpty())
       list->append(Animation::create());
     setValue(list->animation(0), initial());
+    if (propertyID == CSSPropertyWebkitTransitionProperty)
+      list->animation(0)->setAnimationMode(Animation::AnimateAll);
     for (size_t i = 1; i < list->size(); ++i)
       clear(list->animation(i));
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     AnimationList* list = accessAnimations(styleResolver->style());
     size_t childIndex = 0;
     if (value->isValueList()) {
@@ -1741,40 +1808,48 @@ class ApplyPropertyAnimation {
 
 class ApplyPropertyOutlineStyle {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<OutlineIsAuto, &RenderStyle::outlineStyleIsAuto,
                              OutlineIsAuto, &RenderStyle::setOutlineStyleIsAuto,
                              OutlineIsAuto,
                              &RenderStyle::initialOutlineStyleIsAuto>::
-        applyInheritValue(styleResolver);
+        applyInheritValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyInheritValue(styleResolver);
+        &RenderStyle::initialBorderStyle>::applyInheritValue(propertyID,
+                                                             styleResolver);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<OutlineIsAuto, &RenderStyle::outlineStyleIsAuto,
                              OutlineIsAuto, &RenderStyle::setOutlineStyleIsAuto,
                              OutlineIsAuto,
                              &RenderStyle::initialOutlineStyleIsAuto>::
-        applyInitialValue(styleResolver);
+        applyInitialValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyInitialValue(styleResolver);
+        &RenderStyle::initialBorderStyle>::applyInitialValue(propertyID,
+                                                             styleResolver);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID propertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     ApplyPropertyDefault<
         OutlineIsAuto, &RenderStyle::outlineStyleIsAuto, OutlineIsAuto,
         &RenderStyle::setOutlineStyleIsAuto, OutlineIsAuto,
-        &RenderStyle::initialOutlineStyleIsAuto>::applyValue(styleResolver,
+        &RenderStyle::initialOutlineStyleIsAuto>::applyValue(propertyID,
+                                                             styleResolver,
                                                              value);
     ApplyPropertyDefault<
         EBorderStyle, &RenderStyle::outlineStyle, EBorderStyle,
         &RenderStyle::setOutlineStyle, EBorderStyle,
-        &RenderStyle::initialBorderStyle>::applyValue(styleResolver, value);
+        &RenderStyle::initialBorderStyle>::applyValue(propertyID, styleResolver,
+                                                      value);
   }
 
   static PropertyHandler createHandler() {
@@ -1784,7 +1859,9 @@ class ApplyPropertyOutlineStyle {
 
 class ApplyPropertyResize {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1816,7 +1893,9 @@ class ApplyPropertyResize {
 
 class ApplyPropertyVerticalAlign {
  public:
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1845,7 +1924,7 @@ class ApplyPropertyVerticalAlign {
 
 class ApplyPropertyAspectRatio {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     if (!styleResolver->parentStyle()->hasAspectRatio())
       return;
     styleResolver->style()->setHasAspectRatio(true);
@@ -1855,7 +1934,7 @@ class ApplyPropertyAspectRatio {
         styleResolver->parentStyle()->aspectRatioNumerator());
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setHasAspectRatio(
         RenderStyle::initialHasAspectRatio());
     styleResolver->style()->setAspectRatioDenominator(
@@ -1864,7 +1943,9 @@ class ApplyPropertyAspectRatio {
         RenderStyle::initialAspectRatioNumerator());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isAspectRatioValue()) {
       styleResolver->style()->setHasAspectRatio(false);
       return;
@@ -1895,17 +1976,19 @@ class ApplyPropertyZoom {
   }
 
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     resetEffectiveZoom(styleResolver);
     styleResolver->setZoom(styleResolver->parentStyle()->zoom());
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     resetEffectiveZoom(styleResolver);
     styleResolver->setZoom(RenderStyle::initialZoom());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     ASSERT(value->isPrimitiveValue());
     CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
 
@@ -1954,18 +2037,20 @@ class ApplyPropertyDisplay {
   }
 
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     EDisplay display = styleResolver->parentStyle()->display();
     if (!isValidDisplayValue(styleResolver, display))
       return;
     styleResolver->style()->setDisplay(display);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     styleResolver->style()->setDisplay(RenderStyle::initialDisplay());
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isPrimitiveValue())
       return;
 
@@ -1990,7 +2075,9 @@ class ApplyPropertyClipPath {
   static void setValue(RenderStyle* style, PassRefPtr<BasicShape> value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
@@ -2022,7 +2109,9 @@ class ApplyPropertyWrapShape {
   static void setValue(RenderStyle* style, PassRefPtr<BasicShape> value) {
     (style->*setterFunction)(value);
   }
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (value->isPrimitiveValue()) {
       CSSPrimitiveValue* primitiveValue =
           static_cast<CSSPrimitiveValue*>(value);
@@ -2049,7 +2138,7 @@ class ApplyPropertyWrapShape {
 #if ENABLE(CSS_IMAGE_RESOLUTION)
 class ApplyPropertyImageResolution {
  public:
-  static void applyInheritValue(StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
@@ -2066,7 +2155,7 @@ class ApplyPropertyImageResolution {
         &RenderStyle::initialImageResolution>::applyInheritValue(styleResolver);
   }
 
-  static void applyInitialValue(StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
@@ -2083,7 +2172,9 @@ class ApplyPropertyImageResolution {
         &RenderStyle::initialImageResolution>::applyInitialValue(styleResolver);
   }
 
-  static void applyValue(StyleResolver* styleResolver, CSSValue* value) {
+  static void applyValue(CSSPropertyID,
+                         StyleResolver* styleResolver,
+                         CSSValue* value) {
     if (!value->isValueList())
       return;
     CSSValueList* valueList = static_cast<CSSValueList*>(value);
