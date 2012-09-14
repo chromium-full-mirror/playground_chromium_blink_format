@@ -46,6 +46,37 @@ class CachedResource;
 class SharedBuffer;
 class TextResourceDecoder;
 
+class XHRReplayData : public RefCounted<XHRReplayData> {
+ public:
+  static PassRefPtr<XHRReplayData> create(const String& method,
+                                          const KURL&,
+                                          bool async,
+                                          PassRefPtr<FormData>,
+                                          bool includeCredentials);
+
+  void addHeader(const AtomicString& key, const String& value);
+  const String& method() const { return m_method; }
+  const KURL& url() const { return m_url; }
+  bool async() const { return m_async; }
+  PassRefPtr<FormData> formData() const { return m_formData; }
+  const HTTPHeaderMap& headers() const { return m_headers; }
+  bool includeCredentials() const { return m_includeCredentials; }
+
+ private:
+  XHRReplayData(const String& method,
+                const KURL&,
+                bool async,
+                PassRefPtr<FormData>,
+                bool includeCredentials);
+
+  String m_method;
+  KURL m_url;
+  bool m_async;
+  RefPtr<FormData> m_formData;
+  HTTPHeaderMap m_headers;
+  bool m_includeCredentials;
+};
+
 class NetworkResourcesData {
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -102,6 +133,11 @@ class NetworkResourcesData {
       m_cachedResource = cachedResource;
     }
 
+    XHRReplayData* xhrReplayData() const { return m_xhrReplayData.get(); }
+    void setXHRReplayData(XHRReplayData* xhrReplayData) {
+      m_xhrReplayData = xhrReplayData;
+    }
+
    private:
     bool hasData() const { return m_dataBuffer; }
     size_t dataLength() const;
@@ -113,6 +149,7 @@ class NetworkResourcesData {
     String m_frameId;
     String m_url;
     String m_content;
+    RefPtr<XHRReplayData> m_xhrReplayData;
     bool m_base64Encoded;
     RefPtr<SharedBuffer> m_dataBuffer;
     bool m_isContentPurged;
@@ -154,6 +191,10 @@ class NetworkResourcesData {
 
   void setResourcesDataSizeLimits(size_t maximumResourcesContentSize,
                                   size_t maximumSingleResourceContentSize);
+  void setXHRReplayData(const String& requestId, XHRReplayData*);
+  void reuseXHRReplayData(const String& requestId,
+                          const String& reusedRequestId);
+  XHRReplayData* xhrReplayData(const String& requestId);
 
  private:
   void ensureNoDataForRequestId(const String& requestId);
@@ -161,6 +202,8 @@ class NetworkResourcesData {
 
   Deque<String> m_requestIdsDeque;
 
+  typedef HashMap<String, String> ReusedRequestIds;
+  ReusedRequestIds m_reusedXHRReplayDataRequestIds;
   typedef HashMap<String, ResourceData*> ResourceDataMap;
   ResourceDataMap m_requestIdToResourceDataMap;
   size_t m_contentSize;

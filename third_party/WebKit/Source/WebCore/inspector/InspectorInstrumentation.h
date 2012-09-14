@@ -77,6 +77,7 @@ class SecurityOrigin;
 class ShadowRoot;
 class StorageArea;
 class StyleRule;
+class ThreadableLoaderClient;
 class WorkerContext;
 class WorkerContextProxy;
 class XMLHttpRequest;
@@ -256,12 +257,27 @@ class InspectorInstrumentation {
                              DocumentLoader*,
                              unsigned long identifier,
                              const ResourceError&);
-  static void resourceRetrievedByXMLHttpRequest(ScriptExecutionContext*,
-                                                unsigned long identifier,
-                                                const String& sourceString,
-                                                const String& url,
-                                                const String& sendURL,
-                                                unsigned sendLineNumber);
+  static void documentThreadableLoaderStartedLoadingForClient(
+      ScriptExecutionContext*,
+      unsigned long identifier,
+      ThreadableLoaderClient*);
+  static void willLoadXHR(ScriptExecutionContext*,
+                          ThreadableLoaderClient*,
+                          const String&,
+                          const KURL&,
+                          bool,
+                          PassRefPtr<FormData>,
+                          const HTTPHeaderMap&,
+                          bool);
+  static void didFailXHRLoading(ScriptExecutionContext*,
+                                ThreadableLoaderClient*);
+  static void didFinishXHRLoading(ScriptExecutionContext*,
+                                  ThreadableLoaderClient*,
+                                  unsigned long identifier,
+                                  const String& sourceString,
+                                  const String& url,
+                                  const String& sendURL,
+                                  unsigned sendLineNumber);
   static void didReceiveXHRResponse(ScriptExecutionContext*,
                                     unsigned long identifier);
   static void willLoadXHRSynchronously(ScriptExecutionContext*);
@@ -643,12 +659,27 @@ class InspectorInstrumentation {
                                  unsigned long identifier,
                                  DocumentLoader*,
                                  const ResourceError&);
-  static void resourceRetrievedByXMLHttpRequestImpl(InstrumentingAgents*,
-                                                    unsigned long identifier,
-                                                    const String& sourceString,
-                                                    const String& url,
-                                                    const String& sendURL,
-                                                    unsigned sendLineNumber);
+  static void documentThreadableLoaderStartedLoadingForClientImpl(
+      InstrumentingAgents*,
+      unsigned long identifier,
+      ThreadableLoaderClient*);
+  static void willLoadXHRImpl(InstrumentingAgents*,
+                              ThreadableLoaderClient*,
+                              const String&,
+                              const KURL&,
+                              bool,
+                              PassRefPtr<FormData>,
+                              const HTTPHeaderMap&,
+                              bool);
+  static void didFailXHRLoadingImpl(InstrumentingAgents*,
+                                    ThreadableLoaderClient*);
+  static void didFinishXHRLoadingImpl(InstrumentingAgents*,
+                                      ThreadableLoaderClient*,
+                                      unsigned long identifier,
+                                      const String& sourceString,
+                                      const String& url,
+                                      const String& sendURL,
+                                      unsigned sendLineNumber);
   static void didReceiveXHRResponseImpl(InstrumentingAgents*,
                                         unsigned long identifier);
   static void willLoadXHRSynchronouslyImpl(InstrumentingAgents*);
@@ -1691,8 +1722,49 @@ inline void InspectorInstrumentation::didFailLoading(
 #endif
 }
 
-inline void InspectorInstrumentation::resourceRetrievedByXMLHttpRequest(
+inline void
+InspectorInstrumentation::documentThreadableLoaderStartedLoadingForClient(
     ScriptExecutionContext* context,
+    unsigned long identifier,
+    ThreadableLoaderClient* client) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    documentThreadableLoaderStartedLoadingForClientImpl(instrumentingAgents,
+                                                        identifier, client);
+#endif
+}
+
+inline void InspectorInstrumentation::willLoadXHR(
+    ScriptExecutionContext* context,
+    ThreadableLoaderClient* client,
+    const String& method,
+    const KURL& url,
+    bool async,
+    PassRefPtr<FormData> formData,
+    const HTTPHeaderMap& headers,
+    bool includeCredentials) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    willLoadXHRImpl(instrumentingAgents, client, method, url, async, formData,
+                    headers, includeCredentials);
+#endif
+}
+
+inline void InspectorInstrumentation::didFailXHRLoading(
+    ScriptExecutionContext* context,
+    ThreadableLoaderClient* client) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    didFailXHRLoadingImpl(instrumentingAgents, client);
+#endif
+}
+
+inline void InspectorInstrumentation::didFinishXHRLoading(
+    ScriptExecutionContext* context,
+    ThreadableLoaderClient* client,
     unsigned long identifier,
     const String& sourceString,
     const String& url,
@@ -1701,9 +1773,8 @@ inline void InspectorInstrumentation::resourceRetrievedByXMLHttpRequest(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    resourceRetrievedByXMLHttpRequestImpl(instrumentingAgents, identifier,
-                                          sourceString, url, sendURL,
-                                          sendLineNumber);
+    didFinishXHRLoadingImpl(instrumentingAgents, client, identifier,
+                            sourceString, url, sendURL, sendLineNumber);
 #endif
 }
 
