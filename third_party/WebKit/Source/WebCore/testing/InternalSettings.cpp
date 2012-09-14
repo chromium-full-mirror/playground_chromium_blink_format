@@ -113,9 +113,14 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
 #endif
       ,
       m_canStartMedia(page->canStartMedia()),
-      m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled()),
+      m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled())
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
+      // FIXME: This is a workaround for Apple Windows crash.
+      ,
       m_langAttributeAwareFormControlUIEnabled(
-          RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled()) {
+          RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled())
+#endif
+{
 }
 
 void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
@@ -154,8 +159,10 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
 #endif
   page->setCanStartMedia(m_canStartMedia);
   settings->setMockScrollbarsEnabled(m_originalMockScrollbarsEnabled);
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(
       m_langAttributeAwareFormControlUIEnabled);
+#endif
 }
 
 InternalSettings* InternalSettings::from(Page* page) {
@@ -684,6 +691,10 @@ void InternalSettings::setStorageBlockingPolicy(const String& mode,
 }
 
 void InternalSettings::setLangAttributeAwareFormControlUIEnabled(bool enabled) {
+#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(enabled);
+#else
+  UNUSED_PARAM(enabled);
+#endif
 }
 }
