@@ -113,7 +113,7 @@ v8::Handle<v8::Value> toV8(Document* impl,
       V8Document::wrap(impl, creationContext, isolate, forceNewObject);
   if (wrapper.IsEmpty())
     return wrapper;
-  if (!V8DOMWindowShell::getEntered()) {
+  if (V8DOMWindowShell::enteredIsolatedContext().IsEmpty()) {
     if (Frame* frame = impl->frame())
       frame->script()->windowShell()->updateDocumentWrapper(wrapper);
   }
