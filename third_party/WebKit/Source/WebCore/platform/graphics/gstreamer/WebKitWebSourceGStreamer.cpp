@@ -641,7 +641,7 @@ static gboolean webKitWebSrcSetUri(GstURIHandler* handler, const gchar* uri) {
 }
 #endif
 
-static void webKitWebSrcUriHandlerInit(gpointer gIface, gpointer ifaceData) {
+static void webKitWebSrcUriHandlerInit(gpointer gIface, gpointer) {
   GstURIHandlerInterface* iface = (GstURIHandlerInterface*)gIface;
 
   iface->get_type = webKitWebSrcUriGetType;
@@ -664,7 +664,7 @@ static gboolean webKitWebSrcNeedDataMainCb(WebKitWebSrc* src) {
   return FALSE;
 }
 
-static void webKitWebSrcNeedDataCb(GstAppSrc* appsrc,
+static void webKitWebSrcNeedDataCb(GstAppSrc*,
                                    guint length,
                                    gpointer userData) {
   WebKitWebSrc* src = WEBKIT_WEB_SRC(userData);
@@ -697,7 +697,7 @@ static gboolean webKitWebSrcEnoughDataMainCb(WebKitWebSrc* src) {
   return FALSE;
 }
 
-static void webKitWebSrcEnoughDataCb(GstAppSrc* appsrc, gpointer userData) {
+static void webKitWebSrcEnoughDataCb(GstAppSrc*, gpointer userData) {
   WebKitWebSrc* src = WEBKIT_WEB_SRC(userData);
   WebKitWebSrcPrivate* priv = src->priv;
 
@@ -722,7 +722,7 @@ static gboolean webKitWebSrcSeekMainCb(WebKitWebSrc* src) {
   return FALSE;
 }
 
-static gboolean webKitWebSrcSeekDataCb(GstAppSrc* appsrc,
+static gboolean webKitWebSrcSeekDataCb(GstAppSrc*,
                                        guint64 offset,
                                        gpointer userData) {
   WebKitWebSrc* src = WEBKIT_WEB_SRC(userData);
@@ -876,7 +876,7 @@ void StreamingClient::didReceiveResponse(ResourceHandle*,
 void StreamingClient::didReceiveData(ResourceHandle* handle,
                                      const char* data,
                                      int length,
-                                     int encodedDataLength) {
+                                     int) {
   WebKitWebSrcPrivate* priv = m_src->priv;
 
   GST_LOG_OBJECT(m_src, "Have %d bytes of data", length);

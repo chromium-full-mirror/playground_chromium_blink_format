@@ -46,7 +46,7 @@ void Image::drawPattern(GraphicsContext* context,
                         const FloatRect& tileRect,
                         const AffineTransform& patternTransform,
                         const FloatPoint& phase,
-                        ColorSpace colorSpace,
+                        ColorSpace,
                         CompositeOperator op,
                         const FloatRect& destRect) {
   NativeImageCairo* image = nativeImageForCurrentFrame();

@@ -1143,6 +1143,9 @@ void InspectorPageAgent::setGeolocationOverride(ErrorString* error,
   controller->positionChanged(0);  // Kick location update.
 #else
   *error = "Geolocation is not available.";
+  UNUSED_PARAM(latitude);
+  UNUSED_PARAM(longitude);
+  UNUSED_PARAM(accuracy);
 #endif
 }
 

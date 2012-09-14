@@ -455,11 +455,11 @@ class FrameLoaderClient {
   virtual void dispatchIntent(PassRefPtr<IntentRequest>) = 0;
 #endif
 #if ENABLE(WEB_INTENTS_TAG)
-  virtual void registerIntentService(const String& action,
-                                     const String& type,
-                                     const KURL& href,
-                                     const String& title,
-                                     const String& disposition) {}
+  virtual void registerIntentService(const String&,
+                                     const String&,
+                                     const KURL&,
+                                     const String&,
+                                     const String&) {}
 #endif
 
   virtual void dispatchWillOpenSocketStream(SocketStreamHandle*) {}

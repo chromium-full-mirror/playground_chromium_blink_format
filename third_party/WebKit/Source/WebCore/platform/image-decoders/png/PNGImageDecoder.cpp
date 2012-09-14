@@ -422,7 +422,7 @@ void PNGImageDecoder::headerAvailable() {
 
 void PNGImageDecoder::rowAvailable(unsigned char* rowBuffer,
                                    unsigned rowIndex,
-                                   int interlacePass) {
+                                   int) {
   if (m_frameBufferCache.isEmpty())
     return;
 

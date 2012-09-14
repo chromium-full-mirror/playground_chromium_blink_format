@@ -48,12 +48,12 @@ Icon::Icon() : m_icon(0) {
 
 Icon::~Icon() {}
 
-PassRefPtr<Icon> Icon::createIconForFiles(const Vector<String>& filenames) {
+PassRefPtr<Icon> Icon::createIconForFiles(const Vector<String>&) {
   notImplemented();
   return 0;
 }
 
-void Icon::paint(GraphicsContext* context, const IntRect& rect) {
+void Icon::paint(GraphicsContext*, const IntRect&) {
   notImplemented();
 }
 }

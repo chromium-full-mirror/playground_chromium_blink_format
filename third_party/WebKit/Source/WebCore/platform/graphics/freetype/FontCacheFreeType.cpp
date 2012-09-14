@@ -109,7 +109,7 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
   return getCachedFontData(&alternateFontData, DoNotRetain);
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
+SimpleFontData* FontCache::getSimilarFontPlatformData(const Font&) {
   return 0;
 }
 
@@ -123,8 +123,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   return getCachedFontData(fontDescription, timesStr, false, shouldRetain);
 }
 
-void FontCache::getTraitsInFamily(const AtomicString& familyName,
-                                  Vector<unsigned>& traitsMasks) {}
+void FontCache::getTraitsInFamily(const AtomicString&, Vector<unsigned>&) {}
 
 static String getFamilyNameStringFromFontDescriptionAndFamily(
     const FontDescription& fontDescription,

@@ -819,6 +819,8 @@ MediaPlayer::SupportsType MediaPlayer::supportsType(
          contentType.type().startsWith("video/x-flv", false)))
       return IsNotSupported;
   }
+#else
+  UNUSED_PARAM(client);
 #endif
 
 #if ENABLE(ENCRYPTED_MEDIA)

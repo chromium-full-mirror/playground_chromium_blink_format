@@ -370,10 +370,10 @@ static gboolean webkitVideoSinkProposeAllocation(GstBaseSink* baseSink,
 #ifndef GST_API_VERSION_1
 static void webkitVideoSinkMarshalVoidAndMiniObject(
     GClosure* closure,
-    GValue* returnValue,
+    GValue*,
     guint parametersNumber,
     const GValue* parameterValues,
-    gpointer invocationHint,
+    gpointer,
     gpointer marshalData) {
   typedef void (*marshalfunc_VOID__MINIOBJECT)(gpointer obj, gpointer arg1,
                                                gpointer data2);

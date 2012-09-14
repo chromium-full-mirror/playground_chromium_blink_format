@@ -70,7 +70,7 @@ ScrollbarEfl::~ScrollbarEfl() {
 }
 
 static void scrollbarEflEdjeMessage(void* data,
-                                    Evas_Object* object,
+                                    Evas_Object*,
                                     Edje_Message_Type messageType,
                                     int id,
                                     void* message) {

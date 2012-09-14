@@ -1555,7 +1555,7 @@ void MediaPlayerPrivateGStreamer::setSize(const IntSize& size) {
   m_size = size;
 }
 
-void MediaPlayerPrivateGStreamer::setVisible(bool visible) {}
+void MediaPlayerPrivateGStreamer::setVisible(bool) {}
 
 void MediaPlayerPrivateGStreamer::triggerRepaint(GstBuffer* buffer) {
   g_return_if_fail(GST_IS_BUFFER(buffer));

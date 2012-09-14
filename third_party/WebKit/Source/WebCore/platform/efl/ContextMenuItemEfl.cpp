@@ -55,9 +55,9 @@ ContextMenuItem::ContextMenuItem(ContextMenuItemType type,
 
 ContextMenuItem::ContextMenuItem(ContextMenuAction,
                                  const String&,
-                                 bool enabled,
-                                 bool checked,
-                                 Vector<ContextMenuItem>& subMenuItems) {}
+                                 bool,
+                                 bool,
+                                 Vector<ContextMenuItem>&) {}
 
 ContextMenuItem::ContextMenuItem(ContextMenu*) {}
 

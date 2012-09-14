@@ -576,6 +576,8 @@ static inline void adjustFocusRingColor(Color& color) {
 static inline void adjustFocusRingLineWidth(int& width) {
 #if PLATFORM(GTK)
   width = 2;
+#else
+  UNUSED_PARAM(width);
 #endif
 }
 
@@ -675,7 +677,7 @@ void GraphicsContext::drawFocusRing(const Vector<IntRect>& rects,
 
 void GraphicsContext::drawLineForText(const FloatPoint& origin,
                                       float width,
-                                      bool printing) {
+                                      bool) {
   if (paintingDisabled())
     return;
 
@@ -782,14 +784,12 @@ void GraphicsContext::translate(float x, float y) {
   m_data->translate(x, y);
 }
 
-void GraphicsContext::setPlatformFillColor(const Color& col,
-                                           ColorSpace colorSpace) {
+void GraphicsContext::setPlatformFillColor(const Color&, ColorSpace) {
   // Cairo contexts can't hold separate fill and stroke colors
   // so we set them just before we actually fill or stroke
 }
 
-void GraphicsContext::setPlatformStrokeColor(const Color& col,
-                                             ColorSpace colorSpace) {
+void GraphicsContext::setPlatformStrokeColor(const Color&, ColorSpace) {
   // Cairo contexts can't hold separate fill and stroke colors
   // so we set them just before we actually fill or stroke
 }
@@ -825,7 +825,7 @@ void GraphicsContext::setPlatformStrokeStyle(StrokeStyle strokeStyle) {
   }
 }
 
-void GraphicsContext::setURLForRect(const KURL& link, const IntRect& destRect) {
+void GraphicsContext::setURLForRect(const KURL&, const IntRect&) {
   notImplemented();
 }
 
@@ -873,8 +873,8 @@ void GraphicsContext::addInnerRoundedRectClip(const IntRect& rect,
 }
 
 void GraphicsContext::setPlatformShadow(FloatSize const& size,
-                                        float blur,
-                                        Color const& color,
+                                        float,
+                                        Color const&,
                                         ColorSpace) {
   if (paintingDisabled())
     return;
@@ -1093,7 +1093,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& r,
                                       const IntSize& bottomLeft,
                                       const IntSize& bottomRight,
                                       const Color& color,
-                                      ColorSpace colorSpace) {
+                                      ColorSpace) {
   if (paintingDisabled())
     return;
 

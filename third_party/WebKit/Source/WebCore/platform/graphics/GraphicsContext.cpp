@@ -754,7 +754,7 @@ CompositeOperator GraphicsContext::compositeOperation() const {
 // Implement this if you want to go ahead and push the drawing mode into your
 // native context
 // immediately.
-void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags mode) {}
+void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags) {}
 #endif
 
 #if !PLATFORM(QT) && !USE(CAIRO) && !USE(SKIA) && !PLATFORM(OPENVG)

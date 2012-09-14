@@ -125,7 +125,7 @@ class AXObjectCache {
   }
 #else
   static void enableAccessibility() {}
-  static void setEnhancedUserInterfaceAccessibility(bool flag) {}
+  static void setEnhancedUserInterfaceAccessibility(bool) {}
   static bool accessibilityEnabled() { return false; }
   static bool accessibilityEnhancedUserInterfaceEnabled() { return false; }
 #endif
@@ -318,15 +318,15 @@ inline void AXObjectCache::nodeTextChangePlatformNotification(
 inline void AXObjectCache::postNotification(AccessibilityObject*,
                                             Document*,
                                             AXNotification,
-                                            bool postToElement,
+                                            bool,
                                             PostType) {}
 inline void AXObjectCache::postNotification(RenderObject*,
                                             AXNotification,
-                                            bool postToElement,
+                                            bool,
                                             PostType) {}
 inline void AXObjectCache::postNotification(Node*,
                                             AXNotification,
-                                            bool postToElement,
+                                            bool,
                                             PostType) {}
 inline void AXObjectCache::postPlatformNotification(AccessibilityObject*,
                                                     AXNotification) {}

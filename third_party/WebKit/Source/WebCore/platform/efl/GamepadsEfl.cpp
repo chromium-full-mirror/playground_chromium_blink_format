@@ -135,7 +135,7 @@ class GamepadsEfl {
 void GamepadsEfl::onGamePadChange(const char* syspath,
                                   Eeze_Udev_Event event,
                                   void* userData,
-                                  Eeze_Udev_Watch* watcher) {
+                                  Eeze_Udev_Watch*) {
   GamepadsEfl* gamepadsEfl = static_cast<GamepadsEfl*>(userData);
 
   switch (event) {
