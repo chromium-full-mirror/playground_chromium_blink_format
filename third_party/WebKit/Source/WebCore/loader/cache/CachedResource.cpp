@@ -400,7 +400,7 @@ void CachedResource::didAddClient(CachedResourceClient* c) {
     m_clients.add(c);
     m_clientsAwaitingCallback.remove(c);
   }
-  if (!isLoading())
+  if (!isLoading() && !stillNeedsLoad())
     c->notifyFinished(this);
 }
 

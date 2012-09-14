@@ -48,6 +48,7 @@
 #include "MemoryCache.h"
 #include "PingLoader.h"
 #include "ResourceLoadScheduler.h"
+#include "SchemeRegistry.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include <wtf/UnusedParam.h>
@@ -121,6 +122,7 @@ CachedResourceLoader::CachedResourceLoader(Document* document)
           this,
           &CachedResourceLoader::garbageCollectDocumentResourcesTimerFired),
       m_autoLoadImages(true),
+      m_imagesEnabled(true),
       m_allowStaleResources(false) {}
 
 CachedResourceLoader::~CachedResourceLoader() {
@@ -168,7 +170,8 @@ CachedResourceHandle<CachedImage> CachedResourceLoader::requestImage(
       requestResource(CachedResource::ImageResource, request, String(),
                       defaultCachedResourceOptions())
           .get()));
-  if (autoLoadImages() && resource && resource->stillNeedsLoad())
+  if (!shouldDeferImageLoad(request.url()) && resource &&
+      resource->stillNeedsLoad())
     resource->load(this, defaultCachedResourceOptions());
   return resource;
 }
@@ -415,13 +418,6 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::ImageResource:
       if (!m_document->contentSecurityPolicy()->allowImageFromSource(url))
         return false;
-
-      if (frame()) {
-        Settings* settings = frame()->settings();
-        if (!frame()->loader()->client()->allowImage(
-                !settings || settings->areImagesEnabled(), url))
-          return false;
-      }
       break;
     case CachedResource::FontResource: {
       if (!m_document->contentSecurityPolicy()->allowFontFromSource(url))
@@ -621,6 +617,13 @@ CachedResourceLoader::determineRevalidationPolicy(
   if (request.isConditional())
     return Reload;
 
+  // Do not load from cache if images are not enabled. The load for this image
+  // will be blocked
+  // in requestImage.
+  if (existingResource->type() == CachedResource::ImageResource &&
+      shouldDeferImageLoad(existingResource->url()))
+    return Reload;
+
   // Don't reload resources while pasting.
   if (m_allowStaleResources)
     return Use;
@@ -731,6 +734,29 @@ void CachedResourceLoader::setAutoLoadImages(bool enable) {
   if (!m_autoLoadImages)
     return;
 
+  reloadImagesIfNotDeferred();
+}
+
+void CachedResourceLoader::setImagesEnabled(bool enable) {
+  if (enable == m_imagesEnabled)
+    return;
+
+  m_imagesEnabled = enable;
+
+  if (!m_imagesEnabled)
+    return;
+
+  reloadImagesIfNotDeferred();
+}
+
+bool CachedResourceLoader::shouldDeferImageLoad(const KURL& url) const {
+  if (frame() && !frame()->loader()->client()->allowImage(m_imagesEnabled, url))
+    return true;
+
+  return !m_autoLoadImages;
+}
+
+void CachedResourceLoader::reloadImagesIfNotDeferred() {
   DocumentResourceMap::iterator end = m_documentResources.end();
   for (DocumentResourceMap::iterator it = m_documentResources.begin();
        it != end; ++it) {
@@ -739,7 +765,7 @@ void CachedResourceLoader::setAutoLoadImages(bool enable) {
       CachedImage* image =
           const_cast<CachedImage*>(static_cast<const CachedImage*>(resource));
 
-      if (image->stillNeedsLoad())
+      if (image->stillNeedsLoad() && !shouldDeferImageLoad(image->url()))
         image->load(this, defaultCachedResourceOptions());
     }
   }

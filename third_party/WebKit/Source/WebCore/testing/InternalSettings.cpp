@@ -120,7 +120,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       m_langAttributeAwareFormControlUIEnabled(
           RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled())
 #endif
-{
+      ,
+      m_imagesEnabled(settings->areImagesEnabled()) {
 }
 
 void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
@@ -163,6 +164,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(
       m_langAttributeAwareFormControlUIEnabled);
 #endif
+  settings->setImagesEnabled(m_imagesEnabled);
 }
 
 InternalSettings* InternalSettings::from(Page* page) {
@@ -696,5 +698,10 @@ void InternalSettings::setLangAttributeAwareFormControlUIEnabled(bool enabled) {
 #else
   UNUSED_PARAM(enabled);
 #endif
+}
+
+void InternalSettings::setImagesEnabled(bool enabled, ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setImagesEnabled(enabled);
 }
 }

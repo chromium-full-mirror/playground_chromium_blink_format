@@ -93,7 +93,7 @@ class CachedImage : public CachedResource, public ImageObserver {
   virtual bool shouldIgnoreHTTPStatusCodeErrors() const { return true; }
 
   virtual bool isImage() const { return true; }
-  bool stillNeedsLoad() const {
+  virtual bool stillNeedsLoad() const OVERRIDE {
     return !errorOccurred() && status() == Unknown && !isLoading();
   }
   void load();

@@ -117,6 +117,11 @@ class CachedResourceLoader {
   bool autoLoadImages() const { return m_autoLoadImages; }
   void setAutoLoadImages(bool);
 
+  bool imagesEnabled() const { return m_imagesEnabled; }
+  void setImagesEnabled(bool);
+
+  bool shouldDeferImageLoad(const KURL&) const;
+
   CachePolicy cachePolicy() const;
 
   Frame* frame() const;  // Can be NULL
@@ -178,6 +183,8 @@ class CachedResourceLoader {
   void garbageCollectDocumentResourcesTimerFired(Timer<CachedResourceLoader>*);
   void performPostLoadActions();
 
+  void reloadImagesIfNotDeferred();
+
   HashSet<String> m_validatedURLs;
   mutable DocumentResourceMap m_documentResources;
   Document* m_document;
@@ -194,8 +201,9 @@ class CachedResourceLoader {
 
   Timer<CachedResourceLoader> m_garbageCollectDocumentResourcesTimer;
 
-  // 30 bits left
+  // 29 bits left
   bool m_autoLoadImages : 1;
+  bool m_imagesEnabled : 1;
   bool m_allowStaleResources : 1;
 };
 

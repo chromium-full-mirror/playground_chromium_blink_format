@@ -46,11 +46,14 @@ using namespace std;
 
 namespace WebCore {
 
-static void setLoadsImagesAutomaticallyInAllFrames(Page* page) {
+static void setImageLoadingSettings(Page* page) {
   for (Frame* frame = page->mainFrame(); frame;
-       frame = frame->tree()->traverseNext())
+       frame = frame->tree()->traverseNext()) {
+    frame->document()->cachedResourceLoader()->setImagesEnabled(
+        page->settings()->areImagesEnabled());
     frame->document()->cachedResourceLoader()->setAutoLoadImages(
         page->settings()->loadsImagesAutomatically());
+  }
 }
 
 // Sets the entry in the font map for the given script. If family is the empty
@@ -320,9 +323,8 @@ Settings::Settings(Page* page)
       m_windowFocusRestricted(true),
       m_diagnosticLoggingEnabled(false),
       m_scrollingPerformanceLoggingEnabled(false),
-      m_loadsImagesAutomaticallyTimer(
-          this,
-          &Settings::loadsImagesAutomaticallyTimerFired),
+      m_setImageLoadingSettingsTimer(this,
+                                     &Settings::imageLoadingSettingsTimerFired),
       m_incrementalRenderingSuppressionTimeoutInSeconds(
           defaultIncrementalRenderingSuppressionTimeoutInSeconds) {
   // A Frame may not have been created yet, so we initialize the AtomicString
@@ -480,11 +482,11 @@ void Settings::setLoadsImagesAutomatically(bool loadsImagesAutomatically) {
   // 0-delay, properly closing the Page cancels them
   // before they have a chance to really start.
   // See http://webkit.org/b/60572 for more discussion.
-  m_loadsImagesAutomaticallyTimer.startOneShot(0);
+  m_setImageLoadingSettingsTimer.startOneShot(0);
 }
 
-void Settings::loadsImagesAutomaticallyTimerFired(Timer<Settings>*) {
-  setLoadsImagesAutomaticallyInAllFrames(m_page);
+void Settings::imageLoadingSettingsTimerFired(Timer<Settings>*) {
+  setImageLoadingSettings(m_page);
 }
 
 void Settings::setLoadsSiteIconsIgnoringImageLoadingSetting(
@@ -524,6 +526,9 @@ void Settings::setJavaEnabledForLocalFiles(bool isJavaEnabledForLocalFiles) {
 
 void Settings::setImagesEnabled(bool areImagesEnabled) {
   m_areImagesEnabled = areImagesEnabled;
+
+  // See comment in setLoadsImagesAutomatically.
+  m_setImageLoadingSettingsTimer.startOneShot(0);
 }
 
 void Settings::setMediaEnabled(bool isMediaEnabled) {

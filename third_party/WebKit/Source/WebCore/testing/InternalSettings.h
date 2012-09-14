@@ -83,6 +83,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
 #if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
     bool m_langAttributeAwareFormControlUIEnabled;
 #endif
+    bool m_imagesEnabled;
   };
 
   typedef RefCountedSupplement<Page, InternalSettings> SuperType;
@@ -178,6 +179,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setMemoryInfoEnabled(bool, ExceptionCode&);
   void setStorageBlockingPolicy(const String&, ExceptionCode&);
   void setLangAttributeAwareFormControlUIEnabled(bool);
+  void setImagesEnabled(bool enabled, ExceptionCode&);
 
  private:
   explicit InternalSettings(Page*);
