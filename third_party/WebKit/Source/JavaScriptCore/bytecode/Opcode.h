@@ -85,7 +85,8 @@ namespace JSC {
           macro(op_get_global_var, 4)       /* has value profiling */          \
       macro(op_get_global_var_watchable, 5) /* has value profiling */          \
       macro(op_put_global_var, 3) macro(op_put_global_var_check, 5)            \
-          macro(op_resolve_base, 5) /* has value profiling */                  \
+          macro(op_init_global_const, 3) macro(op_init_global_const_check, 5)  \
+              macro(op_resolve_base, 5) /* has value profiling */              \
       macro(op_ensure_property_exists, 3)                                      \
           macro(op_resolve_with_base, 5)  /* has value profiling */            \
       macro(op_resolve_with_this, 5)      /* has value profiling */            \
@@ -122,9 +123,9 @@ namespace JSC {
                                                                                \
           macro(op_jmp, 2) macro(op_jtrue, 3) macro(op_jfalse, 3) macro(       \
               op_jeq_null, 3) macro(op_jneq_null, 3) macro(op_jneq_ptr, 4)     \
-              macro(op_jless, 4) macro(op_jlesseq, 4) macro(op_jgreater, 4)    \
-                  macro(op_jgreatereq, 4) macro(op_jnless, 4) macro(           \
-                      op_jnlesseq, 4) macro(op_jngreater, 4)                   \
+              macro(op_jless, 4) macro(op_jlesseq, 4) macro(                   \
+                  op_jgreater, 4) macro(op_jgreatereq, 4) macro(op_jnless, 4)  \
+                  macro(op_jnlesseq, 4) macro(op_jngreater, 4)                 \
                       macro(op_jngreatereq, 4) macro(op_jmp_scopes, 3) macro(  \
                           op_loop, 2) macro(op_loop_if_true, 3)                \
                           macro(op_loop_if_false, 3) macro(                    \
