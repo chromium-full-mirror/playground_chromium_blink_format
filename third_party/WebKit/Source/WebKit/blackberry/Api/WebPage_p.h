@@ -178,11 +178,6 @@ class WebPagePrivate : public PageClientBlackBerry,
                       bool enforceScaleClamping = true,
                       bool forceRendering = false,
                       bool isRestoringZoomLevel = false);
-  bool scheduleZoomAboutPoint(double scale,
-                              const WebCore::FloatPoint& anchor,
-                              bool enforceScaleClamping = true,
-                              bool forceRendering = false);
-  void unscheduleZoomAboutPoint();
   WebCore::IntPoint calculateReflowedScrollPosition(
       const WebCore::FloatPoint& anchorOffset,
       double inverseScale);
@@ -660,15 +655,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   RefPtr<WebCore::Node> m_currentBlockZoomNode;
   RefPtr<WebCore::Node> m_currentBlockZoomAdjustedNode;
   bool m_shouldReflowBlock;
-
-  // Delayed zoomAboutPoint.
-  OwnPtr<WebCore::Timer<WebPagePrivate>> m_delayedZoomTimer;
-  struct {
-    double scale;
-    WebCore::FloatPoint anchor;
-    bool enforceScaleClamping;
-    bool forceRendering;
-  } m_delayedZoomArguments;
 
   double m_lastUserEventTimestamp;  // Used to detect user scrolling.
 
