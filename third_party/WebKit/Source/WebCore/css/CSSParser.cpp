@@ -195,6 +195,7 @@ CSSParserContext::CSSParserContext(CSSParserMode mode, const KURL& baseURL)
       mode(mode),
       isHTMLDocument(false),
       isCSSCustomFilterEnabled(false),
+      isCSSStickyPositionEnabled(false),
       isCSSRegionsEnabled(false),
       isCSSGridLayoutEnabled(false)
 #if ENABLE(CSS_VARIABLES)
@@ -217,6 +218,7 @@ CSSParserContext::CSSParserContext(Document* document,
           document->settings()
               ? document->settings()->isCSSCustomFilterEnabled()
               : false),
+      isCSSStickyPositionEnabled(document->cssStickyPositionEnabled()),
       isCSSRegionsEnabled(document->cssRegionsEnabled()),
       isCSSGridLayoutEnabled(document->cssGridLayoutEnabled())
 #if ENABLE(CSS_VARIABLES)
@@ -238,6 +240,7 @@ bool operator==(const CSSParserContext& a, const CSSParserContext& b) {
   return a.baseURL == b.baseURL && a.charset == b.charset && a.mode == b.mode &&
          a.isHTMLDocument == b.isHTMLDocument &&
          a.isCSSCustomFilterEnabled == b.isCSSCustomFilterEnabled &&
+         a.isCSSStickyPositionEnabled == b.isCSSStickyPositionEnabled &&
          a.isCSSRegionsEnabled == b.isCSSRegionsEnabled &&
          a.isCSSGridLayoutEnabled == b.isCSSGridLayoutEnabled
 #if ENABLE(CSS_VARIABLES)
@@ -729,9 +732,10 @@ static inline bool isValidKeywordPropertyAndValue(
       if (valueID == CSSValueStatic || valueID == CSSValueRelative ||
           valueID == CSSValueAbsolute || valueID == CSSValueFixed
 #if ENABLE(CSS_STICKY_POSITION)
-          || valueID == CSSValueWebkitSticky
+          || (parserContext.isCSSStickyPositionEnabled &&
+              valueID == CSSValueWebkitSticky)
 #endif
-          )
+              )
         return true;
       break;
     case CSSPropertyResize:  // none | both | horizontal | vertical | auto

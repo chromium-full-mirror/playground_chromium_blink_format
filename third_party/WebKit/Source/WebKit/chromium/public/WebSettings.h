@@ -97,6 +97,7 @@ class WebSettings {
   virtual void setEnableScrollAnimator(bool) = 0;
   virtual void setExperimentalCSSCustomFilterEnabled(bool) = 0;
   virtual void setExperimentalCSSGridLayoutEnabled(bool) = 0;
+  virtual void setCSSStickyPositionEnabled(bool) = 0;
   virtual void setExperimentalCSSRegionsEnabled(bool) = 0;
   virtual void setExperimentalCSSVariablesEnabled(bool) = 0;
   virtual void setExperimentalWebGLEnabled(bool) = 0;

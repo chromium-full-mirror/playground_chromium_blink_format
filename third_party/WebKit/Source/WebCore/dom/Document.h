@@ -376,6 +376,7 @@ class Document : public ContainerNode,
                                               ExceptionCode&);
   PassRefPtr<Element> createElement(const QualifiedName&, bool createdByParser);
 
+  bool cssStickyPositionEnabled() const;
   bool cssRegionsEnabled() const;
 #if ENABLE(CSS_REGIONS)
   PassRefPtr<WebKitNamedFlow> webkitGetFlowByName(const String&);
