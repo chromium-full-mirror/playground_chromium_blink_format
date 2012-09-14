@@ -557,23 +557,15 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return needsFullScopeChain() && codeType() != GlobalCode;
   }
 
-  bool argumentsAreCaptured() const {
-    return needsActivation() || usesArguments();
-  }
+  bool isCaptured(int operand, InlineCallFrame* inlineCallFrame = 0) const {
+    if (inlineCallFrame && !operandIsArgument(operand))
+      return inlineCallFrame->capturedVars.get(operand);
 
-  bool argumentIsCaptured(int) const { return argumentsAreCaptured(); }
-
-  bool localIsCaptured(InlineCallFrame* inlineCallFrame, int operand) const {
-    if (!inlineCallFrame)
-      return operand < m_numCapturedVars;
-
-    return inlineCallFrame->capturedVars.get(operand);
-  }
-
-  bool isCaptured(InlineCallFrame* inlineCallFrame, int operand) const {
+    // Our estimate of argument capture is conservative.
     if (operandIsArgument(operand))
-      return argumentIsCaptured(operandToArgument(operand));
-    return localIsCaptured(inlineCallFrame, operand);
+      return needsActivation() || usesArguments();
+
+    return operand < m_numCapturedVars;
   }
 
   CodeType codeType() const { return m_codeType; }
