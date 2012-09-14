@@ -497,6 +497,13 @@ typedef void (*WKPageUnavailablePluginButtonClickedCallback)(
     WKStringRef url,
     WKStringRef pluginsPageURL,
     const void* clientInfo);
+typedef void (*WKPageShowColorPickerCallback)(
+    WKPageRef page,
+    WKStringRef initialColor,
+    WKColorPickerResultListenerRef listener,
+    const void* clientInfo);
+typedef void (*WKPageHideColorPickerCallback)(WKPageRef page,
+                                              const void* clientInfo);
 
 // Deprecated
 typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
@@ -572,10 +579,14 @@ struct WKPageUIClient {
   WKPageDecidePolicyForNotificationPermissionRequestCallback
       decidePolicyForNotificationPermissionRequest;
   WKPageUnavailablePluginButtonClickedCallback unavailablePluginButtonClicked;
+
+  // Version 2
+  WKPageShowColorPickerCallback showColorPicker;
+  WKPageHideColorPickerCallback hideColorPicker;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
-enum { kWKPageUIClientCurrentVersion = 1 };
+enum { kWKPageUIClientCurrentVersion = 2 };
 
 // Find client.
 typedef void (*WKPageDidFindStringCallback)(WKPageRef page,

@@ -139,6 +139,7 @@ class PlatformCertificateInfo;
 class StringPairVector;
 class WebBackForwardList;
 class WebBackForwardListItem;
+class WebColorPickerResultListenerProxy;
 class WebContextMenuProxy;
 class WebData;
 class WebEditCommandProxy;
@@ -863,6 +864,11 @@ class WebPageProxy : public APIObject
   void postMessageToInjectedBundle(const String& messageName,
                                    APIObject* messageBody);
 
+#if ENABLE(INPUT_TYPE_COLOR)
+  void setColorChooserColor(const WebCore::Color&);
+  void endColorChooser();
+#endif
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
@@ -1116,8 +1122,6 @@ class WebPageProxy : public APIObject
 #if ENABLE(INPUT_TYPE_COLOR)
   void showColorChooser(const WebCore::Color& initialColor,
                         const WebCore::IntRect&);
-  void setColorChooserColor(const WebCore::Color&);
-  void endColorChooser();
   void didChooseColor(const WebCore::Color&);
   void didEndColorChooser();
 #endif
@@ -1464,6 +1468,7 @@ class WebPageProxy : public APIObject
 #endif
 #if ENABLE(INPUT_TYPE_COLOR)
   RefPtr<WebColorChooserProxy> m_colorChooser;
+  RefPtr<WebColorPickerResultListenerProxy> m_colorPickerResultListener;
 #endif
 
   uint64_t m_pageID;

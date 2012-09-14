@@ -63,7 +63,8 @@ const size_t APIClientTraits<WKPageLoaderClient>::interfaceSizesByVersion[] = {
     sizeof(WKPageLoaderClient)};
 
 const size_t APIClientTraits<WKPageUIClient>::interfaceSizesByVersion[] = {
-    offsetof(WKPageUIClient, createNewPage), sizeof(WKPageUIClient)};
+    offsetof(WKPageUIClient, createNewPage),
+    offsetof(WKPageUIClient, showColorPicker), sizeof(WKPageUIClient)};
 
 const size_t
     APIClientTraits<WKBundlePageFormClient>::interfaceSizesByVersion[] = {
