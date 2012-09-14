@@ -87,7 +87,6 @@ class CSSStyleSheet : public StyleSheet {
   virtual bool isLoading() const OVERRIDE;
 
   void clearOwnerRule() { m_ownerRule = 0; }
-  CSSStyleSheet* rootStyleSheet() const;
   Document* ownerDocument() const;
   MediaQuerySet* mediaQueries() const { return m_mediaQueries.get(); }
   void setMediaQueries(PassRefPtr<MediaQuerySet>);
@@ -110,6 +109,7 @@ class CSSStyleSheet : public StyleSheet {
   void didMutate();
 
   void clearChildRuleCSSOMWrappers();
+  void reattachChildRuleCSSOMWrappers();
 
   StyleSheetContents* contents() const { return m_contents.get(); }
 
@@ -125,7 +125,6 @@ class CSSStyleSheet : public StyleSheet {
   virtual String type() const { return "text/css"; }
 
   bool canAccessRules() const;
-  void reattachCSSOMWrappers();
 
   RefPtr<StyleSheetContents> m_contents;
   bool m_isInlineStylesheet;

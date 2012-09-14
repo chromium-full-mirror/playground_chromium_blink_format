@@ -36,7 +36,6 @@
 #include "SVGNames.h"
 #include "SecurityOrigin.h"
 #include "StyleRule.h"
-#include "StyleRuleImport.h"
 #include "StyleSheetContents.h"
 #include "WebCoreMemoryInstrumentation.h"
 #include <wtf/text/StringBuilder.h>
@@ -158,7 +157,7 @@ void CSSStyleSheet::willMutateRules() {
   m_contents->setMutable();
 
   // Any existing CSSOM wrappers need to be connected to the copied child rules.
-  reattachCSSOMWrappers();
+  reattachChildRuleCSSOMWrappers();
 }
 
 void CSSStyleSheet::didMutateRules() {
@@ -175,10 +174,7 @@ void CSSStyleSheet::didMutate() {
   owner->styleResolverChanged(DeferRecalcStyle);
 }
 
-void CSSStyleSheet::reattachCSSOMWrappers() {
-  if (m_ownerRule)
-    m_ownerRule->reattachStyleSheetContents();
-
+void CSSStyleSheet::reattachChildRuleCSSOMWrappers() {
   for (unsigned i = 0; i < m_childRuleCSSOMWrappers.size(); ++i) {
     if (!m_childRuleCSSOMWrappers[i])
       continue;
@@ -289,10 +285,6 @@ unsigned CSSStyleSheet::insertRule(const String& ruleString,
     ec = HIERARCHY_REQUEST_ERR;
     return 0;
   }
-  if (rule->isImportRule())
-    static_cast<StyleRuleImport*>(rule.get())
-        ->requestStyleSheet(rootStyleSheet(), m_contents->parserContext());
-
   if (!m_childRuleCSSOMWrappers.isEmpty())
     m_childRuleCSSOMWrappers.insert(index, RefPtr<CSSRule>());
 
@@ -376,15 +368,10 @@ CSSStyleSheet* CSSStyleSheet::parentStyleSheet() const {
   return m_ownerRule ? m_ownerRule->parentStyleSheet() : 0;
 }
 
-CSSStyleSheet* CSSStyleSheet::rootStyleSheet() const {
+Document* CSSStyleSheet::ownerDocument() const {
   const CSSStyleSheet* root = this;
   while (root->parentStyleSheet())
     root = root->parentStyleSheet();
-  return const_cast<CSSStyleSheet*>(root);
-}
-
-Document* CSSStyleSheet::ownerDocument() const {
-  const CSSStyleSheet* root = rootStyleSheet();
   return root->ownerNode() ? root->ownerNode()->document() : 0;
 }
 

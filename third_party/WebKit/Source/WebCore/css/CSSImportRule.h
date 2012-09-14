@@ -48,8 +48,6 @@ class CSSImportRule : public CSSRule {
 
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
-  void reattachStyleSheetContents();
-
  private:
   CSSImportRule(StyleRuleImport*, CSSStyleSheet*);
 
