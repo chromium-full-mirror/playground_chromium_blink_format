@@ -32,11 +32,7 @@ bool TParseContext::parseVectorFields(const TString& compString,
     return false;
   }
 
-  enum {
-    exyzw,
-    ergba,
-    estpq,
-  } fieldSet[4];
+  enum { exyzw, ergba, estpq } fieldSet[4];
 
   for (int i = 0; i < fields.num; ++i) {
     switch (compString[i]) {

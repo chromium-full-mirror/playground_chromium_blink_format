@@ -15,7 +15,7 @@ enum TPrecision {
   EbpUndefined,
   EbpLow,
   EbpMedium,
-  EbpHigh,
+  EbpHigh
 };
 
 inline const char* getPrecisionString(TPrecision p) {
@@ -50,9 +50,9 @@ enum TBasicType {
   EbtSampler2DRect,       // Only valid if GL_ARB_texture_rectangle exists.
   EbtGuardSamplerEnd,     // non type:  see implementation of IsSampler()
   EbtStruct,
-  EbtAddress,    // should be deprecated??
-  EbtInvariant,  // used as a type when qualifying a previously declared
-                 // variable as being invariant
+  EbtAddress,   // should be deprecated??
+  EbtInvariant  // used as a type when qualifying a previously declared variable
+                // as being invariant
 };
 
 inline const char* getBasicString(TBasicType t) {
@@ -134,7 +134,7 @@ enum TQualifier {
   EvqFragData,
 
   // end of list
-  EvqLast,
+  EvqLast
 };
 
 //

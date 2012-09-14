@@ -181,7 +181,7 @@ enum TOperator {
   EOpVectorTimesScalarAssign,
   EOpMatrixTimesScalarAssign,
   EOpMatrixTimesMatrixAssign,
-  EOpDivAssign,
+  EOpDivAssign
 };
 
 extern const char* getOperatorString(TOperator op);
@@ -264,11 +264,7 @@ class TIntermTyped : public TIntermNode {
 //
 // Handle for, do-while, and while loops.
 //
-enum TLoopType {
-  ELoopFor,
-  ELoopWhile,
-  ELoopDoWhile,
-};
+enum TLoopType { ELoopFor, ELoopWhile, ELoopDoWhile };
 
 class TIntermLoop : public TIntermNode {
  public:
