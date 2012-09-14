@@ -80,6 +80,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
 #endif
     bool m_canStartMedia;
     bool m_originalMockScrollbarsEnabled;
+    bool m_langAttributeAwareFormControlUIEnabled;
   };
 
   typedef RefCountedSupplement<Page, InternalSettings> SuperType;
@@ -174,6 +175,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
                                   ExceptionCode&);
   void setMemoryInfoEnabled(bool, ExceptionCode&);
   void setStorageBlockingPolicy(const String&, ExceptionCode&);
+  void setLangAttributeAwareFormControlUIEnabled(bool);
 
  private:
   explicit InternalSettings(Page*);

@@ -362,6 +362,15 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+  static bool langAttributeAwareFormControlUIEnabled() {
+    return isLangAttributeAwareFormControlUIEnabled;
+  }
+  // The lang attribute support is incomplete and should only be turned on for
+  // tests.
+  static void setLangAttributeAwareFormControlUIEnabled(bool isEnabled) {
+    isLangAttributeAwareFormControlUIEnabled = isEnabled;
+  }
+
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -379,6 +388,7 @@ class RuntimeEnabledFeatures {
   static bool isDeviceOrientationEnabled;
   static bool isSpeechInputEnabled;
   static bool isCSSExclusionsEnabled;
+  static bool isLangAttributeAwareFormControlUIEnabled;
 #if ENABLE(SCRIPTED_SPEECH)
   static bool isScriptedSpeechEnabled;
 #endif
