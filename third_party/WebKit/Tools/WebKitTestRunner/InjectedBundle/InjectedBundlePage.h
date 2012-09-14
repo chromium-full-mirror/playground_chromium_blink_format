@@ -299,6 +299,15 @@ class InjectedBundlePage {
                                                   WKSecurityOriginRef,
                                                   int64_t totalBytesNeeded,
                                                   const void* clientInfo);
+  static uint64_t didExceedDatabaseQuota(WKBundlePageRef,
+                                         WKSecurityOriginRef,
+                                         WKStringRef databaseName,
+                                         WKStringRef databaseDisplayName,
+                                         uint64_t currentQuotaBytes,
+                                         uint64_t currentOriginUsageBytes,
+                                         uint64_t currentDatabaseUsageBytes,
+                                         uint64_t expectedUsageBytes,
+                                         const void* clientInfo);
   void willAddMessageToConsole(WKStringRef message, uint32_t lineNumber);
   void willSetStatusbarText(WKStringRef statusbarText);
   void willRunJavaScriptAlert(WKStringRef message, WKBundleFrameRef);
@@ -308,6 +317,13 @@ class InjectedBundlePage {
                                WKBundleFrameRef);
   void didReachApplicationCacheOriginQuota(WKSecurityOriginRef,
                                            int64_t totalBytesNeeded);
+  uint64_t didExceedDatabaseQuota(WKSecurityOriginRef,
+                                  WKStringRef databaseName,
+                                  WKStringRef databaseDisplayName,
+                                  uint64_t currentQuotaBytes,
+                                  uint64_t currentOriginUsageBytes,
+                                  uint64_t currentDatabaseUsageBytes,
+                                  uint64_t expectedUsageBytes);
 
 #if ENABLE(FULLSCREEN_API)
   // Full Screen client

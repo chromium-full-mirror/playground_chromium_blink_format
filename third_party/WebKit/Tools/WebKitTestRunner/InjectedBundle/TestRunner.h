@@ -96,6 +96,7 @@ class TestRunner : public JSWrappable {
   void dumpApplicationCacheDelegateCallbacks() {
     m_dumpApplicationCacheDelegateCallbacks = true;
   }
+  void dumpDatabaseCallbacks() { m_dumpDatabaseCallbacks = true; }
 
   void setShouldDumpFrameLoadCallbacks(bool value) {
     m_dumpFrameLoadCallbacks = value;
@@ -225,6 +226,7 @@ class TestRunner : public JSWrappable {
   bool shouldDumpApplicationCacheDelegateCallbacks() const {
     return m_dumpApplicationCacheDelegateCallbacks;
   }
+  bool shouldDumpDatabaseCallbacks() const { return m_dumpDatabaseCallbacks; }
 
   bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
   bool isPolicyDelegatePermissive() const { return m_policyDelegatePermissive; }
@@ -341,6 +343,7 @@ class TestRunner : public JSWrappable {
   bool m_dumpResourceResponseMIMETypes;
   bool m_dumpWillCacheResponse;
   bool m_dumpApplicationCacheDelegateCallbacks;
+  bool m_dumpDatabaseCallbacks;
   bool m_disallowIncreaseForApplicationCacheQuota;
   bool m_waitToDump;  // True if waitUntilDone() has been called, but
                       // notifyDone() has not yet been called.

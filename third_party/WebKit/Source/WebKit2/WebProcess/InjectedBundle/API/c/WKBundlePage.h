@@ -489,6 +489,16 @@ typedef void (*WKBundlePageReachedAppCacheOriginQuotaCallback)(
     WKSecurityOriginRef origin,
     int64_t totalBytesNeeded,
     const void* clientInfo);
+typedef uint64_t (*WKBundlePageExceededDatabaseQuotaCallback)(
+    WKBundlePageRef page,
+    WKSecurityOriginRef origin,
+    WKStringRef databaseName,
+    WKStringRef databaseDisplayName,
+    uint64_t currentQuotaBytes,
+    uint64_t currentOriginUsageBytes,
+    uint64_t currentDatabaseUsageBytes,
+    uint64_t expectedUsageBytes,
+    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -511,10 +521,13 @@ struct WKBundlePageUIClient {
   // Version 1.
   WKBundlePageReachedAppCacheOriginQuotaCallback
       didReachApplicationCacheOriginQuota;
+
+  // Version 2.
+  WKBundlePageExceededDatabaseQuotaCallback didExceedDatabaseQuota;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 
-enum { kWKBundlePageUIClientCurrentVersion = 1 };
+enum { kWKBundlePageUIClientCurrentVersion = 2 };
 
 // Editor client
 typedef bool (*WKBundlePageShouldBeginEditingCallback)(
