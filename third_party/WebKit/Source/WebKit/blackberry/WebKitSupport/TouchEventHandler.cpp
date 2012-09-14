@@ -198,6 +198,10 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
   m_webPage->m_inputHandler->setInputModeEnabled();
   bool pureWithMouseConversion =
       m_webPage->m_touchEventMode == PureTouchEventsWithMouseConversion;
+  bool alwaysEnableMouseConversion =
+      pureWithMouseConversion ||
+      (!isMainFrameScrollable(m_webPage) &&
+       !m_webPage->m_inRegionScroller->d->isActive());
 
   switch (point.m_state) {
     case Platform::TouchPoint::TouchPressed: {
@@ -228,7 +232,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
                                     ? elementUnderFatFinger
                                     : m_lastFatFingersResult.node());
       m_convertTouchToMouse =
-          pureWithMouseConversion
+          alwaysEnableMouseConversion
               ? true
               : shouldConvertTouchToMouse(possibleTargetNodeForMouseMoveEvents);
 
@@ -313,11 +317,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
                                       TouchScreen);
         m_lastScreenPoint = point.m_screenPos;
         if (!m_webPage->handleMouseEvent(mouseEvent)) {
-          // If the page is scrollable and the first event is not handled,
-          // ignore subsequent mouse moves.
-          if (isMainFrameScrollable(m_webPage) ||
-              m_webPage->m_inRegionScroller->d->isActive())
-            m_convertTouchToMouse = pureWithMouseConversion;
+          m_convertTouchToMouse = alwaysEnableMouseConversion;
           return false;
         }
         return true;
