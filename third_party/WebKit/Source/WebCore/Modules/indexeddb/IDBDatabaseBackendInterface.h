@@ -35,7 +35,6 @@
 namespace WebCore {
 
 class DOMStringList;
-class Frame;
 class IDBCallbacks;
 class IDBDatabaseCallbacks;
 class IDBKeyPath;
@@ -76,8 +75,6 @@ class IDBDatabaseBackendInterface
       unsigned short mode,
       ExceptionCode&) = 0;
   virtual void close(PassRefPtr<IDBDatabaseCallbacks>) = 0;
-
-  virtual void registerFrontendCallbacks(PassRefPtr<IDBDatabaseCallbacks>) = 0;
 };
 
 }  // namespace WebCore

@@ -32,13 +32,11 @@
 
 namespace WebCore {
 
-PassRefPtr<IDBDatabaseCallbacksImpl> IDBDatabaseCallbacksImpl::create(
-    IDBDatabase* database) {
-  return adoptRef(new IDBDatabaseCallbacksImpl(database));
+PassRefPtr<IDBDatabaseCallbacksImpl> IDBDatabaseCallbacksImpl::create() {
+  return adoptRef(new IDBDatabaseCallbacksImpl());
 }
 
-IDBDatabaseCallbacksImpl::IDBDatabaseCallbacksImpl(IDBDatabase* database)
-    : m_database(database) {}
+IDBDatabaseCallbacksImpl::IDBDatabaseCallbacksImpl() : m_database(0) {}
 
 IDBDatabaseCallbacksImpl::~IDBDatabaseCallbacksImpl() {}
 
@@ -58,9 +56,10 @@ void IDBDatabaseCallbacksImpl::onVersionChange(int64_t oldVersion,
     m_database->onVersionChange(oldVersion, newVersion);
 }
 
-void IDBDatabaseCallbacksImpl::unregisterDatabase(IDBDatabase* database) {
-  ASSERT_UNUSED(database, database == m_database);
-  m_database = 0;
+void IDBDatabaseCallbacksImpl::connect(IDBDatabase* database) {
+  ASSERT(!m_database);
+  ASSERT(database);
+  m_database = database;
 }
 
 }  // namespace WebCore

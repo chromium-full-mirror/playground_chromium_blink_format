@@ -28,19 +28,19 @@
 #ifndef IDBFactoryBackendInterface_h
 #define IDBFactoryBackendInterface_h
 
-#include "IDBCallbacks.h"
+#include <wtf/PassRefPtr.h>
 #include <wtf/Threading.h>
-#include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(INDEXED_DATABASE)
 
 namespace WebCore {
 
-class Frame;
+class IDBCallbacks;
 class IDBDatabase;
+class IDBDatabaseCallbacks;
 class SecurityOrigin;
-class WorkerContext;
+class ScriptExecutionContext;
 
 typedef int ExceptionCode;
 
@@ -63,6 +63,7 @@ class IDBFactoryBackendInterface
   virtual void open(const String& name,
                     int64_t version,
                     PassRefPtr<IDBCallbacks>,
+                    PassRefPtr<IDBDatabaseCallbacks>,
                     PassRefPtr<SecurityOrigin>,
                     ScriptExecutionContext*,
                     const String& dataDir) = 0;

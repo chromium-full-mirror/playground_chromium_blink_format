@@ -188,6 +188,28 @@ class GetDatabaseNamesCallback : public InspectorIDBCallback {
   String m_securityOrigin;
 };
 
+class DatabaseConnection {
+ public:
+  DatabaseConnection()
+      : m_idbDatabaseCallbacks(InspectorIDBDatabaseCallbacks::create()) {}
+
+  ~DatabaseConnection() {
+    if (m_idbDatabase)
+      m_idbDatabase->close(m_idbDatabaseCallbacks);
+  }
+
+  void connect(PassRefPtr<IDBDatabaseBackendInterface> database) {
+    m_idbDatabase = database;
+  }
+  PassRefPtr<IDBDatabaseCallbacks> callbacks() {
+    return m_idbDatabaseCallbacks;
+  }
+
+ private:
+  RefPtr<IDBDatabaseBackendInterface> m_idbDatabase;
+  RefPtr<IDBDatabaseCallbacks> m_idbDatabaseCallbacks;
+};
+
 class ExecutableWithDatabase : public RefCounted<ExecutableWithDatabase> {
  public:
   virtual ~ExecutableWithDatabase(){};
@@ -195,27 +217,13 @@ class ExecutableWithDatabase : public RefCounted<ExecutableWithDatabase> {
              SecurityOrigin*,
              ScriptExecutionContext*,
              const String& databaseName);
+  void connect(PassRefPtr<IDBDatabaseBackendInterface> database) {
+    m_connection.connect(database);
+  }
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface>) = 0;
-};
-
-class DatabaseConnection {
- public:
-  DatabaseConnection()
-      : m_idbDatabaseCallbacks(InspectorIDBDatabaseCallbacks::create()) {}
-
-  void connect(PassRefPtr<IDBDatabaseBackendInterface> idbDatabase) {
-    m_idbDatabase = idbDatabase;
-    m_idbDatabase->registerFrontendCallbacks(m_idbDatabaseCallbacks);
-  }
-
-  ~DatabaseConnection() {
-    if (m_idbDatabase)
-      m_idbDatabase->close(m_idbDatabaseCallbacks);
-  }
 
  private:
-  RefPtr<IDBDatabaseBackendInterface> m_idbDatabase;
-  RefPtr<IDBDatabaseCallbacks> m_idbDatabaseCallbacks;
+  DatabaseConnection m_connection;
 };
 
 class OpenDatabaseCallback : public InspectorIDBCallback {
@@ -229,6 +237,7 @@ class OpenDatabaseCallback : public InspectorIDBCallback {
 
   virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface> prpDatabase) {
     RefPtr<IDBDatabaseBackendInterface> idbDatabase = prpDatabase;
+    m_executableWithDatabase->connect(idbDatabase);
     m_executableWithDatabase->execute(idbDatabase);
   }
 
@@ -243,8 +252,8 @@ void ExecutableWithDatabase::start(IDBFactoryBackendInterface* idbFactory,
                                    ScriptExecutionContext* context,
                                    const String& databaseName) {
   RefPtr<OpenDatabaseCallback> callback = OpenDatabaseCallback::create(this);
-  idbFactory->open(databaseName, IDBDatabaseMetadata::NoIntVersion,
-                   callback.get(), securityOrigin, context, String());
+  idbFactory->open(databaseName, IDBDatabaseMetadata::NoIntVersion, callback,
+                   m_connection.callbacks(), securityOrigin, context, String());
 }
 
 static PassRefPtr<IDBTransactionBackendInterface> transactionForDatabase(
@@ -322,7 +331,6 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
 
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface> prpDatabase) {
     RefPtr<IDBDatabaseBackendInterface> idbDatabase = prpDatabase;
-    m_connection.connect(idbDatabase);
     if (!m_requestCallback->isActive())
       return;
 
@@ -376,7 +384,6 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
   DatabaseLoaderCallback(PassRefPtr<RequestDatabaseCallback> requestCallback)
       : m_requestCallback(requestCallback) {}
   RefPtr<RequestDatabaseCallback> m_requestCallback;
-  DatabaseConnection m_connection;
 };
 
 static PassRefPtr<IDBKey> idbKeyFromInspectorObject(InspectorObject* key) {
@@ -613,7 +620,6 @@ class DataLoaderCallback : public ExecutableWithDatabase {
 
   virtual void execute(PassRefPtr<IDBDatabaseBackendInterface> prpDatabase) {
     RefPtr<IDBDatabaseBackendInterface> idbDatabase = prpDatabase;
-    m_connection.connect(idbDatabase);
     if (!m_requestCallback->isActive())
       return;
 
@@ -669,7 +675,6 @@ class DataLoaderCallback : public ExecutableWithDatabase {
   RefPtr<IDBKeyRange> m_idbKeyRange;
   int m_skipCount;
   unsigned m_pageSize;
-  DatabaseConnection m_connection;
 };
 
 }  // namespace

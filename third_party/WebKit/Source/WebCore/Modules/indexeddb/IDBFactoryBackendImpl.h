@@ -62,6 +62,7 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
   virtual void open(const String& name,
                     int64_t version,
                     PassRefPtr<IDBCallbacks>,
+                    PassRefPtr<IDBDatabaseCallbacks>,
                     PassRefPtr<SecurityOrigin>,
                     ScriptExecutionContext*,
                     const String& dataDir);
