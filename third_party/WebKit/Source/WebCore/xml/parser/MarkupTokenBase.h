@@ -47,6 +47,7 @@ static inline Attribute* findAttributeInVector(Vector<Attribute>& attributes,
 
 class DoctypeDataBase {
   WTF_MAKE_NONCOPYABLE(DoctypeDataBase);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   DoctypeDataBase()

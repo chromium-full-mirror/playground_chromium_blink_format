@@ -119,6 +119,8 @@ static bool hasTransparentBackgroundColor(StylePropertySet*);
 static PassRefPtr<CSSValue> backgroundColorInEffect(Node*);
 
 class HTMLElementEquivalent {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<HTMLElementEquivalent> create(
       CSSPropertyID propertyID,

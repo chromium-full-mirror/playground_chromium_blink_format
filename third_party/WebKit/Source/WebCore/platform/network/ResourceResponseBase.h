@@ -208,6 +208,7 @@ inline bool operator!=(const ResourceResponse& a, const ResourceResponse& b) {
 
 struct CrossThreadResourceResponseDataBase {
   WTF_MAKE_NONCOPYABLE(CrossThreadResourceResponseDataBase);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   CrossThreadResourceResponseDataBase() {}

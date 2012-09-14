@@ -47,6 +47,8 @@ namespace WebCore {
 class ScriptExecutionContext;
 
 class PublicURLManager {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<PublicURLManager> create() {
     return adoptPtr(new PublicURLManager);

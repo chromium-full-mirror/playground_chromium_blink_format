@@ -358,6 +358,8 @@ class WebGLStateRestorer {
 
 class WebGLRenderingContextLostCallback
     : public GraphicsContext3D::ContextLostCallback {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   explicit WebGLRenderingContextLostCallback(WebGLRenderingContext* cb)
       : m_context(cb) {}
@@ -372,6 +374,8 @@ class WebGLRenderingContextLostCallback
 
 class WebGLRenderingContextErrorMessageCallback
     : public GraphicsContext3D::ErrorMessageCallback {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   explicit WebGLRenderingContextErrorMessageCallback(WebGLRenderingContext* cb)
       : m_context(cb) {}

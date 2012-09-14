@@ -270,6 +270,7 @@ COMPILE_ASSERT(sizeof(RuleData) == sizeof(SameSizeAsRuleData),
 
 class RuleSet {
   WTF_MAKE_NONCOPYABLE(RuleSet);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   static PassOwnPtr<RuleSet> create() { return adoptPtr(new RuleSet); }

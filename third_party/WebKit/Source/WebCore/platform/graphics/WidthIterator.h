@@ -36,6 +36,9 @@ class TextRun;
 struct GlyphData;
 
 struct WidthIterator {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   WidthIterator(const Font*,
                 const TextRun&,
                 HashSet<const SimpleFontData*>* fallbackFonts = 0,

@@ -133,6 +133,9 @@ class SVGResources {
   // missing-glyph, path, pattern, polygon, polyline, rect, svg, switch, symbol,
   // text, use
   struct ClipperFilterMaskerData {
+    WTF_MAKE_FAST_ALLOCATED;
+
+   public:
     ClipperFilterMaskerData()
         : clipper(0)
 #if ENABLE(FILTERS)
@@ -157,6 +160,9 @@ class SVGResources {
   // From SVG 1.1 2nd Edition
   // marker: line, path, polygon, polyline
   struct MarkerData {
+    WTF_MAKE_FAST_ALLOCATED;
+
+   public:
     MarkerData() : markerStart(0), markerMid(0), markerEnd(0) {}
 
     static PassOwnPtr<MarkerData> create() { return adoptPtr(new MarkerData); }
@@ -172,6 +178,9 @@ class SVGResources {
   // -> altGlyph, circle, ellipse, line, path, polygon, polyline, rect, text,
   // textPath, tref, tspan
   struct FillStrokeData {
+    WTF_MAKE_FAST_ALLOCATED;
+
+   public:
     FillStrokeData() : fill(0), stroke(0) {}
 
     static PassOwnPtr<FillStrokeData> create() {

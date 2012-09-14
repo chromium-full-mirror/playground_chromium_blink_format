@@ -144,6 +144,8 @@ static Color parseConfigColor(const String& fieldName,
 }
 
 class RevalidateStyleAttributeTask {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   RevalidateStyleAttributeTask(InspectorDOMAgent*);
   void scheduleFor(Element*);

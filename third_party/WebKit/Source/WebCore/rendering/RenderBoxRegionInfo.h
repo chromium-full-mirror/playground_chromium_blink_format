@@ -29,6 +29,8 @@
 namespace WebCore {
 
 class RenderBoxRegionInfo {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   RenderBoxRegionInfo(LayoutUnit logicalLeft,
                       LayoutUnit logicalWidth,

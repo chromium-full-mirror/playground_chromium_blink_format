@@ -706,6 +706,8 @@ class GraphicsContext {
 };
 
 class GraphicsContextStateSaver {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   GraphicsContextStateSaver(GraphicsContext& context,
                             bool saveAndRestore = true)

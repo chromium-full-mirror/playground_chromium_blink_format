@@ -6479,6 +6479,8 @@ PassRefPtr<UndoManager> Document::undoManager() {
 #endif
 
 class ImmutableAttributeDataCacheKey {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ImmutableAttributeDataCacheKey()
       : m_localName(0), m_attributes(0), m_attributeCount(0) {}

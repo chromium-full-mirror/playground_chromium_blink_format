@@ -116,6 +116,8 @@ class ScriptDebugServer : protected JSC::Debugger {
                  String* exceptionMessage);
 
   class Task {
+    WTF_MAKE_FAST_ALLOCATED;
+
    public:
     virtual ~Task() {}
     virtual void run() = 0;

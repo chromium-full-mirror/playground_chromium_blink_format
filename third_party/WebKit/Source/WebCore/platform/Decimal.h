@@ -48,6 +48,8 @@ class SpecialValueHandler;
 // type for C++: //
 // http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2006/n1977.html
 class Decimal {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   enum Sign {
     Positive,

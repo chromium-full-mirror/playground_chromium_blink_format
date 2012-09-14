@@ -104,6 +104,8 @@ typedef void* PlatformCursor;
 #endif
 
 class Cursor {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   enum Type {
     Pointer,

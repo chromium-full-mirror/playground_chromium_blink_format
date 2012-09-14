@@ -47,6 +47,7 @@ class SubresourceLoader;
 
 class ResourceLoadScheduler {
   WTF_MAKE_NONCOPYABLE(ResourceLoadScheduler);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   friend ResourceLoadScheduler* resourceLoadScheduler();
@@ -86,6 +87,7 @@ class ResourceLoadScheduler {
 
   class HostInformation {
     WTF_MAKE_NONCOPYABLE(HostInformation);
+    WTF_MAKE_FAST_ALLOCATED;
 
    public:
     HostInformation(const String&, unsigned);

@@ -26,6 +26,8 @@
 namespace WebCore {
 
 class StylePropertyShorthand {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   StylePropertyShorthand()
       : m_properties(0), m_propertiesForInitialization(0), m_length(0) {}

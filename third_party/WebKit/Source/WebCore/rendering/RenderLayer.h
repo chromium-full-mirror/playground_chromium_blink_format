@@ -132,6 +132,8 @@ inline ClipRect intersection(const ClipRect& a, const ClipRect& b) {
 }
 
 class ClipRects {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassRefPtr<ClipRects> create() { return adoptRef(new ClipRects); }
 
@@ -214,6 +216,9 @@ enum ClipRectsType {
 };
 
 struct ClipRectsCache {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   ClipRectsCache() {
 #ifndef NDEBUG
     for (int i = 0; i < NumCachedClipRectsTypes; ++i) {

@@ -60,6 +60,7 @@ class XMLToken : public MarkupTokenBase<XMLTokenTypes,
  public:
   class XMLDeclarationData {
     WTF_MAKE_NONCOPYABLE(XMLDeclarationData);
+    WTF_MAKE_FAST_ALLOCATED;
 
    public:
     XMLDeclarationData()

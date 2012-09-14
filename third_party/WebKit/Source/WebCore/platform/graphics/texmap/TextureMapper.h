@@ -108,6 +108,7 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
 // onto the screen or into another texture with a specified transform, opacity
 // and mask.
 class TextureMapper {
+  WTF_MAKE_FAST_ALLOCATED;
   friend class BitmapTexture;
 
  public:
