@@ -791,4 +791,9 @@ uint64_t InjectedBundle::webNotificationID(JSContextRef jsContext,
 #endif
 }
 
+void InjectedBundle::setTabKeyCyclesThroughElements(WebPage* page,
+                                                    bool enabled) {
+  page->corePage()->setTabKeyCyclesThroughElements(enabled);
+}
+
 }  // namespace WebKit
