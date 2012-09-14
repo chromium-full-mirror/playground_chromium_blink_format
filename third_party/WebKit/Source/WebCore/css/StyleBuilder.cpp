@@ -2138,38 +2138,42 @@ class ApplyPropertyWrapShape {
 #if ENABLE(CSS_IMAGE_RESOLUTION)
 class ApplyPropertyImageResolution {
  public:
-  static void applyInheritValue(CSSPropertyID, StyleResolver* styleResolver) {
+  static void applyInheritValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
         ImageResolutionSource, &RenderStyle::initialImageResolutionSource>::
-        applyInheritValue(styleResolver);
+        applyInheritValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         ImageResolutionSnap, &RenderStyle::imageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::setImageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::initialImageResolutionSnap>::
-        applyInheritValue(styleResolver);
+        applyInheritValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         float, &RenderStyle::imageResolution, float,
         &RenderStyle::setImageResolution, float,
-        &RenderStyle::initialImageResolution>::applyInheritValue(styleResolver);
+        &RenderStyle::initialImageResolution>::applyInheritValue(propertyID,
+                                                                 styleResolver);
   }
 
-  static void applyInitialValue(CSSPropertyID, StyleResolver* styleResolver) {
+  static void applyInitialValue(CSSPropertyID propertyID,
+                                StyleResolver* styleResolver) {
     ApplyPropertyDefaultBase<
         ImageResolutionSource, &RenderStyle::imageResolutionSource,
         ImageResolutionSource, &RenderStyle::setImageResolutionSource,
         ImageResolutionSource, &RenderStyle::initialImageResolutionSource>::
-        applyInitialValue(styleResolver);
+        applyInitialValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         ImageResolutionSnap, &RenderStyle::imageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::setImageResolutionSnap,
         ImageResolutionSnap, &RenderStyle::initialImageResolutionSnap>::
-        applyInitialValue(styleResolver);
+        applyInitialValue(propertyID, styleResolver);
     ApplyPropertyDefaultBase<
         float, &RenderStyle::imageResolution, float,
         &RenderStyle::setImageResolution, float,
-        &RenderStyle::initialImageResolution>::applyInitialValue(styleResolver);
+        &RenderStyle::initialImageResolution>::applyInitialValue(propertyID,
+                                                                 styleResolver);
   }
 
   static void applyValue(CSSPropertyID,
