@@ -135,6 +135,7 @@ class BuiltInPDFView : public Plugin, private WebCore::ScrollableArea {
   virtual void setLayerHostingMode(LayerHostingMode) OVERRIDE;
 #endif
 
+  virtual void storageBlockingStateChanged(bool);
   virtual void privateBrowsingStateChanged(bool);
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,

@@ -852,9 +852,7 @@ class Settings {
   }
   bool windowFocusRestricted() const { return m_windowFocusRestricted; }
 
-  void setStorageBlockingPolicy(SecurityOrigin::StorageBlockingPolicy policy) {
-    m_storageBlockingPolicy = policy;
-  }
+  void setStorageBlockingPolicy(SecurityOrigin::StorageBlockingPolicy);
   SecurityOrigin::StorageBlockingPolicy storageBlockingPolicy() const {
     return m_storageBlockingPolicy;
   }

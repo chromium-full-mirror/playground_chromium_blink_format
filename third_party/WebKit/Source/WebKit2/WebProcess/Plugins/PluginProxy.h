@@ -32,6 +32,7 @@
 #include "Plugin.h"
 #include <WebCore/AffineTransform.h>
 #include <WebCore/IntRect.h>
+#include <WebCore/SecurityOrigin.h>
 
 #if PLATFORM(MAC)
 #include <wtf/RetainPtr.h>
@@ -137,6 +138,7 @@ class PluginProxy : public Plugin {
 #endif
 
   virtual void contentsScaleFactorChanged(float);
+  virtual void storageBlockingStateChanged(bool);
   virtual void privateBrowsingStateChanged(bool);
   virtual bool getFormValue(String& formValue);
   virtual bool handleScroll(WebCore::ScrollDirection,
