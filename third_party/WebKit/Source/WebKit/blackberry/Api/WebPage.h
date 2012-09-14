@@ -444,6 +444,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   void enableQnxJavaScriptObject(bool);
 
+  WebString renderTreeAsText();
+
  private:
   virtual ~WebPage();
 
