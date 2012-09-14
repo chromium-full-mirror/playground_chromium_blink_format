@@ -45,6 +45,7 @@ class Uint8ClampedArray;
 namespace WebCore {
 
 class CachedShader;
+class CustomFilterArrayParameter;
 class CustomFilterCompiledProgram;
 class CustomFilterGlobalContext;
 class CustomFilterMesh;
@@ -94,6 +95,8 @@ class FECustomFilter : public FilterEffect {
                            unsigned size,
                            unsigned offset);
   void unbindVertexAttribute(int attributeLocation);
+  void bindProgramArrayParameters(int uniformLocation,
+                                  CustomFilterArrayParameter*);
   void bindProgramNumberParameters(int uniformLocation,
                                    CustomFilterNumberParameter*);
   void bindProgramTransformParameter(int uniformLocation,

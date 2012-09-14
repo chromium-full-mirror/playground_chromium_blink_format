@@ -330,6 +330,9 @@ class StyleResolver {
   PassRefPtr<CustomFilterParameter> parseCustomFilterParameter(
       const String& name,
       CSSValue*);
+  PassRefPtr<CustomFilterParameter> parseCustomFilterArrayParameter(
+      const String& name,
+      CSSValueList*);
   PassRefPtr<CustomFilterParameter> parseCustomFilterNumberParameter(
       const String& name,
       CSSValueList*);

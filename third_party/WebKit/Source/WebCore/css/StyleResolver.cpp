@@ -149,6 +149,7 @@
 #endif
 
 #if ENABLE(CSS_SHADERS)
+#include "CustomFilterArrayParameter.h"
 #include "CustomFilterNumberParameter.h"
 #include "CustomFilterOperation.h"
 #include "CustomFilterParameter.h"
@@ -6057,6 +6058,23 @@ static bool sortParametersByNameComparator(
 }
 
 PassRefPtr<CustomFilterParameter>
+StyleResolver::parseCustomFilterArrayParameter(const String& name,
+                                               CSSValueList* values) {
+  RefPtr<CustomFilterArrayParameter> arrayParameter =
+      CustomFilterArrayParameter::create(name);
+  for (unsigned i = 0, length = values->length(); i < length; ++i) {
+    CSSValue* value = values->itemWithoutBoundsCheck(i);
+    if (!value->isPrimitiveValue())
+      return 0;
+    CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
+    if (primitiveValue->primitiveType() != CSSPrimitiveValue::CSS_NUMBER)
+      return 0;
+    arrayParameter->addValue(primitiveValue->getDoubleValue());
+  }
+  return arrayParameter.release();
+}
+
+PassRefPtr<CustomFilterParameter>
 StyleResolver::parseCustomFilterNumberParameter(const String& name,
                                                 CSSValueList* values) {
   RefPtr<CustomFilterNumberParameter> numberParameter =
@@ -6091,6 +6109,8 @@ PassRefPtr<CustomFilterParameter> StyleResolver::parseCustomFilterParameter(
   // booleans: https://bugs.webkit.org/show_bug.cgi?id=76438
   // textures: https://bugs.webkit.org/show_bug.cgi?id=71442
   // mat2, mat3, mat4: https://bugs.webkit.org/show_bug.cgi?id=71444
+  // Number parameters are wrapped inside a CSSValueList and all
+  // the other functions values inherit from CSSValueList.
   if (!parameterValue->isValueList())
     return 0;
 
@@ -6098,6 +6118,13 @@ PassRefPtr<CustomFilterParameter> StyleResolver::parseCustomFilterParameter(
   if (!values->length())
     return 0;
 
+  if (parameterValue->isWebKitCSSArrayFunctionValue())
+    return parseCustomFilterArrayParameter(name, values);
+
+  // If the first value of the list is a transform function,
+  // then we could safely assume that all the remaining items
+  // are transforms. parseCustomFilterTransformParameter will
+  // return 0 if that assumption is incorrect.
   if (values->itemWithoutBoundsCheck(0)->isWebKitCSSTransformValue())
     return parseCustomFilterTransformParameter(name, values);
 

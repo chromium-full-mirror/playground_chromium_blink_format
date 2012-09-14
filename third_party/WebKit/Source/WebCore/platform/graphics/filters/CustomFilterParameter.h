@@ -44,7 +44,7 @@ class CustomFilterParameter : public RefCounted<CustomFilterParameter> {
   // textures: https://bugs.webkit.org/show_bug.cgi?id=71442
   // 3d-transforms: https://bugs.webkit.org/show_bug.cgi?id=71443
   // mat2, mat3, mat4: https://bugs.webkit.org/show_bug.cgi?id=71444
-  enum ParameterType { NUMBER, TRANSFORM };
+  enum ParameterType { ARRAY, NUMBER, TRANSFORM };
 
   virtual ~CustomFilterParameter() {}
 

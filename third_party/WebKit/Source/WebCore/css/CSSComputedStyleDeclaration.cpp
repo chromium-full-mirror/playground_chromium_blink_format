@@ -65,10 +65,12 @@
 #include <wtf/text/StringBuilder.h>
 
 #if ENABLE(CSS_SHADERS)
+#include "CustomFilterArrayParameter.h"
 #include "CustomFilterNumberParameter.h"
 #include "CustomFilterOperation.h"
 #include "CustomFilterParameter.h"
 #include "CustomFilterTransformParameter.h"
+#include "WebKitCSSArrayFunctionValue.h"
 #include "WebKitCSSMixFunctionValue.h"
 #endif
 
@@ -711,6 +713,16 @@ static PassRefPtr<CSSValue> computedTransform(RenderObject* renderer,
 }
 
 #if ENABLE(CSS_SHADERS)
+static PassRefPtr<CSSValue> valueForCustomFilterArrayParameter(
+    const CustomFilterArrayParameter* arrayParameter) {
+  RefPtr<WebKitCSSArrayFunctionValue> arrayParameterValue =
+      WebKitCSSArrayFunctionValue::create();
+  for (unsigned i = 0, size = arrayParameter->size(); i < size; ++i)
+    arrayParameterValue->append(cssValuePool().createValue(
+        arrayParameter->valueAt(i), CSSPrimitiveValue::CSS_NUMBER));
+  return arrayParameterValue.release();
+}
+
 static PassRefPtr<CSSValue> valueForCustomFilterNumberParameter(
     const CustomFilterNumberParameter* numberParameter) {
   RefPtr<CSSValueList> numberParameterValue =
@@ -744,6 +756,9 @@ static PassRefPtr<CSSValue> valueForCustomFilterParameter(
   // matrix, texture.
   ASSERT(parameter);
   switch (parameter->parameterType()) {
+    case CustomFilterParameter::ARRAY:
+      return valueForCustomFilterArrayParameter(
+          static_cast<const CustomFilterArrayParameter*>(parameter));
     case CustomFilterParameter::NUMBER:
       return valueForCustomFilterNumberParameter(
           static_cast<const CustomFilterNumberParameter*>(parameter));
