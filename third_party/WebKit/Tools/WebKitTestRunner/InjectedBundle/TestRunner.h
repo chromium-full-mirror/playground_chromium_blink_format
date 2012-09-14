@@ -261,6 +261,13 @@ class TestRunner : public JSWrappable {
 
   void setDefersLoading(bool);
 
+  void setStopProvisionalFrameLoads() {
+    m_shouldStopProvisionalFrameLoads = true;
+  }
+  bool shouldStopProvisionalFrameLoads() const {
+    return m_shouldStopProvisionalFrameLoads;
+  }
+
   bool globalFlag() const { return m_globalFlag; }
   void setGlobalFlag(bool value) { m_globalFlag = value; }
 
@@ -341,6 +348,7 @@ class TestRunner : public JSWrappable {
   bool m_testRepaintSweepHorizontally;
 
   bool m_willSendRequestReturnsNull;
+  bool m_shouldStopProvisionalFrameLoads;
 
   bool m_policyDelegateEnabled;
   bool m_policyDelegatePermissive;

@@ -123,6 +123,7 @@ class WebFrame : public APIObject {
                                   double* blue,
                                   double* alpha);
   bool containsAnyFormElements() const;
+  void stopLoading();
 
   static WebFrame* frameForContext(JSContextRef);
 

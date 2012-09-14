@@ -872,9 +872,17 @@ void InjectedBundlePage::didStartProvisionalLoadForFrame(
         " - didStartProvisionalLoadForFrame\n");
   }
 
-  if (InjectedBundle::shared().topLoadingFrame())
-    return;
-  InjectedBundle::shared().setTopLoadingFrame(frame);
+  if (!InjectedBundle::shared().topLoadingFrame())
+    InjectedBundle::shared().setTopLoadingFrame(frame);
+
+  if (InjectedBundle::shared()
+          .testRunner()
+          ->shouldStopProvisionalFrameLoads()) {
+    dumpFrameDescriptionSuitableForTestResult(frame);
+    InjectedBundle::shared().stringBuilder()->appendLiteral(
+        " - stopping load in didStartProvisionalLoadForFrame callback\n");
+    WKBundleFrameStopLoading(frame);
+  }
 }
 
 void InjectedBundlePage::didReceiveServerRedirectForProvisionalLoadForFrame(
