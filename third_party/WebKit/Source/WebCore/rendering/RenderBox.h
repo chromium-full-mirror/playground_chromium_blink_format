@@ -873,6 +873,9 @@ class RenderBox : public RenderBoxModelObject {
                                  const FillLayer* layers,
                                  bool drawingBackground);
 
+  bool skipContainingBlockForPercentHeightCalculation(
+      const RenderBox* containingBlock) const;
+
   LayoutUnit containingBlockLogicalWidthForPositioned(
       const RenderBoxModelObject* containingBlock,
       RenderRegion* = 0,
