@@ -579,6 +579,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetButterfly:
           if (node.child1() == child1)
@@ -630,6 +632,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case PutByOffset:
         case PutStructure:
@@ -659,6 +663,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetIndexedPropertyStorage: {
           if (node.child1() == child1 && node.arrayMode() == arrayMode)
@@ -685,6 +691,8 @@ class CSEPhase : public Phase {
     for (unsigned i = endIndexForPureCSE(); i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       if (node.op() == GetScopeChain && node.scopeChainDepth() == depth)
         return index;
     }
@@ -699,6 +707,8 @@ class CSEPhase : public Phase {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetLocal:
           if (node.local() == local) {
