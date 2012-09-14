@@ -44,7 +44,11 @@ class DateTimeAMPMFieldElement : public DateTimeSymbolicFieldElement {
   DateTimeAMPMFieldElement(Document*, FieldOwner&, const Vector<String>&);
 
   // DateTimeFieldElement functions.
+  virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
+  virtual void setValueAsDateTimeFieldsState(
+      const DateTimeFieldsState&,
+      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
@@ -67,7 +71,11 @@ class DateTimeHourFieldElement : public DateTimeNumericFieldElement {
   DateTimeHourFieldElement(Document*, FieldOwner&, int minimum, int maximum);
 
   // DateTimeFieldElement functions.
+  virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
+  virtual void setValueAsDateTimeFieldsState(
+      const DateTimeFieldsState&,
+      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual void setValueAsInteger(int, EventBehavior = DispatchNoEvent)
       OVERRIDE FINAL;
   virtual double unitInMillisecond() const OVERRIDE FINAL;
@@ -87,7 +95,11 @@ class DateTimeMillisecondFieldElement : public DateTimeNumericFieldElement {
   DateTimeMillisecondFieldElement(Document*, FieldOwner&);
 
   // DateTimeFieldElement functions.
+  virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
+  virtual void setValueAsDateTimeFieldsState(
+      const DateTimeFieldsState&,
+      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
@@ -101,7 +113,11 @@ class DateTimeMinuteFieldElement : public DateTimeNumericFieldElement {
   DateTimeMinuteFieldElement(Document*, FieldOwner&);
 
   // DateTimeFieldElement functions.
+  virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
+  virtual void setValueAsDateTimeFieldsState(
+      const DateTimeFieldsState&,
+      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
@@ -115,7 +131,11 @@ class DateTimeSecondFieldElement : public DateTimeNumericFieldElement {
   DateTimeSecondFieldElement(Document*, FieldOwner&);
 
   // DateTimeFieldElement functions.
+  virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
+  virtual void setValueAsDateTimeFieldsState(
+      const DateTimeFieldsState&,
+      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 

@@ -409,7 +409,7 @@ static String formStateSignature() {
   // contain some characters which are rarely used for name attribute values.
   DEFINE_STATIC_LOCAL(
       String, signature,
-      (ASCIILiteral("\n\r?% WebKit serialized form state version 7 \n\r=&")));
+      (ASCIILiteral("\n\r?% WebKit serialized form state version 8 \n\r=&")));
   return signature;
 }
 
