@@ -356,6 +356,11 @@ class WebGestureEvent : public WebInputEvent {
     struct {
       int width;
       int height;
+    } tapDown;
+
+    struct {
+      int width;
+      int height;
     } longPress;
 
     struct {
