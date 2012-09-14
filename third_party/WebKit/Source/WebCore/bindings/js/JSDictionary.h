@@ -177,8 +177,10 @@ JSDictionary::GetPropertyResult JSDictionary::tryGetPropertyAndResult(
       Result result;
       convertValue(m_exec, value, result);
 
-      if (m_exec->hadException())
+      if (m_exec->hadException()) {
+        m_exec->clearException();
         return ExceptionThrown;
+      }
 
       setter(context, result);
       break;
