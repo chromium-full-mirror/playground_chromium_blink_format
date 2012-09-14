@@ -224,7 +224,8 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   } else {
     if (!lexicalGlobalObject->evalEnabled())
       return throwError(
-          exec, createEvalError(exec, ASCIILiteral("Eval is disabled")));
+          exec, createEvalError(
+                    exec, lexicalGlobalObject->evalDisabledErrorMessage()));
     RefPtr<EvalNode> evalNode = parse<EvalNode>(
         globalData, lexicalGlobalObject, m_source, 0, Identifier(),
         isStrictMode() ? JSParseStrict : JSParseNormal,

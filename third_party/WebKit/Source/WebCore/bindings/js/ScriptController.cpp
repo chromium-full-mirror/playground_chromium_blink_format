@@ -230,7 +230,10 @@ JSDOMWindowShell* ScriptController::initScript(DOMWrapperWorld* world) {
   if (m_frame->document())
     windowShell->window()->setEvalEnabled(
         m_frame->document()->contentSecurityPolicy()->allowEval(
-            0, ContentSecurityPolicy::SuppressReport));
+            0, ContentSecurityPolicy::SuppressReport),
+        m_frame->document()
+            ->contentSecurityPolicy()
+            ->evalDisabledErrorMessage());
 
   if (Page* page = m_frame->page()) {
     attachDebugger(windowShell, page->debugger());
@@ -257,11 +260,11 @@ void ScriptController::enableEval() {
   windowShell->window()->setEvalEnabled(true);
 }
 
-void ScriptController::disableEval() {
+void ScriptController::disableEval(const String& errorMessage) {
   JSDOMWindowShell* windowShell = existingWindowShell(mainThreadNormalWorld());
   if (!windowShell)
     return;
-  windowShell->window()->setEvalEnabled(false);
+  windowShell->window()->setEvalEnabled(false, errorMessage);
 }
 
 bool ScriptController::processingUserGesture() {

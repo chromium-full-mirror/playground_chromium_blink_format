@@ -762,6 +762,9 @@ class CSPDirectiveList {
                        ContentSecurityPolicy::ReportingStatus) const;
 
   void gatherReportURIs(DOMStringList&) const;
+  const String& evalDisabledErrorMessage() {
+    return m_evalDisabledErrorMessage;
+  }
 
  private:
   explicit CSPDirectiveList(ContentSecurityPolicy*);
@@ -800,6 +803,10 @@ class CSPDirectiveList {
                       const String& type,
                       const String& typeAttribute) const;
 
+  void setEvalDisabledErrorMessage(const String& errorMessage) {
+    m_evalDisabledErrorMessage = errorMessage;
+  }
+
   bool checkEvalAndReportViolation(
       SourceListDirective*,
       const String& consoleMessage,
@@ -828,6 +835,7 @@ class CSPDirectiveList {
   bool denyIfEnforcingPolicy() const { return m_reportOnly; }
 
   ContentSecurityPolicy* m_policy;
+
   String m_header;
 
   bool m_reportOnly;
@@ -847,6 +855,8 @@ class CSPDirectiveList {
   OwnPtr<SourceListDirective> m_styleSrc;
 
   Vector<KURL> m_reportURIs;
+
+  String m_evalDisabledErrorMessage;
 };
 
 CSPDirectiveList::CSPDirectiveList(ContentSecurityPolicy* policy)
@@ -867,6 +877,17 @@ PassOwnPtr<CSPDirectiveList> CSPDirectiveList::create(
     case ContentSecurityPolicy::EnforcePolicy:
       ASSERT(!directives->m_reportOnly);
       break;
+  }
+
+  if (!directives->checkEval(
+          directives->operativeDirective(directives->m_scriptSrc.get()))) {
+    String message = makeString(
+        "Refused to evaluate a string as JavaScript because 'unsafe-eval' is "
+        "not an allowed source of script in the following Content Security "
+        "Policy directive: \"",
+        directives->operativeDirective(directives->m_scriptSrc.get())->text(),
+        "\".\n");
+    directives->setEvalDisabledErrorMessage(message);
   }
 
   return directives.release();
@@ -1437,7 +1458,7 @@ void ContentSecurityPolicy::didReceiveHeader(const String& header,
   }
 
   if (!allowEval(0, SuppressReport))
-    m_scriptExecutionContext->disableEval();
+    m_scriptExecutionContext->disableEval(evalDisabledErrorMessage());
 }
 
 void ContentSecurityPolicy::setOverrideAllowInlineStyle(bool value) {
@@ -1558,6 +1579,14 @@ bool ContentSecurityPolicy::allowEval(
       m_policies, callStack, reportingStatus);
 }
 
+String ContentSecurityPolicy::evalDisabledErrorMessage() const {
+  for (size_t i = 0; i < m_policies.size(); ++i) {
+    if (!m_policies[i]->allowEval(0, SuppressReport))
+      return m_policies[i]->evalDisabledErrorMessage();
+  }
+  return String();
+}
+
 bool ContentSecurityPolicy::allowScriptNonce(
     const String& nonce,
     const String& contextURL,
@@ -1573,8 +1602,8 @@ bool ContentSecurityPolicy::allowPluginType(
     const KURL& url,
     ContentSecurityPolicy::ReportingStatus reportingStatus) const {
   for (size_t i = 0; i < m_policies.size(); ++i) {
-    if (!m_policies[i].get()->allowPluginType(type, typeAttribute, url,
-                                              reportingStatus))
+    if (!m_policies[i]->allowPluginType(type, typeAttribute, url,
+                                        reportingStatus))
       return false;
   }
   return true;
@@ -1649,7 +1678,7 @@ bool ContentSecurityPolicy::isActive() const {
 
 void ContentSecurityPolicy::gatherReportURIs(DOMStringList& list) const {
   for (size_t i = 0; i < m_policies.size(); ++i)
-    m_policies[i].get()->gatherReportURIs(list);
+    m_policies[i]->gatherReportURIs(list);
 }
 
 SecurityOrigin* ContentSecurityPolicy::securityOrigin() const {

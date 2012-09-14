@@ -94,8 +94,7 @@ JSObject* constructFunction(ExecState* exec,
                             const TextPosition& position) {
   if (!globalObject->evalEnabled())
     return throwError(
-        exec, createEvalError(
-                  exec, ASCIILiteral("Function constructor is disabled")));
+        exec, createEvalError(exec, globalObject->evalDisabledErrorMessage()));
   return constructFunctionSkippingEvalEnabledCheck(
       exec, globalObject, args, functionName, sourceURL, position);
 }

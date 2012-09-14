@@ -80,7 +80,7 @@ class ScriptExecutionContext : public SecurityContext,
 
   virtual String userAgent(const KURL&) const = 0;
 
-  virtual void disableEval() = 0;
+  virtual void disableEval(const String& errorMessage) = 0;
 
   bool sanitizeScriptError(String& errorMessage,
                            int& lineNumber,
