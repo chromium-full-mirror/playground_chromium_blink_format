@@ -2627,7 +2627,7 @@ void Node::dispatchSubtreeModifiedEvent() {
   if (isInShadowTree())
     return;
 
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!eventDispatchForbidden());
 
   if (!document()->hasListenerType(Document::DOMSUBTREEMODIFIED_LISTENER))
     return;
@@ -2638,7 +2638,7 @@ void Node::dispatchSubtreeModifiedEvent() {
 
 void Node::dispatchFocusInEvent(const AtomicString& eventType,
                                 PassRefPtr<Node> oldFocusedNode) {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!eventDispatchForbidden());
   ASSERT(eventType == eventNames().focusinEvent ||
          eventType == eventNames().DOMFocusInEvent);
   dispatchScopedEventDispatchMediator(FocusInEventDispatchMediator::create(
@@ -2648,7 +2648,7 @@ void Node::dispatchFocusInEvent(const AtomicString& eventType,
 
 void Node::dispatchFocusOutEvent(const AtomicString& eventType,
                                  PassRefPtr<Node> newFocusedNode) {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!eventDispatchForbidden());
   ASSERT(eventType == eventNames().focusoutEvent ||
          eventType == eventNames().DOMFocusOutEvent);
   dispatchScopedEventDispatchMediator(FocusOutEventDispatchMediator::create(
@@ -2658,7 +2658,7 @@ void Node::dispatchFocusOutEvent(const AtomicString& eventType,
 
 bool Node::dispatchDOMActivateEvent(int detail,
                                     PassRefPtr<Event> underlyingEvent) {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!eventDispatchForbidden());
   RefPtr<UIEvent> event =
       UIEvent::create(eventNames().DOMActivateEvent, true, true,
                       document()->defaultView(), detail);

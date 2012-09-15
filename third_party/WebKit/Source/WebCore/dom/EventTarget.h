@@ -208,6 +208,15 @@ class EventTarget {
                                            listener);                     \
   }
 
+#ifndef NDEBUG
+void forbidEventDispatch();
+void allowEventDispatch();
+bool eventDispatchForbidden();
+#else
+inline void forbidEventDispatch() {}
+inline void allowEventDispatch() {}
+#endif
+
 #if USE(JSC)
 inline void EventTarget::visitJSEventListeners(JSC::SlotVisitor& visitor) {
   EventListenerIterator iterator(this);
