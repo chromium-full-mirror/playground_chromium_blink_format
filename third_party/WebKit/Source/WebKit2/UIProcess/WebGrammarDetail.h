@@ -58,7 +58,7 @@ class WebGrammarDetail : public APIObject {
                    int length,
                    ImmutableArray* guesses,
                    const String& userDescription);
-  WebGrammarDetail(const WebCore::GrammarDetail&);
+  explicit WebGrammarDetail(const WebCore::GrammarDetail&);
 
   virtual Type type() const { return APIType; }
 

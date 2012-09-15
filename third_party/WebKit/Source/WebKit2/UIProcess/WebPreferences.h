@@ -78,7 +78,7 @@ class WebPreferences : public APIObject {
 
  private:
   WebPreferences();
-  WebPreferences(const String& identifier);
+  explicit WebPreferences(const String&);
   WebPreferences(const WebPreferences&);
 
   void platformInitializeStore();

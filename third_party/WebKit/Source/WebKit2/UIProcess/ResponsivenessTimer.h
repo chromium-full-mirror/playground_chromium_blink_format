@@ -40,7 +40,7 @@ class ResponsivenessTimer {
     virtual void didBecomeResponsive(ResponsivenessTimer*) = 0;
   };
 
-  ResponsivenessTimer(ResponsivenessTimer::Client*);
+  explicit ResponsivenessTimer(ResponsivenessTimer::Client*);
   ~ResponsivenessTimer();
 
   void start();

@@ -50,7 +50,7 @@ class WebNavigationData : public APIObject {
   }
 
  private:
-  WebNavigationData(const WebNavigationDataStore&);
+  explicit WebNavigationData(const WebNavigationDataStore&);
 
   virtual Type type() const { return APIType; }
 

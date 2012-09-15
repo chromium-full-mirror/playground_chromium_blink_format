@@ -88,7 +88,7 @@ class WebBackForwardList : public APIObject {
 #endif
 
  private:
-  WebBackForwardList(WebPageProxy*);
+  explicit WebBackForwardList(WebPageProxy*);
 
   virtual Type type() const { return APIType; }
 

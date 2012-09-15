@@ -150,7 +150,7 @@ class WebInspectorProxy : public APIObject
 #endif
 
  private:
-  WebInspectorProxy(WebPageProxy* page);
+  explicit WebInspectorProxy(WebPageProxy*);
 
   virtual Type type() const { return APIType; }
 

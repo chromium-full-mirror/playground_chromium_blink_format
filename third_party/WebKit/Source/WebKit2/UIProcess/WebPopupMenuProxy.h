@@ -75,7 +75,7 @@ class WebPopupMenuProxy : public RefCounted<WebPopupMenuProxy> {
   void invalidate() { m_client = 0; }
 
  protected:
-  WebPopupMenuProxy(Client* client) : m_client(client) {}
+  explicit WebPopupMenuProxy(Client* client) : m_client(client) {}
 
   Client* m_client;
 };

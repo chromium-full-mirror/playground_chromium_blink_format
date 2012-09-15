@@ -70,7 +70,7 @@ class WebKeyValueStorageManagerProxy : public APIObject {
   bool shouldTerminate(WebProcessProxy*) const;
 
  private:
-  WebKeyValueStorageManagerProxy(WebContext*);
+  explicit WebKeyValueStorageManagerProxy(WebContext*);
 
   virtual Type type() const { return APIType; }
 

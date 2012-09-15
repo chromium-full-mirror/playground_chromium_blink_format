@@ -51,8 +51,7 @@ class AuthenticationDecisionListener : public APIObject {
   void detachChallenge();
 
  private:
-  AuthenticationDecisionListener(
-      AuthenticationChallengeProxy* authenticationChallenge);
+  explicit AuthenticationDecisionListener(AuthenticationChallengeProxy*);
 
   virtual Type type() const { return APIType; }
 

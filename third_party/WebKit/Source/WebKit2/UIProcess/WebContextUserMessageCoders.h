@@ -42,7 +42,7 @@ class WebContextUserMessageEncoder
  public:
   typedef UserMessageEncoder<WebContextUserMessageEncoder> Base;
 
-  WebContextUserMessageEncoder(APIObject* root) : Base(root) {}
+  explicit WebContextUserMessageEncoder(APIObject* root) : Base(root) {}
 
   void encode(CoreIPC::ArgumentEncoder* encoder) const {
     APIObject::Type type = APIObject::TypeNull;
