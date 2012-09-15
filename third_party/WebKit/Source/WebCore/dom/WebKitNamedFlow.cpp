@@ -199,7 +199,7 @@ EventTargetData* WebKitNamedFlow::ensureEventTargetData() {
 }
 
 void WebKitNamedFlow::dispatchRegionLayoutUpdateEvent() {
-  ASSERT(!eventDispatchForbidden());
+  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
   ASSERT(m_parentFlowThread);
 
   RefPtr<Event> event =
