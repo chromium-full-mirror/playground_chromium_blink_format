@@ -105,11 +105,6 @@ class StyledElement : public Element {
 
   void makePresentationAttributeCacheKey(PresentationAttributeCacheKey&) const;
   void updateAttributeStyle();
-
-  void destroyInlineStyle() {
-    if (attributeData())
-      attributeData()->destroyInlineStyle(this);
-  }
 };
 
 inline void StyledElement::invalidateStyleAttribute() {
