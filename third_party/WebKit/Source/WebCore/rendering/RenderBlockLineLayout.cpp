@@ -1546,7 +1546,7 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
   repaintDirtyFloats(layoutState.floats());
 }
 
-RenderBlock::RenderTextInfo::RenderTextInfo() : m_text(0) {}
+RenderBlock::RenderTextInfo::RenderTextInfo() : m_text(0), m_font(0) {}
 
 RenderBlock::RenderTextInfo::~RenderTextInfo() {}
 
@@ -2976,11 +2976,17 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       if (renderTextInfo.m_text != t) {
         t->updateTextIfNeeded();
         renderTextInfo.m_text = t;
+        renderTextInfo.m_font = &f;
         renderTextInfo.m_layout =
             f.createLayout(t, width.currentWidth(), collapseWhiteSpace);
         renderTextInfo.m_lineBreakIterator.reset(
             t->characters(), t->textLength(), style->locale());
+      } else if (renderTextInfo.m_layout && renderTextInfo.m_font != &f) {
+        renderTextInfo.m_font = &f;
+        renderTextInfo.m_layout =
+            f.createLayout(t, width.currentWidth(), collapseWhiteSpace);
       }
+
       TextLayout* textLayout = renderTextInfo.m_layout.get();
 
       for (; current.m_pos < t->textLength();
