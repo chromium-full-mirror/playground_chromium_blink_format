@@ -35,6 +35,7 @@
 #include "Identifier.h"
 #include "JSDateMath.h"
 #include "JSGlobalObject.h"
+#include "JSLock.h"
 #include "LLIntData.h"
 #include "WriteBarrier.h"
 #include <wtf/dtoa.h>
@@ -52,6 +53,7 @@ static pthread_once_t initializeThreadingKeyOnce = PTHREAD_ONCE_INIT;
 static void initializeThreadingOnce() {
   WTF::double_conversion::initialize();
   WTF::initializeThreading();
+  GlobalJSLock::initialize();
   Options::initialize();
 #if ENABLE(WRITE_BARRIER_PROFILING)
   WriteBarrierCounters::initialize();

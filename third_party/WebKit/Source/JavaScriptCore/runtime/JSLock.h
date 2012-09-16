@@ -59,6 +59,11 @@ class GlobalJSLock {
  public:
   JS_EXPORT_PRIVATE GlobalJSLock();
   JS_EXPORT_PRIVATE ~GlobalJSLock();
+
+  static void initialize();
+
+ private:
+  static Mutex* s_sharedInstanceLock;
 };
 
 class JSLockHolder {
@@ -94,12 +99,6 @@ class JSLock {
   unsigned dropAllLocksUnconditionally();
   void grabAllLocks(unsigned lockCount);
 
-  SpinLock m_spinLock;
-  Mutex m_lock;
-  ThreadIdentifier m_ownerThread;
-  intptr_t m_lockCount;
-  unsigned m_lockDropDepth;
-
   class DropAllLocks {
     WTF_MAKE_NONCOPYABLE(DropAllLocks);
 
@@ -112,6 +111,13 @@ class JSLock {
     intptr_t m_lockCount;
     RefPtr<JSGlobalData> m_globalData;
   };
+
+ private:
+  SpinLock m_spinLock;
+  Mutex m_lock;
+  ThreadIdentifier m_ownerThread;
+  intptr_t m_lockCount;
+  unsigned m_lockDropDepth;
 };
 
 }  // namespace
