@@ -285,6 +285,8 @@ class InspectorInstrumentation {
   static void scriptImported(ScriptExecutionContext*,
                              unsigned long identifier,
                              const String& sourceString);
+  static void scriptExecutionBlockedByCSP(ScriptExecutionContext*,
+                                          const String& directiveText);
   static void didReceiveScriptResponse(ScriptExecutionContext*,
                                        unsigned long identifier);
   static void domContentLoadedEventFired(Frame*);
@@ -687,6 +689,8 @@ class InspectorInstrumentation {
   static void scriptImportedImpl(InstrumentingAgents*,
                                  unsigned long identifier,
                                  const String& sourceString);
+  static void scriptExecutionBlockedByCSPImpl(InstrumentingAgents*,
+                                              const String& directiveText);
   static void didReceiveScriptResponseImpl(InstrumentingAgents*,
                                            unsigned long identifier);
   static void domContentLoadedEventFiredImpl(InstrumentingAgents*, Frame*);
@@ -1814,6 +1818,16 @@ inline void InspectorInstrumentation::scriptImported(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     scriptImportedImpl(instrumentingAgents, identifier, sourceString);
+#endif
+}
+
+inline void InspectorInstrumentation::scriptExecutionBlockedByCSP(
+    ScriptExecutionContext* context,
+    const String& directiveText) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    scriptExecutionBlockedByCSPImpl(instrumentingAgents, directiveText);
 #endif
 }
 

@@ -1055,6 +1055,16 @@ void InspectorInstrumentation::scriptImportedImpl(
     resourceAgent->setInitialScriptContent(identifier, sourceString);
 }
 
+void InspectorInstrumentation::scriptExecutionBlockedByCSPImpl(
+    InstrumentingAgents* instrumentingAgents,
+    const String& directiveText) {
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  if (InspectorDebuggerAgent* debuggerAgent =
+          instrumentingAgents->inspectorDebuggerAgent())
+    debuggerAgent->scriptExecutionBlockedByCSP(directiveText);
+#endif
+}
+
 void InspectorInstrumentation::didReceiveScriptResponseImpl(
     InstrumentingAgents* instrumentingAgents,
     unsigned long identifier) {

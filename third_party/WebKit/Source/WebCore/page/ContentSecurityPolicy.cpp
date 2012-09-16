@@ -813,17 +813,18 @@ class CSPDirectiveList {
       const String& contextURL = String(),
       const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
       PassRefPtr<ScriptCallStack> = 0) const;
-  bool checkInlineAndReportViolation(
-      SourceListDirective*,
-      const String& consoleMessage,
-      const String& contextURL,
-      const WTF::OrdinalNumber& contextLine) const;
+  bool checkInlineAndReportViolation(SourceListDirective*,
+                                     const String& consoleMessage,
+                                     const String& contextURL,
+                                     const WTF::OrdinalNumber& contextLine,
+                                     bool isScript) const;
   bool checkNonceAndReportViolation(
       NonceDirective*,
       const String& nonce,
       const String& consoleMessage,
       const String& contextURL,
       const WTF::OrdinalNumber& contextLine) const;
+
   bool checkSourceAndReportViolation(SourceListDirective*,
                                      const KURL&,
                                      const String& type) const;
@@ -950,7 +951,11 @@ bool CSPDirectiveList::checkEvalAndReportViolation(
   reportViolation(directive->text(),
                   consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
                   contextURL, contextLine, callStack);
-  return denyIfEnforcingPolicy();
+  if (!m_reportOnly) {
+    m_policy->reportBlockedScriptExecutionToInspector(directive->text());
+    return false;
+  }
+  return true;
 }
 
 bool CSPDirectiveList::checkNonceAndReportViolation(
@@ -991,13 +996,20 @@ bool CSPDirectiveList::checkInlineAndReportViolation(
     SourceListDirective* directive,
     const String& consoleMessage,
     const String& contextURL,
-    const WTF::OrdinalNumber& contextLine) const {
+    const WTF::OrdinalNumber& contextLine,
+    bool isScript) const {
   if (checkInline(directive))
     return true;
   reportViolation(directive->text(),
                   consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
                   contextURL, contextLine);
-  return denyIfEnforcingPolicy();
+
+  if (!m_reportOnly) {
+    if (isScript)
+      m_policy->reportBlockedScriptExecutionToInspector(directive->text());
+    return false;
+  }
+  return true;
 }
 
 bool CSPDirectiveList::checkSourceAndReportViolation(
@@ -1033,7 +1045,7 @@ bool CSPDirectiveList::allowJavaScriptURLs(
   if (reportingStatus == ContentSecurityPolicy::SendReport) {
     return (checkInlineAndReportViolation(operativeDirective(m_scriptSrc.get()),
                                           consoleMessage, contextURL,
-                                          contextLine) &&
+                                          contextLine, true) &&
             checkNonceAndReportViolation(m_scriptNonce.get(), String(),
                                          consoleMessage, contextURL,
                                          contextLine));
@@ -1054,7 +1066,7 @@ bool CSPDirectiveList::allowInlineEventHandlers(
   if (reportingStatus == ContentSecurityPolicy::SendReport) {
     return (checkInlineAndReportViolation(operativeDirective(m_scriptSrc.get()),
                                           consoleMessage, contextURL,
-                                          contextLine) &&
+                                          contextLine, true) &&
             checkNonceAndReportViolation(m_scriptNonce.get(), String(),
                                          consoleMessage, contextURL,
                                          contextLine));
@@ -1075,7 +1087,7 @@ bool CSPDirectiveList::allowInlineScript(
   return reportingStatus == ContentSecurityPolicy::SendReport
              ? checkInlineAndReportViolation(
                    operativeDirective(m_scriptSrc.get()), consoleMessage,
-                   contextURL, contextLine)
+                   contextURL, contextLine, true)
              : checkInline(operativeDirective(m_scriptSrc.get()));
 }
 
@@ -1090,7 +1102,7 @@ bool CSPDirectiveList::allowInlineStyle(
   return reportingStatus == ContentSecurityPolicy::SendReport
              ? checkInlineAndReportViolation(
                    operativeDirective(m_styleSrc.get()), consoleMessage,
-                   contextURL, contextLine)
+                   contextURL, contextLine, false)
              : checkInline(operativeDirective(m_styleSrc.get()));
 }
 
@@ -1833,5 +1845,11 @@ void ContentSecurityPolicy::logToConsole(
   m_scriptExecutionContext->addConsoleMessage(
       JSMessageSource, LogMessageType, ErrorMessageLevel, message, contextURL,
       contextLine.oneBasedInt(), callStack);
+}
+
+void ContentSecurityPolicy::reportBlockedScriptExecutionToInspector(
+    const String& directiveText) const {
+  InspectorInstrumentation::scriptExecutionBlockedByCSP(
+      m_scriptExecutionContext, directiveText);
 }
 }

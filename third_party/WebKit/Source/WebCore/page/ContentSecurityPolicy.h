@@ -132,6 +132,9 @@ class ContentSecurityPolicy {
       const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
       PassRefPtr<ScriptCallStack> = 0) const;
 
+  void reportBlockedScriptExecutionToInspector(
+      const String& directiveText) const;
+
   const KURL& url() const;
   KURL completeURL(const String&) const;
   SecurityOrigin* securityOrigin() const;

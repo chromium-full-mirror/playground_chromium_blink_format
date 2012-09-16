@@ -137,12 +137,6 @@ class InspectorDebuggerAgent
       ErrorString*,
       const String& functionId,
       RefPtr<TypeBuilder::Debugger::FunctionDetails>&);
-  void schedulePauseOnNextStatement(
-      InspectorFrontend::Debugger::Reason::Enum breakReason,
-      PassRefPtr<InspectorObject> data);
-  void cancelPauseOnNextStatement();
-  void breakProgram(InspectorFrontend::Debugger::Reason::Enum breakReason,
-                    PassRefPtr<InspectorObject> data);
   virtual void pause(ErrorString*);
   virtual void resume(ErrorString*);
   virtual void stepOver(ErrorString*);
@@ -172,6 +166,14 @@ class InspectorDebuggerAgent
                  RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
                  TypeBuilder::OptOutput<bool>* wasThrown);
   virtual void setOverlayMessage(ErrorString*, const String*);
+
+  void schedulePauseOnNextStatement(
+      InspectorFrontend::Debugger::Reason::Enum breakReason,
+      PassRefPtr<InspectorObject> data);
+  void cancelPauseOnNextStatement();
+  void breakProgram(InspectorFrontend::Debugger::Reason::Enum breakReason,
+                    PassRefPtr<InspectorObject> data);
+  virtual void scriptExecutionBlockedByCSP(const String& directiveText);
 
   class Listener {
    public:
