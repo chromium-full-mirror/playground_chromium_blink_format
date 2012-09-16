@@ -28,6 +28,7 @@
 
 #if USE(WTFURL)
 
+#include "PlatformMemoryInstrumentation.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -41,8 +42,7 @@ class KURLWTFURLImpl : public RefCounted<KURLWTFURLImpl> {
   WTF::ParsedURL m_parsedURL;
   String m_invalidUrlString;
 
-  template <typename MemoruObjectInfo>
-  void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) {
+  void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     typename MemoryObjectInfo::ClassInfo info(memoryObjectInfo, this);
     info.addInstrumentedMember(m_parsedURL);
     info.addInstrumentedMember(m_invalidUrlString);
