@@ -136,8 +136,10 @@ ArrayPrototype::ArrayPrototype(JSGlobalObject* globalObject,
     : JSArray(globalObject->globalData(), structure, butterfly) {}
 
 void ArrayPrototype::finishCreation(JSGlobalObject* globalObject) {
-  Base::finishCreation(globalObject->globalData());
+  JSGlobalData& globalData = globalObject->globalData();
+  Base::finishCreation(globalData);
   ASSERT(inherits(&s_info));
+  notifyUsedAsPrototype(globalData);
 }
 
 bool ArrayPrototype::getOwnPropertySlot(JSCell* cell,
@@ -689,7 +691,8 @@ EncodedJSValue JSC_HOST_CALL arrayProtoFuncSort(ExecState* exec) {
   CallType callType = getCallData(function, callData);
 
   if (thisObj->classInfo() == &JSArray::s_info &&
-      !asArray(thisObj)->inSparseIndexingMode()) {
+      !asArray(thisObj)->inSparseIndexingMode() &&
+      !shouldUseSlowPut(thisObj->structure()->indexingType())) {
     if (isNumericCompareFunction(exec, callType, callData))
       asArray(thisObj)->sortNumeric(exec, function, callType, callData);
     else if (callType != CallTypeNone)

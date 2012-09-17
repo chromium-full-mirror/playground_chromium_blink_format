@@ -45,7 +45,12 @@ static const unsigned FirstInternalAttribute =
 // Support for attributes used to indicate transitions not related to
 // properties.
 // If any of these are used, the string portion of the key should be 0.
-enum NonPropertyTransition { AllocateArrayStorage };
+enum NonPropertyTransition {
+  AllocateArrayStorage,
+  AllocateSlowPutArrayStorage,
+  SwitchToSlowPutArrayStorage,
+  AddIndexedAccessors
+};
 
 inline unsigned toAttributes(NonPropertyTransition transition) {
   return transition + FirstInternalAttribute;
@@ -56,6 +61,13 @@ inline IndexingType newIndexingType(IndexingType oldType,
   switch (transition) {
     case AllocateArrayStorage:
       return oldType | HasArrayStorage;
+    case AllocateSlowPutArrayStorage:
+      return oldType | HasSlowPutArrayStorage;
+    case SwitchToSlowPutArrayStorage:
+      ASSERT(oldType & HasArrayStorage);
+      return (oldType & ~HasArrayStorage) | HasSlowPutArrayStorage;
+    case AddIndexedAccessors:
+      return oldType | MayHaveIndexedAccessors;
     default:
       ASSERT_NOT_REACHED();
       return oldType;

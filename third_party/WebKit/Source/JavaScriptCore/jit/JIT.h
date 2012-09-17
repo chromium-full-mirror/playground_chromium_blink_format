@@ -606,7 +606,8 @@ class JIT : private JSInterfaceJIT {
                            unsigned length,
                            RegisterID cellResult,
                            RegisterID storageResult,
-                           RegisterID storagePtr);
+                           RegisterID storagePtr,
+                           RegisterID scratch);
 
 #if ENABLE(VALUE_PROFILER)
   // This assumes that the value to profile is in regT0 and that regT3 is

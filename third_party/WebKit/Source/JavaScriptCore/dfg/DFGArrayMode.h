@@ -51,10 +51,13 @@ enum Mode {
   Generic,
   String,
   ArrayStorage,
+  SlowPutArrayStorage,
   ArrayStorageOutOfBounds,
   ArrayWithArrayStorage,
+  ArrayWithSlowPutArrayStorage,
   ArrayWithArrayStorageOutOfBounds,
   PossiblyArrayWithArrayStorage,
+  PossiblyArrayWithSlowPutArrayStorage,
   PossiblyArrayWithArrayStorageOutOfBounds,
   Arguments,
   Int8Array,
@@ -74,23 +77,32 @@ enum Mode {
 // is the same as having multiple case statements listing off all of the modes
 // that
 // have the word "ArrayStorage" in them.
-#define NON_ARRAY_ARRAY_STORAGE_MODES               \
-  Array::ArrayStorage                               \
-      : case Array::ArrayStorageOutOfBounds         \
-        : case Array::PossiblyArrayWithArrayStorage \
-          : case Array::PossiblyArrayWithArrayStorageOutOfBounds
-#define ARRAY_WITH_ARRAY_STORAGE_MODES \
-  Array::ArrayWithArrayStorage : case Array::ArrayWithArrayStorageOutOfBounds
+#define NON_ARRAY_ARRAY_STORAGE_MODES                          \
+  Array::ArrayStorage                                          \
+      : case Array::SlowPutArrayStorage                        \
+        : case Array::ArrayStorageOutOfBounds                  \
+          : case Array::PossiblyArrayWithArrayStorage          \
+            : case Array::PossiblyArrayWithSlowPutArrayStorage \
+              : case Array::PossiblyArrayWithArrayStorageOutOfBounds
+#define ARRAY_WITH_ARRAY_STORAGE_MODES           \
+  Array::ArrayWithArrayStorage                   \
+      : case Array::ArrayWithSlowPutArrayStorage \
+        : case Array::ArrayWithArrayStorageOutOfBounds
 #define ALL_ARRAY_STORAGE_MODES  \
   NON_ARRAY_ARRAY_STORAGE_MODES: \
   case ARRAY_WITH_ARRAY_STORAGE_MODES
 #define IN_BOUNDS_ARRAY_STORAGE_MODES                     \
   Array::ArrayStorage : case Array::ArrayWithArrayStorage \
                         : case Array::PossiblyArrayWithArrayStorage
-#define OUT_OF_BOUNDS_ARRAY_STORAGE_MODES            \
-  Array::ArrayStorageOutOfBounds                     \
-      : case Array::ArrayWithArrayStorageOutOfBounds \
-        : case Array::PossiblyArrayWithArrayStorageOutOfBounds
+#define SLOW_PUT_ARRAY_STORAGE_MODES             \
+  Array::SlowPutArrayStorage                     \
+      : case Array::ArrayWithSlowPutArrayStorage \
+        : case Array::PossiblyArrayWithSlowPutArrayStorage
+#define OUT_OF_BOUNDS_ARRAY_STORAGE_MODES       \
+  SLOW_PUT_ARRAY_STORAGE_MODES:                 \
+  case Array::ArrayStorageOutOfBounds:          \
+  case Array::ArrayWithArrayStorageOutOfBounds: \
+  case Array::PossiblyArrayWithArrayStorageOutOfBounds
 
 Array::Mode fromObserved(ArrayModes modes, bool makeSafe);
 
@@ -125,6 +137,15 @@ inline bool modeIsJSArray(Array::Mode arrayMode) {
 inline bool isInBoundsAccess(Array::Mode arrayMode) {
   switch (arrayMode) {
     case IN_BOUNDS_ARRAY_STORAGE_MODES:
+      return true;
+    default:
+      return false;
+  }
+}
+
+inline bool isSlowPutAccess(Array::Mode arrayMode) {
+  switch (arrayMode) {
+    case SLOW_PUT_ARRAY_STORAGE_MODES:
       return true;
     default:
       return false;

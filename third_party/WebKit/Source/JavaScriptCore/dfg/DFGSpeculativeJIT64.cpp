@@ -3169,23 +3169,33 @@ void SpeculativeJIT::compile(Node& node) {
               MacroAssembler::BaseIndex(
                   storageReg, propertyReg, MacroAssembler::ScalePtr,
                   OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
-          m_jit.add32(TrustedImm32(1),
-                      MacroAssembler::Address(
-                          storageReg,
-                          OBJECT_OFFSETOF(ArrayStorage, m_numValuesInVector)));
+          MacroAssembler::Jump isHoleValue;
+          if (isSlowPutAccess(arrayMode)) {
+            // This is sort of strange. If we wanted to optimize this code path,
+            // we would invert
+            // the above branch. But it's simply not worth it since this only
+            // happens if we're
+            // already having a bad time.
+            isHoleValue = m_jit.jump();
+          } else {
+            m_jit.add32(TrustedImm32(1),
+                        MacroAssembler::Address(
+                            storageReg, OBJECT_OFFSETOF(ArrayStorage,
+                                                        m_numValuesInVector)));
 
-          // If we're writing to a hole we might be growing the array;
-          MacroAssembler::Jump lengthDoesNotNeedUpdate =
-              m_jit.branch32(MacroAssembler::Below, propertyReg,
-                             MacroAssembler::Address(
-                                 storageReg, ArrayStorage::lengthOffset()));
-          m_jit.add32(TrustedImm32(1), propertyReg);
-          m_jit.store32(propertyReg,
-                        MacroAssembler::Address(storageReg,
-                                                ArrayStorage::lengthOffset()));
-          m_jit.sub32(TrustedImm32(1), propertyReg);
+            // If we're writing to a hole we might be growing the array;
+            MacroAssembler::Jump lengthDoesNotNeedUpdate =
+                m_jit.branch32(MacroAssembler::Below, propertyReg,
+                               MacroAssembler::Address(
+                                   storageReg, ArrayStorage::lengthOffset()));
+            m_jit.add32(TrustedImm32(1), propertyReg);
+            m_jit.store32(propertyReg,
+                          MacroAssembler::Address(
+                              storageReg, ArrayStorage::lengthOffset()));
+            m_jit.sub32(TrustedImm32(1), propertyReg);
 
-          lengthDoesNotNeedUpdate.link(&m_jit);
+            lengthDoesNotNeedUpdate.link(&m_jit);
+          }
           notHoleValue.link(&m_jit);
 
           // Store the value to the array.
@@ -3195,8 +3205,12 @@ void SpeculativeJIT::compile(Node& node) {
                              OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
 
           if (!isInBoundsAccess(arrayMode)) {
+            MacroAssembler::JumpList slowCases;
+            slowCases.append(beyondArrayBounds);
+            if (isSlowPutAccess(arrayMode))
+              slowCases.append(isHoleValue);
             addSlowPathGenerator(
-                slowPathCall(beyondArrayBounds, this,
+                slowPathCall(slowCases, this,
                              m_jit.codeBlock()->isStrictMode()
                                  ? operationPutByValBeyondArrayBoundsStrict
                                  : operationPutByValBeyondArrayBoundsNonStrict,
@@ -3606,12 +3620,16 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case NewArray: {
+      JSGlobalObject* globalObject =
+          m_jit.graph().globalObjectFor(node.codeOrigin);
+      if (!globalObject->isHavingABadTime())
+        globalObject->havingABadTimeWatchpoint()->add(speculationWatchpoint());
+
       if (!node.numChildren()) {
         flushRegisters();
         GPRResult result(this);
-        callOperation(
-            operationNewEmptyArray, result.gpr(),
-            m_jit.graph().globalObjectFor(node.codeOrigin)->arrayStructure());
+        callOperation(operationNewEmptyArray, result.gpr(),
+                      globalObject->arrayStructure());
         cellResult(result.gpr(), m_compileIndex);
         break;
       }
@@ -3649,10 +3667,9 @@ void SpeculativeJIT::compile(Node& node) {
 
       GPRResult result(this);
 
-      callOperation(
-          operationNewArray, result.gpr(),
-          m_jit.graph().globalObjectFor(node.codeOrigin)->arrayStructure(),
-          static_cast<void*>(buffer), node.numChildren());
+      callOperation(operationNewArray, result.gpr(),
+                    globalObject->arrayStructure(), static_cast<void*>(buffer),
+                    node.numChildren());
 
       if (scratchSize) {
         GPRTemporary scratch(this);
@@ -3667,14 +3684,17 @@ void SpeculativeJIT::compile(Node& node) {
     }
 
     case NewArrayWithSize: {
+      JSGlobalObject* globalObject =
+          m_jit.graph().globalObjectFor(node.codeOrigin);
+      if (!globalObject->isHavingABadTime())
+        globalObject->havingABadTimeWatchpoint()->add(speculationWatchpoint());
+
       SpeculateStrictInt32Operand size(this, node.child1());
       GPRReg sizeGPR = size.gpr();
       flushRegisters();
       GPRResult result(this);
-      callOperation(
-          operationNewArrayWithSize, result.gpr(),
-          m_jit.graph().globalObjectFor(node.codeOrigin)->arrayStructure(),
-          sizeGPR);
+      callOperation(operationNewArrayWithSize, result.gpr(),
+                    globalObject->arrayStructure(), sizeGPR);
       cellResult(result.gpr(), m_compileIndex);
       break;
     }

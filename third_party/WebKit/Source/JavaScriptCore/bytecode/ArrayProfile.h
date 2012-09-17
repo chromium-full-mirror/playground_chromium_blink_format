@@ -37,14 +37,13 @@ class LLIntOffsetsExtractor;
 
 // This is a bitfield where each bit represents an IndexingType that we have
 // seen.
-// There are 17 indexing types (0 to 16, inclusive), so 32 bits is more than
-// enough.
+// There are 32 indexing types, so an unsigned is enough.
 typedef unsigned ArrayModes;
 
 #define asArrayModes(type) (1 << static_cast<unsigned>(type))
 
 inline ArrayModes arrayModeFromStructure(Structure* structure) {
-  return asArrayModes(structure->indexingTypeIncludingHistory());
+  return asArrayModes(structure->indexingType());
 }
 
 class ArrayProfile {

@@ -100,10 +100,11 @@ class JSArray : public JSNonFinalObject {
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
-                                    JSValue prototype) {
+                                    JSValue prototype,
+                                    IndexingType indexingType) {
     return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags), &s_info,
-                             ArrayWithArrayStorage);
+                             indexingType);
   }
 
  protected:
