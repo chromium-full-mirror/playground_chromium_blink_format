@@ -71,7 +71,7 @@ class InspectorServerRequestHandlerQt : public QObject {
   InspectorServerRequestHandlerQt(QTcpSocket* tcpConnection,
                                   InspectorServerQt* server);
   virtual ~InspectorServerRequestHandlerQt();
-  virtual int webSocketSend(QByteArray payload);
+  virtual int webSocketSend(const QString& message);
   virtual int webSocketSend(const char* payload, size_t length);
 
  private Q_SLOTS:
@@ -88,6 +88,7 @@ class InspectorServerRequestHandlerQt : public QObject {
   int m_contentLength;
   bool m_endOfHeaders;
   QByteArray m_data;
+  QByteArray m_fragmentedPayload;
   InspectorClientQt* m_inspectorClient;
 
   void handleInspectorRequest(QStringList words);
