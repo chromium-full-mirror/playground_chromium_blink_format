@@ -71,6 +71,11 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     or32(imm, Address(scratchRegister));
   }
 
+  void or32(RegisterID reg, AbsoluteAddress address) {
+    move(TrustedImmPtr(address.m_ptr), scratchRegister);
+    or32(reg, Address(scratchRegister));
+  }
+
   void sub32(TrustedImm32 imm, AbsoluteAddress address) {
     move(TrustedImmPtr(address.m_ptr), scratchRegister);
     sub32(imm, Address(scratchRegister));

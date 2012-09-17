@@ -66,6 +66,7 @@ class ArrayProfile {
   unsigned bytecodeOffset() const { return m_bytecodeOffset; }
 
   Structure** addressOfLastSeenStructure() { return &m_lastSeenStructure; }
+  ArrayModes* addressOfArrayModes() { return &m_observedArrayModes; }
 
   void observeStructure(Structure* structure) {
     m_lastSeenStructure = structure;
