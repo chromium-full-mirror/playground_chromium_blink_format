@@ -939,11 +939,9 @@ bool RenderThemeEfl::paintTextField(RenderObject* object,
   return paintThemePart(object, TextField, info, rect);
 }
 
-void RenderThemeEfl::adjustTextAreaStyle(StyleResolver* styleResolver,
-                                         RenderStyle* style,
-                                         Element* element) const {
-  adjustTextFieldStyle(styleResolver, style, element);
-}
+void RenderThemeEfl::adjustTextAreaStyle(StyleResolver*,
+                                         RenderStyle*,
+                                         Element*) const {}
 
 bool RenderThemeEfl::paintTextArea(RenderObject* object,
                                    const PaintInfo& info,
