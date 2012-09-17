@@ -621,7 +621,7 @@ CachedResourceLoader::determineRevalidationPolicy(
   // will be blocked
   // in requestImage.
   if (existingResource->type() == CachedResource::ImageResource &&
-      shouldDeferImageLoad(existingResource->url()))
+      !clientAllowsImage(existingResource->url()))
     return Reload;
 
   // Don't reload resources while pasting.
@@ -749,11 +749,13 @@ void CachedResourceLoader::setImagesEnabled(bool enable) {
   reloadImagesIfNotDeferred();
 }
 
-bool CachedResourceLoader::shouldDeferImageLoad(const KURL& url) const {
-  if (frame() && !frame()->loader()->client()->allowImage(m_imagesEnabled, url))
-    return true;
+bool CachedResourceLoader::clientAllowsImage(const KURL& url) const {
+  return !frame() ||
+         frame()->loader()->client()->allowImage(m_imagesEnabled, url);
+}
 
-  return !m_autoLoadImages;
+bool CachedResourceLoader::shouldDeferImageLoad(const KURL& url) const {
+  return !clientAllowsImage(url) || !m_autoLoadImages;
 }
 
 void CachedResourceLoader::reloadImagesIfNotDeferred() {
