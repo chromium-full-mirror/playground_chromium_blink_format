@@ -258,6 +258,7 @@ bool WebPopupMenuImpl::handleInputEvent(const WebInputEvent& inputEvent) {
     case WebInputEvent::GestureFlingCancel:
     case WebInputEvent::GestureTap:
     case WebInputEvent::GestureTapDown:
+    case WebInputEvent::GestureTapCancel:
     case WebInputEvent::GestureDoubleTap:
     case WebInputEvent::GestureTwoFingerTap:
     case WebInputEvent::GestureLongPress:
@@ -270,7 +271,6 @@ bool WebPopupMenuImpl::handleInputEvent(const WebInputEvent& inputEvent) {
     case WebInputEvent::Undefined:
     case WebInputEvent::MouseEnter:
     case WebInputEvent::ContextMenu:
-    case WebInputEvent::GestureTapCancel:
       return false;
   }
   return false;

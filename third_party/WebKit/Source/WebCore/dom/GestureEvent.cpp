@@ -63,6 +63,7 @@ PassRefPtr<GestureEvent> GestureEvent::create(
     case PlatformEvent::GesturePinchBegin:
     case PlatformEvent::GesturePinchEnd:
     case PlatformEvent::GesturePinchUpdate:
+    case PlatformEvent::GestureTapDownCancel:
     default:
       return 0;
   }
