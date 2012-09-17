@@ -43,6 +43,7 @@ class FeatureObserver {
     PageDestruction,
     LegacyNotifications,
     LegacyBlobBuilder,
+    PrefixedIndexedDB,
     // Add new features above this line.
     NumberOfFeatures,  // This enum value must be last.
   };
