@@ -793,21 +793,19 @@ void WebEditorClient::checkGrammarOfString(const UChar* text,
       continue;
     if (FAILED(detailObj->location(&detail.location)))
       continue;
-    BSTR userDesc;
+    BString userDesc;
     if (FAILED(detailObj->userDescription(&userDesc)))
       continue;
     detail.userDescription = String(userDesc, SysStringLen(userDesc));
-    SysFreeString(userDesc);
 
     COMPtr<IEnumSpellingGuesses> enumGuessesObj;
     if (FAILED(detailObj->guesses(&enumGuessesObj)))
       continue;
     while (true) {
-      BSTR guess;
+      BString guess;
       if (enumGuessesObj->Next(1, &guess, &fetched) != S_OK)
         break;
       detail.guesses.append(String(guess, SysStringLen(guess)));
-      SysFreeString(guess);
     }
 
     details.append(detail);
@@ -877,11 +875,10 @@ void WebEditorClient::getGuessesForWord(const String& word,
 
   while (true) {
     ULONG fetched;
-    BSTR guess;
+    BString guess;
     if (enumGuessesObj->Next(1, &guess, &fetched) != S_OK)
       break;
     guesses.append(String(guess, SysStringLen(guess)));
-    SysFreeString(guess);
   }
 }
 
