@@ -96,9 +96,9 @@ class ObjcArray : public Array {
   RetainPtr<ObjectStructPtr> _array;
 };
 
-class ObjcFallbackObjectImp : public JSNonFinalObject {
+class ObjcFallbackObjectImp : public JSDestructibleObject {
  public:
-  typedef JSNonFinalObject Base;
+  typedef JSDestructibleObject Base;
 
   static ObjcFallbackObjectImp* create(ExecState* exec,
                                        JSGlobalObject* globalObject,

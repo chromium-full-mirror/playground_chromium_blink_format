@@ -173,6 +173,7 @@ class GlobalObject : public JSGlobalObject {
         new (NotNull, allocateCell<GlobalObject>(globalData.heap))
             GlobalObject(globalData, structure);
     object->finishCreation(globalData, arguments);
+    globalData.heap.addFinalizer(object, destroy);
     return object;
   }
 
@@ -264,6 +265,11 @@ class GlobalObject : public JSGlobalObject {
                            function, NoIntrinsic, function));
   }
 };
+
+namespace JSC {
+NEEDS_DESTRUCTOR(GlobalObject, false);
+};
+
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,
                WTF_IsInteger_GlobalObject_false);
 ASSERT_CLASS_FITS_IN_CELL(GlobalObject);

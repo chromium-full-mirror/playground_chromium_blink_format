@@ -52,7 +52,6 @@ class IncrementalSweeper : public HeapTimer {
   void startSweeping(const HashSet<MarkedBlock*>& blockSnapshot);
   virtual void doWork();
   void sweepNextBlock();
-  bool structuresCanBeSwept();
   void willFinishSweeping();
 
  private:
@@ -74,7 +73,6 @@ class IncrementalSweeper : public HeapTimer {
   IncrementalSweeper(JSGlobalData*);
 
 #endif
-  bool m_structuresCanBeSwept;
 };
 
 }  // namespace JSC

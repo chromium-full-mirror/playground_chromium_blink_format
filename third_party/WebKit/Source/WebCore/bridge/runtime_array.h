@@ -46,6 +46,7 @@ class RuntimeArray : public JSArray {
         new (NotNull, allocateCell<RuntimeArray>(*exec->heap()))
             RuntimeArray(exec, domStructure);
     runtimeArray->finishCreation(exec->globalData(), array);
+    exec->globalData().heap.addFinalizer(runtimeArray, destroy);
     return runtimeArray;
   }
 
@@ -113,6 +114,8 @@ class RuntimeArray : public JSArray {
 
   BindingsArray* m_array;
 };
+
+NEEDS_DESTRUCTOR(RuntimeArray, false);
 
 }  // namespace JSC
 

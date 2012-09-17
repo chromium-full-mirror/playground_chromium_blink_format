@@ -33,12 +33,11 @@ ASSERT_CLASS_FITS_IN_CELL(InternalFunction);
 ASSERT_HAS_TRIVIAL_DESTRUCTOR(InternalFunction);
 
 const ClassInfo InternalFunction::s_info = {
-    "Function", &JSNonFinalObject::s_info, 0, 0,
-    CREATE_METHOD_TABLE(InternalFunction)};
+    "Function", &Base::s_info, 0, 0, CREATE_METHOD_TABLE(InternalFunction)};
 
 InternalFunction::InternalFunction(JSGlobalObject* globalObject,
                                    Structure* structure)
-    : JSNonFinalObject(globalObject->globalData(), structure) {}
+    : JSDestructibleObject(globalObject->globalData(), structure) {}
 
 void InternalFunction::finishCreation(JSGlobalData& globalData,
                                       const String& name) {

@@ -105,8 +105,11 @@ class GlobalObject : public JSGlobalObject {
   static GlobalObject* create(JSGlobalData& globalData,
                               Structure* structure,
                               const Vector<String>& arguments) {
-    return new (NotNull, allocateCell<GlobalObject>(globalData.heap))
-        GlobalObject(globalData, structure, arguments);
+    GlobalObject* globalObject =
+        new (NotNull, allocateCell<GlobalObject>(globalData.heap))
+            GlobalObject(globalData, structure, arguments);
+    globalData.heap.addFinalizer(globalObject, destroy);
+    return globalObject;
   }
 
   static const ClassInfo s_info;
@@ -125,6 +128,10 @@ class GlobalObject : public JSGlobalObject {
     UNUSED_PARAM(arguments);
   }
 };
+
+namespace JSC {
+NEEDS_DESTRUCTOR(GlobalObject, false);
+}
 
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,
                WTF_IsInteger_GlobalObject_false);

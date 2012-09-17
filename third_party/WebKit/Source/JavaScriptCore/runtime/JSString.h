@@ -72,6 +72,8 @@ JSString* jsOwnedString(ExecState*, const String&);
 
 JSRopeString* jsStringBuilder(JSGlobalData*);
 
+HAS_IMMORTAL_STRUCTURE(JSString);
+
 class JSString : public JSCell {
  public:
   friend class JIT;
@@ -339,6 +341,8 @@ class JSRopeString : public JSString {
 
   mutable FixedArray<WriteBarrier<JSString>, s_maxInternalRopeLength> m_fibers;
 };
+
+HAS_IMMORTAL_STRUCTURE(JSRopeString);
 
 JSString* asString(JSValue);
 

@@ -441,14 +441,20 @@ ALWAYS_INLINE bool JIT::isOperandConstantImmediateChar(unsigned src) {
          asString(getConstantOperand(src).asCell())->length() == 1;
 }
 
-template <typename ClassType, bool destructor, typename StructureType>
+template <typename ClassType,
+          MarkedBlock::DestructorType destructorType,
+          typename StructureType>
 inline void JIT::emitAllocateBasicJSObject(StructureType structure,
                                            RegisterID result,
                                            RegisterID storagePtr) {
   MarkedAllocator* allocator = 0;
-  if (destructor)
+  if (destructorType == MarkedBlock::Normal)
+    allocator = &m_globalData->heap.allocatorForObjectWithNormalDestructor(
+        sizeof(ClassType));
+  else if (destructorType == MarkedBlock::ImmortalStructure)
     allocator =
-        &m_globalData->heap.allocatorForObjectWithDestructor(sizeof(ClassType));
+        &m_globalData->heap.allocatorForObjectWithImmortalStructureDestructor(
+            sizeof(ClassType));
   else
     allocator = &m_globalData->heap.allocatorForObjectWithoutDestructor(
         sizeof(ClassType));
@@ -470,8 +476,8 @@ template <typename T>
 inline void JIT::emitAllocateJSFinalObject(T structure,
                                            RegisterID result,
                                            RegisterID scratch) {
-  emitAllocateBasicJSObject<JSFinalObject, false, T>(structure, result,
-                                                     scratch);
+  emitAllocateBasicJSObject<JSFinalObject, MarkedBlock::None, T>(
+      structure, result, scratch);
 }
 
 inline void JIT::emitAllocateBasicStorage(size_t size,
@@ -504,7 +510,8 @@ inline void JIT::emitAllocateJSArray(unsigned valuesRegister,
 
   // Allocate the cell for the array.
   loadPtr(m_codeBlock->globalObject()->addressOfArrayStructure(), scratch);
-  emitAllocateBasicJSObject<JSArray, false>(scratch, cellResult, storagePtr);
+  emitAllocateBasicJSObject<JSArray, MarkedBlock::None>(scratch, cellResult,
+                                                        storagePtr);
 
   // Store all the necessary info in the ArrayStorage.
   store32(Imm32(length), Address(storageResult, ArrayStorage::lengthOffset()));
