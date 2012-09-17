@@ -63,7 +63,7 @@ DeviceOrientationData* DeviceOrientationClientBlackBerry::lastOrientation()
 
 void DeviceOrientationClientBlackBerry::onOrientation(
     const BlackBerry::Platform::DeviceOrientationEvent* event) {
-  m_currentOrientation = DeviceOrientation::create(
+  m_currentOrientation = DeviceOrientationData::create(
       true, event->alpha, true, event->beta, true, event->gamma);
   if (!m_controller)
     return;
