@@ -636,6 +636,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   double m_scaleBeforeFullScreen;
   int m_xScrollOffsetBeforeFullScreen;
 #endif
+  bool m_isTogglingFullScreenState;
 #endif
 
   Platform::BlackBerryCursor m_currentCursor;
