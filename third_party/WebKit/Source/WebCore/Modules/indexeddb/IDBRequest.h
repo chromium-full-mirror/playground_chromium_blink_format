@@ -134,6 +134,7 @@ class IDBRequest : public IDBCallbacks,
              IDBTransaction*);
   void enqueueEvent(PassRefPtr<Event>);
   virtual bool shouldEnqueueEvent() const;
+  void onSuccessInternal(const ScriptValue&);
 
   RefPtr<IDBAny> m_result;
   unsigned short m_errorCode;
@@ -156,7 +157,7 @@ class IDBRequest : public IDBCallbacks,
   void setResultCursor(PassRefPtr<IDBCursor>,
                        PassRefPtr<IDBKey>,
                        PassRefPtr<IDBKey> primaryKey,
-                       PassRefPtr<SerializedScriptValue>);
+                       const ScriptValue&);
 
   RefPtr<IDBAny> m_source;
   const IDBTransactionBackendInterface::TaskType m_taskType;
@@ -171,7 +172,7 @@ class IDBRequest : public IDBCallbacks,
   RefPtr<IDBCursor> m_pendingCursor;
   RefPtr<IDBKey> m_cursorKey;
   RefPtr<IDBKey> m_cursorPrimaryKey;
-  RefPtr<SerializedScriptValue> m_cursorValue;
+  ScriptValue m_cursorValue;
   bool m_didFireUpgradeNeededEvent;
 
   EventTargetData m_eventTargetData;

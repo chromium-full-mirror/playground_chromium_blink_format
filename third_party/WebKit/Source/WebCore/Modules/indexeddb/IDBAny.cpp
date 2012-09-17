@@ -34,7 +34,6 @@
 #include "IDBIndex.h"
 #include "IDBKeyPath.h"
 #include "IDBObjectStore.h"
-#include "SerializedScriptValue.h"
 
 namespace WebCore {
 
@@ -103,14 +102,19 @@ PassRefPtr<IDBTransaction> IDBAny::idbTransaction() {
   return m_idbTransaction;
 }
 
-PassRefPtr<SerializedScriptValue> IDBAny::serializedScriptValue() {
-  ASSERT(m_type == SerializedScriptValueType);
-  return m_serializedScriptValue;
+ScriptValue IDBAny::scriptValue() {
+  ASSERT(m_type == ScriptValueType);
+  return m_scriptValue;
 }
 
 const String& IDBAny::string() {
   ASSERT(m_type == StringType);
   return m_string;
+}
+
+int64_t IDBAny::integer() {
+  ASSERT(m_type == IntegerType);
+  return m_integer;
 }
 
 void IDBAny::setNull() {
@@ -172,10 +176,10 @@ void IDBAny::set(PassRefPtr<IDBObjectStore> value) {
   m_idbObjectStore = value;
 }
 
-void IDBAny::set(PassRefPtr<SerializedScriptValue> value) {
+void IDBAny::set(const ScriptValue& value) {
   ASSERT(m_type == UndefinedType);
-  m_type = SerializedScriptValueType;
-  m_serializedScriptValue = value;
+  m_type = ScriptValueType;
+  m_scriptValue = value;
 }
 
 void IDBAny::set(const IDBKeyPath& value) {
@@ -203,6 +207,12 @@ void IDBAny::set(const String& value) {
   ASSERT(m_type == UndefinedType);
   m_type = StringType;
   m_string = value;
+}
+
+void IDBAny::set(int64_t value) {
+  ASSERT(m_type == UndefinedType);
+  m_type = IntegerType;
+  m_integer = value;
 }
 
 }  // namespace WebCore
