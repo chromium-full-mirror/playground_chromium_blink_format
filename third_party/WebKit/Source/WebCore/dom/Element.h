@@ -486,8 +486,8 @@ class Element : public ContainerNode {
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
     ContainerNode::reportMemoryUsage(memoryObjectInfo);
-    info.addInstrumentedMember(m_tagName);
-    info.addInstrumentedMember(m_attributeData);
+    info.addMember(m_tagName);
+    info.addMember(m_attributeData);
   }
 
  protected:

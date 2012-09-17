@@ -68,8 +68,8 @@ void CSSFontFaceRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
-  info.addInstrumentedMember(m_fontFaceRule);
-  info.addInstrumentedMember(m_propertiesCSSOMWrapper);
+  info.addMember(m_fontFaceRule);
+  info.addMember(m_propertiesCSSOMWrapper);
 }
 
 }  // namespace WebCore

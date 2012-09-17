@@ -208,7 +208,7 @@ void CachedCSSStyleSheet::reportMemoryUsage(
                        WebCoreMemoryTypes::CachedResourceCSS);
   CachedResource::reportMemoryUsage(memoryObjectInfo);
   info.addMember(m_decoder);
-  info.addInstrumentedMember(m_parsedStyleSheetCache);
-  info.addInstrumentedMember(m_decodedSheetText);
+  info.addMember(m_parsedStyleSheetCache);
+  info.addMember(m_decodedSheetText);
 }
 }

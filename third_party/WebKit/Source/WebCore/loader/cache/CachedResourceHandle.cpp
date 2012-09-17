@@ -44,6 +44,6 @@ void CachedResourceHandleBase::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
                        WebCoreMemoryTypes::MemoryCacheStructures);
-  info.addInstrumentedMember(m_resource);
+  info.addMember(m_resource);
 }
 }

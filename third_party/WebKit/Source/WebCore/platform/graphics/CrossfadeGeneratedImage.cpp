@@ -130,7 +130,7 @@ void CrossfadeGeneratedImage::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, PlatformMemoryTypes::Image);
   GeneratedImage::reportMemoryUsage(memoryObjectInfo);
-  info.addInstrumentedMember(m_fromImage);
-  info.addInstrumentedMember(m_toImage);
+  info.addMember(m_fromImage);
+  info.addMember(m_toImage);
 }
 }

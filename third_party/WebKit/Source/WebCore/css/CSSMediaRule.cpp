@@ -180,9 +180,9 @@ void CSSMediaRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
-  info.addInstrumentedMember(m_mediaCSSOMWrapper);
+  info.addMember(m_mediaCSSOMWrapper);
   info.addInstrumentedVector(m_childRuleCSSOMWrappers);
-  info.addInstrumentedMember(m_ruleListCSSOMWrapper);
+  info.addMember(m_ruleListCSSOMWrapper);
 }
 
 }  // namespace WebCore

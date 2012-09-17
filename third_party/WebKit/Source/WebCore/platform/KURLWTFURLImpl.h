@@ -44,8 +44,8 @@ class KURLWTFURLImpl : public RefCounted<KURLWTFURLImpl> {
 
   void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     typename MemoryObjectInfo::ClassInfo info(memoryObjectInfo, this);
-    info.addInstrumentedMember(m_parsedURL);
-    info.addInstrumentedMember(m_invalidUrlString);
+    info.addMember(m_parsedURL);
+    info.addMember(m_invalidUrlString);
   }
   PassRefPtr<KURLWTFURLImpl> copy() const;
 };

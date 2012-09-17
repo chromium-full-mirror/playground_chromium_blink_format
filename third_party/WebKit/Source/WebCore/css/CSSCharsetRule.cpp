@@ -36,7 +36,7 @@ void CSSCharsetRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
-  info.addInstrumentedMember(m_encoding);
+  info.addMember(m_encoding);
 }
 
 }  // namespace WebCore
