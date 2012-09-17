@@ -130,7 +130,7 @@ class MemoryInstrumentation {
   }
 
   template <typename T, typename Type>
-  static void reportObjectMemoryUsage(const T* const& object,
+  static void reportObjectMemoryUsage(const T* const&,
                                       MemoryObjectInfo* memoryObjectInfo,
                                       ...) {
     memoryObjectInfo->reportObjectInfo<T>(0, sizeof(T));
