@@ -256,7 +256,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
     if (logicalWidthChangedInRegions())
       relayoutChildren = true;
   }
-  computeInitialRegionRangeForBlock();
+  updateRegionsAndExclusionsLogicalSize();
 
   LayoutSize previousSize = size();
 

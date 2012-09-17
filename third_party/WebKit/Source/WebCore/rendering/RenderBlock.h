@@ -754,7 +754,7 @@ class RenderBlock : public RenderBox {
   }
 #endif
 
-  void computeInitialRegionRangeForBlock();
+  void updateRegionsAndExclusionsLogicalSize();
   void computeRegionRangeForBlock();
 
   virtual void checkForPaginationLogicalHeightChange(
@@ -764,6 +764,7 @@ class RenderBlock : public RenderBox {
 
  private:
 #if ENABLE(CSS_EXCLUSIONS)
+  void computeExclusionShapeSize();
   void updateWrapShapeInfoAfterStyleChange(const BasicShape*,
                                            const BasicShape* oldWrapShape);
 #endif

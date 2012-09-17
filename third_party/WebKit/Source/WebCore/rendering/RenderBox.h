@@ -580,6 +580,9 @@ class RenderBox : public RenderBoxModelObject {
       bool includeMaxWidth = true) const;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
 
+  static bool percentageLogicalHeightIsResolvableFromBlock(
+      const RenderBlock* containingBlock,
+      bool outOfFlowPositioned);
   LayoutUnit computePercentageLogicalHeight(const Length& height) const;
 
   // Block flows subclass availableWidth/Height to handle multi column layout
