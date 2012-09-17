@@ -682,7 +682,7 @@ void IDBDatabaseBackendImpl::deleteDatabase(
   m_id = InvalidId;
   m_intVersion = IDBDatabaseMetadata::NoIntVersion;
   m_objectStores.clear();
-  callbacks->onSuccess(SerializedScriptValue::nullValue());
+  callbacks->onSuccess(SerializedScriptValue::undefinedValue());
 }
 
 void IDBDatabaseBackendImpl::close(
