@@ -21,6 +21,7 @@
 #define SVGPathSegList_h
 
 #if ENABLE(SVG)
+#include "SVGListProperty.h"
 #include "SVGPathSeg.h"
 #include "SVGPropertyTraits.h"
 
@@ -38,7 +39,7 @@ class SVGPathSegList : public Vector<RefPtr<SVGPathSeg>> {
   String valueAsString() const;
 
   // Only used by SVGPathSegListPropertyTearOff.
-  void commitChange(SVGElement* contextElement);
+  void commitChange(SVGElement* contextElement, ListModification);
 
  private:
   SVGPathSegRole m_role;

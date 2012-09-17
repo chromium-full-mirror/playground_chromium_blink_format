@@ -174,7 +174,8 @@ class SVGPathElement : public SVGStyledTransformableElement,
 
   SVGPathByteStream* pathByteStream() const;
 
-  void pathSegListChanged(SVGPathSegRole);
+  void pathSegListChanged(SVGPathSegRole,
+                          ListModification = ListModificationUnknown);
 
   virtual FloatRect getBBox(StyleUpdateStrategy = AllowStyleUpdate);
 
