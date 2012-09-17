@@ -26,6 +26,7 @@
 #include "DOMStringList.h"
 #include "Dictionary.h"
 #include "ExceptionCode.h"
+#include "FeatureObserver.h"
 #include "Frame.h"
 #include "HTMLNames.h"
 #include "IDBBindingUtilities.h"
@@ -250,6 +251,8 @@ static v8::Handle<v8::Value> testObjAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.testObjAttr._get");
+  FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
+                           FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8(imp->testObjAttr(), info.Holder(), info.GetIsolate());
 }
@@ -258,6 +261,8 @@ static void testObjAttrAttrSetter(v8::Local<v8::String> name,
                                   v8::Local<v8::Value> value,
                                   const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.testObjAttr._set");
+  FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
+                           FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -1313,6 +1318,8 @@ static v8::Handle<v8::Value> MethodWithArgsCallback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.objMethod");
+  FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
+                           FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return toV8(imp->objMethod(), args.Holder(), args.GetIsolate());
 }
@@ -2309,7 +2316,7 @@ static const V8DOMConfiguration::BatchedAttribute V8TestObjAttrs[] = {
      TestObjV8Internal::stringAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
-    // Attribute 'testObjAttr' (Type: 'attribute' ExtAttr: '')
+    // Attribute 'testObjAttr' (Type: 'attribute' ExtAttr: 'V8MeasureAs')
     {"testObjAttr", TestObjV8Internal::testObjAttrAttrGetter,
      TestObjV8Internal::testObjAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
