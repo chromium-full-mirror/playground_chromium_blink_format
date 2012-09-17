@@ -143,8 +143,9 @@ void WebOverlay::removeFromParent() {
 }
 
 void WebOverlay::setContentsToImage(const unsigned char* data,
-                                    const Platform::IntSize& imageSize) {
-  d->setContentsToImage(data, imageSize);
+                                    const Platform::IntSize& imageSize,
+                                    ImageDataAdoptionType adoptionType) {
+  d->setContentsToImage(data, imageSize, adoptionType);
 }
 
 void WebOverlay::setContentsToColor(int r, int g, int b, int a) {
@@ -289,7 +290,8 @@ void WebOverlayPrivateWebKitThread::removeFromParent() {
 
 void WebOverlayPrivateWebKitThread::setContentsToImage(
     const unsigned char* data,
-    const WebCore::IntSize& imageSize) {
+    const WebCore::IntSize& imageSize,
+    WebOverlay::ImageDataAdoptionType adoptionType) {
   notImplemented();
 }
 
@@ -342,6 +344,7 @@ void WebOverlayLayerCompositingThreadClient::setDrawsContent(
 
 void WebOverlayLayerCompositingThreadClient::invalidate() {
   m_texture.clear();
+  clearUploadedContents();
 }
 
 void WebOverlayLayerCompositingThreadClient::setContents(
@@ -349,6 +352,11 @@ void WebOverlayLayerCompositingThreadClient::setContents(
   m_contents = contents;
   m_color = Color();
   m_texture.clear();
+  clearUploadedContents();
+}
+
+void WebOverlayLayerCompositingThreadClient::clearUploadedContents() {
+  m_uploadedContents = SkBitmap();
 }
 
 void WebOverlayLayerCompositingThreadClient::setContentsToColor(
@@ -356,6 +364,7 @@ void WebOverlayLayerCompositingThreadClient::setContentsToColor(
   m_contents = SkBitmap();
   m_color = color;
   m_texture.clear();
+  clearUploadedContents();
 }
 
 void WebOverlayLayerCompositingThreadClient::layerCompositingThreadDestroyed(
@@ -400,7 +409,8 @@ void WebOverlayLayerCompositingThreadClient::uploadTexturesIfNeeded(
   m_texture = Texture::create();
   m_texture->protect(IntSize(m_contents.width(), m_contents.height()));
   IntRect bitmapRect(0, 0, m_contents.width(), m_contents.height());
-  m_texture->updateContents(m_contents, bitmapRect, bitmapRect, false);
+  m_uploadedContents = m_contents;
+  m_texture->updateContents(m_uploadedContents, bitmapRect, bitmapRect, false);
 }
 
 void WebOverlayLayerCompositingThreadClient::drawTextures(
@@ -422,6 +432,7 @@ void WebOverlayLayerCompositingThreadClient::drawTextures(
 void WebOverlayLayerCompositingThreadClient::deleteTextures(
     LayerCompositingThread*) {
   m_texture.clear();
+  clearUploadedContents();
 }
 
 WebOverlayPrivateCompositingThread::WebOverlayPrivateCompositingThread(
@@ -548,7 +559,8 @@ void WebOverlayPrivateCompositingThread::removeFromParent() {
 
 void WebOverlayPrivateCompositingThread::setContentsToImage(
     const unsigned char* data,
-    const IntSize& imageSize) {
+    const IntSize& imageSize,
+    WebOverlay::ImageDataAdoptionType adoptionType) {
   if (!m_layerCompositingThreadClient)
     return;
 
@@ -562,7 +574,23 @@ void WebOverlayPrivateCompositingThread::setContentsToImage(
   SkBitmap contents;
   contents.setConfig(SkBitmap::kARGB_8888_Config, imageSize.width(),
                      imageSize.height());
-  contents.setPixels(const_cast<unsigned char*>(data));
+
+  switch (adoptionType) {
+    case WebOverlay::ReferenceImageData:
+      contents.setPixels(const_cast<unsigned char*>(data));
+      break;
+    case WebOverlay::CopyImageData:
+      if (contents.allocPixels()) {
+        contents.lockPixels();
+        size_t bytes = SkBitmap::ComputeSize(
+            SkBitmap::kARGB_8888_Config, imageSize.width(), imageSize.height());
+        memcpy(contents.getPixels(), data, bytes);
+        contents.unlockPixels();
+      }
+      break;
+    default:
+      ASSERT_NOT_REACHED();
+  }
 
   m_layerCompositingThreadClient->setContents(contents);
   m_layerCompositingThread->setNeedsTexture(true);
@@ -657,7 +685,8 @@ void WebOverlay::addAnimation(const WebAnimation&) {}
 void WebOverlay::removeAnimation(const WebString&) {}
 
 void WebOverlay::setContentsToImage(const unsigned char*,
-                                    const Platform::IntSize&) {}
+                                    const Platform::IntSize&,
+                                    ImageDataAdoptionType) {}
 
 void WebOverlay::setContentsToColor(int, int, int, int) {}
 
