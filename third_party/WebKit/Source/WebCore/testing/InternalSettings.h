@@ -80,9 +80,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
 #endif
     bool m_canStartMedia;
     bool m_originalMockScrollbarsEnabled;
-#if ENABLE(INPUT_TYPE_TIME_MULTIPLE_FIELDS)
     bool m_langAttributeAwareFormControlUIEnabled;
-#endif
     bool m_imagesEnabled;
   };
 
