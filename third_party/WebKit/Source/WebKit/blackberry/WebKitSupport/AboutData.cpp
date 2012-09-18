@@ -178,8 +178,8 @@ static String configPage() {
                          settings->fineCursorControlEnabled());
   page += numberToHTMLTr("alwaysShowKeyboardOnFocus",
                          settings->alwaysShowKeyboardOnFocus());
-  page += numberToHTMLTr("allowCenterScrollAdjustmentForInputFields",
-                         settings->allowCenterScrollAdjustmentForInputFields());
+  page += numberToHTMLTr("allowedScrollAdjustmentForInputFields",
+                         settings->allowedScrollAdjustmentForInputFields());
   page += numberToHTMLTr("unrestrictedResizeEvents",
                          settings->unrestrictedResizeEvents());
   page += numberToHTMLTr("isBridgeBrowser", settings->isBridgeBrowser());
