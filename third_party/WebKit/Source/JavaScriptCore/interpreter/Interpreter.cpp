@@ -555,7 +555,7 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
                                 .jsValue()) {
       if (activation)
         jsCast<Arguments*>(arguments)->didTearOffActivation(
-            callFrame->globalData(), jsCast<JSActivation*>(activation));
+            callFrame, jsCast<JSActivation*>(activation));
       else
         jsCast<Arguments*>(arguments)->tearOff(callFrame);
     }
@@ -4992,8 +4992,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
               callFrame->r(unmodifiedArgumentsRegister(arguments)).jsValue()) {
         if (JSValue activationValue = callFrame->r(activation).jsValue())
           asArguments(argumentsValue)
-              ->didTearOffActivation(callFrame->globalData(),
-                                     asActivation(activationValue));
+              ->didTearOffActivation(callFrame, asActivation(activationValue));
         else
           asArguments(argumentsValue)->tearOff(callFrame);
       }
