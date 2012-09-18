@@ -113,6 +113,8 @@ class WebRuntimeFeatures {
 
   WEBKIT_EXPORT static void enablePeerConnection(bool);
   WEBKIT_EXPORT static bool isPeerConnectionEnabled();
+  WEBKIT_EXPORT static void enableDeprecatedPeerConnection(bool);
+  WEBKIT_EXPORT static bool isDeprecatedPeerConnectionEnabled();
 
   WEBKIT_EXPORT static void enableFullScreenAPI(bool);
   WEBKIT_EXPORT static bool isFullScreenAPIEnabled();
