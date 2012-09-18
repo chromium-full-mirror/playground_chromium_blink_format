@@ -553,7 +553,7 @@ void DumpRenderTreeChrome::onFrameTitleChanged(void*,
   }
 
   if (!done && gTestRunner->dumpTitleChanges())
-    printf("TITLE CHANGED: %s\n",
+    printf("TITLE CHANGED: '%s'\n",
            (titleText && titleText->string) ? titleText->string : "");
 
   if (!done && gTestRunner->dumpHistoryDelegateCallbacks())

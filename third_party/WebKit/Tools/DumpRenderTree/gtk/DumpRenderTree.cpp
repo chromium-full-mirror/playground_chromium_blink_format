@@ -991,7 +991,7 @@ static void webViewTitleChanged(WebKitWebView* view,
                                 const gchar* title,
                                 gpointer data) {
   if (gTestRunner->dumpTitleChanges() && !done)
-    printf("TITLE CHANGED: %s\n", title ? title : "");
+    printf("TITLE CHANGED: '%s'\n", title ? title : "");
 }
 
 static bool webViewNavigationPolicyDecisionRequested(
