@@ -62,6 +62,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     bool m_originalAuthorShadowDOMForAnyElementEnabled;
 #endif
     EditingBehaviorType m_originalEditingBehavior;
+    bool m_originalUnifiedSpellCheckerEnabled;
     bool m_originalFixedPositionCreatesStackingContext;
     bool m_originalSyncXHRInDocumentsEnabled;
 #if ENABLE(INSPECTOR) && ENABLE(JAVASCRIPT_DEBUGGER)

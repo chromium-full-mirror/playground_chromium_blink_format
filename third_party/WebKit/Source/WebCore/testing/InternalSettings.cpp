@@ -85,6 +85,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
 #endif
       ,
       m_originalEditingBehavior(settings->editingBehaviorType()),
+      m_originalUnifiedSpellCheckerEnabled(
+          settings->unifiedTextCheckerEnabled()),
       m_originalFixedPositionCreatesStackingContext(
           settings->fixedPositionCreatesStackingContext()),
       m_originalSyncXHRInDocumentsEnabled(settings->syncXHRInDocumentsEnabled())
@@ -130,6 +132,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
       m_originalAuthorShadowDOMForAnyElementEnabled);
 #endif
   settings->setEditingBehaviorType(m_originalEditingBehavior);
+  settings->setUnifiedTextCheckerEnabled(m_originalUnifiedSpellCheckerEnabled);
   settings->setFixedPositionCreatesStackingContext(
       m_originalFixedPositionCreatesStackingContext);
   settings->setSyncXHRInDocumentsEnabled(m_originalSyncXHRInDocumentsEnabled);
