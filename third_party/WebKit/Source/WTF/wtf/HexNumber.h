@@ -28,9 +28,9 @@ enum HexConversionMode { Lowercase, Uppercase };
 
 namespace Internal {
 
-static const char* hexDigitsForMode(HexConversionMode mode) {
-  static const char lowerHexDigits[17] = "0123456789abcdef";
-  static const char upperHexDigits[17] = "0123456789ABCDEF";
+const char lowerHexDigits[17] = "0123456789abcdef";
+const char upperHexDigits[17] = "0123456789ABCDEF";
+inline const char* hexDigitsForMode(HexConversionMode mode) {
   return mode == Lowercase ? lowerHexDigits : upperHexDigits;
 }
 
