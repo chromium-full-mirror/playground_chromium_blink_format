@@ -1386,10 +1386,12 @@ operationTearOffInlinedArguments(ExecState* exec,
 
 EncodedJSValue DFG_OPERATION
 operationGetArgumentsLength(ExecState* exec, int32_t argumentsRegister) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
   // Here we can assume that the argumernts were created. Because otherwise the
   // JIT code would
   // have not made this call.
-  Identifier ident(&exec->globalData(), "length");
+  Identifier ident(&globalData, "length");
   JSValue baseValue = exec->uncheckedR(argumentsRegister).jsValue();
   PropertySlot slot(baseValue);
   return JSValue::encode(baseValue.get(exec, ident, slot));
@@ -1399,6 +1401,9 @@ EncodedJSValue DFG_OPERATION
 operationGetArgumentByVal(ExecState* exec,
                           int32_t argumentsRegister,
                           int32_t index) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   JSValue argumentsValue = exec->uncheckedR(argumentsRegister).jsValue();
 
   // If there are no arguments, and we're accessing out of bounds, then we have
@@ -1416,6 +1421,9 @@ operationGetInlinedArgumentByVal(ExecState* exec,
                                  int32_t argumentsRegister,
                                  InlineCallFrame* inlineCallFrame,
                                  int32_t index) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   JSValue argumentsValue = exec->uncheckedR(argumentsRegister).jsValue();
 
   // If there are no arguments, and we're accessing out of bounds, then we have
@@ -1443,6 +1451,10 @@ JSCell* DFG_OPERATION
 operationNewFunctionExpression(ExecState* exec,
                                JSCell* functionExecutableAsCell) {
   ASSERT(functionExecutableAsCell->inherits(&FunctionExecutable::s_info));
+
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   FunctionExecutable* functionExecutable =
       static_cast<FunctionExecutable*>(functionExecutableAsCell);
   return JSFunction::create(exec, functionExecutable, exec->scope());
@@ -1463,6 +1475,8 @@ operationReallocateStorageAndFinishPut(ExecState* exec,
                                        PropertyOffset offset,
                                        EncodedJSValue value) {
   JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   ASSERT(structure->outOfLineCapacity() >
          base->structure()->outOfLineCapacity());
   ASSERT(!globalData.heap.storageAllocator().fastPathShouldSucceed(
@@ -1473,23 +1487,32 @@ operationReallocateStorageAndFinishPut(ExecState* exec,
 
 char* DFG_OPERATION
 operationAllocatePropertyStorageWithInitialCapacity(ExecState* exec) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   return reinterpret_cast<char*>(Butterfly::createUninitialized(
-      exec->globalData(), 0, initialOutOfLineCapacity, false, 0));
+      globalData, 0, initialOutOfLineCapacity, false, 0));
 }
 
 char* DFG_OPERATION operationAllocatePropertyStorage(ExecState* exec,
                                                      size_t newSize) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   return reinterpret_cast<char*>(
-      Butterfly::createUninitialized(exec->globalData(), 0, newSize, false, 0));
+      Butterfly::createUninitialized(globalData, 0, newSize, false, 0));
 }
 
 char* DFG_OPERATION
 operationReallocateButterflyToHavePropertyStorageWithInitialCapacity(
     ExecState* exec,
     JSObject* object) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   ASSERT(!object->structure()->outOfLineCapacity());
-  Butterfly* result = object->growOutOfLineStorage(exec->globalData(), 0,
-                                                   initialOutOfLineCapacity);
+  Butterfly* result =
+      object->growOutOfLineStorage(globalData, 0, initialOutOfLineCapacity);
   object->setButterflyWithoutChangingStructure(result);
   return reinterpret_cast<char*>(result);
 }
@@ -1498,8 +1521,11 @@ char* DFG_OPERATION
 operationReallocateButterflyToGrowPropertyStorage(ExecState* exec,
                                                   JSObject* object,
                                                   size_t newSize) {
+  JSGlobalData& globalData = exec->globalData();
+  NativeCallFrameTracer tracer(&globalData, exec);
+
   Butterfly* result = object->growOutOfLineStorage(
-      exec->globalData(), object->structure()->outOfLineCapacity(), newSize);
+      globalData, object->structure()->outOfLineCapacity(), newSize);
   object->setButterflyWithoutChangingStructure(result);
   return reinterpret_cast<char*>(result);
 }
