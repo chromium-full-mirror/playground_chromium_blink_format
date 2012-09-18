@@ -53,7 +53,6 @@ namespace JSC {
 
 class Heap;
 class JSCell;
-class MarkedAllocator;
 
 typedef uintptr_t Bits;
 
@@ -116,11 +115,11 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
     ReturnType m_count;
   };
 
-  enum DestructorType { None, ImmortalStructure, Normal };
   static MarkedBlock* create(const PageAllocationAligned&,
-                             MarkedAllocator*,
+                             Heap*,
                              size_t cellSize,
-                             DestructorType);
+                             bool cellsNeedDestruction,
+                             bool onlyContainsStructures);
 
   static bool isAtomAligned(const void*);
   static MarkedBlock* blockFor(const void*);
@@ -128,7 +127,6 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
 
   void lastChanceToFinalize();
 
-  MarkedAllocator* allocator() const;
   Heap* heap() const;
   JSGlobalData* globalData() const;
   WeakSet& weakSet();
@@ -153,7 +151,8 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
   bool isEmpty();
 
   size_t cellSize();
-  DestructorType destructorType();
+  bool cellsNeedDestruction();
+  bool onlyContainsStructures();
 
   size_t size();
   size_t capacity();
@@ -204,19 +203,20 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
       atomSize - 1;  // atomSize must be a power of two.
 
   enum BlockState { New, FreeListed, Allocated, Marked };
-  template <DestructorType>
+  template <bool destructorCallNeeded>
   FreeList sweepHelper(SweepMode = SweepOnly);
 
   typedef char Atom[atomSize];
 
   MarkedBlock(const PageAllocationAligned&,
-              MarkedAllocator*,
+              Heap*,
               size_t cellSize,
-              DestructorType);
+              bool cellsNeedDestruction,
+              bool onlyContainsStructures);
   Atom* atoms();
   size_t atomNumber(const void*);
   void callDestructor(JSCell*);
-  template <BlockState, SweepMode, DestructorType>
+  template <BlockState, SweepMode, bool destructorCallNeeded>
   FreeList specializedSweep();
 
 #if ENABLE(GGC)
@@ -230,8 +230,8 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
 #else
   WTF::Bitmap<atomsPerBlock, WTF::BitmapNotAtomic> m_marks;
 #endif
-  DestructorType m_destructorType;
-  MarkedAllocator* m_allocator;
+  bool m_cellsNeedDestruction;
+  bool m_onlyContainsStructures;
   BlockState m_state;
   WeakSet m_weakSet;
 };
@@ -262,10 +262,6 @@ inline void MarkedBlock::lastChanceToFinalize() {
 
   clearMarks();
   sweep();
-}
-
-inline MarkedAllocator* MarkedBlock::allocator() const {
-  return m_allocator;
 }
 
 inline Heap* MarkedBlock::heap() const {
@@ -322,8 +318,12 @@ inline size_t MarkedBlock::cellSize() {
   return m_atomsPerCell * atomSize;
 }
 
-inline MarkedBlock::DestructorType MarkedBlock::destructorType() {
-  return m_destructorType;
+inline bool MarkedBlock::cellsNeedDestruction() {
+  return m_cellsNeedDestruction;
+}
+
+inline bool MarkedBlock::onlyContainsStructures() {
+  return m_onlyContainsStructures;
 }
 
 inline size_t MarkedBlock::size() {

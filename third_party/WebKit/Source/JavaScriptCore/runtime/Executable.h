@@ -245,8 +245,6 @@ class ExecutableBase : public JSCell,
 #endif
 };
 
-HAS_IMMORTAL_STRUCTURE(ExecutableBase);
-
 class NativeExecutable : public ExecutableBase {
   friend class JIT;
   friend class LLIntOffsetsExtractor;
@@ -350,8 +348,6 @@ class NativeExecutable : public ExecutableBase {
 
   Intrinsic m_intrinsic;
 };
-
-HAS_IMMORTAL_STRUCTURE(NativeExecutable);
 
 class ScriptExecutable : public ExecutableBase {
  public:
@@ -496,8 +492,6 @@ class EvalExecutable : public ScriptExecutable {
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
 };
 
-HAS_IMMORTAL_STRUCTURE(EvalExecutable);
-
 class ProgramExecutable : public ScriptExecutable {
   friend class LLIntOffsetsExtractor;
 
@@ -568,8 +562,6 @@ class ProgramExecutable : public ScriptExecutable {
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
-
-HAS_IMMORTAL_STRUCTURE(ProgramExecutable);
 
 class FunctionExecutable : public ScriptExecutable {
   friend class JIT;
@@ -803,8 +795,6 @@ class FunctionExecutable : public ScriptExecutable {
   WriteBarrier<JSString> m_nameValue;
   WriteBarrier<SharedSymbolTable> m_symbolTable;
 };
-
-HAS_IMMORTAL_STRUCTURE(FunctionExecutable);
 
 inline JSFunction::JSFunction(JSGlobalData& globalData,
                               FunctionExecutable* executable,

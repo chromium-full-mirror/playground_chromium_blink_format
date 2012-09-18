@@ -281,8 +281,6 @@ typedef HashMap<RefPtr<StringImpl>,
 
 class SharedSymbolTable : public JSCell, public SymbolTable {
  public:
-  typedef JSCell Base;
-
   static SharedSymbolTable* create(JSGlobalData& globalData) {
     SharedSymbolTable* sharedSymbolTable =
         new (NotNull, allocateCell<SharedSymbolTable>(globalData.heap))
@@ -347,9 +345,6 @@ class SharedSymbolTable : public JSCell, public SymbolTable {
 
   OwnArrayPtr<SlowArgument> m_slowArguments;
 };
-
-HAS_IMMORTAL_STRUCTURE(SharedSymbolTable);
-
 }  // namespace JSC
 
 #endif  // SymbolTable_h

@@ -115,8 +115,6 @@ class JSPropertyNameIterator : public JSCell {
   OwnArrayPtr<WriteBarrier<Unknown>> m_jsStrings;
 };
 
-HAS_IMMORTAL_STRUCTURE(JSPropertyNameIterator);
-
 inline void Structure::setEnumerationCache(
     JSGlobalData& globalData,
     JSPropertyNameIterator* enumerationCache) {

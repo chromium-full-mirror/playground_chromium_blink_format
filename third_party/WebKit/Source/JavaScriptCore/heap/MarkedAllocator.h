@@ -23,7 +23,8 @@ class MarkedAllocator {
   void reset();
   void canonicalizeCellLivenessData();
   size_t cellSize() { return m_cellSize; }
-  MarkedBlock::DestructorType destructorType() { return m_destructorType; }
+  bool cellsNeedDestruction() { return m_cellsNeedDestruction; }
+  bool onlyContainsStructures() { return m_onlyContainsStructures; }
   void* allocate(size_t);
   Heap* heap() { return m_heap; }
 
@@ -32,7 +33,11 @@ class MarkedAllocator {
 
   void addBlock(MarkedBlock*);
   void removeBlock(MarkedBlock*);
-  void init(Heap*, MarkedSpace*, size_t cellSize, MarkedBlock::DestructorType);
+  void init(Heap*,
+            MarkedSpace*,
+            size_t cellSize,
+            bool cellsNeedDestruction,
+            bool onlyContainsStructures);
 
   bool isPagedOut(double deadline);
 
@@ -49,7 +54,8 @@ class MarkedAllocator {
   MarkedBlock* m_blocksToSweep;
   DoublyLinkedList<MarkedBlock> m_blockList;
   size_t m_cellSize;
-  MarkedBlock::DestructorType m_destructorType;
+  bool m_cellsNeedDestruction;
+  bool m_onlyContainsStructures;
   Heap* m_heap;
   MarkedSpace* m_markedSpace;
 };
@@ -58,18 +64,21 @@ inline MarkedAllocator::MarkedAllocator()
     : m_currentBlock(0),
       m_blocksToSweep(0),
       m_cellSize(0),
-      m_destructorType(MarkedBlock::None),
+      m_cellsNeedDestruction(true),
+      m_onlyContainsStructures(false),
       m_heap(0),
       m_markedSpace(0) {}
 
 inline void MarkedAllocator::init(Heap* heap,
                                   MarkedSpace* markedSpace,
                                   size_t cellSize,
-                                  MarkedBlock::DestructorType destructorType) {
+                                  bool cellsNeedDestruction,
+                                  bool onlyContainsStructures) {
   m_heap = heap;
   m_markedSpace = markedSpace;
   m_cellSize = cellSize;
-  m_destructorType = destructorType;
+  m_cellsNeedDestruction = cellsNeedDestruction;
+  m_onlyContainsStructures = onlyContainsStructures;
 }
 
 inline void* MarkedAllocator::allocate(size_t bytes) {
