@@ -753,6 +753,8 @@ static void writeRenderNamedFlowThreads(TextStream& ts,
           }
           if (renderRegion->hasCustomRegionStyle())
             ts << " region style: 1";
+          if (renderRegion->hasAutoLogicalHeight())
+            ts << " hasAutoLogicalHeight";
         }
         if (!renderRegion->isValid())
           ts << " invalid";
