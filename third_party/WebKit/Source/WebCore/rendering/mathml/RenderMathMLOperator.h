@@ -47,11 +47,7 @@ class RenderMathMLOperator : public RenderMathMLBlock {
   }
   void stretchToHeight(int pixelHeight);
 
-  virtual LayoutUnit baselinePosition(
-      FontBaseline,
-      bool firstLine,
-      LineDirectionMode,
-      LinePositionMode = PositionOnContainingLine) const;
+  virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
 
  protected:
   virtual void computePreferredLogicalWidths() OVERRIDE;
