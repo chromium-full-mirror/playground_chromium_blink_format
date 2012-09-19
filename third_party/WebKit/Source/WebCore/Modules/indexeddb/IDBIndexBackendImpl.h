@@ -128,15 +128,18 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   static void countInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBIndexBackendImpl>,
                             PassRefPtr<IDBKeyRange>,
-                            PassRefPtr<IDBCallbacks>);
+                            PassRefPtr<IDBCallbacks>,
+                            PassRefPtr<IDBTransactionBackendImpl>);
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBIndexBackendImpl>,
                           PassRefPtr<IDBKeyRange>,
-                          PassRefPtr<IDBCallbacks>);
+                          PassRefPtr<IDBCallbacks>,
+                          PassRefPtr<IDBTransactionBackendImpl>);
   static void getKeyInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBIndexBackendImpl>,
                              PassRefPtr<IDBKeyRange>,
-                             PassRefPtr<IDBCallbacks>);
+                             PassRefPtr<IDBCallbacks>,
+                             PassRefPtr<IDBTransactionBackendImpl>);
 
   static const int64_t InvalidId = 0;
 

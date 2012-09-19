@@ -95,7 +95,7 @@ void IDBObjectStoreBackendImpl::get(
       IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::getInternal,
-                             objectStore, keyRange, callbacks)))
+                             objectStore, keyRange, callbacks, transaction)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -103,7 +103,8 @@ void IDBObjectStoreBackendImpl::getInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> keyRange,
-    PassRefPtr<IDBCallbacks> callbacks) {
+    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::getInternal");
   RefPtr<IDBKey> key;
   if (keyRange->isOnlyKey())
@@ -111,8 +112,8 @@ void IDBObjectStoreBackendImpl::getInternal(
   else {
     RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
         objectStore->backingStore()->openObjectStoreCursor(
-            objectStore->databaseId(), objectStore->id(), keyRange.get(),
-            IDBCursor::NEXT);
+            transaction->backingStoreTransaction(), objectStore->databaseId(),
+            objectStore->id(), keyRange.get(), IDBCursor::NEXT);
     if (!backingStoreCursor) {
       callbacks->onSuccess(SerializedScriptValue::undefinedValue());
       return;
@@ -122,7 +123,8 @@ void IDBObjectStoreBackendImpl::getInternal(
   }
 
   String wireData = objectStore->backingStore()->getObjectStoreRecord(
-      objectStore->databaseId(), objectStore->id(), *key);
+      transaction->backingStoreTransaction(), objectStore->databaseId(),
+      objectStore->id(), *key);
   if (wireData.isNull()) {
     callbacks->onSuccess(SerializedScriptValue::undefinedValue());
     return;
@@ -180,14 +182,16 @@ class IndexWriter {
       : m_indexMetadata(indexMetadata), m_indexKeys(indexKeys) {}
 
   bool verifyIndexKeys(IDBBackingStore& backingStore,
+                       IDBBackingStore::Transaction* transaction,
                        int64_t databaseId,
                        int64_t objectStoreId,
                        int64_t indexId,
                        const IDBKey* primaryKey = 0,
                        String* errorMessage = 0) {
     for (size_t i = 0; i < m_indexKeys.size(); ++i) {
-      if (!addingKeyAllowed(backingStore, databaseId, objectStoreId, indexId,
-                            (m_indexKeys)[i].get(), primaryKey)) {
+      if (!addingKeyAllowed(backingStore, transaction, databaseId,
+                            objectStoreId, indexId, (m_indexKeys)[i].get(),
+                            primaryKey)) {
         if (errorMessage)
           *errorMessage = String::format(
               "Unable to add key to index '%s': at least one key does not "
@@ -202,16 +206,18 @@ class IndexWriter {
   bool writeIndexKeys(
       const IDBBackingStore::ObjectStoreRecordIdentifier* recordIdentifier,
       IDBBackingStore& backingStore,
+      IDBBackingStore::Transaction* transaction,
       int64_t databaseId,
       int64_t objectStoreId,
       int64_t indexId) const {
     for (size_t i = 0; i < m_indexKeys.size(); ++i) {
-      if (!backingStore.deleteIndexDataForRecord(databaseId, objectStoreId,
-                                                 indexId, recordIdentifier))
+      if (!backingStore.deleteIndexDataForRecord(transaction, databaseId,
+                                                 objectStoreId, indexId,
+                                                 recordIdentifier))
         return false;
-      if (!backingStore.putIndexDataForRecord(databaseId, objectStoreId,
-                                              indexId, *(m_indexKeys)[i].get(),
-                                              recordIdentifier))
+      if (!backingStore.putIndexDataForRecord(
+              transaction, databaseId, objectStoreId, indexId,
+              *(m_indexKeys)[i].get(), recordIdentifier))
         return false;
     }
     return true;
@@ -221,6 +227,7 @@ class IndexWriter {
 
  private:
   bool addingKeyAllowed(IDBBackingStore& backingStore,
+                        IDBBackingStore::Transaction* transaction,
                         int64_t databaseId,
                         int64_t objectStoreId,
                         int64_t indexId,
@@ -230,8 +237,9 @@ class IndexWriter {
       return true;
 
     RefPtr<IDBKey> foundPrimaryKey;
-    bool found = backingStore.keyExistsInIndex(
-        databaseId, objectStoreId, indexId, *indexKey, foundPrimaryKey);
+    bool found =
+        backingStore.keyExistsInIndex(transaction, databaseId, objectStoreId,
+                                      indexId, *indexKey, foundPrimaryKey);
     if (!found)
       return true;
     if (primaryKey && foundPrimaryKey->isEqual(primaryKey))
@@ -245,6 +253,7 @@ class IndexWriter {
 }
 
 static bool makeIndexWriters(
+    PassRefPtr<IDBTransactionBackendImpl> transaction,
     IDBObjectStoreBackendImpl* objectStore,
     PassRefPtr<IDBKey> primaryKey,
     bool keyWasGenerated,
@@ -278,7 +287,8 @@ static bool makeIndexWriters(
     OwnPtr<IndexWriter> indexWriter(
         adoptPtr(new IndexWriter(index->metadata(), keys)));
     if (!indexWriter->verifyIndexKeys(
-            *objectStore->backingStore(), objectStore->databaseId(),
+            *objectStore->backingStore(),
+            transaction->backingStoreTransaction(), objectStore->databaseId(),
             objectStore->id(), index->id(), primaryKey.get(), errorMessage)) {
       return false;
     }
@@ -293,24 +303,27 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
     PassRefPtr<IDBKey> prpPrimaryKey,
     const Vector<String>& indexNames,
     const Vector<IndexKeys>& indexKeys,
-    IDBTransactionBackendInterface* transaction) {
+    IDBTransactionBackendInterface* transactionPtr) {
   IDB_TRACE("IDBObjectStoreBackendImpl::setIndexKeys");
   RefPtr<IDBKey> primaryKey = prpPrimaryKey;
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
 
   // FIXME: This method could be asynchronous, but we need to evaluate if it's
   // worth the extra complexity.
   RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
       backingStore()->createInvalidRecordIdentifier();
-  if (!backingStore()->keyExistsInObjectStore(databaseId(), id(), *primaryKey,
-                                              recordIdentifier.get())) {
+  if (!backingStore()->keyExistsInObjectStore(
+          transaction->backingStoreTransaction(), databaseId(), id(),
+          *primaryKey, recordIdentifier.get())) {
     transaction->abort();
     return;
   }
 
   Vector<OwnPtr<IndexWriter>> indexWriters;
   String errorMessage;
-  if (!makeIndexWriters(this, primaryKey, false, indexNames, indexKeys,
-                        &indexWriters, &errorMessage)) {
+  if (!makeIndexWriters(transaction, this, primaryKey, false, indexNames,
+                        indexKeys, &indexWriters, &errorMessage)) {
     // FIXME: Need to deal with errorMessage here. makeIndexWriters only fails
     // on uniqueness constraint errors.
     transaction->abort();
@@ -320,7 +333,8 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
   for (size_t i = 0; i < indexWriters.size(); ++i) {
     IndexWriter* indexWriter = indexWriters[i].get();
     if (!indexWriter->writeIndexKeys(
-            recordIdentifier.get(), *backingStore(), databaseId(), m_id,
+            recordIdentifier.get(), *backingStore(),
+            transaction->backingStoreTransaction(), databaseId(), m_id,
             m_indexes.get(indexWriter->indexName())->id())) {
       transaction->abort();
       return;
@@ -365,10 +379,11 @@ void IDBObjectStoreBackendImpl::putInternal(
     PassRefPtr<IDBKey> prpKey,
     PutMode putMode,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendImpl> transaction,
+    PassRefPtr<IDBTransactionBackendImpl> prpTransaction,
     PassOwnPtr<Vector<String>> popIndexNames,
     PassOwnPtr<Vector<IndexKeys>> popIndexKeys) {
   IDB_TRACE("IDBObjectStoreBackendImpl::putInternal");
+  RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
@@ -379,7 +394,7 @@ void IDBObjectStoreBackendImpl::putInternal(
   bool keyWasGenerated = false;
 
   if (putMode != CursorUpdate && autoIncrement && !key) {
-    RefPtr<IDBKey> autoIncKey = objectStore->generateKey();
+    RefPtr<IDBKey> autoIncKey = objectStore->generateKey(transaction);
     keyWasGenerated = true;
     if (!autoIncKey->isValid()) {
       callbacks->onError(
@@ -396,8 +411,8 @@ void IDBObjectStoreBackendImpl::putInternal(
       objectStore->backingStore()->createInvalidRecordIdentifier();
   if (putMode == AddOnly &&
       objectStore->backingStore()->keyExistsInObjectStore(
-          objectStore->databaseId(), objectStore->id(), *key,
-          recordIdentifier.get())) {
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), *key, recordIdentifier.get())) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::CONSTRAINT_ERR,
                                  "Key already exists in the object store."));
@@ -406,8 +421,9 @@ void IDBObjectStoreBackendImpl::putInternal(
 
   Vector<OwnPtr<IndexWriter>> indexWriters;
   String errorMessage;
-  if (!makeIndexWriters(objectStore.get(), key, keyWasGenerated, *indexNames,
-                        *indexKeys, &indexWriters, &errorMessage)) {
+  if (!makeIndexWriters(transaction, objectStore.get(), key, keyWasGenerated,
+                        *indexNames, *indexKeys, &indexWriters,
+                        &errorMessage)) {
     callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::CONSTRAINT_ERR, errorMessage));
     return;
@@ -417,8 +433,9 @@ void IDBObjectStoreBackendImpl::putInternal(
   // transaction in case of error.
 
   if (!objectStore->backingStore()->putObjectStoreRecord(
-          objectStore->databaseId(), objectStore->id(), *key,
-          value->toWireString(), recordIdentifier.get())) {
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), *key, value->toWireString(),
+          recordIdentifier.get())) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                  "Error writing data to stable storage."));
@@ -430,7 +447,8 @@ void IDBObjectStoreBackendImpl::putInternal(
     IndexWriter* indexWriter = indexWriters[i].get();
     if (!indexWriter->writeIndexKeys(
             recordIdentifier.get(), *objectStore->backingStore(),
-            objectStore->databaseId(), objectStore->m_id,
+            transaction->backingStoreTransaction(), objectStore->databaseId(),
+            objectStore->m_id,
             objectStore->m_indexes.get(indexWriter->indexName())->id())) {
       callbacks->onError(
           IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
@@ -442,7 +460,7 @@ void IDBObjectStoreBackendImpl::putInternal(
 
   if (autoIncrement && putMode != CursorUpdate &&
       key->type() == IDBKey::NumberType)
-    objectStore->updateKeyGenerator(key.get(), !keyWasGenerated);
+    objectStore->updateKeyGenerator(transaction, key.get(), !keyWasGenerated);
 
   callbacks->onSuccess(key.release());
 }
@@ -450,21 +468,21 @@ void IDBObjectStoreBackendImpl::putInternal(
 void IDBObjectStoreBackendImpl::deleteFunction(
     PassRefPtr<IDBKeyRange> prpKeyRange,
     PassRefPtr<IDBCallbacks> prpCallbacks,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::delete");
 
-  ASSERT(IDBTransactionBackendImpl::from(transaction)->mode() !=
-         IDBTransaction::READ_ONLY);
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
 
-  if (!IDBTransactionBackendImpl::from(transaction)
-           ->scheduleTask(
-               createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
-                                  objectStore, keyRange, callbacks)))
+  if (!transaction->scheduleTask(
+          createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
+                             objectStore, keyRange, callbacks, transaction)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -472,14 +490,15 @@ void IDBObjectStoreBackendImpl::deleteInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> keyRange,
-    PassRefPtr<IDBCallbacks> callbacks) {
+    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::deleteInternal");
   RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier;
 
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->backingStore()->openObjectStoreCursor(
-          objectStore->databaseId(), objectStore->id(), keyRange.get(),
-          IDBCursor::NEXT);
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), keyRange.get(), IDBCursor::NEXT);
   if (backingStoreCursor) {
     do {
       recordIdentifier = backingStoreCursor->objectStoreRecordIdentifier();
@@ -492,13 +511,14 @@ void IDBObjectStoreBackendImpl::deleteInternal(
                      // the database yet.
 
         bool success = objectStore->backingStore()->deleteIndexDataForRecord(
-            objectStore->databaseId(), objectStore->id(), it->second->id(),
-            recordIdentifier.get());
+            transaction->backingStoreTransaction(), objectStore->databaseId(),
+            objectStore->id(), it->second->id(), recordIdentifier.get());
         ASSERT_UNUSED(success, success);
       }
 
       objectStore->backingStore()->deleteObjectStoreRecord(
-          objectStore->databaseId(), objectStore->id(), recordIdentifier.get());
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), recordIdentifier.get());
 
     } while (backingStoreCursor->continueFunction(0));
 
@@ -510,29 +530,31 @@ void IDBObjectStoreBackendImpl::deleteInternal(
 
 void IDBObjectStoreBackendImpl::clear(
     PassRefPtr<IDBCallbacks> prpCallbacks,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::clear");
 
-  ASSERT(IDBTransactionBackendImpl::from(transaction)->mode() !=
-         IDBTransaction::READ_ONLY);
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
 
-  if (!IDBTransactionBackendImpl::from(transaction)
-           ->scheduleTask(
-               createCallbackTask(&IDBObjectStoreBackendImpl::clearInternal,
-                                  objectStore, callbacks)))
+  if (!transaction->scheduleTask(
+          createCallbackTask(&IDBObjectStoreBackendImpl::clearInternal,
+                             objectStore, callbacks, transaction)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
 void IDBObjectStoreBackendImpl::clearInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
-    PassRefPtr<IDBCallbacks> callbacks) {
-  objectStore->backingStore()->clearObjectStore(objectStore->databaseId(),
-                                                objectStore->id());
+    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
+  objectStore->backingStore()->clearObjectStore(
+      transaction->backingStoreTransaction(), objectStore->databaseId(),
+      objectStore->id());
   callbacks->onSuccess(SerializedScriptValue::undefinedValue());
 }
 
@@ -574,8 +596,9 @@ void IDBObjectStoreBackendImpl::createIndexInternal(
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
   int64_t id;
   if (!objectStore->backingStore()->createIndex(
-          objectStore->databaseId(), objectStore->id(), index->name(),
-          index->keyPath(), index->unique(), index->multiEntry(), id)) {
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), index->name(), index->keyPath(), index->unique(),
+          index->multiEntry(), id)) {
     transaction->abort();
     return;
   }
@@ -624,8 +647,9 @@ void IDBObjectStoreBackendImpl::deleteIndexInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBIndexBackendImpl> index,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
-  objectStore->backingStore()->deleteIndex(objectStore->databaseId(),
-                                           objectStore->id(), index->id());
+  objectStore->backingStore()->deleteIndex(
+      transaction->backingStoreTransaction(), objectStore->databaseId(),
+      objectStore->id(), index->id());
   transaction->didCompleteTaskEvents();
 }
 
@@ -661,7 +685,8 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
 
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->backingStore()->openObjectStoreCursor(
-          objectStore->databaseId(), objectStore->id(), range.get(), direction);
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), range.get(), direction);
   // The frontend has begun indexing, so this pauses the transaction
   // until the indexing is complete. This can't happen any earlier
   // because we don't want to switch to early mode in case multiple
@@ -684,13 +709,14 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
 void IDBObjectStoreBackendImpl::count(
     PassRefPtr<IDBKeyRange> range,
     PassRefPtr<IDBCallbacks> callbacks,
-    IDBTransactionBackendInterface* transaction,
+    IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStoreBackendImpl::count");
-  if (!IDBTransactionBackendImpl::from(transaction)
-           ->scheduleTask(
-               createCallbackTask(&IDBObjectStoreBackendImpl::countInternal,
-                                  this, range, callbacks)))
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::from(transactionPtr);
+  if (!transaction->scheduleTask(
+          createCallbackTask(&IDBObjectStoreBackendImpl::countInternal, this,
+                             range, callbacks, transaction)))
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
 }
 
@@ -698,13 +724,14 @@ void IDBObjectStoreBackendImpl::countInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKeyRange> range,
-    PassRefPtr<IDBCallbacks> callbacks) {
+    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::countInternal");
   uint32_t count = 0;
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->backingStore()->openObjectStoreKeyCursor(
-          objectStore->databaseId(), objectStore->id(), range.get(),
-          IDBCursor::NEXT);
+          transaction->backingStoreTransaction(), objectStore->databaseId(),
+          objectStore->id(), range.get(), IDBCursor::NEXT);
   if (!backingStoreCursor) {
     callbacks->onSuccess(SerializedScriptValue::numberValue(count));
     return;
@@ -755,23 +782,26 @@ void IDBObjectStoreBackendImpl::addIndexToMap(
   objectStore->m_indexes.set(indexPtr->name(), indexPtr);
 }
 
-PassRefPtr<IDBKey> IDBObjectStoreBackendImpl::generateKey() {
+PassRefPtr<IDBKey> IDBObjectStoreBackendImpl::generateKey(
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   const int64_t maxGeneratorValue =
       9007199254740992LL;  // Maximum integer storable as ECMAScript number.
-  int64_t currentNumber =
-      backingStore()->getKeyGeneratorCurrentNumber(databaseId(), id());
+  int64_t currentNumber = backingStore()->getKeyGeneratorCurrentNumber(
+      transaction->backingStoreTransaction(), databaseId(), id());
   if (currentNumber < 0 || currentNumber > maxGeneratorValue)
     return IDBKey::createInvalid();
 
   return IDBKey::createNumber(currentNumber);
 }
 
-void IDBObjectStoreBackendImpl::updateKeyGenerator(const IDBKey* key,
-                                                   bool checkCurrent) {
+void IDBObjectStoreBackendImpl::updateKeyGenerator(
+    PassRefPtr<IDBTransactionBackendImpl> transaction,
+    const IDBKey* key,
+    bool checkCurrent) {
   ASSERT(key && key->type() == IDBKey::NumberType);
   backingStore()->maybeUpdateKeyGeneratorCurrentNumber(
-      databaseId(), id(), static_cast<int64_t>(floor(key->number())) + 1,
-      checkCurrent);
+      transaction->backingStoreTransaction(), databaseId(), id(),
+      static_cast<int64_t>(floor(key->number())) + 1, checkCurrent);
 }
 
 }  // namespace WebCore

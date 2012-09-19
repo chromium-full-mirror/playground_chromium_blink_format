@@ -233,7 +233,8 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
   int64_t objectStoreId;
 
   if (!database->m_backingStore->createObjectStore(
-          database->id(), objectStore->name(), objectStore->keyPath(),
+          transaction->backingStoreTransaction(), database->id(),
+          objectStore->name(), objectStore->keyPath(),
           objectStore->autoIncrement(), objectStoreId)) {
     transaction->abort();
     return;
@@ -276,8 +277,9 @@ void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
-  database->m_backingStore->deleteObjectStore(database->id(),
-                                              objectStore->id());
+  database->m_backingStore->deleteObjectStore(
+      transaction->backingStoreTransaction(), database->id(),
+      objectStore->id());
   transaction->didCompleteTaskEvents();
 }
 
@@ -349,9 +351,11 @@ void IDBDatabaseBackendImpl::setVersionInternal(
   database->m_version = version;
   database->m_intVersion = IDBDatabaseMetadata::NoIntVersion;
   if (!database->m_backingStore->updateIDBDatabaseMetaData(
-          databaseId, database->m_version) ||
+          transaction->backingStoreTransaction(), databaseId,
+          database->m_version) ||
       !database->m_backingStore->updateIDBDatabaseIntVersion(
-          databaseId, database->m_intVersion)) {
+          transaction->backingStoreTransaction(), databaseId,
+          database->m_intVersion)) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                  "Error writing data to stable storage."));
@@ -366,13 +370,14 @@ void IDBDatabaseBackendImpl::setIntVersionInternal(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     int64_t version,
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBTransactionBackendInterface> transaction) {
+    PassRefPtr<IDBTransactionBackendImpl> transaction) {
   int64_t databaseId = database->id();
   int64_t oldVersion = database->m_intVersion;
   ASSERT(version > oldVersion);
   database->m_intVersion = version;
   if (!database->m_backingStore->updateIDBDatabaseIntVersion(
-          databaseId, database->m_intVersion)) {
+          transaction->backingStoreTransaction(), databaseId,
+          database->m_intVersion)) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                  "Error writing data to stable storage."));

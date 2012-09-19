@@ -366,14 +366,15 @@ bool IDBLevelDBBackingStore::createIDBDatabaseMetaData(const String& name,
   return true;
 }
 
-bool IDBLevelDBBackingStore::updateIDBDatabaseIntVersion(int64_t rowId,
-                                                         int64_t intVersion) {
-  ASSERT(m_currentTransaction);
+bool IDBLevelDBBackingStore::updateIDBDatabaseIntVersion(
+    IDBBackingStore::Transaction* transaction,
+    int64_t rowId,
+    int64_t intVersion) {
   if (intVersion == IDBDatabaseMetadata::NoIntVersion)
     intVersion = IDBDatabaseMetadata::DefaultIntVersion;
   ASSERT_WITH_MESSAGE(intVersion >= 0, "intVersion was %lld",
                       static_cast<long long>(intVersion));
-  if (!putVarInt(m_currentTransaction.get(),
+  if (!putVarInt(Transaction::levelDBTransactionFrom(transaction),
                  DatabaseMetaDataKey::encode(
                      rowId, DatabaseMetaDataKey::UserIntVersion),
                  intVersion))
@@ -382,11 +383,12 @@ bool IDBLevelDBBackingStore::updateIDBDatabaseIntVersion(int64_t rowId,
   return true;
 }
 
-bool IDBLevelDBBackingStore::updateIDBDatabaseMetaData(int64_t rowId,
-                                                       const String& version) {
-  ASSERT(m_currentTransaction);
+bool IDBLevelDBBackingStore::updateIDBDatabaseMetaData(
+    IDBBackingStore::Transaction* transaction,
+    int64_t rowId,
+    const String& version) {
   if (!putString(
-          m_currentTransaction.get(),
+          Transaction::levelDBTransactionFrom(transaction),
           DatabaseMetaDataKey::encode(rowId, DatabaseMetaDataKey::UserVersion),
           version))
     return false;
@@ -584,15 +586,17 @@ static int64_t getNewObjectStoreId(LevelDBTransaction* transaction,
   return objectStoreId;
 }
 
-bool IDBLevelDBBackingStore::createObjectStore(int64_t databaseId,
-                                               const String& name,
-                                               const IDBKeyPath& keyPath,
-                                               bool autoIncrement,
-                                               int64_t& assignedObjectStoreId) {
+bool IDBLevelDBBackingStore::createObjectStore(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    const String& name,
+    const IDBKeyPath& keyPath,
+    bool autoIncrement,
+    int64_t& assignedObjectStoreId) {
   IDB_TRACE("IDBLevelDBBackingStore::createObjectStore");
-  ASSERT(m_currentTransaction);
-  int64_t objectStoreId =
-      getNewObjectStoreId(m_currentTransaction.get(), databaseId);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
+  int64_t objectStoreId = getNewObjectStoreId(levelDBTransaction, databaseId);
   if (objectStoreId < 0)
     return false;
 
@@ -616,56 +620,56 @@ bool IDBLevelDBBackingStore::createObjectStore(int64_t databaseId,
           ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
   const Vector<char> namesKey = ObjectStoreNamesKey::encode(databaseId, name);
 
-  bool ok = putString(m_currentTransaction.get(), nameKey, name);
+  bool ok = putString(levelDBTransaction, nameKey, name);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putIDBKeyPath(m_currentTransaction.get(), keyPathKey, keyPath);
+  ok = putIDBKeyPath(levelDBTransaction, keyPathKey, keyPath);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), autoIncrementKey, autoIncrement);
+  ok = putInt(levelDBTransaction, autoIncrementKey, autoIncrement);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), evictableKey, false);
+  ok = putInt(levelDBTransaction, evictableKey, false);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), lastVersionKey, 1);
+  ok = putInt(levelDBTransaction, lastVersionKey, 1);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), maxIndexIdKey, MinimumIndexId);
+  ok = putInt(levelDBTransaction, maxIndexIdKey, MinimumIndexId);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putBool(m_currentTransaction.get(), hasKeyPathKey, !keyPath.isNull());
+  ok = putBool(levelDBTransaction, hasKeyPathKey, !keyPath.isNull());
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), keyGeneratorCurrentNumberKey,
+  ok = putInt(levelDBTransaction, keyGeneratorCurrentNumberKey,
               KeyGeneratorInitialNumber);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putInt(m_currentTransaction.get(), namesKey, objectStoreId);
+  ok = putInt(levelDBTransaction, namesKey, objectStoreId);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
@@ -676,48 +680,55 @@ bool IDBLevelDBBackingStore::createObjectStore(int64_t databaseId,
   return true;
 }
 
-void IDBLevelDBBackingStore::deleteObjectStore(int64_t databaseId,
-                                               int64_t objectStoreId) {
+void IDBLevelDBBackingStore::deleteObjectStore(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId) {
   IDB_TRACE("IDBLevelDBBackingStore::deleteObjectStore");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
 
   String objectStoreName;
-  getString(m_currentTransaction.get(),
+  getString(levelDBTransaction,
             ObjectStoreMetaDataKey::encode(databaseId, objectStoreId,
                                            ObjectStoreMetaDataKey::Name),
             objectStoreName);
 
   if (!deleteRange(
-          m_currentTransaction.get(),
+          levelDBTransaction,
           ObjectStoreMetaDataKey::encode(databaseId, objectStoreId, 0),
           ObjectStoreMetaDataKey::encodeMaxKey(databaseId, objectStoreId)))
     return;  // FIXME: Report error.
 
-  m_currentTransaction->remove(
+  levelDBTransaction->remove(
       ObjectStoreNamesKey::encode(databaseId, objectStoreName));
 
-  if (!deleteRange(m_currentTransaction.get(),
+  if (!deleteRange(levelDBTransaction,
                    IndexFreeListKey::encode(databaseId, objectStoreId, 0),
                    IndexFreeListKey::encodeMaxKey(databaseId, objectStoreId)))
     return;  // FIXME: Report error.
-  if (!deleteRange(m_currentTransaction.get(),
+  if (!deleteRange(levelDBTransaction,
                    IndexMetaDataKey::encode(databaseId, objectStoreId, 0, 0),
                    IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId)))
     return;  // FIXME: Report error.
 
-  clearObjectStore(databaseId, objectStoreId);
+  clearObjectStore(transaction, databaseId, objectStoreId);
 }
 
-String IDBLevelDBBackingStore::getObjectStoreRecord(int64_t databaseId,
-                                                    int64_t objectStoreId,
-                                                    const IDBKey& key) {
+String IDBLevelDBBackingStore::getObjectStoreRecord(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId,
+    const IDBKey& key) {
   IDB_TRACE("IDBLevelDBBackingStore::getObjectStoreRecord");
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
+
   const Vector<char> leveldbKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, key);
   Vector<char> data;
 
-  ASSERT(m_currentTransaction);
-  if (!m_currentTransaction->get(leveldbKey, data))
+  if (!levelDBTransaction->get(leveldbKey, data))
     return String();
 
   int64_t version;
@@ -786,6 +797,7 @@ static int64_t getNewVersionNumber(LevelDBTransaction* transaction,
 }
 
 bool IDBLevelDBBackingStore::putObjectStoreRecord(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key,
@@ -793,9 +805,10 @@ bool IDBLevelDBBackingStore::putObjectStoreRecord(
     ObjectStoreRecordIdentifier* recordIdentifier) {
   IDB_TRACE("IDBLevelDBBackingStore::putObjectStoreRecord");
   ASSERT(key.isValid());
-  ASSERT(m_currentTransaction);
-  int64_t version = getNewVersionNumber(m_currentTransaction.get(), databaseId,
-                                        objectStoreId);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
+  int64_t version =
+      getNewVersionNumber(levelDBTransaction, databaseId, objectStoreId);
   const Vector<char> objectStoredataKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, key);
 
@@ -803,12 +816,12 @@ bool IDBLevelDBBackingStore::putObjectStoreRecord(
   v.append(encodeVarInt(version));
   v.append(encodeString(value));
 
-  if (!m_currentTransaction->put(objectStoredataKey, v))
+  if (!levelDBTransaction->put(objectStoredataKey, v))
     return false;
 
   const Vector<char> existsEntryKey =
       ExistsEntryKey::encode(databaseId, objectStoreId, key);
-  if (!m_currentTransaction->put(existsEntryKey, encodeInt(version)))
+  if (!levelDBTransaction->put(existsEntryKey, encodeInt(version)))
     return false;
 
   LevelDBRecordIdentifier* levelDBRecordIdentifier =
@@ -818,16 +831,19 @@ bool IDBLevelDBBackingStore::putObjectStoreRecord(
   return true;
 }
 
-void IDBLevelDBBackingStore::clearObjectStore(int64_t databaseId,
-                                              int64_t objectStoreId) {
+void IDBLevelDBBackingStore::clearObjectStore(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId) {
   IDB_TRACE("IDBLevelDBBackingStore::clearObjectStore");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> startKey =
       KeyPrefix(databaseId, objectStoreId, 0).encode();
   const Vector<char> stopKey =
       KeyPrefix(databaseId, objectStoreId + 1, 0).encode();
 
-  deleteRange(m_currentTransaction.get(), startKey, stopKey);
+  deleteRange(levelDBTransaction, startKey, stopKey);
 }
 
 PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
@@ -836,27 +852,31 @@ IDBLevelDBBackingStore::createInvalidRecordIdentifier() {
 }
 
 void IDBLevelDBBackingStore::deleteObjectStoreRecord(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const ObjectStoreRecordIdentifier* recordIdentifier) {
   IDB_TRACE("IDBLevelDBBackingStore::deleteObjectStoreRecord");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const LevelDBRecordIdentifier* levelDBRecordIdentifier =
       static_cast<const LevelDBRecordIdentifier*>(recordIdentifier);
 
   const Vector<char> objectStoreDataKey = ObjectStoreDataKey::encode(
       databaseId, objectStoreId, levelDBRecordIdentifier->primaryKey());
-  m_currentTransaction->remove(objectStoreDataKey);
+  levelDBTransaction->remove(objectStoreDataKey);
 
   const Vector<char> existsEntryKey = ExistsEntryKey::encode(
       databaseId, objectStoreId, levelDBRecordIdentifier->primaryKey());
-  m_currentTransaction->remove(existsEntryKey);
+  levelDBTransaction->remove(existsEntryKey);
 }
 
 int64_t IDBLevelDBBackingStore::getKeyGeneratorCurrentNumber(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId) {
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
 
   const Vector<char> keyGeneratorCurrentNumberKey =
       ObjectStoreMetaDataKey::encode(
@@ -866,7 +886,7 @@ int64_t IDBLevelDBBackingStore::getKeyGeneratorCurrentNumber(
   int64_t keyGeneratorCurrentNumber = -1;
   Vector<char> data;
 
-  if (m_currentTransaction->get(keyGeneratorCurrentNumberKey, data))
+  if (levelDBTransaction->get(keyGeneratorCurrentNumberKey, data))
     keyGeneratorCurrentNumber = decodeInt(data.begin(), data.end());
   else {
     // Previously, the key generator state was not stored explicitly but derived
@@ -879,7 +899,7 @@ int64_t IDBLevelDBBackingStore::getKeyGeneratorCurrentNumber(
     const Vector<char> stopKey =
         ObjectStoreDataKey::encode(databaseId, objectStoreId, maxIDBKey());
 
-    OwnPtr<LevelDBIterator> it = m_currentTransaction->createIterator();
+    OwnPtr<LevelDBIterator> it = levelDBTransaction->createIterator();
     int64_t maxNumericKey = 0;
 
     for (it->seek(startKey);
@@ -905,15 +925,17 @@ int64_t IDBLevelDBBackingStore::getKeyGeneratorCurrentNumber(
 }
 
 bool IDBLevelDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t newNumber,
     bool checkCurrent) {
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
 
   if (checkCurrent) {
     int64_t currentNumber =
-        getKeyGeneratorCurrentNumber(databaseId, objectStoreId);
+        getKeyGeneratorCurrentNumber(transaction, databaseId, objectStoreId);
     if (newNumber <= currentNumber)
       return true;
   }
@@ -922,8 +944,7 @@ bool IDBLevelDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
       ObjectStoreMetaDataKey::encode(
           databaseId, objectStoreId,
           ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
-  bool ok = putInt(m_currentTransaction.get(), keyGeneratorCurrentNumberKey,
-                   newNumber);
+  bool ok = putInt(levelDBTransaction, keyGeneratorCurrentNumberKey, newNumber);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
@@ -932,17 +953,19 @@ bool IDBLevelDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
 }
 
 bool IDBLevelDBBackingStore::keyExistsInObjectStore(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key,
     ObjectStoreRecordIdentifier* foundRecordIdentifier) {
   IDB_TRACE("IDBLevelDBBackingStore::keyExistsInObjectStore");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> leveldbKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, key);
   Vector<char> data;
 
-  if (!m_currentTransaction->get(leveldbKey, data))
+  if (!levelDBTransaction->get(leveldbKey, data))
     return false;
 
   int64_t version;
@@ -957,16 +980,18 @@ bool IDBLevelDBBackingStore::keyExistsInObjectStore(
 }
 
 bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     ObjectStoreRecordCallback& callback) {
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> startKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, minIDBKey());
   const Vector<char> stopKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, maxIDBKey());
 
-  OwnPtr<LevelDBIterator> it = m_currentTransaction->createIterator();
+  OwnPtr<LevelDBIterator> it = levelDBTransaction->createIterator();
   for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
        it->next()) {
     const char* p = it->key().begin();
@@ -1103,17 +1128,19 @@ static int64_t getNewIndexId(LevelDBTransaction* transaction,
   return indexId;
 }
 
-bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
-                                         int64_t objectStoreId,
-                                         const String& name,
-                                         const IDBKeyPath& keyPath,
-                                         bool isUnique,
-                                         bool isMultiEntry,
-                                         int64_t& indexId) {
+bool IDBLevelDBBackingStore::createIndex(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId,
+    const String& name,
+    const IDBKeyPath& keyPath,
+    bool isUnique,
+    bool isMultiEntry,
+    int64_t& indexId) {
   IDB_TRACE("IDBLevelDBBackingStore::createIndex");
-  ASSERT(m_currentTransaction);
-  indexId =
-      getNewIndexId(m_currentTransaction.get(), databaseId, objectStoreId);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
+  indexId = getNewIndexId(levelDBTransaction, databaseId, objectStoreId);
   if (indexId < 0)
     return false;
 
@@ -1126,25 +1153,25 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
   const Vector<char> multiEntryKey = IndexMetaDataKey::encode(
       databaseId, objectStoreId, indexId, IndexMetaDataKey::MultiEntry);
 
-  bool ok = putString(m_currentTransaction.get(), nameKey, name);
+  bool ok = putString(levelDBTransaction, nameKey, name);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putBool(m_currentTransaction.get(), uniqueKey, isUnique);
+  ok = putBool(levelDBTransaction, uniqueKey, isUnique);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putIDBKeyPath(m_currentTransaction.get(), keyPathKey, keyPath);
+  ok = putIDBKeyPath(levelDBTransaction, keyPathKey, keyPath);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
   }
 
-  ok = putBool(m_currentTransaction.get(), multiEntryKey, isMultiEntry);
+  ok = putBool(levelDBTransaction, multiEntryKey, isMultiEntry);
   if (!ok) {
     LOG_ERROR("Internal Indexed DB error.");
     return false;
@@ -1153,19 +1180,21 @@ bool IDBLevelDBBackingStore::createIndex(int64_t databaseId,
   return true;
 }
 
-void IDBLevelDBBackingStore::deleteIndex(int64_t databaseId,
-                                         int64_t objectStoreId,
-                                         int64_t indexId) {
+void IDBLevelDBBackingStore::deleteIndex(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId,
+    int64_t indexId) {
   IDB_TRACE("IDBLevelDBBackingStore::deleteIndex");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
 
   const Vector<char> indexMetaDataStart =
       IndexMetaDataKey::encode(databaseId, objectStoreId, indexId, 0);
   const Vector<char> indexMetaDataEnd =
       IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
 
-  if (!deleteRange(m_currentTransaction.get(), indexMetaDataStart,
-                   indexMetaDataEnd)) {
+  if (!deleteRange(levelDBTransaction, indexMetaDataStart, indexMetaDataEnd)) {
     LOG_ERROR("Internal Indexed DB error.");
     return;
   }
@@ -1175,13 +1204,14 @@ void IDBLevelDBBackingStore::deleteIndex(int64_t databaseId,
   const Vector<char> indexDataEnd =
       IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
 
-  if (!deleteRange(m_currentTransaction.get(), indexDataStart, indexDataEnd)) {
+  if (!deleteRange(levelDBTransaction, indexDataStart, indexDataEnd)) {
     LOG_ERROR("Internal Indexed DB error.");
     return;
   }
 }
 
 bool IDBLevelDBBackingStore::putIndexDataForRecord(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t indexId,
@@ -1193,7 +1223,8 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
   const LevelDBRecordIdentifier* levelDBRecordIdentifier =
       static_cast<const LevelDBRecordIdentifier*>(recordIdentifier);
 
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> indexDataKey = IndexDataKey::encode(
       databaseId, objectStoreId, indexId, encodeIDBKey(key),
       levelDBRecordIdentifier->primaryKey());
@@ -1202,7 +1233,7 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
   data.append(encodeVarInt(levelDBRecordIdentifier->version()));
   data.append(levelDBRecordIdentifier->primaryKey());
 
-  return m_currentTransaction->put(indexDataKey, data);
+  return levelDBTransaction->put(indexDataKey, data);
 }
 
 static bool findGreatestKeyLessThanOrEqual(LevelDBTransaction* transaction,
@@ -1235,6 +1266,7 @@ static bool findGreatestKeyLessThanOrEqual(LevelDBTransaction* transaction,
 }
 
 bool IDBLevelDBBackingStore::deleteIndexDataForRecord(
+    IDBBackingStore::Transaction*,
     int64_t,
     int64_t,
     int64_t,
@@ -1260,6 +1292,7 @@ static bool versionExists(LevelDBTransaction* transaction,
 }
 
 bool IDBLevelDBBackingStore::findKeyInIndex(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t indexId,
@@ -1268,9 +1301,11 @@ bool IDBLevelDBBackingStore::findKeyInIndex(
   IDB_TRACE("IDBLevelDBBackingStore::findKeyInIndex");
   ASSERT(foundEncodedPrimaryKey.isEmpty());
 
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> leveldbKey =
       IndexDataKey::encode(databaseId, objectStoreId, indexId, key);
-  OwnPtr<LevelDBIterator> it = m_currentTransaction->createIterator();
+  OwnPtr<LevelDBIterator> it = levelDBTransaction->createIterator();
   it->seek(leveldbKey);
 
   for (;;) {
@@ -1286,10 +1321,10 @@ bool IDBLevelDBBackingStore::findKeyInIndex(
       return false;
     foundEncodedPrimaryKey.append(p, it->value().end() - p);
 
-    if (!versionExists(m_currentTransaction.get(), databaseId, objectStoreId,
-                       version, foundEncodedPrimaryKey)) {
+    if (!versionExists(levelDBTransaction, databaseId, objectStoreId, version,
+                       foundEncodedPrimaryKey)) {
       // Delete stale index data entry and continue.
-      m_currentTransaction->remove(it->key());
+      levelDBTransaction->remove(it->key());
       it->next();
       continue;
     }
@@ -1299,15 +1334,15 @@ bool IDBLevelDBBackingStore::findKeyInIndex(
 }
 
 PassRefPtr<IDBKey> IDBLevelDBBackingStore::getPrimaryKeyViaIndex(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t indexId,
     const IDBKey& key) {
   IDB_TRACE("IDBLevelDBBackingStore::getPrimaryKeyViaIndex");
-  ASSERT(m_currentTransaction);
 
   Vector<char> foundEncodedPrimaryKey;
-  if (findKeyInIndex(databaseId, objectStoreId, indexId, key,
+  if (findKeyInIndex(transaction, databaseId, objectStoreId, indexId, key,
                      foundEncodedPrimaryKey)) {
     RefPtr<IDBKey> primaryKey;
     decodeIDBKey(foundEncodedPrimaryKey.begin(), foundEncodedPrimaryKey.end(),
@@ -1318,16 +1353,17 @@ PassRefPtr<IDBKey> IDBLevelDBBackingStore::getPrimaryKeyViaIndex(
   return 0;
 }
 
-bool IDBLevelDBBackingStore::keyExistsInIndex(int64_t databaseId,
-                                              int64_t objectStoreId,
-                                              int64_t indexId,
-                                              const IDBKey& indexKey,
-                                              RefPtr<IDBKey>& foundPrimaryKey) {
+bool IDBLevelDBBackingStore::keyExistsInIndex(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId,
+    int64_t indexId,
+    const IDBKey& indexKey,
+    RefPtr<IDBKey>& foundPrimaryKey) {
   IDB_TRACE("IDBLevelDBBackingStore::keyExistsInIndex");
-  ASSERT(m_currentTransaction);
 
   Vector<char> foundEncodedPrimaryKey;
-  if (!findKeyInIndex(databaseId, objectStoreId, indexId, indexKey,
+  if (!findKeyInIndex(transaction, databaseId, objectStoreId, indexId, indexKey,
                       foundEncodedPrimaryKey))
     return false;
 
@@ -1939,18 +1975,21 @@ bool indexCursorOptions(LevelDBTransaction* transaction,
 }
 
 PassRefPtr<IDBBackingStore::Cursor>
-IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
-                                              int64_t objectStoreId,
-                                              const IDBKeyRange* range,
-                                              IDBCursor::Direction direction) {
+IDBLevelDBBackingStore::openObjectStoreCursor(
+    IDBBackingStore::Transaction* transaction,
+    int64_t databaseId,
+    int64_t objectStoreId,
+    const IDBKeyRange* range,
+    IDBCursor::Direction direction) {
   IDB_TRACE("IDBLevelDBBackingStore::openObjectStoreCursor");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   CursorOptions cursorOptions;
-  if (!objectStoreCursorOptions(m_currentTransaction.get(), databaseId,
-                                objectStoreId, range, direction, cursorOptions))
+  if (!objectStoreCursorOptions(levelDBTransaction, databaseId, objectStoreId,
+                                range, direction, cursorOptions))
     return 0;
   RefPtr<ObjectStoreCursorImpl> cursor =
-      ObjectStoreCursorImpl::create(m_currentTransaction.get(), cursorOptions);
+      ObjectStoreCursorImpl::create(levelDBTransaction, cursorOptions);
   if (!cursor->firstSeek())
     return 0;
 
@@ -1959,18 +1998,20 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
 
 PassRefPtr<IDBBackingStore::Cursor>
 IDBLevelDBBackingStore::openObjectStoreKeyCursor(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKeyRange* range,
     IDBCursor::Direction direction) {
   IDB_TRACE("IDBLevelDBBackingStore::openObjectStoreKeyCursor");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   CursorOptions cursorOptions;
-  if (!objectStoreCursorOptions(m_currentTransaction.get(), databaseId,
-                                objectStoreId, range, direction, cursorOptions))
+  if (!objectStoreCursorOptions(levelDBTransaction, databaseId, objectStoreId,
+                                range, direction, cursorOptions))
     return 0;
-  RefPtr<ObjectStoreKeyCursorImpl> cursor = ObjectStoreKeyCursorImpl::create(
-      m_currentTransaction.get(), cursorOptions);
+  RefPtr<ObjectStoreKeyCursorImpl> cursor =
+      ObjectStoreKeyCursorImpl::create(levelDBTransaction, cursorOptions);
   if (!cursor->firstSeek())
     return 0;
 
@@ -1978,19 +2019,21 @@ IDBLevelDBBackingStore::openObjectStoreKeyCursor(
 }
 
 PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t indexId,
     const IDBKeyRange* range,
     IDBCursor::Direction direction) {
   IDB_TRACE("IDBLevelDBBackingStore::openIndexKeyCursor");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   CursorOptions cursorOptions;
-  if (!indexCursorOptions(m_currentTransaction.get(), databaseId, objectStoreId,
+  if (!indexCursorOptions(levelDBTransaction, databaseId, objectStoreId,
                           indexId, range, direction, cursorOptions))
     return 0;
   RefPtr<IndexKeyCursorImpl> cursor =
-      IndexKeyCursorImpl::create(m_currentTransaction.get(), cursorOptions);
+      IndexKeyCursorImpl::create(levelDBTransaction, cursorOptions);
   if (!cursor->firstSeek())
     return 0;
 
@@ -1998,19 +2041,21 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
 }
 
 PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
+    IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     int64_t indexId,
     const IDBKeyRange* range,
     IDBCursor::Direction direction) {
   IDB_TRACE("IDBLevelDBBackingStore::openIndexCursor");
-  ASSERT(m_currentTransaction);
+  LevelDBTransaction* levelDBTransaction =
+      Transaction::levelDBTransactionFrom(transaction);
   CursorOptions cursorOptions;
-  if (!indexCursorOptions(m_currentTransaction.get(), databaseId, objectStoreId,
+  if (!indexCursorOptions(levelDBTransaction, databaseId, objectStoreId,
                           indexId, range, direction, cursorOptions))
     return 0;
   RefPtr<IndexCursorImpl> cursor =
-      IndexCursorImpl::create(m_currentTransaction.get(), cursorOptions);
+      IndexCursorImpl::create(levelDBTransaction, cursorOptions);
   if (!cursor->firstSeek())
     return 0;
 
@@ -2033,24 +2078,24 @@ IDBLevelDBBackingStore::Transaction::Transaction(
     : m_backingStore(backingStore) {}
 
 void IDBLevelDBBackingStore::Transaction::begin() {
-  ASSERT(!m_backingStore->m_currentTransaction);
-  m_backingStore->m_currentTransaction =
-      LevelDBTransaction::create(m_backingStore->m_db.get());
+  IDB_TRACE("IDBLevelDBBackingStore::Transaction::begin");
+  ASSERT(!m_transaction);
+  m_transaction = LevelDBTransaction::create(m_backingStore->m_db.get());
 }
 
 bool IDBLevelDBBackingStore::Transaction::commit() {
   IDB_TRACE("IDBLevelDBBackingStore::Transaction::commit");
-  ASSERT(m_backingStore->m_currentTransaction);
-  bool result = m_backingStore->m_currentTransaction->commit();
-  m_backingStore->m_currentTransaction.clear();
+  ASSERT(m_transaction);
+  bool result = m_transaction->commit();
+  m_transaction.clear();
   return result;
 }
 
 void IDBLevelDBBackingStore::Transaction::rollback() {
   IDB_TRACE("IDBLevelDBBackingStore::Transaction::rollback");
-  ASSERT(m_backingStore->m_currentTransaction);
-  m_backingStore->m_currentTransaction->rollback();
-  m_backingStore->m_currentTransaction.clear();
+  ASSERT(m_transaction);
+  m_transaction->rollback();
+  m_transaction.clear();
 }
 
 bool IDBLevelDBBackingStore::backingStoreExists(SecurityOrigin* securityOrigin,

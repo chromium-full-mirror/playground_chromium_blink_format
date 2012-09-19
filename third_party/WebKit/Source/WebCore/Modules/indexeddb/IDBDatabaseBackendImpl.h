@@ -130,7 +130,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                     PassRefPtr<IDBDatabaseBackendImpl>,
                                     int64_t version,
                                     PassRefPtr<IDBCallbacks>,
-                                    PassRefPtr<IDBTransactionBackendInterface>);
+                                    PassRefPtr<IDBTransactionBackendImpl>);
 
   // These are used as setVersion transaction abort tasks.
   static void removeObjectStoreFromMap(ScriptExecutionContext*,

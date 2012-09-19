@@ -156,13 +156,16 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             bool autoIncrement);
 
   void loadIndexes();
-  PassRefPtr<IDBKey> generateKey();
-  void updateKeyGenerator(const IDBKey*, bool checkCurrent);
+  PassRefPtr<IDBKey> generateKey(PassRefPtr<IDBTransactionBackendImpl>);
+  void updateKeyGenerator(PassRefPtr<IDBTransactionBackendImpl>,
+                          const IDBKey*,
+                          bool checkCurrent);
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
                           PassRefPtr<IDBKeyRange>,
-                          PassRefPtr<IDBCallbacks>);
+                          PassRefPtr<IDBCallbacks>,
+                          PassRefPtr<IDBTransactionBackendImpl>);
   static void putInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
                           PassRefPtr<SerializedScriptValue>,
@@ -175,14 +178,16 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void deleteInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBObjectStoreBackendImpl>,
                              PassRefPtr<IDBKeyRange>,
-                             PassRefPtr<IDBCallbacks>);
+                             PassRefPtr<IDBCallbacks>,
+                             PassRefPtr<IDBTransactionBackendImpl>);
   static void setIndexesReadyInternal(ScriptExecutionContext*,
                                       PassRefPtr<IDBObjectStoreBackendImpl>,
                                       PassOwnPtr<Vector<String>> popIndexNames,
                                       PassRefPtr<IDBTransactionBackendImpl>);
   static void clearInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
-                            PassRefPtr<IDBCallbacks>);
+                            PassRefPtr<IDBCallbacks>,
+                            PassRefPtr<IDBTransactionBackendImpl>);
   static void createIndexInternal(ScriptExecutionContext*,
                                   PassRefPtr<IDBObjectStoreBackendImpl>,
                                   PassRefPtr<IDBIndexBackendImpl>,
@@ -201,7 +206,8 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   static void countInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBKeyRange>,
-                            PassRefPtr<IDBCallbacks>);
+                            PassRefPtr<IDBCallbacks>,
+                            PassRefPtr<IDBTransactionBackendImpl>);
 
   // These are used as setVersion transaction abort tasks.
   static void removeIndexFromMap(ScriptExecutionContext*,
