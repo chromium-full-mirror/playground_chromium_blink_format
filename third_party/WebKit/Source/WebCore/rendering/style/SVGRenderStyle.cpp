@@ -232,6 +232,10 @@ StyleDifference SVGRenderStyle::diff(const SVGRenderStyle* other) const {
       other->svg_noninherited_flags.f._vectorEffect)
     return StyleDifferenceRepaint;
 
+  if (svg_noninherited_flags.f.maskType !=
+      other->svg_noninherited_flags.f.maskType)
+    return StyleDifferenceRepaint;
+
   return StyleDifferenceEqual;
 }
 }

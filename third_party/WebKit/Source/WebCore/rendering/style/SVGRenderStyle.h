@@ -106,6 +106,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   static String initialMarkerStartResource() { return String(); }
   static String initialMarkerMidResource() { return String(); }
   static String initialMarkerEndResource() { return String(); }
+  static EMaskType initialMaskType() { return MT_LUMINANCE; }
 
   static SVGLength initialBaselineShiftValue() {
     SVGLength length;
@@ -178,6 +179,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   void setGlyphOrientationVertical(EGlyphOrientation val) {
     svg_inherited_flags._glyphOrientationVertical = val;
   }
+  void setMaskType(EMaskType val) { svg_noninherited_flags.f.maskType = val; }
 
   void setFillOpacity(float obj) {
     if (!(fill->opacity == obj))
@@ -399,6 +401,9 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   String markerStartResource() const { return inheritedResources->markerStart; }
   String markerMidResource() const { return inheritedResources->markerMid; }
   String markerEndResource() const { return inheritedResources->markerEnd; }
+  EMaskType maskType() const {
+    return (EMaskType)svg_noninherited_flags.f.maskType;
+  }
 
   const SVGPaint::SVGPaintType& visitedLinkFillPaintType() const {
     return fill->visitedLinkPaintType;
@@ -493,7 +498,8 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
         unsigned _dominantBaseline : 4;   // EDominantBaseline
         unsigned _baselineShift : 2;      // EBaselineShift
         unsigned _vectorEffect : 1;       // EVectorEffect
-                                          // 21 bits unused
+        unsigned maskType : 1;            // EMaskType
+                                          // 20 bits unused
       } f;
       uint32_t _niflags;
     };
@@ -540,6 +546,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     svg_noninherited_flags.f._dominantBaseline = initialDominantBaseline();
     svg_noninherited_flags.f._baselineShift = initialBaselineShift();
     svg_noninherited_flags.f._vectorEffect = initialVectorEffect();
+    svg_noninherited_flags.f.maskType = initialMaskType();
   }
 };
 

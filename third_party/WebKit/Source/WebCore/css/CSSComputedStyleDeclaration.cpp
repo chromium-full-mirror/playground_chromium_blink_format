@@ -243,8 +243,8 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyColorInterpolation, CSSPropertyColorInterpolationFilters,
     CSSPropertyColorRendering, CSSPropertyFill, CSSPropertyFillOpacity,
     CSSPropertyFillRule, CSSPropertyMarkerEnd, CSSPropertyMarkerMid,
-    CSSPropertyMarkerStart, CSSPropertyShapeRendering, CSSPropertyStroke,
-    CSSPropertyStrokeDasharray, CSSPropertyStrokeDashoffset,
+    CSSPropertyMarkerStart, CSSPropertyMaskType, CSSPropertyShapeRendering,
+    CSSPropertyStroke, CSSPropertyStrokeDasharray, CSSPropertyStrokeDashoffset,
     CSSPropertyStrokeLinecap, CSSPropertyStrokeLinejoin,
     CSSPropertyStrokeMiterlimit, CSSPropertyStrokeOpacity,
     CSSPropertyStrokeWidth, CSSPropertyAlignmentBaseline,
@@ -2892,6 +2892,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyMarkerEnd:
     case CSSPropertyMarkerMid:
     case CSSPropertyMarkerStart:
+    case CSSPropertyMaskType:
     case CSSPropertyShapeRendering:
     case CSSPropertyStroke:
     case CSSPropertyStrokeDasharray:
