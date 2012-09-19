@@ -28,11 +28,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef InspectorWebGLInstrumentation_h
-#define InspectorWebGLInstrumentation_h
+#ifndef InspectorCanvasInstrumentation_h
+#define InspectorCanvasInstrumentation_h
 
+#include "InspectorCanvasAgent.h"
 #include "InspectorInstrumentation.h"
-#include "InspectorWebGLAgent.h"
 #include "InstrumentingAgents.h"
 #include "ScriptObject.h"
 
@@ -46,10 +46,11 @@ InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document)) {
-    InspectorWebGLAgent* webGLAgent =
-        instrumentingAgents->inspectorWebGLAgent();
-    if (webGLAgent && webGLAgent->enabled())
-      return webGLAgent->wrapWebGLRenderingContextForInstrumentation(glContext);
+    InspectorCanvasAgent* canvasAgent =
+        instrumentingAgents->inspectorCanvasAgent();
+    if (canvasAgent && canvasAgent->enabled())
+      return canvasAgent->wrapWebGLRenderingContextForInstrumentation(
+          glContext);
   }
 #endif
   return ScriptObject();
@@ -58,4 +59,4 @@ InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
 
 }  // namespace WebCore
 
-#endif  // !defined(InspectorWebGLInstrumentation_h)
+#endif  // !defined(InspectorCanvasInstrumentation_h)
