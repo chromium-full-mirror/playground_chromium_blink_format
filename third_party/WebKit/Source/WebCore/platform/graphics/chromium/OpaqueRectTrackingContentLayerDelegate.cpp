@@ -54,6 +54,10 @@ void OpaqueRectTrackingContentLayerDelegate::paintContents(
     const WebRect& clip,
     WebFloatRect& opaque) {
   PlatformContextSkia platformContext(canvas);
+#if defined(SK_SUPPORT_HINTING_SCALE_FACTOR)
+  if (canvas)
+    platformContext.setHintingScaleFactor(canvas->getTotalMatrix().getScaleX());
+#endif
   platformContext.setTrackOpaqueRegion(!m_opaque);
   GraphicsContext context(&platformContext);
 
