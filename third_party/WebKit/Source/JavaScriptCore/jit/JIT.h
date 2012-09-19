@@ -627,6 +627,7 @@ class JIT : private JSInterfaceJIT {
       RegisterID structureAndIndexingType,
       RegisterID scratch,
       unsigned bytecodeIndex);
+  void emitArrayProfileStoreToHoleSpecialCase(ArrayProfile*);
 
   enum FinalObjectMode { MayBeFinal, KnownNotFinal };
 

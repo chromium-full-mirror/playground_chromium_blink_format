@@ -690,6 +690,11 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     store8(src, setupArmAddress(address));
   }
 
+  void store8(RegisterID src, void* address) {
+    move(TrustedImmPtr(address), addressTempRegister);
+    store8(src, ArmAddress(addressTempRegister, 0));
+  }
+
   void store16(RegisterID src, BaseIndex address) {
     store16(src, setupArmAddress(address));
   }
