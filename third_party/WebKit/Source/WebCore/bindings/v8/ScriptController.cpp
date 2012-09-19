@@ -295,6 +295,7 @@ v8::Local<v8::Value> ScriptController::compileAndRunScript(
     // Keep Frame (and therefore ScriptController) alive.
     RefPtr<Frame> protect(m_frame);
     result = ScriptRunner::runCompiledScript(script, m_frame->document());
+    ASSERT(!tryCatch.HasCaught() || result.IsEmpty());
   }
 
   InspectorInstrumentation::didEvaluateScript(cookie);
