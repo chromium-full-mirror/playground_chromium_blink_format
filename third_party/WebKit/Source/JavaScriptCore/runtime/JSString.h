@@ -163,9 +163,13 @@ class JSString : public JSCell {
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {
-    return Structure::create(globalData, globalObject, proto,
-                             TypeInfo(StringType, OverridesGetOwnPropertySlot),
-                             &s_info);
+    return Structure::create(
+        globalData, globalObject, proto,
+        TypeInfo(
+            StringType,
+            OverridesGetOwnPropertySlot |
+                InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero),
+        &s_info);
   }
 
   static size_t offsetOfLength() { return OBJECT_OFFSETOF(JSString, m_length); }

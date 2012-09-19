@@ -433,6 +433,7 @@ class Graph : public Vector<Node, 64> {
     switch (node.arrayMode()) {
       case Array::Generic:
       case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES:
+      case ALL_EFFECTFUL_ARRAY_STORAGE_MODES:
         return false;
       case Array::String:
         return node.op() == GetByVal;

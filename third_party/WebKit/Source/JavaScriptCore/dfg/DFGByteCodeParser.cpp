@@ -901,15 +901,13 @@ class ByteCodeParser {
 
   Array::Mode getArrayMode(ArrayProfile* profile) {
     profile->computeUpdatedPrediction();
-    return fromObserved(profile->observedArrayModes(), false);
+    return fromObserved(profile, Array::Read, false);
   }
 
-  Array::Mode getArrayModeAndEmitChecks(ArrayProfile* profile, NodeIndex base) {
+  Array::Mode getArrayModeAndEmitChecks(ArrayProfile* profile,
+                                        Array::Action action,
+                                        NodeIndex base) {
     profile->computeUpdatedPrediction();
-    if (profile->hasDefiniteStructure())
-      addToGraph(CheckStructure,
-                 OpInfo(m_graph.addStructureSet(profile->expectedStructure())),
-                 base);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     if (m_inlineStackTop->m_profiledBlock->numberOfRareCaseProfiles())
@@ -917,9 +915,10 @@ class ByteCodeParser {
               m_inlineStackTop->m_profiledBlock
                   ->rareCaseProfileForBytecodeOffset(m_currentIndex)
                   ->m_counter);
-    dataLog("Array profile for bc#%u: %p%s, %u\n", m_currentIndex,
+    dataLog("Array profile for bc#%u: %p%s%s, %u\n", m_currentIndex,
             profile->expectedStructure(),
             profile->structureIsPolymorphic() ? " (polymorphic)" : "",
+            profile->mayInterceptIndexedAccesses() ? " (may intercept)" : "",
             profile->observedArrayModes());
 #endif
 
@@ -928,7 +927,14 @@ class ByteCodeParser {
         m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                     OutOfBounds);
 
-    return fromObserved(profile->observedArrayModes(), makeSafe);
+    Array::Mode result = fromObserved(profile, action, makeSafe);
+
+    if (profile->hasDefiniteStructure() && benefitsFromStructureCheck(result))
+      addToGraph(CheckStructure,
+                 OpInfo(m_graph.addStructureSet(profile->expectedStructure())),
+                 base);
+
+    return result;
   }
 
   NodeIndex makeSafe(NodeIndex nodeIndex) {
@@ -2462,7 +2468,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
         NodeIndex base = get(currentInstruction[2].u.operand);
         Array::Mode arrayMode = getArrayModeAndEmitChecks(
-            currentInstruction[4].u.arrayProfile, base);
+            currentInstruction[4].u.arrayProfile, Array::Read, base);
         NodeIndex property = get(currentInstruction[3].u.operand);
         NodeIndex getByVal = addToGraph(GetByVal, OpInfo(arrayMode),
                                         OpInfo(prediction), base, property);
@@ -2475,7 +2481,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NodeIndex base = get(currentInstruction[1].u.operand);
 
         Array::Mode arrayMode = getArrayModeAndEmitChecks(
-            currentInstruction[4].u.arrayProfile, base);
+            currentInstruction[4].u.arrayProfile, Array::Write, base);
 
         NodeIndex property = get(currentInstruction[2].u.operand);
         NodeIndex value = get(currentInstruction[3].u.operand);

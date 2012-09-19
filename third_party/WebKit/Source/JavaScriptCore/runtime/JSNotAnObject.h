@@ -63,9 +63,10 @@ class JSNotAnObject : public JSNonFinalObject {
   static const ClassInfo s_info;
 
  private:
-  static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
-                                         OverridesGetPropertyNames |
-                                         JSObject::StructureFlags;
+  static const unsigned StructureFlags =
+      OverridesGetOwnPropertySlot |
+      InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      OverridesGetPropertyNames | JSObject::StructureFlags;
 
   // JSValue methods
   static JSValue defaultValue(const JSObject*,

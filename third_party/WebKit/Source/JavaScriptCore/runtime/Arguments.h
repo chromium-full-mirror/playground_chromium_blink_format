@@ -96,8 +96,10 @@ class Arguments : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesGetOwnPropertySlot | OverridesVisitChildren |
-      OverridesGetPropertyNames | JSObject::StructureFlags;
+      OverridesGetOwnPropertySlot |
+      InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      OverridesVisitChildren | OverridesGetPropertyNames |
+      JSObject::StructureFlags;
 
   void finishCreation(CallFrame*);
   void finishCreation(CallFrame*, InlineCallFrame*);

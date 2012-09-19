@@ -432,6 +432,7 @@ char* DFG_OPERATION
 operationReallocateButterflyToGrowPropertyStorage(ExecState*,
                                                   JSObject*,
                                                   size_t newSize) WTF_INTERNAL;
+char* DFG_OPERATION operationEnsureArrayStorage(ExecState*, JSObject*);
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

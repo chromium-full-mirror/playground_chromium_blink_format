@@ -2924,6 +2924,11 @@ void SpeculativeJIT::compile(Node& node) {
       break;
     }
 
+    case Arrayify: {
+      arrayify(node);
+      break;
+    }
+
     case GetByVal: {
       switch (node.arrayMode()) {
         case Array::Undecided:
@@ -2989,7 +2994,8 @@ void SpeculativeJIT::compile(Node& node) {
           jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
           break;
         }
-        case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES: {
+        case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES:
+        case ALL_EFFECTFUL_ARRAY_STORAGE_MODES: {
           SpeculateCellOperand base(this, node.child1());
           SpeculateStrictInt32Operand property(this, node.child2());
           StorageOperand storage(this, node.child3());
@@ -3150,7 +3156,8 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg propertyReg = property.gpr();
 
       switch (arrayMode) {
-        case ALL_ARRAY_STORAGE_MODES: {
+        case ALL_ARRAY_STORAGE_MODES:
+        case ALL_EFFECTFUL_ARRAY_STORAGE_MODES: {
           JSValueOperand value(this, child3);
 
           GPRReg valueTagReg = value.tagGPR();
