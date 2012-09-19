@@ -471,8 +471,8 @@ class Element : public ContainerNode {
   PassRefPtr<RenderStyle> styleForRenderer();
 
   RenderRegion* renderRegion() const;
-  const AtomicString& webkitRegionOverset() const;
 #if ENABLE(CSS_REGIONS)
+  const AtomicString& webkitRegionOverset() const;
   Vector<RefPtr<Range>> webkitGetRegionFlowRanges() const;
 #endif
 
