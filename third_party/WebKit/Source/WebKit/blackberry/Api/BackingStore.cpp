@@ -384,6 +384,8 @@ void BackingStorePrivate::resumeScreenAndBackingStoreUpdates(
   BlackBerry::Platform::userInterfaceThreadMessageClient()
       ->syncToCurrentMessage();
 
+  if (op == BackingStore::None)
+    return;
 #if USE(ACCELERATED_COMPOSITING)
   // This will also blit since we set the OSDS flag above.
   m_webPage->d->commitRootLayerIfNeeded();
