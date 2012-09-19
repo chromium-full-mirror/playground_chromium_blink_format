@@ -124,7 +124,6 @@ class PlatformSupport {
   // Plugin -------------------------------------------------------------
   static bool plugins(bool refresh, Vector<PluginInfo>*);
   static NPObject* pluginScriptableObject(Widget*);
-  static bool popupsAllowed(NPP);
 
   // Screen -------------------------------------------------------------
   static int screenHorizontalDPI(Widget*);
