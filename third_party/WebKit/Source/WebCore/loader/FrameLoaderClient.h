@@ -361,6 +361,8 @@ class FrameLoaderClient {
                                                        // in the back/forward
                                                        // list.
 
+  virtual void didExhaustMemoryAvailableForScript(){};
+
 #if USE(V8)
   virtual void didCreateScriptContext(v8::Handle<v8::Context>,
                                       int extensionGroup,

@@ -118,9 +118,6 @@ class PlatformSupport {
   // IndexedDB ----------------------------------------------------------
   static PassRefPtr<IDBFactoryBackendInterface> idbFactory();
 
-  // JavaScript ---------------------------------------------------------
-  static void notifyJSOutOfMemory(Frame*);
-
   // Plugin -------------------------------------------------------------
   static bool plugins(bool refresh, Vector<PluginInfo>*);
   static NPObject* pluginScriptableObject(Widget*);
