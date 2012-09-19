@@ -129,7 +129,7 @@ class FakeIDBDatabaseCallbacks : public IDBDatabaseCallbacks {
   FakeIDBDatabaseCallbacks() {}
 };
 
-TEST(IDBDatabaseBackendTest, ConnectionLifecycle) {
+TEST(IDBDatabaseBackendTest, DISABLED_ConnectionLifecycle) {
   RefPtr<IDBFakeBackingStore> backingStore =
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
@@ -201,7 +201,7 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   WebIDBDatabaseImpl& m_webDatabase;
 };
 
-TEST(IDBDatabaseBackendTest, ForcedClose) {
+TEST(IDBDatabaseBackendTest, DISABLED_ForcedClose) {
   RefPtr<IDBFakeBackingStore> backingStore =
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
