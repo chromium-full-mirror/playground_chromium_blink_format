@@ -102,6 +102,8 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
     virtual WebScrollbar::ScrollbarOverlayStyle scrollbarOverlayStyle() const;
     virtual WebScrollbar::Orientation orientation() const;
     virtual bool isCustomScrollbar() const;
+    virtual bool isAlphaLocked() const OVERRIDE;
+    virtual void setIsAlphaLocked(bool) OVERRIDE;
 
    private:
     CCScrollbarLayerImpl* m_owner;
@@ -132,6 +134,7 @@ class CCScrollbarLayerImpl : public CCLayerImpl {
   bool m_enabled;
   bool m_isCustomScrollbar;
   bool m_isOverlayScrollbar;
+  bool m_isAlphaLocked;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

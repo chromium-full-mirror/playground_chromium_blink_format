@@ -751,6 +751,9 @@ class Settings {
   static void setMockScrollbarsEnabled(bool flag);
   static bool mockScrollbarsEnabled();
 
+  static void setUsesOverlayScrollbars(bool flag);
+  static bool usesOverlayScrollbars();
+
   void setVisualWordMovementEnabled(bool enabled) {
     m_visualWordMovementEnabled = enabled;
   }
@@ -1082,6 +1085,7 @@ class Settings {
   static bool gAVFoundationEnabled;
 #endif
   static bool gMockScrollbarsEnabled;
+  static bool gUsesOverlayScrollbars;
 
 #if USE(SAFARI_THEME)
   static bool gShouldPaintNativeControls;

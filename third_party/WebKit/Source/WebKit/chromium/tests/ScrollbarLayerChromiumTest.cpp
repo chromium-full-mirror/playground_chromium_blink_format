@@ -79,6 +79,8 @@ class FakeWebScrollbar : public WebKit::WebScrollbar {
   virtual Orientation orientation() const OVERRIDE {
     return WebScrollbar::Horizontal;
   }
+  virtual bool isAlphaLocked() const OVERRIDE { return false; }
+  virtual void setIsAlphaLocked(bool) OVERRIDE {}
 };
 
 TEST(ScrollbarLayerChromiumTest, resolveScrollLayerPointer) {

@@ -158,6 +158,9 @@ class Scrollbar : public Widget, public ScrollbarThemeClient {
 
   void moveThumb(int pos, bool draggingDocument = false);
 
+  virtual bool isAlphaLocked() const { return m_isAlphaLocked; }
+  virtual void setIsAlphaLocked(bool flag) { m_isAlphaLocked = flag; }
+
  protected:
   Scrollbar(ScrollableArea*,
             ScrollbarOrientation,
@@ -200,6 +203,8 @@ class Scrollbar : public Widget, public ScrollbarThemeClient {
   bool m_overlapsResizer;
 
   bool m_suppressInvalidation;
+
+  bool m_isAlphaLocked;
 
  private:
   virtual bool isScrollbar() const { return true; }

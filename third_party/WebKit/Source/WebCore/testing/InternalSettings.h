@@ -102,6 +102,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setAcceleratedDrawingEnabled(bool enabled, ExceptionCode&);
   void setAcceleratedFiltersEnabled(bool enabled, ExceptionCode&);
   void setMockScrollbarsEnabled(bool enabled, ExceptionCode&);
+  void setUsesOverlayScrollbars(bool);
   void setPasswordEchoEnabled(bool enabled, ExceptionCode&);
   void setPasswordEchoDurationInSeconds(double durationInSeconds,
                                         ExceptionCode&);
