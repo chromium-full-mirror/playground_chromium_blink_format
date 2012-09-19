@@ -354,6 +354,14 @@ PassRefPtr<WebProcessProxy> WebContext::createNewWebProcess() {
                parameters.urlSchemesRegisteredAsSecure);
   copyToVector(m_schemesToSetDomainRelaxationForbiddenFor,
                parameters.urlSchemesForWhichDomainRelaxationIsForbidden);
+  copyToVector(m_schemesToRegisterAsLocal,
+               parameters.urlSchemesRegisteredAsLocal);
+  copyToVector(m_schemesToRegisterAsNoAccess,
+               parameters.urlSchemesRegisteredAsNoAccess);
+  copyToVector(m_schemesToRegisterAsDisplayIsolated,
+               parameters.urlSchemesRegisteredAsDisplayIsolated);
+  copyToVector(m_schemesToRegisterAsCORSEnabled,
+               parameters.urlSchemesRegisteredAsCORSEnabled);
 
   parameters.shouldAlwaysUseComplexTextCodePath =
       m_alwaysUsesComplexTextCodePath;
@@ -699,6 +707,29 @@ void WebContext::setDomainRelaxationForbiddenForURLScheme(
   sendToAllProcesses(
       Messages::WebProcess::SetDomainRelaxationForbiddenForURLScheme(
           urlScheme));
+}
+
+void WebContext::registerURLSchemeAsLocal(const String& urlScheme) {
+  m_schemesToRegisterAsLocal.add(urlScheme);
+  sendToAllProcesses(Messages::WebProcess::RegisterURLSchemeAsLocal(urlScheme));
+}
+
+void WebContext::registerURLSchemeAsNoAccess(const String& urlScheme) {
+  m_schemesToRegisterAsNoAccess.add(urlScheme);
+  sendToAllProcesses(
+      Messages::WebProcess::RegisterURLSchemeAsNoAccess(urlScheme));
+}
+
+void WebContext::registerURLSchemeAsDisplayIsolated(const String& urlScheme) {
+  m_schemesToRegisterAsDisplayIsolated.add(urlScheme);
+  sendToAllProcesses(
+      Messages::WebProcess::RegisterURLSchemeAsDisplayIsolated(urlScheme));
+}
+
+void WebContext::registerURLSchemeAsCORSEnabled(const String& urlScheme) {
+  m_schemesToRegisterAsCORSEnabled.add(urlScheme);
+  sendToAllProcesses(
+      Messages::WebProcess::RegisterURLSchemeAsCORSEnabled(urlScheme));
 }
 
 void WebContext::setCacheModel(CacheModel cacheModel) {
