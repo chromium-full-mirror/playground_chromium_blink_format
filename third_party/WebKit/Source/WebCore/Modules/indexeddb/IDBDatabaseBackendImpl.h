@@ -141,10 +141,8 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                   PassRefPtr<IDBObjectStoreBackendImpl>);
   static void resetVersion(ScriptExecutionContext*,
                            PassRefPtr<IDBDatabaseBackendImpl>,
-                           const String& version);
-  static void resetIntVersion(ScriptExecutionContext*,
-                              PassRefPtr<IDBDatabaseBackendImpl>,
-                              int64_t intVersion);
+                           const String& version,
+                           int64_t intVersion);
 
   RefPtr<IDBBackingStore> m_backingStore;
   int64_t m_id;

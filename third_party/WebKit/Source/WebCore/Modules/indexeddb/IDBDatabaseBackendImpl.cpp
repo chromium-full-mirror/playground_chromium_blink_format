@@ -145,6 +145,10 @@ PassRefPtr<IDBDatabaseBackendImpl> IDBDatabaseBackendImpl::create(
   return backend.release();
 }
 
+namespace {
+const char* NoStringVersion = "";
+}
+
 IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
     const String& name,
     IDBBackingStore* backingStore,
@@ -154,7 +158,7 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
     : m_backingStore(backingStore),
       m_id(InvalidId),
       m_name(name),
-      m_version(""),
+      m_version(NoStringVersion),
       m_intVersion(IDBDatabaseMetadata::NoIntVersion),
       m_identifier(uniqueIdentifier),
       m_factory(factory),
@@ -290,15 +294,6 @@ void IDBDatabaseBackendImpl::setVersion(
         "Connection was closed before set version transaction was created"));
     return;
   }
-  if (m_intVersion != IDBDatabaseMetadata::NoIntVersion) {
-    callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR,
-        String::format("You can't use the setVersion function if you've "
-                       "already set the version through an open call.  The "
-                       "current integer version is %lld",
-                       static_cast<long long>(m_intVersion))));
-    return;
-  }
   for (DatabaseCallbacksSet::const_iterator it = m_databaseCallbacksSet.begin();
        it != m_databaseCallbacksSet.end(); ++it) {
     // Front end ensures the event is not fired at connections that have
@@ -336,7 +331,7 @@ void IDBDatabaseBackendImpl::setVersion(
           createCallbackTask(&IDBDatabaseBackendImpl::setVersionInternal,
                              database, version, callbacks, transaction),
           createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
-                             m_version))) {
+                             m_version, m_intVersion))) {
     // FIXME: Remove one of the following lines.
     ASSERT_NOT_REACHED();
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
@@ -352,8 +347,11 @@ void IDBDatabaseBackendImpl::setVersionInternal(
   RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
   int64_t databaseId = database->id();
   database->m_version = version;
+  database->m_intVersion = IDBDatabaseMetadata::NoIntVersion;
   if (!database->m_backingStore->updateIDBDatabaseMetaData(
-          databaseId, database->m_version)) {
+          databaseId, database->m_version) ||
+      !database->m_backingStore->updateIDBDatabaseIntVersion(
+          databaseId, database->m_intVersion)) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
                                  "Error writing data to stable storage."));
@@ -536,19 +534,26 @@ void IDBDatabaseBackendImpl::openConnection(
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
   ASSERT(m_backingStore.get());
   if (!m_pendingDeleteCalls.isEmpty() || m_runningVersionChangeTransaction ||
-      !m_pendingSetVersionCalls.isEmpty())
+      !m_pendingSetVersionCalls.isEmpty()) {
     m_pendingOpenCalls.append(
         PendingOpenCall::create(callbacks, databaseCallbacks));
-  else {
-    if (m_id == InvalidId && !openInternal())
-      callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
-    else {
-      m_databaseCallbacksSet.add(
-          RefPtr<IDBDatabaseCallbacks>(databaseCallbacks));
-      callbacks->onSuccess(this);
-    }
+    return;
   }
+  if (m_id == InvalidId && !openInternal()) {
+    callbacks->onError(IDBDatabaseError::create(
+        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+    return;
+  }
+  if (m_version == NoStringVersion &&
+      m_intVersion == IDBDatabaseMetadata::NoIntVersion) {
+    // Spec says: If no version is specified and no database exists, set
+    // database version to 1. We infer that the database didn't exist from
+    // its lack of either type of version.
+    openConnectionWithVersion(callbacks, databaseCallbacks, 1);
+    return;
+  }
+  m_databaseCallbacksSet.add(RefPtr<IDBDatabaseCallbacks>(databaseCallbacks));
+  callbacks->onSuccess(this);
 }
 
 void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
@@ -594,8 +599,8 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
       createCallbackTask(&IDBDatabaseBackendImpl::setIntVersionInternal,
                          database, requestedVersion, callbacks, transaction);
   OwnPtr<ScriptExecutionContext::Task> resetVersionOnAbortTask =
-      createCallbackTask(&IDBDatabaseBackendImpl::resetIntVersion, database,
-                         m_intVersion);
+      createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
+                         m_version, m_intVersion);
   if (!transaction->scheduleTask(intVersionTask.release(),
                                  resetVersionOnAbortTask.release())) {
     // FIXME: Remove one of the following lines.
@@ -662,7 +667,7 @@ void IDBDatabaseBackendImpl::deleteDatabase(
        it != m_databaseCallbacksSet.end(); ++it) {
     // Front end ensures the event is not fired at connections that have
     // closePending set.
-    (*it)->onVersionChange("");
+    (*it)->onVersionChange(NoStringVersion);
   }
   // FIXME: Only fire onBlocked if there are open connections after the
   // VersionChangeEvents are received, not just set up to fire.
@@ -678,7 +683,7 @@ void IDBDatabaseBackendImpl::deleteDatabase(
         IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
     return;
   }
-  m_version = "";
+  m_version = NoStringVersion;
   m_id = InvalidId;
   m_intVersion = IDBDatabaseMetadata::NoIntVersion;
   m_objectStores.clear();
@@ -764,15 +769,10 @@ void IDBDatabaseBackendImpl::addObjectStoreToMap(
 void IDBDatabaseBackendImpl::resetVersion(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
-    const String& version) {
-  database->m_version = version;
-}
-
-void IDBDatabaseBackendImpl::resetIntVersion(
-    ScriptExecutionContext*,
-    PassRefPtr<IDBDatabaseBackendImpl> database,
-    int64_t oldVersion) {
-  database->m_intVersion = oldVersion;
+    const String& previousVersion,
+    int64_t previousIntVersion) {
+  database->m_version = previousVersion;
+  database->m_intVersion = previousIntVersion;
 }
 
 }  // namespace WebCore

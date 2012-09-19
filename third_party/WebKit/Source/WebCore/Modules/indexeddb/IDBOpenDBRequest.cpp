@@ -104,6 +104,8 @@ void IDBOpenDBRequest::onUpgradeNeeded(
     // This database hasn't had an integer version before.
     oldVersion = IDBDatabaseMetadata::DefaultIntVersion;
   }
+  if (m_version == IDBDatabaseMetadata::NoIntVersion)
+    m_version = 1;
   enqueueEvent(IDBUpgradeNeededEvent::create(oldVersion, m_version,
                                              eventNames().upgradeneededEvent));
 }
