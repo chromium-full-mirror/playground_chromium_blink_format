@@ -1072,7 +1072,8 @@ void RenderText::computePreferredLogicalWidths(
   // space, then subtract its width.
   float wordTrailingSpaceWidth = f.typesettingFeatures() & Kerning
                                      ? f.width(RenderBlock::constructTextRun(
-                                           this, f, &space, 1, styleToUse))
+                                           this, f, &space, 1, styleToUse)) +
+                                           wordSpacing
                                      : 0;
 
   // If automatic hyphenation is allowed, we keep track of the width of the
