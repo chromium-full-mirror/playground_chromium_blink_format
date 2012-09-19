@@ -28,10 +28,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef InspectorWebGLAgent_h
-#define InspectorWebGLAgent_h
+#ifndef InspectorCanvasAgent_h
+#define InspectorCanvasAgent_h
 
-#if ENABLE(INSPECTOR) && ENABLE(WEBGL)
+#if ENABLE(INSPECTOR)
 
 #include "InspectorBaseAgent.h"
 #include "InspectorFrontend.h"
@@ -43,8 +43,8 @@
 
 namespace WebCore {
 
+class InjectedScriptCanvasModule;
 class InjectedScriptManager;
-class InjectedScriptWebGLModule;
 class InspectorState;
 class InstrumentingAgents;
 class Page;
@@ -52,19 +52,19 @@ class ScriptObject;
 
 typedef String ErrorString;
 
-class InspectorWebGLAgent
-    : public InspectorBaseAgent<InspectorWebGLAgent>,
-      public InspectorBackendDispatcher::WebGLCommandHandler {
+class InspectorCanvasAgent
+    : public InspectorBaseAgent<InspectorCanvasAgent>,
+      public InspectorBackendDispatcher::CanvasCommandHandler {
  public:
-  static PassOwnPtr<InspectorWebGLAgent> create(
+  static PassOwnPtr<InspectorCanvasAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* state,
       Page* page,
       InjectedScriptManager* injectedScriptManager) {
-    return adoptPtr(new InspectorWebGLAgent(instrumentingAgents, state, page,
-                                            injectedScriptManager));
+    return adoptPtr(new InspectorCanvasAgent(instrumentingAgents, state, page,
+                                             injectedScriptManager));
   }
-  ~InspectorWebGLAgent();
+  ~InspectorCanvasAgent();
 
   virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
@@ -72,7 +72,9 @@ class InspectorWebGLAgent
 
   bool enabled() { return m_enabled; }
 
+#if ENABLE(WEBGL)
   ScriptObject wrapWebGLRenderingContextForInstrumentation(const ScriptObject&);
+#endif
 
   // Called from the front-end.
   virtual void enable(ErrorString*);
@@ -81,7 +83,7 @@ class InspectorWebGLAgent
   virtual void captureFrame(ErrorString*, String*);
   virtual void getTraceLog(ErrorString*,
                            const String&,
-                           RefPtr<TypeBuilder::WebGL::TraceLog>&);
+                           RefPtr<TypeBuilder::Canvas::TraceLog>&);
   virtual void replayTraceLog(ErrorString*, const String&, int, String*);
 
   // Called from the injected script.
@@ -89,23 +91,23 @@ class InspectorWebGLAgent
   // Called from InspectorInstrumentation
 
  private:
-  InspectorWebGLAgent(InstrumentingAgents*,
-                      InspectorState*,
-                      Page*,
-                      InjectedScriptManager*);
+  InspectorCanvasAgent(InstrumentingAgents*,
+                       InspectorState*,
+                       Page*,
+                       InjectedScriptManager*);
 
-  InjectedScriptWebGLModule injectedScriptWebGLModuleForTraceLogId(
+  InjectedScriptCanvasModule injectedScriptCanvasModuleForTraceLogId(
       ErrorString*,
       const String&);
 
   Page* m_inspectedPage;
   InjectedScriptManager* m_injectedScriptManager;
-  InspectorFrontend::WebGL* m_frontend;
+  InspectorFrontend::Canvas* m_frontend;
   bool m_enabled;
 };
 
 }  // namespace WebCore
 
-#endif  // ENABLE(INSPECTOR) && ENABLE(WEBGL)
+#endif  // ENABLE(INSPECTOR)
 
-#endif  // !defined(InspectorWebGLAgent_h)
+#endif  // !defined(InspectorCanvasAgent_h)
