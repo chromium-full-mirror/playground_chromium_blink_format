@@ -167,6 +167,19 @@ static void didChangeBackForwardList(WKPageRef,
                                 addedItem, removedItems);
 }
 
+static void didSameDocumentNavigationForFrame(WKPageRef page,
+                                              WKFrameRef frame,
+                                              WKSameDocumentNavigationType,
+                                              WKTypeRef,
+                                              const void* clientInfo) {
+  if (!WKFrameIsMainFrame(frame))
+    return;
+
+  Evas_Object* ewkView =
+      static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
+  ewk_view_uri_update(ewkView);
+}
+
 void ewk_view_loader_client_attach(WKPageRef pageRef, Evas_Object* ewkView) {
   WKPageLoaderClient loadClient;
   memset(&loadClient, 0, sizeof(WKPageLoaderClient));
@@ -190,5 +203,7 @@ void ewk_view_loader_client_attach(WKPageRef pageRef, Evas_Object* ewkView) {
   loadClient.didFailProvisionalLoadWithErrorForFrame =
       didFailProvisionalLoadWithErrorForFrame;
   loadClient.didChangeBackForwardList = didChangeBackForwardList;
+  loadClient.didSameDocumentNavigationForFrame =
+      didSameDocumentNavigationForFrame;
   WKPageSetPageLoaderClient(pageRef, &loadClient);
 }

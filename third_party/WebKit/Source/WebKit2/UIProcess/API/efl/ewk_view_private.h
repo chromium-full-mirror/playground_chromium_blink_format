@@ -103,6 +103,7 @@ void ewk_view_resource_request_sent(Evas_Object* ewkView,
                                     Ewk_Url_Request* request,
                                     Ewk_Url_Response* redirectResponse);
 void ewk_view_text_found(Evas_Object* ewkView, unsigned int matchCount);
+void ewk_view_uri_update(Evas_Object* ewkView);
 void ewk_view_contents_size_changed(const Evas_Object* ewkView,
                                     const WebCore::IntSize&);
 
