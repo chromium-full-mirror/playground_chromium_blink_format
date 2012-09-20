@@ -46,7 +46,7 @@ const char ewkViewSingleName[] = "Ewk_View_Single";
 // function.
 #define EWK_VIEW_TYPE_CHECK_OR_RETURN(ewkView, viewName, ...) \
   if (!evas_object_smart_type_check(ewkView, viewName)) {     \
-    INF("ewkView isn't an instance of %s", viewName);         \
+    INFO("ewkView isn't an instance of %s", viewName);        \
     return __VA_ARGS__;                                       \
   }
 
