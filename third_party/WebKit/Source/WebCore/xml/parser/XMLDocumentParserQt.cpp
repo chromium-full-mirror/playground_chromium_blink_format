@@ -481,7 +481,7 @@ void XMLDocumentParser::parseStartElement() {
   if (scriptElement)
     m_scriptStartPosition = textPosition();
 
-  m_currentNode->parserAddChild(newElement.get());
+  m_currentNode->parserAppendChild(newElement.get());
 
   pushCurrentNode(newElement.get());
   if (m_view && !newElement->attached())
@@ -576,7 +576,7 @@ void XMLDocumentParser::parseProcessingInstruction() {
 
   pi->setCreatedByParser(true);
 
-  m_currentNode->parserAddChild(pi.get());
+  m_currentNode->parserAppendChild(pi.get());
   if (m_view && !pi->attached())
     pi->attach();
 
@@ -597,7 +597,7 @@ void XMLDocumentParser::parseCdata() {
   RefPtr<CDATASection> newNode =
       CDATASection::create(document(), m_stream.text());
 
-  m_currentNode->parserAddChild(newNode.get());
+  m_currentNode->parserAppendChild(newNode.get());
   if (m_view && !newNode->attached())
     newNode->attach();
 }
@@ -607,7 +607,7 @@ void XMLDocumentParser::parseComment() {
 
   RefPtr<Comment> newNode = Comment::create(document(), m_stream.text());
 
-  m_currentNode->parserAddChild(newNode.get());
+  m_currentNode->parserAppendChild(newNode.get());
   if (m_view && !newNode->attached())
     newNode->attach();
 }
@@ -637,7 +637,7 @@ void XMLDocumentParser::parseDtd() {
       (publicId == QLatin1String("-//WAPFORUM//DTD XHTML Mobile 1.0//EN")))
     setIsXHTMLDocument(true);  // controls if we replace entities or not.
   if (!m_parsingFragment)
-    document()->parserAddChild(
+    document()->parserAppendChild(
         DocumentType::create(document(), name, publicId, systemId));
 }
 }

@@ -831,7 +831,7 @@ void XMLDocumentParser::startElementNs(const xmlChar* xmlLocalName,
   if (scriptElement)
     m_scriptStartPosition = textPosition();
 
-  m_currentNode->parserAddChild(newElement.get());
+  m_currentNode->parserAppendChild(newElement.get());
 
   pushCurrentNode(newElement.get());
   if (m_view && !newElement->attached())
@@ -992,7 +992,7 @@ void XMLDocumentParser::processingInstruction(const xmlChar* target,
 
   pi->setCreatedByParser(true);
 
-  m_currentNode->parserAddChild(pi.get());
+  m_currentNode->parserAppendChild(pi.get());
   if (m_view && !pi->attached())
     pi->attach();
 
@@ -1020,7 +1020,7 @@ void XMLDocumentParser::cdataBlock(const xmlChar* s, int len) {
 
   RefPtr<CDATASection> newNode =
       CDATASection::create(document(), toString(s, len));
-  m_currentNode->parserAddChild(newNode.get());
+  m_currentNode->parserAppendChild(newNode.get());
   if (m_view && !newNode->attached())
     newNode->attach();
 }
@@ -1037,7 +1037,7 @@ void XMLDocumentParser::comment(const xmlChar* s) {
   exitText();
 
   RefPtr<Comment> newNode = Comment::create(document(), toString(s));
-  m_currentNode->parserAddChild(newNode.get());
+  m_currentNode->parserAppendChild(newNode.get());
   if (m_view && !newNode->attached())
     newNode->attach();
 }
@@ -1085,7 +1085,7 @@ void XMLDocumentParser::internalSubset(const xmlChar* name,
   }
 
   if (document())
-    document()->parserAddChild(DocumentType::create(
+    document()->parserAppendChild(DocumentType::create(
         document(), toString(name), toString(externalID), toString(systemID)));
 }
 
