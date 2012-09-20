@@ -739,16 +739,17 @@ bool RenderFlexibleBox::hasAutoMarginsInCrossAxis(RenderBox* child) {
 LayoutUnit RenderFlexibleBox::availableAlignmentSpaceForChild(
     LayoutUnit lineCrossAxisExtent,
     RenderBox* child) {
-  LayoutUnit childCrossExtent = 0;
-  if (!child->isOutOfFlowPositioned())
-    childCrossExtent =
-        crossAxisMarginExtentForChild(child) + crossAxisExtentForChild(child);
+  ASSERT(!child->isOutOfFlowPositioned());
+  LayoutUnit childCrossExtent =
+      crossAxisMarginExtentForChild(child) + crossAxisExtentForChild(child);
   return lineCrossAxisExtent - childCrossExtent;
 }
 
 bool RenderFlexibleBox::updateAutoMarginsInCrossAxis(
     RenderBox* child,
     LayoutUnit availableAlignmentSpace) {
+  ASSERT(!child->isOutOfFlowPositioned());
+
   bool isHorizontal = isHorizontalFlow();
   Length start =
       isHorizontal ? child->style()->marginTop() : child->style()->marginLeft();
@@ -1008,7 +1009,7 @@ static LayoutUnit initialJustifyContentOffset(LayoutUnit availableFreeSpace,
   if (justifyContent == JustifySpaceAround) {
     if (availableFreeSpace > 0 && numberOfChildren)
       return availableFreeSpace / (2 * numberOfChildren);
-    if (availableFreeSpace < 0)
+    else
       return availableFreeSpace / 2;
   }
   return 0;
@@ -1077,6 +1078,17 @@ static EAlignItems alignmentForChild(RenderBox* child) {
   return align;
 }
 
+size_t RenderFlexibleBox::numberOfInFlowPositionedChildren(
+    const OrderedFlexItemList& children) const {
+  size_t count = 0;
+  for (size_t i = 0; i < children.size(); ++i) {
+    RenderBox* child = children[i];
+    if (!child->isOutOfFlowPositioned())
+      ++count;
+  }
+  return count;
+}
+
 void RenderFlexibleBox::layoutAndPlaceChildren(
     LayoutUnit& crossAxisOffset,
     const OrderedFlexItemList& children,
@@ -1085,11 +1097,14 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     WTF::Vector<LineContext>& lineContexts) {
   ASSERT(childSizes.size() == children.size());
 
+  size_t numberOfChildrenForJustifyContent =
+      numberOfInFlowPositionedChildren(children);
   LayoutUnit autoMarginOffset =
       autoMarginOffsetInMainAxis(children, availableFreeSpace);
   LayoutUnit mainAxisOffset = flowAwareBorderStart() + flowAwarePaddingStart();
-  mainAxisOffset += initialJustifyContentOffset(
-      availableFreeSpace, style()->justifyContent(), childSizes.size());
+  mainAxisOffset +=
+      initialJustifyContentOffset(availableFreeSpace, style()->justifyContent(),
+                                  numberOfChildrenForJustifyContent);
   if (style()->flexDirection() == FlowRowReverse)
     mainAxisOffset += isHorizontalFlow() ? verticalScrollbarWidth()
                                          : horizontalScrollbarHeight();
@@ -1097,14 +1112,13 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
   LayoutUnit totalMainExtent = mainAxisExtent();
   LayoutUnit maxAscent = 0, maxDescent = 0;  // Used when align-items: baseline.
   LayoutUnit maxChildCrossAxisExtent = 0;
+  size_t seenInFlowPositionedChildren = 0;
   bool shouldFlipMainAxis = !isColumnFlow() && !isLeftToRightFlow();
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
     if (child->isOutOfFlowPositioned()) {
       prepareChildForPositionedLayout(child, mainAxisOffset, crossAxisOffset,
                                       FlipForRowReverse);
-      mainAxisOffset += justifyContentSpaceBetweenChildren(
-          availableFreeSpace, style()->justifyContent(), childSizes.size());
       continue;
     }
     LayoutUnit childPreferredSize =
@@ -1152,8 +1166,11 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     setFlowAwareLocationForChild(child, childLocation);
     mainAxisOffset += childMainExtent + flowAwareMarginEndForChild(child);
 
-    mainAxisOffset += justifyContentSpaceBetweenChildren(
-        availableFreeSpace, style()->justifyContent(), childSizes.size());
+    ++seenInFlowPositionedChildren;
+    if (seenInFlowPositionedChildren < numberOfChildrenForJustifyContent)
+      mainAxisOffset += justifyContentSpaceBetweenChildren(
+          availableFreeSpace, style()->justifyContent(),
+          numberOfChildrenForJustifyContent);
   }
 
   if (isColumnFlow())
@@ -1166,8 +1183,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     // on the height of the flexbox, which we only know after we've positioned
     // all the flex items.
     updateLogicalHeight();
-    layoutColumnReverse(children, childSizes, crossAxisOffset,
-                        availableFreeSpace);
+    layoutColumnReverse(children, crossAxisOffset, availableFreeSpace);
   }
 
   lineContexts.append(LineContext(crossAxisOffset, maxChildCrossAxisExtent,
@@ -1175,29 +1191,29 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
   crossAxisOffset += maxChildCrossAxisExtent;
 }
 
-void RenderFlexibleBox::layoutColumnReverse(
-    const OrderedFlexItemList& children,
-    const WTF::Vector<LayoutUnit>& childSizes,
-    LayoutUnit crossAxisOffset,
-    LayoutUnit availableFreeSpace) {
+void RenderFlexibleBox::layoutColumnReverse(const OrderedFlexItemList& children,
+                                            LayoutUnit crossAxisOffset,
+                                            LayoutUnit availableFreeSpace) {
   // This is similar to the logic in layoutAndPlaceChildren, except we place the
   // children
   // starting from the end of the flexbox. We also don't need to layout anything
   // since we're
   // just moving the children to a new position.
+  size_t numberOfChildrenForJustifyContent =
+      numberOfInFlowPositionedChildren(children);
   LayoutUnit mainAxisOffset =
       logicalHeight() - flowAwareBorderEnd() - flowAwarePaddingEnd();
-  mainAxisOffset -= initialJustifyContentOffset(
-      availableFreeSpace, style()->justifyContent(), childSizes.size());
+  mainAxisOffset -=
+      initialJustifyContentOffset(availableFreeSpace, style()->justifyContent(),
+                                  numberOfChildrenForJustifyContent);
   mainAxisOffset -= isHorizontalFlow() ? verticalScrollbarWidth()
                                        : horizontalScrollbarHeight();
 
+  size_t seenInFlowPositionedChildren = 0;
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
     if (child->isOutOfFlowPositioned()) {
       child->layer()->setStaticBlockPosition(mainAxisOffset);
-      mainAxisOffset -= justifyContentSpaceBetweenChildren(
-          availableFreeSpace, style()->justifyContent(), childSizes.size());
       continue;
     }
     mainAxisOffset -=
@@ -1212,8 +1228,12 @@ void RenderFlexibleBox::layoutColumnReverse(
       child->repaintDuringLayoutIfMoved(oldRect);
 
     mainAxisOffset -= flowAwareMarginStartForChild(child);
-    mainAxisOffset -= justifyContentSpaceBetweenChildren(
-        availableFreeSpace, style()->justifyContent(), childSizes.size());
+
+    ++seenInFlowPositionedChildren;
+    if (seenInFlowPositionedChildren < numberOfChildrenForJustifyContent)
+      mainAxisOffset -= justifyContentSpaceBetweenChildren(
+          availableFreeSpace, style()->justifyContent(),
+          numberOfChildrenForJustifyContent);
   }
 }
 
@@ -1322,6 +1342,12 @@ void RenderFlexibleBox::alignChildren(
          childNumber < lineContexts[lineNumber].numberOfChildren;
          ++childNumber, child = iterator.next()) {
       ASSERT(child);
+      if (child->isOutOfFlowPositioned()) {
+        if (style()->flexWrap() == FlexWrapReverse)
+          adjustAlignmentForChild(child, lineCrossAxisExtent);
+        continue;
+      }
+
       if (updateAutoMarginsInCrossAxis(child, availableAlignmentSpaceForChild(
                                                   lineCrossAxisExtent, child)))
         continue;
