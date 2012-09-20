@@ -448,7 +448,6 @@ CollapsedBorderValue RenderTableCell::collapsedStartBorder(
 CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
     IncludeBorderColorOrNot includeColor) const {
   RenderTable* table = this->table();
-  bool isStartColumn = col() == 0;
 
   // For the start border, we need to check, in order of precedence:
   // (1) Our start border.
@@ -471,17 +470,20 @@ CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
       BCELL);
 
   // (2) The end border of the preceding cell.
-  if (RenderTableCell* prevCell = table->cellBefore(this)) {
-    CollapsedBorderValue prevCellBorder = CollapsedBorderValue(
-        prevCell->borderAdjoiningCellAfter(this),
+  RenderTableCell* cellBefore = table->cellBefore(this);
+  if (cellBefore) {
+    CollapsedBorderValue cellBeforeAdjoiningBorder = CollapsedBorderValue(
+        cellBefore->borderAdjoiningCellAfter(this),
         includeColor
-            ? prevCell->style()->visitedDependentColor(endColorProperty)
+            ? cellBefore->style()->visitedDependentColor(endColorProperty)
             : Color(),
         BCELL);
-    result = chooseBorder(prevCellBorder, result);
+    // |result| should be the 2nd argument as |cellBefore| should win in case of
+    // equality per CSS 2.1 (Border conflict resolution, point 4).
+    result = chooseBorder(cellBeforeAdjoiningBorder, result);
     if (!result.exists())
       return result;
-  } else if (isStartColumn) {
+  } else {
     // (3) Our row's start border.
     result = chooseBorder(
         result,
@@ -539,16 +541,16 @@ CollapsedBorderValue RenderTableCell::computeCollapsedStartBorder(
   }
 
   // (6) The end border of the preceding column.
-  if (!isStartColumn) {
+  if (cellBefore) {
     colElt = table->colElement(col() - 1, &startColEdge, &endColEdge);
     if (colElt && endColEdge) {
-      CollapsedBorderValue endBorder = CollapsedBorderValue(
+      CollapsedBorderValue columnBeforeAdjoiningBorder = CollapsedBorderValue(
           colElt->borderAdjoiningCellAfter(this),
           includeColor
               ? colElt->style()->visitedDependentColor(endColorProperty)
               : Color(),
           BCOL);
-      result = chooseBorder(endBorder, result);
+      result = chooseBorder(columnBeforeAdjoiningBorder, result);
       if (!result.exists())
         return result;
     }
@@ -580,6 +582,9 @@ CollapsedBorderValue RenderTableCell::collapsedEndBorder(
 CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
     IncludeBorderColorOrNot includeColor) const {
   RenderTable* table = this->table();
+  // Note: We have to use the effective column information instead of whether we
+  // have a cell after as a table doesn't
+  // have to be regular (any row can have less cells than the total cell count).
   bool isEndColumn =
       table->colToEffCol(col() + colSpan() - 1) == table->numEffCols() - 1;
 
@@ -604,15 +609,14 @@ CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
 
   // (2) The start border of the following cell.
   if (!isEndColumn) {
-    RenderTableCell* nextCell = table->cellAfter(this);
-    if (nextCell && nextCell->style()) {
-      CollapsedBorderValue startBorder = CollapsedBorderValue(
-          nextCell->borderAdjoiningCellBefore(this),
+    if (RenderTableCell* cellAfter = table->cellAfter(this)) {
+      CollapsedBorderValue cellAfterAdjoiningBorder = CollapsedBorderValue(
+          cellAfter->borderAdjoiningCellBefore(this),
           includeColor
-              ? nextCell->style()->visitedDependentColor(startColorProperty)
+              ? cellAfter->style()->visitedDependentColor(startColorProperty)
               : Color(),
           BCELL);
-      result = chooseBorder(result, startBorder);
+      result = chooseBorder(result, cellAfterAdjoiningBorder);
       if (!result.exists())
         return result;
     }
@@ -678,13 +682,13 @@ CollapsedBorderValue RenderTableCell::computeCollapsedEndBorder(
   if (!isEndColumn) {
     colElt = table->colElement(col() + colSpan(), &startColEdge, &endColEdge);
     if (colElt && startColEdge) {
-      CollapsedBorderValue startBorder = CollapsedBorderValue(
+      CollapsedBorderValue columnAfterAdjoiningBorder = CollapsedBorderValue(
           colElt->borderAdjoiningCellBefore(this),
           includeColor
               ? colElt->style()->visitedDependentColor(startColorProperty)
               : Color(),
           BCOL);
-      result = chooseBorder(result, startBorder);
+      result = chooseBorder(result, columnAfterAdjoiningBorder);
       if (!result.exists())
         return result;
     }
