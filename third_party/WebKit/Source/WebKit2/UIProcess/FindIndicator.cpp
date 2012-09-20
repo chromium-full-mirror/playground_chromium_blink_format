@@ -196,7 +196,7 @@ static Path pathWithRoundedRect(const FloatRect& pathRect, float radius) {
 }
 
 void FindIndicator::draw(GraphicsContext& graphicsContext,
-                         const IntRect& dirtyRect) {
+                         const IntRect& /*dirtyRect*/) {
   for (size_t i = 0; i < m_textRectsInSelectionRectCoordinates.size(); ++i) {
     FloatRect textRect = m_textRectsInSelectionRectCoordinates[i];
     textRect.move(leftBorderThickness, topBorderThickness);

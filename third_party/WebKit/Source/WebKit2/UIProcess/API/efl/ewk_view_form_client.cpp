@@ -31,11 +31,11 @@
 #include "ewk_view_form_client_private.h"
 #include "ewk_view_private.h"
 
-static void willSubmitForm(WKPageRef page,
-                           WKFrameRef frame,
-                           WKFrameRef sourceFrame,
+static void willSubmitForm(WKPageRef,
+                           WKFrameRef /*frame*/,
+                           WKFrameRef /*sourceFrame*/,
                            WKDictionaryRef values,
-                           WKTypeRef userData,
+                           WKTypeRef /*userData*/,
                            WKFormSubmissionListenerRef listener,
                            const void* clientInfo) {
   Evas_Object* ewkView =

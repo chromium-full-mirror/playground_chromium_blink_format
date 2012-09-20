@@ -149,8 +149,8 @@ inline void SandboxExtension::createHandle(const String&, Type, Handle&) {}
 inline void SandboxExtension::createHandleForReadWriteDirectory(const String&,
                                                                 Handle&) {}
 inline String SandboxExtension::createHandleForTemporaryFile(
-    const String& prefix,
-    Type type,
+    const String& /*prefix*/,
+    Type,
     Handle&) {
   return String();
 }

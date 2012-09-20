@@ -231,6 +231,8 @@ void DrawingAreaProxyImpl::didUpdateBackingStoreState(
     ASSERT(!m_backingStore);
     return;
   }
+#else
+  UNUSED_PARAM(layerTreeContext);
 #endif
 
   // If we have a backing store the right size, reuse it.
@@ -251,6 +253,8 @@ void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
 
 #if USE(ACCELERATED_COMPOSITING)
   enterAcceleratedCompositingMode(layerTreeContext);
+#else
+  UNUSED_PARAM(layerTreeContext);
 #endif
 }
 
@@ -279,6 +283,8 @@ void DrawingAreaProxyImpl::updateAcceleratedCompositingMode(
 
 #if USE(ACCELERATED_COMPOSITING)
   updateAcceleratedCompositingMode(layerTreeContext);
+#else
+  UNUSED_PARAM(layerTreeContext);
 #endif
 }
 

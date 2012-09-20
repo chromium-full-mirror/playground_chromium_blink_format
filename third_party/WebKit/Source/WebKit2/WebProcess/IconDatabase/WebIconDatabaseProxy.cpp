@@ -64,8 +64,9 @@ void WebIconDatabaseProxy::releaseIconForPageURL(const String& pageURL) {
       Messages::WebIconDatabase::ReleaseIconForPageURL(pageURL), 0);
 }
 
-Image* WebIconDatabaseProxy::synchronousIconForPageURL(const String& pageURL,
-                                                       const IntSize& size) {
+Image* WebIconDatabaseProxy::synchronousIconForPageURL(
+    const String& pageURL,
+    const IntSize& /*size*/) {
   CoreIPC::DataReference result;
   if (!m_process->connection()->sendSync(
           Messages::WebIconDatabase::SynchronousIconDataForPageURL(pageURL),
@@ -79,7 +80,7 @@ Image* WebIconDatabaseProxy::synchronousIconForPageURL(const String& pageURL,
 }
 
 String WebIconDatabaseProxy::synchronousIconURLForPageURL(
-    const String& pageURL) {
+    const String& /*pageURL*/) {
   // FIXME: This needs to ask the UI process for the iconURL, but it can't do so
   // synchronously because it will slow down page loading.
   // The parts in WebCore that need this data will have to be changed to work
@@ -88,7 +89,7 @@ String WebIconDatabaseProxy::synchronousIconURLForPageURL(
 }
 
 bool WebIconDatabaseProxy::synchronousIconDataKnownForIconURL(
-    const String& iconURL) {
+    const String& /*iconURL*/) {
   // FIXME: This needs to ask the UI process for the iconURL, but it can't do so
   // synchronously because it will slow down page loading.
   // The parts in WebCore that need this data will have to be changed to work
@@ -97,8 +98,8 @@ bool WebIconDatabaseProxy::synchronousIconDataKnownForIconURL(
 }
 
 IconLoadDecision WebIconDatabaseProxy::synchronousLoadDecisionForIconURL(
-    const String& iconURL,
-    DocumentLoader* documentLoader) {
+    const String& /*iconURL*/,
+    DocumentLoader*) {
   // FIXME: This needs to ask the UI process for the iconURL, but it can't do so
   // synchronously because it will slow down page loading.
   // The parts in WebCore that need this data will have to be changed to work
@@ -129,8 +130,8 @@ void WebIconDatabaseProxy::receivedIconLoadDecision(int decision,
 }
 
 void WebIconDatabaseProxy::iconDataForIconURL(
-    const String& iconURL,
-    PassRefPtr<WebCore::IconDataCallback> callback) {}
+    const String& /*iconURL*/,
+    PassRefPtr<WebCore::IconDataCallback>) {}
 
 void WebIconDatabaseProxy::setIconURLForPageURL(const String& iconURL,
                                                 const String& pageURL) {

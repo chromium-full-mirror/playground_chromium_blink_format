@@ -581,6 +581,11 @@ void WKPageGetContentsAsMHTMLData(
 #if ENABLE(MHTML)
   toImpl(pageRef)->getContentsAsMHTMLData(
       DataCallback::create(context, callback), useBinaryEncoding);
+#else
+  UNUSED_PARAM(pageRef);
+  UNUSED_PARAM(useBinaryEncoding);
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(callback);
 #endif
 }
 

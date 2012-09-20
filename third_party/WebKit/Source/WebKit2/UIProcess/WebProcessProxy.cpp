@@ -181,7 +181,7 @@ WebPageProxy* WebProcessProxy::webPage(uint64_t pageID) const {
 
 PassRefPtr<WebPageProxy> WebProcessProxy::createWebPage(
     PageClient* pageClient,
-    WebContext* context,
+    WebContext*,
     WebPageGroup* pageGroup) {
   uint64_t pageID = generatePageID();
   RefPtr<WebPageProxy> webPage =

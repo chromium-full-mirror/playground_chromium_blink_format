@@ -54,8 +54,8 @@ static void didReceiveTitleForFrame(WKPageRef,
 }
 
 #if ENABLE(WEB_INTENTS)
-static void didReceiveIntentForFrame(WKPageRef page,
-                                     WKFrameRef frame,
+static void didReceiveIntentForFrame(WKPageRef,
+                                     WKFrameRef,
                                      WKIntentDataRef intent,
                                      WKTypeRef,
                                      const void* clientInfo) {
@@ -68,8 +68,8 @@ static void didReceiveIntentForFrame(WKPageRef page,
 #endif
 
 #if ENABLE(WEB_INTENTS_TAG)
-static void registerIntentServiceForFrame(WKPageRef page,
-                                          WKFrameRef frame,
+static void registerIntentServiceForFrame(WKPageRef,
+                                          WKFrameRef,
                                           WKIntentServiceInfoRef serviceInfo,
                                           WKTypeRef,
                                           const void* clientInfo) {
@@ -87,9 +87,9 @@ static void didChangeProgress(WKPageRef page, const void* clientInfo) {
   ewk_view_load_progress_changed(ewkView, WKPageGetEstimatedProgress(page));
 }
 
-static void didFinishLoadForFrame(WKPageRef page,
+static void didFinishLoadForFrame(WKPageRef,
                                   WKFrameRef frame,
-                                  WKTypeRef userData,
+                                  WKTypeRef /*userData*/,
                                   const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
@@ -99,7 +99,7 @@ static void didFinishLoadForFrame(WKPageRef page,
   ewk_view_load_finished(ewkView);
 }
 
-static void didFailLoadWithErrorForFrame(WKPageRef page,
+static void didFailLoadWithErrorForFrame(WKPageRef,
                                          WKFrameRef frame,
                                          WKErrorRef error,
                                          WKTypeRef,
@@ -115,9 +115,9 @@ static void didFailLoadWithErrorForFrame(WKPageRef page,
   ewk_web_error_free(ewkError);
 }
 
-static void didStartProvisionalLoadForFrame(WKPageRef page,
+static void didStartProvisionalLoadForFrame(WKPageRef,
                                             WKFrameRef frame,
-                                            WKTypeRef userData,
+                                            WKTypeRef /*userData*/,
                                             const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
@@ -128,9 +128,9 @@ static void didStartProvisionalLoadForFrame(WKPageRef page,
 }
 
 static void didReceiveServerRedirectForProvisionalLoadForFrame(
-    WKPageRef page,
+    WKPageRef,
     WKFrameRef frame,
-    WKTypeRef userData,
+    WKTypeRef /*userData*/,
     const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
@@ -140,10 +140,10 @@ static void didReceiveServerRedirectForProvisionalLoadForFrame(
   ewk_view_load_provisional_redirect(ewkView);
 }
 
-static void didFailProvisionalLoadWithErrorForFrame(WKPageRef page,
+static void didFailProvisionalLoadWithErrorForFrame(WKPageRef,
                                                     WKFrameRef frame,
                                                     WKErrorRef error,
-                                                    WKTypeRef userData,
+                                                    WKTypeRef,
                                                     const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
@@ -155,7 +155,7 @@ static void didFailProvisionalLoadWithErrorForFrame(WKPageRef page,
   ewk_web_error_free(ewkError);
 }
 
-static void didChangeBackForwardList(WKPageRef page,
+static void didChangeBackForwardList(WKPageRef,
                                      WKBackForwardListItemRef addedItem,
                                      WKArrayRef removedItems,
                                      const void* clientInfo) {

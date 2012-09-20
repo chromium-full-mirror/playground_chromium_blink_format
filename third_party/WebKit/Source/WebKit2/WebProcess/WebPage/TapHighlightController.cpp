@@ -87,7 +87,7 @@ static Color highlightColor(Color baseColor, float fractionFadedIn) {
 
 void TapHighlightController::drawRect(PageOverlay* pageOverlay,
                                       GraphicsContext& context,
-                                      const IntRect& dirtyRect) {
+                                      const IntRect& /*dirtyRect*/) {
   if (m_path.isEmpty())
     return;
 

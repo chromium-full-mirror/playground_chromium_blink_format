@@ -41,7 +41,7 @@ Evas_Object* WebPageProxy::viewWidget() {
 }
 
 String WebPageProxy::standardUserAgent(
-    const String& applicationNameForUserAgent) {
+    const String& /*applicationNameForUserAgent*/) {
   WTF::String platform;
   WTF::String version;
   WTF::String osVersion;
@@ -64,7 +64,7 @@ String WebPageProxy::standardUserAgent(
 }
 
 void WebPageProxy::getEditorCommandsForKeyEvent(
-    Vector<WTF::String>& commandsList) {
+    Vector<WTF::String>& /*commandsList*/) {
   notImplemented();
 }
 

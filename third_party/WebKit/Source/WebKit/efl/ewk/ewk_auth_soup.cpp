@@ -55,13 +55,13 @@ G_DEFINE_TYPE_WITH_CODE(
     G_IMPLEMENT_INTERFACE(SOUP_TYPE_SESSION_FEATURE,
                           ewk_auth_soup_dialog_session_feature_init))
 
-static void ewk_auth_soup_dialog_class_init(Ewk_Soup_Auth_DialogClass* klass) {}
+static void ewk_auth_soup_dialog_class_init(Ewk_Soup_Auth_DialogClass*) {}
 
-static void ewk_auth_soup_dialog_init(Ewk_Soup_Auth_Dialog* instance) {}
+static void ewk_auth_soup_dialog_init(Ewk_Soup_Auth_Dialog*) {}
 
 static void ewk_auth_soup_dialog_session_feature_init(
     SoupSessionFeatureInterface* featureInterface,
-    gpointer interfaceData) {
+    gpointer /*interfaceData*/) {
   featureInterface->attach = attach;
   featureInterface->detach = detach;
 }
@@ -99,8 +99,8 @@ void ewk_auth_soup_credentials_set(const char* username,
 static void session_authenticate(SoupSession* session,
                                  SoupMessage* message,
                                  SoupAuth* auth,
-                                 gboolean retrying,
-                                 gpointer /* user_data */) {
+                                 gboolean /*retrying*/,
+                                 gpointer /*user_data*/) {
   SoupURI* uri;
   Ewk_Auth_Data* authenticationData;
   const char* realm;

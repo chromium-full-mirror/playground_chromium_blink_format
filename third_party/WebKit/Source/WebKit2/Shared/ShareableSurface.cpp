@@ -78,6 +78,7 @@ PassRefPtr<ShareableSurface> ShareableSurface::create(
       return surface.release();
   }
 #endif
+  UNUSED_PARAM(hints);
 
   return create(size, flags, ShareableBitmap::createShareable(size, flags));
 }

@@ -142,7 +142,7 @@ void ChromeClientEfl::unfocus() {
 }
 
 Page* ChromeClientEfl::createWindow(Frame*,
-                                    const FrameLoadRequest& frameLoadRequest,
+                                    const FrameLoadRequest&,
                                     const WindowFeatures& features,
                                     const NavigationAction&) {
   Evas_Object* newView = ewk_view_window_create(m_view, EINA_TRUE, &features);
@@ -337,7 +337,7 @@ PlatformPageClient ChromeClientEfl::platformPageClient() const {
 void ChromeClientEfl::scrollbarsModeDidChange() const {}
 
 void ChromeClientEfl::mouseDidMoveOverElement(const HitTestResult& hit,
-                                              unsigned modifierFlags) {
+                                              unsigned /*modifierFlags*/) {
   // FIXME, compare with old link, look at Qt impl.
   bool isLink = hit.isLiveLink();
   if (isLink) {
@@ -362,11 +362,11 @@ void ChromeClientEfl::setToolTip(const String& toolTip, TextDirection) {
   ewk_view_tooltip_text_set(m_view, toolTip.utf8().data());
 }
 
-void ChromeClientEfl::print(Frame* frame) {
+void ChromeClientEfl::print(Frame*) {
   notImplemented();
 }
 
-void ChromeClientEfl::reachedMaxAppCacheSize(int64_t spaceNeeded) {
+void ChromeClientEfl::reachedMaxAppCacheSize(int64_t /*spaceNeeded*/) {
   // FIXME: Free some space.
   notImplemented();
 }
@@ -483,18 +483,18 @@ void ChromeClientEfl::cancelGeolocationPermissionForFrame(Frame*,
   notImplemented();
 }
 
-void ChromeClientEfl::invalidateContents(const IntRect& updateRect,
-                                         bool immediate) {
+void ChromeClientEfl::invalidateContents(const IntRect& /*updateRect*/,
+                                         bool /*immediate*/) {
   notImplemented();
 }
 
-void ChromeClientEfl::invalidateRootView(const IntRect& updateRect,
-                                         bool immediate) {
+void ChromeClientEfl::invalidateRootView(const IntRect& /*updateRect*/,
+                                         bool /*immediate*/) {
   notImplemented();
 }
 
 void ChromeClientEfl::invalidateContentsAndRootView(const IntRect& updateRect,
-                                                    bool immediate) {
+                                                    bool /*immediate*/) {
   if (updateRect.isEmpty())
     return;
 

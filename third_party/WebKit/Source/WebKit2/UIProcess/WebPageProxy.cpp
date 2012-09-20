@@ -1437,7 +1437,7 @@ void WebPageProxy::terminateProcess() {
 #if !USE(CF) || defined(BUILDING_QT__)
 PassRefPtr<WebData> WebPageProxy::sessionStateData(
     WebPageProxySessionStateFilterCallback,
-    void* context) const {
+    void* /*context*/) const {
   // FIXME: Return session state data for saving Page state.
   return 0;
 }
@@ -4136,6 +4136,8 @@ void WebPageProxy::notifyScrollerThumbIsVisibleInRect(
 void WebPageProxy::recommendedScrollbarStyleDidChange(int32_t newStyle) {
 #if PLATFORM(MAC)
   m_pageClient->recommendedScrollbarStyleDidChange(newStyle);
+#else
+  UNUSED_PARAM(newStyle);
 #endif
 }
 
@@ -4174,6 +4176,8 @@ void WebPageProxy::didBlockInsecurePluginVersion(const String& mimeType,
 
   pluginIdentifier = plugin.bundleIdentifier;
   pluginVersion = plugin.versionString;
+#else
+  UNUSED_PARAM(urlString);
 #endif
 
   m_loaderClient.didBlockInsecurePluginVersion(this, newMimeType,

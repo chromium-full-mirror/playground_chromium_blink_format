@@ -100,6 +100,9 @@ void PlatformStrategiesEfl::getPluginInfo(const Page* page,
 
     outPlugins.append(pluginInfo);
   }
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(outPlugins);
 #endif
 }
 

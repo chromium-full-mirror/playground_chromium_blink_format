@@ -97,7 +97,7 @@ static bool webkitSoupRequestInputStreamIsWaitingForData(
 static void webkitSoupRequestInputStreamReadAsync(GInputStream* inputStream,
                                                   void* buffer,
                                                   gsize count,
-                                                  int priority,
+                                                  int /*priority*/,
                                                   GCancellable* cancellable,
                                                   GAsyncReadyCallback callback,
                                                   gpointer userData) {
@@ -126,9 +126,9 @@ static void webkitSoupRequestInputStreamReadAsync(GInputStream* inputStream,
       adoptPtr(new AsyncReadData(result.get(), buffer, count, cancellable));
 }
 
-static gssize webkitSoupRequestInputStreamReadFinish(GInputStream* inputStream,
+static gssize webkitSoupRequestInputStreamReadFinish(GInputStream*,
                                                      GAsyncResult* result,
-                                                     GError** error) {
+                                                     GError**) {
   GSimpleAsyncResult* simpleResult = G_SIMPLE_ASYNC_RESULT(result);
   g_warn_if_fail(g_simple_async_result_get_source_tag(simpleResult) ==
                  webkitSoupRequestInputStreamReadAsync);

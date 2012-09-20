@@ -83,6 +83,8 @@ void WebGeolocationManager::didChangePosition(
       GeolocationController::from(page->corePage())
           ->positionChanged(position.get());
   }
+#else
+  UNUSED_PARAM(data);
 #endif  // ENABLE(GEOLOCATION)
 }
 

@@ -96,7 +96,7 @@ void WebFullScreenManagerProxy::requestExitFullScreen() {
       m_page->pageID());
 }
 
-void WebFullScreenManagerProxy::supportsFullScreen(bool withKeyboard,
+void WebFullScreenManagerProxy::supportsFullScreen(bool /*withKeyboard*/,
                                                    bool& supports) {
   supports = true;
 }

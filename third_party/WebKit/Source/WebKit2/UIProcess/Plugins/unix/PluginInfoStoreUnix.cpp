@@ -105,8 +105,8 @@ bool PluginInfoStore::getPluginInfo(const String& pluginPath,
 }
 
 bool PluginInfoStore::shouldUsePlugin(
-    Vector<PluginModuleInfo>& alreadyLoadedPlugins,
-    const PluginModuleInfo& plugin) {
+    Vector<PluginModuleInfo>& /*alreadyLoadedPlugins*/,
+    const PluginModuleInfo& /*plugin*/) {
   // We do not do any black-listing presently.
   return true;
 }

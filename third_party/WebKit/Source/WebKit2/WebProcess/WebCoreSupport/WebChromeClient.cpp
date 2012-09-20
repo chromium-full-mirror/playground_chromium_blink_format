@@ -280,7 +280,7 @@ void WebChromeClient::addMessageToConsole(MessageSource,
                                           MessageLevel,
                                           const String& message,
                                           unsigned int lineNumber,
-                                          const String& sourceID) {
+                                          const String& /*sourceID*/) {
   // Notify the bundle client.
   m_page->injectedBundleUIClient().willAddMessageToConsole(m_page, message,
                                                            lineNumber);
@@ -473,7 +473,7 @@ PlatformPageClient WebChromeClient::platformPageClient() const {
 }
 
 void WebChromeClient::contentsSizeChanged(Frame* frame,
-                                          const IntSize& size) const {
+                                          const IntSize& /*size*/) const {
   if (!m_page->corePage()->settings()->frameFlatteningEnabled()) {
     WebFrame* largestFrame = findLargestFrameInFrameSet(m_page);
     if (largestFrame != m_cachedFrameSetLargestFrame.get()) {
@@ -646,18 +646,18 @@ void WebChromeClient::dashboardRegionsChanged() {
 void WebChromeClient::populateVisitedLinks() {}
 
 FloatRect WebChromeClient::customHighlightRect(Node*,
-                                               const AtomicString& type,
-                                               const FloatRect& lineRect) {
+                                               const AtomicString& /*type*/,
+                                               const FloatRect& /*lineRect*/) {
   notImplemented();
   return FloatRect();
 }
 
 void WebChromeClient::paintCustomHighlight(Node*,
-                                           const AtomicString& type,
-                                           const FloatRect& boxRect,
-                                           const FloatRect& lineRect,
-                                           bool behindText,
-                                           bool entireLine) {
+                                           const AtomicString& /*type*/,
+                                           const FloatRect& /*boxRect*/,
+                                           const FloatRect& /*lineRect*/,
+                                           bool /*behindText*/,
+                                           bool /*entireLine*/) {
   notImplemented();
 }
 
@@ -812,9 +812,8 @@ void WebChromeClient::setLastSetCursorToCurrentCursor() {}
 #endif
 
 #if ENABLE(FULLSCREEN_API)
-bool WebChromeClient::supportsFullScreenForElement(
-    const WebCore::Element* element,
-    bool withKeyboard) {
+bool WebChromeClient::supportsFullScreenForElement(const WebCore::Element*,
+                                                   bool withKeyboard) {
   return m_page->fullScreenManager()->supportsFullScreen(withKeyboard);
 }
 

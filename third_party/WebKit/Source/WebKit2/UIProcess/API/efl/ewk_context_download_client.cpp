@@ -51,7 +51,7 @@ static WKStringRef decideDestinationWithSuggestedFilename(
     WKContextRef,
     WKDownloadRef wkDownload,
     WKStringRef filename,
-    bool* allowOverwrite,
+    bool* /*allowOverwrite*/,
     const void* clientInfo) {
   Ewk_Download_Job* download = ewk_context_download_job_get(
       toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());
@@ -89,7 +89,7 @@ static void didReceiveResponse(WKContextRef,
 
 static void didCreateDestination(WKContextRef,
                                  WKDownloadRef wkDownload,
-                                 WKStringRef path,
+                                 WKStringRef /*path*/,
                                  const void* clientInfo) {
   Ewk_Download_Job* download = ewk_context_download_job_get(
       toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());

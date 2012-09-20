@@ -160,14 +160,14 @@ void FrameLoaderClientEfl::dispatchDidPopStateWithinPage() {
 
 void FrameLoaderClientEfl::dispatchDidReceiveAuthenticationChallenge(
     DocumentLoader*,
-    unsigned long identifier,
+    unsigned long /*identifier*/,
     const AuthenticationChallenge&) {
   notImplemented();
 }
 
 void FrameLoaderClientEfl::dispatchDidCancelAuthenticationChallenge(
     DocumentLoader*,
-    unsigned long identifier,
+    unsigned long /*identifier*/,
     const AuthenticationChallenge&) {
   notImplemented();
 }
@@ -327,7 +327,7 @@ void FrameLoaderClientEfl::dispatchDecidePolicyForResponse(
 
 void FrameLoaderClientEfl::dispatchDecidePolicyForNewWindowAction(
     FramePolicyFunction function,
-    const NavigationAction& action,
+    const NavigationAction&,
     const ResourceRequest& resourceRequest,
     PassRefPtr<FormState>,
     const String&) {
@@ -404,9 +404,9 @@ PassRefPtr<Frame> FrameLoaderClientEfl::createFrame(
     const String& name,
     HTMLFrameOwnerElement* ownerElement,
     const String& referrer,
-    bool allowsScrolling,
-    int marginWidth,
-    int marginHeight) {
+    bool /*allowsScrolling*/,
+    int /*marginWidth*/,
+    int /*marginHeight*/) {
   ASSERT(m_frame);
   ASSERT(m_view);
 
@@ -423,9 +423,9 @@ void FrameLoaderClientEfl::redirectDataToPlugin(Widget* pluginWidget) {
 PassRefPtr<Widget> FrameLoaderClientEfl::createJavaAppletWidget(
     const IntSize&,
     HTMLAppletElement*,
-    const KURL& baseURL,
-    const Vector<String>& paramNames,
-    const Vector<String>& paramValues) {
+    const KURL&,
+    const Vector<String>& /*paramNames*/,
+    const Vector<String>& /*paramValues*/) {
   notImplemented();
   return 0;
 }
@@ -580,8 +580,7 @@ bool FrameLoaderClientEfl::shouldGoToHistoryItem(HistoryItem* item) const {
   return item;
 }
 
-bool FrameLoaderClientEfl::shouldStopLoadingForHistoryItem(
-    HistoryItem* item) const {
+bool FrameLoaderClientEfl::shouldStopLoadingForHistoryItem(HistoryItem*) const {
   return true;
 }
 
@@ -726,7 +725,8 @@ bool FrameLoaderClientEfl::canHandleRequest(const ResourceRequest&) const {
   return true;
 }
 
-bool FrameLoaderClientEfl::canShowMIMETypeAsHTML(const String& MIMEType) const {
+bool FrameLoaderClientEfl::canShowMIMETypeAsHTML(
+    const String& /*MIMEType*/) const {
   notImplemented();
   return false;
 }
@@ -776,15 +776,14 @@ void FrameLoaderClientEfl::prepareForDataSourceReplacement() {
   notImplemented();
 }
 
-void FrameLoaderClientEfl::setTitle(const StringWithDirection& title,
-                                    const KURL& url) {
+void FrameLoaderClientEfl::setTitle(const StringWithDirection&, const KURL&) {
   // no need for, dispatchDidReceiveTitle is the right callback
 }
 
 void FrameLoaderClientEfl::dispatchDidReceiveContentLength(
     DocumentLoader*,
-    unsigned long identifier,
-    int dataLength) {
+    unsigned long /*identifier*/,
+    int /*dataLength*/) {
   notImplemented();
 }
 
@@ -824,7 +823,7 @@ bool FrameLoaderClientEfl::dispatchDidLoadResourceFromMemoryCache(
     DocumentLoader*,
     const ResourceRequest&,
     const ResourceResponse&,
-    int length) {
+    int /*length*/) {
   notImplemented();
   return false;
 }
@@ -951,7 +950,7 @@ void FrameLoaderClientEfl::dispatchUnableToImplementPolicy(
   notImplemented();
 }
 
-void FrameLoaderClientEfl::setMainDocumentError(DocumentLoader* loader,
+void FrameLoaderClientEfl::setMainDocumentError(DocumentLoader*,
                                                 const ResourceError& error) {
   if (!m_pluginView)
     return;

@@ -50,8 +50,7 @@ static bool _ewk_view_tiled_render_cb(void* data,
   return result;
 }
 
-static void* _ewk_view_tiled_updates_process_pre(void* data,
-                                                 Evas_Object* ewkView) {
+static void* _ewk_view_tiled_updates_process_pre(void* data, Evas_Object*) {
   Ewk_View_Private_Data* priv = static_cast<Ewk_View_Private_Data*>(data);
   ewk_view_layout_if_needed_recursive(priv);
   return 0;
@@ -68,7 +67,7 @@ static Evas_Object* _ewk_view_tiled_smart_backing_store_add(
 }
 
 static void _ewk_view_tiled_contents_size_changed_cb(void* data,
-                                                     Evas_Object* ewkView,
+                                                     Evas_Object*,
                                                      void* eventInfo) {
   Evas_Coord* size = static_cast<Evas_Coord*>(eventInfo);
   Ewk_View_Smart_Data* smartData = static_cast<Ewk_View_Smart_Data*>(data);
@@ -182,9 +181,9 @@ static void _ewk_view_tiled_smart_zoom_weak_smooth_scale_set(
 }
 
 static void _ewk_view_tiled_smart_bg_color_set(Ewk_View_Smart_Data* smartData,
-                                               unsigned char red,
-                                               unsigned char green,
-                                               unsigned char blue,
+                                               unsigned char /*red*/,
+                                               unsigned char /*green*/,
+                                               unsigned char /*blue*/,
                                                unsigned char alpha) {
   ewk_tiled_backing_store_alpha_set(smartData->backing_store, alpha < 255);
 }

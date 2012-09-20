@@ -67,13 +67,14 @@ void WebFullScreenManagerProxy::exitFullScreen() {
 }
 
 void WebFullScreenManagerProxy::beganEnterFullScreen(
-    const IntRect& initialFrame,
-    const IntRect& finalFrame) {
+    const IntRect& /*initialFrame*/,
+    const IntRect& /*finalFrame*/) {
   notImplemented();
 }
 
-void WebFullScreenManagerProxy::beganExitFullScreen(const IntRect& initialFrame,
-                                                    const IntRect& finalFrame) {
+void WebFullScreenManagerProxy::beganExitFullScreen(
+    const IntRect& /*initialFrame*/,
+    const IntRect& /*finalFrame*/) {
   notImplemented();
 }
 

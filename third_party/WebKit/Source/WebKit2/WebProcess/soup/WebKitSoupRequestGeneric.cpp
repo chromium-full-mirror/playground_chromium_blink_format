@@ -58,7 +58,7 @@ static void webkitSoupRequestGenericSendAsync(SoupRequest* request,
   WebProcess::shared().soupRequestManager().send(result, cancellable);
 }
 
-static GInputStream* webkitSoupRequestGenericSendFinish(SoupRequest* request,
+static GInputStream* webkitSoupRequestGenericSendFinish(SoupRequest*,
                                                         GAsyncResult* result,
                                                         GError** error) {
   GSimpleAsyncResult* simpleResult = G_SIMPLE_ASYNC_RESULT(result);

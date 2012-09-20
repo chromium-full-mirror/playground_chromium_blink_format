@@ -219,7 +219,7 @@ void WebFrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
 
 void WebFrameLoaderClient::dispatchDidCancelAuthenticationChallenge(
     DocumentLoader*,
-    unsigned long identifier,
+    unsigned long /*identifier*/,
     const AuthenticationChallenge&) {
   notImplemented();
 }
@@ -308,7 +308,7 @@ bool WebFrameLoaderClient::dispatchDidLoadResourceFromMemoryCache(
     DocumentLoader*,
     const ResourceRequest&,
     const ResourceResponse&,
-    int length) {
+    int /*length*/) {
   notImplemented();
   return false;
 }
@@ -1145,8 +1145,7 @@ bool WebFrameLoaderClient::shouldGoToHistoryItem(HistoryItem* item) const {
   return shouldGoToBackForwardListItem;
 }
 
-bool WebFrameLoaderClient::shouldStopLoadingForHistoryItem(
-    HistoryItem* item) const {
+bool WebFrameLoaderClient::shouldStopLoadingForHistoryItem(HistoryItem*) const {
   return true;
 }
 
@@ -1259,23 +1258,24 @@ bool WebFrameLoaderClient::canHandleRequest(const ResourceRequest&) const {
   return true;
 }
 
-bool WebFrameLoaderClient::canShowMIMEType(const String& MIMEType) const {
+bool WebFrameLoaderClient::canShowMIMEType(const String& /*MIMEType*/) const {
   notImplemented();
   return true;
 }
 
-bool WebFrameLoaderClient::canShowMIMETypeAsHTML(const String& MIMEType) const {
+bool WebFrameLoaderClient::canShowMIMETypeAsHTML(
+    const String& /*MIMEType*/) const {
   return true;
 }
 
 bool WebFrameLoaderClient::representationExistsForURLScheme(
-    const String& URLScheme) const {
+    const String& /*URLScheme*/) const {
   notImplemented();
   return false;
 }
 
 String WebFrameLoaderClient::generatedMIMETypeForURLScheme(
-    const String& URLScheme) const {
+    const String& /*URLScheme*/) const {
   notImplemented();
   return String();
 }
@@ -1454,9 +1454,9 @@ PassRefPtr<Frame> WebFrameLoaderClient::createFrame(
     const String& name,
     HTMLFrameOwnerElement* ownerElement,
     const String& referrer,
-    bool allowsScrolling,
-    int marginWidth,
-    int marginHeight) {
+    bool /*allowsScrolling*/,
+    int /*marginWidth*/,
+    int /*marginHeight*/) {
   WebPage* webPage = m_frame->page();
 
   RefPtr<WebFrame> subframe =
@@ -1542,7 +1542,7 @@ void WebFrameLoaderClient::redirectDataToPlugin(Widget* pluginWidget) {
 PassRefPtr<Widget> WebFrameLoaderClient::createJavaAppletWidget(
     const IntSize& pluginSize,
     HTMLAppletElement* appletElement,
-    const KURL& baseURL,
+    const KURL&,
     const Vector<String>& paramNames,
     const Vector<String>& paramValues) {
   RefPtr<Widget> plugin =
@@ -1711,7 +1711,7 @@ void WebFrameLoaderClient::didPerformFirstNavigation() const {
   notImplemented();
 }
 
-void WebFrameLoaderClient::registerForIconNotification(bool listen) {
+void WebFrameLoaderClient::registerForIconNotification(bool /*listen*/) {
   notImplemented();
 }
 

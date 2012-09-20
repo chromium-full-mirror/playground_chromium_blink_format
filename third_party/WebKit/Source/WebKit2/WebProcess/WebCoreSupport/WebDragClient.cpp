@@ -55,7 +55,7 @@ DragDestinationAction WebDragClient::actionMaskForDrag(DragData*) {
 }
 
 DragSourceAction WebDragClient::dragSourceActionMaskForPoint(
-    const IntPoint& windowPoint) {
+    const IntPoint& /*windowPoint*/) {
   return DragSourceActionAny;
 }
 

@@ -934,6 +934,8 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
     for (size_t i = 0; i < sites.size(); ++i)
       sitesSet.add(sites[i]);
   }
+#else
+  UNUSED_PARAM(pluginPaths);
 #endif
 
   Vector<String> sites;
@@ -967,6 +969,11 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
     for (size_t i = 0; i < sites.size(); ++i)
       netscapePluginModule->clearSiteData(sites[i], flags, maxAgeInSeconds);
   }
+#else
+  UNUSED_PARAM(pluginPaths);
+  UNUSED_PARAM(sites);
+  UNUSED_PARAM(flags);
+  UNUSED_PARAM(maxAgeInSeconds);
 #endif
 
   connection()->send(

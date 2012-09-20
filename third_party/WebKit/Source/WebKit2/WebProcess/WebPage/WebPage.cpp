@@ -2045,6 +2045,8 @@ void WebPage::getWebArchiveOfFrame(uint64_t frameID, uint64_t callbackID) {
       dataReference = CoreIPC::DataReference(CFDataGetBytePtr(data.get()),
                                              CFDataGetLength(data.get()));
   }
+#else
+  UNUSED_PARAM(frameID);
 #endif
 
   send(Messages::WebPageProxy::DataCallback(dataReference, callbackID));
