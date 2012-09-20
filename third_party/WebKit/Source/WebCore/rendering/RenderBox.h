@@ -514,9 +514,9 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual void updateLogicalWidth();
   virtual void updateLogicalHeight();
-  void computeLogicalHeight(LayoutUnit logicalHeight,
-                            LayoutUnit logicalTop,
-                            LogicalExtentComputedValues&) const;
+  virtual void computeLogicalHeight(LayoutUnit logicalHeight,
+                                    LayoutUnit logicalTop,
+                                    LogicalExtentComputedValues&) const;
 
   RenderBoxRegionInfo* renderBoxRegionInfo(
       RenderRegion*,
