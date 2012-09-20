@@ -176,6 +176,8 @@
 #define WebKitRequestAnimationFrameEnabledPreferenceKey \
   @"WebKitRequestAnimationFrameEnabled"
 #define WebKitDiagnosticLoggingEnabledKey @"WebKitDiagnosticLoggingEnabled"
+#define WebKitScreenFontSubstitutionEnabledKey \
+  @"WebKitScreenFontSubstitutionEnabled"
 
 // These are private both because callers should be using the cover methods and
 // because the

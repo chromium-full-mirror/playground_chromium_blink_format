@@ -306,6 +306,13 @@ WK_EXPORT void WKPreferencesSetScrollingPerformanceLoggingEnabled(
 WK_EXPORT bool WKPreferencesGetScrollingPerformanceLoggingEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to true
+WK_EXPORT void WKPreferencesSetScreenFontSubstitutionEnabled(
+    WKPreferencesRef preferences,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetScreenFontSubstitutionEnabled(
+    WKPreferencesRef preferences);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 
