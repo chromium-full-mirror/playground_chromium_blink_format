@@ -31,6 +31,7 @@
 namespace WebCore {
 
 class RenderTable;
+class RenderTableCell;
 
 class RenderTableCol : public RenderBox {
  public:
@@ -65,6 +66,12 @@ class RenderTableCol : public RenderBox {
 
   // Returns the next column or column-group.
   RenderTableCol* nextColumn() const;
+
+  const BorderValue& borderAdjoiningCellStartBorder(
+      const RenderTableCell*) const;
+  const BorderValue& borderAdjoiningCellEndBorder(const RenderTableCell*) const;
+  const BorderValue& borderAdjoiningCellBefore(const RenderTableCell*) const;
+  const BorderValue& borderAdjoiningCellAfter(const RenderTableCell*) const;
 
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }

@@ -1451,7 +1451,7 @@ RenderTable* RenderTable::createAnonymousWithParentRenderer(
 const BorderValue& RenderTable::tableStartBorderAdjoiningCell(
     const RenderTableCell* cell) const {
   ASSERT(cell->isFirstOrLastCellInRow());
-  if (cell->section()->hasSameDirectionAsTable())
+  if (hasSameDirectionAs(cell->section()))
     return style()->borderStart();
 
   return style()->borderEnd();
@@ -1460,7 +1460,7 @@ const BorderValue& RenderTable::tableStartBorderAdjoiningCell(
 const BorderValue& RenderTable::tableEndBorderAdjoiningCell(
     const RenderTableCell* cell) const {
   ASSERT(cell->isFirstOrLastCellInRow());
-  if (cell->section()->hasSameDirectionAsTable())
+  if (hasSameDirectionAs(cell->section()))
     return style()->borderEnd();
 
   return style()->borderStart();
