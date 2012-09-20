@@ -129,7 +129,7 @@ class FakeIDBDatabaseCallbacks : public IDBDatabaseCallbacks {
   FakeIDBDatabaseCallbacks() {}
 };
 
-TEST(IDBDatabaseBackendTest, DISABLED_ConnectionLifecycle) {
+TEST(IDBDatabaseBackendTest, ConnectionLifecycle) {
   RefPtr<IDBFakeBackingStore> backingStore =
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
@@ -143,12 +143,14 @@ TEST(IDBDatabaseBackendTest, DISABLED_ConnectionLifecycle) {
   RefPtr<MockIDBCallbacks> request1 = MockIDBCallbacks::create();
   RefPtr<FakeIDBDatabaseCallbacks> connection1 =
       FakeIDBDatabaseCallbacks::create();
-  db->openConnection(request1, connection1);
+  db->openConnectionWithVersion(request1, connection1,
+                                IDBDatabaseMetadata::NoIntVersion);
 
   RefPtr<MockIDBCallbacks> request2 = MockIDBCallbacks::create();
   RefPtr<FakeIDBDatabaseCallbacks> connection2 =
       FakeIDBDatabaseCallbacks::create();
-  db->openConnection(request2, connection2);
+  db->openConnectionWithVersion(request2, connection2,
+                                IDBDatabaseMetadata::NoIntVersion);
 
   db->close(connection1);
   EXPECT_GT(backingStore->refCount(), 1);
@@ -201,7 +203,7 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   WebIDBDatabaseImpl& m_webDatabase;
 };
 
-TEST(IDBDatabaseBackendTest, DISABLED_ForcedClose) {
+TEST(IDBDatabaseBackendTest, ForcedClose) {
   RefPtr<IDBFakeBackingStore> backingStore =
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
@@ -222,7 +224,8 @@ TEST(IDBDatabaseBackendTest, DISABLED_ForcedClose) {
   RefPtr<MockIDBDatabaseBackendProxy> proxy =
       MockIDBDatabaseBackendProxy::create(webDatabase);
   RefPtr<MockIDBCallbacks> request = MockIDBCallbacks::create();
-  backend->openConnection(request, connectionProxy);
+  backend->openConnectionWithVersion(request, connectionProxy,
+                                     IDBDatabaseMetadata::NoIntVersion);
 
   ScriptExecutionContext* context = 0;
   RefPtr<IDBDatabase> idbDatabase =
