@@ -52,6 +52,9 @@ PassOwnPtr<v8::ScriptData> ScriptSourceCode::precompileScript(
 
   OwnPtr<v8::ScriptData> scriptData =
       adoptPtr(v8::ScriptData::PreCompile(code));
+  if (!scriptData)
+    return nullptr;
+
   cachedScript->setCachedMetadata(dataTypeID, scriptData->Data(),
                                   scriptData->Length());
 
