@@ -1392,14 +1392,17 @@ InspectorDOMAgent::buildObjectForEventListener(
           .setHandlerBody(
               eventListenerHandlerBody(node->document(), eventListener.get()));
   String sourceName;
+  String scriptId;
   int lineNumber;
   if (eventListenerHandlerLocation(node->document(), eventListener.get(),
-                                   sourceName, lineNumber)) {
+                                   sourceName, scriptId, lineNumber)) {
     RefPtr<TypeBuilder::Debugger::Location> location =
         TypeBuilder::Debugger::Location::create()
-            .setScriptId(sourceName)
+            .setScriptId(scriptId)
             .setLineNumber(lineNumber);
     value->setLocation(location);
+    if (!sourceName.isEmpty())
+      value->setSourceName(sourceName);
   }
   return value.release();
 }

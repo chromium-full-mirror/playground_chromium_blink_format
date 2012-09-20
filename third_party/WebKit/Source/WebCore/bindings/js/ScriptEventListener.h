@@ -51,6 +51,7 @@ String eventListenerHandlerBody(Document*, EventListener*);
 bool eventListenerHandlerLocation(Document*,
                                   EventListener*,
                                   String& sourceName,
+                                  String& scriptId,
                                   int& lineNumber);
 }  // namespace WebCore
 
