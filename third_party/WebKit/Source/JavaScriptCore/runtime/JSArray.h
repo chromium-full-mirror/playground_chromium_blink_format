@@ -55,8 +55,6 @@ class JSArray : public JSNonFinalObject {
   //   allocate vector).
   //   - call 'initializeIndex' for all properties in sequence, for 0 <= i <
   //   initialLength.
-  //   - called 'completeInitialization' after all properties have been
-  //   initialized.
   static JSArray* tryCreateUninitialized(JSGlobalData&,
                                          Structure*,
                                          unsigned initialLength);
@@ -144,10 +142,6 @@ inline Butterfly* createArrayButterfly(JSGlobalData& globalData,
   storage->m_indexBias = 0;
   storage->m_sparseMap.clear();
   storage->m_numValuesInVector = 0;
-#if CHECK_ARRAY_CONSISTENCY
-  storage->m_initializationIndex = 0;
-  storage->m_inCompactInitialization = 0;
-#endif
   return butterfly;
 }
 
@@ -183,10 +177,6 @@ inline JSArray* JSArray::tryCreateUninitialized(JSGlobalData& globalData,
   storage->m_indexBias = 0;
   storage->m_sparseMap.clear();
   storage->m_numValuesInVector = initialLength;
-#if CHECK_ARRAY_CONSISTENCY
-  storage->m_initializationIndex = 0;
-  storage->m_inCompactInitialization = true;
-#endif
 
   JSArray* array = new (NotNull, allocateCell<JSArray>(globalData.heap))
       JSArray(globalData, structure, butterfly);
@@ -228,7 +218,6 @@ inline JSArray* constructArray(ExecState* exec,
 
   for (unsigned i = 0; i < length; ++i)
     array->initializeIndex(globalData, i, values.at(i));
-  array->completeInitialization(length);
   return array;
 }
 
@@ -248,7 +237,6 @@ inline JSArray* constructArray(ExecState* exec,
 
   for (unsigned i = 0; i < length; ++i)
     array->initializeIndex(globalData, i, values[i]);
-  array->completeInitialization(length);
   return array;
 }
 

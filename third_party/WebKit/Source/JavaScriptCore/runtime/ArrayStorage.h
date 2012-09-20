@@ -74,10 +74,6 @@ struct ArrayStorage {
     m_sparseMap.copyFrom(other.m_sparseMap);
     m_indexBias = other.m_indexBias;
     m_numValuesInVector = other.m_numValuesInVector;
-#if CHECK_ARRAY_CONSISTENCY
-    m_initializationIndex = other.m_initializationIndex;
-    m_inCompactInitialization = other.m_inCompactInitialization;
-#endif
   }
 
   bool inSparseMode() { return m_sparseMap && m_sparseMap->sparseMode(); }
@@ -85,11 +81,7 @@ struct ArrayStorage {
   WriteBarrier<SparseArrayValueMap> m_sparseMap;
   unsigned m_indexBias;
   unsigned m_numValuesInVector;
-#if CHECK_ARRAY_CONSISTENCY
-  // Needs to be a uintptr_t for alignment purposes.
-  uintptr_t m_initializationIndex;
-  uintptr_t m_inCompactInitialization;
-#elif USE(JSVALUE32_64)
+#if USE(JSVALUE32_64)
   uintptr_t m_padding;
 #endif
   WriteBarrier<Unknown> m_vector[1];
