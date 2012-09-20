@@ -68,10 +68,7 @@ class FrameLoaderClientBlackBerry : public FrameLoaderClient {
                                        long unsigned int,
                                        ResourceRequest&,
                                        const ResourceResponse&);
-  virtual bool shouldUseCredentialStorage(DocumentLoader*, long unsigned int) {
-    notImplemented();
-    return false;
-  }
+  virtual bool shouldUseCredentialStorage(DocumentLoader*, long unsigned);
   virtual void dispatchDidReceiveAuthenticationChallenge(
       DocumentLoader*,
       long unsigned int,
