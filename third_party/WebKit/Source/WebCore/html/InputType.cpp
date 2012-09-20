@@ -756,6 +756,8 @@ void InputType::updateInnerTextValue() {}
 
 void InputType::updatePlaceholderText() {}
 
+void InputType::valueAttributeChanged() {}
+
 void InputType::multipleAttributeChanged() {}
 
 void InputType::disabledAttributeChanged() {}

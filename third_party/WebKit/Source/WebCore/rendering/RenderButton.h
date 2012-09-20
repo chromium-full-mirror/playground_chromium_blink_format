@@ -52,16 +52,12 @@ class RenderButton : public RenderDeprecatedFlexibleBox {
   virtual bool createsAnonymousWrapper() const { return true; }
 
   void setupInnerStyle(RenderStyle*);
-  virtual void updateFromElement();
 
   virtual void updateBeforeAfterContent(PseudoId);
 
   virtual bool canHaveGeneratedChildren() const OVERRIDE;
   virtual bool hasControlClip() const { return true; }
   virtual LayoutRect controlClipRect(const LayoutPoint&) const;
-
-  void setText(const String&);
-  String text() const;
 
  private:
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
@@ -73,9 +69,7 @@ class RenderButton : public RenderDeprecatedFlexibleBox {
 
   void timerFired(Timer<RenderButton>*);
 
-  RenderTextFragment* m_buttonText;
   RenderBlock* m_inner;
-
   OwnPtr<Timer<RenderButton>> m_timer;
   bool m_default;
 };
