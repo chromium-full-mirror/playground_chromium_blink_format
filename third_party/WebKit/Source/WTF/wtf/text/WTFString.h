@@ -159,11 +159,7 @@ WTF_EXPORT_STRING_API float charactersToFloat(const UChar*,
 
 class ASCIILiteral;
 
-enum FloatConversionFlags {
-  ShouldRoundSignificantFigures = 1 << 0,
-  ShouldRoundDecimalPlaces = 1 << 1,
-  ShouldTruncateTrailingZeros = 1 << 2
-};
+enum TrailingZerosTruncatingPolicy { KeepTrailingZeros, TruncateTrailingZeros };
 
 template <bool isSpecialCharacter(UChar), typename CharacterType>
 bool isAllSpecialCharacters(const CharacterType*, size_t);
@@ -308,11 +304,14 @@ class String {
 
   WTF_EXPORT_STRING_API static String number(
       double,
-      unsigned = ShouldRoundSignificantFigures | ShouldTruncateTrailingZeros,
-      unsigned precision = 6);
+      unsigned precision = 6,
+      TrailingZerosTruncatingPolicy = TruncateTrailingZeros);
 
   // Number to String conversion following the ECMAScript definition.
   WTF_EXPORT_STRING_API static String numberToStringECMAScript(double);
+  WTF_EXPORT_STRING_API static String numberToStringFixedWidth(
+      double,
+      unsigned decimalPlaces);
 
   // Find a single character or string, also with match function & latin1 forms.
   size_t find(UChar c, unsigned start = 0) const {
@@ -882,6 +881,7 @@ WTF_EXPORT_STRING_API const String& emptyString();
 }
 
 using WTF::CString;
+using WTF::KeepTrailingZeros;
 using WTF::String;
 using WTF::emptyString;
 using WTF::append;
@@ -905,7 +905,6 @@ using WTF::find;
 using WTF::isAllSpecialCharacters;
 using WTF::isSpaceOrNewline;
 using WTF::reverseFind;
-using WTF::ShouldRoundDecimalPlaces;
 using WTF::ASCIILiteral;
 
 #include <wtf/text/AtomicString.h>
