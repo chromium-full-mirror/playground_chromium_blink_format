@@ -143,7 +143,7 @@ class File : public Blob {
 
   // If m_snapshotSize is negative (initialized to -1 by default), the snapshot
   // metadata is invalid and we retrieve the latest metadata synchronously in
-  // size(), lastModifiedTime() and webkitSlice().
+  // size(), lastModifiedTime() and slice().
   // Otherwise, the snapshot metadata are used directly in those methods.
   const long long m_snapshotSize;
   const double m_snapshotModificationTime;
