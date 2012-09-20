@@ -39,13 +39,12 @@
 
 namespace WebCore {
 
-class IDBDatabaseBackendImpl::PendingOpenCall
-    : public RefCounted<PendingOpenCall> {
+class IDBDatabaseBackendImpl::PendingOpenCall {
  public:
-  static PassRefPtr<PendingOpenCall> create(
+  static PassOwnPtr<PendingOpenCall> create(
       PassRefPtr<IDBCallbacks> callbacks,
       PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
-    return adoptRef(new PendingOpenCall(callbacks, databaseCallbacks));
+    return adoptPtr(new PendingOpenCall(callbacks, databaseCallbacks));
   }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
   PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks() {
@@ -61,14 +60,13 @@ class IDBDatabaseBackendImpl::PendingOpenCall
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
 };
 
-class IDBDatabaseBackendImpl::PendingOpenWithVersionCall
-    : public RefCounted<PendingOpenWithVersionCall> {
+class IDBDatabaseBackendImpl::PendingOpenWithVersionCall {
  public:
-  static PassRefPtr<PendingOpenWithVersionCall> create(
+  static PassOwnPtr<PendingOpenWithVersionCall> create(
       PassRefPtr<IDBCallbacks> callbacks,
       PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
       int64_t version) {
-    return adoptRef(
+    return adoptPtr(
         new PendingOpenWithVersionCall(callbacks, databaseCallbacks, version));
   }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
@@ -89,12 +87,11 @@ class IDBDatabaseBackendImpl::PendingOpenWithVersionCall
   int64_t m_version;
 };
 
-class IDBDatabaseBackendImpl::PendingDeleteCall
-    : public RefCounted<PendingDeleteCall> {
+class IDBDatabaseBackendImpl::PendingDeleteCall {
  public:
-  static PassRefPtr<PendingDeleteCall> create(
+  static PassOwnPtr<PendingDeleteCall> create(
       PassRefPtr<IDBCallbacks> callbacks) {
-    return adoptRef(new PendingDeleteCall(callbacks));
+    return adoptPtr(new PendingDeleteCall(callbacks));
   }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
 
@@ -104,14 +101,13 @@ class IDBDatabaseBackendImpl::PendingDeleteCall
   RefPtr<IDBCallbacks> m_callbacks;
 };
 
-class IDBDatabaseBackendImpl::PendingSetVersionCall
-    : public RefCounted<PendingSetVersionCall> {
+class IDBDatabaseBackendImpl::PendingSetVersionCall {
  public:
-  static PassRefPtr<PendingSetVersionCall> create(
+  static PassOwnPtr<PendingSetVersionCall> create(
       const String& version,
       PassRefPtr<IDBCallbacks> callbacks,
       PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
-    return adoptRef(
+    return adoptPtr(
         new PendingSetVersionCall(version, callbacks, databaseCallbacks));
   }
   String version() { return m_version; }
@@ -308,15 +304,15 @@ void IDBDatabaseBackendImpl::setVersion(
   // https://bugs.webkit.org/show_bug.cgi?id=71130
   if (connectionCount() > 1) {
     callbacks->onBlocked();
-    RefPtr<PendingSetVersionCall> pendingSetVersionCall =
+    OwnPtr<PendingSetVersionCall> pendingSetVersionCall =
         PendingSetVersionCall::create(version, callbacks, databaseCallbacks);
-    m_pendingSetVersionCalls.append(pendingSetVersionCall);
+    m_pendingSetVersionCalls.append(pendingSetVersionCall.release());
     return;
   }
   if (m_runningVersionChangeTransaction) {
-    RefPtr<PendingSetVersionCall> pendingSetVersionCall =
+    OwnPtr<PendingSetVersionCall> pendingSetVersionCall =
         PendingSetVersionCall::create(version, callbacks, databaseCallbacks);
-    m_pendingSetVersionCalls.append(pendingSetVersionCall);
+    m_pendingSetVersionCalls.append(pendingSetVersionCall.release());
     return;
   }
 
@@ -414,13 +410,12 @@ void IDBDatabaseBackendImpl::transactionFinishedAndAbortFired(
     // If this was an open-with-version call, there will be a "second
     // half" open call waiting for us in processPendingCalls.
     // FIXME: When we no longer support setVersion, assert such a thing.
-    if (m_pendingSecondHalfOpenWithVersionCalls.size() == 1) {
-      RefPtr<PendingOpenWithVersionCall> pendingOpenWithVersionCall =
-          m_pendingSecondHalfOpenWithVersionCalls.takeFirst();
-      pendingOpenWithVersionCall->callbacks()->onError(
+    if (m_pendingSecondHalfOpenWithVersion) {
+      m_pendingSecondHalfOpenWithVersion->callbacks()->onError(
           IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
                                    "Version change transaction was aborted in "
                                    "upgradeneeded event handler."));
+      m_pendingSecondHalfOpenWithVersion.release();
     }
     processPendingCalls();
   }
@@ -440,24 +435,21 @@ size_t IDBDatabaseBackendImpl::connectionCount() {
 }
 
 void IDBDatabaseBackendImpl::processPendingCalls() {
-  // FIXME: Change from queue to just a single place holder.
-  ASSERT(m_pendingSecondHalfOpenWithVersionCalls.size() <= 1);
-  while (!m_pendingSecondHalfOpenWithVersionCalls.isEmpty()) {
-    RefPtr<PendingOpenWithVersionCall> pendingOpenWithVersionCall =
-        m_pendingSecondHalfOpenWithVersionCalls.takeFirst();
-    ASSERT(pendingOpenWithVersionCall->version() == m_intVersion);
+  if (m_pendingSecondHalfOpenWithVersion) {
+    ASSERT(m_pendingSecondHalfOpenWithVersion->version() == m_intVersion);
     ASSERT(m_id != InvalidId);
-    pendingOpenWithVersionCall->callbacks()->onSuccess(this);
+    m_pendingSecondHalfOpenWithVersion->callbacks()->onSuccess(this);
+    m_pendingSecondHalfOpenWithVersion.release();
     // Fall through when complete, as pending deletes may be (partially)
     // unblocked.
   }
 
   // Pending calls may be requeued or aborted
-  Deque<RefPtr<PendingSetVersionCall>> pendingSetVersionCalls;
+  Deque<OwnPtr<PendingSetVersionCall>> pendingSetVersionCalls;
   m_pendingSetVersionCalls.swap(pendingSetVersionCalls);
   while (!pendingSetVersionCalls.isEmpty()) {
     ExceptionCode ec = 0;
-    RefPtr<PendingSetVersionCall> pendingSetVersionCall =
+    OwnPtr<PendingSetVersionCall> pendingSetVersionCall =
         pendingSetVersionCalls.takeFirst();
     setVersion(pendingSetVersionCall->version(),
                pendingSetVersionCall->callbacks(),
@@ -481,10 +473,10 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
     return;
 
   // Pending calls may be requeued.
-  Deque<RefPtr<PendingDeleteCall>> pendingDeleteCalls;
+  Deque<OwnPtr<PendingDeleteCall>> pendingDeleteCalls;
   m_pendingDeleteCalls.swap(pendingDeleteCalls);
   while (!pendingDeleteCalls.isEmpty()) {
-    RefPtr<PendingDeleteCall> pendingDeleteCall =
+    OwnPtr<PendingDeleteCall> pendingDeleteCall =
         pendingDeleteCalls.takeFirst();
     deleteDatabase(pendingDeleteCall->callbacks());
   }
@@ -495,10 +487,10 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
       !m_pendingSetVersionCalls.isEmpty() || !m_pendingDeleteCalls.isEmpty())
     return;
 
-  Deque<RefPtr<PendingOpenWithVersionCall>> pendingOpenWithVersionCalls;
+  Deque<OwnPtr<PendingOpenWithVersionCall>> pendingOpenWithVersionCalls;
   m_pendingOpenWithVersionCalls.swap(pendingOpenWithVersionCalls);
   while (!pendingOpenWithVersionCalls.isEmpty()) {
-    RefPtr<PendingOpenWithVersionCall> pendingOpenWithVersionCall =
+    OwnPtr<PendingOpenWithVersionCall> pendingOpenWithVersionCall =
         pendingOpenWithVersionCalls.takeFirst();
     openConnectionWithVersion(pendingOpenWithVersionCall->callbacks(),
                               pendingOpenWithVersionCall->databaseCallbacks(),
@@ -507,10 +499,10 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
 
   // Given the check above, it appears that calls cannot be requeued by
   // openConnection, but use a different queue for iteration to be safe.
-  Deque<RefPtr<PendingOpenCall>> pendingOpenCalls;
+  Deque<OwnPtr<PendingOpenCall>> pendingOpenCalls;
   m_pendingOpenCalls.swap(pendingOpenCalls);
   while (!pendingOpenCalls.isEmpty()) {
-    RefPtr<PendingOpenCall> pendingOpenCall = pendingOpenCalls.takeFirst();
+    OwnPtr<PendingOpenCall> pendingOpenCall = pendingOpenCalls.takeFirst();
     openConnection(pendingOpenCall->callbacks(),
                    pendingOpenCall->databaseCallbacks());
   }
@@ -612,12 +604,9 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
     ASSERT_NOT_REACHED();
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
-  ASSERT_WITH_MESSAGE(!m_pendingSecondHalfOpenWithVersionCalls.size(),
-                      "m_pendingSecondHalfOpenWithVersionCalls.size = %zu",
-                      m_pendingSecondHalfOpenWithVersionCalls.size());
-  m_pendingSecondHalfOpenWithVersionCalls.append(
-      PendingOpenWithVersionCall::create(callbacks, databaseCallbacks,
-                                         requestedVersion));
+  ASSERT(!m_pendingSecondHalfOpenWithVersion);
+  m_pendingSecondHalfOpenWithVersion = PendingOpenWithVersionCall::create(
+      callbacks, databaseCallbacks, requestedVersion);
   m_databaseCallbacksSet.add(databaseCallbacks);
 }
 
@@ -701,15 +690,12 @@ void IDBDatabaseBackendImpl::close(
   ASSERT(m_databaseCallbacksSet.contains(callbacks));
 
   m_databaseCallbacksSet.remove(callbacks);
-  for (Deque<RefPtr<PendingOpenWithVersionCall>>::iterator it =
-           m_pendingSecondHalfOpenWithVersionCalls.begin();
-       it != m_pendingSecondHalfOpenWithVersionCalls.end(); ++it) {
-    if ((*it)->databaseCallbacks() == callbacks) {
-      (*it)->callbacks()->onError(IDBDatabaseError::create(
-          IDBDatabaseException::IDB_ABORT_ERR, "The connection was closed."));
-      m_pendingSecondHalfOpenWithVersionCalls.remove(it);
-      break;
-    }
+  if (m_pendingSecondHalfOpenWithVersion &&
+      m_pendingSecondHalfOpenWithVersion->databaseCallbacks() == callbacks) {
+    m_pendingSecondHalfOpenWithVersion->callbacks()->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
+                                 "The connection was closed."));
+    m_pendingSecondHalfOpenWithVersion.release();
   }
 
   if (connectionCount() > 1)
