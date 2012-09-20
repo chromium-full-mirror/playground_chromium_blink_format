@@ -1775,6 +1775,8 @@ void ContentSecurityPolicy::reportViolation(
                          document->securityOrigin()->canRequest(blockedURL)
                              ? blockedURL.strippedForUseAsReferrer()
                              : SecurityOrigin::create(blockedURL)->toString());
+  else
+    cspReport->setString("blocked-uri", String());
 
   RefPtr<InspectorObject> reportObject = InspectorObject::create();
   reportObject->setObject("csp-report", cspReport.release());
