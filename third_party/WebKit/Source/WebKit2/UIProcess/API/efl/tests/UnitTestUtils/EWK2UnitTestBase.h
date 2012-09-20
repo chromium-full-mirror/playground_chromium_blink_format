@@ -41,11 +41,14 @@ class EWK2UnitTestBase : public ::testing::Test {
   virtual void TearDown();
 
   void loadUrlSync(const char* url);
-  bool waitUntilLoadFinished(double timeoutSeconds = -1);
+
+  static const double defaultTimeoutSeconds = 10.0;
+  bool waitUntilLoadFinished(double timeoutSeconds = defaultTimeoutSeconds);
   bool waitUntilTitleChangedTo(const char* expectedTitle,
-                               double timeoutSeconds = -1);
+                               double timeoutSeconds = defaultTimeoutSeconds);
   bool waitUntilURIChangedTo(const char* expectedURI,
-                             double timeoutSeconds = -1);
+                             double timeoutSeconds = defaultTimeoutSeconds);
+
   void mouseClick(int x, int y);
 
  private:
