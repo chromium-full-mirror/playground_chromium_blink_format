@@ -35,8 +35,6 @@ namespace WebCore {
 
 using namespace MathMLNames;
 
-static const int gSubsupScriptMargin = 1;
-
 RenderMathMLSubSup::RenderMathMLSubSup(Element* element)
     : RenderMathMLBlock(element), m_scripts(0) {
   // Determine what kind of sub/sup expression we have by element name
@@ -67,8 +65,6 @@ void RenderMathMLSubSup::fixScriptsStyle() {
   scriptsStyle->setJustifyContent(
       m_kind == Sub ? JustifyFlexEnd : m_kind == Super ? JustifyFlexStart
                                                        : JustifySpaceBetween);
-  if (m_kind == SubSup)
-    scriptsStyle->setMarginLeft(Length(gSubsupScriptMargin, Fixed));
   // Set this wrapper's font-size for its line-height & baseline position, for
   // its children.
   scriptsStyle->setFontSize(static_cast<int>(0.75 * style()->fontSize()));
