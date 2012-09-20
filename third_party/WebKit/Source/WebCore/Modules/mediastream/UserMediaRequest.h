@@ -45,6 +45,7 @@
 namespace WebCore {
 
 class Dictionary;
+class Document;
 class MediaStreamDescriptor;
 class UserMediaController;
 
@@ -65,6 +66,7 @@ class UserMediaRequest : public MediaStreamSourcesQueryClient,
   NavigatorUserMediaErrorCallback* errorCallback() const {
     return m_errorCallback.get();
   }
+  Document* ownerDocument();
 
   void start();
 
