@@ -3074,6 +3074,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         ASSERT(m_inlineStackTop->m_inlineCallFrame);
         ASSERT(currentInstruction[3].u.operand ==
                m_inlineStackTop->m_codeBlock->argumentsRegister());
+        ASSERT(!m_inlineStackTop->m_codeBlock->symbolTable()->slowArguments());
         // It would be cool to funnel this into handleCall() so that it can
         // handle
         // inlining. But currently that won't be profitable anyway, since none

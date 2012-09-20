@@ -340,7 +340,8 @@ RegisterID* BracketAccessorNode::emitBytecode(BytecodeGenerator& generator,
                                               RegisterID* dst) {
   if (m_base->isResolveNode() &&
       generator.willResolveToArguments(
-          static_cast<ResolveNode*>(m_base)->identifier())) {
+          static_cast<ResolveNode*>(m_base)->identifier()) &&
+      !generator.symbolTable().slowArguments()) {
     RegisterID* property = generator.emitNode(m_subscript);
     generator.emitExpressionInfo(divot(), startOffset(), endOffset());
     return generator.emitGetArgumentByVal(

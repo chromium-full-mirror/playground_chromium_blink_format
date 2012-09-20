@@ -441,6 +441,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   unsigned instructionCount() { return m_instructions.size(); }
 
+  int argumentIndexAfterCapture(size_t argument);
+
 #if ENABLE(JIT)
   void setJITCode(const JITCode& code,
                   MacroAssemblerCodePtr codeWithArityCheck) {
@@ -1668,6 +1670,18 @@ inline CodeBlock* baselineCodeBlockForOriginAndBaselineCodeBlock(
   return baselineCodeBlock;
 }
 
+inline int CodeBlock::argumentIndexAfterCapture(size_t argument) {
+  if (argument >= static_cast<size_t>(symbolTable()->parameterCount()))
+    return CallFrame::argumentOffset(argument);
+
+  const SlowArgument* slowArguments = symbolTable()->slowArguments();
+  if (!slowArguments || slowArguments[argument].status == SlowArgument::Normal)
+    return CallFrame::argumentOffset(argument);
+
+  ASSERT(slowArguments[argument].status == SlowArgument::Captured);
+  return slowArguments[argument].indexIfCaptured;
+}
+
 inline Register& ExecState::r(int index) {
   CodeBlock* codeBlock = this->codeBlock();
   if (codeBlock->isConstantRegisterIndex(index))
@@ -1695,17 +1709,7 @@ inline JSValue ExecState::argumentAfterCapture(size_t argument) {
   if (!codeBlock())
     return this[argumentOffset(argument)].jsValue();
 
-  if (argument >=
-      static_cast<size_t>(codeBlock()->symbolTable()->parameterCount()))
-    return this[argumentOffset(argument)].jsValue();
-
-  const SlowArgument* slowArguments =
-      codeBlock()->symbolTable()->slowArguments();
-  if (!slowArguments || slowArguments[argument].status == SlowArgument::Normal)
-    return this[argumentOffset(argument)].jsValue();
-
-  ASSERT(slowArguments[argument].status == SlowArgument::Captured);
-  return this[slowArguments[argument].indexIfCaptured].jsValue();
+  return this[codeBlock()->argumentIndexAfterCapture(argument)].jsValue();
 }
 
 #if ENABLE(DFG_JIT)
