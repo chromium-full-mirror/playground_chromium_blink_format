@@ -74,8 +74,6 @@ WebSocketChannel::WebSocketChannel(Document* document,
                                    WebSocketChannelClient* client)
     : m_document(document),
       m_client(client),
-      m_buffer(0),
-      m_bufferSize(0),
       m_resumeTimer(this, &WebSocketChannel::resumeTimerFired),
       m_suspended(false),
       m_closing(false),
@@ -97,9 +95,7 @@ WebSocketChannel::WebSocketChannel(Document* document,
     m_identifier = page->progress()->createUniqueIdentifier();
 }
 
-WebSocketChannel::~WebSocketChannel() {
-  fastFree(m_buffer);
-}
+WebSocketChannel::~WebSocketChannel() {}
 
 void WebSocketChannel::connect(const KURL& url, const String& protocol) {
   LOG(Network, "WebSocketChannel %p connect", this);
@@ -218,8 +214,8 @@ void WebSocketChannel::fail(const String& reason) {
                                            // potentially removing the last
                                            // reference.
   m_shouldDiscardReceivedData = true;
-  if (m_buffer)
-    skipBuffer(m_bufferSize);  // Save memory.
+  if (!m_buffer.isEmpty())
+    skipBuffer(m_buffer.size());  // Save memory.
   m_deflateFramer.didFail();
   m_hasContinuousFrame = false;
   m_continuousFrameData.clear();
@@ -247,7 +243,8 @@ void WebSocketChannel::suspend() {
 
 void WebSocketChannel::resume() {
   m_suspended = false;
-  if ((m_buffer || m_closed) && m_client && !m_resumeTimer.isActive())
+  if ((!m_buffer.isEmpty() || m_closed) && m_client &&
+      !m_resumeTimer.isActive())
     m_resumeTimer.startOneShot(0);
 }
 
@@ -327,7 +324,7 @@ void WebSocketChannel::didReceiveSocketStreamData(SocketStreamHandle* handle,
     fail("Ran out of memory while receiving WebSocket data.");
     return;
   }
-  while (!m_suspended && m_client && m_buffer)
+  while (!m_suspended && m_client && !m_buffer.isEmpty())
     if (!processBuffer())
       break;
 }
@@ -406,49 +403,35 @@ void WebSocketChannel::didFail(int errorCode) {
 #endif
 
 bool WebSocketChannel::appendToBuffer(const char* data, size_t len) {
-  size_t newBufferSize = m_bufferSize + len;
-  if (newBufferSize < m_bufferSize) {
+  size_t newBufferSize = m_buffer.size() + len;
+  if (newBufferSize < m_buffer.size()) {
     LOG(Network, "WebSocket buffer overflow (%lu+%lu)",
-        static_cast<unsigned long>(m_bufferSize),
+        static_cast<unsigned long>(m_buffer.size()),
         static_cast<unsigned long>(len));
     return false;
   }
-  char* newBuffer = 0;
-  if (!tryFastMalloc(newBufferSize).getValue(newBuffer))
-    return false;
-
-  if (m_buffer)
-    memcpy(newBuffer, m_buffer, m_bufferSize);
-  memcpy(newBuffer + m_bufferSize, data, len);
-  fastFree(m_buffer);
-  m_buffer = newBuffer;
-  m_bufferSize = newBufferSize;
+  m_buffer.append(data, len);
   return true;
 }
 
 void WebSocketChannel::skipBuffer(size_t len) {
-  ASSERT(len <= m_bufferSize);
-  m_bufferSize -= len;
-  if (!m_bufferSize) {
-    fastFree(m_buffer);
-    m_buffer = 0;
-    return;
-  }
-  memmove(m_buffer, m_buffer + len, m_bufferSize);
+  ASSERT(len <= m_buffer.size());
+  memmove(m_buffer.data(), m_buffer.data() + len, m_buffer.size() - len);
+  m_buffer.resize(m_buffer.size() - len);
 }
 
 bool WebSocketChannel::processBuffer() {
   ASSERT(!m_suspended);
   ASSERT(m_client);
-  ASSERT(m_buffer);
+  ASSERT(!m_buffer.isEmpty());
   LOG(Network, "WebSocketChannel %p processBuffer %lu", this,
-      static_cast<unsigned long>(m_bufferSize));
+      static_cast<unsigned long>(m_buffer.size()));
 
   if (m_shouldDiscardReceivedData)
     return false;
 
   if (m_receivedClosingHandshake) {
-    skipBuffer(m_bufferSize);
+    skipBuffer(m_buffer.size());
     return false;
   }
 
@@ -457,7 +440,8 @@ bool WebSocketChannel::processBuffer() {
                                            // reference.
 
   if (m_handshake->mode() == WebSocketHandshake::Incomplete) {
-    int headerLength = m_handshake->readServerHandshake(m_buffer, m_bufferSize);
+    int headerLength =
+        m_handshake->readServerHandshake(m_buffer.data(), m_buffer.size());
     if (headerLength <= 0)
       return false;
     if (m_handshake->mode() == WebSocketHandshake::Connected) {
@@ -475,8 +459,8 @@ bool WebSocketChannel::processBuffer() {
       skipBuffer(headerLength);
       m_client->didConnect();
       LOG(Network, "remaining in read buf %lu",
-          static_cast<unsigned long>(m_bufferSize));
-      return m_buffer;
+          static_cast<unsigned long>(m_buffer.size()));
+      return !m_buffer.isEmpty();
     }
     ASSERT(m_handshake->mode() == WebSocketHandshake::Failed);
     LOG(Network, "WebSocketChannel %p connection failed", this);
@@ -497,7 +481,7 @@ void WebSocketChannel::resumeTimerFired(Timer<WebSocketChannel>* timer) {
   RefPtr<WebSocketChannel> protect(this);  // The client can close the channel,
                                            // potentially removing the last
                                            // reference.
-  while (!m_suspended && m_client && m_buffer)
+  while (!m_suspended && m_client && !m_buffer.isEmpty())
     if (!processBuffer())
       break;
   if (!m_suspended && m_client && m_closed && m_handle)
@@ -534,13 +518,13 @@ void WebSocketChannel::closingTimerFired(Timer<WebSocketChannel>* timer) {
 }
 
 bool WebSocketChannel::processFrame() {
-  ASSERT(m_buffer);
+  ASSERT(!m_buffer.isEmpty());
 
   WebSocketFrame frame;
   const char* frameEnd;
   String errorString;
   WebSocketFrame::ParseFrameResult result = WebSocketFrame::parseFrame(
-      m_buffer, m_bufferSize, frame, frameEnd, errorString);
+      m_buffer.data(), m_buffer.size(), frame, frameEnd, errorString);
   if (result == WebSocketFrame::FrameIncomplete)
     return false;
   if (result == WebSocketFrame::FrameError) {
@@ -548,8 +532,8 @@ bool WebSocketChannel::processFrame() {
     return false;
   }
 
-  ASSERT(m_buffer < frameEnd);
-  ASSERT(frameEnd <= m_buffer + m_bufferSize);
+  ASSERT(m_buffer.data() < frameEnd);
+  ASSERT(frameEnd <= m_buffer.data() + m_buffer.size());
 
   OwnPtr<InflateResultHolder> inflateResult = m_deflateFramer.inflate(frame);
   if (!inflateResult->succeeded()) {
@@ -614,7 +598,7 @@ bool WebSocketChannel::processFrame() {
         return false;
       }
       m_continuousFrameData.append(frame.payload, frame.payloadLength);
-      skipBuffer(frameEnd - m_buffer);
+      skipBuffer(frameEnd - m_buffer.data());
       if (frame.final) {
         // onmessage handler may eventually call the other methods of this
         // channel,
@@ -648,7 +632,7 @@ bool WebSocketChannel::processFrame() {
           message = String::fromUTF8(frame.payload, frame.payloadLength);
         else
           message = "";
-        skipBuffer(frameEnd - m_buffer);
+        skipBuffer(frameEnd - m_buffer.data());
         if (message.isNull())
           fail("Could not decode a text frame as UTF-8.");
         else
@@ -658,7 +642,7 @@ bool WebSocketChannel::processFrame() {
         m_continuousFrameOpCode = WebSocketFrame::OpCodeText;
         ASSERT(m_continuousFrameData.isEmpty());
         m_continuousFrameData.append(frame.payload, frame.payloadLength);
-        skipBuffer(frameEnd - m_buffer);
+        skipBuffer(frameEnd - m_buffer.data());
       }
       break;
 
@@ -667,14 +651,14 @@ bool WebSocketChannel::processFrame() {
         OwnPtr<Vector<char>> binaryData =
             adoptPtr(new Vector<char>(frame.payloadLength));
         memcpy(binaryData->data(), frame.payload, frame.payloadLength);
-        skipBuffer(frameEnd - m_buffer);
+        skipBuffer(frameEnd - m_buffer.data());
         m_client->didReceiveBinaryData(binaryData.release());
       } else {
         m_hasContinuousFrame = true;
         m_continuousFrameOpCode = WebSocketFrame::OpCodeBinary;
         ASSERT(m_continuousFrameData.isEmpty());
         m_continuousFrameData.append(frame.payload, frame.payloadLength);
-        skipBuffer(frameEnd - m_buffer);
+        skipBuffer(frameEnd - m_buffer.data());
       }
       break;
 
@@ -704,7 +688,7 @@ bool WebSocketChannel::processFrame() {
             String::fromUTF8(&frame.payload[2], frame.payloadLength - 2);
       else
         m_closeEventReason = "";
-      skipBuffer(frameEnd - m_buffer);
+      skipBuffer(frameEnd - m_buffer.data());
       m_receivedClosingHandshake = true;
       startClosingHandshake(m_closeEventCode, m_closeEventReason);
       if (m_closing) {
@@ -716,7 +700,7 @@ bool WebSocketChannel::processFrame() {
     case WebSocketFrame::OpCodePing:
       enqueueRawFrame(WebSocketFrame::OpCodePong, frame.payload,
                       frame.payloadLength);
-      skipBuffer(frameEnd - m_buffer);
+      skipBuffer(frameEnd - m_buffer.data());
       break;
 
     case WebSocketFrame::OpCodePong:
@@ -724,16 +708,16 @@ bool WebSocketChannel::processFrame() {
       // pong which is not associated with
       // any specific ping. Either way, there's nothing to do on receipt of
       // pong.
-      skipBuffer(frameEnd - m_buffer);
+      skipBuffer(frameEnd - m_buffer.data());
       break;
 
     default:
       ASSERT_NOT_REACHED();
-      skipBuffer(frameEnd - m_buffer);
+      skipBuffer(frameEnd - m_buffer.data());
       break;
   }
 
-  return m_buffer;
+  return !m_buffer.isEmpty();
 }
 
 void WebSocketChannel::enqueueTextFrame(const CString& string) {
