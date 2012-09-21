@@ -416,6 +416,9 @@ class InspectorInstrumentation {
                                             const String& errorMessage);
 #endif
 
+  static ScriptObject wrapCanvas2DRenderingContextForInstrumentation(
+      Document*,
+      const ScriptObject&);
 #if ENABLE(WEBGL)
   static ScriptObject wrapWebGLRenderingContextForInstrumentation(
       Document*,
