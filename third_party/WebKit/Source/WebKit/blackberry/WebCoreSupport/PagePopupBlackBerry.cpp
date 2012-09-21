@@ -92,7 +92,7 @@ void PagePopupBlackBerry::generateHTML(WebPage* webpage) {
       "charset=UTF-8\"/>\n");
   source.append("<meta name=\"viewport\" content=\"width=" +
                 String::number(screenWidth));
-  source.appendLiteral("; user-scalable=no\" />\n");
+  source.appendLiteral(", user-scalable=no\" />\n");
   writer->addData(source.toString().utf8().data(),
                   source.toString().utf8().length());
 
