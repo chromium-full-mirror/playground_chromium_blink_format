@@ -544,14 +544,14 @@ void JSGlobalObject::reset(JSValue prototype) {
                          JSONObject::createStructure(exec->globalData(), this,
                                                      m_objectPrototype.get())),
       DontEnum);
+  putDirectWithoutTransition(
+      exec->globalData(), Identifier(exec, "Math"),
+      MathObject::create(exec, this,
+                         MathObject::createStructure(exec->globalData(), this,
+                                                     m_objectPrototype.get())),
+      DontEnum);
 
   GlobalPropertyInfo staticGlobals[] = {
-      GlobalPropertyInfo(
-          Identifier(exec, "Math"),
-          MathObject::create(
-              exec, this, MathObject::createStructure(exec->globalData(), this,
-                                                      m_objectPrototype.get())),
-          DontEnum | DontDelete),
       GlobalPropertyInfo(Identifier(exec, "NaN"), jsNaN(),
                          DontEnum | DontDelete | ReadOnly),
       GlobalPropertyInfo(Identifier(exec, "Infinity"),
