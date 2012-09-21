@@ -5987,7 +5987,7 @@ void StyleResolver::loadPendingSVGDocuments() {
           static_cast<ReferenceFilterOperation*>(filterOperation.get());
 
       WebKitCSSSVGDocumentValue* value =
-          m_pendingSVGDocuments.get(referenceFilter);
+          m_pendingSVGDocuments.get(referenceFilter).get();
       if (!value)
         continue;
       CachedSVGDocument* cachedDocument = value->load(cachedResourceLoader);
