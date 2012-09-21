@@ -20,6 +20,7 @@
 #include "config.h"
 #include "NetworkJob.h"
 
+#include "AuthenticationChallengeManager.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "CookieManager.h"
@@ -83,7 +84,14 @@ NetworkJob::NetworkJob()
       m_redirectCount(0),
       m_deferredData(*this),
       m_deferLoadingCount(0),
-      m_frame(0) {
+      m_frame(0),
+      m_isAuthenticationChallenging(false) {
+}
+
+NetworkJob::~NetworkJob() {
+  if (m_isAuthenticationChallenging)
+    AuthenticationChallengeManager::instance()->cancelAuthenticationChallenge(
+        this);
 }
 
 bool NetworkJob::initialize(
@@ -208,12 +216,8 @@ void NetworkJob::handleNotifyStatusReceived(int status, const String& message) {
 
   m_response.setHTTPStatusText(message);
 
-  if (isUnauthorized(m_extendedStatusCode)) {
+  if (isUnauthorized(m_extendedStatusCode))
     purgeCredentials();
-    BlackBerry::Platform::log(
-        BlackBerry::Platform::LogLevelCritical,
-        "Authentication failed, purge the stored credentials for this site.");
-  }
 }
 
 void NetworkJob::notifyHeadersReceived(
@@ -522,6 +526,7 @@ void NetworkJob::handleNotifyClose(int status) {
 #ifndef NDEBUG
   m_isRunning = false;
 #endif
+
   if (!m_cancelled) {
     if (!m_statusReceived) {
       // Connection failed before sending notifyStatusReceived: use generic
@@ -537,6 +542,7 @@ void NetworkJob::handleNotifyClose(int status) {
             BlackBerry::Platform::FilterStream::StatusTooManyRedirects;
 
       sendResponseIfNeeded();
+
       if (isClientAvailable()) {
         if (isError(status))
           m_extendedStatusCode = status;
@@ -833,12 +839,13 @@ bool NetworkJob::sendRequestWithCredentials(
 
       m_handle->getInternal()->m_currentWebChallenge =
           AuthenticationChallenge();
-      m_frame->page()
-          ->chrome()
-          ->client()
-          ->platformPageClient()
-          ->authenticationChallenge(newURL, protectionSpace, Credential(),
-                                    this);
+
+      m_isAuthenticationChallenging = true;
+      updateDeferLoadingCount(1);
+
+      AuthenticationChallengeManager::instance()->authenticationChallenge(
+          newURL, protectionSpace, Credential(), this,
+          m_frame->page()->chrome()->client()->platformPageClient());
       return true;
     }
 
@@ -909,11 +916,17 @@ void NetworkJob::notifyChallengeResult(const KURL& url,
                                        const ProtectionSpace& protectionSpace,
                                        AuthenticationChallengeResult result,
                                        const Credential& credential) {
+  m_isAuthenticationChallenging = false;
+
   if (result != AuthenticationChallengeSuccess ||
       protectionSpace.host().isEmpty() || !url.isValid()) {
     m_newJobWithCredentialsStarted = false;
+    updateDeferLoadingCount(-1);
     return;
   }
+
+  cancelJob();
+  updateDeferLoadingCount(-1);
 
   if (m_handle->getInternal()->m_currentWebChallenge.isNull())
     m_handle->getInternal()->m_currentWebChallenge = AuthenticationChallenge(

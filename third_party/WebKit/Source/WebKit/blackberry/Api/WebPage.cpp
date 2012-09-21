@@ -445,6 +445,8 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
     BlackBerry::Platform::DeviceInfo::instance();
     defaultUserAgent();
   }
+
+  AuthenticationChallengeManager::instance()->pageCreated(this);
 }
 
 WebPage::WebPage(WebPageClient* client,
@@ -456,6 +458,7 @@ WebPage::WebPage(WebPageClient* client,
 }
 
 WebPagePrivate::~WebPagePrivate() {
+  AuthenticationChallengeManager::instance()->pageDeleted(this);
   // Hand the backingstore back to another owner if necessary.
   m_webPage->setVisible(false);
   if (BackingStorePrivate::currentBackingStoreOwner() == m_webPage)
@@ -2338,21 +2341,22 @@ bool WebPagePrivate::isActive() const {
 void WebPagePrivate::authenticationChallenge(
     const KURL& url,
     const ProtectionSpace& protectionSpace,
-    const Credential& inputCredential,
-    AuthenticationChallengeClient* client) {
+    const Credential& inputCredential) {
   WebString username;
   WebString password;
+  AuthenticationChallengeManager* authmgr =
+      AuthenticationChallengeManager::instance();
 
 #if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
   if (m_dumpRenderTree) {
     Credential credential(inputCredential, inputCredential.persistence());
     if (m_dumpRenderTree->didReceiveAuthenticationChallenge(credential))
-      client->notifyChallengeResult(url, protectionSpace,
-                                    AuthenticationChallengeSuccess, credential);
+      authmgr->notifyChallengeResult(
+          url, protectionSpace, AuthenticationChallengeSuccess, credential);
     else
-      client->notifyChallengeResult(url, protectionSpace,
-                                    AuthenticationChallengeCancelled,
-                                    inputCredential);
+      authmgr->notifyChallengeResult(url, protectionSpace,
+                                     AuthenticationChallengeCancelled,
+                                     inputCredential);
     return;
   }
 #endif
@@ -2379,12 +2383,12 @@ void WebPagePrivate::authenticationChallenge(
 #endif
 
   if (isConfirmed)
-    client->notifyChallengeResult(url, protectionSpace,
-                                  AuthenticationChallengeSuccess, credential);
+    authmgr->notifyChallengeResult(url, protectionSpace,
+                                   AuthenticationChallengeSuccess, credential);
   else
-    client->notifyChallengeResult(url, protectionSpace,
-                                  AuthenticationChallengeCancelled,
-                                  inputCredential);
+    authmgr->notifyChallengeResult(url, protectionSpace,
+                                   AuthenticationChallengeCancelled,
+                                   inputCredential);
 }
 
 PageClientBlackBerry::SaveCredentialType
@@ -3446,6 +3450,7 @@ void WebPage::setVisible(bool visible) {
     return;
 
   d->setVisible(visible);
+  AuthenticationChallengeManager::instance()->pageVisibilityChanged(d, visible);
 
   if (!visible) {
     d->suspendBackingStore();
