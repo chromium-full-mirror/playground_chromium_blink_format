@@ -204,12 +204,6 @@ void WKBundleSetPluginsEnabled(WKBundleRef bundleRef,
   toImpl(bundleRef)->setPluginsEnabled(toImpl(pageGroupRef), enabled);
 }
 
-void WKBundleSetGeolocationPermission(WKBundleRef bundleRef,
-                                      WKBundlePageGroupRef pageGroupRef,
-                                      bool enabled) {
-  toImpl(bundleRef)->setGeoLocationPermission(toImpl(pageGroupRef), enabled);
-}
-
 void WKBundleSetJavaScriptCanAccessClipboard(WKBundleRef bundleRef,
                                              WKBundlePageGroupRef pageGroupRef,
                                              bool enabled) {

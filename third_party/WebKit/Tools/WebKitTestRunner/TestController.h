@@ -27,6 +27,7 @@
 #define TestController_h
 
 #include "WebNotificationProvider.h"
+#include <GeolocationProviderMock.h>
 #include <WebKit2/WKRetainPtr.h>
 #include <string>
 #include <vector>
@@ -66,6 +67,17 @@ class TestController {
   }
 
   void simulateWebNotificationClick(uint64_t notificationID);
+
+  // Geolocation.
+  void setGeolocationPermission(bool enabled) {
+    m_isGeolocationPermissionAllowed = enabled;
+  }
+  bool isGeolocationPermissionAllowed() const {
+    return m_isGeolocationPermissionAllowed;
+  }
+  void setMockGeolocationPosition(double latitude,
+                                  double longitude,
+                                  double accuracy);
 
   bool resetStateToConsistentValues();
 
@@ -154,6 +166,7 @@ class TestController {
   OwnPtr<PlatformWebView> m_mainWebView;
   WKRetainPtr<WKContextRef> m_context;
   WKRetainPtr<WKPageGroupRef> m_pageGroup;
+  OwnPtr<GeolocationProviderMock> m_geolocationProvider;
 
   enum State { Initial, Resetting, RunningTest };
   State m_state;
@@ -169,6 +182,8 @@ class TestController {
   bool m_shouldExitWhenWebProcessCrashes;
 
   bool m_beforeUnloadReturnValue;
+
+  bool m_isGeolocationPermissionAllowed;
 
   EventSenderProxy* m_eventSenderProxy;
 };

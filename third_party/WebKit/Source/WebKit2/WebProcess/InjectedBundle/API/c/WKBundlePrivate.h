@@ -79,9 +79,6 @@ WK_EXPORT void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundle,
 WK_EXPORT void WKBundleSetPluginsEnabled(WKBundleRef bundle,
                                          WKBundlePageGroupRef pageGroup,
                                          bool enabled);
-WK_EXPORT void WKBundleSetGeolocationPermission(WKBundleRef bundle,
-                                                WKBundlePageGroupRef pageGroup,
-                                                bool enabled);
 WK_EXPORT void WKBundleSetJavaScriptCanAccessClipboard(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
