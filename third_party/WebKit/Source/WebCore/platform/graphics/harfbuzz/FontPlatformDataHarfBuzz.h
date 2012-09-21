@@ -33,6 +33,7 @@
 
 #include "FontOrientation.h"
 #include "FontRenderStyle.h"
+#include "SharedBuffer.h"
 #include "SkPaint.h"
 #include "TextOrientation.h"
 #include <wtf/Forward.h>
@@ -46,6 +47,7 @@ typedef uint32_t SkFontID;
 namespace WebCore {
 
 class FontDescription;
+class OpenTypeVerticalData;
 
 #if USE(HARFBUZZ_NG)
 class HarfBuzzNGFace;
@@ -111,6 +113,11 @@ class FontPlatformData {
   bool isHashTableDeletedValue() const {
     return m_typeface == hashTableDeletedFontValue();
   }
+
+#if ENABLE(OPENTYPE_VERTICAL)
+  const OpenTypeVerticalData* verticalData() const;
+  PassRefPtr<SharedBuffer> openTypeTable(uint32_t table) const;
+#endif
 
 #ifndef NDEBUG
   String description() const;
