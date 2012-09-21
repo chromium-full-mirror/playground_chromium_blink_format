@@ -22,10 +22,6 @@
 
 #include "PlatformContextSkia.h"
 
-#if USE(ACCELERATED_COMPOSITING)
-#include "BackingStoreCompositingSurface.h"
-#endif
-
 #include <BlackBerryPlatformGraphics.h>
 #include <BlackBerryPlatformLog.h>
 #include <BlackBerryPlatformMisc.h>
@@ -49,15 +45,6 @@ static PFNEGLDESTROYSYNCKHRPROC eglDestroySyncKHR;
 static PFNEGLCLIENTWAITSYNCKHRPROC eglClientWaitSyncKHR;
 #endif
 
-#if USE(ACCELERATED_COMPOSITING) && ENABLE_COMPOSITING_SURFACE
-static PassRefPtr<BackingStoreCompositingSurface> createCompositingSurface() {
-  BlackBerry::Platform::IntSize screenSize =
-      BlackBerry::Platform::Graphics::Screen::primaryScreen()->size();
-  return BackingStoreCompositingSurface::create(screenSize,
-                                                false /*doubleBuffered*/);
-}
-#endif
-
 SurfacePool* SurfacePool::globalSurfacePool() {
   static SurfacePool* s_instance = 0;
   if (!s_instance)
@@ -66,18 +53,12 @@ SurfacePool* SurfacePool::globalSurfacePool() {
 }
 
 SurfacePool::SurfacePool()
-    : m_visibleTileBuffer(0)
-#if USE(ACCELERATED_COMPOSITING)
-      ,
-      m_compositingSurface(0)
-#endif
-      ,
+    : m_visibleTileBuffer(0),
       m_tileRenderingSurface(0),
       m_backBuffer(0),
       m_initialized(false),
       m_buffersSuspended(false),
-      m_hasFenceExtension(false) {
-}
+      m_hasFenceExtension(false) {}
 
 void SurfacePool::initialize(const BlackBerry::Platform::IntSize& tileSize) {
   if (m_initialized)
@@ -104,10 +85,6 @@ void SurfacePool::initialize(const BlackBerry::Platform::IntSize& tileSize) {
   }
 
   m_tileRenderingSurface = BlackBerry::Platform::Graphics::drawingSurface();
-
-#if USE(ACCELERATED_COMPOSITING) && ENABLE_COMPOSITING_SURFACE
-  m_compositingSurface = createCompositingSurface();
-#endif
 
   if (!numberOfTiles)
     return;  // we only use direct rendering when 0 tiles are specified.
@@ -182,19 +159,6 @@ void SurfacePool::initializeVisibleTileBuffer(
 TileBuffer* SurfacePool::backBuffer() const {
   ASSERT(m_backBuffer);
   return reinterpret_cast<TileBuffer*>(m_backBuffer);
-}
-
-#if USE(ACCELERATED_COMPOSITING)
-BackingStoreCompositingSurface* SurfacePool::compositingSurface() const {
-  return m_compositingSurface.get();
-}
-#endif
-
-void SurfacePool::notifyScreenRotated() {
-#if USE(ACCELERATED_COMPOSITING) && ENABLE_COMPOSITING_SURFACE
-  // Recreate compositing surface at new screen resolution.
-  m_compositingSurface = createCompositingSurface();
-#endif
 }
 
 std::string SurfacePool::sharedPixmapGroup() const {
