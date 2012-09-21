@@ -370,9 +370,9 @@ unsigned AudioBufferSourceNode::numberOfChannels() {
   return output(0)->numberOfChannels();
 }
 
-void AudioBufferSourceNode::noteGrainOn(double when,
-                                        double grainOffset,
-                                        double grainDuration) {
+void AudioBufferSourceNode::startGrain(double when,
+                                       double grainOffset,
+                                       double grainDuration) {
   ASSERT(isMainThread());
 
   if (m_playbackState != UNSCHEDULED_STATE)
@@ -410,6 +410,14 @@ void AudioBufferSourceNode::noteGrainOn(double when,
 
   m_playbackState = SCHEDULED_STATE;
 }
+
+#if ENABLE(LEGACY_WEB_AUDIO)
+void AudioBufferSourceNode::noteGrainOn(double when,
+                                        double grainOffset,
+                                        double grainDuration) {
+  startGrain(when, grainOffset, grainDuration);
+}
+#endif
 
 double AudioBufferSourceNode::totalPitchRate() {
   double dopplerRate = 1.0;

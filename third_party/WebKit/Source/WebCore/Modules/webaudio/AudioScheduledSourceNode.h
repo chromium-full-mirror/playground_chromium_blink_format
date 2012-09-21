@@ -59,8 +59,13 @@ class AudioScheduledSourceNode : public AudioSourceNode {
   AudioScheduledSourceNode(AudioContext*, float sampleRate);
 
   // Scheduling.
+  void start(double when);
+  void stop(double when);
+
+#if ENABLE(LEGACY_WEB_AUDIO)
   void noteOn(double when);
   void noteOff(double when);
+#endif
 
   unsigned short playbackState() const {
     return static_cast<unsigned short>(m_playbackState);

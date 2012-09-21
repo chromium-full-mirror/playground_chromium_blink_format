@@ -145,7 +145,7 @@ void AudioScheduledSourceNode::updateSchedulingInfo(
   return;
 }
 
-void AudioScheduledSourceNode::noteOn(double when) {
+void AudioScheduledSourceNode::start(double when) {
   ASSERT(isMainThread());
   if (m_playbackState != UNSCHEDULED_STATE)
     return;
@@ -154,7 +154,7 @@ void AudioScheduledSourceNode::noteOn(double when) {
   m_playbackState = SCHEDULED_STATE;
 }
 
-void AudioScheduledSourceNode::noteOff(double when) {
+void AudioScheduledSourceNode::stop(double when) {
   ASSERT(isMainThread());
   if (!(m_playbackState == SCHEDULED_STATE || m_playbackState == PLAYING_STATE))
     return;
@@ -162,6 +162,16 @@ void AudioScheduledSourceNode::noteOff(double when) {
   when = max(0.0, when);
   m_endTime = when;
 }
+
+#if ENABLE(LEGACY_WEB_AUDIO)
+void AudioScheduledSourceNode::noteOn(double when) {
+  start(when);
+}
+
+void AudioScheduledSourceNode::noteOff(double when) {
+  stop(when);
+}
+#endif
 
 void AudioScheduledSourceNode::finish() {
   if (m_playbackState != FINISHED_STATE) {
