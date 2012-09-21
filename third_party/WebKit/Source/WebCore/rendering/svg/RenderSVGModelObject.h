@@ -90,6 +90,7 @@ class RenderSVGModelObject : public RenderObject {
                    const HitTestLocation& locationInContainer,
                    const LayoutPoint& accumulatedOffset,
                    HitTestAction) OVERRIDE;
+  virtual void absoluteFocusRingQuads(Vector<FloatQuad>&);
 };
 }
 
