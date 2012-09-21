@@ -32,24 +32,20 @@
 extern "C" {
 #endif
 
-typedef bool (*WKFullScreenClientGtkWillEnterFullScreenCallback)(
-    const void* clientInfo);
-typedef bool (*WKFullScreenClientGtkWillExitFullScreenCallback)(
-    const void* clientInfo);
+typedef bool (*WKFullScreenClientGtkWillEnterFullScreenCallback)(const void* clientInfo);
+typedef bool (*WKFullScreenClientGtkWillExitFullScreenCallback)(const void* clientInfo);
 
 struct WKFullScreenClientGtk {
-  int version;
-  const void* clientInfo;
-  WKFullScreenClientGtkWillEnterFullScreenCallback willEnterFullScreen;
-  WKFullScreenClientGtkWillExitFullScreenCallback willExitFullScreen;
+    int                                              version;
+    const void*                                      clientInfo;
+    WKFullScreenClientGtkWillEnterFullScreenCallback willEnterFullScreen;
+    WKFullScreenClientGtkWillExitFullScreenCallback  willExitFullScreen;
 };
 typedef struct WKFullScreenClientGtk WKFullScreenClientGtk;
 
 enum { kWKFullScreenClientGtkCurrentVersion = 0 };
 
-WK_EXPORT void WKViewSetFullScreenClientGtk(
-    WKViewRef viewRef,
-    const WKFullScreenClientGtk* client);
+WK_EXPORT void WKViewSetFullScreenClientGtk(WKViewRef viewRef, const WKFullScreenClientGtk* client);
 
 #ifdef __cplusplus
 }

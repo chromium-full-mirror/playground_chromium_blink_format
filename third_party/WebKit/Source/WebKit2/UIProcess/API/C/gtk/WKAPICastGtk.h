@@ -36,6 +36,7 @@ typedef struct _WebKitWebViewBase WebKitWebViewBase;
 namespace WebKit {
 
 WK_ADD_API_MAPPING(WKViewRef, WebKitWebViewBase)
+
 }
 
-#endif  // WKAPICastGtk_h
+#endif // WKAPICastGtk_h

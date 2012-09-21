@@ -29,16 +29,23 @@
 #include "WKView.h"
 
 #include "WKAPICast.h"
+#include "WKViewPrivate.h"
 #include "WebKitWebViewBasePrivate.h"
 
 using namespace WebKit;
 using namespace WebCore;
 
-WKViewRef WKViewCreate(WKContextRef contextRef, WKPageGroupRef pageGroupRef) {
-  return toAPI(
-      webkitWebViewBaseCreate(toImpl(contextRef), toImpl(pageGroupRef)));
+WKViewRef WKViewCreate(WKContextRef contextRef, WKPageGroupRef pageGroupRef)
+{
+    return toAPI(webkitWebViewBaseCreate(toImpl(contextRef), toImpl(pageGroupRef)));
 }
 
-WKPageRef WKViewGetPage(WKViewRef viewRef) {
-  return toAPI(webkitWebViewBaseGetPage(toImpl(viewRef)));
+WKPageRef WKViewGetPage(WKViewRef viewRef)
+{
+    return toAPI(webkitWebViewBaseGetPage(toImpl(viewRef)));
+}
+
+void WKViewSetFocus(WKViewRef viewRef, bool focused)
+{
+    webkitWebViewBaseSetFocus(toImpl(viewRef), focused);
 }

@@ -31,7 +31,7 @@
 
 using namespace WebKit;
 
-void WKInspectorSetInspectorClientGtk(WKInspectorRef inspectorRef,
-                                      const WKInspectorClientGtk* wkClient) {
-  toImpl(inspectorRef)->initializeInspectorClientGtk(wkClient);
+void WKInspectorSetInspectorClientGtk(WKInspectorRef inspectorRef, const WKInspectorClientGtk* wkClient)
+{
+    toImpl(inspectorRef)->initializeInspectorClientGtk(wkClient);
 }

@@ -28,6 +28,7 @@
 #include "config.h"
 #include "PlatformWebView.h"
 
+#include <WebKit2/WKViewPrivate.h>
 #include <gtk/gtk.h>
 
 namespace WTR {
@@ -64,7 +65,10 @@ WKPageRef PlatformWebView::page() {
   return WKViewGetPage(m_view);
 }
 
-void PlatformWebView::focus() {}
+void PlatformWebView::focus() {
+  WKViewSetFocus(m_view, true);
+  setWindowIsKey(true);
+}
 
 WKRect PlatformWebView::windowFrame() {
   GtkAllocation geometry;
