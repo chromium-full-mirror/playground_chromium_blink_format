@@ -33,6 +33,7 @@
 #include <limits.h>
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
+#include <wtf/text/WTFString.h>
 #include <wtf/unicode/Unicode.h>
 
 #if OS(WINDOWS)
@@ -128,6 +129,16 @@ class FontCache {
   OpenTypeVerticalData* getVerticalData(const FontFileKey&,
                                         const FontPlatformData&);
 #endif
+
+  struct SimpleFontFamily {
+    String name;
+    bool isBold;
+    bool isItalic;
+  };
+  static void getFontFamilyForCharacters(const UChar* characters,
+                                         size_t numCharacters,
+                                         const char* preferredLocale,
+                                         SimpleFontFamily*);
 
  private:
   FontCache();
