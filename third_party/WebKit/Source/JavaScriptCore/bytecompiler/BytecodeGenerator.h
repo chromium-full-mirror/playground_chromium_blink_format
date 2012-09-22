@@ -514,7 +514,10 @@ class BytecodeGenerator {
   RegisterID* emitPostInc(RegisterID* dst, RegisterID* srcDst);
   RegisterID* emitPostDec(RegisterID* dst, RegisterID* srcDst);
 
-  void emitCheckHasInstance(RegisterID* base);
+  void emitCheckHasInstance(RegisterID* dst,
+                            RegisterID* value,
+                            RegisterID* base,
+                            Label* target);
   RegisterID* emitInstanceOf(RegisterID* dst,
                              RegisterID* value,
                              RegisterID* base,

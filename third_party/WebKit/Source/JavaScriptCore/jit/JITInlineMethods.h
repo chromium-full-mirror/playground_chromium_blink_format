@@ -622,6 +622,7 @@ inline void JIT::emitArrayProfilingSiteForBytecodeIndex(
   emitArrayProfilingSite(structureAndIndexingType, scratch,
                          m_codeBlock->getOrAddArrayProfile(bytecodeIndex));
 #else
+  UNUSED_PARAM(bytecodeIndex);
   emitArrayProfilingSite(structureAndIndexingType, scratch, 0);
 #endif
 }

@@ -109,11 +109,8 @@ struct MethodTable {
   typedef String (*ClassNameFunctionPtr)(const JSObject*);
   ClassNameFunctionPtr className;
 
-  typedef bool (*HasInstanceFunctionPtr)(JSObject*,
-                                         ExecState*,
-                                         JSValue,
-                                         JSValue);
-  HasInstanceFunctionPtr hasInstance;
+  typedef bool (*CustomHasInstanceFunctionPtr)(JSObject*, ExecState*, JSValue);
+  CustomHasInstanceFunctionPtr customHasInstance;
 
   typedef void (*PutWithAttributesFunctionPtr)(JSObject*,
                                                ExecState*,
@@ -174,7 +171,7 @@ struct MethodTable {
       &ClassName::getOwnNonIndexPropertyNames, \
       &ClassName::getPropertyNames,            \
       &ClassName::className,                   \
-      &ClassName::hasInstance,                 \
+      &ClassName::customHasInstance,           \
       &ClassName::putDirectVirtual,            \
       &ClassName::defineOwnProperty,           \
       &ClassName::getOwnPropertyDescriptor,    \

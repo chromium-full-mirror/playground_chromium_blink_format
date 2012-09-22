@@ -214,7 +214,7 @@ void JSCell::getPropertyNames(JSObject*,
   ASSERT_NOT_REACHED();
 }
 
-bool JSCell::hasInstance(JSObject*, ExecState*, JSValue, JSValue) {
+bool JSCell::customHasInstance(JSObject*, ExecState*, JSValue) {
   ASSERT_NOT_REACHED();
   return false;
 }

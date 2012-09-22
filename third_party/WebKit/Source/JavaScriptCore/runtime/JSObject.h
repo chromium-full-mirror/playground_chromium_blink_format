@@ -350,10 +350,10 @@ class JSObject : public JSCell {
                                                 ExecState*,
                                                 PreferredPrimitiveType);
 
-  JS_EXPORT_PRIVATE static bool hasInstance(JSObject*,
-                                            ExecState*,
-                                            JSValue,
-                                            JSValue prototypeProperty);
+  bool hasInstance(ExecState*, JSValue);
+  static bool defaultHasInstance(ExecState*,
+                                 JSValue,
+                                 JSValue prototypeProperty);
 
   JS_EXPORT_PRIVATE static void getOwnPropertyNames(JSObject*,
                                                     ExecState*,

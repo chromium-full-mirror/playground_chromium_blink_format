@@ -183,10 +183,9 @@ class JSCell {
                                                        PropertyNameArray&,
                                                        EnumerationMode);
   static String className(const JSObject*);
-  static bool hasInstance(JSObject*,
-                          ExecState*,
-                          JSValue,
-                          JSValue prototypeProperty);
+  JS_EXPORT_PRIVATE static bool customHasInstance(JSObject*,
+                                                  ExecState*,
+                                                  JSValue);
   static NO_RETURN_DUE_TO_ASSERT void putDirectVirtual(JSObject*,
                                                        ExecState*,
                                                        PropertyName,
