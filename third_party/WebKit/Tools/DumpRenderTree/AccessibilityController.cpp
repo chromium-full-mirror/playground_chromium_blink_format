@@ -137,6 +137,24 @@ static JSValueRef getElementAtPointCallback(JSContextRef context,
       context, controller->elementAtPoint(x, y));
 }
 
+static JSValueRef getAccessibleElementByIdCallback(JSContextRef context,
+                                                   JSObjectRef function,
+                                                   JSObjectRef thisObject,
+                                                   size_t argumentCount,
+                                                   const JSValueRef arguments[],
+                                                   JSValueRef* exception) {
+  JSStringRef idAttribute = 0;
+  if (argumentCount == 1)
+    idAttribute = JSValueToStringCopy(context, arguments[0], exception);
+  AccessibilityController* controller =
+      static_cast<AccessibilityController*>(JSObjectGetPrivate(thisObject));
+  JSValueRef result = AccessibilityUIElement::makeJSAccessibilityUIElement(
+      context, controller->accessibleElementById(idAttribute));
+  if (idAttribute)
+    JSStringRelease(idAttribute);
+  return result;
+}
+
 static JSValueRef addNotificationListenerCallback(JSContextRef context,
                                                   JSObjectRef function,
                                                   JSObjectRef thisObject,
@@ -177,6 +195,8 @@ JSClassRef AccessibilityController::getJSClass() {
       {"logAccessibilityEvents", logAccessibilityEventsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"elementAtPoint", getElementAtPointCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"accessibleElementById", getAccessibleElementByIdCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"addNotificationListener", addNotificationListenerCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

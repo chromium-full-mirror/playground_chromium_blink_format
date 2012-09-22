@@ -51,6 +51,7 @@ class AccessibilityController : public CppBoundClass {
   void setFocusedElement(const WebKit::WebAccessibilityObject&);
   AccessibilityUIElement* getFocusedElement();
   AccessibilityUIElement* getRootElement();
+  AccessibilityUIElement* getAccessibleElementById(const std::string& id);
 
   bool shouldLogAccessibilityEvents();
 
@@ -71,6 +72,11 @@ class AccessibilityController : public CppBoundClass {
 
   void focusedElementGetterCallback(CppVariant*);
   void rootElementGetterCallback(CppVariant*);
+  void accessibleElementByIdGetterCallback(const CppArgumentList&, CppVariant*);
+
+  AccessibilityUIElement* findAccessibleElementByIdRecursive(
+      const WebKit::WebAccessibilityObject&,
+      const WebKit::WebString& id);
 
   WebKit::WebAccessibilityObject m_focusedElement;
   WebKit::WebAccessibilityObject m_rootElement;
