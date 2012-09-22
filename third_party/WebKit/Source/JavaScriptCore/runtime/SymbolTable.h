@@ -43,11 +43,10 @@ class WatchpointSet;
 struct SlowArgument {
   enum Status { Normal = 0, Captured = 1, Deleted = 2 };
 
-  SlowArgument() : status(Normal), indexIfCaptured(0) {}
+  SlowArgument() : status(Normal), index(0) {}
 
   Status status;
-  int indexIfCaptured;  // If status is 'Captured', indexIfCaptured is our index
-                        // in the CallFrame.
+  int index;  // If status is 'Deleted', index is bogus.
 };
 
 static ALWAYS_INLINE int missingSymbolMarker() {
@@ -302,16 +301,13 @@ class SharedSymbolTable : public JSCell, public SymbolTable {
     m_usesNonStrictEval = usesNonStrictEval;
   }
 
-  enum CaptureMode { SomeOfTheThings, AllOfTheThings };
-
-  CaptureMode captureMode() { return m_captureMode; }
-  void setCaptureMode(CaptureMode captureMode) { m_captureMode = captureMode; }
-
   int captureStart() { return m_captureStart; }
   void setCaptureStart(int captureStart) { m_captureStart = captureStart; }
 
   int captureEnd() { return m_captureEnd; }
   void setCaptureEnd(int captureEnd) { m_captureEnd = captureEnd; }
+
+  int captureCount() { return m_captureEnd - m_captureStart; }
 
   int parameterCount() { return m_parameterCountIncludingThis - 1; }
   int parameterCountIncludingThis() { return m_parameterCountIncludingThis; }
@@ -332,14 +328,12 @@ class SharedSymbolTable : public JSCell, public SymbolTable {
       : JSCell(globalData, globalData.sharedSymbolTableStructure.get()),
         m_parameterCountIncludingThis(0),
         m_usesNonStrictEval(false),
-        m_captureMode(SomeOfTheThings),
         m_captureStart(0),
         m_captureEnd(0) {}
 
   int m_parameterCountIncludingThis;
   bool m_usesNonStrictEval;
 
-  CaptureMode m_captureMode;
   int m_captureStart;
   int m_captureEnd;
 

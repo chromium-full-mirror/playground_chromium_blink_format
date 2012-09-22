@@ -4824,10 +4824,10 @@ void SpeculativeJIT::compile(Node& node) {
         COMPILE_ASSERT(sizeof(SlowArgument) == 8,
                        SlowArgument_size_is_eight_bytes);
         m_jit.move(ImmPtr(slowArguments), resultGPR);
-        m_jit.load32(JITCompiler::BaseIndex(
-                         resultGPR, indexGPR, JITCompiler::TimesEight,
-                         OBJECT_OFFSETOF(SlowArgument, indexIfCaptured)),
-                     resultGPR);
+        m_jit.load32(
+            JITCompiler::BaseIndex(resultGPR, indexGPR, JITCompiler::TimesEight,
+                                   OBJECT_OFFSETOF(SlowArgument, index)),
+            resultGPR);
         m_jit.signExtend32ToPtr(resultGPR, resultGPR);
         m_jit.loadPtr(
             JITCompiler::BaseIndex(GPRInfo::callFrameRegister, resultGPR,
@@ -4886,10 +4886,10 @@ void SpeculativeJIT::compile(Node& node) {
         COMPILE_ASSERT(sizeof(SlowArgument) == 8,
                        SlowArgument_size_is_eight_bytes);
         m_jit.move(ImmPtr(slowArguments), resultGPR);
-        m_jit.load32(JITCompiler::BaseIndex(
-                         resultGPR, indexGPR, JITCompiler::TimesEight,
-                         OBJECT_OFFSETOF(SlowArgument, indexIfCaptured)),
-                     resultGPR);
+        m_jit.load32(
+            JITCompiler::BaseIndex(resultGPR, indexGPR, JITCompiler::TimesEight,
+                                   OBJECT_OFFSETOF(SlowArgument, index)),
+            resultGPR);
         m_jit.signExtend32ToPtr(resultGPR, resultGPR);
         m_jit.loadPtr(
             JITCompiler::BaseIndex(GPRInfo::callFrameRegister, resultGPR,

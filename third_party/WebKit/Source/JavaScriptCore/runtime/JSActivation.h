@@ -41,10 +41,7 @@ class Register;
 
 class JSActivation : public JSVariableObject {
  private:
-  JSActivation(JSGlobalData& globalData,
-               CallFrame*,
-               SharedSymbolTable*,
-               size_t storageSize);
+  JSActivation(JSGlobalData& globalData, CallFrame*, SharedSymbolTable*);
 
  public:
   typedef JSVariableObject Base;
@@ -52,13 +49,11 @@ class JSActivation : public JSVariableObject {
   static JSActivation* create(JSGlobalData& globalData,
                               CallFrame* callFrame,
                               FunctionExecutable* functionExecutable) {
-    size_t storageSize =
-        JSActivation::storageSize(functionExecutable->symbolTable());
-    JSActivation* activation =
-        new (NotNull, allocateCell<JSActivation>(globalData.heap,
-                                                 allocationSize(storageSize)))
-            JSActivation(globalData, callFrame,
-                         functionExecutable->symbolTable(), storageSize);
+    JSActivation* activation = new (
+        NotNull,
+        allocateCell<JSActivation>(
+            globalData.heap, allocationSize(functionExecutable->symbolTable())))
+        JSActivation(globalData, callFrame, functionExecutable->symbolTable());
     activation->finishCreation(globalData);
     return activation;
   }
@@ -103,7 +98,9 @@ class JSActivation : public JSVariableObject {
                              &s_info);
   }
 
-  bool isValid(const SymbolTableEntry&);
+  WriteBarrierBase<Unknown>& registerAt(int) const;
+  bool isValidIndex(int) const;
+  bool isValid(const SymbolTableEntry&) const;
   bool isTornOff();
 
  protected:
@@ -124,13 +121,10 @@ class JSActivation : public JSVariableObject {
   static JSValue argumentsGetter(ExecState*, JSValue, PropertyName);
   NEVER_INLINE PropertySlot::GetValueFunc getArgumentsGetter();
 
-  static size_t allocationSize(size_t storageSize);
-  static size_t storageSize(SharedSymbolTable*);
-  static int captureStart(SharedSymbolTable*);
+  static size_t allocationSize(SharedSymbolTable*);
 
   int registerOffset();
-  size_t storageSize();
-  WriteBarrier<Unknown>* storage();  // storageSize() number of registers.
+  WriteBarrier<Unknown>* storage();  // captureCount() number of registers.
 };
 
 extern int activationCount;
@@ -138,15 +132,15 @@ extern int allTheThingsCount;
 
 inline JSActivation::JSActivation(JSGlobalData& globalData,
                                   CallFrame* callFrame,
-                                  SharedSymbolTable* symbolTable,
-                                  size_t storageSize)
+                                  SharedSymbolTable* symbolTable)
     : Base(globalData,
            callFrame->lexicalGlobalObject()->activationStructure(),
            callFrame->registers(),
            callFrame->scope(),
            symbolTable) {
   WriteBarrier<Unknown>* storage = this->storage();
-  for (size_t i = 0; i < storageSize; ++i)
+  size_t captureCount = symbolTable->captureCount();
+  for (size_t i = 0; i < captureCount; ++i)
     new (&storage[i]) WriteBarrier<Unknown>;
 }
 
@@ -166,22 +160,8 @@ inline bool JSActivation::isDynamicScope(bool& requiresDynamicChecks) const {
   return false;
 }
 
-inline int JSActivation::captureStart(SharedSymbolTable* symbolTable) {
-  if (symbolTable->captureMode() == SharedSymbolTable::AllOfTheThings)
-    return -CallFrame::offsetFor(symbolTable->parameterCountIncludingThis());
-  return symbolTable->captureStart();
-}
-
-inline size_t JSActivation::storageSize(SharedSymbolTable* symbolTable) {
-  return symbolTable->captureEnd() - captureStart(symbolTable);
-}
-
 inline int JSActivation::registerOffset() {
-  return -captureStart(symbolTable());
-}
-
-inline size_t JSActivation::storageSize() {
-  return storageSize(symbolTable());
+  return -symbolTable()->captureStart();
 }
 
 inline void JSActivation::tearOff(JSGlobalData& globalData) {
@@ -191,26 +171,9 @@ inline void JSActivation::tearOff(JSGlobalData& globalData) {
   WriteBarrierBase<Unknown>* dst = storage() + registerOffset;
   WriteBarrierBase<Unknown>* src = m_registers;
 
-  if (symbolTable()->captureMode() == SharedSymbolTable::AllOfTheThings) {
-    int from = -registerOffset;
-    int to = CallFrame::thisArgumentOffset();  // Skip 'this' because it's not
-                                               // lexically accessible.
-    for (int i = from; i < to; ++i)
-      dst[i].set(globalData, this, src[i].get());
-
-    dst[RegisterFile::ArgumentCount].set(
-        globalData, this,
-        JSValue(CallFrame::create(reinterpret_cast<Register*>(src))
-                    ->argumentCountIncludingThis()));
-
-    int captureEnd = symbolTable()->captureEnd();
-    for (int i = 0; i < captureEnd; ++i)
-      dst[i].set(globalData, this, src[i].get());
-  } else {
-    int captureEnd = symbolTable()->captureEnd();
-    for (int i = symbolTable()->captureStart(); i < captureEnd; ++i)
-      dst[i].set(globalData, this, src[i].get());
-  }
+  int captureEnd = symbolTable()->captureEnd();
+  for (int i = symbolTable()->captureStart(); i < captureEnd; ++i)
+    dst[i].set(globalData, this, src[i].get());
 
   m_registers = dst;
   ASSERT(isTornOff());
@@ -227,20 +190,30 @@ inline WriteBarrier<Unknown>* JSActivation::storage() {
           sizeof(JSActivation)));
 }
 
-inline size_t JSActivation::allocationSize(size_t storageSize) {
+inline size_t JSActivation::allocationSize(SharedSymbolTable* symbolTable) {
   size_t objectSizeInBytes =
       WTF::roundUpToMultipleOf<sizeof(WriteBarrier<Unknown>)>(
           sizeof(JSActivation));
-  size_t storageSizeInBytes = storageSize * sizeof(WriteBarrier<Unknown>);
+  size_t storageSizeInBytes =
+      symbolTable->captureCount() * sizeof(WriteBarrier<Unknown>);
   return objectSizeInBytes + storageSizeInBytes;
 }
 
-inline bool JSActivation::isValid(const SymbolTableEntry& entry) {
-  if (entry.getIndex() < captureStart(symbolTable()))
+inline bool JSActivation::isValidIndex(int index) const {
+  if (index < symbolTable()->captureStart())
     return false;
-  if (entry.getIndex() >= symbolTable()->captureEnd())
+  if (index >= symbolTable()->captureEnd())
     return false;
   return true;
+}
+
+inline bool JSActivation::isValid(const SymbolTableEntry& entry) const {
+  return isValidIndex(entry.getIndex());
+}
+
+inline WriteBarrierBase<Unknown>& JSActivation::registerAt(int index) const {
+  ASSERT(isValidIndex(index));
+  return Base::registerAt(index);
 }
 
 }  // namespace JSC
