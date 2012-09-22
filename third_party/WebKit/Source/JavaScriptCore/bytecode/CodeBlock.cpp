@@ -963,10 +963,9 @@ void CodeBlock::dump(ExecState* exec,
       int r0 = (++it)->u.operand;
       int r1 = (++it)->u.operand;
       int r2 = (++it)->u.operand;
-      int r3 = (++it)->u.operand;
-      dataLog("[%4d] instanceof\t\t %s, %s, %s, %s", location,
+      dataLog("[%4d] instanceof\t\t %s, %s, %s", location,
               registerName(exec, r0).data(), registerName(exec, r1).data(),
-              registerName(exec, r2).data(), registerName(exec, r3).data());
+              registerName(exec, r2).data());
       dumpBytecodeCommentAndNewLine(location);
       break;
     }

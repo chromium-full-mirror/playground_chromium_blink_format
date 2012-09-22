@@ -520,7 +520,6 @@ class BytecodeGenerator {
                             Label* target);
   RegisterID* emitInstanceOf(RegisterID* dst,
                              RegisterID* value,
-                             RegisterID* base,
                              RegisterID* basePrototype);
   RegisterID* emitTypeOf(RegisterID* dst, RegisterID* src) {
     return emitUnaryOp(op_typeof, dst, src);

@@ -1562,12 +1562,10 @@ void BytecodeGenerator::emitCheckHasInstance(RegisterID* dst,
 
 RegisterID* BytecodeGenerator::emitInstanceOf(RegisterID* dst,
                                               RegisterID* value,
-                                              RegisterID* base,
                                               RegisterID* basePrototype) {
   emitOpcode(op_instanceof);
   instructions().append(dst->index());
   instructions().append(value->index());
-  instructions().append(base->index());
   instructions().append(basePrototype->index());
   return dst;
 }

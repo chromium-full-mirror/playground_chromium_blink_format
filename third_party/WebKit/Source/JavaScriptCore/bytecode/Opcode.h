@@ -65,7 +65,7 @@ namespace JSC {
                                   op_bitxor, 5) macro(op_bitor, 5)             \
                                                                                \
                                   macro(op_check_has_instance, 5) macro(       \
-                                      op_instanceof, 5) macro(op_typeof, 3)    \
+                                      op_instanceof, 4) macro(op_typeof, 3)    \
                                       macro(op_is_undefined, 3) macro(         \
                                           op_is_boolean,                       \
                                           3) macro(op_is_number,               \
