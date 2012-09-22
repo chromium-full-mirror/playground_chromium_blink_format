@@ -45,6 +45,7 @@ void PluginProcessCreationParameters::encode(
 #if PLATFORM(MAC)
   encoder->encode(parentProcessName);
   encoder->encode(acceleratedCompositingPort);
+  encoder->encode(sandboxProfileDirectoryPath);
 #endif
 }
 
@@ -63,6 +64,8 @@ bool PluginProcessCreationParameters::decode(
   if (!decoder->decode(result.parentProcessName))
     return false;
   if (!decoder->decode(result.acceleratedCompositingPort))
+    return false;
+  if (!decoder->decode(result.sandboxProfileDirectoryPath))
     return false;
 #endif
 
