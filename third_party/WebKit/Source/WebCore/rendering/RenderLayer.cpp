@@ -155,7 +155,8 @@ RenderLayer::RenderLayer(RenderBoxModelObject* renderer)
       m_indirectCompositingReason(NoIndirectCompositingReason)
 #endif
       ,
-      m_containsDirtyOverlayScrollbars(false)
+      m_containsDirtyOverlayScrollbars(false),
+      m_updatingMarqueePosition(false)
 #if !ASSERT_DISABLED
       ,
       m_layerListMutationAllowed(true)
@@ -455,8 +456,14 @@ void RenderLayer::updateLayerPositions(LayoutPoint* offsetFromRoot,
 #endif
 
   // With all our children positioned, now update our marquee if we need to.
-  if (m_marquee)
+  if (m_marquee) {
+    // FIXME: would like to use TemporaryChange<> but it doesn't work with
+    // bitfields.
+    bool oldUpdatingMarqueePosition = m_updatingMarqueePosition;
+    m_updatingMarqueePosition = true;
     m_marquee->updateMarqueePosition();
+    m_updatingMarqueePosition = oldUpdatingMarqueePosition;
+  }
 
   if (offsetFromRoot)
     *offsetFromRoot = oldOffsetFromRoot;
@@ -569,8 +576,12 @@ void RenderLayer::updateLayerPositionsAfterScroll(
   // layer position was
   // updated above.
 
-  if (m_marquee)
+  if (m_marquee) {
+    bool oldUpdatingMarqueePosition = m_updatingMarqueePosition;
+    m_updatingMarqueePosition = true;
     m_marquee->updateMarqueePosition();
+    m_updatingMarqueePosition = oldUpdatingMarqueePosition;
+  }
 }
 
 #if ENABLE(CSS_COMPOSITING)
@@ -1846,7 +1857,16 @@ void RenderLayer::scrollTo(int x, int y) {
     view->updateWidgetPositions();
   }
 
-  updateCompositingLayersAfterScroll();
+  if (!m_updatingMarqueePosition) {
+    // Avoid updating compositing layers if, higher on the stack, we're already
+    // updating layer
+    // positions. Updating layer positions requires a full walk of up-to-date
+    // RenderLayers, and
+    // in this case we're still updating their positions; we'll update
+    // compositing layers later
+    // when that completes.
+    updateCompositingLayersAfterScroll();
+  }
 
   RenderBoxModelObject* repaintContainer = renderer()->containerForRepaint();
   Frame* frame = renderer()->frame();
