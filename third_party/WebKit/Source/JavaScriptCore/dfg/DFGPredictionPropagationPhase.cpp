@@ -453,6 +453,7 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
+      case GetScopeRegisters:
       case GetButterfly:
       case GetIndexedPropertyStorage:
       case AllocatePropertyStorage:
@@ -513,7 +514,7 @@ class PredictionPropagationPhase : public Phase {
         break;
       }
 
-      case GetScopeChain: {
+      case GetScope: {
         changed |= setPrediction(SpecCellOther);
         break;
       }
