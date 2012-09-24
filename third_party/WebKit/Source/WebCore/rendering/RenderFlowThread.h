@@ -79,7 +79,10 @@ class RenderFlowThread : public RenderBlock {
   const RenderRegionList& renderRegionList() const { return m_regionList; }
 
   virtual void updateLogicalWidth() OVERRIDE;
-  virtual void updateLogicalHeight() OVERRIDE;
+  virtual void computeLogicalHeight(
+      LayoutUnit logicalHeight,
+      LayoutUnit logicalTop,
+      LogicalExtentComputedValues&) const OVERRIDE;
 
   void paintFlowThreadPortionInRegion(PaintInfo&,
                                       RenderRegion*,
