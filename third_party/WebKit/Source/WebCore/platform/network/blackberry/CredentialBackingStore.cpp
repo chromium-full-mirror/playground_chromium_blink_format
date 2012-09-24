@@ -333,7 +333,7 @@ ProtectionSpace CredentialBackingStore::getProtectionSpace(const KURL& url) {
 
   int result = m_getLoginByURLStatement->step();
   String username = m_getLoginByURLStatement->getColumnText(0);
-  String password = m_usingCertManager
+  String password = certMgrWrapper()->isReady()
                         ? ""
                         : m_getLoginByURLStatement->getColumnBlobAsString(1);
   String host = m_getLoginByURLStatement->getColumnText(2);
