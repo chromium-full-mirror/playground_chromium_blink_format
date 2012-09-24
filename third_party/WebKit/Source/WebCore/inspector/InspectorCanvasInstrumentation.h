@@ -45,9 +45,8 @@ InspectorInstrumentation::wrapCanvas2DRenderingContextForInstrumentation(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document)) {
-    InspectorCanvasAgent* canvasAgent =
-        instrumentingAgents->inspectorCanvasAgent();
-    if (canvasAgent && canvasAgent->enabled())
+    if (InspectorCanvasAgent* canvasAgent =
+            instrumentingAgents->inspectorCanvasAgent())
       return canvasAgent->wrapCanvas2DRenderingContextForInstrumentation(
           context);
   }
@@ -63,9 +62,8 @@ InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document)) {
-    InspectorCanvasAgent* canvasAgent =
-        instrumentingAgents->inspectorCanvasAgent();
-    if (canvasAgent && canvasAgent->enabled())
+    if (InspectorCanvasAgent* canvasAgent =
+            instrumentingAgents->inspectorCanvasAgent())
       return canvasAgent->wrapWebGLRenderingContextForInstrumentation(
           glContext);
   }

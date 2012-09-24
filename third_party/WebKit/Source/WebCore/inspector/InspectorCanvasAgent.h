@@ -70,8 +70,6 @@ class InspectorCanvasAgent
   virtual void clearFrontend();
   virtual void restore();
 
-  bool enabled() { return m_enabled; }
-
   ScriptObject wrapCanvas2DRenderingContextForInstrumentation(
       const ScriptObject&);
 #if ENABLE(WEBGL)
@@ -105,7 +103,6 @@ class InspectorCanvasAgent
   Page* m_inspectedPage;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::Canvas* m_frontend;
-  bool m_enabled;
 };
 
 }  // namespace WebCore
