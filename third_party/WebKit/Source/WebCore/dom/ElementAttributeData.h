@@ -52,6 +52,10 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   static PassRefPtr<ElementAttributeData> createImmutable(
       const Vector<Attribute>&);
 
+  // Override RefCounted's deref() to ensure operator delete is called on
+  // the appropriate subclass type.
+  void deref();
+
   void clearClass() { m_classNames.clear(); }
   void setClass(const AtomicString& className, bool shouldFoldCase) const {
     m_classNames.set(className, shouldFoldCase);
@@ -288,19 +292,15 @@ inline Attribute* ElementAttributeData::attributeItem(unsigned index) {
   ASSERT(index < length());
   return &mutableAttributeVector().at(index);
 }
-}
 
-namespace WTF {
-
-template <>
-inline void deleteOwnedPtr<WebCore::ElementAttributeData>(
-    WebCore::ElementAttributeData* ptr) {
-  if (!ptr)
+inline void ElementAttributeData::deref() {
+  if (!derefBase())
     return;
-  if (ptr->isMutable())
-    delete static_cast<WebCore::MutableElementAttributeData*>(ptr);
+
+  if (m_isMutable)
+    delete static_cast<MutableElementAttributeData*>(this);
   else
-    delete static_cast<WebCore::ImmutableElementAttributeData*>(ptr);
+    delete static_cast<ImmutableElementAttributeData*>(this);
 }
 }
 
