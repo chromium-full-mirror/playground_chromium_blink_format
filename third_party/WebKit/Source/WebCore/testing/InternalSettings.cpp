@@ -117,7 +117,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       m_canStartMedia(page->canStartMedia()),
       m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled()),
       m_langAttributeAwareFormControlUIEnabled(
-          RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled()) {
+          RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled()),
+      m_imagesEnabled(settings->areImagesEnabled()) {
 }
 
 void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
@@ -159,6 +160,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   settings->setMockScrollbarsEnabled(m_originalMockScrollbarsEnabled);
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(
       m_langAttributeAwareFormControlUIEnabled);
+  settings->setImagesEnabled(m_imagesEnabled);
 }
 
 InternalSettings* InternalSettings::from(Page* page) {
@@ -693,5 +695,10 @@ void InternalSettings::setStorageBlockingPolicy(const String& mode,
 
 void InternalSettings::setLangAttributeAwareFormControlUIEnabled(bool enabled) {
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(enabled);
+}
+
+void InternalSettings::setImagesEnabled(bool enabled, ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  settings()->setImagesEnabled(enabled);
 }
 }
