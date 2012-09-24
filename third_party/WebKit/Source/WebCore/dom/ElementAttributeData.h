@@ -125,6 +125,7 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
   bool isMutable() const { return m_isMutable; }
+  const Attribute* immutableAttributeArray() const;
 
  protected:
   ElementAttributeData() : m_isMutable(true), m_arraySize(0) {}
@@ -161,7 +162,6 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
 
   Vector<Attribute, 4>& mutableAttributeVector();
   const Vector<Attribute, 4>& mutableAttributeVector() const;
-  const Attribute* immutableAttributeArray() const;
 };
 
 class ImmutableElementAttributeData : public ElementAttributeData {
