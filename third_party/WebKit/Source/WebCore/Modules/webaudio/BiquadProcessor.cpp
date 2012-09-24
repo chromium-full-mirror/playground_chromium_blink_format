@@ -44,7 +44,8 @@ BiquadProcessor::BiquadProcessor(AudioContext* context,
       m_parameter1(0),
       m_parameter2(0),
       m_parameter3(0),
-      m_filterCoefficientsDirty(true) {
+      m_filterCoefficientsDirty(true),
+      m_hasSampleAccurateValues(false) {
   double nyquist = 0.5 * this->sampleRate();
 
   // Create parameters for BiquadFilterNode.
