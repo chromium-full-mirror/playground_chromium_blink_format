@@ -78,11 +78,11 @@ void DOMWindowIndexedDatabase::willDetachGlobalObjectFromFrame() {
   DOMWindowProperty::willDetachGlobalObjectFromFrame();
 }
 
-IDBFactory* DOMWindowIndexedDatabase::webkitIndexedDB(DOMWindow* window) {
-  return from(window)->webkitIndexedDB();
+IDBFactory* DOMWindowIndexedDatabase::indexedDB(DOMWindow* window) {
+  return from(window)->indexedDB();
 }
 
-IDBFactory* DOMWindowIndexedDatabase::webkitIndexedDB() {
+IDBFactory* DOMWindowIndexedDatabase::indexedDB() {
   Document* document = m_window->document();
   if (!document)
     return 0;

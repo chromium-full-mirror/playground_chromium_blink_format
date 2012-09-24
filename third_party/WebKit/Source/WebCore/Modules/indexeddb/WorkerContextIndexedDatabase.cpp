@@ -57,12 +57,12 @@ WorkerContextIndexedDatabase* WorkerContextIndexedDatabase::from(
   return supplement;
 }
 
-IDBFactory* WorkerContextIndexedDatabase::webkitIndexedDB(
+IDBFactory* WorkerContextIndexedDatabase::indexedDB(
     ScriptExecutionContext* context) {
-  return from(context)->webkitIndexedDB();
+  return from(context)->indexedDB();
 }
 
-IDBFactory* WorkerContextIndexedDatabase::webkitIndexedDB() {
+IDBFactory* WorkerContextIndexedDatabase::indexedDB() {
   if (!m_context->securityOrigin()->canAccessDatabase())
     return 0;
   if (!m_factoryBackend)
