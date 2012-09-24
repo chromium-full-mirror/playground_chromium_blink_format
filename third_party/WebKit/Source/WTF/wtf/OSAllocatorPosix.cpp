@@ -95,6 +95,7 @@ void* OSAllocator::reserveAndCommit(size_t bytes,
 #if OS(DARWIN)
   int fd = usage;
 #else
+  UNUSED_PARAM(usage);
   int fd = -1;
 #endif
 

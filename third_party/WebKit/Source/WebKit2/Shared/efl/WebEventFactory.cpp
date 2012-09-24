@@ -212,7 +212,7 @@ WebTouchEvent WebEventFactory::createWebTouchEvent(
         break;
       default:
         ASSERT_NOT_REACHED();
-        break;
+        continue;
     }
 
     touchPoints.append(WebPlatformTouchPoint(

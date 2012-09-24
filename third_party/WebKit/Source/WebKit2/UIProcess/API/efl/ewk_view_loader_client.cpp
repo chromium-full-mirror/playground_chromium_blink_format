@@ -167,7 +167,7 @@ static void didChangeBackForwardList(WKPageRef,
                                 addedItem, removedItems);
 }
 
-static void didSameDocumentNavigationForFrame(WKPageRef page,
+static void didSameDocumentNavigationForFrame(WKPageRef,
                                               WKFrameRef frame,
                                               WKSameDocumentNavigationType,
                                               WKTypeRef,

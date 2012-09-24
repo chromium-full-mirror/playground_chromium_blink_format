@@ -212,7 +212,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
 #elif USE(ICU_UNICODE) && !UCONFIG_NO_FORMATTING
 
 static JSCell* formatLocaleDate(ExecState* exec,
-                                DateInstance* dateObject,
+                                DateInstance*,
                                 double timeInMilliseconds,
                                 LocaleDateTimeFormat format) {
   UDateFormatStyle timeStyle = (format != LocaleDate ? UDAT_LONG : UDAT_NONE);
