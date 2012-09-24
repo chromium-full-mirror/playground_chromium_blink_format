@@ -52,8 +52,6 @@ class ScrollbarThemeChromiumAndroid : public ScrollbarThemeComposite {
   virtual void paintThumb(GraphicsContext*,
                           ScrollbarThemeClient*,
                           const IntRect&);
-  virtual void paintScrollbarBackground(GraphicsContext*,
-                                        ScrollbarThemeClient*);
 };
 
 }  // namespace WebCore
