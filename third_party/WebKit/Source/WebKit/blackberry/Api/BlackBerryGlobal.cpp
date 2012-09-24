@@ -21,7 +21,6 @@
 #include "BlackBerryGlobal.h"
 
 #include "ApplicationCacheStorage.h"
-#include "AuthenticationChallengeManager.h"
 #include "CacheClientBlackBerry.h"
 #include "CookieManager.h"
 #include "CrossOriginPreflightResultCache.h"
@@ -85,8 +84,6 @@ void globalInitialize() {
 
   ImageSource::setMaxPixelsPerDecodedImage(
       settings->maxPixelsPerDecodedImage());
-
-  AuthenticationChallengeManager::init();
 }
 
 void collectJavascriptGarbageNow() {
