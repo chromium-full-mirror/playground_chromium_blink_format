@@ -68,6 +68,7 @@ class BackingStoreClient;
 class BackingStorePrivate;
 class InRegionScroller;
 class RenderQueue;
+class WebCookieJar;
 class WebOverlay;
 class WebPageClient;
 class WebPageCompositor;
@@ -168,6 +169,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void reloadFromCache();
 
   WebSettings* settings() const;
+
+  WebCookieJar* cookieJar() const;
 
   void setVisible(bool);
   bool isVisible() const;

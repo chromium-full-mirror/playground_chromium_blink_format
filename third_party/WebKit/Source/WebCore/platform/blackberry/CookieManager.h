@@ -78,6 +78,7 @@ class CookieManager : public BlackBerry::Platform::GuardedPointerBase {
   void setCookies(const KURL&,
                   const String& value,
                   CookieFilter = WithHttpOnlyCookies);
+  void setCookies(const KURL&, const Vector<String>& cookies, CookieFilter);
 
   void removeAllCookies(BackingStoreRemovalPolicy);
   void removeCookieWithName(const KURL&, const String& cookieName);
