@@ -425,7 +425,7 @@ void RTCPeerConnection::close(ExceptionCode& ec) {
 
 void RTCPeerConnection::negotiationNeeded() {
   dispatchEvent(
-      Event::create(eventNames().negotationneededEvent, false, false));
+      Event::create(eventNames().negotiationneededEvent, false, false));
 }
 
 void RTCPeerConnection::didGenerateIceCandidate(
