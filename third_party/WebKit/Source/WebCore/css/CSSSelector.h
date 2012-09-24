@@ -118,7 +118,6 @@ class CSSSelector {
     PseudoValid,
     PseudoInvalid,
     PseudoIndeterminate,
-    PseudoScope,
     PseudoTarget,
     PseudoBefore,
     PseudoAfter,
