@@ -62,6 +62,7 @@
 #include "Counter.h"
 #include "CounterContent.h"
 #include "CursorList.h"
+#include "DocumentStyleSheetCollection.h"
 #include "FontFeatureValue.h"
 #include "FontValue.h"
 #include "Frame.h"
@@ -484,15 +485,17 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
   // auto-shrink-to-fit is fine.
   m_authorStyle->disableAutoShrinkToFit();
 
+  DocumentStyleSheetCollection* styleSheetCollection =
+      document->styleSheetCollection();
   // FIXME: This sucks! The user sheet is reparsed every time!
   OwnPtr<RuleSet> tempUserStyle = RuleSet::create();
-  if (CSSStyleSheet* pageUserSheet = document->pageUserSheet())
+  if (CSSStyleSheet* pageUserSheet = styleSheetCollection->pageUserSheet())
     tempUserStyle->addRulesFromSheet(pageUserSheet->contents(), *m_medium,
                                      this);
-  addAuthorRulesAndCollectUserRulesFromSheets(document->pageGroupUserSheets(),
-                                              *tempUserStyle);
-  addAuthorRulesAndCollectUserRulesFromSheets(document->documentUserSheets(),
-                                              *tempUserStyle);
+  addAuthorRulesAndCollectUserRulesFromSheets(
+      styleSheetCollection->pageGroupUserSheets(), *tempUserStyle);
+  addAuthorRulesAndCollectUserRulesFromSheets(
+      styleSheetCollection->documentUserSheets(), *tempUserStyle);
   if (tempUserStyle->m_ruleCount > 0 || tempUserStyle->m_pageRules.size() > 0)
     m_userStyle = tempUserStyle.release();
 
@@ -510,7 +513,8 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
 #endif
 
   addStylesheetsFromSeamlessParents();
-  appendAuthorStylesheets(0, document->styleSheets()->vector());
+  appendAuthorStylesheets(0,
+                          styleSheetCollection->authorStyleSheets()->vector());
 }
 
 void StyleResolver::addStylesheetsFromSeamlessParents() {
@@ -782,9 +786,7 @@ void StyleResolver::sweepMatchedPropertiesCache() {
 }
 
 StyleResolver::Features::Features()
-    : usesFirstLineRules(false),
-      usesBeforeAfterRules(false),
-      usesLinkRules(false) {}
+    : usesFirstLineRules(false), usesBeforeAfterRules(false) {}
 
 StyleResolver::Features::~Features() {}
 
@@ -801,7 +803,6 @@ void StyleResolver::Features::add(const StyleResolver::Features& other) {
   uncommonAttributeRules.append(other.uncommonAttributeRules);
   usesFirstLineRules = usesFirstLineRules || other.usesFirstLineRules;
   usesBeforeAfterRules = usesBeforeAfterRules || other.usesBeforeAfterRules;
-  usesLinkRules = usesLinkRules || other.usesLinkRules;
 }
 
 void StyleResolver::Features::clear() {
@@ -811,7 +812,6 @@ void StyleResolver::Features::clear() {
   uncommonAttributeRules.clear();
   usesFirstLineRules = false;
   usesBeforeAfterRules = false;
-  usesLinkRules = false;
 }
 
 void StyleResolver::Features::reportMemoryUsage(
@@ -2943,10 +2943,6 @@ static inline void collectFeaturesFromSelector(
     case CSSSelector::PseudoAfter:
       features.usesBeforeAfterRules = true;
       break;
-    case CSSSelector::PseudoLink:
-    case CSSSelector::PseudoVisited:
-      features.usesLinkRules = true;
-      break;
     default:
       break;
   }
@@ -3666,19 +3662,19 @@ static void collectCSSOMWrappers(
 
 static void collectCSSOMWrappers(
     HashMap<StyleRule*, RefPtr<CSSStyleRule>>& wrapperMap,
-    Document* document) {
+    DocumentStyleSheetCollection* styleSheetCollection) {
   const Vector<RefPtr<StyleSheet>>& styleSheets =
-      document->styleSheets()->vector();
+      styleSheetCollection->authorStyleSheets()->vector();
   for (unsigned i = 0; i < styleSheets.size(); ++i) {
     StyleSheet* styleSheet = styleSheets[i].get();
     if (!styleSheet->isCSSStyleSheet())
       continue;
     collectCSSOMWrappers(wrapperMap, static_cast<CSSStyleSheet*>(styleSheet));
   }
-  collectCSSOMWrappers(wrapperMap, document->pageUserSheet());
+  collectCSSOMWrappers(wrapperMap, styleSheetCollection->pageUserSheet());
   {
     const Vector<RefPtr<CSSStyleSheet>>* pageGroupUserSheets =
-        document->pageGroupUserSheets();
+        styleSheetCollection->pageGroupUserSheets();
     if (pageGroupUserSheets) {
       for (size_t i = 0, size = pageGroupUserSheets->size(); i < size; ++i)
         collectCSSOMWrappers(wrapperMap, pageGroupUserSheets->at(i).get());
@@ -3686,7 +3682,7 @@ static void collectCSSOMWrappers(
   }
   {
     const Vector<RefPtr<CSSStyleSheet>>* documentUserSheets =
-        document->documentUserSheets();
+        styleSheetCollection->documentUserSheets();
     if (documentUserSheets) {
       for (size_t i = 0, size = documentUserSheets->size(); i < size; ++i)
         collectCSSOMWrappers(wrapperMap, documentUserSheets->at(i).get());
@@ -3712,7 +3708,8 @@ CSSStyleRule* StyleResolver::ensureFullCSSOMWrapperForInspector(
     collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap,
                          m_styleSheetCSSOMWrapperSet, fullscreenStyleSheet);
 
-    collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap, document());
+    collectCSSOMWrappers(m_styleRuleToCSSOMWrapperMap,
+                         document()->styleSheetCollection());
   }
   return m_styleRuleToCSSOMWrapperMap.get(rule).get();
 }

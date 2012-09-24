@@ -35,6 +35,7 @@
 #include "CSSParserMode.h"
 #include "Document.h"
 #include "DocumentLoader.h"
+#include "DocumentStyleSheetCollection.h"
 #include "DocumentType.h"
 #include "Element.h"
 #include "HTMLAllCollection.h"
@@ -178,7 +179,7 @@ void WebDocument::insertUserStyleSheet(const WebString& sourceCode,
       StyleSheetContents::create(document.get());
   parsedSheet->setIsUserStyleSheet(level == UserStyleUserLevel);
   parsedSheet->parseString(sourceCode);
-  document->addUserSheet(parsedSheet.release());
+  document->styleSheetCollection()->addUserSheet(parsedSheet.release());
 }
 
 void WebDocument::cancelFullScreen() {

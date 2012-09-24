@@ -28,6 +28,7 @@
 #define RenderObject_h
 
 #include "CachedImageClient.h"
+#include "DocumentStyleSheetCollection.h"
 #include "Element.h"
 #include "FractionalLayoutUnit.h"
 #include "FloatQuad.h"
@@ -877,8 +878,9 @@ class RenderObject : public CachedImageClient {
 
   RenderStyle* style() const { return m_style.get(); }
   RenderStyle* firstLineStyle() const {
-    return document()->usesFirstLineRules() ? firstLineStyleSlowCase()
-                                            : style();
+    return document()->styleSheetCollection()->usesFirstLineRules()
+               ? firstLineStyleSlowCase()
+               : style();
   }
   RenderStyle* style(bool firstLine) const {
     return firstLine ? firstLineStyle() : style();
