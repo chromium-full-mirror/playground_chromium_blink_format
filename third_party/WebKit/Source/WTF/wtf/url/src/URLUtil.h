@@ -41,6 +41,8 @@
 
 namespace WTF {
 
+class URLQueryCharsetConverter;
+
 namespace URLUtilities {
 
 // Locates the scheme in the given string and places it into |foundScheme|,
@@ -78,12 +80,12 @@ bool isStandard(const UChar* spec, const URLComponent& scheme);
 // but they will not represent a loadable URL.
 bool canonicalize(const char* spec,
                   int specLength,
-                  URLCanonicalizer::CharsetConverter*,
+                  URLQueryCharsetConverter*,
                   URLBuffer<char>&,
                   URLSegments& ouputParsed);
 bool canonicalize(const UChar* spec,
                   int specLength,
-                  URLCanonicalizer::CharsetConverter*,
+                  URLQueryCharsetConverter*,
                   URLBuffer<char>&,
                   URLSegments& ouputParsed);
 
@@ -101,14 +103,14 @@ bool resolveRelative(const char* baseSpec,
                      const URLSegments& baseParsed,
                      const char* relative,
                      int relativeLength,
-                     URLCanonicalizer::CharsetConverter*,
+                     URLQueryCharsetConverter*,
                      URLBuffer<char>&,
                      URLSegments* ouputParsed);
 bool resolveRelative(const char* baseSpec,
                      const URLSegments& baseParsed,
                      const UChar* relative,
                      int relativeLength,
-                     URLCanonicalizer::CharsetConverter*,
+                     URLQueryCharsetConverter*,
                      URLBuffer<char>&,
                      URLSegments* ouputParsed);
 
@@ -120,14 +122,14 @@ bool ReplaceComponents(const char* spec,
                        int specLength,
                        const URLSegments& parsed,
                        const URLCanonicalizer::Replacements<char>&,
-                       URLCanonicalizer::CharsetConverter*,
+                       URLQueryCharsetConverter*,
                        URLBuffer<char>&,
                        URLSegments* outputParsed);
 bool ReplaceComponents(const char* spec,
                        int specLength,
                        const URLSegments& parsed,
                        const URLCanonicalizer::Replacements<UChar>&,
-                       URLCanonicalizer::CharsetConverter*,
+                       URLQueryCharsetConverter*,
                        URLBuffer<char>&,
                        URLSegments* outputParsed);
 

@@ -56,7 +56,7 @@ bool doCanonicalizeFileSystemURL(
     const CharacterType* spec,
     const URLComponentSource<CharacterType>& source,
     const URLSegments& parsed,
-    CharsetConverter* charsetConverter,
+    URLQueryCharsetConverter* charsetConverter,
     URLBuffer<char>& output,
     URLSegments& outputParsed) {
   // filesystem only uses {scheme, path, query, ref} -- clear the rest.
@@ -117,7 +117,7 @@ bool doCanonicalizeFileSystemURL(
 
 bool canonicalizeFileSystemURL(const char* spec,
                                const URLSegments& parsed,
-                               CharsetConverter* charsetConverter,
+                               URLQueryCharsetConverter* charsetConverter,
                                URLBuffer<char>& output,
                                URLSegments& outputParsed) {
   return doCanonicalizeFileSystemURL<char, unsigned char>(
@@ -127,7 +127,7 @@ bool canonicalizeFileSystemURL(const char* spec,
 
 bool canonicalizeFileSystemURL(const UChar* spec,
                                const URLSegments& parsed,
-                               CharsetConverter* charsetConverter,
+                               URLQueryCharsetConverter* charsetConverter,
                                URLBuffer<char>& output,
                                URLSegments& outputParsed) {
   return doCanonicalizeFileSystemURL<UChar, UChar>(
@@ -138,7 +138,7 @@ bool canonicalizeFileSystemURL(const UChar* spec,
 bool ReplaceFileSystemURL(const char* base,
                           const URLSegments& baseParsed,
                           const Replacements<char>& replacements,
-                          CharsetConverter* charsetConverter,
+                          URLQueryCharsetConverter* charsetConverter,
                           URLBuffer<char>& output,
                           URLSegments* outputParsed) {
   URLComponentSource<char> source(base);
@@ -151,7 +151,7 @@ bool ReplaceFileSystemURL(const char* base,
 bool ReplaceFileSystemURL(const char* base,
                           const URLSegments& baseParsed,
                           const Replacements<UChar>& replacements,
-                          CharsetConverter* charsetConverter,
+                          URLQueryCharsetConverter* charsetConverter,
                           URLBuffer<char>& output,
                           URLSegments* outputParsed) {
   RawURLBuffer<char> utf8;

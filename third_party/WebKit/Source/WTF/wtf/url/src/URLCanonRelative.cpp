@@ -289,7 +289,7 @@ bool doResolveRelativePath(const char* baseURL,
                            bool /* baseIsFile */,
                            const CHAR* relativeURL,
                            const URLComponent& relativeComponent,
-                           CharsetConverter* queryConverter,
+                           URLQueryCharsetConverter* queryConverter,
                            URLBuffer<char>& output,
                            URLSegments* outputParsed) {
   bool success = true;
@@ -392,7 +392,7 @@ bool doResolveRelativeHost(const char* baseURL,
                            const URLSegments& baseParsed,
                            const CHAR* relativeURL,
                            const URLComponent& relativeComponent,
-                           CharsetConverter* queryConverter,
+                           URLQueryCharsetConverter* queryConverter,
                            URLBuffer<char>& output,
                            URLSegments* outputParsed) {
   // Parse the relative URL, just like we would for anything following a
@@ -422,7 +422,7 @@ bool doResolveRelativeHost(const char* baseURL,
 template <typename CharacterType>
 bool doResolveAbsoluteFile(const CharacterType* relativeURL,
                            const URLComponent& relativeComponent,
-                           CharsetConverter* queryConverter,
+                           URLQueryCharsetConverter* queryConverter,
                            URLBuffer<char>& output,
                            URLSegments& outputParsed) {
   // Parse the file URL. The file URl parsing function uses the same logic
@@ -444,7 +444,7 @@ bool doResolveRelativeURL(const char* baseURL,
                           bool baseIsFile,
                           const CHAR* relativeURL,
                           const URLComponent& relativeComponent,
-                          CharsetConverter* queryConverter,
+                          URLQueryCharsetConverter* queryConverter,
                           URLBuffer<char>& output,
                           URLSegments* outputParsed) {
   // Starting point for our output parsed. We'll fix what we change.
@@ -556,7 +556,7 @@ bool resolveRelativeURL(const char* baseURL,
                         bool baseIsFile,
                         const char* relativeURL,
                         const URLComponent& relativeComponent,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>& output,
                         URLSegments* outputParsed) {
   return doResolveRelativeURL<char>(baseURL, baseParsed, baseIsFile,
@@ -569,7 +569,7 @@ bool resolveRelativeURL(const char* baseURL,
                         bool baseIsFile,
                         const UChar* relativeURL,
                         const URLComponent& relativeComponent,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>& output,
                         URLSegments* outputParsed) {
   return doResolveRelativeURL<UChar>(baseURL, baseParsed, baseIsFile,

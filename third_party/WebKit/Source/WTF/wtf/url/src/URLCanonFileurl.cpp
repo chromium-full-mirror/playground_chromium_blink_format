@@ -123,7 +123,7 @@ bool doFileCanonicalizePath(const CharacterType* spec,
 template <typename CharacterType, typename UCHAR>
 bool doCanonicalizeFileURL(const URLComponentSource<CharacterType>& source,
                            const URLSegments& parsed,
-                           CharsetConverter* queryConverter,
+                           URLQueryCharsetConverter* queryConverter,
                            URLBuffer<char>& output,
                            URLSegments& outputParsed) {
   // Things we don't set in file: URLs.
@@ -161,7 +161,7 @@ bool doCanonicalizeFileURL(const URLComponentSource<CharacterType>& source,
 bool CanonicalizeFileURL(const char* spec,
                          int /* specLength */,
                          const URLSegments& parsed,
-                         CharsetConverter* queryConverter,
+                         URLQueryCharsetConverter* queryConverter,
                          URLBuffer<char>& output,
                          URLSegments* outputParsed) {
   return doCanonicalizeFileURL<char, unsigned char>(
@@ -172,7 +172,7 @@ bool CanonicalizeFileURL(const char* spec,
 bool CanonicalizeFileURL(const UChar* spec,
                          int /* specLength */,
                          const URLSegments& parsed,
-                         CharsetConverter* queryConverter,
+                         URLQueryCharsetConverter* queryConverter,
                          URLBuffer<char>& output,
                          URLSegments* outputParsed) {
   return doCanonicalizeFileURL<UChar, UChar>(URLComponentSource<UChar>(spec),
@@ -198,7 +198,7 @@ bool FileCanonicalizePath(const UChar* spec,
 bool ReplaceFileURL(const char* base,
                     const URLSegments& baseParsed,
                     const Replacements<char>& replacements,
-                    CharsetConverter* queryConverter,
+                    URLQueryCharsetConverter* queryConverter,
                     URLBuffer<char>& output,
                     URLSegments* outputParsed) {
   URLComponentSource<char> source(base);
@@ -211,7 +211,7 @@ bool ReplaceFileURL(const char* base,
 bool ReplaceFileURL(const char* base,
                     const URLSegments& baseParsed,
                     const Replacements<UChar>& replacements,
-                    CharsetConverter* queryConverter,
+                    URLQueryCharsetConverter* queryConverter,
                     URLBuffer<char>& output,
                     URLSegments* outputParsed) {
   RawURLBuffer<char> utf8;

@@ -40,36 +40,9 @@
 
 namespace WTF {
 
+class URLQueryCharsetConverter;
+
 namespace URLCanonicalizer {
-
-// Character set converter ----------------------------------------------------
-//
-// Converts query strings into a custom encoding. The embedder can supply an
-// implementation of this class to interface with their own character set
-// conversion libraries.
-//
-// Embedders will want to see the unit test for the ICU version.
-
-class CharsetConverter {
- public:
-  CharsetConverter() {}
-  virtual ~CharsetConverter() {}
-
-  // Converts the given input string from UTF-16 to whatever output format the
-  // converter supports. This is used only for the query encoding conversion,
-  // which does not fail. Instead, the converter should insert "invalid
-  // character" characters in the output for invalid sequences, and do the
-  // best it can.
-  //
-  // If the input contains a character not representable in the output
-  // character set, the converter should append the HTML entity sequence in
-  // decimal, (such as "&#20320;") with escaping of the ampersand, number
-  // sign, and semicolon (in the previous example it would be
-  // "%26%2320320%3B"). This rule is based on what IE does in this situation.
-  virtual void ConvertFromUTF16(const UChar* input,
-                                int inputLength,
-                                URLBuffer<char>& output) = 0;
-};
 
 // Whitespace -----------------------------------------------------------------
 
@@ -315,12 +288,12 @@ bool FileCanonicalizePath(const UChar* spec,
 // The converter can be null. In this case, the output encoding will be UTF-8.
 void CanonicalizeQuery(const char* spec,
                        const URLComponent& query,
-                       CharsetConverter*,
+                       URLQueryCharsetConverter*,
                        URLBuffer<char>&,
                        URLComponent* outputQuery);
 void CanonicalizeQuery(const UChar* spec,
                        const URLComponent& query,
-                       CharsetConverter*,
+                       URLQueryCharsetConverter*,
                        URLBuffer<char>&,
                        URLComponent* outputQuery);
 
@@ -353,13 +326,13 @@ void canonicalizeFragment(const UChar* spec,
 bool CanonicalizeStandardURL(const char* spec,
                              int specLength,
                              const URLSegments& parsed,
-                             CharsetConverter* queryConverter,
+                             URLQueryCharsetConverter* queryConverter,
                              URLBuffer<char>&,
                              URLSegments* outputParsed);
 bool CanonicalizeStandardURL(const UChar* spec,
                              int specLength,
                              const URLSegments& parsed,
-                             CharsetConverter* queryConverter,
+                             URLQueryCharsetConverter* queryConverter,
                              URLBuffer<char>&,
                              URLSegments* outputParsed);
 
@@ -367,25 +340,25 @@ bool CanonicalizeStandardURL(const UChar* spec,
 bool CanonicalizeFileURL(const char* spec,
                          int specLength,
                          const URLSegments& parsed,
-                         CharsetConverter* queryConverter,
+                         URLQueryCharsetConverter* queryConverter,
                          URLBuffer<char>&,
                          URLSegments* outputParsed);
 bool CanonicalizeFileURL(const UChar* spec,
                          int specLength,
                          const URLSegments& parsed,
-                         CharsetConverter* queryConverter,
+                         URLQueryCharsetConverter* queryConverter,
                          URLBuffer<char>&,
                          URLSegments* outputParsed);
 
 // Use for filesystem URLs.
 bool canonicalizeFileSystemURL(const char* spec,
                                const URLSegments& parsed,
-                               CharsetConverter* queryConverter,
+                               URLQueryCharsetConverter* queryConverter,
                                URLBuffer<char>&,
                                URLSegments& outputParsed);
 bool canonicalizeFileSystemURL(const UChar* spec,
                                const URLSegments& parsed,
-                               CharsetConverter* queryConverter,
+                               URLQueryCharsetConverter* queryConverter,
                                URLBuffer<char>&,
                                URLSegments& outputParsed);
 
@@ -597,13 +570,13 @@ class Replacements {
 bool ReplaceStandardURL(const char* base,
                         const URLSegments& baseParsed,
                         const Replacements<char>&,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>&,
                         URLSegments* outputParsed);
 bool ReplaceStandardURL(const char* base,
                         const URLSegments& baseParsed,
                         const Replacements<UChar>&,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>&,
                         URLSegments* outputParsed);
 
@@ -612,13 +585,13 @@ bool ReplaceStandardURL(const char* base,
 bool ReplaceFileSystemURL(const char* base,
                           const URLSegments& baseParsed,
                           const Replacements<char>&,
-                          CharsetConverter* queryConverter,
+                          URLQueryCharsetConverter* queryConverter,
                           URLBuffer<char>&,
                           URLSegments* outputParsed);
 bool ReplaceFileSystemURL(const char* base,
                           const URLSegments& baseParsed,
                           const Replacements<UChar>&,
-                          CharsetConverter* queryConverter,
+                          URLQueryCharsetConverter* queryConverter,
                           URLBuffer<char>&,
                           URLSegments* outputParsed);
 
@@ -627,13 +600,13 @@ bool ReplaceFileSystemURL(const char* base,
 bool ReplaceFileURL(const char* base,
                     const URLSegments& baseParsed,
                     const Replacements<char>&,
-                    CharsetConverter* queryConverter,
+                    URLQueryCharsetConverter* queryConverter,
                     URLBuffer<char>&,
                     URLSegments* outputParsed);
 bool ReplaceFileURL(const char* base,
                     const URLSegments& baseParsed,
                     const Replacements<UChar>&,
-                    CharsetConverter* queryConverter,
+                    URLQueryCharsetConverter* queryConverter,
                     URLBuffer<char>&,
                     URLSegments* outputParsed);
 
@@ -714,7 +687,7 @@ bool resolveRelativeURL(const char* baseURL,
                         bool baseIsFile,
                         const char* relativeURL,
                         const URLComponent& relativeComponent,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>&,
                         URLSegments* outputParsed);
 bool resolveRelativeURL(const char* baseURL,
@@ -722,7 +695,7 @@ bool resolveRelativeURL(const char* baseURL,
                         bool baseIsFile,
                         const UChar* relativeURL,
                         const URLComponent& relativeComponent,
-                        CharsetConverter* queryConverter,
+                        URLQueryCharsetConverter* queryConverter,
                         URLBuffer<char>&,
                         URLSegments* outputParsed);
 

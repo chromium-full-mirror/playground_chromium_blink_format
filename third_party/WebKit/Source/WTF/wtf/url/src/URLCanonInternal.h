@@ -347,7 +347,7 @@ bool ConvertUTF8ToUTF16(const char* input,
 // converter is null, this will use UTF-8.
 void ConvertUTF16ToQueryEncoding(const UChar* input,
                                  const URLComponent& query,
-                                 CharsetConverter*,
+                                 URLQueryCharsetConverter*,
                                  URLBuffer<char>& output);
 
 // Applies the replacements to the given component source. The component source
