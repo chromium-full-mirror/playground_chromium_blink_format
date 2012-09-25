@@ -882,6 +882,8 @@ void InjectedBundlePage::didStartProvisionalLoadForFrame(
   if (!InjectedBundle::shared().isTestRunning())
     return;
 
+  platformDidStartProvisionalLoadForFrame(frame);
+
   if (InjectedBundle::shared().testRunner()->shouldDumpFrameLoadCallbacks()) {
     dumpFrameDescriptionSuitableForTestResult(frame);
     InjectedBundle::shared().stringBuilder()->appendLiteral(
@@ -2278,5 +2280,10 @@ void InjectedBundlePage::dumpBackForwardList() {
   InjectedBundle::shared().stringBuilder()->appendLiteral(
       "===============================================\n");
 }
+
+#if !PLATFORM(MAC)
+void InjectedBundlePage::platformDidStartProvisionalLoadForFrame(
+    WKBundleFrameRef) {}
+#endif
 
 }  // namespace WTR
