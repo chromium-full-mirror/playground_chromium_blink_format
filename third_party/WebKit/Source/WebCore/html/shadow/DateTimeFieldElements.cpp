@@ -30,7 +30,6 @@
 #include "DateComponents.h"
 #include "DateTimeFieldsState.h"
 #include "LocalizedStrings.h"
-#include <wtf/DateMath.h>
 
 namespace WebCore {
 
@@ -73,10 +72,6 @@ void DateTimeAMPMFieldElement::setValueAsDateTimeFieldsState(
     setValueAsInteger(dateTimeFieldsState.ampm());
   else
     setEmptyValue(dateForReadOnlyField);
-}
-
-double DateTimeAMPMFieldElement::unitInMillisecond() const {
-  return msPerHour * 12;
 }
 
 // ----------------------------
@@ -193,10 +188,6 @@ void DateTimeHourFieldElement::setValueAsInteger(int valueAsHour23,
       range().minimum && !value ? m_alignment : value, eventBehavior);
 }
 
-double DateTimeHourFieldElement::unitInMillisecond() const {
-  return msPerHour;
-}
-
 int DateTimeHourFieldElement::valueAsInteger() const {
   return hasValue()
              ? DateTimeNumericFieldElement::valueAsInteger() % m_alignment
@@ -249,10 +240,6 @@ void DateTimeMillisecondFieldElement::setValueAsDateTimeFieldsState(
   setValueAsInteger(value);
 }
 
-double DateTimeMillisecondFieldElement::unitInMillisecond() const {
-  return 1;
-}
-
 // ----------------------------
 
 DateTimeMinuteFieldElement::DateTimeMinuteFieldElement(Document* document,
@@ -297,10 +284,6 @@ void DateTimeMinuteFieldElement::setValueAsDateTimeFieldsState(
   setValueAsInteger(value);
 }
 
-double DateTimeMinuteFieldElement::unitInMillisecond() const {
-  return msPerMinute;
-}
-
 // ----------------------------
 
 DateTimeSecondFieldElement::DateTimeSecondFieldElement(Document* document,
@@ -343,10 +326,6 @@ void DateTimeSecondFieldElement::setValueAsDateTimeFieldsState(
   }
 
   setValueAsInteger(value);
-}
-
-double DateTimeSecondFieldElement::unitInMillisecond() const {
-  return msPerSecond;
 }
 
 }  // namespace WebCore

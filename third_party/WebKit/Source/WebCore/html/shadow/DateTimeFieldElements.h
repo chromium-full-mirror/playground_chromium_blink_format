@@ -49,7 +49,6 @@ class DateTimeAMPMFieldElement : public DateTimeSymbolicFieldElement {
   virtual void setValueAsDateTimeFieldsState(
       const DateTimeFieldsState&,
       const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
-  virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
 // DateTimeHourFieldElement is used for hour field of date time format
@@ -78,7 +77,6 @@ class DateTimeHourFieldElement : public DateTimeNumericFieldElement {
       const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
   virtual void setValueAsInteger(int, EventBehavior = DispatchNoEvent)
       OVERRIDE FINAL;
-  virtual double unitInMillisecond() const OVERRIDE FINAL;
   virtual int valueAsInteger() const OVERRIDE FINAL;
 
   const int m_alignment;
@@ -100,7 +98,6 @@ class DateTimeMillisecondFieldElement : public DateTimeNumericFieldElement {
   virtual void setValueAsDateTimeFieldsState(
       const DateTimeFieldsState&,
       const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
-  virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
 class DateTimeMinuteFieldElement : public DateTimeNumericFieldElement {
@@ -118,7 +115,6 @@ class DateTimeMinuteFieldElement : public DateTimeNumericFieldElement {
   virtual void setValueAsDateTimeFieldsState(
       const DateTimeFieldsState&,
       const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
-  virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
 class DateTimeSecondFieldElement : public DateTimeNumericFieldElement {
@@ -136,7 +132,6 @@ class DateTimeSecondFieldElement : public DateTimeNumericFieldElement {
   virtual void setValueAsDateTimeFieldsState(
       const DateTimeFieldsState&,
       const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
-  virtual double unitInMillisecond() const OVERRIDE FINAL;
 };
 
 }  // namespace WebCore
