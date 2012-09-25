@@ -1343,10 +1343,6 @@ WKURLRequestRef InjectedBundlePage::willSendRequestForFrame(
     WKURLRequestRef request,
     WKURLResponseRef response) {
   if (InjectedBundle::shared().isTestRunning() &&
-      InjectedBundle::shared().testRunner()->willSendRequestReturnsNull())
-    return 0;
-
-  if (InjectedBundle::shared().isTestRunning() &&
       InjectedBundle::shared()
           .testRunner()
           ->shouldDumpResourceLoadCallbacks()) {
@@ -1358,6 +1354,21 @@ WKURLRequestRef InjectedBundlePage::willSendRequestForFrame(
         " redirectResponse ");
     dumpResponseDescriptionSuitableForTestResult(response);
     InjectedBundle::shared().stringBuilder()->append('\n');
+  }
+
+  if (InjectedBundle::shared().isTestRunning() &&
+      InjectedBundle::shared().testRunner()->willSendRequestReturnsNull())
+    return 0;
+
+  WKRetainPtr<WKURLRef> redirectURL = adoptWK(WKURLResponseCopyURL(response));
+  if (InjectedBundle::shared().isTestRunning() &&
+      InjectedBundle::shared()
+          .testRunner()
+          ->willSendRequestReturnsNullOnRedirect() &&
+      redirectURL) {
+    InjectedBundle::shared().stringBuilder()->appendLiteral(
+        "Returning null for this redirect\n");
+    return 0;
   }
 
   WKRetainPtr<WKURLRef> url = adoptWK(WKURLRequestCopyURL(request));
