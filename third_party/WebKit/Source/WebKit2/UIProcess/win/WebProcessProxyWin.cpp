@@ -33,4 +33,6 @@ WebProcessProxy::windowsToReceiveSentMessagesWhileWaitingForSyncReply() {
   return Vector<HWND>();
 }
 
+void WebProcessProxy::platformConnect(ProcessLauncher::LaunchOptions&) {}
+
 }  // namespace WebKit

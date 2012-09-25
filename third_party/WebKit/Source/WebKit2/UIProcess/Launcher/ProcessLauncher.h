@@ -59,8 +59,10 @@ class ProcessLauncher : public ThreadSafeRefCounted<ProcessLauncher> {
     bool useXPC;
 #endif
 #endif
+#if PLATFORM(EFL)
 #ifndef NDEBUG
     String processCmdPrefix;
+#endif
 #endif
   };
 
