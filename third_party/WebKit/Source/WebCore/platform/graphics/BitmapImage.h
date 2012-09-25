@@ -86,7 +86,6 @@ struct FrameData {
   // Clear the cached image data on the frame, and (optionally) the metadata.
   // Returns whether there was cached image data to clear.
   bool clear(bool clearMetadata);
-  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   NativeImagePtr m_frame;
   ImageOrientation m_orientation;

@@ -29,6 +29,7 @@
 #include "ExceptionCode.h"
 #include "StyleRule.h"
 #include "WebCoreMemoryInstrumentation.h"
+#include <wtf/MemoryInstrumentationVector.h>
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -181,7 +182,7 @@ void CSSMediaRule::reportDescendantMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSRule::reportBaseClassMemoryUsage(memoryObjectInfo);
   info.addMember(m_mediaCSSOMWrapper);
-  info.addInstrumentedVector(m_childRuleCSSOMWrappers);
+  info.addMember(m_childRuleCSSOMWrappers);
   info.addMember(m_ruleListCSSOMWrapper);
 }
 
