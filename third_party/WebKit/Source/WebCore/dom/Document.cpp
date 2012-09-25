@@ -3401,12 +3401,15 @@ void Document::removeFocusedNodeOfSubtree(Node* node, bool amongChildrenOnly) {
                                               // clear out the focused node.
     return;
 
+  Node* focusedNode = node->treeScope()->focusedNode();
+  if (!focusedNode)
+    return;
+
   bool nodeInSubtree = false;
   if (amongChildrenOnly)
-    nodeInSubtree = m_focusedNode->isDescendantOf(node);
+    nodeInSubtree = focusedNode->isDescendantOf(node);
   else
-    nodeInSubtree =
-        (m_focusedNode == node) || m_focusedNode->isDescendantOf(node);
+    nodeInSubtree = (focusedNode == node) || focusedNode->isDescendantOf(node);
 
   if (nodeInSubtree)
     document()->focusedNodeRemoved();
