@@ -132,9 +132,7 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchDidFinishDocumentLoad() OVERRIDE;
   virtual void dispatchDidFinishLoad() OVERRIDE;
 
-  virtual void dispatchDidFirstLayout() OVERRIDE;
-  virtual void dispatchDidFirstVisuallyNonEmptyLayout() OVERRIDE;
-  virtual void dispatchDidNewFirstVisuallyNonEmptyLayout() OVERRIDE;
+  virtual void dispatchDidLayout(WebCore::LayoutMilestones) OVERRIDE;
   virtual void dispatchDidLayout() OVERRIDE;
 
   virtual WebCore::Frame* dispatchCreatePage(

@@ -229,6 +229,10 @@ typedef void (*WKBundlePageRegisterIntentServiceForFrameCallback)(
     WKIntentServiceInfoRef serviceInfo,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageDidLayoutCallback)(WKBundlePageRef page,
+                                              WKLayoutMilestones milestones,
+                                              WKTypeRef* userData,
+                                              const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
   int version;
@@ -290,6 +294,7 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
   WKBundlePageRegisterIntentServiceForFrameCallback
       registerIntentServiceForFrame;
+  WKBundlePageDidLayoutCallback didLayout;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
@@ -805,6 +810,10 @@ WKBundlePageCreateScaledSnapshotInDocumentCoordinates(WKBundlePageRef page,
                                                       WKImageOptions options);
 
 WK_EXPORT double WKBundlePageGetBackingScaleFactor(WKBundlePageRef page);
+
+WK_EXPORT void WKBundlePageListenForLayoutMilestones(
+    WKBundlePageRef page,
+    WKLayoutMilestones milestones);
 
 WK_EXPORT void WKBundlePageDeliverIntentToFrame(WKBundlePageRef page,
                                                 WKBundleFrameRef frame,

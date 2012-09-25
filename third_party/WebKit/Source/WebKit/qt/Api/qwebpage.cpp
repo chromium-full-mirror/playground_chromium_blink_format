@@ -367,6 +367,8 @@ QWebPagePrivate::QWebPagePrivate(QWebPage* qq)
   // ports are doing.
   page->setGroupName("Default Group");
 
+  page->addLayoutMilestones(DidFirstVisuallyNonEmptyLayout);
+
   settings = new QWebSettings(page->settings());
 
   history.d = new QWebHistoryPrivate(

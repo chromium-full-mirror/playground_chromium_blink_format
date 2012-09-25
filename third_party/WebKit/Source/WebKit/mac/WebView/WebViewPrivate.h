@@ -115,6 +115,13 @@ typedef enum {
   WebPaginationModeBottomToTop,
 } WebPaginationMode;
 
+enum {
+  WebDidFirstLayout = 1 << 0,
+  WebDidFirstVisuallyNonEmptyLayout = 1 << 1,
+  WebDidHitRelevantRepaintedObjectsAreaThreshold = 1 << 2
+};
+typedef NSUInteger WebLayoutMilestones;
+
 // This needs to be in sync with WebCore::NotificationClient::Permission
 typedef enum {
   WebNotificationPermissionAllowed,
@@ -681,6 +688,9 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 - (void)_setPaginationMode:(WebPaginationMode)paginationMode;
 - (WebPaginationMode)_paginationMode;
 
+- (void)_listenForLayoutMilestones:(WebLayoutMilestones)layoutMilestones;
+- (WebLayoutMilestones)_layoutMilestones;
+
 // Whether the column-break-{before,after} properties are respected instead of
 // the
 // page-break-{before,after} properties.
@@ -908,6 +918,8 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 
 - (void)webView:(WebView*)sender
     didFirstVisuallyNonEmptyLayoutInFrame:(WebFrame*)frame;
+
+- (void)webView:(WebView*)sender didLayout:(WebLayoutMilestones)milestones;
 
 // For implementing the WebInspector's test harness
 - (void)webView:(WebView*)webView

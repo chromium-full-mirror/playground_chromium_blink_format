@@ -319,7 +319,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   String renderTreeExternalRepresentation() const;
   uint64_t renderTreeSize() const;
-  void setPaintedObjectsCounterThreshold(uint64_t);
 
   void setTracksRepaints(bool);
   bool isTrackingRepaints() const;
@@ -344,6 +343,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setUseFixedLayout(bool);
   bool useFixedLayout() const { return m_useFixedLayout; }
   void setFixedLayoutSize(const WebCore::IntSize&);
+
+  void listenForLayoutMilestones(uint32_t /* LayoutMilestones */);
 
   void setSuppressScrollbarAnimations(bool);
 

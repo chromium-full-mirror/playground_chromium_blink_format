@@ -170,6 +170,16 @@ void WebLoaderClient::didNewFirstVisuallyNonEmptyLayout(WebPageProxy* page,
                                              m_client.clientInfo);
 }
 
+void WebLoaderClient::didLayout(WebPageProxy* page,
+                                LayoutMilestones milestones,
+                                APIObject* userData) {
+  if (!m_client.didLayout)
+    return;
+
+  m_client.didLayout(toAPI(page), toWKLayoutMilestones(milestones),
+                     toAPI(userData), m_client.clientInfo);
+}
+
 void WebLoaderClient::didRemoveFrameFromHierarchy(WebPageProxy* page,
                                                   WebFrameProxy* frame,
                                                   APIObject* userData) {

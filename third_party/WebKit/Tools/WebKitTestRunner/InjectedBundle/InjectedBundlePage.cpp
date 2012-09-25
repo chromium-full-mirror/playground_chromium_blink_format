@@ -338,8 +338,9 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       0,                  // willDestroyGlobalObjectForDOMWindowExtension
       didFinishProgress,  // didFinishProgress
       0,                  // shouldForceUniversalAccessFromLocalURL
-      didReceiveIntentForFrame,      // didReceiveIntentForFrame
-      registerIntentServiceForFrame  // registerIntentServiceForFrame
+      didReceiveIntentForFrame,       // didReceiveIntentForFrame
+      registerIntentServiceForFrame,  // registerIntentServiceForFrame
+      0,                              // didLayout
   };
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 
