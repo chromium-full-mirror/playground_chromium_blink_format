@@ -873,7 +873,7 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 - (id<WebGeolocationProvider>)_geolocationProvider;
 
 - (void)_geolocationDidChangePosition:(WebGeolocationPosition*)position;
-- (void)_geolocationDidFailWithError:(NSError*)error;
+- (void)_geolocationDidFailWithMessage:(NSString*)errorMessage;
 @end
 
 @interface WebView (WebViewNotification)
