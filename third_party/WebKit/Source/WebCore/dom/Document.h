@@ -1495,6 +1495,7 @@ class Document : public ContainerNode,
 #endif
 
   OwnPtr<DocumentStyleSheetCollection> m_styleSheetCollection;
+  RefPtr<StyleSheetList> m_styleSheetList;
 
   OwnPtr<FormController> m_formController;
 
