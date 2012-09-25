@@ -45,7 +45,7 @@ struct _WebKitSpellCheckerEnchantPrivate {
 };
 
 static void webkit_spell_checker_enchant_spell_checker_interface_init(
-    WebKitSpellCheckerInterface* interface);
+    WebKitSpellCheckerInterface* checkerInterface);
 
 G_DEFINE_TYPE_WITH_CODE(
     WebKitSpellCheckerEnchant,
@@ -142,14 +142,15 @@ static void ignoreWord(WebKitSpellChecker* checker, const char* word) {
 }
 
 static void webkit_spell_checker_enchant_spell_checker_interface_init(
-    WebKitSpellCheckerInterface* interface) {
-  interface->check_spelling_of_string = checkSpellingOfString;
-  interface->get_guesses_for_word = getGuessesForWord;
-  interface->update_spell_checking_languages = updateSpellCheckingLanguages;
-  interface->get_autocorrect_suggestions_for_misspelled_word =
+    WebKitSpellCheckerInterface* checkerInterface) {
+  checkerInterface->check_spelling_of_string = checkSpellingOfString;
+  checkerInterface->get_guesses_for_word = getGuessesForWord;
+  checkerInterface->update_spell_checking_languages =
+      updateSpellCheckingLanguages;
+  checkerInterface->get_autocorrect_suggestions_for_misspelled_word =
       getAutocorrectSuggestionsForMisspelledWord;
-  interface->learn_word = learnWord;
-  interface->ignore_word = ignoreWord;
+  checkerInterface->learn_word = learnWord;
+  checkerInterface->ignore_word = ignoreWord;
 }
 
 #endif /* ENABLE(SPELLCHECK) */
