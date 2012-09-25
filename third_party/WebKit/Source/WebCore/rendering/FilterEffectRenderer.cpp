@@ -42,7 +42,7 @@
 #include <algorithm>
 #include <wtf/MathExtras.h>
 
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#if ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
 #include "CustomFilterGlobalContext.h"
 #include "CustomFilterProgram.h"
 #include "CustomFilterOperation.h"
@@ -81,7 +81,7 @@ inline bool isFilterSizeValid(FloatRect rect) {
   return true;
 }
 
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#if ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
 static bool isCSSCustomFilterEnabled(Document* document) {
   // We only want to enable shaders if WebGL is also enabled on this platform.
   Settings* settings = document->settings();
@@ -197,7 +197,7 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
 
 bool FilterEffectRenderer::build(Document* document,
                                  const FilterOperations& operations) {
-#if !ENABLE(CSS_SHADERS) || !ENABLE(WEBGL)
+#if !ENABLE(CSS_SHADERS) || !USE(3D_GRAPHICS)
   UNUSED_PARAM(document);
 #endif
 
@@ -413,7 +413,7 @@ bool FilterEffectRenderer::build(Document* document,
             dropShadowOperation->y(), dropShadowOperation->color(), 1);
         break;
       }
-#if ENABLE(CSS_SHADERS) && ENABLE(WEBGL)
+#if ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
       case FilterOperation::CUSTOM: {
         CustomFilterOperation* customFilterOperation =
             static_cast<CustomFilterOperation*>(filterOperation);
