@@ -58,7 +58,7 @@ class FixedVMPoolExecutableAllocator : public MetaAllocator {
     m_reservation = PageReservation::reserveWithGuardPages(
         fixedExecutableMemoryPoolSize, OSAllocator::JSJITCodePages,
         EXECUTABLE_POOL_WRITABLE, true);
-#if !(ENABLE(CLASSIC_INTERPRETER) || ENABLE(LLINT))
+#if !ENABLE(LLINT)
     if (!m_reservation)
       CRASH();
 #endif

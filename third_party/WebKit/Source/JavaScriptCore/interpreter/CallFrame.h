@@ -211,9 +211,6 @@ class ExecState : private Register {
     return 0;
   }
 #endif
-#if ENABLE(CLASSIC_INTERPRETER)
-  Instruction* returnVPC() const { return this[RegisterFile::ReturnPC].vPC(); }
-#endif
 #if USE(JSVALUE32_64)
   Instruction* currentVPC() const {
     return bitwise_cast<Instruction*>(this[RegisterFile::ArgumentCount].tag());
