@@ -1589,12 +1589,16 @@ WKBundlePagePolicyAction InjectedBundlePage::decidePolicyForNewWindowAction(
 }
 
 WKBundlePagePolicyAction InjectedBundlePage::decidePolicyForResponse(
-    WKBundlePageRef,
+    WKBundlePageRef page,
     WKBundleFrameRef,
-    WKURLResponseRef,
+    WKURLResponseRef response,
     WKURLRequestRef,
     WKTypeRef*) {
-  return WKBundlePagePolicyActionUse;
+  WKRetainPtr<WKStringRef> mimeType =
+      adoptWK(WKURLResponseCopyMIMEType(response));
+  return WKBundlePageCanShowMIMEType(page, mimeType.get())
+             ? WKBundlePagePolicyActionUse
+             : WKBundlePagePolicyActionPassThrough;
 }
 
 void InjectedBundlePage::unableToImplementPolicy(WKBundlePageRef,
