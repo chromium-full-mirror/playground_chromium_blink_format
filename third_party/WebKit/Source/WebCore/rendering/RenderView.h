@@ -271,7 +271,12 @@ class RenderView : public RenderBlock {
         renderer->hasColumns() || renderer->inRenderFlowThread() ||
         m_layoutState->lineGrid() ||
         (renderer->style()->lineGrid() != RenderStyle::initialLineGrid() &&
-         renderer->isBlockFlow())) {
+         renderer->isBlockFlow())
+#if ENABLE(CSS_EXCLUSIONS)
+        ||
+        (renderer->isRenderBlock() && toRenderBlock(renderer)->wrapShapeInfo())
+#endif
+            ) {
       m_layoutState = new (renderArena())
           LayoutState(m_layoutState, renderer, offset, pageHeight,
                       pageHeightChanged, colInfo);

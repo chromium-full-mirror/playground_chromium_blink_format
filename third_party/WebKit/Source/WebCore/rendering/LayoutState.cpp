@@ -48,6 +48,10 @@ LayoutState::LayoutState(LayoutState* prev,
       ,
       m_renderer(renderer)
 #endif
+#if ENABLE(CSS_EXCLUSIONS)
+      ,
+      m_wrapShapeInfo(0)
+#endif
 {
   ASSERT(m_next);
 
@@ -129,6 +133,14 @@ LayoutState::LayoutState(LayoutState* prev,
   if (!m_columnInfo)
     m_columnInfo = m_next->m_columnInfo;
 
+#if ENABLE(CSS_EXCLUSIONS)
+  if (renderer->isRenderBlock()) {
+    m_wrapShapeInfo = toRenderBlock(renderer)->wrapShapeInfo();
+    if (!m_wrapShapeInfo)
+      m_wrapShapeInfo = m_next->m_wrapShapeInfo;
+  }
+#endif
+
   m_layoutDelta = m_next->m_layoutDelta;
 
   m_isPaginated =
@@ -158,6 +170,10 @@ LayoutState::LayoutState(RenderObject* root)
 #ifndef NDEBUG
       ,
       m_renderer(root)
+#endif
+#if ENABLE(CSS_EXCLUSIONS)
+      ,
+      m_wrapShapeInfo(0)
 #endif
 {
   RenderObject* container = root->container();

@@ -38,6 +38,9 @@ class RenderBlock;
 class RenderBox;
 class RenderObject;
 class RenderFlowThread;
+#if ENABLE(CSS_EXCLUSIONS)
+class WrapShapeInfo;
+#endif
 
 class LayoutState {
   WTF_MAKE_NONCOPYABLE(LayoutState);
@@ -54,6 +57,10 @@ class LayoutState {
 #ifndef NDEBUG
         ,
         m_renderer(0)
+#endif
+#if ENABLE(CSS_EXCLUSIONS)
+        ,
+        m_wrapShapeInfo(0)
 #endif
   {
   }
@@ -103,6 +110,9 @@ class LayoutState {
     return m_lineGrid || (m_isPaginated && m_pageLogicalHeight);
   }
 
+#if ENABLE(CSS_EXCLUSIONS)
+  WrapShapeInfo* wrapShapeInfo() const { return m_wrapShapeInfo; }
+#endif
  private:
   // The normal operator new is disallowed.
   void* operator new(size_t) throw();
@@ -148,6 +158,9 @@ class LayoutState {
   LayoutState* m_next;
 #ifndef NDEBUG
   RenderObject* m_renderer;
+#endif
+#if ENABLE(CSS_EXCLUSIONS)
+  WrapShapeInfo* m_wrapShapeInfo;
 #endif
 };
 
