@@ -976,7 +976,8 @@ void WebPage::sendViewportAttributesChanged() {
   Settings* settings = m_page->settings();
 
   int minimumLayoutFallbackWidth =
-      std::max(settings->layoutFallbackWidth(), m_viewportSize.width());
+      std::max(settings->layoutFallbackWidth(),
+               int(m_viewportSize.width() / m_page->deviceScaleFactor()));
 
   // If unset  we use the viewport dimensions. This fits with the behavior of
   // desktop browsers.
