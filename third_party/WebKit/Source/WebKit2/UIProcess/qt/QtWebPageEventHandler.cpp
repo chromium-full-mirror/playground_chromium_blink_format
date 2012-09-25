@@ -310,7 +310,7 @@ void QtWebPageEventHandler::handleFocusInEvent(QFocusEvent*) {
                                      WebPageProxy::ViewWindowIsActive);
 }
 
-void QtWebPageEventHandler::handleFocusOutEvent(QFocusEvent*) {
+void QtWebPageEventHandler::handleFocusLost() {
   m_webPageProxy->viewStateDidChange(WebPageProxy::ViewIsFocused |
                                      WebPageProxy::ViewWindowIsActive);
 }
