@@ -50,6 +50,7 @@ class JSDOMWindowShell : public JSC::JSGlobalThis {
   void setWindow(JSC::JSGlobalData& globalData, JSDOMWindow* window) {
     ASSERT_ARG(window, window);
     setUnwrappedObject(globalData, window);
+    structure()->setGlobalObject(*JSDOMWindow::commonJSGlobalData(), window);
   }
   void setWindow(PassRefPtr<DOMWindow>);
 

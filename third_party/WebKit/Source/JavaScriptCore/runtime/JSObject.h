@@ -400,7 +400,6 @@ class JSObject : public JSCell {
   // ExecState* = 0,
   // because this call may come from inside the compiler.
   JS_EXPORT_PRIVATE static JSObject* toThisObject(JSCell*, ExecState*);
-  JSObject* unwrappedObject();
 
   bool getPropertySpecificValue(ExecState*,
                                 PropertyName,
@@ -567,12 +566,6 @@ class JSObject : public JSCell {
            ((JSObject*)structure()->globalObject()) == this);
     return structure()->globalObject();
   }
-
-  // Does everything possible to return the global object. If it encounters an
-  // object
-  // that does not have a global object, it returns 0 instead (for example
-  // JSNotAnObject).
-  JSGlobalObject* unwrappedGlobalObject();
 
   void switchToSlowPutArrayStorage(JSGlobalData&);
 
