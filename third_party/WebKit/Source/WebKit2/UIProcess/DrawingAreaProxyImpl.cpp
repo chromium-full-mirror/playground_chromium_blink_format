@@ -331,7 +331,7 @@ void DrawingAreaProxyImpl::sendUpdateBackingStoreState(
   if (m_isWaitingForDidUpdateBackingStoreState)
     return;
 
-  if (m_webPageProxy->viewSize().isEmpty())
+  if (m_webPageProxy->viewSize().isEmpty() && !m_webPageProxy->useFixedLayout())
     return;
 
   m_isWaitingForDidUpdateBackingStoreState =
