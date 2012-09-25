@@ -35,8 +35,8 @@
 
 namespace WebCore {
 
-PassRefPtr<IDBTransactionCoordinator> IDBTransactionCoordinator::create() {
-  return adoptRef(new IDBTransactionCoordinator());
+PassOwnPtr<IDBTransactionCoordinator> IDBTransactionCoordinator::create() {
+  return adoptPtr(new IDBTransactionCoordinator());
 }
 
 IDBTransactionCoordinator::IDBTransactionCoordinator() {}

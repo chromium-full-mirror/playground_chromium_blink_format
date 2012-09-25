@@ -32,7 +32,6 @@
 #include "IDBFakeBackingStore.h"
 #include "IDBIndexBackendImpl.h"
 #include "IDBObjectStoreBackendImpl.h"
-#include "IDBTransactionCoordinator.h"
 #include "WebIDBDatabaseCallbacksImpl.h"
 #include "WebIDBDatabaseImpl.h"
 
@@ -53,10 +52,9 @@ TEST(IDBDatabaseBackendTest, BackingStoreRetention) {
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
 
-  IDBTransactionCoordinator* coordinator = 0;
   IDBFactoryBackendImpl* factory = 0;
   RefPtr<IDBDatabaseBackendImpl> db = IDBDatabaseBackendImpl::create(
-      "db", backingStore.get(), coordinator, factory, "uniqueid");
+      "db", backingStore.get(), factory, "uniqueid");
   EXPECT_GT(backingStore->refCount(), 1);
 
   const bool autoIncrement = false;
@@ -134,10 +132,9 @@ TEST(IDBDatabaseBackendTest, ConnectionLifecycle) {
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
 
-  IDBTransactionCoordinator* coordinator = 0;
   IDBFactoryBackendImpl* factory = 0;
   RefPtr<IDBDatabaseBackendImpl> db = IDBDatabaseBackendImpl::create(
-      "db", backingStore.get(), coordinator, factory, "uniqueid");
+      "db", backingStore.get(), factory, "uniqueid");
   EXPECT_GT(backingStore->refCount(), 1);
 
   RefPtr<MockIDBCallbacks> request1 = MockIDBCallbacks::create();
@@ -208,10 +205,9 @@ TEST(IDBDatabaseBackendTest, ForcedClose) {
       adoptRef(new IDBFakeBackingStore());
   EXPECT_TRUE(backingStore->hasOneRef());
 
-  IDBTransactionCoordinator* coordinator = 0;
   IDBFactoryBackendImpl* factory = 0;
   RefPtr<IDBDatabaseBackendImpl> backend = IDBDatabaseBackendImpl::create(
-      "db", backingStore.get(), coordinator, factory, "uniqueid");
+      "db", backingStore.get(), factory, "uniqueid");
   EXPECT_GT(backingStore->refCount(), 1);
 
   RefPtr<FakeIDBDatabaseCallbacks> connection =

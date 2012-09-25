@@ -50,7 +50,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   static PassRefPtr<IDBDatabaseBackendImpl> create(
       const String& name,
       IDBBackingStore* database,
-      IDBTransactionCoordinator*,
       IDBFactoryBackendImpl*,
       const String& uniqueIdentifier);
   virtual ~IDBDatabaseBackendImpl();
@@ -101,7 +100,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
  private:
   IDBDatabaseBackendImpl(const String& name,
                          IDBBackingStore* database,
-                         IDBTransactionCoordinator*,
                          IDBFactoryBackendImpl*,
                          const String& uniqueIdentifier);
 
@@ -158,7 +156,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   typedef HashMap<String, RefPtr<IDBObjectStoreBackendImpl>> ObjectStoreMap;
   ObjectStoreMap m_objectStores;
 
-  RefPtr<IDBTransactionCoordinator> m_transactionCoordinator;
+  OwnPtr<IDBTransactionCoordinator> m_transactionCoordinator;
   RefPtr<IDBTransactionBackendImpl> m_runningVersionChangeTransaction;
 
   typedef HashSet<IDBTransactionBackendImpl*> TransactionSet;

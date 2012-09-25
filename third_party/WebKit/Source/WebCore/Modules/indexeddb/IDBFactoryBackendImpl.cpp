@@ -53,8 +53,7 @@ static String computeUniqueIdentifier(const String& name,
   return computeFileIdentifier(securityOrigin) + name;
 }
 
-IDBFactoryBackendImpl::IDBFactoryBackendImpl()
-    : m_transactionCoordinator(IDBTransactionCoordinator::create()) {}
+IDBFactoryBackendImpl::IDBFactoryBackendImpl() {}
 
 IDBFactoryBackendImpl::~IDBFactoryBackendImpl() {}
 
@@ -128,8 +127,7 @@ void IDBFactoryBackendImpl::deleteDatabase(
   }
 
   RefPtr<IDBDatabaseBackendImpl> databaseBackend =
-      IDBDatabaseBackendImpl::create(name, backingStore.get(),
-                                     m_transactionCoordinator.get(), this,
+      IDBDatabaseBackendImpl::create(name, backingStore.get(), this,
                                      uniqueIdentifier);
   if (databaseBackend) {
     m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
@@ -189,9 +187,8 @@ void IDBFactoryBackendImpl::open(
       return;
     }
 
-    databaseBackend = IDBDatabaseBackendImpl::create(
-        name, backingStore.get(), m_transactionCoordinator.get(), this,
-        uniqueIdentifier);
+    databaseBackend = IDBDatabaseBackendImpl::create(name, backingStore.get(),
+                                                     this, uniqueIdentifier);
     if (databaseBackend)
       m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
     else {
