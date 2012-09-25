@@ -99,6 +99,7 @@ class PrerendererClientImpl;
 class SpeechInputClientImpl;
 class SpeechRecognitionClientProxy;
 class UserMediaClientImpl;
+class ValidationMessageClientImpl;
 class WebAccessibilityObject;
 class WebCompositorImpl;
 class WebDevToolsAgentClient;
@@ -842,6 +843,7 @@ class WebViewImpl : public WebView,
 #if ENABLE(GESTURE_EVENTS)
   OwnPtr<LinkHighlight> m_linkHighlight;
 #endif
+  OwnPtr<ValidationMessageClientImpl> m_validationMessage;
 };
 
 }  // namespace WebKit
