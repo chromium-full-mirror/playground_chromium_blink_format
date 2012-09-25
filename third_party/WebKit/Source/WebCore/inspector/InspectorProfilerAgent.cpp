@@ -48,6 +48,7 @@
 #include "ScriptObject.h"
 #include "ScriptProfile.h"
 #include "ScriptProfiler.h"
+#include "WorkerScriptDebugServer.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/text/StringConcatenate.h>
 
@@ -78,6 +79,10 @@ class PageProfilerAgent : public InspectorProfilerAgent {
   virtual ~PageProfilerAgent() {}
 
  private:
+  virtual void recompileScript() {
+    PageScriptDebugServer::shared().recompileAllJSFunctionsSoon();
+  }
+
   virtual void startProfiling(const String& title) {
     ScriptProfiler::startForPage(m_inspectedPage, title);
   }
@@ -116,6 +121,8 @@ class WorkerProfilerAgent : public InspectorProfilerAgent {
   virtual ~WorkerProfilerAgent() {}
 
  private:
+  virtual void recompileScript() {}
+
   virtual void startProfiling(const String& title) {
     ScriptProfiler::startForWorkerContext(m_workerContext, title);
   }
@@ -257,7 +264,7 @@ void InspectorProfilerAgent::disable() {
     return;
   m_enabled = false;
   m_headersRequested = false;
-  PageScriptDebugServer::shared().recompileAllJSFunctionsSoon();
+  recompileScript();
 }
 
 void InspectorProfilerAgent::enable(bool skipRecompile) {
@@ -265,7 +272,7 @@ void InspectorProfilerAgent::enable(bool skipRecompile) {
     return;
   m_enabled = true;
   if (!skipRecompile)
-    PageScriptDebugServer::shared().recompileAllJSFunctionsSoon();
+    recompileScript();
 }
 
 String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
