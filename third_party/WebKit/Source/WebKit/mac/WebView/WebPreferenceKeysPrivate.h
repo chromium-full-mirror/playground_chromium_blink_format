@@ -178,6 +178,7 @@
 #define WebKitDiagnosticLoggingEnabledKey @"WebKitDiagnosticLoggingEnabled"
 #define WebKitScreenFontSubstitutionEnabledKey \
   @"WebKitScreenFontSubstitutionEnabled"
+#define WebKitStorageBlockingPolicyKey @"WebKitStorageBlockingPolicy"
 
 // These are private both because callers should be using the cover methods and
 // because the

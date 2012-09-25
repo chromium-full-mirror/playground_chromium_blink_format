@@ -43,6 +43,12 @@ typedef enum {
   WebTextDirectionSubmenuAlwaysIncluded
 } WebTextDirectionSubmenuInclusionBehavior;
 
+typedef enum {
+  WebAllowAllStorage = 0,
+  WebBlockThirdPartyStorage,
+  WebBlockAllStorage
+} WebStorageBlockingPolicy;
+
 extern NSString* WebPreferencesChangedNotification;
 extern NSString* WebPreferencesRemovedNotification;
 extern NSString* WebPreferencesChangedInternalNotification;
@@ -318,5 +324,9 @@ extern NSString* WebPreferencesCacheModelChangedInternalNotification;
 
 - (BOOL)screenFontSubstitutionEnabled;
 - (void)setScreenFontSubstitutionEnabled:(BOOL)enabled;
+
+- (void)setStorageBlockingPolicy:
+    (WebStorageBlockingPolicy)storageBlockingPolicy;
+- (WebStorageBlockingPolicy)storageBlockingPolicy;
 
 @end
