@@ -57,10 +57,14 @@ static WTF::String urlSuitableForTestResult(const WTF::String& uriString) {
   return (index == WTF::notFound) ? uriString : uriString.substring(index + 1);
 }
 
-static void onConsoleMessage(Ewk_View_Smart_Data*,
+static void onConsoleMessage(Ewk_View_Smart_Data* smartData,
                              const char* message,
-                             unsigned int lineNumber,
+                             unsigned lineNumber,
                              const char*) {
+  Evas_Object* evasObject = smartData->self;
+  if (evas_object_data_get(evasObject, "ignore-console-messages"))
+    return;
+
   // Tests expect only the filename part of local URIs
   WTF::String newMessage = WTF::String::fromUTF8(message);
   if (!newMessage.isEmpty()) {
