@@ -123,8 +123,9 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       int nodeId,
       const bool* includePseudo,
       const bool* includeInherited,
-      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>& matchedCSSRules,
-      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::PseudoIdRules>>& pseudoRules,
+      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::RuleMatch>>& matchedCSSRules,
+      RefPtr<TypeBuilder::Array<TypeBuilder::CSS::PseudoIdMatches>>&
+          pseudoIdMatches,
       RefPtr<TypeBuilder::Array<TypeBuilder::CSS::InheritedStyleEntry>>&
           inheritedEntries);
   virtual void getAllStyleSheets(
@@ -219,8 +220,12 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
       CSSStyleSheet* pageStyleSheet,
       Document* ownerDocument);
 
+  PassRefPtr<TypeBuilder::CSS::CSSRule> buildObjectForRule(CSSStyleRule*,
+                                                           StyleResolver*);
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::CSSRule>>
   buildArrayForRuleList(CSSRuleList*, StyleResolver*);
+  PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::RuleMatch>>
+  buildArrayForMatchedRuleList(CSSRuleList*, StyleResolver*, Element*);
   PassRefPtr<TypeBuilder::CSS::CSSStyle> buildObjectForAttributesStyle(
       Element*);
   PassRefPtr<TypeBuilder::Array<TypeBuilder::CSS::Region>>
