@@ -48,8 +48,8 @@ class PageViewportControllerClientQt : public QObject,
   PageViewportControllerClientQt(QQuickWebView*, QQuickWebPage*);
   ~PageViewportControllerClientQt();
 
-  virtual void setContentsPosition(const WebCore::FloatPoint& localPoint);
-  virtual void setContentsScale(float localScale, bool treatAsInitialValue);
+  virtual void setViewportPosition(const WebCore::FloatPoint& contentsPoint);
+  virtual void setContentsScale(float scale, bool treatAsInitialValue);
 
   virtual void didResumeContent();
   virtual void didChangeContentsSize();
@@ -126,7 +126,6 @@ class PageViewportControllerClientQt : public QObject,
   QQuickWebPage* const m_pageItem;
 
   float viewportScaleForRect(const QRectF&) const;
-  QRectF visibleContentsRect() const;
   QRectF nearestValidVisibleContentsRect() const;
 
   void setContentsRectToNearestValidBounds();
