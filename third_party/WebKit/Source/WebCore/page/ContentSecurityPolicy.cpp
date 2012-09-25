@@ -972,9 +972,16 @@ bool CSPDirectiveList::checkEvalAndReportViolation(
     PassRefPtr<ScriptCallStack> callStack) const {
   if (checkEval(directive))
     return true;
-  reportViolation(directive->text(),
-                  consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
-                  contextURL, contextLine, callStack);
+
+  String suffix = String();
+  if (directive == m_defaultSrc)
+    suffix =
+        " Note that 'script-src' was not explicitly set, so 'default-src' is "
+        "used as a fallback.";
+
+  reportViolation(directive->text(), consoleMessage + "\"" + directive->text() +
+                                         "\"." + suffix + "\n",
+                  KURL(), contextURL, contextLine, callStack);
   if (!m_reportOnly) {
     m_policy->reportBlockedScriptExecutionToInspector(directive->text());
     return false;
@@ -1024,9 +1031,16 @@ bool CSPDirectiveList::checkInlineAndReportViolation(
     bool isScript) const {
   if (checkInline(directive))
     return true;
-  reportViolation(directive->text(),
-                  consoleMessage + "\"" + directive->text() + "\".\n", KURL(),
-                  contextURL, contextLine);
+
+  String suffix = String();
+  if (directive == m_defaultSrc)
+    suffix = makeString(" Note that '", (isScript ? "script" : "style"),
+                        "-src' was not explicitly set, so 'default-src' is "
+                        "used as a fallback.");
+
+  reportViolation(directive->text(), consoleMessage + "\"" + directive->text() +
+                                         "\"." + suffix + "\n",
+                  KURL(), contextURL, contextLine);
 
   if (!m_reportOnly) {
     if (isScript)
@@ -1049,11 +1063,17 @@ bool CSPDirectiveList::checkSourceAndReportViolation(
   if (type == "form")
     prefix = "Refused to send form data to '";
 
+  String suffix = String();
+  if (directive == m_defaultSrc)
+    suffix =
+        " Note that '" + type +
+        "-src' was not explicitly set, so 'default-src' is used as a fallback.";
+
   reportViolation(directive->text(),
-                  makeString(prefix, url.string(),
-                             "' because it violates the following Content "
-                             "Security Policy directive: \"",
-                             directive->text(), "\".\n"),
+                  prefix + url.string() +
+                      "' because it violates the following Content Security "
+                      "Policy directive: \"" +
+                      directive->text() + "\"." + suffix + "\n",
                   url);
   return denyIfEnforcingPolicy();
 }
