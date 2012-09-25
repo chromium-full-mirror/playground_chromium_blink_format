@@ -78,10 +78,8 @@ JSWebSocketConstructor::constructJSWebSocket(ExecState* exec) {
       Vector<String> protocols;
       JSArray* protocolsArray = asArray(protocolsValue);
       for (unsigned i = 0; i < protocolsArray->length(); ++i) {
-        // FIXME: What if the array is in sparse mode?
-        // https://bugs.webkit.org/show_bug.cgi?id=95610
         String protocol =
-            protocolsArray->getIndexQuickly(i).toString(exec)->value(exec);
+            protocolsArray->getIndex(exec, i).toString(exec)->value(exec);
         if (exec->hadException())
           return JSValue::encode(JSValue());
         protocols.append(protocol);
