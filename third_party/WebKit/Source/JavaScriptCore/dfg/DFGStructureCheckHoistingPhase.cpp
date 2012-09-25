@@ -340,6 +340,7 @@ class StructureCheckHoistingPhase : public Phase {
           case ResolveBase:
           case ResolveBaseStrictPut:
           case ResolveGlobal:
+          case Arrayify:
             clobber(live);
             break;
 
