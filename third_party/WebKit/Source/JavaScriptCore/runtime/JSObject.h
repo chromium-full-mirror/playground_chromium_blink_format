@@ -198,6 +198,17 @@ class JSObject : public JSCell {
                                            JSValue,
                                            bool shouldThrow);
 
+  void putByIndexInline(ExecState* exec,
+                        unsigned propertyName,
+                        JSValue value,
+                        bool shouldThrow) {
+    if (canSetIndexQuickly(propertyName)) {
+      setIndexQuickly(exec->globalData(), propertyName, value);
+      return;
+    }
+    methodTable()->putByIndex(this, exec, propertyName, value, shouldThrow);
+  }
+
   // This is similar to the putDirect* methods:
   //  - the prototype chain is not consulted
   //  - accessors are not called.
@@ -210,7 +221,7 @@ class JSObject : public JSCell {
                       JSValue value,
                       unsigned attributes,
                       PutDirectIndexMode mode) {
-    if (!attributes && canSetIndexQuickly(propertyName)) {
+    if (!attributes && canSetIndexQuicklyForPutDirect(propertyName)) {
       setIndexQuickly(exec->globalData(), propertyName, value);
       return true;
     }
@@ -259,6 +270,18 @@ class JSObject : public JSCell {
       case ArrayWithSlowPutArrayStorage:
         return i < m_butterfly->arrayStorage()->vectorLength() &&
                !!m_butterfly->arrayStorage()->m_vector[i];
+      default:
+        ASSERT_NOT_REACHED();
+        return false;
+    }
+  }
+
+  bool canSetIndexQuicklyForPutDirect(unsigned i) {
+    switch (structure()->indexingType()) {
+      case ALL_BLANK_INDEXING_TYPES:
+        return false;
+      case ALL_ARRAY_STORAGE_INDEXING_TYPES:
+        return i < m_butterfly->arrayStorage()->vectorLength();
       default:
         ASSERT_NOT_REACHED();
         return false;

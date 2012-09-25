@@ -185,6 +185,9 @@ JSValue eval(CallFrame* callFrame) {
       }
     }
 
+    // If the literal parser bailed, it should not have thrown exceptions.
+    ASSERT(!callFrame->globalData().exception);
+
     JSValue exceptionValue;
     eval = callerCodeBlock->evalCodeCache().getSlow(
         callFrame, callerCodeBlock->ownerExecutable(),
