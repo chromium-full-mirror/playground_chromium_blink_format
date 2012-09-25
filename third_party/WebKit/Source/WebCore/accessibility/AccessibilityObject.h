@@ -669,6 +669,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
       const VisiblePositionRange&) const;
   virtual int index(const VisiblePosition&) const { return -1; }
 
+  virtual void lineBreaks(Vector<int>&) const {}
   virtual PlainTextRange doAXRangeForLine(unsigned) const {
     return PlainTextRange();
   }
