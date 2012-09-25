@@ -38,6 +38,7 @@ class Node;
 class Position;
 class QualifiedName;
 class Range;
+class VisiblePosition;
 class VisibleSelection;
 }
 
@@ -102,6 +103,12 @@ WebCore::VisibleSelection visibleSelectionForClosestActualWordStart(
 WebCore::Frame* incrementFrame(WebCore::Frame* curr,
                                bool forward,
                                bool wrapFlag);
+
+PassRefPtr<WebCore::Range> trimWhitespaceFromRange(
+    WebCore::VisiblePosition startPosition,
+    WebCore::VisiblePosition endPosition);
+bool isEmptyRangeOrAllSpaces(WebCore::VisiblePosition,
+                             WebCore::VisiblePosition);
 
 }  // DOMSupport
 }  // WebKit

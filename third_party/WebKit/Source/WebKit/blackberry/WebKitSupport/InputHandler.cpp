@@ -62,6 +62,7 @@
 #include "WebPageClient.h"
 #include "WebPage_p.h"
 #include "WebSettings.h"
+#include "htmlediting.h"
 #include "visible_units.h"
 
 #include <BlackBerryPlatformKeyboardEvent.h>
@@ -1023,6 +1024,10 @@ void InputHandler::spellCheckBlock(
       }
       startOfCurrentLine =
           VisiblePosition(rangeForSpellChecking->endPosition());
+      endOfCurrentLine = endOfLine(startOfCurrentLine);
+      rangeForSpellChecking = DOMSupport::trimWhitespaceFromRange(
+          VisiblePosition(rangeForSpellChecking->startPosition()),
+          VisiblePosition(rangeForSpellChecking->endPosition()));
     }
 
     SpellingLog(
@@ -1053,7 +1058,9 @@ PassRefPtr<Range> InputHandler::getRangeForSpellCheckWithFineGranularity(
             .length() >= MaxSpellCheckingStringLength) {
       // If this is not the first word, return a Range with end boundary set to
       // the previous word.
-      if (startOfWord(endOfCurrentWord, LeftWordIfOnBoundary) != startPosition)
+      if (startOfWord(endOfCurrentWord, LeftWordIfOnBoundary) !=
+              startPosition &&
+          !DOMSupport::isEmptyRangeOrAllSpaces(startPosition, endOfCurrentWord))
         return VisibleSelection(
                    startPosition,
                    endOfWord(previousWordPosition(endOfCurrentWord),
@@ -1063,6 +1070,7 @@ PassRefPtr<Range> InputHandler::getRangeForSpellCheckWithFineGranularity(
       // Our first word has gone over the character limit. Increment the
       // starting position past an uncheckable word.
       startPosition = endOfCurrentWord;
+      endOfCurrentWord = endOfWord(nextWordPosition(endOfCurrentWord));
     } else if (endOfCurrentWord == endPosition) {
       // Return the last segment if the end of our word lies at the end of the
       // range.
