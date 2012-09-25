@@ -103,6 +103,7 @@ class InjectedBundle {
   void setMockGeolocationPosition(double latitude,
                                   double longitude,
                                   double accuracy);
+  void setMockGeolocationPositionUnavailableError(WKStringRef errorMessage);
 
  private:
   InjectedBundle();

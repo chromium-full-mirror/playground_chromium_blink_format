@@ -322,6 +322,7 @@ class TestRunner : public JSWrappable {
   void setMockGeolocationPosition(double latitude,
                                   double longitude,
                                   double accuracy);
+  void setMockGeolocationPositionUnavailableError(JSStringRef message);
 
   JSRetainPtr<JSStringRef> platformName();
 

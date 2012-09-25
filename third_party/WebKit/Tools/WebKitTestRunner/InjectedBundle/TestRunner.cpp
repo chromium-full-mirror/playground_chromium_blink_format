@@ -848,6 +848,13 @@ void TestRunner::setMockGeolocationPosition(double latitude,
                                                       accuracy);
 }
 
+void TestRunner::setMockGeolocationPositionUnavailableError(
+    JSStringRef message) {
+  WKRetainPtr<WKStringRef> messageWK = toWK(message);
+  InjectedBundle::shared().setMockGeolocationPositionUnavailableError(
+      messageWK.get());
+}
+
 bool TestRunner::callShouldCloseOnWebView() {
   WKBundleFrameRef mainFrame =
       WKBundlePageGetMainFrame(InjectedBundle::shared().page()->page());
