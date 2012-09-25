@@ -52,10 +52,6 @@ PassRefPtr<MediaConstraintsImpl> MediaConstraintsImpl::create(
   return object.release();
 }
 
-PassRefPtr<MediaConstraintsImpl> MediaConstraintsImpl::create() {
-  return adoptRef(new MediaConstraintsImpl());
-}
-
 bool MediaConstraintsImpl::initialize(const Dictionary& constraints) {
   if (constraints.isUndefinedOrNull())
     return true;

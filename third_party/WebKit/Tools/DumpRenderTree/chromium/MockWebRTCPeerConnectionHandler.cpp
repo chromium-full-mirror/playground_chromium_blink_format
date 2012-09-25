@@ -33,7 +33,6 @@
 
 #include "MockWebRTCPeerConnectionHandler.h"
 
-#include "MockConstraints.h"
 #include <public/WebMediaConstraints.h>
 #include <public/WebRTCPeerConnectionHandlerClient.h>
 #include <public/WebRTCSessionDescription.h>
@@ -49,8 +48,8 @@ class RTCSessionDescriptionRequestSuccededTask
  public:
   RTCSessionDescriptionRequestSuccededTask(
       MockWebRTCPeerConnectionHandler* object,
-      const WebRTCSessionDescriptionRequest& request,
-      const WebRTCSessionDescription& result)
+      const WebKit::WebRTCSessionDescriptionRequest& request,
+      const WebKit::WebRTCSessionDescription& result)
       : MethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request),
         m_result(result) {}
@@ -58,8 +57,8 @@ class RTCSessionDescriptionRequestSuccededTask
   virtual void runIfValid() OVERRIDE { m_request.requestSucceeded(m_result); }
 
  private:
-  WebRTCSessionDescriptionRequest m_request;
-  WebRTCSessionDescription m_result;
+  WebKit::WebRTCSessionDescriptionRequest m_request;
+  WebKit::WebRTCSessionDescription m_result;
 };
 
 class RTCSessionDescriptionRequestFailedTask
@@ -67,20 +66,20 @@ class RTCSessionDescriptionRequestFailedTask
  public:
   RTCSessionDescriptionRequestFailedTask(
       MockWebRTCPeerConnectionHandler* object,
-      const WebRTCSessionDescriptionRequest& request)
+      const WebKit::WebRTCSessionDescriptionRequest& request)
       : MethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request) {}
 
   virtual void runIfValid() OVERRIDE { m_request.requestFailed("TEST_ERROR"); }
 
  private:
-  WebRTCSessionDescriptionRequest m_request;
+  WebKit::WebRTCSessionDescriptionRequest m_request;
 };
 
 class RTCVoidRequestTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCVoidRequestTask(MockWebRTCPeerConnectionHandler* object,
-                     const WebRTCVoidRequest& request,
+                     const WebKit::WebRTCVoidRequest& request,
                      bool succeeded)
       : MethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request),
@@ -94,7 +93,7 @@ class RTCVoidRequestTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
   }
 
  private:
-  WebRTCVoidRequest m_request;
+  WebKit::WebRTCVoidRequest m_request;
   bool m_succeeded;
 };
 
@@ -104,10 +103,48 @@ MockWebRTCPeerConnectionHandler::MockWebRTCPeerConnectionHandler(
     WebRTCPeerConnectionHandlerClient* client)
     : m_client(client) {}
 
+static bool isSupportedConstraint(const WebString& constraint) {
+  return constraint == "valid_and_supported_1" ||
+         constraint == "valid_and_supported_2";
+}
+
+static bool isValidConstraint(const WebString& constraint) {
+  return isSupportedConstraint(constraint) ||
+         constraint == "valid_but_unsupported_1" ||
+         constraint == "valid_but_unsupported_2";
+}
+
 bool MockWebRTCPeerConnectionHandler::initialize(
     const WebRTCConfiguration&,
     const WebMediaConstraints& constraints) {
-  return MockConstraints::verify(constraints);
+  WebVector<WebString> mandatoryConstraintNames;
+  constraints.getMandatoryConstraintNames(mandatoryConstraintNames);
+  if (mandatoryConstraintNames.size()) {
+    for (size_t i = 0; i < mandatoryConstraintNames.size(); ++i) {
+      if (!isSupportedConstraint(mandatoryConstraintNames[i]))
+        return false;
+      WebString value;
+      constraints.getMandatoryConstraintValue(mandatoryConstraintNames[i],
+                                              value);
+      if (value != "1")
+        return false;
+    }
+  }
+
+  WebVector<WebString> optionalConstraintNames;
+  constraints.getOptionalConstraintNames(optionalConstraintNames);
+  if (optionalConstraintNames.size()) {
+    for (size_t i = 0; i < optionalConstraintNames.size(); ++i) {
+      if (!isValidConstraint(optionalConstraintNames[i]))
+        return false;
+      WebString value;
+      constraints.getOptionalConstraintValue(optionalConstraintNames[i], value);
+      if (value != "0")
+        return false;
+    }
+  }
+
+  return true;
 }
 
 void MockWebRTCPeerConnectionHandler::createOffer(

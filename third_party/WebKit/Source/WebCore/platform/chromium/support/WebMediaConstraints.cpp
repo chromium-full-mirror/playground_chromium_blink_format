@@ -44,9 +44,6 @@ WebMediaConstraints::WebMediaConstraints(
     const PassRefPtr<MediaConstraints>& constraints)
     : m_private(constraints) {}
 
-WebMediaConstraints::WebMediaConstraints(MediaConstraints* constraints)
-    : m_private(constraints) {}
-
 void WebMediaConstraints::assign(const WebMediaConstraints& other) {
   m_private = other.m_private;
 }
