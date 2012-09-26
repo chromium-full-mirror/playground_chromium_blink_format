@@ -2207,8 +2207,11 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
   settings->setScreenFontSubstitutionEnabled(
       store.getBoolValueForKey(
-          WebPreferencesKey::screenFontSubstitutionEnabledKey()) ||
-      WebProcess::shared().shouldForceScreenFontSubstitution());
+          WebPreferencesKey::screenFontSubstitutionEnabledKey())
+#if PLATFORM(MAC)
+      || WebProcess::shared().shouldForceScreenFontSubstitution()
+#endif
+          );
   settings->setLayoutFallbackWidth(
       store.getUInt32ValueForKey(WebPreferencesKey::layoutFallbackWidthKey()));
   settings->setDeviceWidth(
