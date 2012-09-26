@@ -556,6 +556,7 @@ bool TestController::resetStateToConsistentValues() {
   WKPreferencesSetSansSerifFontFamily(preferences, sansSerifFontFamily);
   WKPreferencesSetSerifFontFamily(preferences, serifFontFamily);
 #endif
+  WKPreferencesSetScreenFontSubstitutionEnabled(preferences, true);
   WKPreferencesSetInspectorUsesWebKitUserInterface(preferences, true);
 
   // in the case that a test using the chrome input field failed, be sure to

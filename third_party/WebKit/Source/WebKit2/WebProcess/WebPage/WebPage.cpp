@@ -2205,8 +2205,10 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFontSizeKey()));
   settings->setDefaultFixedFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
-  settings->setScreenFontSubstitutionEnabled(store.getBoolValueForKey(
-      WebPreferencesKey::screenFontSubstitutionEnabledKey()));
+  settings->setScreenFontSubstitutionEnabled(
+      store.getBoolValueForKey(
+          WebPreferencesKey::screenFontSubstitutionEnabledKey()) ||
+      WebProcess::shared().shouldForceScreenFontSubstitution());
   settings->setLayoutFallbackWidth(
       store.getUInt32ValueForKey(WebPreferencesKey::layoutFallbackWidthKey()));
   settings->setDeviceWidth(

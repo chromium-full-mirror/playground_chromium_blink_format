@@ -41,7 +41,8 @@ WebProcessCreationParameters::WebProcessCreationParameters()
 #if PLATFORM(MAC)
       ,
       nsURLCacheMemoryCapacity(0),
-      nsURLCacheDiskCapacity(0)
+      nsURLCacheDiskCapacity(0),
+      shouldForceScreenFontSubstitution(false)
 #elif PLATFORM(WIN)
       ,
       shouldPaintNativeControls(false)
@@ -93,6 +94,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(acceleratedCompositingPort);
   encoder->encode(uiProcessBundleResourcePath);
   encoder->encode(uiProcessBundleResourcePathExtensionHandle);
+  encoder->encode(shouldForceScreenFontSubstitution);
 #elif PLATFORM(WIN)
   encoder->encode(shouldPaintNativeControls);
   encoder->encode(cfURLCachePath);
@@ -199,6 +201,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.uiProcessBundleResourcePath))
     return false;
   if (!decoder->decode(parameters.uiProcessBundleResourcePathExtensionHandle))
+    return false;
+  if (!decoder->decode(parameters.shouldForceScreenFontSubstitution))
     return false;
 #elif PLATFORM(WIN)
   if (!decoder->decode(parameters.shouldPaintNativeControls))
