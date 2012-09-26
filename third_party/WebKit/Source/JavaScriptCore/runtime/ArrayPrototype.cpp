@@ -269,10 +269,9 @@ static inline void unshift(ExecState* exec,
     return;
   }
 
-  if (!header && isJSArray(thisObj)) {
+  if (isJSArray(thisObj)) {
     JSArray* array = asArray(thisObj);
-    if (array->length() == length &&
-        asArray(thisObj)->unshiftCount(exec, count))
+    if (array->length() == length && array->unshiftCount(exec, header, count))
       return;
   }
 
