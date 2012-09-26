@@ -684,8 +684,10 @@ void DumpRenderTree::addMessageToConsole(const String& message,
 }
 
 void DumpRenderTree::runJavaScriptAlert(const String& message) {
-  if (!testDone)
+  if (!testDone) {
     printf("ALERT: %s\n", message.utf8().data());
+    fflush(stdout);
+  }
 }
 
 bool DumpRenderTree::runJavaScriptConfirm(const String& message) {

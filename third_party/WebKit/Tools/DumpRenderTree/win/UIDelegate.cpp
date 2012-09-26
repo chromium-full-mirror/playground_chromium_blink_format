@@ -400,6 +400,7 @@ HRESULT STDMETHODCALLTYPE UIDelegate::runJavaScriptAlertPanelWithMessage(
     /* [in] */ IWebView* /*sender*/,
     /* [in] */ BSTR message) {
   printf("ALERT: %S\n", message ? message : L"");
+  fflush(stdout);
 
   return S_OK;
 }

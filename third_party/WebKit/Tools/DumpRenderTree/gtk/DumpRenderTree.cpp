@@ -963,6 +963,7 @@ static gboolean webViewScriptAlert(WebKitWebView* view,
                                    const gchar* message,
                                    gpointer data) {
   fprintf(stdout, "ALERT: %s\n", message);
+  fflush(stdout);
   return TRUE;
 }
 
