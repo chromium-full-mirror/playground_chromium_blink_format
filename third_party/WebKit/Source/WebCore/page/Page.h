@@ -178,14 +178,14 @@ class Page : public Supplementable<Page> {
   }
   PageGroup* groupPtr() { return m_group; }  // can return 0
 
-  void incrementFrameCount() { ++m_frameCount; }
-  void decrementFrameCount() {
-    ASSERT(m_frameCount);
-    --m_frameCount;
+  void incrementSubframeCount() { ++m_subframeCount; }
+  void decrementSubframeCount() {
+    ASSERT(m_subframeCount);
+    --m_subframeCount;
   }
-  int frameCount() const {
-    checkFrameCountConsistency();
-    return m_frameCount;
+  int subframeCount() const {
+    checkSubframeCountConsistency();
+    return m_subframeCount;
   }
 
   Chrome* chrome() const { return m_chrome.get(); }
@@ -417,9 +417,9 @@ class Page : public Supplementable<Page> {
   void initGroup();
 
 #if ASSERT_DISABLED
-  void checkFrameCountConsistency() const {}
+  void checkSubframeCountConsistency() const {}
 #else
-  void checkFrameCountConsistency() const;
+  void checkSubframeCountConsistency() const;
 #endif
 
   MediaCanStartListener* takeAnyMediaCanStartListener();
@@ -462,7 +462,7 @@ class Page : public Supplementable<Page> {
 
   FeatureObserver m_featureObserver;
 
-  int m_frameCount;
+  int m_subframeCount;
   String m_groupName;
   bool m_openedByDOM;
 
