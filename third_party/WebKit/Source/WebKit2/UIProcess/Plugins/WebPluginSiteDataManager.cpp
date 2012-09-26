@@ -162,8 +162,6 @@ void WebPluginSiteDataManager::getSitesWithData(
   m_pendingGetSitesWithData.set(callbackID, state);
   state->getSitesWithDataForNextPlugin();
 #else
-  m_webContext->relaunchProcessIfNecessary();
-
   Vector<PluginModuleInfo> plugins = m_webContext->pluginInfoStore().plugins();
   Vector<String> pluginPaths;
   for (size_t i = 0; i < plugins.size(); ++i)
@@ -231,8 +229,6 @@ void WebPluginSiteDataManager::clearSiteData(
   m_pendingClearSiteData.set(callbackID, state);
   state->clearSiteDataForNextPlugin();
 #else
-  m_webContext->relaunchProcessIfNecessary();
-
   Vector<PluginModuleInfo> plugins = m_webContext->pluginInfoStore().plugins();
   Vector<String> pluginPaths;
   for (size_t i = 0; i < plugins.size(); ++i)
