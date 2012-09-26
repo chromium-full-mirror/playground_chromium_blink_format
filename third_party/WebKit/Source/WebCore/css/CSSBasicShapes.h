@@ -50,6 +50,12 @@ class CSSBasicShape : public RefCounted<CSSBasicShape> {
   virtual Type type() const = 0;
   virtual String cssText() const = 0;
 
+#if ENABLE(CSS_VARIABLES)
+  virtual String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const = 0;
+  virtual bool hasVariableReference() const = 0;
+#endif
+
  public:
   virtual ~CSSBasicShape() {}
 
@@ -84,6 +90,12 @@ class CSSBasicShapeRectangle : public CSSBasicShape {
   virtual Type type() const { return CSS_BASIC_SHAPE_RECTANGLE; }
   virtual String cssText() const;
 
+#if ENABLE(CSS_VARIABLES)
+  virtual String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+  virtual bool hasVariableReference() const;
+#endif
+
  private:
   CSSBasicShapeRectangle() {}
 
@@ -115,6 +127,12 @@ class CSSBasicShapeCircle : public CSSBasicShape {
 
   virtual Type type() const { return CSS_BASIC_SHAPE_CIRCLE; }
   virtual String cssText() const;
+
+#if ENABLE(CSS_VARIABLES)
+  virtual String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+  virtual bool hasVariableReference() const;
+#endif
 
  private:
   CSSBasicShapeCircle() {}
@@ -151,6 +169,12 @@ class CSSBasicShapeEllipse : public CSSBasicShape {
   virtual Type type() const { return CSS_BASIC_SHAPE_ELLIPSE; }
   virtual String cssText() const;
 
+#if ENABLE(CSS_VARIABLES)
+  virtual String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+  virtual bool hasVariableReference() const;
+#endif
+
  private:
   CSSBasicShapeEllipse() {}
 
@@ -185,6 +209,12 @@ class CSSBasicShapePolygon : public CSSBasicShape {
 
   virtual Type type() const { return CSS_BASIC_SHAPE_POLYGON; }
   virtual String cssText() const;
+
+#if ENABLE(CSS_VARIABLES)
+  virtual String serializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+  virtual bool hasVariableReference() const;
+#endif
 
  private:
   CSSBasicShapePolygon() : m_windRule(RULE_NONZERO) {}
