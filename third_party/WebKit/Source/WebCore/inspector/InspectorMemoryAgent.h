@@ -39,6 +39,7 @@
 
 namespace WebCore {
 
+class InspectorClient;
 class InspectorDOMStorageAgent;
 class InspectorState;
 class InstrumentingAgents;
@@ -56,11 +57,12 @@ class InspectorMemoryAgent
 
   static PassOwnPtr<InspectorMemoryAgent> create(
       InstrumentingAgents* instrumentingAgents,
+      InspectorClient* client,
       InspectorState* state,
       Page* page,
       InspectorDOMStorageAgent* domStorageAgent) {
-    return adoptPtr(new InspectorMemoryAgent(instrumentingAgents, state, page,
-                                             domStorageAgent));
+    return adoptPtr(new InspectorMemoryAgent(instrumentingAgents, client, state,
+                                             page, domStorageAgent));
   }
   virtual ~InspectorMemoryAgent();
 
@@ -74,9 +76,12 @@ class InspectorMemoryAgent
 
  private:
   InspectorMemoryAgent(InstrumentingAgents*,
+                       InspectorClient*,
                        InspectorState*,
                        Page*,
                        InspectorDOMStorageAgent*);
+
+  InspectorClient* m_inspectorClient;
   Page* m_page;
   InspectorDOMStorageAgent* m_domStorageAgent;
 };

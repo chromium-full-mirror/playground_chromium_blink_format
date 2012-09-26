@@ -111,6 +111,8 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
                                      bool fitWindow);
   virtual void autoZoomPageToFitWidth();
 
+  virtual void getAllocatedObjects(HashSet<const void*>&);
+
   int hostId() { return m_hostId; }
 
   // WebPageOverlay

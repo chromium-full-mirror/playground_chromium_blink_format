@@ -33,12 +33,16 @@
 #if ENABLE(INSPECTOR)
 
 #include "MemoryInstrumentationImpl.h"
+#include <wtf/Assertions.h>
 
 namespace WebCore {
 
 MemoryInstrumentationImpl::MemoryInstrumentationImpl(
-    VisitedObjects& visitedObjects)
-    : m_visitedObjects(visitedObjects) {}
+    VisitedObjects& visitedObjects,
+    const VisitedObjects* allocatedObjects)
+    : m_visitedObjects(visitedObjects),
+      m_allocatedObjects(allocatedObjects),
+      m_totalCountedObjects(0) {}
 
 void MemoryInstrumentationImpl::processDeferredInstrumentedPointers() {
   while (!m_deferredInstrumentedPointers.isEmpty()) {
@@ -55,6 +59,7 @@ void MemoryInstrumentationImpl::countObjectSize(MemoryObjectType objectType,
   TypeToSizeMap::AddResult result = m_totalSizes.add(objectType, size);
   if (!result.isNewEntry)
     result.iterator->second += size;
+  ++m_totalCountedObjects;
 }
 
 void MemoryInstrumentationImpl::deferInstrumentedPointer(
@@ -64,6 +69,15 @@ void MemoryInstrumentationImpl::deferInstrumentedPointer(
 
 bool MemoryInstrumentationImpl::visited(const void* object) {
   return !m_visitedObjects.add(object).isNewEntry;
+}
+
+void MemoryInstrumentationImpl::checkCountedObject(const void* object) {
+  if (!m_allocatedObjects)
+    return;
+  if (!m_allocatedObjects->contains(object)) {
+    printf("Found unknwown object referenced byPointer: %p\n", object);
+    WTFReportBacktrace();
+  }
 }
 
 size_t MemoryInstrumentationImpl::selfSize() const {
