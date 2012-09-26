@@ -273,8 +273,8 @@ class RenderView : public RenderBlock {
         (renderer->style()->lineGrid() != RenderStyle::initialLineGrid() &&
          renderer->isBlockFlow())
 #if ENABLE(CSS_EXCLUSIONS)
-        ||
-        (renderer->isRenderBlock() && toRenderBlock(renderer)->wrapShapeInfo())
+        || (renderer->isRenderBlock() &&
+            toRenderBlock(renderer)->exclusionShapeInsideInfo())
 #endif
             ) {
       m_layoutState = new (renderArena())

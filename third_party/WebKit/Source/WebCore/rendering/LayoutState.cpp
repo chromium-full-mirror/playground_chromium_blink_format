@@ -50,7 +50,7 @@ LayoutState::LayoutState(LayoutState* prev,
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
       ,
-      m_wrapShapeInfo(0)
+      m_exclusionShapeInsideInfo(0)
 #endif
 {
   ASSERT(m_next);
@@ -135,9 +135,10 @@ LayoutState::LayoutState(LayoutState* prev,
 
 #if ENABLE(CSS_EXCLUSIONS)
   if (renderer->isRenderBlock()) {
-    m_wrapShapeInfo = toRenderBlock(renderer)->wrapShapeInfo();
-    if (!m_wrapShapeInfo)
-      m_wrapShapeInfo = m_next->m_wrapShapeInfo;
+    m_exclusionShapeInsideInfo =
+        toRenderBlock(renderer)->exclusionShapeInsideInfo();
+    if (!m_exclusionShapeInsideInfo)
+      m_exclusionShapeInsideInfo = m_next->m_exclusionShapeInsideInfo;
   }
 #endif
 
@@ -173,7 +174,7 @@ LayoutState::LayoutState(RenderObject* root)
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
       ,
-      m_wrapShapeInfo(0)
+      m_exclusionShapeInsideInfo(0)
 #endif
 {
   RenderObject* container = root->container();

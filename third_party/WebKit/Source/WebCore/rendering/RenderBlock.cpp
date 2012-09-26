@@ -63,7 +63,7 @@
 #include "TransformState.h"
 #include <wtf/StdLibExtras.h>
 #if ENABLE(CSS_EXCLUSIONS)
-#include "WrapShapeInfo.h"
+#include "ExclusionShapeInsideInfo.h"
 #endif
 
 using namespace std;
@@ -323,7 +323,7 @@ void RenderBlock::willBeDestroyed() {
     lineGridBox()->destroy(renderArena());
 
 #if ENABLE(CSS_EXCLUSIONS)
-  WrapShapeInfo::removeWrapShapeInfoForRenderBlock(this);
+  ExclusionShapeInsideInfo::removeExclusionShapeInsideInfoForRenderBlock(this);
 #endif
 
   if (UNLIKELY(gDelayedUpdateScrollInfoSet != 0))
@@ -381,10 +381,10 @@ void RenderBlock::styleDidChange(StyleDifference diff,
   RenderBox::styleDidChange(diff, oldStyle);
 
 #if ENABLE(CSS_EXCLUSIONS)
-  // FIXME: Bug 89993: Style changes should affect the WrapShapeInfos for other
-  // render blocks that
-  // share the same WrapShapeInfo
-  updateWrapShapeInfoAfterStyleChange(
+  // FIXME: Bug 89993: Style changes should affect the ExclusionShapeInsideInfos
+  // for other render blocks that
+  // share the same ExclusionShapeInsideInfo
+  updateExclusionShapeInsideInfoAfterStyleChange(
       style()->wrapShapeInside(), oldStyle ? oldStyle->wrapShapeInside() : 0);
 #endif
 
@@ -1574,7 +1574,7 @@ void RenderBlock::layout() {
 }
 
 #if ENABLE(CSS_EXCLUSIONS)
-void RenderBlock::updateWrapShapeInfoAfterStyleChange(
+void RenderBlock::updateExclusionShapeInsideInfoAfterStyleChange(
     const BasicShape* wrapShape,
     const BasicShape* oldWrapShape) {
   // FIXME: A future optimization would do a deep comparison for equality.
@@ -1582,17 +1582,19 @@ void RenderBlock::updateWrapShapeInfoAfterStyleChange(
     return;
 
   if (wrapShape) {
-    WrapShapeInfo* wrapShapeInfo =
-        WrapShapeInfo::ensureWrapShapeInfoForRenderBlock(this);
-    wrapShapeInfo->dirtyWrapShapeSize();
+    ExclusionShapeInsideInfo* exclusionShapeInsideInfo =
+        ExclusionShapeInsideInfo::ensureExclusionShapeInsideInfoForRenderBlock(
+            this);
+    exclusionShapeInsideInfo->dirtyShapeSize();
   } else
-    WrapShapeInfo::removeWrapShapeInfoForRenderBlock(this);
+    ExclusionShapeInsideInfo::removeExclusionShapeInsideInfoForRenderBlock(
+        this);
 }
 #endif
 
 void RenderBlock::updateRegionsAndExclusionsLogicalSize() {
 #if ENABLE(CSS_EXCLUSIONS)
-  if (!inRenderFlowThread() && !wrapShapeInfo())
+  if (!inRenderFlowThread() && !exclusionShapeInsideInfo())
 #else
   if (!inRenderFlowThread())
 #endif
@@ -1623,11 +1625,12 @@ void RenderBlock::updateRegionsAndExclusionsLogicalSize() {
 
 #if ENABLE(CSS_EXCLUSIONS)
 void RenderBlock::computeExclusionShapeSize() {
-  WrapShapeInfo* wrapShapeInfo = this->wrapShapeInfo();
-  if (wrapShapeInfo) {
+  ExclusionShapeInsideInfo* exclusionShapeInsideInfo =
+      this->exclusionShapeInsideInfo();
+  if (exclusionShapeInsideInfo) {
     bool percentageLogicalHeightResolvable =
         percentageLogicalHeightIsResolvableFromBlock(this, false);
-    wrapShapeInfo->computeShapeSize(
+    exclusionShapeInsideInfo->computeShapeSize(
         logicalWidth(),
         percentageLogicalHeightResolvable ? logicalHeight() : ZERO_LAYOUT_UNIT);
   }
