@@ -694,6 +694,8 @@ void TestRunner::overridePreference(JSStringRef key, JSStringRef value) {
                                                    toBool(value));
   else if (equals(key, "WebKitWebAudioEnabled"))
     ewk_view_setting_web_audio_set(browser->mainView(), toBool(value));
+  else if (equals(key, "WebKitDisplayImagesKey"))
+    ewk_view_setting_auto_load_images_set(browser->mainView(), toBool(value));
   else
     fprintf(stderr,
             "TestRunner::overridePreference tried to override unknown "

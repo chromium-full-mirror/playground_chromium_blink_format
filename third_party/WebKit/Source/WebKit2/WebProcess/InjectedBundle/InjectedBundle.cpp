@@ -227,7 +227,10 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
                                           shouldRespectImageOrientation)        \
                                           macro(WebKitEnableCaretBrowsing,      \
                                                 CaretBrowsingEnabled,           \
-                                                caretBrowsingEnabled)
+                                                caretBrowsingEnabled)           \
+                                              macro(WebKitDisplayImagesKey,     \
+                                                    LoadsImagesAutomatically,   \
+                                                    loadsImagesAutomatically)
 
   if (preference == "WebKitAcceleratedCompositingEnabled")
     enabled = enabled && LayerTreeHost::supportsAcceleratedCompositing();
