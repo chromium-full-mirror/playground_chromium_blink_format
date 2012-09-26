@@ -271,9 +271,7 @@ class RenderThemeEfl : public RenderTheme {
 #endif
   virtual String formatMediaControlsCurrentTime(float currentTime,
                                                 float duration) const;
-  virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
-    return true;
-  }
+  virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const;
 
   virtual bool paintMediaFullscreenButton(RenderObject*,
                                           const PaintInfo&,

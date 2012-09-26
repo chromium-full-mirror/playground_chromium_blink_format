@@ -1170,6 +1170,10 @@ String RenderThemeEfl::formatMediaControlsCurrentTime(float currentTime,
          formatMediaControlsTime(duration);
 }
 
+bool RenderThemeEfl::hasOwnDisabledStateHandlingFor(ControlPart part) const {
+  return (part != MediaMuteButtonPart);
+}
+
 bool RenderThemeEfl::paintMediaFullscreenButton(RenderObject* object,
                                                 const PaintInfo& info,
                                                 const IntRect& rect) {
