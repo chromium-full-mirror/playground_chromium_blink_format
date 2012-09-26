@@ -34,6 +34,7 @@
 #include "ScrollingTreeNode.h"
 #include "ScrollingTreeState.h"
 #include <wtf/MainThread.h>
+#include <wtf/TemporaryChange.h>
 
 namespace WebCore {
 
@@ -50,7 +51,8 @@ ScrollingTree::ScrollingTree(ScrollingCoordinator* scrollingCoordinator)
       m_canGoForward(false),
       m_mainFramePinnedToTheLeft(false),
       m_mainFramePinnedToTheRight(false),
-      m_scrollingPerformanceLoggingEnabled(false) {}
+      m_scrollingPerformanceLoggingEnabled(false),
+      m_isHandlingProgrammaticScroll(false) {}
 
 ScrollingTree::~ScrollingTree() {
   ASSERT(!m_scrollingCoordinator);
@@ -139,6 +141,11 @@ void ScrollingTree::commitNewTreeState(
       m_nonFastScrollableRegion = scrollingTreeState->nonFastScrollableRegion();
   }
 
+  TemporaryChange<bool> changeHandlingProgrammaticScroll(
+      m_isHandlingProgrammaticScroll,
+      scrollingTreeState
+          ->requestedScrollPositionRepresentsProgrammaticScroll());
+
   m_rootNode->update(scrollingTreeState.get());
 
   updateDebugRootLayer();
@@ -163,7 +170,8 @@ void ScrollingTree::updateMainFrameScrollPosition(
   }
 
   callOnMainThread(bind(&ScrollingCoordinator::updateMainFrameScrollPosition,
-                        m_scrollingCoordinator.get(), scrollPosition));
+                        m_scrollingCoordinator.get(), scrollPosition,
+                        m_isHandlingProgrammaticScroll));
 }
 
 IntPoint ScrollingTree::mainFrameScrollPosition() {

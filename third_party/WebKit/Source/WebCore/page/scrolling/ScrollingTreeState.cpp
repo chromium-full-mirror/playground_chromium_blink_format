@@ -42,6 +42,7 @@ ScrollingTreeState::ScrollingTreeState()
       m_verticalScrollElasticity(ScrollElasticityNone),
       m_hasEnabledHorizontalScrollbar(false),
       m_hasEnabledVerticalScrollbar(false),
+      m_requestedScrollPositionRepresentsProgrammaticScroll(false),
       m_horizontalScrollbarMode(ScrollbarAuto),
       m_verticalScrollbarMode(ScrollbarAuto) {}
 
@@ -145,8 +146,11 @@ void ScrollingTreeState::setVerticalScrollbarMode(
 }
 
 void ScrollingTreeState::setRequestedScrollPosition(
-    const IntPoint& requestedScrollPosition) {
+    const IntPoint& requestedScrollPosition,
+    bool representsProgrammaticScroll) {
   m_requestedScrollPosition = requestedScrollPosition;
+  m_requestedScrollPositionRepresentsProgrammaticScroll =
+      representsProgrammaticScroll;
   m_changedProperties |= RequestedScrollPosition;
 }
 

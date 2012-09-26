@@ -432,6 +432,11 @@ class FrameView : public ScrollView {
   const Pagination& pagination() const;
   void setPagination(const Pagination&);
 
+  bool inProgrammaticScroll() const { return m_inProgrammaticScroll; }
+  void setInProgrammaticScroll(bool programmaticScroll) {
+    m_inProgrammaticScroll = programmaticScroll;
+  }
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,
