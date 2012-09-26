@@ -34,10 +34,12 @@ class JSProxy : public JSNonFinalObject {
  public:
   typedef JSNonFinalObject Base;
 
-  static JSProxy* create(JSGlobalData& globalData, Structure* structure) {
+  static JSProxy* create(JSGlobalData& globalData,
+                         Structure* structure,
+                         JSObject* target) {
     JSProxy* proxy = new (NotNull, allocateCell<JSProxy>(globalData.heap))
         JSProxy(globalData, structure);
-    proxy->finishCreation(globalData);
+    proxy->finishCreation(globalData, target);
     return proxy;
   }
 
@@ -49,7 +51,7 @@ class JSProxy : public JSNonFinalObject {
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
-  JSGlobalObject* target() const { return m_target.get(); }
+  JSObject* target() const { return m_target.get(); }
 
  protected:
   JSProxy(JSGlobalData& globalData, Structure* structure)
@@ -57,6 +59,11 @@ class JSProxy : public JSNonFinalObject {
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
+  }
+
+  void finishCreation(JSGlobalData& globalData, JSObject* target) {
+    Base::finishCreation(globalData);
+    m_target.set(globalData, this, target);
   }
 
   static const unsigned StructureFlags =
@@ -116,7 +123,7 @@ class JSProxy : public JSNonFinalObject {
                                                   bool shouldThrow);
 
  private:
-  WriteBarrier<JSGlobalObject> m_target;
+  WriteBarrier<JSObject> m_target;
 };
 
 }  // namespace JSC
