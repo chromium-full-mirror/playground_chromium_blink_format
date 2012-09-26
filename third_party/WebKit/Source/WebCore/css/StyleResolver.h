@@ -184,6 +184,7 @@ class StyleResolver {
   }
   bool hasParentNode() const { return m_parentNode; }
 
+  void resetAuthorStyle();
   void appendAuthorStylesheets(unsigned firstNew,
                                const Vector<RefPtr<StyleSheet>>&);
 
