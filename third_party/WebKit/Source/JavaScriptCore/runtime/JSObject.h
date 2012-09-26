@@ -620,17 +620,10 @@ class JSObject : public JSCell {
   // object to be converted to have array storage, if it didn't have it
   // already.
   ArrayStorage* ensureArrayStorage(JSGlobalData& globalData) {
-    switch (structure()->indexingType()) {
-      case ALL_ARRAY_STORAGE_INDEXING_TYPES:
-        return m_butterfly->arrayStorage();
+    if (LIKELY(hasArrayStorage(structure()->indexingType())))
+      return m_butterfly->arrayStorage();
 
-      case ALL_BLANK_INDEXING_TYPES:
-        return createInitialArrayStorage(globalData);
-
-      default:
-        ASSERT_NOT_REACHED();
-        return 0;
-    }
+    return ensureArrayStorageSlow(globalData);
   }
 
   static size_t offsetOfInlineStorage();
@@ -781,6 +774,8 @@ class JSObject : public JSCell {
   JS_EXPORT_PRIVATE bool getOwnPropertySlotSlow(ExecState*,
                                                 PropertyName,
                                                 PropertySlot&);
+
+  ArrayStorage* ensureArrayStorageSlow(JSGlobalData&);
 
  protected:
   Butterfly* m_butterfly;
