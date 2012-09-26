@@ -553,7 +553,7 @@ class JSObject : public JSCell {
   bool isNameScopeObject() const;
   bool isActivationObject() const;
   bool isErrorInstance() const;
-  bool isGlobalThis() const;
+  bool isProxy() const;
 
   void seal(JSGlobalData&);
   void freeze(JSGlobalData&);
@@ -907,8 +907,8 @@ inline bool JSObject::isErrorInstance() const {
   return structure()->typeInfo().type() == ErrorInstanceType;
 }
 
-inline bool JSObject::isGlobalThis() const {
-  return structure()->typeInfo().type() == GlobalThisType;
+inline bool JSObject::isProxy() const {
+  return structure()->typeInfo().type() == ProxyType;
 }
 
 inline void JSObject::setButterfly(JSGlobalData& globalData,
