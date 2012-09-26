@@ -229,8 +229,6 @@ class BitmapTextureGL : public BitmapTexture {
   friend class TextureMapperGL;
 };
 
-typedef uint64_t ImageUID;
-ImageUID uidForImage(Image*);
 BitmapTextureGL* toBitmapTextureGL(BitmapTexture*);
 }
 #endif
