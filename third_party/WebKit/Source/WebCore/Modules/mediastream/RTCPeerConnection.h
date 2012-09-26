@@ -47,12 +47,10 @@
 namespace WebCore {
 
 class MediaConstraints;
-class MediaStreamTrack;
 class RTCConfiguration;
 class RTCErrorCallback;
 class RTCSessionDescription;
 class RTCSessionDescriptionCallback;
-class RTCStatsCallback;
 class VoidCallback;
 
 class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
@@ -108,9 +106,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
                  ExceptionCode&);
 
   void removeStream(MediaStream*, ExceptionCode&);
-
-  void getStats(PassRefPtr<RTCStatsCallback> successCallback,
-                PassRefPtr<MediaStreamTrack> selector);
 
   void close(ExceptionCode&);
 
