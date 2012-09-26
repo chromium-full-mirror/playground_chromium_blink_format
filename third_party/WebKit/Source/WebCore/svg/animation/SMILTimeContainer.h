@@ -49,9 +49,11 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
   static PassRefPtr<SMILTimeContainer> create(SVGSVGElement* owner) {
     return adoptRef(new SMILTimeContainer(owner));
   }
+  ~SMILTimeContainer();
 
-  void schedule(SVGSMILElement*);
-  void unschedule(SVGSMILElement*);
+  void schedule(SVGSMILElement*, SVGElement*, const QualifiedName&);
+  void unschedule(SVGSMILElement*, SVGElement*, const QualifiedName&);
+  void notifyIntervalsChanged();
 
   SMILTime elapsed() const;
 
@@ -85,10 +87,16 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
 
   Timer<SMILTimeContainer> m_timer;
 
-  typedef HashSet<SVGSMILElement*> TimingElementSet;
-  TimingElementSet m_scheduledAnimations;
+  typedef pair<SVGElement*, QualifiedName> ElementAttributePair;
+  typedef Vector<SVGSMILElement*> AnimationsVector;
+  typedef HashMap<ElementAttributePair, AnimationsVector*> GroupedAnimationsMap;
+  GroupedAnimationsMap m_scheduledAnimations;
 
   SVGSVGElement* m_ownerSVGElement;
+
+#ifndef NDEBUG
+  bool m_preventScheduledAnimationsChanges;
+#endif
 };
 }
 
