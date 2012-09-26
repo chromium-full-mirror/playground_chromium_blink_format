@@ -140,16 +140,18 @@ namespace JSC {
                                                                                         \
                                                       v(bool,                           \
                                                         forceWeakRandomSeed,            \
-                                                        false)                          \
-                                                          v(unsigned,                   \
-                                                            forcedWeakRandomSeed,       \
-                                                            0)                          \
+                                                        false) v(unsigned,              \
+                                                                 forcedWeakRandomSeed,  \
+                                                                 0)                     \
                                                                                         \
+                                                          v(bool,                       \
+                                                            useZombieMode,              \
+                                                            false)                      \
                                                               v(bool,                   \
-                                                                useZombieMode,          \
+                                                                objectsAreImmortal,     \
                                                                 false)                  \
                                                                   v(bool,               \
-                                                                    zombiesAreImmortal, \
+                                                                    showHeapStatistics, \
                                                                     false)
 
 class Options {
