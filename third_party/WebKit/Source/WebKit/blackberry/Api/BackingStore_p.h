@@ -122,10 +122,10 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   bool isSuspended() const { return m_suspendBackingStoreUpdates; }
 
-  // Suspends all screen updates so that 'blitContents' is disabled.
+  // Suspends all screen updates so that 'blitVisibleContents' is disabled.
   void suspendScreenAndBackingStoreUpdates();
 
-  // Resumes all screen updates so that 'blitContents' is enabled.
+  // Resumes all screen updates so that 'blitVisibleContents' is enabled.
   void resumeScreenAndBackingStoreUpdates(BackingStore::ResumeUpdateOperation);
 
   // The functions repaint(), slowScroll(), scroll(), scrollingStartedHelper()
@@ -223,9 +223,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   void paintDefaultBackground(const Platform::IntRect& contents,
                               const WebCore::TransformationMatrix&,
                               bool flush);
-  void blitContents(const Platform::IntRect& dstRect,
-                    const Platform::IntRect& contents,
-                    bool force = false);
   void blitOnIdle();
 
   typedef std::pair<TileIndex, Platform::IntRect> TileRect;
@@ -236,8 +233,9 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
                                  BackingStoreGeometry*);
 
 #if USE(ACCELERATED_COMPOSITING)
-  // Use instead of blitContents if you need more control over OpenGL state.
-  // Note that contents is expressed in untransformed content coordinates.
+  // Use instead of blitVisibleContents() if you need more control over
+  // OpenGL state. Note that contents is expressed in untransformed
+  // content coordinates.
   // Preconditions: You have to call prepareFrame and setViewport on the
   // LayerRenderer before
   //                calling this.
