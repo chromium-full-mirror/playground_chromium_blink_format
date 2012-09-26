@@ -115,12 +115,6 @@ void WebPageProxy::setAcceleratedCompositingWindowId(uint64_t nativeWindowId) {
       Messages::WebPage::SetAcceleratedCompositingWindowId(nativeWindowId),
       m_pageID);
 }
-
-void WebPageProxy::invalidateWidget() {
-  webkitWebViewBaseQueueDrawOfAcceleratedCompositingResults(
-      WEBKIT_WEB_VIEW_BASE(
-          static_cast<PageClientImpl*>(m_pageClient)->viewWidget()));
-}
 #endif
 
 }  // namespace WebKit

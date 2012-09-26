@@ -70,7 +70,10 @@ class AcceleratedCompositingContext : public WebCore::GraphicsLayerClient {
   virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 
   void initialize();
-  void compositeLayersToContext();
+
+  enum CompositePurpose { ForResize, NotForResize };
+  void compositeLayersToContext(CompositePurpose = NotForResize);
+
   void flushAndRenderLayers();
   bool flushPendingLayerChanges();
   void scrollNonCompositedContents(const WebCore::IntRect& scrollRect,

@@ -856,7 +856,6 @@ class WebPageProxy : public APIObject
 
 #if PLATFORM(GTK) && USE(TEXTURE_MAPPER_GL)
   void setAcceleratedCompositingWindowId(uint64_t nativeWindowId);
-  void invalidateWidget();
 #endif
 
   void setSuppressVisibilityUpdates(bool flag) {
