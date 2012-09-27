@@ -159,43 +159,6 @@ class PlatformSupport {
                                const IntRect& valueRect,
                                bool determinate,
                                double animatedSeconds);
-#elif OS(DARWIN)
-  enum ThemePaintState {
-    StateDisabled,
-    StateInactive,
-    StateActive,
-    StatePressed,
-  };
-
-  enum ThemePaintSize {
-    SizeRegular,
-    SizeSmall,
-  };
-
-  enum ThemePaintScrollbarOrientation {
-    ScrollbarOrientationHorizontal,
-    ScrollbarOrientationVertical,
-  };
-
-  enum ThemePaintScrollbarParent {
-    ScrollbarParentScrollView,
-    ScrollbarParentRenderLayer,
-  };
-
-  struct ThemePaintScrollbarInfo {
-    ThemePaintScrollbarOrientation orientation;
-    ThemePaintScrollbarParent parent;
-    int maxValue;
-    int currentValue;
-    int visibleSize;
-    int totalSize;
-  };
-
-  static void paintScrollbarThumb(GraphicsContext*,
-                                  ThemePaintState,
-                                  ThemePaintSize,
-                                  const IntRect&,
-                                  const ThemePaintScrollbarInfo&);
 #endif
 };
 
