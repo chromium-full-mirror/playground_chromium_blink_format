@@ -176,20 +176,20 @@ static void unsignedShortAttrAttrSetter(v8::Local<v8::String> name,
   return;
 }
 
-static v8::Handle<v8::Value> AttrAttrGetter(v8::Local<v8::String> name,
-                                            const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.Attr._get");
+static v8::Handle<v8::Value> longAttrAttrGetter(v8::Local<v8::String> name,
+                                                const v8::AccessorInfo& info) {
+  INC_STATS("DOM.TestObj.longAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8::Number::New(static_cast<double>(imp->attr()));
+  return v8Integer(imp->longAttr(), info.GetIsolate());
 }
 
-static void AttrAttrSetter(v8::Local<v8::String> name,
-                           v8::Local<v8::Value> value,
-                           const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.Attr._set");
+static void longAttrAttrSetter(v8::Local<v8::String> name,
+                               v8::Local<v8::Value> value,
+                               const v8::AccessorInfo& info) {
+  INC_STATS("DOM.TestObj.longAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  long long v = toInt64(value);
-  imp->setAttr(WTF::getPtr(v));
+  int v = toInt32(value);
+  imp->setLongAttr(v);
   return;
 }
 
@@ -536,10 +536,7 @@ static void attrWithGetterExceptionAttrSetter(v8::Local<v8::String> name,
   INC_STATS("DOM.TestObj.attrWithGetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
-  ExceptionCode ec = 0;
-  imp->setAttrWithGetterException(v, ec);
-  if (UNLIKELY(ec))
-    setDOMException(ec, info.GetIsolate());
+  imp->setAttrWithGetterException(v);
   return;
 }
 
@@ -583,10 +580,7 @@ static void stringAttrWithGetterExceptionAttrSetter(
   INC_STATS("DOM.TestObj.stringAttrWithGetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<>, v, value);
-  ExceptionCode ec = 0;
-  imp->setStringAttrWithGetterException(v, ec);
-  if (UNLIKELY(ec))
-    setDOMException(ec, info.GetIsolate());
+  imp->setStringAttrWithGetterException(v);
   return;
 }
 
@@ -688,13 +682,10 @@ static void withScriptStateAttributeRaisesAttrSetter(
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
-  ExceptionCode ec = 0;
   ScriptState* state = ScriptState::current();
   if (!state)
     return;
-  imp->setWithScriptStateAttributeRaises(state, WTF::getPtr(v), ec);
-  if (UNLIKELY(ec))
-    setDOMException(ec, info.GetIsolate());
+  imp->setWithScriptStateAttributeRaises(state, WTF::getPtr(v));
   if (state.hadException())
     throwError(state.exception(), info.GetIsolate());
   return;
@@ -724,12 +715,9 @@ static void withScriptExecutionContextAttributeRaisesAttrSetter(
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
-  ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   imp->setWithScriptExecutionContextAttributeRaises(scriptContext,
-                                                    WTF::getPtr(v), ec);
-  if (UNLIKELY(ec))
-    setDOMException(ec, info.GetIsolate());
+                                                    WTF::getPtr(v));
   return;
 }
 
@@ -804,15 +792,12 @@ static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
-  ExceptionCode ec = 0;
   ScriptState* state = ScriptState::current();
   if (!state)
     return;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   imp->setWithScriptExecutionContextAndScriptStateAttributeRaises(
-      state, scriptContext, WTF::getPtr(v), ec);
-  if (UNLIKELY(ec))
-    setDOMException(ec, info.GetIsolate());
+      state, scriptContext, WTF::getPtr(v));
   if (state.hadException())
     throwError(state.exception(), info.GetIsolate());
   return;
@@ -1273,8 +1258,8 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
@@ -1285,23 +1270,24 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
           : 0);
-  imp->voidMethodWithArgs(Arg, strArg, objArg);
+  imp->voidMethodWithArgs(longArg, strArg, objArg);
   return v8Undefined();
 }
 
-static v8::Handle<v8::Value> MethodCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.Method");
+static v8::Handle<v8::Value> longMethodCallback(const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.longMethod");
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  return v8::Number::New(static_cast<double>(imp->Method()));
+  return v8Integer(imp->longMethod(), args.GetIsolate());
 }
 
-static v8::Handle<v8::Value> MethodWithArgsCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.MethodWithArgs");
+static v8::Handle<v8::Value> longMethodWithArgsCallback(
+    const v8::Arguments& args) {
+  INC_STATS("DOM.TestObj.longMethodWithArgs");
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
@@ -1312,8 +1298,8 @@ static v8::Handle<v8::Value> MethodWithArgsCallback(const v8::Arguments& args) {
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
           : 0);
-  return v8::Number::New(
-      static_cast<double>(imp->MethodWithArgs(Arg, strArg, objArg)));
+  return v8Integer(imp->longMethodWithArgs(longArg, strArg, objArg),
+                   args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
@@ -1330,8 +1316,8 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
       V8Parameter<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
@@ -1342,7 +1328,7 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
           ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
           : 0);
-  return toV8(imp->objMethodWithArgs(Arg, strArg, objArg), args.Holder(),
+  return toV8(imp->objMethodWithArgs(longArg, strArg, objArg), args.Holder(),
               args.GetIsolate());
 }
 
@@ -1365,9 +1351,9 @@ static v8::Handle<v8::Value> methodReturningSequenceCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  return v8Array(imp->methodReturningSequence(Arg), args.GetIsolate());
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  return v8Array(imp->methodReturningSequence(longArg), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
@@ -1828,9 +1814,9 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
     imp->overloadedMethod(objArg);
     return v8Undefined();
   }
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 1, DefaultIsUndefined)));
-  imp->overloadedMethod(objArg, Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 1, DefaultIsUndefined)));
+  imp->overloadedMethod(objArg, longArg);
   return v8Undefined();
 }
 
@@ -1853,9 +1839,9 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  imp->overloadedMethod(Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  imp->overloadedMethod(longArg);
   return v8Undefined();
 }
 
@@ -2067,9 +2053,9 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  imp->enabledAtRuntimeMethod1(Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  imp->enabledAtRuntimeMethod1(longArg);
   return v8Undefined();
 }
 
@@ -2079,9 +2065,9 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  imp->enabledAtRuntimeMethod2(Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  imp->enabledAtRuntimeMethod2(longArg);
   return v8Undefined();
 }
 
@@ -2091,9 +2077,9 @@ static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  imp->enabledPerContextMethod1(Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  imp->enabledPerContextMethod1(longArg);
   return v8Undefined();
 }
 
@@ -2103,9 +2089,9 @@ static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  EXCEPTION_BLOCK(long long, Arg, toInt64(MAYBE_MISSING_PARAMETER(
-                                      args, 0, DefaultIsUndefined)));
-  imp->enabledPerContextMethod2(Arg);
+  EXCEPTION_BLOCK(int, longArg, toInt32(MAYBE_MISSING_PARAMETER(
+                                    args, 0, DefaultIsUndefined)));
+  imp->enabledPerContextMethod2(longArg);
   return v8Undefined();
 }
 
@@ -2152,12 +2138,12 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
-      a*, ,
+      a*, value,
       V8a::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8a::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  imp->convert1();
+  imp->convert1(value);
   return v8Undefined();
 }
 
@@ -2167,12 +2153,12 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
-      b*, ,
+      b*, value,
       V8b::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8b::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  imp->convert2();
+  imp->convert2(value);
   return v8Undefined();
 }
 
@@ -2182,12 +2168,12 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
-      d*, ,
+      d*, value,
       V8d::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8d::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  imp->convert4();
+  imp->convert4(value);
   return v8Undefined();
 }
 
@@ -2197,12 +2183,12 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   EXCEPTION_BLOCK(
-      e*, ,
+      e*, value,
       V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8e::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
-  imp->convert5();
+  imp->convert5(value);
   return v8Undefined();
 }
 
@@ -2296,9 +2282,9 @@ static const V8DOMConfiguration::BatchedAttribute V8TestObjAttrs[] = {
      TestObjV8Internal::unsignedShortAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
-    // Attribute 'Attr' (Type: 'attribute' ExtAttr: '')
-    {"Attr", TestObjV8Internal::AttrAttrGetter,
-     TestObjV8Internal::AttrAttrSetter, 0 /* no data */,
+    // Attribute 'longAttr' (Type: 'attribute' ExtAttr: '')
+    {"longAttr", TestObjV8Internal::longAttrAttrGetter,
+     TestObjV8Internal::longAttrAttrSetter, 0 /* no data */,
      static_cast<v8::AccessControl>(v8::DEFAULT),
      static_cast<v8::PropertyAttribute>(v8::None), 0 /* on instance */},
     // Attribute 'longLongAttr' (Type: 'attribute' ExtAttr: '')
@@ -2595,7 +2581,7 @@ static const V8DOMConfiguration::BatchedAttribute V8TestObjAttrs[] = {
 
 static const V8DOMConfiguration::BatchedCallback V8TestObjCallbacks[] = {
     {"voidMethod", TestObjV8Internal::voidMethodCallback},
-    {"Method", TestObjV8Internal::MethodCallback},
+    {"longMethod", TestObjV8Internal::longMethodCallback},
     {"objMethod", TestObjV8Internal::objMethodCallback},
     {"methodReturningSequence",
      TestObjV8Internal::methodReturningSequenceCallback},
@@ -2791,17 +2777,18 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
       v8::FunctionTemplate::New(TestObjV8Internal::voidMethodWithArgsCallback,
                                 v8Undefined(), voidMethodWithArgsSignature));
 
-  // Custom Signature 'MethodWithArgs'
-  const int MethodWithArgsArgc = 3;
-  v8::Handle<v8::FunctionTemplate> MethodWithArgsArgv[MethodWithArgsArgc] = {
-      v8::Handle<v8::FunctionTemplate>(), v8::Handle<v8::FunctionTemplate>(),
-      V8TestObj::GetRawTemplate()};
-  v8::Handle<v8::Signature> MethodWithArgsSignature =
-      v8::Signature::New(desc, MethodWithArgsArgc, MethodWithArgsArgv);
+  // Custom Signature 'longMethodWithArgs'
+  const int longMethodWithArgsArgc = 3;
+  v8::Handle<v8::FunctionTemplate>
+      longMethodWithArgsArgv[longMethodWithArgsArgc] = {
+          v8::Handle<v8::FunctionTemplate>(),
+          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+  v8::Handle<v8::Signature> longMethodWithArgsSignature =
+      v8::Signature::New(desc, longMethodWithArgsArgc, longMethodWithArgsArgv);
   proto->Set(
-      v8::String::NewSymbol("MethodWithArgs"),
-      v8::FunctionTemplate::New(TestObjV8Internal::MethodWithArgsCallback,
-                                v8Undefined(), MethodWithArgsSignature));
+      v8::String::NewSymbol("longMethodWithArgs"),
+      v8::FunctionTemplate::New(TestObjV8Internal::longMethodWithArgsCallback,
+                                v8Undefined(), longMethodWithArgsSignature));
 
   // Custom Signature 'objMethodWithArgs'
   const int objMethodWithArgsArgc = 3;
