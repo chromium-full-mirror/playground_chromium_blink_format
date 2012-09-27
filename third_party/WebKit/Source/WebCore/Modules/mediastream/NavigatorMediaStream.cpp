@@ -61,7 +61,7 @@ void NavigatorMediaStream::webkitGetUserMedia(
 
   RefPtr<UserMediaRequest> request =
       UserMediaRequest::create(navigator->frame()->document(), userMedia,
-                               options, successCallback, errorCallback);
+                               options, successCallback, errorCallback, ec);
   if (!request) {
     ec = NOT_SUPPORTED_ERR;
     return;

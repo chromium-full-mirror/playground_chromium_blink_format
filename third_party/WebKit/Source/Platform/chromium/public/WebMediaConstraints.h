@@ -57,7 +57,7 @@ class WebMediaConstraints {
   WEBKIT_EXPORT void assign(const WebMediaConstraints&);
 
   WEBKIT_EXPORT void reset();
-  bool isNull() const;
+  bool isNull() const { return m_private.isNull(); }
 
   WEBKIT_EXPORT void getMandatoryConstraintNames(
       WebVector<WebString>& names) const;
@@ -71,6 +71,7 @@ class WebMediaConstraints {
 
 #if WEBKIT_IMPLEMENTATION
   WebMediaConstraints(const WTF::PassRefPtr<WebCore::MediaConstraints>&);
+  WebMediaConstraints(WebCore::MediaConstraints*);
 #endif
 
  private:
