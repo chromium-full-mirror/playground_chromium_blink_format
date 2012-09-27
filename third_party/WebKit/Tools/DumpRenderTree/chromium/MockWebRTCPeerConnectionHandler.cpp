@@ -107,7 +107,7 @@ MockWebRTCPeerConnectionHandler::MockWebRTCPeerConnectionHandler(
 bool MockWebRTCPeerConnectionHandler::initialize(
     const WebRTCConfiguration&,
     const WebMediaConstraints& constraints) {
-  return MockConstraints::verify(constraints);
+  return MockConstraints::verifyConstraints(constraints);
 }
 
 void MockWebRTCPeerConnectionHandler::createOffer(
