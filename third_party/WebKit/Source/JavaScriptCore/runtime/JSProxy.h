@@ -44,8 +44,9 @@ class JSProxy : public JSNonFinalObject {
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
+                                    JSGlobalObject* globalObject,
                                     JSValue prototype) {
-    return Structure::create(globalData, 0, prototype,
+    return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ProxyType, StructureFlags), &s_info);
   }
 
