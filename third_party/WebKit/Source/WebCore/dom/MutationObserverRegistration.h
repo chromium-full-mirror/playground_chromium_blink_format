@@ -47,14 +47,13 @@ class MutationObserverRegistration {
   static PassOwnPtr<MutationObserverRegistration> create(
       PassRefPtr<MutationObserver>,
       Node*);
-
   ~MutationObserverRegistration();
 
   void resetObservation(MutationObserverOptions,
                         const HashSet<AtomicString>& attributeFilter);
-  void observedSubtreeNodeWillDetach(PassRefPtr<Node>);
+  void observedSubtreeNodeWillDetach(Node*);
   void clearTransientRegistrations();
-  bool hasTransientRegistrations() {
+  bool hasTransientRegistrations() const {
     return m_transientRegistrationNodes &&
            !m_transientRegistrationNodes->isEmpty();
   }
@@ -62,12 +61,10 @@ class MutationObserverRegistration {
 
   bool shouldReceiveMutationFrom(Node*,
                                  MutationObserver::MutationType,
-                                 const QualifiedName* attributeName);
-  bool inline isSubtree() const {
-    return m_options & MutationObserver::Subtree;
-  }
+                                 const QualifiedName* attributeName) const;
+  bool isSubtree() const { return m_options & MutationObserver::Subtree; }
 
-  MutationObserver* observer() { return m_observer.get(); }
+  MutationObserver* observer() const { return m_observer.get(); }
   MutationRecordDeliveryOptions deliveryOptions() const {
     return m_options & (MutationObserver::AttributeOldValue |
                         MutationObserver::CharacterDataOldValue);
@@ -78,8 +75,6 @@ class MutationObserverRegistration {
 
  private:
   MutationObserverRegistration(PassRefPtr<MutationObserver>, Node*);
-
-  const HashSet<AtomicString>& caseInsensitiveAttributeFilter();
 
   RefPtr<MutationObserver> m_observer;
   Node* m_registrationNode;
