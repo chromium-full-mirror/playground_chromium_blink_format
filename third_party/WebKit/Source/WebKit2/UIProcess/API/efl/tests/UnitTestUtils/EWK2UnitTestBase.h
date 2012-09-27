@@ -50,6 +50,12 @@ class EWK2UnitTestBase : public ::testing::Test {
                              double timeoutSeconds = defaultTimeoutSeconds);
 
   void mouseClick(int x, int y);
+  void mouseDown(int x, int y);
+  void mouseUp(int x, int y);
+  void mouseMove(int x, int y);
+  void multiDown(int id, int x, int y);
+  void multiUp(int id, int x, int y);
+  void multiMove(int id, int x, int y);
 
  private:
   Evas_Object* m_webView;
