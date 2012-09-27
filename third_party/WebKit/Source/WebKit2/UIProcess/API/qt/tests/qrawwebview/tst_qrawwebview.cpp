@@ -146,7 +146,9 @@ class tst_qrawwebview : public QObject {
  public:
   tst_qrawwebview()
       : m_resourceDir(QString::fromLatin1(TESTS_SOURCE_DIR "/html/resources")),
-        m_baseUrl(QUrl::fromLocalFile(TESTS_SOURCE_DIR "/html").toString()) {}
+        m_baseUrl(QUrl::fromLocalFile(TESTS_SOURCE_DIR "/html").toString()) {
+    addQtWebProcessToPath();
+  }
 
  private Q_SLOTS:
   void paint() {

@@ -316,6 +316,7 @@ void QRawWebView::setActive(bool active) {
   d->m_active = active;
   d->m_webPageProxy->viewStateDidChange(
       WebKit::WebPageProxy::ViewWindowIsActive);
+  layerTreeRenderer()->setActive(active);
 }
 
 QSize QRawWebView::size() const {
@@ -350,19 +351,21 @@ WKPageRef QRawWebView::pageRef() {
   return toAPI(d->m_webPageProxy.get());
 }
 
+WebKit::LayerTreeRenderer* QRawWebView::layerTreeRenderer() const {
+  WebKit::DrawingAreaProxy* drawingArea = d->m_webPageProxy->drawingArea();
+  if (!drawingArea)
+    return 0;
+  WebKit::LayerTreeCoordinatorProxy* layerTreeCoordinatorProxy =
+      drawingArea->layerTreeCoordinatorProxy();
+  if (!layerTreeCoordinatorProxy)
+    return 0;
+  return layerTreeCoordinatorProxy->layerTreeRenderer();
+}
+
 void QRawWebView::paint(const QMatrix4x4& transform,
                         float opacity,
                         unsigned paintFlags) {
-  WebKit::DrawingAreaProxy* drawingArea = d->m_webPageProxy->drawingArea();
-  if (!drawingArea)
-    return;
-
-  WebKit::LayerTreeCoordinatorProxy* coordinatorProxy =
-      drawingArea->layerTreeCoordinatorProxy();
-  if (!coordinatorProxy)
-    return;
-
-  WebKit::LayerTreeRenderer* renderer = coordinatorProxy->layerTreeRenderer();
+  WebKit::LayerTreeRenderer* renderer = layerTreeRenderer();
   if (!renderer)
     return;
 

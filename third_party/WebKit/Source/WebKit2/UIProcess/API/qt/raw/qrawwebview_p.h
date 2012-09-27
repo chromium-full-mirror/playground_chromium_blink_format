@@ -49,6 +49,10 @@ QT_END_NAMESPACE
 
 class QRawWebViewPrivate;
 
+namespace WebKit {
+class LayerTreeRenderer;
+}
+
 class QRawWebViewClient {
  public:
   virtual ~QRawWebViewClient() {}
@@ -99,6 +103,8 @@ class QWEBKIT_EXPORT QRawWebView {
   void sendTouchEvent(QTouchEvent*);
 
  private:
+  WebKit::LayerTreeRenderer* layerTreeRenderer() const;
+
   QRawWebViewPrivate* d;
 };
 
