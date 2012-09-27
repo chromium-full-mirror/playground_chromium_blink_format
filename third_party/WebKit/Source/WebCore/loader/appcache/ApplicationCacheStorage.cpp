@@ -84,9 +84,16 @@ static unsigned urlHostHash(const KURL& url) {
   unsigned hostStart = url.hostStart();
   unsigned hostEnd = url.hostEnd();
 
+  const String& urlString = url.string();
+
+  if (urlString.is8Bit())
+    return AlreadyHashed::avoidDeletedValue(
+        StringHasher::computeHashAndMaskTop8Bits(
+            urlString.characters8() + hostStart, hostEnd - hostStart));
+
   return AlreadyHashed::avoidDeletedValue(
       StringHasher::computeHashAndMaskTop8Bits(
-          url.string().characters() + hostStart, hostEnd - hostStart));
+          urlString.characters16() + hostStart, hostEnd - hostStart));
 }
 
 ApplicationCacheGroup* ApplicationCacheStorage::loadCacheGroup(
@@ -926,9 +933,9 @@ bool ApplicationCacheStorage::store(ApplicationCacheResource* resource,
            resource->response().httpHeaderFields().begin();
        it != end; ++it) {
     stringBuilder.append(it->first);
-    stringBuilder.append((UChar)':');
+    stringBuilder.append(':');
     stringBuilder.append(it->second);
-    stringBuilder.append((UChar)'\n');
+    stringBuilder.append('\n');
   }
 
   String headers = stringBuilder.toString();
@@ -1157,7 +1164,8 @@ bool ApplicationCacheStorage::storeNewestCache(ApplicationCacheGroup* group) {
   return storeNewestCache(group, 0, ignoredFailureReason);
 }
 
-static inline void parseHeader(const UChar* header,
+template <typename CharacterType>
+static inline void parseHeader(const CharacterType* header,
                                size_t headerLength,
                                ResourceResponse& response) {
   size_t pos = find(header, headerLength, ':');
@@ -1176,13 +1184,22 @@ static inline void parseHeaders(const String& headers,
   while ((endPos = headers.find('\n', startPos)) != notFound) {
     ASSERT(startPos != endPos);
 
-    parseHeader(headers.characters() + startPos, endPos - startPos, response);
+    if (headers.is8Bit())
+      parseHeader(headers.characters8() + startPos, endPos - startPos,
+                  response);
+    else
+      parseHeader(headers.characters16() + startPos, endPos - startPos,
+                  response);
 
     startPos = endPos + 1;
   }
 
-  if (startPos != headers.length())
-    parseHeader(headers.characters(), headers.length(), response);
+  if (startPos != headers.length()) {
+    if (headers.is8Bit())
+      parseHeader(headers.characters8(), headers.length(), response);
+    else
+      parseHeader(headers.characters16(), headers.length(), response);
+  }
 }
 
 PassRefPtr<ApplicationCache> ApplicationCacheStorage::loadCache(
