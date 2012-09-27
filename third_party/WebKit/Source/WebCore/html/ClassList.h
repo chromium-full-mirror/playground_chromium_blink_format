@@ -67,7 +67,7 @@ class ClassList : public DOMTokenList {
   const SpaceSplitString& classNames() const;
 
   virtual AtomicString value() const OVERRIDE {
-    return m_element->fastGetAttribute(classAttr);
+    return m_element->getAttribute(classAttr);
   }
   virtual void setValue(const AtomicString& value) OVERRIDE {
     m_element->setAttribute(classAttr, value);
