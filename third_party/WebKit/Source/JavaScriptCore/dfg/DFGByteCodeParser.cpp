@@ -3146,7 +3146,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         // jneq_ptr
         // support simmer for a while before making it more general, since it's
         // already gnarly enough as it is.
-        addToGraph(CheckFunction, OpInfo(currentInstruction[2].u.jsCell.get()),
+        ASSERT(pointerIsFunction(currentInstruction[2].u.specialPointer));
+        addToGraph(CheckFunction, OpInfo(actualPointerFor(
+                                      m_inlineStackTop->m_codeBlock,
+                                      currentInstruction[2].u.specialPointer)),
                    get(currentInstruction[1].u.operand));
         addToGraph(Jump, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jneq_ptr)));
         LAST_OPCODE(op_jneq_ptr);
