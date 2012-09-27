@@ -48,9 +48,8 @@ class MediaConstraintsImpl : public MediaConstraints {
                                                  ExceptionCode&);
   virtual ~MediaConstraintsImpl();
 
-  virtual void getMandatoryConstraintNames(
-      Vector<String>& names) const OVERRIDE;
-  virtual void getOptionalConstraintNames(Vector<String>& names) const OVERRIDE;
+  virtual void getMandatoryConstraints(Vector<MediaConstraint>&) const OVERRIDE;
+  virtual void getOptionalConstraints(Vector<MediaConstraint>&) const OVERRIDE;
 
   virtual bool getMandatoryConstraintValue(const String& name,
                                            String& value) const OVERRIDE;
@@ -62,8 +61,7 @@ class MediaConstraintsImpl : public MediaConstraints {
   bool initialize(const Dictionary&);
 
   HashMap<String, String> m_mandatoryConstraints;
-  Vector<String> m_optionalConstraintNames;
-  Vector<String> m_optionalConstraintValues;
+  Vector<MediaConstraint> m_optionalConstraints;
 };
 
 }  // namespace WebCore
