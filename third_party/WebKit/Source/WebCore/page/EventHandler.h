@@ -176,6 +176,7 @@ class EventHandler {
   bool handleMouseReleaseEvent(const PlatformMouseEvent&);
   bool handleWheelEvent(const PlatformWheelEvent&);
   void defaultWheelEventHandler(Node*, WheelEvent*);
+  bool handlePasteGlobalSelection(const PlatformMouseEvent&);
 
 #if ENABLE(GESTURE_EVENTS)
   bool handleGestureEvent(const PlatformGestureEvent&);

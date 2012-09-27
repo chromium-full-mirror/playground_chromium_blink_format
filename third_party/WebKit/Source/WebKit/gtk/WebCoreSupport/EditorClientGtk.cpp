@@ -534,4 +534,12 @@ bool EditorClient::spellingUIIsShowing() {
   notImplemented();
   return false;
 }
+
+bool EditorClient::supportsGlobalSelection() {
+#if PLATFORM(X11)
+  return true;
+#else
+  return false;
+#endif
+}
 }

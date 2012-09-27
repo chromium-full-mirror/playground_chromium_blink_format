@@ -553,14 +553,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
 #elif PLATFORM(GTK)
   void updateAccessibilityTree();
-  bool handleMousePressedEvent(const WebCore::PlatformMouseEvent&);
 #if USE(TEXTURE_MAPPER_GL)
   void setAcceleratedCompositingWindowId(int64_t nativeWindowHandle);
 #endif
-#endif
-
-#if PLATFORM(QT)
-  bool handleMouseReleaseEvent(const WebCore::PlatformMouseEvent&);
 #endif
 
   void setCompositionForTesting(const String& compositionString,
