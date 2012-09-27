@@ -92,7 +92,7 @@ bool WKBundleFramePauseAnimationOnElementWithId(WKBundleFrameRef frameRef,
                                                 WKStringRef elementID,
                                                 double time) {
   return toImpl(frameRef)->pauseAnimationOnElementWithId(
-      toImpl(animationName)->string(), toImpl(elementID)->string(), time);
+      toWTFString(animationName), toWTFString(elementID), time);
 }
 
 bool WKBundleFramePauseTransitionOnElementWithId(WKBundleFrameRef frameRef,
@@ -100,7 +100,7 @@ bool WKBundleFramePauseTransitionOnElementWithId(WKBundleFrameRef frameRef,
                                                  WKStringRef elementID,
                                                  double time) {
   return toImpl(frameRef)->pauseTransitionOnElementWithId(
-      toImpl(propertyName)->string(), toImpl(elementID)->string(), time);
+      toWTFString(propertyName), toWTFString(elementID), time);
 }
 
 void WKBundleFrameSuspendAnimations(WKBundleFrameRef frameRef) {
@@ -191,7 +191,7 @@ WKStringRef WKBundleFrameCopyLayerTreeAsText(WKBundleFrameRef frameRef) {
 bool WKBundleFrameAllowsFollowingLink(WKBundleFrameRef frameRef,
                                       WKURLRef urlRef) {
   return toImpl(frameRef)->allowsFollowingLink(
-      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string()));
+      WebCore::KURL(WebCore::KURL(), toWTFString(urlRef)));
 }
 
 WKRect WKBundleFrameGetContentBounds(WKBundleFrameRef frameRef) {
@@ -231,14 +231,14 @@ WKStringRef WKBundleFrameCopySuggestedFilenameForResourceWithURL(
     WKBundleFrameRef frameRef,
     WKURLRef urlRef) {
   return toCopiedAPI(toImpl(frameRef)->suggestedFilenameForResourceWithURL(
-      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string())));
+      WebCore::KURL(WebCore::KURL(), toWTFString(urlRef))));
 }
 
 WKStringRef WKBundleFrameCopyMIMETypeForResourceWithURL(
     WKBundleFrameRef frameRef,
     WKURLRef urlRef) {
   return toCopiedAPI(toImpl(frameRef)->mimeTypeForResourceWithURL(
-      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string())));
+      WebCore::KURL(WebCore::KURL(), toWTFString(urlRef))));
 }
 
 bool WKBundleFrameContainsAnyFormElements(WKBundleFrameRef frameRef) {
@@ -247,7 +247,7 @@ bool WKBundleFrameContainsAnyFormElements(WKBundleFrameRef frameRef) {
 
 void WKBundleFrameSetTextDirection(WKBundleFrameRef frameRef,
                                    WKStringRef directionRef) {
-  toImpl(frameRef)->setTextDirection(toImpl(directionRef)->string());
+  toImpl(frameRef)->setTextDirection(toWTFString(directionRef));
 }
 
 WKDataRef WKBundleFrameCopyWebArchive(WKBundleFrameRef frameRef) {

@@ -45,7 +45,7 @@ void WKBundleSetClient(WKBundleRef bundleRef, WKBundleClient* wkClient) {
 void WKBundlePostMessage(WKBundleRef bundleRef,
                          WKStringRef messageNameRef,
                          WKTypeRef messageBodyRef) {
-  toImpl(bundleRef)->postMessage(toImpl(messageNameRef)->string(),
+  toImpl(bundleRef)->postMessage(toWTFString(messageNameRef),
                                  toImpl(messageBodyRef));
 }
 
@@ -54,7 +54,7 @@ void WKBundlePostSynchronousMessage(WKBundleRef bundleRef,
                                     WKTypeRef messageBodyRef,
                                     WKTypeRef* returnDataRef) {
   RefPtr<APIObject> returnData;
-  toImpl(bundleRef)->postSynchronousMessage(toImpl(messageNameRef)->string(),
+  toImpl(bundleRef)->postSynchronousMessage(toWTFString(messageNameRef),
                                             toImpl(messageBodyRef), returnData);
   if (returnDataRef)
     *returnDataRef = toAPI(returnData.release().leakRef());
@@ -168,7 +168,7 @@ void WKBundleOverrideBoolPreferenceForTestRunner(
     WKStringRef preference,
     bool enabled) {
   toImpl(bundleRef)->overrideBoolPreferenceForTestRunner(
-      toImpl(pageGroupRef), toImpl(preference)->string(), enabled);
+      toImpl(pageGroupRef), toWTFString(preference), enabled);
 }
 
 void WKBundleSetAllowUniversalAccessFromFileURLs(
@@ -246,8 +246,8 @@ void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundleRef,
                                            WKStringRef destinationHost,
                                            bool allowDestinationSubdomains) {
   toImpl(bundleRef)->addOriginAccessWhitelistEntry(
-      toImpl(sourceOrigin)->string(), toImpl(destinationProtocol)->string(),
-      toImpl(destinationHost)->string(), allowDestinationSubdomains);
+      toWTFString(sourceOrigin), toWTFString(destinationProtocol),
+      toWTFString(destinationHost), allowDestinationSubdomains);
 }
 
 void WKBundleRemoveOriginAccessWhitelistEntry(WKBundleRef bundleRef,
@@ -256,8 +256,8 @@ void WKBundleRemoveOriginAccessWhitelistEntry(WKBundleRef bundleRef,
                                               WKStringRef destinationHost,
                                               bool allowDestinationSubdomains) {
   toImpl(bundleRef)->removeOriginAccessWhitelistEntry(
-      toImpl(sourceOrigin)->string(), toImpl(destinationProtocol)->string(),
-      toImpl(destinationHost)->string(), allowDestinationSubdomains);
+      toWTFString(sourceOrigin), toWTFString(destinationProtocol),
+      toWTFString(destinationHost), allowDestinationSubdomains);
 }
 
 void WKBundleResetOriginAccessWhitelists(WKBundleRef bundleRef) {
@@ -282,7 +282,7 @@ void WKBundleClearApplicationCache(WKBundleRef bundleRef) {
 
 void WKBundleClearApplicationCacheForOrigin(WKBundleRef bundleRef,
                                             WKStringRef origin) {
-  toImpl(bundleRef)->clearApplicationCacheForOrigin(toImpl(origin)->string());
+  toImpl(bundleRef)->clearApplicationCacheForOrigin(toWTFString(origin));
 }
 
 void WKBundleSetAppCacheMaximumSize(WKBundleRef bundleRef, uint64_t size) {
@@ -291,19 +291,18 @@ void WKBundleSetAppCacheMaximumSize(WKBundleRef bundleRef, uint64_t size) {
 
 uint64_t WKBundleGetAppCacheUsageForOrigin(WKBundleRef bundleRef,
                                            WKStringRef origin) {
-  return toImpl(bundleRef)->appCacheUsageForOrigin(toImpl(origin)->string());
+  return toImpl(bundleRef)->appCacheUsageForOrigin(toWTFString(origin));
 }
 
 void WKBundleSetApplicationCacheOriginQuota(WKBundleRef bundleRef,
                                             WKStringRef origin,
                                             uint64_t bytes) {
-  toImpl(bundleRef)->setApplicationCacheOriginQuota(toImpl(origin)->string(),
-                                                    bytes);
+  toImpl(bundleRef)->setApplicationCacheOriginQuota(toWTFString(origin), bytes);
 }
 
 void WKBundleResetApplicationCacheOriginQuota(WKBundleRef bundleRef,
                                               WKStringRef origin) {
-  toImpl(bundleRef)->resetApplicationCacheOriginQuota(toImpl(origin)->string());
+  toImpl(bundleRef)->resetApplicationCacheOriginQuota(toWTFString(origin));
 }
 
 WKArrayRef WKBundleCopyOriginsWithApplicationCache(WKBundleRef bundleRef) {
@@ -332,7 +331,7 @@ int WKBundlePageNumberForElementById(WKBundleRef bundleRef,
                                      double pageWidthInPixels,
                                      double pageHeightInPixels) {
   return toImpl(bundleRef)->pageNumberForElementById(
-      toImpl(frameRef), toImpl(idRef)->string(), pageWidthInPixels,
+      toImpl(frameRef), toWTFString(idRef), pageWidthInPixels,
       pageHeightInPixels);
 }
 
@@ -377,7 +376,7 @@ void WKBundleSetUserStyleSheetLocation(WKBundleRef bundleRef,
                                        WKBundlePageGroupRef pageGroupRef,
                                        WKStringRef location) {
   toImpl(bundleRef)->setUserStyleSheetLocation(toImpl(pageGroupRef),
-                                               toImpl(location)->string());
+                                               toWTFString(location));
 }
 
 void WKBundleSetWebNotificationPermission(WKBundleRef bundleRef,
@@ -385,7 +384,7 @@ void WKBundleSetWebNotificationPermission(WKBundleRef bundleRef,
                                           WKStringRef originStringRef,
                                           bool allowed) {
   toImpl(bundleRef)->setWebNotificationPermission(
-      toImpl(pageRef), toImpl(originStringRef)->string(), allowed);
+      toImpl(pageRef), toWTFString(originStringRef), allowed);
 }
 
 void WKBundleRemoveAllWebNotificationPermissions(WKBundleRef bundleRef,

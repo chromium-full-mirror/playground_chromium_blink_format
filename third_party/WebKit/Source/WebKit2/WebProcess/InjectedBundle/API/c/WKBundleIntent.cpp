@@ -69,7 +69,7 @@ WKBundleIntentRef WKBundleIntentCreate(WKDictionaryRef dictionaryRef) {
   ExceptionCode ec;
 
   RefPtr<Intent> coreIntent =
-      Intent::create(toImpl(action)->string(), toImpl(type)->string(),
+      Intent::create(toWTFString(action), toWTFString(type),
                      data ? static_cast<SerializedScriptValue*>(
                                 toImpl(data)->internalRepresentation())
                           : 0,

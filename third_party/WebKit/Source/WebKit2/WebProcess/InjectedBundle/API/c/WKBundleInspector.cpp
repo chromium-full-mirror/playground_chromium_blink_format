@@ -51,7 +51,7 @@ void WKBundleInspectorEvaluateScriptForTest(WKBundleInspectorRef inspectorRef,
                                             long callID,
                                             WKStringRef script) {
   return toImpl(inspectorRef)
-      ->evaluateScriptForTest(callID, toImpl(script)->string());
+      ->evaluateScriptForTest(callID, toWTFString(script));
 }
 
 void WKBundleInspectorSetPageProfilingEnabled(WKBundleInspectorRef inspectorRef,
