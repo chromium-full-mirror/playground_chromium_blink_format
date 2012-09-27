@@ -193,6 +193,10 @@ void WebIconDatabase::getLoadDecisionForIconURL(const String& iconURL,
                                                                callbackID));
 }
 
+void WebIconDatabase::didReceiveIconForPageURL(const String& pageURL) {
+  notifyIconDataReadyForPageURL(pageURL);
+}
+
 Image* WebIconDatabase::imageForPageURL(const String& pageURL,
                                         const WebCore::IntSize& iconSize) {
   if (!m_webContext || !m_iconDatabaseImpl || !m_iconDatabaseImpl->isOpen() ||
@@ -247,7 +251,7 @@ void WebIconDatabase::didImportIconURLForPageURL(const String& pageURL) {
 }
 
 void WebIconDatabase::didImportIconDataForPageURL(const String& pageURL) {
-  didChangeIconForPageURL(pageURL);
+  notifyIconDataReadyForPageURL(pageURL);
 }
 
 void WebIconDatabase::didChangeIconForPageURL(const String& pageURL) {
@@ -308,6 +312,12 @@ void WebIconDatabase::didReceiveSyncMessage(
     CoreIPC::ArgumentDecoder* decoder,
     OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
   didReceiveSyncWebIconDatabaseMessage(connection, messageID, decoder, reply);
+}
+
+void WebIconDatabase::notifyIconDataReadyForPageURL(const String& pageURL) {
+  m_iconDatabaseClient.iconDataReadyForPageURL(this,
+                                               WebURL::create(pageURL).get());
+  didChangeIconForPageURL(pageURL);
 }
 
 }  // namespace WebKit

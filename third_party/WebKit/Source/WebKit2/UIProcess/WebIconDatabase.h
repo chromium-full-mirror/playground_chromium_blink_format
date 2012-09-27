@@ -77,6 +77,7 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
   void synchronousLoadDecisionForIconURL(const String&, int&) const;
 
   void getLoadDecisionForIconURL(const String&, uint64_t callbackID);
+  void didReceiveIconForPageURL(const String&);
 
   WebCore::Image* imageForPageURL(
       const String&,
@@ -120,6 +121,7 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
                                             CoreIPC::MessageID,
                                             CoreIPC::ArgumentDecoder*,
                                             OwnPtr<CoreIPC::ArgumentEncoder>&);
+  void notifyIconDataReadyForPageURL(const String&);
 
   WebContext* m_webContext;
 
