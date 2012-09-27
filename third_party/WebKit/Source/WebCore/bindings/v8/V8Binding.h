@@ -218,7 +218,7 @@ Vector<T> toNativeArray(v8::Handle<v8::Value> value) {
 
 template <class T>
 Vector<T> toNativeArguments(const v8::Arguments& args, int startIndex) {
-  ASSERT(startIndex <= static_cast<size_t>(args.Length()));
+  ASSERT(startIndex <= args.Length());
   Vector<T> result;
   typedef NativeValueTraits<T> TraitsType;
   int length = args.Length();
