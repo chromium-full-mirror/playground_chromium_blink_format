@@ -569,6 +569,25 @@ class DOMTreesIterator : public NodeWrapperVisitor {
 };
 }
 
+static void addMemoryInstrumentationDebugData(
+    TypeBuilder::Array<InspectorMemoryBlock>* children,
+    const MemoryInstrumentationImpl& memoryInstrumentation) {
+  if (memoryInstrumentation.checkInstrumentedObjects()) {
+    RefPtr<InspectorMemoryBlock> totalInstrumented =
+        InspectorMemoryBlock::create().setName("InstrumentedObjectsCount");
+    totalInstrumented->setSize(memoryInstrumentation.totalCountedObjects());
+
+    RefPtr<InspectorMemoryBlock> incorrectlyInstrumented =
+        InspectorMemoryBlock::create().setName(
+            "InstrumentedButNotAllocatedObjectsCount");
+    incorrectlyInstrumented->setSize(
+        memoryInstrumentation.totalObjectsNotInAllocatedSet());
+
+    children->addItem(totalInstrumented);
+    children->addItem(incorrectlyInstrumented);
+  }
+}
+
 static void collectDomTreeInfo(
     Page* page,
     InspectorClient* inspectorClient,
@@ -603,6 +622,7 @@ static void collectDomTreeInfo(
   domTreesIterator.visitMemoryCache();
 
   domTreesIterator.dumpStatistics(children, inspectorData);
+  addMemoryInstrumentationDebugData(children, memoryInstrumentation);
 }
 
 static void addPlatformComponentsInfo(

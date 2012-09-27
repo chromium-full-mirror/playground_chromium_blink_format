@@ -62,6 +62,12 @@ class MemoryInstrumentationImpl : public WTF::MemoryInstrumentation {
     return size;
   }
 
+  bool checkInstrumentedObjects() const { return m_allocatedObjects; }
+  size_t totalCountedObjects() const { return m_totalCountedObjects; }
+  size_t totalObjectsNotInAllocatedSet() const {
+    return m_totalObjectsNotInAllocatedSet;
+  }
+
  private:
   virtual void countObjectSize(MemoryObjectType, size_t) OVERRIDE;
   virtual void deferInstrumentedPointer(
@@ -76,6 +82,7 @@ class MemoryInstrumentationImpl : public WTF::MemoryInstrumentation {
   Vector<OwnPtr<InstrumentedPointerBase>> m_deferredInstrumentedPointers;
   const VisitedObjects* m_allocatedObjects;
   size_t m_totalCountedObjects;
+  size_t m_totalObjectsNotInAllocatedSet;
 };
 
 }  // namespace WebCore
