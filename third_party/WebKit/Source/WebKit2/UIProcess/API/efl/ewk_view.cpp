@@ -1571,7 +1571,7 @@ COMPILE_ASSERT_MATCHING_ENUM(EWK_FIND_OPTIONS_SHOW_HIGHLIGHT,
 Eina_Bool ewk_view_text_find(Evas_Object* ewkView,
                              const char* text,
                              Ewk_Find_Options options,
-                             unsigned int maxMatchCount) {
+                             unsigned maxMatchCount) {
   EWK_VIEW_SD_GET_OR_RETURN(ewkView, smartData, false);
   EWK_VIEW_PRIV_GET_OR_RETURN(smartData, priv, false);
   EINA_SAFETY_ON_NULL_RETURN_VAL(text, false);
