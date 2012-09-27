@@ -627,7 +627,7 @@ class RenderBlock : public RenderBox {
 
 #if ENABLE(CSS_EXCLUSIONS)
   ExclusionShapeInsideInfo* exclusionShapeInsideInfo() const {
-    return style()->wrapShapeInside() &&
+    return style()->shapeInside() &&
                    ExclusionShapeInsideInfo::
                        isExclusionShapeInsideInfoEnabledForRenderBlock(this)
                ? ExclusionShapeInsideInfo::

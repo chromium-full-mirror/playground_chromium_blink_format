@@ -2105,7 +2105,7 @@ class ApplyPropertyClipPath {
 template <BasicShape* (RenderStyle::*getterFunction)() const,
           void (RenderStyle::*setterFunction)(PassRefPtr<BasicShape>),
           BasicShape* (*initialFunction)()>
-class ApplyPropertyWrapShape {
+class ApplyPropertyExclusionShape {
  public:
   static void setValue(RenderStyle* style, PassRefPtr<BasicShape> value) {
     (style->*setterFunction)(value);
@@ -2119,9 +2119,9 @@ class ApplyPropertyWrapShape {
       if (primitiveValue->getIdent() == CSSValueAuto)
         setValue(styleResolver->style(), 0);
       else if (primitiveValue->isShape()) {
-        RefPtr<BasicShape> wrapShape =
+        RefPtr<BasicShape> shape =
             basicShapeForValue(styleResolver, primitiveValue->getShapeValue());
-        setValue(styleResolver->style(), wrapShape.release());
+        setValue(styleResolver->style(), shape.release());
       }
     }
   }
@@ -3585,14 +3585,14 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::initialWrapThrough>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitShapeInside,
-      ApplyPropertyWrapShape<
-          &RenderStyle::wrapShapeInside, &RenderStyle::setWrapShapeInside,
-          &RenderStyle::initialWrapShapeInside>::createHandler());
+      ApplyPropertyExclusionShape<
+          &RenderStyle::shapeInside, &RenderStyle::setShapeInside,
+          &RenderStyle::initialShapeInside>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitShapeOutside,
-      ApplyPropertyWrapShape<
-          &RenderStyle::wrapShapeOutside, &RenderStyle::setWrapShapeOutside,
-          &RenderStyle::initialWrapShapeOutside>::createHandler());
+      ApplyPropertyExclusionShape<
+          &RenderStyle::shapeOutside, &RenderStyle::setShapeOutside,
+          &RenderStyle::initialShapeOutside>::createHandler());
 #endif
   setPropertyHandler(
       CSSPropertyWhiteSpace,
