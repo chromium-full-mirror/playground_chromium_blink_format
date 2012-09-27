@@ -133,7 +133,7 @@ v8::Handle<v8::Value> WindowSetTimeoutImpl(const v8::Arguments& args,
     id =
         DOMTimer::install(scriptContext, action.release(), timeout, singleShot);
   } else {
-    RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
+    RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole());
     if (imp->document() &&
         !imp->document()->contentSecurityPolicy()->allowEval(
             callStack.release()))

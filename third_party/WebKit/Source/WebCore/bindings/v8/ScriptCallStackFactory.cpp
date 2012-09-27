@@ -114,13 +114,12 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(size_t maxStackSize,
   return createScriptCallStack(stackTrace, maxStackSize, emptyStackIsAllowed);
 }
 
-PassRefPtr<ScriptCallStack> createScriptCallStackForInspector() {
+PassRefPtr<ScriptCallStack> createScriptCallStackForConsole() {
   size_t maxStackSize = 1;
   if (InspectorInstrumentation::hasFrontends()) {
     ScriptExecutionContext* scriptExecutionContext =
         getScriptExecutionContext();
-    if (InspectorInstrumentation::hasFrontendForScriptContext(
-            scriptExecutionContext))
+    if (InspectorInstrumentation::consoleAgentEnabled(scriptExecutionContext))
       maxStackSize = ScriptCallStack::maxCallStackSizeToCapture;
   }
   return createScriptCallStack(maxStackSize);

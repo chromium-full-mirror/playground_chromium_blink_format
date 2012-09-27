@@ -62,7 +62,8 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
   virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
   virtual void restore();
-  virtual void setReportExecutionContextCreation(ErrorString*, bool);
+  virtual void enable(ErrorString*);
+  virtual void disable(ErrorString*);
 
   void didClearWindowObject(Frame*);
   void didCreateIsolatedContext(Frame*, ScriptState*, SecurityOrigin*);
@@ -79,6 +80,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
                                                const int* executionContextId);
   virtual void muteConsole();
   virtual void unmuteConsole();
+  void reportExecutionContextCreation();
   void notifyContextCreated(const String& frameId,
                             ScriptState*,
                             SecurityOrigin*,

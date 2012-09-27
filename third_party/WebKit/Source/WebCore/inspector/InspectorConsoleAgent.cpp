@@ -44,6 +44,7 @@
 #include "ScriptArguments.h"
 #include "ScriptCallFrame.h"
 #include "ScriptCallStack.h"
+#include "ScriptController.h"
 #include "ScriptObject.h"
 #include "ScriptProfiler.h"
 #include <wtf/CurrentTime.h>
@@ -62,6 +63,8 @@ static const char monitoringXHR[] = "monitoringXHR";
 static const char consoleMessagesEnabled[] = "consoleMessagesEnabled";
 }
 
+int InspectorConsoleAgent::s_enabledAgentCount = 0;
+
 InspectorConsoleAgent::InspectorConsoleAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorState* state,
@@ -72,7 +75,8 @@ InspectorConsoleAgent::InspectorConsoleAgent(
       m_injectedScriptManager(injectedScriptManager),
       m_frontend(0),
       m_previousMessage(0),
-      m_expiredConsoleMessageCount(0) {
+      m_expiredConsoleMessageCount(0),
+      m_enabled(false) {
   m_instrumentingAgents->setInspectorConsoleAgent(this);
 }
 
@@ -84,6 +88,13 @@ InspectorConsoleAgent::~InspectorConsoleAgent() {
 }
 
 void InspectorConsoleAgent::enable(ErrorString*) {
+  if (m_enabled)
+    return;
+  m_enabled = true;
+  if (!s_enabledAgentCount)
+    ScriptController::setCaptureCallStackForUncaughtExceptions(true);
+  ++s_enabledAgentCount;
+
   m_state->setBoolean(ConsoleAgentState::consoleMessagesEnabled, true);
 
   if (m_expiredConsoleMessageCount) {
@@ -102,6 +113,11 @@ void InspectorConsoleAgent::enable(ErrorString*) {
 }
 
 void InspectorConsoleAgent::disable(ErrorString*) {
+  if (!m_enabled)
+    return;
+  m_enabled = false;
+  if (!(--s_enabledAgentCount))
+    ScriptController::setCaptureCallStackForUncaughtExceptions(false);
   m_state->setBoolean(ConsoleAgentState::consoleMessagesEnabled, false);
 }
 
@@ -110,8 +126,7 @@ void InspectorConsoleAgent::clearMessages(ErrorString*) {
   m_expiredConsoleMessageCount = 0;
   m_previousMessage = 0;
   m_injectedScriptManager->releaseObjectGroup("console");
-  if (m_frontend &&
-      m_state->getBoolean(ConsoleAgentState::consoleMessagesEnabled))
+  if (m_frontend && m_enabled)
     m_frontend->messagesCleared();
 }
 
@@ -136,7 +151,8 @@ void InspectorConsoleAgent::setFrontend(InspectorFrontend* frontend) {
 
 void InspectorConsoleAgent::clearFrontend() {
   m_frontend = 0;
-  m_state->setBoolean(ConsoleAgentState::consoleMessagesEnabled, false);
+  String errorString;
+  disable(&errorString);
 }
 
 void InspectorConsoleAgent::addMessageToConsole(
@@ -303,14 +319,12 @@ void InspectorConsoleAgent::addConsoleMessage(
   if (m_previousMessage && !isGroupMessage(m_previousMessage->type()) &&
       m_previousMessage->isEqual(consoleMessage.get())) {
     m_previousMessage->incrementCount();
-    if (m_frontend &&
-        m_state->getBoolean(ConsoleAgentState::consoleMessagesEnabled))
+    if (m_frontend && m_enabled)
       m_previousMessage->updateRepeatCountInConsole(m_frontend);
   } else {
     m_previousMessage = consoleMessage.get();
     m_consoleMessages.append(consoleMessage);
-    if (m_frontend &&
-        m_state->getBoolean(ConsoleAgentState::consoleMessagesEnabled))
+    if (m_frontend && m_enabled)
       m_previousMessage->addToFrontend(m_frontend, m_injectedScriptManager,
                                        true);
   }
