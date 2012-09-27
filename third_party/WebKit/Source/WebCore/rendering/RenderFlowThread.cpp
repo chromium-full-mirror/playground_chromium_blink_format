@@ -549,48 +549,28 @@ bool RenderFlowThread::logicalWidthChangedInRegions(
 }
 
 LayoutUnit RenderFlowThread::contentLogicalWidthOfFirstRegion() const {
-  if (!hasValidRegionInfo())
-    return 0;
-  for (RenderRegionList::const_iterator iter = m_regionList.begin();
-       iter != m_regionList.end(); ++iter) {
-    RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-    return isHorizontalWritingMode() ? region->contentWidth()
-                                     : region->contentHeight();
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
+  RenderRegion* firstValidRegionInFlow = firstRegion();
+  if (!firstValidRegionInFlow)
+    return ZERO_LAYOUT_UNIT;
+  return isHorizontalWritingMode() ? firstValidRegionInFlow->contentWidth()
+                                   : firstValidRegionInFlow->contentHeight();
 }
 
 LayoutUnit RenderFlowThread::contentLogicalHeightOfFirstRegion() const {
-  if (!hasValidRegionInfo())
-    return 0;
-  for (RenderRegionList::const_iterator iter = m_regionList.begin();
-       iter != m_regionList.end(); ++iter) {
-    RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-    return isHorizontalWritingMode() ? region->contentHeight()
-                                     : region->contentWidth();
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
+  RenderRegion* firstValidRegionInFlow = firstRegion();
+  if (!firstValidRegionInFlow)
+    return ZERO_LAYOUT_UNIT;
+  return isHorizontalWritingMode() ? firstValidRegionInFlow->contentHeight()
+                                   : firstValidRegionInFlow->contentWidth();
 }
 
 LayoutUnit RenderFlowThread::contentLogicalLeftOfFirstRegion() const {
-  if (!hasValidRegionInfo())
-    return 0;
-  for (RenderRegionList::const_iterator iter = m_regionList.begin();
-       iter != m_regionList.end(); ++iter) {
-    RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-    return isHorizontalWritingMode() ? region->flowThreadPortionRect().x()
-                                     : region->flowThreadPortionRect().y();
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
+  RenderRegion* firstValidRegionInFlow = firstRegion();
+  if (!firstValidRegionInFlow)
+    return ZERO_LAYOUT_UNIT;
+  return isHorizontalWritingMode()
+             ? firstValidRegionInFlow->flowThreadPortionRect().x()
+             : firstValidRegionInFlow->flowThreadPortionRect().y();
 }
 
 RenderRegion* RenderFlowThread::firstRegion() const {
@@ -603,6 +583,7 @@ RenderRegion* RenderFlowThread::firstRegion() const {
       continue;
     return region;
   }
+  ASSERT_NOT_REACHED();
   return 0;
 }
 
@@ -616,6 +597,7 @@ RenderRegion* RenderFlowThread::lastRegion() const {
       continue;
     return region;
   }
+  ASSERT_NOT_REACHED();
   return 0;
 }
 
