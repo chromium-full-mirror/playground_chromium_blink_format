@@ -39,6 +39,7 @@ const size_t
         offsetof(WKBundlePageLoaderClient, didLayoutForFrame),
         offsetof(WKBundlePageLoaderClient, didFinishProgress),
         offsetof(WKBundlePageLoaderClient, didReceiveIntentForFrame),
+        offsetof(WKBundlePageLoaderClient, registerIntentServiceForFrame),
         sizeof(WKBundlePageLoaderClient)};
 
 const size_t APIClientTraits<

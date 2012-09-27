@@ -294,11 +294,13 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
   WKBundlePageRegisterIntentServiceForFrameCallback
       registerIntentServiceForFrame;
+
+  // Version 4
   WKBundlePageDidLayoutCallback didLayout;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
-enum { kWKBundlePageLoaderClientCurrentVersion = 3 };
+enum { kWKBundlePageLoaderClientCurrentVersion = 4 };
 
 enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
 typedef uint32_t WKBundlePagePolicyAction;
