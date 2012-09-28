@@ -382,7 +382,10 @@ ClipboardWin::ClipboardWin(ClipboardType clipboardType,
       m_frame(frame),
       m_dragDataMap(dataMap) {}
 
-ClipboardWin::~ClipboardWin() {}
+ClipboardWin::~ClipboardWin() {
+  if (m_dragImage)
+    m_dragImage->removeClient(this);
+}
 
 static bool writeURL(WCDataObject* data,
                      const KURL& url,

@@ -221,7 +221,10 @@ ClipboardChromium::ClipboardChromium(ClipboardType clipboardType,
       m_dataObject(dataObject),
       m_frame(frame) {}
 
-ClipboardChromium::~ClipboardChromium() {}
+ClipboardChromium::~ClipboardChromium() {
+  if (m_dragImage)
+    m_dragImage->removeClient(this);
+}
 
 PassRefPtr<ClipboardChromium> ClipboardChromium::create(
     ClipboardType clipboardType,

@@ -79,7 +79,10 @@ ClipboardGtk::ClipboardGtk(ClipboardAccessPolicy policy,
       m_clipboard(0),
       m_frame(frame) {}
 
-ClipboardGtk::~ClipboardGtk() {}
+ClipboardGtk::~ClipboardGtk() {
+  if (m_dragImage)
+    m_dragImage->removeClient(this);
+}
 
 static ClipboardDataType dataObjectTypeFromHTMLClipboardType(
     const String& rawType) {
