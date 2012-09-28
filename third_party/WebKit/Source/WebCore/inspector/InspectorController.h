@@ -58,6 +58,7 @@ class InspectorProfilerAgent;
 class InspectorResourceAgent;
 class InspectorState;
 class InstrumentingAgents;
+class IntSize;
 class Page;
 class PostWorkerNotificationToFrontendTask;
 class Node;
@@ -93,6 +94,7 @@ class InspectorController {
   void reconnectFrontend(InspectorFrontendChannel*,
                          const String& inspectorStateCookie);
   void setProcessId(long);
+  void webViewResized(const IntSize&);
 
   void inspect(Node*);
   void drawHighlight(GraphicsContext&) const;
