@@ -863,10 +863,6 @@ void ChromeClientImpl::postAccessibilityNotification(
         toWebAccessibilityNotification(notification));
 }
 
-WebKit::WebScreenInfo ChromeClientImpl::screenInfo() {
-  return m_webView->client()->screenInfo();
-}
-
 bool ChromeClientImpl::paintCustomOverhangArea(
     GraphicsContext* context,
     const IntRect& horizontalOverhangArea,
