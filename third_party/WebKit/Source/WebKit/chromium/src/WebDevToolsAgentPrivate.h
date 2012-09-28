@@ -53,7 +53,7 @@ class WebDevToolsAgentPrivate : public WebDevToolsAgent {
   virtual bool metricsOverridden() = 0;
 
   // WebViewImpl has been resized.
-  virtual void webViewResized(const WebSize&) = 0;
+  virtual void webViewResized() = 0;
 };
 
 }  // namespace WebKit

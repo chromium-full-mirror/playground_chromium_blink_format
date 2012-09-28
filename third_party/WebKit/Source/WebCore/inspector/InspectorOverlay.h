@@ -102,7 +102,6 @@ class InspectorOverlay {
   void paint(GraphicsContext&);
   void drawOutline(GraphicsContext*, const LayoutRect&, const Color&);
   void getHighlight(Highlight*) const;
-  void resize(const IntSize&);
 
   void setPausedInDebuggerMessage(const String*);
 
@@ -115,12 +114,11 @@ class InspectorOverlay {
  private:
   InspectorOverlay(Page*, InspectorClient*);
 
-  void drawGutter();
   void drawNodeHighlight();
   void drawRectHighlight();
   void drawPausedInDebuggerMessage();
   Page* overlayPage();
-  void reset(const IntSize& viewportSize, const IntSize& frameViewFullSize);
+  void reset();
   void evaluateInOverlay(const String& method, const String& argument);
   void evaluateInOverlay(const String& method,
                          PassRefPtr<InspectorValue> argument);
@@ -133,7 +131,6 @@ class InspectorOverlay {
   OwnPtr<IntRect> m_highlightRect;
   OwnPtr<Page> m_overlayPage;
   HighlightConfig m_rectHighlightConfig;
-  IntSize m_size;
 };
 
 }  // namespace WebCore
