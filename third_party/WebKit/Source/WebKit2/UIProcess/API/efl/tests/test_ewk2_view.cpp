@@ -45,7 +45,7 @@ static void onLoadFinishedForRedirection(void* userData, Evas_Object*, void*) {
 
 TEST_F(EWK2UnitTestBase, ewk_view_uri_get) {
   loadUrlSync(environment->defaultTestPageUrl());
-  EXPECT_STREQ(ewk_view_uri_get(webView()), environment->defaultTestPageUrl());
+  EXPECT_STREQ(environment->defaultTestPageUrl(), ewk_view_uri_get(webView()));
 
   int countLoadFinished = 2;
   evas_object_smart_callback_add(webView(), "load,finished",
@@ -58,20 +58,20 @@ TEST_F(EWK2UnitTestBase, ewk_view_uri_get) {
     ecore_main_loop_iterate();
   evas_object_smart_callback_del(webView(), "load,finished",
                                  onLoadFinishedForRedirection);
-  EXPECT_STREQ(ewk_view_uri_get(webView()), environment->defaultTestPageUrl());
+  EXPECT_STREQ(environment->defaultTestPageUrl(), ewk_view_uri_get(webView()));
 }
 
 TEST_F(EWK2UnitTestBase, ewk_view_device_pixel_ratio) {
   loadUrlSync(environment->defaultTestPageUrl());
 
   // Default pixel ratio is 1.0
-  ASSERT_FLOAT_EQ(ewk_view_device_pixel_ratio_get(webView()), 1);
+  ASSERT_FLOAT_EQ(1, ewk_view_device_pixel_ratio_get(webView()));
 
   ASSERT_TRUE(ewk_view_device_pixel_ratio_set(webView(), 1.2));
-  ASSERT_FLOAT_EQ(ewk_view_device_pixel_ratio_get(webView()), 1.2);
+  ASSERT_FLOAT_EQ(1.2, ewk_view_device_pixel_ratio_get(webView()));
 
   ASSERT_TRUE(ewk_view_device_pixel_ratio_set(webView(), 1));
-  ASSERT_FLOAT_EQ(ewk_view_device_pixel_ratio_get(webView()), 1);
+  ASSERT_FLOAT_EQ(1, ewk_view_device_pixel_ratio_get(webView()));
 }
 
 TEST_F(EWK2UnitTestBase, ewk_view_html_string_load) {
@@ -79,12 +79,12 @@ TEST_F(EWK2UnitTestBase, ewk_view_html_string_load) {
       webView(), "<html><head><title>Foo</title></head><body>Bar</body></html>",
       0, 0);
   ASSERT_TRUE(waitUntilTitleChangedTo("Foo"));
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Foo");
+  ASSERT_STREQ("Foo", ewk_view_title_get(webView()));
   ewk_view_html_string_load(
       webView(), "<html><head><title>Bar</title></head><body>Foo</body></html>",
       0, 0);
   ASSERT_TRUE(waitUntilTitleChangedTo("Bar"));
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Bar");
+  ASSERT_STREQ("Bar", ewk_view_title_get(webView()));
 }
 
 static void serverCallbackNavigation(SoupServer* server,
@@ -118,27 +118,27 @@ TEST_F(EWK2UnitTestBase, ewk_view_navigation) {
 
   // Visit Page1
   loadUrlSync(httpServer->getURIForPath("/Page1").data());
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Page1");
+  ASSERT_STREQ("Page1", ewk_view_title_get(webView()));
   ASSERT_FALSE(ewk_view_back_possible(webView()));
   ASSERT_FALSE(ewk_view_forward_possible(webView()));
 
   // Visit Page2
   loadUrlSync(httpServer->getURIForPath("/Page2").data());
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Page2");
+  ASSERT_STREQ("Page2", ewk_view_title_get(webView()));
   ASSERT_TRUE(ewk_view_back_possible(webView()));
   ASSERT_FALSE(ewk_view_forward_possible(webView()));
 
   // Go back to Page1
   ewk_view_back(webView());
   ASSERT_TRUE(waitUntilTitleChangedTo("Page1"));
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Page1");
+  ASSERT_STREQ("Page1", ewk_view_title_get(webView()));
   ASSERT_FALSE(ewk_view_back_possible(webView()));
   ASSERT_TRUE(ewk_view_forward_possible(webView()));
 
   // Go forward to Page2
   ewk_view_forward(webView());
   ASSERT_TRUE(waitUntilTitleChangedTo("Page2"));
-  ASSERT_STREQ(ewk_view_title_get(webView()), "Page2");
+  ASSERT_STREQ("Page2", ewk_view_title_get(webView()));
   ASSERT_TRUE(ewk_view_back_possible(webView()));
   ASSERT_FALSE(ewk_view_forward_possible(webView()));
 }
@@ -146,7 +146,7 @@ TEST_F(EWK2UnitTestBase, ewk_view_navigation) {
 TEST_F(EWK2UnitTestBase, ewk_view_setting_encoding_custom) {
   ASSERT_FALSE(ewk_view_setting_encoding_custom_get(webView()));
   ASSERT_TRUE(ewk_view_setting_encoding_custom_set(webView(), "UTF-8"));
-  ASSERT_STREQ(ewk_view_setting_encoding_custom_get(webView()), "UTF-8");
+  ASSERT_STREQ("UTF-8", ewk_view_setting_encoding_custom_get(webView()));
   // Set the default charset.
   ASSERT_TRUE(ewk_view_setting_encoding_custom_set(webView(), 0));
   ASSERT_FALSE(ewk_view_setting_encoding_custom_get(webView()));
@@ -163,22 +163,22 @@ static void onFormAboutToBeSubmitted(void* userData,
 
   Eina_List* fieldNames = ewk_form_submission_request_field_names_get(request);
   ASSERT_TRUE(fieldNames);
-  ASSERT_EQ(eina_list_count(fieldNames), 3);
+  ASSERT_EQ(3, eina_list_count(fieldNames));
   void* data;
   EINA_LIST_FREE(fieldNames, data)
   eina_stringshare_del(static_cast<char*>(data));
 
   const char* value1 =
       ewk_form_submission_request_field_value_get(request, "text1");
-  ASSERT_STREQ(value1, "value1");
+  ASSERT_STREQ("value1", value1);
   eina_stringshare_del(value1);
   const char* value2 =
       ewk_form_submission_request_field_value_get(request, "text2");
-  ASSERT_STREQ(value2, "value2");
+  ASSERT_STREQ("value2", value2);
   eina_stringshare_del(value2);
   const char* password =
       ewk_form_submission_request_field_value_get(request, "password");
-  ASSERT_STREQ(password, "secret");
+  ASSERT_STREQ("secret", password);
   eina_stringshare_del(password);
 
   *handled = true;
@@ -213,9 +213,9 @@ TEST_F(EWK2UnitTestBase, ewk_view_form_submission_request) {
 static inline void checkBasicPopupMenuItem(Ewk_Popup_Menu_Item* item,
                                            const char* title,
                                            bool enabled) {
-  EXPECT_EQ(ewk_popup_menu_item_type_get(item), EWK_POPUP_MENU_ITEM);
-  EXPECT_STREQ(ewk_popup_menu_item_text_get(item), title);
-  EXPECT_EQ(ewk_popup_menu_item_enabled_get(item), enabled);
+  EXPECT_EQ(EWK_POPUP_MENU_ITEM, ewk_popup_menu_item_type_get(item));
+  EXPECT_STREQ(title, ewk_popup_menu_item_text_get(item));
+  EXPECT_EQ(enabled, ewk_popup_menu_item_enabled_get(item));
 }
 
 static Eina_Bool selectItemAfterDelayed(void* data) {
@@ -229,28 +229,28 @@ static Eina_Bool showPopupMenu(Ewk_View_Smart_Data* smartData,
                                double,
                                Eina_List* list,
                                int selectedIndex) {
-  EXPECT_EQ(selectedIndex, 2);
+  EXPECT_EQ(2, selectedIndex);
 
   Ewk_Popup_Menu_Item* item =
       static_cast<Ewk_Popup_Menu_Item*>(eina_list_nth(list, 0));
   checkBasicPopupMenuItem(item, "first", true);
-  EXPECT_EQ(ewk_popup_menu_item_text_direction_get(item),
-            EWK_TEXT_DIRECTION_LEFT_TO_RIGHT);
-  EXPECT_STREQ(ewk_popup_menu_item_tooltip_get(item), "");
-  EXPECT_STREQ(ewk_popup_menu_item_accessibility_text_get(item), "");
+  EXPECT_EQ(EWK_TEXT_DIRECTION_LEFT_TO_RIGHT,
+            ewk_popup_menu_item_text_direction_get(item));
+  EXPECT_STREQ("", ewk_popup_menu_item_tooltip_get(item));
+  EXPECT_STREQ("", ewk_popup_menu_item_accessibility_text_get(item));
   EXPECT_FALSE(ewk_popup_menu_item_is_label_get(item));
   EXPECT_FALSE(ewk_popup_menu_item_selected_get(item));
 
   item = static_cast<Ewk_Popup_Menu_Item*>(eina_list_nth(list, 1));
   checkBasicPopupMenuItem(item, "second", false);
-  EXPECT_EQ(ewk_popup_menu_item_enabled_get(item), false);
+  EXPECT_EQ(false, ewk_popup_menu_item_enabled_get(item));
 
   item = static_cast<Ewk_Popup_Menu_Item*>(eina_list_nth(list, 2));
   checkBasicPopupMenuItem(item, "third", true);
-  EXPECT_EQ(ewk_popup_menu_item_text_direction_get(item),
-            EWK_TEXT_DIRECTION_RIGHT_TO_LEFT);
-  EXPECT_STREQ(ewk_popup_menu_item_tooltip_get(item), "tooltip");
-  EXPECT_STREQ(ewk_popup_menu_item_accessibility_text_get(item), "aria");
+  EXPECT_EQ(EWK_TEXT_DIRECTION_RIGHT_TO_LEFT,
+            ewk_popup_menu_item_text_direction_get(item));
+  EXPECT_STREQ("tooltip", ewk_popup_menu_item_tooltip_get(item));
+  EXPECT_STREQ("aria", ewk_popup_menu_item_accessibility_text_get(item));
   EXPECT_TRUE(ewk_popup_menu_item_selected_get(item));
 
   item = static_cast<Ewk_Popup_Menu_Item*>(eina_list_nth(list, 3));
@@ -261,8 +261,8 @@ static Eina_Bool showPopupMenu(Ewk_View_Smart_Data* smartData,
   checkBasicPopupMenuItem(item, "    forth", true);
 
   item = static_cast<Ewk_Popup_Menu_Item*>(eina_list_nth(list, 5));
-  EXPECT_EQ(ewk_popup_menu_item_type_get(item), EWK_POPUP_MENU_UNKNOWN);
-  EXPECT_STREQ(ewk_popup_menu_item_text_get(item), 0);
+  EXPECT_EQ(EWK_POPUP_MENU_UNKNOWN, ewk_popup_menu_item_type_get(item));
+  EXPECT_STREQ(0, ewk_popup_menu_item_text_get(item));
 
   ecore_timer_add(0, selectItemAfterDelayed, smartData->self);
   return true;
@@ -410,21 +410,21 @@ TEST_F(EWK2UnitTestBase, ewk_view_title_changed) {
       "<body onload=\"document.title='Title after changed';\"></body>";
   ewk_view_html_string_load(webView(), titleChangedHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("Title after changed"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "Title after changed");
+  EXPECT_STREQ("Title after changed", ewk_view_title_get(webView()));
 
   titleChangedHTML =
       "<!doctype html><head><title>Title before changed</title></head>"
       "<body onload=\"document.title='';\"></body>";
   ewk_view_html_string_load(webView(), titleChangedHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(""));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "");
+  EXPECT_STREQ("", ewk_view_title_get(webView()));
 
   titleChangedHTML =
       "<!doctype html><head><title>Title before changed</title></head>"
       "<body onload=\"document.title=null;\"></body>";
   ewk_view_html_string_load(webView(), titleChangedHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(""));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "");
+  EXPECT_STREQ("", ewk_view_title_get(webView()));
 }
 
 static struct {
@@ -459,35 +459,35 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_alert) {
   alertCallbackData.called = false;
   ewk_view_html_string_load(webView(), alertHTML, 0, 0);
   EXPECT_TRUE(waitUntilLoadFinished());
-  EXPECT_EQ(alertCallbackData.called, true);
+  EXPECT_EQ(true, alertCallbackData.called);
 
   alertHTML = "<!doctype html><body onload=\"alert('');\"></body>";
   alertCallbackData.expectedMessage = "";
   alertCallbackData.called = false;
   ewk_view_html_string_load(webView(), alertHTML, 0, 0);
   EXPECT_TRUE(waitUntilLoadFinished());
-  EXPECT_EQ(alertCallbackData.called, true);
+  EXPECT_EQ(true, alertCallbackData.called);
 
   alertHTML = "<!doctype html><body onload=\"alert(null);\"></body>";
   alertCallbackData.expectedMessage = "null";
   alertCallbackData.called = false;
   ewk_view_html_string_load(webView(), alertHTML, 0, 0);
   EXPECT_TRUE(waitUntilLoadFinished());
-  EXPECT_EQ(alertCallbackData.called, true);
+  EXPECT_EQ(true, alertCallbackData.called);
 
   alertHTML = "<!doctype html><body onload=\"alert();\"></body>";
   alertCallbackData.expectedMessage = "undefined";
   alertCallbackData.called = false;
   ewk_view_html_string_load(webView(), alertHTML, 0, 0);
   EXPECT_TRUE(waitUntilLoadFinished());
-  EXPECT_EQ(alertCallbackData.called, true);
+  EXPECT_EQ(true, alertCallbackData.called);
 
   ewkViewClass()->run_javascript_alert = 0;
 
   alertCallbackData.called = false;
   ewk_view_html_string_load(webView(), alertHTML, 0, 0);
   EXPECT_TRUE(waitUntilLoadFinished());
-  EXPECT_EQ(alertCallbackData.called, false);
+  EXPECT_EQ(false, alertCallbackData.called);
 }
 
 static Eina_Bool checkConfirm(Ewk_View_Smart_Data*, const char* message) {
@@ -507,16 +507,16 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_confirm) {
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("true"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "true");
-  EXPECT_EQ(confirmCallbackData.called, true);
+  EXPECT_STREQ("true", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, confirmCallbackData.called);
 
   confirmCallbackData.expectedMessage = "Confirm message";
   confirmCallbackData.result = false;
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("false"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "false");
-  EXPECT_EQ(confirmCallbackData.called, true);
+  EXPECT_STREQ("false", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, confirmCallbackData.called);
 
   confirmHTML =
       "<!doctype html><body onload=\"document.title = confirm('');\"></body>";
@@ -525,8 +525,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_confirm) {
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("true"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "true");
-  EXPECT_EQ(confirmCallbackData.called, true);
+  EXPECT_STREQ("true", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, confirmCallbackData.called);
 
   confirmHTML =
       "<!doctype html><body onload=\"document.title = confirm(null);\"></body>";
@@ -535,8 +535,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_confirm) {
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("true"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "true");
-  EXPECT_EQ(confirmCallbackData.called, true);
+  EXPECT_STREQ("true", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, confirmCallbackData.called);
 
   confirmHTML =
       "<!doctype html><body onload=\"document.title = confirm();\"></body>";
@@ -545,16 +545,16 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_confirm) {
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("true"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "true");
-  EXPECT_EQ(confirmCallbackData.called, true);
+  EXPECT_STREQ("true", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, confirmCallbackData.called);
 
   ewkViewClass()->run_javascript_confirm = 0;
 
   confirmCallbackData.called = false;
   ewk_view_html_string_load(webView(), confirmHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("false"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "false");
-  EXPECT_EQ(confirmCallbackData.called, false);
+  EXPECT_STREQ("false", ewk_view_title_get(webView()));
+  EXPECT_EQ(false, confirmCallbackData.called);
 }
 
 static const char* checkPrompt(Ewk_View_Smart_Data*,
@@ -585,8 +585,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(promptResult));
-  EXPECT_STREQ(ewk_view_title_get(webView()), promptResult);
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ(promptResult, ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptHTML =
       "<!doctype html><body onload=\"document.title = prompt('Prompt message', "
@@ -597,8 +597,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(promptResult));
-  EXPECT_STREQ(ewk_view_title_get(webView()), promptResult);
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ(promptResult, ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptHTML =
       "<!doctype html><body onload=\"document.title = prompt('Prompt "
@@ -609,8 +609,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(promptResult));
-  EXPECT_STREQ(ewk_view_title_get(webView()), promptResult);
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ(promptResult, ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptHTML =
       "<!doctype html><body onload=\"document.title = prompt('');\"></body>";
@@ -620,8 +620,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(promptResult));
-  EXPECT_STREQ(ewk_view_title_get(webView()), promptResult);
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ(promptResult, ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptHTML =
       "<!doctype html><body onload=\"document.title = prompt();\"></body>";
@@ -631,8 +631,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(promptResult));
-  EXPECT_STREQ(ewk_view_title_get(webView()), promptResult);
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ(promptResult, ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptHTML =
       "<html><head><title>Default title</title></head>"
@@ -645,8 +645,8 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo(""));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "");
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ("", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   promptCallbackData.expectedMessage = promptMessage;
   promptCallbackData.expectedDefaultValue = "";
@@ -654,16 +654,16 @@ TEST_F(EWK2UnitTestBase, ewk_view_run_javascript_prompt) {
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("null"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "null");
-  EXPECT_EQ(promptCallbackData.called, true);
+  EXPECT_STREQ("null", ewk_view_title_get(webView()));
+  EXPECT_EQ(true, promptCallbackData.called);
 
   ewkViewClass()->run_javascript_prompt = 0;
 
   promptCallbackData.called = false;
   ewk_view_html_string_load(webView(), promptHTML, 0, 0);
   EXPECT_TRUE(waitUntilTitleChangedTo("null"));
-  EXPECT_STREQ(ewk_view_title_get(webView()), "null");
-  EXPECT_EQ(promptCallbackData.called, false);
+  EXPECT_STREQ("null", ewk_view_title_get(webView()));
+  EXPECT_EQ(false, promptCallbackData.called);
 }
 
 #if ENABLE(INPUT_TYPE_COLOR)
@@ -708,18 +708,18 @@ static Eina_Bool showColorPicker(Ewk_View_Smart_Data* smartData,
 
   if (isFirstRun) {
     // 2. Check initial value from html file.
-    EXPECT_EQ(r, initialRed);
-    EXPECT_EQ(g, initialGreen);
-    EXPECT_EQ(b, initialBlue);
-    EXPECT_EQ(a, initialAlpha);
+    EXPECT_EQ(initialRed, r);
+    EXPECT_EQ(initialGreen, g);
+    EXPECT_EQ(initialBlue, b);
+    EXPECT_EQ(initialAlpha, a);
 
     isFirstRun = false;
   } else {
     // 7. Input values should be same as changed color.
-    EXPECT_EQ(r, changedRed);
-    EXPECT_EQ(g, changedGreen);
-    EXPECT_EQ(b, changedBlue);
-    EXPECT_EQ(a, changedAlpha);
+    EXPECT_EQ(changedRed, r);
+    EXPECT_EQ(changedGreen, g);
+    EXPECT_EQ(changedBlue, b);
+    EXPECT_EQ(changedAlpha, a);
 
     evas_object_smart_callback_call(smartData->self, "input,type,color,request",
                                     0);
