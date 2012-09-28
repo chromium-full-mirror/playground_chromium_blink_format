@@ -27,6 +27,7 @@
 
 #include <WebKit2/WKContext.h>
 #include <WebKit2/WKPageGroup.h>
+#include <WebKit2/WKPageLoadTypes.h>
 #include <WebKit2/WKPreferences.h>
 #include <WebKit2/WKPreferencesPrivate.h>
 #include <WebKit2/WKStringQt.h>
@@ -57,16 +58,19 @@ class WebView : public QObject, public QRawWebViewClient {
   Q_OBJECT
  public:
   WebView(const QSize& size, bool transparent = false) {
-    WKPageLoaderClient loaderClient;
-    memset(&loaderClient, 0, sizeof(WKPageLoaderClient));
-    loaderClient.clientInfo = this;
-    loaderClient.didFirstVisuallyNonEmptyLayoutForFrame =
-        WebView::finishFirstLayoutForFrame;
-
     m_webView = new QRawWebView(webContext(), webPageGroup(QString()), this);
-    WKPageSetPageLoaderClient(m_webView->pageRef(), &loaderClient);
     m_webView->setTransparentBackground(transparent);
     m_webView->create();
+
+    WKPageLoaderClient loaderClient;
+    memset(&loaderClient, 0, sizeof(WKPageLoaderClient));
+    loaderClient.version = kWKPageLoaderClientCurrentVersion;
+    loaderClient.clientInfo = this;
+    loaderClient.didLayout = WebView::didLayout;
+
+    WKPageSetPageLoaderClient(m_webView->pageRef(), &loaderClient);
+    WKPageListenForLayoutMilestones(m_webView->pageRef(),
+                                    kWKDidFirstVisuallyNonEmptyLayout);
     WKPageSetUseFixedLayout(m_webView->pageRef(), true);
 
     m_webView->setSize(size);
@@ -112,10 +116,10 @@ class WebView : public QObject, public QRawWebViewClient {
     static_cast<WebView*>(context)->onRepaintDone();
   }
 
-  static void finishFirstLayoutForFrame(WKPageRef page,
-                                        WKFrameRef frame,
-                                        WKTypeRef userData,
-                                        const void* clientInfo) {
+  static void didLayout(WKPageRef page,
+                        WKLayoutMilestones milestones,
+                        WKTypeRef userData,
+                        const void* clientInfo) {
     static_cast<WebView*>(const_cast<void*>(clientInfo))->frameLoaded();
   }
 
