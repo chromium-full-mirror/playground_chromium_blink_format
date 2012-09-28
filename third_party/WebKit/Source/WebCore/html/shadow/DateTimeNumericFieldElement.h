@@ -45,6 +45,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
   struct Range {
     Range(int minimum, int maximum);
     int clampValue(int) const;
+    bool isInRange(int) const;
 
     int maximum;
     int minimum;
@@ -57,6 +58,8 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
                               const String& placeholder);
 
   int clampValue(int value) const { return m_range.clampValue(value); }
+  virtual int defaultValueForStepDown() const;
+  virtual int defaultValueForStepUp() const;
   const Range& range() const { return m_range; }
 
   // DateTimeFieldElement functions.
