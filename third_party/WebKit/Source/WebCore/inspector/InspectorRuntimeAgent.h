@@ -60,10 +60,7 @@ class InspectorRuntimeAgent
  public:
   virtual ~InspectorRuntimeAgent();
 
-  bool enabled() { return m_enabled; }
   // Part of the protocol.
-  virtual void enable(ErrorString*) { m_enabled = true; }
-  virtual void disable(ErrorString*) { m_enabled = false; }
   virtual void evaluate(ErrorString*,
                         const String& expression,
                         const String* objectGroup,
@@ -113,7 +110,6 @@ class InspectorRuntimeAgent
   InjectedScriptManager* injectedScriptManager() {
     return m_injectedScriptManager;
   }
-  bool m_enabled;
 
  private:
   InjectedScriptManager* m_injectedScriptManager;

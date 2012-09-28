@@ -51,6 +51,7 @@ class WorkerRuntimeAgent : public InspectorRuntimeAgent {
                                            injectedScriptManager, context));
   }
   virtual ~WorkerRuntimeAgent();
+  virtual void setReportExecutionContextCreation(ErrorString*, bool);
 
  private:
   WorkerRuntimeAgent(InstrumentingAgents*,

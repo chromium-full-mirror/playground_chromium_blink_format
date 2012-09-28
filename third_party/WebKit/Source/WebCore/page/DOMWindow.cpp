@@ -821,7 +821,7 @@ void DOMWindow::postMessage(PassRefPtr<SerializedScriptValue> message,
   // Capture stack trace only when inspector front-end is loaded as it may be
   // time consuming.
   RefPtr<ScriptCallStack> stackTrace;
-  if (InspectorInstrumentation::consoleAgentEnabled(sourceDocument))
+  if (InspectorInstrumentation::hasFrontends())
     stackTrace =
         createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
 

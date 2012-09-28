@@ -1247,7 +1247,7 @@ JSValue jsTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
                                                           JSValue slotBase,
                                                           PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(exec));
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = toJS(
       exec, castedThis->globalObject(),
@@ -1803,7 +1803,7 @@ void setJSTestObjWithScriptArgumentsAndCallStackAttribute(ExecState* exec,
   UNUSED_PARAM(exec);
   JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(exec));
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   impl->setWithScriptArgumentsAndCallStackAttribute(callStack,
                                                     toTestObj(value));
 }
@@ -2444,7 +2444,7 @@ jsTestObjPrototypeFunctionWithScriptArgumentsAndCallStack(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(exec, 0));
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(exec));
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector(exec));
   impl->withScriptArgumentsAndCallStack(scriptArguments, callStack);
   return JSValue::encode(jsUndefined());
 }
