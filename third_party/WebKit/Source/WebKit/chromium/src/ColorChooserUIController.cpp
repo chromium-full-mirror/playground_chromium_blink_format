@@ -52,7 +52,10 @@ enum ColorPickerPopupAction {
 ColorChooserUIController::ColorChooserUIController(
     ChromeClientImpl* chromeClient,
     WebCore::ColorChooserClient* client)
-    : m_chromeClient(chromeClient), m_client(client), m_popup(0) {
+    : m_chromeClient(chromeClient),
+      m_client(client),
+      m_popup(0),
+      m_localizer(WebCore::Localizer::create(nullAtom)) {
   if (m_client->shouldShowSuggestions())
     openPopup();
   else
@@ -113,6 +116,10 @@ void ColorChooserUIController::writeDocument(WebCore::DocumentWriter& writer) {
   writer.addData(WebCore::colorSuggestionPickerJs,
                  sizeof(WebCore::colorSuggestionPickerJs));
   WebCore::PagePopupClient::addString("</script></body>\n", writer);
+}
+
+WebCore::Localizer& ColorChooserUIController::localizer() {
+  return *m_localizer;
 }
 
 void ColorChooserUIController::setValueAndClosePopup(

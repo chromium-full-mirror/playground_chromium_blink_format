@@ -58,7 +58,8 @@ DateTimeChooserImpl::DateTimeChooserImpl(
     : m_chromeClient(chromeClient),
       m_client(client),
       m_popup(0),
-      m_parameters(parameters) {
+      m_parameters(parameters),
+      m_localizer(WebCore::Localizer::create(nullAtom)) {
   ASSERT(m_chromeClient);
   ASSERT(m_client);
   m_popup =
@@ -150,6 +151,10 @@ void DateTimeChooserImpl::writeDocument(WebCore::DocumentWriter& writer) {
                  sizeof(WebCore::suggestionPickerJs));
   writer.addData(WebCore::calendarPickerJs, sizeof(WebCore::calendarPickerJs));
   addString("</script></body>\n", writer);
+}
+
+WebCore::Localizer& DateTimeChooserImpl::localizer() {
+  return *m_localizer;
 }
 
 void DateTimeChooserImpl::setValueAndClosePopup(int numValue,

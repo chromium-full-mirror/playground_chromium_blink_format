@@ -43,6 +43,7 @@ class ColorPickerClient : public PagePopupClient {
   void writeDocument(DocumentWriter&);
   IntSize contentSize();
   String htmlSource() const;
+  virtual Localizer& localizer();
   void setValueAndClosePopup(int, const String&);
   void didClosePopup();
 
