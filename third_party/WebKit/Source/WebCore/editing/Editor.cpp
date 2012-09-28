@@ -2802,7 +2802,7 @@ void Editor::changeSelectionAfterCommand(
   // sends selection change notifications and
   // starts a new kill ring sequence, but we want to do these things (matches
   // AppKit).
-  if (selectionDidNotChangeDOMPosition)
+  if (selectionDidNotChangeDOMPosition && client())
     client()->respondToChangedSelection(m_frame);
 }
 
