@@ -73,7 +73,6 @@ class WebVector;
 class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
  public:
   // WebFrame methods:
-  virtual WebString name() const;
   virtual WebString uniqueName() const;
   virtual WebString assignedName() const;
   virtual void setName(const WebString&);

@@ -448,17 +448,11 @@ class WebFrameClient {
   // Notifies the embedder that a postMessage was issued on this frame, and
   // gives the embedder a chance to handle it instead of WebKit. Returns true
   // if the embedder handled it.
-  virtual bool willCheckAndDispatchMessageEvent(WebFrame* source,
-                                                WebSecurityOrigin target,
-                                                WebDOMMessageEvent) {
-    return false;
-  }
-
   virtual bool willCheckAndDispatchMessageEvent(WebFrame* sourceFrame,
                                                 WebFrame* targetFrame,
                                                 WebSecurityOrigin target,
                                                 WebDOMMessageEvent event) {
-    return willCheckAndDispatchMessageEvent(sourceFrame, target, event);
+    return false;
   }
 
   // Asks the embedder if a specific user agent should be used for the given

@@ -367,7 +367,8 @@ class WebViewHost : public WebKit::WebViewClient,
                                 WebKit::WebFileSystem::Type,
                                 WebKit::WebFileSystemCallbacks*);
   virtual bool willCheckAndDispatchMessageEvent(
-      WebKit::WebFrame* source,
+      WebKit::WebFrame* sourceFrame,
+      WebKit::WebFrame* targetFrame,
       WebKit::WebSecurityOrigin target,
       WebKit::WebDOMMessageEvent);
   virtual void registerIntentService(WebKit::WebFrame*,
