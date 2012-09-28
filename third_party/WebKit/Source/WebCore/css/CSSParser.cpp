@@ -393,6 +393,7 @@ void CSSParser::parseSheet(StyleSheetContents* sheet,
   m_lineNumber = startLineNumber;
   setupParser("", string, "");
   cssyyparse(this);
+  sheet->shrinkToFit();
   m_currentRuleDataStack.clear();
   m_ruleSourceDataResult = 0;
   m_rule = 0;
