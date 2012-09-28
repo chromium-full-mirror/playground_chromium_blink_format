@@ -150,6 +150,10 @@ class TestShell {
   void setAcceleratedCompositingForVideoEnabled(bool enabled) {
     m_acceleratedCompositingForVideoEnabled = enabled;
   }
+  bool softwareCompositingEnabled() { return m_softwareCompositingEnabled; }
+  void setSoftwareCompositingEnabled(bool enabled) {
+    m_softwareCompositingEnabled = enabled;
+  }
   void setThreadedCompositingEnabled(bool enabled) {
     m_threadedCompositingEnabled = enabled;
   }
@@ -265,6 +269,7 @@ class TestShell {
   int m_timeout;  // timeout value in millisecond
   bool m_allowExternalPages;
   bool m_acceleratedCompositingForVideoEnabled;
+  bool m_softwareCompositingEnabled;
   bool m_threadedCompositingEnabled;
   bool m_forceCompositingMode;
   bool m_accelerated2dCanvasEnabled;
