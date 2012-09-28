@@ -172,13 +172,24 @@ struct _Ewk_View_Smart_Class {
                                           int b,
                                           int a);
   Eina_Bool (*input_picker_color_dismiss)(Ewk_View_Smart_Data* sd);
+
+  // storage:
+  //   - Web database.
+  unsigned long long (*exceeded_database_quota)(
+      Ewk_View_Smart_Data* sd,
+      const char* databaseName,
+      const char* displayName,
+      unsigned long long currentQuota,
+      unsigned long long currentOriginUsage,
+      unsigned long long currentDatabaseUsage,
+      unsigned long long expectedUsage);
 };
 
 /**
  * The version you have to put into the version field
  * in the @a Ewk_View_Smart_Class structure.
  */
-#define EWK_VIEW_SMART_CLASS_VERSION 5UL
+#define EWK_VIEW_SMART_CLASS_VERSION 6UL
 
 /**
  * Initializer for whole Ewk_View_Smart_Class structure.
@@ -193,7 +204,7 @@ struct _Ewk_View_Smart_Class {
 #define EWK_VIEW_SMART_CLASS_INIT(smart_class_init)                            \
   {                                                                            \
     smart_class_init, EWK_VIEW_SMART_CLASS_VERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0, \
-        0, 0, 0, 0, 0, 0, 0, 0                                                 \
+        0, 0, 0, 0, 0, 0, 0, 0, 0                                              \
   }
 
 /**
