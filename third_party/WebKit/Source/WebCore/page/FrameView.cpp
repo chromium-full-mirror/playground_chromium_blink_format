@@ -3136,10 +3136,9 @@ bool FrameView::hasCustomScrollbars() const {
 }
 
 FrameView* FrameView::parentFrameView() const {
-  if (Widget* parentView = parent()) {
-    if (parentView->isFrameView())
-      return static_cast<FrameView*>(parentView);
-  }
+  if (Frame* parentFrame = m_frame->tree()->parent())
+    return parentFrame->view();
+
   return 0;
 }
 
