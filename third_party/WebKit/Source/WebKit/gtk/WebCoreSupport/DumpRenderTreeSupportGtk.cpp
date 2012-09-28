@@ -739,6 +739,13 @@ void DumpRenderTreeSupportGtk::setCSSRegionsEnabled(WebKitWebView* webView,
   core(webView)->settings()->setCSSRegionsEnabled(enabled);
 }
 
+void DumpRenderTreeSupportGtk::setCSSCustomFilterEnabled(WebKitWebView* webView,
+                                                         bool enabled) {
+#if ENABLE(CSS_SHADERS)
+  core(webView)->settings()->setCSSCustomFilterEnabled(enabled);
+#endif
+}
+
 void DumpRenderTreeSupportGtk::setShadowDOMEnabled(bool enabled) {
 #if ENABLE(SHADOW_DOM)
   RuntimeEnabledFeatures::setShadowDOMEnabled(enabled);
