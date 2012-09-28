@@ -75,7 +75,9 @@ NetworkInfoProvider::NetworkInfoProvider(WKNetworkInfoManagerRef wkManager)
                                   &wkNetworkInfoProvider);
 }
 
-NetworkInfoProvider::~NetworkInfoProvider() {}
+NetworkInfoProvider::~NetworkInfoProvider() {
+  WKNetworkInfoManagerSetProvider(m_wkNetworkInfoManager.get(), 0);
+}
 
 double NetworkInfoProvider::bandwidth() const {
   return m_provider.bandwidth();

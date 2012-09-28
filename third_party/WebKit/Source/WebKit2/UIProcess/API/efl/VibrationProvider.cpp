@@ -82,7 +82,9 @@ VibrationProvider::VibrationProvider(WKVibrationRef wkVibrationRef)
   WKVibrationSetProvider(m_wkVibrationRef.get(), &wkVibrationProvider);
 }
 
-VibrationProvider::~VibrationProvider() {}
+VibrationProvider::~VibrationProvider() {
+  WKVibrationSetProvider(m_wkVibrationRef.get(), 0);
+}
 
 void VibrationProvider::vibrate(uint64_t vibrationTime) {
   if (m_vibrationClient && m_vibrationClient->vibrate)
