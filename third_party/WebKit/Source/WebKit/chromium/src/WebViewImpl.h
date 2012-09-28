@@ -543,11 +543,14 @@ class WebViewImpl : public WebView,
   void computeScaleAndScrollForHitRect(const WebRect& hitRect,
                                        AutoZoomType,
                                        float& scale,
-                                       WebPoint& scroll);
+                                       WebPoint& scroll,
+                                       bool& isAnchor);
   WebCore::Node* bestTouchLinkNode(WebCore::IntPoint touchEventLocation);
   void enableTouchHighlight(WebCore::IntPoint touchEventLocation);
 #endif
   void animateZoomAroundPoint(const WebCore::IntPoint&, AutoZoomType);
+
+  void shouldUseAnimateDoubleTapTimeZeroForTesting(bool);
 
   void loseCompositorContext(int numTimes);
 
@@ -719,6 +722,12 @@ class WebViewImpl : public WebView,
   // Saved page scale state.
   float m_savedPageScaleFactor;  // 0 means that no page scale factor is saved.
   WebCore::IntSize m_savedScrollOffset;
+
+  // Whether the current scale was achieved by zooming in with double tap.
+  bool m_doubleTapZoomInEffect;
+
+  // Used for testing purposes.
+  bool m_shouldUseDoubleTapTimeZero;
 
   bool m_contextMenuAllowed;
 
