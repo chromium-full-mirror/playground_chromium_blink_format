@@ -37,7 +37,7 @@ typedef struct _Ewk_Vibration_Client Ewk_Vibration_Client;
 
 class VibrationProvider : public RefCounted<VibrationProvider> {
  public:
-  static PassRefPtr<VibrationProvider> create(WKVibrationRef);
+  static PassRefPtr<VibrationProvider> create(WKContextRef);
   virtual ~VibrationProvider();
 
   void vibrate(uint64_t vibrationTime);
@@ -47,9 +47,9 @@ class VibrationProvider : public RefCounted<VibrationProvider> {
                                    void*);
 
  private:
-  explicit VibrationProvider(WKVibrationRef);
+  explicit VibrationProvider(WKContextRef);
 
-  WKRetainPtr<WKVibrationRef> m_wkVibrationRef;
+  WKRetainPtr<WKContextRef> m_wkContext;
   OwnPtr<Ewk_Vibration_Client> m_vibrationClient;
 };
 

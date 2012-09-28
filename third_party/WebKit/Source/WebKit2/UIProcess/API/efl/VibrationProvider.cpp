@@ -29,6 +29,7 @@
 #if ENABLE(VIBRATION)
 
 #include "WKAPICast.h"
+#include "WKContext.h"
 #include "WKVibration.h"
 #include <Evas.h>
 
@@ -67,23 +68,29 @@ static void cancelVibrationCallback(WKVibrationRef, const void* clientInfo) {
 }
 
 PassRefPtr<VibrationProvider> VibrationProvider::create(
-    WKVibrationRef wkVibrationRef) {
-  return adoptRef(new VibrationProvider(wkVibrationRef));
+    WKContextRef wkContext) {
+  return adoptRef(new VibrationProvider(wkContext));
 }
 
-VibrationProvider::VibrationProvider(WKVibrationRef wkVibrationRef)
-    : m_wkVibrationRef(wkVibrationRef) {
-  ASSERT(wkVibrationRef);
+VibrationProvider::VibrationProvider(WKContextRef wkContext)
+    : m_wkContext(wkContext) {
+  ASSERT(m_wkContext.get());
+
+  WKVibrationRef wkVibration = WKContextGetVibration(m_wkContext.get());
+  ASSERT(wkVibration);
 
   WKVibrationProvider wkVibrationProvider = {kWKVibrationProviderCurrentVersion,
                                              this,  // clientInfo
                                              vibrateCallback,
                                              cancelVibrationCallback};
-  WKVibrationSetProvider(m_wkVibrationRef.get(), &wkVibrationProvider);
+  WKVibrationSetProvider(wkVibration, &wkVibrationProvider);
 }
 
 VibrationProvider::~VibrationProvider() {
-  WKVibrationSetProvider(m_wkVibrationRef.get(), 0);
+  WKVibrationRef wkVibration = WKContextGetVibration(m_wkContext.get());
+  ASSERT(wkVibration);
+
+  WKVibrationSetProvider(wkVibration, 0);
 }
 
 void VibrationProvider::vibrate(uint64_t vibrationTime) {
