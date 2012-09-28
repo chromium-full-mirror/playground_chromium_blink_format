@@ -43,20 +43,26 @@ static String buildRectangleString(const String& x,
                                    const String& height,
                                    const String& radiusX,
                                    const String& radiusY) {
+  char opening[] = "rectangle(";
+  char separator[] = ", ";
   StringBuilder result;
-  result.appendLiteral("rectangle(");
+  // Compute the required capacity in advance to reduce allocations.
+  result.reserveCapacity((sizeof(opening) - 1) + (5 * (sizeof(separator) - 1)) +
+                         1 + x.length() + y.length() + width.length() +
+                         height.length() + radiusX.length() + radiusY.length());
+  result.appendLiteral(opening);
   result.append(x);
-  result.appendLiteral(", ");
+  result.appendLiteral(separator);
   result.append(y);
-  result.appendLiteral(", ");
+  result.appendLiteral(separator);
   result.append(width);
-  result.appendLiteral(", ");
+  result.appendLiteral(separator);
   result.append(height);
   if (!radiusX.isNull()) {
-    result.appendLiteral(", ");
+    result.appendLiteral(separator);
     result.append(radiusX);
     if (!radiusY.isNull()) {
-      result.appendLiteral(", ");
+      result.appendLiteral(separator);
       result.append(radiusY);
     }
   }
@@ -148,18 +154,33 @@ bool CSSBasicShapeEllipse::hasVariableReference() const {
 
 static String buildPolygonString(const WindRule& windRule,
                                  const Vector<String>& points) {
+  ASSERT(!(points.size() % 2));
+
   StringBuilder result;
+  char evenOddOpening[] = "polygon(evenodd, ";
+  char nonZeroOpening[] = "polygon(nonzero, ";
+  char commaSeparator[] = ", ";
+  COMPILE_ASSERT(sizeof(evenOddOpening) == sizeof(nonZeroOpening),
+                 polygon_string_openings_have_same_length);
+
+  // Compute the required capacity in advance to reduce allocations.
+  size_t length = sizeof(evenOddOpening) - 1;
+  for (size_t i = 0; i < points.size(); i += 2) {
+    if (i)
+      length += (sizeof(commaSeparator) - 1);
+    // add length of two strings, plus one for the space separator.
+    length += points[i].length() + 1 + points[i + 1].length();
+  }
+  result.reserveCapacity(length);
 
   if (windRule == RULE_EVENODD)
-    result.appendLiteral("polygon(evenodd, ");
+    result.appendLiteral(evenOddOpening);
   else
-    result.appendLiteral("polygon(nonzero, ");
-
-  ASSERT(!(points.size() % 2));
+    result.appendLiteral(nonZeroOpening);
 
   for (size_t i = 0; i < points.size(); i += 2) {
     if (i)
-      result.appendLiteral(", ");
+      result.appendLiteral(commaSeparator);
     result.append(points[i]);
     result.append(' ');
     result.append(points[i + 1]);

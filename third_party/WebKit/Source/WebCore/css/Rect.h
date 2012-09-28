@@ -126,6 +126,10 @@ class Quad : public RectBase, public RefCounted<Quad> {
                                   const String& bottom,
                                   const String& left) {
     StringBuilder result;
+    // reserve space for the four strings, plus three space separator
+    // characters.
+    result.reserveCapacity(top.length() + right.length() + bottom.length() +
+                           left.length() + 3);
     result.append(top);
     if (right != top || bottom != top || left != top) {
       result.append(' ');
