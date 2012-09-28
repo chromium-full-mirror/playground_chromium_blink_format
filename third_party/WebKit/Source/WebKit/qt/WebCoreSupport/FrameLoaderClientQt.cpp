@@ -604,13 +604,7 @@ bool FrameLoaderClientQt::canShowMIMETypeAsHTML(const String& MIMEType) const {
 bool FrameLoaderClientQt::canShowMIMEType(const String& MIMEType) const {
   String type = MIMEType;
   type.makeLower();
-  if (MIMETypeRegistry::isSupportedImageMIMEType(type))
-    return true;
-
-  if (MIMETypeRegistry::isSupportedNonImageMIMEType(type))
-    return true;
-
-  if (MIMETypeRegistry::isSupportedMediaMIMEType(type))
+  if (MIMETypeRegistry::canShowMIMEType(type))
     return true;
 
   if (m_frame && m_frame->settings() &&
