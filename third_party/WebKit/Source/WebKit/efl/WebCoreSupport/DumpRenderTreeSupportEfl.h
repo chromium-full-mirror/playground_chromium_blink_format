@@ -141,6 +141,7 @@ class EAPI DumpRenderTreeSupportEfl {
   static void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                        const String& scheme);
   static void setSerializeHTTPLoads(bool);
+  static void setShouldTrackVisitedLinks(bool);
 
   // Web Intents
   static void sendWebIntentResponse(Ewk_Intent_Request*, JSStringRef response);
