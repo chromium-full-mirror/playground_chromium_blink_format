@@ -139,21 +139,21 @@ class RenderFlexibleBox : public RenderBlock {
   bool computeNextFlexLine(OrderIterator&,
                            OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
-                           float& totalFlexGrow,
-                           float& totalWeightedFlexShrink,
+                           double& totalFlexGrow,
+                           double& totalWeightedFlexShrink,
                            LayoutUnit& minMaxAppliedMainAxisExtent);
 
   bool resolveFlexibleLengths(FlexSign,
                               const OrderedFlexItemList&,
                               LayoutUnit& availableFreeSpace,
-                              float& totalFlexGrow,
-                              float& totalWeightedFlexShrink,
+                              double& totalFlexGrow,
+                              double& totalWeightedFlexShrink,
                               InflexibleFlexItemSize&,
                               WTF::Vector<LayoutUnit>& childSizes);
   void freezeViolations(const WTF::Vector<Violation>&,
                         LayoutUnit& availableFreeSpace,
-                        float& totalFlexGrow,
-                        float& totalWeightedFlexShrink,
+                        double& totalFlexGrow,
+                        double& totalWeightedFlexShrink,
                         InflexibleFlexItemSize&);
 
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);

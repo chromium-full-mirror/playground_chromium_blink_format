@@ -650,8 +650,8 @@ void RenderFlexibleBox::layoutFlexItems(
     WTF::Vector<LineContext>& lineContexts) {
   OrderedFlexItemList orderedChildren;
   LayoutUnit preferredMainAxisExtent;
-  float totalFlexGrow;
-  float totalWeightedFlexShrink;
+  double totalFlexGrow;
+  double totalWeightedFlexShrink;
   LayoutUnit minMaxAppliedMainAxisExtent;
 
   LayoutUnit crossAxisOffset =
@@ -871,8 +871,8 @@ bool RenderFlexibleBox::computeNextFlexLine(
     OrderIterator& iterator,
     OrderedFlexItemList& orderedChildren,
     LayoutUnit& preferredMainAxisExtent,
-    float& totalFlexGrow,
-    float& totalWeightedFlexShrink,
+    double& totalFlexGrow,
+    double& totalWeightedFlexShrink,
     LayoutUnit& minMaxAppliedMainAxisExtent) {
   orderedChildren.clear();
   preferredMainAxisExtent = 0;
@@ -921,8 +921,8 @@ bool RenderFlexibleBox::computeNextFlexLine(
 void RenderFlexibleBox::freezeViolations(
     const WTF::Vector<Violation>& violations,
     LayoutUnit& availableFreeSpace,
-    float& totalFlexGrow,
-    float& totalWeightedFlexShrink,
+    double& totalFlexGrow,
+    double& totalWeightedFlexShrink,
     InflexibleFlexItemSize& inflexibleItems) {
   for (size_t i = 0; i < violations.size(); ++i) {
     RenderBox* child = violations[i].child;
@@ -942,8 +942,8 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
     FlexSign flexSign,
     const OrderedFlexItemList& children,
     LayoutUnit& availableFreeSpace,
-    float& totalFlexGrow,
-    float& totalWeightedFlexShrink,
+    double& totalFlexGrow,
+    double& totalWeightedFlexShrink,
     InflexibleFlexItemSize& inflexibleItems,
     WTF::Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
