@@ -86,6 +86,7 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
       const String&,
       const WebCore::IntSize& iconSize = WebCore::IntSize(32, 32));
   bool isOpen();
+  bool isUrlImportCompleted();
 
   void removeAllIcons();
   void checkIntegrityBeforeOpening();
