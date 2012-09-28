@@ -22,6 +22,7 @@
 #include "BlackBerryGlobal.h"
 
 #include <BlackBerryPlatformPrimitives.h>
+#include <interaction/ScrollViewBase.h>
 
 namespace BlackBerry {
 namespace WebKit {
@@ -41,7 +42,8 @@ class BLACKBERRY_EXPORT InRegionScroller {
   bool setScrollPositionWebKitThread(
       unsigned camouflagedLayer,
       const Platform::IntPoint& /*scrollPosition*/,
-      bool acceleratedScrolling);
+      bool /*acceleratedScrolling*/,
+      Platform::ScrollViewBase::ScrollTarget);
 
  private:
   friend class WebPagePrivate;
