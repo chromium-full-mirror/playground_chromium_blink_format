@@ -313,6 +313,11 @@ WK_EXPORT void WKPreferencesSetScreenFontSubstitutionEnabled(
 WK_EXPORT bool WKPreferencesGetScreenFontSubstitutionEnabled(
     WKPreferencesRef preferences);
 
+// Defaults to true
+WK_EXPORT void WKPreferencesSetCookieEnabled(WKPreferencesRef preferences,
+                                             bool enabled);
+WK_EXPORT bool WKPreferencesGetCookieEnabled(WKPreferencesRef preferences);
+
 WK_EXPORT void WKPreferencesResetTestRunnerOverrides(
     WKPreferencesRef preferencesRef);
 
