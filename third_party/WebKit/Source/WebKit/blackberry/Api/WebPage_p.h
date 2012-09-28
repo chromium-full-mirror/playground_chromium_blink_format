@@ -634,7 +634,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 #if ENABLE(FULLSCREEN_API)
 #if ENABLE(VIDEO)
   double m_scaleBeforeFullScreen;
-  int m_xScrollOffsetBeforeFullScreen;
+  WebCore::IntPoint m_scrollOffsetBeforeFullScreen;
 #endif
   bool m_isTogglingFullScreenState;
 #endif

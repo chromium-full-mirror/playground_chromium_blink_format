@@ -401,8 +401,7 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
 #if ENABLE(FULLSCREEN_API)
 #if ENABLE(VIDEO)
       ,
-      m_scaleBeforeFullScreen(-1.0),
-      m_xScrollOffsetBeforeFullScreen(-1)
+      m_scaleBeforeFullScreen(-1.0)
 #endif
       ,
       m_isTogglingFullScreenState(false)
@@ -4126,6 +4125,25 @@ void WebPagePrivate::setViewportSize(
 
 #if ENABLE(FULLSCREEN_API)
   if (m_isTogglingFullScreenState) {
+    if (!m_fullscreenVideoNode) {
+      // When leaving fullscreen mode, we need to restore the scroll position
+      // and
+      // zoom level it was at before fullscreen.
+      // FIXME: The cached values might get imprecise if user have rotated the
+      // device while in fullscreen.
+      if (m_scaleBeforeFullScreen > 0) {
+        // Restore the scale when leaving fullscreen. We can't use
+        // TransformationMatrix::scale(double) here, as it
+        // will multiply the scale rather than set the scale.
+        // FIXME: We can refactor this into setCurrentScale(double) if it is
+        // useful in the future.
+        m_transformationMatrix->setM11(m_scaleBeforeFullScreen);
+        m_transformationMatrix->setM22(m_scaleBeforeFullScreen);
+        m_scaleBeforeFullScreen = -1.0;
+      }
+      m_mainFrame->view()->setScrollPosition(m_scrollOffsetBeforeFullScreen);
+    }
+
     m_backingStore->d->resumeScreenAndBackingStoreUpdates(
         BackingStore::RenderAndBlit);
     m_isTogglingFullScreenState = false;
@@ -6237,8 +6255,7 @@ void WebPagePrivate::enterFullScreenForElement(Element* element) {
     // position might change. So we keep track of it here, in order to restore
     // it
     // once element leaves fullscreen.
-    WebCore::IntPoint scrollPosition = m_mainFrame->view()->scrollPosition();
-    m_xScrollOffsetBeforeFullScreen = scrollPosition.x();
+    m_scrollOffsetBeforeFullScreen = m_mainFrame->view()->scrollPosition();
 
     // The current scale can be clamped to a greater minimum scale when we
     // relayout contents during
@@ -6268,27 +6285,6 @@ void WebPagePrivate::exitFullScreenForElement(Element* element) {
     // The Browser chrome has its own fullscreen video widget.
     exitFullscreenForNode(element);
   } else {
-    // When leaving fullscreen mode, we need to restore the 'x' scroll position
-    // before fullscreen.
-    // FIXME: We may need to respect 'y' position as well, because the web page
-    // always scrolls to
-    // the top when leaving fullscreen mode.
-    WebCore::IntPoint scrollPosition = m_mainFrame->view()->scrollPosition();
-    m_mainFrame->view()->setScrollPosition(
-        WebCore::IntPoint(m_xScrollOffsetBeforeFullScreen, scrollPosition.y()));
-    m_xScrollOffsetBeforeFullScreen = -1;
-
-    if (m_scaleBeforeFullScreen > 0) {
-      // Restore the scale when leaving fullscreen. We can't use
-      // TransformationMatrix::scale(double) here, as it
-      // will multiply the scale rather than set the scale.
-      // FIXME: We can refactor this into setCurrentScale(double) if it is
-      // useful in the future.
-      m_transformationMatrix->setM11(m_scaleBeforeFullScreen);
-      m_transformationMatrix->setM22(m_scaleBeforeFullScreen);
-      m_scaleBeforeFullScreen = -1.0;
-    }
-
     // This is where we would restore the browser's chrome
     // if hidden above.
     client()->fullscreenStop();
