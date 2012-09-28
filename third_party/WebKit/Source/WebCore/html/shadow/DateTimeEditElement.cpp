@@ -366,6 +366,10 @@ void DateTimeEditElement::layout(const LayoutParameters& layoutParameters,
   appendChild(spinButton);
 }
 
+AtomicString DateTimeEditElement::localeIdentifier() const {
+  return m_editControlOwner ? m_editControlOwner->localeIdentifier() : nullAtom;
+}
+
 void DateTimeEditElement::readOnlyStateChanged() {
   updateUIState();
 }
