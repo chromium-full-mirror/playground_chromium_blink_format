@@ -43,6 +43,7 @@ class DOMTokenList;
 class ElementRareData;
 class ElementShadow;
 class IntSize;
+class Localizer;
 class RenderRegion;
 class ShadowRoot;
 class WebKitAnimationList;
@@ -330,6 +331,7 @@ class Element : public ContainerNode {
   bool isInCanvasSubtree() const;
 
   AtomicString computeInheritedLanguage() const;
+  Localizer& localizer() const;
 
   virtual void accessKeyAction(bool /*sendToAnyEvent*/) {}
 

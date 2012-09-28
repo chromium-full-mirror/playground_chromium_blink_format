@@ -55,7 +55,7 @@ ColorChooserUIController::ColorChooserUIController(
     : m_chromeClient(chromeClient),
       m_client(client),
       m_popup(0),
-      m_localizer(WebCore::Localizer::create(nullAtom)) {
+      m_localizer(WebCore::Localizer::createDefault()) {
   if (m_client->shouldShowSuggestions())
     openPopup();
   else

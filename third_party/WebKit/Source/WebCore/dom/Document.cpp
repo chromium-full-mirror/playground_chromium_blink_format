@@ -6161,7 +6161,7 @@ bool Document::haveStylesheetsLoaded() const {
          m_ignorePendingStylesheets;
 }
 
-Localizer& Document::getLocalizer(const AtomicString& locale) {
+Localizer& Document::getCachedLocalizer(const AtomicString& locale) {
   AtomicString localeKey = locale;
   if (locale.isEmpty() ||
       !RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled())

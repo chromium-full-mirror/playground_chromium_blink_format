@@ -233,10 +233,7 @@ String NumberInputType::localizeValue(const String& proposedValue) const {
   // We don't localize scientific notations.
   if (proposedValue.find(isE) != notFound)
     return proposedValue;
-  return element()
-      ->document()
-      ->getLocalizer(element()->computeInheritedLanguage())
-      .convertToLocalizedNumber(proposedValue);
+  return element()->localizer().convertToLocalizedNumber(proposedValue);
 }
 
 String NumberInputType::visibleValue() const {
@@ -250,10 +247,7 @@ String NumberInputType::convertFromVisibleValue(
   // We don't localize scientific notations.
   if (visibleValue.find(isE) != notFound)
     return visibleValue;
-  return element()
-      ->document()
-      ->getLocalizer(element()->computeInheritedLanguage())
-      .convertFromLocalizedNumber(visibleValue);
+  return element()->localizer().convertFromLocalizedNumber(visibleValue);
 }
 
 bool NumberInputType::isAcceptableValue(const String& proposedValue) {

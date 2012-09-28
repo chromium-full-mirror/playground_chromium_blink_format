@@ -91,7 +91,8 @@ void DateTimeNumericFieldElement::handleKeyboardEvent(
   DOMTimeStamp delta = keyboardEvent->timeStamp() - m_lastDigitCharTime;
   m_lastDigitCharTime = 0;
 
-  String number = localizer().convertFromLocalizedNumber(String(&charCode, 1));
+  String number =
+      localizerForOwner().convertFromLocalizedNumber(String(&charCode, 1));
   const int digit = number[0] - '0';
   if (digit < 0 || digit > 9)
     return;
@@ -110,8 +111,8 @@ bool DateTimeNumericFieldElement::hasValue() const {
   return m_hasValue;
 }
 
-Localizer& DateTimeNumericFieldElement::localizer() const {
-  return document()->getLocalizer(localeIdentifier());
+Localizer& DateTimeNumericFieldElement::localizerForOwner() const {
+  return document()->getCachedLocalizer(localeIdentifier());
 }
 
 int DateTimeNumericFieldElement::maximum() const {
@@ -168,7 +169,7 @@ String DateTimeNumericFieldElement::value() const {
   if (!m_hasValue)
     return emptyString();
 
-  Localizer& localizer = this->localizer();
+  Localizer& localizer = localizerForOwner();
   if (m_range.maximum > 999)
     return localizer.convertToLocalizedNumber(String::format("%04d", m_value));
 
