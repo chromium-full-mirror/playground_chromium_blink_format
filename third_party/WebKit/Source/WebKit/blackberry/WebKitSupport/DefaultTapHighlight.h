@@ -55,6 +55,7 @@ class DefaultTapHighlight : public WebTapHighlight,
                     bool hideAfterScroll);
   virtual void hide();
 
+  virtual bool isVisible() const { return m_visible; }
   virtual bool shouldHideAfterScroll() const { return m_shouldHideAfterScroll; }
 
   // GraphicsLayerClient
