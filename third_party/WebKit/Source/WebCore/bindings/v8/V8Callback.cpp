@@ -36,7 +36,7 @@
 
 namespace WebCore {
 
-bool invokeCallback(v8::Persistent<v8::Object> callback,
+bool invokeCallback(v8::Handle<v8::Object> callback,
                     int argc,
                     v8::Handle<v8::Value> argv[],
                     bool& callbackReturnValue,
@@ -45,7 +45,7 @@ bool invokeCallback(v8::Persistent<v8::Object> callback,
                         argv, callbackReturnValue, scriptExecutionContext);
 }
 
-bool invokeCallback(v8::Persistent<v8::Object> callback,
+bool invokeCallback(v8::Handle<v8::Object> callback,
                     v8::Handle<v8::Object> thisObject,
                     int argc,
                     v8::Handle<v8::Value> argv[],
@@ -56,8 +56,8 @@ bool invokeCallback(v8::Persistent<v8::Object> callback,
 
   v8::Local<v8::Function> callbackFunction;
   if (callback->IsFunction()) {
-    callbackFunction = v8::Local<v8::Function>::New(
-        v8::Persistent<v8::Function>::Cast(callback));
+    callbackFunction =
+        v8::Local<v8::Function>::New(v8::Handle<v8::Function>::Cast(callback));
   } else if (callback->IsObject()) {
     v8::Local<v8::Value> handleEventFunction =
         callback->Get(v8::String::NewSymbol("handleEvent"));
