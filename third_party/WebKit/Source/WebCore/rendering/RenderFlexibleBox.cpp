@@ -281,6 +281,8 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
 
   m_overflow.clear();
 
+  RenderBlock::startDelayUpdateScrollInfo();
+
   WTF::Vector<LineContext> lineContexts;
   OrderHashSet orderValues;
   computeMainAxisPreferredSizes(relayoutChildren, orderValues);
@@ -291,6 +293,8 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
   updateLogicalHeight();
   repositionLogicalHeightDependentFlexItems(*m_orderIterator, lineContexts,
                                             oldClientAfterEdge);
+
+  RenderBlock::finishDelayUpdateScrollInfo();
 
   if (size() != previousSize)
     relayoutChildren = true;
@@ -309,8 +313,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
   // Update our scroll information if we're overflow:auto/scroll/hidden now that
   // we know if
   // we overflow or not.
-  if (hasOverflowClip())
-    layer()->updateScrollInfoAfterLayout();
+  updateScrollInfoAfterLayout();
 
   repainter.repaintAfterLayout();
 

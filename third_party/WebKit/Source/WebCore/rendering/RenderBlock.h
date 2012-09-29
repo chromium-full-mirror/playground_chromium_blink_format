@@ -724,6 +724,8 @@ class RenderBlock : public RenderBox {
   static void startDelayUpdateScrollInfo();
   static void finishDelayUpdateScrollInfo();
 
+  void updateScrollInfoAfterLayout();
+
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
@@ -1307,8 +1309,6 @@ class RenderBlock : public RenderBox {
                                          RenderObject* newChild);
 
   bool expandsToEncloseOverhangingFloats() const;
-
-  void updateScrollInfoAfterLayout();
 
   void splitBlocks(RenderBlock* fromBlock,
                    RenderBlock* toBlock,
