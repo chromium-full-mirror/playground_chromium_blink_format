@@ -106,17 +106,17 @@ class CRuntimeMethod : public RuntimeMethod {
   static CRuntimeMethod* create(ExecState* exec,
                                 JSGlobalObject* globalObject,
                                 const String& name,
-                                Bindings::MethodList& list) {
+                                Bindings::Method* method) {
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
     // We need to pass in the right global object for "i".
     Structure* domStructure =
         WebCore::deprecatedGetDOMStructure<CRuntimeMethod>(exec);
-    CRuntimeMethod* method =
+    CRuntimeMethod* runtimeMethod =
         new (NotNull, allocateCell<CRuntimeMethod>(*exec->heap()))
-            CRuntimeMethod(globalObject, domStructure, list);
-    method->finishCreation(exec->globalData(), name);
-    return method;
+            CRuntimeMethod(globalObject, domStructure, method);
+    runtimeMethod->finishCreation(exec->globalData(), name);
+    return runtimeMethod;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -131,8 +131,8 @@ class CRuntimeMethod : public RuntimeMethod {
  private:
   CRuntimeMethod(JSGlobalObject* globalObject,
                  Structure* structure,
-                 Bindings::MethodList& list)
-      : RuntimeMethod(globalObject, structure, list) {}
+                 Bindings::Method* method)
+      : RuntimeMethod(globalObject, structure, method) {}
 
   void finishCreation(JSGlobalData& globalData, const String& name) {
     Base::finishCreation(globalData, name);
@@ -145,9 +145,9 @@ const ClassInfo CRuntimeMethod::s_info = {"CRuntimeMethod",
                                           CREATE_METHOD_TABLE(CRuntimeMethod)};
 
 JSValue CInstance::getMethod(ExecState* exec, PropertyName propertyName) {
-  MethodList methodList = getClass()->methodsNamed(propertyName, this);
+  Method* method = getClass()->methodNamed(propertyName, this);
   return CRuntimeMethod::create(exec, exec->lexicalGlobalObject(),
-                                propertyName.publicName(), methodList);
+                                propertyName.publicName(), method);
 }
 
 JSValue CInstance::invokeMethod(ExecState* exec, RuntimeMethod* runtimeMethod) {
@@ -157,13 +157,8 @@ JSValue CInstance::invokeMethod(ExecState* exec, RuntimeMethod* runtimeMethod) {
         createTypeError(
             exec, "Attempt to invoke non-plug-in method on plug-in object."));
 
-  const MethodList& methodList = *runtimeMethod->methods();
-
-  // Overloading methods are not allowed by NPObjects.  Should only be one
-  // name match for a particular method.
-  ASSERT(methodList.size() == 1);
-
-  CMethod* method = static_cast<CMethod*>(methodList[0]);
+  CMethod* method = static_cast<CMethod*>(runtimeMethod->method());
+  ASSERT(method);
 
   NPIdentifier ident = method->identifier();
   if (!_object->_class->hasMethod(_object, ident))

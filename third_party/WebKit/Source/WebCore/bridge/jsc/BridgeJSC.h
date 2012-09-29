@@ -48,8 +48,6 @@ class Method;
 class RootObject;
 class RuntimeObject;
 
-typedef Vector<Method*> MethodList;
-
 class Field {
  public:
   virtual JSValue valueFromInstance(ExecState*, const Instance*) const = 0;
@@ -66,7 +64,7 @@ class Class {
 
  public:
   Class() {}
-  virtual MethodList methodsNamed(PropertyName, Instance*) const = 0;
+  virtual Method* methodNamed(PropertyName, Instance*) const = 0;
   virtual Field* fieldNamed(PropertyName, Instance*) const = 0;
   virtual JSValue fallbackObject(ExecState*, Instance*, PropertyName) {
     return jsUndefined();
@@ -161,7 +159,6 @@ class Array {
 
 const char* signatureForParameters(const ArgList&);
 
-typedef HashMap<RefPtr<StringImpl>, MethodList*> MethodListMap;
 typedef HashMap<RefPtr<StringImpl>, Method*> MethodMap;
 typedef HashMap<RefPtr<StringImpl>, Field*> FieldMap;
 

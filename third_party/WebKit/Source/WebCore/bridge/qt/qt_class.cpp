@@ -125,8 +125,8 @@ JSValue QtClass::fallbackObject(ExecState* exec,
 }
 
 // This functionality is handled by the fallback case above...
-MethodList QtClass::methodsNamed(PropertyName, Instance*) const {
-  return MethodList();
+Method* QtClass::methodNamed(PropertyName, Instance*) const {
+  return 0;
 }
 
 // ### we may end up with a different search order than QtScript by not

@@ -37,21 +37,19 @@ class RuntimeMethod : public InternalFunction {
  public:
   typedef InternalFunction Base;
 
-  static void destroy(JSCell*);
-
   static RuntimeMethod* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure,
                                const String& name,
-                               Bindings::MethodList& methodList) {
-    RuntimeMethod* method =
+                               Bindings::Method* method) {
+    RuntimeMethod* runtimeMethod =
         new (NotNull, allocateCell<RuntimeMethod>(*exec->heap()))
-            RuntimeMethod(globalObject, structure, methodList);
-    method->finishCreation(exec->globalData(), name);
-    return method;
+            RuntimeMethod(globalObject, structure, method);
+    runtimeMethod->finishCreation(exec->globalData(), name);
+    return runtimeMethod;
   }
 
-  Bindings::MethodList* methods() const { return _methodList.get(); }
+  Bindings::Method* method() const { return m_method; }
 
   static const ClassInfo s_info;
 
@@ -68,7 +66,7 @@ class RuntimeMethod : public InternalFunction {
   }
 
  protected:
-  RuntimeMethod(JSGlobalObject*, Structure*, Bindings::MethodList&);
+  RuntimeMethod(JSGlobalObject*, Structure*, Bindings::Method*);
   void finishCreation(JSGlobalData&, const String&);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
@@ -86,7 +84,7 @@ class RuntimeMethod : public InternalFunction {
  private:
   static JSValue lengthGetter(ExecState*, JSValue, PropertyName);
 
-  OwnPtr<Bindings::MethodList> _methodList;
+  Bindings::Method* m_method;
 };
 
 }  // namespace JSC
