@@ -34,6 +34,7 @@
 #include <wtf/Forward.h>
 #include <wtf/UnusedParam.h>
 #include <wtf/dtoa.h>
+#include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
 
@@ -43,7 +44,7 @@ class V8DependentRetained {
                       v8::Handle<v8::Object> value)
       : m_value(value), m_propertyName(createPropertyName()) {
     ASSERT(!m_value.isEmpty());
-    m_value.get().MakeWeak(this, &V8DependentRetained::valueWeakCallback);
+    m_value.get().MakeWeak(this, &V8DependentRetained::weakCallback);
     if (!owner.IsEmpty())
       retain(owner);
   }
@@ -58,8 +59,8 @@ class V8DependentRetained {
     ASSERT(m_owner.isEmpty() && !owner.IsEmpty());
     ASSERT(!m_value.isEmpty());
     owner->SetHiddenValue(m_propertyName.get(), get());
-    m_owner = owner;
-    m_owner.get().MakeWeak(this, &V8DependentRetained::ownerWeakCallback);
+    m_owner.set(owner);
+    m_owner.get().MakeWeak(this, &V8DependentRetained::weakCallback);
   }
 
  private:
@@ -73,18 +74,9 @@ class V8DependentRetained {
         NewString);
   }
 
-  static void ownerWeakCallback(v8::Persistent<v8::Value> object,
-                                void* parameter) {
+  static void weakCallback(v8::Persistent<v8::Value> object, void* parameter) {
     V8DependentRetained* value = static_cast<V8DependentRetained*>(parameter);
     value->release();
-  }
-
-  static void valueWeakCallback(v8::Persistent<v8::Value> object,
-                                void* parameter) {
-    V8DependentRetained* value = static_cast<V8DependentRetained*>(parameter);
-    // The owner callback should always be called first, since it retains the
-    // value.
-    ASSERT_UNUSED(value, value->isEmpty());
   }
 
   void release() {
