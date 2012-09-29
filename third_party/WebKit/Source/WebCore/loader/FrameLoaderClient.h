@@ -379,9 +379,6 @@ class FrameLoaderClient {
   // Allow an accessibility object to retrieve a Frame parent if there's no
   // PlatformWidget.
   virtual RemoteAXObjectRef accessibilityRemoteObject() = 0;
-#if ENABLE(JAVA_BRIDGE)
-  virtual jobject javaApplet(NSView*) { return 0; }
-#endif
   virtual NSCachedURLResponse* willCacheResponse(
       DocumentLoader*,
       unsigned long identifier,

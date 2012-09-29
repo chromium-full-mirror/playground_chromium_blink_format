@@ -327,9 +327,6 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
 #if PLATFORM(MAC)
   virtual RemoteAXObjectRef accessibilityRemoteObject() OVERRIDE;
 
-#if ENABLE(MAC_JAVA_BRIDGE)
-  virtual jobject javaApplet(NSView*) OVERRIDE;
-#endif
   virtual NSCachedURLResponse* willCacheResponse(
       WebCore::DocumentLoader*,
       unsigned long identifier,
