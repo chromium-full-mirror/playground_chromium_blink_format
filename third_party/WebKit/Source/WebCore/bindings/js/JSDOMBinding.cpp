@@ -227,8 +227,6 @@ bool shouldAllowAccessToFrame(ExecState* exec, Frame* frame, String& message) {
   if (BindingSecurity::shouldAllowAccessToFrame(exec, frame,
                                                 DoNotReportSecurityError))
     return true;
-  // FIXME: The following line of code should move somewhere that it can be
-  // shared with immediatelyReportUnsafeAccessTo.
   message = frame->document()->domWindow()->crossDomainAccessErrorMessage(
       activeDOMWindow(exec));
   return false;
@@ -242,8 +240,6 @@ bool shouldAllowAccessToDOMWindow(ExecState* exec,
   if (BindingSecurity::shouldAllowAccessToDOMWindow(exec, target,
                                                     DoNotReportSecurityError))
     return true;
-  // FIXME: The following line of code should move somewhere that it can be
-  // shared with immediatelyReportUnsafeAccessTo.
   message = target->crossDomainAccessErrorMessage(activeDOMWindow(exec));
   return false;
 }
