@@ -38,10 +38,10 @@ PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
   return adoptPtr(new AsyncFileSystemGtk());
 }
 
-// FIXME: Add FileSystemType parameter.
 void AsyncFileSystem::openFileSystem(
     const String& basePath,
     const String& storageIdentifier,
+    FileSystemType,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();

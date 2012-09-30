@@ -38,10 +38,10 @@ PassOwnPtr<AsyncFileSystem> AsyncFileSystem::create() {
   return adoptPtr(new AsyncFileSystemBlackBerry());
 }
 
-// FIXME: Add FileSystemType parameter.
 void AsyncFileSystem::openFileSystem(
     const String& basePath,
     const String& storageIdentifier,
+    FileSystemType,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   UNUSED_PARAM(basePath);

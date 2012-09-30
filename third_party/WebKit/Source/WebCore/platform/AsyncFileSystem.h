@@ -68,9 +68,9 @@ class AsyncFileSystem {
 
   // Opens a new file system. The create parameter specifies whether or not to
   // create the path if it does not already exists.
-  // FIXME: Add FileSystemType parameter.
   static void openFileSystem(const String& basePath,
                              const String& storageIdentifier,
+                             FileSystemType,
                              bool create,
                              PassOwnPtr<AsyncFileSystemCallbacks>);
 

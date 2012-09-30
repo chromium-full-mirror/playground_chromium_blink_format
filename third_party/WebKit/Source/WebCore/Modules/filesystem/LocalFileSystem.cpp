@@ -76,13 +76,14 @@ String LocalFileSystem::fileSystemBasePath() const {
   return m_basePath;
 }
 
-// FIXME: Add FileSystemType parameter.
 static void openFileSystem(ScriptExecutionContext*,
                            const String& basePath,
                            const String& identifier,
+                           FileSystemType type,
                            bool create,
                            PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  AsyncFileSystem::openFileSystem(basePath, identifier, create, callbacks);
+  AsyncFileSystem::openFileSystem(basePath, identifier, type, create,
+                                  callbacks);
 }
 
 static void deleteFileSystem(ScriptExecutionContext*,
@@ -95,19 +96,19 @@ static void deleteFileSystem(ScriptExecutionContext*,
 
 void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
-    FileSystemType,
+    FileSystemType type,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     FileSystemSynchronousType) {
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
       &openFileSystem, fileSystemBasePath(),
-      context->securityOrigin()->databaseIdentifier(), false, callbacks));
+      context->securityOrigin()->databaseIdentifier(), type, false, callbacks));
 }
 
 void LocalFileSystem::requestFileSystem(
     ScriptExecutionContext* context,
-    FileSystemType,
+    FileSystemType type,
     long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     FileSystemSynchronousType) {
@@ -116,7 +117,7 @@ void LocalFileSystem::requestFileSystem(
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
       &openFileSystem, fileSystemBasePath(),
-      context->securityOrigin()->databaseIdentifier(), true, callbacks));
+      context->securityOrigin()->databaseIdentifier(), type, true, callbacks));
 }
 
 void LocalFileSystem::deleteFileSystem(

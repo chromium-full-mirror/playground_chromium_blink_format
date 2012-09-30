@@ -45,10 +45,10 @@ bool AsyncFileSystem::isAvailable() {
   return false;
 }
 
-// FIXME: Add FileSystemType parameter.
 void AsyncFileSystem::openFileSystem(
     const String& basePath,
     const String& storageIdentifier,
+    FileSystemType,
     bool,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   notImplemented();
