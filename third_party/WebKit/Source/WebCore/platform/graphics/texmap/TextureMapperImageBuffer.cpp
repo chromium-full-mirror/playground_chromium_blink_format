@@ -137,6 +137,7 @@ void TextureMapperImageBuffer::drawTexture(const BitmapTexture& texture,
 
 #if ENABLE(CSS_FILTERS)
 PassRefPtr<BitmapTexture> BitmapTextureImageBuffer::applyFilters(
+    TextureMapper*,
     const BitmapTexture& contentTexture,
     const FilterOperations& filters) {
   RefPtr<FilterEffectRenderer> renderer = FilterEffectRenderer::create();

@@ -90,6 +90,7 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
 
 #if ENABLE(CSS_FILTERS)
   virtual PassRefPtr<BitmapTexture> applyFilters(
+      TextureMapper*,
       const BitmapTexture& contentTexture,
       const FilterOperations&) {
     return this;
@@ -185,7 +186,6 @@ class TextureMapper {
       : m_interpolationQuality(InterpolationDefault),
         m_textDrawingMode(TextModeFill),
         m_accelerationMode(accelerationMode) {}
-  void clearTexturePool() { m_texturePool.clear(); }
 
  private:
 #if USE(TEXTURE_MAPPER_GL)

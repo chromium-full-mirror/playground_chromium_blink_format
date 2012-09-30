@@ -361,7 +361,7 @@ static PassRefPtr<BitmapTexture> applyFilters(const FilterOperations& filters,
       shouldKeepContentTexture(filters)
           ? textureMapper->acquireTextureFromPool(source->size())
           : source;
-  return filterSurface->applyFilters(*source, filters);
+  return filterSurface->applyFilters(textureMapper, *source, filters);
 }
 #endif
 

@@ -45,7 +45,8 @@ class BitmapTextureImageBuffer : public BitmapTexture {
                               const IntPoint& sourceOffset,
                               int bytesPerLine);
 #if ENABLE(CSS_FILTERS)
-  PassRefPtr<BitmapTexture> applyFilters(const BitmapTexture&,
+  PassRefPtr<BitmapTexture> applyFilters(TextureMapper*,
+                                         const BitmapTexture&,
                                          const FilterOperations&);
 #endif
 
