@@ -71,14 +71,15 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
 
   unsigned pageNumber = (c / GlyphPage::size);
 
-  GlyphPageTreeNode* node =
-      pageNumber ? m_fontList->m_pages.get(pageNumber) : m_fontList->m_pageZero;
+  GlyphPageTreeNode* node = pageNumber
+                                ? m_fontFallbackList->m_pages.get(pageNumber)
+                                : m_fontFallbackList->m_pageZero;
   if (!node) {
     node = GlyphPageTreeNode::getRootChild(fontDataAt(0), pageNumber);
     if (pageNumber)
-      m_fontList->m_pages.set(pageNumber, node);
+      m_fontFallbackList->m_pages.set(pageNumber, node);
     else
-      m_fontList->m_pageZero = node;
+      m_fontFallbackList->m_pageZero = node;
   }
 
   GlyphPage* page = 0;
@@ -160,9 +161,9 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       // Proceed with the fallback list.
       node = node->getChild(fontDataAt(node->level()), pageNumber);
       if (pageNumber)
-        m_fontList->m_pages.set(pageNumber, node);
+        m_fontFallbackList->m_pages.set(pageNumber, node);
       else
-        m_fontList->m_pageZero = node;
+        m_fontFallbackList->m_pageZero = node;
     }
   }
   if (variant != NormalVariant) {
@@ -201,9 +202,9 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       // Proceed with the fallback list.
       node = node->getChild(fontDataAt(node->level()), pageNumber);
       if (pageNumber)
-        m_fontList->m_pages.set(pageNumber, node);
+        m_fontFallbackList->m_pages.set(pageNumber, node);
       else
-        m_fontList->m_pageZero = node;
+        m_fontFallbackList->m_pageZero = node;
     }
   }
 
