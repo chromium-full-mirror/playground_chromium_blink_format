@@ -82,10 +82,7 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
   request->setCursorDetails(IDBCursorBackendInterface::IndexCursor, direction);
   m_backend->openCursor(keyRange, direction, request, m_transaction->backend(),
                         ec);
-  if (ec) {
-    request->markEarlyDeath();
-    return 0;
-  }
+  ASSERT(!ec);
   return request;
 }
 
@@ -145,10 +142,7 @@ PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->count(keyRange, request, m_transaction->backend(), ec);
-  if (ec) {
-    request->markEarlyDeath();
-    return 0;
-  }
+  ASSERT(!ec);
   return request;
 }
 
@@ -186,10 +180,7 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
                             direction);
   m_backend->openKeyCursor(keyRange, direction, request,
                            m_transaction->backend(), ec);
-  if (ec) {
-    request->markEarlyDeath();
-    return 0;
-  }
+  ASSERT(!ec);
   return request;
 }
 
@@ -264,10 +255,7 @@ PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->get(keyRange, request, m_transaction->backend(), ec);
-  if (ec) {
-    request->markEarlyDeath();
-    return 0;
-  }
+  ASSERT(!ec);
   return request;
 }
 
@@ -302,10 +290,7 @@ PassRefPtr<IDBRequest> IDBIndex::getKey(ScriptExecutionContext* context,
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_backend->getKey(keyRange, request, m_transaction->backend(), ec);
-  if (ec) {
-    request->markEarlyDeath();
-    return 0;
-  }
+  ASSERT(!ec);
   return request;
 }
 

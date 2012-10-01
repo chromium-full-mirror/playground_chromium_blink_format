@@ -130,7 +130,7 @@ void IDBIndexBackendImpl::openCursor(
     unsigned short direction,
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transactionPtr,
-    ExceptionCode& ec) {
+    ExceptionCode&) {
   IDB_TRACE("IDBIndexBackendImpl::openCursor");
   RefPtr<IDBIndexBackendImpl> index = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
@@ -140,7 +140,8 @@ void IDBIndexBackendImpl::openCursor(
   if (!transaction->scheduleTask(createCallbackTask(
           &openCursorInternal, index, keyRange, direction,
           IDBCursorBackendInterface::IndexCursor, callbacks, transaction)))
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
 void IDBIndexBackendImpl::openKeyCursor(
@@ -148,7 +149,7 @@ void IDBIndexBackendImpl::openKeyCursor(
     unsigned short direction,
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transactionPtr,
-    ExceptionCode& ec) {
+    ExceptionCode&) {
   IDB_TRACE("IDBIndexBackendImpl::openKeyCursor");
   RefPtr<IDBIndexBackendImpl> index = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
@@ -158,7 +159,8 @@ void IDBIndexBackendImpl::openKeyCursor(
   if (!transaction->scheduleTask(createCallbackTask(
           &openCursorInternal, index, keyRange, direction,
           IDBCursorBackendInterface::IndexKeyCursor, callbacks, transaction)))
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
 void IDBIndexBackendImpl::countInternal(
@@ -190,13 +192,14 @@ void IDBIndexBackendImpl::countInternal(
 void IDBIndexBackendImpl::count(PassRefPtr<IDBKeyRange> range,
                                 PassRefPtr<IDBCallbacks> callbacks,
                                 IDBTransactionBackendInterface* transactionPtr,
-                                ExceptionCode& ec) {
+                                ExceptionCode&) {
   IDB_TRACE("IDBIndexBackendImpl::count");
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(createCallbackTask(&countInternal, this, range,
                                                     callbacks, transaction)))
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
 void IDBIndexBackendImpl::getInternal(
@@ -282,7 +285,7 @@ void IDBIndexBackendImpl::getKeyInternal(
 void IDBIndexBackendImpl::get(PassRefPtr<IDBKeyRange> prpKeyRange,
                               PassRefPtr<IDBCallbacks> prpCallbacks,
                               IDBTransactionBackendInterface* transactionPtr,
-                              ExceptionCode& ec) {
+                              ExceptionCode&) {
   IDB_TRACE("IDBIndexBackendImpl::get");
   RefPtr<IDBIndexBackendImpl> index = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
@@ -291,13 +294,14 @@ void IDBIndexBackendImpl::get(PassRefPtr<IDBKeyRange> prpKeyRange,
       IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(createCallbackTask(
           &getInternal, index, keyRange, callbacks, transaction)))
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
 void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> prpKeyRange,
                                  PassRefPtr<IDBCallbacks> prpCallbacks,
                                  IDBTransactionBackendInterface* transactionPtr,
-                                 ExceptionCode& ec) {
+                                 ExceptionCode&) {
   IDB_TRACE("IDBIndexBackendImpl::getKey");
   RefPtr<IDBIndexBackendImpl> index = this;
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
@@ -306,7 +310,8 @@ void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> prpKeyRange,
       IDBTransactionBackendImpl::from(transactionPtr);
   if (!transaction->scheduleTask(createCallbackTask(
           &getKeyInternal, index, keyRange, callbacks, transaction)))
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
 }  // namespace WebCore

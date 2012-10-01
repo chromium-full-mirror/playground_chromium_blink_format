@@ -77,6 +77,7 @@ class IDBDatabaseException : public ExceptionBase {
 
   static bool initializeDescription(ExceptionCode, ExceptionCodeDescription*);
   static String getErrorName(ExceptionCode);
+  static String getErrorDescription(ExceptionCode);
   static ExceptionCode getLegacyErrorCode(ExceptionCode);
 
  private:
