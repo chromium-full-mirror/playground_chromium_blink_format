@@ -38,6 +38,7 @@
 #include <glib/gi18n-lib.h>
 #include <glib/gstdio.h>
 #include <wtf/Noncopyable.h>
+#include <wtf/gobject/GOwnPtr.h>
 #include <wtf/gobject/GRefPtr.h>
 #include <wtf/text/CString.h>
 
@@ -455,23 +456,20 @@ static gboolean webkit_download_open_stream_for_uri(WebKitDownload* download,
   g_return_val_if_fail(uri, FALSE);
 
   WebKitDownloadPrivate* priv = download->priv;
-  GFile* file = g_file_new_for_uri(uri);
-  GError* error = NULL;
+  GRefPtr<GFile> file = adoptGRef(g_file_new_for_uri(uri));
+  GOwnPtr<GError> error;
 
   if (append)
     priv->outputStream =
-        g_file_append_to(file, G_FILE_CREATE_NONE, NULL, &error);
+        g_file_append_to(file.get(), G_FILE_CREATE_NONE, NULL, &error.outPtr());
   else
-    priv->outputStream =
-        g_file_replace(file, NULL, TRUE, G_FILE_CREATE_NONE, NULL, &error);
-
-  g_object_unref(file);
+    priv->outputStream = g_file_replace(
+        file.get(), NULL, TRUE, G_FILE_CREATE_NONE, NULL, &error.outPtr());
 
   if (error) {
     webkitDownloadEmitError(
         download,
         downloadDestinationError(core(priv->networkResponse), error->message));
-    g_error_free(error);
     return FALSE;
   }
 
@@ -695,14 +693,12 @@ void webkit_download_set_destination_uri(WebKitDownload* download,
     if (downloading)
       webkit_download_close_stream(download);
 
-    GFile* src = g_file_new_for_uri(priv->destinationURI);
-    GFile* dest = g_file_new_for_uri(destination_uri);
-    GError* error = NULL;
+    GRefPtr<GFile> src = adoptGRef(g_file_new_for_uri(priv->destinationURI));
+    GRefPtr<GFile> dest = adoptGRef(g_file_new_for_uri(destination_uri));
+    GOwnPtr<GError> error;
 
-    g_file_move(src, dest, G_FILE_COPY_BACKUP, NULL, NULL, NULL, &error);
-
-    g_object_unref(src);
-    g_object_unref(dest);
+    g_file_move(src.get(), dest.get(), G_FILE_COPY_BACKUP, 0, 0, 0,
+                &error.outPtr());
 
     g_free(priv->destinationURI);
     priv->destinationURI = g_strdup(destination_uri);
@@ -711,7 +707,6 @@ void webkit_download_set_destination_uri(WebKitDownload* download,
       webkitDownloadEmitError(
           download, downloadDestinationError(core(priv->networkResponse),
                                              error->message));
-      g_error_free(error);
       return;
     }
 
@@ -867,16 +862,15 @@ static void webkit_download_received_data(WebKitDownload* download,
   ASSERT(priv->outputStream);
 
   gsize bytes_written;
-  GError* error = NULL;
+  GOwnPtr<GError> error;
 
   g_output_stream_write_all(G_OUTPUT_STREAM(priv->outputStream), data, length,
-                            &bytes_written, NULL, &error);
+                            &bytes_written, NULL, &error.outPtr());
 
   if (error) {
     webkitDownloadEmitError(
         download,
         downloadDestinationError(core(priv->networkResponse), error->message));
-    g_error_free(error);
     return;
   }
 
