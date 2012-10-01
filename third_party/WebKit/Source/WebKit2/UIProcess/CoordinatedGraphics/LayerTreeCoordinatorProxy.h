@@ -67,7 +67,7 @@ class LayerTreeCoordinatorProxy {
   void setVisibleContentsRect(const WebCore::FloatRect&,
                               float scale,
                               const WebCore::FloatPoint& trajectoryVector);
-  void didRenderFrame();
+  void didRenderFrame(const WebCore::IntSize& contentsSize);
   void createTileForLayer(int layerID,
                           int tileID,
                           const WebCore::IntRect&,

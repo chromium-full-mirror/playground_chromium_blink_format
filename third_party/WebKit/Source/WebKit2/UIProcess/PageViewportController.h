@@ -112,8 +112,10 @@ class PageViewportController {
                                        WebCore::FloatPoint::zero());
 
   // Notifications from the WebProcess.
+  void didCommitLoad();
   void didChangeContentsSize(const WebCore::IntSize& newSize);
   void didChangeViewportAttributes(const WebCore::ViewportAttributes&);
+  void didRenderFrame(const WebCore::IntSize& contentsSize);
   void pageTransitionViewportReady();
   void pageDidRequestScroll(const WebCore::IntPoint& cssPosition);
 
@@ -126,6 +128,8 @@ class PageViewportController {
   }
   void syncVisibleContents(const WebCore::FloatPoint& trajectoryVector =
                                WebCore::FloatPoint::zero());
+  void applyScaleAfterRenderingContents(float scale);
+  void applyPositionAfterRenderingContents(const WebCore::FloatPoint& pos);
   void updateMinimumScaleToFit();
 
   WebPageProxy* const m_webPageProxy;
@@ -144,6 +148,9 @@ class PageViewportController {
   WebCore::FloatSize m_viewportSize;
   WebCore::FloatSize m_contentsSize;
   float m_effectiveScale;  // Should always be cssScale * devicePixelRatio.
+
+  bool m_viewportPosIsLocked;
+  bool m_effectiveScaleIsLocked;
 
   friend class ViewportUpdateDeferrer;
 };

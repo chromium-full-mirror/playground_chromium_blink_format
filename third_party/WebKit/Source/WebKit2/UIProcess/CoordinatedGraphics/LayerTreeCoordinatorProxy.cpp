@@ -129,9 +129,15 @@ void LayerTreeCoordinatorProxy::setCompositingLayerFilters(
 }
 #endif
 
-void LayerTreeCoordinatorProxy::didRenderFrame() {
+void LayerTreeCoordinatorProxy::didRenderFrame(
+    const WebCore::IntSize& contentsSize) {
   dispatchUpdate(bind(&LayerTreeRenderer::flushLayerChanges, m_renderer.get()));
   updateViewport();
+#if PLATFORM(QT)
+  m_drawingAreaProxy->page()->didRenderFrame(contentsSize);
+#else
+  UNUSED_PARAM(contentsSize);
+#endif
 }
 
 void LayerTreeCoordinatorProxy::createDirectlyCompositedImage(

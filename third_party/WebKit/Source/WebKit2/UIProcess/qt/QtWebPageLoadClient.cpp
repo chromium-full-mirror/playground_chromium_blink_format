@@ -63,6 +63,7 @@ void QtWebPageLoadClient::didReceiveServerRedirectForProvisionalLoad(
 }
 
 void QtWebPageLoadClient::didCommitLoad() {
+  m_webView->d_func()->viewportController()->didCommitLoad();
   m_webView->d_func()->loadDidCommit();
 }
 

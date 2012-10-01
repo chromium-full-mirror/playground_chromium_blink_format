@@ -45,6 +45,7 @@ class QtPageClient : public PageClient {
 
   // QQuickWebView.
   virtual void setViewNeedsDisplay(const WebCore::IntRect&);
+  virtual void didRenderFrame(const WebCore::IntSize& contentsSize);
   virtual WebCore::IntSize viewSize();
   virtual bool isViewFocused();
   virtual bool isViewVisible();
