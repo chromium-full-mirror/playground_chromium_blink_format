@@ -54,6 +54,8 @@ using namespace std;
 
 namespace WebCore {
 
+namespace {
+
 enum ExpandValueBehavior { SuppressValue = 0, ExpandValue };
 template <ExpandValueBehavior expandValue,
           CSSPropertyID one = CSSPropertyInvalid,
@@ -1102,7 +1104,7 @@ class ApplyPropertyFontVariantLigatures {
   }
 };
 
-enum BorderImageType { Image = 0, Mask };
+enum BorderImageType { BorderImage = 0, BorderMask };
 template <BorderImageType borderImageType,
           CSSPropertyID property,
           const NinePieceImage& (RenderStyle::*getterFunction)() const,
@@ -1113,7 +1115,7 @@ class ApplyPropertyBorderImage {
                          StyleResolver* styleResolver,
                          CSSValue* value) {
     NinePieceImage image;
-    if (borderImageType == Mask)
+    if (borderImageType == BorderMask)
       image.setMaskDefaults();
     styleResolver->styleMap()->mapNinePieceImage(property, value, image);
     (styleResolver->style()->*setterFunction)(image);
@@ -1134,11 +1136,11 @@ template <BorderImageType type, BorderImageModifierType modifier>
 class ApplyPropertyBorderImageModifier {
  private:
   static inline const NinePieceImage& getValue(RenderStyle* style) {
-    return type == Image ? style->borderImage() : style->maskBoxImage();
+    return type == BorderImage ? style->borderImage() : style->maskBoxImage();
   }
   static inline void setValue(RenderStyle* style, const NinePieceImage& value) {
-    return type == Image ? style->setBorderImage(value)
-                         : style->setMaskBoxImage(value);
+    return type == BorderImage ? style->setBorderImage(value)
+                               : style->setMaskBoxImage(value);
   }
 
  public:
@@ -1175,7 +1177,7 @@ class ApplyPropertyBorderImageModifier {
         // Masks have a different initial value for slices. Preserve the value
         // of 0 for backwards compatibility.
         image.setImageSlices(
-            type == Image
+            type == BorderImage
                 ? LengthBox(Length(100, Percent), Length(100, Percent),
                             Length(100, Percent), Length(100, Percent))
                 : LengthBox());
@@ -1185,9 +1187,10 @@ class ApplyPropertyBorderImageModifier {
         // Masks have a different initial value for widths. They use an 'auto'
         // value rather than trying to fit to the border.
         image.setBorderSlices(
-            type == Image ? LengthBox(Length(1, Relative), Length(1, Relative),
-                                      Length(1, Relative), Length(1, Relative))
-                          : LengthBox());
+            type == BorderImage
+                ? LengthBox(Length(1, Relative), Length(1, Relative),
+                            Length(1, Relative), Length(1, Relative))
+                : LengthBox());
         break;
     }
     setValue(styleResolver->style(), image);
@@ -2210,6 +2213,8 @@ class ApplyPropertyImageResolution {
 };
 #endif
 
+}  // namespace
+
 const StyleBuilder& StyleBuilder::sharedStyleBuilder() {
   DEFINE_STATIC_LOCAL(StyleBuilder, styleBuilderInstance, ());
   return styleBuilderInstance;
@@ -2368,13 +2373,13 @@ StyleBuilder::StyleBuilder() {
                              CSSPropertyBorderImageRepeat>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderImageOutset,
-      ApplyPropertyBorderImageModifier<Image, Outset>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderImage, Outset>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderImageRepeat,
-      ApplyPropertyBorderImageModifier<Image, Repeat>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderImage, Repeat>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderImageSlice,
-      ApplyPropertyBorderImageModifier<Image, Slice>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderImage, Slice>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderImageSource,
       ApplyPropertyBorderImageSource<
@@ -2383,7 +2388,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::initialBorderImageSource>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderImageWidth,
-      ApplyPropertyBorderImageModifier<Image, Width>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderImage, Width>::createHandler());
   setPropertyHandler(
       CSSPropertyBorderLeft,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyBorderLeftColor,
@@ -2947,7 +2952,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::initialHorizontalBorderSpacing>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitBorderImage,
-      ApplyPropertyBorderImage<Image, CSSPropertyWebkitBorderImage,
+      ApplyPropertyBorderImage<BorderImage, CSSPropertyWebkitBorderImage,
                                &RenderStyle::borderImage,
                                &RenderStyle::setBorderImage>::createHandler());
   setPropertyHandler(CSSPropertyWebkitBorderRadius, CSSPropertyBorderRadius);
@@ -3274,18 +3279,18 @@ StyleBuilder::StyleBuilder() {
           &CSSToStyleMap::mapFillAttachment>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImage,
-      ApplyPropertyBorderImage<Mask, CSSPropertyWebkitMaskBoxImage,
+      ApplyPropertyBorderImage<BorderMask, CSSPropertyWebkitMaskBoxImage,
                                &RenderStyle::maskBoxImage,
                                &RenderStyle::setMaskBoxImage>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageOutset,
-      ApplyPropertyBorderImageModifier<Mask, Outset>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderMask, Outset>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageRepeat,
-      ApplyPropertyBorderImageModifier<Mask, Repeat>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderMask, Repeat>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageSlice,
-      ApplyPropertyBorderImageModifier<Mask, Slice>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderMask, Slice>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageSource,
       ApplyPropertyBorderImageSource<
@@ -3294,7 +3299,7 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::initialMaskBoxImageSource>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskBoxImageWidth,
-      ApplyPropertyBorderImageModifier<Mask, Width>::createHandler());
+      ApplyPropertyBorderImageModifier<BorderMask, Width>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitMaskClip,
       ApplyPropertyFillLayer<EFillBox, CSSPropertyWebkitMaskClip, MaskFillLayer,
