@@ -398,6 +398,7 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
                           const QJSValue& value = QJSValue());
 
  Q_SIGNALS:
+  void loadVisuallyCommitted();
   void alertDialogChanged();
   void confirmDialogChanged();
   void promptDialogChanged();
