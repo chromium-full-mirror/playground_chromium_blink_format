@@ -3807,7 +3807,7 @@ EventListener* Document::getWindowAttributeEventListener(
 
 void Document::dispatchWindowEvent(PassRefPtr<Event> event,
                                    PassRefPtr<EventTarget> target) {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!NoEventDispatchAssertion::isEventDispatchForbidden());
   DOMWindow* domWindow = this->domWindow();
   if (!domWindow)
     return;
@@ -3815,7 +3815,7 @@ void Document::dispatchWindowEvent(PassRefPtr<Event> event,
 }
 
 void Document::dispatchWindowLoadEvent() {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!NoEventDispatchAssertion::isEventDispatchForbidden());
   DOMWindow* domWindow = this->domWindow();
   if (!domWindow)
     return;

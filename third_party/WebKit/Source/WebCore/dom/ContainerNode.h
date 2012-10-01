@@ -44,16 +44,16 @@ void addChildNodesToDeletionQueue(GenericNode*& head,
                                   GenericNodeContainer*);
 };
 
-class AssertNoEventDispatch {
+class NoEventDispatchAssertion {
  public:
-  AssertNoEventDispatch() {
+  NoEventDispatchAssertion() {
     ASSERT(isMainThread());
 #ifndef NDEBUG
     s_count++;
 #endif
   }
 
-  ~AssertNoEventDispatch() {
+  ~NoEventDispatchAssertion() {
     ASSERT(isMainThread());
     ASSERT(s_count);
 #ifndef NDEBUG

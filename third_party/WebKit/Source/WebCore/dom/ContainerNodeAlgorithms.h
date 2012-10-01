@@ -206,7 +206,7 @@ inline void ChildNodeInsertionNotifier::notifyNodeInsertedIntoDocument(
 
 inline void ChildNodeInsertionNotifier::notifyNodeInsertedIntoTree(
     ContainerNode* node) {
-  AssertNoEventDispatch assertNoEventDispatch;
+  NoEventDispatchAssertion assertNoEventDispatch;
   ASSERT(!m_insertionPoint->inDocument());
 
   if (Node::InsertionShouldCallDidNotifySubtreeInsertions ==
@@ -220,7 +220,7 @@ inline void ChildNodeInsertionNotifier::notifyInsertedIntoDocument(Node* node) {
 }
 
 inline void ChildNodeInsertionNotifier::notify(Node* node) {
-  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
+  ASSERT(!NoEventDispatchAssertion::isEventDispatchForbidden());
 
 #if ENABLE(INSPECTOR)
   InspectorInstrumentation::didInsertDOMNode(node->document(), node);
@@ -250,7 +250,7 @@ inline void ChildNodeRemovalNotifier::notifyNodeRemovedFromDocument(
 
 inline void ChildNodeRemovalNotifier::notifyNodeRemovedFromTree(
     ContainerNode* node) {
-  AssertNoEventDispatch assertNoEventDispatch;
+  NoEventDispatchAssertion assertNoEventDispatch;
   ASSERT(!m_insertionPoint->inDocument());
 
   node->removedFrom(m_insertionPoint);
