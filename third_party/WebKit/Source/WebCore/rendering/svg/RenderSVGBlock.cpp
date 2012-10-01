@@ -56,8 +56,8 @@ void RenderSVGBlock::setStyle(PassRefPtr<RenderStyle> style) {
   RenderBlock::setStyle(useStyle.release());
 }
 
-void RenderSVGBlock::updateBoxModelInfoFromStyle() {
-  RenderBlock::updateBoxModelInfoFromStyle();
+void RenderSVGBlock::updateFromStyle() {
+  RenderBlock::updateFromStyle();
 
   // RenderSVGlock, used by Render(SVGText|ForeignObject), is not allowed to
   // call setHasOverflowClip(true).

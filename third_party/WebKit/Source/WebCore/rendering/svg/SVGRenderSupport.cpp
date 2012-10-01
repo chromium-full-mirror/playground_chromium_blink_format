@@ -48,7 +48,7 @@ namespace WebCore {
 
 LayoutRect SVGRenderSupport::clippedOverflowRectForRepaint(
     const RenderObject* object,
-    RenderBoxModelObject* repaintContainer) {
+    RenderLayerModelObject* repaintContainer) {
   // Return early for any cases where we don't actually paint
   if (object->style()->visibility() != VISIBLE &&
       !object->enclosingLayer()->hasVisibleContent())
@@ -63,7 +63,7 @@ LayoutRect SVGRenderSupport::clippedOverflowRectForRepaint(
 
 void SVGRenderSupport::computeFloatRectForRepaint(
     const RenderObject* object,
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) {
   const SVGRenderStyle* svgStyle = object->style()->svgStyle();
@@ -80,7 +80,7 @@ void SVGRenderSupport::computeFloatRectForRepaint(
 
 void SVGRenderSupport::mapLocalToContainer(
     const RenderObject* object,
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     bool snapOffsetForTransforms,
     bool* wasFixed) {
@@ -104,7 +104,7 @@ void SVGRenderSupport::mapLocalToContainer(
 
 const RenderObject* SVGRenderSupport::pushMappingToContainer(
     const RenderObject* object,
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) {
   ASSERT_UNUSED(ancestorToStopAt, ancestorToStopAt != object);
 

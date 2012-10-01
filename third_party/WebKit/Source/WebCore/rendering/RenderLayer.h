@@ -239,10 +239,10 @@ class RenderLayer : public ScrollableArea {
  public:
   friend class RenderReplica;
 
-  RenderLayer(RenderBoxModelObject*);
+  RenderLayer(RenderLayerModelObject*);
   ~RenderLayer();
 
-  RenderBoxModelObject* renderer() const { return m_renderer; }
+  RenderLayerModelObject* renderer() const { return m_renderer; }
   RenderBox* renderBox() const {
     return m_renderer && m_renderer->isBox() ? toRenderBox(m_renderer) : 0;
   }
@@ -269,7 +269,7 @@ class RenderLayer : public ScrollableArea {
                                                          // the layer's render
                                                          // object
   void repaintIncludingNonCompositingDescendants(
-      RenderBoxModelObject* repaintContainer);
+      RenderLayerModelObject* repaintContainer);
 #endif
 
   void styleChanged(StyleDifference, const RenderStyle* oldStyle);
@@ -1112,7 +1112,7 @@ class RenderLayer : public ScrollableArea {
 
   friend class RenderLayerBacking;
   friend class RenderLayerCompositor;
-  friend class RenderBoxModelObject;
+  friend class RenderLayerModelObject;
 
   // Only safe to call from RenderBoxModelObject::destroyLayer(RenderArena*)
   void destroy(RenderArena*);
@@ -1195,7 +1195,7 @@ class RenderLayer : public ScrollableArea {
   BlendMode m_blendMode;
 #endif
 
-  RenderBoxModelObject* m_renderer;
+  RenderLayerModelObject* m_renderer;
 
   RenderLayer* m_parent;
   RenderLayer* m_previous;

@@ -1784,7 +1784,7 @@ LayoutRect RenderText::linesVisualOverflowBoundingBox() const {
 }
 
 LayoutRect RenderText::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   RenderObject* rendererToRepaint = containingBlock();
 
   // Do not cross self-painting layer boundaries.
@@ -1803,7 +1803,7 @@ LayoutRect RenderText::clippedOverflowRectForRepaint(
 }
 
 LayoutRect RenderText::selectionRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     bool clipToVisibleContent) {
   ASSERT(!needsLayout());
 

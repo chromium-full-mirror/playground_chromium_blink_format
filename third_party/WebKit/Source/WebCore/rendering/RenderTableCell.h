@@ -213,10 +213,10 @@ class RenderTableCell : public RenderBlock {
                                          const LayoutPoint&,
                                          bool* offsetDependsOnPoint = 0) const;
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                      LayoutRect&,
-                                     bool fixed = false) const;
+                                     bool fixed = false) const OVERRIDE;
 
   int borderHalfLeft(bool outer) const;
   int borderHalfRight(bool outer) const;

@@ -33,6 +33,7 @@
 #if ENABLE(SVG)
 #include "RenderSVGModelObject.h"
 
+#include "RenderLayerModelObject.h"
 #include "RenderSVGResource.h"
 #include "SVGNames.h"
 #include "SVGResourcesCache.h"
@@ -44,13 +45,13 @@ RenderSVGModelObject::RenderSVGModelObject(SVGStyledElement* node)
     : RenderObject(node) {}
 
 LayoutRect RenderSVGModelObject::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGModelObject::computeFloatRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
@@ -58,7 +59,7 @@ void RenderSVGModelObject::computeFloatRectForRepaint(
 }
 
 void RenderSVGModelObject::mapLocalToContainer(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapLocalToContainerFlags mode,
     bool* wasFixed) const {
@@ -68,7 +69,7 @@ void RenderSVGModelObject::mapLocalToContainer(
 }
 
 const RenderObject* RenderSVGModelObject::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   return SVGRenderSupport::pushMappingToContainer(this, ancestorToStopAt,
                                                   geometryMap);
@@ -81,7 +82,7 @@ const RenderObject* RenderSVGModelObject::pushMappingToContainer(
 // on borderBoundingBox() which SVG RenderBox subclases (like SVGRenderBlock) do
 // not implement.
 LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutPoint*) const {
   LayoutRect box = enclosingLayoutRect(repaintRectInLocalCoordinates());
   adjustRectForOutlineAndShadow(box);

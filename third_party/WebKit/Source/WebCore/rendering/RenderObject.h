@@ -61,6 +61,7 @@ class RenderBlock;
 class RenderFlowThread;
 class RenderGeometryMap;
 class RenderLayer;
+class RenderLayerModelObject;
 class RenderNamedFlowThread;
 class RenderTable;
 class RenderTheme;
@@ -335,6 +336,7 @@ class RenderObject : public CachedImageClient {
   virtual bool isFrameSet() const { return false; }
   virtual bool isImage() const { return false; }
   virtual bool isInlineBlockOrInlineTable() const { return false; }
+  virtual bool isLayerModelObject() const { return false; }
   virtual bool isListBox() const { return false; }
   virtual bool isListItem() const { return false; }
   virtual bool isListMarker() const { return false; }
@@ -699,7 +701,7 @@ class RenderObject : public CachedImageClient {
   // If repaintContainer and repaintContainerSkipped are not null, on return
   // *repaintContainerSkipped
   // is true if the renderer returned is an ancestor of repaintContainer.
-  RenderObject* container(const RenderBoxModelObject* repaintContainer = 0,
+  RenderObject* container(const RenderLayerModelObject* repaintContainer = 0,
                           bool* repaintContainerSkipped = 0) const;
 
   virtual RenderObject* hoverAncestor() const { return parent(); }
@@ -833,12 +835,12 @@ class RenderObject : public CachedImageClient {
   // Convert a local quad into the coordinate system of container, taking
   // transforms into account.
   FloatQuad localToContainerQuad(const FloatQuad&,
-                                 RenderBoxModelObject* repaintContainer,
+                                 RenderLayerModelObject* repaintContainer,
                                  bool snapOffsetForTransforms = true,
                                  bool fixed = false,
                                  bool* wasFixed = 0) const;
   FloatPoint localToContainerPoint(const FloatPoint&,
-                                   RenderBoxModelObject* repaintContainer,
+                                   RenderLayerModelObject* repaintContainer,
                                    bool snapOffsetForTransforms = true,
                                    bool fixed = false,
                                    bool* wasFixed = 0) const;
@@ -905,16 +907,16 @@ class RenderObject : public CachedImageClient {
                                bool quirksMode = false,
                                bool firstlineStyle = false);
 
-  // Return the RenderBox in the container chain which is responsible for
-  // painting this object, or 0
+  // Return the RenderLayerModelObject in the container chain which is
+  // responsible for painting this object, or 0
   // if painting is root-relative. This is the container that should be passed
   // to the 'forRepaint'
   // methods.
-  RenderBoxModelObject* containerForRepaint() const;
+  RenderLayerModelObject* containerForRepaint() const;
   // Actually do the repaint of rect r for this object which has been computed
   // in the coordinate space
   // of repaintContainer. If repaintContainer is 0, repaint via the view.
-  void repaintUsingContainer(RenderBoxModelObject* repaintContainer,
+  void repaintUsingContainer(RenderLayerModelObject* repaintContainer,
                              const IntRect&,
                              bool immediate = false) const;
 
@@ -929,7 +931,7 @@ class RenderObject : public CachedImageClient {
 
   // Repaint only if our old bounds and new bounds are different. The caller may
   // pass in newBounds and newOutlineBox if they are known.
-  bool repaintAfterLayoutIfNeeded(RenderBoxModelObject* repaintContainer,
+  bool repaintAfterLayoutIfNeeded(RenderLayerModelObject* repaintContainer,
                                   const LayoutRect& oldBounds,
                                   const LayoutRect& oldOutlineBox,
                                   const LayoutRect* newBoundsPtr = 0,
@@ -951,9 +953,9 @@ class RenderObject : public CachedImageClient {
   }
   IntRect pixelSnappedAbsoluteClippedOverflowRect() const;
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
+      RenderLayerModelObject* repaintContainer) const;
   virtual LayoutRect rectWithOutlineForRepaint(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       LayoutUnit outlineWidth) const;
 
   // Given a rect in the object's coordinate space, compute a rect suitable for
@@ -965,11 +967,11 @@ class RenderObject : public CachedImageClient {
   // Given a rect in the object's coordinate space, compute a rect suitable for
   // repainting
   // that rect in the coordinate space of repaintContainer.
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                      LayoutRect&,
                                      bool fixed = false) const;
   virtual void computeFloatRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       FloatRect& repaintRect,
       bool fixed = false) const;
 
@@ -1026,7 +1028,7 @@ class RenderObject : public CachedImageClient {
     return selectionRectForRepaint(0, clipToVisibleContent);
   }
   virtual LayoutRect selectionRectForRepaint(
-      RenderBoxModelObject* /*repaintContainer*/,
+      RenderLayerModelObject* /*repaintContainer*/,
       bool /*clipToVisibleContent*/ = true) {
     return LayoutRect();
   }
@@ -1116,7 +1118,7 @@ class RenderObject : public CachedImageClient {
   // should never need to call these directly; use
   // localToAbsolute/absoluteToLocal methods instead.
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip,
       bool* wasFixed = 0) const;
@@ -1129,7 +1131,7 @@ class RenderObject : public CachedImageClient {
   // first).
   // Returns the renderer which was mapped to (container or ancestorToStopAt).
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject* ancestorToStopAt,
+      const RenderLayerModelObject* ancestorToStopAt,
       RenderGeometryMap&) const;
 
   bool shouldUseTransformFromContainer(const RenderObject* container) const;
@@ -1189,7 +1191,7 @@ class RenderObject : public CachedImageClient {
   void arenaDelete(RenderArena*, void* objectBase);
 
   virtual LayoutRect outlineBoundsForRepaint(
-      RenderBoxModelObject* /*repaintContainer*/,
+      RenderLayerModelObject* /*repaintContainer*/,
       LayoutPoint* /*cachedOffsetToRepaintContainer*/ = 0) const {
     return LayoutRect();
   }

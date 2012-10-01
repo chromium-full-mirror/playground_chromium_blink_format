@@ -626,7 +626,7 @@ VisiblePosition RenderReplaced::positionForPoint(const LayoutPoint& point) {
 }
 
 LayoutRect RenderReplaced::selectionRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     bool clipToVisibleContent) {
   ASSERT(!needsLayout());
 
@@ -694,7 +694,7 @@ bool RenderReplaced::isSelected() const {
 }
 
 LayoutRect RenderReplaced::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   if (style()->visibility() != VISIBLE &&
       !enclosingLayer()->hasVisibleContent())
     return LayoutRect();

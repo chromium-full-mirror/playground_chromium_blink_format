@@ -90,13 +90,13 @@ const RenderSVGText* RenderSVGText::locateRenderSVGTextAncestor(
 }
 
 LayoutRect RenderSVGText::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGText::computeRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutRect& rect,
     bool fixed) const {
   FloatRect repaintRect = rect;
@@ -105,24 +105,25 @@ void RenderSVGText::computeRectForRepaint(
 }
 
 void RenderSVGText::computeFloatRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
                                                repaintRect, fixed);
 }
 
-void RenderSVGText::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                        TransformState& transformState,
-                                        MapLocalToContainerFlags mode,
-                                        bool* wasFixed) const {
+void RenderSVGText::mapLocalToContainer(
+    RenderLayerModelObject* repaintContainer,
+    TransformState& transformState,
+    MapLocalToContainerFlags mode,
+    bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         mode & SnapOffsetForTransforms,
                                         wasFixed);
 }
 
 const RenderObject* RenderSVGText::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   return SVGRenderSupport::pushMappingToContainer(this, ancestorToStopAt,
                                                   geometryMap);

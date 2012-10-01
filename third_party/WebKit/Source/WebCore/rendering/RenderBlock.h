@@ -304,7 +304,8 @@ class RenderBlock : public RenderBox {
 
   bool containsNonZeroBidiLevel() const;
 
-  GapRects selectionGapRectsForRepaint(RenderBoxModelObject* repaintContainer);
+  GapRects selectionGapRectsForRepaint(
+      RenderLayerModelObject* repaintContainer);
   LayoutRect logicalLeftSelectionGap(
       RenderBlock* rootBlock,
       const LayoutPoint& rootBlockPhysicalPosition,
@@ -1228,8 +1229,8 @@ class RenderBlock : public RenderBox {
   virtual RenderBlock* firstLineBlock() const;
 
   virtual LayoutRect rectWithOutlineForRepaint(
-      RenderBoxModelObject* repaintContainer,
-      LayoutUnit outlineWidth) const;
+      RenderLayerModelObject* repaintContainer,
+      LayoutUnit outlineWidth) const OVERRIDE;
   virtual RenderStyle* outlineStyleForRepaint() const;
 
   virtual RenderObject* hoverAncestor() const;
@@ -1237,8 +1238,8 @@ class RenderBlock : public RenderBox {
   virtual void childBecameNonInline(RenderObject* child);
 
   virtual LayoutRect selectionRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
-      bool /*clipToVisibleContent*/) {
+      RenderLayerModelObject* repaintContainer,
+      bool /*clipToVisibleContent*/) OVERRIDE {
     return selectionGapRectsForRepaint(repaintContainer);
   }
   virtual bool shouldPaintSelectionGaps() const;

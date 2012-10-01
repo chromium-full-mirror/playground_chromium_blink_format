@@ -25,7 +25,7 @@
 #define RenderBoxModelObject_h
 
 #include "LayoutTypesInlineMethods.h"
-#include "RenderObject.h"
+#include "RenderLayerModelObject.h"
 #include "ShadowData.h"
 
 namespace WebCore {
@@ -57,7 +57,7 @@ class StickyPositionViewportConstraints;
 // described
 // at http://www.w3.org/TR/CSS21/box.html
 
-class RenderBoxModelObject : public RenderObject {
+class RenderBoxModelObject : public RenderLayerModelObject {
  public:
   RenderBoxModelObject(Node*);
   virtual ~RenderBoxModelObject();
@@ -94,16 +94,9 @@ class RenderBoxModelObject : public RenderObject {
   int pixelSnappedOffsetWidth() const;
   int pixelSnappedOffsetHeight() const;
 
-  virtual void styleWillChange(StyleDifference,
-                               const RenderStyle* newStyle) OVERRIDE;
-  virtual void styleDidChange(StyleDifference,
-                              const RenderStyle* oldStyle) OVERRIDE;
-  virtual void updateBoxModelInfoFromStyle();
+  virtual void updateFromStyle() OVERRIDE;
 
-  bool hasSelfPaintingLayer() const;
-  RenderLayer* layer() const { return m_layer; }
-
-  virtual bool requiresLayer() const {
+  virtual bool requiresLayer() const OVERRIDE {
     return isRoot() || isPositioned() || createsGroup() || hasClipPath() ||
            hasTransform() || hasHiddenBackface() || hasReflection() ||
            style()->specifiesColumns();
@@ -240,10 +233,6 @@ class RenderBoxModelObject : public RenderObject {
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const OVERRIDE;
-
-  // Called by RenderObject::willBeDestroyed() and is the only way layers should
-  // ever be destroyed
-  void destroyLayer();
 
   void highQualityRepaintTimerFired(Timer<RenderBoxModelObject>*);
 
@@ -462,16 +451,6 @@ class RenderBoxModelObject : public RenderObject {
                            BackgroundBleedAvoidance,
                            bool includeLogicalLeftEdge,
                            bool includeLogicalRightEdge);
-
-  friend class RenderView;
-
-  RenderLayer* m_layer;
-
-  // Used to store state between styleWillChange and styleDidChange
-  static bool s_wasFloating;
-  static bool s_hadLayer;
-  static bool s_hadTransform;
-  static bool s_layerWasSelfPainting;
 };
 
 inline RenderBoxModelObject* toRenderBoxModelObject(RenderObject* object) {

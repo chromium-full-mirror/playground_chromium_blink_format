@@ -420,13 +420,13 @@ const AffineTransform& RenderSVGRoot::localToParentTransform() const {
 }
 
 LayoutRect RenderSVGRoot::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGRoot::computeFloatRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   // Apply our local transforms (except for x/y translation), then our shadow,
@@ -450,10 +450,11 @@ void RenderSVGRoot::computeFloatRectForRepaint(
 // Callers with local SVG viewport coordinates should first apply the
 // localToBorderBoxTransform
 // to convert from SVG viewport coordinates to local CSS box coordinates.
-void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
-                                        TransformState& transformState,
-                                        MapLocalToContainerFlags mode,
-                                        bool* wasFixed) const {
+void RenderSVGRoot::mapLocalToContainer(
+    RenderLayerModelObject* repaintContainer,
+    TransformState& transformState,
+    MapLocalToContainerFlags mode,
+    bool* wasFixed) const {
   ASSERT(
       mode &
       ~IsFixed);  // We should have no fixed content in the SVG rendering tree.
@@ -465,7 +466,7 @@ void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
 }
 
 const RenderObject* RenderSVGRoot::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   return RenderReplaced::pushMappingToContainer(ancestorToStopAt, geometryMap);
 }

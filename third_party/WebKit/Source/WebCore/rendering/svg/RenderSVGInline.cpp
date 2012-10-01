@@ -67,13 +67,13 @@ FloatRect RenderSVGInline::repaintRectInLocalCoordinates() const {
 }
 
 LayoutRect RenderSVGInline::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGInline::computeFloatRectForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
@@ -81,7 +81,7 @@ void RenderSVGInline::computeFloatRectForRepaint(
 }
 
 void RenderSVGInline::mapLocalToContainer(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapLocalToContainerFlags mode,
     bool* wasFixed) const {
@@ -91,7 +91,7 @@ void RenderSVGInline::mapLocalToContainer(
 }
 
 const RenderObject* RenderSVGInline::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   return SVGRenderSupport::pushMappingToContainer(this, ancestorToStopAt,
                                                   geometryMap);

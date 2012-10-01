@@ -137,7 +137,7 @@ void RenderGeometryMap::mapToAbsolute(TransformState& transformState) const {
 
 void RenderGeometryMap::pushMappingsToAncestor(
     const RenderObject* renderer,
-    const RenderBoxModelObject* ancestorRenderer) {
+    const RenderLayerModelObject* ancestorRenderer) {
   // We need to push mappings in reverse order here, so do insertions rather
   // than appends.
   TemporaryChange<size_t> positionChange(m_insertionPosition, m_mapping.size());
@@ -187,7 +187,7 @@ void RenderGeometryMap::pushMappingsToAncestor(
          /*hasTransform*/ false);
     return;
   }
-  const RenderBoxModelObject* ancestorRenderer =
+  const RenderLayerModelObject* ancestorRenderer =
       ancestorLayer ? ancestorLayer->renderer() : 0;
   pushMappingsToAncestor(renderer, ancestorRenderer);
 }
@@ -251,7 +251,7 @@ void RenderGeometryMap::pushView(const RenderView* view,
 }
 
 void RenderGeometryMap::popMappingsToAncestor(
-    const RenderBoxModelObject* ancestorRenderer) {
+    const RenderLayerModelObject* ancestorRenderer) {
   ASSERT(m_mapping.size());
 
   while (m_mapping.size() && m_mapping.last().m_renderer != ancestorRenderer) {
@@ -262,7 +262,7 @@ void RenderGeometryMap::popMappingsToAncestor(
 
 void RenderGeometryMap::popMappingsToAncestor(
     const RenderLayer* ancestorLayer) {
-  const RenderBoxModelObject* ancestorRenderer =
+  const RenderLayerModelObject* ancestorRenderer =
       ancestorLayer ? ancestorLayer->renderer() : 0;
   popMappingsToAncestor(ancestorRenderer);
 }

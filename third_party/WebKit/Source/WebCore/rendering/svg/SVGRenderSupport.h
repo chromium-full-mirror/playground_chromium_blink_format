@@ -35,6 +35,7 @@ class FloatRect;
 class ImageBuffer;
 class RenderBoxModelObject;
 class RenderGeometryMap;
+class RenderLayerModelObject;
 class RenderObject;
 class RenderStyle;
 class RenderSVGRoot;
@@ -76,19 +77,20 @@ class SVGRenderSupport {
   // coordinate transformations / repaint rect calculations
   static LayoutRect clippedOverflowRectForRepaint(
       const RenderObject*,
-      RenderBoxModelObject* repaintContainer);
-  static void computeFloatRectForRepaint(const RenderObject*,
-                                         RenderBoxModelObject* repaintContainer,
-                                         FloatRect&,
-                                         bool fixed);
+      RenderLayerModelObject* repaintContainer);
+  static void computeFloatRectForRepaint(
+      const RenderObject*,
+      RenderLayerModelObject* repaintContainer,
+      FloatRect&,
+      bool fixed);
   static void mapLocalToContainer(const RenderObject*,
-                                  RenderBoxModelObject* repaintContainer,
+                                  RenderLayerModelObject* repaintContainer,
                                   TransformState&,
                                   bool snapOffsetForTransforms = true,
                                   bool* wasFixed = 0);
   static const RenderObject* pushMappingToContainer(
       const RenderObject*,
-      const RenderBoxModelObject* ancestorToStopAt,
+      const RenderLayerModelObject* ancestorToStopAt,
       RenderGeometryMap&);
 
   // Shared between SVG renderers and resources.

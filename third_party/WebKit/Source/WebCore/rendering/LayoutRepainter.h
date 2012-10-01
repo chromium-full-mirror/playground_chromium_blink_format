@@ -31,8 +31,8 @@
 
 namespace WebCore {
 
+class RenderLayerModelObject;
 class RenderObject;
-class RenderBoxModelObject;
 
 class LayoutRepainter {
  public:
@@ -45,7 +45,7 @@ class LayoutRepainter {
 
  private:
   RenderObject& m_object;
-  RenderBoxModelObject* m_repaintContainer;
+  RenderLayerModelObject* m_repaintContainer;
   // We store these values as LayoutRects, but the final invalidations will be
   // pixel snapped
   LayoutRect m_oldBounds;

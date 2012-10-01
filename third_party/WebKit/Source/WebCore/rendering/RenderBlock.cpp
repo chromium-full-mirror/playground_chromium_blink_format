@@ -3823,7 +3823,7 @@ bool RenderBlock::isSelectionRoot() const {
 }
 
 GapRects RenderBlock::selectionGapRectsForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderLayerModelObject* repaintContainer) {
   ASSERT(!needsLayout());
 
   if (!shouldPaintSelectionGaps())
@@ -8084,7 +8084,7 @@ void RenderBlock::absoluteQuads(Vector<FloatQuad>& quads,
 }
 
 LayoutRect RenderBlock::rectWithOutlineForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutUnit outlineWidth) const {
   LayoutRect r(
       RenderBox::rectWithOutlineForRepaint(repaintContainer, outlineWidth));

@@ -116,21 +116,21 @@ class RenderSVGRoot : public RenderReplaced {
                            HitTestAction) OVERRIDE;
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
   virtual void computeFloatRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       FloatRect& repaintRect,
-      bool fixed) const;
+      bool fixed) const OVERRIDE;
 
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip |
                                       SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject* ancestorToStopAt,
-      RenderGeometryMap&) const;
+      const RenderLayerModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const OVERRIDE;
 
   virtual bool canBeSelectionLeaf() const { return false; }
   virtual bool canHaveChildren() const { return true; }

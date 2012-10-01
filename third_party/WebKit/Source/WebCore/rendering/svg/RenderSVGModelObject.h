@@ -52,28 +52,28 @@ class RenderSVGModelObject : public RenderObject {
   virtual bool requiresLayer() const { return false; }
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
   virtual void computeFloatRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       FloatRect&,
-      bool fixed = false) const;
+      bool fixed = false) const OVERRIDE;
   virtual LayoutRect outlineBoundsForRepaint(
-      RenderBoxModelObject* repaintContainer,
-      LayoutPoint*) const;
+      RenderLayerModelObject* repaintContainer,
+      LayoutPoint*) const OVERRIDE;
 
   virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip |
                                       SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject* ancestorToStopAt,
-      RenderGeometryMap&) const;
+      const RenderLayerModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const OVERRIDE;
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

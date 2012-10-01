@@ -209,7 +209,7 @@ void RenderTableRow::layout() {
 }
 
 LayoutRect RenderTableRow::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   ASSERT(parent());
 
   if (repaintContainer == this)

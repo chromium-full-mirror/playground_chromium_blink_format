@@ -86,24 +86,24 @@ class RenderSVGText : public RenderSVGBlock {
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                      LayoutRect&,
-                                     bool fixed = false) const;
+                                     bool fixed = false) const OVERRIDE;
   virtual void computeFloatRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       FloatRect&,
-      bool fixed = false) const;
+      bool fixed = false) const OVERRIDE;
 
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip |
                                       SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject* ancestorToStopAt,
-      RenderGeometryMap&) const;
+      const RenderLayerModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const OVERRIDE;
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject*) OVERRIDE;
   virtual void willBeDestroyed() OVERRIDE;

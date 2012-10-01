@@ -40,8 +40,8 @@ class RenderBR : public RenderText {
   virtual const char* renderName() const { return "RenderBR"; }
 
   virtual LayoutRect selectionRectForRepaint(
-      RenderBoxModelObject* /*repaintContainer*/,
-      bool /*clipToVisibleContent*/) {
+      RenderLayerModelObject* /*repaintContainer*/,
+      bool /*clipToVisibleContent*/) OVERRIDE {
     return LayoutRect();
   }
 

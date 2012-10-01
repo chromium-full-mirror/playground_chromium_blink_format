@@ -211,7 +211,7 @@ void RenderBox::styleWillChange(StyleDifference diff,
 void RenderBox::styleDidChange(StyleDifference diff,
                                const RenderStyle* oldStyle) {
   // Horizontal writing mode definition is updated in
-  // RenderBoxModelObject::updateBoxModelInfoFromStyle,
+  // RenderBoxModelObject::updateFromStyle,
   // (as part of the RenderBoxModelObject::styleDidChange call below). So, we
   // can safely cache the horizontal
   // writing mode value before style change here.
@@ -292,8 +292,8 @@ void RenderBox::styleDidChange(StyleDifference diff,
   }
 }
 
-void RenderBox::updateBoxModelInfoFromStyle() {
-  RenderBoxModelObject::updateBoxModelInfoFromStyle();
+void RenderBox::updateFromStyle() {
+  RenderBoxModelObject::updateFromStyle();
 
   RenderStyle* styleToUse = style();
   bool isRootObject = isRoot();
@@ -478,7 +478,7 @@ FloatQuad RenderBox::absoluteContentQuad() const {
 }
 
 LayoutRect RenderBox::outlineBoundsForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutPoint* cachedOffsetToRepaintContainer) const {
   LayoutRect box = borderBoundingBox();
   adjustRectForOutlineAndShadow(box);
@@ -1431,7 +1431,7 @@ LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
       logicalHeightLength.value());
 }
 
-void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
+void RenderBox::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                     TransformState& transformState,
                                     MapLocalToContainerFlags mode,
                                     bool* wasFixed) const {
@@ -1513,7 +1513,7 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
 }
 
 const RenderObject* RenderBox::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   ASSERT(ancestorToStopAt != this);
 
@@ -1689,7 +1689,7 @@ void RenderBox::deleteLineBoxWrapper() {
 }
 
 LayoutRect RenderBox::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   if (style()->visibility() != VISIBLE &&
       !enclosingLayer()->hasVisibleContent())
     return LayoutRect();
@@ -1717,7 +1717,7 @@ LayoutRect RenderBox::clippedOverflowRectForRepaint(
   return r;
 }
 
-void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+void RenderBox::computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                       LayoutRect& rect,
                                       bool fixed) const {
   // The rect we compute at each step is shifted by our x/y offset in the parent
@@ -4709,9 +4709,8 @@ LayoutUnit RenderBox::baselinePosition(
 RenderLayer* RenderBox::enclosingFloatPaintingLayer() const {
   const RenderObject* curr = this;
   while (curr) {
-    RenderLayer* layer = curr->hasLayer() && curr->isBox()
-                             ? toRenderBoxModelObject(curr)->layer()
-                             : 0;
+    RenderLayer* layer =
+        curr->hasLayer() && curr->isBox() ? toRenderBox(curr)->layer() : 0;
     if (layer && layer->isSelfPaintingLayer())
       return layer;
     curr = curr->parent();

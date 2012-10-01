@@ -201,8 +201,8 @@ class RenderBox : public RenderBoxModelObject {
 
   // Bounds of the outline box in absolute coords. Respects transforms
   virtual LayoutRect outlineBoundsForRepaint(
-      RenderBoxModelObject* /*repaintContainer*/,
-      LayoutPoint* cachedOffsetToRepaintContainer) const;
+      RenderLayerModelObject* /*repaintContainer*/,
+      LayoutPoint* cachedOffsetToRepaintContainer) const OVERRIDE;
   virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
   // Use this with caution! No type checking is done!
@@ -496,10 +496,10 @@ class RenderBox : public RenderBoxModelObject {
   void deleteLineBoxWrapper();
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                      LayoutRect&,
-                                     bool fixed = false) const;
+                                     bool fixed = false) const OVERRIDE;
 
   virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 
@@ -810,7 +810,7 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
-  virtual void updateBoxModelInfoFromStyle();
+  virtual void updateFromStyle() OVERRIDE;
 
   virtual bool backgroundIsObscured() const { return false; }
   void paintBackground(const PaintInfo&,
@@ -853,14 +853,14 @@ class RenderBox : public RenderBoxModelObject {
   }
 
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip |
                                       SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject*,
-      RenderGeometryMap&) const;
+      const RenderLayerModelObject*,
+      RenderGeometryMap&) const OVERRIDE;
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const;

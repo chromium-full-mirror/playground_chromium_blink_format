@@ -324,7 +324,7 @@ void RenderObject::addChild(RenderObject* newChild, RenderObject* beforeChild) {
   // subtree
   // and stop creating layers at all for these cases - they're not used anyways.
   if (newChild->hasLayer() && !layerCreationAllowedForSubtree())
-    toRenderBoxModelObject(newChild)->layer()->removeOnlyThisLayer();
+    toRenderLayerModelObject(newChild)->layer()->removeOnlyThisLayer();
 }
 
 void RenderObject::removeChild(RenderObject* oldChild) {
@@ -440,7 +440,7 @@ static void addLayers(RenderObject* obj,
       beforeChild = newObject->parent()->findNextLayer(parentLayer, newObject);
       newObject = 0;
     }
-    parentLayer->addChild(toRenderBoxModelObject(obj)->layer(), beforeChild);
+    parentLayer->addChild(toRenderLayerModelObject(obj)->layer(), beforeChild);
     return;
   }
 
@@ -462,7 +462,7 @@ void RenderObject::removeLayers(RenderLayer* parentLayer) {
     return;
 
   if (hasLayer()) {
-    parentLayer->removeChild(toRenderBoxModelObject(this)->layer());
+    parentLayer->removeChild(toRenderLayerModelObject(this)->layer());
     return;
   }
 
@@ -475,7 +475,7 @@ void RenderObject::moveLayers(RenderLayer* oldParent, RenderLayer* newParent) {
     return;
 
   if (hasLayer()) {
-    RenderLayer* layer = toRenderBoxModelObject(this)->layer();
+    RenderLayer* layer = toRenderLayerModelObject(this)->layer();
     ASSERT(oldParent == layer->parent());
     if (oldParent)
       oldParent->removeChild(layer);
@@ -498,7 +498,7 @@ RenderLayer* RenderObject::findNextLayer(RenderLayer* parentLayer,
   // Step 1: If our layer is a child of the desired parent, then return our
   // layer.
   RenderLayer* ourLayer =
-      hasLayer() ? toRenderBoxModelObject(this)->layer() : 0;
+      hasLayer() ? toRenderLayerModelObject(this)->layer() : 0;
   if (ourLayer && ourLayer->parent() == parentLayer)
     return ourLayer;
 
@@ -535,7 +535,7 @@ RenderLayer* RenderObject::enclosingLayer() const {
   const RenderObject* curr = this;
   while (curr) {
     RenderLayer* layer =
-        curr->hasLayer() ? toRenderBoxModelObject(curr)->layer() : 0;
+        curr->hasLayer() ? toRenderLayerModelObject(curr)->layer() : 0;
     if (layer)
       return layer;
     curr = curr->parent();
@@ -742,12 +742,12 @@ void RenderObject::invalidateContainerPreferredLogicalWidths() {
 
 void RenderObject::setLayerNeedsFullRepaint() {
   ASSERT(hasLayer());
-  toRenderBoxModelObject(this)->layer()->setRepaintStatus(NeedsFullRepaint);
+  toRenderLayerModelObject(this)->layer()->setRepaintStatus(NeedsFullRepaint);
 }
 
 void RenderObject::setLayerNeedsFullRepaintForPositionedMovementLayout() {
   ASSERT(hasLayer());
-  toRenderBoxModelObject(this)->layer()->setRepaintStatus(
+  toRenderLayerModelObject(this)->layer()->setRepaintStatus(
       NeedsFullRepaintForPositionedMovementLayout);
 }
 
@@ -1344,12 +1344,12 @@ LayoutRect RenderObject::paintingRootRect(LayoutRect& topLevelRect) {
 
 void RenderObject::paint(PaintInfo&, const LayoutPoint&) {}
 
-RenderBoxModelObject* RenderObject::containerForRepaint() const {
+RenderLayerModelObject* RenderObject::containerForRepaint() const {
   RenderView* v = view();
   if (!v)
     return 0;
 
-  RenderBoxModelObject* repaintContainer = 0;
+  RenderLayerModelObject* repaintContainer = 0;
 
 #if USE(ACCELERATED_COMPOSITING)
   if (v->usesCompositing()) {
@@ -1384,9 +1384,10 @@ RenderBoxModelObject* RenderObject::containerForRepaint() const {
   return repaintContainer;
 }
 
-void RenderObject::repaintUsingContainer(RenderBoxModelObject* repaintContainer,
-                                         const IntRect& r,
-                                         bool immediate) const {
+void RenderObject::repaintUsingContainer(
+    RenderLayerModelObject* repaintContainer,
+    const IntRect& r,
+    bool immediate) const {
   if (!repaintContainer) {
     view()->repaintViewRectangle(r, immediate);
     return;
@@ -1443,7 +1444,7 @@ void RenderObject::repaint(bool immediate) const {
   if (view->printing())
     return;  // Don't repaint if we're printing.
 
-  RenderBoxModelObject* repaintContainer = containerForRepaint();
+  RenderLayerModelObject* repaintContainer = containerForRepaint();
   repaintUsingContainer(
       repaintContainer ? repaintContainer : view,
       pixelSnappedIntRect(clippedOverflowRectForRepaint(repaintContainer)),
@@ -1466,7 +1467,7 @@ void RenderObject::repaintRectangle(const LayoutRect& r, bool immediate) const {
   // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
   dirtyRect.move(view->layoutDelta());
 
-  RenderBoxModelObject* repaintContainer = containerForRepaint();
+  RenderLayerModelObject* repaintContainer = containerForRepaint();
   computeRectForRepaint(repaintContainer, dirtyRect);
   repaintUsingContainer(repaintContainer ? repaintContainer : view,
                         pixelSnappedIntRect(dirtyRect), immediate);
@@ -1477,7 +1478,7 @@ IntRect RenderObject::pixelSnappedAbsoluteClippedOverflowRect() const {
 }
 
 bool RenderObject::repaintAfterLayoutIfNeeded(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     const LayoutRect& oldBounds,
     const LayoutRect& oldOutlineBox,
     const LayoutRect* newBoundsPtr,
@@ -1652,7 +1653,7 @@ bool RenderObject::checkForRepaintDuringLayout() const {
 }
 
 LayoutRect RenderObject::rectWithOutlineForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutUnit outlineWidth) const {
   LayoutRect r(clippedOverflowRectForRepaint(repaintContainer));
   r.inflate(outlineWidth);
@@ -1660,14 +1661,15 @@ LayoutRect RenderObject::rectWithOutlineForRepaint(
 }
 
 LayoutRect RenderObject::clippedOverflowRectForRepaint(
-    RenderBoxModelObject*) const {
+    RenderLayerModelObject*) const {
   ASSERT_NOT_REACHED();
   return LayoutRect();
 }
 
-void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                         LayoutRect& rect,
-                                         bool fixed) const {
+void RenderObject::computeRectForRepaint(
+    RenderLayerModelObject* repaintContainer,
+    LayoutRect& rect,
+    bool fixed) const {
   if (repaintContainer == this)
     return;
 
@@ -1689,7 +1691,7 @@ void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   }
 }
 
-void RenderObject::computeFloatRectForRepaint(RenderBoxModelObject*,
+void RenderObject::computeFloatRectForRepaint(RenderLayerModelObject*,
                                               FloatRect&,
                                               bool) const {
   ASSERT_NOT_REACHED();
@@ -1850,8 +1852,9 @@ StyleDifference RenderObject::adjustStyleDifference(
     // hence the !isText() check.
     // FIXME: when transforms are taken into account for overflow, we will need
     // to do a layout.
-    if (!isText() && (!hasLayer() ||
-                      !toRenderBoxModelObject(this)->layer()->isComposited())) {
+    if (!isText() &&
+        (!hasLayer() ||
+         !toRenderLayerModelObject(this)->layer()->isComposited())) {
       // We need to set at least SimplifiedLayout, but if PositionedMovementOnly
       // is already set
       // then we actually need SimplifiedLayoutAndPositionedMovement.
@@ -1870,8 +1873,8 @@ StyleDifference RenderObject::adjustStyleDifference(
   // If opacity changed, and we are not composited, need to repaint (also
   // ignoring text nodes)
   if (contextSensitiveProperties & ContextSensitivePropertyOpacity) {
-    if (!isText() &&
-        (!hasLayer() || !toRenderBoxModelObject(this)->layer()->isComposited()))
+    if (!isText() && (!hasLayer() ||
+                      !toRenderLayerModelObject(this)->layer()->isComposited()))
       diff = StyleDifferenceRepaintLayer;
     else if (diff < StyleDifferenceRecompositeLayer)
       diff = StyleDifferenceRecompositeLayer;
@@ -1880,7 +1883,7 @@ StyleDifference RenderObject::adjustStyleDifference(
 #if ENABLE(CSS_FILTERS)
   if ((contextSensitiveProperties & ContextSensitivePropertyFilter) &&
       hasLayer()) {
-    RenderLayer* layer = toRenderBoxModelObject(this)->layer();
+    RenderLayer* layer = toRenderLayerModelObject(this)->layer();
     if (!layer->isComposited() || layer->paintsWithFilters())
       diff = StyleDifferenceRepaintLayer;
     else if (diff < StyleDifferenceRecompositeLayer)
@@ -1893,8 +1896,8 @@ StyleDifference RenderObject::adjustStyleDifference(
   // style changing, since it depends on whether we decide to composite these
   // elements. When the
   // layer status of one of these elements changes, we need to force a layout.
-  if (diff == StyleDifferenceEqual && style() && isBoxModelObject()) {
-    if (hasLayer() != toRenderBoxModelObject(this)->requiresLayer())
+  if (diff == StyleDifferenceEqual && style() && isLayerModelObject()) {
+    if (hasLayer() != toRenderLayerModelObject(this)->requiresLayer())
       diff = StyleDifferenceLayout;
   }
 #else
@@ -2241,7 +2244,7 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
   return transformState.lastPlanarPoint();
 }
 
-void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
+void RenderObject::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                        TransformState& transformState,
                                        MapLocalToContainerFlags mode,
                                        bool* wasFixed) const {
@@ -2277,7 +2280,7 @@ void RenderObject::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
 }
 
 const RenderObject* RenderObject::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   ASSERT_UNUSED(ancestorToStopAt, ancestorToStopAt != this);
 
@@ -2314,7 +2317,7 @@ bool RenderObject::shouldUseTransformFromContainer(
   // hasTransform() indicates whether the object has transform, transform-style
   // or perspective. We just care about transform,
   // so check the layer's transform directly.
-  return (hasLayer() && toRenderBoxModelObject(this)->layer()->transform()) ||
+  return (hasLayer() && toRenderLayerModelObject(this)->layer()->transform()) ||
          (containerObject && containerObject->style()->hasPerspective());
 #else
   UNUSED_PARAM(containerObject);
@@ -2329,7 +2332,7 @@ void RenderObject::getTransformFromContainer(
   transform.makeIdentity();
   transform.translate(offsetInContainer.width(), offsetInContainer.height());
   RenderLayer* layer;
-  if (hasLayer() && (layer = toRenderBoxModelObject(this)->layer()) &&
+  if (hasLayer() && (layer = toRenderLayerModelObject(this)->layer()) &&
       layer->transform())
     transform.multiply(layer->currentTransform());
 
@@ -2339,7 +2342,7 @@ void RenderObject::getTransformFromContainer(
     // Perpsective on the container affects us, so we have to factor it in here.
     ASSERT(containerObject->hasLayer());
     FloatPoint perspectiveOrigin =
-        toRenderBoxModelObject(containerObject)->layer()->perspectiveOrigin();
+        toRenderLayerModelObject(containerObject)->layer()->perspectiveOrigin();
 
     TransformationMatrix perspectiveMatrix;
     perspectiveMatrix.applyPerspective(containerObject->style()->perspective());
@@ -2356,7 +2359,7 @@ void RenderObject::getTransformFromContainer(
 
 FloatQuad RenderObject::localToContainerQuad(
     const FloatQuad& localQuad,
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     bool snapOffsetForTransforms,
     bool fixed,
     bool* wasFixed) const {
@@ -2379,7 +2382,7 @@ FloatQuad RenderObject::localToContainerQuad(
 
 FloatPoint RenderObject::localToContainerPoint(
     const FloatPoint& localPoint,
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     bool snapOffsetForTransforms,
     bool fixed,
     bool* wasFixed) const {
@@ -2497,7 +2500,7 @@ bool RenderObject::hasOutlineAnnotation() const {
 }
 
 RenderObject* RenderObject::container(
-    const RenderBoxModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     bool* repaintContainerSkipped) const {
   if (repaintContainerSkipped)
     *repaintContainerSkipped = false;
@@ -2643,7 +2646,7 @@ void RenderObject::willBeDestroyed() {
   // be moved into RenderBoxModelObject::destroy.
   if (hasLayer()) {
     setHasLayer(false);
-    toRenderBoxModelObject(this)->destroyLayer();
+    toRenderLayerModelObject(this)->destroyLayer();
   }
 
   setAncestorLineBoxDirty(false);
@@ -2803,7 +2806,7 @@ void RenderObject::updateDragState(bool dragOn) {
 }
 
 bool RenderObject::isComposited() const {
-  return hasLayer() && toRenderBoxModelObject(this)->layer()->isComposited();
+  return hasLayer() && toRenderLayerModelObject(this)->layer()->isComposited();
 }
 
 bool RenderObject::hitTest(const HitTestRequest& request,

@@ -120,8 +120,8 @@ RenderInline* RenderInline::inlineElementContinuation() const {
   return toRenderBlock(continuation)->inlineElementContinuation();
 }
 
-void RenderInline::updateBoxModelInfoFromStyle() {
-  RenderBoxModelObject::updateBoxModelInfoFromStyle();
+void RenderInline::updateFromStyle() {
+  RenderBoxModelObject::updateFromStyle();
 
   setInline(true);  // Needed for run-ins, since run-in is considered a block
                     // display type.
@@ -1083,7 +1083,7 @@ LayoutRect RenderInline::linesVisualOverflowBoundingBox() const {
 }
 
 LayoutRect RenderInline::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) const {
+    RenderLayerModelObject* repaintContainer) const {
   // Only run-ins are allowed in here during layout.
   ASSERT(!view() || !view()->layoutStateEnabled() || isRunIn());
 
@@ -1140,7 +1140,7 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
 }
 
 LayoutRect RenderInline::rectWithOutlineForRepaint(
-    RenderBoxModelObject* repaintContainer,
+    RenderLayerModelObject* repaintContainer,
     LayoutUnit outlineWidth) const {
   LayoutRect r(RenderBoxModelObject::rectWithOutlineForRepaint(repaintContainer,
                                                                outlineWidth));
@@ -1151,9 +1151,10 @@ LayoutRect RenderInline::rectWithOutlineForRepaint(
   return r;
 }
 
-void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                         LayoutRect& rect,
-                                         bool fixed) const {
+void RenderInline::computeRectForRepaint(
+    RenderLayerModelObject* repaintContainer,
+    LayoutRect& rect,
+    bool fixed) const {
   if (RenderView* v = view()) {
     // LayoutState is only valid for root-relative repainting
     if (v->layoutStateEnabled() && !repaintContainer) {
@@ -1243,7 +1244,7 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
   return offset;
 }
 
-void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
+void RenderInline::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                        TransformState& transformState,
                                        MapLocalToContainerFlags mode,
                                        bool* wasFixed) const {
@@ -1310,7 +1311,7 @@ void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
 }
 
 const RenderObject* RenderInline::pushMappingToContainer(
-    const RenderBoxModelObject* ancestorToStopAt,
+    const RenderLayerModelObject* ancestorToStopAt,
     RenderGeometryMap& geometryMap) const {
   ASSERT(ancestorToStopAt != this);
 

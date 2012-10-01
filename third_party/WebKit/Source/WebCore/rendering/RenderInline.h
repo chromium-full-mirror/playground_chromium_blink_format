@@ -164,23 +164,23 @@ class RenderInline : public RenderBoxModelObject {
   }
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
   virtual LayoutRect rectWithOutlineForRepaint(
-      RenderBoxModelObject* repaintContainer,
-      LayoutUnit outlineWidth) const;
-  virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
+      LayoutUnit outlineWidth) const OVERRIDE;
+  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
                                      LayoutRect&,
-                                     bool fixed) const;
+                                     bool fixed) const OVERRIDE;
 
   virtual void mapLocalToContainer(
-      RenderBoxModelObject* repaintContainer,
+      RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapLocalToContainerFlags mode = ApplyContainerFlip |
                                       SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
-      const RenderBoxModelObject* ancestorToStopAt,
-      RenderGeometryMap&) const;
+      const RenderLayerModelObject* ancestorToStopAt,
+      RenderGeometryMap&) const OVERRIDE;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
@@ -219,7 +219,7 @@ class RenderInline : public RenderBoxModelObject {
   virtual void addDashboardRegions(Vector<DashboardRegionValue>&);
 #endif
 
-  virtual void updateBoxModelInfoFromStyle();
+  virtual void updateFromStyle() OVERRIDE;
 
   RenderInline* clone() const;
 

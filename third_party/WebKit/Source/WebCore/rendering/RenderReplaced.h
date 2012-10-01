@@ -80,15 +80,15 @@ class RenderReplaced : public RenderBox {
   virtual void paintReplaced(PaintInfo&, const LayoutPoint&) {}
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer) const;
+      RenderLayerModelObject* repaintContainer) const OVERRIDE;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
   virtual bool canBeSelectionLeaf() const { return true; }
 
   virtual LayoutRect selectionRectForRepaint(
-      RenderBoxModelObject* repaintContainer,
-      bool clipToVisibleContent = true);
+      RenderLayerModelObject* repaintContainer,
+      bool clipToVisibleContent = true) OVERRIDE;
   void computeAspectRatioInformationForRenderBox(
       RenderBox*,
       FloatSize& constrainedSize,
