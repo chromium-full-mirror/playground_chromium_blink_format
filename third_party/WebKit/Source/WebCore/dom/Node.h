@@ -395,6 +395,11 @@ class Node : public EventTarget,
     setFlag(flag, HasScopedHTMLStyleChildFlag);
   }
 
+  bool hasEventTargetData() const { return getFlag(HasEventTargetDataFlag); }
+  void setHasEventTargetData(bool flag) {
+    setFlag(flag, HasEventTargetDataFlag);
+  }
+
   enum ShouldSetAttached { SetAttached, DoNotSetAttached };
   void lazyAttach(ShouldSetAttached = SetAttached);
   void lazyReattach(ShouldSetAttached = SetAttached);
@@ -818,10 +823,11 @@ class Node : public EventTarget,
     InNamedFlowFlag = 1 << 26,
     HasAttrListFlag = 1 << 27,
     HasCustomCallbacksFlag = 1 << 28,
-    HasScopedHTMLStyleChildFlag = 1 << 29
+    HasScopedHTMLStyleChildFlag = 1 << 29,
+    HasEventTargetDataFlag = 1 << 30,
   };
 
-  // 3 bits remaining
+  // 2 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
@@ -856,6 +862,8 @@ class Node : public EventTarget,
   NodeRareData* rareData() const;
   NodeRareData* ensureRareData();
   void clearRareData();
+
+  void clearEventTargetData();
 
   void setHasCustomCallbacks() { setFlag(true, HasCustomCallbacksFlag); }
 
