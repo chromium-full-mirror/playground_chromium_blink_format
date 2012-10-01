@@ -578,7 +578,7 @@ TEST(MemoryInstrumentationTest,
 class InstrumentedConvertibleToInt {
  public:
   InstrumentedConvertibleToInt() : m_notInstrumented(0) {}
-  ~InstrumentedConvertibleToInt() {}
+  virtual ~InstrumentedConvertibleToInt() {}
 
   virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
     MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
