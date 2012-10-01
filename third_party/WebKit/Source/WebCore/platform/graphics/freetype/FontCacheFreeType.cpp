@@ -83,7 +83,7 @@ FcPattern* findBestFontGivenFallbacks(const FontPlatformData& fontData,
   return FcFontSetMatch(0, sets, 1, pattern, &fontConfigResult);
 }
 
-const SimpleFontData* FontCache::getFontDataForCharacters(
+PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
@@ -109,11 +109,11 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
   return getCachedFontData(&alternateFontData, DoNotRetain);
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font&) {
+PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(const Font&) {
   return 0;
 }
 
-SimpleFontData* FontCache::getLastResortFallbackFont(
+PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain) {
   // We want to return a fallback font here, otherwise the logic preventing

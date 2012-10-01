@@ -49,7 +49,7 @@ namespace WebCore {
 
 void FontCache::platformInit() {}
 
-const SimpleFontData* FontCache::getFontDataForCharacters(
+PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
@@ -90,11 +90,12 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
   return getCachedFontData(&platformData, DoNotRetain);
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
+PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
+    const Font& font) {
   return 0;
 }
 
-SimpleFontData* FontCache::getLastResortFallbackFont(
+PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& description,
     ShouldRetain shouldRetain) {
   DEFINE_STATIC_LOCAL(const AtomicString, sansStr, ("Sans"));

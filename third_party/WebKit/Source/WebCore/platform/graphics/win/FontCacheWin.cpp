@@ -206,12 +206,12 @@ static HFONT createMLangFont(IMLangFontLink2* langFontLink,
   return hfont;
 }
 
-const SimpleFontData* FontCache::getFontDataForCharacters(
+PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
   UChar character = characters[0];
-  SimpleFontData* fontData = 0;
+  RefPtr<SimpleFontData> fontData;
   HWndDC hdc(0);
   HFONT primaryFont = font.primaryFont()
                           ->fontDataForCharacter(character)
@@ -327,28 +327,29 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     DeleteObject(hfont);
   }
 
-  return fontData;
+  return fontData.release();
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
+PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
+    const Font& font) {
   return 0;
 }
 
-SimpleFontData* FontCache::fontDataFromDescriptionAndLogFont(
+PassRefPtr<SimpleFontData> FontCache::fontDataFromDescriptionAndLogFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain,
     const LOGFONT& font,
     AtomicString& outFontFamilyName) {
   AtomicString familyName =
       String(font.lfFaceName, wcsnlen(font.lfFaceName, LF_FACESIZE));
-  SimpleFontData* fontData =
+  RefPtr<SimpleFontData> fontData =
       getCachedFontData(fontDescription, familyName, false, shouldRetain);
   if (fontData)
     outFontFamilyName = familyName;
-  return fontData;
+  return fontData.release();
 }
 
-SimpleFontData* FontCache::getLastResortFallbackFont(
+PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain) {
   DEFINE_STATIC_LOCAL(AtomicString, fallbackFontName, ());
@@ -369,12 +370,12 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
       AtomicString("Times New Roman"), AtomicString("Microsoft Sans Serif"),
       AtomicString("Tahoma"), AtomicString("Lucida Sans Unicode"),
       AtomicString("Arial")};
-  SimpleFontData* simpleFont;
+  RefPtr<SimpleFontData> simpleFont;
   for (size_t i = 0; i < WTF_ARRAY_LENGTH(fallbackFonts); ++i) {
     if (simpleFont = getCachedFontData(fontDescription, fallbackFonts[i], false,
                                        shouldRetain)) {
       fallbackFontName = fallbackFonts[i];
-      return simpleFont;
+      return simpleFont.release();
     }
   }
 
@@ -385,7 +386,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
     GetObject(defaultGUIFont, sizeof(defaultGUILogFont), &defaultGUILogFont);
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, defaultGUILogFont, fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
   }
 
   // Fall back to Non-client metrics fonts.
@@ -396,23 +397,23 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, nonClientMetrics.lfMessageFont,
             fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, nonClientMetrics.lfMenuFont,
             fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, nonClientMetrics.lfStatusFont,
             fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, nonClientMetrics.lfCaptionFont,
             fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             fontDescription, shouldRetain, nonClientMetrics.lfSmCaptionFont,
             fallbackFontName))
-      return simpleFont;
+      return simpleFont.release();
   }
 
   ASSERT_NOT_REACHED();

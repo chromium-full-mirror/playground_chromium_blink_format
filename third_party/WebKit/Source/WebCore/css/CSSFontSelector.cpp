@@ -374,7 +374,7 @@ void CSSFontSelector::fontCacheInvalidated() {
   dispatchInvalidationCallbacks();
 }
 
-static FontData* fontDataForGenericFamily(
+static PassRefPtr<FontData> fontDataForGenericFamily(
     Document* document,
     const FontDescription& fontDescription,
     const AtomicString& familyName) {
@@ -532,8 +532,9 @@ static inline bool compareFontFaces(CSSFontFace* first, CSSFontFace* second) {
   return false;
 }
 
-FontData* CSSFontSelector::getFontData(const FontDescription& fontDescription,
-                                       const AtomicString& familyName) {
+PassRefPtr<FontData> CSSFontSelector::getFontData(
+    const FontDescription& fontDescription,
+    const AtomicString& familyName) {
   if (m_fontFaces.isEmpty()) {
     if (familyName.startsWith("-webkit-"))
       return fontDataForGenericFamily(m_document, fontDescription, familyName);

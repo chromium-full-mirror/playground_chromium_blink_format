@@ -108,7 +108,7 @@ void SimpleFontData::platformCharWidthInit() {
 
 void SimpleFontData::platformDestroy() {}
 
-PassOwnPtr<SimpleFontData> SimpleFontData::createScaledFontData(
+PassRefPtr<SimpleFontData> SimpleFontData::createScaledFontData(
     const FontDescription& fontDescription,
     float scaleFactor) const {
   LOGFONT winFont;
@@ -116,29 +116,29 @@ PassOwnPtr<SimpleFontData> SimpleFontData::createScaledFontData(
   float scaledSize = scaleFactor * fontDescription.computedSize();
   winFont.lfHeight = -lroundf(scaledSize);
   HFONT hfont = CreateFontIndirect(&winFont);
-  return adoptPtr(new SimpleFontData(
+  return SimpleFontData::create(
       FontPlatformData(hfont, scaledSize, m_platformData.orientation()),
-      isCustomFont(), false));
+      isCustomFont(), false);
 }
 
-SimpleFontData* SimpleFontData::smallCapsFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::smallCapsFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
   if (!m_derivedFontData->smallCaps)
     m_derivedFontData->smallCaps = createScaledFontData(fontDescription, .7);
 
-  return m_derivedFontData->smallCaps.get();
+  return m_derivedFontData->smallCaps;
 }
 
-SimpleFontData* SimpleFontData::emphasisMarkFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::emphasisMarkFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
   if (!m_derivedFontData->emphasisMark)
     m_derivedFontData->emphasisMark = createScaledFontData(fontDescription, .5);
 
-  return m_derivedFontData->emphasisMark.get();
+  return m_derivedFontData->emphasisMark;
 }
 
 bool SimpleFontData::containsCharacters(const UChar* characters,

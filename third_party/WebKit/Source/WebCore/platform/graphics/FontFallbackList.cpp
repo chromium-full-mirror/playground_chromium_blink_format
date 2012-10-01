@@ -62,10 +62,10 @@ void FontFallbackList::invalidate(PassRefPtr<FontSelector> fontSelector) {
 void FontFallbackList::releaseFontData() {
   unsigned numFonts = m_fontList.size();
   for (unsigned i = 0; i < numFonts; ++i) {
-    if (!m_fontList[i].second) {
-      ASSERT(!m_fontList[i].first->isSegmented());
+    if (!m_fontList[i]->isCustomFont()) {
+      ASSERT(!m_fontList[i]->isSegmented());
       fontCache()->releaseFontData(
-          static_cast<const SimpleFontData*>(m_fontList[i].first));
+          static_cast<const SimpleFontData*>(m_fontList[i].get()));
     }
   }
 }
@@ -89,7 +89,7 @@ const FontData* FontFallbackList::fontDataAt(const Font* font,
                                              unsigned realizedFontIndex) const {
   if (realizedFontIndex < m_fontList.size())
     return m_fontList[realizedFontIndex]
-        .first;  // This fallback font is already in our list.
+        .get();  // This fallback font is already in our list.
 
   // Make sure we're not passing in some crazy value here.
   ASSERT(realizedFontIndex == m_fontList.size());
@@ -104,22 +104,20 @@ const FontData* FontFallbackList::fontDataAt(const Font* font,
   // getFontData will adjust our
   // |m_familyIndex| as it scans for the right font to make.
   ASSERT(fontCache()->generation() == m_generation);
-  const FontData* result =
+  RefPtr<FontData> result =
       fontCache()->getFontData(*font, m_familyIndex, m_fontSelector.get());
   if (result) {
-    m_fontList.append(
-        pair<const FontData*, bool>(result, result->isCustomFont()));
+    m_fontList.append(result);
     if (result->isLoading())
       m_loadingCustomFonts = true;
   }
-  return result;
+  return result.get();
 }
 
 void FontFallbackList::setPlatformFont(const FontPlatformData& platformData) {
   m_familyIndex = cAllFamiliesScanned;
   ASSERT(fontCache()->generation() == m_generation);
-  const FontData* fontData = fontCache()->getCachedFontData(&platformData);
-  m_fontList.append(
-      pair<const FontData*, bool>(fontData, fontData->isCustomFont()));
+  RefPtr<FontData> fontData = fontCache()->getCachedFontData(&platformData);
+  m_fontList.append(fontData);
 }
 }

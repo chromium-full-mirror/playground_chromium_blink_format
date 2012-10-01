@@ -62,7 +62,7 @@ static QRawFont rawFontForCharacters(const QString& string,
   return glyphs.rawFont();
 }
 
-const SimpleFontData* FontCache::getFontDataForCharacters(
+PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
@@ -75,11 +75,12 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
   return getCachedFontData(&alternateFont, DoNotRetain);
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
+PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
+    const Font& font) {
   return 0;
 }
 
-SimpleFontData* FontCache::getLastResortFallbackFont(
+PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain) {
   const AtomicString fallbackFamily =
