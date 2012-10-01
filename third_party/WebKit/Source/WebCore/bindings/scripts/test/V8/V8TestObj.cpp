@@ -849,7 +849,7 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackAttributeAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.withScriptArgumentsAndCallStackAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole());
   if (!callStack)
     return v8Undefined();
   return toV8(imp->withScriptArgumentsAndCallStackAttribute(callStack),
@@ -865,7 +865,7 @@ static void withScriptArgumentsAndCallStackAttributeAttrSetter(
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole());
   if (!callStack)
     return v8Undefined();
   imp->setWithScriptArgumentsAndCallStackAttribute(callStack, WTF::getPtr(v));
@@ -1601,7 +1601,7 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackCallback(
   INC_STATS("DOM.TestObj.withScriptArgumentsAndCallStack");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(args, 0));
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForInspector());
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole());
   if (!callStack)
     return v8Undefined();
   imp->withScriptArgumentsAndCallStack(scriptArguments, callStack);

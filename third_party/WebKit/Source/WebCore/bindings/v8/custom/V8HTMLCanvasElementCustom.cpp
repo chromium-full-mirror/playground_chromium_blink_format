@@ -94,7 +94,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     v8::Handle<v8::Value> v8Result =
         toV8(static_cast<CanvasRenderingContext2D*>(result), args.Holder(),
              args.GetIsolate());
-    if (InspectorInstrumentation::hasFrontends()) {
+    if (InspectorInstrumentation::canvasAgentEnabled(imp->document())) {
       ScriptState* scriptState =
           ScriptState::forContext(v8::Context::GetCurrent());
       ScriptObject context(scriptState, v8::Handle<v8::Object>::Cast(v8Result));
@@ -120,7 +120,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     v8::Handle<v8::Value> v8Result =
         toV8(static_cast<WebGLRenderingContext*>(result), args.Holder(),
              args.GetIsolate());
-    if (InspectorInstrumentation::hasFrontends()) {
+    if (InspectorInstrumentation::canvasAgentEnabled(imp->document())) {
       ScriptState* scriptState =
           ScriptState::forContext(v8::Context::GetCurrent());
       ScriptObject glContext(scriptState,

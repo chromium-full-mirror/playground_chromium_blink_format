@@ -637,7 +637,7 @@ void V8DOMWindowShell::setIsolatedWorldSecurityOrigin(
   ASSERT(!m_world->isMainWorld());
   // FIXME: Should this be here?
   if (!m_isolatedWorldShellSecurityOrigin && !context().IsEmpty() &&
-      InspectorInstrumentation::hasFrontends()) {
+      InspectorInstrumentation::runtimeAgentEnabled(m_frame)) {
     v8::HandleScope handleScope;
     ScriptState* scriptState =
         ScriptState::forContext(v8::Local<v8::Context>::New(context()));

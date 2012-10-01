@@ -46,7 +46,7 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(size_t maxStackSize,
                                                   bool emptyStackIsAllowed);
 PassRefPtr<ScriptCallStack> createScriptCallStack(JSC::ExecState*,
                                                   size_t maxStackSize);
-PassRefPtr<ScriptCallStack> createScriptCallStackForInspector(JSC::ExecState*);
+PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(JSC::ExecState*);
 PassRefPtr<ScriptArguments> createScriptArguments(JSC::ExecState*,
                                                   unsigned skipArgumentCount);
 
