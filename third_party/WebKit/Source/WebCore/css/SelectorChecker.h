@@ -74,7 +74,9 @@ class SelectorChecker {
           elementStyle(0),
           elementParentStyle(0),
           isSubSelector(false),
-          pseudoStyle(NOPSEUDO) {}
+          pseudoStyle(NOPSEUDO),
+          hasScrollbarPseudo(false),
+          hasSelectionPseudo(false) {}
 
     CSSSelector* selector;
     Element* element;
@@ -84,6 +86,8 @@ class SelectorChecker {
     RenderStyle* elementParentStyle;
     bool isSubSelector;
     PseudoId pseudoStyle;
+    bool hasScrollbarPseudo;
+    bool hasSelectionPseudo;
   };
 
   bool checkSelector(CSSSelector*,
@@ -148,9 +152,7 @@ class SelectorChecker {
       const HashSet<AtomicStringImpl*>& classScopes);
 
  private:
-  bool checkOneSelector(const SelectorCheckingContext&,
-                        PseudoId&,
-                        bool& hasUnknownPseudoElements) const;
+  bool checkOneSelector(const SelectorCheckingContext&) const;
   bool checkScrollbarPseudoClass(CSSSelector*) const;
   static bool isFrameFocused(const Element*);
 
