@@ -93,7 +93,7 @@ static void hideColorPicker(WKPageRef, const void* clientInfo) {
 static unsigned long long exceededDatabaseQuota(
     WKPageRef,
     WKFrameRef,
-    WKSecurityOriginRef origin,
+    WKSecurityOriginRef,
     WKStringRef databaseName,
     WKStringRef displayName,
     unsigned long long currentQuota,

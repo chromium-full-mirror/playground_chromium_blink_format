@@ -625,15 +625,15 @@ NPError PluginView::postURL(const char* url,
   return handlePost(url, target, len, buf, file, 0, false, file);
 }
 
-NPError PluginView::newStream(NPMIMEType type,
-                              const char* target,
-                              NPStream** stream) {
+NPError PluginView::newStream(NPMIMEType,
+                              const char* /* target */,
+                              NPStream**) {
   notImplemented();
   // Unsupported
   return NPERR_GENERIC_ERROR;
 }
 
-int32_t PluginView::write(NPStream* stream, int32_t len, void* buffer) {
+int32_t PluginView::write(NPStream*, int32_t /* len */, void* /* buffer */) {
   notImplemented();
   // Unsupported
   return -1;
@@ -1552,12 +1552,12 @@ NPError PluginView::setValueForURL(NPNURLVariable variable,
 NPError PluginView::getAuthenticationInfo(const char* protocol,
                                           const char* host,
                                           int32_t port,
-                                          const char* scheme,
-                                          const char* realm,
-                                          char** username,
-                                          uint32_t* ulen,
-                                          char** password,
-                                          uint32_t* plen) {
+                                          const char* /* scheme */,
+                                          const char* /* realm */,
+                                          char** /* username */,
+                                          uint32_t* /* ulen */,
+                                          char** /* password */,
+                                          uint32_t* /* plen */) {
   LOG(Plugins,
       "PluginView::getAuthenticationInfo: protocol=%s, host=%s, port=%d",
       protocol, host, port);

@@ -147,7 +147,7 @@ void PluginView::setParent(ScrollView* parent) {
     init();
 }
 
-void PluginView::setNPWindowRect(const IntRect& rect) {
+void PluginView::setNPWindowRect(const IntRect&) {
   notImplemented();
 }
 
@@ -316,7 +316,7 @@ void PluginView::invalidateRect(NPRect* rect) {
                          rect->bottom - rect->top));
 }
 
-void PluginView::invalidateRegion(NPRegion region) {
+void PluginView::invalidateRegion(NPRegion) {
   notImplemented();
 }
 
