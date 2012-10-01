@@ -47,7 +47,7 @@ namespace WebCore {
 class IntPoint;
 class ScrollingCoordinator;
 class ScrollingTreeNode;
-class ScrollingTreeState;
+class ScrollingStateTree;
 
 // The ScrollingTree class lives almost exclusively on the scrolling thread and
 // manages the
@@ -79,7 +79,7 @@ class ScrollingTree : public ThreadSafeRefCounted<ScrollingTree> {
   void handleWheelEvent(const PlatformWheelEvent&);
 
   void invalidate();
-  void commitNewTreeState(PassOwnPtr<ScrollingTreeState>);
+  void commitNewTreeState(PassOwnPtr<ScrollingStateTree>);
 
   void setMainFramePinState(bool pinnedToTheLeft, bool pinnedToTheRight);
 
