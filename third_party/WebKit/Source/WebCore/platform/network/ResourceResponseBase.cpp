@@ -32,6 +32,7 @@
 #include "ResourceResponse.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/MathExtras.h>
+#include <wtf/MemoryInstrumentationHashMap.h>
 #include <wtf/StdLibExtras.h>
 
 using namespace std;
@@ -553,8 +554,7 @@ void ResourceResponseBase::reportMemoryUsage(
   info.addMember(m_textEncodingName);
   info.addMember(m_suggestedFilename);
   info.addMember(m_httpStatusText);
-  info.addHashMap(m_httpHeaderFields);
-  info.addInstrumentedMapEntries(m_httpHeaderFields);
+  info.addMember(m_httpHeaderFields);
   info.addMember(m_resourceLoadTiming);
   info.addMember(m_resourceLoadInfo);
 }

@@ -177,18 +177,14 @@ class MemoryInstrumentation {
   void addObject(const T& t, MemoryObjectType ownerObjectType) {
     OwningTraits<T>::addObject(this, t, ownerObjectType);
   }
-  template <typename HashMapType>
-  void addHashMap(const HashMapType&,
-                  MemoryObjectType,
-                  bool contentOnly = false);
+  template <typename HashCountedSetType>
+  void addHashCountedSet(const HashCountedSetType&,
+                         MemoryObjectType,
+                         bool contentOnly = false);
   template <typename CollectionType>
   void addInstrumentedCollection(const CollectionType&,
                                  MemoryObjectType,
                                  bool contentOnly = false);
-  template <typename MapType>
-  void addInstrumentedMapEntries(const MapType&, MemoryObjectType);
-  template <typename MapType>
-  void addInstrumentedMapValues(const MapType&, MemoryObjectType);
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType&,
                       MemoryObjectType,
@@ -261,21 +257,9 @@ class MemoryClassInfo {
   void addCollectionElements(const char*, const char*) {}
   void addCollectionElements(const int*, const int*) {}
 
-  template <typename HashMapType>
-  void addHashMap(const HashMapType& map) {
-    m_memoryInstrumentation->addHashMap(map, m_objectType, true);
-  }
   template <typename HashSetType>
   void addHashCountedSet(const HashSetType& set) {
-    m_memoryInstrumentation->addHashMap(set, m_objectType, true);
-  }
-  template <typename MapType>
-  void addInstrumentedMapEntries(const MapType& map) {
-    m_memoryInstrumentation->addInstrumentedMapEntries(map, m_objectType);
-  }
-  template <typename MapType>
-  void addInstrumentedMapValues(const MapType& map) {
-    m_memoryInstrumentation->addInstrumentedMapValues(map, m_objectType);
+    m_memoryInstrumentation->addHashCountedSet(set, m_objectType, true);
   }
   template <typename ListHashSetType>
   void addListHashSet(const ListHashSetType& set) {
@@ -341,14 +325,15 @@ void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* const& object,
   addObjectImpl(object->get(), ownerObjectType, byPointer);
 }
 
-template <typename HashMapType>
-void MemoryInstrumentation::addHashMap(const HashMapType& hashMap,
-                                       MemoryObjectType ownerObjectType,
-                                       bool contentOnly) {
-  if (visited(&hashMap))
+template <typename HashCountedSetType>
+void MemoryInstrumentation::addHashCountedSet(
+    const HashCountedSetType& hashCountedSet,
+    MemoryObjectType ownerObjectType,
+    bool contentOnly) {
+  if (visited(&hashCountedSet))
     return;
   countObjectSize(ownerObjectType,
-                  calculateContainerSize(hashMap, contentOnly));
+                  calculateContainerSize(hashCountedSet, contentOnly));
 }
 
 template <typename CollectionType>
@@ -364,26 +349,6 @@ void MemoryInstrumentation::addInstrumentedCollection(
   for (typename CollectionType::const_iterator i = collection.begin(); i != end;
        ++i)
     addObject(*i, ownerObjectType);
-}
-
-template <typename MapType>
-void MemoryInstrumentation::addInstrumentedMapEntries(
-    const MapType& map,
-    MemoryObjectType ownerObjectType) {
-  typename MapType::const_iterator end = map.end();
-  for (typename MapType::const_iterator i = map.begin(); i != end; ++i) {
-    addObject(i->first, ownerObjectType);
-    addObject(i->second, ownerObjectType);
-  }
-}
-
-template <typename MapType>
-void MemoryInstrumentation::addInstrumentedMapValues(
-    const MapType& map,
-    MemoryObjectType ownerObjectType) {
-  typename MapType::const_iterator end = map.end();
-  for (typename MapType::const_iterator i = map.begin(); i != end; ++i)
-    addObject(i->second, ownerObjectType);
 }
 
 template <typename ListHashSetType>
@@ -420,6 +385,24 @@ template <typename T, size_t inlineCapacity>
 class Vector;
 template <typename T, size_t inlineCapacity>
 void reportMemoryUsage(const Vector<T, inlineCapacity>* const&,
+                       MemoryObjectInfo*);
+
+template <typename KeyArg,
+          typename MappedArg,
+          typename HashArg,
+          typename KeyTraitsArg,
+          typename MappedTraitsArg>
+class HashMap;
+template <typename KeyArg,
+          typename MappedArg,
+          typename HashArg,
+          typename KeyTraitsArg,
+          typename MappedTraitsArg>
+void reportMemoryUsage(const HashMap<KeyArg,
+                                     MappedArg,
+                                     HashArg,
+                                     KeyTraitsArg,
+                                     MappedTraitsArg>* const&,
                        MemoryObjectInfo*);
 
 }  // namespace WTF
