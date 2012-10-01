@@ -762,7 +762,9 @@ class Node : public EventTarget,
       HashMap<MutationObserver*, MutationRecordDeliveryOptions>&,
       MutationObserver::MutationType,
       const QualifiedName* attributeName);
-  MutationObserverRegistration* registerMutationObserver(MutationObserver*);
+  void registerMutationObserver(MutationObserver*,
+                                MutationObserverOptions,
+                                const HashSet<AtomicString>& attributeFilter);
   void unregisterMutationObserver(MutationObserverRegistration*);
   void registerTransientMutationObserver(MutationObserverRegistration*);
   void unregisterTransientMutationObserver(MutationObserverRegistration*);

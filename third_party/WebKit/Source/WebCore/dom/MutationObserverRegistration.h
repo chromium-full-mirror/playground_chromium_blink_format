@@ -46,7 +46,9 @@ class MutationObserverRegistration {
  public:
   static PassOwnPtr<MutationObserverRegistration> create(
       PassRefPtr<MutationObserver>,
-      Node*);
+      Node*,
+      MutationObserverOptions,
+      const HashSet<AtomicString>& attributeFilter);
   ~MutationObserverRegistration();
 
   void resetObservation(MutationObserverOptions,
@@ -74,7 +76,10 @@ class MutationObserverRegistration {
   }
 
  private:
-  MutationObserverRegistration(PassRefPtr<MutationObserver>, Node*);
+  MutationObserverRegistration(PassRefPtr<MutationObserver>,
+                               Node*,
+                               MutationObserverOptions,
+                               const HashSet<AtomicString>& attributeFilter);
 
   RefPtr<MutationObserver> m_observer;
   Node* m_registrationNode;

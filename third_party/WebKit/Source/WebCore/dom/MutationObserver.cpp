@@ -111,11 +111,7 @@ void MutationObserver::observe(Node* node,
     return;
   }
 
-  MutationObserverRegistration* registration =
-      node->registerMutationObserver(this);
-  registration->resetObservation(options, attributeFilter);
-
-  node->document()->addMutationObserverTypes(registration->mutationTypes());
+  node->registerMutationObserver(this, options, attributeFilter);
 }
 
 Vector<RefPtr<MutationRecord>> MutationObserver::takeRecords() {
