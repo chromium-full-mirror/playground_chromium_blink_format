@@ -67,6 +67,10 @@ static bool s_shouldReEnableMemoryCacheCallsAfterAttach;
 
 ChildNodesLazySnapshot* ChildNodesLazySnapshot::latestSnapshot = 0;
 
+#ifndef NDEBUG
+unsigned AssertNoEventDispatch::s_count = 0;
+#endif
+
 static void collectTargetNodes(Node* node, NodeVector& nodes) {
   if (node->nodeType() != Node::DOCUMENT_FRAGMENT_NODE) {
     nodes.append(node);
@@ -191,6 +195,8 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
 }
 
 void ContainerNode::insertBeforeCommon(Node* nextChild, Node* newChild) {
+  AssertNoEventDispatch assertNoEventDispatch;
+
   ASSERT(newChild);
   ASSERT(!newChild->parentNode());  // Use insertBefore if you need to handle
                                     // reparenting (and want DOM mutation
@@ -199,7 +205,6 @@ void ContainerNode::insertBeforeCommon(Node* nextChild, Node* newChild) {
   ASSERT(!newChild->previousSibling());
   ASSERT(!newChild->isShadowRoot());
 
-  forbidEventDispatch();
   Node* prev = nextChild->previousSibling();
   ASSERT(m_lastChild != prev);
   nextChild->setPreviousSibling(newChild);
@@ -214,7 +219,6 @@ void ContainerNode::insertBeforeCommon(Node* nextChild, Node* newChild) {
   newChild->setParentOrHostNode(this);
   newChild->setPreviousSibling(prev);
   newChild->setNextSibling(nextChild);
-  allowEventDispatch();
 }
 
 void ContainerNode::parserInsertBefore(PassRefPtr<Node> newChild,
@@ -322,12 +326,13 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
     treeScope()->adoptIfNeeded(child);
 
     // Add child before "next".
-    forbidEventDispatch();
-    if (next)
-      insertBeforeCommon(next.get(), child);
-    else
-      appendChildToContainer(child, this);
-    allowEventDispatch();
+    {
+      AssertNoEventDispatch assertNoEventDispatch;
+      if (next)
+        insertBeforeCommon(next.get(), child);
+      else
+        appendChildToContainer(child, this);
+    }
 
     updateTreeAfterInsertion(this, child, shouldLazyAttach);
   }
@@ -451,10 +456,10 @@ bool ContainerNode::removeChild(Node* oldChild, ExceptionCode& ec) {
 void ContainerNode::removeBetween(Node* previousChild,
                                   Node* nextChild,
                                   Node* oldChild) {
+  AssertNoEventDispatch assertNoEventDispatch;
+
   ASSERT(oldChild);
   ASSERT(oldChild->parentNode() == this);
-
-  forbidEventDispatch();
 
   // Remove from rendering tree
   if (oldChild->attached())
@@ -474,8 +479,6 @@ void ContainerNode::removeBetween(Node* previousChild,
   oldChild->setParentOrHostNode(0);
 
   document()->adoptIfNeeded(oldChild);
-
-  allowEventDispatch();
 }
 
 void ContainerNode::parserRemoveChild(Node* oldChild) {
@@ -516,7 +519,7 @@ void ContainerNode::removeChildren() {
   Vector<RefPtr<Node>, 10> removedChildren;
   {
     WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
-    forbidEventDispatch();
+    AssertNoEventDispatch assertNoEventDispatch;
     removedChildren.reserveInitialCapacity(childNodeCount());
     while (RefPtr<Node> n = m_firstChild) {
       Node* next = n->nextSibling();
@@ -557,8 +560,6 @@ void ContainerNode::removeChildren() {
 
     for (i = 0; i < removedChildrenCount; ++i)
       ChildNodeRemovalNotifier(this).notify(removedChildren[i].get());
-
-    allowEventDispatch();
   }
 
   dispatchSubtreeModifiedEvent();
@@ -612,9 +613,10 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
     treeScope()->adoptIfNeeded(child);
 
     // Append child to the end of the list
-    forbidEventDispatch();
-    appendChildToContainer(child, this);
-    allowEventDispatch();
+    {
+      AssertNoEventDispatch assertNoEventDispatch;
+      appendChildToContainer(child, this);
+    }
 
     updateTreeAfterInsertion(this, child, shouldLazyAttach);
   }
@@ -629,13 +631,13 @@ void ContainerNode::parserAppendChild(PassRefPtr<Node> newChild) {
                                     // reparenting (and want DOM mutation
                                     // events).
 
-  forbidEventDispatch();
   Node* last = m_lastChild;
-  // FIXME: This method should take a PassRefPtr.
-  appendChildToContainer(newChild.get(), this);
-  treeScope()->adoptIfNeeded(newChild.get());
-
-  allowEventDispatch();
+  {
+    AssertNoEventDispatch assertNoEventDispatch;
+    // FIXME: This method should take a PassRefPtr.
+    appendChildToContainer(newChild.get(), this);
+    treeScope()->adoptIfNeeded(newChild.get());
+  }
 
   childrenChanged(true, last, 0, 1);
   ChildNodeInsertionNotifier(this).notify(newChild.get());
@@ -973,7 +975,7 @@ static void dispatchChildInsertionEvents(Node* child) {
   if (child->isInShadowTree())
     return;
 
-  ASSERT(!eventDispatchForbidden());
+  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
 
   RefPtr<Node> c = child;
   RefPtr<Document> document = child->document();
@@ -997,7 +999,7 @@ static void dispatchChildRemovalEvents(Node* child) {
   if (child->isInShadowTree())
     return;
 
-  ASSERT(!eventDispatchForbidden());
+  ASSERT(!AssertNoEventDispatch::isEventDispatchForbidden());
 
   InspectorInstrumentation::willRemoveDOMNode(child->document(), child);
 
