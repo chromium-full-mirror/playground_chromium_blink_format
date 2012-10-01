@@ -175,6 +175,10 @@ void QRawWebViewPrivate::toolTipChanged(const String&,
   notImplemented();
 }
 
+void QRawWebViewPrivate::pageTransitionViewportReady() {
+  m_webPageProxy->commitPageTransitionViewport();
+}
+
 void QRawWebViewPrivate::startDrag(
     const WebCore::DragData& dragData,
     PassRefPtr<WebKit::ShareableBitmap> dragImage) {

@@ -218,6 +218,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   bool handleEditingKeyboardEvent(WebCore::KeyboardEvent*);
 #endif
 
+  void didStartPageTransition();
+  void didCompletePageTransition();
   void show();
   String userAgent() const { return m_userAgent; }
   WebCore::IntRect windowResizerRect() const;
@@ -468,6 +470,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #endif
 
 #if PLATFORM(QT)
+  void commitPageTransitionViewport();
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,
                       uint64_t selectionStart,

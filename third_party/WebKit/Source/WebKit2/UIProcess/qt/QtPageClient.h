@@ -130,6 +130,7 @@ class QtPageClient : public PageClient {
       const String&,
       WebKit::FindOptions,
       unsigned maxMatchCount) {}
+  virtual void pageTransitionViewportReady();
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&);
   virtual void updateTextInputState();

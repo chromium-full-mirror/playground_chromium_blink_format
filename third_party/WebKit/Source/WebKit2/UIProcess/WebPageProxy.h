@@ -467,6 +467,7 @@ class WebPageProxy : public APIObject
 #endif
 #if USE(TILED_BACKING_STORE)
   void setViewportSize(const WebCore::IntSize&);
+  void commitPageTransitionViewport();
 #endif
 
   void handleMouseEvent(const NativeWebMouseEvent&);
@@ -1111,6 +1112,7 @@ class WebPageProxy : public APIObject
 #endif
 
 #if PLATFORM(QT)
+  void pageTransitionViewportReady();
   void didFindZoomableArea(const WebCore::IntPoint&, const WebCore::IntRect&);
 #endif
 
