@@ -86,11 +86,12 @@ static void openFileSystem(ScriptExecutionContext*,
                                   callbacks);
 }
 
-static void deleteFileSystem(ScriptExecutionContext*,
-                             const String& basePath,
-                             const String& identifier,
-                             FileSystemType type,
-                             PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
+static void performDeleteFileSystem(
+    ScriptExecutionContext*,
+    const String& basePath,
+    const String& identifier,
+    FileSystemType type,
+    PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   AsyncFileSystem::deleteFileSystem(basePath, identifier, type, callbacks);
 }
 
@@ -112,7 +113,6 @@ void LocalFileSystem::requestFileSystem(
     long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
     FileSystemSynchronousType) {
-  // FIXME: Pass FileSystemType parameter.
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
   context->postTask(createCallbackTask(
@@ -126,7 +126,9 @@ void LocalFileSystem::deleteFileSystem(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   // AsyncFileSystem::deleteFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
-    context->postTask(createCallbackTask(&deleteFileSystem, filesystemBasePath(), context->securityOrigin()->databaseIdentifier(), type, callbacks);
+  context->postTask(createCallbackTask(
+      &performDeleteFileSystem, fileSystemBasePath(),
+      context->securityOrigin()->databaseIdentifier(), type, callbacks));
 }
 
 }  // namespace
