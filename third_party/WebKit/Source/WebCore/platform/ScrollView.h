@@ -260,7 +260,7 @@ class ScrollView : public Widget, public ScrollableArea {
   IntPoint cachedScrollPosition() const { return m_cachedScrollPosition; }
 
   // Functions for scrolling the view.
-  void setScrollPosition(const IntPoint&);
+  virtual void setScrollPosition(const IntPoint&);
   void scrollBy(const IntSize& s) {
     return setScrollPosition(scrollPosition() + s);
   }
