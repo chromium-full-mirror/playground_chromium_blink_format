@@ -41,7 +41,7 @@ namespace WebKit {
 
 WebGeolocationManager::WebGeolocationManager(WebProcess* process)
     : m_process(process) {
-  m_process.connection()->addMessageReceiver(
+  m_process->connection()->addMessageReceiver(
       CoreIPC::MessageClassWebGeolocationManager, this);
 }
 
