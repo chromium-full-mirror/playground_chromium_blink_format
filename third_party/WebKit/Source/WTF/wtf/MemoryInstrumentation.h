@@ -380,7 +380,7 @@ void MemoryInstrumentation::InstrumentedPointer<T>::process(
                                          memoryObjectInfo.objectSize());
 }
 
-// Link time guard for vector memory instrumentation.
+// Link time guard for classes with external memory instrumentation.
 template <typename T, size_t inlineCapacity>
 class Vector;
 template <typename T, size_t inlineCapacity>
@@ -404,6 +404,21 @@ void reportMemoryUsage(const HashMap<KeyArg,
                                      KeyTraitsArg,
                                      MappedTraitsArg>* const&,
                        MemoryObjectInfo*);
+
+class String;
+void reportMemoryUsage(const String* const&, MemoryObjectInfo*);
+
+class StringImpl;
+void reportMemoryUsage(const StringImpl* const&, MemoryObjectInfo*);
+
+class AtomicString;
+void reportMemoryUsage(const AtomicString* const&, MemoryObjectInfo*);
+
+class CString;
+void reportMemoryUsage(const CString* const&, MemoryObjectInfo*);
+
+class CStringBuffer;
+void reportMemoryUsage(const CStringBuffer* const&, MemoryObjectInfo*);
 
 }  // namespace WTF
 
