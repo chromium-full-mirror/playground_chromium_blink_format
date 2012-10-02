@@ -51,7 +51,10 @@ AuthenticationManager& AuthenticationManager::shared() {
   return manager;
 }
 
-AuthenticationManager::AuthenticationManager() {}
+AuthenticationManager::AuthenticationManager() {
+  WebProcess::shared().connection()->addMessageReceiver(
+      CoreIPC::MessageClassAuthenticationManager, this);
+}
 
 void AuthenticationManager::didReceiveMessage(
     CoreIPC::Connection* connection,
