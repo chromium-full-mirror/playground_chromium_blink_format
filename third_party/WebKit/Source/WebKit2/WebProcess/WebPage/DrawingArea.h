@@ -41,6 +41,7 @@ class MessageID;
 
 namespace WebCore {
 class GraphicsLayer;
+class GraphicsLayerFactory;
 }
 
 namespace WebKit {
@@ -92,6 +93,7 @@ class DrawingArea {
   virtual void updatePreferences(const WebPreferencesStore&) {}
 
 #if USE(ACCELERATED_COMPOSITING)
+  virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() { return 0; }
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*) = 0;
   virtual void scheduleCompositingLayerSync() = 0;
 #endif

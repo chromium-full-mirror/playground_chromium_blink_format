@@ -775,6 +775,10 @@ PassRefPtr<WebCore::SearchPopupMenu> WebChromeClient::createSearchPopupMenu(
 }
 
 #if USE(ACCELERATED_COMPOSITING)
+GraphicsLayerFactory* WebChromeClient::graphicsLayerFactory() const {
+  return m_page->drawingArea()->graphicsLayerFactory();
+}
+
 void WebChromeClient::attachRootGraphicsLayer(Frame*, GraphicsLayer* layer) {
   if (layer)
     m_page->enterAcceleratedCompositingMode(layer);
