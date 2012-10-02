@@ -58,10 +58,10 @@ class CSSFontFaceSource : public CachedFontClient {
 
   virtual void fontLoaded(CachedFont*);
 
-  PassRefPtr<SimpleFontData> getFontData(const FontDescription&,
-                                         bool syntheticBold,
-                                         bool syntheticItalic,
-                                         CSSFontSelector*);
+  SimpleFontData* getFontData(const FontDescription&,
+                              bool syntheticBold,
+                              bool syntheticItalic,
+                              CSSFontSelector*);
 
   void pruneTable();
 
@@ -79,7 +79,7 @@ class CSSFontFaceSource : public CachedFontClient {
   CachedResourceHandle<CachedFont>
       m_font;           // For remote fonts, a pointer to our cached resource.
   CSSFontFace* m_face;  // Our owning font face.
-  HashMap<unsigned, RefPtr<SimpleFontData>>
+  HashMap<unsigned, SimpleFontData*>
       m_fontDataTable;  // The hash key is composed of size synthetic styles.
 
 #if ENABLE(SVG_FONTS)

@@ -343,16 +343,16 @@ static bool fontContainsCharacter(const FontPlatformData* fontData,
 }
 
 // Tries the given font and save it |outFontFamilyName| if it succeeds.
-PassRefPtr<SimpleFontData> FontCache::fontDataFromDescriptionAndLogFont(
+SimpleFontData* FontCache::fontDataFromDescriptionAndLogFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain,
     const LOGFONT& font,
     wchar_t* outFontFamilyName) {
-  RefPtr<SimpleFontData> fontData =
+  SimpleFontData* fontData =
       getCachedFontData(fontDescription, font.lfFaceName, false, shouldRetain);
   if (fontData)
     memcpy(outFontFamilyName, font.lfFaceName, sizeof(font.lfFaceName));
-  return fontData.release();
+  return fontData;
 }
 
 static LONG toGDIFontWeight(FontWeight fontWeight) {
@@ -447,7 +447,7 @@ struct GetLastResortFallbackFontProcData {
   const FontDescription* m_fontDescription;
   FontCache::ShouldRetain m_shouldRetain;
   wchar_t* m_fontName;
-  RefPtr<SimpleFontData> m_fontData;
+  SimpleFontData* m_fontData;
 };
 
 static int CALLBACK getLastResortFallbackFontProc(const LOGFONT* logFont,
@@ -469,7 +469,7 @@ void FontCache::platformInit() {
 
 // Given the desired base font, this will create a SimpleFontData for a specific
 // font that can be used to render the given range of characters.
-PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
+const SimpleFontData* FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
@@ -543,12 +543,11 @@ PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
   return 0;
 }
 
-PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
-    const Font& font) {
+SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
   return 0;
 }
 
-PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
+SimpleFontData* FontCache::getLastResortFallbackFont(
     const FontDescription& description,
     ShouldRetain shouldRetain) {
   FontDescription::GenericFamilyType generic = description.genericFamily();
@@ -566,10 +565,10 @@ PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
   else if (generic == FontDescription::MonospaceFamily)
     fontStr = courierStr;
 
-  RefPtr<SimpleFontData> simpleFont =
+  SimpleFontData* simpleFont =
       getCachedFontData(description, fontStr, false, shouldRetain);
   if (simpleFont)
-    return simpleFont.release();
+    return simpleFont;
 
   // Fall back to system fonts as Win Safari does because this function must
   // return a valid font. Once we find a valid system font, we save its name
@@ -586,7 +585,7 @@ PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     GetObject(defaultGUIFont, sizeof(defaultGUILogFont), &defaultGUILogFont);
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, defaultGUILogFont, fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
   }
 
   // Fall back to Non-client metrics fonts.
@@ -597,23 +596,23 @@ PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, nonClientMetrics.lfMessageFont,
             fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, nonClientMetrics.lfMenuFont,
             fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, nonClientMetrics.lfStatusFont,
             fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, nonClientMetrics.lfCaptionFont,
             fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
             description, shouldRetain, nonClientMetrics.lfSmCaptionFont,
             fallbackFontName))
-      return simpleFont.release();
+      return simpleFont;
   }
 
   // Fall back to all the fonts installed in this PC. When a font has a
@@ -629,7 +628,7 @@ PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
                      reinterpret_cast<LPARAM>(&procData));
 
     if (procData.m_fontData)
-      return procData.m_fontData.release();
+      return procData.m_fontData;
   }
 
   ASSERT_NOT_REACHED();

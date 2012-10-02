@@ -173,16 +173,16 @@ void SimpleFontData::platformCharWidthInit() {
 
 void SimpleFontData::platformDestroy() {}
 
-PassRefPtr<SimpleFontData> SimpleFontData::createScaledFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::createScaledFontData(
     const FontDescription& fontDescription,
     float scaleFactor) const {
   const float scaledSize =
       lroundf(fontDescription.computedSize() * scaleFactor);
-  return SimpleFontData::create(FontPlatformData(m_platformData, scaledSize),
-                                isCustomFont(), false);
+  return adoptPtr(new SimpleFontData(
+      FontPlatformData(m_platformData, scaledSize), isCustomFont(), false));
 }
 
-PassRefPtr<SimpleFontData> SimpleFontData::smallCapsFontData(
+SimpleFontData* SimpleFontData::smallCapsFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
@@ -190,10 +190,10 @@ PassRefPtr<SimpleFontData> SimpleFontData::smallCapsFontData(
     m_derivedFontData->smallCaps =
         createScaledFontData(fontDescription, smallCapsFraction);
 
-  return m_derivedFontData->smallCaps;
+  return m_derivedFontData->smallCaps.get();
 }
 
-PassRefPtr<SimpleFontData> SimpleFontData::emphasisMarkFontData(
+SimpleFontData* SimpleFontData::emphasisMarkFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
@@ -201,7 +201,7 @@ PassRefPtr<SimpleFontData> SimpleFontData::emphasisMarkFontData(
     m_derivedFontData->emphasisMark =
         createScaledFontData(fontDescription, emphasisMarkFraction);
 
-  return m_derivedFontData->emphasisMark;
+  return m_derivedFontData->emphasisMark.get();
 }
 
 bool SimpleFontData::containsCharacters(const UChar* characters,

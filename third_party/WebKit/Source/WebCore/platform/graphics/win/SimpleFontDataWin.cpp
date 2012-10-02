@@ -132,28 +132,28 @@ void SimpleFontData::platformDestroy() {
   delete m_scriptFontProperties;
 }
 
-PassRefPtr<SimpleFontData> SimpleFontData::createScaledFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::createScaledFontData(
     const FontDescription& fontDescription,
     float scaleFactor) const {
   float scaledSize = scaleFactor * m_platformData.size();
   if (isCustomFont()) {
     FontPlatformData scaledFont(m_platformData);
     scaledFont.setSize(scaledSize);
-    return SimpleFontData::create(scaledFont, true, false);
+    return adoptPtr(new SimpleFontData(scaledFont, true, false));
   }
 
   LOGFONT winfont;
   GetObject(m_platformData.hfont(), sizeof(LOGFONT), &winfont);
   winfont.lfHeight = -lroundf(scaledSize * (m_platformData.useGDI() ? 1 : 32));
   HFONT hfont = CreateFontIndirect(&winfont);
-  return SimpleFontData::create(
+  return adoptPtr(new SimpleFontData(
       FontPlatformData(hfont, scaledSize, m_platformData.syntheticBold(),
                        m_platformData.syntheticOblique(),
                        m_platformData.useGDI()),
-      isCustomFont(), false);
+      isCustomFont(), false));
 }
 
-PassRefPtr<SimpleFontData> SimpleFontData::smallCapsFontData(
+SimpleFontData* SimpleFontData::smallCapsFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
@@ -161,17 +161,17 @@ PassRefPtr<SimpleFontData> SimpleFontData::smallCapsFontData(
     m_derivedFontData->smallCaps =
         createScaledFontData(fontDescription, cSmallCapsFontSizeMultiplier);
 
-  return m_derivedFontData->smallCaps;
+  return m_derivedFontData->smallCaps.get();
 }
 
-PassRefPtr<SimpleFontData> SimpleFontData::emphasisMarkFontData(
+SimpleFontData* SimpleFontData::emphasisMarkFontData(
     const FontDescription& fontDescription) const {
   if (!m_derivedFontData)
     m_derivedFontData = DerivedFontData::create(isCustomFont());
   if (!m_derivedFontData->emphasisMark)
     m_derivedFontData->emphasisMark = createScaledFontData(fontDescription, .5);
 
-  return m_derivedFontData->emphasisMark;
+  return m_derivedFontData->emphasisMark.get();
 }
 
 bool SimpleFontData::containsCharacters(const UChar* characters,

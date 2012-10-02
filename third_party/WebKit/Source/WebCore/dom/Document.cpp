@@ -2051,7 +2051,7 @@ PassRefPtr<RenderStyle> Document::styleForPage(int pageIndex) {
   return style.release();
 }
 
-void Document::registerCustomFont(PassRefPtr<FontData> fontData) {
+void Document::registerCustomFont(PassOwnPtr<FontData> fontData) {
   m_customFonts.append(fontData);
 }
 

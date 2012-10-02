@@ -92,7 +92,7 @@ static bool isFallbackFamily(String family) {
 
 void FontCache::platformInit() {}
 
-PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
+const SimpleFontData* FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
@@ -104,12 +104,11 @@ PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
                            DoNotRetain);
 }
 
-PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
-    const Font& font) {
+SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
   return 0;
 }
 
-PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
+SimpleFontData* FontCache::getLastResortFallbackFont(
     const FontDescription& description,
     ShouldRetain shouldRetain) {
   DEFINE_STATIC_LOCAL(const AtomicString, serif, ("Serif"));

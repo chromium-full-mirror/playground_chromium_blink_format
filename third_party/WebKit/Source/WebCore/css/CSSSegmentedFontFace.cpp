@@ -76,9 +76,8 @@ void CSSSegmentedFontFace::appendFontFace(PassRefPtr<CSSFontFace> fontFace) {
 
 static void appendFontDataWithInvalidUnicodeRangeIfLoading(
     SegmentedFontData* newFontData,
-    PassRefPtr<SimpleFontData> prpFaceFontData,
+    const SimpleFontData* faceFontData,
     const Vector<CSSFontFace::UnicodeRange>& ranges) {
-  RefPtr<SimpleFontData> faceFontData = prpFaceFontData;
   if (faceFontData->isLoading()) {
     newFontData->appendRange(FontDataRange(0, 0, faceFontData));
     return;
@@ -95,7 +94,7 @@ static void appendFontDataWithInvalidUnicodeRangeIfLoading(
         FontDataRange(ranges[j].from(), ranges[j].to(), faceFontData));
 }
 
-PassRefPtr<FontData> CSSSegmentedFontFace::getFontData(
+FontData* CSSSegmentedFontFace::getFontData(
     const FontDescription& fontDescription) {
   if (!isValid())
     return 0;
@@ -107,12 +106,12 @@ PassRefPtr<FontData> CSSSegmentedFontFace::getFontData(
        << FontTraitsMaskWidth) |
       desiredTraitsMask;
 
-  RefPtr<SegmentedFontData>& fontData =
+  SegmentedFontData*& fontData =
       m_fontDataTable.add(hashKey, 0).iterator->second;
   if (fontData)
     return fontData;
 
-  fontData = SegmentedFontData::create();
+  OwnPtr<SegmentedFontData> newFontData = adoptPtr(new SegmentedFontData);
 
   unsigned size = m_fontFaces.size();
   for (unsigned i = 0; i < size; i++) {
@@ -126,20 +125,20 @@ PassRefPtr<FontData> CSSSegmentedFontFace::getFontData(
                               FontWeight800Mask | FontWeight900Mask));
     bool syntheticItalic = !(traitsMask & FontStyleItalicMask) &&
                            (desiredTraitsMask & FontStyleItalicMask);
-    if (RefPtr<SimpleFontData> faceFontData = m_fontFaces[i]->getFontData(
+    if (const SimpleFontData* faceFontData = m_fontFaces[i]->getFontData(
             fontDescription, syntheticBold, syntheticItalic)) {
       ASSERT(!faceFontData->isSegmented());
       appendFontDataWithInvalidUnicodeRangeIfLoading(
-          fontData.get(), faceFontData.release(), m_fontFaces[i]->ranges());
+          newFontData.get(), faceFontData, m_fontFaces[i]->ranges());
     }
   }
-  if (fontData->numRanges()) {
+  if (newFontData->numRanges()) {
     if (Document* document = m_fontSelector->document()) {
-      document->registerCustomFont(fontData);
-      return fontData;
+      fontData = newFontData.get();
+      document->registerCustomFont(newFontData.release());
     }
   }
 
-  return 0;
+  return fontData;
 }
 }

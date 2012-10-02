@@ -107,10 +107,10 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
           } else {
             if (m_fontDescription.textOrientation() ==
                 TextOrientationVerticalRight) {
-              RefPtr<SimpleFontData> verticalRightFontData =
+              const SimpleFontData* verticalRightFontData =
                   data.fontData->verticalRightOrientationFontData();
               GlyphPageTreeNode* verticalRightNode =
-                  GlyphPageTreeNode::getRootChild(verticalRightFontData.get(),
+                  GlyphPageTreeNode::getRootChild(verticalRightFontData,
                                                   pageNumber);
               GlyphPage* verticalRightPage = verticalRightNode->page();
               if (verticalRightPage) {
@@ -128,10 +128,10 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
               }
             } else if (m_fontDescription.textOrientation() ==
                        TextOrientationUpright) {
-              RefPtr<SimpleFontData> uprightFontData =
+              const SimpleFontData* uprightFontData =
                   data.fontData->uprightOrientationFontData();
-              GlyphPageTreeNode* uprightNode = GlyphPageTreeNode::getRootChild(
-                  uprightFontData.get(), pageNumber);
+              GlyphPageTreeNode* uprightNode =
+                  GlyphPageTreeNode::getRootChild(uprightFontData, pageNumber);
               GlyphPage* uprightPage = uprightNode->page();
               if (uprightPage) {
                 GlyphData uprightData = uprightPage->glyphDataForCharacter(c);
@@ -174,13 +174,13 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
         if (data.fontData) {
           // The variantFontData function should not normally return 0.
           // But if it does, we will just render the capital letter big.
-          RefPtr<SimpleFontData> variantFontData =
+          const SimpleFontData* variantFontData =
               data.fontData->variantFontData(m_fontDescription, variant);
           if (!variantFontData)
             return make_pair(data, page);
 
-          GlyphPageTreeNode* variantNode = GlyphPageTreeNode::getRootChild(
-              variantFontData.get(), pageNumber);
+          GlyphPageTreeNode* variantNode =
+              GlyphPageTreeNode::getRootChild(variantFontData, pageNumber);
           GlyphPage* variantPage = variantNode->page();
           if (variantPage) {
             GlyphData data = variantPage->glyphDataForCharacter(c);
@@ -224,7 +224,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
     codeUnits[1] = U16_TRAIL(c);
     codeUnitsLength = 2;
   }
-  RefPtr<SimpleFontData> characterFontData =
+  const SimpleFontData* characterFontData =
       fontCache()->getFontDataForCharacters(*this, codeUnits, codeUnitsLength);
   if (characterFontData) {
     if (characterFontData->platformData().orientation() == Vertical &&
@@ -237,8 +237,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
   if (characterFontData) {
     // Got the fallback glyph and font.
     GlyphPage* fallbackPage =
-        GlyphPageTreeNode::getRootChild(characterFontData.get(), pageNumber)
-            ->page();
+        GlyphPageTreeNode::getRootChild(characterFontData, pageNumber)->page();
     GlyphData data = fallbackPage && fallbackPage->fontDataForCharacter(c)
                          ? fallbackPage->glyphDataForCharacter(c)
                          : characterFontData->missingGlyphData();
