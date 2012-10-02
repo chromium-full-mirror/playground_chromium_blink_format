@@ -61,10 +61,6 @@ bool IconDatabaseClientBlackBerry::initIconDatabase(
   return m_initState == InitializeSucceeded;
 }
 
-bool IconDatabaseClientBlackBerry::performImport() {
-  return true;
-}
-
 void IconDatabaseClientBlackBerry::didRemoveAllIcons() {}
 
 void IconDatabaseClientBlackBerry::didImportIconURLForPageURL(const String&) {}

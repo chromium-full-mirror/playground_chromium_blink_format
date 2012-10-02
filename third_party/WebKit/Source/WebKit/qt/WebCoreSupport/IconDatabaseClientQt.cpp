@@ -48,10 +48,6 @@ IconDatabaseClientQt::IconDatabaseClientQt() {}
 
 IconDatabaseClientQt::~IconDatabaseClientQt() {}
 
-bool IconDatabaseClientQt::performImport() {
-  return true;
-}
-
 void IconDatabaseClientQt::didRemoveAllIcons() {}
 
 void IconDatabaseClientQt::didImportIconURLForPageURL(const String& url) {}

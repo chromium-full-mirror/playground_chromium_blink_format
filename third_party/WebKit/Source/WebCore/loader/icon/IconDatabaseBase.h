@@ -181,9 +181,6 @@ class IconDatabaseBase {
   virtual size_t iconRecordCount() { return 0; }
   virtual size_t iconRecordCountWithData() { return 0; }
 
-  virtual void importIconURLForPageURL(const String&, const String&) {}
-  virtual void importIconDataForIconURL(PassRefPtr<SharedBuffer>,
-                                        const String&) {}
   virtual bool shouldStopThreadActivity() const { return true; }
 
   virtual bool open(const String& directory, const String& filename);
