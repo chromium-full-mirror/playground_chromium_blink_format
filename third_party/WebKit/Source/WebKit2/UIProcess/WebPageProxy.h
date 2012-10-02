@@ -738,6 +738,8 @@ class WebPageProxy : public APIObject
 
   bool isValid();
 
+  PassRefPtr<ImmutableArray> relatedPages() const;
+
   const String& urlAtProcessExit() const { return m_urlAtProcessExit; }
   WebFrameProxy::LoadState loadStateAtProcessExit() const {
     return m_loadStateAtProcessExit;

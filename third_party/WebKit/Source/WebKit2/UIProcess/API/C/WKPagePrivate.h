@@ -126,6 +126,8 @@ WK_EXPORT void WKPageSetShouldSendEventsSynchronously(WKPageRef page,
 
 WK_EXPORT void WKPageSetMediaVolume(WKPageRef page, float volume);
 
+WK_EXPORT WKArrayRef WKPageCopyRelatedPages(WKPageRef page);
+
 #ifdef __cplusplus
 }
 #endif
