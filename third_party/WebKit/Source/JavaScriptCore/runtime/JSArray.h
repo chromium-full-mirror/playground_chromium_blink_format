@@ -130,7 +130,7 @@ class JSArray : public JSNonFinalObject {
 
   bool unshiftCountSlowCase(JSGlobalData&, bool, unsigned);
 
-  unsigned compactForSorting(JSGlobalData&);
+  unsigned compactForSorting();
 };
 
 inline Butterfly* createArrayButterfly(JSGlobalData& globalData,

@@ -705,7 +705,7 @@ EncodedJSValue JSC_HOST_CALL arrayProtoFuncSort(ExecState* exec) {
   CallType callType = getCallData(function, callData);
 
   if (thisObj->classInfo() == &JSArray::s_info &&
-      !asArray(thisObj)->inSparseIndexingMode() &&
+      !asArray(thisObj)->hasSparseMap() &&
       !shouldUseSlowPut(thisObj->structure()->indexingType())) {
     if (isNumericCompareFunction(exec, callType, callData))
       asArray(thisObj)->sortNumeric(exec, function, callType, callData);
