@@ -49,8 +49,8 @@ class CharacterData : public Node {
 
   // Like appendData, but optimized for the parser (e.g., no mutation events).
   // Returns how much could be added before length limit was met.
-  unsigned parserAppendData(const UChar*,
-                            unsigned dataLength,
+  unsigned parserAppendData(const String& string,
+                            unsigned offset,
                             unsigned lengthLimit);
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;

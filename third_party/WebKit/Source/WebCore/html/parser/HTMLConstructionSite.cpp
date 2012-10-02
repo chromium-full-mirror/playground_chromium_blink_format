@@ -371,8 +371,8 @@ void HTMLConstructionSite::insertTextNode(const String& characters,
     // FIXME: We're only supposed to append to this text node if it
     // was the last text node inserted by the parser.
     CharacterData* textNode = static_cast<CharacterData*>(previousChild);
-    currentPosition = textNode->parserAppendData(
-        characters.characters(), characters.length(), Text::defaultLengthLimit);
+    currentPosition =
+        textNode->parserAppendData(characters, 0, Text::defaultLengthLimit);
   }
 
   while (currentPosition < characters.length()) {
