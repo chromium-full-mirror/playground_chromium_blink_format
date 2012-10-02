@@ -59,13 +59,6 @@ void WebPageProxy::loadRecentSearches(const String&, Vector<String>&) {
   notImplemented();
 }
 
-void WebPageProxy::commitPageTransitionViewport() {
-  if (!isValid())
-    return;
-
-  process()->send(Messages::WebPage::CommitPageTransitionViewport(), m_pageID);
-}
-
 void WebPageProxy::setComposition(const String& text,
                                   Vector<CompositionUnderline> underlines,
                                   uint64_t selectionStart,

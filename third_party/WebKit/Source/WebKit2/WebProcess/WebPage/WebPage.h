@@ -469,8 +469,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setThemePath(const String&);
 #endif
 
-#if PLATFORM(QT)
+#if USE(TILED_BACKING_STORE)
   void commitPageTransitionViewport();
+#endif
+
+#if PLATFORM(QT)
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,
                       uint64_t selectionStart,
