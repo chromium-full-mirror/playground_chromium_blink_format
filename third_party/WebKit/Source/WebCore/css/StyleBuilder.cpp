@@ -54,8 +54,6 @@ using namespace std;
 
 namespace WebCore {
 
-namespace {
-
 enum ExpandValueBehavior { SuppressValue = 0, ExpandValue };
 template <ExpandValueBehavior expandValue,
           CSSPropertyID one = CSSPropertyInvalid,
@@ -2212,8 +2210,6 @@ class ApplyPropertyImageResolution {
   }
 };
 #endif
-
-}  // namespace
 
 const StyleBuilder& StyleBuilder::sharedStyleBuilder() {
   DEFINE_STATIC_LOCAL(StyleBuilder, styleBuilderInstance, ());
