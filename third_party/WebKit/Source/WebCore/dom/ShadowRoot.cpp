@@ -54,7 +54,8 @@ ShadowRoot::ShadowRoot(Document* document)
       m_next(0),
       m_applyAuthorStyles(false),
       m_resetStyleInheritance(false),
-      m_insertionPointAssignedTo(0) {
+      m_insertionPointAssignedTo(0),
+      m_numberOfShadowElementChildren(0) {
   ASSERT(document);
 
   // Assume document as parent scope.

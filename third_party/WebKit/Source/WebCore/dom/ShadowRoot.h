@@ -93,6 +93,12 @@ class ShadowRoot : public DocumentFragment,
   InsertionPoint* assignedTo() const;
   void setAssignedTo(InsertionPoint*);
 
+  void registerShadowElement() { ++m_numberOfShadowElementChildren; }
+  void unregisterShadowElement() { --m_numberOfShadowElementChildren; }
+  bool hasShadowInsertionPoint() const {
+    return m_numberOfShadowElementChildren > 0;
+  }
+
 #ifndef NDEBUG
   ShadowRootType type() const { return m_type; }
 #endif
@@ -115,6 +121,7 @@ class ShadowRoot : public DocumentFragment,
   bool m_applyAuthorStyles : 1;
   bool m_resetStyleInheritance : 1;
   InsertionPoint* m_insertionPointAssignedTo;
+  size_t m_numberOfShadowElementChildren;
 
 #ifndef NDEBUG
   ShadowRootType m_type;
