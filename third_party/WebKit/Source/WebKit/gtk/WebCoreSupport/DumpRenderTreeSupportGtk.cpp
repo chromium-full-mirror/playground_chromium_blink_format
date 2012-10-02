@@ -720,6 +720,8 @@ int DumpRenderTreeSupportGtk::numberOfPendingGeolocationPermissionRequests(
   GeolocationClientMock* mock = static_cast<GeolocationClientMock*>(
       GeolocationController::from(core(webView))->client());
   return mock->numberOfPendingPermissionRequests();
+#else
+  return 0;
 #endif
 }
 
