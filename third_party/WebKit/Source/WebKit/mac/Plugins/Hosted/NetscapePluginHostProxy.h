@@ -77,6 +77,10 @@ class NetscapePluginHostProxy {
     return m_shouldCacheMissingPropertiesAndMethods;
   }
 
+  static void makeCurrentProcessFrontProcess();
+  void makePluginHostProcessFrontProcess() const;
+  bool isPluginHostProcessFrontProcess() const;
+
  private:
   ~NetscapePluginHostProxy();
   void pluginHostDied();
