@@ -29,7 +29,7 @@
  */
 
 #include "config.h"
-#include "CalendarPickerElement.h"
+#include "PickerIndicatorElement.h"
 
 #if ENABLE(CALENDAR_PICKER)
 
@@ -49,35 +49,35 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-inline CalendarPickerElement::CalendarPickerElement(Document* document)
+inline PickerIndicatorElement::PickerIndicatorElement(Document* document)
     : HTMLDivElement(divTag, document), m_chooser(nullptr) {
   setShadowPseudoId("-webkit-calendar-picker-indicator");
 }
 
-PassRefPtr<CalendarPickerElement> CalendarPickerElement::create(
+PassRefPtr<PickerIndicatorElement> PickerIndicatorElement::create(
     Document* document) {
-  return adoptRef(new CalendarPickerElement(document));
+  return adoptRef(new PickerIndicatorElement(document));
 }
 
-CalendarPickerElement::~CalendarPickerElement() {
+PickerIndicatorElement::~PickerIndicatorElement() {
   closePopup();
   ASSERT(!m_chooser);
 }
 
-RenderObject* CalendarPickerElement::createRenderer(RenderArena* arena,
-                                                    RenderStyle*) {
+RenderObject* PickerIndicatorElement::createRenderer(RenderArena* arena,
+                                                     RenderStyle*) {
   return new (arena) RenderDetailsMarker(this);
 }
 
-inline HTMLInputElement* CalendarPickerElement::hostInput() {
-  // JavaScript code can't create CalendarPickerElement objects. This is
+inline HTMLInputElement* PickerIndicatorElement::hostInput() {
+  // JavaScript code can't create PickerIndicatorElement objects. This is
   // always in shadow of <input>.
   ASSERT(shadowHost());
   ASSERT(shadowHost()->hasTagName(inputTag));
   return static_cast<HTMLInputElement*>(shadowHost());
 }
 
-void CalendarPickerElement::defaultEventHandler(Event* event) {
+void PickerIndicatorElement::defaultEventHandler(Event* event) {
   if (!renderer())
     return;
   HTMLInputElement* input = hostInput();
@@ -93,7 +93,7 @@ void CalendarPickerElement::defaultEventHandler(Event* event) {
     HTMLDivElement::defaultEventHandler(event);
 }
 
-bool CalendarPickerElement::willRespondToMouseClickEvents() {
+bool PickerIndicatorElement::willRespondToMouseClickEvents() {
   const HTMLInputElement* input = hostInput();
   if (renderer() && !input->readOnly() && !input->disabled())
     return true;
@@ -101,15 +101,15 @@ bool CalendarPickerElement::willRespondToMouseClickEvents() {
   return HTMLDivElement::willRespondToMouseClickEvents();
 }
 
-void CalendarPickerElement::didChooseValue(const String& value) {
+void PickerIndicatorElement::didChooseValue(const String& value) {
   hostInput()->setValue(value, DispatchChangeEvent);
 }
 
-void CalendarPickerElement::didEndChooser() {
+void PickerIndicatorElement::didEndChooser() {
   m_chooser.clear();
 }
 
-void CalendarPickerElement::openPopup() {
+void PickerIndicatorElement::openPopup() {
   if (m_chooser)
     return;
   if (!document()->page())
@@ -152,13 +152,13 @@ void CalendarPickerElement::openPopup() {
   m_chooser = chrome->client()->openDateTimeChooser(this, parameters);
 }
 
-void CalendarPickerElement::closePopup() {
+void PickerIndicatorElement::closePopup() {
   if (!m_chooser)
     return;
   m_chooser->endChooser();
 }
 
-void CalendarPickerElement::detach() {
+void PickerIndicatorElement::detach() {
   closePopup();
   HTMLDivElement::detach();
 }
