@@ -27,6 +27,7 @@
 #define ContentSecurityPolicy_h
 
 #include "KURL.h"
+#include "ScriptState.h"
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
@@ -40,7 +41,6 @@ class OrdinalNumber;
 namespace WebCore {
 
 class CSPDirectiveList;
-class ScriptCallStack;
 class DOMStringList;
 class ScriptExecutionContext;
 class SecurityOrigin;
@@ -84,8 +84,7 @@ class ContentSecurityPolicy {
   bool allowInlineStyle(const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
                         ReportingStatus = SendReport) const;
-  bool allowEval(PassRefPtr<ScriptCallStack>,
-                 ReportingStatus = SendReport) const;
+  bool allowEval(ScriptState* = 0, ReportingStatus = SendReport) const;
   bool allowScriptNonce(const String& nonce,
                         const String& contextURL,
                         const WTF::OrdinalNumber& contextLine,
@@ -130,7 +129,7 @@ class ContentSecurityPolicy {
       const String& header,
       const String& contextURL = String(),
       const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
-      PassRefPtr<ScriptCallStack> = 0) const;
+      ScriptState* = 0) const;
 
   void reportBlockedScriptExecutionToInspector(
       const String& directiveText) const;
@@ -148,7 +147,7 @@ class ContentSecurityPolicy {
       const String& message,
       const String& contextURL = String(),
       const WTF::OrdinalNumber& contextLine = WTF::OrdinalNumber::beforeFirst(),
-      PassRefPtr<ScriptCallStack> = 0) const;
+      ScriptState* = 0) const;
 
   ScriptExecutionContext* m_scriptExecutionContext;
   bool m_overrideInlineStyleAllowed;

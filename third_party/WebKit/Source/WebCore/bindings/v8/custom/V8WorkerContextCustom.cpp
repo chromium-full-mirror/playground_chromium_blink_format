@@ -68,8 +68,7 @@ v8::Handle<v8::Value> SetTimeoutOrInterval(const v8::Arguments& args,
   if (function->IsString()) {
     if (ContentSecurityPolicy* policy =
             workerContext->contentSecurityPolicy()) {
-      RefPtr<ScriptCallStack> callStack = createScriptCallStackForConsole();
-      if (!policy->allowEval(callStack.release()))
+      if (!policy->allowEval())
         return v8Integer(0, args.GetIsolate());
     }
     WTF::String stringFunction = toWebCoreString(function);
