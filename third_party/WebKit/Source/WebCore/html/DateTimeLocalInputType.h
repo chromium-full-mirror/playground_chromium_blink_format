@@ -31,19 +31,24 @@
 #ifndef DateTimeLocalInputType_h
 #define DateTimeLocalInputType_h
 
-#include "BaseDateAndTimeInputType.h"
-
 #if ENABLE(INPUT_TYPE_DATETIMELOCAL)
+#include "BaseMultipleFieldsDateAndTimeInputType.h"
 
 namespace WebCore {
 
-class DateTimeLocalInputType : public BaseDateAndTimeInputType {
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+typedef BaseMultipleFieldsDateAndTimeInputType BaseDateTimeLocalInputType;
+#else
+typedef BaseDateAndTimeInputType BaseDateTimeLocalInputType;
+#endif
+
+class DateTimeLocalInputType : public BaseDateTimeLocalInputType {
  public:
   static PassOwnPtr<InputType> create(HTMLInputElement*);
 
  private:
   DateTimeLocalInputType(HTMLInputElement* element)
-      : BaseDateAndTimeInputType(element) {}
+      : BaseDateTimeLocalInputType(element) {}
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual DateComponents::Type dateType() const OVERRIDE;
   virtual double valueAsDate() const OVERRIDE;
@@ -55,6 +60,15 @@ class DateTimeLocalInputType : public BaseDateAndTimeInputType {
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
   virtual bool isDateTimeLocalField() const OVERRIDE;
+
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+  // BaseMultipleFieldsDateAndTimeInputType functions
+  virtual String formatDateTimeFieldsState(
+      const DateTimeFieldsState&) const OVERRIDE FINAL;
+  virtual void setupLayoutParameters(
+      DateTimeEditElement::LayoutParameters&,
+      const DateComponents&) const OVERRIDE FINAL;
+#endif
 };
 
 }  // namespace WebCore

@@ -34,16 +34,23 @@
 #include "BaseDateAndTimeInputType.h"
 
 #if ENABLE(INPUT_TYPE_DATETIME)
+#include "BaseMultipleFieldsDateAndTimeInputType.h"
 
 namespace WebCore {
 
-class DateTimeInputType : public BaseDateAndTimeInputType {
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+typedef BaseMultipleFieldsDateAndTimeInputType BaseDateTimeInputType;
+#else
+typedef BaseDateAndTimeInputType BaseDateTimeInputType;
+#endif
+
+class DateTimeInputType : public BaseDateTimeInputType {
  public:
   static PassOwnPtr<InputType> create(HTMLInputElement*);
 
  private:
   DateTimeInputType(HTMLInputElement* element)
-      : BaseDateAndTimeInputType(element) {}
+      : BaseDateTimeInputType(element) {}
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual DateComponents::Type dateType() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
@@ -54,6 +61,15 @@ class DateTimeInputType : public BaseDateAndTimeInputType {
   virtual bool setMillisecondToDateComponents(double,
                                               DateComponents*) const OVERRIDE;
   virtual bool isDateTimeField() const OVERRIDE;
+
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+  // BaseMultipleFieldsDateAndTimeInputType functions
+  virtual String formatDateTimeFieldsState(
+      const DateTimeFieldsState&) const OVERRIDE FINAL;
+  virtual void setupLayoutParameters(
+      DateTimeEditElement::LayoutParameters&,
+      const DateComponents&) const OVERRIDE FINAL;
+#endif
 };
 
 }  // namespace WebCore

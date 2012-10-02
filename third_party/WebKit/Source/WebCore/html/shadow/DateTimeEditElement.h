@@ -69,6 +69,7 @@ class DateTimeEditElement : public HTMLDivElement,
     String fallbackDateTimeFormat;
     Localizer& localizer;
     const StepRange stepRange;
+    String placeholderForDay;
     String placeholderForMonth;
     String placeholderForYear;
 
