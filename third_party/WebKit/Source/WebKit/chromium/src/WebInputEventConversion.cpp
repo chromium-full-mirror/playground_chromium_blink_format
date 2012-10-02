@@ -211,7 +211,7 @@ PlatformGestureEventBuilder::PlatformGestureEventBuilder(
 
 // MakePlatformKeyboardEvent --------------------------------------------------
 
-static inline PlatformEvent::Type toPlatformKeyboardEventType(
+inline PlatformEvent::Type toPlatformKeyboardEventType(
     WebInputEvent::Type type) {
   switch (type) {
     case WebInputEvent::KeyUp:
@@ -303,7 +303,7 @@ bool PlatformKeyboardEventBuilder::isCharacterKey() const {
 }
 
 #if ENABLE(TOUCH_EVENTS)
-static inline PlatformEvent::Type toPlatformTouchEventType(
+inline PlatformEvent::Type toPlatformTouchEventType(
     const WebInputEvent::Type type) {
   switch (type) {
     case WebInputEvent::TouchStart:
@@ -320,7 +320,7 @@ static inline PlatformEvent::Type toPlatformTouchEventType(
   return PlatformEvent::TouchStart;
 }
 
-static inline PlatformTouchPoint::State toPlatformTouchPointState(
+inline PlatformTouchPoint::State toPlatformTouchPointState(
     const WebTouchPoint::State state) {
   switch (state) {
     case WebTouchPoint::StateReleased:
@@ -337,6 +337,18 @@ static inline PlatformTouchPoint::State toPlatformTouchPointState(
       ASSERT_NOT_REACHED();
   }
   return PlatformTouchPoint::TouchReleased;
+}
+
+inline WebTouchPoint::State toWebTouchPointState(const AtomicString& type) {
+  if (type == eventNames().touchendEvent)
+    return WebTouchPoint::StateReleased;
+  if (type == eventNames().touchcancelEvent)
+    return WebTouchPoint::StateCancelled;
+  if (type == eventNames().touchstartEvent)
+    return WebTouchPoint::StatePressed;
+  if (type == eventNames().touchmoveEvent)
+    return WebTouchPoint::StateMoved;
+  return WebTouchPoint::StateUndefined;
 }
 
 PlatformTouchPointBuilder::PlatformTouchPointBuilder(
@@ -507,7 +519,8 @@ WebKeyboardEventBuilder::WebKeyboardEventBuilder(const KeyboardEvent& event) {
 
 #if ENABLE(TOUCH_EVENTS)
 
-static void addTouchPoints(TouchList* touches,
+static void addTouchPoints(const AtomicString& touchType,
+                           TouchList* touches,
                            const IntPoint& offset,
                            WebTouchPoint* touchPoints,
                            unsigned* touchPointsLength) {
@@ -526,6 +539,7 @@ static void addTouchPoints(TouchList* touches,
     point.radiusY = touch->webkitRadiusY();
     point.rotationAngle = touch->webkitRotationAngle();
     point.force = touch->webkitForce();
+    point.state = toWebTouchPointState(touchType);
 
     touchPoints[i] = point;
   }
@@ -551,11 +565,12 @@ WebTouchEventBuilder::WebTouchEventBuilder(const Widget* widget,
   modifiers = getWebInputModifiers(event);
   timeStampSeconds = event.timeStamp() / millisPerSecond;
 
-  addTouchPoints(event.touches(), widget->location(), touches, &touchesLength);
-  addTouchPoints(event.changedTouches(), widget->location(), changedTouches,
-                 &changedTouchesLength);
-  addTouchPoints(event.targetTouches(), widget->location(), targetTouches,
-                 &targetTouchesLength);
+  addTouchPoints(event.type(), event.touches(), widget->location(), touches,
+                 &touchesLength);
+  addTouchPoints(event.type(), event.changedTouches(), widget->location(),
+                 changedTouches, &changedTouchesLength);
+  addTouchPoints(event.type(), event.targetTouches(), widget->location(),
+                 targetTouches, &targetTouchesLength);
 }
 
 #endif  // ENABLE(TOUCH_EVENTS)
