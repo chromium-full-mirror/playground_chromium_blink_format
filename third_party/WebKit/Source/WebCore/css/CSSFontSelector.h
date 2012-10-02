@@ -54,8 +54,8 @@ class CSSFontSelector : public FontSelector {
 
   virtual unsigned version() const OVERRIDE { return m_version; }
 
-  virtual FontData* getFontData(const FontDescription& fontDescription,
-                                const AtomicString& familyName);
+  virtual PassRefPtr<FontData> getFontData(const FontDescription&,
+                                           const AtomicString&);
 
   void clearDocument();
 

@@ -233,18 +233,18 @@ const SimpleFontData* Font::fontDataForCombiningCharacterSequence(
         if (isCJKIdeographOrSymbol(baseCharacter) &&
             !simpleFontData->hasVerticalGlyphs()) {
           variant = BrokenIdeographVariant;
-          simpleFontData = simpleFontData->brokenIdeographFontData();
+          simpleFontData = simpleFontData->brokenIdeographFontData().get();
         } else if (m_fontDescription.textOrientation() ==
                    TextOrientationVerticalRight) {
           SimpleFontData* verticalRightFontData =
-              simpleFontData->verticalRightOrientationFontData();
+              simpleFontData->verticalRightOrientationFontData().get();
           Glyph verticalRightGlyph =
               verticalRightFontData->glyphForCharacter(baseCharacter);
           if (verticalRightGlyph == baseCharacterGlyphData.glyph)
             simpleFontData = verticalRightFontData;
         } else {
           SimpleFontData* uprightFontData =
-              simpleFontData->uprightOrientationFontData();
+              simpleFontData->uprightOrientationFontData().get();
           Glyph uprightGlyph =
               uprightFontData->glyphForCharacter(baseCharacter);
           if (uprightGlyph != baseCharacterGlyphData.glyph)
@@ -253,7 +253,7 @@ const SimpleFontData* Font::fontDataForCombiningCharacterSequence(
       }
     } else {
       if (const SimpleFontData* variantFontData =
-              simpleFontData->variantFontData(m_fontDescription, variant))
+              simpleFontData->variantFontData(m_fontDescription, variant).get())
         simpleFontData = variantFontData;
     }
 

@@ -95,16 +95,24 @@ class SimpleFontData : public FontData {
   };
 
   // Used to create platform fonts.
-  SimpleFontData(const FontPlatformData&,
-                 bool isCustomFont = false,
-                 bool isLoading = false,
-                 bool isTextOrientationFallback = false);
+  static PassRefPtr<SimpleFontData> create(
+      const FontPlatformData& platformData,
+      bool isCustomFont = false,
+      bool isLoading = false,
+      bool isTextOrientationFallback = false) {
+    return adoptRef(new SimpleFontData(platformData, isCustomFont, isLoading,
+                                       isTextOrientationFallback));
+  }
 
   // Used to create SVG Fonts.
-  SimpleFontData(PassOwnPtr<AdditionalFontData>,
-                 float fontSize,
-                 bool syntheticBold,
-                 bool syntheticItalic);
+  static PassRefPtr<SimpleFontData> create(
+      PassOwnPtr<AdditionalFontData> fontData,
+      float fontSize,
+      bool syntheticBold,
+      bool syntheticItalic) {
+    return adoptRef(
+        new SimpleFontData(fontData, fontSize, syntheticBold, syntheticItalic));
+  }
 
   virtual ~SimpleFontData();
 
@@ -113,12 +121,12 @@ class SimpleFontData : public FontData {
   const OpenTypeVerticalData* verticalData() const { return m_verticalData; }
 #endif
 
-  SimpleFontData* smallCapsFontData(const FontDescription&) const;
-  SimpleFontData* emphasisMarkFontData(const FontDescription&) const;
-  SimpleFontData* brokenIdeographFontData() const;
+  PassRefPtr<SimpleFontData> smallCapsFontData(const FontDescription&) const;
+  PassRefPtr<SimpleFontData> emphasisMarkFontData(const FontDescription&) const;
+  PassRefPtr<SimpleFontData> brokenIdeographFontData() const;
 
-  SimpleFontData* variantFontData(const FontDescription& description,
-                                  FontDataVariant variant) const {
+  PassRefPtr<SimpleFontData> variantFontData(const FontDescription& description,
+                                             FontDataVariant variant) const {
     switch (variant) {
       case SmallCapsVariant:
         return smallCapsFontData(description);
@@ -134,8 +142,8 @@ class SimpleFontData : public FontData {
     return const_cast<SimpleFontData*>(this);
   }
 
-  SimpleFontData* verticalRightOrientationFontData() const;
-  SimpleFontData* uprightOrientationFontData() const;
+  PassRefPtr<SimpleFontData> verticalRightOrientationFontData() const;
+  PassRefPtr<SimpleFontData> uprightOrientationFontData() const;
 
   bool hasVerticalGlyphs() const { return m_hasVerticalGlyphs; }
   bool isTextOrientationFallback() const { return m_isTextOrientationFallback; }
@@ -238,6 +246,16 @@ class SimpleFontData : public FontData {
 #endif
 
  private:
+  SimpleFontData(const FontPlatformData&,
+                 bool isCustomFont = false,
+                 bool isLoading = false,
+                 bool isTextOrientationFallback = false);
+
+  SimpleFontData(PassOwnPtr<AdditionalFontData>,
+                 float fontSize,
+                 bool syntheticBold,
+                 bool syntheticItalic);
+
   void platformInit();
   void platformGlyphInit();
   void platformCharWidthInit();
@@ -247,7 +265,7 @@ class SimpleFontData : public FontData {
 
   void commonInit();
 
-  PassOwnPtr<SimpleFontData> createScaledFontData(const FontDescription&,
+  PassRefPtr<SimpleFontData> createScaledFontData(const FontDescription&,
                                                   float scaleFactor) const;
 
 #if (PLATFORM(WIN) && !OS(WINCE)) || (OS(WINDOWS) && PLATFORM(WX))
@@ -293,11 +311,11 @@ class SimpleFontData : public FontData {
     ~DerivedFontData();
 
     bool forCustomFont;
-    OwnPtr<SimpleFontData> smallCaps;
-    OwnPtr<SimpleFontData> emphasisMark;
-    OwnPtr<SimpleFontData> brokenIdeograph;
-    OwnPtr<SimpleFontData> verticalRightOrientation;
-    OwnPtr<SimpleFontData> uprightOrientation;
+    RefPtr<SimpleFontData> smallCaps;
+    RefPtr<SimpleFontData> emphasisMark;
+    RefPtr<SimpleFontData> brokenIdeograph;
+    RefPtr<SimpleFontData> verticalRightOrientation;
+    RefPtr<SimpleFontData> uprightOrientation;
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
     mutable RetainPtr<CFMutableDictionaryRef> compositeFontReferences;
 #endif

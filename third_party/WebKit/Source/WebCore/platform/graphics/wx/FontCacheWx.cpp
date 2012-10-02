@@ -41,11 +41,11 @@ namespace WebCore {
 
 void FontCache::platformInit() {}
 
-const SimpleFontData* FontCache::getFontDataForCharacters(
+PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
     const Font& font,
     const UChar* characters,
     int length) {
-  SimpleFontData* fontData = 0;
+  RefPtr<SimpleFontData> fontData = 0;
   fontData = getCachedFontData(font.fontDescription(), font.family().family(),
                                false, DoNotRetain);
   if (!fontData->containsCharacters(characters, length))
@@ -54,11 +54,12 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     fontData = getLastResortFallbackFont(font.fontDescription());
 
   ASSERT(fontData);
-  return fontData;
+  return fontData.release();
 }
 
-SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
-  SimpleFontData* simpleFontData = 0;
+PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
+    const Font& font) {
+  RefPtr<SimpleFontData> simpleFontData = 0;
 #if OS(DARWIN)
   // Attempt to find an appropriate font using a match based on
   // the presence of keywords in the the requested names.  For example, we'll
@@ -80,16 +81,16 @@ SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
     simpleFontData =
         getCachedFontData(font.fontDescription(), font.family().family());
 
-  return simpleFontData;
+  return simpleFontData.release();
 }
 
-SimpleFontData* FontCache::getLastResortFallbackFont(
+PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain) {
   // FIXME: Would be even better to somehow get the user's default font here.
   // For now we'll pick
   // the default that the user would get without changing any prefs.
-  SimpleFontData* fallback = 0;
+  RefPtr<SimpleFontData> fallback = 0;
 #if OS(WINDOWS)
   static AtomicString fallbackName("Arial Unicode MS");
 #else
@@ -99,7 +100,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
       getCachedFontData(fontDescription, fallbackName, false, shouldRetain);
   ASSERT(fallback);
 
-  return fallback;
+  return fallback.release();
 }
 
 FontPlatformData* FontCache::createFontPlatformData(
