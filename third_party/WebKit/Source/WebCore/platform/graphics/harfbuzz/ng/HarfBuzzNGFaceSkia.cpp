@@ -43,11 +43,20 @@
 #include "SkUtils.h"
 
 #include "hb.h"
+#include <wtf/HashMap.h>
 
 namespace WebCore {
 
 // Our implementation of the callbacks which Harfbuzz requires by using Skia
 // calls. See the Harfbuzz source for references about what these callbacks do.
+
+struct HarfBuzzFontData {
+  HarfBuzzFontData(
+      WTF::HashMap<uint32_t, uint16_t>* glyphCacheForFaceCacheEntry)
+      : m_glyphCacheForFaceCacheEntry(glyphCacheForFaceCacheEntry) {}
+  SkPaint m_paint;
+  WTF::HashMap<uint32_t, uint16_t>* m_glyphCacheForFaceCacheEntry;
+};
 
 static hb_position_t SkiaScalarToHarfbuzzPosition(SkScalar value) {
   return SkScalarToFixed(value);
@@ -57,8 +66,7 @@ static void SkiaGetGlyphWidthAndExtents(SkPaint* paint,
                                         hb_codepoint_t codepoint,
                                         hb_position_t* width,
                                         hb_glyph_extents_t* extents) {
-  if (codepoint > 0xFFFF)
-    return;
+  ASSERT(codepoint <= 0xFFFF);
   paint->setTextEncoding(SkPaint::kGlyphID_TextEncoding);
 
   SkScalar skWidth;
@@ -84,14 +92,19 @@ static hb_bool_t harfbuzzGetGlyph(hb_font_t* hbFont,
                                   hb_codepoint_t variationSelector,
                                   hb_codepoint_t* glyph,
                                   void* userData) {
-  SkPaint* paint = reinterpret_cast<SkPaint*>(fontData);
+  HarfBuzzFontData* hbFontData = reinterpret_cast<HarfBuzzFontData*>(fontData);
 
-  paint->setTextEncoding(SkPaint::kUTF16_TextEncoding);
-  uint16_t text[4];
-  size_t length = SkUTF16_FromUnichar(unicode, text);
-  uint16_t glyph16;
-  paint->textToGlyphs(text, length, &glyph16);
-  *glyph = glyph16;
+  WTF::HashMap<uint32_t, uint16_t>::AddResult result =
+      hbFontData->m_glyphCacheForFaceCacheEntry->add(unicode, 0);
+  if (result.isNewEntry) {
+    SkPaint* paint = &hbFontData->m_paint;
+    paint->setTextEncoding(SkPaint::kUTF32_TextEncoding);
+    uint16_t glyph16;
+    paint->textToGlyphs(&unicode, sizeof(hb_codepoint_t), &glyph16);
+    result.iterator->second = glyph16;
+    *glyph = glyph16;
+  }
+  *glyph = result.iterator->second;
   return !!*glyph;
 }
 
@@ -99,10 +112,10 @@ static hb_position_t harfbuzzGetGlyphHorizontalAdvance(hb_font_t* hbFont,
                                                        void* fontData,
                                                        hb_codepoint_t glyph,
                                                        void* userData) {
-  SkPaint* paint = reinterpret_cast<SkPaint*>(fontData);
+  HarfBuzzFontData* hbFontData = reinterpret_cast<HarfBuzzFontData*>(fontData);
   hb_position_t advance = 0;
 
-  SkiaGetGlyphWidthAndExtents(paint, glyph, &advance, 0);
+  SkiaGetGlyphWidthAndExtents(&hbFontData->m_paint, glyph, &advance, 0);
   return advance;
 }
 
@@ -122,9 +135,9 @@ static hb_bool_t harfbuzzGetGlyphExtents(hb_font_t* hbFont,
                                          hb_codepoint_t glyph,
                                          hb_glyph_extents_t* extents,
                                          void* userData) {
-  SkPaint* paint = reinterpret_cast<SkPaint*>(fontData);
+  HarfBuzzFontData* hbFontData = reinterpret_cast<HarfBuzzFontData*>(fontData);
 
-  SkiaGetGlyphWidthAndExtents(paint, glyph, 0, extents);
+  SkiaGetGlyphWidthAndExtents(&hbFontData->m_paint, glyph, 0, extents);
   return true;
 }
 
@@ -170,9 +183,9 @@ static hb_blob_t* harfbuzzSkiaGetTable(hb_face_t* face,
                         HB_MEMORY_MODE_WRITABLE, buffer, fastFree);
 }
 
-static void destroyPaint(void* userData) {
-  SkPaint* paint = reinterpret_cast<SkPaint*>(userData);
-  delete paint;
+static void destroyHarfBuzzFontData(void* userData) {
+  HarfBuzzFontData* hbFontData = reinterpret_cast<HarfBuzzFontData*>(userData);
+  delete hbFontData;
 }
 
 hb_face_t* HarfBuzzNGFace::createFace() {
@@ -183,10 +196,12 @@ hb_face_t* HarfBuzzNGFace::createFace() {
 }
 
 hb_font_t* HarfBuzzNGFace::createFont() {
+  HarfBuzzFontData* hbFontData =
+      new HarfBuzzFontData(m_glyphCacheForFaceCacheEntry);
+  m_platformData->setupPaint(&hbFontData->m_paint);
   hb_font_t* font = hb_font_create(m_face);
-  SkPaint* paint = new SkPaint;
-  m_platformData->setupPaint(paint);
-  hb_font_set_funcs(font, harfbuzzSkiaGetFontFuncs(), paint, destroyPaint);
+  hb_font_set_funcs(font, harfbuzzSkiaGetFontFuncs(), hbFontData,
+                    destroyHarfBuzzFontData);
   float size = m_platformData->size();
   int scale = SkiaScalarToHarfbuzzPosition(size);
   hb_font_set_scale(font, scale, scale);
