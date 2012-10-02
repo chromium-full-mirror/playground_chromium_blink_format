@@ -71,7 +71,6 @@ class FontPlatformData {
   }
   HFONT getScaledFontHandle(int height, int width) const;
   const LOGFONT& logFont() const;
-  int averageCharWidth() const;
   bool isDisabled() const;
   bool discardFontHandle();
   DWORD codePages() const;
