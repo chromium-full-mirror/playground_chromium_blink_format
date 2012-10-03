@@ -650,6 +650,8 @@ void TestRunner::overridePreference(const QString& name,
   else if (name == "WebKitAcceleratedCompositingEnabled")
     settings->setAttribute(QWebSettings::AcceleratedCompositingEnabled,
                            value.toBool());
+  else if (name == "WebKitDisplayImagesKey")
+    settings->setAttribute(QWebSettings::AutoLoadImages, value.toBool());
   else
     printf(
         "ERROR: TestRunner::overridePreference() does not support the '%s' "
