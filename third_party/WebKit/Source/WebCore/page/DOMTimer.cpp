@@ -30,7 +30,6 @@
 #include "InspectorInstrumentation.h"
 #include "ScheduledAction.h"
 #include "ScriptExecutionContext.h"
-#include "UserGestureIndicator.h"
 #include <wtf/HashSet.h>
 #include <wtf/StdLibExtras.h>
 
@@ -70,9 +69,9 @@ DOMTimer::DOMTimer(ScriptExecutionContext* context,
       m_timeoutId(timeoutId()),
       m_nestingLevel(timerNestingLevel + 1),
       m_action(action),
-      m_originalInterval(interval),
-      m_shouldForwardUserGesture(
-          shouldForwardUserGesture(interval, m_nestingLevel)) {
+      m_originalInterval(interval) {
+  if (shouldForwardUserGesture(interval, m_nestingLevel))
+    m_userGestureToken = UserGestureIndicator::currentToken();
   scriptExecutionContext()->addTimeout(m_timeoutId, this);
 
   double intervalMilliseconds =
@@ -122,13 +121,9 @@ void DOMTimer::fired() {
   ScriptExecutionContext* context = scriptExecutionContext();
   timerNestingLevel = m_nestingLevel;
   ASSERT(!context->activeDOMObjectsAreSuspended());
-  UserGestureIndicator gestureIndicator(m_shouldForwardUserGesture
-                                            ? DefinitelyProcessingUserGesture
-                                            : PossiblyProcessingUserGesture);
-
   // Only the first execution of a multi-shot timer should get an affirmative
   // user gesture indicator.
-  m_shouldForwardUserGesture = false;
+  UserGestureIndicator gestureIndicator(m_userGestureToken.release());
 
   InspectorInstrumentationCookie cookie =
       InspectorInstrumentation::willFireTimer(context, m_timeoutId);
