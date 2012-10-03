@@ -1203,7 +1203,6 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   friend class GraphicsContext3DPrivate;
   OwnPtr<GraphicsContext3DPrivate> m_private;
 #endif
-  bool systemAllowsMultisamplingOnATICards() const;
 };
 
 }  // namespace WebCore
