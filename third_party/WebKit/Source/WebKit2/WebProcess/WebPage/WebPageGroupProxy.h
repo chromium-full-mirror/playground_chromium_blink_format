@@ -30,6 +30,12 @@
 #include "WebPageGroupData.h"
 #include <wtf/PassRefPtr.h>
 
+namespace CoreIPC {
+class ArgumentDecoder;
+class Connection;
+class MessageID;
+}
+
 namespace WebKit {
 
 class WebPageGroupProxy : public APIObject {
@@ -48,10 +54,18 @@ class WebPageGroupProxy : public APIObject {
     return m_data.visibleToHistoryClient;
   }
 
+  void didReceiveMessage(CoreIPC::Connection*,
+                         CoreIPC::MessageID,
+                         CoreIPC::ArgumentDecoder*);
+
  private:
   WebPageGroupProxy(const WebPageGroupData& data) : m_data(data) {}
 
   virtual Type type() const { return APIType; }
+
+  void didReceiveWebPageGroupProxyMessage(CoreIPC::Connection*,
+                                          CoreIPC::MessageID,
+                                          CoreIPC::ArgumentDecoder*);
 
   WebPageGroupData m_data;
 };
