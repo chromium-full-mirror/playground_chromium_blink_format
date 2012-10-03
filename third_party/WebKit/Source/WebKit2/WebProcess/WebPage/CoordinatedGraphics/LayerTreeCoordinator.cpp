@@ -87,7 +87,7 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
       m_layerFlushSchedulingEnabled(true),
       m_forceRepaintAsyncCallbackID(0) {
   // Create a root layer.
-  m_rootLayer = GraphicsLayer::create(this);
+  m_rootLayer = GraphicsLayer::create(this, this);
   CoordinatedGraphicsLayer* webRootLayer =
       toCoordinatedGraphicsLayer(m_rootLayer.get());
   webRootLayer->setRootLayer(true);
@@ -99,7 +99,7 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
   m_layerTreeContext.webLayerID =
       toCoordinatedGraphicsLayer(webRootLayer)->id();
 
-  m_nonCompositedContentLayer = GraphicsLayer::create(this);
+  m_nonCompositedContentLayer = GraphicsLayer::create(this, this);
   toCoordinatedGraphicsLayer(m_rootLayer.get())
       ->setCoordinatedGraphicsLayerClient(this);
 #ifndef NDEBUG
@@ -458,7 +458,7 @@ void LayerTreeCoordinator::layerFlushTimerFired(Timer<LayerTreeCoordinator>*) {
 void LayerTreeCoordinator::createPageOverlayLayer() {
   ASSERT(!m_pageOverlayLayer);
 
-  m_pageOverlayLayer = GraphicsLayer::create(this);
+  m_pageOverlayLayer = GraphicsLayer::create(this, this);
 #ifndef NDEBUG
   m_pageOverlayLayer->setName("LayerTreeCoordinator page overlay content");
 #endif
