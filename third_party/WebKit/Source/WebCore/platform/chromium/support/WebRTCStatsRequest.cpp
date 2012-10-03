@@ -33,8 +33,10 @@
 #if ENABLE(MEDIA_STREAM)
 
 #include <public/WebRTCStatsRequest.h>
+#include <public/WebRTCStatsResponse.h>
 
 #include "RTCStatsRequest.h"
+#include "RTCStatsResponse.h"
 #include <wtf/PassOwnPtr.h>
 
 using namespace WebCore;
@@ -53,8 +55,13 @@ void WebRTCStatsRequest::reset() {
   m_private.reset();
 }
 
-void WebRTCStatsRequest::requestSucceeded() const {
-  m_private->requestSucceeded();
+WebRTCStatsResponse WebRTCStatsRequest::createResponse() const {
+  return WebRTCStatsResponse(m_private->createResponse());
+}
+
+void WebRTCStatsRequest::requestSucceeded(
+    const WebRTCStatsResponse& response) const {
+  m_private->requestSucceeded(response);
 }
 
 }  // namespace WebKit
