@@ -270,10 +270,6 @@ Extensions3D* GraphicsContext3D::getExtensions() {
     m_extensions = adoptPtr(new Extensions3DOpenGLES(this));
   return m_extensions.get();
 }
-
-bool GraphicsContext3D::systemAllowsMultisamplingOnATICards() const {
-  return false;  // not applicable
-}
 }
 
 #endif  // USE(3D_GRAPHICS)
