@@ -43,7 +43,7 @@ bool RenderThemeChromiumCommon::supportsDataListUI(const AtomicString& type) {
 #if ENABLE(CALENDAR_PICKER)
          || type == InputTypeNames::date()
 #endif
-         || type == InputTypeNames::range();
+         || type == InputTypeNames::time() || type == InputTypeNames::range();
 }
 
 LayoutUnit RenderThemeChromiumCommon::sliderTickSnappingThreshold() {
