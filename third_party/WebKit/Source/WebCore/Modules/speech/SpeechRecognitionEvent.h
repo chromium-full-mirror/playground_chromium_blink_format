@@ -61,9 +61,6 @@ class SpeechRecognitionEvent : public Event {
       PassRefPtr<SpeechRecognitionResultList> resultHistory);
   static PassRefPtr<SpeechRecognitionEvent> createNoMatch(
       PassRefPtr<SpeechRecognitionResult>);
-  static PassRefPtr<SpeechRecognitionEvent> createResultDeleted(
-      short resultIndex,
-      PassRefPtr<SpeechRecognitionResultList> resultHistory);
 
   SpeechRecognitionResult* result() const { return m_result.get(); }
   short resultIndex() const {
