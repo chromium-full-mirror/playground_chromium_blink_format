@@ -26,6 +26,7 @@
 
 #include "CodeOrigin.h"
 #include "JSActivation.h"
+#include "JSDestructibleObject.h"
 #include "JSFunction.h"
 #include "JSGlobalObject.h"
 #include "Interpreter.h"
@@ -33,12 +34,12 @@
 
 namespace JSC {
 
-class Arguments : public JSNonFinalObject {
+class Arguments : public JSDestructibleObject {
   friend class JIT;
   friend class DFG::SpeculativeJIT;
 
  public:
-  typedef JSNonFinalObject Base;
+  typedef JSDestructibleObject Base;
 
   static Arguments* create(JSGlobalData& globalData, CallFrame* callFrame) {
     Arguments* arguments = new (
@@ -176,14 +177,14 @@ inline Arguments* asArguments(JSValue value) {
 }
 
 inline Arguments::Arguments(CallFrame* callFrame)
-    : JSNonFinalObject(callFrame->globalData(),
-                       callFrame->lexicalGlobalObject()->argumentsStructure()) {
-}
+    : JSDestructibleObject(
+          callFrame->globalData(),
+          callFrame->lexicalGlobalObject()->argumentsStructure()) {}
 
 inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
-    : JSNonFinalObject(callFrame->globalData(),
-                       callFrame->lexicalGlobalObject()->argumentsStructure()) {
-}
+    : JSDestructibleObject(
+          callFrame->globalData(),
+          callFrame->lexicalGlobalObject()->argumentsStructure()) {}
 
 inline void Arguments::allocateSlowArguments() {
   if (m_slowArguments)

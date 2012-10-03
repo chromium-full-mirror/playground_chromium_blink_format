@@ -80,8 +80,8 @@ JSObjectRef JSObjectMake(JSContextRef ctx, JSClassRef jsClass, void* data) {
   if (!jsClass)
     return toRef(constructEmptyObject(exec));
 
-  JSCallbackObject<JSNonFinalObject>* object =
-      JSCallbackObject<JSNonFinalObject>::create(
+  JSCallbackObject<JSDestructibleObject>* object =
+      JSCallbackObject<JSDestructibleObject>::create(
           exec, exec->lexicalGlobalObject(),
           exec->lexicalGlobalObject()->callbackObjectStructure(), jsClass,
           data);
@@ -389,8 +389,9 @@ void* JSObjectGetPrivate(JSObjectRef object) {
 
   if (jsObject->inherits(&JSCallbackObject<JSGlobalObject>::s_info))
     return jsCast<JSCallbackObject<JSGlobalObject>*>(jsObject)->getPrivate();
-  if (jsObject->inherits(&JSCallbackObject<JSNonFinalObject>::s_info))
-    return jsCast<JSCallbackObject<JSNonFinalObject>*>(jsObject)->getPrivate();
+  if (jsObject->inherits(&JSCallbackObject<JSDestructibleObject>::s_info))
+    return jsCast<JSCallbackObject<JSDestructibleObject>*>(jsObject)
+        ->getPrivate();
 
   return 0;
 }
@@ -402,8 +403,8 @@ bool JSObjectSetPrivate(JSObjectRef object, void* data) {
     jsCast<JSCallbackObject<JSGlobalObject>*>(jsObject)->setPrivate(data);
     return true;
   }
-  if (jsObject->inherits(&JSCallbackObject<JSNonFinalObject>::s_info)) {
-    jsCast<JSCallbackObject<JSNonFinalObject>*>(jsObject)->setPrivate(data);
+  if (jsObject->inherits(&JSCallbackObject<JSDestructibleObject>::s_info)) {
+    jsCast<JSCallbackObject<JSDestructibleObject>*>(jsObject)->setPrivate(data);
     return true;
   }
 
@@ -422,8 +423,8 @@ JSValueRef JSObjectGetPrivateProperty(JSContextRef ctx,
     result =
         jsCast<JSCallbackObject<JSGlobalObject>*>(jsObject)->getPrivateProperty(
             name);
-  else if (jsObject->inherits(&JSCallbackObject<JSNonFinalObject>::s_info))
-    result = jsCast<JSCallbackObject<JSNonFinalObject>*>(jsObject)
+  else if (jsObject->inherits(&JSCallbackObject<JSDestructibleObject>::s_info))
+    result = jsCast<JSCallbackObject<JSDestructibleObject>*>(jsObject)
                  ->getPrivateProperty(name);
   return toRef(exec, result);
 }
@@ -442,9 +443,9 @@ bool JSObjectSetPrivateProperty(JSContextRef ctx,
         exec->globalData(), name, jsValue);
     return true;
   }
-  if (jsObject->inherits(&JSCallbackObject<JSNonFinalObject>::s_info)) {
-    jsCast<JSCallbackObject<JSNonFinalObject>*>(jsObject)->setPrivateProperty(
-        exec->globalData(), name, jsValue);
+  if (jsObject->inherits(&JSCallbackObject<JSDestructibleObject>::s_info)) {
+    jsCast<JSCallbackObject<JSDestructibleObject>*>(jsObject)
+        ->setPrivateProperty(exec->globalData(), name, jsValue);
     return true;
   }
   return false;
@@ -462,8 +463,8 @@ bool JSObjectDeletePrivateProperty(JSContextRef ctx,
         name);
     return true;
   }
-  if (jsObject->inherits(&JSCallbackObject<JSNonFinalObject>::s_info)) {
-    jsCast<JSCallbackObject<JSNonFinalObject>*>(jsObject)
+  if (jsObject->inherits(&JSCallbackObject<JSDestructibleObject>::s_info)) {
+    jsCast<JSCallbackObject<JSDestructibleObject>*>(jsObject)
         ->deletePrivateProperty(name);
     return true;
   }

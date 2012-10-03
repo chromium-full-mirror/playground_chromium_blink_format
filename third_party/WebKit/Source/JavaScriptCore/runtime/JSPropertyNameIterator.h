@@ -48,6 +48,8 @@ class JSPropertyNameIterator : public JSCell {
 
   static JSPropertyNameIterator* create(ExecState*, JSObject*);
 
+  static const bool needsDestruction = true;
+  static const bool hasImmortalStructure = true;
   static void destroy(JSCell*);
 
   static Structure* createStructure(JSGlobalData& globalData,

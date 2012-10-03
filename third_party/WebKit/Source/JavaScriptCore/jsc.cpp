@@ -174,6 +174,7 @@ class GlobalObject : public JSGlobalObject {
         new (NotNull, allocateCell<GlobalObject>(globalData.heap))
             GlobalObject(globalData, structure);
     object->finishCreation(globalData, arguments);
+    globalData.heap.addFinalizer(object, destroy);
     object->setGlobalThis(globalData,
                           JSProxy::create(globalData, JSProxy::createStructure(
                                                           globalData, object,
@@ -181,6 +182,8 @@ class GlobalObject : public JSGlobalObject {
                                           object));
     return object;
   }
+
+  static const bool needsDestruction = false;
 
   static const ClassInfo s_info;
   static const GlobalObjectMethodTable s_globalObjectMethodTable;
@@ -270,6 +273,7 @@ class GlobalObject : public JSGlobalObject {
                            function, NoIntrinsic, function));
   }
 };
+
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,
                WTF_IsInteger_GlobalObject_false);
 ASSERT_CLASS_FITS_IN_CELL(GlobalObject);

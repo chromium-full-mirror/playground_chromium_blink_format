@@ -46,12 +46,14 @@ class RuntimeArray : public JSArray {
         new (NotNull, allocateCell<RuntimeArray>(*exec->heap()))
             RuntimeArray(exec, domStructure);
     runtimeArray->finishCreation(exec->globalData(), array);
+    exec->globalData().heap.addFinalizer(runtimeArray, destroy);
     return runtimeArray;
   }
 
   typedef Bindings::Array BindingsArray;
   ~RuntimeArray();
   static void destroy(JSCell*);
+  static const bool needsDestruction = false;
 
   static void getOwnPropertyNames(JSObject*,
                                   ExecState*,

@@ -591,7 +591,9 @@ class JIT : private JSInterfaceJIT {
                         WriteBarrierMode,
                         WriteBarrierUseKind);
 
-  template <typename ClassType, bool destructor, typename StructureType>
+  template <typename ClassType,
+            MarkedBlock::DestructorType,
+            typename StructureType>
   void emitAllocateBasicJSObject(StructureType,
                                  RegisterID result,
                                  RegisterID storagePtr);
