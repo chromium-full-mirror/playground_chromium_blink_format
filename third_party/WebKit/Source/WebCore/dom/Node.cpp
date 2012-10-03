@@ -436,7 +436,7 @@ Node::~Node() {
 
   Document* doc = m_document;
   if (AXObjectCache::accessibilityEnabled() && doc &&
-      doc->axObjectCacheExists())
+      doc->axObjectCacheExists() && !isContainerNode())
     doc->axObjectCache()->remove(this);
 
   if (m_previous)

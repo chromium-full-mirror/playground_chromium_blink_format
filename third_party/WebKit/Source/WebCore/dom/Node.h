@@ -481,8 +481,9 @@ class Node : public EventTarget,
     // FIXME: below ASSERT is useful, but prevents the use of document() in the
     // constructor or destructor
     // due to the virtual function call to nodeType().
-    ASSERT(m_document || (nodeType() == DOCUMENT_TYPE_NODE && !inDocument()));
-    return m_document;
+    ASSERT(documentInternal() ||
+           (nodeType() == DOCUMENT_TYPE_NODE && !inDocument()));
+    return documentInternal();
   }
 
   TreeScope* treeScope() const;
@@ -868,6 +869,8 @@ class Node : public EventTarget,
   void clearEventTargetData();
 
   void setHasCustomCallbacks() { setFlag(true, HasCustomCallbacksFlag); }
+
+  Document* documentInternal() const { return m_document; }
 
  private:
   friend class TreeShared<Node, ContainerNode>;
