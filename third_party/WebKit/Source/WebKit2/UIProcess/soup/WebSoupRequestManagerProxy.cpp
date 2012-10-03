@@ -78,10 +78,12 @@ void WebSoupRequestManagerProxy::didReceiveURIRequestData(
           requestData->dataReference(), requestID));
 }
 
-void WebSoupRequestManagerProxy::didReceiveURIRequest(const String& uriString,
-                                                      uint64_t requestID) {
+void WebSoupRequestManagerProxy::didReceiveURIRequest(
+    const String& uriString,
+    WebPageProxy* initiaingPage,
+    uint64_t requestID) {
   if (!m_client.didReceiveURIRequest(this, WebURL::create(uriString).get(),
-                                     requestID))
+                                     initiaingPage, requestID))
     didHandleURIRequest(WebData::create(0, 0).get(), 0, String(), requestID);
 }
 

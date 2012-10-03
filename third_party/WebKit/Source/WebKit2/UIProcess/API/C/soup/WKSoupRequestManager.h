@@ -36,6 +36,7 @@ extern "C" {
 typedef void (*WKSoupRequestManagerDidReceiveURIRequestCallback)(
     WKSoupRequestManagerRef soupRequestManagerRef,
     WKURLRef urlRef,
+    WKPageRef pageRef,
     uint64_t requestID,
     const void* clientInfo);
 typedef void (*WKSoupRequestManagerDidFailToLoadURIRequestCallback)(

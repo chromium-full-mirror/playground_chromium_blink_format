@@ -27,12 +27,14 @@ namespace WebKit {
 bool WebSoupRequestManagerClient::didReceiveURIRequest(
     WebSoupRequestManagerProxy* soupRequestManager,
     WebURL* url,
+    WebPageProxy* initiaingPage,
     uint64_t requestID) {
   if (!m_client.didReceiveURIRequest)
     return false;
 
   m_client.didReceiveURIRequest(toAPI(soupRequestManager), toAPI(url),
-                                requestID, m_client.clientInfo);
+                                toAPI(initiaingPage), requestID,
+                                m_client.clientInfo);
   return true;
 }
 

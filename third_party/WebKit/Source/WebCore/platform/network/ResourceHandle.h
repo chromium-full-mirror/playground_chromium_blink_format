@@ -34,6 +34,7 @@
 
 #if USE(SOUP)
 typedef struct _SoupSession SoupSession;
+typedef struct _SoupRequest SoupRequest;
 #endif
 
 #if USE(CF)
@@ -181,6 +182,7 @@ class ResourceHandle : public RefCounted<ResourceHandle>
 
 #if USE(SOUP)
   static SoupSession* defaultSession();
+  static uint64_t getSoupRequestInitiaingPageID(SoupRequest*);
   static void setHostAllowsAnyHTTPSCertificate(const String&);
   static void setClientCertificate(const String& host, GTlsCertificate*);
   static void setIgnoreSSLErrors(bool);

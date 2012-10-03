@@ -34,6 +34,7 @@ class WebSoupRequestManagerClient
  public:
   bool didReceiveURIRequest(WebSoupRequestManagerProxy*,
                             WebURL*,
+                            WebPageProxy*,
                             uint64_t requestID);
   void didFailToLoadURIRequest(WebSoupRequestManagerProxy*, uint64_t requestID);
 };
