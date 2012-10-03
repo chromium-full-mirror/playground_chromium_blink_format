@@ -3545,6 +3545,8 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
                        : RespectOverflowClip);
     paintOffset = toPoint(layerBounds.location() - renderBoxLocation() +
                           subPixelAccumulation);
+    if (this == rootLayer)
+      paintOffset = roundedIntPoint(paintOffset);
   }
 
   bool forceBlackText = paintBehavior & PaintBehaviorForceBlackText;
