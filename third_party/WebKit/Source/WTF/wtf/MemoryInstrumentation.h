@@ -405,6 +405,13 @@ void reportMemoryUsage(const HashMap<KeyArg,
                                      MappedTraitsArg>* const&,
                        MemoryObjectInfo*);
 
+template <typename ValueArg, typename HashArg, typename TraitsArg>
+class HashCountedSet;
+template <typename ValueArg, typename HashArg, typename TraitsArg>
+void reportMemoryUsage(
+    const HashCountedSet<ValueArg, HashArg, TraitsArg>* const&,
+    MemoryObjectInfo*);
+
 class String;
 void reportMemoryUsage(const String* const&, MemoryObjectInfo*);
 
