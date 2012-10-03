@@ -51,7 +51,7 @@ class RTCPeerConnectionHandlerChromium
     : public RTCPeerConnectionHandler,
       public WebKit::WebRTCPeerConnectionHandlerClient {
  public:
-  RTCPeerConnectionHandlerChromium(RTCPeerConnectionHandlerClient*);
+  explicit RTCPeerConnectionHandlerChromium(RTCPeerConnectionHandlerClient*);
   virtual ~RTCPeerConnectionHandlerChromium();
 
   virtual bool initialize(PassRefPtr<RTCConfiguration>,
@@ -92,6 +92,9 @@ class RTCPeerConnectionHandlerChromium
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
   virtual void didRemoveRemoteStream(
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
+
+  static WebKit::WebRTCPeerConnectionHandler* toWebRTCPeerConnectionHandler(
+      RTCPeerConnectionHandler*);
 
  private:
   OwnPtr<WebKit::WebRTCPeerConnectionHandler> m_webHandler;

@@ -98,6 +98,9 @@ class ResourceHandle;
 class ResourceLoader;
 class ResourceRequest;
 class ResourceResponse;
+#if ENABLE(MEDIA_STREAM)
+class RTCPeerConnectionHandler;
+#endif
 class SecurityOrigin;
 class SharedBuffer;
 class SocketStreamHandle;
@@ -469,6 +472,11 @@ class FrameLoaderClient {
       DOMWindowExtension*) {}
   virtual void dispatchWillDestroyGlobalObjectForDOMWindowExtension(
       DOMWindowExtension*) {}
+
+#if ENABLE(MEDIA_STREAM)
+  virtual void dispatchWillStartUsingPeerConnectionHandler(
+      RTCPeerConnectionHandler*) {}
+#endif
 };
 
 }  // namespace WebCore
