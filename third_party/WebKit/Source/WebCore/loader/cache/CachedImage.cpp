@@ -266,7 +266,12 @@ IntSize CachedImage::imageSizeForRenderer(const RenderObject* renderer,
   float heightScale = m_image->hasRelativeHeight() ? 1.0f : multiplier;
   IntSize minimumSize(imageSize.width() > 0 ? 1 : 0,
                       imageSize.height() > 0 ? 1 : 0);
+#if ENABLE(SUBPIXEL_LAYOUT)
+  imageSize.setWidth(lroundf(imageSize.width() * widthScale));
+  imageSize.setHeight(lroundf(imageSize.height() * heightScale));
+#else
   imageSize.scale(widthScale, heightScale);
+#endif
   imageSize.clampToMinimumSize(minimumSize);
   return imageSize;
 }
