@@ -89,8 +89,9 @@ PassRefPtr<DateTimeDayFieldElement> DateTimeDayFieldElement::create(
     const String& placeholder) {
   DEFINE_STATIC_LOCAL(AtomicString, dayPsuedoId,
                       ("-webkit-datetime-edit-day-field"));
-  RefPtr<DateTimeDayFieldElement> field =
-      adoptRef(new DateTimeDayFieldElement(document, fieldOwner, placeholder));
+  RefPtr<DateTimeDayFieldElement> field = adoptRef(new DateTimeDayFieldElement(
+      document, fieldOwner,
+      placeholder.isEmpty() ? ASCIILiteral("--") : placeholder));
   field->initialize(dayPsuedoId, AXDayOfMonthFieldText());
   return field.release();
 }
@@ -345,8 +346,10 @@ PassRefPtr<DateTimeMonthFieldElement> DateTimeMonthFieldElement::create(
     const String& placeholder) {
   DEFINE_STATIC_LOCAL(AtomicString, monthPsuedoId,
                       ("-webkit-datetime-edit-month-field"));
-  RefPtr<DateTimeMonthFieldElement> field = adoptRef(
-      new DateTimeMonthFieldElement(document, fieldOwner, placeholder));
+  RefPtr<DateTimeMonthFieldElement> field =
+      adoptRef(new DateTimeMonthFieldElement(
+          document, fieldOwner,
+          placeholder.isEmpty() ? ASCIILiteral("--") : placeholder));
   field->initialize(monthPsuedoId, AXMonthFieldText());
   return field.release();
 }
@@ -495,7 +498,9 @@ PassRefPtr<DateTimeYearFieldElement> DateTimeYearFieldElement::create(
   DEFINE_STATIC_LOCAL(AtomicString, yearPsuedoId,
                       ("-webkit-datetime-edit-year-field"));
   RefPtr<DateTimeYearFieldElement> field =
-      adoptRef(new DateTimeYearFieldElement(document, fieldOwner, placeholder));
+      adoptRef(new DateTimeYearFieldElement(
+          document, fieldOwner,
+          placeholder.isEmpty() ? ASCIILiteral("----") : placeholder));
   field->initialize(yearPsuedoId, AXYearFieldText());
   return field.release();
 }
