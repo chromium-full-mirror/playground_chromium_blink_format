@@ -253,7 +253,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       // installed correctly.
       // So we just always set the glyph to be same as the character, and let
       // GDI solve it.
-      page->setGlyphDataForCharacter(c, c, characterFontData);
+      page->setGlyphDataForCharacter(c, c, characterFontData.get());
       characterFontData->setMaxGlyphPageTreeLevel(
           max(characterFontData->maxGlyphPageTreeLevel(), node->level()));
       return make_pair(page->glyphDataForCharacter(c), page);
