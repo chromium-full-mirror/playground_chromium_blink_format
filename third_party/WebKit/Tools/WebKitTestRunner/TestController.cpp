@@ -191,9 +191,8 @@ static void decidePolicyForGeolocationPermissionRequest(
     WKSecurityOriginRef,
     WKGeolocationPermissionRequestRef permissionRequest,
     const void* clientInfo) {
-  TestController* testController =
-      static_cast<TestController*>(const_cast<void*>(clientInfo));
-  testController->handleGeolocationPermissionRequest(permissionRequest);
+  TestController::shared().handleGeolocationPermissionRequest(
+      permissionRequest);
 }
 
 WKPageRef TestController::createOtherPage(WKPageRef oldPage,
@@ -1152,13 +1151,14 @@ void TestController::decidePolicyForGeolocationPermissionRequestIfPossible() {
     return;
 
   for (size_t i = 0; i < m_geolocationPermissionRequests.size(); ++i) {
-    WKGeolocationPermissionRequestRef& permissionRequest =
-        m_geolocationPermissionRequests[i];
+    WKGeolocationPermissionRequestRef permissionRequest =
+        m_geolocationPermissionRequests[i].get();
     if (m_isGeolocationPermissionAllowed)
       WKGeolocationPermissionRequestAllow(permissionRequest);
     else
       WKGeolocationPermissionRequestDeny(permissionRequest);
   }
+  m_geolocationPermissionRequests.clear();
 }
 
 void TestController::decidePolicyForNotificationPermissionRequest(
