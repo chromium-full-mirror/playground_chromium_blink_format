@@ -64,6 +64,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setAllowScriptsToCloseWindows(bool);
   virtual void setAllowUniversalAccessFromFileURLs(bool);
   virtual void setApplyDefaultDeviceScaleFactorInCompositor(bool);
+  virtual void setApplyPageScaleFactorInCompositor(bool);
   virtual void setAsynchronousSpellCheckingEnabled(bool);
   virtual void setAuthorAndUserStylesEnabled(bool);
   virtual void setCaretBrowsingEnabled(bool);
@@ -169,6 +170,7 @@ class WebSettingsImpl : public WebSettings {
   bool applyDefaultDeviceScaleFactorInCompositor() const {
     return m_applyDefaultDeviceScaleFactorInCompositor;
   }
+  bool applyPageScaleFactorInCompositor() const;
   bool gestureTapHighlightEnabled() { return m_gestureTapHighlightEnabled; }
   WebSize defaultTileSize() const { return m_defaultTileSize; }
   WebSize maxUntiledLayerSize() const { return m_maxUntiledLayerSize; }

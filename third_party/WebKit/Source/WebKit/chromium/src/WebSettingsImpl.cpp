@@ -133,6 +133,12 @@ void WebSettingsImpl::setApplyDefaultDeviceScaleFactorInCompositor(
       applyDefaultDeviceScaleFactorInCompositor;
 }
 
+void WebSettingsImpl::setApplyPageScaleFactorInCompositor(
+    bool applyPageScaleFactorInCompositor) {
+  m_settings->setApplyPageScaleFactorInCompositor(
+      applyPageScaleFactorInCompositor);
+}
+
 void WebSettingsImpl::setTextAutosizingEnabled(bool enabled) {
 #if ENABLE(TEXT_AUTOSIZING)
   m_settings->setTextAutosizingEnabled(enabled);
@@ -561,6 +567,10 @@ void WebSettingsImpl::setCookieEnabled(bool enabled) {
 
 void WebSettingsImpl::setGestureTapHighlightEnabled(bool enableHighlight) {
   m_gestureTapHighlightEnabled = enableHighlight;
+}
+
+bool WebSettingsImpl::applyPageScaleFactorInCompositor() const {
+  return m_settings->applyPageScaleFactorInCompositor();
 }
 
 }  // namespace WebKit
