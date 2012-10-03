@@ -527,12 +527,7 @@ bool TestController::resetStateToConsistentValues() {
                                                              false);
   WKPreferencesSetTabToLinksEnabled(preferences, false);
   WKPreferencesSetInteractiveFormValidationEnabled(preferences, true);
-
-// [Qt][WK2]REGRESSION(r104881):It broke hundreds of tests
-// FIXME: https://bugs.webkit.org/show_bug.cgi?id=76247
-#if !PLATFORM(QT)
   WKPreferencesSetMockScrollbarsEnabled(preferences, true);
-#endif
 
 #if !PLATFORM(QT)
   static WKStringRef standardFontFamily =

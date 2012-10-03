@@ -254,6 +254,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                            const QUrl&,
                                            const QUrl& firstPartyUrl);
 
+  static void enableMockScrollbars();
+
   static QImage paintPagesWithBoundaries(QWebFrame*);
 };
 
