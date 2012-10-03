@@ -259,8 +259,6 @@ void WebProcessConnection::didReceiveInvalidMessage(CoreIPC::Connection*,
   // FIXME: Implement.
 }
 
-void WebProcessConnection::syncMessageSendTimedOut(CoreIPC::Connection*) {}
-
 void WebProcessConnection::createPluginInternal(
     const PluginCreationParameters& creationParameters,
     bool& result,

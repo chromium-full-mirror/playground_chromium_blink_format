@@ -166,10 +166,6 @@ WebProcess::WebProcess()
 #endif
       ,
       m_iconDatabaseProxy(this)
-#if ENABLE(PLUGIN_PROCESS)
-      ,
-      m_disablePluginProcessMessageTimeout(false)
-#endif
 #if USE(SOUP)
       ,
       m_soupRequestManager(this)
@@ -283,11 +279,6 @@ void WebProcess::initializeWebProcess(
 #if USE(CFURLSTORAGESESSIONS)
   WebCore::ResourceHandle::setPrivateBrowsingStorageSessionIdentifierBase(
       parameters.uiProcessBundleIdentifier);
-#endif
-
-#if ENABLE(PLUGIN_PROCESS)
-  m_disablePluginProcessMessageTimeout =
-      parameters.disablePluginProcessMessageTimeout;
 #endif
 
   setTerminationTimeout(parameters.terminationTimeout);
@@ -799,8 +790,6 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
   // (which we trust),
   // we'll let it slide.
 }
-
-void WebProcess::syncMessageSendTimedOut(CoreIPC::Connection*) {}
 
 void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,

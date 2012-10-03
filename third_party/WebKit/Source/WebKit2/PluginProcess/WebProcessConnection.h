@@ -76,7 +76,6 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
-  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 
   // Message handlers.
   void didReceiveWebProcessConnectionMessage(CoreIPC::Connection*,

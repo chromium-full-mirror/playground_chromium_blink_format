@@ -343,7 +343,7 @@ void WebChromeClient::runJavaScriptAlert(Frame* frame,
       Messages::WebPageProxy::RunJavaScriptAlert(webFrame->frameID(),
                                                  alertText),
       Messages::WebPageProxy::RunJavaScriptAlert::Reply(), m_page->pageID(),
-      CoreIPC::Connection::DefaultTimeout, syncSendFlags);
+      CoreIPC::Connection::NoTimeout, syncSendFlags);
 }
 
 bool WebChromeClient::runJavaScriptConfirm(Frame* frame,
@@ -363,7 +363,7 @@ bool WebChromeClient::runJavaScriptConfirm(Frame* frame,
           Messages::WebPageProxy::RunJavaScriptConfirm(webFrame->frameID(),
                                                        message),
           Messages::WebPageProxy::RunJavaScriptConfirm::Reply(result),
-          m_page->pageID(), CoreIPC::Connection::DefaultTimeout, syncSendFlags))
+          m_page->pageID(), CoreIPC::Connection::NoTimeout, syncSendFlags))
     return false;
 
   return result;
@@ -387,7 +387,7 @@ bool WebChromeClient::runJavaScriptPrompt(Frame* frame,
           Messages::WebPageProxy::RunJavaScriptPrompt(webFrame->frameID(),
                                                       message, defaultValue),
           Messages::WebPageProxy::RunJavaScriptPrompt::Reply(result),
-          m_page->pageID(), CoreIPC::Connection::DefaultTimeout, syncSendFlags))
+          m_page->pageID(), CoreIPC::Connection::NoTimeout, syncSendFlags))
     return false;
 
   return !result.isNull();

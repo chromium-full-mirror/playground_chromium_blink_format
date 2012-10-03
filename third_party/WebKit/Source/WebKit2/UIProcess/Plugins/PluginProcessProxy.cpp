@@ -208,8 +208,6 @@ void PluginProcessProxy::didClose(CoreIPC::Connection*) {
 void PluginProcessProxy::didReceiveInvalidMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID) {}
 
-void PluginProcessProxy::syncMessageSendTimedOut(CoreIPC::Connection*) {}
-
 void PluginProcessProxy::didFinishLaunching(
     ProcessLauncher*,
     CoreIPC::Connection::Identifier connectionIdentifier) {

@@ -388,10 +388,6 @@ void WebProcessProxy::getPluginProcessConnection(
       m_context->pluginInfoStore(), pluginPath, reply);
 }
 
-void WebProcessProxy::pluginSyncMessageSendTimedOut(const String& pluginPath) {
-  PluginProcessManager::shared().pluginSyncMessageSendTimedOut(pluginPath);
-}
-
 #else
 
 void WebProcessProxy::didGetSitesWithPluginData(const Vector<String>& sites,
@@ -518,8 +514,6 @@ void WebProcessProxy::didReceiveInvalidMessage(CoreIPC::Connection*,
   // Terminate the WebProcesses.
   terminate();
 }
-
-void WebProcessProxy::syncMessageSendTimedOut(CoreIPC::Connection*) {}
 
 void WebProcessProxy::didBecomeUnresponsive(ResponsivenessTimer*) {
   Vector<RefPtr<WebPageProxy>> pages;

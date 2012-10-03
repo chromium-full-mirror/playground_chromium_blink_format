@@ -175,7 +175,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
       const String& pluginPath,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
-  void pluginSyncMessageSendTimedOut(const String& pluginPath);
 #else
   void didGetSitesWithPluginData(const Vector<String>& sites,
                                  uint64_t callbackID);
@@ -207,7 +206,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
-  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 #if PLATFORM(WIN)
   virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
 #endif

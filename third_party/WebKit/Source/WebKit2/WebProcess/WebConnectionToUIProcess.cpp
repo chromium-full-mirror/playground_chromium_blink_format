@@ -117,11 +117,6 @@ void WebConnectionToUIProcess::didReceiveInvalidMessage(
   m_process->didReceiveInvalidMessage(connection, messageID);
 }
 
-void WebConnectionToUIProcess::syncMessageSendTimedOut(
-    CoreIPC::Connection* connection) {
-  m_process->syncMessageSendTimedOut(connection);
-}
-
 #if PLATFORM(WIN)
 Vector<HWND> WebConnectionToUIProcess::
     windowsToReceiveSentMessagesWhileWaitingForSyncReply() {

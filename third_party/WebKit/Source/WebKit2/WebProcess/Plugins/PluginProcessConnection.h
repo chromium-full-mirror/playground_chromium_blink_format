@@ -87,7 +87,6 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
-  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 
   // Message handlers.
   void didReceiveSyncPluginProcessConnectionMessage(

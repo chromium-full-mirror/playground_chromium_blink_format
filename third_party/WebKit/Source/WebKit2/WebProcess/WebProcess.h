@@ -201,9 +201,6 @@ class WebProcess : public ChildProcess,
   PluginProcessConnectionManager& pluginProcessConnectionManager() {
     return m_pluginProcessConnectionManager;
   }
-  bool disablePluginProcessMessageTimeout() const {
-    return m_disablePluginProcessMessageTimeout;
-  }
 #endif
 
   EventDispatcher& eventDispatcher() { return m_eventDispatcher; }
@@ -315,7 +312,6 @@ class WebProcess : public ChildProcess,
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
-  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 #if PLATFORM(WIN)
   virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
 #endif
@@ -401,7 +397,6 @@ class WebProcess : public ChildProcess,
 
 #if ENABLE(PLUGIN_PROCESS)
   PluginProcessConnectionManager m_pluginProcessConnectionManager;
-  bool m_disablePluginProcessMessageTimeout;
 #endif
 
 #if USE(SOUP)

@@ -68,8 +68,6 @@ class PluginProcessManager {
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
-  void pluginSyncMessageSendTimedOut(const String& pluginPath);
-
  private:
   PluginProcessManager();
 
