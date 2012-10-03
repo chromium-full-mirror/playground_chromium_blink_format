@@ -858,7 +858,7 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   // has to be rendered on tiles, and in desktop mode it's all of it.
   webPageProxy->drawingArea()->setSize(viewportSize.toSize(), IntSize());
   webPageProxy->drawingArea()->setVisibleContentsRect(
-      FloatRect(FloatPoint(), viewportSize), 1, FloatPoint());
+      FloatRect(FloatPoint(), FloatSize(viewportSize)), 1, FloatPoint());
 }
 
 qreal QQuickWebViewLegacyPrivate::zoomFactor() const {
@@ -899,7 +899,7 @@ void QQuickWebViewFlickablePrivate::updateViewportSize() {
 
   if (m_pageViewportController)
     m_pageViewportController->didChangeViewportSize(
-        QSizeF(q->width(), q->height()));
+        FloatSize(q->width(), q->height()));
 }
 
 void QQuickWebViewFlickablePrivate::pageDidRequestScroll(const QPoint& pos) {

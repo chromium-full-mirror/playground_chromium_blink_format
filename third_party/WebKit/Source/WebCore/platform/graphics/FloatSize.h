@@ -114,7 +114,7 @@ class FloatSize {
   FloatSize transposedSize() const { return FloatSize(m_height, m_width); }
 
 #if PLATFORM(QT)
-  FloatSize(const QSizeF&);
+  explicit FloatSize(const QSizeF&);
   operator QSizeF() const;
 #endif
 
