@@ -2578,7 +2578,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitPerspectiveOrigin: {
       RefPtr<CSSValueList> list = CSSValueList::createSpaceSeparated();
       if (renderer) {
-        LayoutRect box = sizingBox(renderer);
+        LayoutRect box;
+        if (renderer->isBox())
+          box = toRenderBox(renderer)->borderBoxRect();
+
         RenderView* renderView = m_node->document()->renderView();
         list->append(zoomAdjustedPixelValue(
             minimumValueForLength(style->perspectiveOriginX(), box.width(),
