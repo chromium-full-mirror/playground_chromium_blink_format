@@ -32,7 +32,9 @@
 
 namespace WebCore {
 
-SegmentedFontData::~SegmentedFontData() {}
+SegmentedFontData::~SegmentedFontData() {
+  GlyphPageTreeNode::pruneTreeCustomFontData(this);
+}
 
 const SimpleFontData* SegmentedFontData::fontDataForCharacter(UChar32 c) const {
   Vector<FontDataRange>::const_iterator end = m_ranges.end();
