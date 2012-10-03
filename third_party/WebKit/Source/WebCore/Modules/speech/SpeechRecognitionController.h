@@ -42,8 +42,10 @@ class SpeechRecognitionController : public Supplement<Page> {
              const SpeechGrammarList* grammars,
              const String& lang,
              bool continuous,
+             bool interimResults,
              unsigned long maxAlternatives) {
-    m_client->start(recognition, grammars, lang, continuous, maxAlternatives);
+    m_client->start(recognition, grammars, lang, continuous, interimResults,
+                    maxAlternatives);
   }
 
   void stop(SpeechRecognition* recognition) { m_client->stop(recognition); }

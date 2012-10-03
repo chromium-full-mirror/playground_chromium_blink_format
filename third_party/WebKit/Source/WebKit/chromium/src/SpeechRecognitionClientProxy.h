@@ -51,6 +51,7 @@ class SpeechRecognitionClientProxy : public WebCore::SpeechRecognitionClient,
                      const WebCore::SpeechGrammarList*,
                      const String& lang,
                      bool continuous,
+                     bool interimResults,
                      unsigned long maxAlternatives) OVERRIDE;
   virtual void stop(WebCore::SpeechRecognition*) OVERRIDE;
   virtual void abort(WebCore::SpeechRecognition*) OVERRIDE;

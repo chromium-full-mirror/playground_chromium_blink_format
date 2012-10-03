@@ -55,7 +55,7 @@ void SpeechRecognition::start(ExceptionCode& ec) {
 
   setPendingActivity(this);
   m_controller->start(this, m_grammars.get(), m_lang, m_continuous,
-                      m_maxAlternatives);
+                      m_interimResults, m_maxAlternatives);
   m_started = true;
 }
 
@@ -152,6 +152,7 @@ SpeechRecognition::SpeechRecognition(ScriptExecutionContext* context)
                                                // grammars attribute.
       ,
       m_continuous(false),
+      m_interimResults(false),
       m_maxAlternatives(1),
       m_controller(0),
       m_stoppedByActiveDOMObject(false),

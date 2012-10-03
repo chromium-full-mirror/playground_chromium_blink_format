@@ -57,6 +57,7 @@ void SpeechRecognitionClientProxy::start(SpeechRecognition* recognition,
                                          const SpeechGrammarList* grammarList,
                                          const String& lang,
                                          bool continuous,
+                                         bool interimResults,
                                          unsigned long maxAlternatives) {
   WebVector<WebSpeechGrammar> webSpeechGrammars(
       static_cast<size_t>(grammarList->length()));
@@ -64,7 +65,7 @@ void SpeechRecognitionClientProxy::start(SpeechRecognition* recognition,
     webSpeechGrammars[i] = grammarList->item(i);
 
   WebSpeechRecognitionParams params(
-      webSpeechGrammars, lang, continuous, maxAlternatives,
+      webSpeechGrammars, lang, continuous, interimResults, maxAlternatives,
       WebSecurityOrigin(
           recognition->scriptExecutionContext()->securityOrigin()));
   m_recognizer->start(WebSpeechRecognitionHandle(recognition), params, this);
