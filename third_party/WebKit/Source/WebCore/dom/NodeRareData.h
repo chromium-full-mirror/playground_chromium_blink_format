@@ -215,7 +215,15 @@ class NodeRareData {
         m_tabIndex(0),
         m_tabIndexWasSetExplicitly(false),
         m_isFocused(false),
-        m_needsFocusAppearanceUpdateSoonAfterAttach(false) {}
+        m_needsFocusAppearanceUpdateSoonAfterAttach(false),
+        m_styleAffectedByEmpty(false),
+        m_isInCanvasSubtree(false)
+#if ENABLE(FULLSCREEN_API)
+        ,
+        m_containsFullScreenElement(false)
+#endif
+  {
+  }
 
   virtual ~NodeRareData() {}
 
@@ -341,6 +349,16 @@ class NodeRareData {
   void setNeedsFocusAppearanceUpdateSoonAfterAttach(bool needs) {
     m_needsFocusAppearanceUpdateSoonAfterAttach = needs;
   }
+  bool styleAffectedByEmpty() const { return m_styleAffectedByEmpty; }
+  void setStyleAffectedByEmpty(bool value) { m_styleAffectedByEmpty = value; }
+  bool isInCanvasSubtree() const { return m_isInCanvasSubtree; }
+  void setIsInCanvasSubtree(bool value) { m_isInCanvasSubtree = value; }
+#if ENABLE(FULLSCREEN_API)
+  bool containsFullScreenElement() { return m_containsFullScreenElement; }
+  void setContainsFullScreenElement(bool value) {
+    m_containsFullScreenElement = value;
+  }
+#endif
 
  private:
   TreeScope* m_treeScope;
@@ -350,6 +368,11 @@ class NodeRareData {
   bool m_tabIndexWasSetExplicitly : 1;
   bool m_isFocused : 1;
   bool m_needsFocusAppearanceUpdateSoonAfterAttach : 1;
+  bool m_styleAffectedByEmpty : 1;
+  bool m_isInCanvasSubtree : 1;
+#if ENABLE(FULLSCREEN_API)
+  bool m_containsFullScreenElement : 1;
+#endif
 
 #if ENABLE(MUTATION_OBSERVERS)
   OwnPtr<Vector<OwnPtr<MutationObserverRegistration>>>
