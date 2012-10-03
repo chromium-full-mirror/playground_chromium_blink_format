@@ -84,7 +84,8 @@ class TileCache : public TiledBacking {
   // TiledBacking member functions.
   virtual void visibleRectChanged(const IntRect&) OVERRIDE;
   virtual void setIsInWindow(bool) OVERRIDE;
-  virtual void setCanHaveScrollbars(bool) OVERRIDE;
+  virtual void setTileCoverage(TileCoverage) OVERRIDE;
+  virtual TileCoverage tileCoverage() const OVERRIDE { return m_tileCoverage; }
   virtual void forceRepaint() OVERRIDE;
   virtual void setScrollingPerformanceLoggingEnabled(bool flag) OVERRIDE {
     m_scrollingPerformanceLoggingEnabled = flag;
@@ -126,9 +127,9 @@ class TileCache : public TiledBacking {
   CGFloat m_scale;
   CGFloat m_deviceScaleFactor;
 
-  bool m_scrollingPerformanceLoggingEnabled;
+  TileCoverage m_tileCoverage;
   bool m_isInWindow;
-  bool m_canHaveScrollbars;
+  bool m_scrollingPerformanceLoggingEnabled;
   bool m_acceleratesDrawing;
 
   RetainPtr<CGColorRef> m_tileDebugBorderColor;
