@@ -76,9 +76,16 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
 
 ScrollingStateScrollingNode::~ScrollingStateScrollingNode() {}
 
-PassOwnPtr<ScrollingStateNode> ScrollingStateScrollingNode::cloneNode() {
+PassOwnPtr<ScrollingStateNode>
+ScrollingStateScrollingNode::cloneAndResetNode() {
   OwnPtr<ScrollingStateScrollingNode> clone =
       adoptPtr(new ScrollingStateScrollingNode(this));
+
+  // Now that this node is cloned, reset our change properties.
+  setScrollLayerDidChange(false);
+  resetChangedProperties();
+
+  cloneAndResetChildNodes(clone.get());
   return clone.release();
 }
 

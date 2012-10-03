@@ -58,7 +58,7 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
     RequestedScrollPosition = 1 << 12,
   };
 
-  virtual PassOwnPtr<ScrollingStateNode> cloneNode() OVERRIDE;
+  virtual PassOwnPtr<ScrollingStateNode> cloneAndResetNode() OVERRIDE;
 
   virtual bool hasChangedProperties() const OVERRIDE {
     return m_changedProperties;
