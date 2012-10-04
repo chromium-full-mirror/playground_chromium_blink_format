@@ -74,6 +74,13 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
       bool autoIncrement,
       IDBTransactionBackendInterface*,
       ExceptionCode&);
+  virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
+      int64_t id,
+      const String& name,
+      const IDBKeyPath&,
+      bool autoIncrement,
+      IDBTransactionBackendInterface*,
+      ExceptionCode&);
   virtual void deleteObjectStore(const String& name,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&);
@@ -147,6 +154,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   String m_name;
   String m_version;
   int64_t m_intVersion;
+  int64_t m_maxObjectStoreId;
 
   String m_identifier;
   // This might not need to be a RefPtr since the factory's lifetime is that of

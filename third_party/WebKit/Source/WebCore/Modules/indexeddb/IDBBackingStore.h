@@ -46,13 +46,19 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
  public:
   class Transaction;
 
+  // FIXME: Remove these when switch to front-end ID management is complete:
+  // https://bugs.webkit.org/show_bug.cgi?id=98085
+  static const int64_t AutogenerateIndexId = -1;
+  static const int64_t AutogenerateObjectStoreId = -1;
+
   virtual ~IDBBackingStore(){};
 
   virtual void getDatabaseNames(Vector<String>& foundNames) = 0;
   virtual bool getIDBDatabaseMetaData(const String& name,
                                       String& foundStringVersion,
                                       int64_t& foundIntVersion,
-                                      int64_t& foundId) = 0;
+                                      int64_t& foundId,
+                                      int64_t& maxObjectStoreId) = 0;
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& stringVersion,
                                          int64_t intVersion,
@@ -69,9 +75,11 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                Vector<int64_t>& foundIds,
                                Vector<String>& foundNames,
                                Vector<IDBKeyPath>& foundKeyPaths,
-                               Vector<bool>& foundAutoIncrementFlags) = 0;
+                               Vector<bool>& foundAutoIncrementFlags,
+                               Vector<int64_t>& foundMaxIndexIds) = 0;
   virtual bool createObjectStore(Transaction*,
                                  int64_t databaseId,
+                                 int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
                                  bool autoIncrement,
@@ -142,11 +150,12 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual bool createIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
+                           int64_t indexId,
                            const String& name,
                            const IDBKeyPath&,
                            bool isUnique,
                            bool isMultiEntry,
-                           int64_t& indexId) = 0;
+                           int64_t& assignedIndexId) = 0;
   virtual void deleteIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

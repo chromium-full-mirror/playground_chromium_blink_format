@@ -86,6 +86,16 @@ class WebIDBObjectStore {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }
+  virtual WebIDBIndex* createIndex(long long,
+                                   const WebString&,
+                                   const WebIDBKeyPath&,
+                                   bool,
+                                   bool,
+                                   const WebIDBTransaction&,
+                                   WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+    return 0;
+  }
   virtual void setIndexKeys(const WebIDBKey&,
                             const WebVector<WebString>&,
                             const WebVector<WebIndexKeys>&,

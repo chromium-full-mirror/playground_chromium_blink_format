@@ -52,17 +52,10 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       int64_t id,
       const String& name,
       const IDBKeyPath& keyPath,
-      bool autoIncrement) {
+      bool autoIncrement,
+      int64_t maxIndexId) {
     return adoptRef(new IDBObjectStoreBackendImpl(database, id, name, keyPath,
-                                                  autoIncrement));
-  }
-  static PassRefPtr<IDBObjectStoreBackendImpl> create(
-      const IDBDatabaseBackendImpl* database,
-      const String& name,
-      const IDBKeyPath& keyPath,
-      bool autoIncrement) {
-    return adoptRef(
-        new IDBObjectStoreBackendImpl(database, name, keyPath, autoIncrement));
+                                                  autoIncrement, maxIndexId));
   }
   virtual ~IDBObjectStoreBackendImpl();
 
@@ -96,7 +89,17 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                      IDBTransactionBackendInterface*,
                      ExceptionCode&);
 
+  // FIXME: Remove this when switch to front-end ID management is complete:
+  // https://bugs.webkit.org/show_bug.cgi?id=98085
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
+      const String& name,
+      const IDBKeyPath&,
+      bool unique,
+      bool multiEntry,
+      IDBTransactionBackendInterface*,
+      ExceptionCode&);
+  virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
+      int64_t,
       const String& name,
       const IDBKeyPath&,
       bool unique,
@@ -146,14 +149,11 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
  private:
   IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
-                            int64_t databaseId,
+                            int64_t id,
                             const String& name,
                             const IDBKeyPath&,
-                            bool autoIncrement);
-  IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
-                            const String& name,
-                            const IDBKeyPath&,
-                            bool autoIncrement);
+                            bool autoIncrement,
+                            int64_t maxIndexId);
 
   void loadIndexes();
   PassRefPtr<IDBKey> generateKey(PassRefPtr<IDBTransactionBackendImpl>);
@@ -222,6 +222,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   String m_name;
   IDBKeyPath m_keyPath;
   bool m_autoIncrement;
+  int64_t m_maxIndexId;
 
   IndexMap m_indexes;
 };

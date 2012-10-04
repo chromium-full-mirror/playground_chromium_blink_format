@@ -60,6 +60,12 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                                                bool autoIncrement,
                                                const WebIDBTransaction&,
                                                WebExceptionCode&);
+  virtual WebIDBObjectStore* createObjectStore(long long,
+                                               const WebString& name,
+                                               const WebIDBKeyPath&,
+                                               bool autoIncrement,
+                                               const WebIDBTransaction&,
+                                               WebExceptionCode&);
   virtual void deleteObjectStore(const WebString& name,
                                  const WebIDBTransaction&,
                                  WebExceptionCode&);

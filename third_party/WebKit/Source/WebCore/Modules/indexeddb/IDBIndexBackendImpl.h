@@ -54,16 +54,6 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
     return adoptRef(new IDBIndexBackendImpl(database, objectStoreBackend, id,
                                             name, keyPath, unique, multiEntry));
   }
-  static PassRefPtr<IDBIndexBackendImpl> create(
-      const IDBDatabaseBackendImpl* database,
-      IDBObjectStoreBackendImpl* objectStoreBackend,
-      const String& name,
-      const IDBKeyPath& keyPath,
-      bool unique,
-      bool multiEntry) {
-    return adoptRef(new IDBIndexBackendImpl(database, objectStoreBackend, name,
-                                            keyPath, unique, multiEntry));
-  }
   virtual ~IDBIndexBackendImpl();
 
   int64_t id() const {
@@ -107,12 +97,6 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
                       IDBObjectStoreBackendImpl*,
                       int64_t id,
-                      const String& name,
-                      const IDBKeyPath&,
-                      bool unique,
-                      bool multiEntry);
-  IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
-                      IDBObjectStoreBackendImpl*,
                       const String& name,
                       const IDBKeyPath&,
                       bool unique,

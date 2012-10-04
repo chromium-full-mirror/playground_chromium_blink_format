@@ -51,7 +51,8 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual bool getIDBDatabaseMetaData(const String& name,
                                       String& foundVersion,
                                       int64_t& foundIntVersion,
-                                      int64_t& foundId);
+                                      int64_t& foundId,
+                                      int64_t& maxObjectStoreId);
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& version,
                                          int64_t intVersion,
@@ -68,9 +69,11 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                Vector<int64_t>& foundIds,
                                Vector<String>& foundNames,
                                Vector<IDBKeyPath>& foundKeyPaths,
-                               Vector<bool>& foundAutoIncrementFlags);
+                               Vector<bool>& foundAutoIncrementFlags,
+                               Vector<int64_t>& foundMaxIndexIds);
   virtual bool createObjectStore(IDBBackingStore::Transaction*,
                                  int64_t databaseId,
+                                 int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
                                  bool autoIncrement,
@@ -128,11 +131,12 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual bool createIndex(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
+                           int64_t indexId,
                            const String& name,
                            const IDBKeyPath&,
                            bool isUnique,
                            bool isMultiEntry,
-                           int64_t& indexId);
+                           int64_t& assignedIndexId);
   virtual void deleteIndex(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

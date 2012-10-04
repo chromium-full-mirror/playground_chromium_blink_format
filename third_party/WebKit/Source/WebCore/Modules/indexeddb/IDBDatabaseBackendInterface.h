@@ -57,6 +57,19 @@ class IDBDatabaseBackendInterface
 
   virtual IDBDatabaseMetadata metadata() const = 0;
 
+  // FIXME: Remove this when switch to front-end ID management is complete:
+  // https://bugs.webkit.org/show_bug.cgi?id=98085
+  static const int64_t AutogenerateObjectStoreId = -1;
+
+  virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
+      int64_t,
+      const String& name,
+      const IDBKeyPath&,
+      bool autoIncrement,
+      IDBTransactionBackendInterface*,
+      ExceptionCode&) = 0;
+  // FIXME: Remove this when switch to front-end ID management is complete:
+  // https://bugs.webkit.org/show_bug.cgi?id=98085
   virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
       const String& name,
       const IDBKeyPath&,

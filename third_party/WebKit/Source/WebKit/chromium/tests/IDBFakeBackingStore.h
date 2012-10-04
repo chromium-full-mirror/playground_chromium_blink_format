@@ -34,9 +34,10 @@ class IDBFakeBackingStore : public IDBBackingStore {
  public:
   virtual void getDatabaseNames(Vector<String>& foundNames) OVERRIDE {}
   virtual bool getIDBDatabaseMetaData(const String& name,
-                                      String& foundVersion,
+                                      String& foundStringVersion,
                                       int64_t& foundIntVersion,
-                                      int64_t& foundId) OVERRIDE {
+                                      int64_t& foundId,
+                                      int64_t& maxObjectStoreId) OVERRIDE {
     return false;
   }
   virtual bool createIDBDatabaseMetaData(const String& name,
@@ -61,12 +62,13 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                Vector<int64_t>& foundIds,
                                Vector<String>& foundNames,
                                Vector<IDBKeyPath>& foundKeyPaths,
-                               Vector<bool>& foundAutoIncrementFlags) OVERRIDE {
-  }
+                               Vector<bool>& foundAutoIncrementFlags,
+                               Vector<int64_t>& foundMaxIndexIds) OVERRIDE {}
   virtual bool createObjectStore(Transaction*,
                                  int64_t databaseId,
+                                 int64_t objectStoreId,
                                  const String& name,
-                                 const IDBKeyPath& keyPath,
+                                 const IDBKeyPath&,
                                  bool autoIncrement,
                                  int64_t& assignedObjectStoreId) OVERRIDE {
     return false;
@@ -141,13 +143,14 @@ class IDBFakeBackingStore : public IDBBackingStore {
   virtual bool createIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
+                           int64_t indexId,
                            const String& name,
-                           const IDBKeyPath& keyPath,
+                           const IDBKeyPath&,
                            bool isUnique,
                            bool isMultiEntry,
-                           int64_t& indexId) OVERRIDE {
+                           int64_t& assignedIndexId) OVERRIDE {
     return false;
-  }
+  };
   virtual void deleteIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

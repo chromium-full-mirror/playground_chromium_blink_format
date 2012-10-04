@@ -66,6 +66,14 @@ class IDBObjectStoreBackendProxy
                      WebCore::ExceptionCode&);
 
   PassRefPtr<WebCore::IDBIndexBackendInterface> createIndex(
+      int64_t id,
+      const String& name,
+      const WebCore::IDBKeyPath&,
+      bool unique,
+      bool multiEntry,
+      WebCore::IDBTransactionBackendInterface*,
+      WebCore::ExceptionCode&);
+  PassRefPtr<WebCore::IDBIndexBackendInterface> createIndex(
       const String& name,
       const WebCore::IDBKeyPath&,
       bool unique,

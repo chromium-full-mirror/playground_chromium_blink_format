@@ -57,6 +57,15 @@ class WebIDBDatabase {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }
+  virtual WebIDBObjectStore* createObjectStore(long long,
+                                               const WebString&,
+                                               const WebIDBKeyPath&,
+                                               bool,
+                                               const WebIDBTransaction&,
+                                               WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+    return 0;
+  }
   virtual void deleteObjectStore(const WebString& name,
                                  const WebIDBTransaction& transaction,
                                  WebExceptionCode& ec) {
