@@ -38,6 +38,19 @@ WK_EXPORT WKGeolocationPositionRef WKGeolocationPositionCreate(double timestamp,
                                                                double latitude,
                                                                double longitude,
                                                                double accuracy);
+WK_EXPORT WKGeolocationPositionRef
+WKGeolocationPositionCreate_b(double timestamp,
+                              double latitude,
+                              double longitude,
+                              double accuracy,
+                              bool providesAltitude,
+                              double altitude,
+                              bool providesAltitudeAccuracy,
+                              double altitudeAccuracy,
+                              bool providesHeading,
+                              double heading,
+                              bool providesSpeed,
+                              double speed);
 
 #ifdef __cplusplus
 }

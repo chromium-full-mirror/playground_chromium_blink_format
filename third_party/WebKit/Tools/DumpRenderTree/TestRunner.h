@@ -113,7 +113,15 @@ class TestRunner : public RefCounted<TestRunner> {
                                 double gamma);
   void setMockGeolocationPosition(double latitude,
                                   double longitude,
-                                  double accuracy);
+                                  double accuracy,
+                                  bool providesAltitude,
+                                  double altitude,
+                                  bool providesAltitudeAccuracy,
+                                  double altitudeAccuracy,
+                                  bool providesHeading,
+                                  double heading,
+                                  bool providesSpeed,
+                                  double speed);
   void setMockGeolocationPositionUnavailableError(JSStringRef message);
   void addMockSpeechInputResult(JSStringRef result,
                                 double confidence,

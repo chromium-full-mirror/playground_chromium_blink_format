@@ -58,9 +58,19 @@ GeolocationProviderMock::GeolocationProviderMock(WKContextRef context)
 
 void GeolocationProviderMock::setPosition(double latitude,
                                           double longitude,
-                                          double accuracy) {
-  m_position.adopt(WKGeolocationPositionCreate(currentTime(), latitude,
-                                               longitude, accuracy));
+                                          double accuracy,
+                                          bool providesAltitude,
+                                          double altitude,
+                                          bool providesAltitudeAccuracy,
+                                          double altitudeAccuracy,
+                                          bool providesHeading,
+                                          double heading,
+                                          bool providesSpeed,
+                                          double speed) {
+  m_position.adopt(WKGeolocationPositionCreate_b(
+      currentTime(), latitude, longitude, accuracy, providesAltitude, altitude,
+      providesAltitudeAccuracy, altitudeAccuracy, providesHeading, heading,
+      providesSpeed, speed));
 
   m_hasError = false;
   m_errorMessage.clear();

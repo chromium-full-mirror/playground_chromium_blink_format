@@ -431,7 +431,15 @@ void TestRunner::setMockDeviceOrientation(bool canProvideAlpha,
 
 void TestRunner::setMockGeolocationPosition(double latitude,
                                             double longitude,
-                                            double accuracy) {
+                                            double accuracy,
+                                            bool,
+                                            double,
+                                            bool,
+                                            double,
+                                            bool,
+                                            double,
+                                            bool,
+                                            double) {
   WebKitWebView* view = WEBKIT_WEB_VIEW(g_slist_nth_data(webViewList, 0));
   if (!view)
     view = webkit_web_frame_get_web_view(mainFrame);

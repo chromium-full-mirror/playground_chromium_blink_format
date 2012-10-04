@@ -73,7 +73,15 @@ class TestController {
   void setGeolocationPermission(bool);
   void setMockGeolocationPosition(double latitude,
                                   double longitude,
-                                  double accuracy);
+                                  double accuracy,
+                                  bool providesAltitude,
+                                  double altitude,
+                                  bool providesAltitudeAccuracy,
+                                  double altitudeAccuracy,
+                                  bool providesHeading,
+                                  double heading,
+                                  bool providesSpeed,
+                                  double speed);
   void setMockGeolocationPositionUnavailableError(WKStringRef errorMessage);
   void handleGeolocationPermissionRequest(WKGeolocationPermissionRequestRef);
 
