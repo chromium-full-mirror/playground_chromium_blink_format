@@ -625,7 +625,7 @@ void DumpRenderTreeSupportEfl::sendWebIntentResponse(
     JSStringRef response) {
 #if ENABLE(WEB_INTENTS)
   String responseString = response->string();
-  if (responseString.isNull())
+  if (responseString.isEmpty())
     ewk_intent_request_failure_post(
         request,
         WebCore::SerializedScriptValue::create(String::fromUTF8("ERROR")));
