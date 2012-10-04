@@ -4816,7 +4816,7 @@ void SpeculativeJIT::compile(Node& node) {
 #if DFG_ENABLE(JIT_ASSERT)
       JITCompiler::Jump isOutOfLine =
           m_jit.branch32(JITCompiler::GreaterThanOrEqual, resolveInfoGPR,
-                         TrustedImm32(inlineStorageCapacity));
+                         TrustedImm32(firstOutOfLineOffset));
       m_jit.breakpoint();
       isOutOfLine.link(&m_jit);
 #endif
@@ -4826,14 +4826,14 @@ void SpeculativeJIT::compile(Node& node) {
           JITCompiler::BaseIndex(
               resultPayloadGPR, resolveInfoGPR, JITCompiler::TimesEight,
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag) +
-                  (inlineStorageCapacity - 2) *
+                  (firstOutOfLineOffset - 2) *
                       static_cast<ptrdiff_t>(sizeof(JSValue))),
           resultTagGPR);
       m_jit.load32(
           JITCompiler::BaseIndex(
               resultPayloadGPR, resolveInfoGPR, JITCompiler::TimesEight,
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload) +
-                  (inlineStorageCapacity - 2) *
+                  (firstOutOfLineOffset - 2) *
                       static_cast<ptrdiff_t>(sizeof(JSValue))),
           resultPayloadGPR);
 

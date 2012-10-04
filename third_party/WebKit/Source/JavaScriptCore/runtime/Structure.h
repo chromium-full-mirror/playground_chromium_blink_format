@@ -77,7 +77,8 @@ class Structure : public JSCell {
                            JSValue prototype,
                            const TypeInfo&,
                            const ClassInfo*,
-                           IndexingType = 0);
+                           IndexingType = NonArray,
+                           PropertyOffset inlineCapacity = 0);
 
  protected:
   void finishCreation(JSGlobalData& globalData) {
@@ -218,22 +219,6 @@ class Structure : public JSCell {
     ASSERT(structure()->classInfo() == &s_info);
     return m_outOfLineCapacity;
   }
-  unsigned outOfLineSizeForKnownFinalObject() const {
-    ASSERT(m_typeInfo.type() == FinalObjectType);
-    if (m_propertyTable) {
-      unsigned totalSize = m_propertyTable->propertyStorageSize();
-      if (totalSize < static_cast<unsigned>(inlineStorageCapacity))
-        return 0;
-      return totalSize - inlineStorageCapacity;
-    }
-    return numberOfOutOfLineSlotsForLastOffset(m_offset);
-  }
-  unsigned outOfLineSizeForKnownNonFinalObject() const {
-    ASSERT(m_typeInfo.type() != FinalObjectType);
-    if (m_propertyTable)
-      return m_propertyTable->propertyStorageSize();
-    return numberOfOutOfLineSlotsForLastOffset(m_offset);
-  }
   unsigned outOfLineSize() const {
     ASSERT(structure()->classInfo() == &s_info);
     if (m_propertyTable) {
@@ -245,27 +230,15 @@ class Structure : public JSCell {
     }
     return numberOfOutOfLineSlotsForLastOffset(m_offset);
   }
-  bool hasInlineStorage() const { return m_typeInfo.type() == FinalObjectType; }
-  unsigned inlineCapacity() const {
-    if (hasInlineStorage())
-      return inlineStorageCapacity;
-    return 0;
-  }
-  unsigned inlineSizeForKnownFinalObject() const {
-    ASSERT(m_typeInfo.type() == FinalObjectType);
+  bool hasInlineStorage() const { return !!m_inlineCapacity; }
+  unsigned inlineCapacity() const { return m_inlineCapacity; }
+  unsigned inlineSize() const {
     unsigned result;
     if (m_propertyTable)
       result = m_propertyTable->propertyStorageSize();
     else
       result = m_offset + 1;
-    if (result > static_cast<unsigned>(inlineStorageCapacity))
-      return inlineStorageCapacity;
-    return result;
-  }
-  unsigned inlineSize() const {
-    if (!hasInlineStorage())
-      return 0;
-    return inlineSizeForKnownFinalObject();
+    return std::min<unsigned>(result, m_inlineCapacity);
   }
   unsigned totalStorageSize() const {
     if (m_propertyTable)
@@ -280,15 +253,12 @@ class Structure : public JSCell {
   PropertyOffset firstValidOffset() const {
     if (hasInlineStorage())
       return 0;
-    return inlineStorageCapacity;
+    return firstOutOfLineOffset;
   }
   PropertyOffset lastValidOffset() const {
-    if (m_propertyTable) {
-      PropertyOffset size = m_propertyTable->propertyStorageSize();
-      if (!hasInlineStorage())
-        size += inlineStorageCapacity;
-      return size - 1;
-    }
+    if (m_propertyTable)
+      return propertyOffsetFor(m_propertyTable->propertyStorageSize() - 1,
+                               m_inlineCapacity);
     return m_offset;
   }
   bool isValidOffset(PropertyOffset offset) const {
@@ -410,7 +380,8 @@ class Structure : public JSCell {
                               JSValue prototype,
                               const TypeInfo&,
                               const ClassInfo*,
-                              IndexingType = 0);
+                              IndexingType,
+                              PropertyOffset inlineCapacity);
   Structure(JSGlobalData&);
   Structure(JSGlobalData&, const Structure*);
 
@@ -490,6 +461,8 @@ class Structure : public JSCell {
   mutable InlineWatchpointSet m_transitionWatchpointSet;
 
   uint32_t m_outOfLineCapacity;
+  uint8_t m_inlineCapacity;
+  COMPILE_ASSERT(firstOutOfLineOffset < 256, firstOutOfLineOffset_fits);
 
   // m_offset does not account for anonymous slots
   PropertyOffset m_offset;
@@ -511,12 +484,13 @@ inline Structure* Structure::create(JSGlobalData& globalData,
                                     JSValue prototype,
                                     const TypeInfo& typeInfo,
                                     const ClassInfo* classInfo,
-                                    IndexingType indexingType) {
+                                    IndexingType indexingType,
+                                    PropertyOffset inlineCapacity) {
   ASSERT(globalData.structureStructure);
   ASSERT(classInfo);
   Structure* structure = new (NotNull, allocateCell<Structure>(globalData.heap))
       Structure(globalData, globalObject, prototype, typeInfo, classInfo,
-                indexingType);
+                indexingType, inlineCapacity);
   structure->finishCreation(globalData);
   return structure;
 }

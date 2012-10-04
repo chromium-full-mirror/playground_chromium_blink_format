@@ -4628,7 +4628,7 @@ void SpeculativeJIT::compile(Node& node) {
 #if DFG_ENABLE(JIT_ASSERT)
       JITCompiler::Jump isOutOfLine =
           m_jit.branch32(JITCompiler::GreaterThanOrEqual, resolveInfoGPR,
-                         TrustedImm32(inlineStorageCapacity));
+                         TrustedImm32(firstOutOfLineOffset));
       m_jit.breakpoint();
       isOutOfLine.link(&m_jit);
 #endif
@@ -4639,7 +4639,7 @@ void SpeculativeJIT::compile(Node& node) {
           resultGPR);
       m_jit.loadPtr(JITCompiler::BaseIndex(
                         resultGPR, resolveInfoGPR, JITCompiler::ScalePtr,
-                        (inlineStorageCapacity - 2) *
+                        (firstOutOfLineOffset - 2) *
                             static_cast<ptrdiff_t>(sizeof(JSValue))),
                     resultGPR);
 
