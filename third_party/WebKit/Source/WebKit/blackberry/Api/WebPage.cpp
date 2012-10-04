@@ -4151,6 +4151,7 @@ void WebPagePrivate::setViewportSize(
         m_scaleBeforeFullScreen = -1.0;
       }
       m_mainFrame->view()->setScrollPosition(m_scrollOffsetBeforeFullScreen);
+      notifyTransformChanged();
     }
 
     m_backingStore->d->resumeScreenAndBackingStoreUpdates(
