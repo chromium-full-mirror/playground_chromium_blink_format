@@ -56,7 +56,6 @@ class RenderFlexibleBox : public RenderBlock {
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const OVERRIDE;
   virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
-  virtual LayoutUnit lastLineBoxBaseline() const OVERRIDE;
 
   virtual void paintChildren(PaintInfo& forSelf,
                              const LayoutPoint&,

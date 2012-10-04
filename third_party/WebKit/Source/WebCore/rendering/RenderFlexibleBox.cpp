@@ -273,12 +273,6 @@ LayoutUnit RenderFlexibleBox::baselinePosition(
                                      linePositionMode);
 }
 
-LayoutUnit RenderFlexibleBox::lastLineBoxBaseline() const {
-  // Similar to tables, if we're in an inline-block, align with the bottom of
-  // our box.
-  return -1;
-}
-
 LayoutUnit RenderFlexibleBox::firstLineBoxBaseline() const {
   ASSERT(m_orderIterator);
 
