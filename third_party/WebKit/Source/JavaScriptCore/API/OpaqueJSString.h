@@ -56,7 +56,7 @@ struct OpaqueJSString : public ThreadSafeRefCounted<OpaqueJSString> {
  private:
   friend class WTF::ThreadSafeRefCounted<OpaqueJSString>;
 
-  OpaqueJSString() { m_string = emptyString(); }
+  OpaqueJSString() {}
 
   OpaqueJSString(const String& string) {
     // Make a copy of the source string.
