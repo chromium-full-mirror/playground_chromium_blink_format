@@ -50,7 +50,7 @@ class RTCStatsResponse : public RTCStatsResponseBase {
   virtual size_t addReport() OVERRIDE;
   virtual size_t addElement(size_t report,
                             bool isLocal,
-                            long timestamp) OVERRIDE;
+                            double timestamp) OVERRIDE;
   virtual void addStatistic(size_t report,
                             bool isLocal,
                             size_t element,

@@ -54,7 +54,9 @@ class WebRTCStatsResponse {
   WEBKIT_EXPORT void reset();
 
   WEBKIT_EXPORT size_t addReport();
-  WEBKIT_EXPORT size_t addElement(size_t report, bool isLocal, long timestamp);
+  WEBKIT_EXPORT size_t addElement(size_t report,
+                                  bool isLocal,
+                                  double timestamp);
   WEBKIT_EXPORT void addStatistic(size_t report,
                                   bool isLocal,
                                   size_t element,
