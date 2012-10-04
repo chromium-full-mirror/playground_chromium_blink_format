@@ -46,7 +46,7 @@ size_t RTCStatsResponse::addReport() {
 
 size_t RTCStatsResponse::addElement(size_t report,
                                     bool isLocal,
-                                    double timestamp) {
+                                    long timestamp) {
   ASSERT(report >= 0 && report < m_result.size());
   return m_result[report]->addElement(isLocal, timestamp);
 }

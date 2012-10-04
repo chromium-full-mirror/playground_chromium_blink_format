@@ -35,11 +35,11 @@
 
 namespace WebCore {
 
-PassRefPtr<RTCStatsElement> RTCStatsElement::create(double timestamp) {
+PassRefPtr<RTCStatsElement> RTCStatsElement::create(long timestamp) {
   return adoptRef(new RTCStatsElement(timestamp));
 }
 
-RTCStatsElement::RTCStatsElement(double timestamp) : m_timestamp(timestamp) {}
+RTCStatsElement::RTCStatsElement(long timestamp) : m_timestamp(timestamp) {}
 
 String RTCStatsElement::stat(const String& name) const {
   return m_stats.get(name);

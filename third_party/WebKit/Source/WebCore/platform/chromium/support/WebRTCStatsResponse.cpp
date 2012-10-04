@@ -61,7 +61,7 @@ size_t WebRTCStatsResponse::addReport() {
 
 size_t WebRTCStatsResponse::addElement(size_t report,
                                        bool isLocal,
-                                       double timestamp) {
+                                       long timestamp) {
   return m_private->addElement(report, isLocal, timestamp);
 }
 
