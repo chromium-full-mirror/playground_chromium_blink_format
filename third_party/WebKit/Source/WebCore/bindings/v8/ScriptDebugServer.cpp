@@ -447,6 +447,15 @@ v8::Local<v8::Value> ScriptDebugServer::functionScopes(
   return callDebuggerMethod("getFunctionScopes", 1, argv);
 }
 
+v8::Local<v8::Value> ScriptDebugServer::getInternalProperties(
+    v8::Handle<v8::Object>& object) {
+  if (m_debuggerScript.get().IsEmpty())
+    return *v8::Undefined();
+
+  v8::Handle<v8::Value> argv[] = {object};
+  return callDebuggerMethod("getInternalProperties", 1, argv);
+}
+
 bool ScriptDebugServer::isPaused() {
   return !m_executionState.get().IsEmpty();
 }

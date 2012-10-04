@@ -172,7 +172,10 @@ void InspectorRuntimeAgent::getProperties(
     const String& objectId,
     const bool* const ownProperties,
     RefPtr<TypeBuilder::Array<TypeBuilder::Runtime::PropertyDescriptor>>&
-        result) {
+        result,
+    RefPtr<
+        TypeBuilder::Array<TypeBuilder::Runtime::InternalPropertyDescriptor>>&
+        internalProperties) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId);
   if (injectedScript.hasNoValue()) {
@@ -189,6 +192,8 @@ void InspectorRuntimeAgent::getProperties(
 
   injectedScript.getProperties(errorString, objectId,
                                ownProperties ? *ownProperties : false, &result);
+  injectedScript.getInternalProperties(errorString, objectId,
+                                       &internalProperties);
 
   unmuteConsole();
 #if ENABLE(JAVASCRIPT_DEBUGGER)

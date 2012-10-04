@@ -88,7 +88,10 @@ class InspectorRuntimeAgent
       const String& objectId,
       const bool* ownProperties,
       RefPtr<TypeBuilder::Array<TypeBuilder::Runtime::PropertyDescriptor>>&
-          result);
+          result,
+      RefPtr<
+          TypeBuilder::Array<TypeBuilder::Runtime::InternalPropertyDescriptor>>&
+          internalProperties);
   virtual void releaseObjectGroup(ErrorString*, const String& objectGroup);
   virtual void run(ErrorString*);
 
