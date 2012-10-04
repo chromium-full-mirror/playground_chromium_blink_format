@@ -209,6 +209,8 @@ bool NetscapePlugin::platformPostInitializeWindowed(bool needsXEmbed,
   callbackStruct->depth = gdk_visual_get_depth(gdk_window_get_visual(window));
   callbackStruct->colormap = XCreateColormap(display, GDK_ROOT_WINDOW(),
                                              callbackStruct->visual, AllocNone);
+#else
+  UNUSED_PARAM(windowID);
 #endif
 
   XFlush(display);

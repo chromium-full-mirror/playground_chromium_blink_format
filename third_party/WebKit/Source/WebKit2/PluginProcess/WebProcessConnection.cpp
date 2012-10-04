@@ -284,6 +284,8 @@ void WebProcessConnection::createPluginInternal(
   wantsWheelEvents = pluginControllerProxyPtr->wantsWheelEvents();
 #if PLATFORM(MAC)
   remoteLayerClientID = pluginControllerProxyPtr->remoteLayerClientID();
+#else
+  UNUSED_PARAM(remoteLayerClientID);
 #endif
 }
 

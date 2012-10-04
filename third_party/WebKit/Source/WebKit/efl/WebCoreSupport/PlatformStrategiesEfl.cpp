@@ -69,7 +69,7 @@ void PlatformStrategiesEfl::refreshPlugins() {
 #endif
 }
 
-void PlatformStrategiesEfl::getPluginInfo(const Page* page,
+void PlatformStrategiesEfl::getPluginInfo(const Page*,
                                           Vector<PluginInfo>& outPlugins) {
 #if ENABLE(NETSCAPE_PLUGIN_API)
   PluginDatabase::installedPlugins()->refresh();
@@ -101,7 +101,6 @@ void PlatformStrategiesEfl::getPluginInfo(const Page* page,
     outPlugins.append(pluginInfo);
   }
 #else
-  UNUSED_PARAM(page);
   UNUSED_PARAM(outPlugins);
 #endif
 }

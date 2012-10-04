@@ -192,6 +192,8 @@ CString prettyNameForNPPVariable(NPPVariable variable, void* value) {
     }
     case NPPVpluginCoreAnimationLayer:
       return "NPPVpluginCoreAnimationLayer";
+#else
+      UNUSED_PARAM(value);
 #endif
 
     default:
