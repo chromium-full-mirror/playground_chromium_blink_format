@@ -883,7 +883,7 @@ void ChromeClientImpl::attachRootGraphicsLayer(Frame* frame,
   m_webView->setRootGraphicsLayer(graphicsLayer);
 }
 
-void ChromeClientImpl::scheduleCompositingLayerSync() {
+void ChromeClientImpl::scheduleCompositingLayerFlush() {
   m_webView->scheduleCompositingLayerSync();
 }
 

@@ -349,7 +349,7 @@ bool AcceleratedCompositingContext::flushPendingLayerChanges() {
   return core(m_webView)
       ->mainFrame()
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 }
 
 void AcceleratedCompositingContext::flushAndRenderLayers() {

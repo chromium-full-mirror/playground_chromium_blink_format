@@ -291,7 +291,7 @@ bool LayerTreeHostGtk::flushPendingLayerChanges() {
   return m_webPage->corePage()
       ->mainFrame()
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 }
 
 void LayerTreeHostGtk::compositeLayersToContext(CompositePurpose purpose) {

@@ -69,7 +69,7 @@ void AcceleratedCompositingContext::syncLayersNow() {
   EWKPrivate::corePage(m_view)
       ->mainFrame()
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 }
 
 void AcceleratedCompositingContext::renderLayers() {

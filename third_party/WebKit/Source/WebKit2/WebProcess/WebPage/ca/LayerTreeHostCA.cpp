@@ -246,7 +246,7 @@ bool LayerTreeHostCA::flushPendingLayerChanges() {
   return m_webPage->corePage()
       ->mainFrame()
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 }
 
 void LayerTreeHostCA::createPageOverlayLayer() {

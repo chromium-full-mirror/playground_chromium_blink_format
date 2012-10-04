@@ -160,7 +160,7 @@ class ChromeClientQt : public ChromeClient {
   // GraphicsLayers.
   virtual void attachRootGraphicsLayer(Frame*, GraphicsLayer*);
   virtual void setNeedsOneShotDrawingSynchronization();
-  virtual void scheduleCompositingLayerSync();
+  virtual void scheduleCompositingLayerFlush();
   virtual CompositingTriggerFlags allowedCompositingTriggers() const;
 #endif
   virtual bool allowsAcceleratedCompositing() const;

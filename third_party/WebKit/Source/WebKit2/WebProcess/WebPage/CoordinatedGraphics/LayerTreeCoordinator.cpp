@@ -271,7 +271,7 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
   bool didSync = m_webPage->corePage()
                      ->mainFrame()
                      ->view()
-                     ->syncCompositingStateIncludingSubframes();
+                     ->flushCompositingStateIncludingSubframes();
   m_nonCompositedContentLayer->syncCompositingStateForThisLayerOnly();
   if (m_pageOverlayLayer)
     m_pageOverlayLayer->syncCompositingStateForThisLayerOnly();

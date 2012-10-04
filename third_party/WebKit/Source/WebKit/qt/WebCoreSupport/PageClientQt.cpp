@@ -139,7 +139,7 @@ void PageClientQWidget::syncLayers(Timer<PageClientQWidget>*) {
     TextureMapperLayerClient->syncRootLayer();
   QWebFramePrivate::core(page->mainFrame())
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
   if (!TextureMapperLayerClient)
     return;
   if (TextureMapperLayerClient->rootLayer()
@@ -255,7 +255,7 @@ void PageClientQGraphicsWidget::syncLayers() {
 
   QWebFramePrivate::core(page->mainFrame())
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 
   if (!TextureMapperLayerClient)
     return;

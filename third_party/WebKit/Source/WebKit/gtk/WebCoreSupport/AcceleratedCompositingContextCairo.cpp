@@ -140,7 +140,7 @@ void AcceleratedCompositingContext::syncLayersNow() {
   core(m_webView)
       ->mainFrame()
       ->view()
-      ->syncCompositingStateIncludingSubframes();
+      ->flushCompositingStateIncludingSubframes();
 }
 
 void AcceleratedCompositingContext::syncLayersTimeout() {
