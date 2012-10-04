@@ -91,6 +91,7 @@ class QQuickWebViewPrivate {
 
   int loadProgress() const { return m_loadProgress; }
   void setNeedsDisplay();
+  void didRenderFrame();
 
   WebKit::PageViewportController* viewportController() const {
     return m_pageViewportController.data();
