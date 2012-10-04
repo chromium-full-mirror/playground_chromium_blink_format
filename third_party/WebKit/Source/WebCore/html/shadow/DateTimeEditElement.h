@@ -75,8 +75,6 @@ class DateTimeEditElement : public HTMLDivElement,
 
     LayoutParameters(Localizer& localizer, const StepRange& stepRange)
         : localizer(localizer), stepRange(stepRange) {}
-
-    bool shouldHaveSecondField() const;
   };
 
   static PassRefPtr<DateTimeEditElement> create(Document*, EditControlOwner&);
