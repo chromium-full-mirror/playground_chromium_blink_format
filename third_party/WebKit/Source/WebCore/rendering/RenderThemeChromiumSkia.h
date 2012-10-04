@@ -232,6 +232,9 @@ class RenderThemeChromiumSkia : public RenderTheme {
 #if ENABLE(DATALIST_ELEMENT)
   virtual LayoutUnit sliderTickSnappingThreshold() const OVERRIDE;
 #endif
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI) && ENABLE(CALENDAR_PICKER)
+  virtual bool supportsCalendarPicker(const AtomicString& type) const OVERRIDE;
+#endif
 
   int menuListInternalPadding(RenderStyle*, int paddingType) const;
   bool paintMediaButtonInternal(GraphicsContext*, const IntRect&, Image*);
