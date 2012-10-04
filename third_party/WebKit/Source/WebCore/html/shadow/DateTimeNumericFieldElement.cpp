@@ -63,6 +63,10 @@ DateTimeNumericFieldElement::DateTimeNumericFieldElement(
       m_value(0),
       m_hasValue(false) {}
 
+int DateTimeNumericFieldElement::clampValueForHardLimits(int value) const {
+  return clampValue(value);
+}
+
 int DateTimeNumericFieldElement::defaultValueForStepDown() const {
   return m_range.maximum;
 }
@@ -141,7 +145,7 @@ void DateTimeNumericFieldElement::setEmptyValue(
 void DateTimeNumericFieldElement::setValueAsInteger(
     int value,
     EventBehavior eventBehavior) {
-  m_value = clampValue(value);
+  m_value = clampValueForHardLimits(value);
   m_hasValue = true;
   updateVisibleValue(eventBehavior);
   m_lastDigitCharTime = 0;

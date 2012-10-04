@@ -69,12 +69,19 @@ class DateTimeEditElement : public HTMLDivElement,
     String fallbackDateTimeFormat;
     Localizer& localizer;
     const StepRange stepRange;
+    int minimumYear;
+    int maximumYear;
     String placeholderForDay;
     String placeholderForMonth;
     String placeholderForYear;
 
     LayoutParameters(Localizer& localizer, const StepRange& stepRange)
-        : localizer(localizer), stepRange(stepRange) {}
+        : localizer(localizer),
+          stepRange(stepRange),
+          minimumYear(undefinedYear()),
+          maximumYear(undefinedYear()) {}
+
+    static inline int undefinedYear() { return -1; }
   };
 
   static PassRefPtr<DateTimeEditElement> create(Document*, EditControlOwner&);
