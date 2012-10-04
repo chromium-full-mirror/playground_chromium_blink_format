@@ -26,8 +26,8 @@
 
 namespace EWK2UnitTest {
 
-EWK2UnitTestEnvironment::EWK2UnitTestEnvironment(bool useX11Window)
-    : m_defaultWidth(800), m_defaultHeight(600), m_useX11Window(useX11Window) {}
+EWK2UnitTestEnvironment::EWK2UnitTestEnvironment()
+    : m_defaultWidth(800), m_defaultHeight(600) {}
 
 const char* EWK2UnitTestEnvironment::defaultTestPageUrl() const {
   return "file://" TEST_RESOURCES_DIR "/default_test_page.html";

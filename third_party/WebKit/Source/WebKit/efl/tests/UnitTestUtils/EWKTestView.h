@@ -35,8 +35,7 @@ class EWKTestView {
 
   Evas_Object* webView() { return m_webView.get(); }
 
-  bool init(int useX11Window = 0,
-            EwkViewType testViewType = TiledView,
+  bool init(EwkViewType testViewType = TiledView,
             int width = Config::defaultViewWidth,
             int height = Config::defaultViewHeight);
 
