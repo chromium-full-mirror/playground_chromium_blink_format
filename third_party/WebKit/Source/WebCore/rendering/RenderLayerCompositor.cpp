@@ -649,7 +649,7 @@ void RenderLayerCompositor::repaintInCompositedAncestor(
 // RenderLayers that are rendered by the composited RenderLayer.
 IntRect RenderLayerCompositor::calculateCompositedBounds(
     const RenderLayer* layer,
-    const RenderLayer* ancestorLayer) {
+    const RenderLayer* ancestorLayer) const {
   if (!canBeComposited(layer))
     return IntRect();
   return RenderLayer::calculateLayerBounds(
@@ -2056,12 +2056,15 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
 
   // Fixed position elements that are invisible in the current view don't get
   // their own layer.
-  FrameView* frameView = m_renderView->frameView();
-  if (frameView &&
-      !layer->absoluteBoundingBox().intersects(
-          IntRect(IntPoint(frameView->scrollOffsetForFixedPosition()),
-                  frameView->layoutSize())))
-    return false;
+  if (FrameView* frameView = m_renderView->frameView()) {
+    IntRect viewBounds =
+        IntRect(IntPoint(frameView->scrollOffsetForFixedPosition()),
+                frameView->layoutSize());
+    if (!layer->absoluteBoundingBox().intersects(viewBounds) &&
+        !calculateCompositedBounds(layer, rootRenderLayer())
+             .intersects(viewBounds))
+      return false;
+  }
 
   return true;
 }
