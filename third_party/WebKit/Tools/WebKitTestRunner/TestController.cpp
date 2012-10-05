@@ -104,31 +104,15 @@ TestController::TestController(int argc, const char* argv[])
 
 TestController::~TestController() {}
 
-static WKRect getWindowFrameMainPage(WKPageRef page, const void* clientInfo) {
-  PlatformWebView* view =
-      static_cast<TestController*>(const_cast<void*>(clientInfo))
-          ->mainWebView();
-  return view->windowFrame();
-}
-
-static void setWindowFrameMainPage(WKPageRef page,
-                                   WKRect frame,
-                                   const void* clientInfo) {
-  PlatformWebView* view =
-      static_cast<TestController*>(const_cast<void*>(clientInfo))
-          ->mainWebView();
-  view->setWindowFrame(frame);
-}
-
-static WKRect getWindowFrameOtherPage(WKPageRef page, const void* clientInfo) {
+static WKRect getWindowFrame(WKPageRef page, const void* clientInfo) {
   PlatformWebView* view =
       static_cast<PlatformWebView*>(const_cast<void*>(clientInfo));
   return view->windowFrame();
 }
 
-static void setWindowFrameOtherPage(WKPageRef page,
-                                    WKRect frame,
-                                    const void* clientInfo) {
+static void setWindowFrame(WKPageRef page,
+                           WKRect frame,
+                           const void* clientInfo) {
   PlatformWebView* view =
       static_cast<PlatformWebView*>(const_cast<void*>(clientInfo));
   view->setWindowFrame(frame);
@@ -137,11 +121,9 @@ static void setWindowFrameOtherPage(WKPageRef page,
 static bool runBeforeUnloadConfirmPanel(WKPageRef page,
                                         WKStringRef message,
                                         WKFrameRef frame,
-                                        const void* clientInfo) {
-  TestController* testController =
-      static_cast<TestController*>(const_cast<void*>(clientInfo));
+                                        const void*) {
   printf("CONFIRM NAVIGATION: %s\n", toSTD(message).c_str());
-  return testController->beforeUnloadReturnValue();
+  return TestController::shared().beforeUnloadReturnValue();
 }
 
 static unsigned long long exceededDatabaseQuota(WKPageRef,
@@ -232,8 +214,8 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
       0,  // setStatusBarIsVisible
       0,  // isResizable
       0,  // setIsResizable
-      getWindowFrameOtherPage,
-      setWindowFrameOtherPage,
+      getWindowFrame,
+      setWindowFrame,
       runBeforeUnloadConfirmPanel,
       0,  // didDraw
       0,  // pageDidScroll
@@ -384,7 +366,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       adoptPtr(new PlatformWebView(m_context.get(), m_pageGroup.get()));
 
   WKPageUIClient pageUIClient = {
-      kWKPageUIClientCurrentVersion, this,
+      kWKPageUIClientCurrentVersion, m_mainWebView.get(),
       0,  // createNewPage_deprecatedForUseWithV0
       0,  // showPage
       0,  // close
@@ -407,8 +389,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // setStatusBarIsVisible
       0,  // isResizable
       0,  // setIsResizable
-      getWindowFrameMainPage, setWindowFrameMainPage,
-      runBeforeUnloadConfirmPanel,
+      getWindowFrame, setWindowFrame, runBeforeUnloadConfirmPanel,
       0,  // didDraw
       0,  // pageDidScroll
       exceededDatabaseQuota,
@@ -1176,9 +1157,9 @@ void TestController::decidePolicyForNotificationPermissionRequest(
     WKPageRef page,
     WKSecurityOriginRef origin,
     WKNotificationPermissionRequestRef request,
-    const void* clientInfo) {
-  static_cast<TestController*>(const_cast<void*>(clientInfo))
-      ->decidePolicyForNotificationPermissionRequest(page, origin, request);
+    const void*) {
+  TestController::shared().decidePolicyForNotificationPermissionRequest(
+      page, origin, request);
 }
 
 void TestController::decidePolicyForNotificationPermissionRequest(
