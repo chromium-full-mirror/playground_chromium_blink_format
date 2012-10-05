@@ -565,6 +565,7 @@ class MediaControlTextTrackContainerElement : public MediaControlElement {
  public:
   static PassRefPtr<MediaControlTextTrackContainerElement> create(Document*);
 
+  void userCaptionPreferencesChanged();
   void updateDisplay();
   void updateSizes();
 
@@ -577,7 +578,8 @@ class MediaControlTextTrackContainerElement : public MediaControlElement {
   }
   virtual const AtomicString& shadowPseudoId() const;
 
-  IntRect m_videoDisplaySize;
+  void updateCaptionAppearance();
+
   float m_fontSize;
 };
 
