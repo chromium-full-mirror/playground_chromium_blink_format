@@ -28,6 +28,7 @@
 #include "Completion.h"
 #include "CopiedSpaceInlineMethods.h"
 #include "ExceptionHelpers.h"
+#include "HeapStatistics.h"
 #include "InitializeThreading.h"
 #include "Interpreter.h"
 #include "JSArray.h"
@@ -560,6 +561,8 @@ int main(int argc, char** argv) {
   int res = 0;
   TRY res = jscmain(argc, argv);
   EXCEPT(res = 3)
+  if (Options::logHeapStatisticsAtExit())
+    HeapStatistics::reportSuccess();
   return res;
 }
 

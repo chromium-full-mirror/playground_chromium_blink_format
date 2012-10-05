@@ -34,6 +34,7 @@
 #include "MarkedBlock.h"
 #include "MarkedBlockSet.h"
 #include "MarkedSpace.h"
+#include "Options.h"
 #include "SlotVisitor.h"
 #include "WeakHandleOwner.h"
 #include "WriteBarrierSupport.h"
@@ -202,6 +203,7 @@ class Heap {
   friend class MarkedBlock;
   friend class CopiedSpace;
   friend class SlotVisitor;
+  friend class HeapStatistics;
   template <typename T>
   friend void* allocateCell(Heap&);
   template <typename T>
@@ -283,6 +285,9 @@ class Heap {
 };
 
 inline bool Heap::shouldCollect() {
+  if (Options::gcMaxHeapSize())
+    return m_bytesAllocated > Options::gcMaxHeapSize() && m_isSafeToCollect &&
+           m_operationInProgress == NoOperation;
 #if ENABLE(GGC)
   return m_objectSpace.nurseryWaterMark() >= m_minBytesPerCycle &&
          m_isSafeToCollect && m_operationInProgress == NoOperation;
