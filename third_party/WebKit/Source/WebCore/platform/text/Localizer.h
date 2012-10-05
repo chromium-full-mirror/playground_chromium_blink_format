@@ -72,13 +72,13 @@ class Localizer {
   // Note: Some platforms return same value as timeFormat().
   virtual String shortTimeFormat();
 
-  // Returns a date-time format in Unicode TR35 LDML. It should have a second
+  // Returns a date-time format in Unicode TR35 LDML. It should have a seconds
   // field.
-  String dateTimeFormatWithSecond();
+  String dateTimeFormatWithSeconds();
 
-  // Returns a date-time format in Unicode TR35 LDML. It should have no second
+  // Returns a date-time format in Unicode TR35 LDML. It should have no seconds
   // field.
-  String dateTimeFormatWithoutSecond();
+  String dateTimeFormatWithoutSeconds();
 
   // Returns localized period field(AM/PM) strings.
   virtual const Vector<String>& timeAMPMLabels();
@@ -131,6 +131,8 @@ class Localizer {
   String m_localizedTimeFormatText;
   String m_localizedShortTimeFormatText;
   Vector<String> m_timeAMPMLabels;
+  String m_dateTimeFormatWithSeconds;
+  String m_dateTimeFormatWithoutSeconds;
 #endif
 
   Localizer() : m_hasLocalizerData(false) {}
