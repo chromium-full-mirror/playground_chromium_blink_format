@@ -48,7 +48,13 @@ class DownloadClient : public ResourceHandleClient {
   WTF_MAKE_NONCOPYABLE(DownloadClient);
 
  public:
-  DownloadClient(Download* download) : m_download(download) {}
+  DownloadClient(Download* download)
+      : m_download(download), m_handleResponseLaterID(0) {}
+
+  ~DownloadClient() {
+    if (m_handleResponseLaterID)
+      g_source_remove(m_handleResponseLaterID);
+  }
 
   void downloadFailed(const ResourceError& error) {
     m_download->didFail(error, CoreIPC::DataReference());
@@ -117,6 +123,11 @@ class DownloadClient : public ResourceHandleClient {
                       const char* data,
                       int length,
                       int /*encodedDataLength*/) {
+    if (m_handleResponseLaterID) {
+      g_source_remove(m_handleResponseLaterID);
+      handleResponse();
+    }
+
     gsize bytesWritten;
     GOwnPtr<GError> error;
     g_output_stream_write_all(G_OUTPUT_STREAM(m_outputStream.get()), data,
@@ -143,9 +154,34 @@ class DownloadClient : public ResourceHandleClient {
 
   void cannotShowURL(ResourceHandle*) { notImplemented(); }
 
+  void handleResponse() {
+    m_handleResponseLaterID = 0;
+    didReceiveResponse(0, m_delayedResponse);
+  }
+
+  static gboolean handleResponseLaterCallback(DownloadClient* downloadClient) {
+    downloadClient->handleResponse();
+    return FALSE;
+  }
+
+  void handleResponseLater(const ResourceResponse& response) {
+    ASSERT(!m_response);
+    ASSERT(!m_handleResponseLaterID);
+
+    m_delayedResponse = response;
+
+    // Call didReceiveResponse in an idle to make sure the download is added
+    // to the DownloadManager downloads map.
+    m_handleResponseLaterID = g_idle_add_full(
+        G_PRIORITY_DEFAULT,
+        reinterpret_cast<GSourceFunc>(handleResponseLaterCallback), this, 0);
+  }
+
   Download* m_download;
   GRefPtr<GFileOutputStream> m_outputStream;
   GRefPtr<SoupMessage> m_response;
+  ResourceResponse m_delayedResponse;
+  unsigned m_handleResponseLaterID;
 };
 
 void Download::start(WebPage*) {
@@ -159,19 +195,15 @@ void Download::start(WebPage*) {
 
 void Download::startWithHandle(WebPage*,
                                ResourceHandle* resourceHandle,
-                               const ResourceResponse&) {
+                               const ResourceResponse& response) {
   ASSERT(!m_downloadClient);
   ASSERT(!m_resourceHandle);
   m_downloadClient = adoptPtr(new DownloadClient(this));
   resourceHandle->setClient(m_downloadClient.get());
   m_resourceHandle = resourceHandle;
   didStart();
-  // If the handle already got a response, make sure the download client is
-  // notified.
-  ResourceHandleInternal* handleInternal = m_resourceHandle->getInternal();
-  if (!handleInternal->m_response.isNull())
-    m_downloadClient->didReceiveResponse(m_resourceHandle.get(),
-                                         handleInternal->m_response);
+  static_cast<DownloadClient*>(m_downloadClient.get())
+      ->handleResponseLater(response);
 }
 
 void Download::cancel() {
