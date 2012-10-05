@@ -76,7 +76,6 @@ HTMLFormElement::HTMLFormElement(const QualifiedName& tagName,
       m_isSubmittingOrPreparingForSubmission(false),
       m_shouldSubmit(false),
       m_isInResetFunction(false),
-      m_wasMalformed(false),
       m_wasDemoted(false) {
   ASSERT(hasTagName(formTag));
 }
