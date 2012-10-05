@@ -23,59 +23,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "ewk_web_resource.h"
+#ifndef ewk_resource_private_h
+#define ewk_resource_private_h
 
-#include "WKEinaSharedString.h"
-#include "ewk_web_resource_private.h"
-#include <wtf/text/CString.h>
+typedef struct _Ewk_Resource Ewk_Resource;
 
-struct _Ewk_Web_Resource {
-  unsigned int __ref; /**< the reference count of the object */
-  WKEinaSharedString url;
-  bool isMainResource;
+Ewk_Resource* ewk_resource_new(const char* uri, bool isMainResource);
 
-  _Ewk_Web_Resource(const char* url, bool isMainResource)
-      : __ref(1), url(url), isMainResource(isMainResource) {}
-
-  ~_Ewk_Web_Resource() { ASSERT(!__ref); }
-};
-
-Ewk_Web_Resource* ewk_web_resource_ref(Ewk_Web_Resource* resource) {
-  EINA_SAFETY_ON_NULL_RETURN_VAL(resource, 0);
-
-  ++resource->__ref;
-
-  return resource;
-}
-
-void ewk_web_resource_unref(Ewk_Web_Resource* resource) {
-  EINA_SAFETY_ON_NULL_RETURN(resource);
-
-  if (--resource->__ref)
-    return;
-
-  delete resource;
-}
-
-const char* ewk_web_resource_url_get(const Ewk_Web_Resource* resource) {
-  EINA_SAFETY_ON_NULL_RETURN_VAL(resource, 0);
-
-  return resource->url;
-}
-
-/**
- * @internal
- * Constructs a Ewk_Web_Resource.
- */
-Ewk_Web_Resource* ewk_web_resource_new(const char* url, bool isMainResource) {
-  EINA_SAFETY_ON_NULL_RETURN_VAL(url, 0);
-
-  return new Ewk_Web_Resource(url, isMainResource);
-}
-
-Eina_Bool ewk_web_resource_main_resource_get(const Ewk_Web_Resource* resource) {
-  EINA_SAFETY_ON_NULL_RETURN_VAL(resource, false);
-
-  return resource->isMainResource;
-}
+#endif  // ewk_resource_private_h

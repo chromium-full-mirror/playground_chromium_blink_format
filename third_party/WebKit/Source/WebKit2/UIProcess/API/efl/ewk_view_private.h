@@ -44,7 +44,7 @@ typedef struct _Ewk_Form_Submission_Request Ewk_Form_Submission_Request;
 typedef struct _Ewk_Url_Request Ewk_Url_Request;
 typedef struct _Ewk_Url_Response Ewk_Url_Response;
 typedef struct _Ewk_Web_Error Ewk_Web_Error;
-typedef struct _Ewk_Web_Resource Ewk_Web_Resource;
+typedef struct _Ewk_Resource Ewk_Resource;
 typedef struct _Ewk_Navigation_Policy_Decision Ewk_Navigation_Policy_Decision;
 #if ENABLE(WEB_INTENTS)
 typedef struct _Ewk_Intent Ewk_Intent;
@@ -93,7 +93,7 @@ void ewk_view_resource_load_finished(Evas_Object* ewkView,
                                      uint64_t resourceIdentifier);
 void ewk_view_resource_load_initiated(Evas_Object* ewkView,
                                       uint64_t resourceIdentifier,
-                                      Ewk_Web_Resource* resource,
+                                      Ewk_Resource* resource,
                                       Ewk_Url_Request* request);
 void ewk_view_resource_load_response(Evas_Object* ewkView,
                                      uint64_t resourceIdentifier,
