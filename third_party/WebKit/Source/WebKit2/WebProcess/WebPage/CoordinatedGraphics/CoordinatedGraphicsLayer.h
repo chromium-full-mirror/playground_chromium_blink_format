@@ -1,4 +1,4 @@
-/*
+flushCompositingState /*
 Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
 
 This library is free software; you can redistribute it and/or
@@ -16,7 +16,6 @@ along with this library; see the file COPYING.LIB.  If not, write to
 the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301, USA.
 */
-
 #ifndef CoordinatedGraphicsLayer_h
 #define CoordinatedGraphicsLayer_h
 
@@ -38,8 +37,8 @@ Boston, MA 02110-1301, USA.
 #include <wtf/text/StringHash.h>
 
 #if USE(COORDINATED_GRAPHICS)
-namespace WebCore {
-class CoordinatedGraphicsLayer;
+    namespace WebCore {
+  class CoordinatedGraphicsLayer;
 }
 
 namespace WebKit {
@@ -130,8 +129,8 @@ class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
   void setContentsNeedsDisplay();
   void setContentsScale(float);
   void setVisibleContentRectTrajectoryVector(const FloatPoint&);
-  virtual void syncCompositingState(const FloatRect&);
-  virtual void syncCompositingStateForThisLayerOnly();
+  virtual void flushCompositingState(const FloatRect&);
+  virtual void flushCompositingStateForThisLayerOnly();
 #if ENABLE(CSS_FILTERS)
   bool setFilters(const FilterOperations&);
 #endif

@@ -77,7 +77,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   // WebCore::GraphicsLayerClient
   virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*,
                                       double time) OVERRIDE;
-  virtual void notifySyncRequired(const WebCore::GraphicsLayer*) OVERRIDE;
+  virtual void notifyFlushRequired(const WebCore::GraphicsLayer*) OVERRIDE;
   virtual void paintContents(const WebCore::GraphicsLayer*,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,

@@ -165,7 +165,7 @@ void NonCompositedContentHost::notifyAnimationStarted(
   // non-composited content.
 }
 
-void NonCompositedContentHost::notifySyncRequired(
+void NonCompositedContentHost::notifyFlushRequired(
     const WebCore::GraphicsLayer*) {
   m_webView->scheduleCompositingLayerSync();
 }

@@ -971,13 +971,13 @@ FloatPoint GraphicsLayerCA::computePositionRelativeToBase(
   return FloatPoint();
 }
 
-void GraphicsLayerCA::syncCompositingState(const FloatRect& clipRect) {
+void GraphicsLayerCA::flushCompositingState(const FloatRect& clipRect) {
   TransformState state(TransformState::UnapplyInverseTransformDirection,
                        FloatQuad(clipRect));
   recursiveCommitChanges(state);
 }
 
-void GraphicsLayerCA::syncCompositingStateForThisLayerOnly() {
+void GraphicsLayerCA::flushCompositingStateForThisLayerOnly() {
   float pageScaleFactor;
   FloatPoint offset = computePositionRelativeToBase(pageScaleFactor);
   commitLayerChangesBeforeSublayers(pageScaleFactor, offset);
@@ -1098,9 +1098,9 @@ void GraphicsLayerCA::platformCALayerDidCreateTiles(
 
   // Ensure that the layout is up to date before any individual tiles are
   // painted by telling the client
-  // that it needs to sync its layer state, which will end up scheduling the
+  // that it needs to flush its layer state, which will end up scheduling the
   // layer flusher.
-  client()->notifySyncRequired(this);
+  client()->notifyFlushRequired(this);
 }
 
 float GraphicsLayerCA::platformCALayerDeviceScaleFactor() {
@@ -2928,7 +2928,7 @@ void GraphicsLayerCA::removeCloneLayers() {
 }
 
 FloatPoint GraphicsLayerCA::positionForCloneRootLayer() const {
-  // This can get called during a sync when we've just removed the
+  // This can get called during a flush when we've just removed the
   // m_replicaLayer.
   if (!m_replicaLayer)
     return FloatPoint();
@@ -3208,7 +3208,7 @@ void GraphicsLayerCA::noteSublayersChanged() {
 
 void GraphicsLayerCA::noteLayerPropertyChanged(LayerChangeFlags flags) {
   if (!m_uncommittedChanges && m_client)
-    m_client->notifySyncRequired(this);
+    m_client->notifyFlushRequired(this);
 
   m_uncommittedChanges |= flags;
 }

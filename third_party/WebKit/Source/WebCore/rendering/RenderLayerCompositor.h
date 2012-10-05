@@ -273,7 +273,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   // GraphicsLayerClient Implementation
   virtual void notifyAnimationStarted(const GraphicsLayer*, double) {}
-  virtual void notifySyncRequired(const GraphicsLayer*) {
+  virtual void notifyFlushRequired(const GraphicsLayer*) {
     scheduleLayerFlush();
   }
   virtual void paintContents(const GraphicsLayer*,

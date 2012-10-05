@@ -1850,7 +1850,7 @@ void RenderLayerBacking::notifyAnimationStarted(const GraphicsLayer*,
   renderer()->animation()->notifyAnimationStarted(renderer(), time);
 }
 
-void RenderLayerBacking::notifySyncRequired(const GraphicsLayer*) {
+void RenderLayerBacking::notifyFlushRequired(const GraphicsLayer*) {
   if (!renderer()->documentBeingDestroyed())
     compositor()->scheduleLayerFlush();
 }

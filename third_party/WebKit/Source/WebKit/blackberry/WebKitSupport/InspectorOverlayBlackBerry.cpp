@@ -40,8 +40,9 @@ InspectorOverlay::InspectorOverlay(WebPagePrivate* page,
     : m_webPage(page), m_client(client) {}
 
 #if USE(ACCELERATED_COMPOSITING)
-void InspectorOverlay::notifySyncRequired(const WebCore::GraphicsLayer* layer) {
-  m_webPage->notifySyncRequired(layer);
+void InspectorOverlay::notifyFlushRequired(
+    const WebCore::GraphicsLayer* layer) {
+  m_webPage->notifyFlushRequired(layer);
 }
 
 void InspectorOverlay::paintContents(const WebCore::GraphicsLayer*,

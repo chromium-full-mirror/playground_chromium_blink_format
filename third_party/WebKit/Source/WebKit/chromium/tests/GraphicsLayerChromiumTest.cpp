@@ -54,7 +54,7 @@ class MockGraphicsLayerClient : public GraphicsLayerClient {
  public:
   virtual void notifyAnimationStarted(const GraphicsLayer*,
                                       double time) OVERRIDE {}
-  virtual void notifySyncRequired(const GraphicsLayer*) OVERRIDE {}
+  virtual void notifyFlushRequired(const GraphicsLayer*) OVERRIDE {}
   virtual void paintContents(const GraphicsLayer*,
                              GraphicsContext&,
                              GraphicsLayerPaintingPhase,

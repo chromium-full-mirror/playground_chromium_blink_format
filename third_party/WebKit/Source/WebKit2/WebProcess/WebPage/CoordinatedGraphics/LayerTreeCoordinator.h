@@ -129,7 +129,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
   // GraphicsLayerClient
   virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*,
                                       double time);
-  virtual void notifySyncRequired(const WebCore::GraphicsLayer*);
+  virtual void notifyFlushRequired(const WebCore::GraphicsLayer*);
   virtual void paintContents(const WebCore::GraphicsLayer*,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,

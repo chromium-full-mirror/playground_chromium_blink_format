@@ -320,7 +320,7 @@ void WebOverlayPrivateWebKitThread::resetOverrides() {
   }
 }
 
-void WebOverlayPrivateWebKitThread::notifySyncRequired(
+void WebOverlayPrivateWebKitThread::notifyFlushRequired(
     const WebCore::GraphicsLayer*) {
   if (WebPagePrivate* page = this->page())
     page->scheduleRootLayerCommit();

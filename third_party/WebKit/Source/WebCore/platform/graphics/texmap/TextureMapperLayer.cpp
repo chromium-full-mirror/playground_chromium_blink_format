@@ -426,13 +426,13 @@ TextureMapperLayer::~TextureMapperLayer() {
     m_parent->m_children.remove(m_parent->m_children.find(this));
 }
 
-void TextureMapperLayer::syncCompositingState(
+void TextureMapperLayer::flushCompositingState(
     GraphicsLayerTextureMapper* graphicsLayer,
     int options) {
-  syncCompositingState(graphicsLayer, rootLayer()->m_textureMapper, options);
+  flushCompositingState(graphicsLayer, rootLayer()->m_textureMapper, options);
 }
 
-void TextureMapperLayer::syncCompositingStateSelf(
+void TextureMapperLayer::flushCompositingStateSelf(
     GraphicsLayerTextureMapper* graphicsLayer,
     TextureMapper* textureMapper) {
   int changeMask = graphicsLayer->changeMask();
@@ -547,7 +547,7 @@ void TextureMapperLayer::syncAnimations() {
     setOpacity(m_state.opacity);
 }
 
-void TextureMapperLayer::syncCompositingState(
+void TextureMapperLayer::flushCompositingState(
     GraphicsLayerTextureMapper* graphicsLayer,
     TextureMapper* textureMapper,
     int options) {
@@ -555,12 +555,12 @@ void TextureMapperLayer::syncCompositingState(
     return;
 
   if (graphicsLayer && !(options & ComputationsOnly)) {
-    syncCompositingStateSelf(graphicsLayer, textureMapper);
+    flushCompositingStateSelf(graphicsLayer, textureMapper);
     graphicsLayer->didSynchronize();
   }
 
   if (graphicsLayer && m_state.maskLayer) {
-    m_state.maskLayer->syncCompositingState(
+    m_state.maskLayer->flushCompositingState(
         toGraphicsLayerTextureMapper(graphicsLayer->maskLayer()),
         textureMapper);
 
@@ -571,7 +571,7 @@ void TextureMapperLayer::syncCompositingState(
   }
 
   if (m_state.replicaLayer)
-    m_state.replicaLayer->syncCompositingState(
+    m_state.replicaLayer->flushCompositingState(
         toGraphicsLayerTextureMapper(graphicsLayer->replicaLayer()),
         textureMapper);
 
@@ -587,12 +587,12 @@ void TextureMapperLayer::syncCompositingState(
       TextureMapperLayer* layer = toTextureMapperLayer(children[i]);
       if (!layer)
         continue;
-      layer->syncCompositingState(toGraphicsLayerTextureMapper(children[i]),
-                                  textureMapper, options);
+      layer->flushCompositingState(toGraphicsLayerTextureMapper(children[i]),
+                                   textureMapper, options);
     }
   } else {
     for (int i = m_children.size() - 1; i >= 0; --i)
-      m_children[i]->syncCompositingState(0, textureMapper, options);
+      m_children[i]->flushCompositingState(0, textureMapper, options);
   }
 }
 

@@ -56,7 +56,7 @@ void GraphicsLayerTextureMapper::notifyChange(
   m_changeMask |= changeMask;
   if (!client())
     return;
-  client()->notifySyncRequired(this);
+  client()->notifyFlushRequired(this);
 }
 
 void GraphicsLayerTextureMapper::didSynchronize() {
@@ -344,14 +344,14 @@ void GraphicsLayerTextureMapper::setContentsToMedia(
 
 /* \reimp (GraphicsLayer.h)
 */
-void GraphicsLayerTextureMapper::syncCompositingStateForThisLayerOnly() {
-  m_layer->syncCompositingState(this);
+void GraphicsLayerTextureMapper::flushCompositingStateForThisLayerOnly() {
+  m_layer->flushCompositingState(this);
 }
 
 /* \reimp (GraphicsLayer.h)
 */
-void GraphicsLayerTextureMapper::syncCompositingState(const FloatRect&) {
-  m_layer->syncCompositingState(this, TextureMapperLayer::TraverseDescendants);
+void GraphicsLayerTextureMapper::flushCompositingState(const FloatRect&) {
+  m_layer->flushCompositingState(this, TextureMapperLayer::TraverseDescendants);
 }
 
 bool GraphicsLayerTextureMapper::addAnimation(

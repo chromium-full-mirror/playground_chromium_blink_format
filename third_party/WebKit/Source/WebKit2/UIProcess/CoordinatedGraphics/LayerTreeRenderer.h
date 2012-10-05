@@ -110,7 +110,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   // Reimplementations from WebCore::GraphicsLayerClient.
   virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*, double) {}
-  virtual void notifySyncRequired(const WebCore::GraphicsLayer*) {}
+  virtual void notifyFlushRequired(const WebCore::GraphicsLayer*) {}
   virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const {
     return false;
   }

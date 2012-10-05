@@ -344,8 +344,8 @@ void AcceleratedCompositingContext::scheduleLayerFlush() {
 }
 
 bool AcceleratedCompositingContext::flushPendingLayerChanges() {
-  m_rootLayer->syncCompositingStateForThisLayerOnly();
-  m_nonCompositedContentLayer->syncCompositingStateForThisLayerOnly();
+  m_rootLayer->flushCompositingStateForThisLayerOnly();
+  m_nonCompositedContentLayer->flushCompositingStateForThisLayerOnly();
   return core(m_webView)
       ->mainFrame()
       ->view()
@@ -395,7 +395,7 @@ void AcceleratedCompositingContext::layerFlushTimerFired() {
 
 void AcceleratedCompositingContext::notifyAnimationStarted(const GraphicsLayer*,
                                                            double time) {}
-void AcceleratedCompositingContext::notifySyncRequired(const GraphicsLayer*) {}
+void AcceleratedCompositingContext::notifyFlushRequired(const GraphicsLayer*) {}
 
 void AcceleratedCompositingContext::paintContents(const GraphicsLayer*,
                                                   GraphicsContext& context,

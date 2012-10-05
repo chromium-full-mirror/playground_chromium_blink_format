@@ -121,9 +121,9 @@ class GraphicsLayerBlackBerry : public GraphicsLayer {
   virtual void setDebugBackgroundColor(const Color&);
   virtual void setDebugBorder(const Color&, float borderWidth);
 
-  void notifySyncRequired() {
+  void notifyFlushRequired() {
     if (m_client)
-      m_client->notifySyncRequired(this);
+      m_client->notifyFlushRequired(this);
   }
 
   void notifyAnimationStarted(double time) {

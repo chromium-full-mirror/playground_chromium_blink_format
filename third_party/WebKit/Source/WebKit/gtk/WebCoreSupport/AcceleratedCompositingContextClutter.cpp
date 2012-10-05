@@ -137,7 +137,7 @@ void AcceleratedCompositingContext::scheduleLayerFlush() {
 
 bool AcceleratedCompositingContext::flushPendingLayerChanges() {
   if (m_rootGraphicsLayer)
-    m_rootGraphicsLayer->syncCompositingStateForThisLayerOnly();
+    m_rootGraphicsLayer->flushCompositingStateForThisLayerOnly();
 
   return core(m_webView)
       ->mainFrame()
@@ -159,7 +159,7 @@ void AcceleratedCompositingContext::notifyAnimationStarted(
     double time) {
   ASSERT_NOT_REACHED();
 }
-void AcceleratedCompositingContext::notifySyncRequired(
+void AcceleratedCompositingContext::notifyFlushRequired(
     const WebCore::GraphicsLayer*) {
   ASSERT_NOT_REACHED();
 }

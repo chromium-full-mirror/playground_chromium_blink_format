@@ -272,11 +272,11 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
                      ->mainFrame()
                      ->view()
                      ->flushCompositingStateIncludingSubframes();
-  m_nonCompositedContentLayer->syncCompositingStateForThisLayerOnly();
+  m_nonCompositedContentLayer->flushCompositingStateForThisLayerOnly();
   if (m_pageOverlayLayer)
-    m_pageOverlayLayer->syncCompositingStateForThisLayerOnly();
+    m_pageOverlayLayer->flushCompositingStateForThisLayerOnly();
 
-  m_rootLayer->syncCompositingStateForThisLayerOnly();
+  m_rootLayer->flushCompositingStateForThisLayerOnly();
 
   if (m_shouldSyncRootLayer) {
     m_webPage->send(
@@ -552,7 +552,7 @@ void LayerTreeCoordinator::releaseImageBackingStore(int64_t key) {
 void LayerTreeCoordinator::notifyAnimationStarted(const WebCore::GraphicsLayer*,
                                                   double time) {}
 
-void LayerTreeCoordinator::notifySyncRequired(const WebCore::GraphicsLayer*) {}
+void LayerTreeCoordinator::notifyFlushRequired(const WebCore::GraphicsLayer*) {}
 
 void LayerTreeCoordinator::paintContents(
     const WebCore::GraphicsLayer* graphicsLayer,

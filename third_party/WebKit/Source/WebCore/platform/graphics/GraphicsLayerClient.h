@@ -66,9 +66,9 @@ class GraphicsLayerClient {
   virtual void notifyAnimationStarted(const GraphicsLayer*, double time) = 0;
 
   // Notification that a layer property changed that requires a subsequent call
-  // to syncCompositingState()
+  // to flushCompositingState()
   // to appear on the screen.
-  virtual void notifySyncRequired(const GraphicsLayer*) = 0;
+  virtual void notifyFlushRequired(const GraphicsLayer*) = 0;
 
   virtual void paintContents(const GraphicsLayer*,
                              GraphicsContext&,

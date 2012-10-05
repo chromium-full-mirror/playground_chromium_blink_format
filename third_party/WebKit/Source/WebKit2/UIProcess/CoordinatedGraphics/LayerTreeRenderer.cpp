@@ -128,7 +128,7 @@ void LayerTreeRenderer::paintToCurrentGLContext(
       currentRootLayer->transform() != matrix) {
     currentRootLayer->setOpacity(opacity);
     currentRootLayer->setTransform(matrix);
-    currentRootLayer->syncCompositingStateForThisLayerOnly();
+    currentRootLayer->flushCompositingStateForThisLayerOnly();
   }
 
   layer->paint();
@@ -403,7 +403,7 @@ void LayerTreeRenderer::commitTileOperations() {
 void LayerTreeRenderer::flushLayerChanges() {
   m_renderedContentsScrollPosition = m_pendingRenderedContentsScrollPosition;
 
-  m_rootLayer->syncCompositingState(FloatRect());
+  m_rootLayer->flushCompositingState(FloatRect());
   commitTileOperations();
 
   // The pending tiles state is on its way for the screen, tell the web process
