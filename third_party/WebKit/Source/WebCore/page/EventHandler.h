@@ -89,6 +89,10 @@ extern const int GeneralDragHysteresis;
 #endif  // ENABLE(DRAG_SUPPORT)
 
 enum HitTestScrollbars { ShouldHitTestScrollbars, DontHitTestScrollbars };
+enum AppendTrailingWhitespace {
+  ShouldAppendTrailingWhitespace,
+  DontAppendTrailingWhitespace
+};
 
 class EventHandler {
   WTF_MAKE_NONCOPYABLE(EventHandler);
@@ -182,6 +186,7 @@ class EventHandler {
 #if ENABLE(GESTURE_EVENTS)
   bool handleGestureEvent(const PlatformGestureEvent&);
   bool handleGestureTap(const PlatformGestureEvent&);
+  bool handleGestureLongPress(const PlatformGestureEvent&);
   bool handleGestureScrollUpdate(const PlatformGestureEvent&);
 #endif
 
@@ -274,6 +279,8 @@ class EventHandler {
       Node*,
       const VisibleSelection&,
       TextGranularity);
+  void selectClosestWordFromHitTestResult(const HitTestResult&,
+                                          AppendTrailingWhitespace);
   void selectClosestWordFromMouseEvent(const MouseEventWithHitTestResults&);
   void selectClosestWordOrLinkFromMouseEvent(
       const MouseEventWithHitTestResults&);
