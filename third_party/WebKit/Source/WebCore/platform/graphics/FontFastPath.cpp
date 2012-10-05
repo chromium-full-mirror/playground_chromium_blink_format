@@ -399,8 +399,7 @@ float Font::getGlyphsAndAdvancesForSimpleText(
     initialAdvance = beforeWidth;
 
   if (run.rtl()) {
-    for (int i = 0, end = glyphBuffer.size() - 1; i < glyphBuffer.size() / 2;
-         ++i, --end)
+    for (int i = 0, end = glyphBuffer.size() - 1; i < end; ++i, --end)
       glyphBuffer.swap(i, end);
   }
 
