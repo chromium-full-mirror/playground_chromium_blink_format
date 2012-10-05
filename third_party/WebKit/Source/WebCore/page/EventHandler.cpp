@@ -1798,8 +1798,8 @@ static RenderLayer* layerForNode(Node* node) {
 }
 
 bool EventHandler::mouseMoved(const PlatformMouseEvent& event) {
-  MaximumDurationTracker maxDurationTracker(&m_maxMouseMovedDuration);
   RefPtr<FrameView> protector(m_frame->view());
+  MaximumDurationTracker maxDurationTracker(&m_maxMouseMovedDuration);
 
 #if ENABLE(TOUCH_EVENTS)
   // FIXME: this should be moved elsewhere to also be able to dispatch
