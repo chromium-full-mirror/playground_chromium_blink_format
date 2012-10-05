@@ -45,6 +45,8 @@
 
 namespace WebCore {
 
+bool RenderObjectChildList::s_enableUpdateBeforeAfterContent = true;
+
 void RenderObjectChildList::destroyLeftoverChildren() {
   while (firstChild()) {
     if (firstChild()->isListMarker() ||
@@ -440,6 +442,8 @@ void RenderObjectChildList::updateBeforeAfterContent(
   // In CSS2, before/after pseudo-content cannot nest.  Check this first.
   if (owner->style()->styleType() == BEFORE ||
       owner->style()->styleType() == AFTER)
+    return;
+  if (!s_enableUpdateBeforeAfterContent)
     return;
 
   if (!styledObject)
