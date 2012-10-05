@@ -103,12 +103,7 @@ class RenderTableCell : public RenderBlock {
 
   LayoutUnit cellBaselinePosition() const;
 
-  void setIntrinsicPaddingBefore(int p) { m_intrinsicPaddingBefore = p; }
-  void setIntrinsicPaddingAfter(int p) { m_intrinsicPaddingAfter = p; }
-  void setIntrinsicPadding(int before, int after) {
-    setIntrinsicPaddingBefore(before);
-    setIntrinsicPaddingAfter(after);
-  }
+  void computeIntrinsicPadding(int rowHeight);
   void clearIntrinsicPadding() { setIntrinsicPadding(0, 0); }
 
   int intrinsicPaddingBefore() const { return m_intrinsicPaddingBefore; }
@@ -227,6 +222,13 @@ class RenderTableCell : public RenderBlock {
   int borderHalfEnd(bool outer) const;
   int borderHalfBefore(bool outer) const;
   int borderHalfAfter(bool outer) const;
+
+  void setIntrinsicPaddingBefore(int p) { m_intrinsicPaddingBefore = p; }
+  void setIntrinsicPaddingAfter(int p) { m_intrinsicPaddingAfter = p; }
+  void setIntrinsicPadding(int before, int after) {
+    setIntrinsicPaddingBefore(before);
+    setIntrinsicPaddingAfter(after);
+  }
 
   CollapsedBorderValue collapsedStartBorder(
       IncludeBorderColorOrNot = IncludeBorderColor) const;
