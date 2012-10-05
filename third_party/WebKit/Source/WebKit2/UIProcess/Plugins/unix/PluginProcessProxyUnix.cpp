@@ -65,8 +65,10 @@ bool PluginProcessProxy::scanPlugin(const String& pluginPath,
                     &status, 0))
     return false;
 
-  if (!WIFEXITED(status) || WEXITSTATUS(status) != EXIT_SUCCESS)
+  if (!WIFEXITED(status) || WEXITSTATUS(status) != EXIT_SUCCESS) {
+    free(stdOut);
     return false;
+  }
 
   const unsigned kNumLinesExpected = 3;
   String lines[kNumLinesExpected];
