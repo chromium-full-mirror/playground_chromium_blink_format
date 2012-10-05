@@ -33,6 +33,7 @@
 #include "Image.h"
 #include "NotImplemented.h"
 #include "PlatformStrategiesQt.h"
+#include "QStyleFacadeImp.h"
 #include "RenderThemeQStyle.h"
 #include "ScriptController.h"
 #include "ScrollbarThemeQStyle.h"
@@ -75,6 +76,7 @@ void initializeWebCoreQt() {
   PlatformStrategiesQt::initialize();
   QtWebElementRuntime::initialize();
 
+  RenderThemeQStyle::setStyleFactoryFunction(WebKit::QStyleFacadeImp::create);
   RenderThemeQt::setCustomTheme(RenderThemeQStyle::create,
                                 new ScrollbarThemeQStyle);
 
