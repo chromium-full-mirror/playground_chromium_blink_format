@@ -30,13 +30,14 @@
 
 #include <QtCore/qglobal.h>
 
-namespace WebCore {
+QT_BEGIN_NAMESPACE
+class QStyle;
+QT_END_NAMESPACE
 
-class QStyleFacade;
+namespace WebCore {
 
 class ScrollbarThemeQStyle : public ScrollbarTheme {
  public:
-  ScrollbarThemeQStyle();
   virtual ~ScrollbarThemeQStyle();
 
   virtual bool paint(ScrollbarThemeClient*,
@@ -61,10 +62,7 @@ class ScrollbarThemeQStyle : public ScrollbarTheme {
 
   virtual int scrollbarThickness(ScrollbarControlSize = RegularScrollbar);
 
-  QStyleFacade* qStyle() { return m_qStyle.get(); }
-
- private:
-  OwnPtr<QStyleFacade> m_qStyle;
+  QStyle* style() const;
 };
 }
 #endif
