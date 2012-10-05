@@ -1106,6 +1106,11 @@ void EditingStyle::mergeInlineAndImplicitStyleOfElement(
     StyledElement* element,
     CSSPropertyOverrideMode mode,
     PropertiesToInclude propertiesToInclude) {
+  RefPtr<EditingStyle> styleFromRules = EditingStyle::create();
+  styleFromRules->mergeStyleFromRulesForSerialization(element);
+  styleFromRules->removeNonEditingProperties();
+  mergeStyle(styleFromRules->m_mutableStyle.get(), mode);
+
   mergeInlineStyleOfElement(element, mode, propertiesToInclude);
 
   const Vector<OwnPtr<HTMLElementEquivalent>>& elementEquivalents =
@@ -1157,7 +1162,7 @@ PassRefPtr<EditingStyle> EditingStyle::wrappingStyleForSerialization(
   // declarations.
   for (Node* node = context; node && !node->isDocumentNode();
        node = node->parentNode()) {
-    if (node->isStyledElement()) {
+    if (node->isStyledElement() && !isMailBlockquote(node)) {
       wrappingStyle->mergeInlineAndImplicitStyleOfElement(
           static_cast<StyledElement*>(node), EditingStyle::DoNotOverrideValues,
           EditingStyle::EditingPropertiesInEffect);
