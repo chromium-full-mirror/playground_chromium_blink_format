@@ -49,6 +49,11 @@
 
 namespace WebCore {
 
+void GraphicsContext3D::releaseShaderCompiler() {
+  makeContextCurrent();
+  notImplemented();
+}
+
 void GraphicsContext3D::readPixelsAndConvertToBGRAIfNecessary(
     int x,
     int y,

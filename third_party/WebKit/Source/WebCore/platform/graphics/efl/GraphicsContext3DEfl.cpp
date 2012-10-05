@@ -489,10 +489,6 @@ void GraphicsContext3D::readPixels(GC3Dint x,
   m_private->readPixels(x, y, width, height, format, type, data);
 }
 
-void GraphicsContext3D::releaseShaderCompiler() {
-  notImplemented();
-}
-
 void GraphicsContext3D::renderbufferStorage(GC3Denum target,
                                             GC3Denum internalformat,
                                             GC3Dsizei width,
