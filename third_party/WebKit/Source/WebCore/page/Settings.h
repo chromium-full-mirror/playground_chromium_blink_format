@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2003, 2006, 2007, 2008, 2009, 2011 Apple Inc. All rights
+ * Copyright (C) 2003, 2006, 2007, 2008, 2009, 2011, 2012 Apple Inc. All rights
  * reserved.
  *           (C) 2006 Graham Dennis (graham.dennis@gmail.com)
  *
@@ -900,6 +900,11 @@ class Settings {
     return m_applyPageScaleFactorInCompositor;
   }
 
+  void setPlugInSnapshottingEnabled(bool enabled) {
+    m_plugInSnapshottingEnabled = enabled;
+  }
+  bool plugInSnapshottingEnabled() const { return m_plugInSnapshottingEnabled; }
+
  private:
   explicit Settings(Page*);
 
@@ -1090,6 +1095,7 @@ class Settings {
   bool m_scrollingPerformanceLoggingEnabled : 1;
 
   bool m_applyPageScaleFactorInCompositor : 1;
+  bool m_plugInSnapshottingEnabled : 1;
 
   Timer<Settings> m_setImageLoadingSettingsTimer;
   void imageLoadingSettingsTimerFired(Timer<Settings>*);

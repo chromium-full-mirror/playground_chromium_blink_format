@@ -179,6 +179,8 @@
 #define WebKitScreenFontSubstitutionEnabledKey \
   @"WebKitScreenFontSubstitutionEnabled"
 #define WebKitStorageBlockingPolicyKey @"WebKitStorageBlockingPolicy"
+#define WebKitPlugInSnapshottingEnabledPreferenceKey \
+  @"WebKitPlugInSnapshottingEnabled"
 
 // These are private both because callers should be using the cover methods and
 // because the
