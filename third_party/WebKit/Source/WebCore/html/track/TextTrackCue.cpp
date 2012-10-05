@@ -86,9 +86,7 @@ static const String& verticalGrowingRightKeyword() {
 // ----------------------------
 
 TextTrackCueBox::TextTrackCueBox(Document* document, TextTrackCue* cue)
-    : HTMLElement(divTag, document), m_cue(cue) {
-  setShadowPseudoId(shadowPseudoId());
-}
+    : HTMLElement(divTag, document), m_cue(cue) {}
 
 TextTrackCue* TextTrackCueBox::getCue() const {
   return m_cue;
@@ -169,14 +167,10 @@ void TextTrackCueBox::applyCSSProperties() {
   }
 }
 
-const AtomicString& TextTrackCueBox::textTrackCueBoxShadowPseudoId() {
+const AtomicString& TextTrackCueBox::shadowPseudoId() const {
   DEFINE_STATIC_LOCAL(const AtomicString, trackDisplayBoxShadowPseudoId,
                       ("-webkit-media-text-track-display"));
   return trackDisplayBoxShadowPseudoId;
-}
-
-const AtomicString& TextTrackCueBox::shadowPseudoId() const {
-  return textTrackCueBoxShadowPseudoId();
 }
 
 RenderObject* TextTrackCueBox::createRenderer(RenderArena* arena,
@@ -185,20 +179,6 @@ RenderObject* TextTrackCueBox::createRenderer(RenderArena* arena,
 }
 
 // ----------------------------
-
-const AtomicString& TextTrackCue::pastNodesShadowPseudoId() {
-  DEFINE_STATIC_LOCAL(const AtomicString, subtitles,
-                      ("-webkit-media-text-track-past-nodes",
-                       AtomicString::ConstructFromLiteral));
-  return subtitles;
-}
-
-const AtomicString& TextTrackCue::futureNodesShadowPseudoId() {
-  DEFINE_STATIC_LOCAL(const AtomicString, subtitles,
-                      ("-webkit-media-text-track-future-nodes",
-                       AtomicString::ConstructFromLiteral));
-  return subtitles;
-}
 
 TextTrackCue::TextTrackCue(ScriptExecutionContext* context,
                            double start,
@@ -674,6 +654,11 @@ void TextTrackCue::updateDisplayTree(float movieTime) {
   // timestamps (processing instructions), along with displayable nodes.
   DEFINE_STATIC_LOCAL(const String, timestampTag, (ASCIILiteral("timestamp")));
 
+  DEFINE_STATIC_LOCAL(const AtomicString, trackPastNodesShadowPseudoId,
+                      ("-webkit-media-text-track-past-nodes"));
+  DEFINE_STATIC_LOCAL(const AtomicString, trackFutureNodesShadowPseudoId,
+                      ("-webkit-media-text-track-future-nodes"));
+
   if (!track()->isRendered())
     return;
 
@@ -681,10 +666,10 @@ void TextTrackCue::updateDisplayTree(float movieTime) {
 
   // Clear the contents of the two sets.
   m_futureDocumentNodes->removeChildren();
-  m_futureDocumentNodes->setShadowPseudoId(futureNodesShadowPseudoId());
+  m_futureDocumentNodes->setShadowPseudoId(trackFutureNodesShadowPseudoId);
 
   m_pastDocumentNodes->removeChildren();
-  m_pastDocumentNodes->setShadowPseudoId(pastNodesShadowPseudoId());
+  m_pastDocumentNodes->setShadowPseudoId(trackPastNodesShadowPseudoId);
 
   // Update the two sets containing past and future WebVTT objects.
   RefPtr<DocumentFragment> referenceTree = getCueAsHTML();

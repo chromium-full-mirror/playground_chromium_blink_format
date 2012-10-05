@@ -96,9 +96,9 @@ const AtomicString& TextTrack::showingKeyword() {
 
 TextTrack::TextTrack(ScriptExecutionContext* context,
                      TextTrackClient* client,
-                     const AtomicString& kind,
-                     const AtomicString& label,
-                     const AtomicString& language,
+                     const String& kind,
+                     const String& label,
+                     const String& language,
                      TextTrackType type)
     : TrackBase(context, TrackBase::TextTrack),
       m_cues(0),
@@ -120,7 +120,7 @@ TextTrack::~TextTrack() {
   clearClient();
 }
 
-bool TextTrack::isValidKindKeyword(const AtomicString& value) {
+bool TextTrack::isValidKindKeyword(const String& value) {
   if (equalIgnoringCase(value, subtitlesKeyword()))
     return true;
   if (equalIgnoringCase(value, captionsKeyword()))
@@ -135,7 +135,7 @@ bool TextTrack::isValidKindKeyword(const AtomicString& value) {
   return false;
 }
 
-void TextTrack::setKind(const AtomicString& kind) {
+void TextTrack::setKind(const String& kind) {
   String oldKind = m_kind;
 
   if (isValidKindKeyword(kind))
@@ -147,7 +147,7 @@ void TextTrack::setKind(const AtomicString& kind) {
     m_client->textTrackKindChanged(this);
 }
 
-void TextTrack::setMode(const AtomicString& mode) {
+void TextTrack::setMode(const String& mode) {
   // On setting, if the new value isn't equal to what the attribute would
   // currently
   // return, the new value must be processed as follows ...
@@ -177,7 +177,7 @@ void TextTrack::setMode(const AtomicString& mode) {
     m_client->textTrackModeChanged(this);
 }
 
-AtomicString TextTrack::mode() const {
+String TextTrack::mode() const {
   // The text track "showing" and "showing by default" modes return the string
   // "showing".
   if (m_showingByDefault)
