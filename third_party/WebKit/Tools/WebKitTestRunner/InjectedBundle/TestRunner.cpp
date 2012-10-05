@@ -807,6 +807,10 @@ void TestRunner::setTabKeyCyclesThroughElements(bool enabled) {
       InjectedBundle::shared().page()->page(), enabled);
 }
 
+void TestRunner::setSerializeHTTPLoads() {
+  WKBundleSetSerialLoadingEnabled(InjectedBundle::shared().bundle(), true);
+}
+
 void TestRunner::grantWebNotificationPermission(JSStringRef origin) {
   WKRetainPtr<WKStringRef> originWK = toWK(origin);
   WKBundleSetWebNotificationPermission(InjectedBundle::shared().bundle(),

@@ -216,6 +216,7 @@ class InjectedBundle : public APIObject {
   static size_t workerThreadCount();
 
   void setTabKeyCyclesThroughElements(WebPage*, bool enabled);
+  void setSerialLoadingEnabled(bool);
 
  private:
   explicit InjectedBundle(const String&);

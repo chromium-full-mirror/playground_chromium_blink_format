@@ -403,3 +403,7 @@ void WKBundleSetTabKeyCyclesThroughElements(WKBundleRef bundleRef,
                                             bool enabled) {
   toImpl(bundleRef)->setTabKeyCyclesThroughElements(toImpl(pageRef), enabled);
 }
+
+void WKBundleSetSerialLoadingEnabled(WKBundleRef bundleRef, bool enabled) {
+  toImpl(bundleRef)->setSerialLoadingEnabled(enabled);
+}
