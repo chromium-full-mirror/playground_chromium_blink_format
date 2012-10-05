@@ -216,6 +216,10 @@ CGPatternRef WKCGPatternCreateWithImageAndTransform(CGImageRef image,
                                                     int tiling);
 void WKCGContextResetClip(CGContextRef);
 
+#if MAC_OS_X_VERSION_MIN_REQUIRED >= 1080
+bool WKCGContextDrawsWithCorrectShadowOffsets(CGContextRef);
+#endif
+
 #ifndef __LP64__
 NSEvent* WKCreateNSEventWithCarbonEvent(EventRef eventRef);
 NSEvent* WKCreateNSEventWithCarbonMouseMoveEvent(EventRef inEvent,
