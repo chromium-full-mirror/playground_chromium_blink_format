@@ -1151,6 +1151,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
                           LayoutUnit& left) const {
     getShadowExtent(boxShadow(), top, right, bottom, left);
   }
+  LayoutBoxExtent getBoxShadowInsetExtent() const {
+    return getShadowInsetExtent(boxShadow());
+  }
   void getBoxShadowHorizontalExtent(LayoutUnit& left, LayoutUnit& right) const {
     getShadowHorizontalExtent(boxShadow(), left, right);
   }
@@ -2853,6 +2856,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
                        LayoutUnit& right,
                        LayoutUnit& bottom,
                        LayoutUnit& left) const;
+  LayoutBoxExtent getShadowInsetExtent(const ShadowData*) const;
   void getShadowHorizontalExtent(const ShadowData*,
                                  LayoutUnit& left,
                                  LayoutUnit& right) const;
