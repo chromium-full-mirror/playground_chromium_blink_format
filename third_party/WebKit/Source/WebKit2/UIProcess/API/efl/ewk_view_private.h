@@ -43,7 +43,7 @@ typedef struct _Ewk_Download_Job Ewk_Download_Job;
 typedef struct _Ewk_Form_Submission_Request Ewk_Form_Submission_Request;
 typedef struct _Ewk_Url_Request Ewk_Url_Request;
 typedef struct _Ewk_Url_Response Ewk_Url_Response;
-typedef struct _Ewk_Web_Error Ewk_Web_Error;
+typedef struct _Ewk_Error Ewk_Error;
 typedef struct _Ewk_Resource Ewk_Resource;
 typedef struct _Ewk_Navigation_Policy_Decision Ewk_Navigation_Policy_Decision;
 #if ENABLE(WEB_INTENTS)
@@ -58,7 +58,7 @@ void ewk_view_display(Evas_Object* ewkView, const WebCore::IntRect& rect);
 void ewk_view_download_job_cancelled(Evas_Object* ewkView, Ewk_Download_Job*);
 void ewk_view_download_job_failed(Evas_Object* ewkView,
                                   Ewk_Download_Job*,
-                                  Ewk_Web_Error*);
+                                  Ewk_Error*);
 void ewk_view_download_job_finished(Evas_Object* ewkView, Ewk_Download_Job*);
 void ewk_view_download_job_requested(Evas_Object* ewkView, Ewk_Download_Job*);
 void ewk_view_form_submission_request_new(Evas_Object* ewkView,
@@ -70,11 +70,11 @@ void ewk_view_full_screen_exit(Evas_Object* ewkView);
 void ewk_view_image_data_set(Evas_Object* ewkView,
                              void* imageData,
                              const WebCore::IntSize& size);
-void ewk_view_load_error(Evas_Object* ewkView, const Ewk_Web_Error* error);
+void ewk_view_load_error(Evas_Object* ewkView, const Ewk_Error* error);
 void ewk_view_load_finished(Evas_Object* ewkView);
 void ewk_view_load_progress_changed(Evas_Object* ewkView, double progress);
 void ewk_view_load_provisional_failed(Evas_Object* ewkView,
-                                      const Ewk_Web_Error* error);
+                                      const Ewk_Error* error);
 void ewk_view_load_provisional_redirect(Evas_Object* ewkView);
 void ewk_view_load_provisional_started(Evas_Object* ewkView);
 void ewk_view_navigation_policy_decision(
@@ -88,7 +88,7 @@ WKPageRef ewk_view_page_create(Evas_Object* ewkView);
 void ewk_view_title_changed(Evas_Object* ewkView, const char* title);
 void ewk_view_resource_load_failed(Evas_Object* ewkView,
                                    uint64_t resourceIdentifier,
-                                   Ewk_Web_Error* error);
+                                   Ewk_Error* error);
 void ewk_view_resource_load_finished(Evas_Object* ewkView,
                                      uint64_t resourceIdentifier);
 void ewk_view_resource_load_initiated(Evas_Object* ewkView,

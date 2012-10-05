@@ -75,7 +75,7 @@ static void serverCallback(SoupServer* server,
 }
 
 static void getAcceptPolicyCallback(Ewk_Cookie_Accept_Policy policy,
-                                    Ewk_Web_Error* error,
+                                    Ewk_Error* error,
                                     void* event_info) {
   ASSERT_FALSE(error);
   Ewk_Cookie_Accept_Policy* ret =
@@ -93,7 +93,7 @@ static Ewk_Cookie_Accept_Policy getAcceptPolicy(Ewk_Cookie_Manager* manager) {
 }
 
 static void getHostnamesWithCookiesCallback(Eina_List* hostnames,
-                                            Ewk_Web_Error* error,
+                                            Ewk_Error* error,
                                             void* event_info) {
   ASSERT_FALSE(error);
 

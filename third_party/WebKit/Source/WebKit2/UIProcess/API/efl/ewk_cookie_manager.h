@@ -31,7 +31,7 @@
 #ifndef ewk_cookie_manager_h
 #define ewk_cookie_manager_h
 
-#include "ewk_web_error.h"
+#include "ewk_error.h"
 #include <Eina.h>
 
 #ifdef __cplusplus
@@ -80,7 +80,7 @@ typedef enum _Ewk_Cookie_Persistent_Storage Ewk_Cookie_Persistent_Storage;
  */
 typedef void (*Ewk_Cookie_Manager_Async_Policy_Get_Cb)(
     Ewk_Cookie_Accept_Policy policy,
-    Ewk_Web_Error* error,
+    Ewk_Error* error,
     void* event_info);
 
 /**
@@ -96,7 +96,7 @@ typedef void (*Ewk_Cookie_Manager_Async_Policy_Get_Cb)(
  * or strdup().
  */
 typedef void (*Ewk_Cookie_Manager_Async_Hostnames_Get_Cb)(Eina_List* hostnames,
-                                                          Ewk_Web_Error* error,
+                                                          Ewk_Error* error,
                                                           void* event_info);
 
 /**

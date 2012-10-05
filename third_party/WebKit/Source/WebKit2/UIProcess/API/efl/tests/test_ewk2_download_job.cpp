@@ -145,7 +145,7 @@ static void on_download_failed(void* userData,
   Ewk_Download_Job_Error* downloadError =
       static_cast<Ewk_Download_Job_Error*>(eventInfo);
   fprintf(stderr, "Download error: %s\n",
-          ewk_web_error_description_get(downloadError->error));
+          ewk_error_description_get(downloadError->error));
   ecore_main_loop_quit();
   FAIL();
 }
