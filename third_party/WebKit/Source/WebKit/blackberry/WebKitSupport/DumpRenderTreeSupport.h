@@ -63,6 +63,13 @@ class DumpRenderTreeSupport {
                                          double latitude,
                                          double longitude,
                                          double accuracy);
+  static void setMockDeviceOrientation(BlackBerry::WebKit::WebPage*,
+                                       bool canProvideAlpha,
+                                       double alpha,
+                                       bool canProvideBeta,
+                                       double beta,
+                                       bool canProvideGamma,
+                                       double gamma);
   static void scalePageBy(BlackBerry::WebKit::WebPage*, float, float, float);
   static JSValueRef computedStyleIncludingVisitedInfo(JSContextRef, JSValueRef);
 

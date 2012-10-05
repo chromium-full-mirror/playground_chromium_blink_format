@@ -623,7 +623,9 @@ void TestRunner::setMockDeviceOrientation(bool canProvideAlpha,
                                           double beta,
                                           bool canProvideGamma,
                                           double gamma) {
-  notImplemented();
+  DumpRenderTreeSupport::setMockDeviceOrientation(
+      BlackBerry::WebKit::DumpRenderTree::currentInstance()->page(),
+      canProvideAlpha, alpha, canProvideBeta, beta, canProvideGamma, gamma);
 }
 
 void TestRunner::addMockSpeechInputResult(JSStringRef result,

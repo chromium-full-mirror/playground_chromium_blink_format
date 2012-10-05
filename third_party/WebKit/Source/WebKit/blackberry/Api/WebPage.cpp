@@ -45,6 +45,9 @@
 #include "DefaultTapHighlight.h"
 #include "DeviceMotionClientBlackBerry.h"
 #include "DeviceOrientationClientBlackBerry.h"
+#if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
+#include "DeviceOrientationClientMock.h"
+#endif
 #include "DragClientBlackBerry.h"
 // FIXME: We should be using DumpRenderTreeClient, but I'm not sure where we
 // should
@@ -551,8 +554,15 @@ void WebPagePrivate::init(const WebString& pageGroupName) {
   WebCore::provideGeolocationTo(
       m_page, new GeolocationControllerClientBlackBerry(this));
 #endif
+#if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
+      if (getenv("drtRun"))
+    WebCore::provideDeviceOrientationTo(m_page,
+                                        new DeviceOrientationClientMock);
+  else
+#endif
     WebCore::provideDeviceOrientationTo(
         m_page, new DeviceOrientationClientBlackBerry(this));
+
   WebCore::provideDeviceMotionTo(m_page,
                                  new DeviceMotionClientBlackBerry(this));
 #if ENABLE(VIBRATION)
