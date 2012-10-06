@@ -464,7 +464,7 @@ void CachedResource::removeClient(CachedResourceClient* client) {
       // operation."
       // We allow non-secure content to be reused in history, but we do not
       // allow secure content to be reused.
-      if (protocolIs(url(), "https"))
+      if (url().protocolIs("https"))
         memoryCache()->remove(this);
     } else
       memoryCache()->prune();
