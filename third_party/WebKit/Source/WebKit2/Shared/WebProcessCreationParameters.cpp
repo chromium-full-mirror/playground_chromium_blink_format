@@ -42,7 +42,8 @@ WebProcessCreationParameters::WebProcessCreationParameters()
       ,
       nsURLCacheMemoryCapacity(0),
       nsURLCacheDiskCapacity(0),
-      shouldForceScreenFontSubstitution(false)
+      shouldForceScreenFontSubstitution(false),
+      shouldEnableKerningAndLigaturesByDefault(false)
 #elif PLATFORM(WIN)
       ,
       shouldPaintNativeControls(false)
@@ -92,6 +93,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(uiProcessBundleResourcePath);
   encoder->encode(uiProcessBundleResourcePathExtensionHandle);
   encoder->encode(shouldForceScreenFontSubstitution);
+  encoder->encode(shouldEnableKerningAndLigaturesByDefault);
 #elif PLATFORM(WIN)
   encoder->encode(shouldPaintNativeControls);
   encoder->encode(cfURLCachePath);
@@ -196,6 +198,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.uiProcessBundleResourcePathExtensionHandle))
     return false;
   if (!decoder->decode(parameters.shouldForceScreenFontSubstitution))
+    return false;
+  if (!decoder->decode(parameters.shouldEnableKerningAndLigaturesByDefault))
     return false;
 #elif PLATFORM(WIN)
   if (!decoder->decode(parameters.shouldPaintNativeControls))
