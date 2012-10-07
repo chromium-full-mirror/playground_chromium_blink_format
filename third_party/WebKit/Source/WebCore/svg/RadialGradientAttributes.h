@@ -29,19 +29,19 @@ struct RadialGradientAttributes : GradientAttributes {
       : m_cx(LengthModeWidth, "50%"),
         m_cy(LengthModeWidth, "50%"),
         m_r(LengthModeWidth, "50%"),
-        m_fx(),
-        m_fy(),
         m_cxSet(false),
         m_cySet(false),
         m_rSet(false),
         m_fxSet(false),
-        m_fySet(false) {}
+        m_fySet(false),
+        m_frSet(false) {}
 
   SVGLength cx() const { return m_cx; }
   SVGLength cy() const { return m_cy; }
   SVGLength r() const { return m_r; }
   SVGLength fx() const { return m_fx; }
   SVGLength fy() const { return m_fy; }
+  SVGLength fr() const { return m_fr; }
 
   void setCx(const SVGLength& value) {
     m_cx = value;
@@ -63,12 +63,17 @@ struct RadialGradientAttributes : GradientAttributes {
     m_fy = value;
     m_fySet = true;
   }
+  void setFr(const SVGLength& value) {
+    m_fr = value;
+    m_frSet = true;
+  }
 
   bool hasCx() const { return m_cxSet; }
   bool hasCy() const { return m_cySet; }
   bool hasR() const { return m_rSet; }
   bool hasFx() const { return m_fxSet; }
   bool hasFy() const { return m_fySet; }
+  bool hasFr() const { return m_frSet; }
 
  private:
   // Properties
@@ -77,6 +82,7 @@ struct RadialGradientAttributes : GradientAttributes {
   SVGLength m_r;
   SVGLength m_fx;
   SVGLength m_fy;
+  SVGLength m_fr;
 
   // Property states
   bool m_cxSet : 1;
@@ -84,6 +90,7 @@ struct RadialGradientAttributes : GradientAttributes {
   bool m_rSet : 1;
   bool m_fxSet : 1;
   bool m_fySet : 1;
+  bool m_frSet : 1;
 };
 
 }  // namespace WebCore

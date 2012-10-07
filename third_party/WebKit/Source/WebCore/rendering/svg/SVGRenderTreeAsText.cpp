@@ -624,10 +624,10 @@ void writeSVGResourceContainer(TextStream& ts,
     FloatPoint focalPoint = gradient->focalPoint(attributes);
     FloatPoint centerPoint = gradient->centerPoint(attributes);
     float radius = gradient->radius(attributes);
-    gradient->adjustFocalPointIfNeeded(radius, centerPoint, focalPoint);
+    float focalRadius = gradient->focalRadius(attributes);
 
     ts << " [center=" << centerPoint << "] [focal=" << focalPoint
-       << "] [radius=" << radius << "]\n";
+       << "] [radius=" << radius << "] [focalRadius=" << focalRadius << "]\n";
   } else
     ts << "\n";
   writeChildren(ts, object, indent);
