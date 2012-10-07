@@ -223,6 +223,19 @@ bool ImageSource::isSizeAvailable() {
   return result;
 }
 
+static ImageOrientation orientationFromProperties(
+    CFDictionaryRef imageProperties) {
+  ASSERT(imageProperties);
+  CFNumberRef orientationProperty = (CFNumberRef)CFDictionaryGetValue(
+      imageProperties, kCGImagePropertyOrientation);
+  if (!orientationProperty)
+    return DefaultImageOrientation;
+
+  int exifValue;
+  CFNumberGetValue(orientationProperty, kCFNumberIntType, &exifValue);
+  return ImageOrientation::fromEXIFValue(exifValue);
+}
+
 IntSize ImageSource::frameSizeAtIndex(
     size_t index,
     RespectImageOrientationEnum shouldRespectOrientation) const {
@@ -244,7 +257,7 @@ IntSize ImageSource::frameSizeAtIndex(
     CFNumberGetValue(num, kCFNumberIntType, &h);
 
   if ((shouldRespectOrientation == RespectImageOrientation) &&
-      orientationAtIndex(index).usesWidthAsHeight())
+      orientationFromProperties(properties.get()).usesWidthAsHeight())
     return IntSize(h, w);
 
   return IntSize(w, h);
@@ -257,14 +270,7 @@ ImageOrientation ImageSource::orientationAtIndex(size_t index) const {
   if (!properties)
     return DefaultImageOrientation;
 
-  CFNumberRef orientationProperty = (CFNumberRef)CFDictionaryGetValue(
-      properties.get(), kCGImagePropertyOrientation);
-  if (!orientationProperty)
-    return DefaultImageOrientation;
-
-  int exifValue;
-  CFNumberGetValue(orientationProperty, kCFNumberIntType, &exifValue);
-  return ImageOrientation::fromEXIFValue(exifValue);
+  return orientationFromProperties(properties.get());
 }
 
 IntSize ImageSource::size(
