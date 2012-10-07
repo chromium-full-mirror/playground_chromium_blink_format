@@ -92,7 +92,7 @@ void SparseArrayValueMap::putEntry(ExecState* exec,
                                    JSValue value,
                                    bool shouldThrow) {
   AddResult result = add(array, i);
-  SparseArrayEntry& entry = result.iterator->second;
+  SparseArrayEntry& entry = result.iterator->value;
 
   // To save a separate find & add, we first always add to the sparse map.
   // In the uncommon case that this is a new property, and the array is not
@@ -114,7 +114,7 @@ bool SparseArrayValueMap::putDirect(ExecState* exec,
                                     unsigned attributes,
                                     PutDirectIndexMode mode) {
   AddResult result = add(array, i);
-  SparseArrayEntry& entry = result.iterator->second;
+  SparseArrayEntry& entry = result.iterator->value;
 
   // To save a separate find & add, we first always add to the sparse map.
   // In the uncommon case that this is a new property, and the array is not
@@ -220,7 +220,7 @@ void SparseArrayValueMap::visitChildren(JSCell* thisObject,
   SparseArrayValueMap* thisMap = jsCast<SparseArrayValueMap*>(thisObject);
   iterator end = thisMap->m_map.end();
   for (iterator it = thisMap->m_map.begin(); it != end; ++it)
-    visitor.append(&it->second);
+    visitor.append(&it->value);
 }
 
 }  // namespace JSC

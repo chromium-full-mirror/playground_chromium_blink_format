@@ -162,7 +162,7 @@ bool RenderSVGResourceGradient::applyResource(RenderObject* object,
     return false;
 
   OwnPtr<GradientData>& gradientData =
-      m_gradientMap.add(object, nullptr).iterator->second;
+      m_gradientMap.add(object, nullptr).iterator->value;
   if (!gradientData)
     gradientData = adoptPtr(new GradientData);
 

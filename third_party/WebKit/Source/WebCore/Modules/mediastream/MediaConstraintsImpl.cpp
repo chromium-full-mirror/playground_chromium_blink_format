@@ -116,7 +116,7 @@ void MediaConstraintsImpl::getMandatoryConstraints(
   constraints.clear();
   HashMap<String, String>::const_iterator i = m_mandatoryConstraints.begin();
   for (; i != m_mandatoryConstraints.end(); ++i)
-    constraints.append(MediaConstraint(i->first, i->second));
+    constraints.append(MediaConstraint(i->key, i->value));
 }
 
 void MediaConstraintsImpl::getOptionalConstraints(
@@ -131,7 +131,7 @@ bool MediaConstraintsImpl::getMandatoryConstraintValue(const String& name,
   if (i == m_mandatoryConstraints.end())
     return false;
 
-  value = i->second;
+  value = i->value;
   return true;
 }
 

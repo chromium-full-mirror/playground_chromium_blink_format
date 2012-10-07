@@ -76,7 +76,7 @@ void PageScriptDebugServer::addListener(ScriptDebugListener* listener,
   ASSERT_ARG(page, page);
 
   OwnPtr<ListenerSet>& listeners =
-      m_pageListenersMap.add(page, nullptr).iterator->second;
+      m_pageListenersMap.add(page, nullptr).iterator->value;
   if (!listeners)
     listeners = adoptPtr(new ListenerSet);
   listeners->add(listener);
@@ -94,7 +94,7 @@ void PageScriptDebugServer::removeListener(ScriptDebugListener* listener,
   if (it == m_pageListenersMap.end())
     return;
 
-  ListenerSet* listeners = it->second.get();
+  ListenerSet* listeners = it->value.get();
   listeners->remove(listener);
   if (listeners->isEmpty()) {
     m_pageListenersMap.remove(it);

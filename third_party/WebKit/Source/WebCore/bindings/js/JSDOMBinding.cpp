@@ -271,7 +271,7 @@ Structure* cacheDOMStructure(JSDOMGlobalObject* globalObject,
   return structures
       .set(classInfo, WriteBarrier<Structure>(globalObject->globalData(),
                                               globalObject, structure))
-      .iterator->second.get();
+      .iterator->value.get();
 }
 
 }  // namespace WebCore

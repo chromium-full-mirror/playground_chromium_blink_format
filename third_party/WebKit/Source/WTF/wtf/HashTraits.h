@@ -224,6 +224,9 @@ inline bool isHashTraitsEmptyValue(const T& value) {
       Traits, Traits::hasIsEmptyValueFunction>::isEmptyValue(value);
 }
 
+// Workaround from Chromium. See https://bugs.webkit.org/show_bug.cgi?id=82784.
+#define WTF_NEW_HASHMAP_ITERATORS_INTERFACE 1
+
 template <typename FirstTraitsArg, typename SecondTraitsArg>
 struct PairHashTraits
     : GenericHashTraits<std::pair<typename FirstTraitsArg::TraitType,
@@ -268,16 +271,14 @@ struct KeyValuePair {
   KeyValuePair() {}
 
   KeyValuePair(const KeyTypeArg& key, const ValueTypeArg& value)
-      : first(key), second(value) {}
+      : key(key), value(value) {}
 
   template <typename OtherKeyType, typename OtherValueType>
   KeyValuePair(const KeyValuePair<OtherKeyType, OtherValueType>& other)
-      : first(other.first), second(other.second) {}
+      : key(other.key), value(other.value) {}
 
-  // TODO: Rename these to key and value. See
-  // https://bugs.webkit.org/show_bug.cgi?id=82784.
-  KeyTypeArg first;
-  ValueTypeArg second;
+  KeyTypeArg key;
+  ValueTypeArg value;
 };
 
 template <typename KeyTraitsArg, typename ValueTraitsArg>
@@ -307,10 +308,10 @@ struct KeyValuePairHashTraits
   static const int minimumTableSize = KeyTraits::minimumTableSize;
 
   static void constructDeletedValue(TraitType& slot) {
-    KeyTraits::constructDeletedValue(slot.first);
+    KeyTraits::constructDeletedValue(slot.key);
   }
   static bool isDeletedValue(const TraitType& value) {
-    return KeyTraits::isDeletedValue(value.first);
+    return KeyTraits::isDeletedValue(value.key);
   }
 };
 

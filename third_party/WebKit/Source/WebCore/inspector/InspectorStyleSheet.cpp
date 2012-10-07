@@ -599,7 +599,7 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
             shouldInactivate = true;
           else {
             bool previousParsedOk;
-            bool success = activeIt->second->getBoolean(
+            bool success = activeIt->value->getBoolean(
                 TypeBuilder::CSS::CSSProperty::ParsedOk, &previousParsedOk);
             if (success && !previousParsedOk)
               shouldInactivate = true;
@@ -609,7 +609,7 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
                                                    property);
 
         if (shouldInactivate) {
-          activeIt->second->setStatus(
+          activeIt->value->setStatus(
               TypeBuilder::CSS::CSSProperty::Status::Inactive);
           propertyNameToPreviousActiveProperty.set(canonicalPropertyName,
                                                    property);
@@ -1158,7 +1158,7 @@ PassRefPtr<InspectorStyle> InspectorStyleSheet::inspectorStyleForId(
         InspectorStyle::create(id, style, this);
     return inspectorStyle.release();
   }
-  return it->second;
+  return it->value;
 }
 
 void InspectorStyleSheet::rememberInspectorStyle(

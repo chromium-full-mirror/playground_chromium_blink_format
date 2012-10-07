@@ -54,8 +54,8 @@ void QuotaTracker::getDatabaseSizeAndSpaceAvailableToOrigin(
     ASSERT(m_databaseSizes.contains(originIdentifier));
     HashMap<String, SizeMap>::const_iterator it =
         m_databaseSizes.find(originIdentifier);
-    ASSERT(it->second.contains(databaseName));
-    *databaseSize = it->second.get(databaseName);
+    ASSERT(it->value.contains(databaseName));
+    *databaseSize = it->value.get(databaseName);
 
     if (m_spaceAvailableToOrigins.contains(originIdentifier)) {
       *spaceAvailable = m_spaceAvailableToOrigins.get(originIdentifier);
@@ -75,7 +75,7 @@ void QuotaTracker::updateDatabaseSize(const String& originIdentifier,
   MutexLocker lockData(m_dataGuard);
   HashMap<String, SizeMap>::iterator it =
       m_databaseSizes.add(originIdentifier, SizeMap()).iterator;
-  it->second.set(databaseName, databaseSize);
+  it->value.set(databaseName, databaseSize);
 }
 
 void QuotaTracker::updateSpaceAvailableToOrigin(

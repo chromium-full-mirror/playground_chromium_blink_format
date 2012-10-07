@@ -172,7 +172,7 @@ TextureMapperShaderManager::getShaderProgram(ShaderType shaderType) {
   TextureMapperShaderProgramMap::iterator it =
       m_textureMapperShaderProgramMap.find(shaderType);
   if (it != m_textureMapperShaderProgramMap.end())
-    return it->second;
+    return it->value;
 
   switch (shaderType) {
     case Simple:
@@ -775,7 +775,7 @@ TextureMapperShaderManager::getShaderForFilter(const FilterOperation& filter,
 
     m_filterMap.add(key, program);
   } else
-    program = iterator->second;
+    program = iterator->value;
 
   return program;
 }

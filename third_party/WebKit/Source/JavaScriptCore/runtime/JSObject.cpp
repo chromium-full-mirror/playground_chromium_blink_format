@@ -274,7 +274,7 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
       } else if (SparseArrayValueMap* map = storage->m_sparseMap.get()) {
         SparseArrayValueMap::iterator it = map->find(i);
         if (it != map->notFound()) {
-          it->second.get(slot);
+          it->value.get(slot);
           return true;
         }
       }
@@ -485,7 +485,7 @@ JSObject::enterDictionaryIndexingModeWhenArrayStorageAlreadyExists(
     // write,
     // and attributes are default so no need to set them.
     if (value)
-      map->add(this, i).iterator->second.set(globalData, this, value);
+      map->add(this, i).iterator->value.set(globalData, this, value);
   }
 
   Butterfly* newButterfly = storage->butterfly()->resizeArray(
@@ -798,7 +798,7 @@ bool JSObject::deletePropertyByIndex(JSCell* cell,
       } else if (SparseArrayValueMap* map = storage->m_sparseMap.get()) {
         SparseArrayValueMap::iterator it = map->find(i);
         if (it != map->notFound()) {
-          if (it->second.attributes & DontDelete)
+          if (it->value.attributes & DontDelete)
             return false;
           map->remove(it);
         }
@@ -1003,8 +1003,8 @@ void JSObject::getOwnPropertyNames(JSObject* object,
         for (SparseArrayValueMap::const_iterator it = map->begin(); it != end;
              ++it) {
           if (mode == IncludeDontEnumProperties ||
-              !(it->second.attributes & DontEnum))
-            keys.append(static_cast<unsigned>(it->first));
+              !(it->value.attributes & DontEnum))
+            keys.append(static_cast<unsigned>(it->key));
         }
 
         std::sort(keys.begin(), keys.end());
@@ -1260,7 +1260,7 @@ bool JSObject::defineOwnIndexedProperty(ExecState* exec,
   // 1. Let current be the result of calling the [[GetOwnProperty]] internal
   // method of O with property name P.
   SparseArrayValueMap::AddResult result = map->add(this, index);
-  SparseArrayEntry* entryInMap = &result.iterator->second;
+  SparseArrayEntry* entryInMap = &result.iterator->value;
 
   // 2. Let extensible be the value of the [[Extensible]] internal property of
   // O.
@@ -1436,9 +1436,9 @@ bool JSObject::attemptToInterceptPutByIndexOnHoleForPrototype(
     if (storage && storage->m_sparseMap) {
       SparseArrayValueMap::iterator iter = storage->m_sparseMap->find(i);
       if (iter != storage->m_sparseMap->notFound() &&
-          (iter->second.attributes & (Accessor | ReadOnly))) {
-        iter->second.put(exec, thisValue, storage->m_sparseMap.get(), value,
-                         shouldThrow);
+          (iter->value.attributes & (Accessor | ReadOnly))) {
+        iter->value.put(exec, thisValue, storage->m_sparseMap.get(), value,
+                        shouldThrow);
         return true;
       }
     }
@@ -1537,7 +1537,7 @@ void JSObject::putByIndexBeyondVectorLengthWithArrayStorage(
   WriteBarrier<Unknown>* vector = storage->m_vector;
   SparseArrayValueMap::const_iterator end = map->end();
   for (SparseArrayValueMap::const_iterator it = map->begin(); it != end; ++it)
-    vector[it->first].set(globalData, this, it->second.getNonSparseMode());
+    vector[it->key].set(globalData, this, it->value.getNonSparseMode());
   deallocateSparseIndexMap();
 
   // Store the new property into the vector.
@@ -1676,7 +1676,7 @@ bool JSObject::putDirectIndexBeyondVectorLengthWithArrayStorage(
   WriteBarrier<Unknown>* vector = storage->m_vector;
   SparseArrayValueMap::const_iterator end = map->end();
   for (SparseArrayValueMap::const_iterator it = map->begin(); it != end; ++it)
-    vector[it->first].set(globalData, this, it->second.getNonSparseMode());
+    vector[it->key].set(globalData, this, it->value.getNonSparseMode());
   deallocateSparseIndexMap();
 
   // Store the new property into the vector.
@@ -1872,7 +1872,7 @@ bool JSObject::getOwnPropertyDescriptor(JSObject* object,
         SparseArrayValueMap::iterator it = map->find(i);
         if (it == map->notFound())
           return false;
-        it->second.get(descriptor);
+        it->value.get(descriptor);
         return true;
       }
       return false;

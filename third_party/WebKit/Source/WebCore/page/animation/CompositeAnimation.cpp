@@ -59,7 +59,7 @@ void CompositeAnimation::clearRenderer() {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* transition = it->second.get();
+      ImplicitAnimation* transition = it->value.get();
       animationController()->animationWillBeRemoved(transition);
       transition->clear();
     }
@@ -69,7 +69,7 @@ void CompositeAnimation::clearRenderer() {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* anim = it->second.get();
+      KeyframeAnimation* anim = it->value.get();
       animationController()->animationWillBeRemoved(anim);
       anim->clear();
     }
@@ -90,7 +90,7 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
   CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
   for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
        it != end; ++it)
-    it->second->setActive(false);
+    it->value->setActive(false);
 
   RefPtr<RenderStyle> modifiedCurrentStyle;
 
@@ -216,7 +216,7 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
   end = m_transitions.end();
   for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
        it != end; ++it) {
-    ImplicitAnimation* anim = it->second.get();
+    ImplicitAnimation* anim = it->value.get();
     if (!anim->active()) {
       animationController()->animationWillBeRemoved(anim);
       toBeRemoved.append(anim->animatingProperty());
@@ -247,14 +247,14 @@ void CompositeAnimation::updateKeyframeAnimations(RenderObject* renderer,
     // animation which is finished (postActive).
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != kfend; ++it) {
-      if (it->second->postActive())
-        it->second->setIndex(-1);
+      if (it->value->postActive())
+        it->value->setIndex(-1);
     }
   } else {
     // Mark all existing animations as no longer active.
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != kfend; ++it)
-      it->second->setIndex(-1);
+      it->value->setIndex(-1);
 
     // Toss the animation order map.
     m_keyframeAnimationOrderMap.clear();
@@ -310,7 +310,7 @@ void CompositeAnimation::updateKeyframeAnimations(RenderObject* renderer,
   kfend = m_keyframeAnimations.end();
   for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
        it != kfend; ++it) {
-    KeyframeAnimation* keyframeAnim = it->second.get();
+    KeyframeAnimation* keyframeAnim = it->value.get();
     if (keyframeAnim->index() < 0) {
       animsToBeRemoved.append(keyframeAnim->name().impl());
       animationController()->animationWillBeRemoved(keyframeAnim);
@@ -341,7 +341,7 @@ PassRefPtr<RenderStyle> CompositeAnimation::animate(RenderObject* renderer,
       CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
       for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
            it != end; ++it) {
-        if (ImplicitAnimation* anim = it->second.get())
+        if (ImplicitAnimation* anim = it->value.get())
           anim->animate(this, renderer, currentStyle, targetStyle, resultStyle);
       }
     }
@@ -367,7 +367,7 @@ PassRefPtr<RenderStyle> CompositeAnimation::getAnimatedStyle() const {
   CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
   for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
        it != end; ++it) {
-    if (ImplicitAnimation* implicitAnimation = it->second.get())
+    if (ImplicitAnimation* implicitAnimation = it->value.get())
       implicitAnimation->getAnimatedStyle(resultStyle);
   }
 
@@ -392,7 +392,7 @@ void CompositeAnimation::setAnimating(bool animating) {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* transition = it->second.get();
+      ImplicitAnimation* transition = it->value.get();
       transition->setAnimating(animating);
     }
   }
@@ -401,7 +401,7 @@ void CompositeAnimation::setAnimating(bool animating) {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* anim = it->second.get();
+      KeyframeAnimation* anim = it->value.get();
       anim->setAnimating(animating);
     }
   }
@@ -419,7 +419,7 @@ double CompositeAnimation::timeToNextService() const {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* transition = it->second.get();
+      ImplicitAnimation* transition = it->value.get();
       double t = transition ? transition->timeToNextService() : -1;
       if (t < minT || minT == -1)
         minT = t;
@@ -432,7 +432,7 @@ double CompositeAnimation::timeToNextService() const {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* animation = it->second.get();
+      KeyframeAnimation* animation = it->value.get();
       double t = animation ? animation->timeToNextService() : -1;
       if (t < minT || minT == -1)
         minT = t;
@@ -456,7 +456,7 @@ PassRefPtr<KeyframeAnimation> CompositeAnimation::getAnimationForProperty(
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      RefPtr<KeyframeAnimation> anim = it->second;
+      RefPtr<KeyframeAnimation> anim = it->value;
       if (anim->hasAnimationForProperty(property))
         retval = anim;
     }
@@ -476,7 +476,7 @@ void CompositeAnimation::suspendAnimations() {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      if (KeyframeAnimation* anim = it->second.get())
+      if (KeyframeAnimation* anim = it->value.get())
         anim->updatePlayState(AnimPlayStatePaused);
     }
   }
@@ -485,7 +485,7 @@ void CompositeAnimation::suspendAnimations() {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim && anim->hasStyle())
         anim->updatePlayState(AnimPlayStatePaused);
     }
@@ -503,7 +503,7 @@ void CompositeAnimation::resumeAnimations() {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* anim = it->second.get();
+      KeyframeAnimation* anim = it->value.get();
       if (anim && anim->playStatePlaying())
         anim->updatePlayState(AnimPlayStatePlaying);
     }
@@ -514,7 +514,7 @@ void CompositeAnimation::resumeAnimations() {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim && anim->hasStyle())
         anim->updatePlayState(AnimPlayStatePlaying);
     }
@@ -526,7 +526,7 @@ void CompositeAnimation::overrideImplicitAnimations(CSSPropertyID property) {
   if (!m_transitions.isEmpty()) {
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != end; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim && anim->animatingProperty() == property)
         anim->setOverridden(true);
     }
@@ -539,7 +539,7 @@ void CompositeAnimation::resumeOverriddenImplicitAnimations(
     CSSPropertyTransitionsMap::const_iterator end = m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != end; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim && anim->animatingProperty() == property)
         anim->setOverridden(false);
     }
@@ -554,7 +554,7 @@ bool CompositeAnimation::isAnimatingProperty(CSSPropertyID property,
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* anim = it->second.get();
+      KeyframeAnimation* anim = it->value.get();
       if (anim &&
           anim->isAnimatingProperty(property, acceleratedOnly, isRunningNow))
         return true;
@@ -566,7 +566,7 @@ bool CompositeAnimation::isAnimatingProperty(CSSPropertyID property,
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim &&
           anim->isAnimatingProperty(property, acceleratedOnly, isRunningNow))
         return true;
@@ -639,7 +639,7 @@ unsigned CompositeAnimation::numberOfActiveAnimations() const {
     AnimationNameMap::const_iterator animationsEnd = m_keyframeAnimations.end();
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
-      KeyframeAnimation* anim = it->second.get();
+      KeyframeAnimation* anim = it->value.get();
       if (anim->running())
         ++count;
     }
@@ -650,7 +650,7 @@ unsigned CompositeAnimation::numberOfActiveAnimations() const {
         m_transitions.end();
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
-      ImplicitAnimation* anim = it->second.get();
+      ImplicitAnimation* anim = it->value.get();
       if (anim->running())
         ++count;
     }

@@ -114,7 +114,7 @@ void findGoodTouchTargets(const IntRect& touchBox,
         break;
       if (node->willRespondToMouseClickEvents()) {
         TouchTargetData& targetData =
-            touchTargets.add(node, TouchTargetData()).iterator->second;
+            touchTargets.add(node, TouchTargetData()).iterator->value;
         targetData.windowBoundingBox = boundingBoxForEventNodes(node);
         targetData.score = scoreTouchTarget(touchPoint, touchPointPadding,
                                             targetData.windowBoundingBox);
@@ -131,9 +131,9 @@ void findGoodTouchTargets(const IntRect& touchBox,
     // We ignore the candidates that has less than 1/2 overlap (we consider not
     // really ambiguous enough) than the best candidate to avoid excessive
     // popups.
-    if (it->second.score < bestScore * 0.5)
+    if (it->value.score < bestScore * 0.5)
       continue;
-    goodTargets.append(it->second.windowBoundingBox);
+    goodTargets.append(it->value.windowBoundingBox);
   }
 }
 

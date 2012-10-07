@@ -75,8 +75,8 @@ PassRefPtr<CSSPrimitiveValue> CSSValuePool::createColorValue(
   ColorValueCache::AddResult entry =
       m_colorValueCache.add(rgbValue, dummyValue);
   if (entry.isNewEntry)
-    entry.iterator->second = CSSPrimitiveValue::createColor(rgbValue);
-  return entry.iterator->second;
+    entry.iterator->value = CSSPrimitiveValue::createColor(rgbValue);
+  return entry.iterator->value;
 }
 
 PassRefPtr<CSSPrimitiveValue> CSSValuePool::createValue(
@@ -112,7 +112,7 @@ PassRefPtr<CSSPrimitiveValue> CSSValuePool::createValue(
 PassRefPtr<CSSPrimitiveValue> CSSValuePool::createFontFamilyValue(
     const String& familyName) {
   RefPtr<CSSPrimitiveValue>& value =
-      m_fontFamilyValueCache.add(familyName, 0).iterator->second;
+      m_fontFamilyValueCache.add(familyName, 0).iterator->value;
   if (!value)
     value =
         CSSPrimitiveValue::create(familyName, CSSPrimitiveValue::CSS_STRING);
@@ -127,7 +127,7 @@ PassRefPtr<CSSValueList> CSSValuePool::createFontFaceValue(
     m_fontFaceValueCache.clear();
 
   RefPtr<CSSValueList>& value =
-      m_fontFaceValueCache.add(string, 0).iterator->second;
+      m_fontFaceValueCache.add(string, 0).iterator->value;
   if (!value)
     value = CSSParser::parseFontFaceValue(string);
   return value;

@@ -114,8 +114,8 @@ ScriptController::~ScriptController() {
 void ScriptController::clearScriptObjects() {
   PluginObjectMap::iterator it = m_pluginObjects.begin();
   for (; it != m_pluginObjects.end(); ++it) {
-    _NPN_UnregisterObject(it->second);
-    _NPN_ReleaseObject(it->second);
+    _NPN_UnregisterObject(it->value);
+    _NPN_ReleaseObject(it->value);
   }
   m_pluginObjects.clear();
 
@@ -146,7 +146,7 @@ void ScriptController::clearScriptObjects() {
 void ScriptController::resetIsolatedWorlds() {
   for (IsolatedWorldMap::iterator iter = m_isolatedWorlds.begin();
        iter != m_isolatedWorlds.end(); ++iter) {
-    iter->second->destroyIsolatedShell();
+    iter->value->destroyIsolatedShell();
   }
   m_isolatedWorlds.clear();
   m_isolatedWorldSecurityOrigins.clear();
@@ -337,9 +337,9 @@ V8DOMWindowShell* ScriptController::ensureIsolatedWorldContext(
   if (worldId != DOMWrapperWorld::uninitializedWorldId) {
     IsolatedWorldMap::iterator iter = m_isolatedWorlds.find(worldId);
     if (iter != m_isolatedWorlds.end()) {
-      ASSERT(iter->second->world()->worldId() == worldId);
-      ASSERT(iter->second->world()->extensionGroup() == extensionGroup);
-      return iter->second;
+      ASSERT(iter->value->world()->worldId() == worldId);
+      ASSERT(iter->value->world()->extensionGroup() == extensionGroup);
+      return iter->value;
     }
   }
 
@@ -359,7 +359,7 @@ V8DOMWindowShell* ScriptController::existingWindowShellInternal(
     return m_windowShell.get();
 
   IsolatedWorldMap::iterator iter = m_isolatedWorlds.find(world->worldId());
-  return iter == m_isolatedWorlds.end() ? 0 : iter->second;
+  return iter == m_isolatedWorlds.end() ? 0 : iter->value;
 }
 
 V8DOMWindowShell* ScriptController::windowShell(DOMWrapperWorld* world) {
@@ -396,7 +396,7 @@ void ScriptController::evaluateInIsolatedWorld(
           m_isolatedWorldSecurityOrigins.find(worldID);
       if (securityOriginIter != m_isolatedWorldSecurityOrigins.end())
         isolatedWorldShell->setIsolatedWorldSecurityOrigin(
-            securityOriginIter->second);
+            securityOriginIter->value);
     }
 
     isolatedWorldShell->initializeIfNeeded();
@@ -438,7 +438,7 @@ void ScriptController::setIsolatedWorldSecurityOrigin(
   m_isolatedWorldSecurityOrigins.set(worldID, securityOrigin);
   IsolatedWorldMap::iterator iter = m_isolatedWorlds.find(worldID);
   if (iter != m_isolatedWorlds.end())
-    iter->second->setIsolatedWorldSecurityOrigin(securityOrigin);
+    iter->value->setIsolatedWorldSecurityOrigin(securityOrigin);
 }
 
 TextPosition ScriptController::eventHandlerPosition() const {
@@ -565,8 +565,8 @@ void ScriptController::cleanupScriptObjectsForPlugin(Widget* nativeHandle) {
   PluginObjectMap::iterator it = m_pluginObjects.find(nativeHandle);
   if (it == m_pluginObjects.end())
     return;
-  _NPN_UnregisterObject(it->second);
-  _NPN_ReleaseObject(it->second);
+  _NPN_UnregisterObject(it->value);
+  _NPN_ReleaseObject(it->value);
   m_pluginObjects.remove(it);
 }
 
@@ -681,7 +681,7 @@ void ScriptController::collectIsolatedContexts(
   v8::HandleScope handleScope;
   for (IsolatedWorldMap::iterator it = m_isolatedWorlds.begin();
        it != m_isolatedWorlds.end(); ++it) {
-    V8DOMWindowShell* isolatedWorldShell = it->second;
+    V8DOMWindowShell* isolatedWorldShell = it->value;
     if (!isolatedWorldShell->isolatedWorldSecurityOrigin())
       continue;
     v8::Handle<v8::Context> v8Context = isolatedWorldShell->context();

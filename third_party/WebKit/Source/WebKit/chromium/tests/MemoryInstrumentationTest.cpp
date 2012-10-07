@@ -678,7 +678,7 @@ TEST(MemoryInstrumentationTest, hashMapWithValuesConvertibleToInt) {
     keysVector.append(adoptPtr(new InstrumentedConvertibleToInt()));
     valuesVector.append(adoptPtr(new NotInstrumented()));
     value->set(keysVector[i].get(), InstrumentedConvertibleToInt())
-        .iterator->second.m_notInstrumented = valuesVector[i].get();
+        .iterator->value.m_notInstrumented = valuesVector[i].get();
   }
   InstrumentedOwner<TestMap*> root(value.get());
   helper.addRootObject(root);

@@ -42,7 +42,7 @@ CustomFilterGlobalContext::CustomFilterGlobalContext() {}
 CustomFilterGlobalContext::~CustomFilterGlobalContext() {
   for (CustomFilterValidatedProgramsMap::iterator iter = m_programs.begin();
        iter != m_programs.end(); ++iter)
-    iter->second->detachFromGlobalContext();
+    iter->value->detachFromGlobalContext();
 }
 
 ANGLEWebKitBridge* CustomFilterGlobalContext::webglShaderValidator() {
@@ -90,7 +90,7 @@ CustomFilterGlobalContext::getValidatedProgram(
   CustomFilterValidatedProgramsMap::iterator iter =
       m_programs.find(programInfo);
   if (iter != m_programs.end())
-    return iter->second;
+    return iter->value;
 
   RefPtr<CustomFilterValidatedProgram> validatedProgram =
       CustomFilterValidatedProgram::create(this, programInfo);
@@ -109,7 +109,7 @@ void CustomFilterGlobalContext::removeValidatedProgram(
   // Check that there's no way we could have the same program under a different
   // key.
   for (iter = m_programs.begin(); iter != m_programs.end(); ++iter)
-    ASSERT(iter->second != program);
+    ASSERT(iter->value != program);
 #endif
 }
 

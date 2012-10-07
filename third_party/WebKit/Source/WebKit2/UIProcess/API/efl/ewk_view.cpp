@@ -462,7 +462,7 @@ static void _ewk_view_priv_loading_resources_clear(
   LoadingResourcesMap::iterator it = loadingResourcesMap.begin();
   LoadingResourcesMap::iterator end = loadingResourcesMap.end();
   for (; it != end; ++it)
-    ewk_resource_unref(it->second);
+    ewk_resource_unref(it->value);
 
   loadingResourcesMap.clear();
 }

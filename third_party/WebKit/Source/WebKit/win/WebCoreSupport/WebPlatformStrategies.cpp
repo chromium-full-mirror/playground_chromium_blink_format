@@ -88,8 +88,8 @@ void WebPlatformStrategies::getPluginInfo(
          it != end; ++it) {
       MimeClassInfo mime;
 
-      mime.type = it->first;
-      mime.desc = it->second;
+      mime.type = it->key;
+      mime.desc = it->value;
       mime.extensions = package->mimeToExtensions().get(mime.type);
 
       info.mimes.append(mime);

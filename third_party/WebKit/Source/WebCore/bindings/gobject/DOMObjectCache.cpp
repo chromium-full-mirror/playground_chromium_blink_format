@@ -71,7 +71,7 @@ void DOMObjectCache::clearByFrame(WebCore::Frame* frame) {
   DOMObjectMap::iterator end = domObjects().end();
   for (DOMObjectMap::iterator iter = domObjects().begin(); iter != end;
        ++iter) {
-    DOMObjectCacheData* data = iter->second;
+    DOMObjectCacheData* data = iter->value;
     ASSERT(data);
     if ((!frame || data->frame == frame) && data->timesReturned)
       toUnref.append(data);

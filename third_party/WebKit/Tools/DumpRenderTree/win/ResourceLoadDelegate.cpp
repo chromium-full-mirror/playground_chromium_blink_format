@@ -64,7 +64,7 @@ wstring ResourceLoadDelegate::descriptionSuitableForTestResult(
   if (it == m_urlMap.end())
     return L"<unknown>";
 
-  return urlSuitableForTestResult(it->second);
+  return urlSuitableForTestResult(it->value);
 }
 
 wstring ResourceLoadDelegate::descriptionSuitableForTestResult(

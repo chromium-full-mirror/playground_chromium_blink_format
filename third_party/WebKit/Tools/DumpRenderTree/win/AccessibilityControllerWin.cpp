@@ -57,7 +57,7 @@ AccessibilityController::~AccessibilityController() {
   for (HashMap<PlatformUIElement, JSObjectRef>::iterator it =
            m_notificationListeners.begin();
        it != m_notificationListeners.end(); ++it)
-    JSValueUnprotect(frame->globalContext(), it->second);
+    JSValueUnprotect(frame->globalContext(), it->value);
 }
 
 AccessibilityUIElement AccessibilityController::elementAtPoint(int x, int y) {
@@ -321,7 +321,7 @@ void AccessibilityController::winNotificationReceived(PlatformUIElement element,
   for (HashMap<PlatformUIElement, JSObjectRef>::iterator it =
            m_notificationListeners.begin();
        it != m_notificationListeners.end(); ++it) {
-    COMPtr<IServiceProvider> thisServiceProvider(Query, it->first);
+    COMPtr<IServiceProvider> thisServiceProvider(Query, it->key);
     if (!thisServiceProvider)
       continue;
 
@@ -348,8 +348,8 @@ void AccessibilityController::winNotificationReceived(PlatformUIElement element,
         Adopt, JSStringCreateWithUTF8CString(eventName.c_str()));
     JSValueRef argument =
         JSValueMakeString(frame->globalContext(), jsNotification.get());
-    JSObjectCallAsFunction(frame->globalContext(), it->second, NULL, 1,
-                           &argument, NULL);
+    JSObjectCallAsFunction(frame->globalContext(), it->value, 0, 1, &argument,
+                           0);
   }
 }
 

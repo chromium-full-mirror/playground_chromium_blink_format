@@ -56,7 +56,7 @@ RenderLayerFilterInfo* RenderLayerFilterInfo::filterInfoForRenderLayer(
   if (!s_filterMap)
     return 0;
   RenderLayerFilterInfoMap::iterator iter = s_filterMap->find(layer);
-  return (iter != s_filterMap->end()) ? iter->second : 0;
+  return (iter != s_filterMap->end()) ? iter->value : 0;
 }
 
 RenderLayerFilterInfo*
@@ -68,7 +68,7 @@ RenderLayerFilterInfo::createFilterInfoForRenderLayerIfNeeded(
   RenderLayerFilterInfoMap::iterator iter = s_filterMap->find(layer);
   if (iter != s_filterMap->end()) {
     ASSERT(layer->hasFilterInfo());
-    return iter->second;
+    return iter->value;
   }
 
   RenderLayerFilterInfo* filter = new RenderLayerFilterInfo(layer);

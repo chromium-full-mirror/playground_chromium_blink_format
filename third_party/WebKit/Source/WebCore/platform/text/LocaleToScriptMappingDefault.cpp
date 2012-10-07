@@ -170,7 +170,7 @@ UScriptCode scriptNameToCode(const String& scriptName) {
   HashMap<String, UScriptCode>::iterator it =
       scriptNameCodeMap.find(scriptName.lower());
   if (it != scriptNameCodeMap.end())
-    return it->second;
+    return it->value;
   return USCRIPT_INVALID_CODE;
 }
 
@@ -394,7 +394,7 @@ UScriptCode localeToScriptCodeForFontSelection(const String& locale) {
     HashMap<String, UScriptCode>::iterator it =
         localeScriptMap.find(canonicalLocale);
     if (it != localeScriptMap.end())
-      return it->second;
+      return it->value;
     size_t pos = canonicalLocale.reverseFind('_');
     if (pos == notFound)
       break;

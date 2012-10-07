@@ -142,8 +142,8 @@ bool XSLTProcessor::transformToString(Node* sourceNode,
   XSLTProcessor::ParameterMap::iterator end = m_parameters.end();
   for (XSLTProcessor::ParameterMap::iterator it = m_parameters.begin();
        it != end; ++it)
-    query.bindVariable(QString(it->first),
-                       QXmlItem(QVariant(QString(it->second))));
+    query.bindVariable(QString(it->key),
+                       QXmlItem(QVariant(QString(it->value))));
 
   QString source;
   if (sourceIsDocument && ownerDocument->transformSource())

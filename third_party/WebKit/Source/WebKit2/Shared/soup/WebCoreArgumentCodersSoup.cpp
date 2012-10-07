@@ -148,7 +148,7 @@ bool ArgumentCoder<ResourceResponse>::decode(
     return false;
   for (HTTPHeaderMap::const_iterator it = headers.begin(), end = headers.end();
        it != end; ++it)
-    response.setHTTPHeaderField(it->first, it->second);
+    response.setHTTPHeaderField(it->key, it->value);
 
   uint32_t soupMessageFlags;
   if (!decoder->decode(soupMessageFlags))
