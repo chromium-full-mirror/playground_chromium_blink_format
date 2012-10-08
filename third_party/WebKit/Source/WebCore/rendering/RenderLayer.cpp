@@ -2860,7 +2860,7 @@ void RenderLayer::updateScrollbarsAfterLayout() {
   }
 
   updateScrollableAreaSet((hasHorizontalOverflow || hasVerticalOverflow) &&
-                          scrollsOverflow());
+                          scrollsOverflow() && allowsScrolling());
 }
 
 void RenderLayer::updateScrollInfoAfterLayout() {
@@ -5543,7 +5543,7 @@ void RenderLayer::updateScrollbarsAfterStyleChange(
   if (!m_scrollDimensionsDirty)
     updateScrollableAreaSet(
         (hasHorizontalOverflow() || hasVerticalOverflow()) &&
-        scrollsOverflow());
+        scrollsOverflow() && allowsScrolling());
 }
 
 void RenderLayer::styleChanged(StyleDifference, const RenderStyle* oldStyle) {
