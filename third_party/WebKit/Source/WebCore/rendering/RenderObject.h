@@ -882,7 +882,7 @@ class RenderObject : public CachedImageClient {
   RenderStyle* style() const { return m_style.get(); }
   RenderStyle* firstLineStyle() const {
     return document()->styleSheetCollection()->usesFirstLineRules()
-               ? firstLineStyleSlowCase()
+               ? cachedFirstLineStyle()
                : style();
   }
   RenderStyle* style(bool firstLine) const {
@@ -1203,7 +1203,7 @@ class RenderObject : public CachedImageClient {
   virtual void willBeRemovedFromTree();
 
  private:
-  RenderStyle* firstLineStyleSlowCase() const;
+  RenderStyle* cachedFirstLineStyle() const;
   StyleDifference adjustStyleDifference(
       StyleDifference,
       unsigned contextSensitiveProperties) const;

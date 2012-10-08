@@ -2941,7 +2941,7 @@ PassRefPtr<RenderStyle> RenderObject::uncachedFirstLineStyle(
   return firstLineStyleForCachedUncachedType(Uncached, this, style);
 }
 
-RenderStyle* RenderObject::firstLineStyleSlowCase() const {
+RenderStyle* RenderObject::cachedFirstLineStyle() const {
   ASSERT(document()->styleSheetCollection()->usesFirstLineRules());
 
   if (RefPtr<RenderStyle> style = firstLineStyleForCachedUncachedType(
