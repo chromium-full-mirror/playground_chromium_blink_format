@@ -857,7 +857,7 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   webPageProxy->drawingArea()->setSize(
       (viewportSize / devicePixelRatio).toSize(), IntSize());
   webPageProxy->drawingArea()->setVisibleContentsRect(
-      FloatRect(FloatPoint(), viewportSize / devicePixelRatio),
+      FloatRect(FloatPoint(), FloatSize(viewportSize / devicePixelRatio)),
       devicePixelRatio, FloatPoint());
 }
 
