@@ -100,7 +100,7 @@ void PlatformCALayerWinInternal::displayCallback(CACFLayerRef caLayer,
   }
 #endif
 
-  if (owner()->owner()->platformCALayerShowRepaintCounter()) {
+  if (owner()->owner()->platformCALayerShowRepaintCounter(owner())) {
     FontCachePurgePreventer fontCachePurgePreventer;
 
     String text = String::number(
@@ -172,7 +172,7 @@ void PlatformCALayerWinInternal::setNeedsDisplay(const FloatRect* dirtyRect) {
       CACFLayerSetNeedsDisplay(tileAtIndex(i), dirtyRect ? &rect : 0);
 
     if (m_owner->owner() &&
-        m_owner->owner()->platformCALayerShowRepaintCounter()) {
+        m_owner->owner()->platformCALayerShowRepaintCounter(m_owner)) {
       CGRect layerBounds = m_owner->bounds();
       CGRect indicatorRect =
           CGRectMake(layerBounds.origin.x, layerBounds.origin.y, 80, 25);
@@ -180,7 +180,7 @@ void PlatformCALayerWinInternal::setNeedsDisplay(const FloatRect* dirtyRect) {
     }
   } else if (owner()->layerType() == PlatformCALayer::LayerTypeWebLayer) {
     if (owner() && owner()->owner()) {
-      if (owner()->owner()->platformCALayerShowRepaintCounter()) {
+      if (owner()->owner()->platformCALayerShowRepaintCounter(owner())) {
         FloatRect layerBounds = owner()->bounds();
         FloatRect repaintCounterRect = layerBounds;
 

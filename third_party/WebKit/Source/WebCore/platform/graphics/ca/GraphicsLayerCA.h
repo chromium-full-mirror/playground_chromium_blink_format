@@ -170,9 +170,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual bool platformCALayerShowDebugBorders() const {
     return showDebugBorders();
   }
-  virtual bool platformCALayerShowRepaintCounter() const {
-    return showRepaintCounter();
-  }
+  virtual bool platformCALayerShowRepaintCounter(PlatformCALayer*) const;
   virtual int platformCALayerIncrementRepaintCount() {
     return incrementRepaintCount();
   }
@@ -304,6 +302,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   PlatformCALayer* contentsLayer() const { return m_contentsLayer.get(); }
 
   virtual void setReplicatedByLayer(GraphicsLayer*);
+
+  virtual void getDebugBorderInfo(Color&, float& width) const;
 
   void computePixelAlignment(float pixelAlignmentScale,
                              const FloatPoint& positionRelativeToBase,
@@ -526,6 +526,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   ContentsLayerPurpose m_contentsLayerPurpose;
   bool m_contentsLayerHasBackgroundColor : 1;
   bool m_allowTiledLayer : 1;
+  bool m_isPageTileCacheLayer : 1;
 
   RetainPtr<CGImageRef> m_uncorrectedContentsImage;
   RetainPtr<CGImageRef> m_pendingContentsImage;

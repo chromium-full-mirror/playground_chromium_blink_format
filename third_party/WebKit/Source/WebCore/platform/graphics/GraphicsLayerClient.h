@@ -60,7 +60,6 @@ class GraphicsLayerClient {
   virtual ~GraphicsLayerClient() {}
 
   virtual bool shouldUseTileCache(const GraphicsLayer*) const { return false; }
-  virtual bool usingTileCache(const GraphicsLayer*) const { return false; }
 
   // Callback for when hardware-accelerated animation started.
   virtual void notifyAnimationStarted(const GraphicsLayer*, double time) = 0;
