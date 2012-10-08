@@ -70,8 +70,10 @@ void QtPageClient::didRenderFrame(const WebCore::IntSize& contentsSize,
                                   const WebCore::IntRect& coveredRect) {
   // The viewport has to be notified first so that the viewport position
   // is adjusted before the loadVisuallyCommitted() signal.
-  QQuickWebViewPrivate::get(m_webView)->viewportController()->didRenderFrame(
-      contentsSize, coveredRect);
+  PageViewportController* pvc =
+      QQuickWebViewPrivate::get(m_webView)->viewportController();
+  if (pvc)
+    pvc->didRenderFrame(contentsSize, coveredRect);
   QQuickWebViewPrivate::get(m_webView)->didRenderFrame();
 }
 
@@ -88,9 +90,10 @@ void QtPageClient::didRelaunchProcess() {
 }
 
 void QtPageClient::didChangeContentsSize(const IntSize& newSize) {
-  QQuickWebViewPrivate::get(m_webView)
-      ->viewportController()
-      ->didChangeContentsSize(newSize);
+  PageViewportController* pvc =
+      QQuickWebViewPrivate::get(m_webView)->viewportController();
+  if (pvc)
+    pvc->didChangeContentsSize(newSize);
 }
 
 void QtPageClient::didChangeViewportProperties(
@@ -225,9 +228,10 @@ void QtPageClient::flashBackingStoreUpdates(const Vector<IntRect>&) {
 }
 
 void QtPageClient::pageTransitionViewportReady() {
-  QQuickWebViewPrivate::get(m_webView)
-      ->viewportController()
-      ->pageTransitionViewportReady();
+  PageViewportController* pvc =
+      QQuickWebViewPrivate::get(m_webView)->viewportController();
+  if (pvc)
+    pvc->pageTransitionViewportReady();
 }
 
 void QtPageClient::didFindZoomableArea(const IntPoint& target,
