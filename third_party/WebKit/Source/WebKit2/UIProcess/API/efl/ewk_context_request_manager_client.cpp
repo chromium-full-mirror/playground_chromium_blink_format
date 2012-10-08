@@ -38,7 +38,7 @@ static inline Ewk_Context* toEwkContext(const void* clientInfo) {
 
 static void didReceiveURIRequest(WKSoupRequestManagerRef soupRequestManagerRef,
                                  WKURLRef urlRef,
-                                 WKPageRef initiatingPageRef,
+                                 WKPageRef,
                                  uint64_t requestID,
                                  const void* clientInfo) {
   Ewk_Url_Scheme_Request* schemeRequest =
