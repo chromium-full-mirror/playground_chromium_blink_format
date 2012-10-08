@@ -116,7 +116,7 @@ EAPI Ewk_Url_Response* ewk_download_job_response_get(
     const Ewk_Download_Job* download);
 
 /**
- * Query the URI to which the downloaded file will be written.
+ * Query the URL to which the downloaded file will be written.
  *
  * @param download a #Ewk_Download_Job to query.
  *

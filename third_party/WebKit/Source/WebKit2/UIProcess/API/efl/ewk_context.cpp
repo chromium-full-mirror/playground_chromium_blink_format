@@ -253,7 +253,7 @@ Ewk_Context* ewk_context_new_with_injected_bundle_path(const char* path) {
       adoptWK(WKContextCreateWithInjectedBundlePath(pathRef.get())));
 }
 
-Eina_Bool ewk_context_uri_scheme_register(Ewk_Context* ewkContext,
+Eina_Bool ewk_context_url_scheme_register(Ewk_Context* ewkContext,
                                           const char* scheme,
                                           Ewk_Url_Scheme_Request_Cb callback,
                                           void* userData) {

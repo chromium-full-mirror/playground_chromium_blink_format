@@ -54,7 +54,7 @@ typedef struct _Ewk_Context Ewk_Context;
 
 /**
  * @typedef Ewk_Url_Scheme_Request_Cb Ewk_Url_Scheme_Request_Cb
- * @brief Callback type for use with ewk_context_uri_scheme_register().
+ * @brief Callback type for use with ewk_context_url_scheme_register().
  */
 typedef void (*Ewk_Url_Scheme_Request_Cb)(Ewk_Url_Scheme_Request* request,
                                           void* user_data);
@@ -158,7 +158,7 @@ EAPI Ewk_Cookie_Manager* ewk_context_cookie_manager_get(
  * @param user_data data to pass to callback function
  *
  * @code
- * static void about_uri_scheme_request_cb(Ewk_Url_Scheme_Request *request, void
+ * static void about_url_scheme_request_cb(Ewk_Url_Scheme_Request *request, void
  * *user_data)
  * {
  *     const char *path;
@@ -191,7 +191,7 @@ EAPI Ewk_Cookie_Manager* ewk_context_cookie_manager_get(
  * @endcode
  */
 EAPI Eina_Bool
-ewk_context_uri_scheme_register(Ewk_Context* context,
+ewk_context_url_scheme_register(Ewk_Context* context,
                                 const char* scheme,
                                 Ewk_Url_Scheme_Request_Cb callback,
                                 void* user_data);

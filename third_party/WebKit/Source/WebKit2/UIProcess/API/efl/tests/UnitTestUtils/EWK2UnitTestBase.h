@@ -46,7 +46,7 @@ class EWK2UnitTestBase : public ::testing::Test {
   bool waitUntilLoadFinished(double timeoutSeconds = defaultTimeoutSeconds);
   bool waitUntilTitleChangedTo(const char* expectedTitle,
                                double timeoutSeconds = defaultTimeoutSeconds);
-  bool waitUntilURIChangedTo(const char* expectedURI,
+  bool waitUntilURLChangedTo(const char* expectedURL,
                              double timeoutSeconds = defaultTimeoutSeconds);
 
   void mouseClick(int x, int y);
