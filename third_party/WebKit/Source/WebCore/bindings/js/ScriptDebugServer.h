@@ -197,8 +197,6 @@ class ScriptDebugServer : protected JSC::Debugger {
                                   int lineno,
                                   int columnNumber);
 
-  void updateCurrentStatementPosition(intptr_t, int);
-
   typedef Vector<ScriptBreakpoint> BreakpointsInLine;
   typedef HashMap<long, BreakpointsInLine> LineToBreakpointMap;
   typedef HashMap<intptr_t, LineToBreakpointMap> SourceIdToBreakpointsMap;
@@ -214,9 +212,8 @@ class ScriptDebugServer : protected JSC::Debugger {
   SourceIdToBreakpointsMap m_sourceIdToBreakpoints;
   Timer<ScriptDebugServer> m_recompileTimer;
 
-  Vector<String> m_currentSourceCode;
-  intptr_t m_currentSourceID;
-  ScriptBreakpoint m_currentStatementPosition;
+  int m_lastExecutedLine;
+  intptr_t m_lastExecutedSourceId;
 };
 
 }  // namespace WebCore
