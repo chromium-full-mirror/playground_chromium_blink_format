@@ -57,7 +57,8 @@ HTMLPlugInElement::HTMLPlugInElement(const QualifiedName& tagName,
       m_NPObject(0)
 #endif
       ,
-      m_isCapturingMouseEvents(false) {
+      m_isCapturingMouseEvents(false),
+      m_displayState(Playing) {
 }
 
 HTMLPlugInElement::~HTMLPlugInElement() {
