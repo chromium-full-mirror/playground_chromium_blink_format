@@ -34,6 +34,9 @@
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
+static const int ecorePipeMessageSize = 1;
+static const char wakupEcorePipeMessage[] = "W";
+
 namespace WebCore {
 
 RunLoop::RunLoop() : m_initEfl(false) {
@@ -57,6 +60,7 @@ RunLoop::RunLoop() : m_initEfl(false) {
     goto errorEdje;
   }
 
+  m_pipe = adoptPtr(ecore_pipe_add(wakeUpEvent, this));
   m_initEfl = true;
 
   return;
@@ -86,12 +90,12 @@ void RunLoop::stop() {
   ecore_main_loop_quit();
 }
 
-void RunLoop::wakeUpEvent(void* data) {
+void RunLoop::wakeUpEvent(void* data, void*, unsigned int) {
   static_cast<RunLoop*>(data)->performWork();
 }
 
 void RunLoop::wakeUp() {
-  ecore_main_loop_thread_safe_call_async(wakeUpEvent, this);
+  ecore_pipe_write(m_pipe.get(), wakupEcorePipeMessage, ecorePipeMessageSize);
 }
 
 RunLoop::TimerBase::TimerBase(RunLoop*) : m_isRepeating(false) {}
