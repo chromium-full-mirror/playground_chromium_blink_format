@@ -29,8 +29,6 @@
 #include "CachedImage.h"
 #include "Image.h"
 
-#include <QImage>
-
 namespace WebCore {
 
 IntSize dragImageSize(DragImageRef image) {
@@ -64,7 +62,7 @@ DragImageRef createDragImageFromImage(Image* image,
   if (!image || !image->nativeImageForCurrentFrame())
     return 0;
 
-  return new QImage(*image->nativeImageForCurrentFrame());
+  return new QPixmap(*image->nativeImageForCurrentFrame());
 }
 
 DragImageRef createDragImageIconForCachedImage(CachedImage*) {
