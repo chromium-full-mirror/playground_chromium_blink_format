@@ -31,10 +31,10 @@
 #include "ExclusionShape.h"
 
 #include "BasicShapeFunctions.h"
+#include "ExclusionPolygon.h"
 #include "ExclusionRectangle.h"
 #include "FloatSize.h"
 #include "LengthFunctions.h"
-#include "NotImplemented.h"
 #include "WindRule.h"
 #include <wtf/MathExtras.h>
 #include <wtf/OwnPtr.h>
@@ -68,6 +68,12 @@ static PassOwnPtr<ExclusionShape> createExclusionEllipse(
       FloatRect(center.x() - radii.width(), center.y() - radii.height(),
                 radii.width() * 2, radii.height() * 2),
       radii));
+}
+
+static PassOwnPtr<ExclusionShape> createExclusionPolygon(
+    PassOwnPtr<Vector<FloatPoint>> vertices,
+    WindRule fillRule) {
+  return adoptPtr(new ExclusionPolygon(vertices, fillRule));
 }
 
 // If the writingMode is vertical, then the BasicShape's (physical) x and y
@@ -145,8 +151,23 @@ PassOwnPtr<ExclusionShape> ExclusionShape::createExclusionShape(
       break;
     }
 
-    case BasicShape::BASIC_SHAPE_POLYGON:
-      notImplemented();
+    case BasicShape::BASIC_SHAPE_POLYGON: {
+      const BasicShapePolygon* polygon =
+          static_cast<const BasicShapePolygon*>(basicShape);
+      const Vector<Length>& values = polygon->values();
+      size_t valuesSize = values.size();
+      ASSERT(!(valuesSize % 2));
+      Vector<FloatPoint>* vertices = new Vector<FloatPoint>(valuesSize / 2);
+      for (unsigned i = 0; i < valuesSize; i += 2) {
+        FloatPoint vertex(floatValueForLength(values.at(i), boxWidth),
+                          floatValueForLength(values.at(i + 1), boxHeight));
+        (*vertices)[i / 2] =
+            horizontalWritingMode ? vertex : vertex.transposedPoint();
+      }
+      exclusionShape =
+          createExclusionPolygon(adoptPtr(vertices), polygon->windRule());
+      break;
+    }
 
     default:
       ASSERT_NOT_REACHED();
