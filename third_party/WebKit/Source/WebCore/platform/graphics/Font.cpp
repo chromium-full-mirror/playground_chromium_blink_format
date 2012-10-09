@@ -265,7 +265,10 @@ PassOwnPtr<TextLayout> Font::createLayout(RenderText*, float, bool) const {
 
 void Font::deleteLayout(TextLayout*) {}
 
-float Font::width(TextLayout&, unsigned, unsigned) {
+float Font::width(TextLayout&,
+                  unsigned,
+                  unsigned,
+                  HashSet<const SimpleFontData*>*) {
   ASSERT_NOT_REACHED();
   return 0;
 }
