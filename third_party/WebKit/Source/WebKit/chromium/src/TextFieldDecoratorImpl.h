@@ -52,6 +52,7 @@ class TextFieldDecoratorImpl : public WebCore::TextFieldDecorator {
   virtual WebCore::CachedImage* imageForNormalState() OVERRIDE;
   virtual WebCore::CachedImage* imageForDisabledState() OVERRIDE;
   virtual WebCore::CachedImage* imageForReadonlyState() OVERRIDE;
+  virtual WebCore::CachedImage* imageForHoverState() OVERRIDE;
   virtual void handleClick(WebCore::HTMLInputElement*) OVERRIDE;
   virtual void willDetach(WebCore::HTMLInputElement*) OVERRIDE;
 
@@ -64,6 +65,8 @@ class TextFieldDecoratorImpl : public WebCore::TextFieldDecorator {
       m_cachedImageForDisabledState;
   WebCore::CachedResourceHandle<WebCore::CachedImage>
       m_cachedImageForReadonlyState;
+  WebCore::CachedResourceHandle<WebCore::CachedImage>
+      m_cachedImageForHoverState;
 };
 }
 
