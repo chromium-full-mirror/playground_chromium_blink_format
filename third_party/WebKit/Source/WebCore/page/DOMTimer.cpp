@@ -30,6 +30,7 @@
 #include "InspectorInstrumentation.h"
 #include "ScheduledAction.h"
 #include "ScriptExecutionContext.h"
+#include <wtf/CurrentTime.h>
 #include <wtf/HashSet.h>
 #include <wtf/StdLibExtras.h>
 
@@ -42,6 +43,7 @@ static const int maxIntervalForUserGestureForwarding =
 static const int maxTimerNestingLevel = 5;
 static const double oneMillisecond = 0.001;
 double DOMTimer::s_minDefaultTimerInterval = 0.010;  // 10 milliseconds
+double DOMTimer::s_defaultTimerAlignmentInterval = 0;
 
 static int timerNestingLevel = 0;
 
@@ -198,6 +200,20 @@ double DOMTimer::intervalClampedToMinimum(int timeout,
       m_nestingLevel >= maxTimerNestingLevel)
     intervalMilliseconds = minimumTimerInterval;
   return intervalMilliseconds;
+}
+
+double DOMTimer::alignedFireTime(double fireTime) const {
+  double alignmentInterval = scriptExecutionContext()->timerAlignmentInterval();
+  if (alignmentInterval) {
+    double currentTime = monotonicallyIncreasingTime();
+    if (fireTime <= currentTime)
+      return fireTime;
+
+    double alignedTime = ceil(fireTime / alignmentInterval) * alignmentInterval;
+    return alignedTime;
+  }
+
+  return fireTime;
 }
 
 }  // namespace WebCore

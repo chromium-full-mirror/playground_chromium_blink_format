@@ -252,6 +252,7 @@ inline bool TimerHeapLessThanFunction::operator()(TimerBase* a,
 
 TimerBase::TimerBase()
     : m_nextFireTime(0),
+      m_unalignedNextFireTime(0),
       m_repeatInterval(0),
       m_heapIndex(-1)
 #ifndef NDEBUG
@@ -365,11 +366,15 @@ void TimerBase::heapPopMin() {
   ASSERT(this == timerHeap().last());
 }
 
-void TimerBase::setNextFireTime(double newTime) {
+void TimerBase::setNextFireTime(double newUnalignedTime) {
   ASSERT(m_thread == currentThread());
+
+  if (m_unalignedNextFireTime != newUnalignedTime)
+    m_unalignedNextFireTime = newUnalignedTime;
 
   // Keep heap valid while changing the next-fire time.
   double oldTime = m_nextFireTime;
+  double newTime = alignedFireTime(newUnalignedTime);
   if (oldTime != newTime) {
     m_nextFireTime = newTime;
     static unsigned currentHeapInsertionOrder;
@@ -398,6 +403,15 @@ void TimerBase::setNextFireTime(double newTime) {
 void TimerBase::fireTimersInNestedEventLoop() {
   // Redirect to ThreadTimers.
   threadGlobalData().threadTimers().fireTimersInNestedEventLoop();
+}
+
+void TimerBase::didChangeAlignmentInterval() {
+  setNextFireTime(m_unalignedNextFireTime);
+}
+
+double TimerBase::nextUnalignedFireInterval() const {
+  ASSERT(isActive());
+  return max(m_unalignedNextFireTime - monotonicallyIncreasingTime(), 0.0);
 }
 
 }  // namespace WebCore

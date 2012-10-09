@@ -1367,6 +1367,8 @@ class Document : public ContainerNode,
 
   virtual double minimumTimerInterval() const;
 
+  virtual double timerAlignmentInterval() const;
+
   void updateTitle(const StringWithDirection&);
   void updateFocusAppearanceTimerFired(Timer<Document>*);
   void updateBaseURL();

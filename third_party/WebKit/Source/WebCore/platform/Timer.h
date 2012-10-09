@@ -54,6 +54,7 @@ class TimerBase {
   bool isActive() const;
 
   double nextFireInterval() const;
+  double nextUnalignedFireInterval() const;
   double repeatInterval() const { return m_repeatInterval; }
 
   void augmentFireInterval(double delta) {
@@ -64,10 +65,14 @@ class TimerBase {
     m_repeatInterval += delta;
   }
 
+  void didChangeAlignmentInterval();
+
   static void fireTimersInNestedEventLoop();
 
  private:
   virtual void fired() = 0;
+
+  virtual double alignedFireTime(double fireTime) const { return fireTime; }
 
   void checkConsistency() const;
   void checkHeapIndex() const;
@@ -84,9 +89,11 @@ class TimerBase {
   void heapPop();
   void heapPopMin();
 
-  double m_nextFireTime;    // 0 if inactive
-  double m_repeatInterval;  // 0 if not repeating
-  int m_heapIndex;          // -1 if not in heap
+  double m_nextFireTime;           // 0 if inactive
+  double m_unalignedNextFireTime;  // m_nextFireTime not considering alignment
+                                   // interval
+  double m_repeatInterval;         // 0 if not repeating
+  int m_heapIndex;                 // -1 if not in heap
   unsigned
       m_heapInsertionOrder;  // Used to keep order among equal-fire-time timers
 

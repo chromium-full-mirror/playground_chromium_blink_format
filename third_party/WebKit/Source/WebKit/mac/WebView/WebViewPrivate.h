@@ -776,6 +776,10 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
  */
 + (void)_setHTTPPipeliningEnabled:(BOOL)enabled;
 
+// SPI for DumpRenderTree
+- (void)_setVisibilityState:(int)visibilityState
+             isInitialState:(BOOL)isInitialState;
+
 @end
 
 @interface WebView (WebViewPrintingPrivate)
