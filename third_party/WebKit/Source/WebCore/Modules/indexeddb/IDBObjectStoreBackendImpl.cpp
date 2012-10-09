@@ -392,7 +392,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     keyWasGenerated = true;
     if (!autoIncKey->isValid()) {
       callbacks->onError(
-          IDBDatabaseError::create(IDBDatabaseException::DATA_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::CONSTRAINT_ERR,
                                    "Maximum key generator value reached."));
       return;
     }
