@@ -136,6 +136,7 @@ class RenderFlexibleBox : public RenderBlock {
       OrderIterator&,
       WTF::Vector<LineContext>&,
       LayoutUnit& oldClientAfterEdge);
+  void clearChildOverrideSizes();
 
   LayoutUnit availableAlignmentSpaceForChild(LayoutUnit lineCrossAxisExtent,
                                              RenderBox*);
