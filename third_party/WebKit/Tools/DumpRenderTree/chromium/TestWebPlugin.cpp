@@ -540,6 +540,9 @@ bool TestWebPlugin::handleDragStatusUpdate(
     case WebKit::WebDragStatusLeave:
       dragStatusName = "DragLeave";
       break;
+    case WebKit::WebDragStatusDrop:
+      dragStatusName = "DragDrop";
+      break;
     case WebKit::WebDragStatusUnknown:
       ASSERT_NOT_REACHED();
   }
