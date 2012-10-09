@@ -162,9 +162,6 @@ class TestRunner : public JSWrappable {
                                             JSStringRef elementId);
   void suspendAnimations();
 
-  // Compositing testing.
-  JSRetainPtr<JSStringRef> layerTreeAsText() const;
-
   // UserContent testing.
   void addUserScript(JSStringRef source, bool runAtStart, bool allFrames);
   void addUserStyleSheet(JSStringRef source, bool allFrames);

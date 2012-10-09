@@ -1040,18 +1040,6 @@ static JSValueRef computedStyleIncludingVisitedInfoCallback(
   return controller->computedStyleIncludingVisitedInfo(context, arguments[0]);
 }
 
-static JSValueRef layerTreeAsTextCallback(JSContextRef context,
-                                          JSObjectRef function,
-                                          JSObjectRef thisObject,
-                                          size_t argumentCount,
-                                          const JSValueRef arguments[],
-                                          JSValueRef* exception) {
-  // Has mac & windows implementation
-  TestRunner* controller =
-      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-  return JSValueMakeString(context, controller->layerTreeAsText().get());
-}
-
 static JSValueRef notifyDoneCallback(JSContextRef context,
                                      JSObjectRef function,
                                      JSObjectRef thisObject,
@@ -3368,8 +3356,6 @@ JSStaticFunction* TestRunner::staticFunctions() {
       {"isCommandEnabled", isCommandEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"keepWebHistory", keepWebHistoryCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"layerTreeAsText", layerTreeAsTextCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"numberOfPendingGeolocationPermissionRequests",
        numberOfPendingGeolocationPermissionRequestsCallback,

@@ -497,8 +497,6 @@ class TestRunner : public RefCounted<TestRunner> {
                            JSStringRef username,
                            JSStringRef password);
 
-  JSRetainPtr<JSStringRef> layerTreeAsText() const;
-
   JSRetainPtr<JSStringRef> markerTextForListItem(JSContextRef,
                                                  JSValueRef nodeObject) const;
 

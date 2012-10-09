@@ -583,11 +583,6 @@ JSValueRef TestRunner::computedStyleIncludingVisitedInfo(JSContextRef context,
                                                                   value);
 }
 
-JSRetainPtr<JSStringRef> TestRunner::layerTreeAsText() const {
-  notImplemented();
-  return 0;
-}
-
 JSRetainPtr<JSStringRef> TestRunner::markerTextForListItem(
     JSContextRef context,
     JSValueRef nodeObject) const {
