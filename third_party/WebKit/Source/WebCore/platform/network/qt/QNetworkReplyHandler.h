@@ -27,6 +27,7 @@
 
 #include "FormData.h"
 #include "QtMIMETypeSniffer.h"
+#include <wtf/PassRefPtr.h>
 
 QT_BEGIN_NAMESPACE
 class QFile;
@@ -156,6 +157,7 @@ class QNetworkReplyHandler : public QObject {
   QNetworkReply* sendNetworkRequest(QNetworkAccessManager*,
                                     const ResourceRequest&);
   FormDataIODevice* getIODevice(const ResourceRequest&);
+  PassRefPtr<FormData> handleBlobDataIfAny(FormData*);
   void clearContentHeaders();
 
   OwnPtr<QNetworkReplyWrapper> m_replyWrapper;
@@ -192,6 +194,7 @@ class FormDataIODevice : public QIODevice {
   void moveToNextElement();
   qint64 computeSize();
   void openFileForCurrentElement();
+  void prepareCurrentElement();
 
  private:
   Vector<FormDataElement> m_formElements;
