@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -66,6 +66,8 @@ using namespace JSC;
 using namespace WebCore;
 
 namespace WebKit {
+
+static const double pluginSnapshotTimerDelay = 3;
 
 class PluginView::URLRequest : public RefCounted<URLRequest> {
  public:
@@ -292,7 +294,10 @@ PluginView::PluginView(PassRefPtr<HTMLPlugInElement> pluginElement,
       m_npRuntimeObjectMap(this)
 #endif
       ,
-      m_manualStreamState(StreamStateInitial) {
+      m_manualStreamState(StreamStateInitial),
+      m_pluginSnapshotTimer(this,
+                            &PluginView::pluginSnapshotTimerFired,
+                            pluginSnapshotTimerDelay) {
   m_webPage->addPluginView(this);
 }
 
@@ -305,6 +310,15 @@ PluginView::~PluginView() {
   if (m_isWaitingUntilMediaCanStart)
     m_pluginElement->document()->removeMediaCanStartListener(this);
 
+  destroyPluginAndReset();
+
+  // Null out the plug-in element explicitly so we'll crash earlier if we try to
+  // use
+  // the plug-in view after it's been destroyed.
+  m_pluginElement = nullptr;
+}
+
+void PluginView::destroyPluginAndReset() {
   // Cancel all pending frame loads.
   for (FrameLoadMap::iterator it = m_pendingFrameLoads.begin(),
                               end = m_pendingFrameLoads.end();
@@ -327,11 +341,6 @@ PluginView::~PluginView() {
 #endif
 
   cancelAllStreams();
-
-  // Null out the plug-in element explicitly so we'll crash earlier if we try to
-  // use
-  // the plug-in view after it's been destroyed.
-  m_pluginElement = nullptr;
 }
 
 Frame* PluginView::frame() const {
@@ -532,7 +541,9 @@ void PluginView::didInitializePlugin() {
   redeliverManualStream();
 
 #if PLATFORM(MAC)
-  if (m_plugin->pluginLayer()) {
+  if (m_pluginElement->displayState() < HTMLPlugInElement::Playing)
+    m_pluginSnapshotTimer.restart();
+  else if (m_plugin->pluginLayer()) {
     if (frame()) {
       frame()->view()->enterCompositingMode();
       m_pluginElement->setNeedsStyleRecalc(SyntheticStyleChange);
@@ -657,7 +668,8 @@ void PluginView::setFrameRect(const WebCore::IntRect& rect) {
 }
 
 void PluginView::paint(GraphicsContext* context, const IntRect& /*dirtyRect*/) {
-  if (!m_plugin || !m_isInitialized)
+  if (!m_plugin || !m_isInitialized ||
+      m_pluginElement->displayState() < HTMLPlugInElement::Playing)
     return;
 
   if (context->paintingDisabled()) {
@@ -673,9 +685,10 @@ void PluginView::paint(GraphicsContext* context, const IntRect& /*dirtyRect*/) {
   if (paintRect.isEmpty())
     return;
 
-  if (m_snapshot) {
-    m_snapshot->paint(*context, contentsScaleFactor(), frameRect().location(),
-                      m_snapshot->bounds());
+  if (m_transientPaintingSnapshot) {
+    m_transientPaintingSnapshot->paint(*context, contentsScaleFactor(),
+                                       frameRect().location(),
+                                       m_transientPaintingSnapshot->bounds());
     return;
   }
 
@@ -766,10 +779,10 @@ void PluginView::notifyWidget(WidgetNotification notification) {
   switch (notification) {
     case WillPaintFlattened:
       if (m_plugin && m_isInitialized)
-        m_snapshot = m_plugin->snapshot();
+        m_transientPaintingSnapshot = m_plugin->snapshot();
       break;
     case DidPaintFlattened:
-      m_snapshot = nullptr;
+      m_transientPaintingSnapshot = nullptr;
       break;
   }
 }
@@ -1062,6 +1075,9 @@ void PluginView::invalidateRect(const IntRect& dirtyRect) {
     return;
 #endif
 
+  if (m_pluginElement->displayState() < HTMLPlugInElement::Playing)
+    return;
+
   RenderBoxModelObject* renderer =
       toRenderBoxModelObject(m_pluginElement->renderer());
   if (!renderer)
@@ -1232,6 +1248,8 @@ bool PluginView::isAcceleratedCompositingEnabled() {
   if (!settings)
     return false;
 
+  if (m_pluginElement->displayState() < HTMLPlugInElement::Playing)
+    return false;
   return settings->acceleratedCompositingEnabled();
 }
 
@@ -1424,5 +1442,20 @@ void PluginView::windowedPluginGeometryDidChange(
       frameRect, clipRect, windowID));
 }
 #endif
+
+void PluginView::pluginSnapshotTimerFired(
+    DeferrableOneShotTimer<PluginView>* timer) {
+  ASSERT_UNUSED(timer, timer == &m_pluginSnapshotTimer);
+  ASSERT(m_plugin);
+
+  // Snapshot might be 0 if plugin size is 0x0.
+  RefPtr<ShareableBitmap> snapshot = m_plugin->snapshot();
+  RefPtr<Image> snapshotImage;
+  if (snapshot)
+    snapshotImage = snapshot->createImage();
+  m_pluginElement->updateSnapshot(snapshotImage.release());
+  destroyPluginAndReset();
+  m_plugin = 0;
+}
 
 }  // namespace WebKit
