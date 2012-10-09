@@ -101,6 +101,9 @@ class RenderLayerBacking : public GraphicsLayerClient {
     return m_scrollingContentsLayer.get();
   }
 
+  void attachToScrollingCoordinator();
+  uint64_t scrollLayerID() const { return m_scrollLayerID; }
+
   bool hasMaskLayer() const { return m_maskLayer != 0; }
 
   GraphicsLayer* parentForSublayers() const;
@@ -236,6 +239,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool requiresScrollCornerLayer() const;
   bool updateScrollingLayers(bool scrollingLayers);
 
+  void detachFromScrollingCoordinator();
+
   GraphicsLayerPaintingPhase paintingPhaseForPrimaryLayer() const;
 
   IntSize contentOffsetInCompostingLayer() const;
@@ -318,6 +323,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   OwnPtr<GraphicsLayer> m_scrollingContentsLayer;  // only used if the layer is
                                                    // using composited
                                                    // scrolling.
+
+  uint64_t m_scrollLayerID;
 
   IntRect m_compositedBounds;
 

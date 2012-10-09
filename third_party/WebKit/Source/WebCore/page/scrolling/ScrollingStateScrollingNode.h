@@ -58,6 +58,8 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
     RequestedScrollPosition = 1 << 12,
   };
 
+  virtual bool isScrollingStateScrollingNode() OVERRIDE { return true; }
+
   virtual PassOwnPtr<ScrollingStateNode> cloneAndResetNode() OVERRIDE;
 
   virtual bool hasChangedProperties() const OVERRIDE {
@@ -160,6 +162,15 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
   IntPoint m_requestedScrollPosition;
   IntPoint m_scrollOrigin;
 };
+
+inline ScrollingStateScrollingNode* toScrollingStateScrollingNode(
+    ScrollingStateNode* node) {
+  ASSERT(!node || node->isScrollingStateScrollingNode());
+  return static_cast<ScrollingStateScrollingNode*>(node);
+}
+
+// This will catch anyone doing an unnecessary cast.
+void toScrollingStateScrollingNode(const ScrollingStateScrollingNode*);
 
 }  // namespace WebCore
 

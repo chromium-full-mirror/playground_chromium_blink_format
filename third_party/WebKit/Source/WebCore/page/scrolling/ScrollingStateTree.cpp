@@ -34,9 +34,7 @@ PassOwnPtr<ScrollingStateTree> ScrollingStateTree::create() {
   return adoptPtr(new ScrollingStateTree);
 }
 
-ScrollingStateTree::ScrollingStateTree()
-    : m_rootStateNode(ScrollingStateScrollingNode::create(this)),
-      m_hasChangedProperties(false) {}
+ScrollingStateTree::ScrollingStateTree() : m_hasChangedProperties(false) {}
 
 ScrollingStateTree::~ScrollingStateTree() {}
 
@@ -50,6 +48,17 @@ PassOwnPtr<ScrollingStateTree> ScrollingStateTree::commit() {
   m_hasChangedProperties = false;
 
   return treeState.release();
+}
+
+void ScrollingStateTree::removeNode(ScrollingStateNode* node) {
+  ASSERT(m_rootStateNode);
+
+  if (node == m_rootStateNode) {
+    m_rootStateNode = 0;
+    return;
+  }
+
+  m_rootStateNode->removeChild(node);
 }
 
 }  // namespace WebCore
