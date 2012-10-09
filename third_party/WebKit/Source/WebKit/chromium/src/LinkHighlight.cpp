@@ -170,8 +170,8 @@ static void convertTargetSpaceQuadToCompositedLayer(
 
     point = targetRenderer->frame()->view()->contentsToWindow(point);
     point = compositedRenderer->frame()->view()->windowToContents(point);
-    FloatPoint floatPoint = compositedRenderer->absoluteToLocal(
-        point, UseTransforms | SnapOffsetForTransforms);
+    FloatPoint floatPoint =
+        compositedRenderer->absoluteToLocal(point, false, true);
 
     switch (i) {
       case 0:

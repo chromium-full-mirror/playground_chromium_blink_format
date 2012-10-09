@@ -512,9 +512,7 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
   containerContentRect.contract(minLeftMargin + minRightMargin,
                                 minTopMargin + minBottomMargin);
   constraints.setAbsoluteContainingBlockRect(
-      containingBlock
-          ->localToAbsoluteQuad(FloatRect(containerContentRect),
-                                SnapOffsetForTransforms)
+      containingBlock->localToAbsoluteQuad(FloatRect(containerContentRect))
           .boundingBox());
 
   LayoutRect stickyBoxRect = frameRectForStickyPositioning();
@@ -524,12 +522,10 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
 
   // FIXME: sucks to call localToAbsolute again, but we can't just offset from
   // the previously computed rect if there are transforms.
-  FloatRect absContainerFrame =
-      containingBlock
-          ->localToAbsoluteQuad(
-              FloatRect(FloatPoint(), containingBlock->size()),
-              SnapOffsetForTransforms)
-          .boundingBox();
+  FloatRect absContainerFrame = containingBlock
+                                    ->localToAbsoluteQuad(FloatRect(
+                                        FloatPoint(), containingBlock->size()))
+                                    .boundingBox();
   // We can't call localToAbsolute on |this| because that will recur. FIXME: For
   // now, assume that |this| is not transformed.
   FloatRect absoluteStickyBoxRect(absContainerFrame.location() + stickyLocation,
@@ -3214,13 +3210,14 @@ bool RenderBoxModelObject::shouldAntialiasLines(GraphicsContext* context) {
 }
 
 void RenderBoxModelObject::mapAbsoluteToLocalPoint(
-    MapCoordinatesFlags mode,
+    bool fixed,
+    bool useTransforms,
     TransformState& transformState) const {
   RenderObject* o = container();
   if (!o)
     return;
 
-  o->mapAbsoluteToLocalPoint(mode, transformState);
+  o->mapAbsoluteToLocalPoint(fixed, useTransforms, transformState);
 
   LayoutSize containerOffset = offsetFromContainer(o, LayoutPoint());
 
@@ -3231,9 +3228,9 @@ void RenderBoxModelObject::mapAbsoluteToLocalPoint(
     block->adjustForColumnRect(containerOffset, point);
   }
 
-  bool preserve3D = mode & UseTransforms &&
-                    (o->style()->preserves3D() || style()->preserves3D());
-  if (mode & UseTransforms && shouldUseTransformFromContainer(o)) {
+  bool preserve3D =
+      useTransforms && (o->style()->preserves3D() || style()->preserves3D());
+  if (useTransforms && shouldUseTransformFromContainer(o)) {
     TransformationMatrix t;
     getTransformFromContainer(o, containerOffset, t);
     transformState.applyTransform(t, preserve3D

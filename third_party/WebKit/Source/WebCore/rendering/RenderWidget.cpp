@@ -168,8 +168,7 @@ bool RenderWidget::updateWidgetGeometry() {
     return setWidgetGeometry(absoluteContentBox());
 
   LayoutRect absoluteContentBox(
-      localToAbsoluteQuad(FloatQuad(contentBox), SnapOffsetForTransforms)
-          .boundingBox());
+      localToAbsoluteQuad(FloatQuad(contentBox)).boundingBox());
   if (m_widget->isFrameView()) {
     contentBox.setLocation(absoluteContentBox.location());
     return setWidgetGeometry(contentBox);

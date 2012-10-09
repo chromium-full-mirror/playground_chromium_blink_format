@@ -377,16 +377,15 @@ void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
           r.setX(selectionRect.x());
         }
       }
-      rects.append(localToAbsoluteQuad(r, SnapOffsetForTransforms, wasFixed)
-                       .enclosingBoundingBox());
+      rects.append(
+          localToAbsoluteQuad(r, false, wasFixed).enclosingBoundingBox());
     } else {
       // FIXME: This code is wrong. It's converting local to absolute twice.
       // http://webkit.org/b/65722
       FloatRect rect = localQuadForTextBox(box, start, end, useSelectionHeight);
       if (!rect.isZero())
         rects.append(
-            localToAbsoluteQuad(rect, SnapOffsetForTransforms, wasFixed)
-                .enclosingBoundingBox());
+            localToAbsoluteQuad(rect, false, wasFixed).enclosingBoundingBox());
     }
   }
 }
@@ -436,8 +435,7 @@ void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
       else
         boundaries.setHeight(ellipsisRect.maxY() - boundaries.y());
     }
-    quads.append(
-        localToAbsoluteQuad(boundaries, SnapOffsetForTransforms, wasFixed));
+    quads.append(localToAbsoluteQuad(boundaries, false, wasFixed));
   }
 }
 
@@ -480,12 +478,11 @@ void RenderText::absoluteQuadsForRange(Vector<FloatQuad>& quads,
           r.setX(selectionRect.x());
         }
       }
-      quads.append(localToAbsoluteQuad(r, SnapOffsetForTransforms, wasFixed));
+      quads.append(localToAbsoluteQuad(r, false, wasFixed));
     } else {
       FloatRect rect = localQuadForTextBox(box, start, end, useSelectionHeight);
       if (!rect.isZero())
-        quads.append(
-            localToAbsoluteQuad(rect, SnapOffsetForTransforms, wasFixed));
+        quads.append(localToAbsoluteQuad(rect, false, wasFixed));
     }
   }
 }

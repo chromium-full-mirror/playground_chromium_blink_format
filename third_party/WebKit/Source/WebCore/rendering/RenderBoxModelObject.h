@@ -230,7 +230,8 @@ class RenderBoxModelObject : public RenderLayerModelObject {
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const = 0;
 
-  virtual void mapAbsoluteToLocalPoint(MapCoordinatesFlags mode,
+  virtual void mapAbsoluteToLocalPoint(bool fixed,
+                                       bool useTransforms,
                                        TransformState&) const OVERRIDE;
 
   void highQualityRepaintTimerFired(Timer<RenderBoxModelObject>*);

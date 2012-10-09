@@ -115,7 +115,7 @@ void RenderSVGText::computeFloatRectForRepaint(
 void RenderSVGText::mapLocalToContainer(
     RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
-    MapCoordinatesFlags mode,
+    MapLocalToContainerFlags mode,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         mode & SnapOffsetForTransforms,
@@ -538,8 +538,7 @@ VisiblePosition RenderSVGText::positionForPoint(
 
 void RenderSVGText::absoluteQuads(Vector<FloatQuad>& quads,
                                   bool* wasFixed) const {
-  quads.append(
-      localToAbsoluteQuad(strokeBoundingBox(), 0 /* mode */, wasFixed));
+  quads.append(localToAbsoluteQuad(strokeBoundingBox(), false, wasFixed));
 }
 
 void RenderSVGText::paint(PaintInfo& paintInfo, const LayoutPoint&) {

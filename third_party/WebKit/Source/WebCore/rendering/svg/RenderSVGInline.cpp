@@ -83,7 +83,7 @@ void RenderSVGInline::computeFloatRectForRepaint(
 void RenderSVGInline::mapLocalToContainer(
     RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
-    MapCoordinatesFlags mode,
+    MapLocalToContainerFlags mode,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         mode & SnapOffsetForTransforms,

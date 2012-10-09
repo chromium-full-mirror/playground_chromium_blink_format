@@ -61,7 +61,7 @@ void RenderSVGModelObject::computeFloatRectForRepaint(
 void RenderSVGModelObject::mapLocalToContainer(
     RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
-    MapCoordinatesFlags mode,
+    MapLocalToContainerFlags mode,
     bool* wasFixed) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, transformState,
                                         mode & SnapOffsetForTransforms,
@@ -102,8 +102,7 @@ void RenderSVGModelObject::absoluteRects(
 
 void RenderSVGModelObject::absoluteQuads(Vector<FloatQuad>& quads,
                                          bool* wasFixed) const {
-  quads.append(
-      localToAbsoluteQuad(strokeBoundingBox(), 0 /* mode */, wasFixed));
+  quads.append(localToAbsoluteQuad(strokeBoundingBox(), false, wasFixed));
 }
 
 void RenderSVGModelObject::willBeDestroyed() {

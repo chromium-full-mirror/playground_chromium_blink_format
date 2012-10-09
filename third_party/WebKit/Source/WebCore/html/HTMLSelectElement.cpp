@@ -1305,9 +1305,8 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event* event) {
 
     // Convert to coords relative to the list box if needed.
     MouseEvent* mouseEvent = static_cast<MouseEvent*>(event);
-    IntPoint localOffset = roundedIntPoint(
-        renderer()->absoluteToLocal(mouseEvent->absoluteLocation(),
-                                    UseTransforms | SnapOffsetForTransforms));
+    IntPoint localOffset = roundedIntPoint(renderer()->absoluteToLocal(
+        mouseEvent->absoluteLocation(), false, true));
     int listIndex =
         toRenderListBox(renderer())->listIndexAtOffset(toSize(localOffset));
     if (listIndex >= 0) {
@@ -1332,9 +1331,8 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event* event) {
     if (mouseEvent->button() != LeftButton || !mouseEvent->buttonDown())
       return;
 
-    IntPoint localOffset = roundedIntPoint(
-        renderer()->absoluteToLocal(mouseEvent->absoluteLocation(),
-                                    UseTransforms | SnapOffsetForTransforms));
+    IntPoint localOffset = roundedIntPoint(renderer()->absoluteToLocal(
+        mouseEvent->absoluteLocation(), false, true));
     int listIndex =
         toRenderListBox(renderer())->listIndexAtOffset(toSize(localOffset));
     if (listIndex >= 0) {

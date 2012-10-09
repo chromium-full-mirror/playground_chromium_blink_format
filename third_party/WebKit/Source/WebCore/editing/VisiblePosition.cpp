@@ -689,8 +689,7 @@ IntRect VisiblePosition::absoluteCaretBounds() const {
   if (localRect.isEmpty() || !renderer)
     return IntRect();
 
-  return renderer
-      ->localToAbsoluteQuad(FloatRect(localRect), SnapOffsetForTransforms)
+  return renderer->localToAbsoluteQuad(FloatRect(localRect))
       .enclosingBoundingBox();
 }
 

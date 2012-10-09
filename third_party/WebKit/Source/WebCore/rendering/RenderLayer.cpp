@@ -1238,8 +1238,8 @@ RenderLayer* RenderLayer::clippingRootForPainting() const {
 LayoutPoint RenderLayer::absoluteToContents(
     const LayoutPoint& absolutePoint) const {
   // We don't use convertToLayerCoords because it doesn't know about transforms
-  return roundedLayoutPoint(renderer()->absoluteToLocal(
-      absolutePoint, UseTransforms | SnapOffsetForTransforms));
+  return roundedLayoutPoint(
+      renderer()->absoluteToLocal(absolutePoint, false, true));
 }
 
 bool RenderLayer::cannotBlitToWindow() const {
@@ -1582,7 +1582,7 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
     // If the fixed layer's container is the root, just add in the offset of the
     // view. We can obtain this by calling
     // localToAbsolute() on the RenderView.
-    FloatPoint absPos = renderer()->localToAbsolute(FloatPoint(), IsFixed);
+    FloatPoint absPos = renderer()->localToAbsolute(FloatPoint(), true);
     location += LayoutSize(absPos.x(), absPos.y());
     return;
   }
@@ -1877,8 +1877,8 @@ void RenderLayer::scrollTo(int x, int y) {
 
     FloatQuad quadForFakeMouseMoveEvent = FloatQuad(m_repaintRect);
     if (repaintContainer)
-      quadForFakeMouseMoveEvent = repaintContainer->localToAbsoluteQuad(
-          quadForFakeMouseMoveEvent, SnapOffsetForTransforms);
+      quadForFakeMouseMoveEvent =
+          repaintContainer->localToAbsoluteQuad(quadForFakeMouseMoveEvent);
     frame->eventHandler()->dispatchFakeMouseMoveEventSoonInQuad(
         quadForFakeMouseMoveEvent);
   }
@@ -4660,8 +4660,8 @@ void RenderLayer::calculateClipRects(
     // RenderLayerCompositor overlapMap, where
     // clipRects are needed in view space.
     LayoutPoint offset;
-    offset = roundedLayoutPoint(
-        renderer()->localToContainerPoint(FloatPoint(), rootLayer->renderer()));
+    offset = roundedLayoutPoint(renderer()->localToContainerPoint(
+        FloatPoint(), rootLayer->renderer(), false, false, 0));
     RenderView* view = renderer()->view();
     ASSERT(view);
     if (view && clipRects.fixed() && rootLayer->renderer() == view) {
@@ -4831,8 +4831,7 @@ LayoutRect RenderLayer::childrenClipRect() const {
                  renderView->unscaledDocumentRect(), layerBounds,
                  backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
-      ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()),
-                            SnapOffsetForTransforms)
+      ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()))
       .enclosingBoundingBox();
 }
 
@@ -4847,8 +4846,7 @@ LayoutRect RenderLayer::selfClipRect() const {
                  renderView->documentRect(), layerBounds, backgroundRect,
                  foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
-      ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()),
-                            SnapOffsetForTransforms)
+      ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()))
       .enclosingBoundingBox();
 }
 
