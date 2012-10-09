@@ -108,7 +108,7 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESS)(ExecState*,
                                                            size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ESt)(ExecState*,
                                                            Structure*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStI)(ExecState*,
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStZ)(ExecState*,
                                                             Structure*,
                                                             int32_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStPS)(ExecState*,
@@ -182,6 +182,9 @@ typedef char* DFG_OPERATION (*P_DFGOperation_EO)(ExecState*, JSObject*);
 typedef char* DFG_OPERATION (*P_DFGOperation_EOS)(ExecState*,
                                                   JSObject*,
                                                   size_t);
+typedef char* DFG_OPERATION (*P_DFGOperation_EOZ)(ExecState*,
+                                                  JSObject*,
+                                                  int32_t);
 typedef char* DFG_OPERATION (*P_DFGOperation_EPS)(ExecState*, void*, size_t);
 typedef char* DFG_OPERATION (*P_DFGOperation_ES)(ExecState*, size_t);
 
@@ -296,6 +299,8 @@ EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
                                                 JSArray*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationArrayPop(ExecState*,
                                                JSArray*) WTF_INTERNAL;
+EncodedJSValue DFG_OPERATION
+operationArrayPopAndRecoverLength(ExecState*, JSArray*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationRegExpExec(ExecState*,
                                                  JSCell*,
                                                  JSCell*) WTF_INTERNAL;
@@ -431,7 +436,11 @@ char* DFG_OPERATION
 operationReallocateButterflyToGrowPropertyStorage(ExecState*,
                                                   JSObject*,
                                                   size_t newSize) WTF_INTERNAL;
+char* DFG_OPERATION operationEnsureContiguous(ExecState*, JSObject*);
 char* DFG_OPERATION operationEnsureArrayStorage(ExecState*, JSObject*);
+char* DFG_OPERATION operationEnsureContiguousOrArrayStorage(ExecState*,
+                                                            JSObject*,
+                                                            int32_t);
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

@@ -1762,6 +1762,8 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         case Array::ArrayWithArrayStorageToHole:
           ASSERT_NOT_REACHED();
 
+        case Array::ArrayWithContiguous:
+        case Array::ArrayWithContiguousOutOfBounds:
         case Array::ArrayWithArrayStorage:
         case Array::ArrayWithArrayStorageOutOfBounds: {
           NodeIndex arrayPush =
@@ -1789,6 +1791,8 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         case Array::ArrayWithArrayStorageToHole:
           ASSERT_NOT_REACHED();
 
+        case Array::ArrayWithContiguous:
+        case Array::ArrayWithContiguousOutOfBounds:
         case Array::ArrayWithArrayStorage:
         case Array::ArrayWithArrayStorageOutOfBounds: {
           NodeIndex arrayPop =

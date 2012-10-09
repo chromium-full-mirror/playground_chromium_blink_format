@@ -167,8 +167,9 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         return 0;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
-        return m_butterfly->arrayStorage()->length();
+        return m_butterfly->publicLength();
       default:
         ASSERT_NOT_REACHED();
         return 0;
@@ -179,8 +180,9 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         return 0;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
-        return m_butterfly->arrayStorage()->vectorLength();
+        return m_butterfly->vectorLength();
       default:
         ASSERT_NOT_REACHED();
         return 0;
@@ -240,6 +242,8 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         return false;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
+        return i < m_butterfly->vectorLength() && m_butterfly->contiguous()[i];
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return i < m_butterfly->arrayStorage()->vectorLength() &&
                m_butterfly->arrayStorage()->m_vector[i];
@@ -251,6 +255,8 @@ class JSObject : public JSCell {
 
   JSValue getIndexQuickly(unsigned i) {
     switch (structure()->indexingType()) {
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
+        return m_butterfly->contiguous()[i].get();
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->m_vector[i].get();
       default:
@@ -263,12 +269,13 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         break;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
+        if (i < m_butterfly->publicLength())
+          return m_butterfly->contiguous()[i].get();
+        break;
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
-        if (i < m_butterfly->arrayStorage()->vectorLength()) {
-          JSValue v = m_butterfly->arrayStorage()->m_vector[i].get();
-          if (v)
-            return v;
-        }
+        if (i < m_butterfly->arrayStorage()->vectorLength())
+          return m_butterfly->arrayStorage()->m_vector[i].get();
         break;
       default:
         ASSERT_NOT_REACHED();
@@ -296,9 +303,10 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         return false;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
       case NonArrayWithArrayStorage:
       case ArrayWithArrayStorage:
-        return i < m_butterfly->arrayStorage()->vectorLength();
+        return i < m_butterfly->vectorLength();
       case NonArrayWithSlowPutArrayStorage:
       case ArrayWithSlowPutArrayStorage:
         return i < m_butterfly->arrayStorage()->vectorLength() &&
@@ -313,8 +321,9 @@ class JSObject : public JSCell {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
         return false;
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
-        return i < m_butterfly->arrayStorage()->vectorLength();
+        return i < m_butterfly->vectorLength();
       default:
         ASSERT_NOT_REACHED();
         return false;
@@ -323,15 +332,23 @@ class JSObject : public JSCell {
 
   void setIndexQuickly(JSGlobalData& globalData, unsigned i, JSValue v) {
     switch (structure()->indexingType()) {
+      case ALL_CONTIGUOUS_INDEXING_TYPES: {
+        ASSERT(i < m_butterfly->vectorLength());
+        m_butterfly->contiguous()[i].set(globalData, this, v);
+        if (i >= m_butterfly->publicLength())
+          m_butterfly->setPublicLength(i + 1);
+        break;
+      }
       case ALL_ARRAY_STORAGE_INDEXING_TYPES: {
-        WriteBarrier<Unknown>& x = m_butterfly->arrayStorage()->m_vector[i];
-        if (!x) {
-          ArrayStorage* storage = m_butterfly->arrayStorage();
+        ArrayStorage* storage = m_butterfly->arrayStorage();
+        WriteBarrier<Unknown>& x = storage->m_vector[i];
+        JSValue old = x.get();
+        x.set(globalData, this, v);
+        if (!old) {
           ++storage->m_numValuesInVector;
           if (i >= storage->length())
             storage->setLength(i + 1);
         }
-        x.set(globalData, this, v);
         break;
       }
       default:
@@ -341,6 +358,12 @@ class JSObject : public JSCell {
 
   void initializeIndex(JSGlobalData& globalData, unsigned i, JSValue v) {
     switch (structure()->indexingType()) {
+      case ALL_CONTIGUOUS_INDEXING_TYPES: {
+        ASSERT(i < m_butterfly->publicLength());
+        ASSERT(i < m_butterfly->vectorLength());
+        m_butterfly->contiguous()[i].set(globalData, this, v);
+        break;
+      }
       case ALL_ARRAY_STORAGE_INDEXING_TYPES: {
         ArrayStorage* storage = m_butterfly->arrayStorage();
         ASSERT(i < storage->length());
@@ -356,6 +379,7 @@ class JSObject : public JSCell {
   bool hasSparseMap() {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
         return false;
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->m_sparseMap;
@@ -368,6 +392,7 @@ class JSObject : public JSCell {
   bool inSparseIndexingMode() {
     switch (structure()->indexingType()) {
       case ALL_BLANK_INDEXING_TYPES:
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
         return false;
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->inSparseMode();
@@ -627,6 +652,15 @@ class JSObject : public JSCell {
                                                       JSValue,
                                                       bool shouldThrow);
 
+  // Returns 0 if contiguous storage cannot be created - either because
+  // indexing should be sparse or because we're having a bad time.
+  WriteBarrier<Unknown>* ensureContiguous(JSGlobalData& globalData) {
+    if (LIKELY(hasContiguous(structure()->indexingType())))
+      return m_butterfly->contiguous();
+
+    return ensureContiguousSlow(globalData);
+  }
+
   // Ensure that the object is in a mode where it has array storage. Use
   // this if you're about to perform actions that would have required the
   // object to be converted to have array storage, if it didn't have it
@@ -636,6 +670,13 @@ class JSObject : public JSCell {
       return m_butterfly->arrayStorage();
 
     return ensureArrayStorageSlow(globalData);
+  }
+
+  Butterfly* ensureIndexedStorage(JSGlobalData& globalData) {
+    if (LIKELY(hasIndexedProperties(structure()->indexingType())))
+      return m_butterfly;
+
+    return ensureIndexedStorageSlow(globalData);
   }
 
   static size_t offsetOfInlineStorage();
@@ -697,6 +738,14 @@ class JSObject : public JSCell {
                                    unsigned length,
                                    unsigned vectorLength);
   ArrayStorage* createInitialArrayStorage(JSGlobalData&);
+  WriteBarrier<Unknown>* createInitialContiguous(JSGlobalData&,
+                                                 unsigned length);
+  ArrayStorage* convertContiguousToArrayStorage(JSGlobalData&,
+                                                NonPropertyTransition,
+                                                unsigned neededLength);
+  ArrayStorage* convertContiguousToArrayStorage(JSGlobalData&,
+                                                NonPropertyTransition);
+  ArrayStorage* convertContiguousToArrayStorage(JSGlobalData&);
 
   ArrayStorage* ensureArrayStorageExistsAndEnterDictionaryIndexingMode(
       JSGlobalData&);
@@ -706,6 +755,10 @@ class JSObject : public JSCell {
                                  PropertyDescriptor&,
                                  bool throwException);
 
+  void putByIndexBeyondVectorLengthContiguousWithoutAttributes(
+      ExecState*,
+      unsigned propertyName,
+      JSValue);
   void putByIndexBeyondVectorLengthWithArrayStorage(ExecState*,
                                                     unsigned propertyName,
                                                     JSValue,
@@ -726,6 +779,52 @@ class JSObject : public JSCell {
                                           unsigned index,
                                           JSValue,
                                           bool shouldThrow);
+
+  // Call this if you want setIndexQuickly to succeed and you're sure that
+  // the array is contiguous.
+  void ensureContiguousLength(JSGlobalData& globalData, unsigned length) {
+    ASSERT(length < MAX_ARRAY_INDEX);
+    ASSERT(hasContiguous(structure()->indexingType()));
+
+    if (m_butterfly->vectorLength() < length)
+      ensureContiguousLengthSlow(globalData, length);
+
+    if (m_butterfly->publicLength() < length)
+      m_butterfly->setPublicLength(length);
+  }
+
+  unsigned countElementsInContiguous(Butterfly*);
+
+  template <IndexingType indexingType>
+  WriteBarrier<Unknown>* indexingData() {
+    switch (indexingType) {
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
+        return m_butterfly->contiguous();
+
+      case ALL_ARRAY_STORAGE_INDEXING_TYPES:
+        return m_butterfly->arrayStorage()->m_vector;
+
+      default:
+        CRASH();
+        return 0;
+    }
+  }
+
+  template <IndexingType indexingType>
+  unsigned relevantLength() {
+    switch (indexingType) {
+      case ALL_CONTIGUOUS_INDEXING_TYPES:
+        return m_butterfly->publicLength();
+
+      case ALL_ARRAY_STORAGE_INDEXING_TYPES:
+        return std::min(m_butterfly->arrayStorage()->length(),
+                        m_butterfly->arrayStorage()->vectorLength());
+
+      default:
+        CRASH();
+        return 0;
+    }
+  }
 
  private:
   friend class LLIntOffsetsExtractor;
@@ -787,7 +886,11 @@ class JSObject : public JSCell {
                                                 PropertyName,
                                                 PropertySlot&);
 
+  void ensureContiguousLengthSlow(JSGlobalData&, unsigned length);
+
+  WriteBarrier<Unknown>* ensureContiguousSlow(JSGlobalData&);
   ArrayStorage* ensureArrayStorageSlow(JSGlobalData&);
+  Butterfly* ensureIndexedStorageSlow(JSGlobalData&);
 
  protected:
   Butterfly* m_butterfly;

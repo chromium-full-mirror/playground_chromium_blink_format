@@ -127,6 +127,10 @@ class JSGlobalObject : public JSSegmentedVariableObject {
                                              // m_arrayStructureForSlowPut as
                                              // soon as we decide to have a bad
                                              // time.
+  WriteBarrier<Structure>
+      m_arrayStructureWithArrayStorage;  // This gets set to
+                                         // m_arrayStructureForSlowPut as soon
+                                         // as we decide to have a bad time.
   WriteBarrier<Structure> m_arrayStructureForSlowPut;
   WriteBarrier<Structure> m_booleanObjectStructure;
   WriteBarrier<Structure> m_callbackConstructorStructure;
@@ -319,7 +323,13 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   Structure* nameScopeStructure() const { return m_nameScopeStructure.get(); }
   Structure* argumentsStructure() const { return m_argumentsStructure.get(); }
   Structure* arrayStructure() const { return m_arrayStructure.get(); }
+  Structure* arrayStructureWithArrayStorage() const {
+    return m_arrayStructureWithArrayStorage.get();
+  }
   void* addressOfArrayStructure() { return &m_arrayStructure; }
+  void* addressOfArrayStructureWithArrayStorage() {
+    return &m_arrayStructureWithArrayStorage;
+  }
   Structure* booleanObjectStructure() const {
     return m_booleanObjectStructure.get();
   }
@@ -566,7 +576,10 @@ inline JSObject* constructEmptyObject(ExecState* exec) {
 inline JSArray* constructEmptyArray(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     unsigned initialLength = 0) {
-  return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
+  return JSArray::create(exec->globalData(),
+                         initialLength >= MIN_SPARSE_ARRAY_INDEX
+                             ? globalObject->arrayStructureWithArrayStorage()
+                             : globalObject->arrayStructure(),
                          initialLength);
 }
 

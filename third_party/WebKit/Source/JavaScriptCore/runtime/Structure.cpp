@@ -353,11 +353,13 @@ bool Structure::anyObjectInChainMayInterceptIndexedAccesses() const {
   }
 }
 
-NonPropertyTransition Structure::suggestedIndexingTransition() const {
-  ASSERT(!hasIndexedProperties(indexingType()));
+bool Structure::needsSlowPutIndexing() const {
+  return anyObjectInChainMayInterceptIndexedAccesses() ||
+         globalObject()->isHavingABadTime();
+}
 
-  if (anyObjectInChainMayInterceptIndexedAccesses() ||
-      globalObject()->isHavingABadTime())
+NonPropertyTransition Structure::suggestedArrayStorageTransition() const {
+  if (needsSlowPutIndexing())
     return AllocateSlowPutArrayStorage;
 
   return AllocateArrayStorage;

@@ -206,7 +206,7 @@ void JSValue::putToPrimitiveByIndex(ExecState* exec,
 }
 
 char* JSValue::description() const {
-  static const size_t size = 128;
+  static const size_t size = 256;
   static char description[size];
 
   if (!*this)
@@ -226,9 +226,13 @@ char* JSValue::description() const {
     snprintf(description, size, "Double: %08x:%08x, %lf", u.asTwoInt32s[1],
              u.asTwoInt32s[0], asDouble());
 #endif
-  } else if (isCell())
-    snprintf(description, size, "Cell: %p", asCell());
-  else if (isTrue())
+  } else if (isCell()) {
+    snprintf(description, size, "Cell: %p (%p: %s, %s)", asCell(),
+             asCell()->structure(),
+             asCell()->structure()->classInfo()->className,
+             indexingTypeToString(
+                 asCell()->structure()->indexingTypeIncludingHistory()));
+  } else if (isTrue())
     snprintf(description, size, "True");
   else if (isFalse())
     snprintf(description, size, "False");

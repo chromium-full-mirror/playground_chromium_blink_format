@@ -1653,7 +1653,7 @@ void JIT::emitSlow_op_get_argument_by_val(
   emitPutVirtualRegister(unmodifiedArgumentsRegister(arguments));
 
   skipArgumentsCreation.link(this);
-  JITStubCall stubCall(this, cti_op_get_by_val);
+  JITStubCall stubCall(this, cti_op_get_by_val_generic);
   stubCall.addArgument(arguments, regT2);
   stubCall.addArgument(property, regT2);
   stubCall.callWithValueProfiling(dst);
@@ -1754,7 +1754,8 @@ void JIT::emit_op_new_func_exp(Instruction* currentInstruction) {
 
 void JIT::emit_op_new_array(Instruction* currentInstruction) {
   int length = currentInstruction[3].u.operand;
-  if (CopiedSpace::isOversize(
+  if (m_codeBlock->globalObject()->isHavingABadTime() ||
+      CopiedSpace::isOversize(
           Butterfly::totalSize(0, 0, true, ArrayStorage::sizeFor(length)))) {
     JITStubCall stubCall(this, cti_op_new_array);
     stubCall.addArgument(TrustedImm32(currentInstruction[2].u.operand));
@@ -1775,9 +1776,11 @@ void JIT::emitSlow_op_new_array(Instruction* currentInstruction,
   // call above in
   // emit_op_new_array.
   int length = currentInstruction[3].u.operand;
-  if (CopiedSpace::isOversize(
+  if (m_codeBlock->globalObject()->isHavingABadTime() ||
+      CopiedSpace::isOversize(
           Butterfly::totalSize(0, 0, true, ArrayStorage::sizeFor(length))))
     return;
+  linkSlowCase(iter);  // We're having a bad time.
   linkSlowCase(iter);  // Not enough space in CopiedSpace for storage.
   linkSlowCase(iter);  // Not enough space in MarkedSpace for cell.
 

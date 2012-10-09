@@ -31,6 +31,7 @@
 #define CodeBlock_h
 
 #include "ArrayProfile.h"
+#include "ByValInfo.h"
 #include "BytecodeConventions.h"
 #include "CallLinkInfo.h"
 #include "CallReturnOffsetToBytecodeOffset.h"
@@ -229,6 +230,11 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
 
   void resetStub(StructureStubInfo&);
+
+  ByValInfo& getByValInfo(unsigned bytecodeIndex) {
+    return *(binarySearch<ByValInfo, unsigned, getByValInfoBytecodeIndex>(
+        m_byValInfos.begin(), m_byValInfos.size(), bytecodeIndex));
+  }
 
   CallLinkInfo& getCallLinkInfo(ReturnAddressPtr returnAddress) {
     return *(binarySearch<CallLinkInfo, void*, getCallLinkInfoReturnLocation>(
@@ -623,6 +629,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   StructureStubInfo& structureStubInfo(int index) {
     return m_structureStubInfos[index];
   }
+
+  void setNumberOfByValInfos(size_t size) { m_byValInfos.grow(size); }
+  size_t numberOfByValInfos() const { return m_byValInfos.size(); }
+  ByValInfo& byValInfo(size_t index) { return m_byValInfos[index]; }
 
   void addGlobalResolveInfo(unsigned globalResolveInstruction) {
     m_globalResolveInfos.append(GlobalResolveInfo(globalResolveInstruction));
@@ -1401,6 +1411,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
 #if ENABLE(JIT)
   Vector<StructureStubInfo> m_structureStubInfos;
+  Vector<ByValInfo> m_byValInfos;
   Vector<GlobalResolveInfo> m_globalResolveInfos;
   Vector<CallLinkInfo> m_callLinkInfos;
   Vector<MethodCallLinkInfo> m_methodCallLinkInfos;

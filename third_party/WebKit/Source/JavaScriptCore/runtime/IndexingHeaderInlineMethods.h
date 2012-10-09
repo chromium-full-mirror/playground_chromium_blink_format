@@ -40,10 +40,17 @@ inline size_t IndexingHeader::preCapacity(Structure* structure) {
 }
 
 inline size_t IndexingHeader::indexingPayloadSizeInBytes(Structure* structure) {
-  if (LIKELY(!hasArrayStorage(structure->indexingType())))
-    return 0;
+  switch (structure->indexingType()) {
+    case ALL_CONTIGUOUS_INDEXING_TYPES:
+      return vectorLength() * sizeof(EncodedJSValue);
 
-  return ArrayStorage::sizeFor(arrayStorage()->vectorLength());
+    case ALL_ARRAY_STORAGE_INDEXING_TYPES:
+      return ArrayStorage::sizeFor(arrayStorage()->vectorLength());
+
+    default:
+      ASSERT(!hasIndexedProperties(structure->indexingType()));
+      return 0;
+  }
 }
 
 }  // namespace JSC
