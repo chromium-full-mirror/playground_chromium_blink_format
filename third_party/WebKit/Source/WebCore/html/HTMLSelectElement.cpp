@@ -1557,9 +1557,10 @@ void HTMLSelectElement::typeAheadFind(KeyboardEvent* event) {
 
   int selected = selectedIndex();
   int index =
-      (optionToListIndex(selected >= 0 ? selected : 0) + searchStartOffset) %
-      itemCount;
-  ASSERT(index >= 0);
+      optionToListIndex(selected >= 0 ? selected : 0) + searchStartOffset;
+  if (index < 0)
+    return;
+  index %= itemCount;
 
   // Compute a case-folded copy of the prefix string before beginning the search
   // for
