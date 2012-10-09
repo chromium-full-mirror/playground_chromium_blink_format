@@ -26,8 +26,8 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef RegisterFile_h
-#define RegisterFile_h
+#ifndef JSStack_h
+#define JSStack_h
 
 #include "ExecutableAllocator.h"
 #include "Register.h"
@@ -42,8 +42,8 @@ class DFGCodeBlocks;
 class JITStubRoutineSet;
 class LLIntOffsetsExtractor;
 
-class RegisterFile {
-  WTF_MAKE_NONCOPYABLE(RegisterFile);
+class JSStack {
+  WTF_MAKE_NONCOPYABLE(JSStack);
 
  public:
   enum CallFrameHeaderEntry {
@@ -60,12 +60,11 @@ class RegisterFile {
 
   static const size_t defaultCapacity = 512 * 1024;
   static const size_t commitSize = 16 * 1024;
-  // Allow 8k of excess registers before we start trying to reap the
-  // registerfile
+  // Allow 8k of excess registers before we start trying to reap the stack
   static const ptrdiff_t maxExcessCapacity = 8 * 1024;
 
-  RegisterFile(size_t capacity = defaultCapacity);
-  ~RegisterFile();
+  JSStack(size_t capacity = defaultCapacity);
+  ~JSStack();
 
   void gatherConservativeRoots(ConservativeRoots&);
   void gatherConservativeRoots(ConservativeRoots&,
@@ -97,7 +96,7 @@ class RegisterFile {
   PageReservation m_reservation;
 };
 
-inline RegisterFile::RegisterFile(size_t capacity) : m_end(0) {
+inline JSStack::JSStack(size_t capacity) : m_end(0) {
   ASSERT(capacity && isPageAligned(capacity));
 
   m_reservation = PageReservation::reserve(
@@ -107,7 +106,7 @@ inline RegisterFile::RegisterFile(size_t capacity) : m_end(0) {
   m_commitEnd = static_cast<Register*>(m_reservation.base());
 }
 
-inline void RegisterFile::shrink(Register* newEnd) {
+inline void JSStack::shrink(Register* newEnd) {
   if (newEnd >= m_end)
     return;
   m_end = newEnd;
@@ -116,7 +115,7 @@ inline void RegisterFile::shrink(Register* newEnd) {
     releaseExcessCapacity();
 }
 
-inline bool RegisterFile::grow(Register* newEnd) {
+inline bool JSStack::grow(Register* newEnd) {
   if (newEnd <= m_end)
     return true;
   return growSlowCase(newEnd);
@@ -124,4 +123,4 @@ inline bool RegisterFile::grow(Register* newEnd) {
 
 }  // namespace JSC
 
-#endif  // RegisterFile_h
+#endif  // JSStack_h

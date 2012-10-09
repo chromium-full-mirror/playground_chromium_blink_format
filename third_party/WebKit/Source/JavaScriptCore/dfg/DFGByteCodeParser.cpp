@@ -175,7 +175,7 @@ class ByteCodeParser {
       return getJSConstant(constant);
     }
 
-    if (operand == RegisterFile::Callee)
+    if (operand == JSStack::Callee)
       return getCallee();
 
     // Is this an argument?
@@ -411,13 +411,13 @@ class ByteCodeParser {
       if (!inlineCallFrame)
         break;
       if (operand >= static_cast<int>(inlineCallFrame->stackOffset -
-                                      RegisterFile::CallFrameHeaderSize))
+                                      JSStack::CallFrameHeaderSize))
         continue;
       if (operand ==
           inlineCallFrame->stackOffset + CallFrame::thisArgumentOffset())
         continue;
       if (operand < static_cast<int>(inlineCallFrame->stackOffset -
-                                     RegisterFile::CallFrameHeaderSize -
+                                     JSStack::CallFrameHeaderSize -
                                      inlineCallFrame->arguments.size()))
         continue;
       int argument = operandToArgument(operand - inlineCallFrame->stackOffset);
@@ -830,9 +830,8 @@ class ByteCodeParser {
 
     addVarArgChild(get(currentInstruction[1].u.operand));
     int argCount = currentInstruction[2].u.operand;
-    if (RegisterFile::CallFrameHeaderSize + (unsigned)argCount >
-        m_parameterSlots)
-      m_parameterSlots = RegisterFile::CallFrameHeaderSize + argCount;
+    if (JSStack::CallFrameHeaderSize + (unsigned)argCount > m_parameterSlots)
+      m_parameterSlots = JSStack::CallFrameHeaderSize + argCount;
 
     int registerOffset = currentInstruction[3].u.operand;
     int dummyThisArgument = op == Call ? 0 : 1;
@@ -1236,7 +1235,7 @@ class ByteCodeParser {
         return result;
       }
 
-      if (operand == RegisterFile::Callee)
+      if (operand == JSStack::Callee)
         return m_calleeVR;
 
       return operand + m_inlineCallFrame->stackOffset;
@@ -1497,17 +1496,16 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // FIXME: Don't flush constants!
 
   int inlineCallFrameStart = m_inlineStackTop->remapOperand(registerOffset) -
-                             RegisterFile::CallFrameHeaderSize;
+                             JSStack::CallFrameHeaderSize;
 
   // Make sure that the area used by the call frame is reserved.
-  for (int arg = inlineCallFrameStart + RegisterFile::CallFrameHeaderSize +
+  for (int arg = inlineCallFrameStart + JSStack::CallFrameHeaderSize +
                  codeBlock->m_numVars;
        arg-- > inlineCallFrameStart;)
     m_preservedVars.set(arg);
 
   // Make sure that we have enough locals.
-  unsigned newNumLocals = inlineCallFrameStart +
-                          RegisterFile::CallFrameHeaderSize +
+  unsigned newNumLocals = inlineCallFrameStart + JSStack::CallFrameHeaderSize +
                           codeBlock->m_numCalleeRegisters;
   if (newNumLocals > m_numLocals) {
     m_numLocals = newNumLocals;
@@ -2113,7 +2111,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_create_this: {
         set(currentInstruction[1].u.operand,
-            addToGraph(CreateThis, get(RegisterFile::Callee)));
+            addToGraph(CreateThis, get(JSStack::Callee)));
         NEXT_OPCODE(op_create_this);
       }
 
@@ -3123,8 +3121,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
         unsigned argCount =
             m_inlineStackTop->m_inlineCallFrame->arguments.size();
-        if (RegisterFile::CallFrameHeaderSize + argCount > m_parameterSlots)
-          m_parameterSlots = RegisterFile::CallFrameHeaderSize + argCount;
+        if (JSStack::CallFrameHeaderSize + argCount > m_parameterSlots)
+          m_parameterSlots = JSStack::CallFrameHeaderSize + argCount;
 
         addVarArgChild(get(currentInstruction[1].u.operand));  // callee
         addVarArgChild(get(currentInstruction[2].u.operand));  // this
@@ -3638,7 +3636,7 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
         byteCodeParser->m_codeBlock->ownerExecutable(),
         codeBlock->ownerExecutable());
     inlineCallFrame.stackOffset =
-        inlineCallFrameStart + RegisterFile::CallFrameHeaderSize;
+        inlineCallFrameStart + JSStack::CallFrameHeaderSize;
     inlineCallFrame.callee.set(*byteCodeParser->m_globalData,
                                byteCodeParser->m_codeBlock->ownerExecutable(),
                                callee);

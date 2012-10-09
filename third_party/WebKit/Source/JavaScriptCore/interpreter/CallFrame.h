@@ -25,8 +25,8 @@
 
 #include "AbstractPC.h"
 #include "JSGlobalData.h"
+#include "JSStack.h"
 #include "MacroAssemblerCodeRef.h"
-#include "RegisterFile.h"
 
 namespace JSC {
 
@@ -39,14 +39,14 @@ class JSScope;
 // Passed as the first argument to most functions.
 class ExecState : private Register {
  public:
-  JSValue calleeAsValue() const { return this[RegisterFile::Callee].jsValue(); }
-  JSObject* callee() const { return this[RegisterFile::Callee].function(); }
+  JSValue calleeAsValue() const { return this[JSStack::Callee].jsValue(); }
+  JSObject* callee() const { return this[JSStack::Callee].function(); }
   CodeBlock* codeBlock() const {
-    return this[RegisterFile::CodeBlock].Register::codeBlock();
+    return this[JSStack::CodeBlock].Register::codeBlock();
   }
   JSScope* scope() const {
-    ASSERT(this[RegisterFile::ScopeChain].Register::scope());
-    return this[RegisterFile::ScopeChain].Register::scope();
+    ASSERT(this[JSStack::ScopeChain].Register::scope());
+    return this[JSStack::ScopeChain].Register::scope();
   }
 
   // Global object in which execution began.
@@ -156,15 +156,15 @@ class ExecState : private Register {
   }
 
   CallFrame* callerFrame() const {
-    return this[RegisterFile::CallerFrame].callFrame();
+    return this[JSStack::CallerFrame].callFrame();
   }
 #if ENABLE(JIT) || ENABLE(LLINT)
   ReturnAddressPtr returnPC() const {
-    return ReturnAddressPtr(this[RegisterFile::ReturnPC].vPC());
+    return ReturnAddressPtr(this[JSStack::ReturnPC].vPC());
   }
-  bool hasReturnPC() const { return !!this[RegisterFile::ReturnPC].vPC(); }
+  bool hasReturnPC() const { return !!this[JSStack::ReturnPC].vPC(); }
   void clearReturnPC() {
-    registers()[RegisterFile::ReturnPC] = static_cast<Instruction*>(0);
+    registers()[JSStack::ReturnPC] = static_cast<Instruction*>(0);
   }
 #endif
   AbstractPC abstractReturnPC(JSGlobalData& globalData) {
@@ -176,12 +176,12 @@ class ExecState : private Register {
 #else
   unsigned bytecodeOffsetForNonDFGCode() const {
     ASSERT(codeBlock());
-    return this[RegisterFile::ArgumentCount].tag();
+    return this[JSStack::ArgumentCount].tag();
   }
 
   void setBytecodeOffsetForNonDFGCode(unsigned offset) {
     ASSERT(codeBlock());
-    this[RegisterFile::ArgumentCount].tag() = static_cast<int32_t>(offset);
+    this[JSStack::ArgumentCount].tag() = static_cast<int32_t>(offset);
   }
 #endif
 
@@ -195,10 +195,10 @@ class ExecState : private Register {
 
 #if ENABLE(DFG_JIT)
   InlineCallFrame* inlineCallFrame() const {
-    return this[RegisterFile::ReturnPC].asInlineCallFrame();
+    return this[JSStack::ReturnPC].asInlineCallFrame();
   }
   unsigned codeOriginIndexForDFG() const {
-    return this[RegisterFile::ArgumentCount].tag();
+    return this[JSStack::ArgumentCount].tag();
   }
 #else
   // This will never be called if !ENABLE(DFG_JIT) since all calls should be
@@ -213,10 +213,10 @@ class ExecState : private Register {
 #endif
 #if USE(JSVALUE32_64)
   Instruction* currentVPC() const {
-    return bitwise_cast<Instruction*>(this[RegisterFile::ArgumentCount].tag());
+    return bitwise_cast<Instruction*>(this[JSStack::ArgumentCount].tag());
   }
   void setCurrentVPC(Instruction* vpc) {
-    this[RegisterFile::ArgumentCount].tag() = bitwise_cast<int32_t>(vpc);
+    this[JSStack::ArgumentCount].tag() = bitwise_cast<int32_t>(vpc);
   }
 #else
   Instruction* currentVPC() const;
@@ -224,10 +224,10 @@ class ExecState : private Register {
 #endif
 
   void setCallerFrame(CallFrame* callerFrame) {
-    static_cast<Register*>(this)[RegisterFile::CallerFrame] = callerFrame;
+    static_cast<Register*>(this)[JSStack::CallerFrame] = callerFrame;
   }
   void setScope(JSScope* scope) {
-    static_cast<Register*>(this)[RegisterFile::ScopeChain] = scope;
+    static_cast<Register*>(this)[JSStack::ScopeChain] = scope;
   }
 
   ALWAYS_INLINE void init(CodeBlock* codeBlock,
@@ -239,8 +239,7 @@ class ExecState : private Register {
     ASSERT(callerFrame);  // Use noCaller() rather than 0 for the outer host
                           // call frame caller.
     ASSERT(callerFrame == noCaller() ||
-           callerFrame->removeHostCallFrameFlag()->registerFile()->end() >=
-               this);
+           callerFrame->removeHostCallFrameFlag()->stack()->end() >= this);
 
     setCodeBlock(codeBlock);
     setScope(scope);
@@ -261,7 +260,7 @@ class ExecState : private Register {
   // different location.)
   size_t argumentCount() const { return argumentCountIncludingThis() - 1; }
   size_t argumentCountIncludingThis() const {
-    return this[RegisterFile::ArgumentCount].payload();
+    return this[JSStack::ArgumentCount].payload();
   }
   static int argumentOffset(int argument) {
     return s_firstArgumentOffset - argument;
@@ -295,7 +294,7 @@ class ExecState : private Register {
   JSValue argumentAfterCapture(size_t argument);
 
   static int offsetFor(size_t argumentCountIncludingThis) {
-    return argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize;
+    return argumentCountIncludingThis + JSStack::CallFrameHeaderSize;
   }
 
   // FIXME: Remove these.
@@ -319,24 +318,24 @@ class ExecState : private Register {
   }
 
   void setArgumentCountIncludingThis(int count) {
-    static_cast<Register*>(this)[RegisterFile::ArgumentCount].payload() = count;
+    static_cast<Register*>(this)[JSStack::ArgumentCount].payload() = count;
   }
   void setCallee(JSObject* callee) {
-    static_cast<Register*>(this)[RegisterFile::Callee] =
+    static_cast<Register*>(this)[JSStack::Callee] =
         Register::withCallee(callee);
   }
   void setCodeBlock(CodeBlock* codeBlock) {
-    static_cast<Register*>(this)[RegisterFile::CodeBlock] = codeBlock;
+    static_cast<Register*>(this)[JSStack::CodeBlock] = codeBlock;
   }
   void setReturnPC(void* value) {
-    static_cast<Register*>(this)[RegisterFile::ReturnPC] = (Instruction*)value;
+    static_cast<Register*>(this)[JSStack::ReturnPC] = (Instruction*)value;
   }
 
 #if ENABLE(DFG_JIT)
   bool isInlineCallFrame();
 
   void setInlineCallFrame(InlineCallFrame* inlineCallFrame) {
-    static_cast<Register*>(this)[RegisterFile::ReturnPC] = inlineCallFrame;
+    static_cast<Register*>(this)[JSStack::ReturnPC] = inlineCallFrame;
   }
 
   // Call this to get the semantically correct JS CallFrame* for the
@@ -372,12 +371,11 @@ class ExecState : private Register {
 
  private:
   static const intptr_t HostCallFrameFlag = 1;
-  static const int s_thisArgumentOffset =
-      -1 - RegisterFile::CallFrameHeaderSize;
+  static const int s_thisArgumentOffset = -1 - JSStack::CallFrameHeaderSize;
   static const int s_firstArgumentOffset = s_thisArgumentOffset - 1;
 
 #ifndef NDEBUG
-  RegisterFile* registerFile();
+  JSStack* stack();
 #endif
 #if ENABLE(DFG_JIT)
   bool isInlineCallFrameSlow();

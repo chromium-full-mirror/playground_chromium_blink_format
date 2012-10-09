@@ -146,9 +146,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   for (size_t index = 0; index < operands.size(); ++index) {
     const ValueRecovery& recovery = operands[index];
     switch (recovery.technique()) {
-      case Int32DisplacedInRegisterFile:
-      case DoubleDisplacedInRegisterFile:
-      case DisplacedInRegisterFile:
+      case Int32DisplacedInJSStack:
+      case DoubleDisplacedInJSStack:
+      case DisplacedInJSStack:
         numberOfDisplacedVirtualRegisters++;
         ASSERT((int)recovery.virtualRegister() >= 0);
 
@@ -177,11 +177,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         break;
 
       case UnboxedInt32InGPR:
-      case AlreadyInRegisterFileAsUnboxedInt32:
+      case AlreadyInJSStackAsUnboxedInt32:
         haveUnboxedInt32s = true;
         break;
 
-      case AlreadyInRegisterFileAsUnboxedDouble:
+      case AlreadyInJSStackAsUnboxedDouble:
         haveUnboxedDoubles = true;
         break;
 
@@ -256,7 +256,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             m_jit.orPtr(GPRInfo::tagTypeNumberRegister, recovery.gpr());
           break;
 
-        case AlreadyInRegisterFileAsUnboxedInt32:
+        case AlreadyInJSStackAsUnboxedInt32:
           m_jit.store32(AssemblyHelpers::TrustedImm32(
                             static_cast<uint32_t>(TagTypeNumber >> 32)),
                         AssemblyHelpers::tagFor(static_cast<VirtualRegister>(
@@ -361,7 +361,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       m_jit.boxDouble(fpr, gpr);
     }
 
-    // 8) Dump all doubles into the register file, or to the scratch storage if
+    // 8) Dump all doubles into the stack, or to the scratch storage if
     //    the destination virtual register is poisoned.
 
     for (size_t index = 0; index < operands.size(); ++index) {
@@ -384,11 +384,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
 
   // At this point all GPRs and FPRs are available for scratch use.
 
-  // 9) Box all unboxed doubles in the register file.
+  // 9) Box all unboxed doubles in the stack.
   if (haveUnboxedDoubles) {
     for (size_t index = 0; index < operands.size(); ++index) {
       const ValueRecovery& recovery = operands[index];
-      if (recovery.technique() != AlreadyInRegisterFileAsUnboxedDouble)
+      if (recovery.technique() != AlreadyInJSStackAsUnboxedDouble)
         continue;
       m_jit.loadDouble(AssemblyHelpers::addressFor(
                            (VirtualRegister)operands.operandForIndex(index)),
@@ -415,13 +415,13 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       for (size_t index = 0; index < operands.size(); ++index) {
         const ValueRecovery& recovery = operands[index];
         switch (recovery.technique()) {
-          case DisplacedInRegisterFile:
+          case DisplacedInJSStack:
             m_jit.loadPtr(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()),
                 GPRInfo::toRegister(displacementIndex++));
             break;
 
-          case Int32DisplacedInRegisterFile: {
+          case Int32DisplacedInJSStack: {
             GPRReg gpr = GPRInfo::toRegister(displacementIndex++);
             m_jit.load32(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()), gpr);
@@ -429,7 +429,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             break;
           }
 
-          case DoubleDisplacedInRegisterFile: {
+          case DoubleDisplacedInJSStack: {
             GPRReg gpr = GPRInfo::toRegister(displacementIndex++);
             m_jit.loadPtr(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()), gpr);
@@ -446,9 +446,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       for (size_t index = 0; index < operands.size(); ++index) {
         const ValueRecovery& recovery = operands[index];
         switch (recovery.technique()) {
-          case DisplacedInRegisterFile:
-          case Int32DisplacedInRegisterFile:
-          case DoubleDisplacedInRegisterFile:
+          case DisplacedInJSStack:
+          case Int32DisplacedInJSStack:
+          case DoubleDisplacedInJSStack:
             m_jit.storePtr(
                 GPRInfo::toRegister(displacementIndex++),
                 AssemblyHelpers::addressFor(
@@ -482,14 +482,14 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
         const ValueRecovery& recovery = operands[index];
 
         switch (recovery.technique()) {
-          case DisplacedInRegisterFile:
+          case DisplacedInJSStack:
             m_jit.loadPtr(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()),
                 GPRInfo::regT0);
             m_jit.storePtr(GPRInfo::regT0, scratchDataBuffer + scratchIndex++);
             break;
 
-          case Int32DisplacedInRegisterFile: {
+          case Int32DisplacedInJSStack: {
             m_jit.load32(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()),
                 GPRInfo::regT0);
@@ -498,7 +498,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
             break;
           }
 
-          case DoubleDisplacedInRegisterFile: {
+          case DoubleDisplacedInJSStack: {
             m_jit.loadPtr(
                 AssemblyHelpers::addressFor(recovery.virtualRegister()),
                 GPRInfo::regT0);
@@ -516,9 +516,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       for (size_t index = 0; index < operands.size(); ++index) {
         const ValueRecovery& recovery = operands[index];
         switch (recovery.technique()) {
-          case DisplacedInRegisterFile:
-          case Int32DisplacedInRegisterFile:
-          case DoubleDisplacedInRegisterFile:
+          case DisplacedInJSStack:
+          case Int32DisplacedInJSStack:
+          case DoubleDisplacedInJSStack:
             m_jit.loadPtr(scratchDataBuffer + scratchIndex++, GPRInfo::regT0);
             m_jit.storePtr(
                 GPRInfo::regT0,
@@ -634,7 +634,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   ASSERT(m_jit.baselineCodeBlock()->getJITType() == JITCode::BaselineJIT);
   m_jit.storePtr(
       AssemblyHelpers::TrustedImmPtr(m_jit.baselineCodeBlock()),
-      AssemblyHelpers::addressFor((VirtualRegister)RegisterFile::CodeBlock));
+      AssemblyHelpers::addressFor((VirtualRegister)JSStack::CodeBlock));
 
   for (CodeOrigin codeOrigin = exit.m_codeOrigin; codeOrigin.inlineCallFrame;
        codeOrigin = codeOrigin.inlineCallFrame->caller) {
@@ -668,29 +668,27 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
     } else
       callerFrameGPR = GPRInfo::callFrameRegister;
 
-    m_jit.storePtr(
-        AssemblyHelpers::TrustedImmPtr(baselineCodeBlock),
-        AssemblyHelpers::addressFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::CodeBlock)));
+    m_jit.storePtr(AssemblyHelpers::TrustedImmPtr(baselineCodeBlock),
+                   AssemblyHelpers::addressFor((VirtualRegister)(
+                       inlineCallFrame->stackOffset + JSStack::CodeBlock)));
     m_jit.storePtr(
         AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee->scope()),
         AssemblyHelpers::addressFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::ScopeChain)));
-    m_jit.storePtr(
-        callerFrameGPR,
-        AssemblyHelpers::addressFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::CallerFrame)));
+            inlineCallFrame->stackOffset + JSStack::ScopeChain)));
+    m_jit.storePtr(callerFrameGPR,
+                   AssemblyHelpers::addressFor((VirtualRegister)(
+                       inlineCallFrame->stackOffset + JSStack::CallerFrame)));
     m_jit.storePtr(AssemblyHelpers::TrustedImmPtr(jumpTarget),
                    AssemblyHelpers::addressFor((VirtualRegister)(
-                       inlineCallFrame->stackOffset + RegisterFile::ReturnPC)));
+                       inlineCallFrame->stackOffset + JSStack::ReturnPC)));
     m_jit.store32(
         AssemblyHelpers::TrustedImm32(inlineCallFrame->arguments.size()),
         AssemblyHelpers::payloadFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::ArgumentCount)));
+            inlineCallFrame->stackOffset + JSStack::ArgumentCount)));
     m_jit.storePtr(
         AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee.get()),
-        AssemblyHelpers::addressFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + RegisterFile::Callee)));
+        AssemblyHelpers::addressFor(
+            (VirtualRegister)(inlineCallFrame->stackOffset + JSStack::Callee)));
   }
 
   // 15) Create arguments if necessary and place them into the appropriate

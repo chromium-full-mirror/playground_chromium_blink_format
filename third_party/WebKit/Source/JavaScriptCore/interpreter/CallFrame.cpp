@@ -43,8 +43,8 @@ void CallFrame::dumpCaller() {
   dataLog("Callpoint => %s:%d\n", urlString.utf8().data(), signedLineNumber);
 }
 
-RegisterFile* CallFrame::registerFile() {
-  return &interpreter()->registerFile();
+JSStack* CallFrame::stack() {
+  return &interpreter()->stack();
 }
 
 #endif

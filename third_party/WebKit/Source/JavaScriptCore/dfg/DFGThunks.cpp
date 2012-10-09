@@ -122,7 +122,7 @@ MacroAssemblerCodeRef throwExceptionFromCallSlowPathGenerator(
   jit.preserveReturnAddressAfterCall(GPRInfo::nonPreservedNonReturnGPR);
   jit.loadPtr(CCallHelpers::Address(GPRInfo::callFrameRegister,
                                     static_cast<ptrdiff_t>(sizeof(Register)) *
-                                        RegisterFile::CallerFrame),
+                                        JSStack::CallerFrame),
               GPRInfo::callFrameRegister);
   jit.peek(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
   jit.setupArgumentsWithExecState(GPRInfo::nonPreservedNonReturnGPR);
@@ -147,7 +147,7 @@ static void slowPathFor(CCallHelpers& jit,
   jit.storePtr(GPRInfo::nonArgGPR2,
                CCallHelpers::Address(GPRInfo::callFrameRegister,
                                      static_cast<ptrdiff_t>(sizeof(Register)) *
-                                         RegisterFile::ReturnPC));
+                                         JSStack::ReturnPC));
   jit.storePtr(GPRInfo::callFrameRegister, &globalData->topCallFrame);
   jit.poke(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
   jit.setupArgumentsExecState();
@@ -160,14 +160,14 @@ static void slowPathFor(CCallHelpers& jit,
   // 1) Exception throwing thunk.
   // 2) Host call return value returner thingy.
   // 3) The function to call.
-  jit.loadPtr(CCallHelpers::Address(GPRInfo::callFrameRegister,
-                                    static_cast<ptrdiff_t>(sizeof(Register)) *
-                                        RegisterFile::ReturnPC),
+  jit.loadPtr(CCallHelpers::Address(
+                  GPRInfo::callFrameRegister,
+                  static_cast<ptrdiff_t>(sizeof(Register)) * JSStack::ReturnPC),
               GPRInfo::nonPreservedNonReturnGPR);
   jit.storePtr(CCallHelpers::TrustedImmPtr(0),
                CCallHelpers::Address(GPRInfo::callFrameRegister,
                                      static_cast<ptrdiff_t>(sizeof(Register)) *
-                                         RegisterFile::ReturnPC));
+                                         JSStack::ReturnPC));
   emitPointerValidation(jit, GPRInfo::nonPreservedNonReturnGPR);
   jit.restoreReturnAddressBeforeReturn(GPRInfo::nonPreservedNonReturnGPR);
   emitPointerValidation(jit, GPRInfo::returnValueGPR);
@@ -255,19 +255,19 @@ static MacroAssemblerCodeRef virtualForThunkGenerator(
   jit.storePtr(GPRInfo::nonArgGPR1,
                CCallHelpers::Address(GPRInfo::callFrameRegister,
                                      static_cast<ptrdiff_t>(sizeof(Register)) *
-                                         RegisterFile::ScopeChain));
+                                         JSStack::ScopeChain));
 #else
   jit.storePtr(
       GPRInfo::nonArgGPR1,
       CCallHelpers::Address(
           GPRInfo::callFrameRegister,
-          static_cast<ptrdiff_t>(sizeof(Register)) * RegisterFile::ScopeChain +
+          static_cast<ptrdiff_t>(sizeof(Register)) * JSStack::ScopeChain +
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
   jit.store32(
       CCallHelpers::TrustedImm32(JSValue::CellTag),
       CCallHelpers::Address(
           GPRInfo::callFrameRegister,
-          static_cast<ptrdiff_t>(sizeof(Register)) * RegisterFile::ScopeChain +
+          static_cast<ptrdiff_t>(sizeof(Register)) * JSStack::ScopeChain +
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
 #endif
 

@@ -81,19 +81,18 @@ class AssemblyHelpers : public MacroAssembler {
   }
 #endif
 
-  void emitGetFromCallFrameHeaderPtr(RegisterFile::CallFrameHeaderEntry entry,
+  void emitGetFromCallFrameHeaderPtr(JSStack::CallFrameHeaderEntry entry,
                                      GPRReg to) {
     loadPtr(Address(GPRInfo::callFrameRegister, entry * sizeof(Register)), to);
   }
   void emitPutToCallFrameHeader(GPRReg from,
-                                RegisterFile::CallFrameHeaderEntry entry) {
+                                JSStack::CallFrameHeaderEntry entry) {
     storePtr(from,
              Address(GPRInfo::callFrameRegister, entry * sizeof(Register)));
   }
 
-  void emitPutImmediateToCallFrameHeader(
-      void* value,
-      RegisterFile::CallFrameHeaderEntry entry) {
+  void emitPutImmediateToCallFrameHeader(void* value,
+                                         JSStack::CallFrameHeaderEntry entry) {
     storePtr(TrustedImmPtr(value),
              Address(GPRInfo::callFrameRegister, entry * sizeof(Register)));
   }

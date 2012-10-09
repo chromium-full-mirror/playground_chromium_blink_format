@@ -70,7 +70,7 @@ class JSVariableObject : public JSSymbolTableObject {
       : Base(globalData, structure, scope, symbolTable),
         m_registers(reinterpret_cast<WriteBarrierBase<Unknown>*>(registers)) {}
 
-  WriteBarrierBase<Unknown>* m_registers;  // "r" in the register file.
+  WriteBarrierBase<Unknown>* m_registers;  // "r" in the stack.
 };
 
 }  // namespace JSC

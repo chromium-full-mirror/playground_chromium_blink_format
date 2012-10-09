@@ -74,25 +74,25 @@ void JIT::compileLoadVarargs(Instruction* instruction) {
     slowCase.append(
         branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(JSValue()))));
 
-    emitGetFromCallFrameHeader32(RegisterFile::ArgumentCount, regT0);
+    emitGetFromCallFrameHeader32(JSStack::ArgumentCount, regT0);
     slowCase.append(
         branch32(Above, regT0, TrustedImm32(Arguments::MaxArguments + 1)));
     // regT0: argumentCountIncludingThis
 
     move(regT0, regT1);
-    add32(TrustedImm32(firstFreeRegister + RegisterFile::CallFrameHeaderSize),
+    add32(TrustedImm32(firstFreeRegister + JSStack::CallFrameHeaderSize),
           regT1);
     lshift32(TrustedImm32(3), regT1);
     addPtr(callFrameRegister, regT1);
     // regT1: newCallFrame
 
     slowCase.append(branchPtr(
-        Below, AbsoluteAddress(
-                   m_globalData->interpreter->registerFile().addressOfEnd()),
+        Below,
+        AbsoluteAddress(m_globalData->interpreter->stack().addressOfEnd()),
         regT1));
 
     // Initialize ArgumentCount.
-    store32(regT0, Address(regT1, RegisterFile::ArgumentCount *
+    store32(regT0, Address(regT1, JSStack::ArgumentCount *
                                           static_cast<int>(sizeof(Register)) +
                                       OBJECT_OFFSETOF(EncodedValueDescriptor,
                                                       asBits.payload)));
@@ -140,7 +140,7 @@ void JIT::compileCallEval() {
   stubCall.call();
   addSlowCase(
       branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(JSValue()))));
-  emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, callFrameRegister);
+  emitGetFromCallFrameHeaderPtr(JSStack::CallerFrame, callFrameRegister);
 
   sampleCodeBlock(m_codeBlock);
 }
@@ -148,7 +148,7 @@ void JIT::compileCallEval() {
 void JIT::compileCallEvalSlowCase(Vector<SlowCaseEntry>::iterator& iter) {
   linkSlowCase(iter);
 
-  emitGetFromCallFrameHeaderPtr(RegisterFile::Callee, regT0);
+  emitGetFromCallFrameHeaderPtr(JSStack::Callee, regT0);
   emitNakedCall(m_globalData->jitStubs->ctiVirtualCall());
 
   sampleCodeBlock(m_codeBlock);
@@ -191,24 +191,23 @@ void JIT::compileOpCall(OpcodeID opcodeID,
 
     addPtr(TrustedImm32(registerOffset * sizeof(Register)), callFrameRegister,
            regT1);
-    store32(TrustedImm32(argCount),
-            Address(regT1, RegisterFile::ArgumentCount *
-                                   static_cast<int>(sizeof(Register)) +
-                               OBJECT_OFFSETOF(EncodedValueDescriptor,
-                                               asBits.payload)));
+    store32(
+        TrustedImm32(argCount),
+        Address(regT1,
+                JSStack::ArgumentCount * static_cast<int>(sizeof(Register)) +
+                    OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
   }  // regT1 holds newCallFrame with ArgumentCount initialized.
 
-  store32(
-      TrustedImm32(instruction - m_codeBlock->instructions().begin()),
-      Address(callFrameRegister,
-              RegisterFile::ArgumentCount * static_cast<int>(sizeof(Register)) +
-                  OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
+  store32(TrustedImm32(instruction - m_codeBlock->instructions().begin()),
+          Address(callFrameRegister,
+                  JSStack::ArgumentCount * static_cast<int>(sizeof(Register)) +
+                      OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
   emitGetVirtualRegister(callee, regT0);  // regT0 holds callee.
 
   storePtr(callFrameRegister,
-           Address(regT1, RegisterFile::CallerFrame *
-                              static_cast<int>(sizeof(Register))));
-  storePtr(regT0, Address(regT1, RegisterFile::Callee *
+           Address(regT1,
+                   JSStack::CallerFrame * static_cast<int>(sizeof(Register))));
+  storePtr(regT0, Address(regT1, JSStack::Callee *
                                      static_cast<int>(sizeof(Register))));
   move(regT1, callFrameRegister);
 
@@ -235,7 +234,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
       m_bytecodeOffset;
 
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scope)), regT1);
-  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, JSStack::ScopeChain);
   m_callStructureStubCompilationInfo[callLinkInfoIndex].hotPathOther =
       emitNakedCall();
 

@@ -703,7 +703,7 @@ RegisterID* BytecodeGenerator::resolveCallee(
       !functionBodyNode->functionNameIsInScope())
     return 0;
 
-  m_calleeRegister.setIndex(RegisterFile::Callee);
+  m_calleeRegister.setIndex(JSStack::Callee);
 
   // If non-strict eval is in play, we use a separate object in the scope chain
   // for the callee's name.
@@ -2218,8 +2218,8 @@ RegisterID* BytecodeGenerator::emitCall(OpcodeID opcodeID,
     emitNode(callArguments.argumentRegister(argument++), n);
 
   // Reserve space for call frame.
-  Vector<RefPtr<RegisterID>, RegisterFile::CallFrameHeaderSize> callFrame;
-  for (int i = 0; i < RegisterFile::CallFrameHeaderSize; ++i)
+  Vector<RefPtr<RegisterID>, JSStack::CallFrameHeaderSize> callFrame;
+  for (int i = 0; i < JSStack::CallFrameHeaderSize; ++i)
     callFrame.append(newTemporary());
 
   if (m_shouldEmitProfileHooks) {
@@ -2349,8 +2349,8 @@ RegisterID* BytecodeGenerator::emitConstruct(RegisterID* dst,
   }
 
   // Reserve space for call frame.
-  Vector<RefPtr<RegisterID>, RegisterFile::CallFrameHeaderSize> callFrame;
-  for (int i = 0; i < RegisterFile::CallFrameHeaderSize; ++i)
+  Vector<RefPtr<RegisterID>, JSStack::CallFrameHeaderSize> callFrame;
+  for (int i = 0; i < JSStack::CallFrameHeaderSize; ++i)
     callFrame.append(newTemporary());
 
   emitExpressionInfo(divot, startOffset, endOffset);

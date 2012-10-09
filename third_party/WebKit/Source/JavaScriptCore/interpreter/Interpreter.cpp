@@ -93,15 +93,15 @@ static int depth(CodeBlock* codeBlock, JSScope* sc) {
 
 ALWAYS_INLINE CallFrame* Interpreter::slideRegisterWindowForCall(
     CodeBlock* newCodeBlock,
-    RegisterFile* registerFile,
+    JSStack* stack,
     CallFrame* callFrame,
     size_t registerOffset,
     int argumentCountIncludingThis) {
   // This ensures enough space for the worst case scenario of zero arguments
   // passed by the caller.
-  if (!registerFile->grow(callFrame->registers() + registerOffset +
-                          newCodeBlock->numParameters() +
-                          newCodeBlock->m_numCalleeRegisters))
+  if (!stack->grow(callFrame->registers() + registerOffset +
+                   newCodeBlock->numParameters() +
+                   newCodeBlock->m_numCalleeRegisters))
     return 0;
 
   if (argumentCountIncludingThis >= newCodeBlock->numParameters()) {
@@ -183,12 +183,12 @@ JSValue eval(CallFrame* callFrame) {
   Interpreter* interpreter = callFrame->globalData().interpreter;
   return interpreter->execute(eval, callFrame, thisValue, callerScopeChain,
                               callFrame->registers() -
-                                  interpreter->registerFile().begin() + 1 +
-                                  RegisterFile::CallFrameHeaderSize);
+                                  interpreter->stack().begin() + 1 +
+                                  JSStack::CallFrameHeaderSize);
 }
 
 CallFrame* loadVarargs(CallFrame* callFrame,
-                       RegisterFile* registerFile,
+                       JSStack* stack,
                        JSValue thisValue,
                        JSValue arguments,
                        int firstFreeRegister) {
@@ -197,9 +197,9 @@ CallFrame* loadVarargs(CallFrame* callFrame,
         callFrame->argumentCountIncludingThis();
     CallFrame* newCallFrame = CallFrame::create(
         callFrame->registers() + firstFreeRegister +
-        argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize);
+        argumentCountIncludingThis + JSStack::CallFrameHeaderSize);
     if (argumentCountIncludingThis > Arguments::MaxArguments + 1 ||
-        !registerFile->grow(newCallFrame->registers())) {
+        !stack->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
@@ -214,8 +214,8 @@ CallFrame* loadVarargs(CallFrame* callFrame,
   if (arguments.isUndefinedOrNull()) {
     CallFrame* newCallFrame =
         CallFrame::create(callFrame->registers() + firstFreeRegister + 1 +
-                          RegisterFile::CallFrameHeaderSize);
-    if (!registerFile->grow(newCallFrame->registers())) {
+                          JSStack::CallFrameHeaderSize);
+    if (!stack->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
@@ -237,7 +237,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
         CallFrame::create(callFrame->registers() + firstFreeRegister +
                           CallFrame::offsetFor(argCount + 1));
     if (argCount > Arguments::MaxArguments ||
-        !registerFile->grow(newCallFrame->registers())) {
+        !stack->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
@@ -254,7 +254,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
         CallFrame::create(callFrame->registers() + firstFreeRegister +
                           CallFrame::offsetFor(argCount + 1));
     if (argCount > Arguments::MaxArguments ||
-        !registerFile->grow(newCallFrame->registers())) {
+        !stack->grow(newCallFrame->registers())) {
       callFrame->globalData().exception = createStackOverflowError(callFrame);
       return 0;
     }
@@ -272,7 +272,7 @@ CallFrame* loadVarargs(CallFrame* callFrame,
       CallFrame::create(callFrame->registers() + firstFreeRegister +
                         CallFrame::offsetFor(argCount + 1));
   if (argCount > Arguments::MaxArguments ||
-      !registerFile->grow(newCallFrame->registers())) {
+      !stack->grow(newCallFrame->registers())) {
     callFrame->globalData().exception = createStackOverflowError(callFrame);
     return 0;
   }
@@ -343,9 +343,9 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
   const Register* it;
   const Register* end;
 
-  it = callFrame->registers() - RegisterFile::CallFrameHeaderSize -
+  it = callFrame->registers() - JSStack::CallFrameHeaderSize -
        callFrame->argumentCountIncludingThis();
-  end = callFrame->registers() - RegisterFile::CallFrameHeaderSize;
+  end = callFrame->registers() - JSStack::CallFrameHeaderSize;
   while (it < end) {
     JSValue v = it->jsValue();
     int registerNumber = it - callFrame->registers();
@@ -841,7 +841,7 @@ NEVER_INLINE HandlerInfo* Interpreter::throwException(CallFrame*& callFrame,
         callerFrame->registers() + codeBlock->m_numCalleeRegisters;
     highWaterMark = max(highWaterMark, callerHighWaterMark);
   }
-  m_registerFile.shrink(highWaterMark);
+  m_stack.shrink(highWaterMark);
 
   // Unwind the scope chain within the exception handler's call frame.
   JSScope* scope = callFrame->scope();
@@ -1022,16 +1022,16 @@ failedJSONP:
   CodeBlock* codeBlock = &program->generatedBytecode();
 
   // Reserve stack space for this invocation:
-  Register* oldEnd = m_registerFile.end();
+  Register* oldEnd = m_stack.end();
   Register* newEnd = oldEnd + codeBlock->numParameters() +
-                     RegisterFile::CallFrameHeaderSize +
+                     JSStack::CallFrameHeaderSize +
                      codeBlock->m_numCalleeRegisters;
-  if (!m_registerFile.grow(newEnd))
+  if (!m_stack.grow(newEnd))
     return checkedReturn(throwStackOverflowError(callFrame));
 
   // Push the call frame for this invocation:
   CallFrame* newCallFrame = CallFrame::create(
-      oldEnd + codeBlock->numParameters() + RegisterFile::CallFrameHeaderSize);
+      oldEnd + codeBlock->numParameters() + JSStack::CallFrameHeaderSize);
   ASSERT(codeBlock->numParameters() == 1);  // 1 parameter for 'this'.
   newCallFrame->init(codeBlock, 0, scope, CallFrame::noCaller(),
                      codeBlock->numParameters(), 0);
@@ -1050,7 +1050,7 @@ failedJSONP:
 #if ENABLE(LLINT_C_LOOP)
     result = LLInt::CLoop::execute(newCallFrame, llint_program_prologue);
 #elif ENABLE(JIT)
-    result = program->generatedJITCode().execute(&m_registerFile, newCallFrame,
+    result = program->generatedJITCode().execute(&m_stack, newCallFrame,
                                                  scope->globalData());
 #endif  // ENABLE(JIT)
 
@@ -1060,7 +1060,7 @@ failedJSONP:
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->didExecute(callFrame, program->sourceURL(), program->lineNo());
 
-  m_registerFile.shrink(oldEnd);
+  m_stack.shrink(oldEnd);
 
   return checkedReturn(result);
 }
@@ -1081,14 +1081,14 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  Register* oldEnd = m_registerFile.end();
+  Register* oldEnd = m_stack.end();
   ASSERT(callFrame->frameExtent() <= oldEnd ||
          callFrame == callFrame->scope()->globalObject()->globalExec());
   int argCount = 1 + args.size();  // implicit "this" parameter
-  size_t registerOffset = argCount + RegisterFile::CallFrameHeaderSize;
+  size_t registerOffset = argCount + JSStack::CallFrameHeaderSize;
 
   CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
-  if (!m_registerFile.grow(newCallFrame->registers()))
+  if (!m_stack.grow(newCallFrame->registers()))
     return checkedReturn(throwStackOverflowError(callFrame));
 
   newCallFrame->setThisValue(thisValue);
@@ -1104,16 +1104,16 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
     JSObject* compileError = callData.js.functionExecutable->compileForCall(
         callFrame, callDataScope);
     if (UNLIKELY(!!compileError)) {
-      m_registerFile.shrink(oldEnd);
+      m_stack.shrink(oldEnd);
       return checkedReturn(throwError(callFrame, compileError));
     }
 
     CodeBlock* newCodeBlock =
         &callData.js.functionExecutable->generatedBytecodeForCall();
-    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_registerFile,
+    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_stack,
                                               newCallFrame, 0, argCount);
     if (UNLIKELY(!newCallFrame)) {
-      m_registerFile.shrink(oldEnd);
+      m_stack.shrink(oldEnd);
       return checkedReturn(throwStackOverflowError(callFrame));
     }
 
@@ -1136,7 +1136,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
 #elif ENABLE(JIT)
       result =
           callData.js.functionExecutable->generatedJITCodeForCall().execute(
-              &m_registerFile, newCallFrame, callDataScope->globalData());
+              &m_stack, newCallFrame, callDataScope->globalData());
 #endif  // ENABLE(JIT)
 
       m_reentryDepth--;
@@ -1145,7 +1145,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
     if (Profiler* profiler = callFrame->globalData().enabledProfiler())
       profiler->didExecute(callFrame, function);
 
-    m_registerFile.shrink(oldEnd);
+    m_stack.shrink(oldEnd);
     return checkedReturn(result);
   }
 
@@ -1171,7 +1171,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->didExecute(callFrame, function);
 
-  m_registerFile.shrink(oldEnd);
+  m_stack.shrink(oldEnd);
   return checkedReturn(result);
 }
 
@@ -1191,11 +1191,11 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
-  Register* oldEnd = m_registerFile.end();
+  Register* oldEnd = m_stack.end();
   int argCount = 1 + args.size();  // implicit "this" parameter
-  size_t registerOffset = argCount + RegisterFile::CallFrameHeaderSize;
+  size_t registerOffset = argCount + JSStack::CallFrameHeaderSize;
 
-  if (!m_registerFile.grow(oldEnd + registerOffset))
+  if (!m_stack.grow(oldEnd + registerOffset))
     return checkedReturn(throwStackOverflowError(callFrame));
 
   CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
@@ -1213,16 +1213,16 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
         constructData.js.functionExecutable->compileForConstruct(
             callFrame, constructDataScope);
     if (UNLIKELY(!!compileError)) {
-      m_registerFile.shrink(oldEnd);
+      m_stack.shrink(oldEnd);
       return checkedReturn(throwError(callFrame, compileError));
     }
 
     CodeBlock* newCodeBlock =
         &constructData.js.functionExecutable->generatedBytecodeForConstruct();
-    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_registerFile,
+    newCallFrame = slideRegisterWindowForCall(newCodeBlock, &m_stack,
                                               newCallFrame, 0, argCount);
     if (UNLIKELY(!newCallFrame)) {
-      m_registerFile.shrink(oldEnd);
+      m_stack.shrink(oldEnd);
       return checkedReturn(throwStackOverflowError(callFrame));
     }
 
@@ -1246,7 +1246,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
 #elif ENABLE(JIT)
       result =
           constructData.js.functionExecutable->generatedJITCodeForConstruct()
-              .execute(&m_registerFile, newCallFrame,
+              .execute(&m_stack, newCallFrame,
                        constructDataScope->globalData());
 #endif  // ENABLE(JIT)
       m_reentryDepth--;
@@ -1255,7 +1255,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
     if (Profiler* profiler = callFrame->globalData().enabledProfiler())
       profiler->didExecute(callFrame, constructor);
 
-    m_registerFile.shrink(oldEnd);
+    m_stack.shrink(oldEnd);
     if (callFrame->hadException())
       return 0;
     ASSERT(result.isObject());
@@ -1284,7 +1284,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->didExecute(callFrame, constructor);
 
-  m_registerFile.shrink(oldEnd);
+  m_stack.shrink(oldEnd);
   if (callFrame->hadException())
     return 0;
   ASSERT(result.isObject());
@@ -1308,12 +1308,12 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
     return CallFrameClosure();
   }
 
-  Register* oldEnd = m_registerFile.end();
+  Register* oldEnd = m_stack.end();
   size_t registerOffset =
-      argumentCountIncludingThis + RegisterFile::CallFrameHeaderSize;
+      argumentCountIncludingThis + JSStack::CallFrameHeaderSize;
 
   CallFrame* newCallFrame = CallFrame::create(oldEnd + registerOffset);
-  if (!m_registerFile.grow(newCallFrame->registers())) {
+  if (!m_stack.grow(newCallFrame->registers())) {
     throwStackOverflowError(callFrame);
     return CallFrameClosure();
   }
@@ -1321,16 +1321,16 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   JSObject* error = functionExecutable->compileForCall(callFrame, scope);
   if (error) {
     throwError(callFrame, error);
-    m_registerFile.shrink(oldEnd);
+    m_stack.shrink(oldEnd);
     return CallFrameClosure();
   }
   CodeBlock* codeBlock = &functionExecutable->generatedBytecodeForCall();
 
-  newCallFrame = slideRegisterWindowForCall(
-      codeBlock, &m_registerFile, newCallFrame, 0, argumentCountIncludingThis);
+  newCallFrame = slideRegisterWindowForCall(codeBlock, &m_stack, newCallFrame,
+                                            0, argumentCountIncludingThis);
   if (UNLIKELY(!newCallFrame)) {
     throwStackOverflowError(callFrame);
-    m_registerFile.shrink(oldEnd);
+    m_stack.shrink(oldEnd);
     return CallFrameClosure();
   }
   newCallFrame->init(codeBlock, 0, scope, callFrame->addHostCallFrameFlag(),
@@ -1368,7 +1368,7 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
                                    llint_function_for_call_prologue);
 #elif ENABLE(JIT)
     result = closure.functionExecutable->generatedJITCodeForCall().execute(
-        &m_registerFile, closure.newCallFrame, closure.globalData);
+        &m_stack, closure.newCallFrame, closure.globalData);
 #endif  // ENABLE(JIT)
     m_reentryDepth--;
   }
@@ -1380,7 +1380,7 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
 
 void Interpreter::endRepeatCall(CallFrameClosure& closure) {
   closure.globalData->topCallFrame = closure.oldCallFrame;
-  m_registerFile.shrink(closure.oldEnd);
+  m_stack.shrink(closure.oldEnd);
 }
 
 JSValue Interpreter::execute(EvalExecutable* eval,
@@ -1444,14 +1444,14 @@ JSValue Interpreter::execute(EvalExecutable* eval,
     }
   }
 
-  Register* oldEnd = m_registerFile.end();
-  Register* newEnd = m_registerFile.begin() + globalRegisterOffset +
-                     codeBlock->m_numCalleeRegisters;
-  if (!m_registerFile.grow(newEnd))
+  Register* oldEnd = m_stack.end();
+  Register* newEnd =
+      m_stack.begin() + globalRegisterOffset + codeBlock->m_numCalleeRegisters;
+  if (!m_stack.grow(newEnd))
     return checkedReturn(throwStackOverflowError(callFrame));
 
   CallFrame* newCallFrame =
-      CallFrame::create(m_registerFile.begin() + globalRegisterOffset);
+      CallFrame::create(m_stack.begin() + globalRegisterOffset);
 
   ASSERT(codeBlock->numParameters() == 1);  // 1 parameter for 'this'.
   newCallFrame->init(codeBlock, 0, scope, callFrame->addHostCallFrameFlag(),
@@ -1472,7 +1472,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
 #if ENABLE(LLINT_C_LOOP)
     result = LLInt::CLoop::execute(newCallFrame, llint_eval_prologue);
 #elif ENABLE(JIT)
-    result = eval->generatedJITCode().execute(&m_registerFile, newCallFrame,
+    result = eval->generatedJITCode().execute(&m_stack, newCallFrame,
                                               scope->globalData());
 #endif  // ENABLE(JIT)
     m_reentryDepth--;
@@ -1481,7 +1481,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   if (Profiler* profiler = callFrame->globalData().enabledProfiler())
     profiler->didExecute(callFrame, eval->sourceURL(), eval->lineNo());
 
-  m_registerFile.shrink(oldEnd);
+  m_stack.shrink(oldEnd);
   return checkedReturn(result);
 }
 

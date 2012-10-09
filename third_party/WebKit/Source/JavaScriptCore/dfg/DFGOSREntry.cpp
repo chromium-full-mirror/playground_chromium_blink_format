@@ -152,7 +152,7 @@ void* prepareOSREntry(ExecState* exec,
   //    it seems silly: you'd be diverting the program to error handling when it
   //    would have otherwise just kept running albeit less quickly.
 
-  if (!globalData->interpreter->registerFile().grow(
+  if (!globalData->interpreter->stack().grow(
           &exec->registers()[codeBlock->m_numCalleeRegisters])) {
 #if ENABLE(JIT_VERBOSE_OSR)
     dataLog("    OSR failed because stack growth failed.\n");

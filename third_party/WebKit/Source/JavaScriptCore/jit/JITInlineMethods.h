@@ -52,13 +52,13 @@ ALWAYS_INLINE JSValue JIT::getConstantOperand(unsigned src) {
 
 ALWAYS_INLINE void JIT::emitPutToCallFrameHeader(
     RegisterID from,
-    RegisterFile::CallFrameHeaderEntry entry) {
+    JSStack::CallFrameHeaderEntry entry) {
   storePtr(from, payloadFor(entry, callFrameRegister));
 }
 
 ALWAYS_INLINE void JIT::emitPutCellToCallFrameHeader(
     RegisterID from,
-    RegisterFile::CallFrameHeaderEntry entry) {
+    JSStack::CallFrameHeaderEntry entry) {
 #if USE(JSVALUE32_64)
   store32(TrustedImm32(JSValue::CellTag), tagFor(entry, callFrameRegister));
 #endif
@@ -67,20 +67,20 @@ ALWAYS_INLINE void JIT::emitPutCellToCallFrameHeader(
 
 ALWAYS_INLINE void JIT::emitPutIntToCallFrameHeader(
     RegisterID from,
-    RegisterFile::CallFrameHeaderEntry entry) {
+    JSStack::CallFrameHeaderEntry entry) {
   store32(TrustedImm32(Int32Tag), intTagFor(entry, callFrameRegister));
   store32(from, intPayloadFor(entry, callFrameRegister));
 }
 
 ALWAYS_INLINE void JIT::emitPutImmediateToCallFrameHeader(
     void* value,
-    RegisterFile::CallFrameHeaderEntry entry) {
+    JSStack::CallFrameHeaderEntry entry) {
   storePtr(TrustedImmPtr(value),
            Address(callFrameRegister, entry * sizeof(Register)));
 }
 
 ALWAYS_INLINE void JIT::emitGetFromCallFrameHeaderPtr(
-    RegisterFile::CallFrameHeaderEntry entry,
+    JSStack::CallFrameHeaderEntry entry,
     RegisterID to,
     RegisterID from) {
   loadPtr(Address(from, entry * sizeof(Register)), to);
@@ -119,7 +119,7 @@ ALWAYS_INLINE void JIT::emitLoadCharacterString(RegisterID src,
 }
 
 ALWAYS_INLINE void JIT::emitGetFromCallFrameHeader32(
-    RegisterFile::CallFrameHeaderEntry entry,
+    JSStack::CallFrameHeaderEntry entry,
     RegisterID to,
     RegisterID from) {
   load32(Address(from, entry * sizeof(Register)), to);
@@ -280,10 +280,10 @@ ALWAYS_INLINE void JIT::updateTopCallFrame() {
 #if USE(JSVALUE32_64)
     storePtr(TrustedImmPtr(m_codeBlock->instructions().begin() +
                            m_bytecodeOffset + 1),
-             intTagFor(RegisterFile::ArgumentCount));
+             intTagFor(JSStack::ArgumentCount));
 #else
     store32(TrustedImm32(m_bytecodeOffset + 1),
-            intTagFor(RegisterFile::ArgumentCount));
+            intTagFor(JSStack::ArgumentCount));
 #endif
   }
   storePtr(callFrameRegister, &m_globalData->topCallFrame);
@@ -847,7 +847,7 @@ inline void JIT::unmap(RegisterID registerID) {
 
 inline void JIT::unmap() {
   m_mappedBytecodeOffset = (unsigned)-1;
-  m_mappedVirtualRegisterIndex = RegisterFile::ReturnPC;
+  m_mappedVirtualRegisterIndex = JSStack::ReturnPC;
   m_mappedTag = (RegisterID)-1;
   m_mappedPayload = (RegisterID)-1;
 }

@@ -39,8 +39,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   static const int ThisArgument = -1;
   SpecializedThunkJIT(int expectedArgCount) {
     // Check that we have the expected number of arguments
-    m_failures.append(branch32(NotEqual,
-                               payloadFor(RegisterFile::ArgumentCount),
+    m_failures.append(branch32(NotEqual, payloadFor(JSStack::ArgumentCount),
                                TrustedImm32(expectedArgCount + 1)));
   }
 
@@ -79,7 +78,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   void returnJSValue(RegisterID src) {
     if (src != regT0)
       move(src, regT0);
-    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
+    loadPtr(payloadFor(JSStack::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -109,7 +108,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     lowNonZero.link(this);
     highNonZero.link(this);
 #endif
-    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
+    loadPtr(payloadFor(JSStack::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -118,7 +117,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     if (src != regT0)
       move(src, regT0);
     tagReturnAsInt32();
-    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
+    loadPtr(payloadFor(JSStack::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -127,7 +126,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     if (src != regT0)
       move(src, regT0);
     tagReturnAsJSCell();
-    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
+    loadPtr(payloadFor(JSStack::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }

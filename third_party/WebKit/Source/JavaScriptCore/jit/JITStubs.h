@@ -52,13 +52,13 @@ class JSGlobalData;
 class JSGlobalObject;
 class JSObject;
 class JSPropertyNameIterator;
+class JSStack;
 class JSValue;
 class JSValueEncodedAsPointer;
 class NativeExecutable;
 class Profiler;
 class PropertySlot;
 class PutPropertySlot;
-class RegisterFile;
 class RegExp;
 class Structure;
 
@@ -108,7 +108,7 @@ struct JITStackFrame {
   void* padding[2];  // Maintain 32-byte stack alignment (possibly overkill).
 
   void* code;
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
   void* unused1;
   void* unused2;
@@ -147,7 +147,7 @@ struct JITStackFrame {
   void* savedEIP;
 
   void* code;
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
   void* unused1;
   void* unused2;
@@ -181,7 +181,7 @@ struct JITStackFrame {
 
   // These arguments passed in r1..r3 (r0 contained the entry code pointed,
   // which is not preserved)
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
 
   // These arguments passed on the stack.
@@ -210,7 +210,7 @@ struct JITStackFrame {
   void* preservedR11;
   void* preservedLink;
 
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
   void* unused1;
 
@@ -244,7 +244,7 @@ struct JITStackFrame {
 
   // These arguments passed in a1..a3 (a0 contained the entry code pointed,
   // which is not preserved)
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
   void* unused1;
 
@@ -267,7 +267,7 @@ struct JITStackFrame {
   void* savedR14;
   void* savedTimeoutReg;
 
-  RegisterFile* registerFile;
+  JSStack* stack;
   CallFrame* callFrame;
   JSValue* exception;
   void* unused1;
@@ -303,7 +303,7 @@ struct JITStackFrame {
 extern "C" void ctiVMThrowTrampoline();
 extern "C" void ctiOpThrowNotCaught();
 extern "C" EncodedJSValue ctiTrampoline(void* code,
-                                        RegisterFile*,
+                                        JSStack*,
                                         CallFrame*,
                                         void* /*unused1*/,
                                         void* /*unused2*/,
@@ -536,7 +536,7 @@ void* JIT_STUB cti_op_switch_char(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_op_switch_imm(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_op_switch_string(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_op_throw(STUB_ARGS_DECLARATION) WTF_INTERNAL;
-void* JIT_STUB cti_register_file_check(STUB_ARGS_DECLARATION) WTF_INTERNAL;
+void* JIT_STUB cti_stack_check(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_vm_lazyLinkCall(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_vm_lazyLinkConstruct(STUB_ARGS_DECLARATION) WTF_INTERNAL;
 void* JIT_STUB cti_vm_throw(STUB_ARGS_DECLARATION)

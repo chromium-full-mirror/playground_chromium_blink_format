@@ -1182,11 +1182,11 @@ void SpeculativeJIT::emitCall(Node& node) {
   int numPassedArgs = node.numChildren() - 1;
 
   m_jit.store32(MacroAssembler::TrustedImm32(numPassedArgs + dummyThisArgument),
-                callFramePayloadSlot(RegisterFile::ArgumentCount));
+                callFramePayloadSlot(JSStack::ArgumentCount));
   m_jit.storePtr(GPRInfo::callFrameRegister,
-                 callFramePayloadSlot(RegisterFile::CallerFrame));
-  m_jit.store32(calleePayloadGPR, callFramePayloadSlot(RegisterFile::Callee));
-  m_jit.store32(calleeTagGPR, callFrameTagSlot(RegisterFile::Callee));
+                 callFramePayloadSlot(JSStack::CallerFrame));
+  m_jit.store32(calleePayloadGPR, callFramePayloadSlot(JSStack::Callee));
+  m_jit.store32(calleeTagGPR, callFrameTagSlot(JSStack::Callee));
 
   for (int i = 0; i < numPassedArgs; i++) {
     Edge argEdge = m_jit.graph().m_varArgChildren[node.firstChild() + 1 + i];
@@ -1227,13 +1227,13 @@ void SpeculativeJIT::emitCall(Node& node) {
       resultPayloadGPR,
       MacroAssembler::Address(
           GPRInfo::callFrameRegister,
-          static_cast<ptrdiff_t>(sizeof(Register)) * RegisterFile::ScopeChain +
+          static_cast<ptrdiff_t>(sizeof(Register)) * JSStack::ScopeChain +
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.payload)));
   m_jit.store32(
       MacroAssembler::TrustedImm32(JSValue::CellTag),
       MacroAssembler::Address(
           GPRInfo::callFrameRegister,
-          static_cast<ptrdiff_t>(sizeof(Register)) * RegisterFile::ScopeChain +
+          static_cast<ptrdiff_t>(sizeof(Register)) * JSStack::ScopeChain +
               OBJECT_OFFSETOF(EncodedValueDescriptor, asBits.tag)));
 
   CodeOrigin codeOrigin = at(m_compileIndex).codeOrigin;
@@ -2515,7 +2515,7 @@ void SpeculativeJIT::compile(Node& node) {
       // SetLocal doubles as a hint as to where a node will be stored and
       // as a speculation point. So before we speculate make sure that we
       // know where the child of this node needs to go in the virtual
-      // register file.
+      // stack.
       compileMovHint(node);
 
       // As far as OSR is concerned, we're on the bytecode index corresponding
@@ -2544,7 +2544,7 @@ void SpeculativeJIT::compile(Node& node) {
       // this SetLocal should not have executed. But for op_post_inc, it's just
       // fine, because this SetLocal's local (i.e. the LHS in a x = y++
       // statement) would be dead anyway - so the fact that DFG would have
-      // already made the assignment, and baked it into the register file during
+      // already made the assignment, and baked it into the stack during
       // OSR exit, would not be visible to the old JIT in any way.
       m_codeOriginForOSR = nextNode->codeOrigin;
 
@@ -2556,9 +2556,9 @@ void SpeculativeJIT::compile(Node& node) {
           noResult(m_compileIndex);
           // Indicate that it's no longer necessary to retrieve the value of
           // this bytecode variable from registers or other locations in the
-          // register file,
+          // stack,
           // but that it is stored as a double.
-          recordSetLocal(node.local(), ValueSource(DoubleInRegisterFile));
+          recordSetLocal(node.local(), ValueSource(DoubleInJSStack));
           break;
         }
         SpeculatedType predictedType =
@@ -2568,14 +2568,14 @@ void SpeculativeJIT::compile(Node& node) {
           DoubleOperand value(this, node.child1());
           m_jit.storeDouble(value.fpr(), JITCompiler::addressFor(node.local()));
           noResult(m_compileIndex);
-          recordSetLocal(node.local(), ValueSource(DoubleInRegisterFile));
+          recordSetLocal(node.local(), ValueSource(DoubleInJSStack));
           break;
         }
         if (isInt32Speculation(predictedType)) {
           SpeculateIntegerOperand value(this, node.child1());
           m_jit.store32(value.gpr(), JITCompiler::payloadFor(node.local()));
           noResult(m_compileIndex);
-          recordSetLocal(node.local(), ValueSource(Int32InRegisterFile));
+          recordSetLocal(node.local(), ValueSource(Int32InJSStack));
           break;
         }
         if (isCellSpeculation(predictedType)) {
@@ -2583,14 +2583,14 @@ void SpeculativeJIT::compile(Node& node) {
           GPRReg cellGPR = cell.gpr();
           m_jit.storePtr(cellGPR, JITCompiler::payloadFor(node.local()));
           noResult(m_compileIndex);
-          recordSetLocal(node.local(), ValueSource(CellInRegisterFile));
+          recordSetLocal(node.local(), ValueSource(CellInJSStack));
           break;
         }
         if (isBooleanSpeculation(predictedType)) {
           SpeculateBooleanOperand value(this, node.child1());
           m_jit.store32(value.gpr(), JITCompiler::payloadFor(node.local()));
           noResult(m_compileIndex);
-          recordSetLocal(node.local(), ValueSource(BooleanInRegisterFile));
+          recordSetLocal(node.local(), ValueSource(BooleanInJSStack));
           break;
         }
       }
@@ -2598,7 +2598,7 @@ void SpeculativeJIT::compile(Node& node) {
       m_jit.store32(value.payloadGPR(), JITCompiler::payloadFor(node.local()));
       m_jit.store32(value.tagGPR(), JITCompiler::tagFor(node.local()));
       noResult(m_compileIndex);
-      recordSetLocal(node.local(), ValueSource(ValueInRegisterFile));
+      recordSetLocal(node.local(), ValueSource(ValueInJSStack));
 
       // If we're storing an arguments object that has been optimized away,
       // our variable event stream for OSR exit now reflects the optimized
@@ -3623,10 +3623,9 @@ void SpeculativeJIT::compile(Node& node) {
       }
 
       // Grab the return address.
-      m_jit.emitGetFromCallFrameHeaderPtr(RegisterFile::ReturnPC,
-                                          GPRInfo::regT2);
+      m_jit.emitGetFromCallFrameHeaderPtr(JSStack::ReturnPC, GPRInfo::regT2);
       // Restore our caller's "r".
-      m_jit.emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame,
+      m_jit.emitGetFromCallFrameHeaderPtr(JSStack::CallerFrame,
                                           GPRInfo::callFrameRegister);
       // Return.
       m_jit.restoreReturnAddressBeforeReturn(GPRInfo::regT2);
@@ -4014,7 +4013,7 @@ void SpeculativeJIT::compile(Node& node) {
     case GetCallee: {
       GPRTemporary result(this);
       m_jit.loadPtr(JITCompiler::addressFor(
-                        static_cast<VirtualRegister>(RegisterFile::Callee)),
+                        static_cast<VirtualRegister>(JSStack::Callee)),
                     result.gpr());
       cellResult(result.gpr(), m_compileIndex);
       break;
@@ -4025,7 +4024,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg resultGPR = result.gpr();
 
       m_jit.loadPtr(JITCompiler::addressFor(
-                        static_cast<VirtualRegister>(RegisterFile::ScopeChain)),
+                        static_cast<VirtualRegister>(JSStack::ScopeChain)),
                     resultGPR);
       bool checkTopLevel = m_jit.codeBlock()->codeType() == FunctionCode &&
                            m_jit.codeBlock()->needsFullScopeChain();
@@ -5005,8 +5004,7 @@ void SpeculativeJIT::compile(Node& node) {
       }
 
       ASSERT(!node.codeOrigin.inlineCallFrame);
-      m_jit.load32(JITCompiler::payloadFor(RegisterFile::ArgumentCount),
-                   resultGPR);
+      m_jit.load32(JITCompiler::payloadFor(JSStack::ArgumentCount), resultGPR);
       m_jit.sub32(TrustedImm32(1), resultGPR);
       integerResult(resultGPR, m_compileIndex);
       break;
@@ -5027,7 +5025,7 @@ void SpeculativeJIT::compile(Node& node) {
         m_jit.move(Imm32(node.codeOrigin.inlineCallFrame->arguments.size() - 1),
                    resultPayloadGPR);
       } else {
-        m_jit.load32(JITCompiler::payloadFor(RegisterFile::ArgumentCount),
+        m_jit.load32(JITCompiler::payloadFor(JSStack::ArgumentCount),
                      resultPayloadGPR);
         m_jit.sub32(TrustedImm32(1), resultPayloadGPR);
       }
@@ -5079,9 +5077,8 @@ void SpeculativeJIT::compile(Node& node) {
       } else {
         speculationCheck(
             Uncountable, JSValueRegs(), NoNode,
-            m_jit.branch32(
-                JITCompiler::AboveOrEqual, resultPayloadGPR,
-                JITCompiler::payloadFor(RegisterFile::ArgumentCount)));
+            m_jit.branch32(JITCompiler::AboveOrEqual, resultPayloadGPR,
+                           JITCompiler::payloadFor(JSStack::ArgumentCount)));
       }
 
       JITCompiler::JumpList slowArgument;
@@ -5158,9 +5155,9 @@ void SpeculativeJIT::compile(Node& node) {
             JITCompiler::AboveOrEqual, resultPayloadGPR,
             Imm32(node.codeOrigin.inlineCallFrame->arguments.size())));
       } else {
-        slowPath.append(m_jit.branch32(
-            JITCompiler::AboveOrEqual, resultPayloadGPR,
-            JITCompiler::payloadFor(RegisterFile::ArgumentCount)));
+        slowPath.append(
+            m_jit.branch32(JITCompiler::AboveOrEqual, resultPayloadGPR,
+                           JITCompiler::payloadFor(JSStack::ArgumentCount)));
       }
 
       JITCompiler::JumpList slowArgument;
