@@ -57,7 +57,8 @@ bool SVGAnimateElement::hasValidAttributeType() {
   if (!targetElement)
     return false;
 
-  return m_animatedPropertyType != AnimatedUnknown;
+  return m_animatedPropertyType != AnimatedUnknown &&
+         !hasInvalidCSSAttributeType();
 }
 
 AnimatedPropertyType SVGAnimateElement::determineAnimatedPropertyType(
@@ -451,7 +452,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
 
 void SVGAnimateElement::targetElementWillChange(SVGElement* currentTarget,
                                                 SVGElement* newTarget) {
-  SVGSMILElement::targetElementWillChange(currentTarget, newTarget);
+  SVGAnimationElement::targetElementWillChange(currentTarget, newTarget);
 
   ASSERT(!m_animatedType);
   m_fromType.clear();
