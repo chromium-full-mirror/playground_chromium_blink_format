@@ -3615,7 +3615,9 @@ void FrameView::adjustPageHeightDeprecated(float* newBottom,
 
 IntRect FrameView::convertFromRenderer(const RenderObject* renderer,
                                        const IntRect& rendererRect) const {
-  IntRect rect = renderer->localToAbsoluteQuad(FloatRect(rendererRect))
+  IntRect rect = renderer
+                     ->localToAbsoluteQuad(FloatRect(rendererRect),
+                                           SnapOffsetForTransforms)
                      .enclosingBoundingBox();
 
   // Convert from page ("absolute") to FrameView coordinates.
@@ -3637,14 +3639,14 @@ IntRect FrameView::convertToRenderer(const RenderObject* renderer,
   // just
   // move the rect for now.
   rect.setLocation(roundedIntPoint(renderer->absoluteToLocal(
-      rect.location(), false, true /* use transforms */)));
+      rect.location(), UseTransforms | SnapOffsetForTransforms)));
   return rect;
 }
 
 IntPoint FrameView::convertFromRenderer(const RenderObject* renderer,
                                         const IntPoint& rendererPoint) const {
   IntPoint point = roundedIntPoint(renderer->localToAbsolute(
-      rendererPoint, false, true /* use transforms */));
+      rendererPoint, UseTransforms | SnapOffsetForTransforms));
 
   // Convert from page ("absolute") to FrameView coordinates.
   if (!delegatesScrolling())
@@ -3660,8 +3662,8 @@ IntPoint FrameView::convertToRenderer(const RenderObject* renderer,
   if (!delegatesScrolling())
     point += IntSize(scrollX(), scrollY());
 
-  return roundedIntPoint(
-      renderer->absoluteToLocal(point, false, true /* use transforms */));
+  return roundedIntPoint(renderer->absoluteToLocal(
+      point, UseTransforms | SnapOffsetForTransforms));
 }
 
 IntRect FrameView::convertToContainingView(const IntRect& localRect) const {

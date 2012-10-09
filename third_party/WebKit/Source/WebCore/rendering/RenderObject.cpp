@@ -1304,7 +1304,7 @@ void RenderObject::absoluteFocusRingQuads(Vector<FloatQuad>& quads) {
   for (size_t i = 0; i < count; ++i) {
     IntRect rect = rects[i];
     rect.move(-absolutePoint.x(), -absolutePoint.y());
-    quads.append(localToAbsoluteQuad(FloatQuad(rect)));
+    quads.append(localToAbsoluteQuad(FloatQuad(rect), SnapOffsetForTransforms));
   }
 }
 
@@ -2223,27 +2223,20 @@ LayoutRect RenderObject::viewRect() const {
 }
 
 FloatPoint RenderObject::localToAbsolute(const FloatPoint& localPoint,
-                                         bool fixed,
-                                         bool useTransforms) const {
+                                         MapCoordinatesFlags mode) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localPoint);
-  MapLocalToContainerFlags mode = ApplyContainerFlip;
-  if (fixed)
-    mode |= IsFixed;
-  if (useTransforms)
-    mode |= UseTransforms;
-  mapLocalToContainer(0, transformState, mode);
+  mapLocalToContainer(0, transformState, mode | ApplyContainerFlip);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();
 }
 
 FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
-                                         bool fixed,
-                                         bool useTransforms) const {
+                                         MapCoordinatesFlags mode) const {
   TransformState transformState(
       TransformState::UnapplyInverseTransformDirection, containerPoint);
-  mapAbsoluteToLocalPoint(fixed, useTransforms, transformState);
+  mapAbsoluteToLocalPoint(mode, transformState);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();
@@ -2251,7 +2244,7 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
 
 void RenderObject::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                        TransformState& transformState,
-                                       MapLocalToContainerFlags mode,
+                                       MapCoordinatesFlags mode,
                                        bool* wasFixed) const {
   if (repaintContainer == this)
     return;
@@ -2305,12 +2298,11 @@ const RenderObject* RenderObject::pushMappingToContainer(
 }
 
 void RenderObject::mapAbsoluteToLocalPoint(
-    bool fixed,
-    bool useTransforms,
+    MapCoordinatesFlags mode,
     TransformState& transformState) const {
   RenderObject* o = parent();
   if (o) {
-    o->mapAbsoluteToLocalPoint(fixed, useTransforms, transformState);
+    o->mapAbsoluteToLocalPoint(mode, transformState);
     if (o->hasOverflowClip())
       transformState.move(toRenderBox(o)->scrolledContentOffset());
   }
@@ -2365,8 +2357,7 @@ void RenderObject::getTransformFromContainer(
 FloatQuad RenderObject::localToContainerQuad(
     const FloatQuad& localQuad,
     RenderLayerModelObject* repaintContainer,
-    bool snapOffsetForTransforms,
-    bool fixed,
+    MapCoordinatesFlags mode,
     bool* wasFixed) const {
   // Track the point at the center of the quad's bounding box. As
   // mapLocalToContainer() calls offsetFromContainer(),
@@ -2374,12 +2365,8 @@ FloatQuad RenderObject::localToContainerQuad(
   // transform to apply in multiple-column blocks.
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localQuad.boundingBox().center(), localQuad);
-  MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
-  if (fixed)
-    mode |= IsFixed;
-  if (snapOffsetForTransforms)
-    mode |= SnapOffsetForTransforms;
-  mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
+  mapLocalToContainer(repaintContainer, transformState,
+                      mode | ApplyContainerFlip | UseTransforms, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarQuad();
@@ -2388,17 +2375,12 @@ FloatQuad RenderObject::localToContainerQuad(
 FloatPoint RenderObject::localToContainerPoint(
     const FloatPoint& localPoint,
     RenderLayerModelObject* repaintContainer,
-    bool snapOffsetForTransforms,
-    bool fixed,
+    MapCoordinatesFlags mode,
     bool* wasFixed) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
                                 localPoint);
-  MapLocalToContainerFlags mode = ApplyContainerFlip | UseTransforms;
-  if (fixed)
-    mode |= IsFixed;
-  if (snapOffsetForTransforms)
-    mode |= SnapOffsetForTransforms;
-  mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
+  mapLocalToContainer(repaintContainer, transformState,
+                      mode | ApplyContainerFlip | UseTransforms, wasFixed);
   transformState.flatten();
 
   return transformState.lastPlanarPoint();

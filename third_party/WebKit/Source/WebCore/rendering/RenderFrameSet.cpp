@@ -736,8 +736,8 @@ bool RenderFrameSet::userResize(MouseEvent* evt) {
       return false;
     if (evt->type() == eventNames().mousedownEvent &&
         evt->button() == LeftButton) {
-      FloatPoint localPos =
-          absoluteToLocal(evt->absoluteLocation(), false, true);
+      FloatPoint localPos = absoluteToLocal(
+          evt->absoluteLocation(), UseTransforms | SnapOffsetForTransforms);
       startResizing(m_cols, localPos.x());
       startResizing(m_rows, localPos.y());
       if (m_cols.m_splitBeingResized != noSplit ||
@@ -750,8 +750,8 @@ bool RenderFrameSet::userResize(MouseEvent* evt) {
     if (evt->type() == eventNames().mousemoveEvent ||
         (evt->type() == eventNames().mouseupEvent &&
          evt->button() == LeftButton)) {
-      FloatPoint localPos =
-          absoluteToLocal(evt->absoluteLocation(), false, true);
+      FloatPoint localPos = absoluteToLocal(
+          evt->absoluteLocation(), UseTransforms | SnapOffsetForTransforms);
       continueResizing(m_cols, localPos.x());
       continueResizing(m_rows, localPos.y());
       if (evt->type() == eventNames().mouseupEvent &&

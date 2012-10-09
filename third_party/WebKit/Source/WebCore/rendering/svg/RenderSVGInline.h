@@ -54,8 +54,7 @@ class RenderSVGInline : public RenderInline {
   virtual void mapLocalToContainer(
       RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapLocalToContainerFlags mode = ApplyContainerFlip |
-                                      SnapOffsetForTransforms,
+      MapCoordinatesFlags mode = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderLayerModelObject* ancestorToStopAt,

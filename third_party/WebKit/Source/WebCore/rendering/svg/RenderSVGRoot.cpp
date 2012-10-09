@@ -453,7 +453,7 @@ void RenderSVGRoot::computeFloatRectForRepaint(
 void RenderSVGRoot::mapLocalToContainer(
     RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
-    MapLocalToContainerFlags mode,
+    MapCoordinatesFlags mode,
     bool* wasFixed) const {
   ASSERT(
       mode &

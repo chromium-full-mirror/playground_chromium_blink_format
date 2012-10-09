@@ -458,7 +458,7 @@ AffineTransform SVGSVGElement::localCoordinateSpaceTransform(
 
       // Translate in our CSS parent coordinate space
       // FIXME: This doesn't work correctly with CSS transforms.
-      location = renderer->localToAbsolute(location, false, true);
+      location = renderer->localToAbsolute(location, UseTransforms);
       location.scale(zoomFactor, zoomFactor);
 
       // Be careful here! localToBorderBoxTransform() included the x/y offset

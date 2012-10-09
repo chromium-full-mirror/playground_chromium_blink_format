@@ -237,10 +237,11 @@ IntRect RenderedPosition::absoluteRect(
 
   IntRect localRect = pixelSnappedIntRect(
       m_renderer->localCaretRect(m_inlineBox, m_offset, extraWidthToEndOfLine));
-  return localRect == IntRect()
-             ? IntRect()
-             : m_renderer->localToAbsoluteQuad(FloatRect(localRect))
-                   .enclosingBoundingBox();
+  return localRect == IntRect() ? IntRect() : m_renderer
+                                                  ->localToAbsoluteQuad(
+                                                      FloatRect(localRect),
+                                                      SnapOffsetForTransforms)
+                                                  .enclosingBoundingBox();
 }
 
 bool renderObjectContainsPosition(RenderObject* target,

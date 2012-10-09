@@ -60,7 +60,7 @@ LayoutState::LayoutState(LayoutState* prev,
   if (fixed) {
     // FIXME: This doesn't work correctly with transforms.
     FloatPoint fixedOffset =
-        renderer->view()->localToAbsolute(FloatPoint(), true);
+        renderer->view()->localToAbsolute(FloatPoint(), IsFixed);
     m_paintOffset = LayoutSize(fixedOffset.x(), fixedOffset.y()) + offset;
   } else
     m_paintOffset = prev->m_paintOffset + offset;
@@ -178,8 +178,8 @@ LayoutState::LayoutState(RenderObject* root)
 #endif
 {
   RenderObject* container = root->container();
-  FloatPoint absContentPoint =
-      container->localToAbsolute(FloatPoint(), false, true);
+  FloatPoint absContentPoint = container->localToAbsolute(
+      FloatPoint(), UseTransforms | SnapOffsetForTransforms);
   m_paintOffset = LayoutSize(absContentPoint.x(), absContentPoint.y());
 
   if (container->hasOverflowClip()) {

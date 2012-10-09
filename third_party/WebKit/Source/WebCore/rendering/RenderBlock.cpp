@@ -8066,11 +8066,11 @@ void RenderBlock::absoluteQuads(Vector<FloatQuad>& quads,
     FloatRect localRect(
         0, -collapsedMarginBefore(), width(),
         height() + collapsedMarginBefore() + collapsedMarginAfter());
-    quads.append(localToAbsoluteQuad(localRect, false, wasFixed));
+    quads.append(localToAbsoluteQuad(localRect, 0 /* mode */, wasFixed));
     continuation()->absoluteQuads(quads, wasFixed);
   } else
     quads.append(RenderBox::localToAbsoluteQuad(
-        FloatRect(0, 0, width(), height()), false, wasFixed));
+        FloatRect(0, 0, width(), height()), 0 /* mode */, wasFixed));
 }
 
 LayoutRect RenderBlock::rectWithOutlineForRepaint(

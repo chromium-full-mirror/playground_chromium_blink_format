@@ -1258,7 +1258,7 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
 
 void RenderInline::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                        TransformState& transformState,
-                                       MapLocalToContainerFlags mode,
+                                       MapCoordinatesFlags mode,
                                        bool* wasFixed) const {
   if (repaintContainer == this)
     return;

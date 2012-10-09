@@ -862,14 +862,12 @@ class RenderBox : public RenderBoxModelObject {
   virtual void mapLocalToContainer(
       RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapLocalToContainerFlags mode = ApplyContainerFlip |
-                                      SnapOffsetForTransforms,
+      MapCoordinatesFlags mode = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderLayerModelObject*,
       RenderGeometryMap&) const OVERRIDE;
-  virtual void mapAbsoluteToLocalPoint(bool fixed,
-                                       bool useTransforms,
+  virtual void mapAbsoluteToLocalPoint(MapCoordinatesFlags mode,
                                        TransformState&) const;
 
   void paintRootBoxFillLayers(const PaintInfo&);

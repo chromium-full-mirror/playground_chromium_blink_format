@@ -96,13 +96,13 @@ enum MarkingBehavior {
 
 enum PlaceGeneratedRunInFlag { PlaceGeneratedRunIn, DoNotPlaceGeneratedRunIn };
 
-enum MapLocalToContainerMode {
+enum MapCoordinatesMode {
   IsFixed = 1 << 0,
   UseTransforms = 1 << 1,
   ApplyContainerFlip = 1 << 2,
   SnapOffsetForTransforms = 1 << 3
 };
-typedef unsigned MapLocalToContainerFlags;
+typedef unsigned MapCoordinatesFlags;
 
 const int caretWidth = 1;
 
@@ -816,34 +816,30 @@ class RenderObject : public CachedImageClient {
   RenderBlock* containingBlock() const;
 
   // Convert the given local point to absolute coordinates
-  // FIXME: Temporary. If useTransforms is true, take transforms into account.
+  // FIXME: Temporary. If UseTransforms is true, take transforms into account.
   // Eventually localToAbsolute() will always be transform-aware.
   FloatPoint localToAbsolute(const FloatPoint& localPoint = FloatPoint(),
-                             bool fixed = false,
-                             bool useTransforms = false) const;
+                             MapCoordinatesFlags mode = 0) const;
   FloatPoint absoluteToLocal(const FloatPoint&,
-                             bool fixed = false,
-                             bool useTransforms = false) const;
+                             MapCoordinatesFlags mode = 0) const;
 
   // Convert a local quad to absolute coordinates, taking transforms into
   // account.
   FloatQuad localToAbsoluteQuad(const FloatQuad& quad,
-                                bool fixed = false,
+                                MapCoordinatesFlags mode = 0,
                                 bool* wasFixed = 0) const {
-    return localToContainerQuad(quad, 0, false, fixed, wasFixed);
+    return localToContainerQuad(quad, 0, mode, wasFixed);
   }
 
   // Convert a local quad into the coordinate system of container, taking
   // transforms into account.
   FloatQuad localToContainerQuad(const FloatQuad&,
                                  RenderLayerModelObject* repaintContainer,
-                                 bool snapOffsetForTransforms = true,
-                                 bool fixed = false,
+                                 MapCoordinatesFlags mode = 0,
                                  bool* wasFixed = 0) const;
   FloatPoint localToContainerPoint(const FloatPoint&,
                                    RenderLayerModelObject* repaintContainer,
-                                   bool snapOffsetForTransforms = true,
-                                   bool fixed = false,
+                                   MapCoordinatesFlags mode = 0,
                                    bool* wasFixed = 0) const;
 
   // Return the offset from the container() renderer (excluding transforms). In
@@ -1121,10 +1117,9 @@ class RenderObject : public CachedImageClient {
   virtual void mapLocalToContainer(
       RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapLocalToContainerFlags mode = ApplyContainerFlip,
+      MapCoordinatesFlags mode = ApplyContainerFlip,
       bool* wasFixed = 0) const;
-  virtual void mapAbsoluteToLocalPoint(bool fixed,
-                                       bool useTransforms,
+  virtual void mapAbsoluteToLocalPoint(MapCoordinatesFlags mode,
                                        TransformState&) const;
 
   // Pushes state onto RenderGeometryMap about how to map coordinates from this
