@@ -86,6 +86,7 @@ DocumentLoader::DocumentLoader(const ResourceRequest& req,
                                const SubstituteData& substituteData)
     : m_deferMainResourceDataLoad(true),
       m_frame(0),
+      m_cachedResourceLoader(CachedResourceLoader::create(this)),
       m_writer(m_frame),
       m_originalRequest(req),
       m_substituteData(substituteData),
@@ -116,6 +117,7 @@ DocumentLoader::~DocumentLoader() {
     m_iconLoadDecisionCallback->invalidate();
   if (m_iconDataCallback)
     m_iconDataCallback->invalidate();
+  m_cachedResourceLoader->clearDocumentLoader();
 }
 
 PassRefPtr<SharedBuffer> DocumentLoader::mainResourceData() const {
@@ -466,7 +468,7 @@ bool DocumentLoader::isLoadingInAPISense() const {
     if ((m_mainResourceLoader || !m_frame->document()->loadEventFinished()) &&
         isLoading())
       return true;
-    if (doc->cachedResourceLoader()->requestCount())
+    if (m_cachedResourceLoader->requestCount())
       return true;
     if (DocumentParser* parser = doc->parser())
       if (parser->processingData())
@@ -574,8 +576,7 @@ PassRefPtr<ArchiveResource> DocumentLoader::subresource(const KURL& url) const {
   if (!isCommitted())
     return 0;
 
-  CachedResource* resource =
-      m_frame->document()->cachedResourceLoader()->cachedResource(url);
+  CachedResource* resource = m_cachedResourceLoader->cachedResource(url);
   if (!resource || !resource->isLoaded())
     return archiveResourceForURL(url);
 
@@ -596,10 +597,8 @@ void DocumentLoader::getSubresources(
   if (!isCommitted())
     return;
 
-  Document* document = m_frame->document();
-
   const CachedResourceLoader::DocumentResourceMap& allResources =
-      document->cachedResourceLoader()->allCachedResources();
+      m_cachedResourceLoader->allCachedResources();
   CachedResourceLoader::DocumentResourceMap::const_iterator end =
       allResources.end();
   for (CachedResourceLoader::DocumentResourceMap::const_iterator it =

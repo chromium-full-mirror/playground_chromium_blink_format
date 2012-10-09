@@ -40,6 +40,7 @@
 #include "ContentSecurityPolicy.h"
 #include "DOMWindow.h"
 #include "Document.h"
+#include "DocumentLoader.h"
 #include "Frame.h"
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
@@ -116,8 +117,9 @@ static const ResourceLoaderOptions& defaultCachedResourceOptions() {
   return options;
 }
 
-CachedResourceLoader::CachedResourceLoader(Document* document)
-    : m_document(document),
+CachedResourceLoader::CachedResourceLoader(DocumentLoader* documentLoader)
+    : m_document(0),
+      m_documentLoader(documentLoader),
       m_requestCount(0),
       m_garbageCollectDocumentResourcesTimer(
           this,
@@ -127,6 +129,7 @@ CachedResourceLoader::CachedResourceLoader(Document* document)
       m_allowStaleResources(false) {}
 
 CachedResourceLoader::~CachedResourceLoader() {
+  m_documentLoader = 0;
   m_document = 0;
 
   clearPreloads();
@@ -152,7 +155,7 @@ CachedResource* CachedResourceLoader::cachedResource(
 }
 
 Frame* CachedResourceLoader::frame() const {
-  return m_document ? m_document->frame() : 0;
+  return m_documentLoader ? m_documentLoader->frame() : 0;
 }
 
 CachedResourceHandle<CachedImage> CachedResourceLoader::requestImage(
@@ -342,6 +345,11 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
 bool CachedResourceLoader::canRequest(CachedResource::Type type,
                                       const KURL& url,
                                       bool forPreload) {
+  // FIXME: When we can load main resources through CachedResourceLoader, we'll
+  // need to allow for null document() here.
+  if (!document())
+    return false;
+
   if (!document()->securityOrigin()->canDisplay(url)) {
     if (!forPreload)
       FrameLoader::reportLocalLoadFailed(document()->frame(), url.string());
@@ -649,7 +657,7 @@ CachedResourceLoader::determineRevalidationPolicy(
 
   // During the initial load, avoid loading the same resource multiple times for
   // a single document, even if the cache policies would tell us to.
-  if (!document()->loadEventFinished() &&
+  if (document() && !document()->loadEventFinished() &&
       m_validatedURLs.contains(existingResource->url()))
     return Use;
 
@@ -702,7 +710,7 @@ void CachedResourceLoader::printAccessDeniedMessage(const KURL& url) const {
     return;
 
   String message;
-  if (m_document->url().isNull())
+  if (!m_document || m_document->url().isNull())
     message = "Unsafe attempt to load URL " + url.string() + '.';
   else
     message = "Unsafe attempt to load URL " + url.string() +
@@ -775,7 +783,8 @@ void CachedResourceLoader::removeCachedResource(
 }
 
 void CachedResourceLoader::loadDone() {
-  RefPtr<Document> protect(m_document);
+  RefPtr<DocumentLoader> protectDocumentLoader(m_documentLoader);
+  RefPtr<Document> protectDocument(m_document);
   if (frame())
     frame()->loader()->loadDone();
   performPostLoadActions();

@@ -52,6 +52,7 @@ class Archive;
 #endif
 class ArchiveResource;
 class ArchiveResourceCollection;
+class CachedResourceLoader;
 class Frame;
 class FrameLoader;
 class MainResourceLoader;
@@ -92,6 +93,10 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   const ResourceRequest& request() const;
   ResourceRequest& request();
   void setRequest(const ResourceRequest&);
+
+  CachedResourceLoader* cachedResourceLoader() const {
+    return m_cachedResourceLoader.get();
+  }
 
   const SubstituteData& substituteData() const { return m_substituteData; }
 
@@ -301,6 +306,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   void substituteResourceDeliveryTimerFired(Timer<DocumentLoader>*);
 
   Frame* m_frame;
+  RefPtr<CachedResourceLoader> m_cachedResourceLoader;
 
   RefPtr<MainResourceLoader> m_mainResourceLoader;
   ResourceLoaderSet m_subresourceLoaders;

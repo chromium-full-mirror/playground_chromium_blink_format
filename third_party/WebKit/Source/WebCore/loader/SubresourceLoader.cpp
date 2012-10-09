@@ -65,7 +65,6 @@ SubresourceLoader::SubresourceLoader(Frame* frame,
                                      const ResourceLoaderOptions& options)
     : ResourceLoader(frame, options),
       m_resource(resource),
-      m_document(frame->document()),
       m_loadingMultipartContent(false),
       m_state(Uninitialized),
       m_requestCountTracker(adoptPtr(
@@ -78,7 +77,6 @@ SubresourceLoader::SubresourceLoader(Frame* frame,
 
 SubresourceLoader::~SubresourceLoader() {
   ASSERT(m_state != Initialized);
-  ASSERT(!m_document);
   ASSERT(reachedTerminalState());
 #ifndef NDEBUG
   subresourceLoaderCounter.decrement();
@@ -150,7 +148,7 @@ void SubresourceLoader::reportMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::Loader);
   ResourceLoader::reportMemoryUsage(memoryObjectInfo);
   info.addMember(m_resource);
-  info.addMember(m_document);
+  info.addMember(m_documentLoader);
   info.addMember(m_requestCountTracker);
 }
 
@@ -178,10 +176,10 @@ void SubresourceLoader::willSendRequest(
   ResourceLoader::willSendRequest(newRequest, redirectResponse);
   if (!previousURL.isNull() && !newRequest.isNull() &&
       previousURL != newRequest.url()) {
-    if (m_document->cachedResourceLoader()->canRequest(m_resource->type(),
-                                                       newRequest.url())) {
+    if (m_documentLoader->cachedResourceLoader()->canRequest(
+            m_resource->type(), newRequest.url())) {
       if (m_resource->type() != CachedResource::ImageResource ||
-          !m_document->cachedResourceLoader()->shouldDeferImageLoad(
+          !m_documentLoader->cachedResourceLoader()->shouldDeferImageLoad(
               newRequest.url())) {
         m_resource->willSendRequest(newRequest, redirectResponse);
         return;
@@ -359,13 +357,12 @@ void SubresourceLoader::releaseResources() {
   ASSERT(!reachedTerminalState());
   if (m_state != Uninitialized) {
     m_requestCountTracker.clear();
-    m_document->cachedResourceLoader()->loadDone();
+    m_documentLoader->cachedResourceLoader()->loadDone();
     if (reachedTerminalState())
       return;
     m_resource->stopLoading();
     m_documentLoader->removeSubresourceLoader(this);
   }
-  m_document = 0;
   ResourceLoader::releaseResources();
 }
 }
