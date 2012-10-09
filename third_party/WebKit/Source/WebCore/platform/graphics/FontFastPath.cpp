@@ -266,7 +266,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       page->setGlyphDataForCharacter(c, data.glyph, data.fontData);
       data.fontData->setMaxGlyphPageTreeLevel(
           max(data.fontData->maxGlyphPageTreeLevel(), node->level()));
-      if (isCJKIdeographOrSymbol(c) &&
+      if (!isCJKIdeographOrSymbol(c) &&
           data.fontData->platformData().orientation() != Horizontal &&
           !data.fontData->isTextOrientationFallback())
         return glyphDataAndPageForCharacterWithTextOrientation(
