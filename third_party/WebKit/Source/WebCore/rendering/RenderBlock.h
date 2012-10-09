@@ -54,7 +54,6 @@ struct PaintInfo;
 class LineInfo;
 class RenderRubyRun;
 class TextLayout;
-class WordMeasurement;
 
 template <class Iterator, class Run>
 class BidiResolver;
@@ -69,7 +68,6 @@ typedef WTF::HashMap<const RenderBlock*, TrackedRendererListHashSet*>
     TrackedDescendantsMap;
 typedef WTF::HashMap<const RenderBox*, HashSet<RenderBlock*>*>
     TrackedContainerMap;
-typedef Vector<WordMeasurement, 64> WordMeasurements;
 
 enum CaretType { CursorCaret, DragCaret };
 
@@ -1091,8 +1089,7 @@ class RenderBlock : public RenderBox {
                                  LineInfo&,
                                  RenderTextInfo&,
                                  FloatingObject* lastFloatFromPreviousLine,
-                                 unsigned consecutiveHyphenatedLines,
-                                 WordMeasurements&);
+                                 unsigned consecutiveHyphenatedLines);
 
     bool lineWasHyphenated() { return m_hyphenated; }
     const Vector<RenderBox*>& positionedObjects() {
@@ -1147,8 +1144,7 @@ class RenderBlock : public RenderBox {
                                               BidiRun* trailingSpaceRun,
                                               bool reachedEnd,
                                               GlyphOverflowAndFallbackFontsMap&,
-                                              VerticalPositionCache&,
-                                              WordMeasurements&);
+                                              VerticalPositionCache&);
   void computeBlockDirectionPositionsForLine(RootInlineBox*,
                                              BidiRun*,
                                              GlyphOverflowAndFallbackFontsMap&,
@@ -1463,8 +1459,7 @@ class RenderBlock : public RenderBox {
                                              const InlineIterator& end,
                                              LineInfo&,
                                              VerticalPositionCache&,
-                                             BidiRun* trailingSpaceRun,
-                                             WordMeasurements&);
+                                             BidiRun* trailingSpaceRun);
   void layoutRunsAndFloats(LineLayoutState&, bool hasInlineChild);
   void layoutRunsAndFloatsInRange(LineLayoutState&,
                                   InlineBidiResolver&,

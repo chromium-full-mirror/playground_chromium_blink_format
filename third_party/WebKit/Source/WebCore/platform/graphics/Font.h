@@ -114,10 +114,7 @@ class Font {
                                       float xPos,
                                       bool collapseWhiteSpace) const;
   static void deleteLayout(TextLayout*);
-  static float width(TextLayout&,
-                     unsigned from,
-                     unsigned len,
-                     HashSet<const SimpleFontData*>* fallbackFonts = 0);
+  static float width(TextLayout&, unsigned from, unsigned len);
 
   int offsetForPosition(const TextRun&,
                         float position,

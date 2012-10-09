@@ -56,14 +56,12 @@ class TextLayout {
         m_controller(
             adoptPtr(new ComplexTextController(&m_font, m_run, true))) {}
 
-  float width(unsigned from,
-              unsigned len,
-              HashSet<const SimpleFontData*>* fallbackFonts) {
-    m_controller->advance(from, 0, ByWholeGlyphs, fallbackFonts);
+  float width(unsigned from, unsigned len) {
+    m_controller->advance(from, 0, ByWholeGlyphs);
     float beforeWidth = m_controller->runWidthSoFar();
     if (m_font.wordSpacing() && from && Font::treatAsSpace(m_run[from]))
       beforeWidth += m_font.wordSpacing();
-    m_controller->advance(from + len, 0, ByWholeGlyphs, fallbackFonts);
+    m_controller->advance(from + len, 0, ByWholeGlyphs);
     float afterWidth = m_controller->runWidthSoFar();
     return afterWidth - beforeWidth;
   }
@@ -100,11 +98,8 @@ void Font::deleteLayout(TextLayout* layout) {
   delete layout;
 }
 
-float Font::width(TextLayout& layout,
-                  unsigned from,
-                  unsigned len,
-                  HashSet<const SimpleFontData*>* fallbackFonts) {
-  return layout.width(from, len, fallbackFonts);
+float Font::width(TextLayout& layout, unsigned from, unsigned len) {
+  return layout.width(from, len);
 }
 
 static inline CGFloat roundCGFloat(CGFloat f) {
@@ -515,11 +510,9 @@ unsigned ComplexTextController::incrementCurrentRun(unsigned& leftmostGlyph) {
   return indexOfCurrentRun(leftmostGlyph);
 }
 
-void ComplexTextController::advance(
-    unsigned offset,
-    GlyphBuffer* glyphBuffer,
-    GlyphIterationStyle iterationStyle,
-    HashSet<const SimpleFontData*>* fallbackFonts) {
+void ComplexTextController::advance(unsigned offset,
+                                    GlyphBuffer* glyphBuffer,
+                                    GlyphIterationStyle iterationStyle) {
   if (static_cast<int>(offset) > m_end)
     offset = m_end;
 
@@ -544,8 +537,6 @@ void ComplexTextController::advance(
     unsigned g =
         ltr ? m_glyphInCurrentRun : glyphCount - 1 - m_glyphInCurrentRun;
     unsigned k = leftmostGlyph + g;
-    if (fallbackFonts && complexTextRun.fontData() != m_font.primaryFont())
-      fallbackFonts->add(complexTextRun.fontData());
 
     while (m_glyphInCurrentRun < glyphCount) {
       unsigned glyphStartOffset = complexTextRun.indexAt(g);

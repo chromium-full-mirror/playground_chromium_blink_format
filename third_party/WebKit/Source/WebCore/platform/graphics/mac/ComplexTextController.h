@@ -63,8 +63,7 @@ class ComplexTextController {
   // Advance and emit glyphs up to the specified character.
   void advance(unsigned to,
                GlyphBuffer* = 0,
-               GlyphIterationStyle = IncludePartialGlyphs,
-               HashSet<const SimpleFontData*>* fallbackFonts = 0);
+               GlyphIterationStyle = IncludePartialGlyphs);
 
   // Compute the character offset for a given x coordinate.
   int offsetForPosition(float x, bool includePartialGlyphs);
