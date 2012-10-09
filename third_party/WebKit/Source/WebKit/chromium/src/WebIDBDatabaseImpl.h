@@ -55,11 +55,6 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
 
   virtual WebIDBMetadata metadata() const;
 
-  virtual WebIDBObjectStore* createObjectStore(const WebString& name,
-                                               const WebIDBKeyPath&,
-                                               bool autoIncrement,
-                                               const WebIDBTransaction&,
-                                               WebExceptionCode&);
   virtual WebIDBObjectStore* createObjectStore(long long,
                                                const WebString& name,
                                                const WebIDBKeyPath&,

@@ -76,8 +76,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                  int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
-                                 bool autoIncrement,
-                                 int64_t& assignedObjectStoreId);
+                                 bool autoIncrement);
   virtual void deleteObjectStore(IDBBackingStore::Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId);
@@ -135,8 +134,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                            const String& name,
                            const IDBKeyPath&,
                            bool isUnique,
-                           bool isMultiEntry,
-                           int64_t& assignedIndexId);
+                           bool isMultiEntry);
   virtual void deleteIndex(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

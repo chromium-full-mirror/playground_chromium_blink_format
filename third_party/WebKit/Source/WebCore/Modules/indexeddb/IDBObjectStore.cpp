@@ -439,9 +439,9 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
     return 0;
   }
 
-  int64_t indexId = IDBObjectStoreBackendInterface::AutogenerateIndexId;
+  int64_t indexId = m_metadata.maxIndexId + 1;
   RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->createIndex(
-      name, keyPath, unique, multiEntry, m_transaction->backend(), ec);
+      indexId, name, keyPath, unique, multiEntry, m_transaction->backend(), ec);
   ASSERT(!indexBackend != !ec);  // If we didn't get an index, we should have
                                  // gotten an exception code. And vice versa.
   if (ec)

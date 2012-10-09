@@ -59,8 +59,7 @@ TEST(IDBDatabaseBackendTest, BackingStoreRetention) {
 
   const bool autoIncrement = false;
   RefPtr<IDBObjectStoreBackendImpl> store = IDBObjectStoreBackendImpl::create(
-      db.get(), IDBDatabaseBackendInterface::AutogenerateObjectStoreId, "store",
-      IDBKeyPath("keyPath"), autoIncrement, 0);
+      db.get(), 1, "store", IDBKeyPath("keyPath"), autoIncrement, 0);
   EXPECT_GT(backingStore->refCount(), 1);
 
   const bool unique = false;
@@ -167,14 +166,6 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   ~MockIDBDatabaseBackendProxy() { EXPECT_TRUE(m_wasCloseCalled); }
 
   virtual IDBDatabaseMetadata metadata() const { return IDBDatabaseMetadata(); }
-  virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
-      const String& name,
-      const IDBKeyPath&,
-      bool autoIncrement,
-      IDBTransactionBackendInterface*,
-      ExceptionCode&) {
-    return 0;
-  }
   virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
       int64_t,
       const String& name,

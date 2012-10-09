@@ -46,11 +46,6 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
  public:
   class Transaction;
 
-  // FIXME: Remove these when switch to front-end ID management is complete:
-  // https://bugs.webkit.org/show_bug.cgi?id=98085
-  static const int64_t AutogenerateIndexId = -1;
-  static const int64_t AutogenerateObjectStoreId = -1;
-
   virtual ~IDBBackingStore(){};
 
   virtual void getDatabaseNames(Vector<String>& foundNames) = 0;
@@ -82,8 +77,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                  int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
-                                 bool autoIncrement,
-                                 int64_t& assignedObjectStoreId) = 0;
+                                 bool autoIncrement) = 0;
   virtual void deleteObjectStore(Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId) = 0;
@@ -154,8 +148,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                            const String& name,
                            const IDBKeyPath&,
                            bool isUnique,
-                           bool isMultiEntry,
-                           int64_t& assignedIndexId) = 0;
+                           bool isMultiEntry) = 0;
   virtual void deleteIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

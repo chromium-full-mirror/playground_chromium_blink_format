@@ -69,10 +69,9 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                  int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
-                                 bool autoIncrement,
-                                 int64_t& assignedObjectStoreId) OVERRIDE {
+                                 bool autoIncrement) OVERRIDE {
     return false;
-  }
+  };
   virtual void deleteObjectStore(Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId) OVERRIDE {}
@@ -147,8 +146,7 @@ class IDBFakeBackingStore : public IDBBackingStore {
                            const String& name,
                            const IDBKeyPath&,
                            bool isUnique,
-                           bool isMultiEntry,
-                           int64_t& assignedIndexId) OVERRIDE {
+                           bool isMultiEntry) OVERRIDE {
     return false;
   };
   virtual void deleteIndex(Transaction*,

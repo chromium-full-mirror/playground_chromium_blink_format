@@ -166,16 +166,15 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
     return 0;
   }
 
+  int64_t objectStoreId = m_metadata.maxObjectStoreId + 1;
   RefPtr<IDBObjectStoreBackendInterface> objectStoreBackend =
-      m_backend->createObjectStore(name, keyPath, autoIncrement,
+      m_backend->createObjectStore(objectStoreId, name, keyPath, autoIncrement,
                                    m_versionChangeTransaction->backend(), ec);
   if (!objectStoreBackend) {
     ASSERT(ec);
     return 0;
   }
 
-  int64_t objectStoreId =
-      IDBDatabaseBackendInterface::AutogenerateObjectStoreId;
   IDBObjectStoreMetadata metadata(
       name, objectStoreId, keyPath, autoIncrement,
       IDBObjectStoreBackendInterface::MinimumIndexId);

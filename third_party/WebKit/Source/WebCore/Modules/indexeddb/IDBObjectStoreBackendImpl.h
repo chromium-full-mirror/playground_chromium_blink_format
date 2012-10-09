@@ -89,15 +89,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                      IDBTransactionBackendInterface*,
                      ExceptionCode&);
 
-  // FIXME: Remove this when switch to front-end ID management is complete:
-  // https://bugs.webkit.org/show_bug.cgi?id=98085
-  virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
-      const String& name,
-      const IDBKeyPath&,
-      bool unique,
-      bool multiEntry,
-      IDBTransactionBackendInterface*,
-      ExceptionCode&);
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       int64_t,
       const String& name,
