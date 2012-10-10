@@ -78,7 +78,7 @@
 #include "StyleFilterData.h"
 #endif
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
 #include "StyleDashboardRegion.h"
 #endif
 
@@ -1591,7 +1591,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setMinHeight(Length v) { SET_VAR(m_box, m_minHeight, v) }
   void setMaxHeight(Length v) { SET_VAR(m_box, m_maxHeight, v) }
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
   Vector<StyleDashboardRegion> dashboardRegions() const {
     return rareNonInheritedData->m_dashboardRegions;
   }
@@ -1616,6 +1616,15 @@ class RenderStyle : public RefCounted<RenderStyle> {
     if (!append)
       rareNonInheritedData.access()->m_dashboardRegions.clear();
     rareNonInheritedData.access()->m_dashboardRegions.append(region);
+  }
+#endif
+
+#if ENABLE(WIDGET_REGION)
+  DraggableRegionMode getDraggableRegionMode() const {
+    return rareNonInheritedData->m_draggableRegionMode;
+  }
+  void setDraggableRegionMode(DraggableRegionMode v) {
+    SET_VAR(rareNonInheritedData, m_draggableRegionMode, v);
   }
 #endif
 
@@ -2813,7 +2822,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 #if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
   static bool initialUseTouchOverflowScrolling() { return false; }
 #endif
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
   static const Vector<StyleDashboardRegion>& initialDashboardRegions();
   static const Vector<StyleDashboardRegion>& noneDashboardRegions();
 #endif

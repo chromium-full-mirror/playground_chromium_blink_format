@@ -1849,10 +1849,9 @@ void RenderLayer::scrollTo(int x, int y) {
   // We should have a RenderView if we're trying to scroll.
   ASSERT(view);
   if (view) {
+// Update regions, scrolling may change the clip of a particular region.
 #if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
-    // Update dashboard regions, scrolling may change the clip of a
-    // particular region.
-    view->frameView()->updateDashboardRegions();
+    view->frameView()->updateAnnotatedRegions();
 #endif
 
     view->updateWidgetPositions();
@@ -2611,10 +2610,10 @@ void RenderLayer::setHasHorizontalScrollbar(bool hasScrollbar) {
   if (m_vBar)
     m_vBar->styleChanged();
 
+// Force an update since we know the scrollbars have changed things.
 #if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
-  // Force an update since we know the scrollbars have changed things.
-  if (renderer()->document()->hasDashboardRegions())
-    renderer()->document()->setDashboardRegionsDirty(true);
+  if (renderer()->document()->hasAnnotatedRegions())
+    renderer()->document()->setAnnotatedRegionsDirty(true);
 #endif
 }
 
@@ -2634,10 +2633,10 @@ void RenderLayer::setHasVerticalScrollbar(bool hasScrollbar) {
   if (m_vBar)
     m_vBar->styleChanged();
 
+// Force an update since we know the scrollbars have changed things.
 #if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
-  // Force an update since we know the scrollbars have changed things.
-  if (renderer()->document()->hasDashboardRegions())
-    renderer()->document()->setDashboardRegionsDirty(true);
+  if (renderer()->document()->hasAnnotatedRegions())
+    renderer()->document()->setAnnotatedRegionsDirty(true);
 #endif
 }
 
@@ -2828,10 +2827,10 @@ void RenderLayer::updateScrollbarsAfterLayout() {
 
     updateSelfPaintingLayer();
 
+// Force an update since we know the scrollbars have changed things.
 #if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
-    // Force an update since we know the scrollbars have changed things.
-    if (renderer()->document()->hasDashboardRegions())
-      renderer()->document()->setDashboardRegionsDirty(true);
+    if (renderer()->document()->hasAnnotatedRegions())
+      renderer()->document()->setAnnotatedRegionsDirty(true);
 #endif
 
     renderer()->repaint();

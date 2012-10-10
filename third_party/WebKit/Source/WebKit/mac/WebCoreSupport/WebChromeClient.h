@@ -145,7 +145,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void populateVisitedLinks() OVERRIDE;
 
 #if ENABLE(DASHBOARD_SUPPORT)
-  virtual void dashboardRegionsChanged() OVERRIDE;
+  virtual void annotatedRegionsChanged() OVERRIDE;
 #endif
 
   virtual void runOpenPanel(WebCore::Frame*,

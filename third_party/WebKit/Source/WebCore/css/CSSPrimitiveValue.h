@@ -104,7 +104,7 @@ class CSSPrimitiveValue : public CSSValue {
     CSS_PAIR = 100,  // We envision this being exposed as a means of getting
                      // computed style values for pairs (border-spacing/radius,
                      // background-position, etc.)
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
     CSS_DASHBOARD_REGION =
         101,  // FIXME: Dashboard region should not be a primitive value.
 #endif
@@ -353,7 +353,7 @@ class CSSPrimitiveValue : public CSSValue {
     return m_primitiveUnitType != CSS_PAIR ? 0 : m_value.pair;
   }
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
   DashboardRegion* getDashboardRegionValue() const {
     return m_primitiveUnitType != CSS_DASHBOARD_REGION ? 0 : m_value.region;
   }

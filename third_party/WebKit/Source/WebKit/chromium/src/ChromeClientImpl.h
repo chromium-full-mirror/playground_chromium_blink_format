@@ -147,7 +147,7 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
   virtual void reachedApplicationCacheOriginQuota(WebCore::SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);
 #if ENABLE(WIDGET_REGION)
-  virtual void dashboardRegionsChanged();
+  virtual void annotatedRegionsChanged();
 #endif
   virtual bool paintCustomOverhangArea(WebCore::GraphicsContext*,
                                        const WebCore::IntRect&,

@@ -81,7 +81,7 @@
 #include "WebKitCSSFilterValue.h"
 #endif
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT)
 #include "DashboardRegion.h"
 #endif
 
@@ -232,7 +232,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitRegionBreakBefore, CSSPropertyWebkitRegionBreakInside,
 #endif
 #if ENABLE(WIDGET_REGION)
-    CSSPropertyWebkitWidgetRegion,
+    CSSPropertyWebkitAppRegion,
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
     CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
@@ -2385,14 +2385,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->boxSizing() == CONTENT_BOX)
         return cssValuePool().createIdentifierValue(CSSValueContentBox);
       return cssValuePool().createIdentifierValue(CSSValueBorderBox);
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
 #if ENABLE(DASHBOARD_SUPPORT)
-    case CSSPropertyWebkitDashboardRegion:
-#endif
-#if ENABLE(WIDGET_REGION)
-    case CSSPropertyWebkitWidgetRegion:
-#endif
-    {
+    case CSSPropertyWebkitDashboardRegion: {
       const Vector<StyleDashboardRegion>& regions = style->dashboardRegions();
       unsigned count = regions.size();
       if (count == 1 && regions[0].type == StyleDashboardRegion::None)
@@ -2426,6 +2420,13 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       }
       return cssValuePool().createValue(firstRegion.release());
     }
+#endif
+#if ENABLE(WIDGET_REGION)
+    case CSSPropertyWebkitAppRegion:
+      return cssValuePool().createIdentifierValue(
+          style->getDraggableRegionMode() == DraggableRegionDrag
+              ? CSSValueDrag
+              : CSSValueNoDrag);
 #endif
     case CSSPropertyWebkitAnimationDelay:
       return getDelayValue(style->animations());
