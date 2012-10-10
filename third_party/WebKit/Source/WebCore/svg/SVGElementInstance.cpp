@@ -91,6 +91,10 @@ void SVGElementInstance::detach() {
   // due to ref counting, it may not be. So clear everything to avoid dangling
   // pointers.
 
+  for (SVGElementInstance* node = firstChild(); node;
+       node = node->nextSibling())
+    node->detach();
+
   // Deregister as instance for passed element, if we haven't already.
   if (m_element->instancesForElement().contains(this))
     m_element->removeInstanceMapping(this);
