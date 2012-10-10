@@ -2816,7 +2816,11 @@ bool EventHandler::handleGestureLongPress(
       return true;
   }
 #endif
+#if ENABLE(CONTEXT_MENUS)
   return sendContextMenuEventForGesture(gestureEvent);
+#else
+  return false;
+#endif
 }
 
 bool EventHandler::handleGestureScrollUpdate(
