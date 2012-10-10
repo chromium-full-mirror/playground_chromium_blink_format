@@ -149,7 +149,6 @@ static bool executeToggleStyleInList(Frame* frame,
                                      EditAction action,
                                      CSSPropertyID propertyID,
                                      CSSValue* value) {
-  ExceptionCode ec = 0;
   RefPtr<EditingStyle> selectionStyle =
       EditingStyle::styleAtSelectionStart(frame->selection()->selection());
   if (!selectionStyle || !selectionStyle->style())
@@ -172,7 +171,7 @@ static bool executeToggleStyleInList(Frame* frame,
   // FIXME: We shouldn't be having to convert new style into text.  We should
   // have setPropertyCSSValue.
   RefPtr<StylePropertySet> newMutableStyle = StylePropertySet::create();
-  newMutableStyle->setProperty(propertyID, newStyle, ec);
+  newMutableStyle->setProperty(propertyID, newStyle);
   return applyCommandToFrame(frame, source, action, newMutableStyle.get());
 }
 
