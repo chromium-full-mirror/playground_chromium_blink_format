@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights
+ * Copyright (C) 2006, 2007, 2008, 2009, 2010, 2011, 2012 Apple Inc. All rights
  * reserved.
  * Copyright (C) 2012 Google Inc. All rights reserved.
  *
@@ -327,6 +327,7 @@ class FrameLoaderClient {
                                           const Vector<String>&,
                                           const String&,
                                           bool loadManually) = 0;
+  virtual void recreatePlugin(Widget*) = 0;
   virtual void redirectDataToPlugin(Widget* pluginWidget) = 0;
 
   virtual PassRefPtr<Widget> createJavaAppletWidget(

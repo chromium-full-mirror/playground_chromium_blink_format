@@ -180,6 +180,7 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
                                           const WTF::Vector<String>&,
                                           const String&,
                                           bool);
+  virtual void recreatePlugin(Widget*) {}
   virtual void redirectDataToPlugin(Widget* pluginWidget);
   virtual PassRefPtr<Widget> createJavaAppletWidget(
       const IntSize&,

@@ -58,6 +58,8 @@ class PluginView : public WebCore::PluginViewBase,
                                        PassRefPtr<Plugin>,
                                        const Plugin::Parameters&);
 
+  void recreateAndInitialize(PassRefPtr<Plugin>);
+
   WebCore::Frame* frame() const;
 
   bool isBeingDestroyed() const { return m_isBeingDestroyed; }
@@ -81,6 +83,11 @@ class PluginView : public WebCore::PluginViewBase,
     return m_plugin->pdfDocumentForPrinting();
   }
 #endif
+
+  WebCore::HTMLPlugInElement* pluginElement() const {
+    return m_pluginElement.get();
+  }
+  const Plugin::Parameters& initialParameters() const { return m_parameters; }
 
   // FIXME: Remove this; nobody should have to know about the plug-in view's
   // renderer except the plug-in view itself.

@@ -162,6 +162,7 @@ class FrameLoaderClientWinCE : public WebCore::FrameLoaderClient {
       const WTF::Vector<WTF::String>&,
       const WTF::String&,
       bool);
+  virtual void recreatePlugin(WebCore::Widget*) {}
   virtual void redirectDataToPlugin(WebCore::Widget* pluginWidget);
   virtual PassRefPtr<WebCore::Widget> createJavaAppletWidget(
       const WebCore::IntSize&,

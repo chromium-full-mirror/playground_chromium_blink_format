@@ -160,6 +160,7 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
                                                    const Vector<WTF::String>&,
                                                    const WTF::String&,
                                                    bool loadManually);
+  virtual void recreatePlugin(WebCore::Widget*) {}
   virtual void redirectDataToPlugin(WebCore::Widget* pluginWidget);
 
   virtual bool shouldUsePluginDocument(const WTF::String& mimeType) const;
