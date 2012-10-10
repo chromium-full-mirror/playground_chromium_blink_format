@@ -848,6 +848,9 @@ bool NetworkJob::sendRequestWithCredentials(
           BlackBerry::Platform::Settings::instance()->isChromeProcess())
         return false;
 
+      if (!m_frame || !m_frame->page())
+        return false;
+
       m_handle->getInternal()->m_currentWebChallenge =
           AuthenticationChallenge();
       m_frame->page()
@@ -891,11 +894,12 @@ void NetworkJob::storeCredentials() {
     BlackBerry::Platform::Settings::instance()->setProxyCredential(
         challenge.proposedCredential().user().utf8().data(),
         challenge.proposedCredential().password().utf8().data());
-    m_frame->page()
-        ->chrome()
-        ->client()
-        ->platformPageClient()
-        ->syncProxyCredential(challenge.proposedCredential());
+    if (m_frame && m_frame->page())
+      m_frame->page()
+          ->chrome()
+          ->client()
+          ->platformPageClient()
+          ->syncProxyCredential(challenge.proposedCredential());
   }
 }
 
