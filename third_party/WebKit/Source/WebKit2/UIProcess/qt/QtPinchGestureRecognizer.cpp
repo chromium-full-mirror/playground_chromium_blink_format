@@ -48,7 +48,6 @@ QtPinchGestureRecognizer::QtPinchGestureRecognizer(
 
 bool QtPinchGestureRecognizer::update(const QTouchEvent::TouchPoint& point1,
                                       const QTouchEvent::TouchPoint& point2) {
-  ASSERT(viewportController());
   const qreal currentFingerDistance =
       QLineF(point1.screenPos(), point2.screenPos()).length();
   switch (m_state) {
@@ -62,8 +61,9 @@ bool QtPinchGestureRecognizer::update(const QTouchEvent::TouchPoint& point1,
       if (pinchDistance < pinchInitialTriggerDistanceThreshold)
         return false;
       m_state = GestureRecognized;
-      viewportController()->pinchGestureStarted(
-          computePinchCenter(point1, point2));
+      if (viewportController())
+        viewportController()->pinchGestureStarted(
+            computePinchCenter(point1, point2));
 
       // We reset the initial span distance to the current distance of the
       // touch points in order to avoid the jump caused by the events which
@@ -77,8 +77,9 @@ bool QtPinchGestureRecognizer::update(const QTouchEvent::TouchPoint& point1,
           currentFingerDistance / m_initialFingerDistance;
       const QPointF touchCenterInViewCoordinates =
           computePinchCenter(point1, point2);
-      viewportController()->pinchGestureRequestUpdate(
-          touchCenterInViewCoordinates, totalScaleFactor);
+      if (viewportController())
+        viewportController()->pinchGestureRequestUpdate(
+            touchCenterInViewCoordinates, totalScaleFactor);
       return true;
       break;
   }
@@ -91,8 +92,8 @@ void QtPinchGestureRecognizer::finish() {
   if (m_state == NoGesture)
     return;
 
-  ASSERT(viewportController());
-  viewportController()->pinchGestureEnded();
+  if (viewportController())
+    viewportController()->pinchGestureEnded();
   reset();
 }
 
@@ -100,8 +101,8 @@ void QtPinchGestureRecognizer::cancel() {
   if (m_state == NoGesture)
     return;
 
-  ASSERT(viewportController());
-  viewportController()->pinchGestureCancelled();
+  if (viewportController())
+    viewportController()->pinchGestureCancelled();
   reset();
 }
 
