@@ -85,6 +85,9 @@ class TestController {
   void setMockGeolocationPositionUnavailableError(WKStringRef errorMessage);
   void handleGeolocationPermissionRequest(WKGeolocationPermissionRequestRef);
 
+  // Policy delegate.
+  void setCustomPolicyDelegate(bool enabled, bool permissive);
+
   bool resetStateToConsistentValues();
 
  private:
@@ -146,6 +149,18 @@ class TestController {
       WKSecurityOriginRef,
       WKNotificationPermissionRequestRef);
 
+  // WKPagePolicyClient
+  static void decidePolicyForNavigationAction(WKPageRef,
+                                              WKFrameRef,
+                                              WKFrameNavigationType,
+                                              WKEventModifiers,
+                                              WKEventMouseButton,
+                                              WKURLRequestRef,
+                                              WKFramePolicyListenerRef,
+                                              WKTypeRef,
+                                              const void*);
+  void decidePolicyForNavigationAction(WKFramePolicyListenerRef);
+
   static WKPageRef createOtherPage(WKPageRef oldPage,
                                    WKURLRequestRef,
                                    WKDictionaryRef,
@@ -195,6 +210,9 @@ class TestController {
       m_geolocationPermissionRequests;
   bool m_isGeolocationPermissionSet;
   bool m_isGeolocationPermissionAllowed;
+
+  bool m_policyDelegateEnabled;
+  bool m_policyDelegatePermissive;
 
   EventSenderProxy* m_eventSenderProxy;
 };

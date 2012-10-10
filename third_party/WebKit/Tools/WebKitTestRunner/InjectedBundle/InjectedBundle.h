@@ -113,6 +113,9 @@ class InjectedBundle {
                                   double speed);
   void setMockGeolocationPositionUnavailableError(WKStringRef errorMessage);
 
+  // Policy delegate.
+  void setCustomPolicyDelegate(bool enabled, bool permissive);
+
  private:
   InjectedBundle();
   ~InjectedBundle();
