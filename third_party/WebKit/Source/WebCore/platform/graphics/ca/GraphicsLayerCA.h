@@ -304,6 +304,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void setReplicatedByLayer(GraphicsLayer*);
 
   virtual void getDebugBorderInfo(Color&, float& width) const;
+  virtual void dumpAdditionalProperties(TextStream&,
+                                        int indent,
+                                        LayerTreeAsTextBehavior) const;
 
   void computePixelAlignment(float pixelAlignmentScale,
                              const FloatPoint& positionRelativeToBase,
@@ -514,6 +517,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 #ifdef VISIBLE_TILE_WASH
   RefPtr<PlatformCALayer> m_visibleTileWashLayer;
 #endif
+  FloatRect m_visibleRect;
 
   enum ContentsLayerPurpose {
     NoContentsLayer = 0,
