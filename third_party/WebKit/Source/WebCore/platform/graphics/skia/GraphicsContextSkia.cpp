@@ -645,7 +645,6 @@ void GraphicsContext::drawLineForDocumentMarker(const FloatPoint& pt,
                                                   SkShader::kRepeat_TileMode,
                                                   SkShader::kRepeat_TileMode);
   SkMatrix matrix;
-  SkMatrix matrix;
   matrix.setTranslate(originX, originY);
   shader->setLocalMatrix(matrix);
 
