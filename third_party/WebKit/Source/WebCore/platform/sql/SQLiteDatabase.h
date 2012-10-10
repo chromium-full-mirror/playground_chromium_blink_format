@@ -66,6 +66,8 @@ class SQLiteDatabase {
   void interrupt();
   bool isInterrupted();
 
+  void updateLastChangesCount();
+
   bool executeCommand(const String&);
   bool returnsAtLeastOneResult(const String&);
 
@@ -176,6 +178,8 @@ class SQLiteDatabase {
 
   int m_openError;
   CString m_openErrorMessage;
+
+  int m_lastChangesCount;
 };
 
 }  // namespace WebCore
