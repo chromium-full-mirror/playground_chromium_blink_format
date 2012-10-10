@@ -2423,7 +2423,7 @@ void SpeculativeJIT::compileGetByValOnIntTypedArray(
                    resultReg);
       break;
     default:
-      ASSERT_NOT_REACHED();
+      CRASH();
   }
   if (elementSize < 4 || signedness == SignedTypedArray) {
     integerResult(resultReg, m_compileIndex);
@@ -2555,7 +2555,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
                                               MacroAssembler::TimesFour));
       break;
     default:
-      ASSERT_NOT_REACHED();
+      CRASH();
   }
   if (node.op() == PutByVal)
     outOfBounds.link(&m_jit);

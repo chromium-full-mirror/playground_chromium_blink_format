@@ -634,6 +634,8 @@ inline void JIT::emitArrayProfileStoreToHoleSpecialCase(
     ArrayProfile* arrayProfile) {
 #if ENABLE(VALUE_PROFILER)
   store8(TrustedImm32(1), arrayProfile->addressOfMayStoreToHole());
+#else
+  UNUSED_PARAM(arrayProfile);
 #endif
 }
 
@@ -644,6 +646,8 @@ static inline bool arrayProfileSaw(ArrayProfile* profile,
             (asArrayModes(NonArray | capability) |
              asArrayModes(ArrayClass | capability)));
 #else
+  UNUSED_PARAM(profile);
+  UNUSED_PARAM(capability);
   return false;
 #endif
 }

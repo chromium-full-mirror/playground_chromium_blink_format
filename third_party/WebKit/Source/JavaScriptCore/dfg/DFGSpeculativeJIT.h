@@ -2775,8 +2775,6 @@ class SpeculativeJIT {
 #endif
   void compileArithMod(Node&);
   void compileSoftModulo(Node&);
-  enum TypedArraySignedness { SignedTypedArray, UnsignedTypedArray };
-  enum TypedArrayRounding { TruncateRounding, ClampRounding };
   void compileGetIndexedPropertyStorage(Node&);
   void compileGetByValOnIntTypedArray(const TypedArrayDescriptor&,
                                       Node&,
