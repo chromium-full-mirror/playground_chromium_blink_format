@@ -48,6 +48,7 @@ class CachedResourceHandleBase;
 class CachedResourceLoader;
 class InspectorResource;
 class PurgeableBuffer;
+class ResourceBuffer;
 class SecurityOrigin;
 class SubresourceLoader;
 
@@ -194,7 +195,7 @@ class CachedResource {
 
   void stopLoading();
 
-  SharedBuffer* data() const {
+  ResourceBuffer* resourceBuffer() const {
     ASSERT(!m_purgeableData);
     return m_data.get();
   }
@@ -336,7 +337,7 @@ class CachedResource {
   ResourceResponse m_response;
   double m_responseTimestamp;
 
-  RefPtr<SharedBuffer> m_data;
+  RefPtr<ResourceBuffer> m_data;
   OwnPtr<PurgeableBuffer> m_purgeableData;
   Timer<CachedResource> m_decodedDataDeletionTimer;
 
