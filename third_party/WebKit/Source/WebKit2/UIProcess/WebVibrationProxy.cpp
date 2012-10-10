@@ -36,8 +36,9 @@ PassRefPtr<WebVibrationProxy> WebVibrationProxy::create(WebContext* context) {
   return adoptRef(new WebVibrationProxy(context));
 }
 
-WebVibrationProxy::WebVibrationProxy(WebContext* context)
-    : m_context(context) {}
+WebVibrationProxy::WebVibrationProxy(WebContext* context) : m_context(context) {
+  m_context->addMessageReceiver(CoreIPC::MessageClassWebVibrationProxy, this);
+}
 
 WebVibrationProxy::~WebVibrationProxy() {}
 

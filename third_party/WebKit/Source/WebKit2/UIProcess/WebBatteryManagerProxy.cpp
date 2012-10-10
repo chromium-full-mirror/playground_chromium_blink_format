@@ -39,7 +39,10 @@ PassRefPtr<WebBatteryManagerProxy> WebBatteryManagerProxy::create(
 }
 
 WebBatteryManagerProxy::WebBatteryManagerProxy(WebContext* context)
-    : m_isUpdating(false), m_context(context) {}
+    : m_isUpdating(false), m_context(context) {
+  m_context->addMessageReceiver(CoreIPC::MessageClassWebBatteryManagerProxy,
+                                this);
+}
 
 WebBatteryManagerProxy::~WebBatteryManagerProxy() {}
 

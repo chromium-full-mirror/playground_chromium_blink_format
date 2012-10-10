@@ -40,7 +40,10 @@ PassRefPtr<WebNetworkInfoManagerProxy> WebNetworkInfoManagerProxy::create(
 }
 
 WebNetworkInfoManagerProxy::WebNetworkInfoManagerProxy(WebContext* context)
-    : m_isUpdating(false), m_context(context) {}
+    : m_isUpdating(false), m_context(context) {
+  m_context->addMessageReceiver(CoreIPC::MessageClassWebNetworkInfoManagerProxy,
+                                this);
+}
 
 WebNetworkInfoManagerProxy::~WebNetworkInfoManagerProxy() {}
 
@@ -75,7 +78,7 @@ void WebNetworkInfoManagerProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::ArgumentDecoder* arguments,
-    WTF::OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
   didReceiveSyncWebNetworkInfoManagerProxyMessage(connection, messageID,
                                                   arguments, reply);
 }

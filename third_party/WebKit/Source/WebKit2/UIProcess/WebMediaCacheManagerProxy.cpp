@@ -38,7 +38,10 @@ PassRefPtr<WebMediaCacheManagerProxy> WebMediaCacheManagerProxy::create(
 }
 
 WebMediaCacheManagerProxy::WebMediaCacheManagerProxy(WebContext* context)
-    : m_webContext(context) {}
+    : m_webContext(context) {
+  m_webContext->addMessageReceiver(
+      CoreIPC::MessageClassWebMediaCacheManagerProxy, this);
+}
 
 WebMediaCacheManagerProxy::~WebMediaCacheManagerProxy() {}
 

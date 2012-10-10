@@ -44,7 +44,10 @@ PassRefPtr<WebResourceCacheManagerProxy> WebResourceCacheManagerProxy::create(
 
 WebResourceCacheManagerProxy::WebResourceCacheManagerProxy(
     WebContext* webContext)
-    : m_webContext(webContext) {}
+    : m_webContext(webContext) {
+  m_webContext->addMessageReceiver(
+      CoreIPC::MessageClassWebResourceCacheManagerProxy, this);
+}
 
 WebResourceCacheManagerProxy::~WebResourceCacheManagerProxy() {}
 
@@ -99,6 +102,14 @@ void WebResourceCacheManagerProxy::clearCacheForAllOrigins(
   m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebResourceCacheManager::ClearCacheForAllOrigins(
           cachesToClear));
+}
+
+void WebResourceCacheManagerProxy::didReceiveMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::ArgumentDecoder* arguments) {
+  didReceiveWebResourceCacheManagerProxyMessage(connection, messageID,
+                                                arguments);
 }
 
 }  // namespace WebKit

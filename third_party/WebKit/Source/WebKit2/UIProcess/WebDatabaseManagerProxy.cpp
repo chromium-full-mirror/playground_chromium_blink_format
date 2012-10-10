@@ -95,7 +95,10 @@ PassRefPtr<WebDatabaseManagerProxy> WebDatabaseManagerProxy::create(
 }
 
 WebDatabaseManagerProxy::WebDatabaseManagerProxy(WebContext* webContext)
-    : m_webContext(webContext) {}
+    : m_webContext(webContext) {
+  m_webContext->addMessageReceiver(CoreIPC::MessageClassWebDatabaseManagerProxy,
+                                   this);
+}
 
 WebDatabaseManagerProxy::~WebDatabaseManagerProxy() {}
 
@@ -255,6 +258,13 @@ void WebDatabaseManagerProxy::didModifyDatabase(
   RefPtr<WebSecurityOrigin> origin =
       WebSecurityOrigin::createFromDatabaseIdentifier(originIdentifier);
   m_client.didModifyDatabase(this, origin.get(), databaseIdentifier);
+}
+
+void WebDatabaseManagerProxy::didReceiveMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::ArgumentDecoder* arguments) {
+  didReceiveWebDatabaseManagerProxyMessage(connection, messageID, arguments);
 }
 
 }  // namespace WebKit

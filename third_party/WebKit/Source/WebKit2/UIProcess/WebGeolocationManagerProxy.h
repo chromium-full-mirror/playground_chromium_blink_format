@@ -27,21 +27,17 @@
 #define WebGeolocationManagerProxy_h
 
 #include "APIObject.h"
-#include "MessageID.h"
+#include "MessageReceiver.h"
 #include "WebGeolocationProvider.h"
 #include <wtf/text/WTFString.h>
-
-namespace CoreIPC {
-class ArgumentDecoder;
-class Connection;
-}
 
 namespace WebKit {
 
 class WebContext;
 class WebGeolocationPosition;
 
-class WebGeolocationManagerProxy : public APIObject {
+class WebGeolocationManagerProxy : public APIObject,
+                                   private CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypeGeolocationManager;
 
@@ -57,14 +53,15 @@ class WebGeolocationManagerProxy : public APIObject {
   void providerDidFailToDeterminePosition(
       const String& errorMessage = String());
 
-  void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
-
  private:
   explicit WebGeolocationManagerProxy(WebContext*);
 
   virtual Type type() const { return APIType; }
+
+  // CoreIPC::MessageReceiver
+  virtual void didReceiveMessage(CoreIPC::Connection*,
+                                 CoreIPC::MessageID,
+                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
 
   // Implemented in generated WebGeolocationManagerProxyMessageReceiver.cpp
   void didReceiveWebGeolocationManagerProxyMessage(CoreIPC::Connection*,
