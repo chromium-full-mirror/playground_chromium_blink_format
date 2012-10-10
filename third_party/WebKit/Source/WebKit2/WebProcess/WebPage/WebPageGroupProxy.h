@@ -36,6 +36,10 @@ class Connection;
 class MessageID;
 }
 
+namespace WebCore {
+class PageGroup;
+}
+
 namespace WebKit {
 
 class WebPageGroupProxy : public APIObject {
@@ -59,7 +63,7 @@ class WebPageGroupProxy : public APIObject {
                          CoreIPC::ArgumentDecoder*);
 
  private:
-  WebPageGroupProxy(const WebPageGroupData& data) : m_data(data) {}
+  WebPageGroupProxy(const WebPageGroupData&);
 
   virtual Type type() const { return APIType; }
 
@@ -67,7 +71,11 @@ class WebPageGroupProxy : public APIObject {
                                           CoreIPC::MessageID,
                                           CoreIPC::ArgumentDecoder*);
 
+  void addUserStyleSheet(const UserContentContainer::Item& styleSheet);
+  void removeAllUserStyleSheets();
+
   WebPageGroupData m_data;
+  WebCore::PageGroup* m_pageGroup;
 };
 
 }  // namespace WebKit
