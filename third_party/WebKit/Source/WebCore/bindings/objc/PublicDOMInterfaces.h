@@ -1255,7 +1255,7 @@ WEBKIT_VERSION_1_3
            priority:(NSString*)priority AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER;
 - (NSString*)item:(unsigned)index;
 - (NSString*)getPropertyShorthand:(NSString*)propertyName
-    AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER;
+    AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER_BUT_DEPRECATED;
 - (BOOL)isPropertyImplicit:(NSString*)propertyName
     AVAILABLE_WEBKIT_VERSION_3_0_AND_LATER;
 @end
