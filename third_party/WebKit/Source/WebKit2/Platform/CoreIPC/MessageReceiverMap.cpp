@@ -36,23 +36,23 @@ MessageReceiverMap::~MessageReceiverMap() {}
 
 void MessageReceiverMap::addMessageReceiver(MessageClass messageClass,
                                             MessageReceiver* messageReceiver) {
-  ASSERT(!m_globalMessageReceiverMap.contains(messageClass));
-  m_globalMessageReceiverMap.set(messageClass, messageReceiver);
+  ASSERT(!m_globalMessageReceivers.contains(messageClass));
+  m_globalMessageReceivers.set(messageClass, messageReceiver);
 }
 
-void MessageReceiverMap::clearAllMessageReceivers() {
-  m_globalMessageReceiverMap.clear();
+void MessageReceiverMap::invalidate() {
+  m_globalMessageReceivers.clear();
 }
 
 bool MessageReceiverMap::knowsHowToHandleMessage(MessageID messageID) const {
-  return m_globalMessageReceiverMap.contains(messageID.messageClass());
+  return m_globalMessageReceivers.contains(messageID.messageClass());
 }
 
 bool MessageReceiverMap::dispatchMessage(Connection* connection,
                                          MessageID messageID,
                                          ArgumentDecoder* argumentDecoder) {
   if (MessageReceiver* messageReceiver =
-          m_globalMessageReceiverMap.get(messageID.messageClass())) {
+          m_globalMessageReceivers.get(messageID.messageClass())) {
     messageReceiver->didReceiveMessage(connection, messageID, argumentDecoder);
     return true;
   }
@@ -65,7 +65,7 @@ bool MessageReceiverMap::dispatchSyncMessage(Connection* connection,
                                              ArgumentDecoder* argumentDecoder,
                                              OwnPtr<ArgumentEncoder>& reply) {
   if (MessageReceiver* messageReceiver =
-          m_globalMessageReceiverMap.get(messageID.messageClass())) {
+          m_globalMessageReceivers.get(messageID.messageClass())) {
     messageReceiver->didReceiveSyncMessage(connection, messageID,
                                            argumentDecoder, reply);
     return true;

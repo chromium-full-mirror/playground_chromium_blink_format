@@ -129,6 +129,9 @@ WebContext::WebContext(ProcessModel processModel,
 #endif
       ,
       m_processTerminationEnabled(true) {
+  addMessageReceiver(CoreIPC::MessageClassWebContext, this);
+  addMessageReceiver(CoreIPC::MessageClassDownloadProxy, this);
+  addMessageReceiver(CoreIPC::MessageClassWebContextLegacy, this);
 
   // NOTE: These sub-objects must be initialized after m_messageReceiverMap..
   m_applicationCacheManagerProxy =
@@ -180,7 +183,7 @@ WebContext::~WebContext() {
 
   removeLanguageChangeObserver(this);
 
-  m_messageReceiverMap.clearAllMessageReceivers();
+  m_messageReceiverMap.invalidate();
 
   m_applicationCacheManagerProxy->invalidate();
   m_applicationCacheManagerProxy->clearContext();
@@ -789,32 +792,34 @@ void WebContext::addMessageReceiver(CoreIPC::MessageClass messageClass,
   m_messageReceiverMap.addMessageReceiver(messageClass, messageReceiver);
 }
 
-bool WebContext::knowsHowToHandleMessage(CoreIPC::MessageID messageID) const {
-  if (m_messageReceiverMap.knowsHowToHandleMessage(messageID))
-    return true;
-
-  return messageID.is<CoreIPC::MessageClassWebContext>() ||
-         messageID.is<CoreIPC::MessageClassWebContextLegacy>() ||
-         messageID.is<CoreIPC::MessageClassDownloadProxy>();
+bool WebContext::dispatchMessage(CoreIPC::Connection* connection,
+                                 CoreIPC::MessageID messageID,
+                                 CoreIPC::ArgumentDecoder* argumentDecoder) {
+  return m_messageReceiverMap.dispatchMessage(connection, messageID,
+                                              argumentDecoder);
 }
 
-void WebContext::didReceiveMessage(WebProcessProxy* process,
+bool WebContext::dispatchSyncMessage(CoreIPC::Connection* connection,
+                                     CoreIPC::MessageID messageID,
+                                     CoreIPC::ArgumentDecoder* argumentDecoder,
+                                     OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+  return m_messageReceiverMap.dispatchSyncMessage(connection, messageID,
+                                                  argumentDecoder, reply);
+}
+
+void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
                                    CoreIPC::MessageID messageID,
                                    CoreIPC::ArgumentDecoder* arguments) {
-  if (m_messageReceiverMap.dispatchMessage(process->connection(), messageID,
-                                           arguments))
-    return;
-
   if (messageID.is<CoreIPC::MessageClassWebContext>()) {
-    didReceiveWebContextMessage(process->connection(), messageID, arguments);
+    didReceiveWebContextMessage(connection, messageID, arguments);
     return;
   }
 
   if (messageID.is<CoreIPC::MessageClassDownloadProxy>()) {
     if (DownloadProxy* downloadProxy =
             m_downloads.get(arguments->destinationID()).get())
-      downloadProxy->didReceiveDownloadProxyMessage(process->connection(),
-                                                    messageID, arguments);
+      downloadProxy->didReceiveDownloadProxyMessage(connection, messageID,
+                                                    arguments);
 
     return;
   }
@@ -823,7 +828,8 @@ void WebContext::didReceiveMessage(WebProcessProxy* process,
     case WebContextLegacyMessage::PostMessage: {
       String messageName;
       RefPtr<APIObject> messageBody;
-      WebContextUserMessageDecoder messageDecoder(messageBody, process);
+      WebContextUserMessageDecoder messageDecoder(
+          messageBody, WebProcessProxy::fromConnection(connection));
       if (!arguments->decode(CoreIPC::Out(messageName, messageDecoder)))
         return;
 
@@ -838,25 +844,24 @@ void WebContext::didReceiveMessage(WebProcessProxy* process,
 }
 
 void WebContext::didReceiveSyncMessage(
-    WebProcessProxy* process,
+    CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::ArgumentDecoder* arguments,
     OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
-  if (m_messageReceiverMap.dispatchSyncMessage(process->connection(), messageID,
-                                               arguments, reply))
+  if (m_messageReceiverMap.dispatchSyncMessage(connection, messageID, arguments,
+                                               reply))
     return;
 
   if (messageID.is<CoreIPC::MessageClassWebContext>()) {
-    didReceiveSyncWebContextMessage(process->connection(), messageID, arguments,
-                                    reply);
+    didReceiveSyncWebContextMessage(connection, messageID, arguments, reply);
     return;
   }
 
   if (messageID.is<CoreIPC::MessageClassDownloadProxy>()) {
     if (DownloadProxy* downloadProxy =
             m_downloads.get(arguments->destinationID()).get())
-      downloadProxy->didReceiveSyncDownloadProxyMessage(
-          process->connection(), messageID, arguments, reply);
+      downloadProxy->didReceiveSyncDownloadProxyMessage(connection, messageID,
+                                                        arguments, reply);
     return;
   }
 
@@ -867,7 +872,8 @@ void WebContext::didReceiveSyncMessage(
 
       String messageName;
       RefPtr<APIObject> messageBody;
-      WebContextUserMessageDecoder messageDecoder(messageBody, process);
+      WebContextUserMessageDecoder messageDecoder(
+          messageBody, WebProcessProxy::fromConnection(connection));
       if (!arguments->decode(CoreIPC::Out(messageName, messageDecoder)))
         return;
 
