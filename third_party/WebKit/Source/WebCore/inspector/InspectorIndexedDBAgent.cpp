@@ -374,6 +374,7 @@ class DatabaseLoaderCallback : public ExecutableWithDatabase {
     RefPtr<DatabaseWithObjectStores> result =
         DatabaseWithObjectStores::create()
             .setName(databaseMetadata.name)
+            .setIntVersion(databaseMetadata.intVersion)
             .setVersion(databaseMetadata.version)
             .setObjectStores(objectStores);
 
