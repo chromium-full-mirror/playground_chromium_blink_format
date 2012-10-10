@@ -119,7 +119,7 @@ PassRefPtr<NodeList> WebKitNamedFlow::getRegionsByContent(Node* contentNode) {
          iter != regionList.end(); ++iter) {
       const RenderRegion* renderRegion = *iter;
       // FIXME: Pseudo-elements are not included in the list.
-      if (!renderRegion->isValid() || !renderRegion->node())
+      if (!renderRegion->node())
         continue;
       if (m_parentFlowThread->objectInFlowRegion(contentNode->renderer(),
                                                  renderRegion))
@@ -147,7 +147,7 @@ PassRefPtr<NodeList> WebKitNamedFlow::getRegions() {
        iter != regionList.end(); ++iter) {
     const RenderRegion* renderRegion = *iter;
     // FIXME: Pseudo-elements are not included in the list.
-    if (!renderRegion->isValid() || !renderRegion->node())
+    if (!renderRegion->node())
       continue;
     regionNodes.append(renderRegion->node());
   }

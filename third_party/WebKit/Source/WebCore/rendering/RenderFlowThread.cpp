@@ -47,7 +47,6 @@ namespace WebCore {
 
 RenderFlowThread::RenderFlowThread(Node* node)
     : RenderBlock(node),
-      m_hasValidRegions(false),
       m_regionsInvalidated(false),
       m_regionsHaveUniformLogicalWidth(true),
       m_regionsHaveUniformLogicalHeight(true),
@@ -132,18 +131,16 @@ void RenderFlowThread::layout() {
   m_pageLogicalHeightChanged = m_regionsInvalidated && everHadLayout();
   if (m_regionsInvalidated) {
     m_regionsInvalidated = false;
-    m_hasValidRegions = false;
     m_regionsHaveUniformLogicalWidth = true;
     m_regionsHaveUniformLogicalHeight = true;
     m_regionRangeMap.clear();
     LayoutUnit previousRegionLogicalWidth = 0;
     LayoutUnit previousRegionLogicalHeight = 0;
+    bool firstRegionVisited = false;
     if (hasRegions()) {
       for (RenderRegionList::iterator iter = m_regionList.begin();
            iter != m_regionList.end(); ++iter) {
         RenderRegion* region = *iter;
-        if (!region->isValid())
-          continue;
         ASSERT(!region->needsLayout());
 
         region->deleteAllRenderBoxRegionInfo();
@@ -151,8 +148,8 @@ void RenderFlowThread::layout() {
         LayoutUnit regionLogicalWidth = region->pageLogicalWidth();
         LayoutUnit regionLogicalHeight = region->pageLogicalHeight();
 
-        if (!m_hasValidRegions)
-          m_hasValidRegions = true;
+        if (!firstRegionVisited)
+          firstRegionVisited = true;
         else {
           if (m_regionsHaveUniformLogicalWidth &&
               previousRegionLogicalWidth != regionLogicalWidth)
@@ -172,8 +169,6 @@ void RenderFlowThread::layout() {
       for (RenderRegionList::iterator iter = m_regionList.begin();
            iter != m_regionList.end(); ++iter) {
         RenderRegion* region = *iter;
-        if (!region->isValid())
-          continue;
 
         LayoutUnit regionLogicalWidth = region->pageLogicalWidth();
         LayoutUnit regionLogicalHeight =
@@ -208,8 +203,6 @@ void RenderFlowThread::updateLogicalWidth() {
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
     ASSERT(!region->needsLayout());
     logicalWidth = max(region->pageLogicalWidth(), logicalWidth);
   }
@@ -220,9 +213,6 @@ void RenderFlowThread::updateLogicalWidth() {
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-
     LayoutUnit regionLogicalWidth = region->pageLogicalWidth();
     if (regionLogicalWidth != logicalWidth) {
       LayoutUnit logicalLeft = style()->direction() == LTR
@@ -244,8 +234,6 @@ void RenderFlowThread::computeLogicalHeight(
   for (RenderRegionList::const_iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
     ASSERT(!region->needsLayout());
     computedValues.m_extent += region->logicalHeightOfAllFlowThreadContent();
   }
@@ -371,8 +359,6 @@ void RenderFlowThread::repaintRectangleInRegions(const LayoutRect& repaintRect,
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
 
     region->repaintFlowThreadContent(repaintRect, immediate);
   }
@@ -394,8 +380,6 @@ RenderRegion* RenderFlowThread::regionAtBlockOffset(
   for (RenderRegionList::const_iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
 
     if (offset <= 0)
       return region;
@@ -488,8 +472,6 @@ void RenderFlowThread::removeRenderBoxRegionInfo(RenderBox* box) {
   for (RenderRegionList::iterator iter = m_regionList.find(startRegion);
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
     region->removeRenderBoxRegionInfo(box);
     if (region == endRegion)
       break;
@@ -500,8 +482,6 @@ void RenderFlowThread::removeRenderBoxRegionInfo(RenderBox* box) {
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
     ASSERT(!region->renderBoxRegionInfo(box));
   }
 #endif
@@ -524,10 +504,6 @@ bool RenderFlowThread::logicalWidthChangedInRegions(
   for (RenderRegionList::iterator iter = m_regionList.find(startRegion);
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-
-    if (!region->isValid())
-      continue;
-
     ASSERT(!region->needsLayout());
 
     OwnPtr<RenderBoxRegionInfo> oldInfo =
@@ -576,29 +552,13 @@ LayoutUnit RenderFlowThread::contentLogicalLeftOfFirstRegion() const {
 RenderRegion* RenderFlowThread::firstRegion() const {
   if (!hasValidRegionInfo())
     return 0;
-  for (RenderRegionList::const_iterator iter = m_regionList.begin();
-       iter != m_regionList.end(); ++iter) {
-    RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-    return region;
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
+  return m_regionList.first();
 }
 
 RenderRegion* RenderFlowThread::lastRegion() const {
   if (!hasValidRegionInfo())
     return 0;
-  for (RenderRegionList::const_reverse_iterator iter = m_regionList.rbegin();
-       iter != m_regionList.rend(); ++iter) {
-    RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
-    return region;
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
+  return m_regionList.last();
 }
 
 void RenderFlowThread::clearRenderObjectCustomStyle(
@@ -714,10 +674,6 @@ void RenderFlowThread::computeOverflowStateForRegions(
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid()) {
-      region->setRegionState(RenderRegion::RegionUndefined);
-      continue;
-    }
     LayoutUnit flowMin = height - (isHorizontalWritingMode()
                                        ? region->flowThreadPortionRect().y()
                                        : region->flowThreadPortionRect().x());
@@ -758,8 +714,6 @@ bool RenderFlowThread::regionInRange(const RenderRegion* targetRegion,
            m_regionList.find(const_cast<RenderRegion*>(startRegion));
        it != m_regionList.end(); ++it) {
     const RenderRegion* currRegion = *it;
-    if (!currRegion->isValid())
-      continue;
     if (targetRegion == currRegion)
       return true;
     if (currRegion == endRegion)
@@ -776,8 +730,6 @@ void RenderFlowThread::checkRegionsWithStyling() {
   for (RenderRegionList::iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     RenderRegion* region = *iter;
-    if (!region->isValid())
-      continue;
     if (region->hasCustomRegionStyle()) {
       hasRegionsWithStyling = true;
       break;
@@ -824,8 +776,6 @@ bool RenderFlowThread::objectInFlowRegion(const RenderObject* object,
              m_regionList.find(enclosingBoxStartRegion);
          it != m_regionList.end(); ++it) {
       const RenderRegion* currRegion = *it;
-      if (!region->isValid())
-        continue;
       if (currRegion == region)
         break;
       if (objectABBRect.intersects(currRegion->absoluteBoundingBoxRect(true)))
@@ -843,11 +793,6 @@ unsigned RenderFlowThread::autoLogicalHeightRegionsCount() const {
   for (RenderRegionList::const_iterator iter = m_regionList.begin();
        iter != m_regionList.end(); ++iter) {
     const RenderRegion* region = *iter;
-    if (!region->isValid()) {
-      ASSERT(!region->hasAutoLogicalHeight());
-      continue;
-    }
-
     if (region->hasAutoLogicalHeight())
       autoLogicalHeightRegions++;
   }
