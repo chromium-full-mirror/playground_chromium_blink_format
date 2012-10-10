@@ -107,7 +107,9 @@ class InputHandler {
   void setDelayKeyboardVisibilityChange(bool value);
   void processPendingKeyboardVisibilityChange();
 
-  void notifyClientOfKeyboardVisibilityChange(bool visible);
+  void notifyClientOfKeyboardVisibilityChange(
+      bool visible,
+      bool triggeredByFocusChange = false);
 
   bool isInputMode() const { return isActiveTextEdit(); }
   bool isMultilineInputMode() const {
