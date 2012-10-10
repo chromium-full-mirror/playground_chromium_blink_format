@@ -129,7 +129,8 @@ void ProcessLauncher::launchProcess() {
                          MACH_MSG_TYPE_MAKE_SEND);
 
   // Register port with a service name to the system.
-  QString serviceName = QString("com.nokia.Qt.WebKit.QtWebProcess-%1-%2");
+  QString serviceName =
+      QStringLiteral("com.nokia.Qt.WebKit.QtWebProcess-%1-%2");
   serviceName = serviceName.arg(QString().setNum(getpid()),
                                 QString().setNum((size_t) this));
   kern_return_t kr = bootstrap_register2(
