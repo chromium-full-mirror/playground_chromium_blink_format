@@ -108,8 +108,8 @@ std::ostream& operator<<(std::ostream& os,
   return os << labels.toString().utf8().data();
 }
 
-TEST_F(LocalizedDateICUTest, DISABLED_isRTL) {
-  EXPECT_TRUE(isRTL("ar"));
+TEST_F(LocalizedDateICUTest, isRTL) {
+  EXPECT_TRUE(isRTL("ar-EG"));
   EXPECT_FALSE(isRTL("en-us"));
   EXPECT_FALSE(isRTL("ja-jp"));
   EXPECT_FALSE(isRTL("**invalid**"));
