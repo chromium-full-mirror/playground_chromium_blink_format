@@ -424,8 +424,8 @@ void RenderBox::absoluteRects(Vector<IntRect>& rects,
 }
 
 void RenderBox::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const {
-  quads.append(
-      localToAbsoluteQuad(FloatRect(0, 0, width(), height()), false, wasFixed));
+  quads.append(localToAbsoluteQuad(FloatRect(0, 0, width(), height()),
+                                   0 /* mode */, wasFixed));
 }
 
 void RenderBox::updateLayerTransform() {
@@ -467,7 +467,7 @@ LayoutUnit RenderBox::constrainLogicalHeightByMinMax(
 IntRect RenderBox::absoluteContentBox() const {
   // This is wrong with transforms and flipped writing modes.
   IntRect rect = pixelSnappedIntRect(contentBoxRect());
-  FloatPoint absPos = localToAbsolute(FloatPoint());
+  FloatPoint absPos = localToAbsolute();
   rect.move(absPos.x(), absPos.y());
   return rect;
 }
@@ -1431,7 +1431,7 @@ LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
 
 void RenderBox::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
                                     TransformState& transformState,
-                                    MapLocalToContainerFlags mode,
+                                    MapCoordinatesFlags mode,
                                     bool* wasFixed) const {
   if (repaintContainer == this)
     return;
@@ -1557,22 +1557,20 @@ const RenderObject* RenderBox::pushMappingToContainer(
   return ancestorSkipped ? ancestorToStopAt : container;
 }
 
-void RenderBox::mapAbsoluteToLocalPoint(bool fixed,
-                                        bool useTransforms,
+void RenderBox::mapAbsoluteToLocalPoint(MapCoordinatesFlags mode,
                                         TransformState& transformState) const {
   bool isFixedPos = style()->position() == FixedPosition;
   bool hasTransform = hasLayer() && layer()->transform();
-  if (hasTransform) {
+  if (hasTransform && !isFixedPos) {
     // If this box has a transform, it acts as a fixed position container for
     // fixed descendants,
     // and may itself also be fixed position. So propagate 'fixed' up only if
     // this box is fixed position.
-    fixed &= isFixedPos;
-  } else
-    fixed |= isFixedPos;
+    mode &= ~IsFixed;
+  } else if (isFixedPos)
+    mode |= IsFixed;
 
-  RenderBoxModelObject::mapAbsoluteToLocalPoint(fixed, useTransforms,
-                                                transformState);
+  RenderBoxModelObject::mapAbsoluteToLocalPoint(mode, transformState);
 }
 
 LayoutSize RenderBox::offsetFromContainer(RenderObject* o,

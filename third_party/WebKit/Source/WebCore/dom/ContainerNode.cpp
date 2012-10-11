@@ -766,7 +766,7 @@ bool ContainerNode::getUpperLeftCorner(FloatPoint& point) const {
   RenderObject* p = o;
 
   if (!o->isInline() || o->isReplaced()) {
-    point = o->localToAbsolute(FloatPoint(), false, true);
+    point = o->localToAbsolute(FloatPoint(), UseTransforms);
     return true;
   }
 
@@ -791,7 +791,7 @@ bool ContainerNode::getUpperLeftCorner(FloatPoint& point) const {
     ASSERT(o);
 
     if (!o->isInline() || o->isReplaced()) {
-      point = o->localToAbsolute(FloatPoint(), false, true);
+      point = o->localToAbsolute(FloatPoint(), UseTransforms);
       return true;
     }
 
@@ -808,7 +808,8 @@ bool ContainerNode::getUpperLeftCorner(FloatPoint& point) const {
         RenderBox* box = toRenderBox(o);
         point.moveBy(box->location());
       }
-      point = o->container()->localToAbsolute(point, false, true);
+      point = o->container()->localToAbsolute(
+          point, UseTransforms | SnapOffsetForTransforms);
       return true;
     }
   }
@@ -831,7 +832,7 @@ bool ContainerNode::getLowerRightCorner(FloatPoint& point) const {
   RenderObject* o = renderer();
   if (!o->isInline() || o->isReplaced()) {
     RenderBox* box = toRenderBox(o);
-    point = o->localToAbsolute(LayoutPoint(box->size()), false, true);
+    point = o->localToAbsolute(LayoutPoint(box->size()), UseTransforms);
     return true;
   }
 
@@ -864,7 +865,7 @@ bool ContainerNode::getLowerRightCorner(FloatPoint& point) const {
         RenderBox* box = toRenderBox(o);
         point.moveBy(box->frameRect().maxXMaxYCorner());
       }
-      point = o->container()->localToAbsolute(point, false, true);
+      point = o->container()->localToAbsolute(point, UseTransforms);
       return true;
     }
   }

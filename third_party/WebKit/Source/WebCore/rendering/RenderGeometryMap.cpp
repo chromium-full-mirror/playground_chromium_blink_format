@@ -54,7 +54,8 @@ FloatPoint RenderGeometryMap::absolutePoint(const FloatPoint& p) const {
 
 #if !ASSERT_DISABLED
   FloatPoint rendererMappedResult =
-      m_mapping.last().m_renderer->localToAbsolute(p, false, true);
+      m_mapping.last().m_renderer->localToAbsolute(
+          p, UseTransforms | SnapOffsetForTransforms);
   ASSERT(rendererMappedResult == result);
 #endif
 

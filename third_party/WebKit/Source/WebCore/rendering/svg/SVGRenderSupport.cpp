@@ -96,7 +96,7 @@ void SVGRenderSupport::mapLocalToContainer(
     transformState.applyTransform(
         toRenderSVGRoot(parent)->localToBorderBoxTransform());
 
-  MapLocalToContainerFlags mode = UseTransforms;
+  MapCoordinatesFlags mode = UseTransforms;
   if (snapOffsetForTransforms)
     mode |= SnapOffsetForTransforms;
   parent->mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);

@@ -75,7 +75,7 @@ WebRenderObject::WebRenderObject(RenderObject* renderer,
   }
 
   // FIXME: broken with transforms
-  m_absolutePosition = flooredIntPoint(renderer->localToAbsolute(FloatPoint()));
+  m_absolutePosition = flooredIntPoint(renderer->localToAbsolute());
 
   if (renderer->isBox())
     m_frameRect = toRenderBox(renderer)->pixelSnappedFrameRect();

@@ -1389,7 +1389,8 @@ IntRect CaretBase::absoluteBoundsForLocalRect(Node* node,
   LayoutRect localRect(rect);
   if (caretPainter->isBox())
     toRenderBox(caretPainter)->flipForWritingMode(localRect);
-  return caretPainter->localToAbsoluteQuad(FloatRect(localRect))
+  return caretPainter
+      ->localToAbsoluteQuad(FloatRect(localRect), SnapOffsetForTransforms)
       .enclosingBoundingBox();
 }
 

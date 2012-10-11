@@ -53,7 +53,8 @@ static IntRect screenRectOfContents(Element* element) {
       element->renderer()->enclosingLayer()->isComposited()) {
     FloatQuad contentsBox = static_cast<FloatRect>(
         element->renderer()->enclosingLayer()->backing()->contentsBox());
-    contentsBox = element->renderer()->localToAbsoluteQuad(contentsBox);
+    contentsBox = element->renderer()->localToAbsoluteQuad(
+        contentsBox, SnapOffsetForTransforms);
     return element->renderer()->view()->frameView()->contentsToScreen(
         contentsBox.enclosingBoundingBox());
   }
