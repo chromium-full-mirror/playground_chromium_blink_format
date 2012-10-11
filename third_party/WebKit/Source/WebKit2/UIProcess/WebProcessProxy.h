@@ -68,8 +68,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   static PassRefPtr<WebProcessProxy> create(PassRefPtr<WebContext>);
   ~WebProcessProxy();
 
-  static WebProcessProxy* fromConnection(CoreIPC::Connection*);
-
   void terminate();
 
   template <typename T>

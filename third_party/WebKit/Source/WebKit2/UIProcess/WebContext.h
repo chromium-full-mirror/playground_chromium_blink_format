@@ -77,7 +77,7 @@ struct WebProcessCreationParameters;
 
 typedef GenericCallback<WKDictionaryRef> DictionaryCallback;
 
-class WebContext : public APIObject, private CoreIPC::MessageReceiver {
+class WebContext : public APIObject {
  public:
   static const Type APIType = TypeContext;
 
@@ -87,13 +87,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   static const Vector<WebContext*>& allContexts();
 
   void addMessageReceiver(CoreIPC::MessageClass, CoreIPC::MessageReceiver*);
-  bool dispatchMessage(CoreIPC::Connection*,
-                       CoreIPC::MessageID,
-                       CoreIPC::ArgumentDecoder*);
-  bool dispatchSyncMessage(CoreIPC::Connection*,
-                           CoreIPC::MessageID,
-                           CoreIPC::ArgumentDecoder*,
-                           OwnPtr<CoreIPC::ArgumentEncoder>&);
+  bool knowsHowToHandleMessage(CoreIPC::MessageID) const;
 
   void initializeInjectedBundleClient(const WKContextInjectedBundleClient*);
   void initializeConnectionClient(const WKContextConnectionClient*);
@@ -163,15 +157,13 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void addVisitedLink(const String&);
   void addVisitedLinkHash(WebCore::LinkHash);
 
-  // MessageReceiver.
-  virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
-  virtual void didReceiveSyncMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&) OVERRIDE;
+  void didReceiveMessage(WebProcessProxy*,
+                         CoreIPC::MessageID,
+                         CoreIPC::ArgumentDecoder*);
+  void didReceiveSyncMessage(WebProcessProxy*,
+                             CoreIPC::MessageID,
+                             CoreIPC::ArgumentDecoder*,
+                             OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   void setCacheModel(CacheModel);
   CacheModel cacheModel() const { return m_cacheModel; }
