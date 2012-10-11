@@ -132,7 +132,7 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
   // Otherwise acts as if we didn't support this feature.
   const ContentData* contentData = style->contentData();
   if (contentData && !contentData->next() && contentData->isImage() &&
-      doc != node && !node->isPseudoElement()) {
+      doc != node) {
     RenderImage* image = new (arena) RenderImage(node);
     // RenderImageResourceStyleImage requires a style being present on the image
     // but we don't want to

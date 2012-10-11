@@ -44,7 +44,6 @@ class ElementRareData;
 class ElementShadow;
 class IntSize;
 class Localizer;
-class PseudoElement;
 class RenderRegion;
 class ShadowRoot;
 class WebKitAnimationList;
@@ -391,9 +390,6 @@ class Element : public ContainerNode {
   virtual void finishParsingChildren();
   virtual void beginParsingChildren();
 
-  PseudoElement* beforePseudoElement() const;
-  PseudoElement* afterPseudoElement() const;
-
   // ElementTraversal API
   Element* firstElementChild() const;
   Element* lastElementChild() const;
@@ -525,9 +521,6 @@ class Element : public ContainerNode {
   void classAttributeChanged(const AtomicString& newClassString);
 
  private:
-  void updatePseudoElement(PseudoId, StyleChange = NoChange);
-  PassRefPtr<PseudoElement> createPseudoElementIfNeeded(PseudoId);
-
   void updateInvalidAttributes() const;
 
   void scrollByUnits(int units, ScrollGranularity);
