@@ -242,6 +242,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
       Node*,
       const String& objectGroup);
   bool handleMousePress();
+  bool handleTouchEvent(Node*);
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);
   void inspect(Node*);
   void focusNode();
