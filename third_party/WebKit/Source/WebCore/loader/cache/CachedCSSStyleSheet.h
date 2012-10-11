@@ -33,7 +33,6 @@
 namespace WebCore {
 
 class CachedResourceClient;
-class SharedBuffer;
 class StyleSheetContents;
 class TextResourceDecoder;
 struct CSSParserContext;
@@ -50,7 +49,7 @@ class CachedCSSStyleSheet : public CachedResource {
 
   virtual void setEncoding(const String&);
   virtual String encoding() const;
-  virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
+  virtual void data(PassRefPtr<ResourceBuffer> data, bool allDataReceived);
   virtual void destroyDecodedData() OVERRIDE;
 
   PassRefPtr<StyleSheetContents> restoreParsedStyleSheet(

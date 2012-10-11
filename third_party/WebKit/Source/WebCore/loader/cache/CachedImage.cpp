@@ -345,8 +345,8 @@ size_t CachedImage::maximumDecodedImageSize() {
   return settings ? settings->maximumDecodedImageSize() : 0;
 }
 
-void CachedImage::data(PassRefPtr<SharedBuffer> data, bool allDataReceived) {
-  m_data = ResourceBuffer::adoptSharedBuffer(data);
+void CachedImage::data(PassRefPtr<ResourceBuffer> data, bool allDataReceived) {
+  m_data = data;
 
   createImage();
 

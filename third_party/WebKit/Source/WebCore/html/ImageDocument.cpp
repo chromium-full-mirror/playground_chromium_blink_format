@@ -40,6 +40,7 @@
 #include "NotImplemented.h"
 #include "Page.h"
 #include "RawDataDocumentParser.h"
+#include "ResourceBuffer.h"
 #include "Settings.h"
 
 using std::min;
@@ -122,7 +123,8 @@ void ImageDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
     return;
 
   CachedImage* cachedImage = document()->cachedImage();
-  cachedImage->data(frame->loader()->documentLoader()->mainResourceData(),
+  cachedImage->data(ResourceBuffer::adoptSharedBuffer(
+                        frame->loader()->documentLoader()->mainResourceData()),
                     false);
 
   document()->imageUpdated();
@@ -144,7 +146,7 @@ void ImageDocumentParser::finish() {
             ->isLoadingMultipartContent())
       data = data->copy();
 
-    cachedImage->data(data.release(), true);
+    cachedImage->data(ResourceBuffer::adoptSharedBuffer(data.release()), true);
     cachedImage->finish();
 
     cachedImage->setResponse(

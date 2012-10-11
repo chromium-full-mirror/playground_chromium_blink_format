@@ -46,7 +46,7 @@ class CachedXSLStyleSheet : public CachedResource {
 
   virtual void setEncoding(const String&);
   virtual String encoding() const;
-  virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
+  virtual void data(PassRefPtr<ResourceBuffer> data, bool allDataReceived);
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 

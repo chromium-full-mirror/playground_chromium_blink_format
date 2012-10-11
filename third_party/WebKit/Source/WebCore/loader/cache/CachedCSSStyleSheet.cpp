@@ -96,12 +96,12 @@ const String CachedCSSStyleSheet::sheetText(bool enforceMIMEType,
   return sheetText;
 }
 
-void CachedCSSStyleSheet::data(PassRefPtr<SharedBuffer> data,
+void CachedCSSStyleSheet::data(PassRefPtr<ResourceBuffer> data,
                                bool allDataReceived) {
   if (!allDataReceived)
     return;
 
-  m_data = ResourceBuffer::adoptSharedBuffer(data);
+  m_data = data;
   setEncodedSize(m_data.get() ? m_data->size() : 0);
   // Decode the data to find out the encoding and keep the sheet text around
   // during checkNotify()
