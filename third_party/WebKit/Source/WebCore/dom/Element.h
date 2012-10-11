@@ -121,7 +121,6 @@ class Element : public ContainerNode {
   void setSynchronizedLazyAttribute(const QualifiedName&,
                                     const AtomicString& value);
   void removeAttribute(const QualifiedName&);
-  void removeAttribute(size_t index);
 
   // Typed getters and setters for language bindings.
   int getIntegralAttribute(const QualifiedName& attributeName) const;
@@ -358,14 +357,6 @@ class Element : public ContainerNode {
                 const AtomicString& newId);
   void updateName(const AtomicString& oldName, const AtomicString& newName);
 
-  void willModifyAttribute(const QualifiedName&,
-                           const AtomicString& oldValue,
-                           const AtomicString& newValue);
-  void willRemoveAttribute(const QualifiedName&, const AtomicString& value);
-  void didAddAttribute(const Attribute&);
-  void didModifyAttribute(const Attribute&);
-  void didRemoveAttribute(const QualifiedName&);
-
   void removeCachedHTMLCollection(HTMLCollection*, CollectionType);
 
   LayoutSize minimumSizeForResizing() const;
@@ -521,6 +512,22 @@ class Element : public ContainerNode {
   void classAttributeChanged(const AtomicString& newClassString);
 
  private:
+  // FIXME: Remove the need for Attr to call
+  // willModifyAttribute/didModifyAttribute.
+  friend class Attr;
+
+  enum SynchronizationOfLazyAttribute {
+    NotInSynchronizationOfLazyAttribute = 0,
+    InSynchronizationOfLazyAttribute
+  };
+
+  void didAddAttribute(const Attribute&);
+  void willModifyAttribute(const QualifiedName&,
+                           const AtomicString& oldValue,
+                           const AtomicString& newValue);
+  void didModifyAttribute(const Attribute&);
+  void didRemoveAttribute(const QualifiedName&);
+
   void updateInvalidAttributes() const;
 
   void scrollByUnits(int units, ScrollGranularity);
@@ -533,6 +540,10 @@ class Element : public ContainerNode {
                             const QualifiedName&,
                             const AtomicString& value,
                             SynchronizationOfLazyAttribute);
+  void addAttributeInternal(const QualifiedName&,
+                            const AtomicString& value,
+                            SynchronizationOfLazyAttribute);
+  void removeAttributeInternal(size_t index, SynchronizationOfLazyAttribute);
 
 #ifndef NDEBUG
   virtual void formatForDebugger(char* buffer, unsigned length) const;
@@ -688,12 +699,6 @@ inline void Element::updateId(TreeScope* scope,
 
   if (shouldRegisterAsExtraNamedItem())
     updateExtraNamedItemRegistration(oldId, newId);
-}
-
-inline void Element::willRemoveAttribute(const QualifiedName& name,
-                                         const AtomicString& value) {
-  if (!value.isNull())
-    willModifyAttribute(name, value, nullAtom);
 }
 
 inline bool Element::fastHasAttribute(const QualifiedName& name) const {
