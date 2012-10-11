@@ -218,7 +218,8 @@ class RenderTableCell : public RenderBlock {
 
  private:
   virtual const char* renderName() const {
-    return isAnonymous() ? "RenderTableCell (anonymous)" : "RenderTableCell";
+    return (isAnonymous() || isPseudoElement()) ? "RenderTableCell (anonymous)"
+                                                : "RenderTableCell";
   }
 
   virtual bool isTableCell() const { return true; }

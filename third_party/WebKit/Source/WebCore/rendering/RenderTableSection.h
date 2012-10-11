@@ -191,8 +191,9 @@ class RenderTableSection : public RenderBox {
   }
 
   virtual const char* renderName() const {
-    return isAnonymous() ? "RenderTableSection (anonymous)"
-                         : "RenderTableSection";
+    return (isAnonymous() || isPseudoElement())
+               ? "RenderTableSection (anonymous)"
+               : "RenderTableSection";
   }
 
   virtual bool isTableSection() const { return true; }
