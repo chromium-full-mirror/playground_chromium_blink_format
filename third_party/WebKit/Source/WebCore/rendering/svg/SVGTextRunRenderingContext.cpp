@@ -224,6 +224,7 @@ GlyphData SVGTextRunRenderingContext::glyphDataForCharacter(
 
   // Characters enclosed by an <altGlyph> element, may not be registered in the
   // GlyphPage.
+  const SimpleFontData* originalFontData = glyphData.fontData;
   if (glyphData.fontData && !glyphData.fontData->isSVGFont()) {
     if (TextRun::RenderingContext* renderingContext = run.renderingContext()) {
       RenderObject* renderObject =
@@ -291,7 +292,7 @@ GlyphData SVGTextRunRenderingContext::glyphDataForCharacter(
   // fallback list,
   // to assure the next lookup of the same glyph won't immediately return the
   // fallback glyph.
-  page->setGlyphDataForCharacter(character, glyphData.glyph, fontData);
+  page->setGlyphDataForCharacter(character, glyphData.glyph, originalFontData);
   fontList->setGlyphPageZero(originalGlyphPageZero);
   fontList->setGlyphPages(originalGlyphPages);
   ASSERT(fallbackGlyphData.fontData);
