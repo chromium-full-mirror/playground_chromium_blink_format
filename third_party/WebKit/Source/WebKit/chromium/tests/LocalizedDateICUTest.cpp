@@ -109,7 +109,7 @@ std::ostream& operator<<(std::ostream& os,
 }
 
 TEST_F(LocalizedDateICUTest, isRTL) {
-  EXPECT_TRUE(isRTL("ar-eg"));
+  EXPECT_TRUE(isRTL("ar"));
   EXPECT_FALSE(isRTL("en-us"));
   EXPECT_FALSE(isRTL("ja-jp"));
   EXPECT_FALSE(isRTL("**invalid**"));
