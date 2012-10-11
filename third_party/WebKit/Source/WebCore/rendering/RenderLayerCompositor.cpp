@@ -514,7 +514,9 @@ bool RenderLayerCompositor::updateBacking(
 
       layer->ensureBacking();
 
-      if (layer->isRootLayer()) {
+      // At this time, the ScrollingCooridnator only supports the top-level
+      // frame.
+      if (layer->isRootLayer() && !m_renderView->document()->ownerElement()) {
         layer->backing()->attachToScrollingCoordinator();
         if (ScrollingCoordinator* scrollingCoordinator =
                 this->scrollingCoordinator())
