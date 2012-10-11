@@ -80,9 +80,7 @@ class ResourceLoadTiming : public RefCounted<ResourceLoadTiming> {
   // using the following equation:
   //   pseudo time = document wall reference + (resource request time - document
   //   monotonic reference) + deltaMilliseconds / 1000.0.
-  double convertResourceLoadTimeToDocumentTime(
-      const DocumentLoadTiming* documentTiming,
-      int deltaMilliseconds) const;
+  double convertResourceLoadTimeToMonotonicTime(int deltaMilliseconds) const;
 
   double requestTime;  // monotonicallyIncreasingTime() when the port started
                        // handling this request.

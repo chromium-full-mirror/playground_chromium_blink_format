@@ -945,8 +945,8 @@ void InspectorInstrumentation::didFinishLoadingImpl(
   // FIXME: Expose all of the timing details to inspector and have it calculate
   // finishTime.
   if (monotonicFinishTime)
-    finishTime = loader->timing()->convertMonotonicTimeToDocumentTime(
-        monotonicFinishTime);
+    finishTime =
+        loader->timing()->monotonicTimeToPseudoWallTime(monotonicFinishTime);
 
   if (timelineAgent)
     timelineAgent->didFinishLoadingResource(identifier, false, finishTime,

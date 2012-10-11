@@ -163,7 +163,7 @@ double Performance::webkitNow() const {
          m_frame->document()
              ->loader()
              ->timing()
-             ->convertMonotonicTimeToZeroBasedDocumentTime(
+             ->monotonicTimeToZeroBasedDocumentTime(
                  monotonicallyIncreasingTime());
 }
 
