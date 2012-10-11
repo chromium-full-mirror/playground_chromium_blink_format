@@ -115,6 +115,10 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStPS)(ExecState*,
                                                              Structure*,
                                                              void*,
                                                              size_t);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EStSS)(ExecState*,
+                                                             Structure*,
+                                                             size_t,
+                                                             size_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZ)(ExecState*, int32_t);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EZIcfZ)(ExecState*,
                                                               int32_t,
@@ -256,6 +260,7 @@ EncodedJSValue DFG_OPERATION operationNewArray(ExecState*,
                                                void*,
                                                size_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationNewArrayBuffer(ExecState*,
+                                                     Structure*,
                                                      size_t,
                                                      size_t) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationNewEmptyArray(ExecState*,

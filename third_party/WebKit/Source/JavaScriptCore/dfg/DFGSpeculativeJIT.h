@@ -1380,6 +1380,15 @@ class SpeculativeJIT {
         TrustedImmPtr(structure), TrustedImmPtr(pointer), TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(J_DFGOperation_EStSS operation,
+                                  GPRReg result,
+                                  Structure* structure,
+                                  size_t index,
+                                  size_t size) {
+    m_jit.setupArgumentsWithExecState(
+        TrustedImmPtr(structure), TrustedImmPtr(index), TrustedImmPtr(size));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(J_DFGOperation_EPS operation,
                                   GPRReg result,
                                   void* pointer,
@@ -1834,6 +1843,17 @@ class SpeculativeJIT {
                                   size_t size) {
     m_jit.setupArgumentsWithExecState(
         TrustedImmPtr(structure), TrustedImmPtr(pointer), TrustedImmPtr(size));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EStSS operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  Structure* structure,
+                                  size_t index,
+                                  size_t size) {
+    m_jit.setupArgumentsWithExecState(
+        TrustedImmPtr(structure), TrustedImmPtr(index), TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
