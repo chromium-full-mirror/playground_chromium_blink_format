@@ -32,8 +32,6 @@ namespace WebCore {
 
 using namespace JSC;
 
-ASSERT_CLASS_FITS_IN_CELL(JSNodeFilterCondition);
-
 JSNodeFilterCondition::JSNodeFilterCondition(JSGlobalData&,
                                              NodeFilter* owner,
                                              JSValue filter)

@@ -61,8 +61,6 @@ const ClassInfo RegExpPrototype::s_info = {
 @end
 */
 
-ASSERT_CLASS_FITS_IN_CELL(RegExpPrototype);
-
 RegExpPrototype::RegExpPrototype(JSGlobalObject* globalObject,
                                  Structure* structure,
                                  RegExp* regExp)

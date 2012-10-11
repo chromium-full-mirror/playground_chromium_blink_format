@@ -32,7 +32,6 @@ using namespace JSC;
 
 namespace WebCore {
 
-ASSERT_CLASS_FITS_IN_CELL(JSImageConstructor);
 ASSERT_HAS_TRIVIAL_DESTRUCTOR(JSImageConstructor);
 
 const ClassInfo JSImageConstructor::s_info = {

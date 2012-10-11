@@ -133,7 +133,6 @@ class GlobalObject : public JSGlobalObject {
 
 COMPILE_ASSERT(!IsInteger<GlobalObject>::value,
                WTF_IsInteger_GlobalObject_false);
-ASSERT_CLASS_FITS_IN_CELL(GlobalObject);
 
 const ClassInfo GlobalObject::s_info = {"global", &JSGlobalObject::s_info, 0,
                                         ExecState::globalObjectTable,
