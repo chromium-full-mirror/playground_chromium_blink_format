@@ -108,14 +108,6 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                     PassRefPtr<IDBKey>,
                                     const String& direction,
                                     ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKeyRange>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKey>,

@@ -82,14 +82,6 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
                                          const String&,
                                          const String& mode,
                                          ExceptionCode&);
-  PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
-                                         PassRefPtr<DOMStringList>,
-                                         unsigned short mode,
-                                         ExceptionCode&);
-  PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
-                                         const String&,
-                                         unsigned short mode,
-                                         ExceptionCode&);
   void deleteObjectStore(const String& name, ExceptionCode&);
   PassRefPtr<IDBVersionChangeRequest> setVersion(ScriptExecutionContext*,
                                                  const String& version,

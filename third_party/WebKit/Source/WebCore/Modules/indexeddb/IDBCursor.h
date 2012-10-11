@@ -59,6 +59,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
   static const AtomicString& directionPrevUnique();
 
   static IDBCursor::Direction stringToDirection(const String& modeString,
+                                                ScriptExecutionContext*,
                                                 ExceptionCode&);
   static const AtomicString& directionToString(unsigned short mode,
                                                ExceptionCode&);

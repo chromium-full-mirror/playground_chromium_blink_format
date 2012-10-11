@@ -86,14 +86,6 @@ class IDBIndex : public RefCounted<IDBIndex> {
                                     PassRefPtr<IDBKey>,
                                     const String& direction,
                                     ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKeyRange>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
-  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
-                                    unsigned short direction,
-                                    ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext* context,
                                ExceptionCode& ec) {
     return count(context, static_cast<IDBKeyRange*>(0), ec);
@@ -126,14 +118,6 @@ class IDBIndex : public RefCounted<IDBIndex> {
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
                                        PassRefPtr<IDBKey>,
                                        const String& direction,
-                                       ExceptionCode&);
-  PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
-                                       PassRefPtr<IDBKeyRange>,
-                                       unsigned short direction,
-                                       ExceptionCode&);
-  PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
-                                       PassRefPtr<IDBKey>,
-                                       unsigned short direction,
                                        ExceptionCode&);
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
