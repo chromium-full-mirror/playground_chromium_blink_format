@@ -726,7 +726,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       break;
     case WebInputEvent::GestureTap: {
       m_client->cancelScheduledContentIntents();
-      if (detectContentOnTouch(WebPoint(event.x, event.y), event.type)) {
+      if (detectContentOnTouch(WebPoint(event.x, event.y))) {
         eventSwallowed = true;
         break;
       }
@@ -790,11 +790,6 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
         break;
 
       m_client->cancelScheduledContentIntents();
-      if (detectContentOnTouch(WebPoint(event.x, event.y), event.type)) {
-        eventSwallowed = true;
-        break;
-      }
-
       m_page->contextMenuController()->clearContextMenu();
       m_contextMenuAllowed = true;
       PlatformGestureEventBuilder platformEvent(mainFrameImpl()->frameView(),
@@ -4192,12 +4187,7 @@ void WebViewImpl::selectAutofillSuggestionAtIndex(unsigned listIndex) {
     m_autofillPopupClient->valueChanged(listIndex);
 }
 
-bool WebViewImpl::detectContentOnTouch(const WebPoint& position,
-                                       WebInputEvent::Type touchType) {
-  ASSERT(touchType == WebInputEvent::GestureTap ||
-         touchType == WebInputEvent::GestureTwoFingerTap ||
-         touchType == WebInputEvent::GestureLongPress);
-
+bool WebViewImpl::detectContentOnTouch(const WebPoint& position) {
   HitTestResult touchHit = hitTestResultForWindowPos(position);
 
   if (touchHit.isContentEditable())
@@ -4213,22 +4203,14 @@ bool WebViewImpl::detectContentOnTouch(const WebPoint& position,
   // intended to be clickable.
   for (; node && !node->hasTagName(HTMLNames::bodyTag);
        node = node->parentNode()) {
-    if (node->isLink() || (touchType == WebInputEvent::GestureTap &&
-                           (node->willRespondToTouchEvents() ||
-                            node->willRespondToMouseClickEvents()))) {
+    if (node->isLink() || node->willRespondToTouchEvents() ||
+        node->willRespondToMouseClickEvents())
       return false;
-    }
   }
 
   WebContentDetectionResult content = m_client->detectContentAround(touchHit);
   if (!content.isValid())
     return false;
-
-  if (touchType != WebInputEvent::GestureTap) {
-    // Select the detected content as a block.
-    focusedFrame()->selectRange(content.range());
-    return true;
-  }
 
   m_client->scheduleContentIntent(content.intent());
   return true;
