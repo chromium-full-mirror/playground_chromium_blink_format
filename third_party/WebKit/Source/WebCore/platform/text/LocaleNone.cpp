@@ -40,6 +40,7 @@ class LocaleNone : public Localizer {
                                 FormatType = FormatTypeUnspecified) OVERRIDE;
 #if ENABLE(CALENDAR_PICKER)
   virtual String dateFormatText() OVERRIDE;
+  virtual bool isRTL() OVERRIDE;
 #endif
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   virtual String dateFormat() OVERRIDE;
@@ -65,6 +66,10 @@ String LocaleNone::formatDateTime(const DateComponents&, FormatType) {
 #if ENABLE(CALENDAR_PICKER)
 String LocaleNone::dateFormatText() {
   return ASCIILiteral("Year-Month-Day");
+}
+
+bool LocaleNone::isRTL() {
+  return false;
 }
 #endif
 

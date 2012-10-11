@@ -125,6 +125,11 @@ class LocaleMacTest : public ::testing::Test {
     OwnPtr<LocaleMac> locale = LocaleMac::create(localeString);
     return locale->weekDayShortLabels()[index];
   }
+
+  bool isRTL(const String& localeString) {
+    OwnPtr<LocaleMac> locale = LocaleMac::create(localeString);
+    return locale->isRTL();
+  }
 #endif
 
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
@@ -246,6 +251,13 @@ TEST_F(LocaleMacTest, weekDayShortLabels) {
                weekDayShortLabel("ja_JP", Wednesday).utf8().data());
   EXPECT_STREQ("\xE5\x9C\x9F",
                weekDayShortLabel("ja_JP", Saturday).utf8().data());
+}
+
+TEST_F(LocaleMacTest, isRTL) {
+  EXPECT_TRUE(isRTL("ar-eg"));
+  EXPECT_FALSE(isRTL("en-us"));
+  EXPECT_FALSE(isRTL("ja-jp"));
+  EXPECT_FALSE(isRTL("**invalid**"));
 }
 #endif
 
