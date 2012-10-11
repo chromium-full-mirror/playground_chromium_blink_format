@@ -161,6 +161,15 @@ class TestController {
                                               const void*);
   void decidePolicyForNavigationAction(WKFramePolicyListenerRef);
 
+  static void decidePolicyForResponse(WKPageRef,
+                                      WKFrameRef,
+                                      WKURLResponseRef,
+                                      WKURLRequestRef,
+                                      WKFramePolicyListenerRef,
+                                      WKTypeRef,
+                                      const void*);
+  void decidePolicyForResponse(WKFramePolicyListenerRef);
+
   static WKPageRef createOtherPage(WKPageRef oldPage,
                                    WKURLRequestRef,
                                    WKDictionaryRef,
