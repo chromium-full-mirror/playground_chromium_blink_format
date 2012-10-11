@@ -49,6 +49,7 @@ class EflViewportHandler {
                               float,
                               const WebCore::FloatPoint&);
   void didChangeContentsSize(const WebCore::IntSize& size);
+  void setRendererActive(bool);
 
  private:
   explicit EflViewportHandler(Evas_Object*);
