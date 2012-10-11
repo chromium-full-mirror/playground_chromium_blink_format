@@ -76,6 +76,8 @@ class ScrollingStateTree {
 
   void removeNode(ScrollingStateNode*);
 
+  void rootLayerDidChange();
+
   void setHasChangedProperties(bool changedProperties) {
     m_hasChangedProperties = changedProperties;
   }

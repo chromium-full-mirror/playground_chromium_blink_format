@@ -275,6 +275,7 @@ void ScrollingCoordinator::frameViewRootLayerDidChange(FrameView* frameView) {
   // one.
   ensureRootStateNodeForFrameView(frameView);
   ASSERT(m_scrollingStateTree->rootStateNode());
+  m_scrollingStateTree->rootLayerDidChange();
 #endif
 
   frameViewLayoutUpdated(frameView);
