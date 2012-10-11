@@ -2195,7 +2195,14 @@ void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
   }
 
   IntegerOperand op1(this, node.child1());
-  GPRTemporary result(this, op1);
+  GPRTemporary result(this);  // For the benefit of OSR exit, force these to be
+                              // in different registers. In reality the OSR exit
+                              // compiler could find cases where you have
+                              // uint32(%r1) followed by int32(%r1) and then use
+                              // different registers, but that seems like too
+                              // much effort.
+
+  m_jit.move(op1.gpr(), result.gpr());
 
   // Test the operand is positive. This is a very special speculation check - we
   // actually
@@ -2208,10 +2215,9 @@ void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
   // operation the UInt32ToNumber originated from might be dead.
   forwardSpeculationCheck(
       Overflow, JSValueRegs(), NoNode,
-      m_jit.branch32(MacroAssembler::LessThan, op1.gpr(), TrustedImm32(0)),
-      ValueRecovery::uint32InGPR(op1.gpr()));
+      m_jit.branch32(MacroAssembler::LessThan, result.gpr(), TrustedImm32(0)),
+      ValueRecovery::uint32InGPR(result.gpr()));
 
-  m_jit.move(op1.gpr(), result.gpr());
   integerResult(result.gpr(), m_compileIndex, op1.format());
 }
 
