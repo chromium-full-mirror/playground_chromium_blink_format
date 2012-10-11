@@ -637,6 +637,7 @@ class CSSParser {
     FAngle = 0x0010,
     FTime = 0x0020,
     FFrequency = 0x0040,
+    FPositiveInteger = 0x0080,
     FRelative = 0x0100,
 #if ENABLE(CSS_IMAGE_RESOLUTION)
     FResolution = 0x0200,

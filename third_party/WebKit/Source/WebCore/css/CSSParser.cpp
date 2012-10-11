@@ -1713,6 +1713,9 @@ bool CSSParser::validUnit(CSSParserValue* value,
       }
       if (!b && (unitflags & FInteger) && value->isInt)
         b = true;
+      if (!b && (unitflags & FPositiveInteger) && value->isInt &&
+          value->fValue > 0)
+        b = true;
       break;
     case CSSPrimitiveValue::CSS_PERCENTAGE:
       b = (unitflags & FPercent);
@@ -2710,7 +2713,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
         validPrimitive = true;
       else
         validPrimitive =
-            !id && validUnit(value, FInteger | FNonNeg, CSSQuirksMode);
+            !id && validUnit(value, FPositiveInteger, CSSQuirksMode);
       break;
     case CSSPropertyWebkitColumnGap:  // normal | <length>
       if (id == CSSValueNormal)
