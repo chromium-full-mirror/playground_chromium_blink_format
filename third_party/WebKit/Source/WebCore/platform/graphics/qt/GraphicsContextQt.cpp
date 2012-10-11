@@ -288,12 +288,13 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate(
 }
 
 GraphicsContextPlatformPrivate::~GraphicsContextPlatformPrivate() {
+  delete shadow;
+
   if (!platformContextIsOwned)
     return;
 
   QPaintDevice* device = painter->device();
   painter->end();
-  delete shadow;
   delete painter;
   delete device;
 }
