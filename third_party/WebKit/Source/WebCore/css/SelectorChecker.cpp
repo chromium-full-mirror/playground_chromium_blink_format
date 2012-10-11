@@ -493,13 +493,12 @@ bool SelectorChecker::isFastCheckableSelector(const CSSSelector* selector) {
 // * SelectorFailsAllSiblings - the selector fails for e and any sibling of e
 // * SelectorFailsCompletely  - the selector fails for e and any sibling or
 // ancestor of e
-template <typename CheckingContext>
 SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
-    const CheckingContext& context,
+    const SelectorCheckingContext& context,
     PseudoId& dynamicPseudo,
     bool& hasUnknownPseudoElements) const {
   // first selector has to match
-  if (!checkOneSelector(context))
+  if (!checkOneSelector(context, DOMSiblingTraversalStrategy()))
     return SelectorFailsLocally;
 
   if (context.selector->m_match == CSSSelector::PseudoElement) {
@@ -530,7 +529,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
   if (!historySelector)
     return SelectorMatches;
 
-  CheckingContext nextContext(context);
+  SelectorCheckingContext nextContext(context);
   nextContext.selector = historySelector;
 
   PseudoId ignoreDynamicPseudo = NOPSEUDO;
@@ -820,8 +819,10 @@ static bool anyAttributeMatches(Element* element,
   return false;
 }
 
-template <typename CheckingContext>
-bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
+template <typename SiblingTraversalStrategy>
+bool SelectorChecker::checkOneSelector(
+    const SelectorCheckingContext& context,
+    const SiblingTraversalStrategy& siblingTraversalStrategy) const {
   Element* const& element = context.element;
   CSSSelector* const& selector = context.selector;
   ASSERT(element);
@@ -864,7 +865,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
       if (!selectorList)
         return false;
 
-      CheckingContext subContext(context);
+      SelectorCheckingContext subContext(context);
       subContext.isSubSelector = true;
       for (subContext.selector = selectorList->first(); subContext.selector;
            subContext.selector = subContext.selector->tagHistory()) {
@@ -878,7 +879,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
             (subContext.selector->pseudoType() == CSSSelector::PseudoLink &&
              subContext.visitedMatchType == VisitedMatchEnabled))
           return true;
-        if (!checkOneSelector(subContext))
+        if (!checkOneSelector(subContext, DOMSiblingTraversalStrategy()))
           return true;
       }
     } else if (context.hasScrollbarPseudo) {
@@ -925,8 +926,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
       case CSSSelector::PseudoFirstChild:
         // first-child matches the first child that is an element
         if (element->parentElement()) {
-          bool result = DOMTraversalStrategy<CheckingContext>::isFirstChild(
-              context, element);
+          bool result = siblingTraversalStrategy.isFirstChild(element);
           if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
@@ -945,8 +945,8 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
       case CSSSelector::PseudoFirstOfType:
         // first-of-type matches the first element of its type
         if (element->parentElement()) {
-          bool result = DOMTraversalStrategy<CheckingContext>::isFirstOfType(
-              context, element, element->tagQName());
+          bool result = siblingTraversalStrategy.isFirstOfType(
+              element, element->tagQName());
           if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle =
                 context.elementStyle ? context.elementParentStyle
@@ -961,8 +961,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
         // last-child matches the last child that is an element
         if (Element* parentElement = element->parentElement()) {
           bool result = parentElement->isFinishedParsingChildren() &&
-                        DOMTraversalStrategy<CheckingContext>::isLastChild(
-                            context, element);
+                        siblingTraversalStrategy.isLastChild(element);
           if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
@@ -990,18 +989,16 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
           }
           if (!parentElement->isFinishedParsingChildren())
             return false;
-          return DOMTraversalStrategy<CheckingContext>::isLastOfType(
-              context, element, element->tagQName());
+          return siblingTraversalStrategy.isLastOfType(element,
+                                                       element->tagQName());
         }
         break;
       case CSSSelector::PseudoOnlyChild:
         if (Element* parentElement = element->parentElement()) {
-          bool firstChild = DOMTraversalStrategy<CheckingContext>::isFirstChild(
-              context, element);
+          bool firstChild = siblingTraversalStrategy.isFirstChild(element);
           bool onlyChild = firstChild &&
                            parentElement->isFinishedParsingChildren() &&
-                           DOMTraversalStrategy<CheckingContext>::isLastChild(
-                               context, element);
+                           siblingTraversalStrategy.isLastChild(element);
           if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
@@ -1035,19 +1032,17 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
           }
           if (!parentElement->isFinishedParsingChildren())
             return false;
-          return DOMTraversalStrategy<CheckingContext>::isFirstOfType(
-                     context, element, element->tagQName()) &&
-                 DOMTraversalStrategy<CheckingContext>::isLastOfType(
-                     context, element, element->tagQName());
+          return siblingTraversalStrategy.isFirstOfType(element,
+                                                        element->tagQName()) &&
+                 siblingTraversalStrategy.isLastOfType(element,
+                                                       element->tagQName());
         }
         break;
       case CSSSelector::PseudoNthChild:
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          int count =
-              1 + DOMTraversalStrategy<CheckingContext>::countElementsBefore(
-                      context, element);
+          int count = 1 + siblingTraversalStrategy.countElementsBefore(element);
           if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
@@ -1069,10 +1064,9 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          int count =
-              1 +
-              DOMTraversalStrategy<CheckingContext>::countElementsOfTypeBefore(
-                  context, element, element->tagQName());
+          int count = 1 +
+                      siblingTraversalStrategy.countElementsOfTypeBefore(
+                          element, element->tagQName());
           if (m_mode == ResolvingStyle) {
             RenderStyle* parentStyle = context.elementStyle
                                            ? context.elementParentStyle
@@ -1098,9 +1092,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
           }
           if (!parentElement->isFinishedParsingChildren())
             return false;
-          int count =
-              1 + DOMTraversalStrategy<CheckingContext>::countElementsAfter(
-                      context, element);
+          int count = 1 + siblingTraversalStrategy.countElementsAfter(element);
           if (selector->matchNth(count))
             return true;
         }
@@ -1119,10 +1111,9 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
           if (!parentElement->isFinishedParsingChildren())
             return false;
 
-          int count =
-              1 +
-              DOMTraversalStrategy<CheckingContext>::countElementsOfTypeAfter(
-                  context, element, element->tagQName());
+          int count = 1 +
+                      siblingTraversalStrategy.countElementsOfTypeAfter(
+                          element, element->tagQName());
           if (selector->matchNth(count))
             return true;
         }
@@ -1132,7 +1123,7 @@ bool SelectorChecker::checkOneSelector(const CheckingContext& context) const {
           return true;
         break;
       case CSSSelector::PseudoAny: {
-        CheckingContext subContext(context);
+        SelectorCheckingContext subContext(context);
         subContext.isSubSelector = true;
         bool hasUnknownPseudoElements = false;
         PseudoId ignoreDynamicPseudo = NOPSEUDO;
@@ -1567,28 +1558,19 @@ bool SelectorChecker::determineSelectorScopes(
   return true;
 }
 
-template <>
-inline bool SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    isFirstChild(const SelectorChecker::SelectorCheckingContext&,
-                 Element* element) {
+inline bool SelectorChecker::DOMSiblingTraversalStrategy::isFirstChild(
+    Element* element) const {
   return !element->previousElementSibling();
 }
 
-template <>
-inline bool SelectorChecker::
-    DOMTraversalStrategy<SelectorChecker::SelectorCheckingContext>::isLastChild(
-        const SelectorChecker::SelectorCheckingContext&,
-        Element* element) {
+inline bool SelectorChecker::DOMSiblingTraversalStrategy::isLastChild(
+    Element* element) const {
   return !element->nextElementSibling();
 }
 
-template <>
-inline bool SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    isFirstOfType(const SelectorChecker::SelectorCheckingContext&,
-                  Element* element,
-                  const QualifiedName& type) {
+inline bool SelectorChecker::DOMSiblingTraversalStrategy::isFirstOfType(
+    Element* element,
+    const QualifiedName& type) const {
   for (const Element* sibling = element->previousElementSibling(); sibling;
        sibling = sibling->previousElementSibling()) {
     if (sibling->hasTagName(type))
@@ -1597,12 +1579,9 @@ inline bool SelectorChecker::DOMTraversalStrategy<
   return true;
 }
 
-template <>
-inline bool SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    isLastOfType(const SelectorChecker::SelectorCheckingContext&,
-                 Element* element,
-                 const QualifiedName& type) {
+inline bool SelectorChecker::DOMSiblingTraversalStrategy::isLastOfType(
+    Element* element,
+    const QualifiedName& type) const {
   for (const Element* sibling = element->nextElementSibling(); sibling;
        sibling = sibling->nextElementSibling()) {
     if (sibling->hasTagName(type))
@@ -1611,11 +1590,8 @@ inline bool SelectorChecker::DOMTraversalStrategy<
   return true;
 }
 
-template <>
-inline int SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    countElementsBefore(const SelectorChecker::SelectorCheckingContext&,
-                        Element* element) {
+inline int SelectorChecker::DOMSiblingTraversalStrategy::countElementsBefore(
+    Element* element) const {
   int count = 0;
   for (const Element* sibling = element->previousElementSibling(); sibling;
        sibling = sibling->previousElementSibling()) {
@@ -1631,12 +1607,10 @@ inline int SelectorChecker::DOMTraversalStrategy<
   return count;
 }
 
-template <>
-inline int SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    countElementsOfTypeBefore(const SelectorChecker::SelectorCheckingContext&,
-                              Element* element,
-                              const QualifiedName& type) {
+inline int
+SelectorChecker::DOMSiblingTraversalStrategy::countElementsOfTypeBefore(
+    Element* element,
+    const QualifiedName& type) const {
   int count = 0;
   for (const Element* sibling = element->previousElementSibling(); sibling;
        sibling = sibling->previousElementSibling()) {
@@ -1647,11 +1621,8 @@ inline int SelectorChecker::DOMTraversalStrategy<
   return count;
 }
 
-template <>
-inline int SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    countElementsAfter(const SelectorChecker::SelectorCheckingContext&,
-                       Element* element) {
+inline int SelectorChecker::DOMSiblingTraversalStrategy::countElementsAfter(
+    Element* element) const {
   int count = 0;
   for (const Element* sibling = element->nextElementSibling(); sibling;
        sibling = sibling->nextElementSibling())
@@ -1660,12 +1631,10 @@ inline int SelectorChecker::DOMTraversalStrategy<
   return count;
 }
 
-template <>
-inline int SelectorChecker::DOMTraversalStrategy<
-    SelectorChecker::SelectorCheckingContext>::
-    countElementsOfTypeAfter(const SelectorChecker::SelectorCheckingContext&,
-                             Element* element,
-                             const QualifiedName& type) {
+inline int
+SelectorChecker::DOMSiblingTraversalStrategy::countElementsOfTypeAfter(
+    Element* element,
+    const QualifiedName& type) const {
   int count = 0;
   for (const Element* sibling = element->nextElementSibling(); sibling;
        sibling = sibling->nextElementSibling()) {
@@ -1675,9 +1644,4 @@ inline int SelectorChecker::DOMTraversalStrategy<
 
   return count;
 }
-
-template SelectorChecker::SelectorMatch SelectorChecker::checkSelector<
-    SelectorChecker::SelectorCheckingContext>(const SelectorCheckingContext&,
-                                              PseudoId&,
-                                              bool&) const;
 }
