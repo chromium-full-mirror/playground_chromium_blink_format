@@ -44,8 +44,8 @@ class DocumentLoader;
 class Frame;
 class FrameLoader;
 class KURL;
+class ResourceBuffer;
 class ResourceHandle;
-class SharedBuffer;
 
 class ResourceLoader : public RefCounted<ResourceLoader>,
                        protected ResourceHandleClient {
@@ -73,7 +73,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   const ResourceResponse& response() const;
 
   virtual void addData(const char*, int, bool allAtOnce);
-  virtual PassRefPtr<SharedBuffer> resourceData();
+  virtual PassRefPtr<ResourceBuffer> resourceData();
   void clearResourceData();
   virtual bool isSubresourceLoader();
 
@@ -216,7 +216,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
 
   ResourceRequest m_request;
   ResourceRequest m_originalRequest;  // Before redirects.
-  RefPtr<SharedBuffer> m_resourceData;
+  RefPtr<ResourceBuffer> m_resourceData;
 
   unsigned long m_identifier;
 

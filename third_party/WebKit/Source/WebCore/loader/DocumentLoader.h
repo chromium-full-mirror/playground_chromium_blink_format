@@ -57,6 +57,7 @@ class Frame;
 class FrameLoader;
 class MainResourceLoader;
 class Page;
+class ResourceBuffer;
 class ResourceLoader;
 class SchedulePair;
 class SharedBuffer;
@@ -83,7 +84,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   MainResourceLoader* mainResourceLoader() const {
     return m_mainResourceLoader.get();
   }
-  PassRefPtr<SharedBuffer> mainResourceData() const;
+  PassRefPtr<ResourceBuffer> mainResourceData() const;
 
   DocumentWriter* writer() const { return &m_writer; }
 
@@ -313,7 +314,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   ResourceLoaderSet m_multipartSubresourceLoaders;
   ResourceLoaderSet m_plugInStreamLoaders;
 
-  RefPtr<SharedBuffer> m_mainResourceData;
+  RefPtr<ResourceBuffer> m_mainResourceData;
 
   mutable DocumentWriter m_writer;
 

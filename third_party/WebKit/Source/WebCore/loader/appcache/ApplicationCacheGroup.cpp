@@ -43,6 +43,7 @@
 #include "MainResourceLoader.h"
 #include "ManifestParser.h"
 #include "Page.h"
+#include "ResourceBuffer.h"
 #include "ScriptProfile.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
@@ -267,10 +268,12 @@ void ApplicationCacheGroup::finishedLoadingMainResource(
           resource->addType(ApplicationCacheResource::Master);
           ASSERT(!resource->storageID());
         }
-      } else
+      } else {
+        RefPtr<ResourceBuffer> buffer = loader->mainResourceData();
         m_newestCache->addResource(ApplicationCacheResource::create(
             url, loader->response(), ApplicationCacheResource::Master,
-            loader->mainResourceData()));
+            buffer ? buffer->sharedBuffer() : 0));
+      }
 
       break;
     case Failure:
@@ -293,10 +296,12 @@ void ApplicationCacheGroup::finishedLoadingMainResource(
           resource->addType(ApplicationCacheResource::Master);
           ASSERT(!resource->storageID());
         }
-      } else
+      } else {
+        RefPtr<ResourceBuffer> buffer = loader->mainResourceData();
         m_cacheBeingUpdated->addResource(ApplicationCacheResource::create(
             url, loader->response(), ApplicationCacheResource::Master,
-            loader->mainResourceData()));
+            buffer ? buffer->sharedBuffer() : 0));
+      }
       // The "cached" event will be posted to all associated documents once
       // update is complete.
       break;

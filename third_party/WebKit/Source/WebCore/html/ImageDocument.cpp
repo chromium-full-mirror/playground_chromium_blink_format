@@ -123,8 +123,7 @@ void ImageDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
     return;
 
   CachedImage* cachedImage = document()->cachedImage();
-  cachedImage->data(ResourceBuffer::adoptSharedBuffer(
-                        frame->loader()->documentLoader()->mainResourceData()),
+  cachedImage->data(frame->loader()->documentLoader()->mainResourceData(),
                     false);
 
   document()->imageUpdated();
@@ -133,7 +132,7 @@ void ImageDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
 void ImageDocumentParser::finish() {
   if (!isStopped() && document()->imageElement()) {
     CachedImage* cachedImage = document()->cachedImage();
-    RefPtr<SharedBuffer> data =
+    RefPtr<ResourceBuffer> data =
         document()->frame()->loader()->documentLoader()->mainResourceData();
 
     // If this is a multipart image, make a copy of the current part, since the
@@ -146,7 +145,7 @@ void ImageDocumentParser::finish() {
             ->isLoadingMultipartContent())
       data = data->copy();
 
-    cachedImage->data(ResourceBuffer::adoptSharedBuffer(data.release()), true);
+    cachedImage->data(data.release(), true);
     cachedImage->finish();
 
     cachedImage->setResponse(

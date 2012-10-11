@@ -120,7 +120,7 @@ DocumentLoader::~DocumentLoader() {
   m_cachedResourceLoader->clearDocumentLoader();
 }
 
-PassRefPtr<SharedBuffer> DocumentLoader::mainResourceData() const {
+PassRefPtr<ResourceBuffer> DocumentLoader::mainResourceData() const {
   if (m_mainResourceData)
     return m_mainResourceData;
   if (m_mainResourceLoader)
@@ -484,8 +484,11 @@ bool DocumentLoader::maybeCreateArchive() {
 
   // Give the archive machinery a crack at this document. If the MIME type is
   // not an archive type, it will return 0.
-  m_archive = ArchiveFactory::create(m_response.url(), mainResourceData().get(),
-                                     m_response.mimeType());
+  RefPtr<ResourceBuffer> mainResourceBuffer = mainResourceData();
+  m_archive = ArchiveFactory::create(
+      m_response.url(),
+      mainResourceBuffer ? mainResourceBuffer->sharedBuffer() : 0,
+      m_response.mimeType());
   if (!m_archive)
     return false;
 
@@ -563,11 +566,14 @@ ArchiveResource* DocumentLoader::archiveResourceForURL(const KURL& url) const {
 
 PassRefPtr<ArchiveResource> DocumentLoader::mainResource() const {
   const ResourceResponse& r = response();
-  RefPtr<SharedBuffer> mainResourceBuffer = mainResourceData();
-  if (!mainResourceBuffer)
-    mainResourceBuffer = SharedBuffer::create();
 
-  return ArchiveResource::create(mainResourceBuffer, r.url(), r.mimeType(),
+  RefPtr<ResourceBuffer> mainResourceBuffer = mainResourceData();
+  RefPtr<SharedBuffer> data =
+      mainResourceBuffer ? mainResourceBuffer->sharedBuffer() : 0;
+  if (!data)
+    data = SharedBuffer::create();
+
+  return ArchiveResource::create(data, r.url(), r.mimeType(),
                                  r.textEncodingName(),
                                  frame()->tree()->uniqueName());
 }
@@ -866,7 +872,7 @@ void DocumentLoader::maybeFinishLoadingMultipartContent() {
 
   frameLoader()->setupForReplace();
   m_committed = false;
-  RefPtr<SharedBuffer> resourceData = mainResourceData();
+  RefPtr<ResourceBuffer> resourceData = mainResourceData();
   commitLoad(resourceData->data(), resourceData->size());
 }
 
