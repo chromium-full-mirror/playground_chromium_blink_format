@@ -63,10 +63,7 @@ Canvas2DLayerManager& Canvas2DLayerManager::get() {
   return manager;
 }
 
-void Canvas2DLayerManager::willProcessTask() {
-  // Observer is registered during a task and deregistered upon task completion.
-  ASSERT_NOT_REACHED();
-}
+void Canvas2DLayerManager::willProcessTask() {}
 
 void Canvas2DLayerManager::didProcessTask() {
   // Called after the script action for the current frame has been processed.
