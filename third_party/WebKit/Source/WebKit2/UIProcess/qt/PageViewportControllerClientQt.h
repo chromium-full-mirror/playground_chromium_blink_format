@@ -129,8 +129,7 @@ class PageViewportControllerClientQt : public QObject,
   QRectF nearestValidVisibleContentsRect() const;
 
   void setContentsRectToNearestValidBounds();
-  void updateViewportController(const QPointF& trajectory = QPointF(),
-                                qreal scale = -1);
+  void updateViewportController(const QPointF& trajectory = QPointF());
   void setContentRectVisiblePositionAtScale(const QPointF& location,
                                             qreal itemScale);
   void animateContentRectVisible(const QRectF& contentRect);
