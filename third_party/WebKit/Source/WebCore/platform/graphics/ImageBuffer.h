@@ -144,6 +144,8 @@ class ImageBuffer {
                              bool,
                              bool);
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
 #if USE(CG)
   NativeImagePtr copyNativeImage(BackingStoreCopy = CopyBackingStore) const;
