@@ -1332,4 +1332,8 @@ String RenderTheme::fileListNameForWidth(const FileList* fileList,
                                          StringTruncator::EnableRoundingHacks);
 }
 
+bool RenderTheme::shouldOpenPickerWithF4Key() const {
+  return false;
+}
+
 }  // namespace WebCore

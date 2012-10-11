@@ -95,6 +95,8 @@ class RenderThemeChromiumLinux : public RenderThemeChromiumSkia {
                                 const IntRect&);
 #endif
 
+  virtual bool shouldOpenPickerWithF4Key() const OVERRIDE;
+
   static void setSelectionColors(unsigned activeBackgroundColor,
                                  unsigned activeForegroundColor,
                                  unsigned inactiveBackgroundColor,

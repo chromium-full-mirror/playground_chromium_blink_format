@@ -843,4 +843,8 @@ bool RenderThemeChromiumWin::paintProgressBar(RenderObject* o,
 
 #endif
 
+bool RenderThemeChromiumWin::shouldOpenPickerWithF4Key() const {
+  return true;
+}
+
 }  // namespace WebCore

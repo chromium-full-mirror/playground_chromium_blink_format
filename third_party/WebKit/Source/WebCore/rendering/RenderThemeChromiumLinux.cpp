@@ -398,4 +398,8 @@ bool RenderThemeChromiumLinux::paintProgressBar(RenderObject* o,
 
 #endif
 
+bool RenderThemeChromiumLinux::shouldOpenPickerWithF4Key() const {
+  return true;
+}
+
 }  // namespace WebCore

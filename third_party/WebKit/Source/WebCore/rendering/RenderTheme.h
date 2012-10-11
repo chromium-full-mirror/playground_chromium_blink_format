@@ -297,6 +297,8 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                           const PaintInfo&,
                                           const LayoutPoint&) const {}
 
+  virtual bool shouldOpenPickerWithF4Key() const;
+
  protected:
   // The platform selection color.
   virtual Color platformActiveSelectionBackgroundColor() const;
