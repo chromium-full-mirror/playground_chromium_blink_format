@@ -22,13 +22,13 @@
 
 #if USE(COORDINATED_GRAPHICS)
 #include "BackingStore.h"
-#include "GraphicsSurface.h"
 #include "ShareableSurface.h"
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
 #include "WebLayerTreeInfo.h"
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/GraphicsLayer.h>
+#include <WebCore/GraphicsSurface.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
 #include <WebCore/RunLoop.h>
@@ -73,10 +73,12 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&);
   void didChangeScrollPosition(const WebCore::IntPoint& position);
+#if USE(GRAPHICS_SURFACE)
   void syncCanvas(uint32_t id,
                   const WebCore::IntSize& canvasSize,
-                  uint64_t graphicsSurfaceToken,
+                  const WebCore::GraphicsSurfaceToken&,
                   uint32_t frontBuffer);
+#endif
 
   void detach();
   void appendUpdate(const Function<void()>&);

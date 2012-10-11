@@ -25,6 +25,7 @@
 #include "GraphicsLayer.h"
 #include "GraphicsLayerAnimation.h"
 #include "GraphicsLayerTransform.h"
+#include "GraphicsSurface.h"
 #include "Image.h"
 #include "IntSize.h"
 #include "ShareableBitmap.h"
@@ -67,10 +68,10 @@ class CoordinatedGraphicsLayerClient {
   virtual void syncLayerFilters(WebLayerID,
                                 const WebCore::FilterOperations&) = 0;
 #endif
-#if PLATFORM(QT)
+#if USE(GRAPHICS_SURFACE)
   virtual void syncCanvas(WebLayerID,
                           const WebCore::IntSize& canvasSize,
-                          uint64_t graphicsSurfaceToken,
+                          const WebCore::GraphicsSurfaceToken&,
                           uint32_t frontBuffer) = 0;
 #endif
 

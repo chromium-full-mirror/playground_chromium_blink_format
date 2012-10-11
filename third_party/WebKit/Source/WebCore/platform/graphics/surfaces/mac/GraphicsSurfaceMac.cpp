@@ -66,16 +66,10 @@ static uint32_t createTexture(IOSurfaceRef handle) {
 
 struct GraphicsSurfacePrivate {
  public:
-  GraphicsSurfacePrivate(uint64_t token)
+  GraphicsSurfacePrivate(const GraphicsSurfaceToken& token)
       : m_token(token), m_frontBufferTexture(0), m_backBufferTexture(0) {
-    // The token contains the IOSurfaceID of the fist surface/buffer in the
-    // first 32 Bit
-    // and the IOSurfaceID of the second surface/buffer in the second 32 Bit.
-    uint32_t frontBuffer = token >> 32;
-    uint32_t backBuffer = token & 0xffff;
-
-    m_frontBuffer = IOSurfaceLookup(frontBuffer);
-    m_backBuffer = IOSurfaceLookup(backBuffer);
+    m_frontBuffer = IOSurfaceLookup(m_token.frontBufferHandle);
+    m_backBuffer = IOSurfaceLookup(m_token.backBufferHandle);
   }
 
   GraphicsSurfacePrivate(const IntSize& size, GraphicsSurface::Flags flags)
@@ -122,11 +116,8 @@ struct GraphicsSurfacePrivate {
     m_frontBuffer = IOSurfaceCreate(dict);
     m_backBuffer = IOSurfaceCreate(dict);
 
-    uint64_t token = IOSurfaceGetID(m_frontBuffer);
-    token <<= 32;
-    token |= IOSurfaceGetID(m_backBuffer);
-
-    m_token = token;
+    m_token = GraphicsSurfaceToken(IOSurfaceGetID(m_frontBuffer),
+                                   IOSurfaceGetID(m_backBuffer));
   }
 
   ~GraphicsSurfacePrivate() {
@@ -150,7 +141,7 @@ struct GraphicsSurfacePrivate {
     return IOSurfaceGetID(m_frontBuffer);
   }
 
-  uint64_t token() const { return m_token; }
+  GraphicsSurfaceToken token() const { return m_token; }
 
   uint32_t frontBufferTextureID() {
     if (!m_frontBufferTexture)
@@ -175,10 +166,10 @@ struct GraphicsSurfacePrivate {
   PlatformGraphicsSurface m_backBuffer;
   uint32_t m_frontBufferTexture;
   uint32_t m_backBufferTexture;
-  uint64_t m_token;
+  GraphicsSurfaceToken m_token;
 };
 
-uint64_t GraphicsSurface::platformExport() {
+GraphicsSurfaceToken GraphicsSurface::platformExport() {
   return m_private->token();
 }
 
@@ -289,9 +280,10 @@ PassRefPtr<GraphicsSurface> GraphicsSurface::platformCreate(const IntSize& size,
   return surface;
 }
 
-PassRefPtr<GraphicsSurface> GraphicsSurface::platformImport(const IntSize& size,
-                                                            Flags flags,
-                                                            uint64_t token) {
+PassRefPtr<GraphicsSurface> GraphicsSurface::platformImport(
+    const IntSize& size,
+    Flags flags,
+    const GraphicsSurfaceToken& token) {
   // We currently disable support for CopyToTexture on Mac, because this is used
   // for single buffered Tiles.
   // The single buffered nature of this requires a call to glFlush, as described

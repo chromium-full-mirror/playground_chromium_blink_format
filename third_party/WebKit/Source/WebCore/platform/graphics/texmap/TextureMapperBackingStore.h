@@ -58,7 +58,7 @@ class TextureMapperSurfaceBackingStore : public TextureMapperBackingStore {
   static PassRefPtr<TextureMapperSurfaceBackingStore> create() {
     return adoptRef(new TextureMapperSurfaceBackingStore);
   }
-  void setGraphicsSurface(uint64_t graphicsSurfaceToken,
+  void setGraphicsSurface(const GraphicsSurfaceToken&,
                           const IntSize& surfaceSize,
                           uint32_t frontBuffer);
   PassRefPtr<WebCore::GraphicsSurface> graphicsSurface() const {
@@ -76,10 +76,9 @@ class TextureMapperSurfaceBackingStore : public TextureMapperBackingStore {
   void setSurface(PassRefPtr<GraphicsSurface>);
 
  private:
-  TextureMapperSurfaceBackingStore()
-      : TextureMapperBackingStore(), m_graphicsSurfaceToken(0) {}
+  TextureMapperSurfaceBackingStore() : TextureMapperBackingStore() {}
 
-  uint64_t m_graphicsSurfaceToken;
+  GraphicsSurfaceToken m_graphicsSurfaceToken;
   RefPtr<WebCore::GraphicsSurface> m_graphicsSurface;
   IntSize m_graphicsSurfaceSize;
 };

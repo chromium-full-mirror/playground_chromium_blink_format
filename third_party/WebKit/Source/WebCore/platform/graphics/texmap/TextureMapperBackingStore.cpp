@@ -35,7 +35,7 @@ namespace WebCore {
 
 #if USE(GRAPHICS_SURFACE)
 void TextureMapperSurfaceBackingStore::setGraphicsSurface(
-    uint64_t graphicsSurfaceToken,
+    const GraphicsSurfaceToken& graphicsSurfaceToken,
     const IntSize& surfaceSize,
     uint32_t frontBuffer) {
   if (graphicsSurfaceToken != m_graphicsSurfaceToken) {
@@ -76,7 +76,7 @@ void TextureMapperSurfaceBackingStore::setSurface(
     m_graphicsSurfaceToken = m_graphicsSurface->exportToken();
   } else {
     m_graphicsSurface = RefPtr<GraphicsSurface>();
-    m_graphicsSurfaceToken = 0;
+    m_graphicsSurfaceToken = GraphicsSurfaceToken();
   }
 }
 #endif

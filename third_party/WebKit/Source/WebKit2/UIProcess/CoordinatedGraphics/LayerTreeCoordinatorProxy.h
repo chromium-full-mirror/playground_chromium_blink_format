@@ -29,6 +29,7 @@
 #include "WebLayerTreeInfo.h"
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/GraphicsLayer.h>
+#include <WebCore/GraphicsSurfaceToken.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/IntSize.h>
 #include <WebCore/RunLoop.h>
@@ -87,10 +88,12 @@ class LayerTreeCoordinatorProxy {
   void updateViewport();
   void renderNextFrame();
   void didChangeScrollPosition(const WebCore::IntPoint& position);
+#if USE(GRAPHICS_SURFACE)
   void syncCanvas(uint32_t id,
                   const WebCore::IntSize& canvasSize,
-                  uint64_t graphicsSurfaceToken,
+                  const WebCore::GraphicsSurfaceToken&,
                   uint32_t frontBuffer);
+#endif
   void purgeBackingStores();
   LayerTreeRenderer* layerTreeRenderer() const { return m_renderer.get(); }
   void setLayerAnimatedOpacity(uint32_t, float);
@@ -106,7 +109,8 @@ class LayerTreeCoordinatorProxy {
   float m_lastSentScale;
   WebCore::FloatPoint m_lastSentTrajectoryVector;
 #if USE(GRAPHICS_SURFACE)
-  HashMap<uint64_t, RefPtr<ShareableSurface>> m_surfaces;
+  HashMap<WebCore::GraphicsSurfaceToken::BufferHandle, RefPtr<ShareableSurface>>
+      m_surfaces;
 #endif
 };
 }

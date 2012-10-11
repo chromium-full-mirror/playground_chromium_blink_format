@@ -330,14 +330,16 @@ void LayerTreeCoordinator::syncLayerChildren(
           id, children));
 }
 
+#if USE(GRAPHICS_SURFACE)
 void LayerTreeCoordinator::syncCanvas(WebLayerID id,
                                       const IntSize& canvasSize,
-                                      uint64_t graphicsSurfaceToken,
+                                      const GraphicsSurfaceToken& token,
                                       uint32_t frontBuffer) {
   m_shouldSyncFrame = true;
   m_webPage->send(Messages::LayerTreeCoordinatorProxy::SyncCanvas(
-      id, canvasSize, graphicsSurfaceToken, frontBuffer));
+      id, canvasSize, token, frontBuffer));
 }
+#endif
 
 #if ENABLE(CSS_FILTERS)
 void LayerTreeCoordinator::syncLayerFilters(WebLayerID id,
