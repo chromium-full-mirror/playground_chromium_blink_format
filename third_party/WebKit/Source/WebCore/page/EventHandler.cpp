@@ -2352,8 +2352,8 @@ void EventHandler::updateMouseEventTargetNode(
     // If the target node is a text node, dispatch on the parent node -
     // rdar://4196646
     if (result && result->isTextNode()) {
-      ComposedShadowTreeParentWalker walker(result);
-      walker.parentIncludingInsertionPointAndShadowRoot();
+      AncestorChainWalker walker(result);
+      walker.parent();
       result = walker.get();
     }
   }
