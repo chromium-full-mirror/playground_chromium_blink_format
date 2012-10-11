@@ -765,7 +765,7 @@ void BitmapTextureGL::updateContents(const void* data,
                       IntRect(sourceOffset, targetRect.size()),
                       bytesPerLine / bytesPerPixel);
 
-  if (bytesPerLine == targetRect.width() / 4 &&
+  if (bytesPerLine == targetRect.width() * bytesPerPixel &&
       sourceOffset == IntPoint::zero()) {
     m_context3D->texSubImage2D(
         GraphicsContext3D::TEXTURE_2D, 0, targetRect.x(), targetRect.y(),
