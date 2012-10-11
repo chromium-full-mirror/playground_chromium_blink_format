@@ -31,7 +31,7 @@
 #include "config.h"
 #include "StyleScopeResolver.h"
 
-#if ENABLE(STYLE_SCOPED)
+#if ENABLE(STYLE_SCOPED) || ENABLE(SHADOW_DOM)
 
 #include "CSSStyleSheet.h"
 #include "ContextFeatures.h"
@@ -58,9 +58,6 @@ const ContainerNode* StyleScopeResolver::scopeFor(const CSSStyleSheet* sheet) {
   Document* document = sheet->ownerDocument();
   if (!document)
     return 0;
-  if (!ContextFeatures::styleScopedEnabled(document))
-    return 0;
-
   Node* ownerNode = sheet->ownerNode();
   if (!ownerNode || !ownerNode->isHTMLElement() ||
       !ownerNode->hasTagName(HTMLNames::styleTag))

@@ -61,6 +61,9 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     bool m_originalShadowDOMEnabled;
     bool m_originalAuthorShadowDOMForAnyElementEnabled;
 #endif
+#if ENABLE(STYLE_SCOPED)
+    bool m_originalStyleScoped;
+#endif
     EditingBehaviorType m_originalEditingBehavior;
     bool m_originalUnifiedSpellCheckerEnabled;
     bool m_originalFixedPositionCreatesStackingContext;
@@ -116,6 +119,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setDeviceSupportsMouse(bool enabled, ExceptionCode&);
   void setShadowDOMEnabled(bool enabled, ExceptionCode&);
   void setAuthorShadowDOMForAnyElementEnabled(bool);
+  void setStyleScopedEnabled(bool);
   void setStandardFontFamily(const String& family,
                              const String& script,
                              ExceptionCode&);
