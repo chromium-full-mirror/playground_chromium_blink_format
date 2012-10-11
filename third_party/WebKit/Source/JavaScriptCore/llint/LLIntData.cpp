@@ -110,12 +110,12 @@ void Data::performAssertions(JSGlobalData& globalData) {
   ASSERT(ImplementsDefaultHasInstance == 8);
 #if USE(JSVALUE64)
   ASSERT(&globalData.heap.allocatorForObjectWithoutDestructor(
-             sizeof(JSFinalObject)) -
+             JSObject::allocationSize(INLINE_STORAGE_CAPACITY)) -
              &globalData.heap.firstAllocatorWithoutDestructors() ==
          1);
 #else
   ASSERT(&globalData.heap.allocatorForObjectWithoutDestructor(
-             sizeof(JSFinalObject)) -
+             JSObject::allocationSize(INLINE_STORAGE_CAPACITY)) -
              &globalData.heap.firstAllocatorWithoutDestructors() ==
          3);
 #endif
