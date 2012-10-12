@@ -187,7 +187,7 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_hasAspectRatio(o.m_hasAspectRatio)
 #if ENABLE(CSS_COMPOSITING)
       ,
-      m_effectiveBlendMode(RenderStyle::initialBlendMode())
+      m_effectiveBlendMode(o.m_effectiveBlendMode)
 #endif
 {
 }
