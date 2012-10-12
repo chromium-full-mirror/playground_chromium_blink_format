@@ -4088,7 +4088,7 @@ void RenderBox::computePositionedLogicalWidthReplaced(
   computeLogicalLeftPositionedOffset(logicalLeftPos, this,
                                      computedValues.m_extent, containerBlock,
                                      containerLogicalWidth);
-  computedValues.m_position = logicalLeftPos.round();
+  computedValues.m_position = logicalLeftPos;
 }
 
 void RenderBox::computePositionedLogicalHeightReplaced(
@@ -4247,7 +4247,7 @@ void RenderBox::computePositionedLogicalHeightReplaced(
   computeLogicalTopPositionedOffset(logicalTopPos, this,
                                     computedValues.m_extent, containerBlock,
                                     containerLogicalHeight);
-  computedValues.m_position = logicalTopPos.round();
+  computedValues.m_position = logicalTopPos;
 }
 
 LayoutRect RenderBox::localCaretRect(InlineBox* box,
