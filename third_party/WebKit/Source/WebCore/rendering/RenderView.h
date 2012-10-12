@@ -241,12 +241,12 @@ class RenderView : public RenderBlock {
   virtual void mapLocalToContainer(
       RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapCoordinatesFlags mode = ApplyContainerFlip | SnapOffsetForTransforms,
+      MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderLayerModelObject* ancestorToStopAt,
       RenderGeometryMap&) const OVERRIDE;
-  virtual void mapAbsoluteToLocalPoint(MapCoordinatesFlags mode,
+  virtual void mapAbsoluteToLocalPoint(MapCoordinatesFlags,
                                        TransformState&) const;
   virtual bool requiresColumns(int desiredColumnCount) const OVERRIDE;
 

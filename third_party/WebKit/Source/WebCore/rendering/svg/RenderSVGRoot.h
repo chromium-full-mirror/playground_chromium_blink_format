@@ -125,7 +125,7 @@ class RenderSVGRoot : public RenderReplaced {
   virtual void mapLocalToContainer(
       RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapCoordinatesFlags mode = ApplyContainerFlip | SnapOffsetForTransforms,
+      MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderLayerModelObject* ancestorToStopAt,
