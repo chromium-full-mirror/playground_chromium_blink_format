@@ -38,6 +38,7 @@ WrapperTypeInfo V8TestMediaQueryListListener::info = {
     V8TestMediaQueryListListener::derefObject,
     0,
     0,
+    V8TestMediaQueryListListener::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
@@ -149,6 +150,8 @@ v8::Handle<v8::Object> V8TestMediaQueryListListener::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

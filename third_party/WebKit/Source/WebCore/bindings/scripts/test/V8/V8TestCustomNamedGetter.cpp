@@ -37,6 +37,7 @@ WrapperTypeInfo V8TestCustomNamedGetter::info = {
     V8TestCustomNamedGetter::derefObject,
     0,
     0,
+    V8TestCustomNamedGetter::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
@@ -148,6 +149,8 @@ v8::Handle<v8::Object> V8TestCustomNamedGetter::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

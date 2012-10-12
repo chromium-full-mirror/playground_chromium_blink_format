@@ -56,6 +56,10 @@ class V8TestInterface {
                                                    v8::Local<v8::Value>,
                                                    const v8::AccessorInfo&);
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
+  static void installPerContextProperties(v8::Handle<v8::Object>,
+                                          TestInterface*) {}
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
+                                                   ScriptExecutionContext*) {}
 
  private:
   static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestInterface>,

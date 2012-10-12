@@ -57,6 +57,10 @@ class V8TestActiveDOMObject {
                                    uint32_t index,
                                    v8::AccessType,
                                    v8::Local<v8::Value> data);
+  static void installPerContextProperties(v8::Handle<v8::Object>,
+                                          TestActiveDOMObject*) {}
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
+                                                   ScriptExecutionContext*) {}
 
  private:
   static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestActiveDOMObject>,

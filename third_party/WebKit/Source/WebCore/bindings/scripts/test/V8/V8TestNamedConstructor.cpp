@@ -37,6 +37,7 @@ WrapperTypeInfo V8TestNamedConstructor::info = {
     V8TestNamedConstructor::derefObject,
     V8TestNamedConstructor::toActiveDOMObject,
     0,
+    V8TestNamedConstructor::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
@@ -52,6 +53,7 @@ WrapperTypeInfo V8TestNamedConstructorConstructor::info = {
     V8TestNamedConstructor::derefObject,
     V8TestNamedConstructor::toActiveDOMObject,
     0,
+    V8TestNamedConstructor::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
@@ -202,6 +204,8 @@ v8::Handle<v8::Object> V8TestNamedConstructor::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForActiveDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

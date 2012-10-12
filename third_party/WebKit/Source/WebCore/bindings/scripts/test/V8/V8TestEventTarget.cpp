@@ -36,7 +36,12 @@
 namespace WebCore {
 
 WrapperTypeInfo V8TestEventTarget::info = {
-    V8TestEventTarget::GetTemplate, V8TestEventTarget::derefObject, 0, 0, 0,
+    V8TestEventTarget::GetTemplate,
+    V8TestEventTarget::derefObject,
+    0,
+    0,
+    V8TestEventTarget::installPerContextPrototypeProperties,
+    0,
     WrapperTypeObjectPrototype};
 
 namespace TestEventTargetV8Internal {
@@ -221,6 +226,8 @@ v8::Handle<v8::Object> V8TestEventTarget::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

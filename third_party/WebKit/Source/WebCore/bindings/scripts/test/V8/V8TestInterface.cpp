@@ -40,12 +40,14 @@
 
 namespace WebCore {
 
-WrapperTypeInfo V8TestInterface::info = {V8TestInterface::GetTemplate,
-                                         V8TestInterface::derefObject,
-                                         V8TestInterface::toActiveDOMObject,
-                                         0,
-                                         0,
-                                         WrapperTypeObjectPrototype};
+WrapperTypeInfo V8TestInterface::info = {
+    V8TestInterface::GetTemplate,
+    V8TestInterface::derefObject,
+    V8TestInterface::toActiveDOMObject,
+    0,
+    V8TestInterface::installPerContextPrototypeProperties,
+    0,
+    WrapperTypeObjectPrototype};
 
 namespace TestInterfaceV8Internal {
 
@@ -438,6 +440,8 @@ v8::Handle<v8::Object> V8TestInterface::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForActiveDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

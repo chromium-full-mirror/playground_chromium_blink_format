@@ -38,6 +38,7 @@ WrapperTypeInfo V8TestActiveDOMObject::info = {
     V8TestActiveDOMObject::derefObject,
     0,
     0,
+    V8TestActiveDOMObject::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
@@ -246,6 +247,8 @@ v8::Handle<v8::Object> V8TestActiveDOMObject::wrapSlow(
 
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
+
+  installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
       V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
   if (!hasDependentLifetime)

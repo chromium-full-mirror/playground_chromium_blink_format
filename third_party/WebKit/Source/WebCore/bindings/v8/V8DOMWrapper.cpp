@@ -132,7 +132,7 @@ v8::Local<v8::Object> V8DOMWrapper::instantiateV8Object(Document* document,
     perContextData = V8PerContextData::from(v8::Context::GetCurrent());
 
   v8::Local<v8::Object> instance =
-      perContextData ? perContextData->createWrapperFromCache(type)
+      perContextData ? perContextData->createWrapperFromCache(type, document)
                      : V8ObjectConstructor::newInstance(
                            type->getTemplate()->GetFunction());
 

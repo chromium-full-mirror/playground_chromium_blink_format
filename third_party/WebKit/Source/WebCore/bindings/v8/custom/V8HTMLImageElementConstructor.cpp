@@ -48,6 +48,7 @@ WrapperTypeInfo V8HTMLImageElementConstructor::info = {
     0,
     0,
     0,
+    V8HTMLImageElement::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
 
