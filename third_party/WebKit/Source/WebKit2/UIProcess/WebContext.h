@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -282,6 +282,8 @@ class WebContext : public APIObject {
 
   void textCheckerStateChanged();
 
+  void setUsesNetworkProcess(bool);
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
 
@@ -289,6 +291,10 @@ class WebContext : public APIObject {
 
   void platformInitializeWebProcess(WebProcessCreationParameters&);
   void platformInvalidateContext();
+
+#if ENABLE(NETWORK_PROCESS)
+  void ensureNetworkProcess();
+#endif
 
 #if PLATFORM(MAC)
   void getPasteboardTypes(const String& pasteboardName,
@@ -437,6 +443,10 @@ class WebContext : public APIObject {
   String m_overrideLocalStorageDirectory;
 
   bool m_processTerminationEnabled;
+
+#if ENABLE(NETWORK_PROCESS)
+  bool m_usesNetworkProcess;
+#endif
 
   HashMap<uint64_t, RefPtr<DictionaryCallback>> m_dictionaryCallbacks;
 
