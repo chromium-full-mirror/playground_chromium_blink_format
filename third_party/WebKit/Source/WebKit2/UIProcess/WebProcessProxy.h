@@ -259,6 +259,10 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
       CoreIPC::ArgumentDecoder* arguments,
       bool& didHandleMessage);
 
+  void postMessage(const CoreIPC::DataReference& messageData);
+  void postSynchronousMessage(const CoreIPC::DataReference& messageData,
+                              Vector<uint8_t>& replyMessageData);
+
   ResponsivenessTimer m_responsivenessTimer;
 
   // This is not a CoreIPC::Connection so that we can wrap the
