@@ -56,12 +56,6 @@ inline bool keyMatchesLowercasedMapName(AtomicStringImpl* key,
          static_cast<HTMLMapElement*>(element)->getName().lower().impl() == key;
 }
 
-inline bool keyMatchesLabelForAttribute(AtomicStringImpl* key,
-                                        Element* element) {
-  return element->hasTagName(labelTag) &&
-         element->getAttribute(forAttr).impl() == key;
-}
-
 void DocumentOrderedMap::clear() {
   m_map.clear();
   m_duplicateCounts.clear();
@@ -156,12 +150,6 @@ Element* DocumentOrderedMap::getElementByLowercasedMapName(
     AtomicStringImpl* key,
     const TreeScope* scope) const {
   return get<keyMatchesLowercasedMapName>(key, scope);
-}
-
-Element* DocumentOrderedMap::getElementByLabelForAttribute(
-    AtomicStringImpl* key,
-    const TreeScope* scope) const {
-  return get<keyMatchesLabelForAttribute>(key, scope);
 }
 
 }  // namespace WebCore

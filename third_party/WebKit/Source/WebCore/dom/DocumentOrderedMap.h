@@ -54,8 +54,6 @@ class DocumentOrderedMap {
   Element* getElementByMapName(AtomicStringImpl*, const TreeScope*) const;
   Element* getElementByLowercasedMapName(AtomicStringImpl*,
                                          const TreeScope*) const;
-  Element* getElementByLabelForAttribute(AtomicStringImpl*,
-                                         const TreeScope*) const;
 
   void checkConsistency() const;
 
