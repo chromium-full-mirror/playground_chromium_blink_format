@@ -35,6 +35,8 @@
 
 namespace WebKit {
 
+struct NetworkProcessCreationParameters;
+
 class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
                             CoreIPC::Connection::Client,
                             ProcessLauncher::Client {
@@ -44,6 +46,8 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
 
  private:
   NetworkProcessProxy();
+
+  void platformInitializeNetworkProcess(NetworkProcessCreationParameters&);
 
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,

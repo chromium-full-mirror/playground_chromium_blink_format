@@ -63,7 +63,9 @@ bool NetworkProcess::shouldTerminate() {
 
 void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageID messageID,
-                                       CoreIPC::ArgumentDecoder* arguments) {}
+                                       CoreIPC::ArgumentDecoder* arguments) {
+  didReceiveNetworkProcessMessage(connection, messageID, arguments);
+}
 
 void NetworkProcess::didClose(CoreIPC::Connection*) {
   // Either the connection to the UIProcess or a connection to a WebProcess has
@@ -81,6 +83,11 @@ void NetworkProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 }
 
 void NetworkProcess::syncMessageSendTimedOut(CoreIPC::Connection*) {}
+
+void NetworkProcess::initializeNetworkProcess(
+    const NetworkProcessCreationParameters& parameters) {
+  platformInitialize(parameters);
+}
 
 }  // namespace WebKit
 
