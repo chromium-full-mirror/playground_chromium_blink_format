@@ -46,6 +46,10 @@
 #include <wtf/text/StringHash.h>
 #include <wtf/text/WTFString.h>
 
+#if ENABLE(NETWORK_PROCESS)
+#include "NetworkProcessProxy.h"
+#endif
+
 namespace WebKit {
 
 class DownloadProxy;
@@ -445,6 +449,7 @@ class WebContext : public APIObject {
   bool m_processTerminationEnabled;
 
 #if ENABLE(NETWORK_PROCESS)
+  RefPtr<NetworkProcessProxy> m_networkProcess;
   bool m_usesNetworkProcess;
 #endif
 

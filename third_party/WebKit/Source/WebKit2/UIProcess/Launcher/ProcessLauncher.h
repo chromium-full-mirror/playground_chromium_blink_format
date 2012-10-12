@@ -47,7 +47,7 @@ class ProcessLauncher : public ThreadSafeRefCounted<ProcessLauncher> {
                                     CoreIPC::Connection::Identifier) = 0;
   };
 
-  enum ProcessType { WebProcess, PluginProcess };
+  enum ProcessType { WebProcess, PluginProcess, NetworkProcess };
 
   struct LaunchOptions {
     ProcessType processType;
