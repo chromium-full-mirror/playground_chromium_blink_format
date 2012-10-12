@@ -24,6 +24,7 @@
 #ifndef MarkedBlock_h
 #define MarkedBlock_h
 
+#include "BlockAllocator.h"
 #include "CardSet.h"
 #include "HeapBlock.h"
 
@@ -117,7 +118,7 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
   };
 
   enum DestructorType { None, ImmortalStructure, Normal };
-  static MarkedBlock* create(const PageAllocationAligned&,
+  static MarkedBlock* create(DeadBlock*,
                              MarkedAllocator*,
                              size_t cellSize,
                              DestructorType);
@@ -209,10 +210,7 @@ class MarkedBlock : public HeapBlock<MarkedBlock> {
 
   typedef char Atom[atomSize];
 
-  MarkedBlock(const PageAllocationAligned&,
-              MarkedAllocator*,
-              size_t cellSize,
-              DestructorType);
+  MarkedBlock(Region*, MarkedAllocator*, size_t cellSize, DestructorType);
   Atom* atoms();
   size_t atomNumber(const void*);
   void callDestructor(JSCell*);
@@ -331,7 +329,7 @@ inline size_t MarkedBlock::size() {
 }
 
 inline size_t MarkedBlock::capacity() {
-  return allocation().size();
+  return region()->blockSize();
 }
 
 inline size_t MarkedBlock::atomNumber(const void* p) {
