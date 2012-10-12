@@ -129,13 +129,17 @@ namespace JSC {
                                                 minimumNumberOfScansBetweenRebalance,            \
                                                 100) v(unsigned,                                 \
                                                        gcMarkStackSegmentSize,                   \
-                                                       pageSize())                               \
+                                                       pageSize()) v(unsigned,                   \
+                                                                     numberOfGCMarkers,          \
+                                                                     computeNumberOfGCMarkers(   \
+                                                                         7))                     \
                                                   v(unsigned,                                    \
-                                                    numberOfGCMarkers,                           \
-                                                    computeNumberOfGCMarkers(                    \
-                                                        7)) v(unsigned,                          \
-                                                              opaqueRootMergeThreshold,          \
-                                                              1000)                              \
+                                                    opaqueRootMergeThreshold,                    \
+                                                    1000) v(double,                              \
+                                                            minHeapUtilization,                  \
+                                                            0.8) v(double,                       \
+                                                                   minCopiedBlockUtilization,    \
+                                                                   0.9)                          \
                                                                                                  \
                                                       v(bool,                                    \
                                                         forceWeakRandomSeed,                     \

@@ -29,8 +29,8 @@
 #include "ArrayStorage.h"
 #include "Butterfly.h"
 #include "CopiedSpaceInlineMethods.h"
+#include "CopyVisitor.h"
 #include "JSGlobalData.h"
-#include "SlotVisitor.h"
 #include "Structure.h"
 
 namespace JSC {
@@ -72,7 +72,7 @@ inline Butterfly* Butterfly::create(JSGlobalData& globalData,
 }
 
 inline Butterfly* Butterfly::createUninitializedDuringCollection(
-    SlotVisitor& visitor,
+    CopyVisitor& visitor,
     size_t preCapacity,
     size_t propertyCapacity,
     bool hasIndexingHeader,

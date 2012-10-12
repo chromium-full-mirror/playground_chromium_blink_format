@@ -35,7 +35,7 @@
 namespace JSC {
 
 class JSGlobalData;
-class SlotVisitor;
+class CopyVisitor;
 struct ArrayStorage;
 
 class Butterfly {
@@ -94,7 +94,7 @@ class Butterfly {
                            size_t indexingPayloadSizeInBytes);
   static Butterfly* create(JSGlobalData&, Structure*);
   static Butterfly* createUninitializedDuringCollection(
-      SlotVisitor&,
+      CopyVisitor&,
       size_t preCapacity,
       size_t propertyCapacity,
       bool hasIndexingHeader,

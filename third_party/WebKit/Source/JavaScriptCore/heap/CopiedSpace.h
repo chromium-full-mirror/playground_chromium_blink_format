@@ -46,6 +46,7 @@ class Heap;
 class CopiedBlock;
 
 class CopiedSpace {
+  friend class CopyVisitor;
   friend class SlotVisitor;
   friend class JIT;
 
@@ -75,6 +76,7 @@ class CopiedSpace {
   size_t capacity();
 
   bool isPagedOut(double deadline);
+  bool shouldDoCopyPhase() { return m_shouldDoCopyPhase; }
 
   static CopiedBlock* blockFor(void*);
 
@@ -89,8 +91,9 @@ class CopiedSpace {
   void allocateBlock();
   CopiedBlock* allocateBlockForCopyingPhase();
 
-  void doneFillingBlock(CopiedBlock*);
-  void recycleBlock(CopiedBlock*);
+  void doneFillingBlock(CopiedBlock*, CopiedBlock**);
+  void recycleEvacuatedBlock(CopiedBlock*);
+  void recycleBorrowedBlock(CopiedBlock*);
 
   Heap* m_heap;
 
@@ -109,6 +112,7 @@ class CopiedSpace {
   DoublyLinkedList<CopiedBlock> m_oversizeBlocks;
 
   bool m_inCopyingPhase;
+  bool m_shouldDoCopyPhase;
 
   Mutex m_loanedBlocksLock;
   ThreadCondition m_loanedBlocksCondition;

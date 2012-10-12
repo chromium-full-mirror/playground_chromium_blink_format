@@ -40,6 +40,9 @@ struct MethodTable {
   typedef void (*VisitChildrenFunctionPtr)(JSCell*, SlotVisitor&);
   VisitChildrenFunctionPtr visitChildren;
 
+  typedef void (*CopyBackingStoreFunctionPtr)(JSCell*, CopyVisitor&);
+  CopyBackingStoreFunctionPtr copyBackingStore;
+
   typedef CallType (*GetCallDataFunctionPtr)(JSCell*, CallData&);
   GetCallDataFunctionPtr getCallData;
 
@@ -157,6 +160,7 @@ struct MethodTable {
   {                                            \
       &ClassName::destroy,                     \
       &ClassName::visitChildren,               \
+      &ClassName::copyBackingStore,            \
       &ClassName::getCallData,                 \
       &ClassName::getConstructData,            \
       &ClassName::put,                         \
