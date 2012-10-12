@@ -1620,7 +1620,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
                                    Address left,
                                    TrustedImmPtr right = TrustedImmPtr(0)) {
     m_makeJumpPatchable = true;
-    Jump result = branchPtr(cond, left, right);
+    Jump result = branch32(cond, left, TrustedImm32(right));
     m_makeJumpPatchable = false;
     return PatchableJump(result);
   }
