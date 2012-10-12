@@ -70,11 +70,13 @@ bool ArgumentCoder<ResourceResponse>::decodePlatformData(
   return true;
 }
 
-void ArgumentCoder<ResourceError>::encode(ArgumentEncoder* encoder,
-                                          const ResourceError& resourceError) {}
+void ArgumentCoder<ResourceError>::encodePlatformData(
+    ArgumentEncoder* encoder,
+    const ResourceError& resourceError) {}
 
-bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
-                                          ResourceError& resourceError) {
+bool ArgumentCoder<ResourceError>::decodePlatformData(
+    ArgumentDecoder* decoder,
+    ResourceError& resourceError) {
   return true;
 }
 }
