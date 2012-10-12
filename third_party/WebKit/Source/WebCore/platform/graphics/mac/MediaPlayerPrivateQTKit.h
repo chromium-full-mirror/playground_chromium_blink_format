@@ -78,6 +78,13 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
   static MediaPlayer::SupportsType supportsType(const String& type,
                                                 const String& codecs,
                                                 const KURL&);
+#if ENABLE(ENCRYPTED_MEDIA)
+  static MediaPlayer::SupportsType extendedSupportsType(const String& type,
+                                                        const String& codecs,
+                                                        const String& keySystem,
+                                                        const KURL&);
+#endif
+
   static void getSitesInMediaCache(Vector<String>&);
   static void clearMediaCache();
   static void clearMediaCacheForSite(const String&);

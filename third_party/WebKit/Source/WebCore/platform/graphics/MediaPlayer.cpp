@@ -1083,13 +1083,14 @@ void MediaPlayer::keyMessage(const String& keySystem,
                                                message, messageLength);
 }
 
-void MediaPlayer::keyNeeded(const String& keySystem,
+bool MediaPlayer::keyNeeded(const String& keySystem,
                             const String& sessionId,
                             const unsigned char* initData,
                             unsigned initDataLength) {
   if (m_mediaPlayerClient)
-    m_mediaPlayerClient->mediaPlayerKeyNeeded(this, keySystem, sessionId,
-                                              initData, initDataLength);
+    return m_mediaPlayerClient->mediaPlayerKeyNeeded(this, keySystem, sessionId,
+                                                     initData, initDataLength);
+  return false;
 }
 #endif
 

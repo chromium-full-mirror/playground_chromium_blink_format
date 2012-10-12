@@ -205,24 +205,25 @@ class MediaPlayerClient {
     HardwareChangeError,
     DomainError
   };
-  virtual void mediaPlayerKeyAdded(MediaPlayer*,
-                                   const String& keySystem,
-                                   const String& sessionId) {}
+  virtual void mediaPlayerKeyAdded(MediaPlayer*, const String&, const String&) {
+  }
   virtual void mediaPlayerKeyError(MediaPlayer*,
-                                   const String& keySystem,
-                                   const String& sessionId,
-                                   MediaKeyErrorCode errorCode,
-                                   unsigned short systemCode) {}
+                                   const String&,
+                                   const String&,
+                                   MediaKeyErrorCode,
+                                   unsigned short) {}
   virtual void mediaPlayerKeyMessage(MediaPlayer*,
-                                     const String& keySystem,
-                                     const String& sessionId,
-                                     const unsigned char* message,
-                                     unsigned messageLength) {}
-  virtual void mediaPlayerKeyNeeded(MediaPlayer*,
-                                    const String& keySystem,
-                                    const String& sessionId,
-                                    const unsigned char* initData,
-                                    unsigned initDataLength) {}
+                                     const String&,
+                                     const String&,
+                                     const unsigned char*,
+                                     unsigned) {}
+  virtual bool mediaPlayerKeyNeeded(MediaPlayer*,
+                                    const String&,
+                                    const String&,
+                                    const unsigned char*,
+                                    unsigned) {
+    return false;
+  }
 #endif
 
   virtual String mediaPlayerReferrer() const { return String(); }
@@ -486,7 +487,7 @@ class MediaPlayer {
                   const String& sessionId,
                   const unsigned char* message,
                   unsigned messageLength);
-  void keyNeeded(const String& keySystem,
+  bool keyNeeded(const String& keySystem,
                  const String& sessionId,
                  const unsigned char* initData,
                  unsigned initDataLength);

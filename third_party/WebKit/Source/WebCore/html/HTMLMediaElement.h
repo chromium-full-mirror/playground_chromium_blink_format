@@ -479,7 +479,7 @@ class HTMLMediaElement : public HTMLElement,
                                      const String& sessionId,
                                      const unsigned char* message,
                                      unsigned messageLength) OVERRIDE;
-  virtual void mediaPlayerKeyNeeded(MediaPlayer*,
+  virtual bool mediaPlayerKeyNeeded(MediaPlayer*,
                                     const String& keySystem,
                                     const String& sessionId,
                                     const unsigned char* initData,

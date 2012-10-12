@@ -1972,11 +1972,17 @@ void HTMLMediaElement::mediaPlayerKeyMessage(MediaPlayer*,
   m_asyncEventQueue->enqueueEvent(event.release());
 }
 
-void HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
+bool HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
                                             const String& keySystem,
                                             const String& sessionId,
                                             const unsigned char* initData,
                                             unsigned initDataLength) {
+  if (!hasEventListeners(eventNames().webkitneedkeyEvent)) {
+    m_error = MediaError::create(MediaError::MEDIA_ERR_ENCRYPTED);
+    scheduleEvent(eventNames().errorEvent);
+    return false;
+  }
+
   MediaKeyEventInit initializer;
   initializer.keySystem = keySystem;
   initializer.sessionId = sessionId;
@@ -1988,6 +1994,7 @@ void HTMLMediaElement::mediaPlayerKeyNeeded(MediaPlayer*,
       MediaKeyEvent::create(eventNames().webkitneedkeyEvent, initializer);
   event->setTarget(this);
   m_asyncEventQueue->enqueueEvent(event.release());
+  return true;
 }
 #endif
 

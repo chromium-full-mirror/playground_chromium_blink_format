@@ -66,6 +66,13 @@ class MediaPlayerPrivateAVFoundationObjC
   static MediaPlayer::SupportsType supportsType(const String& type,
                                                 const String& codecs,
                                                 const KURL&);
+#if ENABLE(ENCRYPTED_MEDIA)
+  static MediaPlayer::SupportsType extendedSupportsType(const String& type,
+                                                        const String& codecs,
+                                                        const String& keySystem,
+                                                        const KURL&);
+#endif
+
   static bool isAvailable();
 
   virtual void cancelLoad();
