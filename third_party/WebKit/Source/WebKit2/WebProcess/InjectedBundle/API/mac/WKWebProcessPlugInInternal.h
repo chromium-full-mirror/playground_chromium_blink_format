@@ -23,6 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#if defined(__LP64__) && defined(__clang__)
+
 #import "WKWebProcessPlugIn.h"
 
 namespace WebKit {
@@ -34,6 +36,8 @@ class InjectedBundle;
 + (WKWebProcessPlugInController*)_shared;
 - (id)_initWithPrincipalClassInstance:
           (id<WKWebProcessPlugIn>)principalClassInstance
-                       injectedBundle:(WebKit::InjectedBundle*)injectedBundle;
+                            bundleRef:(WKBundleRef)bundleRef;
 
 @end
+
+#endif  // defined(__LP64__) && defined(__clang__)
