@@ -39,7 +39,8 @@ namespace WebCore {
 
 class ScrollingStateScrollingNode : public ScrollingStateNode {
  public:
-  static PassOwnPtr<ScrollingStateScrollingNode> create(ScrollingStateTree*);
+  static PassOwnPtr<ScrollingStateScrollingNode> create(ScrollingStateTree*,
+                                                        ScrollingNodeID);
   virtual ~ScrollingStateScrollingNode();
 
   enum ChangedProperty {
@@ -138,7 +139,7 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
   }
 
  private:
-  ScrollingStateScrollingNode(ScrollingStateTree*);
+  ScrollingStateScrollingNode(ScrollingStateTree*, ScrollingNodeID);
   ScrollingStateScrollingNode(ScrollingStateScrollingNode*);
 
   unsigned m_changedProperties;
