@@ -509,7 +509,7 @@ bool ArgumentCoder<ResourceResponse>::decode(
     for (HTTPHeaderMap::const_iterator it = headers.begin(),
                                        end = headers.end();
          it != end; ++it)
-      response.setHTTPHeaderField(it->first, it->second);
+      response.setHTTPHeaderField(it->key, it->value);
 
     String mimeType;
     if (!decoder->decode(mimeType))
