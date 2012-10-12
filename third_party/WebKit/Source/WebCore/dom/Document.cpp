@@ -5689,7 +5689,7 @@ void Document::loadEventDelayTimerFired(Timer<Document>*) {
 }
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
-int Document::webkitRequestAnimationFrame(
+int Document::requestAnimationFrame(
     PassRefPtr<RequestAnimationFrameCallback> callback) {
   if (!m_scriptedAnimationController) {
 #if USE(REQUEST_ANIMATION_FRAME_DISPLAY_MONITOR)
@@ -5710,7 +5710,7 @@ int Document::webkitRequestAnimationFrame(
   return m_scriptedAnimationController->registerCallback(callback);
 }
 
-void Document::webkitCancelAnimationFrame(int id) {
+void Document::cancelAnimationFrame(int id) {
   if (!m_scriptedAnimationController)
     return;
   m_scriptedAnimationController->cancelCallback(id);
