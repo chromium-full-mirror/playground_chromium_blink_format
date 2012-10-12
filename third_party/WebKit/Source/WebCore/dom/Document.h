@@ -1238,7 +1238,7 @@ class Document : public ContainerNode,
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>);
   void webkitCancelAnimationFrame(int id);
-  void serviceScriptedAnimations(DOMTimeStamp);
+  void serviceScriptedAnimations(double monotonicAnimationStartTime);
 #endif
 
   virtual EventTarget* errorEventTarget();
