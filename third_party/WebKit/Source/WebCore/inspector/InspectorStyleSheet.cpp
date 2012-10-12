@@ -551,6 +551,8 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
   HashMap<String, RefPtr<TypeBuilder::CSS::CSSProperty>>
       propertyNameToPreviousActiveProperty;
   HashSet<String> foundShorthands;
+  String previousPriority;
+  String previousStatus;
 
   for (Vector<InspectorStyleProperty>::iterator it = properties.begin(),
                                                 itEnd = properties.end();
@@ -595,9 +597,23 @@ PassRefPtr<TypeBuilder::CSS::CSSStyle> InspectorStyle::styleWithProperties()
                 RefPtr<TypeBuilder::CSS::CSSProperty>>::iterator activeIt =
             propertyNameToPreviousActiveProperty.find(canonicalPropertyName);
         if (activeIt != propertyNameToPreviousActiveProperty.end()) {
-          if (propertyEntry.parsedOk)
-            shouldInactivate = true;
-          else {
+          if (propertyEntry.parsedOk) {
+            bool successPriority = activeIt->value->getString(
+                TypeBuilder::CSS::CSSProperty::Priority, &previousPriority);
+            bool successStatus = activeIt->value->getString(
+                TypeBuilder::CSS::CSSProperty::Status, &previousStatus);
+            if (successStatus && previousStatus != "inactive") {
+              if (propertyEntry.important ||
+                  !successPriority)  // Priority not set == "not important".
+                shouldInactivate = true;
+              else if (status ==
+                       TypeBuilder::CSS::CSSProperty::Status::Active) {
+                // Inactivate a non-important property following the same-named
+                // important property.
+                status = TypeBuilder::CSS::CSSProperty::Status::Inactive;
+              }
+            }
+          } else {
             bool previousParsedOk;
             bool success = activeIt->value->getBoolean(
                 TypeBuilder::CSS::CSSProperty::ParsedOk, &previousParsedOk);
