@@ -168,7 +168,9 @@ class TestController {
                                       WKFramePolicyListenerRef,
                                       WKTypeRef,
                                       const void*);
-  void decidePolicyForResponse(WKFramePolicyListenerRef);
+  void decidePolicyForResponse(WKFrameRef,
+                               WKURLResponseRef,
+                               WKFramePolicyListenerRef);
 
   static WKPageRef createOtherPage(WKPageRef oldPage,
                                    WKURLRequestRef,

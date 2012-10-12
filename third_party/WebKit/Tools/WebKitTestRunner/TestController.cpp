@@ -1214,20 +1214,30 @@ void TestController::decidePolicyForNavigationAction(
 }
 
 void TestController::decidePolicyForResponse(WKPageRef,
-                                             WKFrameRef,
-                                             WKURLResponseRef,
+                                             WKFrameRef frame,
+                                             WKURLResponseRef response,
                                              WKURLRequestRef,
                                              WKFramePolicyListenerRef listener,
                                              WKTypeRef,
                                              const void* clientInfo) {
   static_cast<TestController*>(const_cast<void*>(clientInfo))
-      ->decidePolicyForResponse(listener);
+      ->decidePolicyForResponse(frame, response, listener);
 }
 
 void TestController::decidePolicyForResponse(
+    WKFrameRef frame,
+    WKURLResponseRef response,
     WKFramePolicyListenerRef listener) {
-  // Response was already checked by WKBundlePagePolicyClient, so if we are here
-  // we're supposed to ignore.
+  // Even though Response was already checked by WKBundlePagePolicyClient, the
+  // check did not include plugins
+  // so we have to re-check again.
+  WKRetainPtr<WKStringRef> wkMIMEType(AdoptWK,
+                                      WKURLResponseCopyMIMEType(response));
+  if (WKFrameCanShowMIMEType(frame, wkMIMEType.get())) {
+    WKFramePolicyListenerUse(listener);
+    return;
+  }
+
   WKFramePolicyListenerIgnore(listener);
 }
 
