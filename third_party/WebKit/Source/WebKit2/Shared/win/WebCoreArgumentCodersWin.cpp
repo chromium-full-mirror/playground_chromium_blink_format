@@ -50,7 +50,7 @@ namespace CoreIPC {
 // FIXME: These coders should really go in a WebCoreArgumentCodersCFNetwork
 // file.
 
-void ArgumentCoder<ResourceRequest>::encode(
+void ArgumentCoder<ResourceRequest>::encodePlatformData(
     ArgumentEncoder* encoder,
     const ResourceRequest& resourceRequest) {
 #if USE(CFNETWORK)
@@ -68,8 +68,9 @@ void ArgumentCoder<ResourceRequest>::encode(
 #endif
 }
 
-bool ArgumentCoder<ResourceRequest>::decode(ArgumentDecoder* decoder,
-                                            ResourceRequest& resourceRequest) {
+bool ArgumentCoder<ResourceRequest>::decodePlatformData(
+    ArgumentDecoder* decoder,
+    ResourceRequest& resourceRequest) {
 #if USE(CFNETWORK)
   bool requestIsPresent;
   if (!decoder->decode(requestIsPresent))
@@ -103,7 +104,7 @@ bool ArgumentCoder<ResourceRequest>::decode(ArgumentDecoder* decoder,
 #endif
 }
 
-void ArgumentCoder<ResourceResponse>::encode(
+void ArgumentCoder<ResourceResponse>::encodePlatformData(
     ArgumentEncoder* encoder,
     const ResourceResponse& resourceResponse) {
 #if USE(CFNETWORK)
@@ -121,7 +122,7 @@ void ArgumentCoder<ResourceResponse>::encode(
 #endif
 }
 
-bool ArgumentCoder<ResourceResponse>::decode(
+bool ArgumentCoder<ResourceResponse>::decodePlatformData(
     ArgumentDecoder* decoder,
     ResourceResponse& resourceResponse) {
 #if USE(CFNETWORK)
@@ -151,36 +152,17 @@ bool ArgumentCoder<ResourceResponse>::decode(
 #endif
 }
 
-void ArgumentCoder<ResourceError>::encode(ArgumentEncoder* encoder,
-                                          const ResourceError& resourceError) {
-  encoder->encode(resourceError.domain());
-  encoder->encode(resourceError.errorCode());
-  encoder->encode(resourceError.failingURL());
-  encoder->encode(resourceError.localizedDescription());
-
+void ArgumentCoder<ResourceError>::encodePlatformData(
+    ArgumentEncoder* encoder,
+    const ResourceError& resourceError) {
 #if USE(CFNETWORK)
   encoder->encode(PlatformCertificateInfo(resourceError.certificate()));
 #endif
 }
 
-bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
-                                          ResourceError& resourceError) {
-  String domain;
-  if (!decoder->decode(domain))
-    return false;
-
-  int errorCode;
-  if (!decoder->decode(errorCode))
-    return false;
-
-  String failingURL;
-  if (!decoder->decode(failingURL))
-    return false;
-
-  String localizedDescription;
-  if (!decoder->decode(localizedDescription))
-    return false;
-
+bool ArgumentCoder<ResourceError>::decodePlatformData(
+    ArgumentDecoder* decoder,
+    ResourceError& resourceError) {
 #if USE(CFNETWORK)
   PlatformCertificateInfo certificate;
   if (!decoder->decode(certificate))
@@ -188,17 +170,11 @@ bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
 
   const Vector<PCCERT_CONTEXT> certificateChain =
       certificate.certificateChain();
-  if (!certificateChain.isEmpty()) {
-    ASSERT(certificateChain.size() == 1);
-    resourceError =
-        ResourceError(domain, errorCode, failingURL, localizedDescription,
-                      copyCertificateToData(certificateChain.first()).get());
-    return true;
-  }
+  if (!certificateChain.isEmpty())
+    resourceError.setCertificate(
+        copyCertificateToData(certificateChain.first()).get());
 #endif
 
-  resourceError =
-      ResourceError(domain, errorCode, failingURL, localizedDescription);
   return true;
 }
 

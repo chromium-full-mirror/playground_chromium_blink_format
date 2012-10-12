@@ -67,6 +67,7 @@ class ResourceError : public ResourceErrorBase {
                 const String& localizedDescription,
                 CFDataRef certificate);
   PCCERT_CONTEXT certificate() const;
+  void setCertificate(CFDataRef);
 #endif
   ResourceError(CFStreamError error);
   CFStreamError cfStreamError() const;
