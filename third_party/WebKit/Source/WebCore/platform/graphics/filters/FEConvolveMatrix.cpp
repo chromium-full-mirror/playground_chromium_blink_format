@@ -243,6 +243,13 @@ ALWAYS_INLINE void setDestinationPixels(Uint8ClampedArray* image,
     image->set(pixel++, maxAlpha);
 }
 
+#if defined(_MSC_VER) && (_MSC_VER >= 1700)
+// Incorrectly diagnosing overwrite of stack in |totals| due to
+// |preserveAlphaValues|.
+#pragma warning(push)
+#pragma warning(disable : 4789)
+#endif
+
 // Only for region C
 template <bool preserveAlphaValues>
 ALWAYS_INLINE void FEConvolveMatrix::fastSetInteriorPixels(
@@ -411,6 +418,10 @@ void FEConvolveMatrix::fastSetOuterPixels(PaintingData& paintingData,
     ++startKernelPixelY;
   }
 }
+
+#if defined(_MSC_VER) && (_MSC_VER >= 1700)
+#pragma warning(pop)  // Disable of 4789
+#endif
 
 ALWAYS_INLINE void FEConvolveMatrix::setInteriorPixels(
     PaintingData& paintingData,
