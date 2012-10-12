@@ -75,6 +75,10 @@ class ScrollingStateTree {
   PassOwnPtr<ScrollingStateTree> commit();
 
   void removeNode(ScrollingStateNode*);
+  void didRemoveNode(ScrollingNodeID);
+  const Vector<ScrollingNodeID>& removedNodes() const {
+    return m_nodesRemovedSinceLastCommit;
+  }
 
   void rootLayerDidChange();
 
@@ -86,7 +90,10 @@ class ScrollingStateTree {
  private:
   ScrollingStateTree();
 
+  PassOwnPtr<ScrollingStateTree> clone();
+
   OwnPtr<ScrollingStateScrollingNode> m_rootStateNode;
+  Vector<ScrollingNodeID> m_nodesRemovedSinceLastCommit;
   bool m_hasChangedProperties;
 };
 
