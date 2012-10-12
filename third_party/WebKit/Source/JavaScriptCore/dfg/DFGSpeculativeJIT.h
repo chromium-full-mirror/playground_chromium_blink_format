@@ -1351,27 +1351,27 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(arg1, arg2);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_ESt operation,
+  JITCompiler::Call callOperation(P_DFGOperation_ESt operation,
                                   GPRReg result,
                                   Structure* structure) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStZ operation,
+  JITCompiler::Call callOperation(P_DFGOperation_EStZ operation,
                                   GPRReg result,
                                   Structure* structure,
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure), arg2);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStZ operation,
+  JITCompiler::Call callOperation(P_DFGOperation_EStZ operation,
                                   GPRReg result,
                                   GPRReg arg1,
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(arg1, arg2);
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStPS operation,
+  JITCompiler::Call callOperation(P_DFGOperation_EStPS operation,
                                   GPRReg result,
                                   Structure* structure,
                                   void* pointer,
@@ -1380,7 +1380,7 @@ class SpeculativeJIT {
         TrustedImmPtr(structure), TrustedImmPtr(pointer), TrustedImmPtr(size));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStSS operation,
+  JITCompiler::Call callOperation(P_DFGOperation_EStSS operation,
                                   GPRReg result,
                                   Structure* structure,
                                   size_t index,
@@ -1809,53 +1809,43 @@ class SpeculativeJIT {
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_ESt operation,
-                                  GPRReg resultTag,
-                                  GPRReg resultPayload,
+  JITCompiler::Call callOperation(P_DFGOperation_ESt operation,
+                                  GPRReg result,
                                   Structure* structure) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure));
-    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
-                                                 resultTag);
+    return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStZ operation,
-                                  GPRReg resultTag,
-                                  GPRReg resultPayload,
+  JITCompiler::Call callOperation(P_DFGOperation_EStZ operation,
+                                  GPRReg result,
                                   Structure* structure,
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure), arg2);
-    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
-                                                 resultTag);
+    return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStZ operation,
-                                  GPRReg resultTag,
-                                  GPRReg resultPayload,
+  JITCompiler::Call callOperation(P_DFGOperation_EStZ operation,
+                                  GPRReg result,
                                   GPRReg arg1,
                                   GPRReg arg2) {
     m_jit.setupArgumentsWithExecState(arg1, arg2);
-    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
-                                                 resultTag);
+    return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStPS operation,
-                                  GPRReg resultTag,
-                                  GPRReg resultPayload,
+  JITCompiler::Call callOperation(P_DFGOperation_EStPS operation,
+                                  GPRReg result,
                                   Structure* structure,
                                   void* pointer,
                                   size_t size) {
     m_jit.setupArgumentsWithExecState(
         TrustedImmPtr(structure), TrustedImmPtr(pointer), TrustedImmPtr(size));
-    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
-                                                 resultTag);
+    return appendCallWithExceptionCheckSetResult(operation, result);
   }
-  JITCompiler::Call callOperation(J_DFGOperation_EStSS operation,
-                                  GPRReg resultTag,
-                                  GPRReg resultPayload,
+  JITCompiler::Call callOperation(P_DFGOperation_EStSS operation,
+                                  GPRReg result,
                                   Structure* structure,
                                   size_t index,
                                   size_t size) {
     m_jit.setupArgumentsWithExecState(
         TrustedImmPtr(structure), TrustedImmPtr(index), TrustedImmPtr(size));
-    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
-                                                 resultTag);
+    return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_EPS operation,
                                   GPRReg resultTag,
