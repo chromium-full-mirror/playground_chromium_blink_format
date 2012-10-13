@@ -4387,7 +4387,7 @@ void SpeculativeJIT::compile(Node& node) {
         m_jit.subPtr(scratchGPR, storageGPR);
         emitAllocateBasicJSObject<JSArray, MarkedBlock::None>(
             TrustedImmPtr(globalObject->arrayStructure()), resultGPR,
-            scratchGPR, storageGPR, slowCases);
+            scratchGPR, storageGPR, sizeof(JSArray), slowCases);
 
         m_jit.store32(sizeGPR,
                       MacroAssembler::Address(
