@@ -1290,15 +1290,20 @@ char* DFG_OPERATION operationNewArray(ExecState* exec,
 
 char* DFG_OPERATION operationNewEmptyArray(ExecState* exec,
                                            Structure* arrayStructure) {
-  return bitwise_cast<char*>(
-      JSArray::create(exec->globalData(), arrayStructure));
+  JSGlobalData* globalData = &exec->globalData();
+  NativeCallFrameTracer tracer(globalData, exec);
+
+  return bitwise_cast<char*>(JSArray::create(*globalData, arrayStructure));
 }
 
 char* DFG_OPERATION operationNewArrayWithSize(ExecState* exec,
                                               Structure* arrayStructure,
                                               int32_t size) {
+  JSGlobalData* globalData = &exec->globalData();
+  NativeCallFrameTracer tracer(globalData, exec);
+
   return bitwise_cast<char*>(
-      JSArray::create(exec->globalData(), arrayStructure, size));
+      JSArray::create(*globalData, arrayStructure, size));
 }
 
 char* DFG_OPERATION operationNewArrayBuffer(ExecState* exec,

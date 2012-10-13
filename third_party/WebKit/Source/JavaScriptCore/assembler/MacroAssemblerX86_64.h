@@ -483,6 +483,11 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
 
+  Jump branchSubPtr(ResultCondition cond, RegisterID src, RegisterID dest) {
+    subPtr(src, dest);
+    return Jump(m_assembler.jCC(x86Condition(cond)));
+  }
+
   Jump branchSubPtr(ResultCondition cond,
                     RegisterID src1,
                     TrustedImm32 src2,
