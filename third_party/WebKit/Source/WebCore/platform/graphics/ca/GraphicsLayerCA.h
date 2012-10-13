@@ -314,6 +314,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                              FloatSize&,
                              FloatPoint3D& anchorPoint,
                              FloatSize& alignmentOffset) const;
+  void computeVisibleRect(TransformState&);
 
   // Used to track the path down the tree for replica layers.
   struct ReplicaState {
