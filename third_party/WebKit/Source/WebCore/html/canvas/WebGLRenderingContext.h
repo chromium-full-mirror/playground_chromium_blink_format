@@ -847,7 +847,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                          bool premultiplyAlpha,
                          ExceptionCode&);
 
-  void handleNPOTTextures(bool prepareToDraw);
+  void handleNPOTTextures(const char*, bool);
 
   void createFallbackBlackTextures1x1();
 
