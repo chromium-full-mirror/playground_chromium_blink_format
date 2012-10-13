@@ -251,16 +251,11 @@ bool JSTestEventTarget::getOwnPropertySlotByIndex(JSCell* cell,
                                                   PropertySlot& slot) {
   JSTestEventTarget* thisObject = jsCast<JSTestEventTarget*>(cell);
   ASSERT_GC_OBJECT_INHERITS(thisObject, &s_info);
-  PropertyName propertyName = Identifier::from(exec, index);
-  const HashEntry* entry = JSTestEventTargetTable.entry(exec, propertyName);
-  if (entry) {
-    slot.setCustom(thisObject, entry->propertyGetter());
-    return true;
-  }
   if (index < static_cast<TestEventTarget*>(thisObject->impl())->length()) {
     slot.setCustomIndex(thisObject, index, thisObject->indexGetter);
     return true;
   }
+  PropertyName propertyName = Identifier::from(exec, index);
   if (canGetItemsForName(exec,
                          static_cast<TestEventTarget*>(thisObject->impl()),
                          propertyName)) {
