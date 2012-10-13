@@ -46,6 +46,7 @@ class GeoTrackerListener;
 class IntRectRegion;
 class NetworkRequest;
 class NetworkStreamFactory;
+class ViewportAccessor;
 class WebUserMediaRequest;
 
 namespace Graphics {
@@ -316,8 +317,8 @@ class BLACKBERRY_EXPORT WebPageClient {
                                                    const char* message,
                                                    int length) = 0;
 
-  virtual Platform::IntRect userInterfaceBlittedDestinationRect() const = 0;
-  virtual Platform::IntRect userInterfaceBlittedVisibleContentsRect() const = 0;
+  virtual BlackBerry::Platform::ViewportAccessor*
+  userInterfaceViewportAccessor() const = 0;
 
   virtual void resetBitmapZoomScale(double scale) = 0;
   virtual void animateBlockZoom(const Platform::FloatPoint& finalPoint,

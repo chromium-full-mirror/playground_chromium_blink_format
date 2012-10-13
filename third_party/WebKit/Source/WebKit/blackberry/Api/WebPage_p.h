@@ -81,6 +81,7 @@ class SelectionHandler;
 class TouchEventHandler;
 class WebCookieJar;
 class WebPageClient;
+class WebKitThreadViewportAccessor;
 
 #if USE(ACCELERATED_COMPOSITING)
 class FrameLayers;
@@ -619,6 +620,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   WebCore::TransformationMatrix* m_transformationMatrix;
   BackingStore* m_backingStore;
   BackingStoreClient* m_backingStoreClient;
+  WebKitThreadViewportAccessor* m_webkitThreadViewportAccessor;
   InPageSearchManager* m_inPageSearchManager;
   InputHandler* m_inputHandler;
   SelectionHandler* m_selectionHandler;

@@ -34,7 +34,7 @@ Fence::~Fence() {
 }
 
 TileBuffer::TileBuffer(const Platform::IntSize& size)
-    : m_size(size), m_fence(Fence::create()), m_buffer(0) {}
+    : m_size(size), m_fence(Fence::create()), m_buffer(0), m_scale(1.0) {}
 
 TileBuffer::~TileBuffer() {
   destroyBuffer(m_buffer);
@@ -48,13 +48,15 @@ Platform::IntRect TileBuffer::rect() const {
   return Platform::IntRect(Platform::IntPoint::zero(), m_size);
 }
 
-bool TileBuffer::isRendered() const {
-  return isRendered(rect());
+bool TileBuffer::isRendered(double scale) const {
+  return isRendered(rect(), scale);
 }
 
-bool TileBuffer::isRendered(const Platform::IntRectRegion& contents) const {
-  return Platform::IntRectRegion::subtractRegions(contents, m_renderedRegion)
-      .isEmpty();
+bool TileBuffer::isRendered(const Platform::IntRectRegion& contents,
+                            double scale) const {
+  return m_scale == scale &&
+         Platform::IntRectRegion::subtractRegions(contents, m_renderedRegion)
+             .isEmpty();
 }
 
 void TileBuffer::clearRenderedRegion(const Platform::IntRectRegion& region) {
