@@ -87,7 +87,8 @@ void NotificationPermissionRequestManager::startRequest(
     PassRefPtr<VoidCallback> callback) {
   NotificationClient::Permission permission = permissionLevel(origin);
   if (permission != NotificationClient::PermissionNotAllowed) {
-    callback->handleEvent();
+    if (callback)
+      callback->handleEvent();
     return;
   }
 
