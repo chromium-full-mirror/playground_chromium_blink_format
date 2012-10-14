@@ -26,7 +26,8 @@
 #ifndef WebPageGroupData_h
 #define WebPageGroupData_h
 
-#include "UserContentContainer.h"
+#include <WebCore/UserScript.h>
+#include <WebCore/UserStyleSheet.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
@@ -45,7 +46,9 @@ struct WebPageGroupData {
   uint64_t pageGroupID;
   bool visibleToInjectedBundle;
   bool visibleToHistoryClient;
-  UserContentContainer userStyleSheets;
+
+  Vector<WebCore::UserStyleSheet> userStyleSheets;
+  Vector<WebCore::UserScript> userScripts;
 };
 
 }  // namespace WebKit
