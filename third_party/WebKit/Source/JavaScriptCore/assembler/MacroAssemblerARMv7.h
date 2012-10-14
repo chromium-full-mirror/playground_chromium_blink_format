@@ -1634,6 +1634,15 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return PatchableJump(result);
   }
 
+  PatchableJump patchableBranch32(RelationalCondition cond,
+                                  RegisterID reg,
+                                  TrustedImm32 imm) {
+    m_makeJumpPatchable = true;
+    Jump result = branch32(cond, reg, imm);
+    m_makeJumpPatchable = false;
+    return PatchableJump(result);
+  }
+
   PatchableJump patchableBranchPtrWithPatch(
       RelationalCondition cond,
       Address left,

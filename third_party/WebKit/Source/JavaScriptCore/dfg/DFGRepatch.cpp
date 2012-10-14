@@ -355,10 +355,9 @@ static bool tryCacheGetByID(ExecState* exec,
     failureCases.append(
         stubJit.branchTest32(MacroAssembler::Zero, scratchGPR,
                              MacroAssembler::TrustedImm32(IsArray)));
-    failureCases.append(stubJit.branchTest32(
-        MacroAssembler::Zero, scratchGPR,
-        MacroAssembler::TrustedImm32(HasArrayStorage | HasContiguous |
-                                     HasSlowPutArrayStorage)));
+    failureCases.append(
+        stubJit.branchTest32(MacroAssembler::Zero, scratchGPR,
+                             MacroAssembler::TrustedImm32(IndexingShapeMask)));
 
     stubJit.loadPtr(
         MacroAssembler::Address(baseGPR, JSObject::butterflyOffset()),

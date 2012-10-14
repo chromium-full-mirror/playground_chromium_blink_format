@@ -2932,11 +2932,11 @@ class SpeculativeJIT {
   void speculationCheck(ExitKind,
                         JSValueSource,
                         NodeIndex,
-                        MacroAssembler::JumpList& jumpsToFail);
+                        const MacroAssembler::JumpList& jumpsToFail);
   void speculationCheck(ExitKind,
                         JSValueSource,
                         Edge,
-                        MacroAssembler::JumpList& jumpsToFail);
+                        const MacroAssembler::JumpList& jumpsToFail);
   // Add a speculation check with additional recovery.
   void speculationCheck(ExitKind,
                         JSValueSource,
@@ -2983,7 +2983,7 @@ class SpeculativeJIT {
   void forwardSpeculationCheck(ExitKind,
                                JSValueSource,
                                NodeIndex,
-                               MacroAssembler::JumpList& jumpsToFail,
+                               const MacroAssembler::JumpList& jumpsToFail,
                                const ValueRecovery& = ValueRecovery());
   void speculationCheckWithConditionalDirection(ExitKind,
                                                 JSValueSource,
@@ -3008,6 +3008,9 @@ class SpeculativeJIT {
 
   const TypedArrayDescriptor* typedArrayDescriptor(Array::Mode);
 
+  JITCompiler::JumpList jumpSlowForUnwantedArrayMode(
+      GPRReg tempWithIndexingTypeReg,
+      Array::Mode arrayMode);
   void checkArray(Node&);
   void arrayify(Node&);
 
