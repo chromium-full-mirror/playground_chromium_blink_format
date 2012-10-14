@@ -166,9 +166,6 @@ class WebProcess : public ChildProcess,
   }
 #endif
 
-  bool shouldUseCustomRepresentationForResponse(
-      const WebCore::ResourceResponse&) const;
-
   // Text Checking
   const TextCheckerState& textCheckerState() const {
     return m_textCheckerState;
@@ -379,8 +376,6 @@ class WebProcess : public ChildProcess,
   HashMap<uint64_t, RefPtr<WebCore::PlatformMessagePortChannel>>
       m_messagePortChannels;
 #endif
-
-  HashSet<String, CaseFoldingHash> m_mimeTypesWithCustomRepresentations;
 
   TextCheckerState m_textCheckerState;
   WebGeolocationManager m_geolocationManager;

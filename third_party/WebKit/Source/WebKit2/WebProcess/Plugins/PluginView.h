@@ -93,8 +93,16 @@ class PluginView : public WebCore::PluginViewBase,
   // renderer except the plug-in view itself.
   WebCore::RenderBoxModelObject* renderer() const;
 
+  void setPageScaleFactor(double scaleFactor, WebCore::IntPoint origin);
+  double pageScaleFactor();
+  bool handlesPageScaleFactor() { return m_plugin->handlesPageScaleFactor(); }
+
   void pageScaleFactorDidChange();
   void webPageDestroyed();
+
+  virtual bool handleEditingCommand(const String& commandName,
+                                    const String& argument);
+  virtual bool isEditingCommandEnabled(const String& commandName);
 
  private:
   PluginView(PassRefPtr<WebCore::HTMLPlugInElement>,
@@ -269,6 +277,8 @@ class PluginView : public WebCore::PluginViewBase,
   // This timer is used when plugin snapshotting is enabled, to capture a plugin
   // placeholder.
   WebCore::DeferrableOneShotTimer<PluginView> m_pluginSnapshotTimer;
+
+  double m_pageScaleFactor;
 };
 
 }  // namespace WebKit

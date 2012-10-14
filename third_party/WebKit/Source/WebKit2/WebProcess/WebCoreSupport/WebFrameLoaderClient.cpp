@@ -1309,12 +1309,11 @@ void WebFrameLoaderClient::restoreViewState() {
                            ->currentItem()
                            ->pageScaleFactor();
 
-  // A scale factor of 0.0 means the history item actually has the "default
-  // scale factor" of 1.0.
-  if (!scaleFactor)
-    scaleFactor = 1.0;
-  m_frame->page()->send(
-      Messages::WebPageProxy::PageScaleFactorDidChange(scaleFactor));
+  // A scale factor of 0 means the history item has the default scale factor,
+  // thus we do not need to update it.
+  if (scaleFactor)
+    m_frame->page()->send(
+        Messages::WebPageProxy::PageScaleFactorDidChange(scaleFactor));
 
   // FIXME: This should not be necessary. WebCore should be correctly
   // invalidating
@@ -1381,7 +1380,7 @@ void WebFrameLoaderClient::transitionToCommittedFromCachedFrame(CachedFrame*) {
       m_frame->coreFrame()->loader()->documentLoader()->response();
   m_frameHasCustomRepresentation =
       isMainFrame &&
-      WebProcess::shared().shouldUseCustomRepresentationForResponse(response);
+      webPage->shouldUseCustomRepresentationForResponse(response);
   m_frameCameFromPageCache = true;
 }
 
@@ -1398,7 +1397,7 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
       m_frame->coreFrame()->loader()->documentLoader()->response();
   m_frameHasCustomRepresentation =
       isMainFrame &&
-      WebProcess::shared().shouldUseCustomRepresentationForResponse(response);
+      webPage->shouldUseCustomRepresentationForResponse(response);
   m_frameCameFromPageCache = false;
 
   m_frame->coreFrame()->createView(webPage->size(), backgroundColor,

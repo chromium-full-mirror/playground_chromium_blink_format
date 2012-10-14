@@ -68,7 +68,6 @@ void WebProcessCreationParameters::encode(
   encoder->encode(urlSchemesRegisteredAsNoAccess);
   encoder->encode(urlSchemesRegisteredAsDisplayIsolated);
   encoder->encode(urlSchemesRegisteredAsCORSEnabled);
-  encoder->encode(mimeTypesWithCustomRepresentation);
   encoder->encodeEnum(cacheModel);
   encoder->encode(shouldTrackVisitedLinks);
   encoder->encode(shouldAlwaysUseComplexTextCodePath);
@@ -150,8 +149,6 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.urlSchemesRegisteredAsDisplayIsolated))
     return false;
   if (!decoder->decode(parameters.urlSchemesRegisteredAsCORSEnabled))
-    return false;
-  if (!decoder->decode(parameters.mimeTypesWithCustomRepresentation))
     return false;
   if (!decoder->decodeEnum(parameters.cacheModel))
     return false;
