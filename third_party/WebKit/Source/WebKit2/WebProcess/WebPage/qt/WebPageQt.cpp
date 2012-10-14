@@ -450,7 +450,7 @@ void WebPage::setUserScripts(const Vector<String>& scripts) {
   pageGroup->removeUserScriptsFromWorld(mainThreadNormalWorld());
   for (unsigned i = 0; i < scripts.size(); ++i)
     pageGroup->addUserScriptToWorld(mainThreadNormalWorld(), scripts.at(i),
-                                    KURL(), nullptr, nullptr,
+                                    KURL(), Vector<String>(), Vector<String>(),
                                     InjectAtDocumentEnd, InjectInTopFrameOnly);
 }
 

@@ -29,21 +29,18 @@
 #include "KURL.h"
 #include "UserContentTypes.h"
 #include "UserScriptTypes.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
 
 class UserScript {
-  WTF_MAKE_NONCOPYABLE(UserScript);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
   UserScript(const String& source,
              const KURL& url,
-             PassOwnPtr<Vector<String>> whitelist,
-             PassOwnPtr<Vector<String>> blacklist,
+             const Vector<String>& whitelist,
+             const Vector<String>& blacklist,
              UserScriptInjectionTime injectionTime,
              UserContentInjectedFrames injectedFrames)
       : m_source(source),
@@ -55,16 +52,16 @@ class UserScript {
 
   const String& source() const { return m_source; }
   const KURL& url() const { return m_url; }
-  const Vector<String>* whitelist() const { return m_whitelist.get(); }
-  const Vector<String>* blacklist() const { return m_blacklist.get(); }
+  const Vector<String>& whitelist() const { return m_whitelist; }
+  const Vector<String>& blacklist() const { return m_blacklist; }
   UserScriptInjectionTime injectionTime() const { return m_injectionTime; }
   UserContentInjectedFrames injectedFrames() const { return m_injectedFrames; }
 
  private:
   String m_source;
   KURL m_url;
-  OwnPtr<Vector<String>> m_whitelist;
-  OwnPtr<Vector<String>> m_blacklist;
+  Vector<String> m_whitelist;
+  Vector<String> m_blacklist;
   UserScriptInjectionTime m_injectionTime;
   UserContentInjectedFrames m_injectedFrames;
 };

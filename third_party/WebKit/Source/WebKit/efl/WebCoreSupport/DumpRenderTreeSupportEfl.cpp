@@ -307,9 +307,10 @@ void DumpRenderTreeSupportEfl::addUserScript(const Evas_Object* ewkView,
   DRT_SUPPRT_PAGE_GET_OR_RETURN(ewkView, page);
 
   page->group().addUserScriptToWorld(
-      WebCore::mainThreadNormalWorld(), sourceCode, WebCore::KURL(), nullptr,
-      nullptr, runAtStart ? WebCore::InjectAtDocumentStart
-                          : WebCore::InjectAtDocumentEnd,
+      WebCore::mainThreadNormalWorld(), sourceCode, WebCore::KURL(),
+      Vector<String>(), Vector<String>(),
+      runAtStart ? WebCore::InjectAtDocumentStart
+                 : WebCore::InjectAtDocumentEnd,
       allFrames ? WebCore::InjectInAllFrames : WebCore::InjectInTopFrameOnly);
 }
 
@@ -325,8 +326,8 @@ void DumpRenderTreeSupportEfl::addUserStyleSheet(const Evas_Object* ewkView,
   DRT_SUPPRT_PAGE_GET_OR_RETURN(ewkView, page);
 
   page->group().addUserStyleSheetToWorld(
-      WebCore::mainThreadNormalWorld(), sourceCode, WebCore::KURL(), nullptr,
-      nullptr,
+      WebCore::mainThreadNormalWorld(), sourceCode, WebCore::KURL(),
+      Vector<String>(), Vector<String>(),
       allFrames ? WebCore::InjectInAllFrames : WebCore::InjectInTopFrameOnly);
 }
 

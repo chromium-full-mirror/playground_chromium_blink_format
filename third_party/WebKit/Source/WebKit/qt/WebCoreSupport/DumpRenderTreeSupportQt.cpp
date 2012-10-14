@@ -859,8 +859,8 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
 void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPage* page,
                                                 const QString& sourceCode) {
   page->handle()->page->group().addUserStyleSheetToWorld(
-      mainThreadNormalWorld(), sourceCode, QUrl(), nullptr, nullptr,
-      WebCore::InjectInAllFrames);
+      mainThreadNormalWorld(), sourceCode, QUrl(), Vector<String>(),
+      Vector<String>(), WebCore::InjectInAllFrames);
 }
 
 void DumpRenderTreeSupportQt::removeUserStyleSheets(QWebPage* page) {
