@@ -1133,8 +1133,6 @@
 
 #define ENABLE_OBJECT_MARK_LOGGING 0
 
-#define ENABLE_PARALLEL_GC 0
-
 #if !defined(ENABLE_PARALLEL_GC) && !ENABLE(OBJECT_MARK_LOGGING) && \
     (PLATFORM(MAC) || PLATFORM(IOS) || PLATFORM(BLACKBERRY) ||      \
      PLATFORM(GTK)) &&                                              \
