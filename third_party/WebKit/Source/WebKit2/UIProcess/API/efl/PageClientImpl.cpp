@@ -108,8 +108,8 @@ void PageClientImpl::pageClosed() {
   notImplemented();
 }
 
-void PageClientImpl::toolTipChanged(const String&, const String&) {
-  notImplemented();
+void PageClientImpl::toolTipChanged(const String&, const String& newToolTip) {
+  ewk_view_tooltip_text_set(m_viewWidget, newToolTip.utf8().data());
 }
 
 void PageClientImpl::setCursor(const Cursor& cursor) {
