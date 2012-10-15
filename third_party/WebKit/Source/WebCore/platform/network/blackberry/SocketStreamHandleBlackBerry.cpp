@@ -98,7 +98,9 @@ void SocketStreamHandle::platformClose() {
 
 // FilterStream interface
 
-void SocketStreamHandle::notifyStatusReceived(int status, const char* message) {
+void SocketStreamHandle::notifyStatusReceived(
+    int status,
+    const BlackBerry::Platform::String& message) {
   ASSERT(m_client);
 
   // The client can close the handle, potentially removing the last reference.
