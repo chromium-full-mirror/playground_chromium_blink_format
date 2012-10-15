@@ -79,7 +79,11 @@ JIT::JIT(JSGlobalData* globalData, CodeBlock* codeBlock)
       m_globalData(globalData),
       m_codeBlock(codeBlock),
       m_labels(codeBlock ? codeBlock->numberOfInstructions() : 0),
-      m_bytecodeOffset((unsigned)-1)
+      m_bytecodeOffset((unsigned)-1),
+      m_propertyAccessInstructionIndex(UINT_MAX),
+      m_byValInstructionIndex(UINT_MAX),
+      m_globalResolveInfoIndex(UINT_MAX),
+      m_callLinkInfoIndex(UINT_MAX)
 #if USE(JSVALUE32_64)
       ,
       m_jumpTargetIndex(0),
@@ -98,6 +102,11 @@ JIT::JIT(JSGlobalData* globalData, CodeBlock* codeBlock)
 #else
       ,
       m_randomGenerator(static_cast<unsigned>(randomNumber() * 0xFFFFFFF))
+#endif
+#if ENABLE(VALUE_PROFILER)
+      ,
+      m_canBeOptimized(false),
+      m_shouldEmitProfiling(false)
 #endif
 {
 }
