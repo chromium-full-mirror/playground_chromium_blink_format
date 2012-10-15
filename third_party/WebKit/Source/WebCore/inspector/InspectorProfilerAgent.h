@@ -130,6 +130,8 @@ class InspectorProfilerAgent
                                const String& objectId,
                                String* heapSnapshotObjectId);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   InspectorProfilerAgent(InstrumentingAgents*,
                          InspectorConsoleAgent*,

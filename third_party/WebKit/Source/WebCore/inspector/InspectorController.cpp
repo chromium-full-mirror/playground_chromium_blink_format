@@ -71,6 +71,8 @@
 #include "Page.h"
 #include "ScriptObject.h"
 #include "Settings.h"
+#include "WebCoreMemoryInstrumentation.h"
+#include <wtf/MemoryInstrumentationVector.h>
 #include <wtf/UnusedParam.h>
 
 namespace WebCore {
@@ -128,9 +130,8 @@ InspectorController::InspectorController(Page* page,
                                        m_state.get()));
   InspectorDOMStorageAgent* domStorageAgent = domStorageAgentPtr.get();
   m_agents.append(domStorageAgentPtr.release());
-  m_agents.append(InspectorMemoryAgent::create(m_instrumentingAgents.get(),
-                                               inspectorClient, m_state.get(),
-                                               m_page, domStorageAgent));
+  m_agents.append(InspectorMemoryAgent::create(
+      m_instrumentingAgents.get(), inspectorClient, m_state.get(), m_page));
   m_agents.append(InspectorTimelineAgent::create(
       m_instrumentingAgents.get(), pageAgent, m_state.get(),
       InspectorTimelineAgent::PageInspector, inspectorClient));
@@ -401,6 +402,33 @@ void InspectorController::setResourcesDataSizeLimitsFromInternals(
     int maximumSingleResourceContentSize) {
   m_resourceAgent->setResourcesDataSizeLimitsFromInternals(
       maximumResourcesContentSize, maximumSingleResourceContentSize);
+}
+
+void InspectorController::reportMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this,
+                       WebCoreMemoryTypes::InspectorController);
+  info.addMember(m_inspectorAgent);
+  info.addMember(m_instrumentingAgents);
+  info.addMember(m_injectedScriptManager);
+  info.addMember(m_state);
+  info.addMember(m_overlay);
+
+  info.addMember(m_inspectorAgent);
+  info.addMember(m_domAgent);
+  info.addMember(m_resourceAgent);
+  info.addMember(m_pageAgent);
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  info.addMember(m_debuggerAgent);
+  info.addMember(m_profilerAgent);
+#endif
+
+  info.addMember(m_inspectorBackendDispatcher);
+  info.addMember(m_inspectorFrontendClient);
+  info.addMember(m_inspectorFrontend);
+  info.addMember(m_page);
+  info.addMember(m_inspectorClient);
+  info.addMember(m_agents);
 }
 
 }  // namespace WebCore

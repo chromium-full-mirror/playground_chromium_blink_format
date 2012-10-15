@@ -59,10 +59,9 @@ class InspectorMemoryAgent
       InstrumentingAgents* instrumentingAgents,
       InspectorClient* client,
       InspectorState* state,
-      Page* page,
-      InspectorDOMStorageAgent* domStorageAgent) {
-    return adoptPtr(new InspectorMemoryAgent(instrumentingAgents, client, state,
-                                             page, domStorageAgent));
+      Page* page) {
+    return adoptPtr(
+        new InspectorMemoryAgent(instrumentingAgents, client, state, page));
   }
   virtual ~InspectorMemoryAgent();
 
@@ -74,16 +73,16 @@ class InspectorMemoryAgent
       ErrorString*,
       RefPtr<TypeBuilder::Memory::MemoryBlock>& processMemory);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   InspectorMemoryAgent(InstrumentingAgents*,
                        InspectorClient*,
                        InspectorState*,
-                       Page*,
-                       InspectorDOMStorageAgent*);
+                       Page*);
 
   InspectorClient* m_inspectorClient;
   Page* m_page;
-  InspectorDOMStorageAgent* m_domStorageAgent;
 };
 
 }  // namespace WebCore

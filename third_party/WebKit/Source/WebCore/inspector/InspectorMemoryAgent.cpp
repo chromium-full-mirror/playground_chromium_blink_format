@@ -75,20 +75,6 @@ typedef WebCore::TypeBuilder::Array<InspectorMemoryBlock> InspectorMemoryBlocks;
 
 namespace WebCore {
 
-namespace MemoryBlockName {
-static const char jsHeapAllocated[] = "JSHeapAllocated";
-static const char jsHeapUsed[] = "JSHeapUsed";
-static const char inspectorData[] = "InspectorData";
-static const char inspectorDOMData[] = "InspectorDOMData";
-static const char inspectorJSHeapData[] = "InspectorJSHeapData";
-static const char processPrivateMemory[] = "ProcessPrivateMemory";
-
-static const char renderTreeUsed[] = "RenderTreeUsed";
-static const char renderTreeAllocated[] = "RenderTreeAllocated";
-
-static const char domStorageCache[] = "DOMStorageCache";
-}
-
 namespace {
 
 class MemoryUsageStatsGenerator {
@@ -140,11 +126,13 @@ class MemoryUsageStatsGenerator {
     RefPtr<InspectorMemoryBlock> block =
         InspectorMemoryBlock::create().setName(typeName);
     block->setSize(m_sizesMap.get(typeName));
+    String prefix = typeName;
+    prefix.append('.');
     array->addItem(block);
     ++index;
     RefPtr<InspectorMemoryBlocks> children;
     while (index < objectTypes.size() &&
-           objectTypes[index].startsWith(typeName)) {
+           objectTypes[index].startsWith(prefix)) {
       if (!children)
         children = InspectorMemoryBlocks::create();
       index = buildObjectForIndex(index, objectTypes, children.get());
@@ -436,40 +424,6 @@ class ExternalArraysRoot : public ExternalArrayVisitor {
   mutable MemoryClassInfo* m_memoryClassInfo;
 };
 
-class InspectorDataCounter {
- public:
-  void addComponent(const String& name, size_t size) {
-    m_components.append(ComponentInfo(name, size));
-  }
-
-  PassRefPtr<InspectorMemoryBlock> dumpStatistics() {
-    size_t totalSize = 0;
-    RefPtr<InspectorMemoryBlock> block =
-        InspectorMemoryBlock::create().setName(MemoryBlockName::inspectorData);
-    for (Vector<ComponentInfo>::iterator it = m_components.begin();
-         it != m_components.end(); ++it) {
-      RefPtr<InspectorMemoryBlock> block =
-          InspectorMemoryBlock::create().setName(it->m_name);
-      block->setSize(it->m_size);
-      totalSize += it->m_size;
-    }
-    block->setSize(totalSize);
-    return block;
-  }
-
- private:
-  class ComponentInfo {
-   public:
-    ComponentInfo(const String& name, size_t size)
-        : m_name(name), m_size(size) {}
-
-    const String m_name;
-    size_t m_size;
-  };
-
-  Vector<ComponentInfo> m_components;
-};
-
 }  // namespace
 
 InspectorMemoryAgent::~InspectorMemoryAgent() {}
@@ -494,48 +448,35 @@ void InspectorMemoryAgent::getDOMNodeCount(
   strings = counterVisitor.strings();
 }
 
-static PassRefPtr<InspectorMemoryBlock> jsHeapInfo() {
+static void reportJSHeapInfo(
+    WTF::MemoryInstrumentationClient& memoryInstrumentationClient) {
   HeapInfo info;
   ScriptGCEvent::getHeapSize(info);
 
-  RefPtr<InspectorMemoryBlock> jsHeapAllocated =
-      InspectorMemoryBlock::create().setName(MemoryBlockName::jsHeapAllocated);
-  jsHeapAllocated->setSize(static_cast<int>(info.totalJSHeapSize));
-
-  RefPtr<TypeBuilder::Array<InspectorMemoryBlock>> children =
-      InspectorMemoryBlocks::create();
-  RefPtr<InspectorMemoryBlock> jsHeapUsed =
-      InspectorMemoryBlock::create().setName(MemoryBlockName::jsHeapUsed);
-  jsHeapUsed->setSize(static_cast<int>(info.usedJSHeapSize));
-  children->addItem(jsHeapUsed);
-
-  jsHeapAllocated->setChildren(children);
-  return jsHeapAllocated.release();
+  memoryInstrumentationClient.countObjectSize(WebCoreMemoryTypes::JSHeapUsed,
+                                              info.usedJSHeapSize);
+  memoryInstrumentationClient.countObjectSize(
+      WebCoreMemoryTypes::JSHeapUnused,
+      info.totalJSHeapSize - info.usedJSHeapSize);
 }
 
-static PassRefPtr<InspectorMemoryBlock> renderTreeInfo(Page* page) {
+static void reportRenderTreeInfo(
+    WTF::MemoryInstrumentationClient& memoryInstrumentationClient,
+    Page* page) {
   ArenaSize arenaSize = page->renderTreeSize();
 
-  RefPtr<InspectorMemoryBlock> renderTreeAllocated =
-      InspectorMemoryBlock::create().setName(
-          MemoryBlockName::renderTreeAllocated);
-  renderTreeAllocated->setSize(arenaSize.allocated);
-
-  RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
-  RefPtr<InspectorMemoryBlock> renderTreeUsed =
-      InspectorMemoryBlock::create().setName(MemoryBlockName::renderTreeUsed);
-  renderTreeUsed->setSize(arenaSize.treeSize);
-  children->addItem(renderTreeUsed);
-
-  renderTreeAllocated->setChildren(children);
-  return renderTreeAllocated.release();
+  memoryInstrumentationClient.countObjectSize(
+      WebCoreMemoryTypes::RenderTreeUsed, arenaSize.treeSize);
+  memoryInstrumentationClient.countObjectSize(
+      WebCoreMemoryTypes::RenderTreeUnused,
+      arenaSize.allocated - arenaSize.treeSize);
 }
 
 namespace {
 
 class DOMTreesIterator : public NodeWrapperVisitor {
  public:
-  DOMTreesIterator(Page* page, MemoryInstrumentationImpl& memoryInstrumentation)
+  DOMTreesIterator(MemoryInstrumentationImpl& memoryInstrumentation, Page* page)
       : m_page(page), m_memoryInstrumentation(memoryInstrumentation) {}
 
   virtual void visitNode(Node* node) OVERRIDE {
@@ -564,16 +505,15 @@ class DOMTreesIterator : public NodeWrapperVisitor {
 };
 }
 
-static void collectDomTreeInfo(
-    Page* page,
-    MemoryInstrumentationImpl& memoryInstrumentation) {
+static void collectDomTreeInfo(MemoryInstrumentationImpl& memoryInstrumentation,
+                               Page* page) {
   ExternalStringsRoot stringsRoot;
   memoryInstrumentation.addRootObject(stringsRoot);
 
   ExternalArraysRoot arraysRoot;
   memoryInstrumentation.addRootObject(arraysRoot);
 
-  DOMTreesIterator domTreesIterator(page, memoryInstrumentation);
+  DOMTreesIterator domTreesIterator(memoryInstrumentation, page);
 
   ScriptProfiler::visitNodeWrappers(&domTreesIterator);
 
@@ -604,43 +544,31 @@ static void addPlatformComponentsInfo(
   }
 }
 
-static PassRefPtr<InspectorMemoryBlock> dumpDOMStorageCache(size_t cacheSize) {
-  RefPtr<InspectorMemoryBlock> domStorageCache =
-      InspectorMemoryBlock::create().setName(MemoryBlockName::domStorageCache);
-  domStorageCache->setSize(cacheSize);
-  return domStorageCache;
-}
-
 void InspectorMemoryAgent::getProcessMemoryDistribution(
     ErrorString*,
     RefPtr<InspectorMemoryBlock>& processMemory) {
-  processMemory = InspectorMemoryBlock::create().setName(
-      MemoryBlockName::processPrivateMemory);
-
-  InspectorDataCounter inspectorData;
-  inspectorData.addComponent(MemoryBlockName::inspectorJSHeapData,
-                             ScriptProfiler::profilerSnapshotsSize());
-
-  HashSet<const void*> allocatedObjects;
-  m_inspectorClient->getAllocatedObjects(allocatedObjects);
-  MemoryInstrumentationClientImpl memoryInstrumentationClient(
-      allocatedObjects.isEmpty() ? 0 : &allocatedObjects);
+  MemoryInstrumentationClientImpl memoryInstrumentationClient;
+  m_inspectorClient->getAllocatedObjects(
+      memoryInstrumentationClient.allocatedObjects());
   MemoryInstrumentationImpl memoryInstrumentation(&memoryInstrumentationClient);
 
+  reportJSHeapInfo(memoryInstrumentationClient);
+  reportRenderTreeInfo(memoryInstrumentationClient, m_page);
+  collectDomTreeInfo(memoryInstrumentation,
+                     m_page);  // FIXME: collect for all pages?
+
   RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
-  children->addItem(jsHeapInfo());
-  children->addItem(renderTreeInfo(m_page));  // FIXME: collect for all pages?
-  collectDomTreeInfo(m_page,
-                     memoryInstrumentation);  // FIXME: collect for all pages?
-  children->addItem(
-      dumpDOMStorageCache(m_domStorageAgent->memoryBytesUsedByStorageCache()));
   addPlatformComponentsInfo(children);
+
+  memoryInstrumentation.addRootObject(this);
+  memoryInstrumentation.addRootObject(memoryInstrumentation);
+  memoryInstrumentation.addRootObject(memoryInstrumentationClient);
+
   MemoryUsageStatsGenerator statsGenerator(&memoryInstrumentationClient);
   statsGenerator.dump(children.get());
-  inspectorData.addComponent(MemoryBlockName::inspectorDOMData,
-                             memoryInstrumentationClient.selfSize() +
-                                 memoryInstrumentation.selfSize());
-  children->addItem(inspectorData.dumpStatistics());
+
+  processMemory = InspectorMemoryBlock::create().setName(
+      WebCoreMemoryTypes::ProcessPrivateMemory);
   processMemory->setChildren(children);
 
   size_t privateBytes = 0;
@@ -649,18 +577,24 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
   processMemory->setSize(privateBytes);
 }
 
+void InspectorMemoryAgent::reportMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::Inspector);
+  InspectorBaseAgent<InspectorMemoryAgent>::reportMemoryUsage(memoryObjectInfo);
+  info.addMember(m_inspectorClient);
+  info.addMember(m_page);
+}
+
 InspectorMemoryAgent::InspectorMemoryAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorClient* client,
     InspectorState* state,
-    Page* page,
-    InspectorDOMStorageAgent* domStorageAgent)
+    Page* page)
     : InspectorBaseAgent<InspectorMemoryAgent>("Memory",
                                                instrumentingAgents,
                                                state),
       m_inspectorClient(client),
-      m_page(page),
-      m_domStorageAgent(domStorageAgent) {}
+      m_page(page) {}
 
 }  // namespace WebCore
 
