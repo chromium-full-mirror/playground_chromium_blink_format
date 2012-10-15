@@ -207,8 +207,6 @@ void TestInvocation::invoke() {
     goto end;
   }
 
-  dumpResults();
-
 end:
 #if ENABLE(INSPECTOR)
   if (m_gotInitialResponse)
@@ -254,16 +252,6 @@ void TestInvocation::dump(const char* textToStdout,
     fputs("#EOF\n", stdout);
   fflush(stdout);
   fflush(stderr);
-}
-
-void TestInvocation::dumpResults() {
-  dump(toWTFString(m_textOutput.get()).utf8().data());
-
-  if (m_dumpPixels && m_pixelResult)
-    dumpPixelsAndCompareWithExpected(m_pixelResult.get(), m_repaintRects.get());
-
-  fputs("#EOF\n", stdout);
-  fflush(stdout);
 }
 
 bool TestInvocation::compareActualHashToExpectedAndDumpResults(
@@ -312,19 +300,30 @@ void TestInvocation::didReceiveMessageFromInjectedBundle(
 
     WKRetainPtr<WKStringRef> textOutputKey(
         AdoptWK, WKStringCreateWithUTF8CString("TextOutput"));
-    m_textOutput = static_cast<WKStringRef>(
+    WKStringRef textOutput = static_cast<WKStringRef>(
         WKDictionaryGetItemForKey(messageBodyDictionary, textOutputKey.get()));
 
     WKRetainPtr<WKStringRef> pixelResultKey =
         adoptWK(WKStringCreateWithUTF8CString("PixelResult"));
-    m_pixelResult = static_cast<WKImageRef>(
+    WKImageRef pixelResult = static_cast<WKImageRef>(
         WKDictionaryGetItemForKey(messageBodyDictionary, pixelResultKey.get()));
-    ASSERT(!m_pixelResult || m_dumpPixels);
+    ASSERT(!pixelResult || m_dumpPixels);
 
     WKRetainPtr<WKStringRef> repaintRectsKey =
         adoptWK(WKStringCreateWithUTF8CString("RepaintRects"));
-    m_repaintRects = static_cast<WKArrayRef>(WKDictionaryGetItemForKey(
+    WKArrayRef repaintRects = static_cast<WKArrayRef>(WKDictionaryGetItemForKey(
         messageBodyDictionary, repaintRectsKey.get()));
+
+    // Dump text.
+    dump(toWTFString(textOutput).utf8().data());
+
+    // Dump pixels (if necessary).
+    if (m_dumpPixels && pixelResult)
+      dumpPixelsAndCompareWithExpected(pixelResult, repaintRects);
+
+    fputs("#EOF\n", stdout);
+    fflush(stdout);
+    fflush(stderr);
 
     m_gotFinalMessage = true;
     TestController::shared().notifyDone();
