@@ -328,20 +328,7 @@ bool InRegionScrollerPrivate::setLayerScrollPosition(
     ASSERT(canScrollInnerFrame(frame));
 
     view->setCanBlitOnScroll(false);
-
-    BackingStoreClient* backingStoreClient =
-        m_webPage->backingStoreClientForFrame(view->frame());
-    if (backingStoreClient) {
-      backingStoreClient->setIsClientGeneratedScroll(true);
-      backingStoreClient->setIsScrollNotificationSuppressed(true);
-    }
-
     view->setScrollPosition(scrollPosition);
-
-    if (backingStoreClient) {
-      backingStoreClient->setIsClientGeneratedScroll(false);
-      backingStoreClient->setIsScrollNotificationSuppressed(false);
-    }
 
   } else {
     // RenderBox-based elements case (scrollable boxes (div's, p's, textarea's,
