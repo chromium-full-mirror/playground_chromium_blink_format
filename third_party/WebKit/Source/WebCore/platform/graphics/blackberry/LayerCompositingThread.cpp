@@ -212,19 +212,18 @@ FloatQuad LayerCompositingThread::getTransformedHolePunchRect() const {
 #if DEBUG_VIDEO_CLIPPING
   IntRect drawRectInWebKitDocumentCoordination =
       m_layerRenderer->toWebKitDocumentCoordinates(m_drawRect);
-  BlackBerry::Platform::log(
-      BlackBerry::Platform::LogLevelInfo,
-      "LayerCompositingThread::getTransformedHolePunchRect() - "
-      "drawRect=(x=%d,y=%d,width=%d,height=%d) "
-      "clipRect=(x=%d,y=%d,width=%d,height=%d) "
-      "clippedRect=(x=%d,y=%d,width=%d,height=%d).",
-      drawRectInWebKitDocumentCoordination.x(),
-      drawRectInWebKitDocumentCoordination.y(),
-      drawRectInWebKitDocumentCoordination.width(),
-      drawRectInWebKitDocumentCoordination.height(), m_holePunchClipRect.x(),
-      m_holePunchClipRect.y(), m_holePunchClipRect.width(),
-      m_holePunchClipRect.height(), drawRect.x(), drawRect.y(),
-      drawRect.width(), drawRect.height());
+  BBLOG(BlackBerry::Platform::LogLevelInfo,
+        "LayerCompositingThread::getTransformedHolePunchRect() - "
+        "drawRect=(x=%d,y=%d,width=%d,height=%d) "
+        "clipRect=(x=%d,y=%d,width=%d,height=%d) "
+        "clippedRect=(x=%d,y=%d,width=%d,height=%d).",
+        drawRectInWebKitDocumentCoordination.x(),
+        drawRectInWebKitDocumentCoordination.y(),
+        drawRectInWebKitDocumentCoordination.width(),
+        drawRectInWebKitDocumentCoordination.height(), m_holePunchClipRect.x(),
+        m_holePunchClipRect.y(), m_holePunchClipRect.width(),
+        m_holePunchClipRect.height(), drawRect.x(), drawRect.y(),
+        drawRect.width(), drawRect.height());
 #endif
 
   return getTransformedRect(m_bounds, drawRect, m_drawTransform);

@@ -942,8 +942,8 @@ void FrameLoaderClientBlackBerry::dispatchDidLayout(
     return;
 
   if (milestones & DidFirstVisuallyNonEmptyLayout) {
-    BlackBerry::Platform::log(BlackBerry::Platform::LogLevelInfo,
-                              "dispatchDidFirstVisuallyNonEmptyLayout");
+    BBLOG(BlackBerry::Platform::LogLevelInfo,
+          "dispatchDidFirstVisuallyNonEmptyLayout");
 
     readyToRender(true);
 
