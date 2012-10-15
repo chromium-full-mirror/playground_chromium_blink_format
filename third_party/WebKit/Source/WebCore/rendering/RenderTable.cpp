@@ -675,14 +675,12 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
   info.phase = paintPhase;
   info.updatePaintingRootForChildren(this);
 
-  IntPoint alignedOffset = roundedIntPoint(paintOffset);
-
   for (RenderObject* child = firstChild(); child;
        child = child->nextSibling()) {
     if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
         (child->isTableSection() || child->isTableCaption())) {
       LayoutPoint childPoint =
-          flipForWritingModeForChild(toRenderBox(child), alignedOffset);
+          flipForWritingModeForChild(toRenderBox(child), paintOffset);
       child->paint(info, childPoint);
     }
   }
