@@ -36,12 +36,12 @@
 #include "PageCache.h"
 #include "PageGroup.h"
 #include "TextureCacheCompositingThread.h"
-#include "WebString.h"
 #include "bindings/js/GCController.h"
 #include "runtime/JSLock.h"
 #include <BlackBerryPlatformExecutableMessage.h>
 #include <BlackBerryPlatformMessageClient.h>
 #include <BlackBerryPlatformSettings.h>
+#include <BlackBerryPlatformString.h>
 #include <wtf/MainThread.h>
 
 using namespace WebCore;
@@ -137,11 +137,11 @@ void clearMemoryCaches() {
   fontCache()->invalidate();
 }
 
-void clearAppCache(const WebString& pageGroupName) {
+void clearAppCache(const BlackBerry::Platform::String& pageGroupName) {
   cacheStorage().empty();
 }
 
-void clearDatabase(const WebString& pageGroupName) {}
+void clearDatabase(const BlackBerry::Platform::String& pageGroupName) {}
 
 void updateOnlineStatus(bool online) {
   networkStateNotifier().networkStateChange(online);

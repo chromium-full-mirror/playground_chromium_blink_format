@@ -51,9 +51,9 @@ static UserMediaRequestsMap& userMediaRequestsMap() {
 static PassRefPtr<MediaStreamSource> toMediaStreamSource(
     const WebMediaStreamSource& src) {
   return MediaStreamSource::create(
-      String::fromUTF8(src.id().c_str()),
+      WTF::String::fromUTF8(src.id().c_str()),
       static_cast<MediaStreamSource::Type>(src.type()),
-      String::fromUTF8(src.name().c_str()));
+      WTF::String::fromUTF8(src.name().c_str()));
 }
 
 static PassRefPtr<MediaStreamDescriptor> toMediaStreamDescriptor(
@@ -70,7 +70,7 @@ static PassRefPtr<MediaStreamDescriptor> toMediaStreamDescriptor(
     videoSources.append(src.release());
   }
 
-  return MediaStreamDescriptor::create(String::fromUTF8(d.label().c_str()),
+  return MediaStreamDescriptor::create(WTF::String::fromUTF8(d.label().c_str()),
                                        audioSources, videoSources);
 }
 
@@ -115,9 +115,9 @@ void UserMediaClientImpl::requestUserMedia(
       adoptPtr(new WebUserMediaRequestClientImpl(prpRequest));
 
   SecurityOrigin* origin = request->scriptExecutionContext()->securityOrigin();
-  m_page->client()->requestUserMedia(WebUserMediaRequest(
-      request->audio(), request->video(), origin->toString().utf8().data(),
-      requestClient.get()));
+  m_page->client()->requestUserMedia(
+      WebUserMediaRequest(request->audio(), request->video(),
+                          origin->toString(), requestClient.get()));
   userMediaRequestsMap().add(request, requestClient.release());
 }
 
@@ -127,9 +127,8 @@ void UserMediaClientImpl::cancelUserMediaRequest(UserMediaRequest* request) {
     return;
 
   SecurityOrigin* origin = request->scriptExecutionContext()->securityOrigin();
-  m_page->client()->cancelUserMediaRequest(
-      WebUserMediaRequest(request->audio(), request->video(),
-                          origin->toString().utf8().data(), it->value.get()));
+  m_page->client()->cancelUserMediaRequest(WebUserMediaRequest(
+      request->audio(), request->video(), origin->toString(), it->value.get()));
   userMediaRequestsMap().remove(it);
 }
 }

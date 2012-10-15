@@ -29,7 +29,6 @@
 #include "FrameLoaderClientBlackBerry.h"
 #include "NetworkJob.h"
 #include "Page.h"
-#include "ReadOnlyLatin1String.h"
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
 #include "ResourceHandleClient.h"
 #endif
@@ -108,14 +107,11 @@ bool NetworkManager::startJob(
 
   const String& documentUrl = frame.document()->url().string();
   if (!documentUrl.isEmpty()) {
-    ReadOnlyLatin1String referrer(documentUrl);
-    platformRequest.setReferrer(referrer.data(), referrer.length());
+    platformRequest.setReferrer(documentUrl);
   }
 
-  ReadOnlyLatin1String securityOrigin(
+  platformRequest.setSecurityOrigin(
       frame.document()->securityOrigin()->toRawString());
-  platformRequest.setSecurityOrigin(securityOrigin.data(),
-                                    securityOrigin.length());
 
   // Attach any applicable auth credentials to the NetworkRequest.
   AuthenticationChallenge& challenge =

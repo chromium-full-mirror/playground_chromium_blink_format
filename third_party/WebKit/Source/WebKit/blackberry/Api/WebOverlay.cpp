@@ -34,9 +34,9 @@
 #include "WebPageCompositorClient.h"
 #include "WebPageCompositor_p.h"
 #include "WebPage_p.h"
-#include "WebString.h"
 
 #include <BlackBerryPlatformMessageClient.h>
+#include <BlackBerryPlatformString.h>
 #include <GLES2/gl2.h>
 #include <SkDevice.h>
 
@@ -120,8 +120,8 @@ void WebOverlay::addAnimation(const WebAnimation& animation) {
                   animation.d->keyframes);
 }
 
-void WebOverlay::removeAnimation(const WebString& name) {
-  d->removeAnimation(String(PassRefPtr<StringImpl>(name.impl())));
+void WebOverlay::removeAnimation(const BlackBerry::Platform::String& name) {
+  d->removeAnimation(name);
 }
 
 WebOverlay* WebOverlay::parent() const {
@@ -682,7 +682,7 @@ void WebOverlay::removeFromParent() {}
 
 void WebOverlay::addAnimation(const WebAnimation&) {}
 
-void WebOverlay::removeAnimation(const WebString&) {}
+void WebOverlay::removeAnimation(const BlackBerry::Platform::String&) {}
 
 void WebOverlay::setContentsToImage(const unsigned char*,
                                     const Platform::IntSize&,

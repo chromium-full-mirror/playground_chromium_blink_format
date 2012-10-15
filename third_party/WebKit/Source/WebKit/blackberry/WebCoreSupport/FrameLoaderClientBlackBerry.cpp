@@ -195,9 +195,8 @@ void FrameLoaderClientBlackBerry::dispatchDecidePolicyForResponse(
     policy = PolicyDownload;
   else if (canShowMIMEType(response.mimeType()))
     policy = PolicyUse;
-  else if ((ResourceRequest::TargetIsMainFrame == request.targetType()) &&
-           m_webPagePrivate->m_client->downloadAllowed(
-               request.url().string().utf8().data()))
+  else if (ResourceRequest::TargetIsMainFrame == request.targetType() &&
+           m_webPagePrivate->m_client->downloadAllowed(request.url().string()))
     policy = PolicyDownload;
 
   (m_frame->loader()->policyChecker()->*function)(policy);
@@ -445,9 +444,7 @@ PassRefPtr<DocumentLoader> FrameLoaderClientBlackBerry::createDocumentLoader(
       String aboutWhat = request.url().string().substring(6);
       source = aboutData(aboutWhat);
     } else if (request.url().protocolIs("rtsp"))
-      source = BlackBerry::Platform::mediaDocument(
-                   request.url().string().utf8().data())
-                   .c_str();
+      source = BlackBerry::Platform::mediaDocument(request.url().string());
 
     if (!source.isEmpty()) {
       // Always ignore existing substitute data if any.
@@ -654,11 +651,11 @@ void FrameLoaderClientBlackBerry::dispatchDidFinishLoad() {
   RefPtr<NodeList> nodeList =
       headElement->getElementsByTagName(HTMLNames::metaTag.localName());
   unsigned int size = nodeList->length();
-  ScopeArray<WebString> headers;
+  ScopeArray<BlackBerry::Platform::String> headers;
 
   // This may allocate more space than needed since not all meta elements will
   // be http-equiv.
-  headers.reset(new WebString[2 * size]);
+  headers.reset(new BlackBerry::Platform::String[2 * size]);
   unsigned headersLength = 0;
 
   for (unsigned i = 0; i < size; ++i) {
@@ -697,15 +694,13 @@ void FrameLoaderClientBlackBerry::dispatchDidFinishLoad() {
       else if (WTF::equalIgnoringCase(linkElement->rel(), "search")) {
         if (WTF::equalIgnoringCase(linkElement->type(),
                                    "application/opensearchdescription+xml"))
-          m_webPagePrivate->m_client->setSearchProviderDetails(
-              title.utf8().data(), href.utf8().data());
+          m_webPagePrivate->m_client->setSearchProviderDetails(title, href);
       } else if (WTF::equalIgnoringCase(linkElement->rel(), "alternate") &&
                  (WTF::equalIgnoringCase(linkElement->type(),
                                          "application/rss+xml") ||
                   WTF::equalIgnoringCase(linkElement->type(),
                                          "application/atom+xml")))
-        m_webPagePrivate->m_client->setAlternateFeedDetails(title.utf8().data(),
-                                                            href.utf8().data());
+        m_webPagePrivate->m_client->setAlternateFeedDetails(title, href);
     }
   }
 
@@ -783,10 +778,7 @@ void FrameLoaderClientBlackBerry::dispatchDidFailProvisionalLoad(
     return;
 
   String errorPage = m_webPagePrivate->m_client->getErrorPage(
-      error.errorCode(), error.localizedDescription().isEmpty()
-                             ? ""
-                             : error.localizedDescription().utf8().data(),
-      error.failingURL().isEmpty() ? "" : error.failingURL().utf8().data());
+      error.errorCode(), error.localizedDescription(), error.failingURL());
 
   // Make sure we're still in the provisionalLoad state - getErrorPage runs a
   // nested event loop while it's waiting for client resources to load so
@@ -1056,7 +1048,7 @@ Frame* FrameLoaderClientBlackBerry::dispatchCreatePage(
     const NavigationAction& navigation) {
   WebPage* webPage = m_webPagePrivate->m_client->createWindow(
       0, 0, -1, -1, WebPageClient::FlagWindowDefault, navigation.url().string(),
-      WebString());
+      BlackBerry::Platform::String::emptyString());
   if (!webPage)
     return 0;
 
@@ -1098,8 +1090,8 @@ void FrameLoaderClientBlackBerry::dispatchWillSendRequest(
       platformRequest.getHeaderListRef();
   for (NetworkRequest::HeaderList::const_iterator it = headerLists.begin();
        it != headerLists.end(); ++it) {
-    std::string headerString = it->first;
-    std::string headerValueString = it->second;
+    BlackBerry::Platform::String headerString = it->first;
+    BlackBerry::Platform::String headerValueString = it->second;
     request.setHTTPHeaderField(
         String::fromUTF8WithLatin1Fallback(headerString.data(),
                                            headerString.length()),
@@ -1153,9 +1145,8 @@ void FrameLoaderClientBlackBerry::loadIconExternally(
     const String& originalPageUrl,
     const String& finalPageUrl,
     const String& iconUrl) {
-  m_webPagePrivate->m_client->setIconForUrl(originalPageUrl.utf8().data(),
-                                            finalPageUrl.utf8().data(),
-                                            iconUrl.utf8().data());
+  m_webPagePrivate->m_client->setIconForUrl(originalPageUrl, finalPageUrl,
+                                            iconUrl);
 }
 
 void FrameLoaderClientBlackBerry::saveViewStateToItem(HistoryItem* item) {
@@ -1325,9 +1316,10 @@ FrameLoaderClientBlackBerry::createNetworkingContext() {
 
 void FrameLoaderClientBlackBerry::startDownload(const ResourceRequest& request,
                                                 const String& suggestedName) {
-  m_webPagePrivate->load(request.url().string().utf8().data(), 0, "GET",
+  m_webPagePrivate->load(request.url().string(),
+                         BlackBerry::Platform::String::emptyString(), "GET",
                          NetworkRequest::UseProtocolCachePolicy, 0, 0, 0, 0,
-                         false, false, true, "", suggestedName.utf8().data());
+                         false, false, true, "", suggestedName);
 }
 
 void FrameLoaderClientBlackBerry::download(ResourceHandle* handle,
@@ -1362,7 +1354,7 @@ void FrameLoaderClientBlackBerry::dispatchDidReceiveIcon() {
   base64Encode(static_cast<const char*>(data->data()), data->size(), out);
   out.append('\0');  // Make it null-terminated.
   String iconUrl = iconDatabase().synchronousIconURLForPageURL(url);
-  m_webPagePrivate->m_client->setFavicon(out.data(), iconUrl.utf8().data());
+  m_webPagePrivate->m_client->setFavicon(out.data(), iconUrl);
   data->unref();
 }
 

@@ -37,7 +37,7 @@ class WebAnimationPrivate;
  */
 class BLACKBERRY_EXPORT WebAnimation {
  public:
-  static WebAnimation fadeAnimation(const WebString& name,
+  static WebAnimation fadeAnimation(const BlackBerry::Platform::String& name,
                                     float from,
                                     float to,
                                     double duration);
@@ -48,7 +48,7 @@ class BLACKBERRY_EXPORT WebAnimation {
 
   WebAnimation& operator=(const WebAnimation&);
 
-  WebString name() const;
+  BlackBerry::Platform::String name() const;
 
  protected:
   friend class WebOverlay;

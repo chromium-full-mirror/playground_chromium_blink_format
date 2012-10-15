@@ -23,10 +23,13 @@
 #include "PagePopupClient.h"
 #include "ScopePointer.h"
 #include "Timer.h"
-#include "WebString.h"
 #include <wtf/text/WTFString.h>
 
 namespace BlackBerry {
+namespace Platform {
+class String;
+}
+
 namespace WebKit {
 class WebPagePrivate;
 }
@@ -41,7 +44,7 @@ class SelectPopupClient : public PagePopupClient {
  public:
   SelectPopupClient(bool multiple,
                     int size,
-                    const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+                    const ScopeArray<BlackBerry::Platform::String>& labels,
                     bool* enableds,
                     const int* itemType,
                     bool* selecteds,
@@ -51,7 +54,7 @@ class SelectPopupClient : public PagePopupClient {
 
   void update(bool multiple,
               int size,
-              const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+              const ScopeArray<BlackBerry::Platform::String>& labels,
               bool* enableds,
               const int* itemType,
               bool* selecteds,
@@ -60,7 +63,7 @@ class SelectPopupClient : public PagePopupClient {
 
   void generateHTML(bool multiple,
                     int size,
-                    const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+                    const ScopeArray<BlackBerry::Platform::String>& labels,
                     bool* enableds,
                     const int* itemType,
                     bool* selecteds);

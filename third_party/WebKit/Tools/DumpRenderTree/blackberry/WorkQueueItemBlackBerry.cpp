@@ -66,7 +66,7 @@ bool LoadHTMLStringItem::invoke() const {
                          unreachableURLSize);
   BlackBerry::WebKit::DumpRenderTree::currentInstance()->page()->loadString(
       content.get(), baseURL.get(), "text/html",
-      unreachableURLSize ? unreachableURL.get() : 0);
+      unreachableURLSize ? unreachableURL.get() : "");
   return true;
 }
 
@@ -77,13 +77,15 @@ bool ReloadItem::invoke() const {
 
 bool ScriptItem::invoke() const {
   BlackBerry::WebKit::JavaScriptDataType type;
-  BlackBerry::WebKit::WebString result;
+  BlackBerry::Platform::String result;
   size_t scriptArrSize = JSStringGetMaximumUTF8CStringSize(m_script.get());
   OwnArrayPtr<char> script = adoptArrayPtr(new char[scriptArrSize]);
   JSStringGetUTF8CString(m_script.get(), script.get(), scriptArrSize);
   BlackBerry::WebKit::DumpRenderTree::currentInstance()
       ->page()
-      ->executeJavaScript(script.get(), type, result);
+      ->executeJavaScript(BlackBerry::Platform::String::fromRawData(
+                              script.get(), scriptArrSize),
+                          type, result);
   return true;
 }
 

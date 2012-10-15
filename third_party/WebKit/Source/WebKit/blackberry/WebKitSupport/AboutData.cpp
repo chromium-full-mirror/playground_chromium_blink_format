@@ -597,9 +597,9 @@ static String cachePage(String cacheCommand) {
     result.append(String(
         BlackBerry::Platform::generateHtmlFragmentForCacheKeys().data()));
   else if (cacheCommand.startsWith("?query=", false)) {
-    std::string key(
+    String key(
         cacheCommand.substring(7).utf8().data());  // 7 is length of "query=".
-    result.append(String(key.data()));
+    result.append(key);
     result.append(String("<hr>"));
     result.append(String(
         BlackBerry::Platform::generateHtmlFragmentForCacheHeaders(key).data()));

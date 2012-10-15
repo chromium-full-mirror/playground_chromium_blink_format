@@ -133,14 +133,12 @@ bool NetworkJob::initialize(
   // We don't need to explicitly call notifyHeaderReceived, as the Content-Type
   // will ultimately get parsed when sendResponseIfNeeded gets called.
   if (!request.getOverrideContentType().empty()) {
-    m_contentType = String(request.getOverrideContentType().c_str());
+    m_contentType = String(request.getOverrideContentType());
     m_isOverrideContentType = true;
   }
 
-  if (!request.getSuggestedSaveName().empty()) {
-    m_contentDisposition = "filename=";
-    m_contentDisposition += request.getSuggestedSaveName().c_str();
-  }
+  if (!request.getSuggestedSaveName().empty())
+    m_contentDisposition = "filename=" + String(request.getSuggestedSaveName());
 
   BlackBerry::Platform::FilterStream* wrappedStream =
       m_streamFactory->createNetworkStream(request, m_playerId);
@@ -179,7 +177,9 @@ void NetworkJob::updateDeferLoadingCount(int delta) {
   }
 }
 
-void NetworkJob::notifyStatusReceived(int status, const char* message) {
+void NetworkJob::notifyStatusReceived(
+    int status,
+    const BlackBerry::Platform::String& message) {
   if (shouldDeferLoading())
     m_deferredData.deferOpen(status, message);
   else
@@ -219,9 +219,9 @@ void NetworkJob::notifyHeadersReceived(
            headers.begin();
        it != endIt; ++it) {
     if (shouldDeferLoading())
-      m_deferredData.deferHeaderReceived(it->first.c_str(), it->second.c_str());
+      m_deferredData.deferHeaderReceived(it->first, it->second);
     else {
-      String keyString(it->first.c_str());
+      String keyString(it->first);
       String valueString;
       if (equalIgnoringCase(keyString, "Location")) {
         // Location, like all headers, is supposed to be Latin-1. But some sites
@@ -236,11 +236,11 @@ void NetworkJob::notifyHeadersReceived(
         // Skip it for now - we don't want to rewrite random bytes unless we're
         // sure. (Definitely don't want to
         // rewrite cookies, for instance.) Needs more investigation.
-        valueString = String::fromUTF8(it->second.c_str());
+        valueString = it->second;
         if (valueString.isNull())
-          valueString = it->second.c_str();
+          valueString = it->second;
       } else
-        valueString = it->second.c_str();
+        valueString = it->second;
 
       handleNotifyHeaderReceived(keyString, valueString);
     }
@@ -533,7 +533,8 @@ void NetworkJob::handleNotifyClose(int status) {
       // Connection failed before sending notifyStatusReceived: use generic
       // NetworkError.
       notifyStatusReceived(
-          BlackBerry::Platform::FilterStream::StatusNetworkError, 0);
+          BlackBerry::Platform::FilterStream::StatusNetworkError,
+          BlackBerry::Platform::String::emptyString());
     }
 
     if (shouldReleaseClientResource()) {
@@ -805,9 +806,9 @@ bool NetworkJob::sendRequestWithCredentials(
     else
       proxyAddress.append("https://");
 
-    proxyAddress.append(BlackBerry::Platform::Settings::instance()
-                            ->proxyAddress(newURL.string().ascii().data())
-                            .c_str());
+    proxyAddress.append(
+        BlackBerry::Platform::Settings::instance()->proxyAddress(
+            newURL.string()));
     KURL proxyURL(KURL(), proxyAddress.toString());
     host = proxyURL.host();
     port = proxyURL.port();
@@ -849,10 +850,10 @@ bool NetworkJob::sendRequestWithCredentials(
     String password;
 
     if (type == ProtectionSpaceProxyHTTP || type == ProtectionSpaceProxyHTTPS) {
-      username = String(
-          BlackBerry::Platform::Settings::instance()->proxyUsername().c_str());
-      password = String(
-          BlackBerry::Platform::Settings::instance()->proxyPassword().c_str());
+      username =
+          String(BlackBerry::Platform::Settings::instance()->proxyUsername());
+      password =
+          String(BlackBerry::Platform::Settings::instance()->proxyPassword());
     } else {
       username = m_handle->getInternal()->m_user;
       password = m_handle->getInternal()->m_pass;

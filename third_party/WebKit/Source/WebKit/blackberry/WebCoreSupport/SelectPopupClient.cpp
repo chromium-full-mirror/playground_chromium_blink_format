@@ -32,6 +32,7 @@
 #include "RenderObject.h"
 #include "WebPage_p.h"
 
+#include <BlackBerryPlatformString.h>
 #include <wtf/text/StringBuilder.h>
 
 #define CELL_HEIGHT 30
@@ -41,7 +42,7 @@ namespace WebCore {
 SelectPopupClient::SelectPopupClient(
     bool multiple,
     int size,
-    const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+    const ScopeArray<BlackBerry::Platform::String>& labels,
     bool* enableds,
     const int* itemType,
     bool* selecteds,
@@ -60,7 +61,7 @@ SelectPopupClient::~SelectPopupClient() {}
 void SelectPopupClient::update(
     bool multiple,
     int size,
-    const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+    const ScopeArray<BlackBerry::Platform::String>& labels,
     bool* enableds,
     const int* itemType,
     bool* selecteds,
@@ -75,7 +76,7 @@ void SelectPopupClient::update(
 void SelectPopupClient::generateHTML(
     bool multiple,
     int size,
-    const ScopeArray<BlackBerry::WebKit::WebString>& labels,
+    const ScopeArray<BlackBerry::Platform::String>& labels,
     bool* enableds,
     const int* itemType,
     bool* selecteds) {
@@ -96,10 +97,9 @@ void SelectPopupClient::generateHTML(
   // Add labels.
   source.append('[');
   for (int i = 0; i < size; i++) {
-    source.append(
-        "'" +
-        String(labels[i].impl()).replace('\\', "\\\\").replace('\'', "\\'") +
-        "'");
+    source.append("'" +
+                  String(labels[i]).replace('\\', "\\\\").replace('\'', "\\'") +
+                  "'");
     // Don't append ',' to last element.
     if (i != size - 1)
       source.appendLiteral(", ");
