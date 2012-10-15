@@ -60,11 +60,11 @@ static void didNavigateWithNavigationData(WKContextRef,
   if (!historyDelegate->navigate_func)
     return;
 
-  Ewk_Navigation_Data* navigationDataEwk =
-      ewk_navigation_data_new(navigationData);
+  RefPtr<Ewk_Navigation_Data> navigationDataEwk =
+      adoptRef(ewk_navigation_data_new(navigationData));
   historyDelegate->navigate_func(ewk_view_from_page_get(toImpl(page)),
-                                 navigationDataEwk, historyDelegate->user_data);
-  ewk_navigation_data_unref(navigationDataEwk);
+                                 navigationDataEwk.get(),
+                                 historyDelegate->user_data);
 }
 
 static void didPerformClientRedirect(WKContextRef,

@@ -62,11 +62,10 @@ static void didInitiateLoadForResource(WKPageRef,
 
   Ewk_Resource* resource = ewk_resource_new(
       toImpl(wkUrl.get())->string().utf8().data(), isMainResource);
-  Ewk_Url_Request* request = ewk_url_request_new(wkRequest);
+  RefPtr<Ewk_Url_Request> request = adoptRef(ewk_url_request_new(wkRequest));
   ewk_view_resource_load_initiated(toEwkView(clientInfo), resourceIdentifier,
-                                   resource, request);
+                                   resource, request.get());
   ewk_resource_unref(resource);
-  ewk_url_request_unref(request);
 }
 
 static void didSendRequestForResource(WKPageRef,
@@ -75,14 +74,13 @@ static void didSendRequestForResource(WKPageRef,
                                       WKURLRequestRef wkRequest,
                                       WKURLResponseRef wkRedirectResponse,
                                       const void* clientInfo) {
-  Ewk_Url_Request* request = ewk_url_request_new(wkRequest);
+  RefPtr<Ewk_Url_Request> request = adoptRef(ewk_url_request_new(wkRequest));
   Ewk_Url_Response* redirectResponse =
       wkRedirectResponse
           ? ewk_url_response_new(toImpl(wkRedirectResponse)->resourceResponse())
           : 0;
   ewk_view_resource_request_sent(toEwkView(clientInfo), resourceIdentifier,
-                                 request, redirectResponse);
-  ewk_url_request_unref(request);
+                                 request.get(), redirectResponse);
   if (redirectResponse)
     ewk_url_response_unref(redirectResponse);
 }
