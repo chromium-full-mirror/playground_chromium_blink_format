@@ -78,7 +78,9 @@ CustomFilterValidatedProgram::CustomFilterValidatedProgram(
 
   // Shaders referenced from the CSS mix function use a different validator than
   // regular WebGL shaders. See CustomFilterGlobalContext.h for more details.
-  ANGLEWebKitBridge* validator = programInfo.mixSettings().enabled
+  bool blendsElementTexture =
+      (programInfo.programType() == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE);
+  ANGLEWebKitBridge* validator = blendsElementTexture
                                      ? m_globalContext->mixShaderValidator()
                                      : m_globalContext->webglShaderValidator();
   String vertexShaderLog, fragmentShaderLog;
@@ -112,7 +114,7 @@ CustomFilterValidatedProgram::CustomFilterValidatedProgram(
 
   // We need to add texture access, blending, and compositing code to shaders
   // that are referenced from the CSS mix function.
-  if (programInfo.mixSettings().enabled) {
+  if (blendsElementTexture) {
     rewriteMixVertexShader();
     rewriteMixFragmentShader();
   }
@@ -133,7 +135,7 @@ CustomFilterValidatedProgram::compiledProgram() {
 }
 
 void CustomFilterValidatedProgram::rewriteMixVertexShader() {
-  ASSERT(m_programInfo.mixSettings().enabled);
+  ASSERT(m_programInfo.programType() == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE);
 
   // During validation, ANGLE renamed the author's "main" function to
   // "css_main".
@@ -150,7 +152,7 @@ void CustomFilterValidatedProgram::rewriteMixVertexShader() {
 }
 
 void CustomFilterValidatedProgram::rewriteMixFragmentShader() {
-  ASSERT(m_programInfo.mixSettings().enabled);
+  ASSERT(m_programInfo.programType() == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE);
 
   StringBuilder builder;
   // ANGLE considered these symbols as built-ins during validation under the
