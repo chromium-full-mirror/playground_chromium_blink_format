@@ -357,10 +357,11 @@ void IDBDatabaseBackendImpl::setVersionInternal(
       !database->m_backingStore->updateIDBDatabaseIntVersion(
           transaction->backingStoreTransaction(), databaseId,
           database->m_intVersion)) {
-    callbacks->onError(
+    RefPtr<IDBDatabaseError> error =
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
-                                 "Error writing data to stable storage."));
-    transaction->abort();
+                                 "Error writing data to stable storage.");
+    callbacks->onError(error);
+    transaction->abort(error);
     return;
   }
   callbacks->onSuccess(PassRefPtr<IDBTransactionBackendInterface>(transaction));
@@ -379,10 +380,11 @@ void IDBDatabaseBackendImpl::setIntVersionInternal(
   if (!database->m_backingStore->updateIDBDatabaseIntVersion(
           transaction->backingStoreTransaction(), databaseId,
           database->m_intVersion)) {
-    callbacks->onError(
+    RefPtr<IDBDatabaseError> error =
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
-                                 "Error writing data to stable storage."));
-    transaction->abort();
+                                 "Error writing data to stable storage.");
+    callbacks->onError(error);
+    transaction->abort(error);
     return;
   }
   callbacks->onUpgradeNeeded(oldVersion, transaction, database);

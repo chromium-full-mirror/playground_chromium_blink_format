@@ -144,7 +144,7 @@ class InspectorIDBTransactionCallback : public IDBTransactionCallbacks {
 
   virtual ~InspectorIDBTransactionCallback() {}
 
-  virtual void onAbort() {}
+  virtual void onAbort(PassRefPtr<IDBDatabaseError>) {}
   virtual void onComplete() {}
 
  private:

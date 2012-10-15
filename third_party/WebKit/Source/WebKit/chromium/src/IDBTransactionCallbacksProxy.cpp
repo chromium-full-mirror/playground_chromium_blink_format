@@ -31,6 +31,8 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "IDBDatabaseError.h"
+#include "WebIDBDatabaseError.h"
 #include "WebIDBTransactionCallbacks.h"
 
 using namespace WebCore;
@@ -48,8 +50,9 @@ IDBTransactionCallbacksProxy::IDBTransactionCallbacksProxy(
 
 IDBTransactionCallbacksProxy::~IDBTransactionCallbacksProxy() {}
 
-void IDBTransactionCallbacksProxy::onAbort() {
-  m_callbacks->onAbort();
+void IDBTransactionCallbacksProxy::onAbort(
+    PassRefPtr<IDBDatabaseError> idbDatabaseError) {
+  m_callbacks->onAbort(WebIDBDatabaseError(idbDatabaseError));
 }
 
 void IDBTransactionCallbacksProxy::onComplete() {

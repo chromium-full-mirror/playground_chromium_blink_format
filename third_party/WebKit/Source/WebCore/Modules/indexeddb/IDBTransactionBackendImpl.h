@@ -30,6 +30,7 @@
 
 #include "DOMStringList.h"
 #include "IDBBackingStore.h"
+#include "IDBDatabaseError.h"
 #include "IDBTransactionBackendInterface.h"
 #include "IDBTransactionCallbacks.h"
 #include "Timer.h"
@@ -63,6 +64,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
     m_callbacks = callbacks;
   }
 
+  void abort(PassRefPtr<IDBDatabaseError>);
   void run();
   unsigned short mode() const { return m_mode; }
   bool scheduleTask(

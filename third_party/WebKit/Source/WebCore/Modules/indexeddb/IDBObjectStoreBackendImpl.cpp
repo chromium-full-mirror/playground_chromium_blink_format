@@ -320,7 +320,9 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
                         indexKeys, &indexWriters, &errorMessage)) {
     // FIXME: Need to deal with errorMessage here. makeIndexWriters only fails
     // on uniqueness constraint errors.
-    transaction->abort();
+    transaction->abort(IDBDatabaseError::create(
+        IDBDatabaseException::CONSTRAINT_ERR,
+        "Duplicate index keys exist in the object store."));
     return;
   }
 
@@ -430,10 +432,11 @@ void IDBObjectStoreBackendImpl::putInternal(
           transaction->backingStoreTransaction(), objectStore->databaseId(),
           objectStore->id(), *key, value->toWireString(),
           recordIdentifier.get())) {
-    callbacks->onError(
+    RefPtr<IDBDatabaseError> error =
         IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
-                                 "Error writing data to stable storage."));
-    transaction->abort();
+                                 "Error writing data to stable storage.");
+    callbacks->onError(error);
+    transaction->abort(error);
     return;
   }
 
@@ -444,10 +447,11 @@ void IDBObjectStoreBackendImpl::putInternal(
             transaction->backingStoreTransaction(), objectStore->databaseId(),
             objectStore->m_id,
             objectStore->m_indexes.get(indexWriter->indexName())->id())) {
-      callbacks->onError(
+      RefPtr<IDBDatabaseError> error =
           IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
-                                   "Error writing data to stable storage."));
-      transaction->abort();
+                                   "Error writing data to stable storage.");
+      callbacks->onError(error);
+      transaction->abort(error);
       return;
     }
   }

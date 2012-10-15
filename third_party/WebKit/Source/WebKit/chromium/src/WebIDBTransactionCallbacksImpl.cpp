@@ -28,7 +28,9 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "IDBDatabaseError.h"
 #include "IDBTransactionCallbacks.h"
+#include "WebIDBDatabaseError.h"
 
 using namespace WebCore;
 
@@ -40,8 +42,8 @@ WebIDBTransactionCallbacksImpl::WebIDBTransactionCallbacksImpl(
 
 WebIDBTransactionCallbacksImpl::~WebIDBTransactionCallbacksImpl() {}
 
-void WebIDBTransactionCallbacksImpl::onAbort() {
-  m_callbacks->onAbort();
+void WebIDBTransactionCallbacksImpl::onAbort(const WebIDBDatabaseError& error) {
+  m_callbacks->onAbort(error);
 }
 
 void WebIDBTransactionCallbacksImpl::onComplete() {

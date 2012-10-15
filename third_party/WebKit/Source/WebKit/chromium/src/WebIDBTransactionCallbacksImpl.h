@@ -43,7 +43,7 @@ class WebIDBTransactionCallbacksImpl : public WebIDBTransactionCallbacks {
   WebIDBTransactionCallbacksImpl(PassRefPtr<WebCore::IDBTransactionCallbacks>);
   virtual ~WebIDBTransactionCallbacksImpl();
 
-  virtual void onAbort();
+  virtual void onAbort(const WebIDBDatabaseError&);
   virtual void onComplete();
 
  private:
