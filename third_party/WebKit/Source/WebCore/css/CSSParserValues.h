@@ -101,6 +101,8 @@ struct CSSParserString {
                     : AtomicString(m_data.characters16, m_length);
   }
 
+  AtomicString lowerSubstring(unsigned position, unsigned length) const;
+
   union {
     LChar* characters8;
     UChar* characters16;

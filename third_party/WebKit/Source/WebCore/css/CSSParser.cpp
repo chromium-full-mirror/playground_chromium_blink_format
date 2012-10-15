@@ -296,7 +296,8 @@ CSSParser::~CSSParser() {
 }
 
 template <typename CharacterType>
-ALWAYS_INLINE static void makeLower(CharacterType* characters,
+ALWAYS_INLINE static void makeLower(const CharacterType* input,
+                                    CharacterType* output,
                                     unsigned length) {
   // FIXME: If we need Unicode lowercasing here, then we probably want the real
   // kind
@@ -306,23 +307,42 @@ ALWAYS_INLINE static void makeLower(CharacterType* characters,
   // to
   // simplify this function.
 
-  if (charactersAreAllASCII(characters, length)) {
+  if (charactersAreAllASCII(input, length)) {
     // Fast case for all-ASCII.
     for (unsigned i = 0; i < length; i++)
-      characters[i] = toASCIILower(characters[i]);
+      output[i] = toASCIILower(input[i]);
   } else {
     for (unsigned i = 0; i < length; i++)
-      characters[i] = Unicode::toLower(characters[i]);
+      output[i] = Unicode::toLower(input[i]);
   }
 }
 
 void CSSParserString::lower() {
   if (is8Bit()) {
-    makeLower(characters8(), length());
+    makeLower(characters8(), characters8(), length());
     return;
   }
 
-  makeLower(characters16(), length());
+  makeLower(characters16(), characters16(), length());
+}
+
+AtomicString CSSParserString::lowerSubstring(unsigned position,
+                                             unsigned length) const {
+  ASSERT(m_length >= position + length);
+
+  RefPtr<StringImpl> result;
+
+  if (is8Bit()) {
+    LChar* buffer;
+    result = StringImpl::createUninitialized(length, buffer);
+    makeLower(characters8() + position, buffer, length);
+  } else {
+    UChar* buffer = 0;
+    result = StringImpl::createUninitialized(length, buffer);
+    makeLower(characters16() + position, buffer, length);
+  }
+
+  return AtomicString(result);
 }
 
 void CSSParser::setupParser(const char* prefix,
@@ -1767,8 +1787,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::createPrimitiveNumericValue(
     CSSParserValue* value) {
 #if ENABLE(CSS_VARIABLES)
   if (value->unit == CSSPrimitiveValue::CSS_VARIABLE_NAME)
-    return CSSPrimitiveValue::create(value->string,
-                                     CSSPrimitiveValue::CSS_VARIABLE_NAME);
+    return createPrimitiveVariableNameValue(value);
 #endif
 
   if (m_parsedCalculation) {
@@ -1804,6 +1823,16 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::createPrimitiveStringValue(
   return cssValuePool().createValue(value->string,
                                     CSSPrimitiveValue::CSS_STRING);
 }
+
+#if ENABLE(CSS_VARIABLES)
+inline PassRefPtr<CSSPrimitiveValue>
+CSSParser::createPrimitiveVariableNameValue(CSSParserValue* value) {
+  ASSERT(value->unit == CSSPrimitiveValue::CSS_VARIABLE_NAME);
+  AtomicString variableName = String(value->string).lower();
+  return CSSPrimitiveValue::create(variableName,
+                                   CSSPrimitiveValue::CSS_VARIABLE_NAME);
+}
+#endif
 
 static inline bool isComma(CSSParserValue* value) {
   return value && value->unit == CSSParserValue::Operator &&
@@ -1851,8 +1880,7 @@ inline PassRefPtr<CSSPrimitiveValue> CSSParser::parseValidPrimitive(
 #endif
 #if ENABLE(CSS_VARIABLES)
   if (value->unit == CSSPrimitiveValue::CSS_VARIABLE_NAME)
-    return CSSPrimitiveValue::create(value->string,
-                                     CSSPrimitiveValue::CSS_VARIABLE_NAME);
+    return createPrimitiveVariableNameValue(value);
 #endif
   if (value->unit >= CSSParserValue::Q_EMS)
     return CSSPrimitiveValue::createAllowingMarginQuirk(
@@ -1895,10 +1923,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
 
 #if ENABLE(CSS_VARIABLES)
   if (!id && value->unit == CSSPrimitiveValue::CSS_VARIABLE_NAME && num == 1) {
-    addProperty(propId,
-                CSSPrimitiveValue::create(value->string,
-                                          CSSPrimitiveValue::CSS_VARIABLE_NAME),
-                important);
+    addProperty(propId, createPrimitiveVariableNameValue(value), important);
     m_valueList->next();
     return true;
   }
@@ -3379,11 +3404,11 @@ void CSSParser::storeVariableDeclaration(const CSSParserString& name,
   if (!value)
     return;
 
-  ASSERT(name.length() > 12);
+  static const unsigned prefixLength = sizeof("-webkit-var-") - 1;
+
+  ASSERT(name.length() > prefixLength);
   AtomicString variableName =
-      name.is8Bit()
-          ? AtomicString(name.characters8() + 12, name.length() - 12)
-          : AtomicString(name.characters16() + 12, name.length() - 12);
+      name.lowerSubstring(prefixLength, name.length() - prefixLength);
 
   StringBuilder builder;
   for (unsigned i = 0, size = value->size(); i < size; i++) {
@@ -3394,9 +3419,10 @@ void CSSParser::storeVariableDeclaration(const CSSParserString& name,
       return;
     builder.append(cssValue->cssText());
   }
-  addProperty(CSSPropertyVariable,
-              CSSVariableValue::create(variableName, builder.toString()),
-              important, false);
+  addProperty(
+      CSSPropertyVariable,
+      CSSVariableValue::create(variableName, builder.toString().lower()),
+      important, false);
 }
 #endif
 
