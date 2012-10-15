@@ -168,6 +168,11 @@ class RenderFlowThread : public RenderBlock {
   // thread.
   bool objectInFlowRegion(const RenderObject*, const RenderRegion*) const;
 
+  void resetRegionsOverrideLogicalContentHeight();
+  void markAutoLogicalHeightRegionsForLayout();
+
+  void addForcedRegionBreak(LayoutUnit);
+
   bool pageLogicalHeightChanged() const { return m_pageLogicalHeightChanged; }
 
 #ifndef NDEBUG
@@ -177,6 +182,7 @@ class RenderFlowThread : public RenderBlock {
  protected:
   virtual const char* renderName() const = 0;
 
+  void updateRegionsFlowThreadPortionRect();
   bool shouldRepaint(const LayoutRect&) const;
   bool regionInRange(const RenderRegion* targetRegion,
                      const RenderRegion* startRegion,

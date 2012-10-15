@@ -215,6 +215,18 @@ class RenderView : public RenderBlock {
   bool hasRenderNamedFlowThreads() const;
   FlowThreadController* flowThreadController();
 
+  enum RenderViewLayoutPhase {
+    RenderViewNormalLayout,
+    ConstrainedFlowThreadsLayoutInAutoLogicalHeightRegions
+  };
+  bool normalLayoutPhase() const {
+    return m_layoutPhase == RenderViewNormalLayout;
+  }
+  bool constrainedFlowThreadsLayoutPhase() const {
+    return m_layoutPhase ==
+           ConstrainedFlowThreadsLayoutInAutoLogicalHeightRegions;
+  }
+
   void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
   IntervalArena* intervalArena();
@@ -305,6 +317,11 @@ class RenderView : public RenderBlock {
     m_layoutStateDisableCount--;
   }
 
+  void layoutContent(const LayoutState&);
+#ifndef NDEBUG
+  void checkLayoutState(const LayoutState&);
+#endif
+
   size_t getRetainedWidgets(Vector<RenderWidget*>&);
   void releaseWidgets(Vector<RenderWidget*>&);
 
@@ -364,6 +381,7 @@ class RenderView : public RenderBlock {
 
   RenderQuote* m_renderQuoteHead;
   unsigned m_renderCounterCount;
+  RenderViewLayoutPhase m_layoutPhase;
 };
 
 inline RenderView* toRenderView(RenderObject* object) {

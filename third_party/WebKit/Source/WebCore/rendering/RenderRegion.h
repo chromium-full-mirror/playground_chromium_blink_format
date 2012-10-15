@@ -141,6 +141,10 @@ class RenderRegion : public RenderReplaced {
   }
   bool hasAutoLogicalHeight() const { return m_hasAutoLogicalHeight; }
 
+  bool needsOverrideLogicalContentHeightComputation() const;
+
+  virtual void updateLogicalHeight() OVERRIDE;
+
   // The top of the nearest page inside the region. For RenderRegions, this is
   // just the logical top of the
   // flow thread portion we contain. For sets, we have to figure out the top of

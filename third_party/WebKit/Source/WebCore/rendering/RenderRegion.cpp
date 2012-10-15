@@ -664,4 +664,38 @@ void RenderRegion::getRanges(Vector<RefPtr<Range>>& rangeObjects) const {
   namedFlow->getRanges(rangeObjects, this);
 }
 
+void RenderRegion::updateLogicalHeight() {
+  RenderReplaced::updateLogicalHeight();
+
+  if (!hasAutoLogicalHeight())
+    return;
+
+  // We want to update the logical height based on the computed override logical
+  // content height only if the view is in the layout phase
+  // in which all the auto logical height regions have their override logical
+  // height set.
+  if (view()->normalLayoutPhase())
+    return;
+
+  // There may be regions with auto logical height that during the prerequisite
+  // layout phase
+  // did not have the chance to layout flow thread content. Because of that,
+  // these regions do not
+  // have an overrideLogicalContentHeight computed and they will not be able to
+  // fragment any flow
+  // thread content.
+  if (!hasOverrideHeight())
+    return;
+
+  LayoutUnit newLogicalHeight =
+      overrideLogicalContentHeight() + borderAndPaddingLogicalHeight();
+  if (newLogicalHeight > logicalHeight())
+    setLogicalHeight(newLogicalHeight);
+}
+
+bool RenderRegion::needsOverrideLogicalContentHeightComputation() const {
+  return hasAutoLogicalHeight() && view()->normalLayoutPhase() &&
+         !hasOverrideHeight();
+}
+
 }  // namespace WebCore
