@@ -67,6 +67,10 @@ class RenderMultiColumnSet : public RenderRegionSet {
  private:
   virtual void updateLogicalWidth() OVERRIDE;
   virtual void updateLogicalHeight() OVERRIDE;
+  virtual void computeLogicalHeight(
+      LayoutUnit logicalHeight,
+      LayoutUnit logicalTop,
+      LogicalExtentComputedValues&) const OVERRIDE;
 
   virtual void paintReplaced(PaintInfo&,
                              const LayoutPoint& paintOffset) OVERRIDE;

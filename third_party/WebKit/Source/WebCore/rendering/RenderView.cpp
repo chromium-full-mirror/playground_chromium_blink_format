@@ -99,9 +99,13 @@ bool RenderView::hitTest(const HitTestRequest& request,
   return inside;
 }
 
-void RenderView::updateLogicalHeight() {
-  if (!shouldUsePrintingLayout() && m_frameView)
-    setLogicalHeight(viewLogicalHeight());
+void RenderView::computeLogicalHeight(
+    LayoutUnit logicalHeight,
+    LayoutUnit,
+    LogicalExtentComputedValues& computedValues) const {
+  computedValues.m_extent = (!shouldUsePrintingLayout() && m_frameView)
+                                ? LayoutUnit(viewLogicalHeight())
+                                : logicalHeight;
 }
 
 void RenderView::updateLogicalWidth() {
