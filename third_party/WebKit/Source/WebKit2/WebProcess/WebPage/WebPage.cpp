@@ -1259,7 +1259,7 @@ void WebPage::postInjectedBundleMessage(
     return;
 
   RefPtr<APIObject> messageBody;
-  if (argumentDecoder->decode(InjectedBundleUserMessageDecoder(messageBody)))
+  if (!argumentDecoder->decode(InjectedBundleUserMessageDecoder(messageBody)))
     return;
 
   injectedBundle->didReceiveMessageToPage(this, messageName, messageBody.get());
