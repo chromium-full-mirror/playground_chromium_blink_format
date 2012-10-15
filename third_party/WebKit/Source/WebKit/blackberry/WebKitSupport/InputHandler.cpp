@@ -1243,7 +1243,8 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
       Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
 
   if (fontHeight &&
-      fontHeight * m_webPage->currentScale() < s_minimumTextHeightInPixels) {
+      fontHeight * m_webPage->currentScale() < s_minimumTextHeightInPixels &&
+      !isRunningDrt()) {
     if (!m_focusZoomScale) {
       m_focusZoomScale = m_webPage->currentScale();
       m_focusZoomLocation = selectionFocusRect.location();

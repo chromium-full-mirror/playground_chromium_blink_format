@@ -44,6 +44,7 @@ void clearDatabase(const BlackBerry::Platform::String& pageGroupName);
 void reopenAllTrackerDatabases();
 void closeAllTrackerDatabases();
 void updateOnlineStatus(bool online);
+bool isRunningDrt();
 }
 }
 

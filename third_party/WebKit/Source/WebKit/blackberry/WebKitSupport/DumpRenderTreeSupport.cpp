@@ -44,7 +44,7 @@ using namespace JSC;
 bool DumpRenderTreeSupport::s_linksIncludedInTabChain = true;
 
 GeolocationClientMock* toGeolocationClientMock(GeolocationClient* client) {
-  ASSERT(getenv("drtRun"));
+  ASSERT(isRunningDrt());
   return static_cast<GeolocationClientMock*>(client);
 }
 
