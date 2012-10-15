@@ -150,7 +150,10 @@ class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
   GraphicsLayer* maskTarget() const { return m_maskTarget; }
   void setMaskTarget(GraphicsLayer* layer) { m_maskTarget = layer; }
   IntRect coverRect() const {
-    return m_mainBackingStore ? m_mainBackingStore->coverRect() : IntRect();
+    return m_mainBackingStore
+               ? m_mainBackingStore->mapToContents(
+                     m_mainBackingStore->coverRect())
+               : IntRect();
   }
 
   static void initFactory();
