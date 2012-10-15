@@ -75,14 +75,15 @@ static inline UChar toLowerCase(UChar cc) {
   return cc + lowerCaseOffset;
 }
 
-static inline bool vectorEqualsString(const Vector<UChar, 32>& vector,
+static inline bool vectorEqualsString(const Vector<LChar, 32>& vector,
                                       const String& string) {
   if (vector.size() != string.length())
     return false;
-  const UChar* stringData = string.characters();
-  const UChar* vectorData = vector.data();
-  // FIXME: Is there a higher-level function we should be calling here?
-  return !memcmp(stringData, vectorData, vector.size() * sizeof(UChar));
+
+  if (!string.length())
+    return true;
+
+  return equal(string.impl(), vector.data(), vector.size());
 }
 
 static inline bool isEndTagBufferingState(HTMLTokenizerState::State state) {
@@ -366,11 +367,11 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(RCDATAEndTagOpenState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(RCDATAEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(RCDATAEndTagNameState);
       } else {
@@ -383,27 +384,27 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(RCDATAEndTagNameState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(RCDATAEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(RCDATAEndTagNameState);
       } else {
         if (isTokenizerWhitespace(cc)) {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(BeforeAttributeNameState);
           }
         } else if (cc == '/') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(SelfClosingStartTagState);
           }
         } else if (cc == '>') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             return flushEmitAndResumeIn(source, HTMLTokenizerState::DataState);
           }
         }
@@ -431,11 +432,11 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(RAWTEXTEndTagOpenState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(RAWTEXTEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(RAWTEXTEndTagNameState);
       } else {
@@ -448,28 +449,27 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(RAWTEXTEndTagNameState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(RAWTEXTEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(RAWTEXTEndTagNameState);
       } else {
         if (isTokenizerWhitespace(cc)) {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(BeforeAttributeNameState);
           }
         } else if (cc == '/') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(SelfClosingStartTagState);
           }
         } else if (cc == '>') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
-            m_token->setConvertTo8BitIfPossible();
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             return flushEmitAndResumeIn(source, HTMLTokenizerState::DataState);
           }
         }
@@ -501,11 +501,11 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(ScriptDataEndTagOpenState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(ScriptDataEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(ScriptDataEndTagNameState);
       } else {
@@ -518,28 +518,27 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(ScriptDataEndTagNameState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(ScriptDataEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(ScriptDataEndTagNameState);
       } else {
         if (isTokenizerWhitespace(cc)) {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(BeforeAttributeNameState);
           }
         } else if (cc == '/') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(SelfClosingStartTagState);
           }
         } else if (cc == '>') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
-            m_token->setConvertTo8BitIfPossible();
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             return flushEmitAndResumeIn(source, HTMLTokenizerState::DataState);
           }
         }
@@ -638,7 +637,7 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
         bufferCharacter('<');
         bufferCharacter(cc);
         m_temporaryBuffer.clear();
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         HTML_ADVANCE_TO(ScriptDataDoubleEscapeStartState);
       } else {
         bufferCharacter('<');
@@ -649,11 +648,11 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(ScriptDataEscapedEndTagOpenState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(ScriptDataEscapedEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(ScriptDataEscapedEndTagNameState);
       } else {
@@ -666,27 +665,27 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
 
     HTML_BEGIN_STATE(ScriptDataEscapedEndTagNameState) {
       if (isASCIIUpper(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(toLowerCase(cc));
         HTML_ADVANCE_TO(ScriptDataEscapedEndTagNameState);
       } else if (isASCIILower(cc)) {
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         addToPossibleEndTag(cc);
         HTML_ADVANCE_TO(ScriptDataEscapedEndTagNameState);
       } else {
         if (isTokenizerWhitespace(cc)) {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(BeforeAttributeNameState);
           }
         } else if (cc == '/') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             FLUSH_AND_ADVANCE_TO(SelfClosingStartTagState);
           }
         } else if (cc == '>') {
           if (isAppropriateEndTag()) {
-            m_temporaryBuffer.append(cc);
+            m_temporaryBuffer.append(static_cast<LChar>(cc));
             return flushEmitAndResumeIn(source, HTMLTokenizerState::DataState);
           }
         }
@@ -713,7 +712,7 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
         HTML_ADVANCE_TO(ScriptDataDoubleEscapeStartState);
       } else if (isASCIILower(cc)) {
         bufferCharacter(cc);
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         HTML_ADVANCE_TO(ScriptDataDoubleEscapeStartState);
       } else
         HTML_RECONSUME_IN(ScriptDataEscapedState);
@@ -797,7 +796,7 @@ bool HTMLTokenizer::nextToken(SegmentedString& source, HTMLToken& token) {
         HTML_ADVANCE_TO(ScriptDataDoubleEscapeEndState);
       } else if (isASCIILower(cc)) {
         bufferCharacter(cc);
-        m_temporaryBuffer.append(cc);
+        m_temporaryBuffer.append(static_cast<LChar>(cc));
         HTML_ADVANCE_TO(ScriptDataDoubleEscapeEndState);
       } else
         HTML_RECONSUME_IN(ScriptDataDoubleEscapedState);

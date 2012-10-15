@@ -70,7 +70,7 @@ class WebVTTTokenizer : MarkupTokenizerBase<WebVTTToken, WebVTTTokenizerState> {
  private:
   WebVTTTokenizer();
 
-  Vector<UChar, 32> m_buffer;
+  Vector<LChar, 32> m_buffer;
 };
 }
 

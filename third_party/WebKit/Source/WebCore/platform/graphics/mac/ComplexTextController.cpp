@@ -45,8 +45,8 @@ namespace WebCore {
 class TextLayout {
  public:
   static bool isNeeded(RenderText* text, const Font& font) {
-    TextRun run = RenderBlock::constructTextRun(
-        text, font, text->characters(), text->textLength(), text->style());
+    TextRun run =
+        RenderBlock::constructTextRun(text, font, text, text->style());
     return font.codePath(run) == Font::Complex;
   }
 
@@ -72,8 +72,8 @@ class TextLayout {
   static TextRun constructTextRun(RenderText* text,
                                   const Font& font,
                                   float xPos) {
-    TextRun run = RenderBlock::constructTextRun(
-        text, font, text->characters(), text->textLength(), text->style());
+    TextRun run =
+        RenderBlock::constructTextRun(text, font, text, text->style());
     run.setCharactersLength(text->textLength());
     ASSERT(run.charactersLength() >= run.length());
 

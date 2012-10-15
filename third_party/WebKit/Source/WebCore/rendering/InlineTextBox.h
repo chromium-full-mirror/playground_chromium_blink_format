@@ -129,8 +129,7 @@ class InlineTextBox : public InlineBox {
                            BufferForAppendingHyphen* = 0) const;
   TextRun constructTextRun(RenderStyle*,
                            const Font&,
-                           const UChar*,
-                           int length,
+                           String,
                            int maximumLength,
                            BufferForAppendingHyphen* = 0) const;
 

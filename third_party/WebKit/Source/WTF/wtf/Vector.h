@@ -572,6 +572,8 @@ class Vector {
   void uncheckedAppend(const U& val);
   template <size_t otherCapacity>
   void append(const Vector<T, otherCapacity>&);
+  template <typename U, size_t otherCapacity>
+  void appendVector(const Vector<U, otherCapacity>&);
   template <typename U>
   bool tryAppend(const U*, size_t);
 
@@ -1026,6 +1028,13 @@ template <typename T, size_t inlineCapacity>
 template <size_t otherCapacity>
 inline void Vector<T, inlineCapacity>::append(
     const Vector<T, otherCapacity>& val) {
+  append(val.begin(), val.size());
+}
+
+template <typename T, size_t inlineCapacity>
+template <typename U, size_t otherCapacity>
+inline void Vector<T, inlineCapacity>::appendVector(
+    const Vector<U, otherCapacity>& val) {
   append(val.begin(), val.size());
 }
 
