@@ -43,7 +43,8 @@ class MessageReceiverMap {
   ~MessageReceiverMap();
 
   void addMessageReceiver(MessageClass, MessageReceiver*);
-  void clearAllMessageReceivers();
+
+  void invalidate();
   bool knowsHowToHandleMessage(MessageID) const;
 
   bool dispatchMessage(Connection*, MessageID, ArgumentDecoder*);
@@ -54,7 +55,7 @@ class MessageReceiverMap {
 
  private:
   // Message receivers that don't require a destination ID.
-  HashMap<unsigned, MessageReceiver*> m_globalMessageReceiverMap;
+  HashMap<unsigned, MessageReceiver*> m_globalMessageReceivers;
 };
 };
 
