@@ -21,7 +21,7 @@
 #ifndef RenderSlider_h
 #define RenderSlider_h
 
-#include "RenderFlexibleBox.h"
+#include "RenderBlock.h"
 
 namespace WebCore {
 
@@ -29,10 +29,8 @@ class HTMLInputElement;
 class MouseEvent;
 class SliderThumbElement;
 
-class RenderSlider : public RenderFlexibleBox {
+class RenderSlider : public RenderBlock {
  public:
-  static const int defaultTrackLength;
-
   RenderSlider(HTMLInputElement*);
   virtual ~RenderSlider();
 
