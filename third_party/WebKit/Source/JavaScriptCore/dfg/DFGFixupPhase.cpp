@@ -390,8 +390,8 @@ class FixupPhase : public Phase {
     m_graph.ref(array);
 
     if (isEffectful(arrayMode)) {
-      ASSERT(index != NoNode);
-      m_graph.ref(index);
+      if (index != NoNode)
+        m_graph.ref(index);
       Node arrayify(Arrayify, codeOrigin, OpInfo(arrayMode), array, index);
       arrayify.ref();  // Once because it's used as a butterfly.
       arrayify.ref();  // And twice because it's must-generate.
@@ -399,11 +399,12 @@ class FixupPhase : public Phase {
       m_graph.append(arrayify);
       m_insertionSet.append(m_indexInBlock, arrayifyIndex);
 
-      ASSERT(storageCheck == canCSEStorage);
       ASSERT(shouldGenerate);
       ASSERT(canCSEStorage(arrayMode));
       ASSERT(modeUsesButterfly(arrayMode));
 
+      if (!storageCheck(arrayMode))
+        return NoNode;
       return arrayifyIndex;
     }
 
@@ -449,7 +450,6 @@ class FixupPhase : public Phase {
         return;
 
       case Array::Generic:
-      case ALL_POLYMORPHIC_MODES:
         return;
 
       default: {
