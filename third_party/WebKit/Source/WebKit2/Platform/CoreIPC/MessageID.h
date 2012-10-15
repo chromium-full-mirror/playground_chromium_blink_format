@@ -108,6 +108,12 @@ enum MessageClass {
 
   // Messages sent by the UI process to the network process.
   MessageClassNetworkProcess,
+
+  // Messages sent by the UI process to the shared worker process.
+  MessageClassSharedWorkerProcess,
+
+  // Messages sent by the shared worker process to the UI process.
+  MessageClassSharedWorkerProcessProxy,
 };
 
 template <typename>
