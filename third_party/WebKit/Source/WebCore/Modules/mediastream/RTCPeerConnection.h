@@ -49,6 +49,7 @@ namespace WebCore {
 class MediaConstraints;
 class MediaStreamTrack;
 class RTCConfiguration;
+class RTCDataChannel;
 class RTCErrorCallback;
 class RTCSessionDescription;
 class RTCSessionDescriptionCallback;
@@ -112,6 +113,11 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   void getStats(PassRefPtr<RTCStatsCallback> successCallback,
                 PassRefPtr<MediaStreamTrack> selector);
 
+  PassRefPtr<RTCDataChannel> createDataChannel(
+      String label,
+      const Dictionary& dataChannelDict,
+      ExceptionCode&);
+
   void close(ExceptionCode&);
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(negotiationneeded);
@@ -121,6 +127,7 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(addstream);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(removestream);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(icechange);
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(datachannel);
 
   // RTCPeerConnectionHandlerClient
   virtual void negotiationNeeded() OVERRIDE;
@@ -130,6 +137,8 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   virtual void didChangeIceState(IceState) OVERRIDE;
   virtual void didAddRemoteStream(PassRefPtr<MediaStreamDescriptor>) OVERRIDE;
   virtual void didRemoveRemoteStream(MediaStreamDescriptor*) OVERRIDE;
+  virtual void didAddRemoteDataChannel(
+      PassRefPtr<RTCDataChannelDescriptor>) OVERRIDE;
 
   // EventTarget
   virtual const AtomicString& interfaceName() const OVERRIDE;
@@ -166,6 +175,8 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
 
   RefPtr<MediaStreamList> m_localStreams;
   RefPtr<MediaStreamList> m_remoteStreams;
+
+  Vector<RefPtr<RTCDataChannel>> m_dataChannels;
 
   OwnPtr<RTCPeerConnectionHandler> m_peerHandler;
 };
