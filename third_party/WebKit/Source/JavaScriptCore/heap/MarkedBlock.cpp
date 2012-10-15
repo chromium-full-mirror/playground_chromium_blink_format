@@ -47,7 +47,10 @@ MarkedBlock::MarkedBlock(Region* region,
                          DestructorType destructorType)
     : HeapBlock<MarkedBlock>(region),
       m_atomsPerCell((cellSize + atomSize - 1) / atomSize),
-      m_endAtom(atomsPerBlock - m_atomsPerCell + 1),
+      m_endAtom((allocator->cellSize() ? atomsPerBlock
+                                       : region->blockSize() / atomSize) -
+                m_atomsPerCell +
+                1),
       m_destructorType(destructorType),
       m_allocator(allocator),
       m_state(New)  // All cells start out unmarked.
