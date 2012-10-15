@@ -228,8 +228,9 @@ float Font::width(const TextRun& run,
     // If the complex text implementation cannot return fallback fonts, avoid
     // returning them for simple text as well.
     static bool returnFallbackFonts = canReturnFallbackFontsForComplexText();
+    GlyphBuffer glyphBuffer;
     return floatWidthForSimpleText(
-        run, 0, returnFallbackFonts ? fallbackFonts : 0,
+        run, &glyphBuffer, returnFallbackFonts ? fallbackFonts : 0,
         codePathToUse == SimpleWithGlyphOverflow ||
                 (glyphOverflow && glyphOverflow->computeBounds)
             ? glyphOverflow
@@ -358,7 +359,7 @@ Font::CodePath Font::codePath(const TextRun& run) const {
       m_fontDescription.featureSettings()->size() > 0)
     return Complex;
 
-  if (run.length() > 1 && typesettingFeatures())
+  if (run.length() > 1 && !WidthIterator::supportsTypesettingFeatures(*this))
     return Complex;
 
   if (!run.characterScanForCodePath())

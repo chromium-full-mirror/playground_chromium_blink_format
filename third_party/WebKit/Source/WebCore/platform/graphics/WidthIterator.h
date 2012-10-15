@@ -22,6 +22,7 @@
 #ifndef WidthIterator_h
 #define WidthIterator_h
 
+#include "Font.h"
 #include "SVGGlyph.h"
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
@@ -45,8 +46,8 @@ struct WidthIterator {
                 bool accountForGlyphBounds = false,
                 bool forTextEmphasis = false);
 
-  unsigned advance(int to, GlyphBuffer* = 0);
-  bool advanceOneCharacter(float& width, GlyphBuffer* = 0);
+  unsigned advance(int to, GlyphBuffer*);
+  bool advanceOneCharacter(float& width, GlyphBuffer&);
 
   float maxGlyphBoundingBoxY() const {
     ASSERT(m_accountForGlyphBounds);
@@ -74,6 +75,17 @@ struct WidthIterator {
   Vector<SVGGlyph::ArabicForm>& arabicForms() { return m_arabicForms; }
 #endif
 
+  static bool supportsTypesettingFeatures(const Font& font) {
+#if !PLATFORM(MAC) || __MAC_OS_X_VERSION_MIN_REQUIRED <= 1080
+    return !font.typesettingFeatures();
+#else
+    if (!font.isPrinterFont())
+      return !font.typesettingFeatures();
+
+    return !(font.typesettingFeatures() & ~(Kerning | Ligatures));
+#endif
+  }
+
   const Font* m_font;
 
   const TextRun& m_run;
@@ -98,6 +110,11 @@ struct WidthIterator {
   template <typename TextIterator>
   inline unsigned advanceInternal(TextIterator&, GlyphBuffer*);
 
+  bool shouldApplyFontTransforms() const {
+    return m_typesettingFeatures & (Kerning | Ligatures);
+  }
+
+  TypesettingFeatures m_typesettingFeatures;
   HashSet<const SimpleFontData*>* m_fallbackFonts;
   bool m_accountForGlyphBounds;
   float m_maxGlyphBoundingBoxY;

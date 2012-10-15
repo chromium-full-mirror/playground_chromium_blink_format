@@ -83,7 +83,8 @@ float SVGTextRunRenderingContext::floatWidthUsingSVGFont(
     int& charsConsumed,
     String& glyphName) const {
   WidthIterator it(&font, run);
-  charsConsumed += it.advance(run.length());
+  GlyphBuffer glyphBuffer;
+  charsConsumed += it.advance(run.length(), &glyphBuffer);
   glyphName = it.lastGlyphName();
   return it.runWidthSoFar();
 }
