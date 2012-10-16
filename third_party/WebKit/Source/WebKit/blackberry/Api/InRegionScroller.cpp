@@ -219,8 +219,7 @@ void InRegionScrollerPrivate::calculateInRegionScrollableAreasForPoint(
 
   HitTestResult result =
       m_webPage->m_mainFrame->eventHandler()->hitTestResultAtPoint(
-          m_webPage->mapFromViewportToContents(point),
-          false /*allowShadowContent*/);
+          m_webPage->mapFromViewportToContents(point));
   Node* node = result.innerNonSharedNode();
   if (!node || !node->renderer())
     return;
