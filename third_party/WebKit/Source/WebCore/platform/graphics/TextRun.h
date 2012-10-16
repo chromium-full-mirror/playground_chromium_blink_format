@@ -60,7 +60,7 @@ class TextRun {
 
   typedef unsigned RoundingHacks;
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   TextRun(const LChar* c,
           unsigned len,
           float xpos = 0,
@@ -159,7 +159,7 @@ class TextRun {
                             s_allowsRoundingHacks),
         m_disableSpacing(false),
         m_tabSize(0) {
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
     if (m_charactersLength && s.is8Bit()) {
       m_data.characters8 = s.characters8();
       m_is8Bit = true;
@@ -178,7 +178,7 @@ class TextRun {
 
     TextRun result = *this;
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
     if (is8Bit()) {
       result.setText(data8(startOffset), length);
       return result;
@@ -218,7 +218,7 @@ class TextRun {
   int length() const { return m_len; }
   int charactersLength() const { return m_charactersLength; }
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   void setText(const LChar* c, unsigned len) {
     m_data.characters8 = c;
     m_len = len;

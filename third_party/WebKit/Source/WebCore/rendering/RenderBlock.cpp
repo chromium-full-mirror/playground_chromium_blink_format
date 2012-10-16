@@ -9053,7 +9053,7 @@ static inline TextRun constructTextRunInternal(
   return run;
 }
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
 TextRun RenderBlock::constructTextRun(RenderObject* context,
                                       const Font& font,
                                       const LChar* characters,
@@ -9080,7 +9080,7 @@ TextRun RenderBlock::constructTextRun(RenderObject* context,
                                       const RenderText* text,
                                       RenderStyle* style,
                                       TextRun::ExpansionBehavior expansion) {
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   if (text->is8Bit())
     return constructTextRunInternal(context, font, text->characters8(),
                                     text->textLength(), style, expansion);
@@ -9100,7 +9100,7 @@ TextRun RenderBlock::constructTextRun(RenderObject* context,
                                       RenderStyle* style,
                                       TextRun::ExpansionBehavior expansion) {
   ASSERT(offset + length <= text->textLength());
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   if (text->is8Bit())
     return constructTextRunInternal(context, font, text->characters8() + offset,
                                     length, style, expansion);
@@ -9120,7 +9120,7 @@ TextRun RenderBlock::constructTextRun(RenderObject* context,
                                       TextRunFlags flags) {
   unsigned length = string.length();
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   if (length && string.is8Bit())
     return constructTextRunInternal(context, font, string.characters8(), length,
                                     style, expansion, flags);

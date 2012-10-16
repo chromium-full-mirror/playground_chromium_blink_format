@@ -426,7 +426,7 @@ class RenderBlock : public RenderBox {
       TextRun::ExpansionBehavior = TextRun::AllowTrailingExpansion |
                                    TextRun::ForbidLeadingExpansion);
 
-#if USE(8BIT_TEXTRUN)
+#if ENABLE(8BIT_TEXTRUN)
   static TextRun constructTextRun(
       RenderObject* context,
       const Font& font,
