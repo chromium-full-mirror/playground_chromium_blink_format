@@ -391,6 +391,10 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                                        bool includeLogicalLeftEdge,
                                        bool includeLogicalRightEdge);
 
+  void clipRoundedInnerRect(GraphicsContext*,
+                            const LayoutRect&,
+                            const RoundedRect& clipRect);
+
   void clipBorderSidePolygon(GraphicsContext*,
                              const RoundedRect& outerBorder,
                              const RoundedRect& innerBorder,
