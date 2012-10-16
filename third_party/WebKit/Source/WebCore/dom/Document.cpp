@@ -1106,12 +1106,12 @@ PassRefPtr<Node> Document::adoptNode(PassRefPtr<Node> source,
         return 0;
       }
 
-      // FIXME: What about <frame> and <object>?
-      if (source->hasTagName(iframeTag)) {
-        HTMLIFrameElement* iframe =
-            static_cast<HTMLIFrameElement*>(source.get());
+      if (source->isFrameOwnerElement()) {
+        HTMLFrameOwnerElement* frameOwnerElement =
+            toFrameOwnerElement(source.get());
         if (frame() &&
-            frame()->tree()->isDescendantOf(iframe->contentFrame())) {
+            frame()->tree()->isDescendantOf(
+                frameOwnerElement->contentFrame())) {
           ec = HIERARCHY_REQUEST_ERR;
           return 0;
         }
