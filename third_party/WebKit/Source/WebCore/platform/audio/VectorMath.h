@@ -87,6 +87,15 @@ void zvmul(const float* real1P,
            float* imagDestP,
            size_t framesToProcess);
 
+// Copies elements while clipping values to the threshold inputs.
+void vclip(const float* sourceP,
+           int sourceStride,
+           const float* lowThresholdP,
+           const float* highThresholdP,
+           float* destP,
+           int destStride,
+           size_t framesToProcess);
+
 }  // namespace VectorMath
 
 }  // namespace WebCore
