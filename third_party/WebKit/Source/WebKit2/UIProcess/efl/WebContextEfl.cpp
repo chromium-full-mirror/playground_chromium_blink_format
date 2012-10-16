@@ -56,4 +56,14 @@ String WebContext::platformDefaultLocalStorageDirectory() const {
   return String::fromUTF8(efreet_data_home_get()) + "/WebKitEfl/LocalStorage";
 }
 
+String WebContext::platformDefaultDiskCacheDirectory() const {
+  notImplemented();
+  return String();
+}
+
+String WebContext::platformDefaultCookieStorageDirectory() const {
+  notImplemented();
+  return String();
+}
+
 }  // namespace WebKit

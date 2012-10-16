@@ -166,8 +166,8 @@ void WebProcess::platformInitializeWebProcess(
   if (defaultStorageSession)
     return;
 
-  RetainPtr<CFStringRef> cachePath(AdoptCF,
-                                   parameters.cfURLCachePath.createCFString());
+  RetainPtr<CFStringRef> cachePath(
+      AdoptCF, parameters.diskCacheDirectory.createCFString());
   if (!cachePath)
     return;
 

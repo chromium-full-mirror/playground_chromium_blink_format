@@ -75,6 +75,11 @@ WK_EXPORT void WKContextSetDatabaseDirectory(WKContextRef context,
 WK_EXPORT void WKContextSetLocalStorageDirectory(
     WKContextRef context,
     WKStringRef localStorageDirectory);
+WK_EXPORT void WKContextSetDiskCacheDirectory(WKContextRef context,
+                                              WKStringRef diskCacheDirectory);
+WK_EXPORT void WKContextSetCookieStorageDirectory(
+    WKContextRef context,
+    WKStringRef cookieStorageDirectory);
 
 // FIXME: This is a workaround for testing purposes only and should be removed
 // once a better
