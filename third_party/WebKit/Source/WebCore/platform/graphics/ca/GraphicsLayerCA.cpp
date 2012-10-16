@@ -351,7 +351,7 @@ GraphicsLayerCA::GraphicsLayerCA(GraphicsLayerClient* client)
       m_uncommittedChanges(0) {
   PlatformCALayer::LayerType layerType = PlatformCALayer::LayerTypeWebLayer;
   if (client && client->shouldUseTileCache(this)) {
-    layerType = PlatformCALayer::LayerTypeTileCacheLayer;
+    layerType = PlatformCALayer::LayerTypePageTileCacheLayer;
     m_isPageTileCacheLayer = true;
   }
 
@@ -1054,7 +1054,8 @@ void GraphicsLayerCA::recursiveCommitChanges(
   // Use having a transform as a key to making the tile wash layer. If every
   // layer gets a wash,
   // they start to obscure useful information.
-  if (!m_transform.isIdentity() && !m_visibleTileWashLayer) {
+  if ((!m_transform.isIdentity() || m_usingTiledLayer) &&
+      !m_visibleTileWashLayer) {
     static Color washFillColor(255, 0, 0, 50);
     static Color washBorderColor(255, 0, 0, 100);
 
@@ -1136,7 +1137,7 @@ void GraphicsLayerCA::platformCALayerPaintContents(GraphicsContext& context,
 
 void GraphicsLayerCA::platformCALayerDidCreateTiles(
     const Vector<FloatRect>& dirtyRects) {
-  ASSERT(m_layer->layerType() == PlatformCALayer::LayerTypeTileCacheLayer);
+  ASSERT(m_layer->usesTileCacheLayer());
 
   for (size_t i = 0; i < dirtyRects.size(); ++i)
     setNeedsDisplayInRect(dirtyRects[i]);
@@ -2826,7 +2827,7 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
     bool useTiledLayer,
     float pageScaleFactor,
     const FloatPoint& positionRelativeToBase) {
-  ASSERT(m_layer->layerType() != PlatformCALayer::LayerTypeTileCacheLayer);
+  ASSERT(m_layer->layerType() != PlatformCALayer::LayerTypePageTileCacheLayer);
   ASSERT(useTiledLayer != m_usingTiledLayer);
   RefPtr<PlatformCALayer> oldLayer = m_layer;
 

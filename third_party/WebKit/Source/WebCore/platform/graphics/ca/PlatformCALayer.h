@@ -64,6 +64,7 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
     LayerTypeTransformLayer,
     LayerTypeWebTiledLayer,
     LayerTypeTileCacheLayer,
+    LayerTypePageTileCacheLayer,
     LayerTypeRootLayer,
     LayerTypeCustom
   };
@@ -87,6 +88,11 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
   static PlatformCALayer* platformCALayer(void* platformLayer);
 
   PlatformLayer* platformLayer() const;
+
+  bool usesTileCacheLayer() const {
+    return m_layerType == LayerTypePageTileCacheLayer ||
+           m_layerType == LayerTypeTileCacheLayer;
+  }
 
   PlatformCALayer* rootLayer() const;
 
