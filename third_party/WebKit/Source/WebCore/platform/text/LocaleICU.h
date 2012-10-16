@@ -48,7 +48,6 @@ namespace WebCore {
 class LocaleICU : public Localizer {
  public:
   static PassOwnPtr<LocaleICU> create(const char* localeString);
-  static LocaleICU* currentLocale();
   virtual ~LocaleICU();
 
   // For LocalizedDate
@@ -72,7 +71,6 @@ class LocaleICU : public Localizer {
 #endif
 
  private:
-  static PassOwnPtr<LocaleICU> createForCurrentLocale();
   explicit LocaleICU(const char*);
   String decimalSymbol(UNumberFormatSymbol);
   String decimalTextAttribute(UNumberFormatTextAttribute);
