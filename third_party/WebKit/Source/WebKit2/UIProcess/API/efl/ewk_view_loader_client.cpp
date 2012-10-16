@@ -60,9 +60,8 @@ static void didReceiveIntentForFrame(WKPageRef,
                                      const void* clientInfo) {
   Evas_Object* ewkView =
       static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
-  Ewk_Intent* ewkIntent = ewk_intent_new(intent);
-  ewk_view_intent_request_new(ewkView, ewkIntent);
-  ewk_intent_unref(ewkIntent);
+  RefPtr<Ewk_Intent> ewkIntent = adoptRef(ewk_intent_new(intent));
+  ewk_view_intent_request_new(ewkView, ewkIntent.get());
 }
 #endif
 
@@ -74,9 +73,9 @@ static void registerIntentServiceForFrame(WKPageRef,
                                           const void* clientInfo) {
   Evas_Object* ewkView =
       static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
-  Ewk_Intent_Service* ewkIntentService = ewk_intent_service_new(serviceInfo);
-  ewk_view_intent_service_register(ewkView, ewkIntentService);
-  ewk_intent_service_unref(ewkIntentService);
+  RefPtr<Ewk_Intent_Service> ewkIntentService =
+      adoptRef(ewk_intent_service_new(serviceInfo));
+  ewk_view_intent_service_register(ewkView, ewkIntentService.get());
 }
 #endif
 
