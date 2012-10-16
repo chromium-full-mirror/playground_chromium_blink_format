@@ -294,7 +294,6 @@ class Font {
                          const FloatPoint&) const;
   float floatWidthForSimpleText(
       const TextRun&,
-      GlyphBuffer*,
       HashSet<const SimpleFontData*>* fallbackFonts = 0,
       GlyphOverflow* = 0) const;
   int offsetForPositionForSimpleText(const TextRun&,

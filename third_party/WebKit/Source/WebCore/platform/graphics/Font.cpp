@@ -228,9 +228,8 @@ float Font::width(const TextRun& run,
     // If the complex text implementation cannot return fallback fonts, avoid
     // returning them for simple text as well.
     static bool returnFallbackFonts = canReturnFallbackFontsForComplexText();
-    GlyphBuffer glyphBuffer;
     return floatWidthForSimpleText(
-        run, &glyphBuffer, returnFallbackFonts ? fallbackFonts : 0,
+        run, returnFallbackFonts ? fallbackFonts : 0,
         codePathToUse == SimpleWithGlyphOverflow ||
                 (glyphOverflow && glyphOverflow->computeBounds)
             ? glyphOverflow
@@ -253,7 +252,7 @@ float Font::width(const TextRun& run,
   glyphName = "";
 
   if (codePath(run) != Complex)
-    return floatWidthForSimpleText(run, 0);
+    return floatWidthForSimpleText(run);
 
   return floatWidthForComplexText(run);
 }
