@@ -24,6 +24,7 @@
 
 #include "Font.h"
 #include "SVGGlyph.h"
+#include "TextRun.h"
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
 #include <wtf/unicode/Unicode.h>
@@ -111,7 +112,8 @@ struct WidthIterator {
   inline unsigned advanceInternal(TextIterator&, GlyphBuffer*);
 
   bool shouldApplyFontTransforms() const {
-    return m_typesettingFeatures & (Kerning | Ligatures);
+    return m_run.length() > 1 &&
+           (m_typesettingFeatures & (Kerning | Ligatures));
   }
 
   TypesettingFeatures m_typesettingFeatures;
