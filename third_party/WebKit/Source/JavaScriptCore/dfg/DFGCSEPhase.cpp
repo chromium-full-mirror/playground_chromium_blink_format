@@ -188,6 +188,8 @@ class CSEPhase : public Phase {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetGlobalVar:
           if (node.registerPointer() == registerPointer)
@@ -211,6 +213,8 @@ class CSEPhase : public Phase {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetScopedVar: {
           Node& getScopeRegisters = m_graph[node.child1()];
@@ -240,6 +244,8 @@ class CSEPhase : public Phase {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GlobalVarWatchpoint:
           if (node.registerPointer() == registerPointer)
@@ -326,6 +332,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetByVal:
           if (!m_graph.byValIsPure(node))
@@ -388,6 +396,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case CheckStructure:
         case ForwardCheckStructure:
@@ -444,6 +454,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case CheckStructure:
         case ForwardCheckStructure:
@@ -545,6 +557,8 @@ class CSEPhase : public Phase {
         break;
 
       Node& node = m_graph[index];
+      if (!node.shouldGenerate())
+        continue;
       switch (node.op()) {
         case GetByOffset:
           if (node.child1() == child1 &&
