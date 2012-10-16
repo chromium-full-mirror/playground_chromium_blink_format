@@ -67,6 +67,7 @@ MemoryObjectType WebCoreMemoryTypes::InspectorDOMStorageAgent =
     "WebInspector.DOMStorageAgent";
 MemoryObjectType WebCoreMemoryTypes::InspectorDOMStorageResources =
     "WebInspector.DOMStorageAgent.Resources";
+MemoryObjectType WebCoreMemoryTypes::InspectorOverlay = "WebInspector.Overlay";
 MemoryObjectType WebCoreMemoryTypes::InspectorProfilerAgent =
     "WebInspector.ProfilerAgent";
 
