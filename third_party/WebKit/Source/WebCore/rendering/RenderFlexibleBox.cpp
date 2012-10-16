@@ -1518,7 +1518,8 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
           childWidth, childWidth, this);
 
       if (childWidth != child->logicalWidth()) {
-        child->setOverrideLogicalContentWidth(childWidth);
+        child->setOverrideLogicalContentWidth(
+            childWidth - child->borderAndPaddingLogicalWidth());
         child->setChildNeedsLayout(true, MarkOnlyThis);
         child->layoutIfNeeded();
       }
