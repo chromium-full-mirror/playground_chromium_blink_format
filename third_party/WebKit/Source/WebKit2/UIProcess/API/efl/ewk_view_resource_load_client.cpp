@@ -75,14 +75,12 @@ static void didSendRequestForResource(WKPageRef,
                                       WKURLResponseRef wkRedirectResponse,
                                       const void* clientInfo) {
   RefPtr<Ewk_Url_Request> request = adoptRef(ewk_url_request_new(wkRequest));
-  Ewk_Url_Response* redirectResponse =
-      wkRedirectResponse
-          ? ewk_url_response_new(toImpl(wkRedirectResponse)->resourceResponse())
-          : 0;
+  RefPtr<Ewk_Url_Response> redirectResponse =
+      wkRedirectResponse ? adoptRef(ewk_url_response_new(
+                               toImpl(wkRedirectResponse)->resourceResponse()))
+                         : 0;
   ewk_view_resource_request_sent(toEwkView(clientInfo), resourceIdentifier,
-                                 request.get(), redirectResponse);
-  if (redirectResponse)
-    ewk_url_response_unref(redirectResponse);
+                                 request.get(), redirectResponse.get());
 }
 
 static void didReceiveResponseForResource(WKPageRef,
@@ -90,11 +88,10 @@ static void didReceiveResponseForResource(WKPageRef,
                                           uint64_t resourceIdentifier,
                                           WKURLResponseRef wkResponse,
                                           const void* clientInfo) {
-  Ewk_Url_Response* response =
-      ewk_url_response_new(toImpl(wkResponse)->resourceResponse());
+  RefPtr<Ewk_Url_Response> response =
+      adoptRef(ewk_url_response_new(toImpl(wkResponse)->resourceResponse()));
   ewk_view_resource_load_response(toEwkView(clientInfo), resourceIdentifier,
-                                  response);
-  ewk_url_response_unref(response);
+                                  response.get());
 }
 
 static void didFinishLoadForResource(WKPageRef,
