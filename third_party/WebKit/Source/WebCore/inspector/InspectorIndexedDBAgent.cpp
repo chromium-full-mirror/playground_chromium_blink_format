@@ -117,6 +117,10 @@ class InspectorIDBCallback : public IDBCallbacks {
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<SerializedScriptValue>>&) OVERRIDE {}
+  virtual void onUpgradeNeeded(
+      int64_t,
+      PassRefPtr<WebCore::IDBTransactionBackendInterface>,
+      PassRefPtr<WebCore::IDBDatabaseBackendInterface>) OVERRIDE {}
   virtual void onBlocked() OVERRIDE {}
 };
 
