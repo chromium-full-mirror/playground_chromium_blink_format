@@ -107,7 +107,6 @@ class RenderSliderThumb : public RenderBlock {
 
  private:
   virtual bool isSliderThumb() const;
-  virtual void layout();
 };
 
 // --------------------------------
