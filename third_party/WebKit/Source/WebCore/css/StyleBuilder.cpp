@@ -2672,6 +2672,11 @@ StyleBuilder::StyleBuilder() {
                           LegacyIntrinsicEnabled,
                           IntrinsicEnabled>::createHandler());
   setPropertyHandler(
+      CSSPropertyOpacity,
+      ApplyPropertyDefault<float, &RenderStyle::opacity, float,
+                           &RenderStyle::setOpacity, float,
+                           &RenderStyle::initialOpacity>::createHandler());
+  setPropertyHandler(
       CSSPropertyOrphans,
       ApplyPropertyDefault<short, &RenderStyle::orphans, short,
                            &RenderStyle::setOrphans, short,
