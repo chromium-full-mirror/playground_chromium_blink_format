@@ -29,8 +29,8 @@
 
 #if ENABLE(ASSEMBLER) && CPU(MIPS)
 
-#include "MIPSAssembler.h"
 #include "AbstractMacroAssembler.h"
+#include "MIPSAssembler.h"
 
 namespace JSC {
 
@@ -412,9 +412,9 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     move(TrustedImmPtr(address.m_ptr), addrTempRegister);
     m_assembler.lw(dataTempRegister, addrTempRegister, 0);
 
-    if (imm.m_value >= -32767 && imm.m_value <= 32768 && !m_fixedWidth) {
+    if (imm.m_value >= -32767 && imm.m_value <= 32768 && !m_fixedWidth)
       m_assembler.addiu(dataTempRegister, dataTempRegister, -imm.m_value);
-    } else {
+    else {
       move(imm, immTempRegister);
       m_assembler.subu(dataTempRegister, dataTempRegister, immTempRegister);
     }
@@ -461,7 +461,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // Memory access operations:
   //
   // Loads are of the form load(address, destination) and stores of the form
-  // store(source, address).  The source for a store may be an TrustedImm32.
+  // store(source, address). The source for a store may be an TrustedImm32.
   // Address
   // operand objects to loads and store will be implicitly constructed if a
   // register is passed.
@@ -884,9 +884,9 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // Stack manipulation operations:
   //
   // The ABI is assumed to provide a stack abstraction to memory,
-  // containing machine word sized units of data.  Push and pop
+  // containing machine word sized units of data. Push and pop
   // operations add and remove a single register sized unit of data
-  // to or from the stack.  Peek and poke operations read or write
+  // to or from the stack. Peek and poke operations read or write
   // values on the stack, without moving the current stack position.
 
   void pop(RegisterID dest) {
@@ -1159,7 +1159,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // Arithmetic control flow operations:
   //
   // This set of conditional branch operations branch based
-  // on the result of an arithmetic operation.  The operation
+  // on the result of an arithmetic operation. The operation
   // is performed as normal, storing the result.
   //
   // * jz operations branch if the result is zero.
@@ -1368,7 +1368,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   void breakpoint() { m_assembler.bkpt(); }
 
   Call nearCall() {
-    /* We need two words for relaxation.  */
+    /* We need two words for relaxation. */
     m_assembler.nop();
     m_assembler.nop();
     m_assembler.jal();

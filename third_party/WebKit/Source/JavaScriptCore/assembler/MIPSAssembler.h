@@ -750,7 +750,7 @@ class MIPSAssembler {
           reinterpret_cast<intptr_t>(newBase) + pos);
       insn = insn + 2;
       // Need to make sure we have 5 valid instructions after pos
-      if ((unsigned int)pos >= m_buffer.codeSize() - 5 * sizeof(MIPSWord))
+      if ((unsigned)pos >= m_buffer.codeSize() - 5 * sizeof(MIPSWord))
         continue;
 
       if ((*insn & 0xfc000000) == 0x08000000) {  // j
