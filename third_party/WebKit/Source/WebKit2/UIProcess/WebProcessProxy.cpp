@@ -420,10 +420,10 @@ void WebProcessProxy::didClearPluginSiteData(uint64_t callbackID) {
 #endif
 
 void WebProcessProxy::getSharedWorkerProcessConnection(
-    const String& url,
-    const String& name,
+    const String& /* url */,
+    const String& /* name */,
     PassRefPtr<Messages::WebProcessProxy::GetSharedWorkerProcessConnection::
-                   DelayedReply> reply) {
+                   DelayedReply>) {
   // FIXME: Implement
 }
 
