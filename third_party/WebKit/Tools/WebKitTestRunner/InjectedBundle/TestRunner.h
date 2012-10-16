@@ -79,8 +79,7 @@ class TestRunner : public JSWrappable {
     m_shouldDumpAllFrameScrollPositions = true;
   }
   void dumpEditingCallbacks() { m_dumpEditingCallbacks = true; }
-  void dumpSelectionRect() {
-  }  // Will need to do something when we support pixel tests.
+  void dumpSelectionRect() { m_dumpSelectionRect = true; }
   void dumpStatusCallbacks() { m_dumpStatusCallbacks = true; }
   void dumpTitleChanges() { m_dumpTitleChanges = true; }
   void dumpFullScreenCallbacks() { m_dumpFullScreenCallbacks = true; }
@@ -225,6 +224,7 @@ class TestRunner : public JSWrappable {
     return m_dumpApplicationCacheDelegateCallbacks;
   }
   bool shouldDumpDatabaseCallbacks() const { return m_dumpDatabaseCallbacks; }
+  bool shouldDumpSelectionRect() const { return m_dumpSelectionRect; }
 
   bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
   bool isPolicyDelegatePermissive() const { return m_policyDelegatePermissive; }
@@ -353,6 +353,7 @@ class TestRunner : public JSWrappable {
   bool m_dumpStatusCallbacks;
   bool m_dumpTitleChanges;
   bool m_dumpPixels;
+  bool m_dumpSelectionRect;
   bool m_dumpFullScreenCallbacks;
   bool m_dumpFrameLoadCallbacks;
   bool m_dumpProgressFinishedCallback;

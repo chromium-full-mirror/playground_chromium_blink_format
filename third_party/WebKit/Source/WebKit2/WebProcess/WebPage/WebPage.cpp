@@ -1355,6 +1355,13 @@ PassRefPtr<WebImage> WebPage::scaledSnapshotWithOptions(
   frameView->paintContentsForSnapshot(graphicsContext.get(), rect,
                                       shouldPaintSelection, coordinateSpace);
 
+  if (options & SnapshotOptionsPaintSelectionRectangle) {
+    FloatRect selectionRectangle =
+        m_mainFrame->coreFrame()->selection()->bounds();
+    graphicsContext->setStrokeColor(Color(0xFF, 0, 0), ColorSpaceDeviceRGB);
+    graphicsContext->strokeRect(selectionRectangle, 1);
+  }
+
   return snapshot.release();
 }
 

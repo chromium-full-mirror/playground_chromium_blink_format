@@ -1113,12 +1113,16 @@ void InjectedBundlePage::dump() {
 
   if (InjectedBundle::shared().shouldDumpPixels() &&
       InjectedBundle::shared().testRunner()->shouldDumpPixels()) {
+    WKSnapshotOptions options =
+        kWKSnapshotOptionsShareable | kWKSnapshotOptionsInViewCoordinates;
+    if (InjectedBundle::shared().testRunner()->shouldDumpSelectionRect())
+      options |= kWKSnapshotOptionsPaintSelectionRectangle;
+
     InjectedBundle::shared().setPixelResult(
         adoptWK(WKBundlePageCreateSnapshotWithOptions(
                     m_page, WKBundleFrameGetVisibleContentBounds(
                                 WKBundlePageGetMainFrame(m_page)),
-                    kWKSnapshotOptionsShareable |
-                        kWKSnapshotOptionsInViewCoordinates))
+                    options))
             .get());
     if (WKBundlePageIsTrackingRepaints(m_page))
       InjectedBundle::shared().setRepaintRects(
