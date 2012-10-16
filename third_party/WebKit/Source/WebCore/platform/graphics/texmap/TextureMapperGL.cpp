@@ -23,6 +23,7 @@
 
 #include "GraphicsContext.h"
 #include "Image.h"
+#include "LengthFunctions.h"
 #include "NotImplemented.h"
 #include "TextureMapperShaderManager.h"
 #include "Timer.h"
@@ -261,7 +262,7 @@ void TextureMapperGL::drawQuad(const DrawQuad& quadToDraw,
                                TextureMapperShaderProgram* shaderProgram,
                                GC3Denum drawingMode,
                                bool needsBlending) {
-  m_context3D->enableVertexAttribArray(shaderProgram->vertexAttrib());
+  m_context3D->enableVertexAttribArray(shaderProgram->vertexLocation());
   m_context3D->bindBuffer(GraphicsContext3D::ARRAY_BUFFER, 0);
 
   const GC3Dfloat quad[] = {quadToDraw.targetRectMappedToUnitSquare.p1().x(),
@@ -272,7 +273,7 @@ void TextureMapperGL::drawQuad(const DrawQuad& quadToDraw,
                             quadToDraw.targetRectMappedToUnitSquare.p3().y(),
                             quadToDraw.targetRectMappedToUnitSquare.p4().x(),
                             quadToDraw.targetRectMappedToUnitSquare.p4().y()};
-  m_context3D->vertexAttribPointer(shaderProgram->vertexAttrib(), 2,
+  m_context3D->vertexAttribPointer(shaderProgram->vertexLocation(), 2,
                                    GraphicsContext3D::FLOAT, false, 0,
                                    GC3Dintptr(quad));
 
@@ -298,7 +299,7 @@ void TextureMapperGL::drawQuad(const DrawQuad& quadToDraw,
     m_context3D->disable(GraphicsContext3D::BLEND);
 
   m_context3D->drawArrays(drawingMode, 0, 4);
-  m_context3D->disableVertexAttribArray(shaderProgram->vertexAttrib());
+  m_context3D->disableVertexAttribArray(shaderProgram->vertexLocation());
 }
 
 void TextureMapperGL::drawBorder(const Color& color,
@@ -308,14 +309,14 @@ void TextureMapperGL::drawBorder(const Color& color,
   if (clipStack().current().scissorBox.isEmpty())
     return;
 
-  RefPtr<TextureMapperShaderProgramSolidColor> program =
-      data().sharedGLData().textureMapperShaderManager.solidColorProgram();
-  m_context3D->useProgram(program->id());
+  RefPtr<TextureMapperShaderProgram> program =
+      data().sharedGLData().textureMapperShaderManager.getShaderProgram(
+          TextureMapperShaderManager::SolidColor);
+  m_context3D->useProgram(program->programID());
 
-  float alpha = color.alpha() / 255.0;
-  m_context3D->uniform4f(
-      program->colorLocation(), (color.red() / 255.0) * alpha,
-      (color.green() / 255.0) * alpha, (color.blue() / 255.0) * alpha, alpha);
+  float r, g, b, a;
+  color.getRGBA(r, g, b, a);
+  m_context3D->uniform4f(program->colorLocation(), r, g, b, a);
   m_context3D->lineWidth(width);
 
   drawQuad(targetRect, modelViewMatrix, program.get(),
@@ -391,35 +392,30 @@ void TextureMapperGL::drawTextureRectangleARB(
   RefPtr<TextureMapperShaderProgram> program;
   if (maskTexture)
     program = data().sharedGLData().textureMapperShaderManager.getShaderProgram(
-        TextureMapperShaderManager::RectOpacityAndMask);
+        TextureMapperShaderManager::MaskedRect);
   else
     program = data().sharedGLData().textureMapperShaderManager.getShaderProgram(
-        TextureMapperShaderManager::RectSimple);
-  m_context3D->useProgram(program->id());
+        TextureMapperShaderManager::Rect);
+  m_context3D->useProgram(program->programID());
 
-  m_context3D->enableVertexAttribArray(program->vertexAttrib());
+  m_context3D->enableVertexAttribArray(program->vertexLocation());
   m_context3D->activeTexture(GraphicsContext3D::TEXTURE0);
   m_context3D->bindTexture(GL_TEXTURE_RECTANGLE_ARB, texture);
-  m_context3D->uniform1i(program->sourceTextureLocation(), 0);
+  m_context3D->uniform1i(program->samplerLocation(), 0);
 
   m_context3D->uniform1f(program->flipLocation(),
                          !!(flags & ShouldFlipTexture));
   m_context3D->uniform2f(program->textureSizeLocation(), textureSize.width(),
                          textureSize.height());
+  m_context3D->uniform1f(program->opacityLocation(), opacity);
 
-  if (TextureMapperShaderProgram::isValidUniformLocation(
-          program->opacityLocation()))
-    m_context3D->uniform1f(program->opacityLocation(), opacity);
-
-  if (maskTexture && maskTexture->isValid() &&
-      TextureMapperShaderProgram::isValidUniformLocation(
-          program->maskTextureLocation())) {
+  if (maskTexture && maskTexture->isValid()) {
     const BitmapTextureGL* maskTextureGL =
         static_cast<const BitmapTextureGL*>(maskTexture);
     m_context3D->activeTexture(GraphicsContext3D::TEXTURE1);
     m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D,
                              maskTextureGL->id());
-    m_context3D->uniform1i(program->maskTextureLocation(), 1);
+    m_context3D->uniform1i(program->maskLocation(), 1);
     m_context3D->activeTexture(GraphicsContext3D::TEXTURE0);
   }
 
@@ -448,11 +444,11 @@ void TextureMapperGL::drawTexture(uint32_t texture,
   RefPtr<TextureMapperShaderProgram> program;
   if (maskTexture)
     program = data().sharedGLData().textureMapperShaderManager.getShaderProgram(
-        TextureMapperShaderManager::OpacityAndMask);
+        TextureMapperShaderManager::Masked);
   else
     program = data().sharedGLData().textureMapperShaderManager.getShaderProgram(
-        TextureMapperShaderManager::Simple);
-  m_context3D->useProgram(program->id());
+        TextureMapperShaderManager::Default);
+  m_context3D->useProgram(program->programID());
 
   drawTexturedQuadWithProgram(program.get(), texture, flags, targetRect,
                               modelViewMatrix, opacity, maskTexture);
@@ -617,11 +613,10 @@ bool TextureMapperGL::drawTextureWithAntialiasing(
       inflateQuad(quadInScreenSpace.boundingBox(), inflationDistance),
       targetQuadEdges + 12);
 
-  RefPtr<TextureMapperShaderProgramAntialiasingNoMask> program =
-      data()
-          .sharedGLData()
-          .textureMapperShaderManager.antialiasingNoMaskProgram();
-  m_context3D->useProgram(program->id());
+  RefPtr<TextureMapperShaderProgram> program =
+      data().sharedGLData().textureMapperShaderManager.getShaderProgram(
+          TextureMapperShaderManager::Antialiased);
+  m_context3D->useProgram(program->programID());
   m_context3D->uniform3fv(program->expandedQuadEdgesInScreenSpaceLocation(), 8,
                           targetQuadEdges);
 
@@ -640,27 +635,22 @@ void TextureMapperGL::drawTexturedQuadWithProgram(
     const TransformationMatrix& modelViewMatrix,
     float opacity,
     const BitmapTexture* maskTexture) {
-  m_context3D->enableVertexAttribArray(program->vertexAttrib());
+  m_context3D->enableVertexAttribArray(program->vertexLocation());
   m_context3D->activeTexture(GraphicsContext3D::TEXTURE0);
   m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D, texture);
-  m_context3D->uniform1i(program->sourceTextureLocation(), 0);
+  m_context3D->uniform1i(program->samplerLocation(), 0);
 
   m_context3D->uniform1f(program->flipLocation(),
                          !!(flags & ShouldFlipTexture));
+  m_context3D->uniform1f(program->opacityLocation(), opacity);
 
-  if (TextureMapperShaderProgram::isValidUniformLocation(
-          program->opacityLocation()))
-    m_context3D->uniform1f(program->opacityLocation(), opacity);
-
-  if (maskTexture && maskTexture->isValid() &&
-      TextureMapperShaderProgram::isValidUniformLocation(
-          program->maskTextureLocation())) {
+  if (maskTexture && maskTexture->isValid()) {
     const BitmapTextureGL* maskTextureGL =
         static_cast<const BitmapTextureGL*>(maskTexture);
     m_context3D->activeTexture(GraphicsContext3D::TEXTURE1);
     m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D,
                              maskTextureGL->id());
-    m_context3D->uniform1i(program->maskTextureLocation(), 1);
+    m_context3D->uniform1i(program->maskLocation(), 1);
     m_context3D->activeTexture(GraphicsContext3D::TEXTURE0);
   }
 
@@ -839,39 +829,209 @@ void BitmapTextureGL::updateContents(Image* image,
 }
 
 #if ENABLE(CSS_FILTERS)
-void TextureMapperGL::drawFiltered(const BitmapTexture& sourceTexture,
+
+static TextureMapperShaderManager::ShaderKey keyForFilterType(
+    FilterOperation::OperationType type,
+    unsigned pass) {
+  switch (type) {
+    case FilterOperation::GRAYSCALE:
+      return TextureMapperShaderManager::GrayscaleFilter;
+    case FilterOperation::SEPIA:
+      return TextureMapperShaderManager::SepiaFilter;
+    case FilterOperation::SATURATE:
+      return TextureMapperShaderManager::SaturateFilter;
+    case FilterOperation::HUE_ROTATE:
+      return TextureMapperShaderManager::HueRotateFilter;
+    case FilterOperation::INVERT:
+      return TextureMapperShaderManager::InvertFilter;
+    case FilterOperation::BRIGHTNESS:
+      return TextureMapperShaderManager::BrightnessFilter;
+    case FilterOperation::CONTRAST:
+      return TextureMapperShaderManager::ContrastFilter;
+    case FilterOperation::OPACITY:
+      return TextureMapperShaderManager::OpacityFilter;
+    case FilterOperation::BLUR:
+      return TextureMapperShaderManager::BlurFilter;
+    case FilterOperation::DROP_SHADOW:
+      return pass ? TextureMapperShaderManager::ShadowFilterPass2
+                  : TextureMapperShaderManager::ShadowFilterPass1;
+    default:
+      ASSERT_NOT_REACHED();
+      return TextureMapperShaderManager::Invalid;
+  }
+}
+
+static unsigned getPassesRequiredForFilter(
+    FilterOperation::OperationType type) {
+  switch (type) {
+    case FilterOperation::GRAYSCALE:
+    case FilterOperation::SEPIA:
+    case FilterOperation::SATURATE:
+    case FilterOperation::HUE_ROTATE:
+    case FilterOperation::INVERT:
+    case FilterOperation::BRIGHTNESS:
+    case FilterOperation::CONTRAST:
+    case FilterOperation::OPACITY:
+      return 1;
+    case FilterOperation::BLUR:
+    case FilterOperation::DROP_SHADOW:
+      // We use two-passes (vertical+horizontal) for blur and drop-shadow.
+      return 2;
+    default:
+      return 0;
+  }
+}
+
+// Create a normal distribution of 21 values between -2 and 2.
+static const int GaussianKernelHalfWidth = 11;
+static const float GaussianKernelStep = 0.2;
+
+static inline float gauss(float x) {
+  return exp(-(x * x) / 2.);
+}
+
+static float* gaussianKernel() {
+  static bool prepared = false;
+  static float kernel[GaussianKernelHalfWidth] = {
+      0,
+  };
+
+  if (prepared)
+    return kernel;
+
+  kernel[0] = gauss(0);
+  float sum = kernel[0];
+  for (unsigned i = 1; i < GaussianKernelHalfWidth; ++i) {
+    kernel[i] = gauss(i * GaussianKernelStep);
+    sum += 2 * kernel[i];
+  }
+
+  // Normalize the kernel.
+  float scale = 1 / sum;
+  for (unsigned i = 0; i < GaussianKernelHalfWidth; ++i)
+    kernel[i] *= scale;
+
+  prepared = true;
+  return kernel;
+}
+
+static void prepareFilterProgram(TextureMapperShaderProgram* program,
+                                 const FilterOperation& operation,
+                                 unsigned pass,
+                                 const IntSize& size,
+                                 GC3Duint contentTexture) {
+  RefPtr<GraphicsContext3D> context = program->context();
+  context->useProgram(program->programID());
+
+  switch (operation.getOperationType()) {
+    case FilterOperation::GRAYSCALE:
+    case FilterOperation::SEPIA:
+    case FilterOperation::SATURATE:
+    case FilterOperation::HUE_ROTATE:
+      context->uniform1f(
+          program->amountLocation(),
+          static_cast<const BasicColorMatrixFilterOperation&>(operation)
+              .amount());
+      break;
+    case FilterOperation::INVERT:
+    case FilterOperation::BRIGHTNESS:
+    case FilterOperation::CONTRAST:
+    case FilterOperation::OPACITY:
+      context->uniform1f(
+          program->amountLocation(),
+          static_cast<const BasicComponentTransferFilterOperation&>(operation)
+              .amount());
+      break;
+    case FilterOperation::BLUR: {
+      const BlurFilterOperation& blur =
+          static_cast<const BlurFilterOperation&>(operation);
+      FloatSize radius;
+
+      // Blur is done in two passes, first horizontally and then vertically. The
+      // same shader is used for both.
+      if (pass)
+        radius.setHeight(
+            floatValueForLength(blur.stdDeviation(), size.height()) /
+            size.height());
+      else
+        radius.setWidth(floatValueForLength(blur.stdDeviation(), size.width()) /
+                        size.width());
+
+      context->uniform2f(program->blurRadiusLocation(), radius.width(),
+                         radius.height());
+      context->uniform1fv(program->gaussianKernelLocation(),
+                          GaussianKernelHalfWidth, gaussianKernel());
+      break;
+    }
+    case FilterOperation::DROP_SHADOW: {
+      const DropShadowFilterOperation& shadow =
+          static_cast<const DropShadowFilterOperation&>(operation);
+      context->uniform1fv(program->gaussianKernelLocation(),
+                          GaussianKernelHalfWidth, gaussianKernel());
+      switch (pass) {
+        case 0:
+          // First pass: vertical alpha blur.
+          context->uniform2f(
+              program->shadowOffsetLocation(),
+              float(shadow.location().x()) / float(size.width()),
+              float(shadow.location().y()) / float(size.height()));
+          context->uniform1f(program->blurRadiusLocation(),
+                             shadow.stdDeviation() / float(size.width()));
+          break;
+        case 1:
+          // Second pass: we need the shadow color and the content texture for
+          // compositing.
+          context->uniform1f(program->blurRadiusLocation(),
+                             shadow.stdDeviation() / float(size.height()));
+          context->activeTexture(GraphicsContext3D::TEXTURE1);
+          context->bindTexture(GraphicsContext3D::TEXTURE_2D, contentTexture);
+          context->uniform1i(program->contentTextureLocation(), 1);
+          float r, g, b, a;
+          shadow.color().getRGBA(r, g, b, a);
+          context->uniform4f(program->shadowColorLocation(), r, g, b, a);
+          break;
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+void TextureMapperGL::drawFiltered(const BitmapTexture& sampler,
                                    const BitmapTexture& contentTexture,
                                    const FilterOperation& filter,
                                    int pass) {
   // For standard filters, we always draw the whole texture without
   // transformations.
-  RefPtr<StandardFilterProgram> program =
-      data().sharedGLData().textureMapperShaderManager.getShaderForFilter(
-          filter, pass);
+  TextureMapperShaderManager::ShaderKey key =
+      keyForFilterType(filter.getOperationType(), pass);
+  RefPtr<TextureMapperShaderProgram> program =
+      data().sharedGLData().textureMapperShaderManager.getShaderProgram(key);
   ASSERT(program);
 
-  program->prepare(filter, pass, sourceTexture.contentSize(),
-                   static_cast<const BitmapTextureGL&>(contentTexture).id());
+  prepareFilterProgram(
+      program.get(), filter, pass, sampler.contentSize(),
+      static_cast<const BitmapTextureGL&>(contentTexture).id());
 
-  m_context3D->enableVertexAttribArray(program->vertexAttrib());
-  m_context3D->enableVertexAttribArray(program->texCoordAttrib());
+  m_context3D->enableVertexAttribArray(program->vertexLocation());
+  m_context3D->enableVertexAttribArray(program->texCoordLocation());
   m_context3D->activeTexture(GraphicsContext3D::TEXTURE0);
-  m_context3D->bindTexture(
-      GraphicsContext3D::TEXTURE_2D,
-      static_cast<const BitmapTextureGL&>(sourceTexture).id());
-  m_context3D->uniform1i(program->textureUniform(), 0);
+  m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D,
+                           static_cast<const BitmapTextureGL&>(sampler).id());
+  m_context3D->uniform1i(program->samplerLocation(), 0);
   const GC3Dfloat targetVertices[] = {-1, -1, 1, -1, 1, 1, -1, 1};
   const GC3Dfloat sourceVertices[] = {0, 0, 1, 0, 1, 1, 0, 1};
-  m_context3D->vertexAttribPointer(program->vertexAttrib(), 2,
+  m_context3D->vertexAttribPointer(program->vertexLocation(), 2,
                                    GraphicsContext3D::FLOAT, false, 0,
                                    GC3Dintptr(targetVertices));
-  m_context3D->vertexAttribPointer(program->texCoordAttrib(), 2,
+  m_context3D->vertexAttribPointer(program->texCoordLocation(), 2,
                                    GraphicsContext3D::FLOAT, false, 0,
                                    GC3Dintptr(sourceVertices));
   m_context3D->disable(GraphicsContext3D::BLEND);
   m_context3D->drawArrays(GraphicsContext3D::TRIANGLE_FAN, 0, 4);
-  m_context3D->disableVertexAttribArray(program->vertexAttrib());
-  m_context3D->disableVertexAttribArray(program->texCoordAttrib());
+  m_context3D->disableVertexAttribArray(program->vertexLocation());
+  m_context3D->disableVertexAttribArray(program->texCoordLocation());
 }
 
 PassRefPtr<BitmapTexture> BitmapTextureGL::applyFilters(
@@ -890,10 +1050,7 @@ PassRefPtr<BitmapTexture> BitmapTextureGL::applyFilters(
     const FilterOperation* filter = filters.at(i);
     ASSERT(filter);
 
-    int numPasses =
-        textureMapperGL->data()
-            .sharedGLData()
-            .textureMapperShaderManager.getPassesRequiredForFilter(*filter);
+    int numPasses = getPassesRequiredForFilter(filter->getOperationType());
     for (int j = 0; j < numPasses; ++j) {
       textureMapperGL->bindSurface(target.get());
       textureMapperGL->drawFiltered((i || j) ? *source : contentTexture,
@@ -1051,12 +1208,12 @@ void TextureMapperGL::beginClip(const TransformationMatrix& modelViewMatrix,
 
   RefPtr<TextureMapperShaderProgram> program =
       data().sharedGLData().textureMapperShaderManager.getShaderProgram(
-          TextureMapperShaderManager::Simple);
+          TextureMapperShaderManager::Default);
 
-  m_context3D->useProgram(program->id());
-  m_context3D->enableVertexAttribArray(program->vertexAttrib());
+  m_context3D->useProgram(program->programID());
+  m_context3D->enableVertexAttribArray(program->vertexLocation());
   const GC3Dfloat unitRect[] = {0, 0, 1, 0, 1, 1, 0, 1};
-  m_context3D->vertexAttribPointer(program->vertexAttrib(), 2,
+  m_context3D->vertexAttribPointer(program->vertexLocation(), 2,
                                    GraphicsContext3D::FLOAT, false, 0,
                                    GC3Dintptr(unitRect));
 
@@ -1101,7 +1258,7 @@ void TextureMapperGL::beginClip(const TransformationMatrix& modelViewMatrix,
   m_context3D->drawArrays(GraphicsContext3D::TRIANGLE_FAN, 0, 4);
 
   // Clear the state.
-  m_context3D->disableVertexAttribArray(program->vertexAttrib());
+  m_context3D->disableVertexAttribArray(program->vertexLocation());
   m_context3D->stencilMask(0);
 
   // Increase stencilIndex and apply stencil testing.
