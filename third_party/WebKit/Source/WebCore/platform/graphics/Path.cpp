@@ -215,7 +215,7 @@ void Path::addBeziersForRoundedRect(const FloatRect& rect,
   closeSubpath();
 }
 
-#if !USE(CG)
+#if !USE(CG) && !PLATFORM(QT)
 FloatRect Path::fastBoundingRect() const {
   return boundingRect();
 }
