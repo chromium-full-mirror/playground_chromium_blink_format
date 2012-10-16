@@ -110,6 +110,8 @@ class ContentSecurityPolicy {
   bool isActive() const;
   void gatherReportURIs(DOMStringList&) const;
 
+  void reportDirectiveAsSourceExpression(const String& directiveName,
+                                         const String& sourceExpression) const;
   void reportDuplicateDirective(const String&) const;
   void reportInvalidDirectiveValueCharacter(const String& directiveName,
                                             const String& value) const;
