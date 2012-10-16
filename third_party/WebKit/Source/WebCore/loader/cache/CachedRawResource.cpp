@@ -42,6 +42,8 @@ CachedRawResource::CachedRawResource(ResourceRequest& resourceRequest)
 void CachedRawResource::data(PassRefPtr<ResourceBuffer> data,
                              bool allDataReceived) {
   CachedResourceHandle<CachedRawResource> protect(this);
+  const char* incrementalData = 0;
+  size_t incrementalDataLength = 0;
   if (data) {
     // If we are buffering data, then we are saving the buffer in m_data and
     // need to manually
@@ -51,20 +53,20 @@ void CachedRawResource::data(PassRefPtr<ResourceBuffer> data,
     size_t previousDataLength =
         (m_options.shouldBufferData == BufferData) ? encodedSize() : 0;
     ASSERT(data->size() >= previousDataLength);
-    const char* incrementalData = data->data() + previousDataLength;
-    size_t incrementalDataLength = data->size() - previousDataLength;
-
-    if (incrementalDataLength) {
-      CachedResourceClientWalker<CachedRawResourceClient> w(m_clients);
-      while (CachedRawResourceClient* c = w.next())
-        c->dataReceived(this, incrementalData, incrementalDataLength);
-    }
+    incrementalData = data->data() + previousDataLength;
+    incrementalDataLength = data->size() - previousDataLength;
   }
 
   if (m_options.shouldBufferData == BufferData) {
     if (data)
       setEncodedSize(data->size());
     m_data = data;
+  }
+
+  if (incrementalDataLength) {
+    CachedResourceClientWalker<CachedRawResourceClient> w(m_clients);
+    while (CachedRawResourceClient* c = w.next())
+      c->dataReceived(this, incrementalData, incrementalDataLength);
   }
   CachedResource::data(m_data, allDataReceived);
 }
