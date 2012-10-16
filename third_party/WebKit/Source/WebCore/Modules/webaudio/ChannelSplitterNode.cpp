@@ -29,7 +29,7 @@
 
 #if ENABLE(WEB_AUDIO)
 
-#include "AudioChannelSplitter.h"
+#include "ChannelSplitterNode.h"
 
 #include "AudioContext.h"
 #include "AudioNodeInput.h"
@@ -37,7 +37,7 @@
 
 namespace WebCore {
 
-PassRefPtr<AudioChannelSplitter> AudioChannelSplitter::create(
+PassRefPtr<ChannelSplitterNode> ChannelSplitterNode::create(
     AudioContext* context,
     float sampleRate,
     unsigned numberOfOutputs) {
@@ -45,12 +45,12 @@ PassRefPtr<AudioChannelSplitter> AudioChannelSplitter::create(
     return 0;
 
   return adoptRef(
-      new AudioChannelSplitter(context, sampleRate, numberOfOutputs));
+      new ChannelSplitterNode(context, sampleRate, numberOfOutputs));
 }
 
-AudioChannelSplitter::AudioChannelSplitter(AudioContext* context,
-                                           float sampleRate,
-                                           unsigned numberOfOutputs)
+ChannelSplitterNode::ChannelSplitterNode(AudioContext* context,
+                                         float sampleRate,
+                                         unsigned numberOfOutputs)
     : AudioNode(context, sampleRate) {
   addInput(adoptPtr(new AudioNodeInput(this)));
 
@@ -64,7 +64,7 @@ AudioChannelSplitter::AudioChannelSplitter(AudioContext* context,
   initialize();
 }
 
-void AudioChannelSplitter::process(size_t framesToProcess) {
+void ChannelSplitterNode::process(size_t framesToProcess) {
   AudioBus* source = input(0)->bus();
   ASSERT(source);
   ASSERT_UNUSED(framesToProcess, framesToProcess == source->length());
@@ -87,7 +87,7 @@ void AudioChannelSplitter::process(size_t framesToProcess) {
   }
 }
 
-void AudioChannelSplitter::reset() {}
+void ChannelSplitterNode::reset() {}
 
 }  // namespace WebCore
 

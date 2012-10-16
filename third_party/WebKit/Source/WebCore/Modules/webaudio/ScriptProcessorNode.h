@@ -25,8 +25,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef JavaScriptAudioNode_h
-#define JavaScriptAudioNode_h
+#ifndef ScriptProcessorNode_h
+#define ScriptProcessorNode_h
 
 #include "ActiveDOMObject.h"
 #include "AudioBus.h"
@@ -44,7 +44,7 @@ class AudioBuffer;
 class AudioContext;
 class AudioProcessingEvent;
 
-// JavaScriptAudioNode is an AudioNode which allows for arbitrary synthesis or
+// ScriptProcessorNode is an AudioNode which allows for arbitrary synthesis or
 // processing directly using JavaScript.
 // The API allows for a variable number of inputs and outputs, although it must
 // have at least one input or output.
@@ -55,7 +55,7 @@ class AudioProcessingEvent;
 
 // FIXME: EventTarget should be introduced at the base of the inheritance
 // hierarchy (i.e., as a base class for AudioNode).
-class JavaScriptAudioNode : public AudioNode, public EventTarget {
+class ScriptProcessorNode : public AudioNode, public EventTarget {
  public:
   // bufferSize must be one of the following values: 256, 512, 1024, 2048, 4096,
   // 8192, 16384.
@@ -64,14 +64,14 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   // Lower numbers for bufferSize will result in a lower (better) latency.
   // Higher numbers will be necessary to avoid audio breakup and glitches.
   // The value chosen must carefully balance between latency and audio quality.
-  static PassRefPtr<JavaScriptAudioNode> create(
+  static PassRefPtr<ScriptProcessorNode> create(
       AudioContext*,
       float sampleRate,
       size_t bufferSize,
       unsigned numberOfInputChannels,
       unsigned numberOfOutputChannels);
 
-  virtual ~JavaScriptAudioNode();
+  virtual ~ScriptProcessorNode();
 
   // AudioNode
   virtual void process(size_t framesToProcess);
@@ -99,7 +99,7 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
   virtual double tailTime() const OVERRIDE;
   virtual double latencyTime() const OVERRIDE;
 
-  JavaScriptAudioNode(AudioContext*,
+  ScriptProcessorNode(AudioContext*,
                       float sampleRate,
                       size_t bufferSize,
                       unsigned numberOfInputChannels,
@@ -132,4 +132,4 @@ class JavaScriptAudioNode : public AudioNode, public EventTarget {
 
 }  // namespace WebCore
 
-#endif  // JavaScriptAudioNode_h
+#endif  // ScriptProcessorNode_h

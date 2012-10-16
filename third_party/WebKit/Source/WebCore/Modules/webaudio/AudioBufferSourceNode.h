@@ -31,8 +31,8 @@
 #include "AudioBuffer.h"
 #include "AudioBus.h"
 #include "AudioGain.h"
-#include "AudioPannerNode.h"
 #include "AudioScheduledSourceNode.h"
+#include "PannerNode.h"
 #include <wtf/OwnArrayPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
@@ -94,7 +94,7 @@ class AudioBufferSourceNode : public AudioScheduledSourceNode {
 
   // If a panner node is set, then we can incorporate doppler shift into the
   // playback pitch rate.
-  void setPannerNode(AudioPannerNode*);
+  void setPannerNode(PannerNode*);
   void clearPannerNode();
 
   // If we are no longer playing, propogate silence ahead to downstream nodes.
@@ -155,7 +155,7 @@ class AudioBufferSourceNode : public AudioScheduledSourceNode {
   // incorporated into
   // the pitch rate. We manually manage ref-counting because we want to use
   // RefTypeConnection.
-  AudioPannerNode* m_pannerNode;
+  PannerNode* m_pannerNode;
 
   // This synchronizes process() with setBuffer() which can cause dynamic
   // channel count changes.

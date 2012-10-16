@@ -25,8 +25,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef AudioPannerNode_h
-#define AudioPannerNode_h
+#ifndef PannerNode_h
+#define PannerNode_h
 
 #include "AudioBus.h"
 #include "AudioGain.h"
@@ -40,7 +40,7 @@
 
 namespace WebCore {
 
-// AudioPannerNode is an AudioNode with one input and one output.
+// PannerNode is an AudioNode with one input and one output.
 // It positions a sound in 3D space, with the exact effect dependent on the
 // panning model.
 // It has a position and an orientation in 3D space which is relative to the
@@ -51,7 +51,7 @@ namespace WebCore {
 // listener.
 // All of these effects follow the OpenAL specification very closely.
 
-class AudioPannerNode : public AudioNode {
+class PannerNode : public AudioNode {
  public:
   // These must be defined as in the .idl file and must match those in the
   // Panner class.
@@ -69,12 +69,12 @@ class AudioPannerNode : public AudioNode {
     EXPONENTIAL_DISTANCE = 2,
   };
 
-  static PassRefPtr<AudioPannerNode> create(AudioContext* context,
-                                            float sampleRate) {
-    return adoptRef(new AudioPannerNode(context, sampleRate));
+  static PassRefPtr<PannerNode> create(AudioContext* context,
+                                       float sampleRate) {
+    return adoptRef(new PannerNode(context, sampleRate));
   }
 
-  virtual ~AudioPannerNode();
+  virtual ~PannerNode();
 
   // AudioNode
   virtual void process(size_t framesToProcess);
@@ -164,7 +164,7 @@ class AudioPannerNode : public AudioNode {
   }
 
  private:
-  AudioPannerNode(AudioContext*, float sampleRate);
+  PannerNode(AudioContext*, float sampleRate);
 
   // Returns the combined distance and cone gain attenuation.
   float distanceConeGain();
@@ -194,4 +194,4 @@ class AudioPannerNode : public AudioNode {
 
 }  // namespace WebCore
 
-#endif  // AudioPannerNode_h
+#endif  // PannerNode_h
