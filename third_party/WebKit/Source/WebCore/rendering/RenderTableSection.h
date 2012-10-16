@@ -65,7 +65,6 @@ class RenderTableSection : public RenderBox {
 
   void addCell(RenderTableCell*, RenderTableRow* row);
 
-  void setCellLogicalWidths();
   int calcRowLogicalHeight();
   void layoutRows();
 

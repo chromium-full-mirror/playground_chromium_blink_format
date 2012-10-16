@@ -237,11 +237,17 @@ void RenderTableCell::computeIntrinsicPadding(int rowHeight) {
 
 void RenderTableCell::updateLogicalWidth() {}
 
-void RenderTableCell::setCellLogicalWidth(LayoutUnit w) {
-  if (w == logicalWidth())
+void RenderTableCell::setCellLogicalWidth(int tableLayoutLogicalWidth) {
+  if (tableLayoutLogicalWidth == logicalWidth())
     return;
 
-  setLogicalWidth(w);
+  setNeedsLayout(true, MarkOnlyThis);
+  row()->setChildNeedsLayout(true, MarkOnlyThis);
+
+  if (!table()->selfNeedsLayout() && checkForRepaintDuringLayout())
+    repaint();
+
+  setLogicalWidth(tableLayoutLogicalWidth);
   setCellWidthChanged(true);
 }
 
