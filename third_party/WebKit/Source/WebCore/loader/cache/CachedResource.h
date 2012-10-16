@@ -238,7 +238,7 @@ class CachedResource {
     return m_status == Canceled || m_status == LoadError;
   }
 
-  bool sendResourceLoadCallbacks() const {
+  bool shouldSendResourceLoadCallbacks() const {
     return m_options.sendLoadCallbacks == SendCallbacks;
   }
 

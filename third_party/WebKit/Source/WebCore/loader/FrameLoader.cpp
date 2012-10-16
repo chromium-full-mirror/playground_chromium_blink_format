@@ -3219,7 +3219,7 @@ void FrameLoader::loadedResourceFromMemoryCache(CachedResource* resource) {
   if (!page)
     return;
 
-  if (!resource->sendResourceLoadCallbacks() ||
+  if (!resource->shouldSendResourceLoadCallbacks() ||
       m_documentLoader->haveToldClientAboutLoad(resource->url()))
     return;
 
