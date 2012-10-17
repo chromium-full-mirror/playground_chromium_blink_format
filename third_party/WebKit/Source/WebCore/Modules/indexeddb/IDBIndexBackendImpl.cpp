@@ -99,7 +99,7 @@ void IDBIndexBackendImpl::openCursorInternal(
   }
 
   if (!backingStoreCursor) {
-    callbacks->onSuccess(SerializedScriptValue::nullValue());
+    callbacks->onSuccess(static_cast<SerializedScriptValue*>(0));
     return;
   }
 
@@ -163,7 +163,7 @@ void IDBIndexBackendImpl::countInternal(
           index->m_objectStoreBackend->id(), index->id(), range.get(),
           IDBCursor::NEXT);
   if (!backingStoreCursor) {
-    callbacks->onSuccess(SerializedScriptValue::numberValue(count));
+    callbacks->onSuccess(count);
     return;
   }
 
@@ -171,7 +171,7 @@ void IDBIndexBackendImpl::countInternal(
     ++count;
   } while (backingStoreCursor->continueFunction(0));
   backingStoreCursor->close();
-  callbacks->onSuccess(SerializedScriptValue::numberValue(count));
+  callbacks->onSuccess(count);
 }
 
 void IDBIndexBackendImpl::count(PassRefPtr<IDBKeyRange> range,
@@ -207,7 +207,7 @@ void IDBIndexBackendImpl::getInternal(
             IDBCursor::NEXT);
 
     if (!backingStoreCursor) {
-      callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+      callbacks->onSuccess();
       return;
     }
     key = backingStoreCursor->key();
@@ -223,7 +223,7 @@ void IDBIndexBackendImpl::getInternal(
       index->m_objectStoreBackend->id(), *primaryKey);
 
   if (value.isNull()) {
-    callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+    callbacks->onSuccess();
     return;
   }
   if (index->m_objectStoreBackend->autoIncrement() &&

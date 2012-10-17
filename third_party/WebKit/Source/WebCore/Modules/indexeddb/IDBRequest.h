@@ -97,6 +97,8 @@ class IDBRequest : public IDBCallbacks,
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>,
                          PassRefPtr<IDBKey>,
                          const IDBKeyPath&);
+  virtual void onSuccess(int64_t);
+  virtual void onSuccess();
   virtual void onSuccess(PassRefPtr<IDBKey>,
                          PassRefPtr<IDBKey> primaryKey,
                          PassRefPtr<SerializedScriptValue>);

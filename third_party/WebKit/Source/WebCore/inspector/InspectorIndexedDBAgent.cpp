@@ -110,6 +110,12 @@ class InspectorIDBCallback : public IDBCallbacks {
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>,
                          PassRefPtr<IDBKey>,
                          const IDBKeyPath&) OVERRIDE {}
+  virtual void onSuccess(int64_t value) OVERRIDE {
+    return onSuccess(SerializedScriptValue::numberValue(value));
+  }
+  virtual void onSuccess() OVERRIDE {
+    return onSuccess(SerializedScriptValue::undefinedValue());
+  }
   virtual void onSuccess(PassRefPtr<IDBKey>,
                          PassRefPtr<IDBKey>,
                          PassRefPtr<SerializedScriptValue>) OVERRIDE {}

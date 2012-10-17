@@ -42,7 +42,6 @@
 #include "IDBKeyRange.h"
 #include "IDBTracing.h"
 #include "IDBTransactionBackendImpl.h"
-#include "ScriptExecutionContext.h"
 #include <wtf/MathExtras.h>
 
 namespace WebCore {
@@ -108,7 +107,7 @@ void IDBObjectStoreBackendImpl::getInternal(
             transaction->backingStoreTransaction(), objectStore->databaseId(),
             objectStore->id(), keyRange.get(), IDBCursor::NEXT);
     if (!backingStoreCursor) {
-      callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+      callbacks->onSuccess();
       return;
     }
     key = backingStoreCursor->key();
@@ -119,7 +118,7 @@ void IDBObjectStoreBackendImpl::getInternal(
       transaction->backingStoreTransaction(), objectStore->databaseId(),
       objectStore->id(), *key);
   if (wireData.isNull()) {
-    callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+    callbacks->onSuccess();
     return;
   }
 
@@ -524,7 +523,7 @@ void IDBObjectStoreBackendImpl::deleteInternal(
     backingStoreCursor->close();
   }
 
-  callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+  callbacks->onSuccess();
 }
 
 void IDBObjectStoreBackendImpl::clear(
@@ -555,7 +554,7 @@ void IDBObjectStoreBackendImpl::clearInternal(
   objectStore->backingStore()->clearObjectStore(
       transaction->backingStoreTransaction(), objectStore->databaseId(),
       objectStore->id());
-  callbacks->onSuccess(SerializedScriptValue::undefinedValue());
+  callbacks->onSuccess();
 }
 
 PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
@@ -696,7 +695,7 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
   if (taskType == IDBTransactionBackendInterface::PreemptiveTask)
     transaction->addPreemptiveEvent();
   if (!backingStoreCursor) {
-    callbacks->onSuccess(SerializedScriptValue::nullValue());
+    callbacks->onSuccess(static_cast<SerializedScriptValue*>(0));
     return;
   }
 
@@ -736,7 +735,7 @@ void IDBObjectStoreBackendImpl::countInternal(
           transaction->backingStoreTransaction(), objectStore->databaseId(),
           objectStore->id(), range.get(), IDBCursor::NEXT);
   if (!backingStoreCursor) {
-    callbacks->onSuccess(SerializedScriptValue::numberValue(count));
+    callbacks->onSuccess(count);
     return;
   }
 
@@ -745,7 +744,7 @@ void IDBObjectStoreBackendImpl::countInternal(
   } while (backingStoreCursor->continueFunction(0));
 
   backingStoreCursor->close();
-  callbacks->onSuccess(SerializedScriptValue::numberValue(count));
+  callbacks->onSuccess(count);
 }
 
 void IDBObjectStoreBackendImpl::loadIndexes() {

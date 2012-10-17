@@ -103,7 +103,7 @@ void IDBCursorBackendImpl::advanceInternal(
   RefPtr<IDBCursorBackendImpl> cursor = prpCursor;
   if (!cursor->m_cursor || !cursor->m_cursor->advance(count)) {
     cursor->m_cursor = 0;
-    callbacks->onSuccess(SerializedScriptValue::nullValue());
+    callbacks->onSuccess(static_cast<SerializedScriptValue*>(0));
     return;
   }
 
@@ -121,7 +121,7 @@ void IDBCursorBackendImpl::continueFunctionInternal(
 
   if (!cursor->m_cursor || !cursor->m_cursor->continueFunction(key.get())) {
     cursor->m_cursor = 0;
-    callbacks->onSuccess(SerializedScriptValue::nullValue());
+    callbacks->onSuccess(static_cast<SerializedScriptValue*>(0));
     return;
   }
 
@@ -199,7 +199,7 @@ void IDBCursorBackendImpl::prefetchContinueInternal(
   }
 
   if (!foundKeys.size()) {
-    callbacks->onSuccess(SerializedScriptValue::nullValue());
+    callbacks->onSuccess(static_cast<SerializedScriptValue*>(0));
     return;
   }
 
