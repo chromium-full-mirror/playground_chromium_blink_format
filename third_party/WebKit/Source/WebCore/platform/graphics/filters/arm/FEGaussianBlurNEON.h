@@ -49,6 +49,7 @@ inline void boxBlurNEON(Uint8ClampedArray* srcPixelArray,
 
   float32x4_t deltaX = vdupq_n_f32(1.0 / dx);
   int pixelLine = strideLine / 4;
+  int pixelStride = stride / 4;
 
   for (int y = 0; y < effectHeight; ++y) {
     int line = y * pixelLine;
@@ -56,23 +57,24 @@ inline void boxBlurNEON(Uint8ClampedArray* srcPixelArray,
     // Fill the kernel
     int maxKernelSize = std::min(dxRight, effectWidth);
     for (int i = 0; i < maxKernelSize; ++i) {
-      float32x4_t sourcePixelAsFloat = loadRGBA8AsFloat(sourcePixel + line + i);
+      float32x4_t sourcePixelAsFloat =
+          loadRGBA8AsFloat(sourcePixel + line + i * pixelStride);
       sum = vaddq_f32(sum, sourcePixelAsFloat);
     }
 
     // Blurring
     for (int x = 0; x < effectWidth; ++x) {
-      int pixelOffset = line + x;
+      int pixelOffset = line + x * pixelStride;
       float32x4_t result = vmulq_f32(sum, deltaX);
       storeFloatAsRGBA8(result, destinationPixel + pixelOffset);
       if (x >= dxLeft) {
         float32x4_t sourcePixelAsFloat =
-            loadRGBA8AsFloat(sourcePixel + pixelOffset - dxLeft);
+            loadRGBA8AsFloat(sourcePixel + pixelOffset - dxLeft * pixelStride);
         sum = vsubq_f32(sum, sourcePixelAsFloat);
       }
       if (x + dxRight < effectWidth) {
         float32x4_t sourcePixelAsFloat =
-            loadRGBA8AsFloat(sourcePixel + pixelOffset + dxRight);
+            loadRGBA8AsFloat(sourcePixel + pixelOffset + dxRight * pixelStride);
         sum = vaddq_f32(sum, sourcePixelAsFloat);
       }
     }
