@@ -550,6 +550,11 @@ void TestInvocation::didReceiveMessageFromInjectedBundle(
     return;
   }
 
+  if (WKStringIsEqualToUTF8CString(messageName, "QueueReload")) {
+    TestController::shared().workQueueManager().queueReload();
+    return;
+  }
+
   ASSERT_NOT_REACHED();
 }
 
