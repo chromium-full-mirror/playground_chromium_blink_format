@@ -312,7 +312,7 @@ void JIT::emitSlow_op_get_by_pname(Instruction* currentInstruction,
   linkSlowCase(iter);
   linkSlowCase(iter);
 
-  JITStubCall stubCall(this, cti_op_get_by_val);
+  JITStubCall stubCall(this, cti_op_get_by_val_generic);
   stubCall.addArgument(base, regT2);
   stubCall.addArgument(property, regT2);
   stubCall.call(dst);
