@@ -59,6 +59,8 @@ class JSVariableObject : public JSSymbolTableObject {
     return OBJECT_OFFSETOF(JSVariableObject, m_registers);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   static const unsigned StructureFlags = Base::StructureFlags;
 
