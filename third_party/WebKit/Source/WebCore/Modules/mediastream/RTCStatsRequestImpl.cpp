@@ -39,21 +39,38 @@ namespace WebCore {
 
 PassRefPtr<RTCStatsRequestImpl> RTCStatsRequestImpl::create(
     ScriptExecutionContext* context,
-    PassRefPtr<RTCStatsCallback> callback) {
+    PassRefPtr<RTCStatsCallback> callback,
+    PassRefPtr<MediaStreamTrack> selector) {
   RefPtr<RTCStatsRequestImpl> request =
-      adoptRef(new RTCStatsRequestImpl(context, callback));
+      adoptRef(new RTCStatsRequestImpl(context, callback, selector));
   request->suspendIfNeeded();
   return request.release();
 }
 
 RTCStatsRequestImpl::RTCStatsRequestImpl(ScriptExecutionContext* context,
-                                         PassRefPtr<RTCStatsCallback> callback)
-    : ActiveDOMObject(context, this), m_successCallback(callback) {}
+                                         PassRefPtr<RTCStatsCallback> callback,
+                                         PassRefPtr<MediaStreamTrack> selector)
+    : ActiveDOMObject(context, this),
+      m_successCallback(callback),
+      m_stream(selector ? selector->streamDescriptor() : 0),
+      m_component(selector ? selector->component() : 0) {}
 
 RTCStatsRequestImpl::~RTCStatsRequestImpl() {}
 
 PassRefPtr<RTCStatsResponseBase> RTCStatsRequestImpl::createResponse() {
   return RTCStatsResponse::create();
+}
+
+bool RTCStatsRequestImpl::hasSelector() {
+  return m_stream;
+}
+
+MediaStreamDescriptor* RTCStatsRequestImpl::stream() {
+  return m_stream.get();
+}
+
+MediaStreamComponent* RTCStatsRequestImpl::component() {
+  return m_component.get();
 }
 
 void RTCStatsRequestImpl::requestSucceeded(

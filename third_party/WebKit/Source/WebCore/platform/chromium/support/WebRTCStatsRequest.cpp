@@ -1,3 +1,4 @@
+
 /*
  * Copyright (C) 2012 Google Inc. All rights reserved.
  *
@@ -32,6 +33,8 @@
 
 #if ENABLE(MEDIA_STREAM)
 
+#include <public/WebMediaStreamComponent.h>
+#include <public/WebMediaStreamDescriptor.h>
 #include <public/WebRTCStatsRequest.h>
 #include <public/WebRTCStatsResponse.h>
 
@@ -57,6 +60,18 @@ void WebRTCStatsRequest::reset() {
 
 WebRTCStatsResponse WebRTCStatsRequest::createResponse() const {
   return WebRTCStatsResponse(m_private->createResponse());
+}
+
+bool WebRTCStatsRequest::hasSelector() const {
+  return m_private->hasSelector();
+}
+
+const WebMediaStreamDescriptor WebRTCStatsRequest::stream() const {
+  return WebMediaStreamDescriptor(m_private->stream());
+}
+
+const WebMediaStreamComponent WebRTCStatsRequest::component() const {
+  return WebMediaStreamComponent(m_private->component());
 }
 
 void WebRTCStatsRequest::requestSucceeded(
