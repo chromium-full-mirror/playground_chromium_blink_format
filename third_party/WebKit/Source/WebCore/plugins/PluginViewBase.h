@@ -67,6 +67,7 @@ class PluginViewBase : public Widget {
   // PluginView isn't a ScrollableArea.
   virtual bool wantsWheelEvents() { return false; }
   virtual bool supportsKeyboardFocus() const { return false; }
+  virtual bool canProcessDrag() const { return false; }
 
  protected:
   explicit PluginViewBase(PlatformWidget widget = 0) : Widget(widget) {}

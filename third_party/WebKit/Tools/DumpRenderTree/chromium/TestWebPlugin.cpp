@@ -127,7 +127,8 @@ TestWebPlugin::TestWebPlugin(WebKit::WebFrame* frame,
       m_container(0),
       m_context(0),
       m_acceptsTouchEvent(false),
-      m_printEventDetails(false) {
+      m_printEventDetails(false),
+      m_canProcessDrag(false) {
   static const WebString kAttributePrimitive = WebString::fromUTF8("primitive");
   static const WebString kAttributeBackgroundColor =
       WebString::fromUTF8("background-color");
@@ -138,6 +139,8 @@ TestWebPlugin::TestWebPlugin(WebKit::WebFrame* frame,
       WebString::fromUTF8("accepts-touch");
   static const WebString kAttributePrintEventDetails =
       WebString::fromUTF8("print-event-details");
+  static const WebString kAttributeCanProcessDrag =
+      WebString::fromUTF8("can-process-drag");
 
   ASSERT(params.attributeNames.size() == params.attributeValues.size());
   size_t size = params.attributeNames.size();
@@ -157,6 +160,8 @@ TestWebPlugin::TestWebPlugin(WebKit::WebFrame* frame,
       m_acceptsTouchEvent = parseBoolean(attributeValue);
     else if (attributeName == kAttributePrintEventDetails)
       m_printEventDetails = parseBoolean(attributeValue);
+    else if (attributeName == kAttributeCanProcessDrag)
+      m_canProcessDrag = parseBoolean(attributeValue);
   }
 }
 
