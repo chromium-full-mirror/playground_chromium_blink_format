@@ -2767,6 +2767,12 @@ StyleBuilder::StyleBuilder() {
                            EPageBreak,
                            &RenderStyle::initialPageBreak>::createHandler());
   setPropertyHandler(
+      CSSPropertyPointerEvents,
+      ApplyPropertyDefault<
+          EPointerEvents, &RenderStyle::pointerEvents, EPointerEvents,
+          &RenderStyle::setPointerEvents, EPointerEvents,
+          &RenderStyle::initialPointerEvents>::createHandler());
+  setPropertyHandler(
       CSSPropertyPosition,
       ApplyPropertyDefault<EPosition, &RenderStyle::position, EPosition,
                            &RenderStyle::setPosition, EPosition,
