@@ -178,11 +178,6 @@ class Structure : public JSCell {
     return m_dictionaryKind == UncachedDictionaryKind;
   }
 
-  bool propertyAccessesAreCacheable() {
-    return m_dictionaryKind != UncachedDictionaryKind &&
-           !typeInfo().prohibitsPropertyCaching();
-  }
-
   // Type accessors.
   const TypeInfo& typeInfo() const {
     ASSERT(structure()->classInfo() == &s_info);

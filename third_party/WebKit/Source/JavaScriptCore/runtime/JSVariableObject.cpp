@@ -29,10 +29,4 @@
 #include "config.h"
 #include "JSVariableObject.h"
 
-namespace JSC {
-
-const ClassInfo JSVariableObject::s_info = {
-    "VariableObject", &Base::s_info, 0, 0,
-    CREATE_METHOD_TABLE(JSVariableObject)};
-
-}  // namespace JSC
+namespace JSC {}  // namespace JSC

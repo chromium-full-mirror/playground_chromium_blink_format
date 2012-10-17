@@ -33,6 +33,8 @@
 
 namespace JSC {
 
+struct GlobalResolveInfo;
+
 namespace DFG {
 
 extern "C" {
@@ -75,19 +77,11 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECJ)(ExecState*,
                                                            EncodedJSValue);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGriJsgI)(
     ExecState*,
-    ResolveOperation*,
+    GlobalResolveInfo*,
     JSGlobalObject*,
     Identifier*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EI)(ExecState*,
                                                           Identifier*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EIRo)(ExecState*,
-                                                            Identifier*,
-                                                            ResolveOperations*);
-typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EIRoPtbo)(
-    ExecState*,
-    Identifier*,
-    ResolveOperations*,
-    PutToBaseOperation*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJ)(ExecState*,
                                                           EncodedJSValue);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EJA)(ExecState*,
@@ -246,20 +240,13 @@ EncodedJSValue DFG_OPERATION operationCallGetter(ExecState*,
 void DFG_OPERATION operationNotifyGlobalVarWrite(WatchpointSet* watchpointSet)
     WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolve(ExecState*,
-                                              Identifier*,
-                                              ResolveOperations*) WTF_INTERNAL;
+                                              Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolveBase(ExecState*,
-                                                  Identifier*,
-                                                  ResolveOperations*,
-                                                  PutToBaseOperation*)
-    WTF_INTERNAL;
-EncodedJSValue DFG_OPERATION operationResolveBaseStrictPut(ExecState*,
-                                                           Identifier*,
-                                                           ResolveOperations*,
-                                                           PutToBaseOperation*)
-    WTF_INTERNAL;
+                                                  Identifier*) WTF_INTERNAL;
+EncodedJSValue DFG_OPERATION
+operationResolveBaseStrictPut(ExecState*, Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationResolveGlobal(ExecState*,
-                                                    ResolveOperation*,
+                                                    GlobalResolveInfo*,
                                                     JSGlobalObject*,
                                                     Identifier*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationToPrimitive(ExecState*,

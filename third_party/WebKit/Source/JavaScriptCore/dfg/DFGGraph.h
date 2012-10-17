@@ -57,19 +57,7 @@ struct StorageAccessData {
 
 struct ResolveGlobalData {
   unsigned identifierNumber;
-  unsigned resolveOperationsIndex;
-  unsigned putToBaseOperationIndex;
-  unsigned resolvePropertyIndex;
-};
-
-struct ResolveOperationData {
-  unsigned identifierNumber;
-  unsigned resolveOperationsIndex;
-  unsigned putToBaseOperationIndex;
-};
-
-struct PutToBaseOperationData {
-  unsigned putToBaseOperationIndex;
+  unsigned resolveInfoIndex;
 };
 
 //
@@ -650,8 +638,6 @@ class Graph : public Vector<Node, 64> {
   Vector<Edge, 16> m_varArgChildren;
   Vector<StorageAccessData> m_storageAccessData;
   Vector<ResolveGlobalData> m_resolveGlobalData;
-  Vector<ResolveOperationData> m_resolveOperationsData;
-  Vector<PutToBaseOperationData> m_putToBaseOperationData;
   Vector<NodeIndex, 8> m_arguments;
   SegmentedVector<VariableAccessData, 16> m_variableAccessData;
   SegmentedVector<ArgumentPosition, 8> m_argumentPositions;

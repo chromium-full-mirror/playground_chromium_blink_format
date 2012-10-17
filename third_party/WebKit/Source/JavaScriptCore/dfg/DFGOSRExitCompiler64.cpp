@@ -747,9 +747,10 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   }
 
   // 16) Load the result of the last bytecode operation into regT0.
-  for (size_t i = 0; i < exit.m_setOperands.size(); i++)
+
+  if (exit.m_lastSetOperand != std::numeric_limits<int>::max())
     m_jit.loadPtr(
-        AssemblyHelpers::addressFor((VirtualRegister)exit.m_setOperands[i]),
+        AssemblyHelpers::addressFor((VirtualRegister)exit.m_lastSetOperand),
         GPRInfo::cachedResultRegister);
 
   // 17) Adjust the call frame pointer.
