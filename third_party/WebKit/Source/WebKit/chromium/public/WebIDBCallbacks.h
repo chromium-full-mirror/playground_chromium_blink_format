@@ -71,6 +71,8 @@ class WebIDBCallbacks {
                          const WebIDBKeyPath&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void onSuccess(long long) { WEBKIT_ASSERT_NOT_REACHED(); }
+  virtual void onSuccess() { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(const WebIDBKey& key,
                          const WebIDBKey& primaryKey,
                          const WebSerializedScriptValue&) {
