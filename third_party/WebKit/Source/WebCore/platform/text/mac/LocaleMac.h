@@ -51,8 +51,6 @@ class LocaleMac : public Localizer {
   static PassOwnPtr<LocaleMac> create(NSLocale*);
   ~LocaleMac();
   virtual double parseDateTime(const String&, DateComponents::Type) OVERRIDE;
-  virtual String formatDateTime(const DateComponents&,
-                                FormatType = FormatTypeUnspecified) OVERRIDE;
 
 #if ENABLE(CALENDAR_PICKER)
   virtual String dateFormatText() OVERRIDE;
