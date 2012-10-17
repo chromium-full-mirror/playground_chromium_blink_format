@@ -38,6 +38,7 @@
 #include "ewk_url_response_private.h"
 #include "ewk_view_private.h"
 #include <string.h>
+#include <wtf/OwnPtr.h>
 #include <wtf/text/CString.h>
 
 using namespace WebKit;
@@ -114,11 +115,10 @@ static void didFail(WKContextRef,
       ewk_context_download_job_get(toEwkContext(clientInfo), downloadId);
   ASSERT(download);
 
-  Ewk_Error* ewkError = ewk_error_new(error);
+  OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
   ewk_download_job_state_set(download, EWK_DOWNLOAD_JOB_STATE_FAILED);
   ewk_view_download_job_failed(ewk_download_job_view_get(download), download,
-                               ewkError);
-  ewk_error_free(ewkError);
+                               ewkError.get());
   ewk_context_download_job_remove(toEwkContext(clientInfo), downloadId);
 }
 
