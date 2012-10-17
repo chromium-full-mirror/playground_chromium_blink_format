@@ -1502,12 +1502,15 @@ void DRTTestRunner::setIsolatedWorldSecurityOrigin(
   result->setNull();
 
   if (arguments.size() != 2 || !arguments[0].isNumber() ||
-      !arguments[1].isString())
+      !(arguments[1].isString() || arguments[1].isNull()))
     return;
 
+  WebSecurityOrigin origin;
+  if (arguments[1].isString())
+    origin = WebSecurityOrigin::createFromString(
+        cppVariantToWebString(arguments[1]));
   m_shell->webView()->focusedFrame()->setIsolatedWorldSecurityOrigin(
-      arguments[0].toInt32(),
-      WebSecurityOrigin::createFromString(cppVariantToWebString(arguments[1])));
+      arguments[0].toInt32(), origin);
 }
 
 void DRTTestRunner::setAllowUniversalAccessFromFileURLs(

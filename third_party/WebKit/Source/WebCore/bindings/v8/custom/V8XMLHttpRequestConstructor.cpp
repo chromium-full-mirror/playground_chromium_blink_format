@@ -58,7 +58,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::constructorCallback(
 
   RefPtr<SecurityOrigin> securityOrigin;
   if (V8DOMWindowShell* isolatedWorldShell = V8DOMWindowShell::getEntered())
-    securityOrigin = isolatedWorldShell->isolatedWorldSecurityOrigin();
+    securityOrigin = isolatedWorldShell->world()->isolatedWorldSecurityOrigin();
 
   RefPtr<XMLHttpRequest> xmlHttpRequest =
       XMLHttpRequest::create(context, securityOrigin);
