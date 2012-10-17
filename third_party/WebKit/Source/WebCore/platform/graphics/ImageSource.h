@@ -161,6 +161,8 @@ class ImageSource {
   }
 #endif
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   NativeImageSourcePtr m_decoder;
 

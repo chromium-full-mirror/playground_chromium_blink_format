@@ -152,6 +152,8 @@ class ImageFrame {
 #endif
   }
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   int width() const;
   int height() const;
@@ -373,6 +375,8 @@ class ImageDecoder {
 #if ENABLE(IMAGE_DECODER_DOWN_SAMPLING)
   void setMaxNumPixels(int m) { m_maxNumPixels = m; }
 #endif
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   void prepareScaleDataIfNecessary();
