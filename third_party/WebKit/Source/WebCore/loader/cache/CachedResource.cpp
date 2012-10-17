@@ -306,10 +306,10 @@ double CachedResource::currentAge() const {
   // No compensation for latency as that is not terribly important in practice
   double dateValue = m_response.date();
   double apparentAge =
-      isfinite(dateValue) ? max(0., m_responseTimestamp - dateValue) : 0;
+      isfinite(dateValue) ? std::max(0., m_responseTimestamp - dateValue) : 0;
   double ageValue = m_response.age();
   double correctedReceivedAge =
-      isfinite(ageValue) ? max(apparentAge, ageValue) : apparentAge;
+      isfinite(ageValue) ? std::max(apparentAge, ageValue) : apparentAge;
   double residentTime = currentTime() - m_responseTimestamp;
   return correctedReceivedAge + residentTime;
 }

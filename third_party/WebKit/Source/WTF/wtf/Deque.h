@@ -502,7 +502,7 @@ void Deque<T, inlineCapacity>::expandCapacity() {
   checkValidity();
   size_t oldCapacity = m_buffer.capacity();
   size_t newCapacity =
-      max(static_cast<size_t>(16), oldCapacity + oldCapacity / 4 + 1);
+      std::max(static_cast<size_t>(16), oldCapacity + oldCapacity / 4 + 1);
   T* oldBuffer = m_buffer.buffer();
   m_buffer.allocateBuffer(newCapacity);
   if (m_start <= m_end)

@@ -701,9 +701,9 @@ class YarrPatternConstructor {
       PatternAlternative* alternative = disjunction->m_alternatives[alt];
       unsigned currentAlternativeCallFrameSize = setupAlternativeOffsets(
           alternative, initialCallFrameSize, initialInputPosition);
-      minimumInputSize = min(minimumInputSize, alternative->m_minimumSize);
+      minimumInputSize = std::min(minimumInputSize, alternative->m_minimumSize);
       maximumCallFrameSize =
-          max(maximumCallFrameSize, currentAlternativeCallFrameSize);
+          std::max(maximumCallFrameSize, currentAlternativeCallFrameSize);
       hasFixedSize &= alternative->m_hasFixedSize;
     }
 
