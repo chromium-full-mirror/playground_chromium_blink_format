@@ -1619,7 +1619,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 #endif
 
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
   DraggableRegionMode getDraggableRegionMode() const {
     return rareNonInheritedData->m_draggableRegionMode;
   }

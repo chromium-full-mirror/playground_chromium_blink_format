@@ -158,7 +158,7 @@ class SVGDocumentExtensions;
 class TransformSource;
 #endif
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(DRAGGABLE_REGION)
 struct AnnotatedRegionValue;
 #endif
 
@@ -1113,7 +1113,7 @@ class Document : public ContainerNode,
     return m_frameElementsShouldIgnoreScrolling;
   }
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(DRAGGABLE_REGION)
   void setAnnotatedRegionsDirty(bool f) { m_annotatedRegionsDirty = f; }
   bool annotatedRegionsDirty() const { return m_annotatedRegionsDirty; }
   bool hasAnnotatedRegions() const { return m_hasAnnotatedRegions; }
@@ -1584,7 +1584,7 @@ class Document : public ContainerNode,
   OwnPtr<SVGDocumentExtensions> m_svgExtensions;
 #endif
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(DRAGGABLE_REGION)
   Vector<AnnotatedRegionValue> m_annotatedRegions;
   bool m_hasAnnotatedRegions;
   bool m_annotatedRegionsDirty;

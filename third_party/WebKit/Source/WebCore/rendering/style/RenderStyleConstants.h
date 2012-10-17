@@ -603,7 +603,7 @@ enum WrapFlow {
 
 enum WrapThrough { WrapThroughWrap, WrapThroughNone };
 
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
 enum DraggableRegionMode {
   DraggableRegionNone,
   DraggableRegionDrag,

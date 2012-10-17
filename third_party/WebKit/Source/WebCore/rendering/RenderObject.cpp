@@ -2014,7 +2014,7 @@ void RenderObject::styleWillChange(StyleDifference diff,
           m_style->visibility() != newStyle->visibility() ||
           m_style->zIndex() != newStyle->zIndex() ||
           m_style->hasAutoZIndex() != newStyle->hasAutoZIndex();
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(DRAGGABLE_REGION)
       if (visibilityChanged)
         document()->setAnnotatedRegionsDirty(true);
 #endif
@@ -3040,7 +3040,7 @@ void RenderObject::getTextDecorationColors(int decorations,
   }
 }
 
-#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(WIDGET_REGION)
+#if ENABLE(DASHBOARD_SUPPORT) || ENABLE(DRAGGABLE_REGION)
 void RenderObject::addAnnotatedRegions(Vector<AnnotatedRegionValue>& regions) {
   // Convert the style regions to absolute coordinates.
   if (style()->visibility() != VISIBLE || !isBox())
@@ -3081,7 +3081,7 @@ void RenderObject::addAnnotatedRegions(Vector<AnnotatedRegionValue>& regions) {
 
     regions.append(region);
   }
-#else  // ENABLE(WIDGET_REGION)
+#else  // ENABLE(DRAGGABLE_REGION)
   if (style()->getDraggableRegionMode() == DraggableRegionNone)
     return;
   AnnotatedRegionValue region;

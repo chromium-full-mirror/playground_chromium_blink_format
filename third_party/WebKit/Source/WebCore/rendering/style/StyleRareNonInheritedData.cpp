@@ -44,7 +44,7 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_perspectiveOriginX(RenderStyle::initialPerspectiveOriginX()),
       m_perspectiveOriginY(RenderStyle::initialPerspectiveOriginY()),
       lineClamp(RenderStyle::initialLineClamp())
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
       ,
       m_draggableRegionMode(DraggableRegionNone)
 #endif
@@ -109,7 +109,7 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_perspectiveOriginX(o.m_perspectiveOriginX),
       m_perspectiveOriginY(o.m_perspectiveOriginY),
       lineClamp(o.lineClamp)
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
       ,
       m_draggableRegionMode(o.m_draggableRegionMode)
 #endif
@@ -206,7 +206,7 @@ bool StyleRareNonInheritedData::operator==(
 #if ENABLE(DASHBOARD_SUPPORT)
          && m_dashboardRegions == o.m_dashboardRegions
 #endif
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
          && m_draggableRegionMode == o.m_draggableRegionMode
 #endif
          && m_deprecatedFlexibleBox == o.m_deprecatedFlexibleBox &&

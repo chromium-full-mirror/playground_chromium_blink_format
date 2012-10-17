@@ -736,7 +736,7 @@ bool CSSProperty::isInheritedProperty(CSSPropertyID propertyID) {
 #if ENABLE(DASHBOARD_SUPPORT)
     case CSSPropertyWebkitDashboardRegion:
 #endif
-#if ENABLE(WIDGET_REGION)
+#if ENABLE(DRAGGABLE_REGION)
     case CSSPropertyWebkitAppRegion:
 #endif
       return false;
