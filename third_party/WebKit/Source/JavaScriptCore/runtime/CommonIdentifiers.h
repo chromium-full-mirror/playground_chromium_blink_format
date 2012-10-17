@@ -27,21 +27,22 @@
 // MarkedArgumentBuffer of property names, passed to a macro so we can do set
 // them up various
 // ways without repeating the list.
-#define JSC_COMMON_IDENTIFIERS_EACH_PROPERTY_NAME(macro)                       \
-  macro(apply) macro(arguments) macro(bind) macro(call) macro(callee) macro(   \
-      caller) macro(compile) macro(configurable) macro(constructor)            \
-      macro(enumerable) macro(eval) macro(exec) macro(fromCharCode) macro(     \
-          global) macro(get) macro(hasOwnProperty) macro(ignoreCase)           \
-          macro(index) macro(input) macro(isArray) macro(isPrototypeOf) macro( \
-              lastIndex) macro(length) macro(message) macro(multiline)         \
-              macro(name) macro(now) macro(parse) macro(propertyIsEnumerable)  \
-                  macro(prototype) macro(set) macro(source) macro(stack)       \
-                      macro(test) macro(toExponential) macro(toFixed)          \
-                          macro(toISOString) macro(toJSON)                     \
-                              macro(toLocaleString) macro(toPrecision)         \
-                                  macro(toString) macro(UTC) macro(value)      \
-                                      macro(valueOf) macro(writable)           \
-                                          macro(displayName) macro(join)
+#define JSC_COMMON_IDENTIFIERS_EACH_PROPERTY_NAME(macro)                      \
+  macro(apply) macro(arguments) macro(Array) macro(bind) macro(call) macro(   \
+      callee) macro(caller) macro(compile) macro(configurable)                \
+      macro(constructor) macro(enumerable) macro(eval) macro(exec) macro(     \
+          fromCharCode) macro(global) macro(get) macro(hasOwnProperty)        \
+          macro(ignoreCase) macro(index) macro(input) macro(isArray) macro(   \
+              isPrototypeOf) macro(lastIndex) macro(length) macro(message)    \
+              macro(multiline) macro(name) macro(now) macro(Object)           \
+                  macro(parse) macro(propertyIsEnumerable) macro(prototype)   \
+                      macro(set) macro(source) macro(stack) macro(test)       \
+                          macro(toExponential) macro(toFixed)                 \
+                              macro(toISOString) macro(toJSON)                \
+                                  macro(toLocaleString) macro(toPrecision)    \
+                                      macro(toString) macro(UTC) macro(value) \
+                                          macro(valueOf) macro(writable)      \
+                                              macro(displayName) macro(join)
 
 #define JSC_COMMON_IDENTIFIERS_EACH_KEYWORD(macro) \
     macro(null) \

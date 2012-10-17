@@ -27,6 +27,7 @@
 namespace JSC {
 
 class ArrayPrototype;
+class JSArray;
 
 class ArrayConstructor : public InternalFunction {
  public:
@@ -72,6 +73,8 @@ class ArrayConstructor : public InternalFunction {
   static ConstructType getConstructData(JSCell*, ConstructData&);
   static CallType getCallData(JSCell*, CallData&);
 };
+
+JSObject* constructArrayWithSizeQuirk(ExecState*, JSGlobalObject*, JSValue);
 
 }  // namespace JSC
 

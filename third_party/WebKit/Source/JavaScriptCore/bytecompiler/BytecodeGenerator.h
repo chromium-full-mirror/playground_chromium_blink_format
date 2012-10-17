@@ -51,6 +51,12 @@ class Identifier;
 class Label;
 class JSScope;
 
+enum ExpectedFunction {
+  NoExpectedFunction,
+  ExpectObjectConstructor,
+  ExpectArrayConstructor
+};
+
 class CallArguments {
  public:
   CallArguments(BytecodeGenerator& generator, ArgumentsNode* argumentsNode);
@@ -591,8 +597,10 @@ class BytecodeGenerator {
                            RegisterID* getter,
                            RegisterID* setter);
 
+  ExpectedFunction expectedFunctionForIdentifier(const Identifier&);
   RegisterID* emitCall(RegisterID* dst,
                        RegisterID* func,
+                       ExpectedFunction,
                        CallArguments&,
                        unsigned divot,
                        unsigned startOffset,
@@ -621,6 +629,7 @@ class BytecodeGenerator {
 
   RegisterID* emitConstruct(RegisterID* dst,
                             RegisterID* func,
+                            ExpectedFunction,
                             CallArguments&,
                             unsigned divot,
                             unsigned startOffset,
@@ -741,9 +750,19 @@ class BytecodeGenerator {
   typedef HashMap<StringImpl*, JSString*, IdentifierRepHash>
       IdentifierStringMap;
 
+  // Helper for emitCall() and emitConstruct(). This works because the set of
+  // expected functions have identical behavior for both call and construct
+  // (i.e. "Object()" is identical to "new Object()").
+  ExpectedFunction emitExpectedFunctionSnippet(RegisterID* dst,
+                                               RegisterID* func,
+                                               ExpectedFunction,
+                                               CallArguments&,
+                                               Label* done);
+
   RegisterID* emitCall(OpcodeID,
                        RegisterID* dst,
                        RegisterID* func,
+                       ExpectedFunction,
                        CallArguments&,
                        unsigned divot,
                        unsigned startOffset,

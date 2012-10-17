@@ -46,7 +46,9 @@ namespace JSC {
                                           2) macro(op_convert_this, 3)         \
                                                                                \
       macro(op_new_object, 2) macro(op_new_array, 4) macro(                    \
-          op_new_array_buffer, 4) macro(op_new_regexp, 3) macro(op_mov, 3)     \
+          op_new_array_with_size, 3) macro(op_new_array_buffer,                \
+                                           4) macro(op_new_regexp,             \
+                                                    3) macro(op_mov, 3)        \
                                                                                \
           macro(op_not, 3) macro(op_eq, 4) macro(op_eq_null, 3) macro(         \
               op_neq, 4) macro(op_neq_null, 3) macro(op_stricteq, 4)           \
