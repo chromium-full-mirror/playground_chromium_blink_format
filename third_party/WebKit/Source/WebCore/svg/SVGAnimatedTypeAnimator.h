@@ -180,9 +180,13 @@ class SVGAnimatedTypeAnimator {
     ASSERT(animatedTypes[0].properties.size() == 1);
     ASSERT(type);
     ASSERT(type->type() == m_type);
-    (type->*getter)() = castAnimatedPropertyToActualType<AnimValType>(
+    typename AnimValType::ContentType& animatedTypeValue = (type->*getter)();
+    animatedTypeValue = castAnimatedPropertyToActualType<AnimValType>(
                             animatedTypes[0].properties[0].get())
                             ->currentBaseValue();
+
+    executeAction<AnimValType>(StartAnimationAction, animatedTypes, 0,
+                               &animatedTypeValue);
   }
 
   template <typename AnimValType>
@@ -251,6 +255,11 @@ class SVGAnimatedTypeAnimator {
     animatedTypeValue.second = castAnimatedPropertyToActualType<AnimValType2>(
                                    animatedTypes[0].properties[1].get())
                                    ->currentBaseValue();
+
+    executeAction<AnimValType1>(StartAnimationAction, animatedTypes, 0,
+                                &animatedTypeValue.first);
+    executeAction<AnimValType2>(StartAnimationAction, animatedTypes, 1,
+                                &animatedTypeValue.second);
   }
 
   template <typename AnimValType1, typename AnimValType2>
@@ -320,7 +329,8 @@ class SVGAnimatedTypeAnimator {
       switch (action) {
         case StartAnimationAction:
           ASSERT(type);
-          property->animationStarted(type);
+          if (!property->isAnimating())
+            property->animationStarted(type);
           break;
         case StopAnimationAction:
           ASSERT(!type);
