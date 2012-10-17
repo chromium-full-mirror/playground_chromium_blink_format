@@ -97,7 +97,7 @@ struct EventTargetData {
   ~EventTargetData();
 
   EventListenerMap eventListenerMap;
-  FiringEventIteratorVector firingEventIterators;
+  OwnPtr<FiringEventIteratorVector> firingEventIterators;
 };
 
 class EventTarget {
@@ -220,7 +220,7 @@ inline bool EventTarget::isFiringEventListeners() {
   EventTargetData* d = eventTargetData();
   if (!d)
     return false;
-  return d->firingEventIterators.size() != 0;
+  return d->firingEventIterators && !d->firingEventIterators->isEmpty();
 }
 
 inline bool EventTarget::hasEventListeners() {
