@@ -321,6 +321,10 @@ class RenderBoxModelObject : public RenderLayerModelObject {
 
   static bool shouldAntialiasLines(GraphicsContext*);
 
+  static void clipRoundedInnerRect(GraphicsContext*,
+                                   const LayoutRect&,
+                                   const RoundedRect& clipRect);
+
  public:
   // For RenderBlocks and RenderInlines with m_style->styleType() ==
   // FIRST_LETTER, this tracks their remaining text fragments
@@ -390,10 +394,6 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                                        LayoutUnit inlineBoxHeight,
                                        bool includeLogicalLeftEdge,
                                        bool includeLogicalRightEdge);
-
-  void clipRoundedInnerRect(GraphicsContext*,
-                            const LayoutRect&,
-                            const RoundedRect& clipRect);
 
   void clipBorderSidePolygon(GraphicsContext*,
                              const RoundedRect& outerBorder,
