@@ -61,7 +61,7 @@ static void didNavigateWithNavigationData(WKContextRef,
     return;
 
   RefPtr<Ewk_Navigation_Data> navigationDataEwk =
-      adoptRef(ewk_navigation_data_new(navigationData));
+      Ewk_Navigation_Data::create(navigationData);
   historyDelegate->navigate_func(ewk_view_from_page_get(toImpl(page)),
                                  navigationDataEwk.get(),
                                  historyDelegate->user_data);

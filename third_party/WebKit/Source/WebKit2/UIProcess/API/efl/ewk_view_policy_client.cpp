@@ -52,8 +52,8 @@ static void decidePolicyForNavigationAction(
     WKTypeRef /*userData*/,
     const void* clientInfo) {
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
-      adoptRef(ewk_navigation_policy_decision_new(
-          navigationType, mouseButton, modifiers, request, 0, listener));
+      Ewk_Navigation_Policy_Decision::create(navigationType, mouseButton,
+                                             modifiers, request, 0, listener);
   ewk_view_navigation_policy_decision(toEwkView(clientInfo), decision.get());
 }
 
@@ -68,9 +68,9 @@ static void decidePolicyForNewWindowAction(WKPageRef,
                                            WKTypeRef /*userData*/,
                                            const void* clientInfo) {
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
-      adoptRef(ewk_navigation_policy_decision_new(
+      Ewk_Navigation_Policy_Decision::create(
           navigationType, mouseButton, modifiers, request,
-          toImpl(frameName)->string().utf8().data(), listener));
+          toImpl(frameName)->string().utf8().data(), listener);
   ewk_view_new_window_policy_decision(toEwkView(clientInfo), decision.get());
 }
 
