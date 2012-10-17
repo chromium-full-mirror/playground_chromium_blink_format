@@ -1242,7 +1242,7 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
   static const int s_minimumTextHeightInPixels =
       Graphics::Screen::primaryScreen()->heightInMMToPixels(3);
 
-  if (fontHeight &&
+  if (m_webPage->isUserScalable() && fontHeight &&
       fontHeight * m_webPage->currentScale() < s_minimumTextHeightInPixels &&
       !isRunningDrt()) {
     if (!m_focusZoomScale) {
