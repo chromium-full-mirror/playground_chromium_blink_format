@@ -226,6 +226,8 @@ void IconController::continueLoadWithDecision(
   if (iconLoadDecision == IconLoadNo) {
     KURL iconURL(url());
     String urlString(iconURL.string());
+    if (urlString.isEmpty())
+      return;
 
     LOG(IconDatabase,
         "IconController::startLoader() - Told not to load this icon, "
