@@ -93,9 +93,9 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
 
 #if USE(COORDINATED_GRAPHICS)
   virtual void setVisibleContentsRect(const WebCore::IntRect&,
-                                      float scale,
+                                      float /* scale */,
                                       const WebCore::FloatPoint&) {}
-  virtual void setVisibleContentsRectForLayer(int layerID,
+  virtual void setVisibleContentsRectForLayer(int /* layerID */,
                                               const WebCore::IntRect&) {}
   virtual void renderNextFrame() {}
   virtual void purgeBackingStores() {}

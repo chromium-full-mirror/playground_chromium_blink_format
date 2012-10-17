@@ -113,7 +113,7 @@ static bool shouldShowTileDebugVisuals() {
 
 void CoordinatedBackingStore::paintToTextureMapper(
     TextureMapper* textureMapper,
-    const FloatRect& targetRect,
+    const FloatRect& /* targetRect */,
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {

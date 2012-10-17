@@ -593,7 +593,7 @@ void CoordinatedGraphicsLayer::tiledBackingStorePaint(GraphicsContext* context,
 }
 
 void CoordinatedGraphicsLayer::tiledBackingStorePaintEnd(
-    const Vector<IntRect>& updatedRects) {}
+    const Vector<IntRect>& /* updatedRects */) {}
 
 bool CoordinatedGraphicsLayer::tiledBackingStoreUpdatesAllowed() const {
   if (!m_inUpdateMode)

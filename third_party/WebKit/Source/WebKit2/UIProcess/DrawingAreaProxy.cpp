@@ -66,8 +66,8 @@ WebCore::IntRect DrawingAreaProxy::contentsRect() const {
 
 void DrawingAreaProxy::didReceiveLayerTreeCoordinatorProxyMessage(
     CoreIPC::Connection*,
-    CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {}
+    CoreIPC::MessageID,
+    CoreIPC::ArgumentDecoder*) {}
 #endif
 
 }  // namespace WebKit

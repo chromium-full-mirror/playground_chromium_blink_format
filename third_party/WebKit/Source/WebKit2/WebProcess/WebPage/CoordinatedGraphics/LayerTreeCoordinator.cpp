@@ -179,7 +179,7 @@ void LayerTreeCoordinator::setNonCompositedContentsNeedDisplay(
 
 void LayerTreeCoordinator::scrollNonCompositedContents(
     const WebCore::IntRect& scrollRect,
-    const WebCore::IntSize& scrollOffset) {
+    const WebCore::IntSize& /* scrollOffset */) {
   setNonCompositedContentsNeedDisplay(scrollRect);
 }
 
@@ -552,7 +552,7 @@ void LayerTreeCoordinator::releaseImageBackingStore(int64_t key) {
 }
 
 void LayerTreeCoordinator::notifyAnimationStarted(const WebCore::GraphicsLayer*,
-                                                  double time) {}
+                                                  double /* time */) {}
 
 void LayerTreeCoordinator::notifyFlushRequired(const WebCore::GraphicsLayer*) {}
 

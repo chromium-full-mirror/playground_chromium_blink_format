@@ -103,16 +103,16 @@ class DrawingAreaProxy {
     return m_layerTreeCoordinatorProxy.get();
   }
   virtual void setVisibleContentsRect(
-      const WebCore::FloatRect& visibleContentsRect,
-      float scale,
-      const WebCore::FloatPoint& trajectoryVector) {}
-  virtual void createTileForLayer(int layerID,
-                                  int tileID,
+      const WebCore::FloatRect& /* visibleContentsRect */,
+      float /* scale */,
+      const WebCore::FloatPoint& /* trajectoryVector */) {}
+  virtual void createTileForLayer(int /* layerID */,
+                                  int /* tileID */,
                                   const WebKit::UpdateInfo&) {}
-  virtual void updateTileForLayer(int layerID,
-                                  int tileID,
+  virtual void updateTileForLayer(int /* layerID */,
+                                  int /* tileID */,
                                   const WebKit::UpdateInfo&) {}
-  virtual void removeTileForLayer(int layerID, int tileID) {}
+  virtual void removeTileForLayer(int /* layerID */, int /* tileID */) {}
   virtual void didReceiveLayerTreeCoordinatorProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
@@ -138,17 +138,20 @@ class DrawingAreaProxy {
 
   // CoreIPC message handlers.
   // FIXME: These should be pure virtual.
-  virtual void update(uint64_t /*backingStoreStateID*/, const UpdateInfo&) {}
-  virtual void didUpdateBackingStoreState(uint64_t /*backingStoreStateID*/,
+  virtual void update(uint64_t /* backingStoreStateID */, const UpdateInfo&) {}
+  virtual void didUpdateBackingStoreState(uint64_t /* backingStoreStateID */,
                                           const UpdateInfo&,
                                           const LayerTreeContext&) {}
 #if USE(ACCELERATED_COMPOSITING)
-  virtual void enterAcceleratedCompositingMode(uint64_t backingStoreStateID,
-                                               const LayerTreeContext&) {}
-  virtual void exitAcceleratedCompositingMode(uint64_t backingStoreStateID,
-                                              const UpdateInfo&) {}
-  virtual void updateAcceleratedCompositingMode(uint64_t backingStoreStateID,
-                                                const LayerTreeContext&) {}
+  virtual void enterAcceleratedCompositingMode(
+      uint64_t /* backingStoreStateID */,
+      const LayerTreeContext&) {}
+  virtual void exitAcceleratedCompositingMode(
+      uint64_t /* backingStoreStateID */,
+      const UpdateInfo&) {}
+  virtual void updateAcceleratedCompositingMode(
+      uint64_t /* backingStoreStateID */,
+      const LayerTreeContext&) {}
 #endif
 #if PLATFORM(MAC)
   virtual void didUpdateGeometry() {}

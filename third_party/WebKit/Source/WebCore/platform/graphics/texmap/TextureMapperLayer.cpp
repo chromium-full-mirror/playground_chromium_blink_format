@@ -190,8 +190,8 @@ int TextureMapperLayer::compareGraphicsLayersZValue(const void* a,
 }
 
 void TextureMapperLayer::sortByZOrder(Vector<TextureMapperLayer*>& array,
-                                      int first,
-                                      int last) {
+                                      int /* first */,
+                                      int /* last */) {
   qsort(array.data(), array.size(), sizeof(TextureMapperLayer*),
         compareGraphicsLayersZValue);
 }
@@ -434,7 +434,7 @@ void TextureMapperLayer::flushCompositingState(
 
 void TextureMapperLayer::flushCompositingStateSelf(
     GraphicsLayerTextureMapper* graphicsLayer,
-    TextureMapper* textureMapper) {
+    TextureMapper*) {
   int changeMask = graphicsLayer->changeMask();
 
   if (changeMask == NoChanges && graphicsLayer->m_animations.isEmpty())

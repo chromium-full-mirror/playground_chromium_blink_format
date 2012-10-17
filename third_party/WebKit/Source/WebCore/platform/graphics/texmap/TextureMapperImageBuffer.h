@@ -64,16 +64,20 @@ class TextureMapperImageBuffer : public TextureMapper {
   }
 
   // TextureMapper implementation
-  virtual void drawBorder(const Color& color,
-                          float borderWidth,
-                          const FloatRect& targetRect,
+  virtual void drawBorder(const Color&,
+                          float /* borderWidth */,
+                          const FloatRect& /* targetRect */,
                           const TransformationMatrix& modelViewMatrix =
-                              TransformationMatrix()) OVERRIDE{};
-  virtual void drawRepaintCounter(int value,
-                                  int pointSize,
+                              TransformationMatrix()) OVERRIDE {
+    UNUSED_PARAM(modelViewMatrix);
+  };
+  virtual void drawRepaintCounter(int /* value */,
+                                  int /* pointSize */,
                                   const FloatPoint&,
                                   const TransformationMatrix& modelViewMatrix =
-                                      TransformationMatrix()) OVERRIDE{};
+                                      TransformationMatrix()) OVERRIDE {
+    UNUSED_PARAM(modelViewMatrix);
+  };
   virtual void drawTexture(const BitmapTexture&,
                            const FloatRect& targetRect,
                            const TransformationMatrix&,
