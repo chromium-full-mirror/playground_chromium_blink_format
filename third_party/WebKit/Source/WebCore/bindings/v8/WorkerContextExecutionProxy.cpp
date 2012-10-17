@@ -87,7 +87,7 @@ static void v8MessageHandler(v8::Handle<v8::Message> message,
 
 WorkerContextExecutionProxy::WorkerContextExecutionProxy(
     WorkerContext* workerContext)
-    : m_workerContext(workerContext), m_disableEvalPending(false) {
+    : m_workerContext(workerContext), m_disableEvalPending(String()) {
   initIsolate();
 }
 
@@ -216,9 +216,11 @@ ScriptValue WorkerContextExecutionProxy::evaluate(
   if (!initializeIfNeeded())
     return ScriptValue();
 
-  if (m_disableEvalPending) {
+  if (!m_disableEvalPending.isEmpty()) {
     m_context->AllowCodeGenerationFromStrings(false);
-    m_disableEvalPending = false;
+    m_context->SetErrorMessageForCodeGenerationFromStrings(
+        v8String(m_disableEvalPending));
+    m_disableEvalPending = String();
   }
 
   v8::Context::Scope scope(m_context);
@@ -259,8 +261,9 @@ ScriptValue WorkerContextExecutionProxy::evaluate(
   return ScriptValue(result);
 }
 
-void WorkerContextExecutionProxy::setEvalAllowed(bool enable) {
-  m_disableEvalPending = !enable;
+void WorkerContextExecutionProxy::setEvalAllowed(bool enable,
+                                                 const String& errorMessage) {
+  m_disableEvalPending = enable ? String() : errorMessage;
 }
 
 void WorkerContextExecutionProxy::trackEvent(Event* event) {
