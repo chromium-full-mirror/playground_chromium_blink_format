@@ -58,16 +58,36 @@ WKPreferencesRef WKPageGroupGetPreferences(WKPageGroupRef pageGroupRef) {
 void WKPageGroupAddUserStyleSheet(WKPageGroupRef pageGroupRef,
                                   WKStringRef sourceRef,
                                   WKURLRef baseURL,
-                                  WKArrayRef whitelist,
-                                  WKArrayRef blacklist,
+                                  WKArrayRef whitelistedURLPatterns,
+                                  WKArrayRef blacklistedURLPatterns,
                                   WKUserContentInjectedFrames injectedFrames) {
   toImpl(pageGroupRef)
       ->addUserStyleSheet(toWTFString(sourceRef), toWTFString(baseURL),
-                          toImpl(whitelist), toImpl(blacklist),
+                          toImpl(whitelistedURLPatterns),
+                          toImpl(blacklistedURLPatterns),
                           toUserContentInjectedFrames(injectedFrames),
                           WebCore::UserStyleUserLevel);
 }
 
 void WKPageGroupRemoveAllUserStyleSheets(WKPageGroupRef pageGroupRef) {
   toImpl(pageGroupRef)->removeAllUserStyleSheets();
+}
+
+void WKPageGroupAddUserScript(WKPageGroupRef pageGroupRef,
+                              WKStringRef sourceRef,
+                              WKURLRef baseURL,
+                              WKArrayRef whitelistedURLPatterns,
+                              WKArrayRef blacklistedURLPatterns,
+                              WKUserContentInjectedFrames injectedFrames,
+                              WKUserScriptInjectionTime injectionTime) {
+  toImpl(pageGroupRef)
+      ->addUserScript(toWTFString(sourceRef), toWTFString(baseURL),
+                      toImpl(whitelistedURLPatterns),
+                      toImpl(blacklistedURLPatterns),
+                      toUserContentInjectedFrames(injectedFrames),
+                      toUserScriptInjectionTime(injectionTime));
+}
+
+void WKPageGroupRemoveAllUserScripts(WKPageGroupRef pageGroupRef) {
+  toImpl(pageGroupRef)->removeAllUserScripts();
 }
