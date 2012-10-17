@@ -3963,6 +3963,8 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
 bool RenderLayer::hitTest(const HitTestRequest& request,
                           const HitTestLocation& hitTestLocation,
                           HitTestResult& result) {
+  ASSERT(isSelfPaintingLayer() || hasSelfPaintingLayerDescendant());
+
   renderer()->document()->updateLayout();
 
   LayoutRect hitTestArea = renderer()->isRenderFlowThread()
@@ -4117,6 +4119,9 @@ RenderLayer* RenderLayer::hitTestLayer(
     bool appliedTransform,
     const HitTestingTransformState* transformState,
     double* zOffset) {
+  if (!isSelfPaintingLayer() && !hasSelfPaintingLayerDescendant())
+    return 0;
+
   // The natural thing would be to keep HitTestingTransformState on the stack,
   // but it's big, so we heap-allocate.
 
@@ -4340,6 +4345,8 @@ bool RenderLayer::hitTestContents(const HitTestRequest& request,
                                   const LayoutRect& layerBounds,
                                   const HitTestLocation& hitTestLocation,
                                   HitTestFilter hitTestFilter) const {
+  ASSERT(isSelfPaintingLayer() || hasSelfPaintingLayerDescendant());
+
   if (!renderer()->hitTest(
           request, result, hitTestLocation,
           toLayoutPoint(layerBounds.location() - renderBoxLocation()),
@@ -4380,6 +4387,9 @@ RenderLayer* RenderLayer::hitTestList(
     const HitTestingTransformState* unflattenedTransformState,
     bool depthSortDescendants) {
   if (!list)
+    return 0;
+
+  if (!hasSelfPaintingLayerDescendant())
     return 0;
 
   RenderLayer* resultLayer = 0;
