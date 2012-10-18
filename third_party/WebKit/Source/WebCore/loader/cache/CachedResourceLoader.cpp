@@ -268,8 +268,8 @@ CachedResourceLoader::requestXSLStyleSheet(ResourceRequest& request) {
 CachedResourceHandle<CachedSVGDocument>
 CachedResourceLoader::requestSVGDocument(ResourceRequest& request) {
   return static_cast<CachedSVGDocument*>(
-      requestResource(CachedResource::SVGDocumentResource, request,
-                      request.url(), defaultCachedResourceOptions())
+      requestResource(CachedResource::SVGDocumentResource, request, String(),
+                      defaultCachedResourceOptions())
           .get());
 }
 #endif
