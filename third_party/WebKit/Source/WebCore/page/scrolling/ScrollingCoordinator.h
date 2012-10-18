@@ -118,8 +118,9 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
     return true;
   }
   virtual void updateMainFrameScrollPositionAndScrollLayerPosition() {}
-  virtual ScrollingNodeID attachToStateTree(ScrollingNodeID nodeID) {
-    return nodeID;
+  virtual ScrollingNodeID attachToStateTree(ScrollingNodeID newNodeID,
+                                            ScrollingNodeID /*parentID*/) {
+    return newNodeID;
   }
   virtual void detachFromStateTree(ScrollingNodeID) {}
   virtual void clearStateTree() {}

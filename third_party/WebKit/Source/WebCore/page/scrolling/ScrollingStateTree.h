@@ -66,9 +66,6 @@ class ScrollingStateTree {
   ScrollingStateScrollingNode* rootStateNode() const {
     return m_rootStateNode.get();
   }
-  void setRootStateNode(PassOwnPtr<ScrollingStateScrollingNode> rootStateNode) {
-    m_rootStateNode = rootStateNode;
-  }
 
   // Copies the current tree state and clears the changed properties mask in the
   // original.
@@ -80,8 +77,6 @@ class ScrollingStateTree {
     return m_nodesRemovedSinceLastCommit;
   }
 
-  void rootLayerDidChange();
-
   void setHasChangedProperties(bool changedProperties) {
     m_hasChangedProperties = changedProperties;
   }
@@ -89,6 +84,10 @@ class ScrollingStateTree {
 
  private:
   ScrollingStateTree();
+
+  void setRootStateNode(PassOwnPtr<ScrollingStateScrollingNode> rootStateNode) {
+    m_rootStateNode = rootStateNode;
+  }
 
   PassOwnPtr<ScrollingStateTree> clone();
 
