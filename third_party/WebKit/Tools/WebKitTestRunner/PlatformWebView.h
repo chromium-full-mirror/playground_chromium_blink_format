@@ -79,6 +79,7 @@ class PlatformWebView {
   void setModalEventLoop(QEventLoop* eventLoop) {
     m_modalEventLoop = eventLoop;
   }
+  static bool windowShapshotEnabled();
 #endif
 
   WKRect windowFrame();
