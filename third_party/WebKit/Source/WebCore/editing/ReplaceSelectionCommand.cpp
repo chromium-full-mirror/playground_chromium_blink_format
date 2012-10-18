@@ -1505,7 +1505,7 @@ void ReplaceSelectionCommand::mergeTextNodesAroundPosition(
             positionOnlyToBeUpdated.offsetInContainerNode());
       else if (positionOnlyToBeUpdated.containerNode() == previous)
         positionOnlyToBeUpdated.moveToPosition(
-            text, position.offsetInContainerNode());
+            text, positionOnlyToBeUpdated.offsetInContainerNode());
     } else
       updatePositionForNodeRemoval(positionOnlyToBeUpdated, previous.get());
 
@@ -1513,7 +1513,8 @@ void ReplaceSelectionCommand::mergeTextNodesAroundPosition(
   }
   if (text->nextSibling() && text->nextSibling()->isTextNode()) {
     RefPtr<Text> next = toText(text->nextSibling());
-    insertTextIntoNode(text, text->length(), next->data());
+    unsigned originalLength = text->length();
+    insertTextIntoNode(text, originalLength, next->data());
 
     if (!positionIsOffsetInAnchor)
       updatePositionForNodeRemoval(position, next.get());
@@ -1521,7 +1522,8 @@ void ReplaceSelectionCommand::mergeTextNodesAroundPosition(
     if (positionOnlyToBeUpdatedIsOffsetInAnchor &&
         positionOnlyToBeUpdated.containerNode() == next)
       positionOnlyToBeUpdated.moveToPosition(
-          text, text->length() + position.offsetInContainerNode());
+          text,
+          originalLength + positionOnlyToBeUpdated.offsetInContainerNode());
     else
       updatePositionForNodeRemoval(positionOnlyToBeUpdated, next.get());
 
