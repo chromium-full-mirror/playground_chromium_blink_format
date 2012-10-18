@@ -415,6 +415,11 @@ class Page : public Supplementable<Page> {
   void sawPlugin(const String& serviceType);
   void resetSeenPlugins();
 
+  bool hasSeenMediaEngine(const String& engineName) const;
+  bool hasSeenAnyMediaEngine() const;
+  void sawMediaEngine(const String& engineName);
+  void resetSeenMediaEngines();
+
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
@@ -536,6 +541,7 @@ class Page : public Supplementable<Page> {
   bool m_scriptedAnimationsSuspended;
 
   HashSet<String> m_seenPlugins;
+  HashSet<String> m_seenMediaEngines;
 };
 
 }  // namespace WebCore

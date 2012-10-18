@@ -39,6 +39,8 @@ class DiagnosticLoggingKeys {
   static const String& pluginLoadingFailedKey();
   static const String& pageContainsPluginKey();
   static const String& pageContainsAtLeastOnePluginKey();
+  static const String& pageContainsMediaEngineKey();
+  static const String& pageContainsAtLeastOneMediaEngineKey();
 
   // Success keys
   static const String& passKey();
