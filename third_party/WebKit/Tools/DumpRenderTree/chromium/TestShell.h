@@ -170,6 +170,9 @@ class TestShell {
     m_acceleratedPaintingEnabled = enabled;
   }
   void setPerTilePaintingEnabled(bool);
+  void setDeferredImageDecodingEnabled(bool enabled) {
+    m_deferredImageDecodingEnabled = enabled;
+  }
 #if defined(OS_WIN)
   // Access to the finished event. Used by the static WatchDog thread.
   HANDLE finishedEvent() { return m_finishedEvent; }
@@ -276,6 +279,7 @@ class TestShell {
   bool m_deferred2dCanvasEnabled;
   bool m_acceleratedPaintingEnabled;
   bool m_perTilePaintingEnabled;
+  bool m_deferredImageDecodingEnabled;
   WebPreferences m_prefs;
   bool m_stressOpt;
   bool m_stressDeopt;

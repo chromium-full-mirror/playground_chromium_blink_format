@@ -35,6 +35,10 @@
 #include "NotImplemented.h"
 #include "PlatformMemoryInstrumentation.h"
 
+#if PLATFORM(CHROMIUM)
+#include "DeferredImageDecoder.h"
+#endif
+
 namespace WebCore {
 
 #if ENABLE(IMAGE_DECODER_DOWN_SAMPLING)
@@ -80,7 +84,7 @@ void ImageSource::setData(SharedBuffer* data, bool allDataReceived) {
   // plugin will be
   // made.
   if (!m_decoder) {
-    m_decoder = static_cast<NativeImageSourcePtr>(ImageDecoder::create(
+    m_decoder = static_cast<NativeImageDecoderPtr>(NativeImageDecoder::create(
         *data, m_alphaOption, m_gammaAndColorProfileOption));
 #if ENABLE(IMAGE_DECODER_DOWN_SAMPLING)
     if (m_decoder && s_maxPixelsPerDecodedImage)
