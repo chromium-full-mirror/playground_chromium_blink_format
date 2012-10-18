@@ -533,6 +533,10 @@ class CSSParser {
   inline void detectDashToken(int);
   template <typename CharacterType>
   inline void detectAtToken(int, bool);
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+  template <typename CharacterType>
+  inline void detectSupportsToken(int);
+#endif
 
   template <typename CharacterType>
   inline void setRuleHeaderEnd(const CharacterType*);
@@ -589,7 +593,14 @@ class CSSParser {
 
   bool parseColor(const String&);
 
-  enum ParsingMode { NormalMode, MediaQueryMode, NthChildMode };
+  enum ParsingMode {
+    NormalMode,
+    MediaQueryMode,
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+    SupportsMode,
+#endif
+    NthChildMode
+  };
 
   ParsingMode m_parsingMode;
   bool m_is8BitSource;
