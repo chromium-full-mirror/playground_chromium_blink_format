@@ -83,7 +83,7 @@ class DumpRenderTree : public BlackBerry::WebKit::DumpRenderTreeClient,
 
   // ChromeClient delegates
   void addMessageToConsole(const String& message,
-                           unsigned int lineNumber,
+                           unsigned lineNumber,
                            const String& sourceID);
   void runJavaScriptAlert(const String& message);
   bool runJavaScriptConfirm(const String& message);

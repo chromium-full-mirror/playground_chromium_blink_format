@@ -78,6 +78,7 @@ RefPtr<TestRunner> gTestRunner;
 WebCore::Frame* mainFrame = 0;
 WebCore::Frame* topLoadingFrame = 0;
 bool waitForPolicy = false;
+bool runFromCommandLine = false;
 
 // FIXME: Assuming LayoutTests has been copied to /developer/LayoutTests/
 static const char* const kSDCLayoutTestsURI = "file:///developer/LayoutTests/";
@@ -172,21 +173,22 @@ DumpRenderTree::~DumpRenderTree() {
 }
 
 void DumpRenderTree::runTest(const String& url) {
-  createFile(m_resultsDir + *m_currentTest + ".dump.crash");
-
   mainFrame->loader()->stopForUserCancel();
   resetToConsistentStateBeforeTesting();
   if (shouldLogFrameLoadDelegates(url))
     gTestRunner->setDumpFrameLoadCallbacks(true);
-  String stdoutFile = m_resultsDir + *m_currentTest + ".dump";
-  String stderrFile = m_resultsDir + *m_currentTest + ".stderr";
+  if (!runFromCommandLine) {
+    createFile(m_resultsDir + *m_currentTest + ".dump.crash");
 
-  // FIXME: we should preserve the original stdout and stderr here but aren't
-  // doing
-  // that yet due to issues with dup, etc.
-  freopen(stdoutFile.utf8().data(), "wb", stdout);
-  freopen(stderrFile.utf8().data(), "wb", stderr);
+    String stdoutFile = m_resultsDir + *m_currentTest + ".dump";
+    String stderrFile = m_resultsDir + *m_currentTest + ".stderr";
 
+    // FIXME: we should preserve the original stdout and stderr here but aren't
+    // doing
+    // that yet due to issues with dup, etc.
+    freopen(stdoutFile.utf8().data(), "wb", stdout);
+    freopen(stderrFile.utf8().data(), "wb", stderr);
+  }
   FILE* current = fopen(m_currentTestFile.utf8().data(), "w");
   fwrite(m_currentTest->utf8().data(), 1, m_currentTest->utf8().length(),
          current);
@@ -214,6 +216,11 @@ void DumpRenderTree::runCurrentTest() {
 }
 
 void DumpRenderTree::runRemainingTests() {
+  if (runFromCommandLine) {
+    doneDrt();
+    return;
+  }
+
   // FIXME: fflush should not be necessary but is temporarily required due to a
   // bug in stdio output.
   fflush(stdout);
@@ -334,9 +341,14 @@ void DumpRenderTree::runTests() {
 
   mainFrame = DumpRenderTreeSupport::corePage(m_page)->mainFrame();
 
-  // Get Test file name from PPS: /pps/services/drt/input
-  // Example: test_file::fast/js/arguments.html
-  waitForTest();
+  if (getenv("drtTestFile")) {
+    runFromCommandLine = true;
+    addTest(testFile);
+  } else {
+    // Get Test file name from PPS: /pps/services/drt/input
+    // Example: test_file::fast/js/arguments.html
+    waitForTest();
+  }
 }
 
 void DumpRenderTree::addTest(const char* testFile) {
@@ -511,12 +523,13 @@ void DumpRenderTree::dump() {
   if (m_dumpPixels && !dumpAsText && gTestRunner->generatePixelResults())
     dumpWebViewAsPixelsAndCompareWithExpected(gTestRunner->expectedPixelHash());
 
-  String crashFile = dumpFile + ".crash";
-  unlink(crashFile.utf8().data());
+  if (!runFromCommandLine) {
+    String crashFile = dumpFile + ".crash";
+    unlink(crashFile.utf8().data());
 
-  String doneFile = m_resultsDir + *m_currentTest + ".done";
-  createFile(doneFile);
-
+    String doneFile = m_resultsDir + *m_currentTest + ".done";
+    createFile(doneFile);
+  }
   testDone = true;
   runRemainingTests();
 }
@@ -662,7 +675,7 @@ void DumpRenderTree::didReceiveTitleForFrame(const String& title,
 
 // ChromeClient delegates.
 void DumpRenderTree::addMessageToConsole(const String& message,
-                                         unsigned int lineNumber,
+                                         unsigned lineNumber,
                                          const String& sourceID) {
   printf("CONSOLE MESSAGE: ");
   if (lineNumber)
@@ -674,7 +687,7 @@ void DumpRenderTree::addMessageToConsole(const String& message,
     String remaining = message.substring(pos);
     String fileName;
     int indexFile = remaining.reverseFind('/') + 1;
-    if (indexFile > 0 && indexFile < remaining.length())
+    if (indexFile > 0 && unsigned(indexFile) < remaining.length())
       fileName = remaining.substring(indexFile);
     else
       fileName = "file:";
