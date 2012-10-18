@@ -1279,8 +1279,6 @@ void WebPagePrivate::setLoadState(LoadState state) {
           !m_backingStore->d->shouldDirectRenderingToWindow())
         m_backingStore->d->blitVisibleContents();
 
-      zoomToInitialScaleOnLoad();
-
       // Update cursor status.
       updateCursor();
 
