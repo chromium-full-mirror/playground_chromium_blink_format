@@ -148,6 +148,9 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
   void applicationDidBecomeActive();
 #endif
 
+  static void platformInitializeLaunchOptions(
+      ProcessLauncher::LaunchOptions&,
+      const PluginModuleInfo& pluginInfo);
   void platformInitializePluginProcess(
       PluginProcessCreationParameters& parameters);
 
