@@ -3244,6 +3244,12 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::setKHTMLLineBreak, EKHTMLLineBreak,
           &RenderStyle::initialKHTMLLineBreak>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitLineClamp,
+      ApplyPropertyDefault<const LineClampValue&, &RenderStyle::lineClamp,
+                           LineClampValue, &RenderStyle::setLineClamp,
+                           LineClampValue,
+                           &RenderStyle::initialLineClamp>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitLineGrid,
       ApplyPropertyString<MapNoneToNull, &RenderStyle::lineGrid,
                           &RenderStyle::setLineGrid,
