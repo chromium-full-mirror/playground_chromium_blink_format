@@ -27,7 +27,9 @@
 #define WebString_h
 
 #include "APIObject.h"
+#include <JavaScriptCore/InitializeThreading.h>
 #include <JavaScriptCore/JSStringRef.h>
+#include <JavaScriptCore/OpaqueJSString.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/text/WTFString.h>
 #include <wtf/unicode/UTF8.h>
@@ -49,8 +51,7 @@ class WebString : public APIObject {
   }
 
   static PassRefPtr<WebString> create(JSStringRef jsStringRef) {
-    return adoptRef(new WebString(String(JSStringGetCharactersPtr(jsStringRef),
-                                         JSStringGetLength(jsStringRef))));
+    return adoptRef(new WebString(String(jsStringRef->string())));
   }
 
   static PassRefPtr<WebString> createFromUTF8String(const char* string) {
@@ -96,8 +97,8 @@ class WebString : public APIObject {
   const String& string() const { return m_string; }
 
   JSStringRef createJSString() const {
-    return JSStringCreateWithCharacters(m_string.characters(),
-                                        m_string.length());
+    JSC::initializeThreading();
+    return OpaqueJSString::create(m_string).leakRef();
   }
 
  private:
