@@ -1116,6 +1116,10 @@ void GraphicsLayerCA::recursiveCommitChanges(
 
   commitLayerChangesAfterSublayers();
 
+  if (client() &&
+      m_layer->layerType() == PlatformCALayer::LayerTypeTileCacheLayer)
+    client()->notifyFlushBeforeDisplayRefresh(this);
+
   if (hadChanges && client())
     client()->didCommitChangesForLayer(this);
 }
