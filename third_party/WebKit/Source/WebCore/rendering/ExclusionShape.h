@@ -66,6 +66,7 @@ class ExclusionShape {
   virtual ~ExclusionShape() {}
 
   virtual FloatRect shapeLogicalBoundingBox() const = 0;
+  virtual FloatRect shapeBoundingBox() const { return m_boundingBox; }
   virtual void getIncludedIntervals(float logicalTop,
                                     float logicalBottom,
                                     SegmentList&) const = 0;
@@ -96,6 +97,7 @@ class ExclusionShape {
   WritingMode m_writingMode;
   float m_logicalBoxWidth;
   float m_logicalBoxHeight;
+  FloatRect m_boundingBox;
 };
 
 }  // namespace WebCore

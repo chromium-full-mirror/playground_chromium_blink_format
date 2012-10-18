@@ -171,6 +171,7 @@ class FloatRect {
   void unite(const FloatRect&);
   void uniteEvenIfEmpty(const FloatRect&);
   void uniteIfNonZero(const FloatRect&);
+  void extend(const FloatPoint&);
 
   // Note, this doesn't match what IntRect::contains(IntPoint&) does; the int
   // version
