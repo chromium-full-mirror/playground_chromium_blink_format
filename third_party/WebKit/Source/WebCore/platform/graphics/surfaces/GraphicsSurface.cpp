@@ -34,8 +34,9 @@ PassRefPtr<GraphicsSurface> GraphicsSurface::create(
 
 PassRefPtr<GraphicsSurface> GraphicsSurface::create(
     const IntSize& size,
-    GraphicsSurface::Flags flags) {
-  return platformCreate(size, flags);
+    GraphicsSurface::Flags flags,
+    const PlatformGraphicsContext3D shareContext) {
+  return platformCreate(size, flags, shareContext);
 }
 
 GraphicsSurfaceToken GraphicsSurface::exportToken() {
@@ -63,9 +64,9 @@ void GraphicsSurface::copyToGLTexture(uint32_t target,
   platformCopyToGLTexture(target, texture, targetRect, offset);
 }
 
-void GraphicsSurface::copyFromFramebuffer(uint32_t fbo,
-                                          const IntRect& sourceRect) {
-  platformCopyFromFramebuffer(fbo, sourceRect);
+void GraphicsSurface::copyFromTexture(uint32_t texture,
+                                      const IntRect& sourceRect) {
+  platformCopyFromTexture(texture, sourceRect);
 }
 
 void GraphicsSurface::paintToTextureMapper(
