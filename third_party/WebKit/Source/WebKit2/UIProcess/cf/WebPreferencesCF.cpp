@@ -166,6 +166,17 @@ void WebPreferences::platformUpdateDoubleValueForKey(const String& key,
                            kCFPreferencesCurrentApplication);
 }
 
+void WebPreferences::platformUpdateFloatValueForKey(const String& key,
+                                                    float value) {
+  if (!m_identifier)
+    return;
+
+  RetainPtr<CFNumberRef> number(AdoptCF,
+                                CFNumberCreate(0, kCFNumberFloatType, &value));
+  CFPreferencesSetAppValue(makeKey(m_identifier, key).get(), number.get(),
+                           kCFPreferencesCurrentApplication);
+}
+
 }  // namespace WebKit
 
 #endif  // !PLATFORM(MAC)
