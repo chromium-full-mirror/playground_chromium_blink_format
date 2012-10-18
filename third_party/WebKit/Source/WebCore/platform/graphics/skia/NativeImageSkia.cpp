@@ -40,11 +40,6 @@
 #include "SkPixelRef.h"
 #include "SkiaUtils.h"
 
-#if PLATFORM(CHROMIUM)
-#include "ImageDecodingStore.h"
-#include "TraceEvent.h"
-#endif
-
 namespace WebCore {
 
 NativeImageSkia::NativeImageSkia()
@@ -71,13 +66,6 @@ bool NativeImageSkia::hasResizedBitmap(const SkISize& scaledImageSize,
 SkBitmap NativeImageSkia::resizedBitmap(
     const SkISize& scaledImageSize,
     const SkIRect& scaledImageSubset) const {
-#if PLATFORM(CHROMIUM)
-  if (ImageDecodingStore::isLazyDecoded(m_image))
-    return ImageDecodingStore::instanceOnMainThread()
-        ->resizeLazyDecodedSkBitmap(m_image, scaledImageSize,
-                                    scaledImageSubset);
-#endif
-
   if (!hasResizedBitmap(scaledImageSize, scaledImageSubset)) {
     bool shouldCache =
         isDataComplete() &&
