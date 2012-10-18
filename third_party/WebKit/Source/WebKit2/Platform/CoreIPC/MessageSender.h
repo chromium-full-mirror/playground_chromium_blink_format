@@ -42,7 +42,7 @@ class MessageSender {
   template <typename U>
   bool send(const U& message, uint64_t destinationID) {
     OwnPtr<MessageEncoder> encoder =
-        MessageEncoder::create("", "", destinationID);
+        MessageEncoder::create(U::receiverName(), U::name(), destinationID);
     encoder->encode(message);
 
     return static_cast<T*>(this)->sendMessage(MessageID(U::messageID),
