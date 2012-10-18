@@ -79,10 +79,8 @@ bool InsertionPoint::isActive() const {
   return true;
 }
 
-PassRefPtr<NodeList> InsertionPoint::distributedNodes() const {
-  if (!attached())
-    return 0;
-
+PassRefPtr<NodeList> InsertionPoint::getDistributedNodes() const {
+  document()->updateLayout();
   Vector<RefPtr<Node>> nodes;
 
   for (size_t i = 0; i < m_distribution.size(); ++i)
