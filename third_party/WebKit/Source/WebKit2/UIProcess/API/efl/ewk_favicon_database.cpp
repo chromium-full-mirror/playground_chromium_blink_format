@@ -45,7 +45,7 @@ static void iconDataReadyForPageURL(WKIconDatabaseRef iconDatabase,
                                     WKURLRef pageURL,
                                     const void* clientInfo);
 
-_Ewk_Favicon_Database::_Ewk_Favicon_Database(WKIconDatabaseRef iconDatabaseRef)
+Ewk_Favicon_Database::Ewk_Favicon_Database(WKIconDatabaseRef iconDatabaseRef)
     : wkIconDatabase(iconDatabaseRef) {
   WKIconDatabaseClient iconDatabaseClient;
   memset(&iconDatabaseClient, 0, sizeof(WKIconDatabaseClient));
