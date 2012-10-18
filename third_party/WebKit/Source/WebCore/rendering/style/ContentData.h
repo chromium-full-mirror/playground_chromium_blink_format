@@ -55,7 +55,6 @@ class ContentData {
 
   virtual RenderObject* createRenderer(Document*, RenderStyle*) const = 0;
 
-  virtual StyleContentType type() const = 0;
   virtual PassOwnPtr<ContentData> clone() const;
 
   ContentData* next() const { return m_next.get(); }
@@ -77,6 +76,7 @@ class ImageContentData : public ContentData {
   StyleImage* image() { return m_image.get(); }
   void setImage(PassRefPtr<StyleImage> image) { m_image = image; }
 
+  virtual bool isImage() const OVERRIDE { return true; }
   virtual RenderObject* createRenderer(Document*, RenderStyle*) const OVERRIDE;
 
   virtual bool equals(const ContentData& data) const OVERRIDE {
@@ -88,8 +88,6 @@ class ImageContentData : public ContentData {
  private:
   ImageContentData(PassRefPtr<StyleImage> image) : m_image(image) {}
 
-  virtual StyleContentType type() const { return CONTENT_OBJECT; }
-  virtual bool isImage() const { return true; }
   virtual PassOwnPtr<ContentData> cloneInternal() const {
     RefPtr<StyleImage> image = const_cast<StyleImage*>(this->image());
     return create(image.release());
@@ -105,6 +103,7 @@ class TextContentData : public ContentData {
   const String& text() const { return m_text; }
   void setText(const String& text) { m_text = text; }
 
+  virtual bool isText() const OVERRIDE { return true; }
   virtual RenderObject* createRenderer(Document*, RenderStyle*) const OVERRIDE;
 
   virtual bool equals(const ContentData& data) const OVERRIDE {
@@ -116,8 +115,6 @@ class TextContentData : public ContentData {
  private:
   TextContentData(const String& text) : m_text(text) {}
 
-  virtual StyleContentType type() const { return CONTENT_TEXT; }
-  virtual bool isText() const { return true; }
   virtual PassOwnPtr<ContentData> cloneInternal() const {
     return create(text());
   }
@@ -132,13 +129,12 @@ class CounterContentData : public ContentData {
   const CounterContent* counter() const { return m_counter.get(); }
   void setCounter(PassOwnPtr<CounterContent> counter) { m_counter = counter; }
 
+  virtual bool isCounter() const OVERRIDE { return true; }
   virtual RenderObject* createRenderer(Document*, RenderStyle*) const OVERRIDE;
 
  private:
   CounterContentData(PassOwnPtr<CounterContent> counter) : m_counter(counter) {}
 
-  virtual StyleContentType type() const { return CONTENT_COUNTER; }
-  virtual bool isCounter() const { return true; }
   virtual PassOwnPtr<ContentData> cloneInternal() const {
     OwnPtr<CounterContent> counterData =
         adoptPtr(new CounterContent(*counter()));
@@ -162,6 +158,7 @@ class QuoteContentData : public ContentData {
   QuoteType quote() const { return m_quote; }
   void setQuote(QuoteType quote) { m_quote = quote; }
 
+  virtual bool isQuote() const OVERRIDE { return true; }
   virtual RenderObject* createRenderer(Document*, RenderStyle*) const OVERRIDE;
 
   virtual bool equals(const ContentData& data) const OVERRIDE {
@@ -173,8 +170,6 @@ class QuoteContentData : public ContentData {
  private:
   QuoteContentData(QuoteType quote) : m_quote(quote) {}
 
-  virtual StyleContentType type() const { return CONTENT_QUOTE; }
-  virtual bool isQuote() const { return true; }
   virtual PassOwnPtr<ContentData> cloneInternal() const {
     return create(quote());
   }
