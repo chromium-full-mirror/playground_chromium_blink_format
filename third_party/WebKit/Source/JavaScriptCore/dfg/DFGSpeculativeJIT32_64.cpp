@@ -5201,12 +5201,8 @@ void SpeculativeJIT::compile(Node& node) {
       flushRegisters();
       GPRResult resultPayload(this);
       GPRResult2 resultTag(this);
-      ResolveOperationData& data =
-          m_jit.graph()
-              .m_resolveOperationsData[node.resolveOperationsDataIndex()];
       callOperation(operationResolve, resultTag.gpr(), resultPayload.gpr(),
-                    identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex));
+                    identifier(node.identifierNumber()));
       jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
       break;
     }
@@ -5215,13 +5211,8 @@ void SpeculativeJIT::compile(Node& node) {
       flushRegisters();
       GPRResult resultPayload(this);
       GPRResult2 resultTag(this);
-      ResolveOperationData& data =
-          m_jit.graph()
-              .m_resolveOperationsData[node.resolveOperationsDataIndex()];
       callOperation(operationResolveBase, resultTag.gpr(), resultPayload.gpr(),
-                    identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex),
-                    putToBaseOperation(data.putToBaseOperationIndex));
+                    identifier(node.identifierNumber()));
       jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
       break;
     }
@@ -5230,13 +5221,8 @@ void SpeculativeJIT::compile(Node& node) {
       flushRegisters();
       GPRResult resultPayload(this);
       GPRResult2 resultTag(this);
-      ResolveOperationData& data =
-          m_jit.graph()
-              .m_resolveOperationsData[node.resolveOperationsDataIndex()];
       callOperation(operationResolveBaseStrictPut, resultTag.gpr(),
-                    resultPayload.gpr(), identifier(data.identifierNumber),
-                    resolveOperations(data.resolveOperationsIndex),
-                    putToBaseOperation(data.putToBaseOperationIndex));
+                    resultPayload.gpr(), identifier(node.identifierNumber()));
       jsValueResult(resultTag.gpr(), resultPayload.gpr(), m_compileIndex);
       break;
     }
@@ -5254,20 +5240,18 @@ void SpeculativeJIT::compile(Node& node) {
 
       ResolveGlobalData& data =
           m_jit.graph().m_resolveGlobalData[node.resolveGlobalDataIndex()];
-      ResolveOperation* resolveOperationAddress =
-          &(m_jit.codeBlock()
-                ->resolveOperations(data.resolveOperationsIndex)
-                ->data()[data.resolvePropertyIndex]);
+      GlobalResolveInfo* resolveInfoAddress =
+          &(m_jit.codeBlock()->globalResolveInfo(data.resolveInfoIndex));
 
       // Check Structure of global object
       m_jit.move(
           JITCompiler::TrustedImmPtr(m_jit.globalObjectFor(node.codeOrigin)),
           globalObjectGPR);
-      m_jit.move(JITCompiler::TrustedImmPtr(resolveOperationAddress),
+      m_jit.move(JITCompiler::TrustedImmPtr(resolveInfoAddress),
                  resolveInfoGPR);
       m_jit.loadPtr(
           JITCompiler::Address(resolveInfoGPR,
-                               OBJECT_OFFSETOF(ResolveOperation, m_structure)),
+                               OBJECT_OFFSETOF(GlobalResolveInfo, structure)),
           resultPayloadGPR);
 
       JITCompiler::Jump structuresNotMatch = m_jit.branchPtr(
@@ -5280,7 +5264,7 @@ void SpeculativeJIT::compile(Node& node) {
           resultPayloadGPR);
       m_jit.load32(
           JITCompiler::Address(resolveInfoGPR,
-                               OBJECT_OFFSETOF(ResolveOperation, m_offset)),
+                               OBJECT_OFFSETOF(GlobalResolveInfo, offset)),
           resolveInfoGPR);
 #if DFG_ENABLE(JIT_ASSERT)
       JITCompiler::Jump isOutOfLine =
@@ -5725,11 +5709,6 @@ void SpeculativeJIT::compile(Node& node) {
 
     case NewFunctionExpression:
       compileNewFunctionExpression(node);
-      break;
-
-    case GarbageValue:
-      // We should never get to the point of code emission for a GarbageValue
-      CRASH();
       break;
 
     case ForceOSRExit: {

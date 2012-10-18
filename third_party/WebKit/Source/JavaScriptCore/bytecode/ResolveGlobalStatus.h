@@ -34,7 +34,6 @@ namespace JSC {
 
 class CodeBlock;
 class Identifier;
-struct ResolveOperation;
 class Structure;
 
 class ResolveGlobalStatus {
@@ -54,8 +53,7 @@ class ResolveGlobalStatus {
         m_specificValue(specificValue) {}
 
   static ResolveGlobalStatus computeFor(CodeBlock*,
-                                        int bytecodeIndex,
-                                        ResolveOperation*,
+                                        unsigned bytecodeIndex,
                                         Identifier&);
 
   State state() const { return m_state; }
