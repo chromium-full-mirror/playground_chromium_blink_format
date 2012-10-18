@@ -378,12 +378,8 @@ void ComplexTextController::collectComplexTextRuns() {
   nextFontData = m_font.fontDataForCombiningCharacterSequence(
       sequenceStart, curr - sequenceStart,
       nextIsSmallCaps ? SmallCapsVariant : NormalVariant);
-  if (!nextFontData) {
-    if (markCount)
-      nextFontData = systemFallbackFontData();
-    else
-      nextIsMissingGlyph = true;
-  }
+  if (!nextFontData)
+    nextIsMissingGlyph = true;
 #endif
 
   while (curr < end) {
@@ -414,12 +410,8 @@ void ComplexTextController::collectComplexTextRuns() {
       nextFontData = m_font.fontDataForCombiningCharacterSequence(
           cp + index, curr - cp - index,
           nextIsSmallCaps ? SmallCapsVariant : NormalVariant);
-      if (!nextFontData) {
-        if (markCount)
-          nextFontData = systemFallbackFontData();
-        else
-          nextIsMissingGlyph = true;
-      }
+      if (!nextFontData)
+        nextIsMissingGlyph = true;
     }
 #endif
 
