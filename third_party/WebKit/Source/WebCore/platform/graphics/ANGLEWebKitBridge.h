@@ -55,7 +55,7 @@ struct ANGLEShaderSymbol {
   ShDataType dataType;
   int size;
 
-  bool isSampler() {
+  bool isSampler() const {
     return symbolType == SHADER_SYMBOL_TYPE_UNIFORM &&
            (dataType == SH_SAMPLER_2D || dataType == SH_SAMPLER_CUBE ||
             dataType == SH_SAMPLER_2D_RECT_ARB ||
