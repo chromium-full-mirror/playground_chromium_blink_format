@@ -57,6 +57,7 @@ class LocaleWin : public Localizer {
 
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   virtual String dateFormat() OVERRIDE;
+  virtual String monthFormat() OVERRIDE;
   virtual String timeFormat() OVERRIDE;
   virtual String shortTimeFormat() OVERRIDE;
   virtual const Vector<String>& timeAMPMLabels() OVERRIDE;
@@ -109,6 +110,7 @@ class LocaleWin : public Localizer {
   Vector<String> m_monthLabels;
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   String m_dateFormat;
+  String m_monthFormat;
 #endif
 #if ENABLE(CALENDAR_PICKER)
   Vector<String> m_weekDayShortLabels;

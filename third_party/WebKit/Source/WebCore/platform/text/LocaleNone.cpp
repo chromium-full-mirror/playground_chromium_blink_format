@@ -42,6 +42,7 @@ class LocaleNone : public Localizer {
 #endif
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   virtual String dateFormat() OVERRIDE;
+  virtual String monthFormat() OVERRIDE;
 #endif
 };
 
@@ -70,6 +71,10 @@ bool LocaleNone::isRTL() {
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
 String LocaleNone::dateFormat() {
   return ASCIILiteral("dd/MM/yyyyy");
+}
+
+String LocaleNone::monthFormat() {
+  return ASCIILiteral("yyyy-MM");
 }
 #endif
 
