@@ -72,6 +72,7 @@ class ExclusionPolygon : public ExclusionShape {
   virtual void getIncludedIntervals(float logicalTop,
                                     float logicalBottom,
                                     SegmentList&) const OVERRIDE;
+  virtual bool isEmpty() const OVERRIDE { return m_empty; }
 
  private:
   float rightVertexY(unsigned) const;
@@ -88,6 +89,7 @@ class ExclusionPolygon : public ExclusionShape {
   FloatRect m_boundingBox;
   Vector<ExclusionPolygonEdge> m_edges;
   EdgeIntervalTree m_edgeTree;
+  bool m_empty;
 };
 
 // EdgeIntervalTree nodes store minY, maxY, and a ("UserData") pointer to an

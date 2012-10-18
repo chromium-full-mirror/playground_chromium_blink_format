@@ -57,6 +57,9 @@ class ExclusionRectangle : public ExclusionShape {
   virtual void getIncludedIntervals(float logicalTop,
                                     float logicalBottom,
                                     SegmentList&) const OVERRIDE;
+  virtual bool isEmpty() const OVERRIDE {
+    return m_width <= 0 || m_height <= 0;
+  }
 
  private:
   float m_x;

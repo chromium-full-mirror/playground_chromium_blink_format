@@ -72,6 +72,7 @@ class ExclusionShape {
   virtual void getExcludedIntervals(float logicalTop,
                                     float logicalBottom,
                                     SegmentList&) const = 0;
+  virtual bool isEmpty() const = 0;
 
  protected:
   float minYForLogicalLine(float logicalTop, float logicalBottom) const {

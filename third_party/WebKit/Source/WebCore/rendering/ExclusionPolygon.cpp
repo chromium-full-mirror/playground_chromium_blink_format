@@ -50,10 +50,9 @@ static bool compareEdgeMinY(const ExclusionPolygonEdge* e1,
 ExclusionPolygon::ExclusionPolygon(PassOwnPtr<Vector<FloatPoint>> vertices,
                                    WindRule fillRule)
     : ExclusionShape(), m_vertices(vertices), m_fillRule(fillRule) {
-  // FIXME: Handle polygons defined with less than 3 non-colinear vertices.
-
   unsigned nVertices = numberOfVertices();
   m_edges.resize(nVertices);
+  m_empty = nVertices < 3;
   Vector<ExclusionPolygonEdge*> sortedEdgesMinY(nVertices);
 
   const FloatPoint& vertex0 = vertexAt(0);
@@ -272,6 +271,9 @@ void ExclusionPolygon::computeEdgeIntersections(
 void ExclusionPolygon::getExcludedIntervals(float logicalTop,
                                             float logicalBottom,
                                             SegmentList& result) const {
+  if (isEmpty())
+    return;
+
   float y1 = minYForLogicalLine(logicalTop, logicalBottom);
   float y2 = maxYForLogicalLine(logicalTop, logicalBottom);
 
@@ -297,6 +299,9 @@ void ExclusionPolygon::getExcludedIntervals(float logicalTop,
 void ExclusionPolygon::getIncludedIntervals(float logicalTop,
                                             float logicalBottom,
                                             SegmentList& result) const {
+  if (isEmpty())
+    return;
+
   float y1 = minYForLogicalLine(logicalTop, logicalBottom);
   float y2 = maxYForLogicalLine(logicalTop, logicalBottom);
 
