@@ -58,12 +58,12 @@ class WebGeolocationManager : private CoreIPC::MessageReceiver {
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
 
   // Implemented in generated WebGeolocationManagerMessageReceiver.cpp
   void didReceiveWebGeolocationManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
 
   void didChangePosition(const WebGeolocationPosition::Data&);
   void didFailToDeterminePosition(const String& errorMessage);

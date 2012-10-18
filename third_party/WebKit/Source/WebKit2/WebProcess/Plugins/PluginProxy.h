@@ -61,12 +61,12 @@ class PluginProxy : public Plugin {
   void pluginProcessCrashed();
 
   void didReceivePluginProxyMessage(CoreIPC::Connection*,
-                                    CoreIPC::MessageID messageID,
-                                    CoreIPC::ArgumentDecoder* arguments);
+                                    CoreIPC::MessageID,
+                                    CoreIPC::MessageDecoder&);
   void didReceiveSyncPluginProxyMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
-                                        CoreIPC::ArgumentDecoder*,
-                                        OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                        CoreIPC::MessageDecoder&,
+                                        OwnPtr<CoreIPC::MessageEncoder>&);
 
   bool isBeingAsynchronouslyInitialized() const {
     return m_waitingOnAsynchronousInitialization;

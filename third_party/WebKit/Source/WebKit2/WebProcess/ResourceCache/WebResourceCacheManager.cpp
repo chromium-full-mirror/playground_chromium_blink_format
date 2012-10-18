@@ -54,8 +54,8 @@ WebResourceCacheManager::~WebResourceCacheManager() {}
 void WebResourceCacheManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebResourceCacheManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebResourceCacheManagerMessage(connection, messageID, decoder);
 }
 
 void WebResourceCacheManager::getCacheOrigins(uint64_t callbackID) const {

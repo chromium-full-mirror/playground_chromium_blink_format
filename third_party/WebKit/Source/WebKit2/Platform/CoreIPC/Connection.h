@@ -107,7 +107,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
     virtual void didReceiveMessageOnConnectionWorkQueue(
         Connection*,
         MessageID,
-        ArgumentDecoder*,
+        MessageDecoder&,
         bool& didHandleMessage) = 0;
 
    protected:
@@ -327,8 +327,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   void dispatchConnectionDidClose();
   void dispatchOneMessage();
   void dispatchMessage(IncomingMessage&);
-  void dispatchMessage(MessageID, MessageDecoder*);
-  void dispatchSyncMessage(MessageID, MessageDecoder*);
+  void dispatchMessage(MessageID, MessageDecoder&);
+  void dispatchSyncMessage(MessageID, MessageDecoder&);
   void didFailToSendSyncMessage();
 
   // Can be called on any thread.
@@ -502,7 +502,7 @@ bool Connection::waitForAndDispatchImmediately(uint64_t destinationID,
     return false;
 
   ASSERT(decoder->destinationID() == destinationID);
-  m_client->didReceiveMessage(this, MessageID(T::messageID), decoder.get());
+  m_client->didReceiveMessage(this, MessageID(T::messageID), *decoder);
   return true;
 }
 

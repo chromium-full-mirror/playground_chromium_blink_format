@@ -61,12 +61,12 @@ class WebGeolocationManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
 
   // Implemented in generated WebGeolocationManagerProxyMessageReceiver.cpp
   void didReceiveWebGeolocationManagerProxyMessage(CoreIPC::Connection*,
                                                    CoreIPC::MessageID,
-                                                   CoreIPC::ArgumentDecoder*);
+                                                   CoreIPC::MessageDecoder&);
 
   void startUpdating();
   void stopUpdating();

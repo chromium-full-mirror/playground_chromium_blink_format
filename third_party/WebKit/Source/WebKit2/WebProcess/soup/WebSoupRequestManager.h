@@ -30,9 +30,9 @@ typedef struct _GInputStream GInputStream;
 typedef struct _GSimpleAsyncResult GSimpleAsyncResult;
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
 class DataReference;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -53,12 +53,12 @@ class WebSoupRequestManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   void didReceiveWebSoupRequestManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
 
   void registerURIScheme(const String& scheme);
   void didHandleURIRequest(const CoreIPC::DataReference&,

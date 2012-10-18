@@ -139,8 +139,8 @@ bool PluginProcess::shouldTerminate() {
 
 void PluginProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                       CoreIPC::MessageID messageID,
-                                      CoreIPC::ArgumentDecoder* arguments) {
-  didReceivePluginProcessMessage(connection, messageID, arguments);
+                                      CoreIPC::MessageDecoder& decoder) {
+  didReceivePluginProcessMessage(connection, messageID, decoder);
 }
 
 void PluginProcess::didClose(CoreIPC::Connection*) {

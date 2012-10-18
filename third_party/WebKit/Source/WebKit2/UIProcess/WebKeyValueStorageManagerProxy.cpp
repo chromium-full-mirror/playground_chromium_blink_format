@@ -58,9 +58,9 @@ bool WebKeyValueStorageManagerProxy::shouldTerminate(WebProcessProxy*) const {
 void WebKeyValueStorageManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   didReceiveWebKeyValueStorageManagerProxyMessage(connection, messageID,
-                                                  arguments);
+                                                  decoder);
 }
 
 void WebKeyValueStorageManagerProxy::getKeyValueStorageOrigins(

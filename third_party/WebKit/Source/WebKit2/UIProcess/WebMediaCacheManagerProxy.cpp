@@ -56,8 +56,8 @@ bool WebMediaCacheManagerProxy::shouldTerminate(WebProcessProxy*) const {
 void WebMediaCacheManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebMediaCacheManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebMediaCacheManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebMediaCacheManagerProxy::getHostnamesWithMediaCache(

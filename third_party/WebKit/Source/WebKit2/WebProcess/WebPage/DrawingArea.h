@@ -34,8 +34,8 @@
 #include <wtf/PassOwnPtr.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -66,7 +66,7 @@ class DrawingArea {
 
   void didReceiveDrawingAreaMessage(CoreIPC::Connection*,
                                     CoreIPC::MessageID,
-                                    CoreIPC::ArgumentDecoder*);
+                                    CoreIPC::MessageDecoder&);
 
   virtual void setNeedsDisplay(const WebCore::IntRect&) = 0;
   virtual void scroll(const WebCore::IntRect& scrollRect,
@@ -102,7 +102,7 @@ class DrawingArea {
   virtual void didReceiveLayerTreeCoordinatorMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*) = 0;
+      CoreIPC::MessageDecoder&) = 0;
 #endif
 
 #if PLATFORM(WIN)

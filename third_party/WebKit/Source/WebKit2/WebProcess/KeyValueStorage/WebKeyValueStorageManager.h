@@ -31,8 +31,8 @@
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -48,7 +48,7 @@ class WebKeyValueStorageManager : public WebCore::StorageTrackerClient {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   WebKeyValueStorageManager();
@@ -63,7 +63,7 @@ class WebKeyValueStorageManager : public WebCore::StorageTrackerClient {
 
   void didReceiveWebKeyValueStorageManagerMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID,
-                                                  CoreIPC::ArgumentDecoder*);
+                                                  CoreIPC::MessageDecoder&);
 
   Vector<uint64_t> m_originsRequestCallbackIDs;
   bool m_originsLoaded;

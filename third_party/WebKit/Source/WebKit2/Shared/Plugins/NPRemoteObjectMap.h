@@ -68,8 +68,8 @@ class NPRemoteObjectMap : public RefCounted<NPRemoteObjectMap> {
 
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
-                             CoreIPC::ArgumentDecoder* arguments,
-                             OwnPtr<CoreIPC::ArgumentEncoder>& reply);
+                             CoreIPC::MessageDecoder&,
+                             OwnPtr<CoreIPC::MessageEncoder>&);
 
  private:
   explicit NPRemoteObjectMap(CoreIPC::Connection*);

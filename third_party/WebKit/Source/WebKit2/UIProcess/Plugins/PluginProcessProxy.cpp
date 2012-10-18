@@ -174,11 +174,10 @@ void PluginProcessProxy::pluginProcessCrashedOrFailedToLaunch() {
   m_pluginProcessManager->removePluginProcessProxy(this);
 }
 
-void PluginProcessProxy::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceivePluginProcessProxyMessage(connection, messageID, arguments);
+void PluginProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
+                                           CoreIPC::MessageID messageID,
+                                           CoreIPC::MessageDecoder& decoder) {
+  didReceivePluginProcessProxyMessage(connection, messageID, decoder);
 }
 
 void PluginProcessProxy::didClose(CoreIPC::Connection*) {

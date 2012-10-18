@@ -44,8 +44,8 @@ typedef struct _cairo cairo_t;
 #endif
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -72,7 +72,7 @@ class DrawingAreaProxy {
 
   void didReceiveDrawingAreaProxyMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageID,
-                                         CoreIPC::ArgumentDecoder*);
+                                         CoreIPC::MessageDecoder&);
 
   virtual void deviceScaleFactorDidChange() = 0;
 
@@ -116,7 +116,7 @@ class DrawingAreaProxy {
   virtual void didReceiveLayerTreeCoordinatorProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*);
+      CoreIPC::MessageDecoder&);
 
   WebPageProxy* page() { return m_webPageProxy; }
 #endif

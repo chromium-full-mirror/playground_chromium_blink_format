@@ -236,15 +236,15 @@ void NPRemoteObjectMap::pluginDestroyed(Plugin* plugin) {
 void NPRemoteObjectMap::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   NPObjectMessageReceiver* messageReceiver =
-      m_registeredNPObjects.get(arguments->destinationID());
+      m_registeredNPObjects.get(decoder.destinationID());
   if (!messageReceiver)
     return;
 
   messageReceiver->didReceiveSyncNPObjectMessageReceiverMessage(
-      connection, messageID, arguments, reply);
+      connection, messageID, decoder, replyEncoder);
 }
 
 }  // namespace WebKit

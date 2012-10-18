@@ -46,8 +46,8 @@ WebBatteryManager::~WebBatteryManager() {}
 
 void WebBatteryManager::didReceiveMessage(CoreIPC::Connection* connection,
                                           CoreIPC::MessageID messageID,
-                                          CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebBatteryManagerMessage(connection, messageID, arguments);
+                                          CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebBatteryManagerMessage(connection, messageID, decoder);
 }
 
 void WebBatteryManager::registerWebPage(WebPage* page) {

@@ -840,32 +840,32 @@ void WebContext::addMessageReceiver(CoreIPC::MessageClass messageClass,
 
 bool WebContext::dispatchMessage(CoreIPC::Connection* connection,
                                  CoreIPC::MessageID messageID,
-                                 CoreIPC::ArgumentDecoder* argumentDecoder) {
-  return m_messageReceiverMap.dispatchMessage(connection, messageID,
-                                              argumentDecoder);
+                                 CoreIPC::MessageDecoder& decoder) {
+  return m_messageReceiverMap.dispatchMessage(connection, messageID, decoder);
 }
 
-bool WebContext::dispatchSyncMessage(CoreIPC::Connection* connection,
-                                     CoreIPC::MessageID messageID,
-                                     CoreIPC::ArgumentDecoder* argumentDecoder,
-                                     OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+bool WebContext::dispatchSyncMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   return m_messageReceiverMap.dispatchSyncMessage(connection, messageID,
-                                                  argumentDecoder, reply);
+                                                  decoder, replyEncoder);
 }
 
 void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
                                    CoreIPC::MessageID messageID,
-                                   CoreIPC::ArgumentDecoder* arguments) {
+                                   CoreIPC::MessageDecoder& decoder) {
   if (messageID.is<CoreIPC::MessageClassWebContext>()) {
-    didReceiveWebContextMessage(connection, messageID, arguments);
+    didReceiveWebContextMessage(connection, messageID, decoder);
     return;
   }
 
   if (messageID.is<CoreIPC::MessageClassDownloadProxy>()) {
     if (DownloadProxy* downloadProxy =
-            m_downloads.get(arguments->destinationID()).get())
+            m_downloads.get(decoder.destinationID()).get())
       downloadProxy->didReceiveDownloadProxyMessage(connection, messageID,
-                                                    arguments);
+                                                    decoder);
 
     return;
   }
@@ -876,7 +876,7 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
       RefPtr<APIObject> messageBody;
       WebContextUserMessageDecoder messageDecoder(
           messageBody, WebProcessProxy::fromConnection(connection));
-      if (!arguments->decode(CoreIPC::Out(messageName, messageDecoder)))
+      if (!decoder.decode(CoreIPC::Out(messageName, messageDecoder)))
         return;
 
       didReceiveMessageFromInjectedBundle(messageName, messageBody.get());
@@ -892,18 +892,19 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
 void WebContext::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   if (messageID.is<CoreIPC::MessageClassWebContext>()) {
-    didReceiveSyncWebContextMessage(connection, messageID, arguments, reply);
+    didReceiveSyncWebContextMessage(connection, messageID, decoder,
+                                    replyEncoder);
     return;
   }
 
   if (messageID.is<CoreIPC::MessageClassDownloadProxy>()) {
     if (DownloadProxy* downloadProxy =
-            m_downloads.get(arguments->destinationID()).get())
+            m_downloads.get(decoder.destinationID()).get())
       downloadProxy->didReceiveSyncDownloadProxyMessage(connection, messageID,
-                                                        arguments, reply);
+                                                        decoder, replyEncoder);
     return;
   }
 
@@ -916,13 +917,13 @@ void WebContext::didReceiveSyncMessage(
       RefPtr<APIObject> messageBody;
       WebContextUserMessageDecoder messageDecoder(
           messageBody, WebProcessProxy::fromConnection(connection));
-      if (!arguments->decode(CoreIPC::Out(messageName, messageDecoder)))
+      if (!decoder.decode(CoreIPC::Out(messageName, messageDecoder)))
         return;
 
       RefPtr<APIObject> returnData;
       didReceiveSynchronousMessageFromInjectedBundle(
           messageName, messageBody.get(), returnData);
-      reply->encode(
+      replyEncoder->encode(
           CoreIPC::In(WebContextUserMessageEncoder(returnData.get())));
       return;
     }

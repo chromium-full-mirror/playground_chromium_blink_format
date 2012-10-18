@@ -151,11 +151,10 @@ void WebIconDatabaseProxy::setIconDataForIconURL(
 
 void WebIconDatabaseProxy::urlImportFinished() {}
 
-void WebIconDatabaseProxy::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebIconDatabaseProxyMessage(connection, messageID, arguments);
+void WebIconDatabaseProxy::didReceiveMessage(CoreIPC::Connection* connection,
+                                             CoreIPC::MessageID messageID,
+                                             CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebIconDatabaseProxyMessage(connection, messageID, decoder);
 }
 
 }  // namespace WebKit

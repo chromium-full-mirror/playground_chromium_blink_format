@@ -68,11 +68,11 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
-                                     CoreIPC::ArgumentDecoder*,
-                                     OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
@@ -80,12 +80,12 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
   // Message handlers.
   void didReceiveWebProcessConnectionMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
-                                             CoreIPC::ArgumentDecoder*);
+                                             CoreIPC::MessageDecoder&);
   void didReceiveSyncWebProcessConnectionMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&);
+      CoreIPC::MessageDecoder&,
+      OwnPtr<CoreIPC::MessageEncoder>&);
   void createPlugin(
       const PluginCreationParameters&,
       PassRefPtr<Messages::WebProcessConnection::CreatePlugin::DelayedReply>);

@@ -45,8 +45,8 @@ WebCookieManager::WebCookieManager() {}
 
 void WebCookieManager::didReceiveMessage(CoreIPC::Connection* connection,
                                          CoreIPC::MessageID messageID,
-                                         CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebCookieManagerMessage(connection, messageID, arguments);
+                                         CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebCookieManagerMessage(connection, messageID, decoder);
 }
 
 void WebCookieManager::getHostnamesWithCookies(uint64_t callbackID) {

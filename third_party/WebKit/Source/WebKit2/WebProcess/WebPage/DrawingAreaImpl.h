@@ -87,7 +87,7 @@ class DrawingAreaImpl : public DrawingArea {
 #if USE(COORDINATED_GRAPHICS)
   virtual void didReceiveLayerTreeCoordinatorMessage(CoreIPC::Connection*,
                                                      CoreIPC::MessageID,
-                                                     CoreIPC::ArgumentDecoder*);
+                                                     CoreIPC::MessageDecoder&);
 #endif
 
   // CoreIPC message handlers.

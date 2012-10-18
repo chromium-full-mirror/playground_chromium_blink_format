@@ -34,7 +34,7 @@
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
+class MessageDecoder;
 class Connection;
 class MessageID;
 }
@@ -50,7 +50,7 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void setQuotaForOrigin(const String& originIdentifier,
                          unsigned long long quota) const;
 
@@ -64,7 +64,7 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
   // Implemented in generated WebDatabaseManagerMessageReceiver.cpp
   void didReceiveWebDatabaseManagerMessage(CoreIPC::Connection*,
                                            CoreIPC::MessageID,
-                                           CoreIPC::ArgumentDecoder*);
+                                           CoreIPC::MessageDecoder&);
 
   void getDatabasesByOrigin(uint64_t callbackID) const;
   void getDatabaseOrigins(uint64_t callbackID) const;

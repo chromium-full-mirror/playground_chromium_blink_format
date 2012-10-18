@@ -755,10 +755,10 @@ void WebPageProxy::shouldGoToBackForwardListItem(
 
 void WebPageProxy::willGoToBackForwardListItem(
     uint64_t itemID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   if (WebBackForwardListItem* item = m_process->webBackForwardItem(itemID))
@@ -1958,17 +1958,17 @@ void WebPageProxy::preferencesDidChange() {
 
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageID messageID,
-                                     CoreIPC::ArgumentDecoder* arguments) {
+                                     CoreIPC::MessageDecoder& decoder) {
   if (messageID.is<CoreIPC::MessageClassDrawingAreaProxy>()) {
     m_drawingArea->didReceiveDrawingAreaProxyMessage(connection, messageID,
-                                                     arguments);
+                                                     decoder);
     return;
   }
 
 #if USE(COORDINATED_GRAPHICS)
   if (messageID.is<CoreIPC::MessageClassLayerTreeCoordinatorProxy>()) {
     m_drawingArea->didReceiveLayerTreeCoordinatorProxyMessage(
-        connection, messageID, arguments);
+        connection, messageID, decoder);
     return;
   }
 #endif
@@ -1977,45 +1977,46 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
   if (messageID.is<CoreIPC::MessageClassWebInspectorProxy>()) {
     if (WebInspectorProxy* inspector = this->inspector())
       inspector->didReceiveWebInspectorProxyMessage(connection, messageID,
-                                                    arguments);
+                                                    decoder);
     return;
   }
 #endif
 
 #if ENABLE(FULLSCREEN_API)
   if (messageID.is<CoreIPC::MessageClassWebFullScreenManagerProxy>()) {
-    fullScreenManager()->didReceiveMessage(connection, messageID, arguments);
+    fullScreenManager()->didReceiveMessage(connection, messageID, decoder);
     return;
   }
 #endif
 
-  didReceiveWebPageProxyMessage(connection, messageID, arguments);
+  didReceiveWebPageProxyMessage(connection, messageID, decoder);
 }
 
 void WebPageProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
 #if ENABLE(INSPECTOR)
   if (messageID.is<CoreIPC::MessageClassWebInspectorProxy>()) {
     if (WebInspectorProxy* inspector = this->inspector())
       inspector->didReceiveSyncWebInspectorProxyMessage(connection, messageID,
-                                                        arguments, reply);
+                                                        decoder, replyEncoder);
     return;
   }
 #endif
 
 #if ENABLE(FULLSCREEN_API)
   if (messageID.is<CoreIPC::MessageClassWebFullScreenManagerProxy>()) {
-    fullScreenManager()->didReceiveSyncMessage(connection, messageID, arguments,
-                                               reply);
+    fullScreenManager()->didReceiveSyncMessage(connection, messageID, decoder,
+                                               replyEncoder);
     return;
   }
 #endif
 
   // FIXME: Do something with reply.
-  didReceiveSyncWebPageProxyMessage(connection, messageID, arguments, reply);
+  didReceiveSyncWebPageProxyMessage(connection, messageID, decoder,
+                                    replyEncoder);
 }
 
 void WebPageProxy::didCreateMainFrame(uint64_t frameID) {
@@ -2115,10 +2116,10 @@ void WebPageProxy::didFinishProgress() {
 void WebPageProxy::registerIntentServiceForFrame(
     uint64_t frameID,
     const IntentServiceInfo& serviceInfo,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2135,12 +2136,12 @@ void WebPageProxy::didStartProvisionalLoadForFrame(
     uint64_t frameID,
     const String& url,
     const String& unreachableURL,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   clearPendingAPIRequestURL();
 
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2156,10 +2157,10 @@ void WebPageProxy::didStartProvisionalLoadForFrame(
 void WebPageProxy::didReceiveServerRedirectForProvisionalLoadForFrame(
     uint64_t frameID,
     const String& url,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2175,10 +2176,10 @@ void WebPageProxy::didReceiveServerRedirectForProvisionalLoadForFrame(
 void WebPageProxy::didFailProvisionalLoadForFrame(
     uint64_t frameID,
     const ResourceError& error,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2208,10 +2209,10 @@ void WebPageProxy::didCommitLoadForFrame(
     const String& mimeType,
     bool frameHasCustomRepresentation,
     const PlatformCertificateInfo& certificateInfo,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2255,10 +2256,10 @@ void WebPageProxy::didCommitLoadForFrame(
 
 void WebPageProxy::didFinishDocumentLoadForFrame(
     uint64_t frameID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2268,10 +2269,10 @@ void WebPageProxy::didFinishDocumentLoadForFrame(
 }
 
 void WebPageProxy::didFinishLoadForFrame(uint64_t frameID,
-                                         CoreIPC::ArgumentDecoder* arguments) {
+                                         CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2284,10 +2285,10 @@ void WebPageProxy::didFinishLoadForFrame(uint64_t frameID,
 
 void WebPageProxy::didFailLoadForFrame(uint64_t frameID,
                                        const ResourceError& error,
-                                       CoreIPC::ArgumentDecoder* arguments) {
+                                       CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2305,10 +2306,10 @@ void WebPageProxy::didSameDocumentNavigationForFrame(
     uint64_t frameID,
     uint32_t opaqueSameDocumentNavigationType,
     const String& url,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2324,13 +2325,12 @@ void WebPageProxy::didSameDocumentNavigationForFrame(
       userData.get());
 }
 
-void WebPageProxy::didReceiveTitleForFrame(
-    uint64_t frameID,
-    const String& title,
-    CoreIPC::ArgumentDecoder* arguments) {
+void WebPageProxy::didReceiveTitleForFrame(uint64_t frameID,
+                                           const String& title,
+                                           CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2342,10 +2342,10 @@ void WebPageProxy::didReceiveTitleForFrame(
 }
 
 void WebPageProxy::didFirstLayoutForFrame(uint64_t frameID,
-                                          CoreIPC::ArgumentDecoder* arguments) {
+                                          CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2356,10 +2356,10 @@ void WebPageProxy::didFirstLayoutForFrame(uint64_t frameID,
 
 void WebPageProxy::didFirstVisuallyNonEmptyLayoutForFrame(
     uint64_t frameID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2370,20 +2370,20 @@ void WebPageProxy::didFirstVisuallyNonEmptyLayoutForFrame(
 }
 
 void WebPageProxy::didNewFirstVisuallyNonEmptyLayout(
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   m_loaderClient.didNewFirstVisuallyNonEmptyLayout(this, userData.get());
 }
 
 void WebPageProxy::didLayout(uint32_t layoutMilestones,
-                             CoreIPC::ArgumentDecoder* arguments) {
+                             CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   m_loaderClient.didLayout(
@@ -2392,10 +2392,10 @@ void WebPageProxy::didLayout(uint32_t layoutMilestones,
 
 void WebPageProxy::didRemoveFrameFromHierarchy(
     uint64_t frameID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2408,10 +2408,10 @@ void WebPageProxy::didRemoveFrameFromHierarchy(
 
 void WebPageProxy::didDisplayInsecureContentForFrame(
     uint64_t frameID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2422,10 +2422,10 @@ void WebPageProxy::didDisplayInsecureContentForFrame(
 
 void WebPageProxy::didRunInsecureContentForFrame(
     uint64_t frameID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2435,10 +2435,10 @@ void WebPageProxy::didRunInsecureContentForFrame(
 }
 
 void WebPageProxy::didDetectXSSForFrame(uint64_t frameID,
-                                        CoreIPC::ArgumentDecoder* arguments) {
+                                        CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2448,13 +2448,12 @@ void WebPageProxy::didDetectXSSForFrame(uint64_t frameID,
 }
 
 #if ENABLE(WEB_INTENTS)
-void WebPageProxy::didReceiveIntentForFrame(
-    uint64_t frameID,
-    const IntentData& intentData,
-    CoreIPC::ArgumentDecoder* arguments) {
+void WebPageProxy::didReceiveIntentForFrame(uint64_t frameID,
+                                            const IntentData& intentData,
+                                            CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2484,13 +2483,13 @@ void WebPageProxy::decidePolicyForNavigationAction(
     int32_t opaqueMouseButton,
     const ResourceRequest& request,
     uint64_t listenerID,
-    CoreIPC::ArgumentDecoder* arguments,
+    CoreIPC::MessageDecoder& decoder,
     bool& receivedPolicyAction,
     uint64_t& policyAction,
     uint64_t& downloadID) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   if (request.url() != pendingAPIRequestURL())
@@ -2539,10 +2538,10 @@ void WebPageProxy::decidePolicyForNewWindowAction(
     const ResourceRequest& request,
     const String& frameName,
     uint64_t listenerID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2568,13 +2567,13 @@ void WebPageProxy::decidePolicyForResponse(uint64_t frameID,
                                            const ResourceResponse& response,
                                            const ResourceRequest& request,
                                            uint64_t listenerID,
-                                           CoreIPC::ArgumentDecoder* arguments,
+                                           CoreIPC::MessageDecoder& decoder,
                                            bool& receivedPolicyAction,
                                            uint64_t& policyAction,
                                            uint64_t& downloadID) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2605,13 +2604,12 @@ void WebPageProxy::decidePolicyForResponse(uint64_t frameID,
   }
 }
 
-void WebPageProxy::unableToImplementPolicy(
-    uint64_t frameID,
-    const ResourceError& error,
-    CoreIPC::ArgumentDecoder* arguments) {
+void WebPageProxy::unableToImplementPolicy(uint64_t frameID,
+                                           const ResourceError& error,
+                                           CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2626,10 +2624,10 @@ void WebPageProxy::willSubmitForm(uint64_t frameID,
                                   uint64_t sourceFrameID,
                                   const StringPairVector& textFieldValues,
                                   uint64_t listenerID,
-                                  CoreIPC::ArgumentDecoder* arguments) {
+                                  CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebFrameProxy* frame = m_process->webFrame(frameID);
@@ -2799,10 +2797,10 @@ void WebPageProxy::setStatusText(const String& text) {
 void WebPageProxy::mouseDidMoveOverElement(
     const WebHitTestResult::Data& hitTestResultData,
     uint32_t opaqueModifiers,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   WebEvent::Modifiers modifiers =
@@ -3256,9 +3254,9 @@ void WebPageProxy::showContextMenu(
     const IntPoint& menuLocation,
     const WebHitTestResult::Data& hitTestResultData,
     const Vector<WebContextMenuItemData>& proposedItems,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   internalShowContextMenu(menuLocation, hitTestResultData, proposedItems,
-                          arguments);
+                          decoder);
 
   // No matter the result of internalShowContextMenu, always notify the
   // WebProcess that the menu is hidden so it starts handling mouse events
@@ -3270,10 +3268,10 @@ void WebPageProxy::internalShowContextMenu(
     const IntPoint& menuLocation,
     const WebHitTestResult::Data& hitTestResultData,
     const Vector<WebContextMenuItemData>& proposedItems,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, m_process.get());
-  if (!arguments->decode(messageDecoder))
+  if (!decoder.decode(messageDecoder))
     return;
 
   m_activeContextMenuHitTestResultData = hitTestResultData;

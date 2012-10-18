@@ -35,8 +35,8 @@
 #endif
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -50,7 +50,7 @@ class WebCookieManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
   void dispatchCookiesDidChange();
 
@@ -77,7 +77,7 @@ class WebCookieManager {
 
   void didReceiveWebCookieManagerMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageID,
-                                         CoreIPC::ArgumentDecoder*);
+                                         CoreIPC::MessageDecoder&);
 };
 
 }  // namespace WebKit

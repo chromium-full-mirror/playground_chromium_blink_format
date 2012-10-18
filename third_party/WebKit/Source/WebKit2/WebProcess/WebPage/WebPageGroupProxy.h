@@ -31,8 +31,8 @@
 #include <wtf/PassRefPtr.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -60,7 +60,7 @@ class WebPageGroupProxy : public APIObject {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   WebPageGroupProxy(const WebPageGroupData&);
@@ -69,7 +69,7 @@ class WebPageGroupProxy : public APIObject {
 
   void didReceiveWebPageGroupProxyMessage(CoreIPC::Connection*,
                                           CoreIPC::MessageID,
-                                          CoreIPC::ArgumentDecoder*);
+                                          CoreIPC::MessageDecoder&);
 
   void addUserStyleSheet(const WebCore::UserStyleSheet&);
   void addUserScript(const WebCore::UserScript&);

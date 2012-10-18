@@ -71,10 +71,10 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveAuthenticationManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
 
   bool tryUsePlatformCertificateInfoForChallenge(
       const WebCore::AuthenticationChallenge&,

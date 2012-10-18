@@ -36,8 +36,8 @@
 #include <wtf/Vector.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -78,12 +78,12 @@ class WebIconDatabaseProxy : public WebCore::IconDatabaseBase {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   void didReceiveWebIconDatabaseProxyMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
-                                             CoreIPC::ArgumentDecoder*);
+                                             CoreIPC::MessageDecoder&);
 
   // Callbacks from the UIProcess
   void urlImportFinished();

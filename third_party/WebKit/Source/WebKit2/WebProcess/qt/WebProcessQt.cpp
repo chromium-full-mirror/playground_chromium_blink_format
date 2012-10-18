@@ -147,7 +147,7 @@ static void parentProcessDiedCallback(void*) {
 
 void WebProcess::platformInitializeWebProcess(
     const WebProcessCreationParameters& parameters,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder&) {
   m_networkAccessManager = new QtNetworkAccessManager(this);
   ASSERT(!parameters.cookieStorageDirectory.isEmpty() &&
          !parameters.cookieStorageDirectory.isNull());

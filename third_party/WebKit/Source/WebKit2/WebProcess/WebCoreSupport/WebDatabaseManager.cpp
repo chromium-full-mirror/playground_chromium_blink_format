@@ -57,11 +57,10 @@ WebDatabaseManager::WebDatabaseManager() {
 
 WebDatabaseManager::~WebDatabaseManager() {}
 
-void WebDatabaseManager::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebDatabaseManagerMessage(connection, messageID, arguments);
+void WebDatabaseManager::didReceiveMessage(CoreIPC::Connection* connection,
+                                           CoreIPC::MessageID messageID,
+                                           CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebDatabaseManagerMessage(connection, messageID, decoder);
 }
 
 void WebDatabaseManager::getDatabasesByOrigin(uint64_t callbackID) const {

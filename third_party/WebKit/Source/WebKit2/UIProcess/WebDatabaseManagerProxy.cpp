@@ -263,8 +263,8 @@ void WebDatabaseManagerProxy::didModifyDatabase(
 void WebDatabaseManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebDatabaseManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebDatabaseManagerProxyMessage(connection, messageID, decoder);
 }
 
 }  // namespace WebKit

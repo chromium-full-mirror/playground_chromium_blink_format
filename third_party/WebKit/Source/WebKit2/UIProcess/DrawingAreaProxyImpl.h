@@ -98,7 +98,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
       const WebCore::FloatPoint& trajectory);
   void didReceiveLayerTreeCoordinatorProxyMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID,
-                                                  CoreIPC::ArgumentDecoder*);
+                                                  CoreIPC::MessageDecoder&);
 #endif
 #else
   bool isInAcceleratedCompositingMode() const { return false; }

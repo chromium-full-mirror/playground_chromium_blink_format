@@ -47,8 +47,8 @@ WebGeolocationManager::~WebGeolocationManager() {}
 void WebGeolocationManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebGeolocationManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebGeolocationManagerMessage(connection, messageID, decoder);
 }
 
 void WebGeolocationManager::registerWebPage(WebPage* page) {

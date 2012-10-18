@@ -97,7 +97,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
                                       const WebCore::FloatPoint&);
   virtual void didReceiveLayerTreeCoordinatorMessage(CoreIPC::Connection*,
                                                      CoreIPC::MessageID,
-                                                     CoreIPC::ArgumentDecoder*);
+                                                     CoreIPC::MessageDecoder&);
   virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() OVERRIDE;
 
   virtual void syncLayerState(WebLayerID, const WebLayerInfo&);

@@ -32,9 +32,9 @@
 
 namespace CoreIPC {
 
-class ArgumentEncoder;
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
+class MessageEncoder;
 class MessageReceiver;
 
 class MessageReceiverMap {
@@ -47,11 +47,11 @@ class MessageReceiverMap {
   void invalidate();
   bool knowsHowToHandleMessage(MessageID) const;
 
-  bool dispatchMessage(Connection*, MessageID, ArgumentDecoder*);
+  bool dispatchMessage(Connection*, MessageID, MessageDecoder&);
   bool dispatchSyncMessage(Connection*,
                            MessageID,
-                           ArgumentDecoder*,
-                           OwnPtr<ArgumentEncoder>&);
+                           MessageDecoder&,
+                           OwnPtr<MessageEncoder>&);
 
  private:
   // Message receivers that don't require a destination ID.

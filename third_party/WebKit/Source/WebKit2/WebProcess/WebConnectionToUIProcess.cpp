@@ -59,40 +59,40 @@ WebConnectionToUIProcess::WebConnectionToUIProcess(
 // WebConnection
 
 void WebConnectionToUIProcess::encodeMessageBody(
-    CoreIPC::ArgumentEncoder* argumentEncoder,
+    CoreIPC::ArgumentEncoder& encoder,
     APIObject* messageBody) {
-  argumentEncoder->encode(InjectedBundleUserMessageEncoder(messageBody));
+  encoder.encode(InjectedBundleUserMessageEncoder(messageBody));
 }
 
 bool WebConnectionToUIProcess::decodeMessageBody(
-    CoreIPC::ArgumentDecoder* argumentDecoder,
+    CoreIPC::ArgumentDecoder& decoder,
     RefPtr<APIObject>& messageBody) {
-  if (!argumentDecoder->decode(InjectedBundleUserMessageDecoder(messageBody)))
+  if (!decoder.decode(InjectedBundleUserMessageDecoder(messageBody)))
     return false;
 
   return true;
 }
 
 // CoreIPC::Connection::Client
-
 void WebConnectionToUIProcess::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   if (messageID.is<CoreIPC::MessageClassWebConnection>()) {
-    didReceiveWebConnectionMessage(connection, messageID, arguments);
+    didReceiveWebConnectionMessage(connection, messageID, decoder);
     return;
   }
 
-  m_process->didReceiveMessage(connection, messageID, arguments);
+  m_process->didReceiveMessage(connection, messageID, decoder);
 }
 
 void WebConnectionToUIProcess::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
-  m_process->didReceiveSyncMessage(connection, messageID, arguments, reply);
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
+  m_process->didReceiveSyncMessage(connection, messageID, decoder,
+                                   replyEncoder);
 }
 
 void WebConnectionToUIProcess::didClose(CoreIPC::Connection* connection) {

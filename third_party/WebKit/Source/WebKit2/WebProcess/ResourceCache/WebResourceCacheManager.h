@@ -33,8 +33,8 @@
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -50,7 +50,7 @@ class WebResourceCacheManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   WebResourceCacheManager();
@@ -59,7 +59,7 @@ class WebResourceCacheManager {
   // Implemented in generated WebResourceCacheManagerMessageReceiver.cpp
   void didReceiveWebResourceCacheManagerMessage(CoreIPC::Connection*,
                                                 CoreIPC::MessageID,
-                                                CoreIPC::ArgumentDecoder*);
+                                                CoreIPC::MessageDecoder&);
 
   void getCacheOrigins(uint64_t callbackID) const;
   void clearCacheForOrigin(SecurityOriginData, uint32_t cachesToClear) const;

@@ -62,22 +62,21 @@ class WebNetworkInfoManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
-  virtual void didReceiveSyncMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didReceiveSyncMessage(CoreIPC::Connection*,
+                                     CoreIPC::MessageID,
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 
   // Implemented in generated WebNetworkInfoManagerProxyMessageReceiver.cpp
   void didReceiveWebNetworkInfoManagerProxyMessage(CoreIPC::Connection*,
                                                    CoreIPC::MessageID,
-                                                   CoreIPC::ArgumentDecoder*);
+                                                   CoreIPC::MessageDecoder&);
   void didReceiveSyncWebNetworkInfoManagerProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&);
+      CoreIPC::MessageDecoder&,
+      OwnPtr<CoreIPC::MessageEncoder>&);
 
   void startUpdating();
   void stopUpdating();

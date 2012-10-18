@@ -49,8 +49,8 @@ WebKeyValueStorageManager::WebKeyValueStorageManager() {}
 void WebKeyValueStorageManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebKeyValueStorageManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebKeyValueStorageManagerMessage(connection, messageID, decoder);
 }
 
 static void keyValueStorageOriginIdentifiers(

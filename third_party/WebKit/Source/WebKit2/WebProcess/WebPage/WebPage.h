@@ -248,11 +248,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   // -- Called from WebProcess.
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
-                             CoreIPC::ArgumentDecoder*,
-                             OwnPtr<CoreIPC::ArgumentEncoder>&);
+                             CoreIPC::MessageDecoder&,
+                             OwnPtr<CoreIPC::MessageEncoder>&);
 
 // -- InjectedBundle methods
 #if ENABLE(CONTEXT_MENUS)
@@ -357,7 +357,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setGapBetweenPages(double);
 
   void postInjectedBundleMessage(const String& messageName,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&);
 
   bool drawsBackground() const { return m_drawsBackground; }
   bool drawsTransparentBackground() const {
@@ -774,11 +774,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void didReceiveWebPageMessage(CoreIPC::Connection*,
                                 CoreIPC::MessageID,
-                                CoreIPC::ArgumentDecoder*);
+                                CoreIPC::MessageDecoder&);
   void didReceiveSyncWebPageMessage(CoreIPC::Connection*,
                                     CoreIPC::MessageID,
-                                    CoreIPC::ArgumentDecoder*,
-                                    OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                    CoreIPC::MessageDecoder&,
+                                    OwnPtr<CoreIPC::MessageEncoder>&);
 
 #if !PLATFORM(MAC)
   static const char* interpretKeyEvent(const WebCore::KeyboardEvent*);

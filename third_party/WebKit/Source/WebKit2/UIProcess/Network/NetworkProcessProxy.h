@@ -52,7 +52,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&);
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);

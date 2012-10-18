@@ -63,14 +63,14 @@ class EventDispatcher : public CoreIPC::Connection::QueueClient {
   virtual void didReceiveMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
+      CoreIPC::MessageDecoder&,
       bool& didHandleMessage) OVERRIDE;
 
   // Implemented in generated EventDispatcherMessageReceiver.cpp
   void didReceiveEventDispatcherMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder* arguments,
+      CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 
   // Message handlers

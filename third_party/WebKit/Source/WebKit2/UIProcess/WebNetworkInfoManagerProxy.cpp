@@ -70,17 +70,17 @@ void WebNetworkInfoManagerProxy::providerDidChangeNetworkInformation(
 void WebNetworkInfoManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebNetworkInfoManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebNetworkInfoManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebNetworkInfoManagerProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   didReceiveSyncWebNetworkInfoManagerProxyMessage(connection, messageID,
-                                                  arguments, reply);
+                                                  decoder, replyEncoder);
 }
 
 void WebNetworkInfoManagerProxy::startUpdating() {

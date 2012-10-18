@@ -63,11 +63,11 @@ class DownloadProxy : public APIObject {
 
   void didReceiveDownloadProxyMessage(CoreIPC::Connection*,
                                       CoreIPC::MessageID,
-                                      CoreIPC::ArgumentDecoder*);
+                                      CoreIPC::MessageDecoder&);
   void didReceiveSyncDownloadProxyMessage(CoreIPC::Connection*,
                                           CoreIPC::MessageID,
-                                          CoreIPC::ArgumentDecoder*,
-                                          OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                          CoreIPC::MessageDecoder&,
+                                          OwnPtr<CoreIPC::MessageEncoder>&);
 
 #if PLATFORM(QT)
   void startTransfer(const String& filename);

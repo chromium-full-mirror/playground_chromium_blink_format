@@ -309,8 +309,7 @@ class WebPageProxy : public APIObject
                                 Vector<RefPtr<APIObject>>* removedItems);
   void shouldGoToBackForwardListItem(uint64_t itemID,
                                      bool& shouldGoToBackForwardListItem);
-  void willGoToBackForwardListItem(uint64_t itemID,
-                                   CoreIPC::ArgumentDecoder* arguments);
+  void willGoToBackForwardListItem(uint64_t itemID, CoreIPC::MessageDecoder&);
 
   String activeURL() const;
   String provisionalURL() const;
@@ -699,11 +698,11 @@ class WebPageProxy : public APIObject
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
-                             CoreIPC::ArgumentDecoder*,
-                             OwnPtr<CoreIPC::ArgumentEncoder>&);
+                             CoreIPC::MessageDecoder&,
+                             OwnPtr<CoreIPC::MessageEncoder>&);
 
   void processDidBecomeUnresponsive();
   void interactionOccurredWhileProcessUnresponsive();
@@ -901,11 +900,11 @@ class WebPageProxy : public APIObject
   // Implemented in generated WebPageProxyMessageReceiver.cpp
   void didReceiveWebPageProxyMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
-                                     CoreIPC::ArgumentDecoder*);
+                                     CoreIPC::MessageDecoder&);
   void didReceiveSyncWebPageProxyMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageID,
-                                         CoreIPC::ArgumentDecoder*,
-                                         OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                         CoreIPC::MessageDecoder&,
+                                         OwnPtr<CoreIPC::MessageEncoder>&);
 
   void didCreateMainFrame(uint64_t frameID);
   void didCreateSubframe(uint64_t frameID, uint64_t parentFrameID);
@@ -915,43 +914,43 @@ class WebPageProxy : public APIObject
   void didStartProvisionalLoadForFrame(uint64_t frameID,
                                        const String& url,
                                        const String& unreachableURL,
-                                       CoreIPC::ArgumentDecoder*);
+                                       CoreIPC::MessageDecoder&);
   void didReceiveServerRedirectForProvisionalLoadForFrame(
       uint64_t frameID,
       const String&,
-      CoreIPC::ArgumentDecoder*);
+      CoreIPC::MessageDecoder&);
   void didFailProvisionalLoadForFrame(uint64_t frameID,
                                       const WebCore::ResourceError&,
-                                      CoreIPC::ArgumentDecoder*);
+                                      CoreIPC::MessageDecoder&);
   void didCommitLoadForFrame(uint64_t frameID,
                              const String& mimeType,
                              bool frameHasCustomRepresentation,
                              const PlatformCertificateInfo&,
-                             CoreIPC::ArgumentDecoder*);
+                             CoreIPC::MessageDecoder&);
   void didFinishDocumentLoadForFrame(uint64_t frameID,
-                                     CoreIPC::ArgumentDecoder*);
-  void didFinishLoadForFrame(uint64_t frameID, CoreIPC::ArgumentDecoder*);
+                                     CoreIPC::MessageDecoder&);
+  void didFinishLoadForFrame(uint64_t frameID, CoreIPC::MessageDecoder&);
   void didFailLoadForFrame(uint64_t frameID,
                            const WebCore::ResourceError&,
-                           CoreIPC::ArgumentDecoder*);
+                           CoreIPC::MessageDecoder&);
   void didSameDocumentNavigationForFrame(uint64_t frameID,
                                          uint32_t sameDocumentNavigationType,
                                          const String&,
-                                         CoreIPC::ArgumentDecoder*);
+                                         CoreIPC::MessageDecoder&);
   void didReceiveTitleForFrame(uint64_t frameID,
                                const String&,
-                               CoreIPC::ArgumentDecoder*);
-  void didFirstLayoutForFrame(uint64_t frameID, CoreIPC::ArgumentDecoder*);
+                               CoreIPC::MessageDecoder&);
+  void didFirstLayoutForFrame(uint64_t frameID, CoreIPC::MessageDecoder&);
   void didFirstVisuallyNonEmptyLayoutForFrame(uint64_t frameID,
-                                              CoreIPC::ArgumentDecoder*);
-  void didNewFirstVisuallyNonEmptyLayout(CoreIPC::ArgumentDecoder*);
-  void didLayout(uint32_t layoutMilestones, CoreIPC::ArgumentDecoder*);
-  void didRemoveFrameFromHierarchy(uint64_t frameID, CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
+  void didNewFirstVisuallyNonEmptyLayout(CoreIPC::MessageDecoder&);
+  void didLayout(uint32_t layoutMilestones, CoreIPC::MessageDecoder&);
+  void didRemoveFrameFromHierarchy(uint64_t frameID, CoreIPC::MessageDecoder&);
   void didDisplayInsecureContentForFrame(uint64_t frameID,
-                                         CoreIPC::ArgumentDecoder*);
+                                         CoreIPC::MessageDecoder&);
   void didRunInsecureContentForFrame(uint64_t frameID,
-                                     CoreIPC::ArgumentDecoder*);
-  void didDetectXSSForFrame(uint64_t frameID, CoreIPC::ArgumentDecoder*);
+                                     CoreIPC::MessageDecoder&);
+  void didDetectXSSForFrame(uint64_t frameID, CoreIPC::MessageDecoder&);
   void frameDidBecomeFrameSet(uint64_t frameID, bool);
   void didStartProgress();
   void didChangeProgress(double);
@@ -960,12 +959,12 @@ class WebPageProxy : public APIObject
 #if ENABLE(WEB_INTENTS)
   void didReceiveIntentForFrame(uint64_t frameID,
                                 const IntentData&,
-                                CoreIPC::ArgumentDecoder*);
+                                CoreIPC::MessageDecoder&);
 #endif
 #if ENABLE(WEB_INTENTS_TAG)
   void registerIntentServiceForFrame(uint64_t frameID,
                                      const IntentServiceInfo&,
-                                     CoreIPC::ArgumentDecoder*);
+                                     CoreIPC::MessageDecoder&);
 #endif
 
   void decidePolicyForNavigationAction(uint64_t frameID,
@@ -974,7 +973,7 @@ class WebPageProxy : public APIObject
                                        int32_t mouseButton,
                                        const WebCore::ResourceRequest&,
                                        uint64_t listenerID,
-                                       CoreIPC::ArgumentDecoder*,
+                                       CoreIPC::MessageDecoder&,
                                        bool& receivedPolicyAction,
                                        uint64_t& policyAction,
                                        uint64_t& downloadID);
@@ -985,24 +984,24 @@ class WebPageProxy : public APIObject
                                       const WebCore::ResourceRequest&,
                                       const String& frameName,
                                       uint64_t listenerID,
-                                      CoreIPC::ArgumentDecoder*);
+                                      CoreIPC::MessageDecoder&);
   void decidePolicyForResponse(uint64_t frameID,
                                const WebCore::ResourceResponse&,
                                const WebCore::ResourceRequest&,
                                uint64_t listenerID,
-                               CoreIPC::ArgumentDecoder* arguments,
+                               CoreIPC::MessageDecoder&,
                                bool& receivedPolicyAction,
                                uint64_t& policyAction,
                                uint64_t& downloadID);
   void unableToImplementPolicy(uint64_t frameID,
                                const WebCore::ResourceError&,
-                               CoreIPC::ArgumentDecoder* arguments);
+                               CoreIPC::MessageDecoder&);
 
   void willSubmitForm(uint64_t frameID,
                       uint64_t sourceFrameID,
                       const StringPairVector& textFieldValues,
                       uint64_t listenerID,
-                      CoreIPC::ArgumentDecoder*);
+                      CoreIPC::MessageDecoder&);
 
   // Resource load client
   void didInitiateLoadForResource(uint64_t frameID,
@@ -1044,7 +1043,7 @@ class WebPageProxy : public APIObject
   void setStatusText(const String&);
   void mouseDidMoveOverElement(const WebHitTestResult::Data& hitTestResultData,
                                uint32_t modifiers,
-                               CoreIPC::ArgumentDecoder*);
+                               CoreIPC::MessageDecoder&);
   void unavailablePluginButtonClicked(uint32_t opaquePluginUnavailabilityReason,
                                       const String& mimeType,
                                       const String& url,
@@ -1187,11 +1186,11 @@ class WebPageProxy : public APIObject
   void showContextMenu(const WebCore::IntPoint& menuLocation,
                        const WebHitTestResult::Data&,
                        const Vector<WebContextMenuItemData>&,
-                       CoreIPC::ArgumentDecoder*);
+                       CoreIPC::MessageDecoder&);
   void internalShowContextMenu(const WebCore::IntPoint& menuLocation,
                                const WebHitTestResult::Data&,
                                const Vector<WebContextMenuItemData>&,
-                               CoreIPC::ArgumentDecoder*);
+                               CoreIPC::MessageDecoder&);
 #endif
 
   // Search popup results

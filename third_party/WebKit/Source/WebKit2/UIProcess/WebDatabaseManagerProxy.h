@@ -85,10 +85,10 @@ class WebDatabaseManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebDatabaseManagerProxyMessage(CoreIPC::Connection*,
                                                 CoreIPC::MessageID,
-                                                CoreIPC::ArgumentDecoder*);
+                                                CoreIPC::MessageDecoder&);
 
   // Message handlers.
   void didGetDatabasesByOrigin(

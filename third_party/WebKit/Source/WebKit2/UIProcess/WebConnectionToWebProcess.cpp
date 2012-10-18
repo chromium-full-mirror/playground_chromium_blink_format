@@ -62,16 +62,15 @@ WebConnectionToWebProcess::WebConnectionToWebProcess(
 // WebConnection
 
 void WebConnectionToWebProcess::encodeMessageBody(
-    CoreIPC::ArgumentEncoder* argumentEncoder,
+    CoreIPC::ArgumentEncoder& encoder,
     APIObject* messageBody) {
-  argumentEncoder->encode(WebContextUserMessageEncoder(messageBody));
+  encoder.encode(WebContextUserMessageEncoder(messageBody));
 }
 
 bool WebConnectionToWebProcess::decodeMessageBody(
-    CoreIPC::ArgumentDecoder* argumentDecoder,
+    CoreIPC::ArgumentDecoder& decoder,
     RefPtr<APIObject>& messageBody) {
-  if (!argumentDecoder->decode(
-          WebContextUserMessageDecoder(messageBody, m_process)))
+  if (!decoder.decode(WebContextUserMessageDecoder(messageBody, m_process)))
     return false;
 
   return true;
@@ -82,21 +81,22 @@ bool WebConnectionToWebProcess::decodeMessageBody(
 void WebConnectionToWebProcess::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   if (messageID.is<CoreIPC::MessageClassWebConnection>()) {
-    didReceiveWebConnectionMessage(connection, messageID, arguments);
+    didReceiveWebConnectionMessage(connection, messageID, decoder);
     return;
   }
 
-  m_process->didReceiveMessage(connection, messageID, arguments);
+  m_process->didReceiveMessage(connection, messageID, decoder);
 }
 
 void WebConnectionToWebProcess::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
-  m_process->didReceiveSyncMessage(connection, messageID, arguments, reply);
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
+  m_process->didReceiveSyncMessage(connection, messageID, decoder,
+                                   replyEncoder);
 }
 
 void WebConnectionToWebProcess::didClose(CoreIPC::Connection* connection) {

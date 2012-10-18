@@ -61,8 +61,8 @@ WebNotificationManager::~WebNotificationManager() {}
 void WebNotificationManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebNotificationManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebNotificationManagerMessage(connection, messageID, decoder);
 }
 
 void WebNotificationManager::initialize(

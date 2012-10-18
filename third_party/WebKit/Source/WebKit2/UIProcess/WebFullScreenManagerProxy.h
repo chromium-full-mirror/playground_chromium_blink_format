@@ -81,11 +81,11 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
-                             CoreIPC::ArgumentDecoder* arguments,
-                             OwnPtr<CoreIPC::ArgumentEncoder>& reply);
+                             CoreIPC::MessageDecoder&,
+                             OwnPtr<CoreIPC::MessageEncoder>&);
 
   void willEnterFullScreen();
   void didEnterFullScreen();
@@ -110,12 +110,12 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
 
   void didReceiveWebFullScreenManagerProxyMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID,
-                                                  CoreIPC::ArgumentDecoder*);
+                                                  CoreIPC::MessageDecoder&);
   void didReceiveSyncWebFullScreenManagerProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder* arguments,
-      OwnPtr<CoreIPC::ArgumentEncoder>& reply);
+      CoreIPC::MessageDecoder&,
+      OwnPtr<CoreIPC::MessageEncoder>&);
 };
 
 }  // namespace WebKit

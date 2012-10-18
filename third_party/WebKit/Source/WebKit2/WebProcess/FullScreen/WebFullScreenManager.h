@@ -32,8 +32,8 @@
 #include <wtf/RefPtr.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -54,7 +54,7 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
   bool supportsFullScreen(bool withKeyboard);
   void enterFullScreenForElement(WebCore::Element*);
@@ -77,7 +77,7 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
 
   void didReceiveWebFullScreenManagerMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
-                                             CoreIPC::ArgumentDecoder*);
+                                             CoreIPC::MessageDecoder&);
 
   WebCore::IntRect m_initialFrame;
   WebCore::IntRect m_finalFrame;

@@ -47,8 +47,8 @@ WebNetworkInfoManager::~WebNetworkInfoManager() {}
 void WebNetworkInfoManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebNetworkInfoManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebNetworkInfoManagerMessage(connection, messageID, decoder);
 }
 
 void WebNetworkInfoManager::registerWebPage(WebPage* page) {

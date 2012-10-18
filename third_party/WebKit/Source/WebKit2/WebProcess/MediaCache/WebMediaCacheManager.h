@@ -30,8 +30,8 @@
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -45,7 +45,7 @@ class WebMediaCacheManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   WebMediaCacheManager();
@@ -56,7 +56,7 @@ class WebMediaCacheManager {
 
   void didReceiveWebMediaCacheManagerMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
-                                             CoreIPC::ArgumentDecoder*);
+                                             CoreIPC::MessageDecoder&);
 };
 
 }  // namespace WebKit

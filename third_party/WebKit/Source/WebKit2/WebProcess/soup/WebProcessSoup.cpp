@@ -163,7 +163,7 @@ static void languageChanged(void*) {
 
 void WebProcess::platformInitializeWebProcess(
     const WebProcessCreationParameters& parameters,
-    CoreIPC::ArgumentDecoder*) {
+    CoreIPC::MessageDecoder&) {
   if (!parameters.languages.isEmpty())
     setSoupSessionAcceptLanguage(parameters.languages);
 

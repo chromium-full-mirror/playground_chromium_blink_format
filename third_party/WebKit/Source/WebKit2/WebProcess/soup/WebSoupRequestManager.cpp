@@ -82,8 +82,8 @@ WebSoupRequestManager::~WebSoupRequestManager() {}
 void WebSoupRequestManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebSoupRequestManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebSoupRequestManagerMessage(connection, messageID, decoder);
 }
 
 void WebSoupRequestManager::registerURIScheme(const String& scheme) {

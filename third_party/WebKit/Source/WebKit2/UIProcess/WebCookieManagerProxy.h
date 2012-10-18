@@ -36,7 +36,6 @@
 #include <wtf/Vector.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
 class MessageID;
 }
@@ -93,10 +92,10 @@ class WebCookieManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebCookieManagerProxyMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
 
 #if PLATFORM(MAC)
   void persistHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);

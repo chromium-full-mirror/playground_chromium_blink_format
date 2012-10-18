@@ -58,9 +58,9 @@ bool WebApplicationCacheManagerProxy::shouldTerminate(WebProcessProxy*) const {
 void WebApplicationCacheManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   didReceiveWebApplicationCacheManagerProxyMessage(connection, messageID,
-                                                   arguments);
+                                                   decoder);
 }
 
 void WebApplicationCacheManagerProxy::getApplicationCacheOrigins(

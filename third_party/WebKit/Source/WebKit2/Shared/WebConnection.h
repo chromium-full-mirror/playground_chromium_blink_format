@@ -58,14 +58,14 @@ class WebConnection : public APIObject {
   explicit WebConnection(PassRefPtr<CoreIPC::Connection>);
 
   virtual Type type() const { return APIType; }
-  virtual void encodeMessageBody(CoreIPC::ArgumentEncoder*, APIObject*) = 0;
-  virtual bool decodeMessageBody(CoreIPC::ArgumentDecoder*,
+  virtual void encodeMessageBody(CoreIPC::ArgumentEncoder&, APIObject*) = 0;
+  virtual bool decodeMessageBody(CoreIPC::ArgumentDecoder&,
                                  RefPtr<APIObject>&) = 0;
 
   // Implemented in generated WebConnectionMessageReceiver.cpp
   void didReceiveWebConnectionMessage(CoreIPC::Connection*,
                                       CoreIPC::MessageID,
-                                      CoreIPC::ArgumentDecoder*);
+                                      CoreIPC::MessageDecoder&);
   void handleMessage(const CoreIPC::DataReference& messageData);
 
   RefPtr<CoreIPC::Connection> m_connection;

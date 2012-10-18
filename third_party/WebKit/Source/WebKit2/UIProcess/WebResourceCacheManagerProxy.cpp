@@ -107,9 +107,8 @@ void WebResourceCacheManagerProxy::clearCacheForAllOrigins(
 void WebResourceCacheManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebResourceCacheManagerProxyMessage(connection, messageID,
-                                                arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebResourceCacheManagerProxyMessage(connection, messageID, decoder);
 }
 
 }  // namespace WebKit

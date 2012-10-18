@@ -79,11 +79,11 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
-                                     CoreIPC::ArgumentDecoder*,
-                                     OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
@@ -92,8 +92,8 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   void didReceiveSyncPluginProcessConnectionMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&);
+      CoreIPC::MessageDecoder&,
+      OwnPtr<CoreIPC::MessageEncoder>&);
   void setException(const String&);
 
   PluginProcessConnectionManager* m_pluginProcessConnectionManager;

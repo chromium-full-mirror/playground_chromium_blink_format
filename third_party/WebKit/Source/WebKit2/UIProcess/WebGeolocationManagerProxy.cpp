@@ -75,8 +75,8 @@ void WebGeolocationManagerProxy::providerDidFailToDeterminePosition(
 void WebGeolocationManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebGeolocationManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebGeolocationManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebGeolocationManagerProxy::startUpdating() {

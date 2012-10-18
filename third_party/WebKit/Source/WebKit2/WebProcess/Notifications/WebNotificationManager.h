@@ -35,8 +35,8 @@
 #include <wtf/text/StringHash.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 }
 
 namespace WebCore {
@@ -66,7 +66,7 @@ class WebNotificationManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void didUpdateNotificationDecision(const String& originString, bool allowed);
 
   // Looks in local cache for permission. If not found, returns DefaultDenied.
@@ -80,7 +80,7 @@ class WebNotificationManager {
   // Implemented in generated WebNotificationManagerMessageReceiver.cpp
   void didReceiveWebNotificationManagerMessage(CoreIPC::Connection*,
                                                CoreIPC::MessageID,
-                                               CoreIPC::ArgumentDecoder*);
+                                               CoreIPC::MessageDecoder&);
 
   void didShowNotification(uint64_t notificationID);
   void didClickNotification(uint64_t notificationID);

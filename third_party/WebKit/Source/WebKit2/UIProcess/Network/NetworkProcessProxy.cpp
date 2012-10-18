@@ -60,7 +60,7 @@ NetworkProcessProxy::~NetworkProcessProxy() {}
 
 void NetworkProcessProxy::didReceiveMessage(CoreIPC::Connection*,
                                             CoreIPC::MessageID,
-                                            CoreIPC::ArgumentDecoder*) {}
+                                            CoreIPC::MessageDecoder&) {}
 
 void NetworkProcessProxy::didClose(CoreIPC::Connection*) {}
 

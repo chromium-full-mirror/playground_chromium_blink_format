@@ -762,10 +762,10 @@ void DrawingAreaImpl::display(UpdateInfo& updateInfo) {
 void DrawingAreaImpl::didReceiveLayerTreeCoordinatorMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   if (m_layerTreeHost)
-    m_layerTreeHost->didReceiveLayerTreeCoordinatorMessage(
-        connection, messageID, arguments);
+    m_layerTreeHost->didReceiveLayerTreeCoordinatorMessage(connection,
+                                                           messageID, decoder);
 }
 #endif
 

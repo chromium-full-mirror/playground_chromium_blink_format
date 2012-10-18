@@ -36,8 +36,8 @@
 #include <wtf/text/AtomicString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 }
 
 namespace WebKit {
@@ -60,13 +60,13 @@ class WebNetworkInfoManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   // Implemented in generated WebNetworkInfoManagerMessageReceiver.cpp
   void didReceiveWebNetworkInfoManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
 
   void didChangeNetworkInformation(const AtomicString& eventType,
                                    const WebNetworkInfo::Data&);

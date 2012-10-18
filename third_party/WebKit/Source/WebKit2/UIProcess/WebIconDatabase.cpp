@@ -303,16 +303,17 @@ void WebIconDatabase::didFinishURLImport() {
 
 void WebIconDatabase::didReceiveMessage(CoreIPC::Connection* connection,
                                         CoreIPC::MessageID messageID,
-                                        CoreIPC::ArgumentDecoder* decoder) {
+                                        CoreIPC::MessageDecoder& decoder) {
   didReceiveWebIconDatabaseMessage(connection, messageID, decoder);
 }
 
 void WebIconDatabase::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* decoder,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
-  didReceiveSyncWebIconDatabaseMessage(connection, messageID, decoder, reply);
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
+  didReceiveSyncWebIconDatabaseMessage(connection, messageID, decoder,
+                                       replyEncoder);
 }
 
 void WebIconDatabase::notifyIconDataReadyForPageURL(const String& pageURL) {

@@ -59,8 +59,8 @@ AuthenticationManager::AuthenticationManager() {
 void AuthenticationManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveAuthenticationManagerMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveAuthenticationManagerMessage(connection, messageID, decoder);
 }
 
 void AuthenticationManager::didReceiveAuthenticationChallenge(

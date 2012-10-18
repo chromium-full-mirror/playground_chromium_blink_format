@@ -409,10 +409,10 @@ void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
 void DrawingAreaProxyImpl::didReceiveLayerTreeCoordinatorProxyMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
+    CoreIPC::MessageDecoder& decoder) {
   if (m_layerTreeCoordinatorProxy)
     m_layerTreeCoordinatorProxy->didReceiveLayerTreeCoordinatorProxyMessage(
-        connection, messageID, arguments);
+        connection, messageID, decoder);
 }
 
 void DrawingAreaProxyImpl::setVisibleContentsRect(

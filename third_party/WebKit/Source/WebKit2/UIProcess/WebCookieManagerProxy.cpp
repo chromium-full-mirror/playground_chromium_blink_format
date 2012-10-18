@@ -64,8 +64,8 @@ void WebCookieManagerProxy::initializeClient(
 void WebCookieManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebCookieManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebCookieManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebCookieManagerProxy::getHostnamesWithCookies(

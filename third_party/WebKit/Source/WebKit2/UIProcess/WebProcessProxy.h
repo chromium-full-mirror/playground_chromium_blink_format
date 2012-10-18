@@ -206,11 +206,11 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   friend class WebConnectionToWebProcess;
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&);
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
-                                     CoreIPC::ArgumentDecoder*,
-                                     OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
@@ -219,10 +219,11 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 #endif
 
   // CoreIPC::Connection::QueueClient
-  virtual void didReceiveMessageOnConnectionWorkQueue(CoreIPC::Connection*,
-                                                      CoreIPC::MessageID,
-                                                      CoreIPC::ArgumentDecoder*,
-                                                      bool& didHandleMessage);
+  virtual void didReceiveMessageOnConnectionWorkQueue(
+      CoreIPC::Connection*,
+      CoreIPC::MessageID,
+      CoreIPC::MessageDecoder&,
+      bool& didHandleMessage) OVERRIDE;
 
   // ResponsivenessTimer::Client
   void didBecomeUnresponsive(ResponsivenessTimer*) OVERRIDE;
@@ -255,16 +256,15 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   // Implemented in generated WebProcessProxyMessageReceiver.cpp
   void didReceiveWebProcessProxyMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
-                                        CoreIPC::ArgumentDecoder*);
-  void didReceiveSyncWebProcessProxyMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder* arguments,
-      OwnPtr<CoreIPC::ArgumentEncoder>& reply);
+                                        CoreIPC::MessageDecoder&);
+  void didReceiveSyncWebProcessProxyMessage(CoreIPC::Connection*,
+                                            CoreIPC::MessageID,
+                                            CoreIPC::MessageDecoder&,
+                                            OwnPtr<CoreIPC::MessageEncoder>&);
   void didReceiveWebProcessProxyMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder* arguments,
+      CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 
   ResponsivenessTimer m_responsivenessTimer;

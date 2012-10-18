@@ -53,8 +53,8 @@ void WebVibrationProxy::initializeProvider(
 
 void WebVibrationProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                           CoreIPC::MessageID messageID,
-                                          CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebVibrationProxyMessage(connection, messageID, arguments);
+                                          CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebVibrationProxyMessage(connection, messageID, decoder);
 }
 
 void WebVibrationProxy::vibrate(uint64_t vibrationTime) {

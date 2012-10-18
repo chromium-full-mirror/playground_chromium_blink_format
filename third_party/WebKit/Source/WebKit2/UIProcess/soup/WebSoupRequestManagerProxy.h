@@ -65,10 +65,10 @@ class WebSoupRequestManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebSoupRequestManagerProxyMessage(CoreIPC::Connection*,
                                                    CoreIPC::MessageID,
-                                                   CoreIPC::ArgumentDecoder*);
+                                                   CoreIPC::MessageDecoder&);
 
   WebContext* m_webContext;
   WebSoupRequestManagerClient m_client;

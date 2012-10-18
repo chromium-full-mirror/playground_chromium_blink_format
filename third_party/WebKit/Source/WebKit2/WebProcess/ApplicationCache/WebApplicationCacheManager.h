@@ -30,8 +30,8 @@
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -47,7 +47,7 @@ class WebApplicationCacheManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
   void deleteAllEntries();
   void setAppCacheMaximumSize(uint64_t);
@@ -60,7 +60,7 @@ class WebApplicationCacheManager {
 
   void didReceiveWebApplicationCacheManagerMessage(CoreIPC::Connection*,
                                                    CoreIPC::MessageID,
-                                                   CoreIPC::ArgumentDecoder*);
+                                                   CoreIPC::MessageDecoder&);
 };
 
 }  // namespace WebKit

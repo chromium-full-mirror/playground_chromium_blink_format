@@ -36,8 +36,8 @@
 #include <wtf/text/AtomicString.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 }
 
 namespace WebKit {
@@ -61,13 +61,13 @@ class WebBatteryManager {
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
 
  private:
   // Implemented in generated WebBatteryManagerMessageReceiver.cpp
   void didReceiveWebBatteryManagerMessage(CoreIPC::Connection*,
                                           CoreIPC::MessageID,
-                                          CoreIPC::ArgumentDecoder*);
+                                          CoreIPC::MessageDecoder&);
 
   WebProcess* m_process;
   HashSet<WebPage*> m_pageSet;

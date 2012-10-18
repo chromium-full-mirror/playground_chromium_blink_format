@@ -79,15 +79,15 @@ class PluginProcess : ChildProcess {
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
-  virtual void didClose(CoreIPC::Connection*);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didClose(CoreIPC::Connection*) OVERRIDE;
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+                                        CoreIPC::MessageID) OVERRIDE;
 
   // Message handlers.
   void didReceivePluginProcessMessage(CoreIPC::Connection*,
                                       CoreIPC::MessageID,
-                                      CoreIPC::ArgumentDecoder*);
+                                      CoreIPC::MessageDecoder&);
   void initializePluginProcess(const PluginProcessCreationParameters&);
   void createWebProcessConnection();
   void getSitesWithData(uint64_t callbackID);

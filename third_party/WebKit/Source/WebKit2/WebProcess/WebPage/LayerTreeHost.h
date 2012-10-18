@@ -31,8 +31,8 @@
 #include <wtf/RefCounted.h>
 
 namespace CoreIPC {
-class ArgumentDecoder;
 class Connection;
+class MessageDecoder;
 class MessageID;
 }
 
@@ -102,7 +102,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void didReceiveLayerTreeCoordinatorMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*) = 0;
+      CoreIPC::MessageDecoder&) = 0;
 #endif
 
 #if PLATFORM(WIN)

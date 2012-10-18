@@ -63,8 +63,8 @@ bool NetworkProcess::shouldTerminate() {
 
 void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageID messageID,
-                                       CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveNetworkProcessMessage(connection, messageID, arguments);
+                                       CoreIPC::MessageDecoder& decoder) {
+  didReceiveNetworkProcessMessage(connection, messageID, decoder);
 }
 
 void NetworkProcess::didClose(CoreIPC::Connection*) {

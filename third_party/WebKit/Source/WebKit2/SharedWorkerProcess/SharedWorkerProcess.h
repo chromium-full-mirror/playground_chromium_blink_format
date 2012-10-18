@@ -58,7 +58,7 @@ class SharedWorkerProcess : ChildProcess {
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&);
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
@@ -66,7 +66,7 @@ class SharedWorkerProcess : ChildProcess {
   // Message handlers.
   void didReceiveSharedWorkerProcessMessage(CoreIPC::Connection*,
                                             CoreIPC::MessageID,
-                                            CoreIPC::ArgumentDecoder*);
+                                            CoreIPC::MessageDecoder&);
   void initializeSharedWorkerProcess(
       const SharedWorkerProcessCreationParameters&);
   void createWebProcessConnection();

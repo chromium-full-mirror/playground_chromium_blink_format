@@ -68,10 +68,10 @@ class WebResourceCacheManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebResourceCacheManagerProxyMessage(CoreIPC::Connection*,
                                                      CoreIPC::MessageID,
-                                                     CoreIPC::ArgumentDecoder*);
+                                                     CoreIPC::MessageDecoder&);
 
   // Message handlers.
   void didGetCacheOrigins(const Vector<SecurityOriginData>& originIdentifiers,

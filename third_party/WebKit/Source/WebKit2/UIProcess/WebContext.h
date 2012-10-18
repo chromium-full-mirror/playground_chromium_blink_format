@@ -93,11 +93,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void addMessageReceiver(CoreIPC::MessageClass, CoreIPC::MessageReceiver*);
   bool dispatchMessage(CoreIPC::Connection*,
                        CoreIPC::MessageID,
-                       CoreIPC::ArgumentDecoder*);
+                       CoreIPC::MessageDecoder&);
   bool dispatchSyncMessage(CoreIPC::Connection*,
                            CoreIPC::MessageID,
-                           CoreIPC::ArgumentDecoder*,
-                           OwnPtr<CoreIPC::ArgumentEncoder>&);
+                           CoreIPC::MessageDecoder&,
+                           OwnPtr<CoreIPC::MessageEncoder>&);
 
   void initializeInjectedBundleClient(const WKContextInjectedBundleClient*);
   void initializeConnectionClient(const WKContextConnectionClient*);
@@ -170,12 +170,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   // MessageReceiver.
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
-  virtual void didReceiveSyncMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didReceiveSyncMessage(CoreIPC::Connection*,
+                                     CoreIPC::MessageID,
+                                     CoreIPC::MessageDecoder&,
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 
   void setCacheModel(CacheModel);
   CacheModel cacheModel() const { return m_cacheModel; }
@@ -362,11 +361,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   // Implemented in generated WebContextMessageReceiver.cpp
   void didReceiveWebContextMessage(CoreIPC::Connection*,
                                    CoreIPC::MessageID,
-                                   CoreIPC::ArgumentDecoder*);
+                                   CoreIPC::MessageDecoder&);
   void didReceiveSyncWebContextMessage(CoreIPC::Connection*,
                                        CoreIPC::MessageID,
-                                       CoreIPC::ArgumentDecoder*,
-                                       OwnPtr<CoreIPC::ArgumentEncoder>&);
+                                       CoreIPC::MessageDecoder&,
+                                       OwnPtr<CoreIPC::MessageEncoder>&);
 
   static void languageChanged(void* context);
   void languageChanged();

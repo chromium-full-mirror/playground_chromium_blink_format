@@ -113,10 +113,10 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
-  virtual void didClose(CoreIPC::Connection*);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didClose(CoreIPC::Connection*) OVERRIDE;
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+                                        CoreIPC::MessageID) OVERRIDE;
 
   // ProcessLauncher::Client
   virtual void didFinishLaunching(ProcessLauncher*,
@@ -125,7 +125,7 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
   // Message handlers
   void didReceivePluginProcessProxyMessage(CoreIPC::Connection*,
                                            CoreIPC::MessageID,
-                                           CoreIPC::ArgumentDecoder*);
+                                           CoreIPC::MessageDecoder&);
   void didCreateWebProcessConnection(
       const CoreIPC::Attachment&,
       bool supportsAsynchronousPluginInitialization);

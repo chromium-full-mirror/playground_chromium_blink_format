@@ -128,8 +128,8 @@ void SharedWorkerProcessProxy::sharedWorkerProcessCrashedOrFailedToLaunch() {
 void SharedWorkerProcessProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveSharedWorkerProcessProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveSharedWorkerProcessProxyMessage(connection, messageID, decoder);
 }
 
 void SharedWorkerProcessProxy::didClose(CoreIPC::Connection*) {

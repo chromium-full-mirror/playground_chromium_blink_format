@@ -80,10 +80,10 @@ class WebNotificationManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*) OVERRIDE;
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebNotificationManagerProxyMessage(CoreIPC::Connection*,
                                                     CoreIPC::MessageID,
-                                                    CoreIPC::ArgumentDecoder*);
+                                                    CoreIPC::MessageDecoder&);
 
   // Message handlers
   void cancel(uint64_t notificationID);

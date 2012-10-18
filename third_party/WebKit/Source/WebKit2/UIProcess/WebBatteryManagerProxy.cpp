@@ -58,8 +58,8 @@ void WebBatteryManagerProxy::initializeProvider(
 void WebBatteryManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebBatteryManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebBatteryManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebBatteryManagerProxy::startUpdating() {

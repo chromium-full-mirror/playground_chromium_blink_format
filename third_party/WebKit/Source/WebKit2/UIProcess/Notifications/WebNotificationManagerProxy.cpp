@@ -77,9 +77,8 @@ void WebNotificationManagerProxy::populateCopyOfNotificationPermissions(
 void WebNotificationManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebNotificationManagerProxyMessage(connection, messageID,
-                                               arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebNotificationManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebNotificationManagerProxy::show(WebPageProxy* page,

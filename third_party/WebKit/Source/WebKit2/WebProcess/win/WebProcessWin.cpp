@@ -148,7 +148,7 @@ void WebProcess::platformClearResourceCaches(
 
 void WebProcess::platformInitializeWebProcess(
     const WebProcessCreationParameters& parameters,
-    CoreIPC::ArgumentDecoder*) {
+    CoreIPC::MessageDecoder&) {
   setShouldPaintNativeControls(parameters.shouldPaintNativeControls);
 
 #if USE(CFNETWORK)

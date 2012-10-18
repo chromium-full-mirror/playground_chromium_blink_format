@@ -63,7 +63,7 @@ class LayerTreeCoordinatorProxy {
   void setRootCompositingLayer(WebLayerID);
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::ArgumentDecoder*);
+                         CoreIPC::MessageDecoder&);
   void purgeGLResources();
   void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&,
@@ -85,7 +85,7 @@ class LayerTreeCoordinatorProxy {
   void destroyDirectlyCompositedImage(int64_t);
   void didReceiveLayerTreeCoordinatorProxyMessage(CoreIPC::Connection*,
                                                   CoreIPC::MessageID,
-                                                  CoreIPC::ArgumentDecoder*);
+                                                  CoreIPC::MessageDecoder&);
   void updateViewport();
   void renderNextFrame();
   void didChangeScrollPosition(const WebCore::IntPoint& position);

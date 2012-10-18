@@ -59,7 +59,7 @@ class NetworkProcess : ChildProcess {
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::ArgumentDecoder*);
+                                 CoreIPC::MessageDecoder&);
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
@@ -68,7 +68,7 @@ class NetworkProcess : ChildProcess {
   // Message Handlers
   void didReceiveNetworkProcessMessage(CoreIPC::Connection*,
                                        CoreIPC::MessageID,
-                                       CoreIPC::ArgumentDecoder*);
+                                       CoreIPC::MessageDecoder&);
   void initializeNetworkProcess(const NetworkProcessCreationParameters&);
 
   // The connection to the UI process.

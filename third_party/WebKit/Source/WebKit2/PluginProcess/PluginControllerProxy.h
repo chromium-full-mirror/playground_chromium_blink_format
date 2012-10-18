@@ -65,12 +65,12 @@ class PluginControllerProxy : PluginController {
 
   void didReceivePluginControllerProxyMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
-                                              CoreIPC::ArgumentDecoder*);
+                                              CoreIPC::MessageDecoder&);
   void didReceiveSyncPluginControllerProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      OwnPtr<CoreIPC::ArgumentEncoder>&);
+      CoreIPC::MessageDecoder&,
+      OwnPtr<CoreIPC::MessageEncoder>&);
 
   bool wantsWheelEvents() const;
 

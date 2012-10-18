@@ -51,17 +51,17 @@ void WebFullScreenManagerProxy::setWebView(PlatformWebView* webView) {
 void WebFullScreenManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments) {
-  didReceiveWebFullScreenManagerProxyMessage(connection, messageID, arguments);
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebFullScreenManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebFullScreenManagerProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
-  didReceiveSyncWebFullScreenManagerProxyMessage(connection, messageID,
-                                                 arguments, reply);
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
+  didReceiveSyncWebFullScreenManagerProxyMessage(connection, messageID, decoder,
+                                                 replyEncoder);
 }
 
 void WebFullScreenManagerProxy::willEnterFullScreen() {
