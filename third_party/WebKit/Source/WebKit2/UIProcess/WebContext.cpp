@@ -441,7 +441,7 @@ PassRefPtr<WebProcessProxy> WebContext::createNewWebProcess() {
           m_messagesToInjectedBundlePostedToEmptyContext[i];
 
       OwnPtr<CoreIPC::ArgumentEncoder> messageData =
-          CoreIPC::ArgumentEncoder::create(0);
+          CoreIPC::ArgumentEncoder::create();
 
       messageData->encode(message.first);
       messageData->encode(WebContextUserMessageEncoder(message.second.get()));
@@ -685,7 +685,7 @@ void WebContext::postMessageToInjectedBundle(const String& messageName,
   // WKPageRefs/WKFrameRefs etc. since they're local to a process.
 
   OwnPtr<CoreIPC::ArgumentEncoder> messageData =
-      CoreIPC::ArgumentEncoder::create(0);
+      CoreIPC::ArgumentEncoder::create();
   messageData->encode(messageName);
   messageData->encode(WebContextUserMessageEncoder(messageBody));
 

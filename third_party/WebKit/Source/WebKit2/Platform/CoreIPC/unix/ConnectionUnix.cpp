@@ -28,7 +28,7 @@
 #include "config.h"
 #include "Connection.h"
 
-#include "ArgumentEncoder.h"
+#include "DataReference.h"
 #include "SharedMemory.h"
 #include <sys/socket.h>
 #include <unistd.h>
@@ -280,14 +280,15 @@ bool Connection::processMessage() {
   if (messageInfo.isMessageBodyOOL())
     messageBody = reinterpret_cast<uint8_t*>(oolMessageBody->data());
 
-  ArgumentDecoder* argumentDecoder;
+  OwnPtr<MessageDecoder> decoder;
   if (attachments.isEmpty())
-    argumentDecoder = new ArgumentDecoder(messageBody, messageInfo.bodySize());
+    decoder = MessageDecoder::create(
+        DataReference(messageBody, messageInfo.bodySize()));
   else
-    argumentDecoder =
-        new ArgumentDecoder(messageBody, messageInfo.bodySize(), attachments);
+    decoder = MessageDecoder::create(
+        DataReference(messageBody, messageInfo.bodySize()), attachments);
 
-  processIncomingMessage(messageInfo.messageID(), adoptPtr(argumentDecoder));
+  processIncomingMessage(messageInfo.messageID(), decoder.release());
 
   if (m_readBufferSize > messageLength) {
     memmove(m_readBuffer.data(), m_readBuffer.data() + messageLength,
@@ -459,7 +460,7 @@ bool Connection::platformCanSendOutgoingMessages() const {
 }
 
 bool Connection::sendOutgoingMessage(MessageID messageID,
-                                     PassOwnPtr<ArgumentEncoder> arguments) {
+                                     PassOwnPtr<MessageEncoder> encoder) {
 #if PLATFORM(QT)
   ASSERT(m_socketNotifier);
 #endif
@@ -468,7 +469,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
                      messageMaxSize,
                  AttachmentsFitToMessageInline);
 
-  Vector<Attachment> attachments = arguments->releaseAttachments();
+  Vector<Attachment> attachments = encoder->releaseAttachments();
   AttachmentResourceGuard<Vector<Attachment>, Vector<Attachment>::iterator>
       attachementDisposer(attachments);
 
@@ -477,14 +478,13 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     return false;
   }
 
-  MessageInfo messageInfo(messageID, arguments->bufferSize(),
-                          attachments.size());
+  MessageInfo messageInfo(messageID, encoder->bufferSize(), attachments.size());
   size_t messageSizeWithBodyInline =
       sizeof(messageInfo) + (attachments.size() * sizeof(AttachmentInfo)) +
-      arguments->bufferSize();
-  if (messageSizeWithBodyInline > messageMaxSize && arguments->bufferSize()) {
+      encoder->bufferSize();
+  if (messageSizeWithBodyInline > messageMaxSize && encoder->bufferSize()) {
     RefPtr<WebKit::SharedMemory> oolMessageBody =
-        WebKit::SharedMemory::create(arguments->bufferSize());
+        WebKit::SharedMemory::create(encoder->bufferSize());
     if (!oolMessageBody)
       return false;
 
@@ -494,8 +494,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
 
     messageInfo.setMessageBodyOOL();
 
-    memcpy(oolMessageBody->data(), arguments->buffer(),
-           arguments->bufferSize());
+    memcpy(oolMessageBody->data(), encoder->buffer(), encoder->bufferSize());
 
     attachments.append(handle.releaseToAttachment());
   }
@@ -568,9 +567,9 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     ++iovLength;
   }
 
-  if (!messageInfo.isMessageBodyOOL() && arguments->bufferSize()) {
-    iov[iovLength].iov_base = reinterpret_cast<void*>(arguments->buffer());
-    iov[iovLength].iov_len = arguments->bufferSize();
+  if (!messageInfo.isMessageBodyOOL() && encoder->bufferSize()) {
+    iov[iovLength].iov_base = reinterpret_cast<void*>(encoder->buffer());
+    iov[iovLength].iov_len = encoder->bufferSize();
     ++iovLength;
   }
 
