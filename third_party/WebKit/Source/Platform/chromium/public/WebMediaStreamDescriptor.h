@@ -63,10 +63,6 @@ class WebMediaStreamDescriptor {
 
   WEBKIT_EXPORT void assign(const WebMediaStreamDescriptor&);
 
-  // DEPRECATED
-  WEBKIT_EXPORT void initialize(const WebString& label,
-                                const WebVector<WebMediaStreamSource>&);
-
   WEBKIT_EXPORT void initialize(
       const WebString& label,
       const WebVector<WebMediaStreamSource>& audioSources,
