@@ -832,7 +832,7 @@ void WebFrameImpl::collectGarbage() {
 
 bool WebFrameImpl::checkIfRunInsecureContent(const WebURL& url) const {
   ASSERT(frame());
-  return frame()->loader()->checkIfRunInsecureContent(
+  return frame()->loader()->mixedContentChecker()->canRunInsecureContent(
       frame()->document()->securityOrigin(), url);
 }
 

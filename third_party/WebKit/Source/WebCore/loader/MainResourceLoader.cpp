@@ -264,7 +264,7 @@ void MainResourceLoader::willSendRequest(
 
   Frame* top = m_frame->tree()->top();
   if (top != m_frame) {
-    if (!frameLoader()->checkIfDisplayInsecureContent(
+    if (!frameLoader()->mixedContentChecker()->canDisplayInsecureContent(
             top->document()->securityOrigin(), newRequest.url())) {
       cancel();
       return;

@@ -146,7 +146,7 @@ bool SubframeLoader::pluginIsLoadable(HTMLPlugInImageElement* pluginElement,
     }
 
     if (m_frame->loader() &&
-        !m_frame->loader()->checkIfRunInsecureContent(
+        !m_frame->loader()->mixedContentChecker()->canRunInsecureContent(
             document()->securityOrigin(), url))
       return false;
   }
@@ -305,7 +305,7 @@ PassRefPtr<Widget> SubframeLoader::loadMediaPlayerProxyPlugin(
   else if (mediaElement->isVideo())
     size = RenderVideo::defaultSize();
 
-  if (!m_frame->loader()->checkIfRunInsecureContent(
+  if (!m_frame->loader()->mixedContentChecker()->canRunInsecureContent(
           m_frame->document()->securityOrigin(), completedURL))
     return 0;
 
