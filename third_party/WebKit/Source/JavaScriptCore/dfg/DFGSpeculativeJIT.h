@@ -878,6 +878,14 @@ class SpeculativeJIT {
     return &m_jit.codeBlock()->identifier(index);
   }
 
+  ResolveOperations* resolveOperations(unsigned index) {
+    return m_jit.codeBlock()->resolveOperations(index);
+  }
+
+  PutToBaseOperation* putToBaseOperation(unsigned index) {
+    return m_jit.codeBlock()->putToBaseOperation(index);
+  }
+
   // Spill all VirtualRegisters back to the JSStack.
   void flushRegisters() {
     for (gpr_iterator iter = m_gprs.begin(); iter != m_gprs.end(); ++iter) {
@@ -1336,6 +1344,24 @@ class SpeculativeJIT {
                                   GPRReg result,
                                   Identifier* identifier) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(identifier));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EIRo operation,
+                                  GPRReg result,
+                                  Identifier* identifier,
+                                  ResolveOperations* operations) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(identifier),
+                                      TrustedImmPtr(operations));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(J_DFGOperation_EIRoPtbo operation,
+                                  GPRReg result,
+                                  Identifier* identifier,
+                                  ResolveOperations* operations,
+                                  PutToBaseOperation* putToBaseOperations) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(identifier),
+                                      TrustedImmPtr(operations),
+                                      TrustedImmPtr(putToBaseOperations));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(J_DFGOperation_EA operation,
@@ -2090,6 +2116,31 @@ class SpeculativeJIT {
     return appendCallWithExceptionCheckSetResult(operation, resultPayload,
                                                  resultTag);
   }
+
+  JITCompiler::Call callOperation(J_DFGOperation_EIRo operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  Identifier* identifier,
+                                  ResolveOperations* operations) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(identifier),
+                                      TrustedImmPtr(operations));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+
+  JITCompiler::Call callOperation(J_DFGOperation_EIRoPtbo operation,
+                                  GPRReg resultTag,
+                                  GPRReg resultPayload,
+                                  Identifier* identifier,
+                                  ResolveOperations* operations,
+                                  PutToBaseOperation* putToBaseOperations) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(identifier),
+                                      TrustedImmPtr(operations),
+                                      TrustedImmPtr(putToBaseOperations));
+    return appendCallWithExceptionCheckSetResult(operation, resultPayload,
+                                                 resultTag);
+  }
+
   JITCompiler::Call callOperation(J_DFGOperation_ECJ operation,
                                   GPRReg resultTag,
                                   GPRReg resultPayload,

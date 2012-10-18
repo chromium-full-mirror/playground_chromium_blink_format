@@ -51,9 +51,9 @@ OSRExit::OSRExit(ExitKind kind,
       m_watchpointIndex(std::numeric_limits<unsigned>::max()),
       m_kind(kind),
       m_count(0),
-      m_streamIndex(streamIndex),
-      m_lastSetOperand(jit->m_lastSetOperand) {
+      m_streamIndex(streamIndex) {
   ASSERT(m_codeOrigin.isSet());
+  m_setOperands.append(jit->m_lastSetOperand);
 }
 
 bool OSRExit::considerAddingAsFrequentExitSiteSlow(

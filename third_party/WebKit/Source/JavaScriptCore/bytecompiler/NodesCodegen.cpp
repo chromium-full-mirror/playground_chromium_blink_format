@@ -149,7 +149,7 @@ RegisterID* ThisNode::emitBytecode(BytecodeGenerator& generator,
 // ------------------------------ ResolveNode ----------------------------------
 
 bool ResolveNode::isPure(BytecodeGenerator& generator) const {
-  return generator.resolve(m_ident).isStatic();
+  return generator.resolve(m_ident).isRegister();
 }
 
 RegisterID* ResolveNode::emitBytecode(BytecodeGenerator& generator,
@@ -489,16 +489,6 @@ RegisterID* FunctionCallResolveNode::emitBytecode(BytecodeGenerator& generator,
         endOffset());
   }
 
-  if (resolveResult.isStatic()) {
-    RefPtr<RegisterID> func = generator.newTemporary();
-    CallArguments callArguments(generator, m_args);
-    generator.emitGetStaticVar(func.get(), resolveResult, m_ident);
-    generator.emitLoad(callArguments.thisRegister(), jsUndefined());
-    return generator.emitCall(
-        generator.finalDestinationOrIgnored(dst, func.get()), func.get(),
-        expectedFunction, callArguments, divot(), startOffset(), endOffset());
-  }
-
   RefPtr<RegisterID> func = generator.newTemporary();
   CallArguments callArguments(generator, m_args);
   int identifierStart = divot() - startOffset();
@@ -745,24 +735,11 @@ RegisterID* PostfixNode::emitResolve(BytecodeGenerator& generator,
                             m_operator);
   }
 
-  if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
-    RefPtr<RegisterID> value = generator.emitGetStaticVar(
-        generator.newTemporary(), resolveResult, ident);
-    RegisterID* oldValue;
-    if (dst == generator.ignoredResult()) {
-      oldValue = 0;
-      emitPreIncOrDec(generator, value.get(), m_operator);
-    } else
-      oldValue = emitPostIncOrDec(generator, generator.finalDestination(dst),
-                                  value.get(), m_operator);
-    generator.emitPutStaticVar(resolveResult, ident, value.get());
-    return oldValue;
-  }
-
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
   RefPtr<RegisterID> value = generator.newTemporary();
-  RefPtr<RegisterID> base = generator.emitResolveWithBase(
-      generator.newTemporary(), value.get(), resolveResult, ident);
+  NonlocalResolveInfo resolveInfo;
+  RefPtr<RegisterID> base = generator.emitResolveWithBaseForPut(
+      generator.newTemporary(), value.get(), resolveResult, ident, resolveInfo);
   RegisterID* oldValue;
   if (dst == generator.ignoredResult()) {
     oldValue = 0;
@@ -770,7 +747,7 @@ RegisterID* PostfixNode::emitResolve(BytecodeGenerator& generator,
   } else
     oldValue = emitPostIncOrDec(generator, generator.finalDestination(dst),
                                 value.get(), m_operator);
-  generator.emitPutById(base.get(), ident, value.get());
+  generator.emitPutToBase(base.get(), ident, value.get(), resolveInfo);
   return oldValue;
 }
 
@@ -970,20 +947,14 @@ RegisterID* PrefixNode::emitResolve(BytecodeGenerator& generator,
     return generator.moveToDestinationIfNeeded(dst, local);
   }
 
-  if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
-    RefPtr<RegisterID> propDst = generator.emitGetStaticVar(
-        generator.tempDestination(dst), resolveResult, ident);
-    emitPreIncOrDec(generator, propDst.get(), m_operator);
-    generator.emitPutStaticVar(resolveResult, ident, propDst.get());
-    return generator.moveToDestinationIfNeeded(dst, propDst.get());
-  }
-
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
   RefPtr<RegisterID> propDst = generator.tempDestination(dst);
-  RefPtr<RegisterID> base = generator.emitResolveWithBase(
-      generator.newTemporary(), propDst.get(), resolveResult, ident);
+  NonlocalResolveInfo resolveVerifier;
+  RefPtr<RegisterID> base = generator.emitResolveWithBaseForPut(
+      generator.newTemporary(), propDst.get(), resolveResult, ident,
+      resolveVerifier);
   emitPreIncOrDec(generator, propDst.get(), m_operator);
-  generator.emitPutById(base.get(), ident, propDst.get());
+  generator.emitPutToBase(base.get(), ident, propDst.get(), resolveVerifier);
   return generator.moveToDestinationIfNeeded(dst, propDst.get());
 }
 
@@ -1514,28 +1485,19 @@ RegisterID* ReadModifyResolveNode::emitBytecode(BytecodeGenerator& generator,
     return generator.moveToDestinationIfNeeded(dst, result);
   }
 
-  if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
-    RefPtr<RegisterID> src1 = generator.emitGetStaticVar(
-        generator.tempDestination(dst), resolveResult, m_ident);
-    RegisterID* result = emitReadModifyAssignment(
-        generator, generator.finalDestination(dst, src1.get()), src1.get(),
-        m_right, m_operator,
-        OperandTypes(ResultType::unknownType(), m_right->resultDescriptor()));
-    generator.emitPutStaticVar(resolveResult, m_ident, result);
-    return result;
-  }
-
   RefPtr<RegisterID> src1 = generator.tempDestination(dst);
   generator.emitExpressionInfo(divot() - startOffset() + m_ident.length(),
                                m_ident.length(), 0);
-  RefPtr<RegisterID> base = generator.emitResolveWithBase(
-      generator.newTemporary(), src1.get(), resolveResult, m_ident);
+  NonlocalResolveInfo resolveVerifier;
+  RefPtr<RegisterID> base = generator.emitResolveWithBaseForPut(
+      generator.newTemporary(), src1.get(), resolveResult, m_ident,
+      resolveVerifier);
   RegisterID* result = emitReadModifyAssignment(
       generator, generator.finalDestination(dst, src1.get()), src1.get(),
       m_right, m_operator,
       OperandTypes(ResultType::unknownType(), m_right->resultDescriptor()),
       this);
-  return generator.emitPutById(base.get(), m_ident, result);
+  return generator.emitPutToBase(base.get(), m_ident, result, resolveVerifier);
 }
 
 // ------------------------------ AssignResolveNode
@@ -1554,21 +1516,14 @@ RegisterID* AssignResolveNode::emitBytecode(BytecodeGenerator& generator,
     return generator.moveToDestinationIfNeeded(dst, result);
   }
 
-  if (resolveResult.isStatic() && !resolveResult.isReadOnly()) {
-    if (dst == generator.ignoredResult())
-      dst = 0;
-    RegisterID* value = generator.emitNode(dst, m_right);
-    generator.emitPutStaticVar(resolveResult, m_ident, value);
-    return value;
-  }
-
+  NonlocalResolveInfo resolveVerifier;
   RefPtr<RegisterID> base = generator.emitResolveBaseForPut(
-      generator.newTemporary(), resolveResult, m_ident);
+      generator.newTemporary(), resolveResult, m_ident, resolveVerifier);
   if (dst == generator.ignoredResult())
     dst = 0;
   RegisterID* value = generator.emitNode(dst, m_right);
   generator.emitExpressionInfo(divot(), startOffset(), endOffset());
-  return generator.emitPutById(base.get(), m_ident, value);
+  return generator.emitPutToBase(base.get(), m_ident, value, resolveVerifier);
 }
 
 // ------------------------------ AssignDotNode
@@ -1698,16 +1653,16 @@ RegisterID* ConstDeclNode::emitCodeSingle(BytecodeGenerator& generator) {
   RefPtr<RegisterID> value = m_init ? generator.emitNode(m_init)
                                     : generator.emitLoad(0, jsUndefined());
 
-  if (resolveResult.isStatic()) {
-    if (generator.codeType() == GlobalCode)
-      return generator.emitInitGlobalConst(resolveResult, m_ident, value.get());
-    return generator.emitPutStaticVar(resolveResult, m_ident, value.get());
+  if (generator.codeType() == GlobalCode) {
+    if (RegisterID* result =
+            generator.emitInitGlobalConst(m_ident, value.get()))
+      return result;
   }
   if (generator.codeType() != EvalCode)
     return value.get();
 
-  // FIXME: While this code should only be hit in an eval block, it will assign
-  // to the wrong base if m_ident exists in an intervening with scope.
+  // FIXME: This will result in incorrect assignment if m_ident exists in an
+  // intervening with scope.
   RefPtr<RegisterID> base = generator.emitResolveBase(generator.newTemporary(),
                                                       resolveResult, m_ident);
   return generator.emitPutById(base.get(), m_ident, value.get());
@@ -2022,11 +1977,12 @@ RegisterID* ForInNode::emitBytecode(BytecodeGenerator& generator,
     if (!propertyName) {
       propertyName = generator.newTemporary();
       RefPtr<RegisterID> protect = propertyName;
+      NonlocalResolveInfo resolveVerifier;
       RegisterID* base = generator.emitResolveBaseForPut(
-          generator.newTemporary(), resolveResult, ident);
+          generator.newTemporary(), resolveResult, ident, resolveVerifier);
 
       generator.emitExpressionInfo(divot(), startOffset(), endOffset());
-      generator.emitPutById(base, ident, propertyName);
+      generator.emitPutToBase(base, ident, propertyName, resolveVerifier);
     } else {
       expectedSubscript =
           generator.emitMove(generator.newTemporary(), propertyName);

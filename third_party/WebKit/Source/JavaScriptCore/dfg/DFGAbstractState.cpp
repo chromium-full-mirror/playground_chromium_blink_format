@@ -1603,6 +1603,11 @@ bool AbstractState::execute(unsigned indexInBlock) {
       forNode(nodeIndex).makeTop();
       break;
 
+    case GarbageValue:
+      clobberWorld(node.codeOrigin, indexInBlock);
+      forNode(nodeIndex).makeTop();
+      break;
+
     case ForceOSRExit:
       node.setCanExit(true);
       m_isValid = false;
