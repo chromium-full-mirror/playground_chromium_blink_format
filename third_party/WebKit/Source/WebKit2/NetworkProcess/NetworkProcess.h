@@ -37,6 +37,7 @@ class RunLoop;
 
 namespace WebKit {
 
+class NetworkConnectionToWebProcess;
 struct NetworkProcessCreationParameters;
 
 class NetworkProcess : ChildProcess {
@@ -46,6 +47,8 @@ class NetworkProcess : ChildProcess {
   static NetworkProcess& shared();
 
   void initialize(CoreIPC::Connection::Identifier, WebCore::RunLoop*);
+
+  void removeNetworkConnectionToWebProcess(NetworkConnectionToWebProcess*);
 
  private:
   NetworkProcess();
@@ -70,9 +73,13 @@ class NetworkProcess : ChildProcess {
                                        CoreIPC::MessageID,
                                        CoreIPC::MessageDecoder&);
   void initializeNetworkProcess(const NetworkProcessCreationParameters&);
+  void createNetworkConnectionToWebProcess();
 
   // The connection to the UI process.
   RefPtr<CoreIPC::Connection> m_uiConnection;
+
+  // Connections to WebProcesses.
+  Vector<RefPtr<NetworkConnectionToWebProcess>> m_webProcessConnections;
 };
 
 }  // namespace WebKit

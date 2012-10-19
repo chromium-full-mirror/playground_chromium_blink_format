@@ -95,6 +95,10 @@ struct WebPageGroupData;
 struct WebPreferencesStore;
 struct WebProcessCreationParameters;
 
+#if ENABLE(NETWORK_PROCESS)
+class NetworkProcessConnection;
+#endif
+
 #if USE(SECURITY_FRAMEWORK)
 class SecItemResponseData;
 class SecKeychainItemResponseData;
@@ -206,6 +210,10 @@ class WebProcess : public ChildProcess,
   WebSoupRequestManager& soupRequestManager() { return m_soupRequestManager; }
 #endif
 
+#if ENABLE(NETWORK_PROCESS)
+  void networkProcessConnectionClosed(NetworkProcessConnection*);
+#endif
+
  private:
   WebProcess();
 
@@ -261,6 +269,9 @@ class WebProcess : public ChildProcess,
                            uint64_t callbackID);
 #endif
 
+#if ENABLE(NETWORK_PROCESS)
+  void networkProcessCrashed(CoreIPC::Connection*);
+#endif
 #if ENABLE(PLUGIN_PROCESS)
   void pluginProcessCrashed(CoreIPC::Connection*, const String& pluginPath);
 #endif
@@ -393,6 +404,11 @@ class WebProcess : public ChildProcess,
   WebIconDatabaseProxy m_iconDatabaseProxy;
 
   String m_localStorageDirectory;
+
+#if ENABLE(NETWORK_PROCESS)
+  void ensureNetworkProcessConnection();
+  RefPtr<NetworkProcessConnection> m_networkProcessConnection;
+#endif
 
 #if ENABLE(PLUGIN_PROCESS)
   PluginProcessConnectionManager m_pluginProcessConnectionManager;

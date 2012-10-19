@@ -414,6 +414,14 @@ void callMemberFunction(const Arguments4<P1, P2, P3, P4>& args,
 }
 
 // Dispatch functions with delayed reply arguments.
+template <typename C, typename MF, typename R>
+void callMemberFunction(const Arguments0&,
+                        PassRefPtr<R> delayedReply,
+                        C* object,
+                        MF function) {
+  (object->*function)(delayedReply);
+}
+
 template <typename C, typename MF, typename P1, typename R>
 void callMemberFunction(const Arguments1<P1>& args,
                         PassRefPtr<R> delayedReply,
@@ -431,6 +439,14 @@ void callMemberFunction(const Arguments2<P1, P2>& args,
 }
 
 // Dispatch functions with connection parameter.
+template <typename C, typename MF>
+void callMemberFunction(Connection* connection,
+                        const Arguments0&,
+                        C* object,
+                        MF function) {
+  (object->*function)(connection);
+}
+
 template <typename C, typename MF, typename P1>
 void callMemberFunction(Connection* connection,
                         const Arguments1<P1>& args,
