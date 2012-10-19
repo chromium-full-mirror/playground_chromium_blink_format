@@ -98,7 +98,7 @@ PassRefPtr<MediaStream> MediaStream::create(
 MediaStream::MediaStream(ScriptExecutionContext* context,
                          PassRefPtr<MediaStreamDescriptor> streamDescriptor)
     : ContextDestructionObserver(context), m_descriptor(streamDescriptor) {
-  m_descriptor->setOwner(this);
+  m_descriptor->setClient(this);
 
   MediaStreamTrackVector audioTrackVector;
   size_t numberOfAudioTracks = m_descriptor->numberOfAudioComponents();
@@ -118,7 +118,7 @@ MediaStream::MediaStream(ScriptExecutionContext* context,
 }
 
 MediaStream::~MediaStream() {
-  m_descriptor->setOwner(0);
+  m_descriptor->setClient(0);
   m_audioTracks->detachOwner();
   m_videoTracks->detachOwner();
 }

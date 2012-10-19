@@ -41,7 +41,7 @@
 namespace WebCore {
 
 class MediaStream : public RefCounted<MediaStream>,
-                    public MediaStreamDescriptorOwner,
+                    public MediaStreamDescriptorClient,
                     public EventTarget,
                     public ContextDestructionObserver {
  public:
@@ -65,7 +65,7 @@ class MediaStream : public RefCounted<MediaStream>,
 
   virtual bool isLocal() const { return false; }
 
-  // MediaStreamDescriptorOwner
+  // MediaStreamDescriptorClient
   virtual void streamEnded() OVERRIDE;
 
   MediaStreamDescriptor* descriptor() const { return m_descriptor.get(); }
@@ -89,7 +89,7 @@ class MediaStream : public RefCounted<MediaStream>,
   virtual void refEventTarget() OVERRIDE { ref(); }
   virtual void derefEventTarget() OVERRIDE { deref(); }
 
-  // MediaStreamDescriptorOwner
+  // MediaStreamDescriptorClient
   virtual void addTrack(MediaStreamComponent*) OVERRIDE;
   virtual void removeTrack(MediaStreamComponent*) OVERRIDE;
 

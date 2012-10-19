@@ -429,10 +429,10 @@ void PeerConnection00::didAddRemoteStream(
 void PeerConnection00::didRemoveRemoteStream(
     MediaStreamDescriptor* streamDescriptor) {
   ASSERT(scriptExecutionContext()->isContextThread());
-  ASSERT(streamDescriptor->owner());
+  ASSERT(streamDescriptor->client());
 
   RefPtr<MediaStream> stream =
-      static_cast<MediaStream*>(streamDescriptor->owner());
+      static_cast<MediaStream*>(streamDescriptor->client());
   stream->streamEnded();
 
   if (m_readyState == CLOSED)
