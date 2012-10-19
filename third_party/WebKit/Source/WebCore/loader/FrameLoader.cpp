@@ -1879,6 +1879,10 @@ void FrameLoader::commitProvisionalLoad() {
     prepareForCachedPageRestore();
     cachedPage->restore(m_frame->page());
 
+    // The page should be removed from the cache immediately after a restoration
+    // in order for the PageCache to be consistent.
+    pageCache()->remove(history()->currentItem());
+
     dispatchDidCommitLoad();
 
     // If we have a title let the WebView know about it.
@@ -1887,8 +1891,11 @@ void FrameLoader::commitProvisionalLoad() {
       m_client->dispatchDidReceiveTitle(title);
 
     checkCompleted();
-  } else
+  } else {
+    if (cachedPage)
+      pageCache()->remove(history()->currentItem());
     didOpenURL();
+  }
 
   LOG(Loading,
       "WebCoreLoading %s: Finished committing provisional load to URL %s",
@@ -1925,8 +1932,6 @@ void FrameLoader::commitProvisionalLoad() {
           m_documentLoader.get(), identifier, response, 0,
           static_cast<int>(response.expectedContentLength()), 0, error);
     }
-
-    pageCache()->remove(history()->currentItem());
 
     // FIXME: Why only this frame and not parent frames?
     checkLoadCompleteForThisFrame();
