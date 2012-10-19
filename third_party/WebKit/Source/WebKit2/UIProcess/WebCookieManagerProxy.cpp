@@ -40,8 +40,8 @@ PassRefPtr<WebCookieManagerProxy> WebCookieManagerProxy::create(
 
 WebCookieManagerProxy::WebCookieManagerProxy(WebContext* context)
     : m_webContext(context) {
-  m_webContext->addMessageReceiver(CoreIPC::MessageClassWebCookieManagerProxy,
-                                   this);
+  m_webContext->deprecatedAddMessageReceiver(
+      CoreIPC::MessageClassWebCookieManagerProxy, this);
 }
 
 WebCookieManagerProxy::~WebCookieManagerProxy() {}

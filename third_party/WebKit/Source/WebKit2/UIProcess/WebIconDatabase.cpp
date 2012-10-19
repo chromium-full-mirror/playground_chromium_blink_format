@@ -50,7 +50,8 @@ WebIconDatabase::WebIconDatabase(WebContext* context)
     : m_webContext(context),
       m_urlImportCompleted(false),
       m_databaseCleanupDisabled(false) {
-  m_webContext->addMessageReceiver(CoreIPC::MessageClassWebIconDatabase, this);
+  m_webContext->deprecatedAddMessageReceiver(
+      CoreIPC::MessageClassWebIconDatabase, this);
 }
 
 void WebIconDatabase::invalidate() {}

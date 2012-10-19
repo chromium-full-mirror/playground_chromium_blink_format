@@ -41,7 +41,7 @@ WebKeyValueStorageManagerProxy::create(WebContext* context) {
 WebKeyValueStorageManagerProxy::WebKeyValueStorageManagerProxy(
     WebContext* context)
     : m_webContext(context) {
-  m_webContext->addMessageReceiver(
+  m_webContext->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassWebKeyValueStorageManagerProxy, this);
 }
 

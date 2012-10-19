@@ -133,9 +133,9 @@ WebContext::WebContext(ProcessModel processModel,
       m_usesNetworkProcess(false)
 #endif
 {
-  addMessageReceiver(CoreIPC::MessageClassWebContext, this);
-  addMessageReceiver(CoreIPC::MessageClassDownloadProxy, this);
-  addMessageReceiver(CoreIPC::MessageClassWebContextLegacy, this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassWebContext, this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassDownloadProxy, this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassWebContextLegacy, this);
 
   // NOTE: These sub-objects must be initialized after m_messageReceiverMap..
   m_applicationCacheManagerProxy =
@@ -833,9 +833,11 @@ HashSet<String, CaseFoldingHash> WebContext::pdfAndPostScriptMIMETypes() {
   return mimeTypes;
 }
 
-void WebContext::addMessageReceiver(CoreIPC::MessageClass messageClass,
-                                    CoreIPC::MessageReceiver* messageReceiver) {
-  m_messageReceiverMap.addMessageReceiver(messageClass, messageReceiver);
+void WebContext::deprecatedAddMessageReceiver(
+    CoreIPC::MessageClass messageClass,
+    CoreIPC::MessageReceiver* messageReceiver) {
+  m_messageReceiverMap.deprecatedAddMessageReceiver(messageClass,
+                                                    messageReceiver);
 }
 
 bool WebContext::dispatchMessage(CoreIPC::Connection* connection,

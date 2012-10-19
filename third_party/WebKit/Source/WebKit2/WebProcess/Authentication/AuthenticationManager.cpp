@@ -52,7 +52,7 @@ AuthenticationManager& AuthenticationManager::shared() {
 }
 
 AuthenticationManager::AuthenticationManager() {
-  WebProcess::shared().connection()->addMessageReceiver(
+  WebProcess::shared().connection()->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassAuthenticationManager, this);
 }
 

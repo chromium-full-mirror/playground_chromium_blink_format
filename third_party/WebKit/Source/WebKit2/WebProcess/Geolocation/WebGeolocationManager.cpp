@@ -53,7 +53,7 @@ void WebGeolocationManager::didReceiveMessage(
 
 void WebGeolocationManager::registerWebPage(WebPage* page) {
   if (!m_didAddMessageReceiver) {
-    m_process->connection()->addMessageReceiver(
+    m_process->connection()->deprecatedAddMessageReceiver(
         CoreIPC::MessageClassWebGeolocationManager, this);
     m_didAddMessageReceiver = true;
   }

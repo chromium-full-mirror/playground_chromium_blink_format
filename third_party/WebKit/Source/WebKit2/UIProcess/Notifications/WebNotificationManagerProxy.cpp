@@ -46,7 +46,7 @@ PassRefPtr<WebNotificationManagerProxy> WebNotificationManagerProxy::create(
 
 WebNotificationManagerProxy::WebNotificationManagerProxy(WebContext* context)
     : m_context(context) {
-  m_context->addMessageReceiver(
+  m_context->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassWebNotificationManagerProxy, this);
 }
 

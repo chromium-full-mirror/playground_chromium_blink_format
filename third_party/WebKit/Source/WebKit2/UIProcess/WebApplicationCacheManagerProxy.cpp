@@ -41,7 +41,7 @@ WebApplicationCacheManagerProxy::create(WebContext* context) {
 WebApplicationCacheManagerProxy::WebApplicationCacheManagerProxy(
     WebContext* context)
     : m_webContext(context) {
-  m_webContext->addMessageReceiver(
+  m_webContext->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassWebApplicationCacheManagerProxy, this);
 }
 

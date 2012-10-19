@@ -45,7 +45,7 @@ PassRefPtr<WebResourceCacheManagerProxy> WebResourceCacheManagerProxy::create(
 WebResourceCacheManagerProxy::WebResourceCacheManagerProxy(
     WebContext* webContext)
     : m_webContext(webContext) {
-  m_webContext->addMessageReceiver(
+  m_webContext->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassWebResourceCacheManagerProxy, this);
 }
 

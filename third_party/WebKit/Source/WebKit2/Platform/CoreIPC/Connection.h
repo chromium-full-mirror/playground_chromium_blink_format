@@ -195,9 +195,10 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   void addQueueClient(QueueClient*);
   void removeQueueClient(QueueClient*);
 
-  void addMessageReceiver(MessageClass messageClass,
-                          MessageReceiver* messageReceiver) {
-    m_messageReceiverMap.addMessageReceiver(messageClass, messageReceiver);
+  void deprecatedAddMessageReceiver(MessageClass messageClass,
+                                    MessageReceiver* messageReceiver) {
+    m_messageReceiverMap.deprecatedAddMessageReceiver(messageClass,
+                                                      messageReceiver);
   }
 
   bool open();
