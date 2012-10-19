@@ -488,7 +488,8 @@ void SpeculativeJIT::checkArray(Node& node) {
       m_jit.load8(
           MacroAssembler::Address(tempGPR, Structure::indexingTypeOffset()),
           tempGPR);
-      speculationCheck(Uncountable, JSValueRegs(), NoNode,
+      speculationCheck(BadIndexingType, JSValueSource::unboxedCell(baseReg),
+                       NoNode,
                        jumpSlowForUnwantedArrayMode(tempGPR, node.arrayMode()));
 
       noResult(m_compileIndex);
@@ -585,7 +586,7 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
   // Next check that the object does not intercept indexed accesses. If it does,
   // then this mode won't work.
   speculationCheck(
-      Uncountable, JSValueRegs(), NoNode,
+      BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
       m_jit.branchTest8(
           MacroAssembler::NonZero,
           MacroAssembler::Address(structureGPR,
@@ -624,7 +625,7 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
       MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
       structureGPR);
   speculationCheck(
-      Uncountable, JSValueRegs(), NoNode,
+      BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
       jumpSlowForUnwantedArrayMode(structureGPR, desiredArrayMode));
 
   done.link(&m_jit);
