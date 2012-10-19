@@ -61,7 +61,7 @@ PassRefPtr<AccessibilityARIAGrid> AccessibilityARIAGrid::create(
   return adoptRef(obj);
 }
 
-bool AccessibilityARIAGrid::addTableCellChild(
+bool AccessibilityARIAGrid::addChild(
     AccessibilityObject* child,
     HashSet<AccessibilityObject*>& appendedRows,
     unsigned& columnCount) {
@@ -110,7 +110,7 @@ void AccessibilityARIAGrid::addChildren() {
   unsigned columnCount = 0;
   for (RefPtr<AccessibilityObject> child = firstChild(); child;
        child = child->nextSibling()) {
-    if (!addTableCellChild(child.get(), appendedRows, columnCount)) {
+    if (!addChild(child.get(), appendedRows, columnCount)) {
       // in case the render tree doesn't match the expected ARIA hierarchy, look
       // at the children
       if (!child->hasChildren())
@@ -122,7 +122,7 @@ void AccessibilityARIAGrid::addChildren() {
       AccessibilityChildrenVector children = child->children();
       size_t length = children.size();
       for (size_t i = 0; i < length; ++i)
-        addTableCellChild(children[i].get(), appendedRows, columnCount);
+        addChild(children[i].get(), appendedRows, columnCount);
     }
   }
 
