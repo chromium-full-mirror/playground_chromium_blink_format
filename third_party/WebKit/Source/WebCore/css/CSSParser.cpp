@@ -2363,7 +2363,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
       // none | [ underline || overline || line-through || blink ] | inherit
       return parseTextDecoration(propId, important);
 
-#if ENABLE(CSS3_TEXT_DECORATION)
+#if ENABLE(CSS3_TEXT)
     case CSSPropertyWebkitTextDecorationLine:
       // none | [ underline || overline || line-through ] | inherit
       return parseTextDecoration(propId, important);
@@ -2374,7 +2374,7 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
           id == CSSValueDashed || id == CSSValueWavy)
         validPrimitive = true;
       break;
-#endif  // CSS3_TEXT_DECORATION
+#endif  // CSS3_TEXT
 
     case CSSPropertyZoom:  // normal | reset | document | <number> |
                            // <percentage> | inherit
@@ -8651,7 +8651,7 @@ bool CSSParser::parsePerspectiveOrigin(CSSPropertyID propId,
 void CSSParser::addTextDecorationProperty(CSSPropertyID propId,
                                           PassRefPtr<CSSValue> value,
                                           bool important) {
-#if ENABLE(CSS3_TEXT_DECORATION)
+#if ENABLE(CSS3_TEXT)
   // The text-decoration-line property takes priority over text-decoration,
   // unless the latter has important priority set.
   if (propId == CSSPropertyTextDecoration && !important &&
@@ -8661,7 +8661,7 @@ void CSSParser::addTextDecorationProperty(CSSPropertyID propId,
         return;
     }
   }
-#endif  // CSS3_TEXT_DECORATION
+#endif  // CSS3_TEXT
   addProperty(propId, value, important);
 }
 
@@ -8679,11 +8679,11 @@ bool CSSParser::parseTextDecoration(CSSPropertyID propId, bool important) {
   while (isValid && value) {
     switch (value->id) {
       case CSSValueBlink:
-#if ENABLE(CSS3_TEXT_DECORATION)
+#if ENABLE(CSS3_TEXT)
         // Blink value is not accepted by -webkit-text-decoration-line.
         isValid = propId != CSSPropertyWebkitTextDecorationLine;
         break;
-#endif  // CSS3_TEXT_DECORATION
+#endif  // CSS3_TEXT
       case CSSValueUnderline:
       case CSSValueOverline:
       case CSSValueLineThrough:
