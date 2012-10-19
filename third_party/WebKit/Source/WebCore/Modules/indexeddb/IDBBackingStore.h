@@ -29,18 +29,19 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "IDBCursor.h"
-#include "IDBFactoryBackendInterface.h"
-#include "SQLiteDatabase.h"
+#include "IDBKeyPath.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
 class IDBKey;
 class IDBKeyRange;
 class SecurityOrigin;
+struct IDBDatabaseMetadata;
 
 class IDBBackingStore : public RefCounted<IDBBackingStore> {
  public:
@@ -50,10 +51,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
 
   virtual void getDatabaseNames(Vector<String>& foundNames) = 0;
   virtual bool getIDBDatabaseMetaData(const String& name,
-                                      String& foundStringVersion,
-                                      int64_t& foundIntVersion,
-                                      int64_t& foundId,
-                                      int64_t& maxObjectStoreId) = 0;
+                                      IDBDatabaseMetadata* foundMetadata) = 0;
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& stringVersion,
                                          int64_t intVersion,

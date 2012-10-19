@@ -34,10 +34,7 @@ class IDBFakeBackingStore : public IDBBackingStore {
  public:
   virtual void getDatabaseNames(Vector<String>& foundNames) OVERRIDE {}
   virtual bool getIDBDatabaseMetaData(const String& name,
-                                      String& foundStringVersion,
-                                      int64_t& foundIntVersion,
-                                      int64_t& foundId,
-                                      int64_t& maxObjectStoreId) OVERRIDE {
+                                      IDBDatabaseMetadata*) OVERRIDE {
     return false;
   }
   virtual bool createIDBDatabaseMetaData(const String& name,
