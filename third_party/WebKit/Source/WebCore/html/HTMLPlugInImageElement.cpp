@@ -57,7 +57,8 @@ HTMLPlugInImageElement::HTMLPlugInImageElement(
   setHasCustomCallbacks();
 
   if (document->page() &&
-      document->page()->settings()->plugInSnapshottingEnabled())
+      document->page()->settings()->plugInSnapshottingEnabled() &&
+      !ScriptController::processingUserGesture())
     setDisplayState(WaitingForSnapshot);
 }
 
