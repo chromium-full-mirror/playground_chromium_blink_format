@@ -284,7 +284,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 
   void commitLayerChangesBeforeSublayers(
       float pageScaleFactor,
-      const FloatPoint& positionRelativeToBase);
+      const FloatPoint& positionRelativeToBase,
+      const FloatRect& oldVisibleRect);
   void commitLayerChangesAfterSublayers();
 
   FloatPoint computePositionRelativeToBase(float& pageScale) const;
@@ -314,7 +315,12 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                              FloatSize&,
                              FloatPoint3D& anchorPoint,
                              FloatSize& alignmentOffset) const;
-  void computeVisibleRect(TransformState&);
+  FloatRect computeVisibleRect(TransformState&) const;
+  const FloatRect& visibleRect() const { return m_visibleRect; }
+
+  FloatRect adjustTiledLayerVisibleRect(TiledBacking*,
+                                        const FloatRect& oldVisibleRect,
+                                        const FloatSize& oldSize) const;
 
   // Used to track the path down the tree for replica layers.
   struct ReplicaState {
@@ -412,6 +418,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateLayerAnimations();
   void updateContentsNeedsDisplay();
   void updateAcceleratesDrawing();
+  void updateVisibleRect(const FloatRect& oldVisibleRect);
   void updateContentsScale(float pixelAlignmentScale,
                            const FloatPoint& positionRelativeToBase);
 
@@ -491,8 +498,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
     AcceleratesDrawingChanged = 1 << 22,
     ContentsScaleChanged = 1 << 23,
     ContentsVisibilityChanged = 1 << 24,
+    VisibleRectChanged = 1 << 25,
 #if ENABLE(CSS_FILTERS)
-    FiltersChanged = 1 << 25,
+    FiltersChanged = 1 << 26,
 #endif
   };
   typedef unsigned LayerChangeFlags;
@@ -519,6 +527,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   RefPtr<PlatformCALayer> m_visibleTileWashLayer;
 #endif
   FloatRect m_visibleRect;
+  FloatSize m_sizeAtLastVisibleRectUpdate;
 
   enum ContentsLayerPurpose {
     NoContentsLayer = 0,
