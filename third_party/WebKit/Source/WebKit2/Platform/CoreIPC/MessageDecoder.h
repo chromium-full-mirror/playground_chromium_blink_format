@@ -27,7 +27,6 @@
 #define MessageDecoder_h
 
 #include "ArgumentDecoder.h"
-#include "StringReference.h"
 
 namespace CoreIPC {
 
@@ -40,14 +39,8 @@ class MessageDecoder : public ArgumentDecoder {
                                            Deque<Attachment>&);
   virtual ~MessageDecoder();
 
-  StringReference messageReceiverName() const { return m_messageReceiverName; }
-  StringReference messageName() const { return m_messageName; }
-
  private:
   MessageDecoder(const DataReference& buffer, Deque<Attachment>&);
-
-  StringReference m_messageReceiverName;
-  StringReference m_messageName;
 };
 
 }  // namespace CoreIPC

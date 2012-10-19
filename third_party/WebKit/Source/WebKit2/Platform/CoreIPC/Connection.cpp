@@ -294,8 +294,8 @@ void Connection::markCurrentlyDispatchedMessageAsInvalid() {
 }
 
 PassOwnPtr<MessageEncoder> Connection::createSyncMessageEncoder(
-    const StringReference messageReceiverName,
-    const StringReference messageName,
+    const CString& messageReceiverName,
+    const CString& messageName,
     uint64_t destinationID,
     uint64_t& syncRequestID) {
   OwnPtr<MessageEncoder> encoder =
@@ -674,7 +674,7 @@ void Connection::dispatchSyncMessage(MessageID messageID,
   }
 
   OwnPtr<MessageEncoder> replyEncoder =
-      MessageEncoder::create("IPC", "", syncRequestID);
+      MessageEncoder::create("", "", syncRequestID);
 
   // Hand off both the decoder and encoder to the client.
   m_client->didReceiveSyncMessage(this, messageID, decoder, replyEncoder);

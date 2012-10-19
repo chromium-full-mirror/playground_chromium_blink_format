@@ -297,8 +297,8 @@ template <typename E, typename T>
 bool WebProcessProxy::deprecatedSend(E messageID,
                                      uint64_t destinationID,
                                      const T& arguments) {
-  OwnPtr<CoreIPC::MessageEncoder> encoder = CoreIPC::MessageEncoder::create(
-      CoreIPC::MessageKindTraits<E>::messageReceiverName(), "", destinationID);
+  OwnPtr<CoreIPC::MessageEncoder> encoder =
+      CoreIPC::MessageEncoder::create("", "", destinationID);
   encoder->encode(arguments);
 
   return sendMessage(CoreIPC::MessageID(messageID), encoder.release(), 0);
@@ -309,7 +309,7 @@ bool WebProcessProxy::send(const T& message,
                            uint64_t destinationID,
                            unsigned messageSendFlags) {
   OwnPtr<CoreIPC::MessageEncoder> encoder =
-      CoreIPC::MessageEncoder::create(T::receiverName(), "", destinationID);
+      CoreIPC::MessageEncoder::create("", "", destinationID);
   encoder->encode(message);
 
   return sendMessage(CoreIPC::MessageID(T::messageID), encoder.release(),

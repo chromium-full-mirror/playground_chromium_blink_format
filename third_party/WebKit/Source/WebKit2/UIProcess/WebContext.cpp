@@ -27,7 +27,6 @@
 #include "WebContext.h"
 
 #include "DownloadProxy.h"
-#include "DownloadProxyMessages.h"
 #include "ImmutableArray.h"
 #include "Logging.h"
 #include "MutableDictionary.h"
@@ -37,7 +36,6 @@
 #include "WKContextPrivate.h"
 #include "WebApplicationCacheManagerProxy.h"
 #include "WebContextMessageKinds.h"
-#include "WebContextMessages.h"
 #include "WebContextUserMessageCoders.h"
 #include "WebCookieManagerProxy.h"
 #include "WebCoreArgumentCoders.h"
@@ -135,11 +133,9 @@ WebContext::WebContext(ProcessModel processModel,
       m_usesNetworkProcess(false)
 #endif
 {
-  addMessageReceiver(Messages::WebContext::messageReceiverName(), this);
-  addMessageReceiver(Messages::DownloadProxy::messageReceiverName(), this);
-  addMessageReceiver(CoreIPC::MessageKindTraits<
-                         WebContextLegacyMessage::Kind>::messageReceiverName(),
-                     this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassWebContext, this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassDownloadProxy, this);
+  deprecatedAddMessageReceiver(CoreIPC::MessageClassWebContextLegacy, this);
 
   // NOTE: These sub-objects must be initialized after m_messageReceiverMap..
   m_applicationCacheManagerProxy =
@@ -843,12 +839,6 @@ HashSet<String, CaseFoldingHash> WebContext::pdfAndPostScriptMIMETypes() {
   mimeTypes.add("text/pdf");
 
   return mimeTypes;
-}
-
-void WebContext::addMessageReceiver(
-    CoreIPC::StringReference messageReceiverName,
-    CoreIPC::MessageReceiver* messageReceiver) {
-  m_messageReceiverMap.addMessageReceiver(messageReceiverName, messageReceiver);
 }
 
 void WebContext::deprecatedAddMessageReceiver(

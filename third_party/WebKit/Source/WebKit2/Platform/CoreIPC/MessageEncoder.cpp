@@ -27,23 +27,20 @@
 #include "MessageEncoder.h"
 
 #include "ArgumentCoders.h"
-#include "StringReference.h"
 
 namespace CoreIPC {
 
 PassOwnPtr<MessageEncoder> MessageEncoder::create(
-    StringReference messageReceiverName,
-    StringReference messageName,
+    const CString& messageReceiverName,
+    const CString& messageName,
     uint64_t destinationID) {
   return adoptPtr(
       new MessageEncoder(messageReceiverName, messageName, destinationID));
 }
 
-MessageEncoder::MessageEncoder(StringReference messageReceiverName,
-                               StringReference messageName,
+MessageEncoder::MessageEncoder(const CString& messageReceiverName,
+                               const CString& messageName,
                                uint64_t destinationID) {
-  ASSERT(!messageReceiverName.isEmpty());
-
   encode(messageReceiverName);
   encode(messageName);
   encode(destinationID);
