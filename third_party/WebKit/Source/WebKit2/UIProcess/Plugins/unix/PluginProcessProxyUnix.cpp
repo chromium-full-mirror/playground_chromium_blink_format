@@ -44,8 +44,8 @@ using namespace WebCore;
 namespace WebKit {
 
 void PluginProcessProxy::platformInitializeLaunchOptions(
-    ProcessLauncher::LaunchOptions& launchOptions,
-    const PluginModuleInfo& pluginInfo) {}
+    ProcessLauncher::LaunchOptions&,
+    const PluginModuleInfo&) {}
 
 void PluginProcessProxy::platformInitializePluginProcess(
     PluginProcessCreationParameters&) {}

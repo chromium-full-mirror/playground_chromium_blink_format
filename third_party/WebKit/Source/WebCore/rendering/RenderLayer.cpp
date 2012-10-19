@@ -657,6 +657,8 @@ TransformationMatrix RenderLayer::currentTransform(
     makeMatrixRenderable(currTransform, canRender3DTransforms());
     return currTransform;
   }
+#else
+  UNUSED_PARAM(applyOrigin);
 #endif
 
   return *m_transform;
