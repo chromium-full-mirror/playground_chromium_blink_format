@@ -66,6 +66,8 @@ class LocaleICU : public Localizer {
   virtual String monthFormat() OVERRIDE;
   virtual String timeFormat() OVERRIDE;
   virtual String shortTimeFormat() OVERRIDE;
+  virtual const Vector<String>& shortMonthLabels() OVERRIDE;
+  virtual const Vector<String>& shortStandAloneMonthLabels() OVERRIDE;
   virtual const Vector<String>& timeAMPMLabels() OVERRIDE;
 #endif
 
@@ -119,6 +121,8 @@ class LocaleICU : public Localizer {
   String m_monthFormat;
   UDateFormat* m_mediumTimeFormat;
   UDateFormat* m_shortTimeFormat;
+  Vector<String> m_shortMonthLabels;
+  Vector<String> m_shortStandAloneMonthLabels;
   Vector<String> m_timeAMPMLabels;
   bool m_didCreateTimeFormat;
 #endif
