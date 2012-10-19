@@ -54,6 +54,7 @@ struct ANGLEShaderSymbol {
   String mappedName;
   ShDataType dataType;
   int size;
+  bool isArray;
 
   bool isSampler() const {
     return symbolType == SHADER_SYMBOL_TYPE_UNIFORM &&
