@@ -58,6 +58,8 @@ class InspectorFrontendHost : public RefCounted<InspectorFrontendHost> {
   void disconnectClient();
 
   void loaded();
+  void requestAttachWindow();
+  void requestDetachWindow();
   void requestSetDockSide(const String&);
   void closeWindow();
   void bringToFront();

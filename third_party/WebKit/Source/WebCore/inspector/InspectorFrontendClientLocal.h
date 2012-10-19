@@ -67,7 +67,9 @@ class InspectorFrontendClientLocal : public InspectorFrontendClient {
 
   virtual void moveWindowBy(float x, float y);
 
-  virtual void requestSetDockSide(DockSide);
+  virtual void requestAttachWindow();
+  virtual void requestDetachWindow();
+  virtual void requestSetDockSide(const String&) {}
   virtual void changeAttachedWindowHeight(unsigned);
   virtual void openInNewTab(const String& url);
   virtual bool canSave() { return false; }
