@@ -453,10 +453,10 @@ static void reportJSHeapInfo(
   HeapInfo info;
   ScriptGCEvent::getHeapSize(info);
 
-  memoryInstrumentationClient.countObjectSize(WebCoreMemoryTypes::JSHeapUsed,
+  memoryInstrumentationClient.countObjectSize(0, WebCoreMemoryTypes::JSHeapUsed,
                                               info.usedJSHeapSize);
   memoryInstrumentationClient.countObjectSize(
-      WebCoreMemoryTypes::JSHeapUnused,
+      0, WebCoreMemoryTypes::JSHeapUnused,
       info.totalJSHeapSize - info.usedJSHeapSize);
 }
 
@@ -466,9 +466,9 @@ static void reportRenderTreeInfo(
   ArenaSize arenaSize = page->renderTreeSize();
 
   memoryInstrumentationClient.countObjectSize(
-      WebCoreMemoryTypes::RenderTreeUsed, arenaSize.treeSize);
+      0, WebCoreMemoryTypes::RenderTreeUsed, arenaSize.treeSize);
   memoryInstrumentationClient.countObjectSize(
-      WebCoreMemoryTypes::RenderTreeUnused,
+      0, WebCoreMemoryTypes::RenderTreeUnused,
       arenaSize.allocated - arenaSize.treeSize);
 }
 
@@ -563,6 +563,9 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
   memoryInstrumentation.addRootObject(this);
   memoryInstrumentation.addRootObject(memoryInstrumentation);
   memoryInstrumentation.addRootObject(memoryInstrumentationClient);
+
+  m_inspectorClient->dumpUncountedAllocatedObjects(
+      memoryInstrumentationClient.countedObjects());
 
   MemoryUsageStatsGenerator statsGenerator(&memoryInstrumentationClient);
   statsGenerator.dump(children.get());

@@ -59,13 +59,23 @@ TypeNameToSizeMap MemoryInstrumentationClientImpl::sizesMap() const {
 }
 
 void MemoryInstrumentationClientImpl::countObjectSize(
+    const void* object,
     MemoryObjectType objectType,
     size_t size) {
   ASSERT(objectType);
+
   TypeToSizeMap::AddResult result = m_totalSizes.add(objectType, size);
   if (!result.isNewEntry)
     result.iterator->value += size;
   ++m_totalCountedObjects;
+
+  if (!checkInstrumentedObjects())
+    return;
+
+  if (object) {
+    m_countedObjects.add(object, size);
+    checkCountedObject(object);
+  }
 }
 
 bool MemoryInstrumentationClientImpl::visited(const void* object) {
@@ -91,6 +101,7 @@ void MemoryInstrumentationClientImpl::reportMemoryUsage(
   info.addMember(m_totalSizes);
   info.addMember(m_visitedObjects);
   info.addMember(m_allocatedObjects);
+  info.addMember(m_countedObjects);
 }
 
 void MemoryInstrumentationImpl::processDeferredInstrumentedPointers() {
