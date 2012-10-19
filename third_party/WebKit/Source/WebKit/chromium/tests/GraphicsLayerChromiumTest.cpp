@@ -81,7 +81,7 @@ class GraphicsLayerChromiumTest : public testing::Test {
     m_layerTreeView =
         adoptPtr(Platform::current()->compositorSupport()->createLayerTreeView(
             &m_layerTreeViewClient, *m_platformLayer,
-            WebLayerTreeView::Settings(), 0));
+            WebLayerTreeView::Settings()));
     m_layerTreeView->setViewportSize(WebSize(1, 1), WebSize(1, 1));
   }
 
