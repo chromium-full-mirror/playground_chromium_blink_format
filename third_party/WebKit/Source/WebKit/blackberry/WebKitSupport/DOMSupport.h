@@ -38,6 +38,7 @@ class Node;
 class Position;
 class QualifiedName;
 class Range;
+class RenderObject;
 class VisiblePosition;
 class VisibleSelection;
 }
@@ -109,6 +110,8 @@ PassRefPtr<WebCore::Range> trimWhitespaceFromRange(
     WebCore::VisiblePosition endPosition);
 bool isEmptyRangeOrAllSpaces(WebCore::VisiblePosition,
                              WebCore::VisiblePosition);
+
+bool isFixedPositionOrHasFixedPositionAncestor(WebCore::RenderObject*);
 
 }  // DOMSupport
 }  // WebKit
