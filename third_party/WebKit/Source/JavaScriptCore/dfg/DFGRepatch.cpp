@@ -258,7 +258,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
 
   if (isInlineOffset(offset)) {
 #if USE(JSVALUE64)
-    stubJit.loadPtr(protoObject->locationForOffset(offset), resultGPR);
+    stubJit.load64(protoObject->locationForOffset(offset), resultGPR);
 #elif USE(JSVALUE32_64)
     stubJit.move(
         MacroAssembler::TrustedImmPtr(protoObject->locationForOffset(offset)),
@@ -275,7 +275,7 @@ static void generateProtoChainAccessStub(ExecState* exec,
   } else {
     stubJit.loadPtr(protoObject->butterflyAddress(), resultGPR);
 #if USE(JSVALUE64)
-    stubJit.loadPtr(
+    stubJit.load64(
         MacroAssembler::Address(resultGPR, offsetInButterfly(offset) *
                                                sizeof(WriteBarrier<Unknown>)),
         resultGPR);
@@ -369,7 +369,7 @@ static bool tryCacheGetByID(ExecState* exec,
                                          MacroAssembler::TrustedImm32(0)));
 
 #if USE(JSVALUE64)
-    stubJit.orPtr(GPRInfo::tagTypeNumberRegister, scratchGPR, resultGPR);
+    stubJit.or64(GPRInfo::tagTypeNumberRegister, scratchGPR, resultGPR);
 #elif USE(JSVALUE32_64)
     stubJit.move(scratchGPR, resultGPR);
     stubJit.move(JITCompiler::TrustedImm32(0xffffffff),
@@ -568,7 +568,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
         ASSERT(baseGPR != scratchGPR);
         if (isInlineOffset(slot.cachedOffset())) {
 #if USE(JSVALUE64)
-          stubJit.loadPtr(
+          stubJit.load64(
               MacroAssembler::Address(
                   baseGPR, offsetRelativeToBase(slot.cachedOffset())),
               scratchGPR);
@@ -583,7 +583,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
               MacroAssembler::Address(baseGPR, JSObject::butterflyOffset()),
               scratchGPR);
 #if USE(JSVALUE64)
-          stubJit.loadPtr(
+          stubJit.load64(
               MacroAssembler::Address(
                   scratchGPR, offsetRelativeToBase(slot.cachedOffset())),
               scratchGPR);
@@ -630,9 +630,9 @@ static bool tryBuildGetByIDList(ExecState* exec,
     } else {
       if (isInlineOffset(slot.cachedOffset())) {
 #if USE(JSVALUE64)
-        stubJit.loadPtr(MacroAssembler::Address(
-                            baseGPR, offsetRelativeToBase(slot.cachedOffset())),
-                        resultGPR);
+        stubJit.load64(MacroAssembler::Address(
+                           baseGPR, offsetRelativeToBase(slot.cachedOffset())),
+                       resultGPR);
 #else
         if (baseGPR == resultTagGPR) {
           stubJit.load32(
@@ -667,7 +667,7 @@ static bool tryBuildGetByIDList(ExecState* exec,
             MacroAssembler::Address(baseGPR, JSObject::butterflyOffset()),
             resultGPR);
 #if USE(JSVALUE64)
-        stubJit.loadPtr(
+        stubJit.load64(
             MacroAssembler::Address(resultGPR,
                                     offsetRelativeToBase(slot.cachedOffset())),
             resultGPR);
@@ -925,7 +925,7 @@ static void emitPutReplaceStub(ExecState* exec,
 
 #if USE(JSVALUE64)
   if (isInlineOffset(slot.cachedOffset()))
-    stubJit.storePtr(
+    stubJit.store64(
         valueGPR, MacroAssembler::Address(
                       baseGPR, JSObject::offsetOfInlineStorage() +
                                    offsetInInlineStorage(slot.cachedOffset()) *
@@ -934,10 +934,10 @@ static void emitPutReplaceStub(ExecState* exec,
     stubJit.loadPtr(
         MacroAssembler::Address(baseGPR, JSObject::butterflyOffset()),
         scratchGPR);
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         scratchGPR, offsetInButterfly(slot.cachedOffset()) *
-                                         sizeof(JSValue)));
+    stubJit.store64(valueGPR,
+                    MacroAssembler::Address(
+                        scratchGPR, offsetInButterfly(slot.cachedOffset()) *
+                                        sizeof(JSValue)));
   }
 #elif USE(JSVALUE32_64)
   if (isInlineOffset(slot.cachedOffset())) {
@@ -1156,7 +1156,7 @@ static void emitPutTransitionStub(ExecState* exec,
                    MacroAssembler::Address(baseGPR, JSCell::structureOffset()));
 #if USE(JSVALUE64)
   if (isInlineOffset(slot.cachedOffset()))
-    stubJit.storePtr(
+    stubJit.store64(
         valueGPR, MacroAssembler::Address(
                       baseGPR, JSObject::offsetOfInlineStorage() +
                                    offsetInInlineStorage(slot.cachedOffset()) *
@@ -1166,10 +1166,10 @@ static void emitPutTransitionStub(ExecState* exec,
       stubJit.loadPtr(
           MacroAssembler::Address(baseGPR, JSObject::butterflyOffset()),
           scratchGPR1);
-    stubJit.storePtr(valueGPR,
-                     MacroAssembler::Address(
-                         scratchGPR1, offsetInButterfly(slot.cachedOffset()) *
-                                          sizeof(JSValue)));
+    stubJit.store64(valueGPR,
+                    MacroAssembler::Address(
+                        scratchGPR1, offsetInButterfly(slot.cachedOffset()) *
+                                         sizeof(JSValue)));
   }
 #elif USE(JSVALUE32_64)
   if (isInlineOffset(slot.cachedOffset())) {

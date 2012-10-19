@@ -101,13 +101,16 @@ class JITStubCall {
         m_stackIndex(JITSTACKFRAME_ARGS_INDEX) {
   }
 
-#if USE(JSVALUE32_64)
   JITStubCall(JIT* jit, EncodedJSValue(JIT_STUB* stub)(STUB_ARGS_DECLARATION))
       : m_jit(jit),
-        m_stub(stub),
-        m_returnType(Value),
-        m_stackIndex(JITSTACKFRAME_ARGS_INDEX) {}
+        m_stub(stub)
+#if USE(JSVALUE32_64) || !ASSERT_DISABLED
+        ,
+        m_returnType(Value)
 #endif
+        ,
+        m_stackIndex(JITSTACKFRAME_ARGS_INDEX) {
+  }
 
   // Arguments are added first to last.
 
@@ -134,7 +137,11 @@ class JITStubCall {
   }
 
   void addArgument(JIT::RegisterID argument) {
+#if USE(JSVALUE32_64)
     m_jit->poke(argument, m_stackIndex);
+#else
+    m_jit->poke64(argument, m_stackIndex);
+#endif
     m_stackIndex += stackIndexStep;
   }
 
@@ -142,6 +149,16 @@ class JITStubCall {
   void addArgument(const JSValue& value) {
     m_jit->poke(JIT::Imm32(value.payload()), m_stackIndex);
     m_jit->poke(JIT::Imm32(value.tag()), m_stackIndex + 1);
+    m_stackIndex += stackIndexStep;
+  }
+#else
+  void addArgument(JIT::TrustedImm64 argument) {
+    m_jit->poke(argument, m_stackIndex);
+    m_stackIndex += stackIndexStep;
+  }
+
+  void addArgument(JIT::Imm64 argument) {
+    m_jit->poke(argument, m_stackIndex);
     m_stackIndex += stackIndexStep;
   }
 #endif
@@ -178,9 +195,9 @@ class JITStubCall {
   {
     if (m_jit->m_codeBlock->isConstantRegisterIndex(src))
       addArgument(
-          JIT::ImmPtr(JSValue::encode(m_jit->m_codeBlock->getConstant(src))));
+          JIT::Imm64(JSValue::encode(m_jit->m_codeBlock->getConstant(src))));
     else {
-      m_jit->loadPtr(
+      m_jit->load64(
           JIT::Address(JIT::callFrameRegister, src * sizeof(Register)),
           scratchRegister);
       addArgument(scratchRegister);
@@ -246,14 +263,14 @@ class JITStubCall {
 #else
   JIT::Call call(unsigned dst)  // dst is a virtual register.
   {
-    ASSERT(m_returnType == VoidPtr || m_returnType == Cell);
+    ASSERT(m_returnType == Value || m_returnType == Cell);
     JIT::Call call = this->call();
     m_jit->emitPutVirtualRegister(dst);
     return call;
   }
 
   JIT::Call callWithValueProfiling(unsigned dst) {
-    ASSERT(m_returnType == VoidPtr || m_returnType == Cell);
+    ASSERT(m_returnType == Value || m_returnType == Cell);
     JIT::Call call = this->call();
     ASSERT(JIT::returnValueRegister == JIT::regT0);
     m_jit->emitValueProfilingSite();
@@ -264,12 +281,9 @@ class JITStubCall {
 
   JIT::Call call(JIT::RegisterID dst)  // dst is a machine register.
   {
-#if USE(JSVALUE32_64)
+#if USE(JSVALUE32_64) || !ASSERT_DISABLED
     ASSERT(m_returnType == Value || m_returnType == VoidPtr ||
            m_returnType == Int || m_returnType == Cell);
-#else
-    ASSERT(m_returnType == VoidPtr || m_returnType == Int ||
-           m_returnType == Cell);
 #endif
     JIT::Call call = this->call();
     if (dst != JIT::returnValueRegister)

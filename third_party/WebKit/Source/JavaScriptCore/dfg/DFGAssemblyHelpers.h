@@ -87,8 +87,13 @@ class AssemblyHelpers : public MacroAssembler {
   }
   void emitPutToCallFrameHeader(GPRReg from,
                                 JSStack::CallFrameHeaderEntry entry) {
-    storePtr(from,
-             Address(GPRInfo::callFrameRegister, entry * sizeof(Register)));
+#if USE(JSVALUE64)
+    store64(from,
+            Address(GPRInfo::callFrameRegister, entry * sizeof(Register)));
+#else
+    store32(from,
+            Address(GPRInfo::callFrameRegister, entry * sizeof(Register)));
+#endif
   }
 
   void emitPutImmediateToCallFrameHeader(void* value,
@@ -99,8 +104,7 @@ class AssemblyHelpers : public MacroAssembler {
 
   Jump branchIfNotCell(GPRReg reg) {
 #if USE(JSVALUE64)
-    return branchTestPtr(MacroAssembler::NonZero, reg,
-                         GPRInfo::tagMaskRegister);
+    return branchTest64(MacroAssembler::NonZero, reg, GPRInfo::tagMaskRegister);
 #else
     return branch32(MacroAssembler::NotEqual, reg,
                     TrustedImm32(JSValue::CellTag));
@@ -171,8 +175,14 @@ class AssemblyHelpers : public MacroAssembler {
     EncodedJSValue* buffer =
         static_cast<EncodedJSValue*>(scratchBuffer->dataBuffer());
 
-    for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i)
-      storePtr(GPRInfo::toRegister(i), buffer + i);
+    for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i) {
+#if USE(JSVALUE64)
+      store64(GPRInfo::toRegister(i), buffer + i);
+#else
+      store32(GPRInfo::toRegister(i), buffer + i);
+#endif
+    }
+
     for (unsigned i = 0; i < FPRInfo::numberOfRegisters; ++i) {
       move(TrustedImmPtr(buffer + GPRInfo::numberOfRegisters + i),
            GPRInfo::regT0);
@@ -206,8 +216,13 @@ class AssemblyHelpers : public MacroAssembler {
            GPRInfo::regT0);
       loadDouble(GPRInfo::regT0, FPRInfo::toRegister(i));
     }
-    for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i)
-      loadPtr(buffer + i, GPRInfo::toRegister(i));
+    for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i) {
+#if USE(JSVALUE64)
+      load64(buffer + i, GPRInfo::toRegister(i));
+#else
+      load32(buffer + i, GPRInfo::toRegister(i));
+#endif
+    }
   }
 
 // These methods JIT generate dynamic, debug-only checks - akin to ASSERTs.
@@ -230,15 +245,15 @@ class AssemblyHelpers : public MacroAssembler {
 // These methods convert between doubles, and doubles boxed and JSValues.
 #if USE(JSVALUE64)
   GPRReg boxDouble(FPRReg fpr, GPRReg gpr) {
-    moveDoubleToPtr(fpr, gpr);
-    subPtr(GPRInfo::tagTypeNumberRegister, gpr);
+    moveDoubleTo64(fpr, gpr);
+    sub64(GPRInfo::tagTypeNumberRegister, gpr);
     jitAssertIsJSDouble(gpr);
     return gpr;
   }
   FPRReg unboxDouble(GPRReg gpr, FPRReg fpr) {
     jitAssertIsJSDouble(gpr);
-    addPtr(GPRInfo::tagTypeNumberRegister, gpr);
-    movePtrToDouble(gpr, fpr);
+    add64(GPRInfo::tagTypeNumberRegister, gpr);
+    move64ToDouble(gpr, fpr);
     return fpr;
   }
 #endif
@@ -258,8 +273,8 @@ class AssemblyHelpers : public MacroAssembler {
   enum ExceptionCheckKind { NormalExceptionCheck, InvertedExceptionCheck };
   Jump emitExceptionCheck(ExceptionCheckKind kind = NormalExceptionCheck) {
 #if USE(JSVALUE64)
-    return branchTestPtr(kind == NormalExceptionCheck ? NonZero : Zero,
-                         AbsoluteAddress(&globalData()->exception));
+    return branchTest64(kind == NormalExceptionCheck ? NonZero : Zero,
+                        AbsoluteAddress(&globalData()->exception));
 #elif USE(JSVALUE32_64)
     return branch32(
         kind == NormalExceptionCheck ? NotEqual : Equal,

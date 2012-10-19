@@ -47,8 +47,13 @@ MacroAssemblerCodeRef osrExitGenerationThunkGenerator(
   EncodedJSValue* buffer =
       static_cast<EncodedJSValue*>(scratchBuffer->dataBuffer());
 
-  for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i)
-    jit.storePtr(GPRInfo::toRegister(i), buffer + i);
+  for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i) {
+#if USE(JSVALUE64)
+    jit.store64(GPRInfo::toRegister(i), buffer + i);
+#else
+    jit.store32(GPRInfo::toRegister(i), buffer + i);
+#endif
+  }
   for (unsigned i = 0; i < FPRInfo::numberOfRegisters; ++i) {
     jit.move(
         MacroAssembler::TrustedImmPtr(buffer + GPRInfo::numberOfRegisters + i),
@@ -80,8 +85,13 @@ MacroAssemblerCodeRef osrExitGenerationThunkGenerator(
         GPRInfo::regT0);
     jit.loadDouble(GPRInfo::regT0, FPRInfo::toRegister(i));
   }
-  for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i)
-    jit.loadPtr(buffer + i, GPRInfo::toRegister(i));
+  for (unsigned i = 0; i < GPRInfo::numberOfRegisters; ++i) {
+#if USE(JSVALUE64)
+    jit.load64(buffer + i, GPRInfo::toRegister(i));
+#else
+    jit.load32(buffer + i, GPRInfo::toRegister(i));
+#endif
+  }
 
   jit.jump(
       MacroAssembler::AbsoluteAddress(&globalData->osrExitJumpDestination));
@@ -124,7 +134,11 @@ MacroAssemblerCodeRef throwExceptionFromCallSlowPathGenerator(
                                     static_cast<ptrdiff_t>(sizeof(Register)) *
                                         JSStack::CallerFrame),
               GPRInfo::callFrameRegister);
+#if USE(JSVALUE64)
+  jit.peek64(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
+#else
   jit.peek(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
+#endif
   jit.setupArgumentsWithExecState(GPRInfo::nonPreservedNonReturnGPR);
   jit.move(
       CCallHelpers::TrustedImmPtr(bitwise_cast<void*>(lookupExceptionHandler)),
@@ -149,7 +163,11 @@ static void slowPathFor(CCallHelpers& jit,
                                      static_cast<ptrdiff_t>(sizeof(Register)) *
                                          JSStack::ReturnPC));
   jit.storePtr(GPRInfo::callFrameRegister, &globalData->topCallFrame);
+#if USE(JSVALUE64)
+  jit.poke64(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
+#else
   jit.poke(GPRInfo::nonPreservedNonReturnGPR, JITSTACKFRAME_ARGS_INDEX);
+#endif
   jit.setupArgumentsExecState();
   jit.move(CCallHelpers::TrustedImmPtr(bitwise_cast<void*>(slowPathFunction)),
            GPRInfo::nonArgGPR0);
@@ -220,8 +238,8 @@ static MacroAssemblerCodeRef virtualForThunkGenerator(
 // the DFG knows that the value is definitely a cell, or definitely a function.
 
 #if USE(JSVALUE64)
-  slowCase.append(jit.branchTestPtr(CCallHelpers::NonZero, GPRInfo::nonArgGPR0,
-                                    GPRInfo::tagMaskRegister));
+  slowCase.append(jit.branchTest64(CCallHelpers::NonZero, GPRInfo::nonArgGPR0,
+                                   GPRInfo::tagMaskRegister));
 #else
   slowCase.append(jit.branch32(CCallHelpers::NotEqual, GPRInfo::nonArgGPR1,
                                CCallHelpers::TrustedImm32(JSValue::CellTag)));
@@ -252,10 +270,10 @@ static MacroAssemblerCodeRef virtualForThunkGenerator(
                                     JSFunction::offsetOfScopeChain()),
               GPRInfo::nonArgGPR1);
 #if USE(JSVALUE64)
-  jit.storePtr(GPRInfo::nonArgGPR1,
-               CCallHelpers::Address(GPRInfo::callFrameRegister,
-                                     static_cast<ptrdiff_t>(sizeof(Register)) *
-                                         JSStack::ScopeChain));
+  jit.store64(GPRInfo::nonArgGPR1,
+              CCallHelpers::Address(GPRInfo::callFrameRegister,
+                                    static_cast<ptrdiff_t>(sizeof(Register)) *
+                                        JSStack::ScopeChain));
 #else
   jit.storePtr(
       GPRInfo::nonArgGPR1,

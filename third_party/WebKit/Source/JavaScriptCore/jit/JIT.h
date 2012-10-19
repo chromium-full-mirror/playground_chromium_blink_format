@@ -848,6 +848,9 @@ class JIT : private JSInterfaceJIT {
 #endif
 
 #else  // USE(JSVALUE32_64)
+  /* This function is deprecated. */
+  void emitGetJITStubArg(unsigned argumentNumber, RegisterID dst);
+
   void emitGetVirtualRegister(int src, RegisterID dst);
   void emitGetVirtualRegisters(int src1,
                                RegisterID dst1,
@@ -1154,9 +1157,6 @@ class JIT : private JSInterfaceJIT {
                               Vector<SlowCaseEntry>::iterator&,
                               bool isUnsigned);
 
-  /* This function is deprecated. */
-  void emitGetJITStubArg(unsigned argumentNumber, RegisterID dst);
-
   void emitInitRegister(unsigned dst);
 
   void emitPutToCallFrameHeader(RegisterID from, JSStack::CallFrameHeaderEntry);
@@ -1172,6 +1172,11 @@ class JIT : private JSInterfaceJIT {
   void emitGetFromCallFrameHeader32(JSStack::CallFrameHeaderEntry,
                                     RegisterID to,
                                     RegisterID from = callFrameRegister);
+#if USE(JSVALUE64)
+  void emitGetFromCallFrameHeader64(JSStack::CallFrameHeaderEntry,
+                                    RegisterID to,
+                                    RegisterID from = callFrameRegister);
+#endif
 
   JSValue getConstantOperand(unsigned src);
   bool isOperandConstantImmediateInt(unsigned src);

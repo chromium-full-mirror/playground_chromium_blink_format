@@ -70,11 +70,7 @@ class WriteBarrierBase;
 
 enum PreferredPrimitiveType { NoPreference, PreferNumber, PreferString };
 
-#if USE(JSVALUE32_64)
 typedef int64_t EncodedJSValue;
-#else
-typedef void* EncodedJSValue;
-#endif
 
 union EncodedValueDescriptor {
   int64_t asInt64;
@@ -437,9 +433,9 @@ class JSValue {
   EncodedValueDescriptor u;
 };
 
-#if USE(JSVALUE32_64)
 typedef IntHash<EncodedJSValue> EncodedJSValueHash;
 
+#if USE(JSVALUE32_64)
 struct EncodedJSValueHashTraits : HashTraits<EncodedJSValue> {
   static const bool emptyValueIsZero = false;
   static EncodedJSValue emptyValue() { return JSValue::encode(JSValue()); }
@@ -451,8 +447,6 @@ struct EncodedJSValueHashTraits : HashTraits<EncodedJSValue> {
   }
 };
 #else
-typedef PtrHash<EncodedJSValue> EncodedJSValueHash;
-
 struct EncodedJSValueHashTraits : HashTraits<EncodedJSValue> {
   static void constructDeletedValue(EncodedJSValue& slot) {
     slot = JSValue::encode(JSValue(JSValue::HashTableDeletedValue));

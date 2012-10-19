@@ -1795,23 +1795,23 @@ void SpeculativeJIT::checkArgumentTypes() {
 #if USE(JSVALUE64)
     if (isInt32Speculation(predictedType))
       speculationCheck(BadType, valueSource, nodeIndex,
-                       m_jit.branchPtr(MacroAssembler::Below,
-                                       JITCompiler::addressFor(virtualRegister),
-                                       GPRInfo::tagTypeNumberRegister));
+                       m_jit.branch64(MacroAssembler::Below,
+                                      JITCompiler::addressFor(virtualRegister),
+                                      GPRInfo::tagTypeNumberRegister));
     else if (isBooleanSpeculation(predictedType)) {
       GPRTemporary temp(this);
-      m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-      m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueFalse)), temp.gpr());
+      m_jit.load64(JITCompiler::addressFor(virtualRegister), temp.gpr());
+      m_jit.xor64(TrustedImm32(static_cast<int32_t>(ValueFalse)), temp.gpr());
       speculationCheck(
           BadType, valueSource, nodeIndex,
-          m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
-                              TrustedImm32(static_cast<int32_t>(~1))));
+          m_jit.branchTest64(MacroAssembler::NonZero, temp.gpr(),
+                             TrustedImm32(static_cast<int32_t>(~1))));
     } else if (isCellSpeculation(predictedType))
       speculationCheck(
           BadType, valueSource, nodeIndex,
-          m_jit.branchTestPtr(MacroAssembler::NonZero,
-                              JITCompiler::addressFor(virtualRegister),
-                              GPRInfo::tagMaskRegister));
+          m_jit.branchTest64(MacroAssembler::NonZero,
+                             JITCompiler::addressFor(virtualRegister),
+                             GPRInfo::tagMaskRegister));
 #else
     if (isInt32Speculation(predictedType))
       speculationCheck(BadType, valueSource, nodeIndex,
@@ -2112,13 +2112,13 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
         FPRTemporary tempFpr(this);
         FPRReg fpr = tempFpr.fpr();
 
-        JITCompiler::Jump isInteger = m_jit.branchPtr(
+        JITCompiler::Jump isInteger = m_jit.branch64(
             MacroAssembler::AboveOrEqual, gpr, GPRInfo::tagTypeNumberRegister);
 
         if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type))
           speculationCheck(BadType, JSValueRegs(gpr), node.child1().index(),
-                           m_jit.branchTestPtr(MacroAssembler::Zero, gpr,
-                                               GPRInfo::tagTypeNumberRegister));
+                           m_jit.branchTest64(MacroAssembler::Zero, gpr,
+                                              GPRInfo::tagTypeNumberRegister));
 
         // First, if we get here we have a double encoded as a JSValue
         m_jit.move(gpr, resultGpr);
@@ -2282,11 +2282,10 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
     ASSERT(isInt32Constant(node.child1().index()));
     FPRTemporary result(this);
     GPRTemporary temp(this);
-    m_jit.move(MacroAssembler::ImmPtr(
-                   reinterpret_cast<void*>(reinterpretDoubleToIntptr(
-                       valueOfNumberConstant(node.child1().index())))),
+    m_jit.move(MacroAssembler::Imm64(reinterpretDoubleToInt64(
+                   valueOfNumberConstant(node.child1().index()))),
                temp.gpr());
-    m_jit.movePtrToDouble(temp.gpr(), result.fpr());
+    m_jit.move64ToDouble(temp.gpr(), result.fpr());
     doubleResult(result.fpr(), m_compileIndex);
     return;
   }
@@ -2310,13 +2309,13 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
   GPRReg tempGPR = temp.gpr();
   FPRReg resultFPR = result.fpr();
 
-  JITCompiler::Jump isInteger = m_jit.branchPtr(
+  JITCompiler::Jump isInteger = m_jit.branch64(
       MacroAssembler::AboveOrEqual, op1GPR, GPRInfo::tagTypeNumberRegister);
 
   if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type)) {
     speculationCheck(BadType, JSValueRegs(op1GPR), node.child1(),
-                     m_jit.branchTestPtr(MacroAssembler::Zero, op1GPR,
-                                         GPRInfo::tagTypeNumberRegister));
+                     m_jit.branchTest64(MacroAssembler::Zero, op1GPR,
+                                        GPRInfo::tagTypeNumberRegister));
   }
 
   m_jit.move(op1GPR, tempGPR);
@@ -2710,28 +2709,26 @@ void SpeculativeJIT::compileInstanceOfForObject(Node&,
   m_jit.loadPtr(MacroAssembler::Address(scratchReg, JSCell::structureOffset()),
                 scratchReg);
 #if USE(JSVALUE64)
-  m_jit.loadPtr(
+  m_jit.load64(
       MacroAssembler::Address(scratchReg, Structure::prototypeOffset()),
       scratchReg);
+  MacroAssembler::Jump isInstance =
+      m_jit.branch64(MacroAssembler::Equal, scratchReg, prototypeReg);
+  m_jit.branchTest64(MacroAssembler::Zero, scratchReg, GPRInfo::tagMaskRegister)
+      .linkTo(loop, &m_jit);
 #else
   m_jit.load32(MacroAssembler::Address(
                    scratchReg, Structure::prototypeOffset() +
                                    OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
                scratchReg);
-#endif
   MacroAssembler::Jump isInstance =
       m_jit.branchPtr(MacroAssembler::Equal, scratchReg, prototypeReg);
-#if USE(JSVALUE64)
-  m_jit
-      .branchTestPtr(MacroAssembler::Zero, scratchReg, GPRInfo::tagMaskRegister)
-      .linkTo(loop, &m_jit);
-#else
   m_jit.branchTest32(MacroAssembler::NonZero, scratchReg).linkTo(loop, &m_jit);
 #endif
 
 // No match - result is false.
 #if USE(JSVALUE64)
-  m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(false))),
+  m_jit.move(MacroAssembler::TrustedImm64(JSValue::encode(jsBoolean(false))),
              scratchReg);
 #else
   m_jit.move(MacroAssembler::TrustedImm32(0), scratchReg);
@@ -2740,7 +2737,7 @@ void SpeculativeJIT::compileInstanceOfForObject(Node&,
 
   isInstance.link(&m_jit);
 #if USE(JSVALUE64)
-  m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(true))),
+  m_jit.move(MacroAssembler::TrustedImm64(JSValue::encode(jsBoolean(true))),
              scratchReg);
 #else
   m_jit.move(MacroAssembler::TrustedImm32(1), scratchReg);
@@ -2766,9 +2763,9 @@ void SpeculativeJIT::compileInstanceOf(Node& node) {
 
 #if USE(JSVALUE64)
     GPRReg valueReg = value.gpr();
-    MacroAssembler::Jump isCell = m_jit.branchTestPtr(
+    MacroAssembler::Jump isCell = m_jit.branchTest64(
         MacroAssembler::Zero, valueReg, GPRInfo::tagMaskRegister);
-    m_jit.move(MacroAssembler::TrustedImmPtr(JSValue::encode(jsBoolean(false))),
+    m_jit.move(MacroAssembler::TrustedImm64(JSValue::encode(jsBoolean(false))),
                scratchReg);
 #else
     GPRReg valueTagReg = value.tagGPR();
@@ -3387,10 +3384,8 @@ bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
     }
 
 #if USE(JSVALUE64)
-    branchPtr(condition, op1.gpr(),
-              MacroAssembler::TrustedImmPtr(
-                  bitwise_cast<void*>(JSValue::encode(constant))),
-              taken);
+    branch64(condition, op1.gpr(),
+             MacroAssembler::TrustedImm64(JSValue::encode(constant)), taken);
 #else
     GPRReg payloadGPR = op1.payloadGPR();
     GPRReg tagGPR = op1.tagGPR();
@@ -3425,12 +3420,10 @@ bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
 #if USE(JSVALUE64)
   GPRReg op1GPR = op1.gpr();
   GPRReg resultGPR = result.gpr();
-  m_jit.move(MacroAssembler::TrustedImmPtr(bitwise_cast<void*>(ValueFalse)),
-             resultGPR);
+  m_jit.move(MacroAssembler::TrustedImm64(ValueFalse), resultGPR);
   MacroAssembler::Jump notEqual =
-      m_jit.branchPtr(MacroAssembler::NotEqual, op1GPR,
-                      MacroAssembler::TrustedImmPtr(
-                          bitwise_cast<void*>(JSValue::encode(constant))));
+      m_jit.branch64(MacroAssembler::NotEqual, op1GPR,
+                     MacroAssembler::TrustedImm64(JSValue::encode(constant)));
   m_jit.or32(MacroAssembler::TrustedImm32(1), resultGPR);
   notEqual.link(&m_jit);
   jsValueResult(resultGPR, m_compileIndex, DataFormatJSBoolean);
@@ -3625,11 +3618,11 @@ void SpeculativeJIT::compileGetByValOnArguments(Node& node) {
       resultReg);
   jsValueResult(resultTagReg, resultReg, m_compileIndex);
 #else
-  m_jit.loadPtr(MacroAssembler::BaseIndex(
-                    scratchReg, resultReg, MacroAssembler::TimesEight,
-                    CallFrame::thisArgumentOffset() * sizeof(Register) -
-                        sizeof(Register)),
-                resultReg);
+  m_jit.load64(MacroAssembler::BaseIndex(
+                   scratchReg, resultReg, MacroAssembler::TimesEight,
+                   CallFrame::thisArgumentOffset() * sizeof(Register) -
+                       sizeof(Register)),
+               resultReg);
   jsValueResult(resultReg, m_compileIndex);
 #endif
 }
