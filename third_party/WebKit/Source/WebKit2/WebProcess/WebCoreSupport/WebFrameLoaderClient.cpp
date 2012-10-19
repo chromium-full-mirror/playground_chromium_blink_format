@@ -1737,7 +1737,11 @@ void WebFrameLoaderClient::registerForIconNotification(bool /*listen*/) {
 #if PLATFORM(MAC)
 
 RemoteAXObjectRef WebFrameLoaderClient::accessibilityRemoteObject() {
-  return m_frame->page()->accessibilityRemoteObject();
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return 0;
+
+  return webPage->accessibilityRemoteObject();
 }
 
 NSCachedURLResponse* WebFrameLoaderClient::willCacheResponse(
