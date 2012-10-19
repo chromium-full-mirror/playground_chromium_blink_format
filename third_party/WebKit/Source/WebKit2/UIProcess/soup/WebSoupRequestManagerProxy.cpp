@@ -33,7 +33,7 @@ PassRefPtr<WebSoupRequestManagerProxy> WebSoupRequestManagerProxy::create(
 
 WebSoupRequestManagerProxy::WebSoupRequestManagerProxy(WebContext* context)
     : m_webContext(context), m_loadFailed(false) {
-  m_webContext->addMessageReceiver(
+  m_webContext->deprecatedAddMessageReceiver(
       CoreIPC::MessageClassWebSoupRequestManagerProxy, this);
 }
 
