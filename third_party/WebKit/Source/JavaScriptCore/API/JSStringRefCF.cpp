@@ -49,7 +49,7 @@ JSStringRef JSStringCreateWithCFString(CFStringRef string) {
                                   length)
         .leakRef();
   } else {
-    return OpaqueJSString::create(0, 0).leakRef();
+    return OpaqueJSString::create(static_cast<const LChar*>(0), 0).leakRef();
   }
 }
 

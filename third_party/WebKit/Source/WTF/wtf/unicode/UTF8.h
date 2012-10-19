@@ -64,11 +64,13 @@ typedef enum {
 // to the replacement character; otherwise (when the flag is set to strict)
 // they constitute an error.
 
-WTF_EXPORT_PRIVATE ConversionResult convertUTF8ToUTF16(const char** sourceStart,
-                                                       const char* sourceEnd,
-                                                       UChar** targetStart,
-                                                       UChar* targetEnd,
-                                                       bool strict = true);
+WTF_EXPORT_PRIVATE ConversionResult
+convertUTF8ToUTF16(const char** sourceStart,
+                   const char* sourceEnd,
+                   UChar** targetStart,
+                   UChar* targetEnd,
+                   bool* isSourceAllASCII = 0,
+                   bool strict = true);
 
 WTF_EXPORT_PRIVATE ConversionResult
 convertLatin1ToUTF8(const LChar** sourceStart,
