@@ -113,6 +113,7 @@ class Performance : public RefCounted<Performance>,
   virtual void derefEventTarget() { deref(); }
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
+  bool isResourceTimingBufferFull();
 
   EventTargetData m_eventTargetData;
 
@@ -121,6 +122,7 @@ class Performance : public RefCounted<Performance>,
 
 #if ENABLE(RESOURCE_TIMING)
   Vector<RefPtr<PerformanceEntry>> m_resourceTimingBuffer;
+  unsigned m_resourceTimingBufferSize;
 #endif
 
 #if ENABLE(USER_TIMING)
