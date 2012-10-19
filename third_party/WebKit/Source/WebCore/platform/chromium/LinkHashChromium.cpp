@@ -51,6 +51,10 @@ LinkHash visitedLinkHash(const UChar* url, unsigned length) {
                                                       buffer.length());
 }
 
+LinkHash visitedLinkHash(const String& url) {
+  return (url.characters(), url.length());
+}
+
 LinkHash visitedLinkHash(const KURL& base, const AtomicString& attributeURL) {
   // Resolve the relative URL using googleurl and pass the absolute URL up to
   // the embedder. We could create a GURL object from the base and resolve
