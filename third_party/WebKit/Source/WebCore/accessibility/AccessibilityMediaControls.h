@@ -52,6 +52,7 @@ class AccessibilityMediaControl : public AccessibilityRenderObject {
   explicit AccessibilityMediaControl(RenderObject*);
   MediaControlElementType controlType() const;
   String controlTypeName() const;
+  virtual void accessibilityText(Vector<AccessibilityText>&);
 };
 
 class AccessibilityMediaTimeline : public AccessibilitySlider {
@@ -99,6 +100,7 @@ class AccessibilityMediaTimeDisplay : public AccessibilityMediaControl {
 
  private:
   explicit AccessibilityMediaTimeDisplay(RenderObject*);
+  virtual bool isMediaControlLabel() const { return true; }
 };
 
 }  // namespace WebCore

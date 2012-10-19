@@ -144,8 +144,6 @@ class AccessibilityRenderObject : public AccessibilityNodeObject {
   virtual PlainTextRange selectedTextRange() const;
   virtual VisibleSelection selection() const;
   virtual String stringValue() const;
-  virtual String ariaDescribedByAttribute() const;
-  virtual String accessibilityDescription() const;
   virtual String helpText() const;
   virtual String textUnderElement() const;
   virtual String text() const;
@@ -267,8 +265,6 @@ class AccessibilityRenderObject : public AccessibilityNodeObject {
 
   bool elementAttributeValue(const QualifiedName&) const;
   void setElementAttributeValue(const QualifiedName&, bool);
-
-  String webAreaAccessibilityDescription() const;
 
   virtual ESpeak speakProperty() const;
 

@@ -73,6 +73,7 @@ class AccessibilityImageMapLink : public AccessibilityMockObject {
   RefPtr<HTMLAreaElement> m_areaElement;
   RefPtr<HTMLMapElement> m_mapElement;
 
+  virtual void accessibilityText(Vector<AccessibilityText>&);
   virtual bool isImageMapLink() const { return true; }
 };
 
