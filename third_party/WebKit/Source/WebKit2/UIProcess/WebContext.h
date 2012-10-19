@@ -149,9 +149,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   void populateVisitedLinks();
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   void setAdditionalPluginsDirectory(const String&);
 
   PluginInfoStore& pluginInfoStore() { return m_pluginInfoStore; }
+#endif
   String applicationCacheDirectory();
 
   void setAlwaysUsesComplexTextCodePath(bool);
@@ -238,9 +240,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   WebNotificationManagerProxy* notificationManagerProxy() const {
     return m_notificationManagerProxy.get();
   }
+#if ENABLE(NETSCAPE_PLUGIN_API)
   WebPluginSiteDataManager* pluginSiteDataManager() const {
     return m_pluginSiteDataManager.get();
   }
+#endif
   WebResourceCacheManagerProxy* resourceCacheManagerProxy() const {
     return m_resourceCacheManagerProxy.get();
   }
@@ -400,7 +404,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   WebHistoryClient m_historyClient;
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   PluginInfoStore m_pluginInfoStore;
+#endif
   VisitedLinkProvider m_visitedLinkProvider;
 
   HashSet<String> m_schemesToRegisterAsEmptyDocument;
@@ -444,7 +450,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   RefPtr<WebNetworkInfoManagerProxy> m_networkInfoManagerProxy;
 #endif
   RefPtr<WebNotificationManagerProxy> m_notificationManagerProxy;
+#if ENABLE(NETSCAPE_PLUGIN_API)
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
+#endif
   RefPtr<WebResourceCacheManagerProxy> m_resourceCacheManagerProxy;
 #if USE(SOUP)
   RefPtr<WebSoupRequestManagerProxy> m_soupRequestManagerProxy;

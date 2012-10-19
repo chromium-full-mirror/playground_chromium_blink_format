@@ -26,6 +26,8 @@
 #ifndef SharedWorkerProcessCreationParameters_h
 #define SharedWorkerProcessCreationParameters_h
 
+#if ENABLE(SHARED_WORKER_PROCESS)
+
 #include <wtf/text/WTFString.h>
 
 #if PLATFORM(MAC)
@@ -55,5 +57,7 @@ struct SharedWorkerProcessCreationParameters {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SHARED_WORKER_PROCESS)
 
 #endif  // SharedWorkerProcessCreationParameters_h

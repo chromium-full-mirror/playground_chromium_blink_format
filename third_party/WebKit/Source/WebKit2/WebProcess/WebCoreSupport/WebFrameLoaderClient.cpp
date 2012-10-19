@@ -1536,15 +1536,20 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
   }
 #endif
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   RefPtr<Plugin> plugin =
       webPage->createPlugin(m_frame, pluginElement, parameters);
   if (!plugin)
     return 0;
 
   return PluginView::create(pluginElement, plugin.release(), parameters);
+#else
+  return 0;
+#endif
 }
 
 void WebFrameLoaderClient::recreatePlugin(Widget* widget) {
+#if ENABLE(NETSCAPE_PLUGIN_API)
   ASSERT(widget && widget->isPluginViewBase());
   ASSERT(m_frame->page());
 
@@ -1552,6 +1557,7 @@ void WebFrameLoaderClient::recreatePlugin(Widget* widget) {
   RefPtr<Plugin> plugin = m_frame->page()->createPlugin(
       m_frame, pluginView->pluginElement(), pluginView->initialParameters());
   pluginView->recreateAndInitialize(plugin.release());
+#endif
 }
 
 void WebFrameLoaderClient::redirectDataToPlugin(Widget* pluginWidget) {

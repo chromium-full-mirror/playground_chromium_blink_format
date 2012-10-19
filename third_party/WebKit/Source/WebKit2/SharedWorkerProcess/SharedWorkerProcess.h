@@ -26,6 +26,8 @@
 #ifndef SharedWorkerProcess_h
 #define SharedWorkerProcess_h
 
+#if ENABLE(SHARED_WORKER_PROCESS)
+
 #include "ChildProcess.h"
 #include <wtf/Forward.h>
 
@@ -86,5 +88,7 @@ class SharedWorkerProcess : ChildProcess {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SHARED_WORKER_PROCESS)
 
 #endif  // SharedWorkerProcess_h

@@ -26,6 +26,8 @@
 #ifndef SharedWorkerProcessManager_h
 #define SharedWorkerProcessManager_h
 
+#if ENABLE(SHARED_WORKER_PROCESS)
+
 #include "PluginModuleInfo.h"
 #include "WebProcessProxyMessages.h"
 #include <wtf/Forward.h>
@@ -66,5 +68,7 @@ class SharedWorkerProcessManager {
 };
 
 }  // namespace WebKit
+
+#endif  // ENABLE(SHARED_WORKER_PROCESS)
 
 #endif  // SharedWorkerProcessManager_h

@@ -332,9 +332,11 @@ class WebProcess : public ChildProcess,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
   void didGetPlugins(CoreIPC::Connection*,
                      uint64_t requestID,
                      const Vector<WebCore::PluginInfo>&);
+#endif
 
   RefPtr<WebConnectionToUIProcess> m_connection;
 
