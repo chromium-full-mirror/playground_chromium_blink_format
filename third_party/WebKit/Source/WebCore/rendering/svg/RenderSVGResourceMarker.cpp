@@ -44,6 +44,7 @@ RenderSVGResourceMarker::RenderSVGResourceMarker(SVGMarkerElement* node)
 RenderSVGResourceMarker::~RenderSVGResourceMarker() {}
 
 void RenderSVGResourceMarker::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   // Invalidate all resources if our layout changed.
   if (everHadLayout() && selfNeedsLayout())
     RenderSVGRoot::addResourceForClientInvalidation(this);

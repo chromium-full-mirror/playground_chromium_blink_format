@@ -320,8 +320,8 @@ class BytecodeGenerator {
     ASSERT(!dst || dst == ignoredResult() || !dst->isTemporary() ||
            dst->refCount());
     addLineInfo(n->lineNo());
-    return m_stack.recursionCheck() ? n->emitBytecode(*this, dst)
-                                    : emitThrowExpressionTooDeepException();
+    return m_stack.isSafeToRecurse() ? n->emitBytecode(*this, dst)
+                                     : emitThrowExpressionTooDeepException();
   }
 
   RegisterID* emitNode(Node* n) { return emitNode(0, n); }
@@ -331,7 +331,7 @@ class BytecodeGenerator {
                                   Label* falseTarget,
                                   bool fallThroughMeansTrue) {
     addLineInfo(n->lineNo());
-    if (m_stack.recursionCheck())
+    if (m_stack.isSafeToRecurse())
       n->emitBytecodeInConditionContext(*this, trueTarget, falseTarget,
                                         fallThroughMeansTrue);
     else

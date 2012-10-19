@@ -152,6 +152,7 @@ void RenderView::checkLayoutState(const LayoutState& state) {
 #endif
 
 void RenderView::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   if (!document()->paginated())
     setPageLogicalHeight(0);
 

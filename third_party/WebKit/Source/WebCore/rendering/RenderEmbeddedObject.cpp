@@ -252,6 +252,7 @@ bool RenderEmbeddedObject::getReplacementTextGeometry(
 }
 
 void RenderEmbeddedObject::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
 
   updateLogicalWidth();

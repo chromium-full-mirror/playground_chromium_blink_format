@@ -65,6 +65,7 @@
 #include "StrongInlines.h"
 #include <limits.h>
 #include <stdio.h>
+#include <wtf/StackStats.h>
 #include <wtf/Threading.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -879,6 +880,7 @@ JSValue Interpreter::execute(ProgramExecutable* program,
   if (callFrame->globalData().isCollectorBusy())
     CRASH();
 
+  StackStats::CheckPoint stackCheckPoint;
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
@@ -1078,6 +1080,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   if (callFrame->globalData().isCollectorBusy())
     return jsNull();
 
+  StackStats::CheckPoint stackCheckPoint;
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
@@ -1188,6 +1191,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   if (callFrame->globalData().isCollectorBusy())
     return checkedReturn(throwStackOverflowError(callFrame));
 
+  StackStats::CheckPoint stackCheckPoint;
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
@@ -1303,6 +1307,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   if (callFrame->globalData().isCollectorBusy())
     return CallFrameClosure();
 
+  StackStats::CheckPoint stackCheckPoint;
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth) {
     throwStackOverflowError(callFrame);
@@ -1355,6 +1360,8 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
   ASSERT(!closure.oldCallFrame->globalData().isCollectorBusy());
   if (closure.oldCallFrame->globalData().isCollectorBusy())
     return jsNull();
+
+  StackStats::CheckPoint stackCheckPoint;
   closure.resetCallFrame();
   if (Profiler* profiler = closure.oldCallFrame->globalData().enabledProfiler())
     profiler->willExecute(closure.oldCallFrame, closure.function);
@@ -1402,6 +1409,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   DynamicGlobalObjectScope globalObjectScope(*scope->globalData(),
                                              scope->globalObject());
 
+  StackStats::CheckPoint stackCheckPoint;
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));

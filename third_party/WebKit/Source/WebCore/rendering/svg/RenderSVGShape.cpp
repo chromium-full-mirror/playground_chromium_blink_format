@@ -146,6 +146,7 @@ bool RenderSVGShape::strokeContains(const FloatPoint& point,
 }
 
 void RenderSVGShape::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   LayoutRepainter repainter(*this,
                             checkForRepaintDuringLayout() && selfNeedsLayout());
   SVGStyledTransformableElement* element =

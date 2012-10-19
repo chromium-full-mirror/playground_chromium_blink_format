@@ -1303,6 +1303,7 @@ void RenderListMarker::paint(PaintInfo& paintInfo,
 }
 
 void RenderListMarker::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
 
   if (isImage()) {

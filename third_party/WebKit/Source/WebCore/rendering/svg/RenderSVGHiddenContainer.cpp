@@ -31,6 +31,7 @@ RenderSVGHiddenContainer::RenderSVGHiddenContainer(SVGStyledElement* element)
     : RenderSVGContainer(element) {}
 
 void RenderSVGHiddenContainer::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
   SVGRenderSupport::layoutChildren(this, selfNeedsLayout());
   setNeedsLayout(false);

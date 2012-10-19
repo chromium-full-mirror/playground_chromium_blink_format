@@ -126,6 +126,7 @@ void RenderSVGForeignObject::computeLogicalHeight(
 }
 
 void RenderSVGForeignObject::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
   ASSERT(!view()->layoutStateEnabled());  // RenderSVGRoot disables layoutState
                                           // for the SVG rendering tree.

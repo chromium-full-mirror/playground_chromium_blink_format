@@ -22,6 +22,7 @@
 #define StringRecursionChecker_h
 
 #include "Interpreter.h"
+#include <wtf/StackStats.h>
 
 namespace JSC {
 
@@ -43,6 +44,8 @@ class StringRecursionChecker {
   ExecState* m_exec;
   JSObject* m_thisObject;
   JSValue m_earlyReturnValue;
+
+  StackStats::CheckPoint stackCheckpoint;
 };
 
 inline JSValue StringRecursionChecker::performCheck() {

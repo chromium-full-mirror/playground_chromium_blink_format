@@ -232,6 +232,7 @@ void RenderVideo::paintReplaced(PaintInfo& paintInfo,
 }
 
 void RenderVideo::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   RenderMedia::layout();
   updatePlayer();
 }

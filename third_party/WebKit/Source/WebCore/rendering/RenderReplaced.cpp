@@ -72,6 +72,7 @@ void RenderReplaced::styleDidChange(StyleDifference diff,
 }
 
 void RenderReplaced::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
 
   LayoutRepainter repainter(*this, checkForRepaintDuringLayout());

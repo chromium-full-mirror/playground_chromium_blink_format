@@ -62,6 +62,7 @@ void RenderSVGGradientStop::styleDidChange(StyleDifference diff,
 }
 
 void RenderSVGGradientStop::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   setNeedsLayout(false);
 }
 

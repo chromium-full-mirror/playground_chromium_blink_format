@@ -238,6 +238,7 @@ void RenderRegion::styleDidChange(StyleDifference diff,
 }
 
 void RenderRegion::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   RenderReplaced::layout();
   if (m_flowThread && isValid()) {
     LayoutRect oldRegionRect(flowThreadPortionRect());

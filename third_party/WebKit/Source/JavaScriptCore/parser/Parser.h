@@ -903,7 +903,7 @@ class Parser {
     return allowAutomaticSemicolon();
   }
 
-  bool canRecurse() { return m_stack.recursionCheck(); }
+  bool canRecurse() { return m_stack.isSafeToRecurse(); }
 
   int lastTokenEnd() const { return m_lastTokenEnd; }
 

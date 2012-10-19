@@ -208,6 +208,7 @@ RenderRubyRun* RenderRubyRun::staticCreateRubyRun(
 }
 
 RenderObject* RenderRubyRun::layoutSpecialExcludedChild(bool relayoutChildren) {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   // Don't bother positioning the RenderRubyRun yet.
   RenderRubyText* rt = rubyText();
   if (!rt)

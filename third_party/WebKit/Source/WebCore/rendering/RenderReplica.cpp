@@ -47,6 +47,7 @@ RenderReplica::RenderReplica(Node* n) : RenderBox(n) {
 RenderReplica::~RenderReplica() {}
 
 void RenderReplica::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   setFrameRect(parentBox()->borderBoxRect());
   updateLayerTransform();
   setNeedsLayout(false);

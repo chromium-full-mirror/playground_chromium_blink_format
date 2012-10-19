@@ -37,6 +37,7 @@ RenderTextTrackCue::RenderTextTrackCue(TextTrackCueBox* node)
     : RenderBlock(static_cast<Node*>(node)), m_cue(node->getCue()) {}
 
 void RenderTextTrackCue::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   RenderBlock::layout();
 
   LayoutStateMaintainer statePusher(view(), this, locationOffset(),

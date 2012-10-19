@@ -381,6 +381,7 @@ static inline void updateFontInAllDescendants(
 }
 
 void RenderSVGText::layout() {
+  StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
   LayoutRepainter repainter(*this, checkForRepaintDuringLayout());
 
