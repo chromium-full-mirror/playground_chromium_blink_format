@@ -241,6 +241,8 @@ class AXObjectCache {
 };
 
 bool nodeHasRole(Node*, const String& role);
+// This will let you know if aria-hidden was explicitly set to false.
+bool isNodeAriaVisible(Node*);
 
 #if !HAVE(ACCESSIBILITY)
 inline AXObjectCache::AXObjectCache(const Document* doc)
@@ -283,6 +285,9 @@ inline Element* AXObjectCache::rootAXEditableElement(Node*) {
 }
 inline bool nodeHasRole(Node*, const String&) {
   return false;
+}
+inline bool isNodeAriaVisible(Node*) {
+  return true;
 }
 inline const Element* AXObjectCache::rootAXEditableElement(const Node*) {
   return 0;
