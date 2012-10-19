@@ -187,8 +187,8 @@ class StyleResolver {
   bool hasParentNode() const { return m_parentNode; }
 
   void resetAuthorStyle();
-  void appendAuthorStylesheets(unsigned firstNew,
-                               const Vector<RefPtr<StyleSheet>>&);
+  void appendAuthorStyleSheets(unsigned firstNew,
+                               const Vector<RefPtr<CSSStyleSheet>>&);
 
   // Find the ids or classes the selectors on a stylesheet are scoped to. The
   // selectors only apply to elements in subtrees where the root element matches
