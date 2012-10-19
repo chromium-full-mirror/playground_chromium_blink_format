@@ -1502,9 +1502,7 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
     const String& mimeType,
     bool loadManually) {
   ASSERT(paramNames.size() == paramValues.size());
-
-  WebPage* webPage = m_frame->page();
-  ASSERT(webPage);
+  ASSERT(m_frame->page());
 
   Plugin::Parameters parameters;
   parameters.url = url;
@@ -1515,7 +1513,7 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
   parameters.shouldUseManualLoader =
       parameters.isFullFramePlugin && !m_frameCameFromPageCache;
 #if PLATFORM(MAC)
-  parameters.layerHostingMode = webPage->layerHostingMode();
+  parameters.layerHostingMode = m_frame->page()->layerHostingMode();
 #endif
 
 #if PLUGIN_ARCHITECTURE(X11)
@@ -1538,7 +1536,7 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
 
 #if ENABLE(NETSCAPE_PLUGIN_API)
   RefPtr<Plugin> plugin =
-      webPage->createPlugin(m_frame, pluginElement, parameters);
+      m_frame->page()->createPlugin(m_frame, pluginElement, parameters);
   if (!plugin)
     return 0;
 
