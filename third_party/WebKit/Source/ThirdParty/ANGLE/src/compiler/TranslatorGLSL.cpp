@@ -34,6 +34,9 @@ void TranslatorGLSL::translate(TIntermNode* root) {
   // Write emulated built-in functions if needed.
   getBuiltInFunctionEmulator().OutputEmulatedFunctionDefinition(sink, false);
 
+  // Write array bounds clamping emulation if needed.
+  getArrayBoundsClamper().OutputClampingFunctionDefinition(sink);
+
   // Write translated shader.
   TOutputGLSL outputGLSL(sink);
   root->traverse(&outputGLSL);
