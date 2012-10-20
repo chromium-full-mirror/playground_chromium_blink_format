@@ -83,6 +83,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setDeveloperExtrasEnabled(bool);
   virtual void setDeviceSupportsMouse(bool);
   virtual void setDeviceSupportsTouch(bool);
+  virtual void setDoubleTapToZoomEnabled(bool);
   virtual void setDownloadableBinaryFontsEnabled(bool);
   virtual void setEditableLinkBehaviorNeverLive();
   virtual void setEditingBehavior(EditingBehavior);
@@ -177,6 +178,7 @@ class WebSettingsImpl : public WebSettings {
     return m_autoZoomFocusedNodeToLegibleScale;
   }
   bool gestureTapHighlightEnabled() { return m_gestureTapHighlightEnabled; }
+  bool doubleTapToZoomEnabled() { return m_doubleTapToZoomEnabled; }
   WebSize defaultTileSize() const { return m_defaultTileSize; }
   WebSize maxUntiledLayerSize() const { return m_maxUntiledLayerSize; }
 
@@ -191,6 +193,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_gestureTapHighlightEnabled;
   bool m_autoZoomFocusedNodeToLegibleScale;
   bool m_deferredImageDecodingEnabled;
+  bool m_doubleTapToZoomEnabled;
   WebSize m_defaultTileSize;
   WebSize m_maxUntiledLayerSize;
 };
