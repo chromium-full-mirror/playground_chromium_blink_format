@@ -2645,10 +2645,11 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     // Don't allow this to affect the block' height() member variable, since
     // this
     // can get called while the block is still laying out its kids.
-    LayoutUnit oldHeight = cb->logicalHeight();
-    cb->updateLogicalHeight();
-    availableHeight = cb->contentLogicalHeight();
-    cb->setLogicalHeight(oldHeight);
+    LogicalExtentComputedValues computedValues;
+    cb->computeLogicalHeight(cb->logicalHeight(), 0, computedValues);
+    availableHeight = computedValues.m_extent -
+                      cb->borderAndPaddingLogicalHeight() -
+                      cb->scrollbarLogicalHeight();
   }
 
   if (availableHeight == -1)
@@ -2770,11 +2771,13 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
           !(cb->style()->top().isAuto() || cb->style()->bottom().isAuto())) {
         ASSERT(cb->isRenderBlock());
         RenderBlock* block = toRenderBlock(cb);
-        LayoutUnit oldHeight = block->height();
-        block->updateLogicalHeight();
-        LayoutUnit newHeight = block->adjustContentBoxLogicalHeightForBoxSizing(
-            block->contentHeight());
-        block->setHeight(oldHeight);
+        LogicalExtentComputedValues computedValues;
+        block->computeLogicalHeight(block->logicalHeight(), 0, computedValues);
+        LayoutUnit newContentHeight = computedValues.m_extent -
+                                      block->borderAndPaddingLogicalHeight() -
+                                      block->scrollbarLogicalHeight();
+        LayoutUnit newHeight =
+            block->adjustContentBoxLogicalHeightForBoxSizing(newContentHeight);
         return adjustContentBoxLogicalHeightForBoxSizing(
             valueForLength(logicalHeight, newHeight));
       }
@@ -2868,12 +2871,12 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
       style()->height().isAuto() &&
       !(style()->top().isAuto() || style()->bottom().isAuto())) {
     RenderBlock* block = const_cast<RenderBlock*>(toRenderBlock(this));
-    LayoutUnit oldHeight = block->logicalHeight();
-    block->updateLogicalHeight();
-    LayoutUnit newHeight = block->adjustContentBoxLogicalHeightForBoxSizing(
-        block->contentLogicalHeight());
-    block->setLogicalHeight(oldHeight);
-    return adjustContentBoxLogicalHeightForBoxSizing(newHeight);
+    LogicalExtentComputedValues computedValues;
+    block->computeLogicalHeight(block->logicalHeight(), 0, computedValues);
+    LayoutUnit newContentHeight = computedValues.m_extent -
+                                  block->borderAndPaddingLogicalHeight() -
+                                  block->scrollbarLogicalHeight();
+    return adjustContentBoxLogicalHeightForBoxSizing(newContentHeight);
   }
 
   // FIXME: This is wrong if the containingBlock has a perpendicular writing

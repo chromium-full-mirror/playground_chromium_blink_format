@@ -7294,12 +7294,11 @@ void RenderBlock::computeBlockPreferredLogicalWidths() {
     if (child->isBox() &&
         child->isHorizontalWritingMode() != isHorizontalWritingMode()) {
       RenderBox* childBox = toRenderBox(child);
-      LayoutUnit oldHeight = childBox->logicalHeight();
-      childBox->setLogicalHeight(childBox->borderAndPaddingLogicalHeight());
-      childBox->updateLogicalHeight();
+      LogicalExtentComputedValues computedValues;
+      childBox->computeLogicalHeight(childBox->borderAndPaddingLogicalHeight(),
+                                     0, computedValues);
       childMinPreferredLogicalWidth = childMaxPreferredLogicalWidth =
-          childBox->logicalHeight();
-      childBox->setLogicalHeight(oldHeight);
+          computedValues.m_extent;
     } else {
       childMinPreferredLogicalWidth = child->minPreferredLogicalWidth();
       childMaxPreferredLogicalWidth = child->maxPreferredLogicalWidth();
