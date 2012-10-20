@@ -131,8 +131,12 @@ bool WebInspectorProxy::platformIsFront() {
   return false;
 }
 
-void WebInspectorProxy::platformInspectedURLChanged(const String&) {
-  notImplemented();
+void WebInspectorProxy::platformInspectedURLChanged(const String& url) {
+  if (!m_inspectorWindow)
+    return;
+
+  String title = "WebInspector - " + url;
+  ecore_evas_title_set(m_inspectorWindow, title.utf8().data());
 }
 
 String WebInspectorProxy::inspectorPageURL() const {
