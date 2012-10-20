@@ -104,13 +104,12 @@ bool V8PerContextData::init() {
 #undef V8_STORE_PRIMORDIAL
 
 v8::Local<v8::Object> V8PerContextData::createWrapperFromCacheSlowCase(
-    WrapperTypeInfo* type,
-    ScriptExecutionContext* context) {
+    WrapperTypeInfo* type) {
   ASSERT(!m_errorPrototype.isEmpty());
   ASSERT(!m_objectPrototype.isEmpty());
 
   v8::Context::Scope scope(m_context);
-  v8::Local<v8::Function> function = constructorForType(type, context);
+  v8::Local<v8::Function> function = constructorForType(type);
   v8::Local<v8::Object> instance = V8ObjectConstructor::newInstance(function);
   if (!instance.IsEmpty()) {
     m_wrapperBoilerplates.set(type, v8::Persistent<v8::Object>::New(instance));
@@ -120,8 +119,7 @@ v8::Local<v8::Object> V8PerContextData::createWrapperFromCacheSlowCase(
 }
 
 v8::Local<v8::Function> V8PerContextData::constructorForTypeSlowCase(
-    WrapperTypeInfo* type,
-    ScriptExecutionContext* context) {
+    WrapperTypeInfo* type) {
   ASSERT(!m_errorPrototype.isEmpty());
   ASSERT(!m_objectPrototype.isEmpty());
 
@@ -139,7 +137,7 @@ v8::Local<v8::Function> V8PerContextData::constructorForTypeSlowCase(
   if (!prototypeValue.IsEmpty() && prototypeValue->IsObject()) {
     v8::Local<v8::Object> prototypeObject =
         v8::Local<v8::Object>::Cast(prototypeValue);
-    type->installPerContextPrototypeProperties(prototypeObject, context);
+    type->installPerContextPrototypeProperties(prototypeObject);
     if (type->wrapperTypePrototype == WrapperTypeErrorPrototype)
       prototypeObject->SetPrototype(m_errorPrototype.get());
   }

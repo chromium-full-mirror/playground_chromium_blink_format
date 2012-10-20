@@ -53,8 +53,7 @@ class V8Float64Array {
   static const int internalFieldCount = v8DefaultWrapperInternalFieldCount + 0;
   static void installPerContextProperties(v8::Handle<v8::Object>,
                                           Float64Array*) {}
-  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
-                                                   ScriptExecutionContext*) {}
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:
   static v8::Handle<v8::Object> wrapSlow(PassRefPtr<Float64Array>,

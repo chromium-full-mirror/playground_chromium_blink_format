@@ -1241,7 +1241,7 @@ static v8::Handle<v8::Value> TestObjConstructorGetter(
       V8PerContextData::from(info.Holder()->CreationContext());
   if (!perContextData)
     return v8Undefined();
-  return perContextData->constructorForType(WrapperTypeInfo::unwrap(data), 0);
+  return perContextData->constructorForType(WrapperTypeInfo::unwrap(data));
 }
 static void TestObjReplaceableAttrSetter(v8::Local<v8::String> name,
                                          v8::Local<v8::Value> value,
@@ -3055,12 +3055,13 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
   }
 }
 void V8TestObj::installPerContextPrototypeProperties(
-    v8::Handle<v8::Object> proto,
-    ScriptExecutionContext* context) {
+    v8::Handle<v8::Object> proto) {
   UNUSED_PARAM(proto);
-  UNUSED_PARAM(context);
   v8::Local<v8::Signature> defaultSignature = v8::Signature::New(GetTemplate());
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
+
+  ScriptExecutionContext* context =
+      toScriptExecutionContext(proto->CreationContext());
   if (context && context->isDocument() &&
       ContextFeatures::enabledPerContextMethod1Enabled(
           static_cast<Document*>(context))) {
@@ -3085,8 +3086,9 @@ v8::Handle<v8::Object> V8TestObj::wrapSlow(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   v8::Handle<v8::Object> wrapper;
-  Document* document = 0;
-  UNUSED_PARAM(document);
+  // Please don't add any more uses of this variable.
+  Document* deprecatedDocument = 0;
+  UNUSED_PARAM(deprecatedDocument);
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -3099,7 +3101,8 @@ v8::Handle<v8::Object> V8TestObj::wrapSlow(
     context->Enter();
   }
 
-  wrapper = V8DOMWrapper::instantiateV8Object(document, &info, impl.get());
+  wrapper =
+      V8DOMWrapper::instantiateV8Object(deprecatedDocument, &info, impl.get());
 
   if (!context.IsEmpty())
     context->Exit();

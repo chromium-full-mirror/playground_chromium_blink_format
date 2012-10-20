@@ -55,8 +55,7 @@ class V8TestSerializedScriptValueInterface {
   static void installPerContextProperties(v8::Handle<v8::Object>,
                                           TestSerializedScriptValueInterface*) {
   }
-  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>,
-                                                   ScriptExecutionContext*) {}
+  static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:
   static v8::Handle<v8::Object> wrapSlow(

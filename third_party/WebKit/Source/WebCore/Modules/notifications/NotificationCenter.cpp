@@ -55,11 +55,6 @@ NotificationCenter::NotificationCenter(ScriptExecutionContext* context,
                                        NotificationClient* client)
     : ActiveDOMObject(context, this), m_client(client) {}
 
-Document* NotificationCenter::document() const {
-  ScriptExecutionContext* context = scriptExecutionContext();
-  return context->isDocument() ? static_cast<Document*>(context) : 0;
-}
-
 #if ENABLE(LEGACY_NOTIFICATIONS)
 int NotificationCenter::checkPermission() {
   if (!client() || !scriptExecutionContext())

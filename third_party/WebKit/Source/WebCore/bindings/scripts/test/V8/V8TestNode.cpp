@@ -123,9 +123,10 @@ v8::Handle<v8::Object> V8TestNode::wrapSlow(
   v8::Handle<v8::Object> wrapper;
   ASSERT(static_cast<void*>(static_cast<Node*>(impl.get())) ==
          static_cast<void*>(impl.get()));
-  Document* document = 0;
-  UNUSED_PARAM(document);
-  document = impl->document();
+  // Please don't add any more uses of this variable.
+  Document* deprecatedDocument = 0;
+  UNUSED_PARAM(deprecatedDocument);
+  deprecatedDocument = impl->document();
 
   v8::Handle<v8::Context> context;
   if (!creationContext.IsEmpty() &&
@@ -138,7 +139,8 @@ v8::Handle<v8::Object> V8TestNode::wrapSlow(
     context->Enter();
   }
 
-  wrapper = V8DOMWrapper::instantiateV8Object(document, &info, impl.get());
+  wrapper =
+      V8DOMWrapper::instantiateV8Object(deprecatedDocument, &info, impl.get());
 
   if (!context.IsEmpty())
     context->Exit();
