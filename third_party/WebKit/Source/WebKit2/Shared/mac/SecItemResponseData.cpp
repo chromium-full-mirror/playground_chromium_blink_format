@@ -38,8 +38,8 @@ SecItemResponseData::SecItemResponseData(OSStatus resultCode,
     : m_resultObject(resultObject), m_resultCode(resultCode) {}
 
 void SecItemResponseData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encodeInt64((int64_t)m_resultCode);
-  encoder->encodeBool(m_resultObject.get());
+  encoder->encode(static_cast<int64_t>(m_resultCode));
+  encoder->encode(static_cast<bool>(m_resultObject.get()));
   if (m_resultObject)
     CoreIPC::encode(encoder, m_resultObject.get());
 }

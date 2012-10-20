@@ -48,7 +48,7 @@ PlatformCertificateInfo::~PlatformCertificateInfo() {}
 
 void PlatformCertificateInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
   if (!m_certificate) {
-    encoder->encodeBool(false);
+    encoder->encode(false);
     return;
   }
 
@@ -56,11 +56,11 @@ void PlatformCertificateInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
   g_object_get(G_OBJECT(m_certificate.get()), "certificate", &certificateData,
                NULL);
   if (!certificateData) {
-    encoder->encodeBool(false);
+    encoder->encode(false);
     return;
   }
 
-  encoder->encodeBool(true);
+  encoder->encode(true);
   GRefPtr<GByteArray> certificate = adoptGRef(certificateData);
   encoder->encodeVariableLengthByteArray(
       CoreIPC::DataReference(certificate->data, certificate->len));

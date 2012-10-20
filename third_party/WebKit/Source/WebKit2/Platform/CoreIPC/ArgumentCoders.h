@@ -102,7 +102,7 @@ struct VectorArgumentCoder;
 template <typename T>
 struct VectorArgumentCoder<false, T> {
   static void encode(ArgumentEncoder* encoder, const Vector<T>& vector) {
-    encoder->encodeUInt64(vector.size());
+    encoder->encode(static_cast<uint64_t>(vector.size()));
     for (size_t i = 0; i < vector.size(); ++i)
       encoder->encode(vector[i]);
   }
@@ -130,7 +130,7 @@ struct VectorArgumentCoder<false, T> {
 template <typename T>
 struct VectorArgumentCoder<true, T> {
   static void encode(ArgumentEncoder* encoder, const Vector<T>& vector) {
-    encoder->encodeUInt64(vector.size());
+    encoder->encode(static_cast<uint64_t>(vector.size()));
     encoder->encodeFixedLengthData(
         reinterpret_cast<const uint8_t*>(vector.data()),
         vector.size() * sizeof(T), __alignof(T));
@@ -177,7 +177,7 @@ struct ArgumentCoder<
       HashMapType;
 
   static void encode(ArgumentEncoder* encoder, const HashMapType& hashMap) {
-    encoder->encodeUInt64(hashMap.size());
+    encoder->encode(static_cast<uint64_t>(hashMap.size()));
     for (typename HashMapType::const_iterator it = hashMap.begin(),
                                               end = hashMap.end();
          it != end; ++it)
