@@ -704,6 +704,7 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
     LayoutUnit mainAxisExtent = hasOrthogonalFlow(child)
                                     ? child->logicalHeight()
                                     : child->maxPreferredLogicalWidth();
+    ASSERT(mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child) >= 0);
     return mainAxisExtent - mainAxisBorderAndPaddingExtentForChild(child);
   }
   return std::max(LayoutUnit(0), computeMainAxisExtentForChild(
