@@ -102,7 +102,8 @@ class ConstantFoldingPhase : public Phase {
           break;
         }
 
-        case CheckArray: {
+        case CheckArray:
+        case Arrayify: {
           if (!modeAlreadyChecked(m_state.forNode(node.child1()),
                                   node.arrayMode()))
             break;
