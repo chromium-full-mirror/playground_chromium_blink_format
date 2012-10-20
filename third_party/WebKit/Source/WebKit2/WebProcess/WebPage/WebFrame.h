@@ -42,6 +42,7 @@
 namespace WebCore {
 class Frame;
 class HTMLFrameOwnerElement;
+class IntPoint;
 class IntRect;
 #if ENABLE(WEB_INTENTS)
 class Intent;
@@ -51,6 +52,7 @@ class KURL;
 
 namespace WebKit {
 
+class InjectedBundleHitTestResult;
 class InjectedBundleNodeHandle;
 class InjectedBundleRangeHandle;
 class InjectedBundleScriptWorld;
@@ -118,6 +120,8 @@ class WebFrame : public APIObject {
   WebCore::IntSize scrollOffset() const;
   bool hasHorizontalScrollbar() const;
   bool hasVerticalScrollbar() const;
+  PassRefPtr<InjectedBundleHitTestResult> hitTest(
+      const WebCore::IntPoint) const;
   bool getDocumentBackgroundColor(double* red,
                                   double* green,
                                   double* blue,
