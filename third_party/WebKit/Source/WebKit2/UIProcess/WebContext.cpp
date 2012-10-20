@@ -426,6 +426,10 @@ PassRefPtr<WebProcessProxy> WebContext::createNewWebProcess() {
       parameters.notificationPermissions);
 #endif
 
+#if ENABLE(NETWORK_PROCESS)
+  parameters.usesNetworkProcess = m_usesNetworkProcess;
+#endif
+
   // Add any platform specific parameters
   platformInitializeWebProcess(parameters);
 

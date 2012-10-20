@@ -169,6 +169,10 @@ WebProcess::WebProcess()
 #endif
       ,
       m_iconDatabaseProxy(this)
+#if ENABLE(NETWORK_PROCESS)
+      ,
+      m_usesNetworkProcess(false)
+#endif
 #if USE(SOUP)
       ,
       m_soupRequestManager(this)
@@ -280,6 +284,7 @@ void WebProcess::initializeWebProcess(
 #endif
 
 #if ENABLE(NETWORK_PROCESS)
+  m_usesNetworkProcess = parameters.usesNetworkProcess;
   ensureNetworkProcessConnection();
 #endif
   setTerminationTimeout(parameters.terminationTimeout);
@@ -287,6 +292,9 @@ void WebProcess::initializeWebProcess(
 
 #if ENABLE(NETWORK_PROCESS)
 void WebProcess::ensureNetworkProcessConnection() {
+  if (!m_usesNetworkProcess)
+    return;
+
   if (m_networkProcessConnection)
     return;
 
