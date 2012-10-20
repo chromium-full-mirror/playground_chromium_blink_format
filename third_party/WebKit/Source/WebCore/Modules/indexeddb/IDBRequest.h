@@ -68,6 +68,7 @@ class IDBRequest : public IDBCallbacks,
   String webkitErrorMessage(ExceptionCode&) const;
   PassRefPtr<IDBAny> source() const;
   PassRefPtr<IDBTransaction> transaction() const;
+  void preventPropagation() { m_preventPropagation = true; }
 
   // Defined in the IDL
   enum ReadyState { PENDING = 1, DONE = 2, EarlyDeath = 3 };
@@ -176,6 +177,7 @@ class IDBRequest : public IDBCallbacks,
   RefPtr<IDBKey> m_cursorPrimaryKey;
   ScriptValue m_cursorValue;
   bool m_didFireUpgradeNeededEvent;
+  bool m_preventPropagation;
 
   EventTargetData m_eventTargetData;
 };
