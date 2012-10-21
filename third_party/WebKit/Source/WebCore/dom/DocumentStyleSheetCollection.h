@@ -129,7 +129,6 @@ class DocumentStyleSheetCollection {
 
  private:
   void collectActiveStyleSheets(Vector<RefPtr<StyleSheet>>&);
-  bool testAddedStyleSheetRequiresStyleRecalc(StyleSheetContents*);
   enum StyleResolverUpdateType { Reconstruct, Reset, Additive };
   void analyzeStyleSheetChange(
       UpdateFlag,

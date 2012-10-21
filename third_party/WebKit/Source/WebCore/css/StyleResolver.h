@@ -190,14 +190,6 @@ class StyleResolver {
   void appendAuthorStyleSheets(unsigned firstNew,
                                const Vector<RefPtr<CSSStyleSheet>>&);
 
-  // Find the ids or classes the selectors on a stylesheet are scoped to. The
-  // selectors only apply to elements in subtrees where the root element matches
-  // the scope.
-  static bool determineStylesheetSelectorScopes(
-      StyleSheetContents*,
-      HashSet<AtomicStringImpl*>& idScopes,
-      HashSet<AtomicStringImpl*>& classScopes);
-
  private:
   void initForStyleResolve(Element*,
                            RenderStyle* parentStyle = 0,
