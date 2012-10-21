@@ -31,19 +31,12 @@
 #include "WKRetainPtr.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
+#include <wtf/text/WTFString.h>
 
 class Ewk_Form_Submission_Request
     : public RefCounted<Ewk_Form_Submission_Request> {
  public:
-  WKRetainPtr<WKDictionaryRef> wkValues;
-  WKRetainPtr<WKFormSubmissionListenerRef> wkListener;
-  bool handledRequest;
-
-  ~Ewk_Form_Submission_Request() {
-    // Make sure the request is always handled before destroying.
-    if (!handledRequest)
-      WKFormSubmissionListenerContinue(wkListener.get());
-  }
+  ~Ewk_Form_Submission_Request();
 
   static PassRefPtr<Ewk_Form_Submission_Request> create(
       WKDictionaryRef values,
@@ -51,10 +44,18 @@ class Ewk_Form_Submission_Request
     return adoptRef(new Ewk_Form_Submission_Request(values, listener));
   }
 
+  WKRetainPtr<WKArrayRef> fieldNames() const;
+  String fieldValue(const String& fieldName) const;
+
+  void submit();
+
  private:
   Ewk_Form_Submission_Request(WKDictionaryRef values,
-                              WKFormSubmissionListenerRef listener)
-      : wkValues(values), wkListener(listener), handledRequest(false) {}
+                              WKFormSubmissionListenerRef listener);
+
+  WKRetainPtr<WKDictionaryRef> m_wkValues;
+  WKRetainPtr<WKFormSubmissionListenerRef> m_wkListener;
+  bool m_handledRequest;
 };
 
 #endif  // ewk_form_submission_request_private_h
