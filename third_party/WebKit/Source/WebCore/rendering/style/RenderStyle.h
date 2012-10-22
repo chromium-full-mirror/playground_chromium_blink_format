@@ -789,6 +789,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<TextDecorationStyle>(
         rareNonInheritedData->m_textDecorationStyle);
   }
+#else
+  TextDecorationStyle textDecorationStyle() const {
+    return TextDecorationStyleSolid;
+  }
 #endif  // CSS3_TEXT
   int wordSpacing() const;
   int letterSpacing() const;

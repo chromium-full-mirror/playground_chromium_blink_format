@@ -246,7 +246,8 @@ class InlineTextBox : public InlineBox {
  private:
   void paintDecoration(GraphicsContext*,
                        const FloatPoint& boxOrigin,
-                       int decoration,
+                       ETextDecoration,
+                       TextDecorationStyle,
                        const ShadowData*);
   void paintSelection(GraphicsContext*,
                       const FloatPoint& boxOrigin,
