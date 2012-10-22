@@ -787,10 +787,11 @@ TEST(MemoryInstrumentationTest, instrumentedWithMultipleAncestors) {
   InstrumentationTestHelper helper;
   OwnPtr<ClassWithTwoAncestors> instance =
       adoptPtr(new ClassWithTwoAncestors());
+  ClassWithTwoAncestors* descendantPointer = instance.get();
   InstrumentedOwner<ClassWithTwoAncestors*> descendantPointerOwner(
-      instance.get());
-  Instrumented* ancestorPointer = instance.get();
-  InstrumentedOwner<Instrumented*> ancestorPointerOwner(ancestorPointerOwner);
+      descendantPointer);
+  Instrumented* ancestorPointer = descendantPointer;
+  InstrumentedOwner<Instrumented*> ancestorPointerOwner(ancestorPointer);
   helper.addRootObject(descendantPointerOwner);
   helper.addRootObject(ancestorPointerOwner);
   EXPECT_EQ(sizeof(ClassWithTwoAncestors), helper.reportedSizeForAllTypes());
