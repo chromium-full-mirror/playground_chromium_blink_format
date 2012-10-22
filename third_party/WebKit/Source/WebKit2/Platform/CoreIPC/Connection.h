@@ -223,8 +223,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   bool waitForAndDispatchImmediately(uint64_t destinationID, double timeout);
 
   PassOwnPtr<MessageEncoder> createSyncMessageEncoder(
-      const CString& messageReceiverName,
-      const CString& messageName,
+      StringReference messageReceiverName,
+      StringReference messageName,
       uint64_t destinationID,
       uint64_t& syncRequestID);
   bool sendMessage(MessageID,
@@ -516,8 +516,9 @@ inline bool Connection::deprecatedSendSync(E messageID,
                                            const U& reply,
                                            double timeout) {
   uint64_t syncRequestID = 0;
-  OwnPtr<MessageEncoder> encoder =
-      createSyncMessageEncoder("", "", destinationID, syncRequestID);
+  OwnPtr<MessageEncoder> encoder = createSyncMessageEncoder(
+      CoreIPC::MessageKindTraits<E>::messageReceiverName(), "", destinationID,
+      syncRequestID);
 
   // Encode the input arguments.
   encoder->encode(arguments);
@@ -536,8 +537,8 @@ template <typename E, typename T>
 bool Connection::deprecatedSend(E messageID,
                                 uint64_t destinationID,
                                 const T& arguments) {
-  OwnPtr<MessageEncoder> encoder =
-      MessageEncoder::create("", "", destinationID);
+  OwnPtr<MessageEncoder> encoder = MessageEncoder::create(
+      CoreIPC::MessageKindTraits<E>::messageReceiverName(), "", destinationID);
   encoder->encode(arguments);
 
   return sendMessage(MessageID(messageID), encoder.release());

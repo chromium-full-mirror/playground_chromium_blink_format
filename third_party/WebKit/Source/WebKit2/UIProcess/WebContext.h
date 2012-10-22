@@ -86,6 +86,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   static const Vector<WebContext*>& allContexts();
 
+  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
+                          CoreIPC::MessageReceiver*);
   void deprecatedAddMessageReceiver(CoreIPC::MessageClass,
                                     CoreIPC::MessageReceiver*);
   bool dispatchMessage(CoreIPC::Connection*,
