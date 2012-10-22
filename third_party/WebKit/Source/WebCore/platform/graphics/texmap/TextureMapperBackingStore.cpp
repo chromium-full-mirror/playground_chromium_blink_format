@@ -48,7 +48,7 @@ void TextureMapperSurfaceBackingStore::setGraphicsSurface(
   }
 
   RefPtr<WebCore::GraphicsSurface> surface = graphicsSurface();
-  if (surface->frontBuffer() != frontBuffer)
+  if (surface && surface->frontBuffer() != frontBuffer)
     surface->swapBuffers();
 }
 
@@ -65,8 +65,9 @@ void TextureMapperSurfaceBackingStore::paintToTextureMapper(
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {
-  m_graphicsSurface->paintToTextureMapper(textureMapper, targetRect, transform,
-                                          opacity, mask);
+  if (m_graphicsSurface)
+    m_graphicsSurface->paintToTextureMapper(textureMapper, targetRect,
+                                            transform, opacity, mask);
 }
 
 void TextureMapperSurfaceBackingStore::setSurface(
