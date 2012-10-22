@@ -142,7 +142,6 @@ class ContainerNode : public Node {
 
   void attachAsNode();
   void attachChildren();
-  void attachChildrenIfNeeded();
   void attachChildrenLazily();
   void detachChildren();
   void detachChildrenIfNeeded();
@@ -193,6 +192,10 @@ class ContainerNode : public Node {
   Node* m_lastChild;
 };
 
+#ifndef NDEBUG
+bool childAttachedAllowedWhenAttachingChildren(ContainerNode*);
+#endif
+
 inline ContainerNode* toContainerNode(Node* node) {
   ASSERT(!node || node->isContainerNode());
   return static_cast<ContainerNode*>(node);
@@ -214,12 +217,9 @@ inline void ContainerNode::attachAsNode() {
 }
 
 inline void ContainerNode::attachChildren() {
-  for (Node* child = firstChild(); child; child = child->nextSibling())
-    child->attach();
-}
-
-inline void ContainerNode::attachChildrenIfNeeded() {
   for (Node* child = firstChild(); child; child = child->nextSibling()) {
+    ASSERT(!child->attached() ||
+           childAttachedAllowedWhenAttachingChildren(this));
     if (!child->attached())
       child->attach();
   }

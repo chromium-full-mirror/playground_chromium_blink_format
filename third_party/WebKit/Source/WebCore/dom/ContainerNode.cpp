@@ -34,6 +34,7 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "InlineTextBox.h"
+#include "InsertionPoint.h"
 #include "InspectorInstrumentation.h"
 #include "MemoryCache.h"
 #include "MutationEvent.h"
@@ -1072,5 +1073,20 @@ static void updateTreeAfterInsertion(ContainerNode* parent,
 
   dispatchChildInsertionEvents(child);
 }
+
+#ifndef NDEBUG
+bool childAttachedAllowedWhenAttachingChildren(ContainerNode* node) {
+  if (node->isShadowRoot())
+    return true;
+
+  if (isInsertionPoint(node))
+    return true;
+
+  if (node->isElementNode() && toElement(node)->shadow())
+    return true;
+
+  return false;
+}
+#endif
 
 }  // namespace WebCore
