@@ -6225,9 +6225,8 @@ HRESULT WebView::setMemoryCacheDelegateCallsEnabled(BOOL enabled) {
   return S_OK;
 }
 
-HRESULT WebView::setJavaScriptURLsAreAllowed(BOOL areAllowed) {
-  m_page->setJavaScriptURLsAreAllowed(areAllowed);
-  return S_OK;
+HRESULT WebView::setJavaScriptURLsAreAllowed(BOOL) {
+  return E_NOTIMPL;
 }
 
 HRESULT WebView::setCanStartPlugins(BOOL canStartPlugins) {

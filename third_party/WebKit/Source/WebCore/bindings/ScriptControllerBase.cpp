@@ -80,7 +80,7 @@ bool ScriptController::executeIfJavaScriptURL(
   if (!protocolIsJavaScript(url))
     return false;
 
-  if (!m_frame->page() || !m_frame->page()->javaScriptURLsAreAllowed() ||
+  if (!m_frame->page() ||
       !m_frame->document()->contentSecurityPolicy()->allowJavaScriptURLs(
           m_frame->document()->url(), eventHandlerPosition().m_line) ||
       m_frame->inViewSourceMode())
