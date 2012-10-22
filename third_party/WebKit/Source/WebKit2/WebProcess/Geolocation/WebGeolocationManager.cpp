@@ -26,6 +26,7 @@
 #include "config.h"
 #include "WebGeolocationManager.h"
 
+#include "WebGeolocationManagerMessages.h"
 #include "WebGeolocationManagerProxyMessages.h"
 #include "WebPage.h"
 #include "WebProcess.h"
@@ -40,7 +41,10 @@ using namespace WebCore;
 namespace WebKit {
 
 WebGeolocationManager::WebGeolocationManager(WebProcess* process)
-    : m_process(process), m_didAddMessageReceiver(false) {}
+    : m_process(process) {
+  m_process->addMessageReceiver(
+      Messages::WebGeolocationManager::messageReceiverName(), this);
+}
 
 WebGeolocationManager::~WebGeolocationManager() {}
 
@@ -52,12 +56,6 @@ void WebGeolocationManager::didReceiveMessage(
 }
 
 void WebGeolocationManager::registerWebPage(WebPage* page) {
-  if (!m_didAddMessageReceiver) {
-    m_process->connection()->deprecatedAddMessageReceiver(
-        CoreIPC::MessageClassWebGeolocationManager, this);
-    m_didAddMessageReceiver = true;
-  }
-
   bool wasEmpty = m_pageSet.isEmpty();
 
   m_pageSet.add(page);

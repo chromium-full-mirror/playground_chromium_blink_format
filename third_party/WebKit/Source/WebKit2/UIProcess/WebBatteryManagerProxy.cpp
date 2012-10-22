@@ -29,6 +29,7 @@
 #if ENABLE(BATTERY_STATUS)
 
 #include "WebBatteryManagerMessages.h"
+#include "WebBatteryManagerProxyMessages.h"
 #include "WebContext.h"
 
 namespace WebKit {
@@ -40,8 +41,8 @@ PassRefPtr<WebBatteryManagerProxy> WebBatteryManagerProxy::create(
 
 WebBatteryManagerProxy::WebBatteryManagerProxy(WebContext* context)
     : m_isUpdating(false), m_context(context) {
-  m_context->deprecatedAddMessageReceiver(
-      CoreIPC::MessageClassWebBatteryManagerProxy, this);
+  m_context->addMessageReceiver(
+      Messages::WebBatteryManagerProxy::messageReceiverName(), this);
 }
 
 WebBatteryManagerProxy::~WebBatteryManagerProxy() {}

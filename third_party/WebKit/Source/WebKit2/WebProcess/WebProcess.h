@@ -30,6 +30,7 @@
 #include "ChildProcess.h"
 #include "DrawingArea.h"
 #include "EventDispatcher.h"
+#include "MessageReceiverMap.h"
 #include "PluginInfoStore.h"
 #include "ResourceCachesToClear.h"
 #include "SandboxExtension.h"
@@ -113,6 +114,9 @@ class WebProcess : public ChildProcess,
 
   CoreIPC::Connection* connection() const { return m_connection->connection(); }
   WebCore::RunLoop* runLoop() const { return m_runLoop; }
+
+  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
+                          CoreIPC::MessageReceiver*);
 
   WebConnectionToUIProcess* webConnectionToUIProcess() const {
     return m_connection.get();
@@ -350,6 +354,7 @@ class WebProcess : public ChildProcess,
 #endif
 
   RefPtr<WebConnectionToUIProcess> m_connection;
+  CoreIPC::MessageReceiverMap m_messageReceiverMap;
 
   HashMap<uint64_t, RefPtr<WebPage>> m_pageMap;
   HashMap<uint64_t, RefPtr<WebPageGroupProxy>> m_pageGroupMap;

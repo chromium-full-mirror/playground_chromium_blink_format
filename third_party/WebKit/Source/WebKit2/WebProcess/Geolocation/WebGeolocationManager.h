@@ -69,7 +69,6 @@ class WebGeolocationManager : private CoreIPC::MessageReceiver {
   void didFailToDeterminePosition(const String& errorMessage);
 
   WebProcess* m_process;
-  bool m_didAddMessageReceiver;
   HashSet<WebPage*> m_pageSet;
 };
 
