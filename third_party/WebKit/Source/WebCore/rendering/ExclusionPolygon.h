@@ -66,13 +66,13 @@ class ExclusionPolygon : public ExclusionShape {
   virtual FloatRect shapeLogicalBoundingBox() const OVERRIDE {
     return internalToLogicalBoundingBox(m_boundingBox);
   }
+  virtual bool isEmpty() const OVERRIDE { return m_empty; }
   virtual void getExcludedIntervals(float logicalTop,
-                                    float logicalBottom,
+                                    float logicalHeight,
                                     SegmentList&) const OVERRIDE;
   virtual void getIncludedIntervals(float logicalTop,
-                                    float logicalBottom,
+                                    float logicalHeight,
                                     SegmentList&) const OVERRIDE;
-  virtual bool isEmpty() const OVERRIDE { return m_empty; }
 
  private:
   float rightVertexY(unsigned) const;

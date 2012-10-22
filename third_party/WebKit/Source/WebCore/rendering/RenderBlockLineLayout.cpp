@@ -1717,12 +1717,11 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     // case these segments may be incorrect.
     if (exclusionShapeInsideInfo) {
       LayoutUnit lineTop = logicalHeight() + absoluteLogicalTop;
-      LayoutUnit lineBottom =
-          lineTop +
+      exclusionShapeInsideInfo->computeSegmentsForLine(
+          lineTop,
           lineHeight(layoutState.lineInfo().isFirstLine(),
                      isHorizontalWritingMode() ? HorizontalLine : VerticalLine,
-                     PositionOfInteriorLineBoxes);
-      exclusionShapeInsideInfo->computeSegmentsForLine(lineTop, lineBottom);
+                     PositionOfInteriorLineBoxes));
     }
 #endif
     WordMeasurements wordMeasurements;

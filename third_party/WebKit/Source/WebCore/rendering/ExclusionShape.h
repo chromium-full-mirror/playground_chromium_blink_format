@@ -39,11 +39,11 @@
 namespace WebCore {
 
 struct LineSegment {
-  float logicalLeft;
-  float logicalRight;
-
   LineSegment(float logicalLeft, float logicalRight)
       : logicalLeft(logicalLeft), logicalRight(logicalRight) {}
+
+  float logicalLeft;
+  float logicalRight;
 };
 
 typedef Vector<LineSegment> SegmentList;
@@ -66,25 +66,24 @@ class ExclusionShape {
   virtual ~ExclusionShape() {}
 
   virtual FloatRect shapeLogicalBoundingBox() const = 0;
-  virtual FloatRect shapeBoundingBox() const { return m_boundingBox; }
+  virtual bool isEmpty() const = 0;
   virtual void getIncludedIntervals(float logicalTop,
-                                    float logicalBottom,
+                                    float logicalHeight,
                                     SegmentList&) const = 0;
   virtual void getExcludedIntervals(float logicalTop,
-                                    float logicalBottom,
+                                    float logicalHeight,
                                     SegmentList&) const = 0;
-  virtual bool isEmpty() const = 0;
 
  protected:
-  float minYForLogicalLine(float logicalTop, float logicalBottom) const {
+  float minYForLogicalLine(float logicalTop, float logicalHeight) const {
     return (m_writingMode == RightToLeftWritingMode)
-               ? m_logicalBoxHeight - logicalBottom
+               ? m_logicalBoxHeight - logicalTop - logicalHeight
                : logicalTop;
   }
-  float maxYForLogicalLine(float logicalTop, float logicalBottom) const {
+  float maxYForLogicalLine(float logicalTop, float logicalHeight) const {
     return (m_writingMode == RightToLeftWritingMode)
                ? m_logicalBoxHeight - logicalTop
-               : logicalBottom;
+               : logicalTop + logicalHeight;
   }
   FloatRect internalToLogicalBoundingBox(FloatRect r) const {
     return (m_writingMode == RightToLeftWritingMode)

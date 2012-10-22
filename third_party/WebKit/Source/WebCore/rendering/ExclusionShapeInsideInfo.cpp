@@ -103,16 +103,17 @@ void ExclusionShapeInsideInfo::computeShapeSize(LayoutUnit logicalWidth,
 }
 
 bool ExclusionShapeInsideInfo::computeSegmentsForLine(LayoutUnit lineTop,
-                                                      LayoutUnit lineBottom) {
-  ASSERT(lineTop <= lineBottom);
+                                                      LayoutUnit lineHeight) {
+  ASSERT(lineHeight >= 0);
   m_lineTop = lineTop;
-  m_lineBottom = lineBottom;
+  m_lineHeight = lineHeight;
   m_segments.clear();
 
   if (lineOverlapsShapeBounds()) {
     ASSERT(m_shape);
     m_shape->getIncludedIntervals(
-        lineTop, std::min(lineBottom, shapeLogicalBottom()), m_segments);
+        lineTop, std::min(lineHeight, shapeLogicalBottom() - lineTop),
+        m_segments);
   }
   return m_segments.size();
 }
