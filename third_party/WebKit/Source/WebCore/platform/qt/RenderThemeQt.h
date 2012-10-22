@@ -58,7 +58,7 @@ class RenderThemeQt : public RenderTheme {
   virtual bool supportsHover(const RenderStyle*) const;
   virtual bool supportsFocusRing(const RenderStyle*) const;
 
-  virtual LayoutUnit baselinePosition(const RenderObject*) const;
+  virtual int baselinePosition(const RenderObject*) const;
 
   // A method asking if the control changes its tint when the window has focus
   // or not.

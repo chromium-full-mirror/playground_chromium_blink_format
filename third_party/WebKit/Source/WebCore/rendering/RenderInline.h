@@ -202,7 +202,7 @@ class RenderInline : public RenderBoxModelObject {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

@@ -103,7 +103,7 @@ class RenderBlock : public RenderBox {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
@@ -751,9 +751,9 @@ class RenderBlock : public RenderBox {
 
   virtual void computePreferredLogicalWidths();
 
-  virtual LayoutUnit firstLineBoxBaseline() const;
-  virtual LayoutUnit inlineBlockBaseline(LineDirectionMode) const OVERRIDE;
-  LayoutUnit lastLineBoxBaseline(LineDirectionMode) const;
+  virtual int firstLineBoxBaseline() const;
+  virtual int inlineBlockBaseline(LineDirectionMode) const OVERRIDE;
+  int lastLineBoxBaseline(LineDirectionMode) const;
 
   virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 

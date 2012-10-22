@@ -224,7 +224,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const = 0;
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

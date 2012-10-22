@@ -705,8 +705,8 @@ class RenderBox : public RenderBoxModelObject {
 
   RenderLayer* enclosingFloatPaintingLayer() const;
 
-  virtual LayoutUnit firstLineBoxBaseline() const { return -1; }
-  virtual LayoutUnit inlineBlockBaseline(LineDirectionMode) const {
+  virtual int firstLineBoxBaseline() const { return -1; }
+  virtual int inlineBlockBaseline(LineDirectionMode) const {
     return -1;
   }  // Returns -1 if we should skip this box when computing the baseline of an
      // inline-block.
@@ -730,11 +730,11 @@ class RenderBox : public RenderBoxModelObject {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
-      LinePositionMode = PositionOnContainingLine) const;
+      LinePositionMode = PositionOnContainingLine) const OVERRIDE;
 
   virtual LayoutUnit offsetLeft() const OVERRIDE;
   virtual LayoutUnit offsetTop() const OVERRIDE;

@@ -43,7 +43,7 @@ class RenderSlider : public RenderFlexibleBox {
   virtual bool isSlider() const { return true; }
   virtual bool canBeReplacedWithInlineRunIn() const OVERRIDE;
 
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

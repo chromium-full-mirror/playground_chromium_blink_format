@@ -50,13 +50,13 @@ class RenderFlexibleBox : public RenderBlock {
   virtual void layoutBlock(bool relayoutChildren,
                            LayoutUnit pageLogicalHeight = 0) OVERRIDE;
 
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const OVERRIDE;
-  virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
-  virtual LayoutUnit inlineBlockBaseline(LineDirectionMode) const OVERRIDE;
+  virtual int firstLineBoxBaseline() const OVERRIDE;
+  virtual int inlineBlockBaseline(LineDirectionMode) const OVERRIDE;
 
   virtual void paintChildren(PaintInfo& forSelf,
                              const LayoutPoint&,

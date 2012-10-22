@@ -201,7 +201,7 @@ LayoutUnit RenderMathMLBlock::preferredLogicalHeightAfterSizing(
   return child->style()->fontSize();
 }
 
-LayoutUnit RenderMathMLBlock::baselinePosition(
+int RenderMathMLBlock::baselinePosition(
     FontBaseline baselineType,
     bool firstLine,
     LineDirectionMode direction,
@@ -294,7 +294,7 @@ void RenderMathMLBlock::paint(PaintInfo& info, const LayoutPoint& paintOffset) {
 }
 #endif  // ENABLE(DEBUG_MATH_LAYOUT)
 
-LayoutUnit RenderMathMLTable::firstLineBoxBaseline() const {
+int RenderMathMLTable::firstLineBoxBaseline() const {
   // In legal MathML, we'll have a MathML parent. That RenderFlexibleBox parent
   // will use our firstLineBoxBaseline() for baseline alignment, per
   // http://dev.w3.org/csswg/css3-flexbox/#flex-baselines. We want to vertically

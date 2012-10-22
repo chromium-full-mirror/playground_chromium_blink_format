@@ -528,17 +528,17 @@ bool InlineFlowBox::requiresIdeographicBaseline(
   return false;
 }
 
-void InlineFlowBox::adjustMaxAscentAndDescent(LayoutUnit& maxAscent,
-                                              LayoutUnit& maxDescent,
-                                              LayoutUnit maxPositionTop,
-                                              LayoutUnit maxPositionBottom) {
+void InlineFlowBox::adjustMaxAscentAndDescent(int& maxAscent,
+                                              int& maxDescent,
+                                              int maxPositionTop,
+                                              int maxPositionBottom) {
   for (InlineBox* curr = firstChild(); curr; curr = curr->nextOnLine()) {
     // The computed lineheight needs to be extended for the
     // positioned elements
     if (curr->renderer()->isOutOfFlowPositioned())
       continue;  // Positioned placeholders don't affect calculations.
     if (curr->verticalAlign() == TOP || curr->verticalAlign() == BOTTOM) {
-      LayoutUnit lineHeight = curr->lineHeight();
+      int lineHeight = curr->lineHeight();
       if (curr->verticalAlign() == TOP) {
         if (maxAscent + maxDescent < lineHeight)
           maxDescent = lineHeight - maxAscent;
@@ -561,8 +561,8 @@ void InlineFlowBox::computeLogicalBoxHeights(
     RootInlineBox* rootBox,
     LayoutUnit& maxPositionTop,
     LayoutUnit& maxPositionBottom,
-    LayoutUnit& maxAscent,
-    LayoutUnit& maxDescent,
+    int& maxAscent,
+    int& maxDescent,
     bool& setMaxAscent,
     bool& setMaxDescent,
     bool strictMode,
@@ -692,7 +692,7 @@ void InlineFlowBox::computeLogicalBoxHeights(
 void InlineFlowBox::placeBoxesInBlockDirection(
     LayoutUnit top,
     LayoutUnit maxHeight,
-    LayoutUnit maxAscent,
+    int maxAscent,
     bool strictMode,
     LayoutUnit& lineTop,
     LayoutUnit& lineBottom,

@@ -82,7 +82,7 @@ LayoutUnit RenderTextControlMultiLine::computeControlHeight(
          nonContentHeight;
 }
 
-LayoutUnit RenderTextControlMultiLine::baselinePosition(
+int RenderTextControlMultiLine::baselinePosition(
     FontBaseline baselineType,
     bool firstLine,
     LineDirectionMode direction,

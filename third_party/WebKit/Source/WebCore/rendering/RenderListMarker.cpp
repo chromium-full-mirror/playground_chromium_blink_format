@@ -1556,7 +1556,7 @@ LayoutUnit RenderListMarker::lineHeight(
   return RenderBox::lineHeight(firstLine, direction, linePositionMode);
 }
 
-LayoutUnit RenderListMarker::baselinePosition(
+int RenderListMarker::baselinePosition(
     FontBaseline baselineType,
     bool firstLine,
     LineDirectionMode direction,

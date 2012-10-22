@@ -151,7 +151,7 @@ void RenderMathMLFraction::paint(PaintInfo& info,
                adjustedPaintOffset.y()));
 }
 
-LayoutUnit RenderMathMLFraction::firstLineBoxBaseline() const {
+int RenderMathMLFraction::firstLineBoxBaseline() const {
   if (RenderBox* denominatorWrapper = lastChildBox())
     return denominatorWrapper->logicalTop() +
            static_cast<int>(lroundf(

@@ -290,7 +290,7 @@ class InlineBox {
                                       m_logicalWidth, logicalHeight());
   }
 
-  virtual LayoutUnit baselinePosition(FontBaseline baselineType) const;
+  virtual int baselinePosition(FontBaseline baselineType) const;
   virtual LayoutUnit lineHeight() const;
 
   virtual int caretMinOffset() const;

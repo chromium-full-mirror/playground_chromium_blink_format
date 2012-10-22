@@ -413,7 +413,7 @@ RenderBlock* RenderMathMLOperator::createGlyph(UChar glyph,
   return container;
 }
 
-LayoutUnit RenderMathMLOperator::firstLineBoxBaseline() const {
+int RenderMathMLOperator::firstLineBoxBaseline() const {
   if (m_isStacked)
     return m_stretchHeight * 2 / 3 -
            (m_stretchHeight -

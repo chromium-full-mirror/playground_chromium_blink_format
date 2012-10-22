@@ -102,7 +102,7 @@ class RenderThemeEfl : public RenderTheme {
   // position cannot be determined by examining child content. Checkboxes and
   // radio buttons are examples of
   // controls that need to do this.
-  virtual LayoutUnit baselinePosition(const RenderObject*) const;
+  virtual int baselinePosition(const RenderObject*) const;
 
   virtual Color platformActiveSelectionBackgroundColor() const;
   virtual Color platformInactiveSelectionBackgroundColor() const;

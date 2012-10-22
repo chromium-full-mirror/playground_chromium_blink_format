@@ -7396,11 +7396,10 @@ LayoutUnit RenderBlock::lineHeight(bool firstLine,
   return m_lineHeight;
 }
 
-LayoutUnit RenderBlock::baselinePosition(
-    FontBaseline baselineType,
-    bool firstLine,
-    LineDirectionMode direction,
-    LinePositionMode linePositionMode) const {
+int RenderBlock::baselinePosition(FontBaseline baselineType,
+                                  bool firstLine,
+                                  LineDirectionMode direction,
+                                  LinePositionMode linePositionMode) const {
   // Inline blocks are replaced elements. Otherwise, just pass off to
   // the base class.  If we're being queried as though we're the root line
   // box, then the fact that we're an inline-block is irrelevant, and we behave
@@ -7436,8 +7435,7 @@ LayoutUnit RenderBlock::baselinePosition(
                   layer()->scrollXOffset() != 0)))) ||
         (isWritingModeRoot() && !isRubyRun());
 
-    LayoutUnit baselinePos = ignoreBaseline ? static_cast<LayoutUnit>(-1)
-                                            : inlineBlockBaseline(direction);
+    int baselinePos = ignoreBaseline ? -1 : inlineBlockBaseline(direction);
 
     LayoutUnit bottomOfContent =
         direction == HorizontalLine
@@ -7458,7 +7456,7 @@ LayoutUnit RenderBlock::baselinePosition(
              2;
 }
 
-LayoutUnit RenderBlock::firstLineBoxBaseline() const {
+int RenderBlock::firstLineBoxBaseline() const {
   if (!isBlockFlow() || (isWritingModeRoot() && !isRubyRun()))
     return -1;
 
@@ -7472,7 +7470,7 @@ LayoutUnit RenderBlock::firstLineBoxBaseline() const {
     for (RenderBox* curr = firstChildBox(); curr;
          curr = curr->nextSiblingBox()) {
       if (!curr->isFloatingOrOutOfFlowPositioned()) {
-        LayoutUnit result = curr->firstLineBoxBaseline();
+        int result = curr->firstLineBoxBaseline();
         if (result != -1)
           return curr->logicalTop() +
                  result;  // Translate to our coordinate space.
@@ -7483,12 +7481,11 @@ LayoutUnit RenderBlock::firstLineBoxBaseline() const {
   return -1;
 }
 
-LayoutUnit RenderBlock::inlineBlockBaseline(LineDirectionMode direction) const {
+int RenderBlock::inlineBlockBaseline(LineDirectionMode direction) const {
   return lastLineBoxBaseline(direction);
 }
 
-LayoutUnit RenderBlock::lastLineBoxBaseline(
-    LineDirectionMode lineDirection) const {
+int RenderBlock::lastLineBoxBaseline(LineDirectionMode lineDirection) const {
   if (!isBlockFlow() || (isWritingModeRoot() && !isRubyRun()))
     return -1;
 
@@ -7514,7 +7511,7 @@ LayoutUnit RenderBlock::lastLineBoxBaseline(
          curr = curr->previousSiblingBox()) {
       if (!curr->isFloatingOrOutOfFlowPositioned()) {
         haveNormalFlowChild = true;
-        LayoutUnit result = curr->inlineBlockBaseline(lineDirection);
+        int result = curr->inlineBlockBaseline(lineDirection);
         if (result != -1)
           return curr->logicalTop() +
                  result;  // Translate to our coordinate space.

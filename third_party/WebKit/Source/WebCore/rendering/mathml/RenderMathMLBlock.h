@@ -93,7 +93,7 @@ class RenderMathMLBlock : public RenderFlexibleBox {
   // m_preferredLogicalHeight is set to < 0 or its correct value.
   virtual void computePreferredLogicalWidths() OVERRIDE;
 
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
@@ -146,7 +146,7 @@ class RenderMathMLTable : public RenderTable {
  public:
   explicit RenderMathMLTable(Node* node) : RenderTable(node) {}
 
-  virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
+  virtual int firstLineBoxBaseline() const OVERRIDE;
 
  private:
   virtual const char* renderName() const OVERRIDE {

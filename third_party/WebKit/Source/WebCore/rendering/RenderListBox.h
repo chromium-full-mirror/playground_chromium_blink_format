@@ -85,7 +85,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
                              Node** stopNode = 0);
 
   virtual void computePreferredLogicalWidths();
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

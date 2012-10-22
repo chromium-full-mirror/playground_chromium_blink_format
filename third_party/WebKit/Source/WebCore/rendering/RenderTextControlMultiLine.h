@@ -46,7 +46,7 @@ class RenderTextControlMultiLine : public RenderTextControl {
   virtual LayoutUnit computeControlHeight(
       LayoutUnit lineHeight,
       LayoutUnit nonContentHeight) const OVERRIDE;
-  virtual LayoutUnit baselinePosition(
+  virtual int baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,

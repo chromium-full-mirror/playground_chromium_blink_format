@@ -41,7 +41,7 @@ class RenderMathMLFraction : public RenderMathMLBlock {
 
   virtual RenderMathMLOperator* unembellishedOperator();
 
-  virtual LayoutUnit firstLineBoxBaseline() const OVERRIDE;
+  virtual int firstLineBoxBaseline() const OVERRIDE;
   virtual void paint(PaintInfo&, const LayoutPoint&);
 
  protected:
