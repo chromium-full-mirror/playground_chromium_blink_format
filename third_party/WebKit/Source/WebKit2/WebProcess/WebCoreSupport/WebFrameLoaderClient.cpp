@@ -1391,7 +1391,10 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
       webPage->drawsTransparentBackground() ? Color::transparent : Color::white;
   bool isMainFrame = webPage->mainWebFrame() == m_frame;
   bool shouldUseFixedLayout = isMainFrame && webPage->useFixedLayout();
-  IntRect currentVisibleContentBounds = m_frame->visibleContentBounds();
+  IntRect currentFixedVisibleContentRect =
+      m_frame->coreFrame()->view()
+          ? m_frame->coreFrame()->view()->fixedVisibleContentRect()
+          : IntRect();
 
   const ResourceResponse& response =
       m_frame->coreFrame()->loader()->documentLoader()->response();
@@ -1400,13 +1403,10 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
       webPage->shouldUseCustomRepresentationForResponse(response);
   m_frameCameFromPageCache = false;
 
-  m_frame->coreFrame()->createView(webPage->size(), backgroundColor,
-                                   /* transparent */ false, IntSize(),
-                                   shouldUseFixedLayout);
+  m_frame->coreFrame()->createView(
+      webPage->size(), backgroundColor, /* transparent */ false, IntSize(),
+      currentFixedVisibleContentRect, shouldUseFixedLayout);
   m_frame->coreFrame()->view()->setTransparent(!webPage->drawsBackground());
-  if (shouldUseFixedLayout && !currentVisibleContentBounds.isEmpty())
-    m_frame->coreFrame()->view()->setFixedVisibleContentRect(
-        currentVisibleContentBounds);
 }
 
 void WebFrameLoaderClient::didSaveToPageCache() {

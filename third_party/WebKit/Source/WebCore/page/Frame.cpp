@@ -809,6 +809,7 @@ void Frame::createView(const IntSize& viewportSize,
                        const Color& backgroundColor,
                        bool transparent,
                        const IntSize& fixedLayoutSize,
+                       const IntRect& fixedVisibleContentRect,
                        bool useFixedLayout,
                        ScrollbarMode horizontalScrollbarMode,
                        bool horizontalLock,
@@ -828,6 +829,7 @@ void Frame::createView(const IntSize& viewportSize,
   if (isMainFrame) {
     frameView = FrameView::create(this, viewportSize);
     frameView->setFixedLayoutSize(fixedLayoutSize);
+    frameView->setFixedVisibleContentRect(fixedVisibleContentRect);
     frameView->setUseFixedLayout(useFixedLayout);
   } else
     frameView = FrameView::create(this);
