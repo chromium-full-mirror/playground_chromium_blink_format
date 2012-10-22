@@ -898,7 +898,7 @@ static inline bool isValidKeywordPropertyAndValue(
         return true;
       break;
     case CSSPropertyWebkitFlexWrap:
-      if (valueID == CSSValueNone || valueID == CSSValueWrap ||
+      if (valueID == CSSValueNowrap || valueID == CSSValueWrap ||
           valueID == CSSValueWrapReverse)
         return true;
       break;

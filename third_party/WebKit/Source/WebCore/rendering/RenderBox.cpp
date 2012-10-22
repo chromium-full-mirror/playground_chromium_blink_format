@@ -2074,7 +2074,7 @@ static bool isStretchingColumnFlexItem(const RenderObject* flexitem) {
 
   // We don't stretch multiline flexboxes because they need to apply line
   // spacing (align-content) first.
-  if (parent->isFlexibleBox() && parent->style()->flexWrap() == FlexWrapNone &&
+  if (parent->isFlexibleBox() && parent->style()->flexWrap() == FlexNoWrap &&
       parent->style()->isColumnFlexDirection() &&
       flexItemHasStretchAlignment(flexitem))
     return true;
@@ -2118,7 +2118,7 @@ bool RenderBox::sizesLogicalWidthToFitContent(SizeType widthType) const {
     // For multiline columns, we need to apply align-content first, so we can't
     // stretch now.
     if (!parent()->style()->isColumnFlexDirection() ||
-        parent()->style()->flexWrap() != FlexWrapNone)
+        parent()->style()->flexWrap() != FlexNoWrap)
       return true;
     if (!flexItemHasStretchAlignment(this))
       return true;

@@ -243,7 +243,7 @@ enum EAlignItems {
   AlignBaseline
 };
 enum EFlexDirection { FlowRow, FlowRowReverse, FlowColumn, FlowColumnReverse };
-enum EFlexWrap { FlexWrapNone, FlexWrap, FlexWrapReverse };
+enum EFlexWrap { FlexNoWrap, FlexWrap, FlexWrapReverse };
 enum EJustifyContent {
   JustifyFlexStart,
   JustifyFlexEnd,
