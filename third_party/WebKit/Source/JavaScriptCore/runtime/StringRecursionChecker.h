@@ -23,6 +23,7 @@
 
 #include "Interpreter.h"
 #include <wtf/StackStats.h>
+#include <wtf/WTFThreadData.h>
 
 namespace JSC {
 
@@ -49,9 +50,8 @@ class StringRecursionChecker {
 };
 
 inline JSValue StringRecursionChecker::performCheck() {
-  int size = m_exec->globalData().stringRecursionCheckVisitedObjects.size();
-  if (size >= MaxSmallThreadReentryDepth &&
-      size >= m_exec->globalData().maxReentryDepth)
+  const StackBounds& nativeStack = wtfThreadData().stack();
+  if (!nativeStack.isSafeToRecurse())
     return throwStackOverflowError();
   bool alreadyVisited =
       !m_exec->globalData()

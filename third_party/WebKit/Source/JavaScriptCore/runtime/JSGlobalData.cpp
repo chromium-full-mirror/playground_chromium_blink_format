@@ -134,9 +134,7 @@ static bool enableAssembler(ExecutableAllocator& executableAllocator) {
 }
 #endif  // ENABLE(!ASSEMBLER)
 
-JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
-                           ThreadStackType threadStackType,
-                           HeapType heapType)
+JSGlobalData::JSGlobalData(GlobalDataType globalDataType, HeapType heapType)
     :
 #if ENABLE(ASSEMBLER)
       executableAllocator(*this),
@@ -182,9 +180,6 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       ,
       dynamicGlobalObject(0),
       cachedUTCOffset(std::numeric_limits<double>::quiet_NaN()),
-      maxReentryDepth(threadStackType == ThreadStackTypeSmall
-                          ? MaxSmallThreadReentryDepth
-                          : MaxLargeThreadReentryDepth),
       m_enabledProfiler(0),
       m_regExpCache(new RegExpCache(this))
 #if ENABLE(REGEXP_TRACING)
@@ -347,19 +342,16 @@ JSGlobalData::~JSGlobalData() {
 #endif
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::createContextGroup(ThreadStackType type,
-                                                          HeapType heapType) {
-  return adoptRef(new JSGlobalData(APIContextGroup, type, heapType));
+PassRefPtr<JSGlobalData> JSGlobalData::createContextGroup(HeapType heapType) {
+  return adoptRef(new JSGlobalData(APIContextGroup, heapType));
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::create(ThreadStackType type,
-                                              HeapType heapType) {
-  return adoptRef(new JSGlobalData(Default, type, heapType));
+PassRefPtr<JSGlobalData> JSGlobalData::create(HeapType heapType) {
+  return adoptRef(new JSGlobalData(Default, heapType));
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::createLeaked(ThreadStackType type,
-                                                    HeapType heapType) {
-  return create(type, heapType);
+PassRefPtr<JSGlobalData> JSGlobalData::createLeaked(HeapType heapType) {
+  return create(heapType);
 }
 
 bool JSGlobalData::sharedInstanceExists() {
@@ -370,9 +362,7 @@ JSGlobalData& JSGlobalData::sharedInstance() {
   GlobalJSLock globalLock;
   JSGlobalData*& instance = sharedInstanceInternal();
   if (!instance) {
-    instance =
-        adoptRef(new JSGlobalData(APIShared, ThreadStackTypeSmall, SmallHeap))
-            .leakRef();
+    instance = adoptRef(new JSGlobalData(APIShared, SmallHeap)).leakRef();
     instance->makeUsableFromMultipleThreads();
   }
   return *instance;

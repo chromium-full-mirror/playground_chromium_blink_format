@@ -100,8 +100,6 @@ struct DSTOffsetCache {
   double increment;
 };
 
-enum ThreadStackType { ThreadStackTypeLarge, ThreadStackTypeSmall };
-
 #if ENABLE(DFG_JIT)
 class ConservativeRoots;
 
@@ -158,13 +156,10 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   JS_EXPORT_PRIVATE static JSGlobalData& sharedInstance();
 
   JS_EXPORT_PRIVATE static PassRefPtr<JSGlobalData> create(
-      ThreadStackType,
       HeapType = SmallHeap);
   JS_EXPORT_PRIVATE static PassRefPtr<JSGlobalData> createLeaked(
-      ThreadStackType,
       HeapType = SmallHeap);
-  static PassRefPtr<JSGlobalData> createContextGroup(ThreadStackType,
-                                                     HeapType = SmallHeap);
+  static PassRefPtr<JSGlobalData> createContextGroup(HeapType = SmallHeap);
   JS_EXPORT_PRIVATE ~JSGlobalData();
 
   void makeUsableFromMultipleThreads() {
@@ -341,8 +336,6 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   String cachedDateString;
   double cachedDateStringValue;
 
-  int maxReentryDepth;
-
   Profiler* m_enabledProfiler;
   RegExpCache* m_regExpCache;
   BumpPointerAllocator m_regExpAllocator;
@@ -449,7 +442,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
  private:
   friend class LLIntOffsetsExtractor;
 
-  JSGlobalData(GlobalDataType, ThreadStackType, HeapType);
+  JSGlobalData(GlobalDataType, HeapType);
   static JSGlobalData*& sharedInstanceInternal();
   void createNativeThunk();
 #if ENABLE(ASSEMBLER)

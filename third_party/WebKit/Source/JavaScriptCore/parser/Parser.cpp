@@ -60,6 +60,12 @@
       updateErrorWithNameAndMessage(before, name, after); \
     return 0;                                             \
   } while (0)
+#define failWithStackOverflow() \
+  do {                          \
+    m_error = true;             \
+    m_hasStackOverflow = true;  \
+    return 0;                   \
+  } while (0)
 #define failIfFalse(cond) \
   do {                    \
     if (!(cond))          \
@@ -135,9 +141,10 @@
     if (!match(tokenType))      \
       failWithToken(tokenType); \
   } while (0)
-#define failIfStackOverflow()                                        \
-  do {                                                               \
-    failIfFalseWithMessage(canRecurse(), "Code nested too deeply."); \
+#define failIfStackOverflow()  \
+  do {                         \
+    if (!canRecurse())         \
+      failWithStackOverflow(); \
   } while (0)
 
 using namespace std;
@@ -154,6 +161,7 @@ Parser<LexerType>::Parser(JSGlobalData* globalData,
     : m_globalData(globalData),
       m_source(&source),
       m_stack(wtfThreadData().stack()),
+      m_hasStackOverflow(false),
       m_error(false),
       m_errorMessage("Parse error"),
       m_allowsIn(true),
