@@ -40,6 +40,8 @@ class WebFrame;
 class WebView;
 }
 
+namespace WebTestRunner {
+
 class AccessibilityController : public CppBoundClass {
  public:
   AccessibilityController();
@@ -87,5 +89,6 @@ class AccessibilityController : public CppBoundClass {
 
   WebKit::WebView* m_webView;
 };
+}
 
 #endif  // AccessibilityControllerChromium_h

@@ -51,6 +51,8 @@ class WebView;
 
 class TestDelegate;
 
+namespace WebTestRunner {
+
 class EventSender : public CppBoundClass {
  public:
   EventSender();
@@ -184,5 +186,6 @@ class EventSender : public CppBoundClass {
   // increment or not.
   static WebKit::WebMouseEvent::Button lastButtonType;
 };
+}
 
 #endif  // EventSender_h

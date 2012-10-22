@@ -40,6 +40,8 @@
 
 using namespace WebKit;
 
+namespace WebTestRunner {
+
 AccessibilityController::AccessibilityController()
     : m_logAccessibilityEvents(false) {
   bindMethod("logAccessibilityEvents",
@@ -206,4 +208,5 @@ void AccessibilityController::fallbackCallback(const CppArgumentList&,
       "CONSOLE MESSAGE: JavaScript ERROR: unknown method called on "
       "AccessibilityController\n");
   result->setNull();
+}
 }
