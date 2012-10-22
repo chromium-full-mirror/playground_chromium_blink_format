@@ -27,6 +27,8 @@ class QGraphicsSceneMouseEvent;
 class QWheelEvent;
 class QGraphicsSceneWheelEvent;
 class QTouchEvent;
+class QGesture;
+class QGestureEvent;
 QT_END_NAMESPACE
 
 namespace WebCore {
@@ -42,5 +44,10 @@ PlatformWheelEvent convertWheelEvent(QGraphicsSceneWheelEvent*);
 #if ENABLE(TOUCH_EVENTS)
 class PlatformTouchEvent;
 PlatformTouchEvent convertTouchEvent(QTouchEvent*);
+#endif
+
+#if ENABLE(GESTURE_EVENTS)
+class PlatformGestureEvent;
+PlatformGestureEvent convertGesture(QGestureEvent*, QGesture*);
 #endif
 }
