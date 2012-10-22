@@ -3024,10 +3024,14 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
                                             TestObj* impl) {
   v8::Local<v8::Object> proto =
       v8::Local<v8::Object>::Cast(instance->GetPrototype());
+  ScriptExecutionContext* context =
+      toScriptExecutionContext(proto->CreationContext());
   // When building QtWebkit with V8 this variable is unused when none of the
   // features are enabled.
-  UNUSED_PARAM(proto);
-  if (ContextFeatures::enabledPerContextAttr1Enabled(impl->document())) {
+  UNUSED_PARAM(context);
+  if (context && context->isDocument() &&
+      ContextFeatures::enabledPerContextAttr1Enabled(
+          static_cast<Document*>(context))) {
     static const V8DOMConfiguration::BatchedAttribute
         attrData =  // Attribute 'enabledPerContextAttr1' (Type: 'attribute'
                     // ExtAttr: 'V8EnabledPerContext')
@@ -3040,7 +3044,8 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
          0 /* on instance */};
     V8DOMConfiguration::configureAttribute(instance, proto, attrData);
   }
-  if (ContextFeatures::featureNameEnabled(impl->document())) {
+  if (context && context->isDocument() &&
+      ContextFeatures::featureNameEnabled(static_cast<Document*>(context))) {
     static const V8DOMConfiguration::BatchedAttribute
         attrData =  // Attribute 'enabledPerContextAttr2' (Type: 'attribute'
                     // ExtAttr: 'V8EnabledPerContext')
