@@ -7436,8 +7436,8 @@ LayoutUnit RenderBlock::baselinePosition(
                   layer()->scrollXOffset() != 0)))) ||
         (isWritingModeRoot() && !isRubyRun());
 
-    LayoutUnit baselinePos =
-        ignoreBaseline ? static_cast<LayoutUnit>(-1) : lastLineBoxBaseline();
+    LayoutUnit baselinePos = ignoreBaseline ? static_cast<LayoutUnit>(-1)
+                                            : inlineBlockBaseline(direction);
 
     LayoutUnit bottomOfContent =
         direction == HorizontalLine
@@ -7483,12 +7483,14 @@ LayoutUnit RenderBlock::firstLineBoxBaseline() const {
   return -1;
 }
 
-LayoutUnit RenderBlock::lastLineBoxBaseline() const {
+LayoutUnit RenderBlock::inlineBlockBaseline(LineDirectionMode direction) const {
+  return lastLineBoxBaseline(direction);
+}
+
+LayoutUnit RenderBlock::lastLineBoxBaseline(
+    LineDirectionMode lineDirection) const {
   if (!isBlockFlow() || (isWritingModeRoot() && !isRubyRun()))
     return -1;
-
-  LineDirectionMode lineDirection =
-      isHorizontalWritingMode() ? HorizontalLine : VerticalLine;
 
   if (childrenInline()) {
     if (!firstLineBox() && hasLineIfEmpty()) {
@@ -7512,7 +7514,7 @@ LayoutUnit RenderBlock::lastLineBoxBaseline() const {
          curr = curr->previousSiblingBox()) {
       if (!curr->isFloatingOrOutOfFlowPositioned()) {
         haveNormalFlowChild = true;
-        LayoutUnit result = curr->lastLineBoxBaseline();
+        LayoutUnit result = curr->inlineBlockBaseline(lineDirection);
         if (result != -1)
           return curr->logicalTop() +
                  result;  // Translate to our coordinate space.

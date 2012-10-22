@@ -1343,9 +1343,8 @@ LayoutUnit RenderTable::baselinePosition(
                                      linePositionMode);
 }
 
-LayoutUnit RenderTable::lastLineBoxBaseline() const {
-  // Tables don't contribute their baseline towards the computation of an
-  // inline-block's baseline.
+LayoutUnit RenderTable::inlineBlockBaseline(LineDirectionMode) const {
+  // Tables are skipped when computing an inline-block's baseline.
   return -1;
 }
 
