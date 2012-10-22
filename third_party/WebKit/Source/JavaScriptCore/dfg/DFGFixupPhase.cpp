@@ -83,7 +83,7 @@ class FixupPhase : public Phase {
         ArrayProfile* arrayProfile =
             m_graph.baselineCodeBlockFor(nodePtr->codeOrigin)
                 ->getArrayProfile(nodePtr->codeOrigin.bytecodeIndex);
-        Array::Mode arrayMode = Array::Undecided;
+        Array::Mode arrayMode = Array::SelectUsingPredictions;
         if (arrayProfile) {
           arrayProfile->computeUpdatedPrediction();
           arrayMode =
@@ -445,7 +445,7 @@ class FixupPhase : public Phase {
         return;
       }
 
-      case Array::Undecided:
+      case Array::SelectUsingPredictions:
       case Array::Unprofiled:
         ASSERT_NOT_REACHED();
         return;

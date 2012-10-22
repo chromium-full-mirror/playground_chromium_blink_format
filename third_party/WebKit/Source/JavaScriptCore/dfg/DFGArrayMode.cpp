@@ -45,7 +45,7 @@ Array::Mode fromObserved(ArrayProfile* profile,
                                      // contiguous or array storage. We're
                                      // making a static guess here. In future we
                                      // should use exit profiling for this.
-      return Array::Undecided;
+      return Array::SelectUsingPredictions;
     case asArrayModes(NonArrayWithContiguous):
       return makeSafe ? Array::ContiguousOutOfBounds
                       : (profile->mayStoreToHole() ? Array::ContiguousToTail
@@ -104,19 +104,19 @@ Array::Mode fromObserved(ArrayProfile* profile,
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithContiguous):
       if (action == Array::Write && !profile->mayInterceptIndexedAccesses())
         return Array::ToContiguous;
-      return Array::Undecided;
+      return Array::SelectUsingPredictions;
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithContiguous) |
         asArrayModes(NonArrayWithArrayStorage):
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithArrayStorage):
       if (action == Array::Write && !profile->mayInterceptIndexedAccesses())
         return Array::ToArrayStorage;
-      return Array::Undecided;
+      return Array::SelectUsingPredictions;
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithSlowPutArrayStorage):
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithArrayStorage) |
         asArrayModes(NonArrayWithSlowPutArrayStorage):
       if (action == Array::Write && !profile->mayInterceptIndexedAccesses())
         return Array::ToSlowPutArrayStorage;
-      return Array::Undecided;
+      return Array::SelectUsingPredictions;
     default:
       // We know that this is possibly a kind of array for which, though there
       // is no
@@ -125,7 +125,7 @@ Array::Mode fromObserved(ArrayProfile* profile,
       // the value profiles of the inputs. Hence, we leave it as undecided, and
       // let
       // the predictions propagator decide later.
-      return Array::Undecided;
+      return Array::SelectUsingPredictions;
   }
 }
 
@@ -153,7 +153,7 @@ Array::Mode refineArrayMode(Array::Mode arrayMode,
     return Array::ForceExit;
   }
 
-  if (arrayMode != Array::Undecided)
+  if (arrayMode != Array::SelectUsingPredictions)
     return arrayMode;
 
   if (isStringSpeculation(base))
@@ -315,7 +315,7 @@ bool modeAlreadyChecked(AbstractValue& value, Array::Mode arrayMode) {
     case Array::Float64Array:
       return isFloat64ArraySpeculation(value.m_type);
 
-    case Array::Undecided:
+    case Array::SelectUsingPredictions:
     case Array::Unprofiled:
       break;
   }
@@ -326,8 +326,8 @@ bool modeAlreadyChecked(AbstractValue& value, Array::Mode arrayMode) {
 
 const char* modeToString(Array::Mode mode) {
   switch (mode) {
-    case Array::Undecided:
-      return "Undecided";
+    case Array::SelectUsingPredictions:
+      return "SelectUsingPredictions";
     case Array::Unprofiled:
       return "Unprofiled";
     case Array::Generic:
