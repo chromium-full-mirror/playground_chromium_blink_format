@@ -586,14 +586,6 @@ void WebViewHost::showContextMenu(WebFrame*,
   m_lastContextMenuData = adoptPtr(new WebContextMenuData(contextMenuData));
 }
 
-void WebViewHost::clearContextMenuData() {
-  m_lastContextMenuData.clear();
-}
-
-WebContextMenuData* WebViewHost::lastContextMenuData() const {
-  return m_lastContextMenuData.get();
-}
-
 void WebViewHost::setStatusText(const WebString& text) {
   if (!testRunner()->shouldDumpStatusCallbacks())
     return;
@@ -774,12 +766,6 @@ WebDeviceOrientationClientMock* WebViewHost::deviceOrientationClientMock() {
 
 MockSpellCheck* WebViewHost::mockSpellCheck() {
   return &m_spellcheck;
-}
-
-void WebViewHost::fillSpellingSuggestionList(
-    const WebKit::WebString& word,
-    WebKit::WebVector<WebKit::WebString>* suggestions) {
-  mockSpellCheck()->fillSuggestionList(word, suggestions);
 }
 
 WebDeviceOrientationClient* WebViewHost::deviceOrientationClient() {
@@ -1463,6 +1449,40 @@ void WebViewHost::deliveredIntentFailure(WebFrame* frame,
   printf("Web intent failure for id %d\n", id);
 }
 
+// WebTestDelegate ------------------------------------------------------------
+
+WebContextMenuData* WebViewHost::lastContextMenuData() const {
+  return m_lastContextMenuData.get();
+}
+
+void WebViewHost::clearContextMenuData() {
+  m_lastContextMenuData.clear();
+}
+
+void WebViewHost::setEditCommand(const string& name, const string& value) {
+  m_editCommandName = name;
+  m_editCommandValue = value;
+}
+
+void WebViewHost::clearEditCommand() {
+  m_editCommandName.clear();
+  m_editCommandValue.clear();
+}
+
+void WebViewHost::fillSpellingSuggestionList(
+    const WebKit::WebString& word,
+    WebKit::WebVector<WebKit::WebString>* suggestions) {
+  mockSpellCheck()->fillSuggestionList(word, suggestions);
+}
+
+void WebViewHost::setGamepadData(const WebGamepads& pads) {
+  webkit_support::SetGamepadData(pads);
+}
+
+void WebViewHost::printMessage(const std::string& message) const {
+  printf("%s", message.c_str());
+}
+
 // Public functions -----------------------------------------------------------
 
 WebViewHost::WebViewHost(TestShell* shell)
@@ -1584,16 +1604,6 @@ void WebViewHost::setCustomPolicyDelegate(bool isCustom, bool isPermissive) {
 void WebViewHost::waitForPolicyDelegate() {
   m_policyDelegateEnabled = true;
   m_policyDelegateShouldNotifyDone = true;
-}
-
-void WebViewHost::setEditCommand(const string& name, const string& value) {
-  m_editCommandName = name;
-  m_editCommandValue = value;
-}
-
-void WebViewHost::clearEditCommand() {
-  m_editCommandName.clear();
-  m_editCommandValue.clear();
 }
 
 void WebViewHost::loadURLForFrame(const WebURL& url,
@@ -1778,10 +1788,6 @@ void WebViewHost::setPendingExtraData(
 void WebViewHost::setDeviceScaleFactor(float deviceScaleFactor) {
   webView()->setDeviceScaleFactor(deviceScaleFactor);
   discardBackingStore();
-}
-
-void WebViewHost::setGamepadData(const WebGamepads& pads) {
-  webkit_support::SetGamepadData(pads);
 }
 
 void WebViewHost::setPageTitle(const WebString&) {

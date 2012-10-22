@@ -64,7 +64,7 @@ void GamepadController::reset() {
 void GamepadController::connect(const CppArgumentList& args,
                                 CppVariant* result) {
   if (args.size() < 1) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -83,7 +83,7 @@ void GamepadController::connect(const CppArgumentList& args,
 void GamepadController::disconnect(const CppArgumentList& args,
                                    CppVariant* result) {
   if (args.size() < 1) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -101,7 +101,7 @@ void GamepadController::disconnect(const CppArgumentList& args,
 
 void GamepadController::setId(const CppArgumentList& args, CppVariant* result) {
   if (args.size() < 2) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -120,7 +120,7 @@ void GamepadController::setId(const CppArgumentList& args, CppVariant* result) {
 void GamepadController::setButtonCount(const CppArgumentList& args,
                                        CppVariant* result) {
   if (args.size() < 2) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -139,7 +139,7 @@ void GamepadController::setButtonCount(const CppArgumentList& args,
 void GamepadController::setButtonData(const CppArgumentList& args,
                                       CppVariant* result) {
   if (args.size() < 3) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -159,7 +159,7 @@ void GamepadController::setButtonData(const CppArgumentList& args,
 void GamepadController::setAxisCount(const CppArgumentList& args,
                                      CppVariant* result) {
   if (args.size() < 2) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -177,7 +177,7 @@ void GamepadController::setAxisCount(const CppArgumentList& args,
 void GamepadController::setAxisData(const CppArgumentList& args,
                                     CppVariant* result) {
   if (args.size() < 3) {
-    printf("Invalid args");
+    m_delegate->printMessage("Invalid args");
     return;
   }
   int index = args[0].toInt32();
@@ -195,7 +195,7 @@ void GamepadController::setAxisData(const CppArgumentList& args,
 
 void GamepadController::fallbackCallback(const CppArgumentList&,
                                          CppVariant* result) {
-  printf(
+  m_delegate->printMessage(
       "CONSOLE MESSAGE: JavaScript ERROR: unknown method called on "
       "GamepadController\n");
   result->setNull();
