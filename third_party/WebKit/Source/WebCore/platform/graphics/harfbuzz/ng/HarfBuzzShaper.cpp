@@ -237,8 +237,8 @@ bool HarfBuzzShaper::shape(GlyphBuffer* glyphBuffer) {
     return false;
   m_totalWidth = roundf(m_totalWidth);
 
-  if (glyphBuffer)
-    fillGlyphBuffer(glyphBuffer);
+  if (glyphBuffer && !fillGlyphBuffer(glyphBuffer))
+    return false;
 
   return true;
 }
@@ -476,7 +476,7 @@ void HarfBuzzShaper::fillGlyphBufferFromHarfBuzzRun(
   }
 }
 
-void HarfBuzzShaper::fillGlyphBuffer(GlyphBuffer* glyphBuffer) {
+bool HarfBuzzShaper::fillGlyphBuffer(GlyphBuffer* glyphBuffer) {
   unsigned numRuns = m_harfbuzzRuns.size();
   if (m_run.rtl()) {
     m_startOffset = m_harfbuzzRuns.last()->offsets()[0];
@@ -498,6 +498,7 @@ void HarfBuzzShaper::fillGlyphBuffer(GlyphBuffer* glyphBuffer) {
                                      firstOffsetOfNextRun);
     }
   }
+  return glyphBuffer->size();
 }
 
 int HarfBuzzShaper::offsetForPosition(float targetX) {

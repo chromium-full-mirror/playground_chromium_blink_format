@@ -115,7 +115,7 @@ class HarfBuzzShaper : public HarfBuzzShaperBase {
 
   bool collectHarfBuzzRuns();
   bool shapeHarfBuzzRuns();
-  void fillGlyphBuffer(GlyphBuffer*);
+  bool fillGlyphBuffer(GlyphBuffer*);
   void fillGlyphBufferFromHarfBuzzRun(GlyphBuffer*,
                                       HarfBuzzRun*,
                                       FloatPoint& firstOffsetOfNextRun);
