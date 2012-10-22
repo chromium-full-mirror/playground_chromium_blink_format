@@ -29,12 +29,14 @@
  */
 
 #include "config.h"
-#include "Task.h"
+#include "WebTask.h"
 
 #include "WebKit.h"
-#include "platform/WebKitPlatformSupport.h"
+#include <wtf/Vector.h>
 
-WebTask::WebTask(TaskList* list) : m_taskList(list) {
+namespace WebTestRunner {
+
+WebTask::WebTask(WebTaskList* list) : m_taskList(list) {
   m_taskList->registerTask(this);
 }
 
@@ -43,28 +45,27 @@ WebTask::~WebTask() {
     m_taskList->unregisterTask(this);
 }
 
-void TaskList::unregisterTask(WebTask* task) {
-  size_t index = m_tasks.find(task);
+class WebTaskList::Private : public Vector<WebTask*> {};
+
+WebTaskList::WebTaskList() : m_private(new Private) {}
+
+WebTaskList::~WebTaskList() {
+  revokeAll();
+  delete m_private;
+}
+
+void WebTaskList::registerTask(WebTask* task) {
+  m_private->append(task);
+}
+
+void WebTaskList::unregisterTask(WebTask* task) {
+  size_t index = m_private->find(task);
   if (index != notFound)
-    m_tasks.remove(index);
+    m_private->remove(index);
 }
 
-void TaskList::revokeAll() {
-  while (!m_tasks.isEmpty())
-    m_tasks[0]->cancel();
+void WebTaskList::revokeAll() {
+  while (!m_private->isEmpty())
+    (*m_private)[0]->cancel();
 }
-
-static void invokeTask(void* context) {
-  WebTask* task = static_cast<WebTask*>(context);
-  task->run();
-  delete task;
-}
-
-void postTask(WebTask* task) {
-  WebKit::webKitPlatformSupport()->callOnMainThread(invokeTask,
-                                                    static_cast<void*>(task));
-}
-
-void postDelayedTask(WebTask* task, int64_t ms) {
-  webkit_support::PostDelayedTask(task, ms);
 }

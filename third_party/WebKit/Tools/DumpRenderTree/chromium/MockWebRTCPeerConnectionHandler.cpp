@@ -34,6 +34,7 @@
 #include "MockWebRTCPeerConnectionHandler.h"
 
 #include "MockConstraints.h"
+#include "Task.h"
 #include <public/WebMediaConstraints.h>
 #include <public/WebMediaStreamComponent.h>
 #include <public/WebMediaStreamDescriptor.h>
@@ -48,15 +49,16 @@
 #include <wtf/DateMath.h>
 
 using namespace WebKit;
+using namespace WebTestRunner;
 
 class RTCSessionDescriptionRequestSuccededTask
-    : public MethodTask<MockWebRTCPeerConnectionHandler> {
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCSessionDescriptionRequestSuccededTask(
       MockWebRTCPeerConnectionHandler* object,
       const WebRTCSessionDescriptionRequest& request,
       const WebRTCSessionDescription& result)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request),
         m_result(result) {}
 
@@ -68,12 +70,12 @@ class RTCSessionDescriptionRequestSuccededTask
 };
 
 class RTCSessionDescriptionRequestFailedTask
-    : public MethodTask<MockWebRTCPeerConnectionHandler> {
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCSessionDescriptionRequestFailedTask(
       MockWebRTCPeerConnectionHandler* object,
       const WebRTCSessionDescriptionRequest& request)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request) {}
 
   virtual void runIfValid() OVERRIDE { m_request.requestFailed("TEST_ERROR"); }
@@ -83,12 +85,12 @@ class RTCSessionDescriptionRequestFailedTask
 };
 
 class RTCStatsRequestSucceededTask
-    : public MethodTask<MockWebRTCPeerConnectionHandler> {
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCStatsRequestSucceededTask(MockWebRTCPeerConnectionHandler* object,
                                const WebKit::WebRTCStatsRequest& request,
                                const WebKit::WebRTCStatsResponse& response)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request),
         m_response(response) {}
 
@@ -99,12 +101,13 @@ class RTCStatsRequestSucceededTask
   WebKit::WebRTCStatsResponse m_response;
 };
 
-class RTCVoidRequestTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
+class RTCVoidRequestTask
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCVoidRequestTask(MockWebRTCPeerConnectionHandler* object,
                      const WebRTCVoidRequest& request,
                      bool succeeded)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_request(request),
         m_succeeded(succeeded) {}
 
@@ -120,12 +123,12 @@ class RTCVoidRequestTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
   bool m_succeeded;
 };
 
-class StringDataTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
+class StringDataTask : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   StringDataTask(MockWebRTCPeerConnectionHandler* object,
                  const WebRTCDataChannel& dataChannel,
                  const WebString& data)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_dataChannel(dataChannel),
         m_data(data) {}
 
@@ -136,13 +139,13 @@ class StringDataTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
   WebString m_data;
 };
 
-class CharPtrDataTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
+class CharPtrDataTask : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   CharPtrDataTask(MockWebRTCPeerConnectionHandler* object,
                   const WebRTCDataChannel& dataChannel,
                   const char* data,
                   size_t length)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_dataChannel(dataChannel),
         m_length(length) {
     m_data = new char[m_length];
@@ -161,12 +164,12 @@ class CharPtrDataTask : public MethodTask<MockWebRTCPeerConnectionHandler> {
 };
 
 class DataChannelReadyStateTask
-    : public MethodTask<MockWebRTCPeerConnectionHandler> {
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   DataChannelReadyStateTask(MockWebRTCPeerConnectionHandler* object,
                             const WebRTCDataChannel& dataChannel,
                             WebRTCDataChannel::ReadyState state)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_dataChannel(dataChannel),
         m_state(state) {}
 
@@ -180,13 +183,13 @@ class DataChannelReadyStateTask
 };
 
 class RTCPeerConnectionReadyStateTask
-    : public MethodTask<MockWebRTCPeerConnectionHandler> {
+    : public WebMethodTask<MockWebRTCPeerConnectionHandler> {
  public:
   RTCPeerConnectionReadyStateTask(
       MockWebRTCPeerConnectionHandler* object,
       WebRTCPeerConnectionHandlerClient* client,
       WebRTCPeerConnectionHandlerClient::ReadyState state)
-      : MethodTask<MockWebRTCPeerConnectionHandler>(object),
+      : WebMethodTask<MockWebRTCPeerConnectionHandler>(object),
         m_client(client),
         m_state(state) {}
 

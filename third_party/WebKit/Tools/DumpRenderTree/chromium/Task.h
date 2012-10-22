@@ -31,66 +31,11 @@
 #ifndef Task_h
 #define Task_h
 
-#include "webkit/support/webkit_support.h"
-#include <wtf/OwnPtr.h>
-#include <wtf/Vector.h>
+namespace WebTestRunner {
+class WebTask;
+}
 
-class TaskList;
-
-// WebTask represents a task which can run by postTask() or postDelayedTask().
-// it is named "WebTask", not "Task", to avoid conflist with base/task.h.
-class WebTask : public webkit_support::TaskAdaptor {
- public:
-  WebTask(TaskList*);
-  // The main code of this task.
-  // An implementation of run() should return immediately if cancel() was
-  // called.
-  virtual void run() = 0;
-  virtual void cancel() = 0;
-  virtual ~WebTask();
-
- private:
-  virtual void Run() { run(); }
-
- protected:
-  TaskList* m_taskList;
-};
-
-class TaskList {
- public:
-  TaskList() {}
-  ~TaskList() { revokeAll(); }
-  void registerTask(WebTask* task) { m_tasks.append(task); }
-  void unregisterTask(WebTask*);
-  void revokeAll();
-
- private:
-  Vector<WebTask*> m_tasks;
-};
-
-// A task containing an object pointer of class T. Is is supposed that
-// runifValid() calls a member function of the object pointer.
-// Class T must have "TaskList* taskList()".
-template <class T>
-class MethodTask : public WebTask {
- public:
-  MethodTask(T* object) : WebTask(object->taskList()), m_object(object) {}
-  virtual void run() {
-    if (m_object)
-      runIfValid();
-  }
-  virtual void cancel() {
-    m_object = 0;
-    m_taskList->unregisterTask(this);
-    m_taskList = 0;
-  }
-  virtual void runIfValid() = 0;
-
- protected:
-  T* m_object;
-};
-
-void postTask(WebTask*);
-void postDelayedTask(WebTask*, int64_t ms);
+void postTask(WebTestRunner::WebTask*);
+void postDelayedTask(WebTestRunner::WebTask*, long long ms);
 
 #endif  // Task_h
