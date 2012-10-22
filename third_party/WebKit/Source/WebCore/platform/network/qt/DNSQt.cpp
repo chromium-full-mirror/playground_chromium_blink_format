@@ -1,5 +1,6 @@
 /*
     Copyright (C) 2009 Nokia Corporation and/or its subsidiary(-ies)
+              (C) 2012 Digia Plc. and/or its subsidiary(-ies)
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -16,31 +17,30 @@
     the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
     Boston, MA 02110-1301, USA.
 */
-#ifndef DnsPrefetchHelper_h
-#define DnsPrefetchHelper_h
 
-#include <QCache>
+#include "config.h"
+
+#include "DNSResolveQueue.h"
+
 #include <QHostInfo>
 #include <QObject>
-#include <QSet>
 #include <QString>
-#include <QTime>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
 class DnsPrefetchHelper : public QObject {
   Q_OBJECT
  public:
-  DnsPrefetchHelper() : QObject(), currentLookups(0) {}
+  DnsPrefetchHelper() : QObject() {}
 
  public Q_SLOTS:
   void lookup(QString hostname) {
-    if (hostname.isEmpty())
+    if (hostname.isEmpty()) {
+      DNSResolveQueue::shared().decrementRequestCount();
       return;  // this actually happens
-    if (currentLookups >= 10)
-      return;  // do not launch more than 10 lookups at the same time
+    }
 
-    currentLookups++;
     QHostInfo::lookupHost(hostname, this, SLOT(lookedUp(QHostInfo)));
   }
 
@@ -49,12 +49,29 @@ class DnsPrefetchHelper : public QObject {
     // we currently rely on the OS to cache the results. If it does not do that
     // then at least the ISP nameserver did it.
     // Since Qt 4.6.3, Qt also has a small DNS cache.
-    currentLookups--;
+    DNSResolveQueue::shared().decrementRequestCount();
   }
-
- protected:
-  int currentLookups;
 };
+
+// This is called on mouse over a href and on page loading.
+void prefetchDNS(const String& hostname) {
+  if (hostname.isEmpty())
+    return;
+  DNSResolveQueue::shared().add(hostname);
 }
 
-#endif  // DnsPrefetchHelper_h
+bool DNSResolveQueue::platformProxyIsEnabledInSystemPreferences() {
+  // Qt expects the system or a proxy to cache the result, but other platforms
+  // disable WebCore DNS prefetching when proxies are enabled.
+  return false;
+}
+
+// This is called by the platform-independent DNSResolveQueue.
+void DNSResolveQueue::platformResolve(const String& hostname) {
+  static DnsPrefetchHelper dnsPrefetchHelper;
+  dnsPrefetchHelper.lookup(QString(hostname));
+}
+
+}  // namespace
+
+#include "DNSQt.moc"
