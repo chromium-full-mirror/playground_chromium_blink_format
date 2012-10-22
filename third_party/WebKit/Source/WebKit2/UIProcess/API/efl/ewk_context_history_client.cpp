@@ -41,10 +41,11 @@
 
 using namespace WebKit;
 
-static inline const Ewk_Context_History_Client& getEwkHistoryClient(
+static inline const Ewk_Context_History_Client* getEwkHistoryDelegate(
     const void* clientInfo) {
   ASSERT(clientInfo);
-  return static_cast<const Ewk_Context*>(clientInfo)->historyClient();
+  return ewk_context_history_client_get(
+      static_cast<const Ewk_Context*>(clientInfo));
 }
 
 static void didNavigateWithNavigationData(WKContextRef,
@@ -52,16 +53,18 @@ static void didNavigateWithNavigationData(WKContextRef,
                                           WKNavigationDataRef navigationData,
                                           WKFrameRef,
                                           const void* clientInfo) {
-  const Ewk_Context_History_Client& historyClient =
-      getEwkHistoryClient(clientInfo);
+  const Ewk_Context_History_Client* historyDelegate =
+      getEwkHistoryDelegate(clientInfo);
+  ASSERT(historyDelegate);
 
-  if (!historyClient.navigate_func)
+  if (!historyDelegate->navigate_func)
     return;
 
   RefPtr<Ewk_Navigation_Data> navigationDataEwk =
       Ewk_Navigation_Data::create(navigationData);
-  historyClient.navigate_func(ewk_view_from_page_get(toImpl(page)),
-                              navigationDataEwk.get(), historyClient.user_data);
+  historyDelegate->navigate_func(ewk_view_from_page_get(toImpl(page)),
+                                 navigationDataEwk.get(),
+                                 historyDelegate->user_data);
 }
 
 static void didPerformClientRedirect(WKContextRef,
@@ -70,18 +73,19 @@ static void didPerformClientRedirect(WKContextRef,
                                      WKURLRef destinationURL,
                                      WKFrameRef,
                                      const void* clientInfo) {
-  const Ewk_Context_History_Client& historyClient =
-      getEwkHistoryClient(clientInfo);
+  const Ewk_Context_History_Client* historyDelegate =
+      getEwkHistoryDelegate(clientInfo);
+  ASSERT(historyDelegate);
 
-  if (!historyClient.client_redirect_func)
+  if (!historyDelegate->client_redirect_func)
     return;
 
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient.client_redirect_func(ewk_view_from_page_get(toImpl(page)),
-                                     sourceURLString, destinationURLString,
-                                     historyClient.user_data);
+  historyDelegate->client_redirect_func(ewk_view_from_page_get(toImpl(page)),
+                                        sourceURLString, destinationURLString,
+                                        historyDelegate->user_data);
 }
 
 static void didPerformServerRedirect(WKContextRef,
@@ -90,18 +94,19 @@ static void didPerformServerRedirect(WKContextRef,
                                      WKURLRef destinationURL,
                                      WKFrameRef,
                                      const void* clientInfo) {
-  const Ewk_Context_History_Client& historyClient =
-      getEwkHistoryClient(clientInfo);
+  const Ewk_Context_History_Client* historyDelegate =
+      getEwkHistoryDelegate(clientInfo);
+  ASSERT(historyDelegate);
 
-  if (!historyClient.server_redirect_func)
+  if (!historyDelegate->server_redirect_func)
     return;
 
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient.server_redirect_func(ewk_view_from_page_get(toImpl(page)),
-                                     sourceURLString, destinationURLString,
-                                     historyClient.user_data);
+  historyDelegate->server_redirect_func(ewk_view_from_page_get(toImpl(page)),
+                                        sourceURLString, destinationURLString,
+                                        historyDelegate->user_data);
 }
 
 static void didUpdateHistoryTitle(WKContextRef,
@@ -110,28 +115,30 @@ static void didUpdateHistoryTitle(WKContextRef,
                                   WKURLRef URL,
                                   WKFrameRef,
                                   const void* clientInfo) {
-  const Ewk_Context_History_Client& historyClient =
-      getEwkHistoryClient(clientInfo);
+  const Ewk_Context_History_Client* historyDelegate =
+      getEwkHistoryDelegate(clientInfo);
+  ASSERT(historyDelegate);
 
-  if (!historyClient.title_update_func)
+  if (!historyDelegate->title_update_func)
     return;
 
   WKEinaSharedString titleString(title);
   WKEinaSharedString stringURL(URL);
 
-  historyClient.title_update_func(ewk_view_from_page_get(toImpl(page)),
-                                  titleString, stringURL,
-                                  historyClient.user_data);
+  historyDelegate->title_update_func(ewk_view_from_page_get(toImpl(page)),
+                                     titleString, stringURL,
+                                     historyDelegate->user_data);
 }
 
 static void populateVisitedLinks(WKContextRef, const void* clientInfo) {
-  const Ewk_Context_History_Client& historyClient =
-      getEwkHistoryClient(clientInfo);
+  const Ewk_Context_History_Client* historyDelegate =
+      getEwkHistoryDelegate(clientInfo);
+  ASSERT(historyDelegate);
 
-  if (!historyClient.populate_visited_links_func)
+  if (!historyDelegate->populate_visited_links_func)
     return;
 
-  historyClient.populate_visited_links_func(historyClient.user_data);
+  historyDelegate->populate_visited_links_func(historyDelegate->user_data);
 }
 
 void ewk_context_history_client_attach(Ewk_Context* ewkContext) {
@@ -147,5 +154,6 @@ void ewk_context_history_client_attach(Ewk_Context* ewkContext) {
   wkHistoryClient.didUpdateHistoryTitle = didUpdateHistoryTitle;
   wkHistoryClient.populateVisitedLinks = populateVisitedLinks;
 
-  WKContextSetHistoryClient(ewkContext->wkContext(), &wkHistoryClient);
+  WKContextSetHistoryClient(ewk_context_WKContext_get(ewkContext),
+                            &wkHistoryClient);
 }
