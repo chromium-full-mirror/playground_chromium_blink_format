@@ -41,12 +41,18 @@ WebNetworkInfo::WebNetworkInfo(double bandwidth, bool metered) {
 WebNetworkInfo::~WebNetworkInfo() {}
 
 void WebNetworkInfo::Data::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(CoreIPC::In(bandwidth, metered));
+  encoder->encode(bandwidth);
+  encoder->encode(metered);
 }
 
 bool WebNetworkInfo::Data::decode(CoreIPC::ArgumentDecoder* decoder,
-                                  Data& data) {
-  return decoder->decode(CoreIPC::Out(data.bandwidth, data.metered));
+                                  Data& result) {
+  if (!decoder->decode(result.bandwidth))
+    return false;
+  if (!decoder->decode(result.metered))
+    return false;
+
+  return true;
 }
 
 }  // namespace WebKit

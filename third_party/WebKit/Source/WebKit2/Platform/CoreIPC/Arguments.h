@@ -40,14 +40,6 @@ struct Arguments0 {
   static bool decode(ArgumentDecoder*, Arguments0&) { return true; }
 };
 
-inline Arguments0 In() {
-  return Arguments0();
-}
-
-inline Arguments0 Out() {
-  return Arguments0();
-}
-
 template <typename T1>
 struct Arguments1 {
   typedef Arguments1<
@@ -66,16 +58,6 @@ struct Arguments1 {
 
   T1 argument1;
 };
-
-template <typename T1>
-Arguments1<const T1&> In(const T1& t1) {
-  return Arguments1<const T1&>(t1);
-}
-
-template <typename T1>
-Arguments1<T1&> Out(T1& t1) {
-  return Arguments1<T1&>(t1);
-}
 
 template <typename T1, typename T2>
 struct Arguments2 : Arguments1<T1> {
@@ -103,16 +85,6 @@ struct Arguments2 : Arguments1<T1> {
   T2 argument2;
 };
 
-template <typename T1, typename T2>
-Arguments2<const T1&, const T2&> In(const T1& t1, const T2& t2) {
-  return Arguments2<const T1&, const T2&>(t1, t2);
-}
-
-template <typename T1, typename T2>
-Arguments2<T1&, T2&> Out(T1& t1, T2& t2) {
-  return Arguments2<T1&, T2&>(t1, t2);
-}
-
 template <typename T1, typename T2, typename T3>
 struct Arguments3 : Arguments2<T1, T2> {
   typedef Arguments3<
@@ -139,18 +111,6 @@ struct Arguments3 : Arguments2<T1, T2> {
 
   T3 argument3;
 };
-
-template <typename T1, typename T2, typename T3>
-Arguments3<const T1&, const T2&, const T3&> In(const T1& t1,
-                                               const T2& t2,
-                                               const T3& t3) {
-  return Arguments3<const T1&, const T2&, const T3&>(t1, t2, t3);
-}
-
-template <typename T1, typename T2, typename T3>
-Arguments3<T1&, T2&, T3&> Out(T1& t1, T2& t2, T3& t3) {
-  return Arguments3<T1&, T2&, T3&>(t1, t2, t3);
-}
 
 template <typename T1, typename T2, typename T3, typename T4>
 struct Arguments4 : Arguments3<T1, T2, T3> {
@@ -181,19 +141,6 @@ struct Arguments4 : Arguments3<T1, T2, T3> {
   T4 argument4;
 };
 
-template <typename T1, typename T2, typename T3, typename T4>
-Arguments4<const T1&, const T2&, const T3&, const T4&> In(const T1& t1,
-                                                          const T2& t2,
-                                                          const T3& t3,
-                                                          const T4& t4) {
-  return Arguments4<const T1&, const T2&, const T3&, const T4&>(t1, t2, t3, t4);
-}
-
-template <typename T1, typename T2, typename T3, typename T4>
-Arguments4<T1&, T2&, T3&, T4&> Out(T1& t1, T2& t2, T3& t3, T4& t4) {
-  return Arguments4<T1&, T2&, T3&, T4&>(t1, t2, t3, t4);
-}
-
 template <typename T1, typename T2, typename T3, typename T4, typename T5>
 struct Arguments5 : Arguments4<T1, T2, T3, T4> {
   typedef Arguments5<
@@ -223,22 +170,6 @@ struct Arguments5 : Arguments4<T1, T2, T3, T4> {
 
   T5 argument5;
 };
-
-template <typename T1, typename T2, typename T3, typename T4, typename T5>
-Arguments5<const T1&, const T2&, const T3&, const T4&, const T5&>
-In(const T1& t1, const T2& t2, const T3& t3, const T4& t4, const T5& t5) {
-  return Arguments5<const T1&, const T2&, const T3&, const T4&, const T5&>(
-      t1, t2, t3, t4, t5);
-}
-
-template <typename T1, typename T2, typename T3, typename T4, typename T5>
-Arguments5<T1&, T2&, T3&, T4&, T5&> Out(T1& t1,
-                                        T2& t2,
-                                        T3& t3,
-                                        T4& t4,
-                                        T5& t5) {
-  return Arguments5<T1&, T2&, T3&, T4&, T5&>(t1, t2, t3, t4, t5);
-}
 
 template <typename T1,
           typename T2,
@@ -275,38 +206,6 @@ struct Arguments6 : Arguments5<T1, T2, T3, T4, T5> {
 
   T6 argument6;
 };
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6>
-Arguments6<const T1&, const T2&, const T3&, const T4&, const T5&, const T6&> In(
-    const T1& t1,
-    const T2& t2,
-    const T3& t3,
-    const T4& t4,
-    const T5& t5,
-    const T6& t6) {
-  return Arguments6<const T1&, const T2&, const T3&, const T4&, const T5&,
-                    const T6&>(t1, t2, t3, t4, t5, t6);
-}
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6>
-Arguments6<T1&, T2&, T3&, T4&, T5&, T6&> Out(T1& t1,
-                                             T2& t2,
-                                             T3& t3,
-                                             T4& t4,
-                                             T5& t5,
-                                             T6& t6) {
-  return Arguments6<T1&, T2&, T3&, T4&, T5&, T6&>(t1, t2, t3, t4, t5, t6);
-}
 
 template <typename T1,
           typename T2,
@@ -353,44 +252,6 @@ template <typename T1,
           typename T4,
           typename T5,
           typename T6,
-          typename T7>
-Arguments7<const T1&,
-           const T2&,
-           const T3&,
-           const T4&,
-           const T5&,
-           const T6&,
-           const T7&>
-In(const T1& t1,
-   const T2& t2,
-   const T3& t3,
-   const T4& t4,
-   const T5& t5,
-   const T6& t6,
-   const T7& t7) {
-  return Arguments7<const T1&, const T2&, const T3&, const T4&, const T5&,
-                    const T6&, const T7&>(t1, t2, t3, t4, t5, t6, t7);
-}
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
-          typename T7>
-Arguments7<T1&, T2&, T3&, T4&, T5&, T6&, T7&>
-Out(T1& t1, T2& t2, T3& t3, T4& t4, T5& t5, T6& t6, T7& t7) {
-  return Arguments7<T1&, T2&, T3&, T4&, T5&, T6&, T7&>(t1, t2, t3, t4, t5, t6,
-                                                       t7);
-}
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
           typename T7,
           typename T8>
 struct Arguments8 : Arguments7<T1, T2, T3, T4, T5, T6, T7> {
@@ -425,49 +286,6 @@ struct Arguments8 : Arguments7<T1, T2, T3, T4, T5, T6, T7> {
 
   T8 argument8;
 };
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
-          typename T7,
-          typename T8>
-Arguments8<const T1&,
-           const T2&,
-           const T3&,
-           const T4&,
-           const T5&,
-           const T6&,
-           const T7&,
-           const T8&>
-In(const T1& t1,
-   const T2& t2,
-   const T3& t3,
-   const T4& t4,
-   const T5& t5,
-   const T6& t6,
-   const T7& t7,
-   const T8& t8) {
-  return Arguments8<const T1&, const T2&, const T3&, const T4&, const T5&,
-                    const T6&, const T7&, const T8&>(t1, t2, t3, t4, t5, t6, t7,
-                                                     t8);
-}
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
-          typename T7,
-          typename T8>
-Arguments8<T1&, T2&, T3&, T4&, T5&, T6&, T7&, T8&>
-Out(T1& t1, T2& t2, T3& t3, T4& t4, T5& t5, T6& t6, T7& t7, T8& t8) {
-  return Arguments8<T1&, T2&, T3&, T4&, T5&, T6&, T7&, T8&>(t1, t2, t3, t4, t5,
-                                                            t6, t7, t8);
-}
 
 template <typename T1,
           typename T2,
@@ -533,65 +351,6 @@ struct Arguments10 : Arguments8<T1, T2, T3, T4, T5, T6, T7, T8> {
   T9 argument9;
   T10 argument10;
 };
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
-          typename T7,
-          typename T8,
-          typename T9,
-          typename T10>
-Arguments10<const T1&,
-            const T2&,
-            const T3&,
-            const T4&,
-            const T5&,
-            const T6&,
-            const T7&,
-            const T8&,
-            const T9&,
-            const T10&>
-In(const T1& t1,
-   const T2& t2,
-   const T3& t3,
-   const T4& t4,
-   const T5& t5,
-   const T6& t6,
-   const T7& t7,
-   const T8& t8,
-   const T9& t9,
-   const T10& t10) {
-  return Arguments10<const T1&, const T2&, const T3&, const T4&, const T5&,
-                     const T6&, const T7&, const T8&, const T9&, const T10&>(
-      t1, t2, t3, t4, t5, t6, t7, t8, t9, t10);
-}
-
-template <typename T1,
-          typename T2,
-          typename T3,
-          typename T4,
-          typename T5,
-          typename T6,
-          typename T7,
-          typename T8,
-          typename T9,
-          typename T10>
-Arguments10<T1&, T2&, T3&, T4&, T5&, T6&, T7&, T8&, T9&, T10&> Out(T1& t1,
-                                                                   T2& t2,
-                                                                   T3& t3,
-                                                                   T4& t4,
-                                                                   T5& t5,
-                                                                   T6& t6,
-                                                                   T7& t7,
-                                                                   T8& t8,
-                                                                   T9& t9,
-                                                                   T10& t10) {
-  return Arguments10<T1&, T2&, T3&, T4&, T5&, T6&, T7&, T8&, T9&, T10&>(
-      t1, t2, t3, t4, t5, t6, t7, t8, t9, t10);
-}
 
 }  // namespace CoreIPC
 

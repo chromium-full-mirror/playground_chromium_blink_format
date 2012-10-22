@@ -885,9 +885,11 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
     case WebContextLegacyMessage::PostMessage: {
       String messageName;
       RefPtr<APIObject> messageBody;
-      WebContextUserMessageDecoder messageDecoder(
+      WebContextUserMessageDecoder messageBodyDecoder(
           messageBody, WebProcessProxy::fromConnection(connection));
-      if (!decoder.decode(CoreIPC::Out(messageName, messageDecoder)))
+      if (!decoder.decode(messageName))
+        return;
+      if (!decoder.decode(messageBodyDecoder))
         return;
 
       didReceiveMessageFromInjectedBundle(messageName, messageBody.get());
@@ -926,16 +928,17 @@ void WebContext::didReceiveSyncMessage(
 
       String messageName;
       RefPtr<APIObject> messageBody;
-      WebContextUserMessageDecoder messageDecoder(
+      WebContextUserMessageDecoder messageBodyDecoder(
           messageBody, WebProcessProxy::fromConnection(connection));
-      if (!decoder.decode(CoreIPC::Out(messageName, messageDecoder)))
+      if (!decoder.decode(messageName))
+        return;
+      if (!decoder.decode(messageBodyDecoder))
         return;
 
       RefPtr<APIObject> returnData;
       didReceiveSynchronousMessageFromInjectedBundle(
           messageName, messageBody.get(), returnData);
-      replyEncoder->encode(
-          CoreIPC::In(WebContextUserMessageEncoder(returnData.get())));
+      replyEncoder->encode(WebContextUserMessageEncoder(returnData.get()));
       return;
     }
     case WebContextLegacyMessage::PostMessage:
