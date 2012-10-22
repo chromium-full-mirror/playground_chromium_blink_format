@@ -1853,6 +1853,9 @@ void RenderLayer::scrollTo(int x, int y) {
     return;
   m_scrollOffset = newScrollOffset;
 
+  Frame* frame = renderer()->frame();
+  InspectorInstrumentation::willScrollLayer(frame);
+
   // Update the positions of our child layers (if needed as only fixed layers
   // should be impacted by a scroll).
   // We don't update compositing layers, because we need to do a deep update
@@ -1884,7 +1887,6 @@ void RenderLayer::scrollTo(int x, int y) {
   }
 
   RenderLayerModelObject* repaintContainer = renderer()->containerForRepaint();
-  Frame* frame = renderer()->frame();
   if (frame) {
     // The caret rect needs to be invalidated after scrolling
     frame->selection()->setCaretRectNeedsUpdate();
@@ -1906,6 +1908,8 @@ void RenderLayer::scrollTo(int x, int y) {
   if (renderer()->node())
     renderer()->node()->document()->eventQueue()->enqueueOrDispatchScrollEvent(
         renderer()->node(), DocumentEventQueue::ScrollEventElementTarget);
+
+  InspectorInstrumentation::didScrollLayer(frame);
 }
 
 static inline bool frameElementAndViewPermitScroll(
