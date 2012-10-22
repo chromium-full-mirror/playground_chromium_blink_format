@@ -114,7 +114,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     // from pages using
     // them.
     V8PerIsolateData* perIsolateData =
-        V8PerIsolateData::current(args.GetIsolate());
+        V8PerIsolateData::from(args.GetIsolate());
     perIsolateData->setShouldCollectGarbageSoon();
 
     v8::Handle<v8::Value> v8Result =
