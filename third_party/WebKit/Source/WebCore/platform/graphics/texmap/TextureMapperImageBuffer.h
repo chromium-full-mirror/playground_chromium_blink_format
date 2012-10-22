@@ -39,11 +39,15 @@ class BitmapTextureImageBuffer : public BitmapTexture {
   inline GraphicsContext* graphicsContext() {
     return m_image ? m_image->context() : 0;
   }
-  virtual void updateContents(Image*, const IntRect&, const IntPoint&);
+  virtual void updateContents(Image*,
+                              const IntRect&,
+                              const IntPoint&,
+                              UpdateContentsFlag);
   virtual void updateContents(const void*,
                               const IntRect& target,
                               const IntPoint& sourceOffset,
-                              int bytesPerLine);
+                              int bytesPerLine,
+                              UpdateContentsFlag);
 #if ENABLE(CSS_FILTERS)
   PassRefPtr<BitmapTexture> applyFilters(TextureMapper*,
                                          const BitmapTexture&,

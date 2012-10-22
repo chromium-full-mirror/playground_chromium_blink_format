@@ -31,7 +31,8 @@ namespace WebCore {
 void BitmapTextureImageBuffer::updateContents(const void* data,
                                               const IntRect& targetRect,
                                               const IntPoint& sourceOffset,
-                                              int bytesPerLine) {
+                                              int bytesPerLine,
+                                              UpdateContentsFlag) {
 #if PLATFORM(QT)
   QImage image(reinterpret_cast<const uchar*>(data), targetRect.width(),
                targetRect.height(), bytesPerLine,
@@ -65,7 +66,8 @@ void BitmapTextureImageBuffer::didReset() {
 
 void BitmapTextureImageBuffer::updateContents(Image* image,
                                               const IntRect& targetRect,
-                                              const IntPoint& offset) {
+                                              const IntPoint& offset,
+                                              UpdateContentsFlag) {
   m_image->context()->drawImage(image, ColorSpaceDeviceRGB, targetRect,
                                 IntRect(offset, targetRect.size()),
                                 CompositeCopy);

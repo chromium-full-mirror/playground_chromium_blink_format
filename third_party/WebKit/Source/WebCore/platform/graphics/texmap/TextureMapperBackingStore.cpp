@@ -81,9 +81,11 @@ void TextureMapperSurfaceBackingStore::setSurface(
 }
 #endif
 
-void TextureMapperTile::updateContents(TextureMapper* textureMapper,
-                                       Image* image,
-                                       const IntRect& dirtyRect) {
+void TextureMapperTile::updateContents(
+    TextureMapper* textureMapper,
+    Image* image,
+    const IntRect& dirtyRect,
+    BitmapTexture::UpdateContentsFlag updateContentsFlag) {
   IntRect targetRect = enclosingIntRect(m_rect);
   targetRect.intersect(dirtyRect);
   if (targetRect.isEmpty())
@@ -102,7 +104,8 @@ void TextureMapperTile::updateContents(TextureMapper* textureMapper,
                                             : 0);
   }
 
-  m_texture->updateContents(image, targetRect, sourceOffset);
+  m_texture->updateContents(image, targetRect, sourceOffset,
+                            updateContentsFlag);
 }
 
 void TextureMapperTile::paint(TextureMapper* textureMapper,
@@ -123,7 +126,8 @@ void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
   if (!m_image)
     return;
 
-  updateContents(textureMapper, m_image.get());
+  updateContents(textureMapper, m_image.get(),
+                 BitmapTexture::UpdateCannotModifyOriginalImageData);
   m_image.clear();
 }
 
@@ -235,11 +239,13 @@ void TextureMapperTiledBackingStore::updateContents(
     TextureMapper* textureMapper,
     Image* image,
     const FloatSize& totalSize,
-    const IntRect& dirtyRect) {
+    const IntRect& dirtyRect,
+    BitmapTexture::UpdateContentsFlag updateContentsFlag) {
   createOrDestroyTilesIfNeeded(totalSize, textureMapper->maxTextureSize(),
                                image->currentFrameHasAlpha());
   for (size_t i = 0; i < m_tiles.size(); ++i)
-    m_tiles[i].updateContents(textureMapper, image, dirtyRect);
+    m_tiles[i].updateContents(textureMapper, image, dirtyRect,
+                              updateContentsFlag);
 }
 
 PassRefPtr<BitmapTexture> TextureMapperTiledBackingStore::texture() const {

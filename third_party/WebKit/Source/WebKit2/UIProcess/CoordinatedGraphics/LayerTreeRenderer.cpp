@@ -367,8 +367,9 @@ void LayerTreeRenderer::createImage(int64_t imageID,
   RefPtr<TextureMapperTiledBackingStore> backingStore =
       TextureMapperTiledBackingStore::create();
   m_directlyCompositedImages.set(imageID, backingStore);
-  backingStore->updateContents(m_textureMapper.get(),
-                               bitmap->createImage().get());
+  backingStore->updateContents(
+      m_textureMapper.get(), bitmap->createImage().get(),
+      BitmapTexture::UpdateCannotModifyOriginalImageData);
 }
 
 void LayerTreeRenderer::destroyImage(int64_t imageID) {
