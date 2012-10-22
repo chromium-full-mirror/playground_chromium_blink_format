@@ -44,8 +44,7 @@ static void didReceiveURIRequest(WKSoupRequestManagerRef soupRequestManagerRef,
                                  const void* clientInfo) {
   RefPtr<Ewk_Url_Scheme_Request> schemeRequest =
       Ewk_Url_Scheme_Request::create(soupRequestManagerRef, urlRef, requestID);
-  ewk_context_url_scheme_request_received(toEwkContext(clientInfo),
-                                          schemeRequest.get());
+  toEwkContext(clientInfo)->urlSchemeRequestReceived(schemeRequest.get());
 }
 
 void ewk_context_request_manager_client_attach(Ewk_Context* context) {
@@ -56,6 +55,6 @@ void ewk_context_request_manager_client_attach(Ewk_Context* context) {
   wkRequestManagerClient.clientInfo = context;
   wkRequestManagerClient.didReceiveURIRequest = didReceiveURIRequest;
 
-  WKSoupRequestManagerSetClient(ewk_context_request_manager_get(context),
+  WKSoupRequestManagerSetClient(context->requestManager(),
                                 &wkRequestManagerClient);
 }
