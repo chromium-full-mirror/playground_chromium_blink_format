@@ -41,7 +41,14 @@ LayoutState::LayoutState(LayoutState* prev,
                          LayoutUnit pageLogicalHeight,
                          bool pageLogicalHeightChanged,
                          ColumnInfo* columnInfo)
-    : m_columnInfo(columnInfo),
+    : m_clipped(false)
+#if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
+      ,
+      m_layoutDeltaXSaturated(false),
+      m_layoutDeltaYSaturated(false)
+#endif
+      ,
+      m_columnInfo(columnInfo),
       m_lineGrid(0),
       m_next(prev)
 #ifndef NDEBUG
@@ -143,6 +150,10 @@ LayoutState::LayoutState(LayoutState* prev,
 #endif
 
   m_layoutDelta = m_next->m_layoutDelta;
+#if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
+  m_layoutDeltaXSaturated = m_next->m_layoutDeltaXSaturated;
+  m_layoutDeltaYSaturated = m_next->m_layoutDeltaYSaturated;
+#endif
 
   m_isPaginated =
       m_pageLogicalHeight || m_columnInfo || renderer->isRenderFlowThread();
@@ -162,7 +173,13 @@ LayoutState::LayoutState(LayoutState* prev,
 
 LayoutState::LayoutState(RenderObject* root)
     : m_clipped(false),
-      m_isPaginated(false),
+      m_isPaginated(false)
+#if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
+      ,
+      m_layoutDeltaXSaturated(false),
+      m_layoutDeltaYSaturated(false)
+#endif
+      ,
       m_pageLogicalHeight(0),
       m_pageLogicalHeightChanged(false),
       m_columnInfo(0),

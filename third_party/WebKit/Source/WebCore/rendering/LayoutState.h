@@ -48,7 +48,13 @@ class LayoutState {
  public:
   LayoutState()
       : m_clipped(false),
-        m_isPaginated(false),
+        m_isPaginated(false)
+#if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
+        ,
+        m_layoutDeltaXSaturated(false),
+        m_layoutDeltaYSaturated(false)
+#endif
+        ,
         m_pageLogicalHeight(0),
         m_pageLogicalHeightChanged(false),
         m_columnInfo(0),
@@ -127,6 +133,10 @@ class LayoutState {
  public:
   bool m_clipped;
   bool m_isPaginated;
+#if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
+  bool m_layoutDeltaXSaturated;
+  bool m_layoutDeltaYSaturated;
+#endif
   LayoutRect m_clipRect;
 
   // x/y offset from container. Includes relative positioning and scroll

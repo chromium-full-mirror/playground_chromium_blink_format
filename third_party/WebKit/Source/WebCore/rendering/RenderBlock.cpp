@@ -2982,7 +2982,7 @@ void RenderBlock::layoutBlockChild(RenderBox* child,
       setLogicalHeight(newHeight);
   }
 
-  ASSERT(oldLayoutDelta == view()->layoutDelta());
+  ASSERT(view()->layoutDeltaMatches(oldLayoutDelta));
 }
 
 void RenderBlock::simplifiedNormalFlowLayout() {
