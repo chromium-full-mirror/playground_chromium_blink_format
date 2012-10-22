@@ -149,22 +149,22 @@ class AudioContext : public ActiveDOMObject,
       MediaStream*,
       ExceptionCode&);
 #endif
-  PassRefPtr<GainNode> createGainNode();
+  PassRefPtr<GainNode> createGain();
   PassRefPtr<BiquadFilterNode> createBiquadFilter();
   PassRefPtr<WaveShaperNode> createWaveShaper();
-  PassRefPtr<DelayNode> createDelayNode();
-  PassRefPtr<DelayNode> createDelayNode(double maxDelayTime);
+  PassRefPtr<DelayNode> createDelay();
+  PassRefPtr<DelayNode> createDelay(double maxDelayTime);
   PassRefPtr<PannerNode> createPanner();
   PassRefPtr<ConvolverNode> createConvolver();
   PassRefPtr<DynamicsCompressorNode> createDynamicsCompressor();
   PassRefPtr<AnalyserNode> createAnalyser();
-  PassRefPtr<ScriptProcessorNode> createJavaScriptNode(size_t bufferSize,
-                                                       ExceptionCode&);
-  PassRefPtr<ScriptProcessorNode> createJavaScriptNode(
+  PassRefPtr<ScriptProcessorNode> createScriptProcessor(size_t bufferSize,
+                                                        ExceptionCode&);
+  PassRefPtr<ScriptProcessorNode> createScriptProcessor(
       size_t bufferSize,
       size_t numberOfInputChannels,
       ExceptionCode&);
-  PassRefPtr<ScriptProcessorNode> createJavaScriptNode(
+  PassRefPtr<ScriptProcessorNode> createScriptProcessor(
       size_t bufferSize,
       size_t numberOfInputChannels,
       size_t numberOfOutputChannels,

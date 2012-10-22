@@ -46,7 +46,7 @@ class FeatureObserver {
     PrefixedIndexedDB,
     WorkerStart,
     SharedWorkerStart,
-    LegacyWebAudioNoteOn,
+    LegacyWebAudio,
     WebAudioStart,
     PrefixedContentSecurityPolicy,
     UnprefixedIndexedDB,
