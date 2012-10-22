@@ -567,8 +567,9 @@ bool SVGElement::childShouldCreateRenderer(
   return false;
 }
 
-void SVGElement::attributeChanged(const Attribute& attribute) {
-  StyledElement::attributeChanged(attribute);
+void SVGElement::attributeChanged(const QualifiedName& name,
+                                  const AtomicString& newValue) {
+  StyledElement::attributeChanged(name, newValue);
 
   // When an animated SVG property changes through SVG DOM,
   // svgAttributeChanged() is called, not attributeChanged().
@@ -583,7 +584,7 @@ void SVGElement::attributeChanged(const Attribute& attribute) {
   if (isSynchronizingSVGAttributes())
     return;
 
-  if (isIdAttributeName(attribute.name())) {
+  if (isIdAttributeName(name)) {
     document()->accessSVGExtensions()->removeAllAnimationElementsFromTarget(
         this);
     document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
@@ -594,8 +595,8 @@ void SVGElement::attributeChanged(const Attribute& attribute) {
   // Element::getAttribute() and related methods),
   // so we don't want changes to the style attribute to result in extra work
   // here.
-  if (attribute.name() != HTMLNames::styleAttr)
-    svgAttributeChanged(attribute.name());
+  if (name != HTMLNames::styleAttr)
+    svgAttributeChanged(name);
 }
 
 void SVGElement::updateAnimatedSVGAttribute(const QualifiedName& name) const {

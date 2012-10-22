@@ -354,7 +354,7 @@ void ElementAttributeData::cloneDataFrom(const ElementAttributeData& sourceData,
                                  StyledElement::DoNotReparseStyleAttribute);
       continue;
     }
-    targetElement.attributeChanged(attribute);
+    targetElement.attributeChanged(attribute.name(), attribute.value());
   }
 
   if (targetElement.isStyledElement() && sourceData.m_inlineStyleDecl) {
