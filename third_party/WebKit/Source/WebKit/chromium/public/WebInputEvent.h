@@ -364,6 +364,11 @@ class WebGestureEvent : public WebInputEvent {
     } longPress;
 
     struct {
+      int firstFingerWidth;
+      int firstFingerHeight;
+    } twoFingerTap;
+
+    struct {
       float deltaX;
       float deltaY;
       float velocityX;
