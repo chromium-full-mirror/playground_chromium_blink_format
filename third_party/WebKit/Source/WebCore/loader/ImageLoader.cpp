@@ -25,6 +25,7 @@
 
 #include "CachedImage.h"
 #include "CachedResourceLoader.h"
+#include "CachedResourceRequest.h"
 #include "CrossOriginAccessControl.h"
 #include "Document.h"
 #include "Element.h"
@@ -177,8 +178,8 @@ void ImageLoader::updateFromElement() {
   // an empty string.
   CachedResourceHandle<CachedImage> newImage = 0;
   if (!attr.isNull() && !stripLeadingAndTrailingHTMLSpaces(attr).isEmpty()) {
-    ResourceRequest request =
-        ResourceRequest(document()->completeURL(sourceURI(attr)));
+    CachedResourceRequest request(
+        ResourceRequest(document()->completeURL(sourceURI(attr))));
 
     String crossOriginMode =
         client()->sourceElement()->fastGetAttribute(HTMLNames::crossoriginAttr);
@@ -187,7 +188,8 @@ void ImageLoader::updateFromElement() {
           equalIgnoringCase(crossOriginMode, "use-credentials")
               ? AllowStoredCredentials
               : DoNotAllowStoredCredentials;
-      updateRequestForAccessControl(request, document()->securityOrigin(),
+      updateRequestForAccessControl(request.mutableResourceRequest(),
+                                    document()->securityOrigin(),
                                     allowCredentials);
     }
 
@@ -195,7 +197,7 @@ void ImageLoader::updateFromElement() {
       bool autoLoadOtherImages =
           document()->cachedResourceLoader()->autoLoadImages();
       document()->cachedResourceLoader()->setAutoLoadImages(false);
-      newImage = new CachedImage(request);
+      newImage = new CachedImage(request.resourceRequest());
       newImage->setLoading(true);
       newImage->setOwningCachedResourceLoader(
           document()->cachedResourceLoader());

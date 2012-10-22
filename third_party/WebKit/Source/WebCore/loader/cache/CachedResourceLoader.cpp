@@ -34,6 +34,7 @@
 #include "CachedFont.h"
 #include "CachedImage.h"
 #include "CachedRawResource.h"
+#include "CachedResourceRequest.h"
 #include "CachedScript.h"
 #include "CachedXSLStyleSheet.h"
 #include "Console.h"
@@ -110,13 +111,6 @@ static CachedResource* createResource(CachedResource::Type type,
   return 0;
 }
 
-static const ResourceLoaderOptions& defaultCachedResourceOptions() {
-  static ResourceLoaderOptions options(
-      SendCallbacks, SniffContent, BufferData, AllowStoredCredentials,
-      AskClientForCrossOriginCredentials, DoSecurityCheck);
-  return options;
-}
-
 CachedResourceLoader::CachedResourceLoader(DocumentLoader* documentLoader)
     : m_document(0),
       m_documentLoader(documentLoader),
@@ -159,78 +153,67 @@ Frame* CachedResourceLoader::frame() const {
 }
 
 CachedResourceHandle<CachedImage> CachedResourceLoader::requestImage(
-    ResourceRequest& request) {
+    CachedResourceRequest& request) {
   if (Frame* f = frame()) {
     if (f->loader()->pageDismissalEventBeingDispatched() !=
         FrameLoader::NoDismissal) {
-      KURL requestURL = request.url();
+      KURL requestURL = request.resourceRequest().url();
       if (requestURL.isValid() &&
           canRequest(CachedResource::ImageResource, requestURL))
         PingLoader::loadImage(f, requestURL);
       return 0;
     }
   }
+  request.setDefer(clientDefersImage(request.resourceRequest().url())
+                       ? DeferredByClient
+                       : NoDefer);
   return static_cast<CachedImage*>(
-      requestResource(
-          CachedResource::ImageResource, request, String(),
-          defaultCachedResourceOptions(), ResourceLoadPriorityUnresolved, false,
-          clientDefersImage(request.url()) ? DeferredByClient : NoDefer)
-          .get());
+      requestResource(CachedResource::ImageResource, request).get());
 }
 
 CachedResourceHandle<CachedFont> CachedResourceLoader::requestFont(
-    ResourceRequest& request) {
+    CachedResourceRequest& request) {
   return static_cast<CachedFont*>(
-      requestResource(CachedResource::FontResource, request, String(),
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::FontResource, request).get());
 }
 
 #if ENABLE(VIDEO_TRACK)
 CachedResourceHandle<CachedTextTrack> CachedResourceLoader::requestTextTrack(
-    ResourceRequest& request) {
+    CachedResourceRequest& request) {
   return static_cast<CachedTextTrack*>(
-      requestResource(CachedResource::TextTrackResource, request, String(),
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::TextTrackResource, request).get());
 }
 #endif
 
 #if ENABLE(CSS_SHADERS)
 CachedResourceHandle<CachedShader> CachedResourceLoader::requestShader(
-    ResourceRequest& request) {
+    CachedResourceRequest& request) {
   return static_cast<CachedShader*>(
-      requestResource(CachedResource::ShaderResource, request, String(),
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::ShaderResource, request).get());
 }
 #endif
 
 CachedResourceHandle<CachedCSSStyleSheet>
-CachedResourceLoader::requestCSSStyleSheet(ResourceRequest& request,
-                                           const String& charset,
-                                           ResourceLoadPriority priority) {
+CachedResourceLoader::requestCSSStyleSheet(CachedResourceRequest& request) {
   return static_cast<CachedCSSStyleSheet*>(
-      requestResource(CachedResource::CSSStyleSheet, request, charset,
-                      defaultCachedResourceOptions(), priority)
-          .get());
+      requestResource(CachedResource::CSSStyleSheet, request).get());
 }
 
 CachedResourceHandle<CachedCSSStyleSheet>
-CachedResourceLoader::requestUserCSSStyleSheet(ResourceRequest& request,
-                                               const String& charset) {
-  KURL url = MemoryCache::removeFragmentIdentifierIfNeeded(request.url());
+CachedResourceLoader::requestUserCSSStyleSheet(CachedResourceRequest& request) {
+  KURL url = MemoryCache::removeFragmentIdentifierIfNeeded(
+      request.resourceRequest().url());
 
   if (CachedResource* existing = memoryCache()->resourceForURL(url)) {
     if (existing->type() == CachedResource::CSSStyleSheet)
       return static_cast<CachedCSSStyleSheet*>(existing);
     memoryCache()->remove(existing);
   }
-  if (url.string() != request.url())
-    request.setURL(url);
+  if (url.string() != request.resourceRequest().url())
+    request.mutableResourceRequest().setURL(url);
 
   CachedResourceHandle<CachedCSSStyleSheet> userSheet =
-      new CachedCSSStyleSheet(request, charset);
+      new CachedCSSStyleSheet(request.resourceRequest(), request.charset());
 
   memoryCache()->add(userSheet.get());
   // FIXME: loadResource calls setOwningCachedResourceLoader() if the resource
@@ -246,54 +229,42 @@ CachedResourceLoader::requestUserCSSStyleSheet(ResourceRequest& request,
 }
 
 CachedResourceHandle<CachedScript> CachedResourceLoader::requestScript(
-    ResourceRequest& request,
-    const String& charset) {
+    CachedResourceRequest& request) {
   return static_cast<CachedScript*>(
-      requestResource(CachedResource::Script, request, charset,
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::Script, request).get());
 }
 
 #if ENABLE(XSLT)
 CachedResourceHandle<CachedXSLStyleSheet>
-CachedResourceLoader::requestXSLStyleSheet(ResourceRequest& request) {
+CachedResourceLoader::requestXSLStyleSheet(CachedResourceRequest& request) {
   return static_cast<CachedXSLStyleSheet*>(
-      requestResource(CachedResource::XSLStyleSheet, request, String(),
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::XSLStyleSheet, request).get());
 }
 #endif
 
 #if ENABLE(SVG)
 CachedResourceHandle<CachedSVGDocument>
-CachedResourceLoader::requestSVGDocument(ResourceRequest& request) {
+CachedResourceLoader::requestSVGDocument(CachedResourceRequest& request) {
   return static_cast<CachedSVGDocument*>(
-      requestResource(CachedResource::SVGDocumentResource, request, String(),
-                      defaultCachedResourceOptions())
-          .get());
+      requestResource(CachedResource::SVGDocumentResource, request).get());
 }
 #endif
 
 #if ENABLE(LINK_PREFETCH)
 CachedResourceHandle<CachedResource> CachedResourceLoader::requestLinkResource(
     CachedResource::Type type,
-    ResourceRequest& request,
-    ResourceLoadPriority priority) {
+    CachedResourceRequest& request) {
   ASSERT(frame());
   ASSERT(type == CachedResource::LinkPrefetch ||
          type == CachedResource::LinkSubresource);
-  return requestResource(type, request, String(),
-                         defaultCachedResourceOptions(), priority);
+  return requestResource(type, request);
 }
 #endif
 
 CachedResourceHandle<CachedRawResource>
-CachedResourceLoader::requestRawResource(ResourceRequest& request,
-                                         const ResourceLoaderOptions& options) {
+CachedResourceLoader::requestRawResource(CachedResourceRequest& request) {
   return static_cast<CachedRawResource*>(
-      requestResource(CachedResource::RawResource, request, String(), options,
-                      ResourceLoadPriorityUnresolved, false)
-          .get());
+      requestResource(CachedResource::RawResource, request).get());
 }
 
 bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
@@ -461,19 +432,14 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
 
 CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
     CachedResource::Type type,
-    ResourceRequest& request,
-    const String& charset,
-    const ResourceLoaderOptions& options,
-    ResourceLoadPriority priority,
-    bool forPreload,
-    DeferOption defer) {
-  KURL url = request.url();
+    CachedResourceRequest& request) {
+  KURL url = request.resourceRequest().url();
 
   LOG(ResourceLoading,
       "CachedResourceLoader::requestResource '%s', charset '%s', priority=%d, "
       "forPreload=%u",
-      url.string().latin1().data(), charset.latin1().data(), priority,
-      forPreload);
+      url.string().latin1().data(), request.charset().latin1().data(),
+      request.priority(), request.forPreload());
 
   // If only the fragment identifiers differ, it is the same resource.
   url = MemoryCache::removeFragmentIdentifierIfNeeded(url);
@@ -481,7 +447,7 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
   if (!url.isValid())
     return 0;
 
-  if (!canRequest(type, url, forPreload))
+  if (!canRequest(type, url, request.forPreload()))
     return 0;
 
   if (memoryCache()->disabled()) {
@@ -496,17 +462,19 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
   CachedResourceHandle<CachedResource> resource =
       memoryCache()->resourceForURL(url);
 
-  if (request.url() != url)
-    request.setURL(url);
+  if (request.resourceRequest().url() != url)
+    request.mutableResourceRequest().setURL(url);
 
   const RevalidationPolicy policy = determineRevalidationPolicy(
-      type, request, forPreload, resource.get(), defer);
+      type, request.mutableResourceRequest(), request.forPreload(),
+      resource.get(), request.defer());
   switch (policy) {
     case Reload:
       memoryCache()->remove(resource.get());
     // Fall through
     case Load:
-      resource = loadResource(type, request, charset);
+      resource = loadResource(type, request.mutableResourceRequest(),
+                              request.charset());
       break;
     case Revalidate:
       resource = revalidateResource(resource.get());
@@ -520,9 +488,10 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
   if (!resource)
     return 0;
 
-  resource->setLoadPriority(priority);
-  if ((policy != Use || resource->stillNeedsLoad()) && NoDefer == defer) {
-    resource->load(this, options);
+  resource->setLoadPriority(request.priority());
+  if ((policy != Use || resource->stillNeedsLoad()) &&
+      NoDefer == request.defer()) {
+    resource->load(this, request.options());
 
     // We don't support immediate loads, but we do support immediate failure.
     if (resource->errorOccurred()) {
@@ -532,8 +501,8 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
     }
   }
 
-  if (!request.url().protocolIsData())
-    m_validatedURLs.add(request.url());
+  if (!request.resourceRequest().url().protocolIsData())
+    m_validatedURLs.add(request.resourceRequest().url());
 
   ASSERT(resource->url() == url.string());
   m_documentResources.set(resource->url(), resource);
@@ -903,9 +872,11 @@ void CachedResourceLoader::requestPreload(CachedResource::Type type,
   if (type == CachedResource::Script || type == CachedResource::CSSStyleSheet)
     encoding = charset.isEmpty() ? m_document->charset() : charset;
 
+  CachedResourceRequest cachedResourceRequest(request, encoding);
+  cachedResourceRequest.setForPreload(true);
+
   CachedResourceHandle<CachedResource> resource =
-      requestResource(type, request, encoding, defaultCachedResourceOptions(),
-                      ResourceLoadPriorityUnresolved, true);
+      requestResource(type, cachedResourceRequest);
   if (!resource || (m_preloads && m_preloads->contains(resource.get())))
     return;
   resource->increasePreloadCount();
@@ -1029,5 +1000,13 @@ void CachedResourceLoader::reportMemoryUsage(
   if (m_preloads)
     info.addListHashSet(*m_preloads);
   info.addMember(m_pendingPreloads);
+}
+
+const ResourceLoaderOptions&
+CachedResourceLoader::defaultCachedResourceOptions() {
+  static ResourceLoaderOptions options(
+      SendCallbacks, SniffContent, BufferData, AllowStoredCredentials,
+      AskClientForCrossOriginCredentials, DoSecurityCheck);
+  return options;
 }
 }

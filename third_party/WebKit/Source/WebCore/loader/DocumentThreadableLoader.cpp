@@ -33,6 +33,7 @@
 
 #include "CachedRawResource.h"
 #include "CachedResourceLoader.h"
+#include "CachedResourceRequest.h"
 #include "CrossOriginAccessControl.h"
 #include "CrossOriginPreflightResultCache.h"
 #include "Document.h"
@@ -453,7 +454,7 @@ void DocumentThreadableLoader::loadRequest(const ResourceRequest& request,
       options.shouldBufferData = BufferData;
     }
 
-    ResourceRequest newRequest(request);
+    CachedResourceRequest newRequest(request, options);
 #if ENABLE(INSPECTOR)
     if (m_actualRequest) {
       // Because willSendRequest only gets called during redirects, we
@@ -463,13 +464,13 @@ void DocumentThreadableLoader::loadRequest(const ResourceRequest& request,
       ResourceResponse redirectResponse = ResourceResponse();
       InspectorInstrumentation::willSendRequest(
           m_document->frame(), m_preflightRequestIdentifier,
-          m_document->frame()->loader()->documentLoader(), newRequest,
-          redirectResponse);
+          m_document->frame()->loader()->documentLoader(),
+          newRequest.mutableResourceRequest(), redirectResponse);
     }
 #endif
     ASSERT(!m_resource);
-    m_resource = m_document->cachedResourceLoader()->requestRawResource(
-        newRequest, options);
+    m_resource =
+        m_document->cachedResourceLoader()->requestRawResource(newRequest);
     if (m_resource) {
 #if ENABLE(INSPECTOR)
       if (m_resource->loader()) {

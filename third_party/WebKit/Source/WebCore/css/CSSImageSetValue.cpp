@@ -32,6 +32,7 @@
 #include "CSSPrimitiveValue.h"
 #include "CachedImage.h"
 #include "CachedResourceLoader.h"
+#include "CachedResourceRequest.h"
 #include "Document.h"
 #include "Page.h"
 #include "StyleCachedImageSet.h"
@@ -107,7 +108,8 @@ StyleCachedImageSet* CSSImageSetValue::cachedImageSet(
     // Frame::pageZoomFactor(),
     // and any CSS transforms. https://bugs.webkit.org/show_bug.cgi?id=81698
     ImageWithScale image = bestImageForScaleFactor();
-    ResourceRequest request(loader->document()->completeURL(image.imageURL));
+    CachedResourceRequest request(
+        ResourceRequest(loader->document()->completeURL(image.imageURL)));
     if (CachedResourceHandle<CachedImage> cachedImage =
             loader->requestImage(request)) {
       m_imageSet = StyleCachedImageSet::create(cachedImage.get(),
