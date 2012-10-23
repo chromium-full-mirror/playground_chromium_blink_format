@@ -75,6 +75,10 @@ static inline int clickCountForEvent(const Evas_Button_Flags flags) {
   return 1;
 }
 
+static inline double convertMillisecondToSecond(unsigned timestamp) {
+  return static_cast<double>(timestamp) / 1000;
+}
+
 WebMouseEvent WebEventFactory::createWebMouseEvent(
     const Evas_Event_Mouse_Down* event,
     const Evas_Point* position) {
@@ -83,7 +87,8 @@ WebMouseEvent WebEventFactory::createWebMouseEvent(
       IntPoint(event->canvas.x - position->x, event->canvas.y - position->y),
       IntPoint(event->canvas.x, event->canvas.y), 0 /* deltaX */,
       0 /* deltaY */, 0 /* deltaZ */, clickCountForEvent(event->flags),
-      modifiersForEvent(event->modifiers), event->timestamp);
+      modifiersForEvent(event->modifiers),
+      convertMillisecondToSecond(event->timestamp));
 }
 
 WebMouseEvent WebEventFactory::createWebMouseEvent(
@@ -94,7 +99,8 @@ WebMouseEvent WebEventFactory::createWebMouseEvent(
       IntPoint(event->canvas.x - position->x, event->canvas.y - position->y),
       IntPoint(event->canvas.x, event->canvas.y), 0 /* deltaX */,
       0 /* deltaY */, 0 /* deltaZ */, clickCountForEvent(event->flags),
-      modifiersForEvent(event->modifiers), event->timestamp);
+      modifiersForEvent(event->modifiers),
+      convertMillisecondToSecond(event->timestamp));
 }
 
 WebMouseEvent WebEventFactory::createWebMouseEvent(
@@ -106,7 +112,7 @@ WebMouseEvent WebEventFactory::createWebMouseEvent(
                        IntPoint(event->cur.canvas.x, event->cur.canvas.y),
                        0 /* deltaX */, 0 /* deltaY */, 0 /* deltaZ */,
                        0 /* clickCount */, modifiersForEvent(event->modifiers),
-                       event->timestamp);
+                       convertMillisecondToSecond(event->timestamp));
 }
 
 WebWheelEvent WebEventFactory::createWebWheelEvent(
@@ -138,7 +144,8 @@ WebWheelEvent WebEventFactory::createWebWheelEvent(
       IntPoint(event->canvas.x, event->canvas.y), FloatSize(deltaX, deltaY),
       FloatSize(wheelTicksX, wheelTicksY),
       WebWheelEvent::ScrollByPixelWheelEvent,
-      modifiersForEvent(event->modifiers), event->timestamp);
+      modifiersForEvent(event->modifiers),
+      convertMillisecondToSecond(event->timestamp));
 }
 
 WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
@@ -151,7 +158,7 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
       false /* FIXME: isAutoRepeat */, keyName.startsWith(keyPadPrefix),
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
-      event->timestamp);
+      convertMillisecondToSecond(event->timestamp));
 }
 
 WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
@@ -164,7 +171,7 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(
       0 /* FIXME: nativeVirtualKeyCode */, 0 /* macCharCode */,
       false /* FIXME: isAutoRepeat */, keyName.startsWith(keyPadPrefix),
       false /* isSystemKey */, modifiersForEvent(event->modifiers),
-      event->timestamp);
+      convertMillisecondToSecond(event->timestamp));
 }
 
 #if ENABLE(TOUCH_EVENTS)
