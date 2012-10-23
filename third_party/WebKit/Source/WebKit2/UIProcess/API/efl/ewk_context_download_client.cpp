@@ -53,8 +53,8 @@ static WKStringRef decideDestinationWithSuggestedFilename(
     WKStringRef filename,
     bool* /*allowOverwrite*/,
     const void* clientInfo) {
-  Ewk_Download_Job* download = ewk_context_download_job_get(
-      toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());
+  Ewk_Download_Job* download =
+      toEwkContext(clientInfo)->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
 
   download->setSuggestedFileName(toImpl(filename)->string().utf8().data());
@@ -75,8 +75,8 @@ static void didReceiveResponse(WKContextRef,
                                WKDownloadRef wkDownload,
                                WKURLResponseRef wkResponse,
                                const void* clientInfo) {
-  Ewk_Download_Job* download = ewk_context_download_job_get(
-      toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());
+  Ewk_Download_Job* download =
+      toEwkContext(clientInfo)->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
   download->setResponse(Ewk_Url_Response::create(wkResponse));
 }
@@ -85,8 +85,8 @@ static void didCreateDestination(WKContextRef,
                                  WKDownloadRef wkDownload,
                                  WKStringRef /*path*/,
                                  const void* clientInfo) {
-  Ewk_Download_Job* download = ewk_context_download_job_get(
-      toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());
+  Ewk_Download_Job* download =
+      toEwkContext(clientInfo)->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_DOWNLOADING);
@@ -96,8 +96,8 @@ static void didReceiveData(WKContextRef,
                            WKDownloadRef wkDownload,
                            uint64_t length,
                            const void* clientInfo) {
-  Ewk_Download_Job* download = ewk_context_download_job_get(
-      toEwkContext(clientInfo), toImpl(wkDownload)->downloadID());
+  Ewk_Download_Job* download =
+      toEwkContext(clientInfo)->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
   download->incrementReceivedData(length);
 }
@@ -108,13 +108,13 @@ static void didFail(WKContextRef,
                     const void* clientInfo) {
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
   Ewk_Download_Job* download =
-      ewk_context_download_job_get(toEwkContext(clientInfo), downloadId);
+      toEwkContext(clientInfo)->downloadJob(downloadId);
   ASSERT(download);
 
   OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
   download->setState(EWK_DOWNLOAD_JOB_STATE_FAILED);
   ewk_view_download_job_failed(download->view(), download, ewkError.get());
-  ewk_context_download_job_remove(toEwkContext(clientInfo), downloadId);
+  toEwkContext(clientInfo)->removeDownloadJob(downloadId);
 }
 
 static void didCancel(WKContextRef,
@@ -122,12 +122,12 @@ static void didCancel(WKContextRef,
                       const void* clientInfo) {
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
   Ewk_Download_Job* download =
-      ewk_context_download_job_get(toEwkContext(clientInfo), downloadId);
+      toEwkContext(clientInfo)->downloadJob(downloadId);
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_CANCELLED);
   ewk_view_download_job_cancelled(download->view(), download);
-  ewk_context_download_job_remove(toEwkContext(clientInfo), downloadId);
+  toEwkContext(clientInfo)->removeDownloadJob(downloadId);
 }
 
 static void didFinish(WKContextRef,
@@ -135,12 +135,12 @@ static void didFinish(WKContextRef,
                       const void* clientInfo) {
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
   Ewk_Download_Job* download =
-      ewk_context_download_job_get(toEwkContext(clientInfo), downloadId);
+      toEwkContext(clientInfo)->downloadJob(downloadId);
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_FINISHED);
   ewk_view_download_job_finished(download->view(), download);
-  ewk_context_download_job_remove(toEwkContext(clientInfo), downloadId);
+  toEwkContext(clientInfo)->removeDownloadJob(downloadId);
 }
 
 void ewk_context_download_client_attach(Ewk_Context* ewkContext) {
@@ -158,6 +158,5 @@ void ewk_context_download_client_attach(Ewk_Context* ewkContext) {
   wkDownloadClient.didFail = didFail;
   wkDownloadClient.didFinish = didFinish;
 
-  WKContextSetDownloadClient(ewk_context_WKContext_get(ewkContext),
-                             &wkDownloadClient);
+  WKContextSetDownloadClient(ewkContext->wkContext(), &wkDownloadClient);
 }
