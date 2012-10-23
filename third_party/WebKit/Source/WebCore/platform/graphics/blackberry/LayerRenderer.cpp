@@ -47,8 +47,6 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
-#define ENABLE_SCISSOR 1
-
 #define DEBUG_LAYER_ANIMATIONS 0  // Show running animations as green.
 #define DEBUG_CLIPPING 0
 
@@ -161,7 +159,8 @@ LayerRenderer::LayerRenderer(GLES2Context* context)
       m_clearSurfaceOnDrawLayers(true),
       m_context(context),
       m_isRobustnessSupported(false),
-      m_needsCommit(false) {
+      m_needsCommit(false),
+      m_stencilCleared(false) {
   if (makeContextCurrent()) {
     m_isRobustnessSupported =
         String(reinterpret_cast<const char*>(::glGetString(GL_EXTENSIONS)))
@@ -293,7 +292,7 @@ void LayerRenderer::setViewport(const IntRect& targetRect,
   glActiveTexture(GL_TEXTURE0);
   glDisable(GL_DEPTH_TEST);
   glDisable(GL_CULL_FACE);
-  glEnable(GL_STENCIL_TEST);
+  glDisable(GL_STENCIL_TEST);
 
   // If culling is enabled then we will cull the backface.
   glCullFace(GL_BACK);
@@ -319,7 +318,6 @@ void LayerRenderer::setViewport(const IntRect& targetRect,
   glViewport(m_viewport.x(), m_viewport.y(), m_viewport.width(),
              m_viewport.height());
 
-#if ENABLE_SCISSOR
   glEnable(GL_SCISSOR_TEST);
 #if DEBUG_CLIPPING
   printf("LayerRenderer::compositeLayers(): clipping to (%d,%d %dx%d)\n",
@@ -329,14 +327,12 @@ void LayerRenderer::setViewport(const IntRect& targetRect,
 #endif
   glScissor(m_scissorRect.x(), m_scissorRect.y(), m_scissorRect.width(),
             m_scissorRect.height());
-#endif
 
-  glClearStencil(0);
-  glClearColor(0, 0, 0, 0);
-  GLenum buffersToClear = GL_STENCIL_BUFFER_BIT;
-  if (m_clearSurfaceOnDrawLayers)
-    buffersToClear |= GL_COLOR_BUFFER_BIT;
-  glClear(buffersToClear);
+  if (m_clearSurfaceOnDrawLayers) {
+    glClearColor(0, 0, 0, 0);
+    glClear(GL_COLOR_BUFFER_BIT);
+  }
+  m_stencilCleared = false;
 }
 
 void LayerRenderer::compositeLayers(const TransformationMatrix& matrix,
@@ -408,9 +404,7 @@ void LayerRenderer::compositeLayers(const TransformationMatrix& matrix,
 
   m_context->swapBuffers();
 
-#if ENABLE_SCISSOR
   glDisable(GL_SCISSOR_TEST);
-#endif
   glDisable(GL_STENCIL_TEST);
 
   // PR 147254, the EGL implementation crashes when the last bound texture
@@ -568,11 +562,9 @@ void LayerRenderer::drawLayersOnSurfaces(
   // Otherwise, we just need to set viewport.
   if (surfaceLayers.size()) {
     useSurface(0);
-#if ENABLE_SCISSOR
     glEnable(GL_SCISSOR_TEST);
     glScissor(m_scissorRect.x(), m_scissorRect.y(), m_scissorRect.width(),
               m_scissorRect.height());
-#endif
   }
 }
 
@@ -937,9 +929,6 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
 
   layer->setVisible(layerVisible);
 
-  glStencilFunc(GL_EQUAL, stencilValue, 0xff);
-  glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-
   // Note that there are two types of layers:
   // 1. Layers that have their own GraphicsContext and can draw their contents
   // on demand (layer->drawsContent() == true).
@@ -949,6 +938,11 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
   if ((layer->needsTexture() || layer->layerRendererSurface()) &&
       layerVisible) {
     updateScissorIfNeeded(clipRect);
+
+    if (stencilValue) {
+      glStencilFunc(GL_EQUAL, stencilValue, 0xff);
+      glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    }
 
     if (layer->doubleSided())
       glDisable(GL_CULL_FACE);
@@ -1022,18 +1016,21 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
     return;
   }
 
-// If we need to mask to bounds but the transformation has a rotational
-// component
-// to it, scissoring is not enough and we need to use the stencil buffer for
-// clipping.
-#if ENABLE_SCISSOR
+  // If we need to mask to bounds but the transformation has a rotational
+  // component
+  // to it, scissoring is not enough and we need to use the stencil buffer for
+  // clipping.
   bool stencilClip =
       layer->masksToBounds() && hasRotationalComponent(layer->drawTransform());
-#else
-  bool stencilClip = layer->masksToBounds();
-#endif
 
   if (stencilClip) {
+    if (!m_stencilCleared) {
+      glClearStencil(0);
+      glClear(GL_STENCIL_BUFFER_BIT);
+      m_stencilCleared = true;
+    }
+
+    glEnable(GL_STENCIL_TEST);
     glStencilFunc(GL_EQUAL, stencilValue, 0xff);
     glStencilOp(GL_KEEP, GL_INCR, GL_INCR);
 
@@ -1090,11 +1087,13 @@ void LayerRenderer::compositeLayersRecursive(LayerCompositingThread* layer,
                           &layer->getTransformedBounds());
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+    if (!stencilValue)
+      glDisable(GL_STENCIL_TEST);
   }
 }
 
 void LayerRenderer::updateScissorIfNeeded(const FloatRect& clipRect) {
-#if ENABLE_SCISSOR
 #if DEBUG_CLIPPING
   printf(
       "LayerRenderer::updateScissorIfNeeded(): clipRect=(%.2f,%.2f "
@@ -1115,7 +1114,6 @@ void LayerRenderer::updateScissorIfNeeded(const FloatRect& clipRect) {
 #endif
   glScissor(m_scissorRect.x(), m_scissorRect.y(), m_scissorRect.width(),
             m_scissorRect.height());
-#endif
 }
 
 bool LayerRenderer::makeContextCurrent() {
