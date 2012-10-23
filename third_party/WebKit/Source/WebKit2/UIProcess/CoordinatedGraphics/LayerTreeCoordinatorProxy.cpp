@@ -135,7 +135,7 @@ void LayerTreeCoordinatorProxy::didRenderFrame(
     const WebCore::IntRect& coveredRect) {
   dispatchUpdate(bind(&LayerTreeRenderer::flushLayerChanges, m_renderer.get()));
   updateViewport();
-#if PLATFORM(QT)
+#if USE(TILED_BACKING_STORE)
   m_drawingAreaProxy->page()->didRenderFrame(contentsSize, coveredRect);
 #else
   UNUSED_PARAM(contentsSize);

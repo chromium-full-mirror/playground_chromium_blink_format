@@ -147,6 +147,19 @@ void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
   ewk_view_load_provisional_failed(ewkView, ewkError.get());
 }
 
+#if USE(TILED_BACKING_STORE)
+void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
+                                              WKFrameRef frame,
+                                              WKTypeRef,
+                                              const void* clientInfo) {
+  if (!WKFrameIsMainFrame(frame))
+    return;
+
+  Evas_Object* ewkView = toPageLoadClientEfl(clientInfo)->view();
+  ewk_view_load_committed(ewkView);
+}
+#endif
+
 void PageLoadClientEfl::didChangeBackForwardList(
     WKPageRef,
     WKBackForwardListItemRef addedItem,
@@ -200,6 +213,9 @@ PageLoadClientEfl::PageLoadClientEfl(Evas_Object* view) : m_view(view) {
       didReceiveServerRedirectForProvisionalLoadForFrame;
   loadClient.didFailProvisionalLoadWithErrorForFrame =
       didFailProvisionalLoadWithErrorForFrame;
+#if USE(TILED_BACKING_STORE)
+  loadClient.didCommitLoadForFrame = didCommitLoadForFrame;
+#endif
   loadClient.didChangeBackForwardList = didChangeBackForwardList;
   loadClient.didSameDocumentNavigationForFrame =
       didSameDocumentNavigationForFrame;

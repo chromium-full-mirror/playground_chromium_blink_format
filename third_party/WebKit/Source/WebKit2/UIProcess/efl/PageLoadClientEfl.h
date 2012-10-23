@@ -85,6 +85,12 @@ class PageLoadClientEfl {
                                                       WKErrorRef,
                                                       WKTypeRef userData,
                                                       const void* clientInfo);
+#if USE(TILED_BACKING_STORE)
+  static void didCommitLoadForFrame(WKPageRef,
+                                    WKFrameRef,
+                                    WKTypeRef userData,
+                                    const void* clientInfo);
+#endif
   static void didChangeBackForwardList(WKPageRef,
                                        WKBackForwardListItemRef addedItem,
                                        WKArrayRef removedItems,

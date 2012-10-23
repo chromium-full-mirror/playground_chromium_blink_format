@@ -22,6 +22,8 @@
 #ifndef PageViewportController_h
 #define PageViewportController_h
 
+#if USE(TILED_BACKING_STORE)
+
 #include <WebCore/FloatPoint.h>
 #include <WebCore/FloatRect.h>
 #include <WebCore/FloatSize.h>
@@ -162,5 +164,7 @@ class PageViewportController {
 bool fuzzyCompare(float, float, float epsilon);
 
 }  // namespace WebKit
+
+#endif
 
 #endif  // PageViewportController_h

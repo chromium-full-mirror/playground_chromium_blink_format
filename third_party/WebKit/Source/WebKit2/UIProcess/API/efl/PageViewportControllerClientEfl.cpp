@@ -26,10 +26,11 @@
 #include "config.h"
 #include "PageViewportControllerClientEfl.h"
 
-#if USE(COORDINATED_GRAPHICS)
+#if USE(TILED_BACKING_STORE)
 
 #include "LayerTreeCoordinatorProxy.h"
 #include "LayerTreeRenderer.h"
+#include "PageViewportController.h"
 #include "TransformationMatrix.h"
 #include "ewk_view_private.h"
 
@@ -39,7 +40,7 @@ namespace WebKit {
 
 PageViewportControllerClientEfl::PageViewportControllerClientEfl(
     Evas_Object* viewWidget)
-    : m_viewWidget(viewWidget), m_scaleFactor(1) {
+    : m_viewWidget(viewWidget), m_scaleFactor(1), m_pageViewportController(0) {
   ASSERT(m_viewWidget);
 }
 
@@ -58,8 +59,8 @@ void PageViewportControllerClientEfl::display(const IntRect& rect,
                                               const IntPoint& viewPosition) {
   WebCore::TransformationMatrix matrix;
   matrix.setMatrix(m_scaleFactor, 0, 0, m_scaleFactor,
-                   -m_visibleContentRect.x() + viewPosition.x(),
-                   -m_visibleContentRect.y() + viewPosition.y());
+                   -m_scrollPosition.x() * m_scaleFactor + viewPosition.x(),
+                   -m_scrollPosition.y() * m_scaleFactor + viewPosition.y());
 
   LayerTreeRenderer* renderer =
       drawingArea()->layerTreeCoordinatorProxy()->layerTreeRenderer();
@@ -74,64 +75,56 @@ void PageViewportControllerClientEfl::updateViewportSize(
     const IntSize& viewportSize) {
   m_viewportSize = viewportSize;
   ewk_view_page_get(m_viewWidget)->setViewportSize(viewportSize);
-  setVisibleContentsRect(m_visibleContentRect.location(), m_scaleFactor,
-                         FloatPoint());
+  m_pageViewportController->didChangeViewportSize(viewportSize);
 }
 
 void PageViewportControllerClientEfl::setVisibleContentsRect(
     const IntPoint& newScrollPosition,
     float newScale,
-    const FloatPoint& trajectory) {
+    const FloatPoint& /*trajectory*/) {
   m_scaleFactor = newScale;
-  m_visibleContentRect = IntRect(newScrollPosition, m_viewportSize);
-
-  // Move visibleContentRect inside contentsRect when visibleContentRect goes
-  // outside contentsRect.
-  IntSize contentsSize = m_contentsSize;
-  contentsSize.scale(m_scaleFactor);
-  if (m_visibleContentRect.x() >
-      contentsSize.width() - m_visibleContentRect.width())
-    m_visibleContentRect.setX(contentsSize.width() -
-                              m_visibleContentRect.width());
-  if (m_visibleContentRect.x() < 0)
-    m_visibleContentRect.setX(0);
-  if (m_visibleContentRect.y() >
-      contentsSize.height() - m_visibleContentRect.height())
-    m_visibleContentRect.setY(contentsSize.height() -
-                              m_visibleContentRect.height());
-  if (m_visibleContentRect.y() < 0)
-    m_visibleContentRect.setY(0);
-
-  FloatRect mapRectToWebContent = m_visibleContentRect;
-  mapRectToWebContent.scale(1 / m_scaleFactor);
-  drawingArea()->setVisibleContentsRect(enclosingIntRect(mapRectToWebContent),
-                                        m_scaleFactor, trajectory);
+  m_scrollPosition = newScrollPosition;
+  m_pageViewportController->didChangeContentsVisibility(
+      m_scrollPosition, m_scaleFactor, FloatPoint());
 }
 
 void PageViewportControllerClientEfl::didChangeContentsSize(
     const WebCore::IntSize& size) {
   m_contentsSize = size;
-  setVisibleContentsRect(m_visibleContentRect.location(), m_scaleFactor,
-                         FloatPoint());
-  drawingArea()->layerTreeCoordinatorProxy()->setContentsSize(
-      WebCore::FloatSize(size.width(), size.height()));
+  IntRect rect = IntRect(IntPoint(), m_viewportSize);
+  ewk_view_display(m_viewWidget, rect);
 }
 
 void PageViewportControllerClientEfl::setViewportPosition(
-    const WebCore::FloatPoint& /*contentsPoint*/) {}
+    const WebCore::FloatPoint& contentsPoint) {
+  setVisibleContentsRect(IntPoint(contentsPoint.x(), contentsPoint.y()),
+                         m_scaleFactor, FloatPoint());
+}
 
 void PageViewportControllerClientEfl::setContentsScale(
-    float,
-    bool /*treatAsInitialValue*/) {}
+    float newScale,
+    bool treatAsInitialValue) {
+  if (treatAsInitialValue)
+    m_scrollPosition = IntPoint();
+  m_scaleFactor = newScale;
+}
 
-void PageViewportControllerClientEfl::didResumeContent() {}
+void PageViewportControllerClientEfl::didResumeContent() {
+  m_pageViewportController->didChangeContentsVisibility(m_scrollPosition,
+                                                        m_scaleFactor);
+}
 
-void PageViewportControllerClientEfl::didChangeVisibleContents() {}
+void PageViewportControllerClientEfl::didChangeVisibleContents() {
+  IntRect rect = IntRect(IntPoint(), m_viewportSize);
+  ewk_view_display(m_viewWidget, rect);
+}
 
 void PageViewportControllerClientEfl::didChangeViewportAttributes() {}
 
 void PageViewportControllerClientEfl::setController(
-    PageViewportController* pageViewportController) {}
+    PageViewportController* pageViewportController) {
+  m_pageViewportController = pageViewportController;
+}
 
 }  // namespace WebKit
-#endif  // USE(COORDINATED_GRAPHICS)
+#endif  // USE(TILED_BACKING_STORE)

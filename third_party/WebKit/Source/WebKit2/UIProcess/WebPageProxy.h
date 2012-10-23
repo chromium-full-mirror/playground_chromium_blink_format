@@ -368,9 +368,11 @@ class WebPageProxy : public APIObject
     return m_maintainsInactiveSelection;
   }
   void setMaintainsInactiveSelection(bool);
-#if PLATFORM(QT)
+#if USE(TILED_BACKING_STORE)
   void didRenderFrame(const WebCore::IntSize& contentsSize,
                       const WebCore::IntRect& coveredRect);
+#endif
+#if PLATFORM(QT)
   void registerApplicationScheme(const String& scheme);
   void resolveApplicationSchemeRequest(QtNetworkRequestData);
   void sendApplicationSchemeReply(const QQuickNetworkReply*);
@@ -1124,10 +1126,9 @@ class WebPageProxy : public APIObject
 
 #if USE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntPoint&);
-#endif
-
-#if PLATFORM(QT)
   void pageTransitionViewportReady();
+#endif
+#if PLATFORM(QT)
   void didFindZoomableArea(const WebCore::IntPoint&, const WebCore::IntRect&);
 #endif
 
