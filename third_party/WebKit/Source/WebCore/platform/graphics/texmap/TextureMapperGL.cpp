@@ -410,7 +410,7 @@ void TextureMapperGL::drawTextureRectangleARB(
 
   m_context3D->uniform1f(program->flipLocation(),
                          !!(flags & ShouldFlipTexture));
-  m_context3D->uniform2f(program->textureSizeLocation(), textureSize.width(),
+  m_context3D->uniform2f(program->samplerSizeLocation(), textureSize.width(),
                          textureSize.height());
   m_context3D->uniform1f(program->opacityLocation(), opacity);
 
