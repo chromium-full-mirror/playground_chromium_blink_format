@@ -46,22 +46,16 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   static PassRefPtr<IDBIndexBackendImpl> create(
       const IDBDatabaseBackendImpl* database,
       IDBObjectStoreBackendImpl* objectStoreBackend,
-      int64_t id,
-      const String& name,
-      const IDBKeyPath& keyPath,
-      bool unique,
-      bool multiEntry) {
-    return adoptRef(new IDBIndexBackendImpl(database, objectStoreBackend, id,
-                                            name, keyPath, unique, multiEntry));
+      const IDBIndexMetadata& metadata) {
+    return adoptRef(
+        new IDBIndexBackendImpl(database, objectStoreBackend, metadata));
   }
   virtual ~IDBIndexBackendImpl();
 
   int64_t id() const {
-    ASSERT(m_id != InvalidId);
-    return m_id;
+    ASSERT(m_metadata.id != InvalidId);
+    return m_metadata.id;
   }
-  void setId(int64_t id) { m_id = id; }
-  bool hasValidId() const { return m_id != InvalidId; };
 
   // IDBIndexBackendInterface
   virtual void openCursor(PassRefPtr<IDBKeyRange>,
@@ -88,19 +82,15 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       ExceptionCode&);
 
   IDBIndexMetadata metadata() const;
-  const String& name() { return m_name; }
-  const IDBKeyPath& keyPath() { return m_keyPath; }
-  const bool& unique() { return m_unique; }
-  const bool& multiEntry() { return m_multiEntry; }
+  const String& name() { return m_metadata.name; }
+  const IDBKeyPath& keyPath() { return m_metadata.keyPath; }
+  const bool& unique() { return m_metadata.unique; }
+  const bool& multiEntry() { return m_metadata.multiEntry; }
 
  private:
   IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
                       IDBObjectStoreBackendImpl*,
-                      int64_t id,
-                      const String& name,
-                      const IDBKeyPath&,
-                      bool unique,
-                      bool multiEntry);
+                      const IDBIndexMetadata&);
 
   static void openCursorInternal(ScriptExecutionContext*,
                                  PassRefPtr<IDBIndexBackendImpl>,
@@ -135,11 +125,8 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   const IDBDatabaseBackendImpl* m_database;
 
   IDBObjectStoreBackendImpl* m_objectStoreBackend;
-  int64_t m_id;
-  String m_name;
-  IDBKeyPath m_keyPath;
-  bool m_unique;
-  bool m_multiEntry;
+
+  IDBIndexMetadata m_metadata;
 };
 
 }  // namespace WebCore

@@ -32,7 +32,9 @@ namespace WebCore {
 
 class IDBFakeBackingStore : public IDBBackingStore {
  public:
-  virtual void getDatabaseNames(Vector<String>& foundNames) OVERRIDE {}
+  virtual Vector<String> getDatabaseNames() OVERRIDE {
+    return Vector<String>();
+  }
   virtual bool getIDBDatabaseMetaData(const String& name,
                                       IDBDatabaseMetadata*) OVERRIDE {
     return false;
@@ -55,12 +57,10 @@ class IDBFakeBackingStore : public IDBBackingStore {
   }
   virtual bool deleteDatabase(const String& name) OVERRIDE { return false; }
 
-  virtual void getObjectStores(int64_t databaseId,
-                               Vector<int64_t>& foundIds,
-                               Vector<String>& foundNames,
-                               Vector<IDBKeyPath>& foundKeyPaths,
-                               Vector<bool>& foundAutoIncrementFlags,
-                               Vector<int64_t>& foundMaxIndexIds) OVERRIDE {}
+  virtual Vector<IDBObjectStoreMetadata> getObjectStores(
+      int64_t databaseId) OVERRIDE {
+    return Vector<IDBObjectStoreMetadata>();
+  }
   virtual bool createObjectStore(Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId,
@@ -129,13 +129,10 @@ class IDBFakeBackingStore : public IDBBackingStore {
     return false;
   }
 
-  virtual void getIndexes(int64_t databaseId,
-                          int64_t objectStoreId,
-                          Vector<int64_t>& foundIds,
-                          Vector<String>& foundNames,
-                          Vector<IDBKeyPath>& foundKeyPaths,
-                          Vector<bool>& foundUniqueFlags,
-                          Vector<bool>& foundMultiEntryFlags) OVERRIDE {}
+  virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
+                                              int64_t objectStoreId) OVERRIDE {
+    return Vector<IDBIndexMetadata>();
+  }
   virtual bool createIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

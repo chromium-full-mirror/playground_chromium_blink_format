@@ -75,6 +75,7 @@ struct IDBObjectStoreMetadata {
                          bool autoIncrement,
                          int64_t maxIndexId)
       : name(name),
+        id(id),
         keyPath(keyPath),
         autoIncrement(autoIncrement),
         maxIndexId(maxIndexId) {}

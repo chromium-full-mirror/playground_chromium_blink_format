@@ -47,7 +47,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                           IDBFactoryBackendImpl*);
   virtual ~IDBLevelDBBackingStore();
 
-  virtual void getDatabaseNames(Vector<String>& foundNames);
+  virtual Vector<String> getDatabaseNames();
   virtual bool getIDBDatabaseMetaData(const String& name, IDBDatabaseMetadata*);
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& version,
@@ -61,12 +61,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                            int64_t intVersion);
   virtual bool deleteDatabase(const String& name);
 
-  virtual void getObjectStores(int64_t databaseId,
-                               Vector<int64_t>& foundIds,
-                               Vector<String>& foundNames,
-                               Vector<IDBKeyPath>& foundKeyPaths,
-                               Vector<bool>& foundAutoIncrementFlags,
-                               Vector<int64_t>& foundMaxIndexIds);
+  virtual Vector<IDBObjectStoreMetadata> getObjectStores(int64_t databaseId);
   virtual bool createObjectStore(IDBBackingStore::Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId,
@@ -116,13 +111,8 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                         int64_t objectStoreId,
                                         ObjectStoreRecordCallback&);
 
-  virtual void getIndexes(int64_t databaseId,
-                          int64_t objectStoreId,
-                          Vector<int64_t>& foundIds,
-                          Vector<String>& foundNames,
-                          Vector<IDBKeyPath>& foundKeyPaths,
-                          Vector<bool>& foundUniqueFlags,
-                          Vector<bool>& foundMultiEntryFlags);
+  virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
+                                              int64_t objectStoreId);
   virtual bool createIndex(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
