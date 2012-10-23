@@ -327,6 +327,8 @@ class WebViewImpl : public WebView,
 
   // WebViewImpl
 
+  void suppressInvalidations(bool enable);
+
   void setIgnoreInputEvents(bool newValue);
   WebDevToolsAgentPrivate* devToolsAgentPrivate() {
     return m_devToolsAgent.get();
@@ -853,6 +855,8 @@ class WebViewImpl : public WebView,
   OwnPtr<LinkHighlight> m_linkHighlight;
 #endif
   OwnPtr<ValidationMessageClientImpl> m_validationMessage;
+
+  bool m_suppressInvalidations;
 };
 
 }  // namespace WebKit
