@@ -360,13 +360,15 @@ void NetworkJob::handleNotifyHeaderReceived(const String& key,
     if (m_frame && m_frame->page() && m_frame->loader() &&
         m_frame->loader()->client() &&
         static_cast<FrameLoaderClientBlackBerry*>(m_frame->loader()->client())
-            ->cookiesEnabled())
+            ->cookiesEnabled()) {
       handleSetCookieHeader(value);
-
-    if (m_response.httpHeaderFields().contains("Set-Cookie")) {
-      m_response.setHTTPHeaderField(
-          key, m_response.httpHeaderField(key) + "\r\n" + value);
-      return;
+      // If there are several "Set-Cookie" headers, we should combine the
+      // following ones with the first.
+      if (m_response.httpHeaderFields().contains("Set-Cookie")) {
+        m_response.setHTTPHeaderField(
+            key, m_response.httpHeaderField(key) + ", " + value);
+        return;
+      }
     }
   } else if (equalIgnoringCase(
                  key,
