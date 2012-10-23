@@ -427,10 +427,10 @@ static String getFormatForSkeleton(const char* locale, const String& skeleton) {
 String LocaleICU::monthFormat() {
   if (!m_monthFormat.isNull())
     return m_monthFormat;
-  // Gets a format for "MMM", not "MM" because Windows API always provides
-  // formats for "MMM".
+  // Gets a format for "MMMM" because Windows API always provides formats for
+  // "MMMM" in some locales.
   m_monthFormat =
-      getFormatForSkeleton(m_locale.data(), ASCIILiteral("yyyyMMM"));
+      getFormatForSkeleton(m_locale.data(), ASCIILiteral("yyyyMMMM"));
   return m_monthFormat;
 }
 
