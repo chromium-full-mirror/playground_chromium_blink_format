@@ -51,8 +51,6 @@ class AbstractWeakReferenceMap {
 
   class Visitor {
    public:
-    virtual void startMap() {}
-    virtual void endMap() {}
     virtual void visitDOMWrapper(DOMDataStore* store,
                                  KeyType* key,
                                  v8::Persistent<ValueType> object) = 0;
@@ -129,12 +127,10 @@ class WeakReferenceMap : public AbstractWeakReferenceMap<KeyType, ValueType> {
   bool contains(KeyType* obj) { return m_map.contains(obj); }
 
   virtual void visit(DOMDataStore* store, typename Parent::Visitor* visitor) {
-    visitor->startMap();
     typename HashMap<KeyType*, ValueType*>::iterator it = m_map.begin();
     for (; it != m_map.end(); ++it)
       visitor->visitDOMWrapper(store, it->key,
                                v8::Persistent<ValueType>(it->value));
-    visitor->endMap();
   }
 
   virtual void reportMemoryUsage(
