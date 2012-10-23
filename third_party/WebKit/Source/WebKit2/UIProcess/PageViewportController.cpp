@@ -70,7 +70,6 @@ PageViewportController::PageViewportController(
   // scale factors
   // if there is a race condition between the first layout and setting the
   // viewport attributes for the first time.
-  m_rawAttributes.devicePixelRatio = 1;
   m_rawAttributes.initialScale = 1;
   m_rawAttributes.minimumScale = 1;
   m_rawAttributes.maximumScale = 1;
@@ -298,7 +297,7 @@ void PageViewportController::updateMinimumScaleToFit() {
 
   float minimumScale = WebCore::computeMinimumScaleFactorForContentContained(
       m_rawAttributes, WebCore::roundedIntSize(m_viewportSize),
-      WebCore::roundedIntSize(m_contentsSize));
+      WebCore::roundedIntSize(m_contentsSize), devicePixelRatio());
 
   if (!fuzzyCompare(minimumScale, m_minimumScaleToFit, 0.001)) {
     m_minimumScaleToFit = minimumScale;

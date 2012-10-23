@@ -46,8 +46,6 @@ enum ViewportErrorCode {
 struct ViewportAttributes {
   FloatSize layoutSize;
 
-  float devicePixelRatio;
-
   float initialScale;
   float minimumScale;
   float maximumScale;
@@ -116,13 +114,15 @@ ViewportAttributes computeViewportAttributes(ViewportArguments args,
                                              IntSize visibleViewport);
 
 void restrictMinimumScaleFactorToViewportSize(ViewportAttributes& result,
-                                              IntSize visibleViewport);
+                                              IntSize visibleViewport,
+                                              float devicePixelRatio);
 void restrictScaleFactorToInitialScaleIfNotUserScalable(
     ViewportAttributes& result);
 float computeMinimumScaleFactorForContentContained(
     const ViewportAttributes& result,
     const IntSize& viewportSize,
-    const IntSize& contentSize);
+    const IntSize& contentSize,
+    float devicePixelRatio);
 
 void setViewportFeature(const String& keyString,
                         const String& valueString,

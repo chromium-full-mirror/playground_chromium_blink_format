@@ -677,7 +677,7 @@ String InternalSettings::configurationForViewport(float devicePixelRatio,
       arguments, defaultLayoutWidthForNonMobilePages, deviceWidth, deviceHeight,
       devicePixelRatio, IntSize(availableWidth, availableHeight));
   restrictMinimumScaleFactorToViewportSize(
-      attributes, IntSize(availableWidth, availableHeight));
+      attributes, IntSize(availableWidth, availableHeight), devicePixelRatio);
   restrictScaleFactorToInitialScaleIfNotUserScalable(attributes);
 
   return "viewport size " + String::number(attributes.layoutSize.width()) +
