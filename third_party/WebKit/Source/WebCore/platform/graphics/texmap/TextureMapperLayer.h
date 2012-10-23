@@ -135,6 +135,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   void setScrollPositionDeltaIfNeeded(const FloatSize&);
 
   void setDebugBorder(const Color&, float width);
+  void applyAnimationsRecursively();
 
  private:
   TextureMapperLayer* rootLayer();

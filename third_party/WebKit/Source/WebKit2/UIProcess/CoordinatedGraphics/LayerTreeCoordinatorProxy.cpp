@@ -160,17 +160,16 @@ void LayerTreeCoordinatorProxy::setContentsSize(const FloatSize& contentsSize) {
                       contentsSize));
 }
 
-void LayerTreeCoordinatorProxy::setLayerAnimatedOpacity(uint32_t id,
-                                                        float opacity) {
-  dispatchUpdate(bind(&LayerTreeRenderer::setAnimatedOpacity, m_renderer.get(),
-                      id, opacity));
+void LayerTreeCoordinatorProxy::setLayerAnimations(
+    WebLayerID id,
+    const GraphicsLayerAnimations& animations) {
+  dispatchUpdate(bind(&LayerTreeRenderer::setLayerAnimations, m_renderer.get(),
+                      id, animations));
 }
 
-void LayerTreeCoordinatorProxy::setLayerAnimatedTransform(
-    uint32_t id,
-    const WebCore::TransformationMatrix& transform) {
-  dispatchUpdate(bind(&LayerTreeRenderer::setAnimatedTransform,
-                      m_renderer.get(), id, transform));
+void LayerTreeCoordinatorProxy::setAnimationsLocked(bool locked) {
+  dispatchUpdate(
+      bind(&LayerTreeRenderer::setAnimationsLocked, m_renderer.get(), locked));
 }
 
 void LayerTreeCoordinatorProxy::setVisibleContentsRect(

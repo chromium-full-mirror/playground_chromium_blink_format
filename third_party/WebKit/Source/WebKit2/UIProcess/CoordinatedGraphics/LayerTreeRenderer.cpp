@@ -90,7 +90,8 @@ LayerTreeRenderer::LayerTreeRenderer(
     LayerTreeCoordinatorProxy* layerTreeCoordinatorProxy)
     : m_layerTreeCoordinatorProxy(layerTreeCoordinatorProxy),
       m_rootLayerID(InvalidWebLayerID),
-      m_isActive(false) {}
+      m_isActive(false),
+      m_animationsLocked(false) {}
 
 LayerTreeRenderer::~LayerTreeRenderer() {}
 
@@ -121,6 +122,8 @@ void LayerTreeRenderer::paintToCurrentGLContext(
     return;
 
   layer->setTextureMapper(m_textureMapper.get());
+  if (!m_animationsLocked)
+    layer->applyAnimationsRecursively();
   m_textureMapper->beginPainting(PaintFlags);
   m_textureMapper->beginClip(TransformationMatrix(), clipRect);
 
@@ -134,6 +137,9 @@ void LayerTreeRenderer::paintToCurrentGLContext(
   layer->paint();
   m_textureMapper->endClip();
   m_textureMapper->endPainting();
+
+  if (layer->descendantsOrSelfHaveRunningAnimations())
+    dispatchOnMainThread(bind(&LayerTreeRenderer::updateViewport, this));
 }
 
 void LayerTreeRenderer::paintToGraphicsContext(
@@ -403,6 +409,10 @@ void LayerTreeRenderer::commitTileOperations() {
 void LayerTreeRenderer::flushLayerChanges() {
   m_renderedContentsScrollPosition = m_pendingRenderedContentsScrollPosition;
 
+  // Since the frame has now been rendered, we can safely unlock the animations
+  // until the next layout.
+  setAnimationsLocked(false);
+
   m_rootLayer->flushCompositingState(FloatRect());
   commitTileOperations();
 
@@ -471,20 +481,18 @@ void LayerTreeRenderer::purgeGLResources() {
   dispatchOnMainThread(bind(&LayerTreeRenderer::purgeBackingStores, this));
 }
 
-void LayerTreeRenderer::setAnimatedOpacity(uint32_t id, float opacity) {
-  GraphicsLayer* layer = layerByID(id);
-  ASSERT(layer);
-
-  layer->setOpacity(opacity);
+void LayerTreeRenderer::setLayerAnimations(
+    WebLayerID id,
+    const GraphicsLayerAnimations& animations) {
+  GraphicsLayerTextureMapper* layer =
+      toGraphicsLayerTextureMapper(layerByID(id));
+  if (!layer)
+    return;
+  layer->setAnimations(animations);
 }
 
-void LayerTreeRenderer::setAnimatedTransform(
-    uint32_t id,
-    const WebCore::TransformationMatrix& transform) {
-  GraphicsLayer* layer = layerByID(id);
-  ASSERT(layer);
-
-  layer->setTransform(transform);
+void LayerTreeRenderer::setAnimationsLocked(bool locked) {
+  m_animationsLocked = locked;
 }
 
 void LayerTreeRenderer::purgeBackingStores() {

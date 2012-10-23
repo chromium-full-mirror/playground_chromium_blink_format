@@ -41,6 +41,7 @@
 #if USE(COORDINATED_GRAPHICS)
 namespace WebCore {
 class CoordinatedGraphicsLayer;
+class GraphicsLayerAnimations;
 }
 
 namespace WebKit {
@@ -75,10 +76,8 @@ class CoordinatedGraphicsLayerClient {
                           uint32_t frontBuffer) = 0;
 #endif
 
-  virtual void setLayerAnimatedOpacity(WebLayerID, float) = 0;
-  virtual void setLayerAnimatedTransform(
-      WebLayerID,
-      const WebCore::TransformationMatrix&) = 0;
+  virtual void setLayerAnimations(WebLayerID,
+                                  const WebCore::GraphicsLayerAnimations&) = 0;
 
   virtual void attachLayer(WebCore::CoordinatedGraphicsLayer*) = 0;
   virtual void detachLayer(WebCore::CoordinatedGraphicsLayer*) = 0;
@@ -95,8 +94,7 @@ namespace WebCore {
 
 class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
                                  public TiledBackingStoreClient,
-                                 public WebKit::CoordinatedTileClient,
-                                 public GraphicsLayerAnimation::Client {
+                                 public WebKit::CoordinatedTileClient {
  public:
   CoordinatedGraphicsLayer(GraphicsLayerClient*);
   virtual ~CoordinatedGraphicsLayer();
@@ -194,10 +192,7 @@ class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
   bool isReadyForTileBufferSwap() const;
   void updateContentBuffers();
   void purgeBackingStores();
-
-  // GraphicsLayerAnimation::Client
-  virtual void setAnimatedTransform(const TransformationMatrix&);
-  virtual void setAnimatedOpacity(float);
+  bool hasPendingVisibleChanges();
 
   virtual bool addAnimation(const KeyframeValueList&,
                             const IntSize&,
@@ -220,12 +215,12 @@ class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
   bool m_shouldSyncLayerState : 1;
   bool m_shouldSyncChildren : 1;
   bool m_shouldSyncFilters : 1;
-  bool m_shouldSyncAnimatedProperties : 1;
+  bool m_shouldSyncAnimations : 1;
   bool m_fixedToViewport : 1;
   bool m_canvasNeedsDisplay : 1;
 
   void notifyChange();
-  void didChangeAnimatedProperties();
+  void didChangeAnimations();
   void didChangeGeometry();
   void didChangeLayerState();
   void didChangeChildren();
@@ -243,7 +238,7 @@ class CoordinatedGraphicsLayer : public WebCore::GraphicsLayer,
   void adjustContentsScale();
   void computeTransformedVisibleRect();
   void syncLayerParameters();
-  void syncAnimatedProperties();
+  void syncAnimations();
   void setShouldUpdateVisibleRect();
   float effectiveContentsScale();
 
