@@ -140,7 +140,6 @@ class ContainerNode : public Node {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  void attachAsNode();
   void attachChildren();
   void attachChildrenLazily();
   void detachChildren();
@@ -211,10 +210,6 @@ void toContainerNode(const ContainerNode*);
 
 inline ContainerNode::ContainerNode(Document* document, ConstructionType type)
     : Node(document, type), m_firstChild(0), m_lastChild(0) {}
-
-inline void ContainerNode::attachAsNode() {
-  Node::attach();
-}
 
 inline void ContainerNode::attachChildren() {
   for (Node* child = firstChild(); child; child = child->nextSibling()) {

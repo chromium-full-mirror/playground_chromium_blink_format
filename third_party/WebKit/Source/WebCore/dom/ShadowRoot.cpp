@@ -202,8 +202,7 @@ void ShadowRoot::setResetStyleInheritance(bool value) {
 void ShadowRoot::attach() {
   StyleResolver* styleResolver = document()->styleResolver();
   styleResolver->pushParentShadowRoot(this);
-  attachChildren();
-  attachAsNode();
+  DocumentFragment::attach();
   styleResolver->popParentShadowRoot(this);
 }
 
