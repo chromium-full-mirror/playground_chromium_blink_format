@@ -48,6 +48,7 @@ class CodeBlock;
 class EvalExecutable;
 class ExecutableBase;
 class FunctionExecutable;
+class JSGlobalData;
 class JSGlobalObject;
 class LLIntOffsetsExtractor;
 class ProgramExecutable;
@@ -178,7 +179,7 @@ class Interpreter {
     Interpreter& m_interpreter;
   };
 
-  Interpreter();
+  Interpreter(JSGlobalData&);
   ~Interpreter();
 
   void initialize(bool canUseJIT);
@@ -219,11 +220,6 @@ class Interpreter {
                              const ConstructData&,
                              const ArgList&);
   JSValue execute(EvalExecutable*, CallFrame*, JSValue thisValue, JSScope*);
-  JSValue execute(EvalExecutable*,
-                  CallFrame*,
-                  JSValue thisValue,
-                  JSScope*,
-                  int globalRegisterOffset);
 
   JSValue retrieveArgumentsFromVMCode(CallFrame*, JSFunction*) const;
   JSValue retrieveCallerFromVMCode(CallFrame*, JSFunction*) const;
@@ -289,13 +285,6 @@ class Interpreter {
                                     unsigned& bytecodeOffset,
                                     CodeBlock*&);
 
-  static ALWAYS_INLINE CallFrame* slideRegisterWindowForCall(
-      CodeBlock*,
-      JSStack*,
-      CallFrame*,
-      size_t registerOffset,
-      int argc);
-
   static CallFrame* findFunctionCallFrameFromVMCode(CallFrame*, JSFunction*);
 
   void dumpRegisters(CallFrame*);
@@ -327,14 +316,6 @@ class Interpreter {
 // (WebCore's global object).
 inline bool isValidThisObject(JSValue thisValue, ExecState* exec) {
   return !thisValue.isObject() || thisValue.toThisObject(exec) == thisValue;
-}
-
-inline JSValue Interpreter::execute(EvalExecutable* eval,
-                                    CallFrame* callFrame,
-                                    JSValue thisValue,
-                                    JSScope* scope) {
-  return execute(eval, callFrame, thisValue, scope,
-                 m_stack.size() + 1 + JSStack::CallFrameHeaderSize);
 }
 
 JSValue eval(CallFrame*);
