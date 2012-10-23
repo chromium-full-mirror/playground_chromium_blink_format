@@ -97,6 +97,8 @@ class TileCache : public TiledBacking {
     return m_scrollingPerformanceLoggingEnabled;
   }
 
+  virtual IntRect tileCoverageRect() const { return m_tileCoverageRect; }
+
   IntRect bounds() const;
 
   typedef IntPoint TileIndex;
@@ -105,7 +107,7 @@ class TileCache : public TiledBacking {
                                 TileIndex& topLeft,
                                 TileIndex& bottomRight);
 
-  IntRect tileCoverageRect() const;
+  IntRect computeTileCoverageRect() const;
 
   void scheduleTileRevalidation(double interval);
   void tileRevalidationTimerFired(Timer<TileCache>*);
