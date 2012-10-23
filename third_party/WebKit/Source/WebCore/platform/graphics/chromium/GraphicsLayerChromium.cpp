@@ -110,6 +110,7 @@ GraphicsLayerChromium::GraphicsLayerChromium(GraphicsLayerClient* client)
           m_opaqueRectTrackingContentLayerDelegate.get()));
   m_layer->layer()->setDrawsContent(m_drawsContent && m_contentsVisible);
   m_layer->layer()->setScrollClient(this);
+  m_layer->setAutomaticallyComputeRasterScale(true);
   updateDebugIndicators();
 }
 
