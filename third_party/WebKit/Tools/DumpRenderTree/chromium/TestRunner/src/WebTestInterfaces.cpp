@@ -67,7 +67,7 @@ class WebTestInterfaces::Internal : public TestDelegate {
                               const std::string& value);
   virtual WebContextMenuData* lastContextMenuData() const;
   virtual void setGamepadData(const WebGamepads&);
-  virtual void printMessage(const std::string& message) const;
+  virtual void printMessage(const std::string& message);
   virtual void postTask(WebTask*);
   virtual void postDelayedTask(WebTask*, long long ms);
   virtual WebString registerIsolatedFileSystem(
@@ -124,8 +124,7 @@ void WebTestInterfaces::Internal::setGamepadData(const WebGamepads& pads) {
   m_delegate->setGamepadData(pads);
 }
 
-void WebTestInterfaces::Internal::printMessage(
-    const std::string& message) const {
+void WebTestInterfaces::Internal::printMessage(const std::string& message) {
   m_delegate->printMessage(message);
 }
 

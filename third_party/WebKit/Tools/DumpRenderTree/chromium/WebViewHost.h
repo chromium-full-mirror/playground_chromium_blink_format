@@ -154,7 +154,7 @@ class WebViewHost : public WebKit::WebViewClient,
       const WebKit::WebString& word,
       WebKit::WebVector<WebKit::WebString>* suggestions) OVERRIDE;
   virtual void setGamepadData(const WebKit::WebGamepads&) OVERRIDE;
-  virtual void printMessage(const std::string& message) const OVERRIDE;
+  virtual void printMessage(const std::string& message) OVERRIDE;
   virtual void postTask(WebTestRunner::WebTask*) OVERRIDE;
   virtual void postDelayedTask(WebTestRunner::WebTask*, long long ms) OVERRIDE;
   virtual WebKit::WebString registerIsolatedFileSystem(
