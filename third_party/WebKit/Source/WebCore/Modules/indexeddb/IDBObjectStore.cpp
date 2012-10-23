@@ -353,10 +353,7 @@ class IndexPopulator : public EventListener {
       ASSERT(!ec);
 
       RefPtr<IDBKey> primaryKey = cursor->primaryKey();
-      RefPtr<IDBAny> valueAny = cursor->value();
-
-      ASSERT(valueAny->type() == IDBAny::ScriptValueType);
-      ScriptValue value = valueAny->scriptValue();
+      ScriptValue value = cursor->value();
 
       IDBObjectStore::IndexKeys indexKeys;
       generateIndexKeysForValue(m_indexMetadata, value, &indexKeys);

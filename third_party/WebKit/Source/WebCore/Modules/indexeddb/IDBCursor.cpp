@@ -84,8 +84,7 @@ IDBCursor::IDBCursor(PassRefPtr<IDBCursorBackendInterface> backend,
       m_source(source),
       m_transaction(transaction),
       m_transactionNotifier(transaction, this),
-      m_gotValue(false),
-      m_valueIsDirty(true) {
+      m_gotValue(false) {
   ASSERT(m_backend);
   ASSERT(m_request);
   ASSERT(m_source->type() == IDBAny::IDBObjectStoreType ||
@@ -113,9 +112,8 @@ PassRefPtr<IDBKey> IDBCursor::primaryKey() const {
   return m_currentPrimaryKey;
 }
 
-PassRefPtr<IDBAny> IDBCursor::value() {
+const ScriptValue& IDBCursor::value() const {
   IDB_TRACE("IDBCursor::value");
-  m_valueIsDirty = false;
   return m_currentValue;
 }
 
@@ -284,10 +282,9 @@ void IDBCursor::setValueReady(PassRefPtr<IDBKey> key,
       ASSERT_UNUSED(injected, injected);
     }
   }
-  m_currentValue = IDBAny::create(value);
+  m_currentValue = value;
 
   m_gotValue = true;
-  m_valueIsDirty = true;
 }
 
 PassRefPtr<IDBObjectStore> IDBCursor::effectiveObjectStore() {
