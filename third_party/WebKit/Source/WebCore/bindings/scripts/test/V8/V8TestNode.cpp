@@ -153,7 +153,6 @@ v8::Handle<v8::Object> V8TestNode::wrapSlow(
       V8DOMWrapper::setJSWrapperForDOMNode(impl, wrapper, isolate);
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
-  wrapperHandle.SetWrapperClassId(v8DOMSubtreeClassId);
   return wrapper;
 }
 
