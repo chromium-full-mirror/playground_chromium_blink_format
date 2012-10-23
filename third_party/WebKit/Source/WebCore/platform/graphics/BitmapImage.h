@@ -221,7 +221,7 @@ class BitmapImage : public Image {
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator,
-                    RespectImageOrientationEnum);
+                    RespectImageOrientationEnum) OVERRIDE;
 #endif
 
 #if (OS(WINCE) && !PLATFORM(QT))

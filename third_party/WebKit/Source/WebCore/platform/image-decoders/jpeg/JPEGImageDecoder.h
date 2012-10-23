@@ -57,6 +57,9 @@ class JPEGImageDecoder : public ImageDecoder {
   void setColorProfile(const ColorProfile& colorProfile) {
     m_colorProfile = colorProfile;
   }
+  void setOrientation(ImageOrientation orientation) {
+    m_orientation = orientation;
+  }
 
  private:
   // Decodes the image.  If |onlySize| is true, stops decoding after
