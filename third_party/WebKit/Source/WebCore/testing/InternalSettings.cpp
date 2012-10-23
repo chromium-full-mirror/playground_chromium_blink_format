@@ -112,6 +112,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
       m_originalTextAutosizingFontScaleFactor(
           settings->textAutosizingFontScaleFactor())
 #endif
+      ,
+      m_originalResolutionOverride(settings->resolutionOverride())
 #if ENABLE(DIALOG_ELEMENT)
       ,
       m_originalDialogElementEnabled(
@@ -159,6 +161,7 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
   settings->setTextAutosizingFontScaleFactor(
       m_originalTextAutosizingFontScaleFactor);
 #endif
+  settings->setResolutionOverride(m_originalResolutionOverride);
 #if ENABLE(DIALOG_ELEMENT)
   RuntimeEnabledFeatures::setDialogElementEnabled(
       m_originalDialogElementEnabled);
@@ -439,6 +442,15 @@ void InternalSettings::setTextAutosizingWindowSizeOverride(int width,
   UNUSED_PARAM(height);
   UNUSED_PARAM(ec);
 #endif
+}
+
+void InternalSettings::setResolutionOverride(int dotsPerCSSInchHorizontally,
+                                             int dotsPerCSSInchVertically,
+                                             ExceptionCode& ec) {
+  InternalSettingsGuardForSettings();
+  // An empty size resets the override.
+  settings()->setResolutionOverride(
+      IntSize(dotsPerCSSInchHorizontally, dotsPerCSSInchVertically));
 }
 
 void InternalSettings::setTextAutosizingFontScaleFactor(float fontScaleFactor,
