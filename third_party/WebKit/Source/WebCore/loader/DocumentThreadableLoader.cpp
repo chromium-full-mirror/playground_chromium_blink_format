@@ -379,6 +379,8 @@ void DocumentThreadableLoader::notifyFinished(CachedResource* resource) {
                         "Resource failed to load");
     if (m_resource->wasCanceled())
       error.setIsCancellation(true);
+    if (m_resource->timedOut())
+      error.setIsTimeout(true);
     didFail(error);
   } else
     didFinishLoading(m_resource->identifier(), m_resource->loadFinishTime());
