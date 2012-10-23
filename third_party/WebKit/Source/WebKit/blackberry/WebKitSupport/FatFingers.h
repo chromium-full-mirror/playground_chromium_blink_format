@@ -113,9 +113,7 @@ class FatFingers {
 
   // It mimics Document::elementFromPoint, but recursively hit-tests in case an
   // inner frame is found.
-  void getRelevantInfoFromPoint(
-      WebCore::Document*,
-      const WebCore::IntPoint&,
+  void getRelevantInfoFromCachedHitTest(
       WebCore::Element*& elementUnderPoint,
       WebCore::Element*& clickableElementUnderPoint) const;
 

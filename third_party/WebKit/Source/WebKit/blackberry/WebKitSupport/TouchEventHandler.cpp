@@ -214,6 +214,7 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
 
       IntPoint contentPos(m_webPage->mapFromViewportToContents(point.m_pos));
 
+      m_webPage->postponeDocumentStyleRecalc();
       m_lastFatFingersResult =
           FatFingers(m_webPage, contentPos, FatFingers::ClickableElement)
               .findBestPoint();
@@ -241,6 +242,8 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
                eventNames().touchmoveEvent) &&
            !m_convertTouchToMouse))
         m_webPage->client()->notifyNoMouseMoveOrTouchMoveHandlers();
+
+      m_webPage->resumeDocumentStyleRecalc();
 
       if (elementUnderFatFinger)
         drawTapHighlight();
