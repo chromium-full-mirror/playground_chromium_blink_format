@@ -65,7 +65,7 @@ class CustomFilterProgram : public RefCounted<CustomFilterProgram> {
   // method. That means, it casts to StyleCustomFilterProgram
   // withouth checking the type. If you add another implementation, also add a
   // mechanism to check for the correct type.
-  virtual bool operator==(const CustomFilterProgram&) const = 0;
+  virtual bool operator==(const CustomFilterProgram&) const;
   bool operator!=(const CustomFilterProgram& o) const { return !(*this == o); }
 
  protected:
