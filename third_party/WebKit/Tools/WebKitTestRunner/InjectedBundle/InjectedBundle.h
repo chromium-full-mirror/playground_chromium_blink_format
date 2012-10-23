@@ -120,6 +120,7 @@ class InjectedBundle {
   bool shouldProcessWorkQueue() const;
   void processWorkQueue();
   void queueBackNavigation(unsigned howFarBackward);
+  void queueForwardNavigation(unsigned howFarForward);
   void queueLoad(WKStringRef url, WKStringRef target);
   void queueReload();
   void queueLoadingScript(WKStringRef script);

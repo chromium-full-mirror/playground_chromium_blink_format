@@ -336,6 +336,7 @@ class TestRunner : public JSWrappable {
 
   // Work queue.
   void queueBackNavigation(unsigned howFarBackward);
+  void queueForwardNavigation(unsigned howFarForward);
   void queueLoad(JSStringRef url, JSStringRef target);
   void queueReload();
   void queueLoadingScript(JSStringRef script);
