@@ -195,6 +195,11 @@ void Font::drawText(GraphicsContext* context,
   to = (to == -1 ? run.length() : to);
 
   CodePath codePathToUse = codePath(run);
+  // FIXME: Use the fast code path once it handles partial runs with kerning and
+  // ligatures. See http://webkit.org/b/100050
+  if (codePathToUse != Complex && typesettingFeatures() &&
+      (from || to != run.length()))
+    codePathToUse = Complex;
 
   if (codePathToUse != Complex)
     return drawSimpleText(context, run, point, from, to);
@@ -214,7 +219,14 @@ void Font::drawEmphasisMarks(GraphicsContext* context,
   if (to < 0)
     to = run.length();
 
-  if (codePath(run) != Complex)
+  CodePath codePathToUse = codePath(run);
+  // FIXME: Use the fast code path once it handles partial runs with kerning and
+  // ligatures. See http://webkit.org/b/100050
+  if (codePathToUse != Complex && typesettingFeatures() &&
+      (from || to != run.length()))
+    codePathToUse = Complex;
+
+  if (codePathToUse != Complex)
     drawEmphasisMarksForSimpleText(context, run, mark, point, from, to);
   else
     drawEmphasisMarksForComplexText(context, run, mark, point, from, to);
@@ -282,7 +294,14 @@ FloatRect Font::selectionRectForText(const TextRun& run,
                                      int to) const {
   to = (to == -1 ? run.length() : to);
 
-  if (codePath(run) != Complex)
+  CodePath codePathToUse = codePath(run);
+  // FIXME: Use the fast code path once it handles partial runs with kerning and
+  // ligatures. See http://webkit.org/b/100050
+  if (codePathToUse != Complex && typesettingFeatures() &&
+      (from || to != run.length()))
+    codePathToUse = Complex;
+
+  if (codePathToUse != Complex)
     return selectionRectForSimpleText(run, point, h, from, to);
 
   return selectionRectForComplexText(run, point, h, from, to);
@@ -291,7 +310,9 @@ FloatRect Font::selectionRectForText(const TextRun& run,
 int Font::offsetForPosition(const TextRun& run,
                             float x,
                             bool includePartialGlyphs) const {
-  if (codePath(run) != Complex)
+  // FIXME: Use the fast code path once it handles partial runs with kerning and
+  // ligatures. See http://webkit.org/b/100050
+  if (codePath(run) != Complex && !typesettingFeatures())
     return offsetForPositionForSimpleText(run, x, includePartialGlyphs);
 
   return offsetForPositionForComplexText(run, x, includePartialGlyphs);
