@@ -606,28 +606,25 @@ void InspectorInstrumentation::didDispatchXHRLoadEventImpl(
 
 InspectorInstrumentationCookie InspectorInstrumentation::willPaintImpl(
     InstrumentingAgents* instrumentingAgents,
-    GraphicsContext* context,
-    const LayoutRect& rect,
     Frame* frame) {
-  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
-    pageAgent->willPaint(context, rect);
-
   int timelineAgentId = 0;
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent()) {
-    timelineAgent->willPaint(rect, frame);
+    timelineAgent->willPaint(frame);
     timelineAgentId = timelineAgent->id();
   }
   return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didPaintImpl(
-    const InspectorInstrumentationCookie& cookie) {
+    const InspectorInstrumentationCookie& cookie,
+    GraphicsContext* context,
+    const LayoutRect& rect) {
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
-    timelineAgent->didPaint();
+    timelineAgent->didPaint(rect);
   if (InspectorPageAgent* pageAgent =
           cookie.first ? cookie.first->inspectorPageAgent() : 0)
-    pageAgent->didPaint();
+    pageAgent->didPaint(context, rect);
 }
 
 void InspectorInstrumentation::willScrollLayerImpl(

@@ -268,12 +268,15 @@ void InspectorTimelineAgent::didRecalculateStyle() {
   didCompleteCurrentRecord(TimelineRecordType::RecalculateStyles);
 }
 
-void InspectorTimelineAgent::willPaint(const LayoutRect& rect, Frame* frame) {
-  pushCurrentRecord(TimelineRecordFactory::createPaintData(rect),
-                    TimelineRecordType::Paint, true, frame, true);
+void InspectorTimelineAgent::willPaint(Frame* frame) {
+  pushCurrentRecord(InspectorObject::create(), TimelineRecordType::Paint, true,
+                    frame, true);
 }
 
-void InspectorTimelineAgent::didPaint() {
+void InspectorTimelineAgent::didPaint(const LayoutRect& rect) {
+  TimelineRecordEntry entry = m_recordStack.last();
+  ASSERT(entry.type == TimelineRecordType::Paint);
+  TimelineRecordFactory::addRectData(entry.data.get(), rect);
   didCompleteCurrentRecord(TimelineRecordType::Paint);
 }
 

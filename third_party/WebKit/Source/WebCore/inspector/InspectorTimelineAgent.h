@@ -111,8 +111,8 @@ class InspectorTimelineAgent
   void willRecalculateStyle(Frame*);
   void didRecalculateStyle();
 
-  void willPaint(const LayoutRect&, Frame*);
-  void didPaint();
+  void willPaint(Frame*);
+  void didPaint(const LayoutRect&);
 
   void willScroll(Frame*);
   void didScroll();

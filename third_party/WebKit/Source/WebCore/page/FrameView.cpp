@@ -3264,7 +3264,7 @@ void FrameView::paintContents(GraphicsContext* p, const IntRect& rect) {
     return;
 
   InspectorInstrumentationCookie cookie =
-      InspectorInstrumentation::willPaint(m_frame.get(), p, rect);
+      InspectorInstrumentation::willPaint(m_frame.get());
 
   Document* document = m_frame->document();
 
@@ -3358,7 +3358,7 @@ void FrameView::paintContents(GraphicsContext* p, const IntRect& rect) {
   if (isTopLevelPainter)
     sCurrentPaintTimeStamp = 0;
 
-  InspectorInstrumentation::didPaint(cookie);
+  InspectorInstrumentation::didPaint(cookie, p, rect);
 }
 
 void FrameView::setPaintBehavior(PaintBehavior behavior) {

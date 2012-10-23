@@ -95,8 +95,6 @@ class TimelineRecordFactory {
       bool didFail,
       double finishTime);
 
-  static PassRefPtr<InspectorObject> createPaintData(const LayoutRect&);
-
   static void addRectData(InspectorObject*, const LayoutRect&);
 
   static PassRefPtr<InspectorObject> createDecodeImageData(
