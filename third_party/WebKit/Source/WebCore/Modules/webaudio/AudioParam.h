@@ -101,8 +101,8 @@ class AudioParam : public AudioSummingJunction, public RefCounted<AudioParam> {
   void exponentialRampToValueAtTime(float value, float time) {
     m_timeline.exponentialRampToValueAtTime(value, time);
   }
-  void setTargetValueAtTime(float targetValue, float time, float timeConstant) {
-    m_timeline.setTargetValueAtTime(targetValue, time, timeConstant);
+  void setTargetAtTime(float target, float time, float timeConstant) {
+    m_timeline.setTargetAtTime(target, time, timeConstant);
   }
   void setValueCurveAtTime(Float32Array* curve, float time, float duration) {
     m_timeline.setValueCurveAtTime(curve, time, duration);
