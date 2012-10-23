@@ -222,7 +222,7 @@ void InspectorFrontendClientLocal::moveWindowBy(float x, float y) {
 }
 
 void InspectorFrontendClientLocal::setAttachedWindow(bool attached) {
-  evaluateOnLoad(String::format("[\"setDockSide\", %s]",
+  evaluateOnLoad(String::format("[\"setDockSide\", \"%s\"]",
                                 attached ? "bottom" : "undocked"));
 }
 
