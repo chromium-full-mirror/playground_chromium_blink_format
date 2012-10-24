@@ -429,6 +429,7 @@ class EventHandler {
                                PlatformWheelEventGranularity,
                                bool latchedWheel);
   bool handleGestureTapDown();
+  bool handleGestureForTextSelectionOrContextMenu(const PlatformGestureEvent&);
 #endif
 
   Frame* m_frame;
