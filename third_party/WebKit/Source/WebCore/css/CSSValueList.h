@@ -50,6 +50,9 @@ class CSSValueList : public CSSValue {
   CSSValue* item(size_t index) {
     return index < m_values.size() ? m_values[index].get() : 0;
   }
+  const CSSValue* item(size_t index) const {
+    return index < m_values.size() ? m_values[index].get() : 0;
+  }
   CSSValue* itemWithoutBoundsCheck(size_t index) {
     return m_values[index].get();
   }
