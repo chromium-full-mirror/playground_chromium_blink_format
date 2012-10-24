@@ -27,25 +27,19 @@
 #define WebIconDatabaseProxy_h
 
 #include "APIObject.h"
-
+#include "MessageReceiver.h"
 #include <WebCore/IconDatabaseBase.h>
-
 #include <wtf/HashMap.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
-namespace CoreIPC {
-class Connection;
-class MessageDecoder;
-class MessageID;
-}
-
 namespace WebKit {
 
 class WebProcess;
 
-class WebIconDatabaseProxy : public WebCore::IconDatabaseBase {
+class WebIconDatabaseProxy : public WebCore::IconDatabaseBase,
+                             private CoreIPC::MessageReceiver {
  public:
   explicit WebIconDatabaseProxy(WebProcess*);
   virtual ~WebIconDatabaseProxy();
@@ -76,11 +70,13 @@ class WebIconDatabaseProxy : public WebCore::IconDatabaseBase {
   virtual void iconDataForIconURL(const String&,
                                   PassRefPtr<WebCore::IconDataCallback>);
 
+ private:
+  // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::MessageDecoder&);
+                         CoreIPC::MessageDecoder&) OVERRIDE;
 
- private:
+  // Implemented in generated WebIconDatabaseProxyMessageReceiver.cpp
   void didReceiveWebIconDatabaseProxyMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
                                              CoreIPC::MessageDecoder&);

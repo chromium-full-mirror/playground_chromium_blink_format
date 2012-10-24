@@ -27,8 +27,8 @@
 #include "WebIconDatabaseProxy.h"
 
 #include "DataReference.h"
-#include "MessageID.h"
 #include "WebIconDatabaseMessages.h"
+#include "WebIconDatabaseProxyMessages.h"
 #include "WebProcess.h"
 #include <WebCore/SharedBuffer.h>
 #include <wtf/text/WTFString.h>
@@ -40,7 +40,10 @@ namespace WebKit {
 WebIconDatabaseProxy::~WebIconDatabaseProxy() {}
 
 WebIconDatabaseProxy::WebIconDatabaseProxy(WebProcess* process)
-    : m_isEnabled(false), m_process(process) {}
+    : m_isEnabled(false), m_process(process) {
+  m_process->addMessageReceiver(
+      Messages::WebIconDatabaseProxy::messageReceiverName(), this);
+}
 
 bool WebIconDatabaseProxy::isEnabled() const {
   return m_isEnabled;

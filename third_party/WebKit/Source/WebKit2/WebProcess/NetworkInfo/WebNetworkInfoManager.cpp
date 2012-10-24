@@ -28,6 +28,7 @@
 
 #if ENABLE(NETWORK_INFO)
 
+#include "WebNetworkInfoManagerMessages.h"
 #include "WebNetworkInfoManagerProxyMessages.h"
 #include "WebPage.h"
 #include "WebProcess.h"
@@ -40,7 +41,10 @@ using namespace WebCore;
 namespace WebKit {
 
 WebNetworkInfoManager::WebNetworkInfoManager(WebProcess* process)
-    : m_process(process) {}
+    : m_process(process) {
+  m_process->addMessageReceiver(
+      Messages::WebNetworkInfoManager::messageReceiverName(), this);
+}
 
 WebNetworkInfoManager::~WebNetworkInfoManager() {}
 

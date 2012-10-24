@@ -28,24 +28,19 @@
 
 #if ENABLE(NETWORK_INFO)
 
-#include "MessageID.h"
+#include "MessageReceiver.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebNetworkInfo.h"
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/text/AtomicString.h>
 
-namespace CoreIPC {
-class Connection;
-class MessageDecoder;
-}
-
 namespace WebKit {
 
 class WebProcess;
 class WebPage;
 
-class WebNetworkInfoManager {
+class WebNetworkInfoManager : private CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(WebNetworkInfoManager);
 
  public:
@@ -58,11 +53,12 @@ class WebNetworkInfoManager {
   double bandwidth(WebPage*) const;
   bool metered(WebPage*) const;
 
+ private:
+  // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::MessageDecoder&);
+                         CoreIPC::MessageDecoder&) OVERRIDE;
 
- private:
   // Implemented in generated WebNetworkInfoManagerMessageReceiver.cpp
   void didReceiveWebNetworkInfoManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
