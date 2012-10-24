@@ -950,9 +950,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
         RefPtr<CSSValueList> meshParameters =
             CSSValueList::createSpaceSeparated();
         meshParameters->append(cssValuePool().createValue(
-            customOperation->meshRows(), CSSPrimitiveValue::CSS_NUMBER));
-        meshParameters->append(cssValuePool().createValue(
             customOperation->meshColumns(), CSSPrimitiveValue::CSS_NUMBER));
+        meshParameters->append(cssValuePool().createValue(
+            customOperation->meshRows(), CSSPrimitiveValue::CSS_NUMBER));
         meshParameters->append(
             cssValuePool().createValue(customOperation->meshBoxType()));
 
