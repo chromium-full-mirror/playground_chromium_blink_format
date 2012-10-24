@@ -340,9 +340,9 @@ void RenderSVGRoot::paintReplaced(PaintInfo& paintInfo,
   // Transform from our paint container's coordinate system to our local coords.
   IntPoint adjustedPaintOffset = roundedIntPoint(paintOffset);
   childPaintInfo.applyTransform(
-      AffineTransform::translation(adjustedPaintOffset.x() - x(),
-                                   adjustedPaintOffset.y() - y()) *
-      localToParentTransform());
+      AffineTransform::translation(adjustedPaintOffset.x(),
+                                   adjustedPaintOffset.y()) *
+      localToBorderBoxTransform());
 
   SVGRenderingContext renderingContext;
   bool continueRendering = true;
