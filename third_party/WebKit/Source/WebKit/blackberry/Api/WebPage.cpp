@@ -410,14 +410,10 @@ WebPagePrivate::WebPagePrivate(WebPage* webPage,
       m_cursorEventMode(ProcessedCursorEvents),
       m_touchEventMode(ProcessedTouchEvents)
 #endif
-#if ENABLE(FULLSCREEN_API)
-#if ENABLE(VIDEO)
+#if ENABLE(FULLSCREEN_API) && ENABLE(VIDEO)
       ,
       m_scaleBeforeFullScreen(-1.0),
       m_xScrollOffsetBeforeFullScreen(-1)
-#endif
-      ,
-      m_isTogglingFullScreenState(false)
 #endif
       ,
       m_currentCursor(Platform::CursorNone),
@@ -4098,14 +4094,6 @@ void WebPagePrivate::setViewportSize(
     m_backingStore->d->resumeScreenAndBackingStoreUpdates(
         needsLayout ? BackingStore::RenderAndBlit : BackingStore::Blit);
   }
-
-#if ENABLE(FULLSCREEN_API)
-  if (m_isTogglingFullScreenState) {
-    m_backingStore->d->resumeScreenAndBackingStoreUpdates(
-        BackingStore::RenderAndBlit);
-    m_isTogglingFullScreenState = false;
-  }
-#endif
 }
 
 void WebPage::setViewportSize(const Platform::IntSize& viewportSize,
