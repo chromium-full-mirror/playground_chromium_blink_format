@@ -41,7 +41,9 @@ class QWebPreferencesPrivate {
     WebGLEnabled,
     CSSCustomFilterEnabled,
     WebAudioEnabled,
-    ScrollAnimatorEnabled
+    ScrollAnimatorEnabled,
+    CaretBrowsingEnabled,
+    NotificationsEnabled
   };
 
   enum FontFamily {
