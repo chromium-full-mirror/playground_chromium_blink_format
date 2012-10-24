@@ -30,8 +30,10 @@
 #include "MediaQueryExp.h"
 #include "RenderStyle.h"
 #include "RuleFeature.h"
+#include "RuntimeEnabledFeatures.h"
 #include "SelectorChecker.h"
 #include "StyleInheritedData.h"
+#include "StyleScopeResolver.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
@@ -84,6 +86,7 @@ class StyleKeyframe;
 class StylePendingImage;
 class StylePropertySet;
 class StyleRule;
+class StyleRuleHost;
 class StyleRuleKeyframes;
 class StyleRulePage;
 class StyleRuleRegion;
@@ -144,6 +147,13 @@ class StyleResolver {
   void popParentElement(Element*);
   void pushParentShadowRoot(const ShadowRoot*);
   void popParentShadowRoot(const ShadowRoot*);
+#if ENABLE(SHADOW_DOM)
+  void addHostRule(StyleRuleHost* rule,
+                   bool hasDocumentSecurityOrigin,
+                   const ContainerNode* scope) {
+    ensureScopeResolver()->addHostRule(rule, hasDocumentSecurityOrigin, scope);
+  }
+#endif
 
   PassRefPtr<RenderStyle> styleForElement(
       Element*,
@@ -191,6 +201,16 @@ class StyleResolver {
                                const Vector<RefPtr<CSSStyleSheet>>&);
 
  private:
+#if ENABLE(STYLE_SCOPED) || ENABLE(SHADOW_DOM)
+  StyleScopeResolver* ensureScopeResolver() {
+    ASSERT(RuntimeEnabledFeatures::shadowDOMEnabled() ||
+           RuntimeEnabledFeatures::styleScopedEnabled());
+    if (!m_scopeResolver)
+      m_scopeResolver = adoptPtr(new StyleScopeResolver());
+    return m_scopeResolver.get();
+  }
+#endif
+
   void initForStyleResolve(Element*,
                            RenderStyle* parentStyle = 0,
                            PseudoId = NOPSEUDO);
@@ -198,6 +218,7 @@ class StyleResolver {
   void collectFeatures();
   RenderStyle* locateSharedStyle();
   bool styleSharingCandidateMatchesRuleSet(RuleSet*);
+  bool styleSharingCandidateMatchesHostRules();
   Node* locateCousinList(Element* parent, unsigned& visitedNodeCount) const;
   StyledElement* findSiblingForStyleSharing(Node*, unsigned& count) const;
   bool canShareStyleWithElement(StyledElement*) const;
@@ -414,6 +435,7 @@ class StyleResolver {
   void matchAuthorRules(MatchResult&, bool includeEmptyRules);
   void matchUserRules(MatchResult&, bool includeEmptyRules);
   void matchScopedAuthorRules(MatchResult&, bool includeEmptyRules);
+  void matchHostRules(MatchResult&, bool includeEmptyRules);
   void collectMatchingRules(RuleSet*,
                             int& firstRuleIndex,
                             int& lastRuleIndex,
