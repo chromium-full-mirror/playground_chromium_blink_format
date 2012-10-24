@@ -641,8 +641,10 @@ void WebProcessProxy::shouldTerminate(bool& shouldTerminate) {
 }
 
 void WebProcessProxy::updateTextCheckerState() {
-  if (canSendMessage())
-    send(Messages::WebProcess::SetTextCheckerState(TextChecker::state()), 0);
+  if (!isValid())
+    return;
+
+  send(Messages::WebProcess::SetTextCheckerState(TextChecker::state()), 0);
 }
 
 void WebProcessProxy::didNavigateWithNavigationData(
