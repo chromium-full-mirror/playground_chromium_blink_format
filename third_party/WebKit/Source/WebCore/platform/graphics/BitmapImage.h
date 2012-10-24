@@ -215,7 +215,7 @@ class BitmapImage : public Image {
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator);
-#if USE(CG)
+#if USE(CG) || PLATFORM(CHROMIUM)
   virtual void draw(GraphicsContext*,
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,

@@ -622,6 +622,17 @@ void BitmapImage::draw(GraphicsContext* ctxt,
                        const FloatRect& srcRect,
                        ColorSpace colorSpace,
                        CompositeOperator compositeOp) {
+  draw(ctxt, dstRect, srcRect, colorSpace, compositeOp,
+       DoNotRespectImageOrientation);
+}
+
+void BitmapImage::draw(
+    GraphicsContext* ctxt,
+    const FloatRect& dstRect,
+    const FloatRect& srcRect,
+    ColorSpace colorSpace,
+    CompositeOperator compositeOp,
+    RespectImageOrientationEnum shouldRespectImageOrientation) {
   if (!m_source.initialized())
     return;
 
@@ -639,6 +650,24 @@ void BitmapImage::draw(GraphicsContext* ctxt,
 
   if (normSrcRect.isEmpty() || normDstRect.isEmpty())
     return;  // Nothing to draw.
+
+  ImageOrientation orientation = DefaultImageOrientation;
+  if (shouldRespectImageOrientation == RespectImageOrientation)
+    orientation = frameOrientationAtIndex(m_currentFrame);
+
+  GraphicsContextStateSaver saveContext(*ctxt, false);
+  if (orientation != DefaultImageOrientation) {
+    saveContext.save();
+    ctxt->concatCTM(orientation.transformFromDefault(normDstRect.size()));
+    if (orientation.usesWidthAsHeight()) {
+      // The destination rect will have it's width and height already reversed
+      // for the orientation of
+      // the image, as it was needed for page layout, so we need to reverse it
+      // back here.
+      normDstRect = FloatRect(normDstRect.x(), normDstRect.y(),
+                              normDstRect.height(), normDstRect.width());
+    }
+  }
 
   paintSkBitmap(ctxt->platformContext(), *bm, normSrcRect, normDstRect,
                 WebCoreCompositeToSkiaComposite(compositeOp));
