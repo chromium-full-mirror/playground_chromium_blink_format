@@ -59,13 +59,8 @@ struct WorkerContextExecutionState {
 
 class WorkerContextExecutionProxy {
  public:
-  WorkerContextExecutionProxy(WorkerContext*);
+  explicit WorkerContextExecutionProxy(WorkerContext*);
   ~WorkerContextExecutionProxy();
-
-  // Track the event so that we can detach it from the JS wrapper when a worker
-  // terminates. This is needed because we need to be able to dispose these
-  // events and releases references to their event targets: WorkerContext.
-  void trackEvent(Event*);
 
   // Alow use of eval() and is equivalents in scripts.
   void setEvalAllowed(bool enable, const String& errorMessage);
@@ -86,17 +81,11 @@ class WorkerContextExecutionProxy {
   bool initializeIfNeeded();
   void dispose();
 
-  static bool forgetV8EventObject(Event*);
-
   static const int kWorkerMaxStackSize = 500 * 1024;
 
   WorkerContext* m_workerContext;
   v8::Persistent<v8::Context> m_context;
-
-  Vector<Event*> m_events;
-
   OwnPtr<V8PerContextData> m_perContextData;
-
   String m_disableEvalPending;
 };
 
