@@ -80,6 +80,8 @@ class ResourceBuffer : public RefCounted<ResourceBuffer> {
   CFDataRef createCFData();
 #endif
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   ResourceBuffer();
   ResourceBuffer(const char*, int);
