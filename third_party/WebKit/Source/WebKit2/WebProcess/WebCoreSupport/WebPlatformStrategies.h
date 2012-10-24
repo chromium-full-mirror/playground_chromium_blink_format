@@ -32,15 +32,17 @@
 #include <WebCore/PasteboardStrategy.h>
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/PluginStrategy.h>
+#include <WebCore/SharedWorkerStrategy.h>
 #include <WebCore/VisitedLinkStrategy.h>
 
 namespace WebKit {
 
 class WebPlatformStrategies : public WebCore::PlatformStrategies,
                               private WebCore::CookiesStrategy,
+                              private WebCore::PasteboardStrategy,
                               private WebCore::PluginStrategy,
-                              private WebCore::VisitedLinkStrategy,
-                              private WebCore::PasteboardStrategy {
+                              private WebCore::SharedWorkerStrategy,
+                              private WebCore::VisitedLinkStrategy {
  public:
   static void initialize();
 
@@ -49,9 +51,10 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
 
   // WebCore::PlatformStrategies
   virtual WebCore::CookiesStrategy* createCookiesStrategy() OVERRIDE;
-  virtual WebCore::PluginStrategy* createPluginStrategy() OVERRIDE;
-  virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy() OVERRIDE;
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy() OVERRIDE;
+  virtual WebCore::PluginStrategy* createPluginStrategy() OVERRIDE;
+  virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy() OVERRIDE;
+  virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy() OVERRIDE;
 
   // WebCore::CookiesStrategy
   virtual void notifyCookiesChanged() OVERRIDE;
