@@ -133,6 +133,7 @@ void SubresourceLoader::willSendRequest(
   // Store the previous URL because the call to ResourceLoader::willSendRequest
   // will modify it.
   KURL previousURL = request().url();
+  RefPtr<SubresourceLoader> protect(this);
 
   ASSERT(!newRequest.isNull());
   if (!previousURL.isNull() && previousURL != newRequest.url()) {
