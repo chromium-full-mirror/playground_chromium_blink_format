@@ -170,6 +170,7 @@ class TestShell {
     m_acceleratedPaintingEnabled = enabled;
   }
   void setPerTilePaintingEnabled(bool);
+  void setAcceleratedAnimationEnabled(bool);
   void setDeferredImageDecodingEnabled(bool enabled) {
     m_deferredImageDecodingEnabled = enabled;
   }
