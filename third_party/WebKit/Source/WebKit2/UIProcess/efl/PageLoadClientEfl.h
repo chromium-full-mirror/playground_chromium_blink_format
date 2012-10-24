@@ -29,18 +29,20 @@
 #include "ewk_view_private.h"
 #include <wtf/PassOwnPtr.h>
 
+class EwkViewImpl;
+
 namespace WebKit {
 
 class PageLoadClientEfl {
  public:
-  static PassOwnPtr<PageLoadClientEfl> create(Evas_Object* view) {
-    return adoptPtr(new PageLoadClientEfl(view));
+  static PassOwnPtr<PageLoadClientEfl> create(EwkViewImpl* viewImpl) {
+    return adoptPtr(new PageLoadClientEfl(viewImpl));
   }
 
  private:
-  explicit PageLoadClientEfl(Evas_Object* view);
+  explicit PageLoadClientEfl(EwkViewImpl*);
 
-  inline Evas_Object* view() const { return m_view; }
+  inline EwkViewImpl* viewImpl() const { return m_viewImpl; }
 
   static void didReceiveTitleForFrame(WKPageRef,
                                       WKStringRef title,
@@ -101,7 +103,7 @@ class PageLoadClientEfl {
                                                 WKTypeRef,
                                                 const void* clientInfo);
 
-  Evas_Object* m_view;
+  EwkViewImpl* m_viewImpl;
 };
 
 }  // namespace WebKit

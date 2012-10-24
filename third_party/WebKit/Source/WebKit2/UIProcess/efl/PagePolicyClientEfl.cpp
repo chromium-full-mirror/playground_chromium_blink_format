@@ -26,6 +26,7 @@
 #include "config.h"
 #include "PagePolicyClientEfl.h"
 
+#include "EwkViewImpl.h"
 #include "WKFrame.h"
 #include "WKFramePolicyListener.h"
 #include "ewk_navigation_policy_decision.h"
@@ -49,11 +50,12 @@ void PagePolicyClientEfl::decidePolicyForNavigationAction(
     WKFramePolicyListenerRef listener,
     WKTypeRef /*userData*/,
     const void* clientInfo) {
+  PagePolicyClientEfl* policyClient = toPagePolicyClientEfl(clientInfo);
+
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
       Ewk_Navigation_Policy_Decision::create(navigationType, mouseButton,
                                              modifiers, request, 0, listener);
-  ewk_view_navigation_policy_decision(toPagePolicyClientEfl(clientInfo)->m_view,
-                                      decision.get());
+  policyClient->m_viewImpl->informNavigationPolicyDecision(decision.get());
 }
 
 void PagePolicyClientEfl::decidePolicyForNewWindowAction(
@@ -67,12 +69,13 @@ void PagePolicyClientEfl::decidePolicyForNewWindowAction(
     WKFramePolicyListenerRef listener,
     WKTypeRef /*userData*/,
     const void* clientInfo) {
+  PagePolicyClientEfl* policyClient = toPagePolicyClientEfl(clientInfo);
+
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
       Ewk_Navigation_Policy_Decision::create(
           navigationType, mouseButton, modifiers, request,
           toImpl(frameName)->string().utf8().data(), listener);
-  ewk_view_new_window_policy_decision(toPagePolicyClientEfl(clientInfo)->m_view,
-                                      decision.get());
+  policyClient->m_viewImpl->informNewWindowPolicyDecision(decision.get());
 }
 
 void PagePolicyClientEfl::decidePolicyForResponseCallback(
@@ -128,8 +131,9 @@ void PagePolicyClientEfl::decidePolicyForResponseCallback(
   WKFramePolicyListenerUse(listener);
 }
 
-PagePolicyClientEfl::PagePolicyClientEfl(Evas_Object* view) : m_view(view) {
-  WKPageRef pageRef = ewk_view_wkpage_get(m_view);
+PagePolicyClientEfl::PagePolicyClientEfl(EwkViewImpl* viewImpl)
+    : m_viewImpl(viewImpl) {
+  WKPageRef pageRef = m_viewImpl->wkPage();
   ASSERT(pageRef);
 
   WKPagePolicyClient policyClient;

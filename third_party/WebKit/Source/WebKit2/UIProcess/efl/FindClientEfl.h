@@ -30,16 +30,18 @@
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
 
+class EwkViewImpl;
+
 namespace WebKit {
 
 class FindClientEfl {
  public:
-  static PassOwnPtr<FindClientEfl> create(Evas_Object* view) {
-    return adoptPtr(new FindClientEfl(view));
+  static PassOwnPtr<FindClientEfl> create(EwkViewImpl* viewImpl) {
+    return adoptPtr(new FindClientEfl(viewImpl));
   }
 
  private:
-  explicit FindClientEfl(Evas_Object* view);
+  explicit FindClientEfl(EwkViewImpl*);
 
   static void didFindString(WKPageRef,
                             WKStringRef,
@@ -49,7 +51,7 @@ class FindClientEfl {
                                   WKStringRef,
                                   const void* clientInfo);
 
-  Evas_Object* m_view;
+  EwkViewImpl* m_viewImpl;
 };
 
 }  // namespace WebKit

@@ -29,16 +29,18 @@
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
 
+class EwkViewImpl;
+
 namespace WebKit {
 
 class FormClientEfl {
  public:
-  static PassOwnPtr<FormClientEfl> create(Evas_Object* view) {
-    return adoptPtr(new FormClientEfl(view));
+  static PassOwnPtr<FormClientEfl> create(EwkViewImpl* viewImpl) {
+    return adoptPtr(new FormClientEfl(viewImpl));
   }
 
  private:
-  explicit FormClientEfl(Evas_Object* view);
+  explicit FormClientEfl(EwkViewImpl*);
 
   static void willSubmitForm(WKPageRef,
                              WKFrameRef,
@@ -48,7 +50,7 @@ class FormClientEfl {
                              WKFormSubmissionListenerRef,
                              const void* clientInfo);
 
-  Evas_Object* m_view;
+  EwkViewImpl* m_viewImpl;
 };
 
 }  // namespace WebKit
