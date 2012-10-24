@@ -42,6 +42,7 @@
 #include "RTCIceCandidate.h"
 #include "RTCPeerConnectionHandler.h"
 #include "RTCPeerConnectionHandlerClient.h"
+#include "Timer.h"
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -159,6 +160,8 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   static PassRefPtr<RTCConfiguration> parseConfiguration(
       const Dictionary& configuration,
       ExceptionCode&);
+  void scheduleDispatchEvent(PassRefPtr<Event>);
+  void scheduledEventTimerFired(Timer<RTCPeerConnection>*);
 
   // EventTarget implementation.
   virtual EventTargetData* eventTargetData();
@@ -179,6 +182,9 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   Vector<RefPtr<RTCDataChannel>> m_dataChannels;
 
   OwnPtr<RTCPeerConnectionHandler> m_peerHandler;
+
+  Timer<RTCPeerConnection> m_scheduledEventTimer;
+  Vector<RefPtr<Event>> m_scheduledEvents;
 };
 
 }  // namespace WebCore
