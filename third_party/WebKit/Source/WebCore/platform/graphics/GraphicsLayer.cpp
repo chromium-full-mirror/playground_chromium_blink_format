@@ -705,8 +705,7 @@ void showGraphicsLayerTree(const WebCore::GraphicsLayer* layer) {
     return;
 
   String output = layer->layerTreeAsText(LayerTreeAsTextDebug |
-                                         LayerTreeAsTextIncludeVisibleRects |
-                                         LayerTreeAsTextIncludeTileCaches);
+                                         LayerTreeAsTextIncludeVisibleRects);
   fprintf(stderr, "%s\n", output.utf8().data());
 }
 #endif

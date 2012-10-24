@@ -48,8 +48,7 @@ static void registerWindowClass() {
 }
 
 PlatformWebView::PlatformWebView(WKContextRef contextRef,
-                                 WKPageGroupRef pageGroupRef,
-                                 WKDictionaryRef /*options*/)
+                                 WKPageGroupRef pageGroupRef)
     : m_windowIsKey(true) {
   registerWindowClass();
 

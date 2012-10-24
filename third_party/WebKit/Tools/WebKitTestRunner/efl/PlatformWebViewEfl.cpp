@@ -40,8 +40,7 @@ static Ecore_Evas* initEcoreEvas() {
 }
 
 PlatformWebView::PlatformWebView(WKContextRef context,
-                                 WKPageGroupRef pageGroup,
-                                 WKDictionaryRef /*options*/) {
+                                 WKPageGroupRef pageGroup) {
   m_window = initEcoreEvas();
   Evas* evas = ecore_evas_get(m_window);
   m_view = toImpl(WKViewCreate(evas, context, pageGroup));
