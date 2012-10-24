@@ -93,7 +93,7 @@ void InspectorDOMStorageResource::reportMemoryUsage(
                        WebCoreMemoryTypes::InspectorDOMStorageResources);
   info.addMember(m_storageArea);
   info.addMember(m_frame);
-  info.addMember(m_frontend);
+  info.addWeakPointer(m_frontend);
   info.addMember(m_id);
   info.addPrivateBuffer(m_storageArea->memoryBytesUsedByCache());
 }
