@@ -43,6 +43,7 @@
 #include "InjectedBundlePagePolicyClient.h"
 #include "InjectedBundlePageResourceLoadClient.h"
 #include "InjectedBundlePageUIClient.h"
+#include "MessageReceiver.h"
 #include "MessageSender.h"
 #include "TapHighlightController.h"
 #include "Plugin.h"
@@ -162,7 +163,9 @@ class WebGestureEvent;
 class WebTouchEvent;
 #endif
 
-class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
+class WebPage : public APIObject,
+                public CoreIPC::MessageReceiver,
+                public CoreIPC::MessageSender<WebPage> {
  public:
   static const Type APIType = TypeBundlePage;
 
@@ -245,14 +248,13 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
   void setActiveOpenPanelResultListener(PassRefPtr<WebOpenPanelResultListener>);
 
-  // -- Called from WebProcess.
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
-                         CoreIPC::MessageDecoder&);
+                         CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
                              CoreIPC::MessageDecoder&,
-                             OwnPtr<CoreIPC::MessageEncoder>&);
+                             OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 
 // -- InjectedBundle methods
 #if ENABLE(CONTEXT_MENUS)
