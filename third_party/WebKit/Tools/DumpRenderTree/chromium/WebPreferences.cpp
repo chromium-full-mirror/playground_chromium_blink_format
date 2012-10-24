@@ -119,6 +119,7 @@ void WebPreferences::reset() {
   mediaPlaybackRequiresUserGesture = false;
   mockScrollbarsEnabled = false;
   cssCustomFilterEnabled = false;
+  shouldRespectImageOrientation = false;
 }
 
 static void setStandardFontFamilyWrapper(WebSettings* settings,
@@ -243,6 +244,7 @@ void WebPreferences::applyTo(WebView* webView) {
       mediaPlaybackRequiresUserGesture);
   settings->setMockScrollbarsEnabled(mockScrollbarsEnabled);
   settings->setApplyDefaultDeviceScaleFactorInCompositor(forceCompositingMode);
+  settings->setShouldRespectImageOrientation(shouldRespectImageOrientation);
 
   // Fixed values.
   settings->setTextDirectionSubmenuInclusionBehaviorNeverIncluded();
