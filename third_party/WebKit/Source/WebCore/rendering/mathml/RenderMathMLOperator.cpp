@@ -186,7 +186,8 @@ void RenderMathMLOperator::updateFromElement() {
     if (partsData->middleGlyph)
       middleGlyphHeight = glyphHeightForCharacter(partsData->middleGlyph) - 1;
     shouldStack = m_stretchHeight >=
-                  topGlyphHeight + middleGlyphHeight + bottomGlyphHeight;
+                      topGlyphHeight + middleGlyphHeight + bottomGlyphHeight &&
+                  extensionGlyphHeight > 0;
   }
 
   // Either stretch is disabled or we don't have a stretchable character over
