@@ -49,6 +49,7 @@ enum LayerTreeAsTextBehaviorFlags {
   LayerTreeAsTextDebug =
       1 << 0,  // Dump extra debugging info like layer addresses.
   LayerTreeAsTextIncludeVisibleRects = 1 << 1,
+  LayerTreeAsTextIncludeTileCaches = 1 << 2
 };
 typedef unsigned LayerTreeAsTextBehavior;
 
@@ -468,7 +469,7 @@ class GraphicsLayer {
 
   bool usingTiledLayer() const { return m_usingTiledLayer; }
 
-  virtual TiledBacking* tiledBacking() { return 0; }
+  virtual TiledBacking* tiledBacking() const { return 0; }
 
 #if PLATFORM(QT) || PLATFORM(GTK) || PLATFORM(EFL)
   // This allows several alternative GraphicsLayer implementations in the same
