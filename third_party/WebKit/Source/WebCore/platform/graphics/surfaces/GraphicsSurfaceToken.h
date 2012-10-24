@@ -32,7 +32,12 @@
 namespace WebCore {
 
 struct GraphicsSurfaceToken {
+#if OS(DARWIN) || OS(LINUX)
   typedef uint32_t BufferHandle;
+#endif
+#if OS(WINDOWS)
+  typedef HANDLE BufferHandle;
+#endif
 
 #if HAVE(GLX)
   GraphicsSurfaceToken(uint32_t windowID = 0) : frontBufferHandle(windowID) {}
@@ -45,7 +50,7 @@ struct GraphicsSurfaceToken {
 
 #endif
 
-#if OS(DARWIN)
+#if OS(DARWIN) || OS(WINDOWS)
   GraphicsSurfaceToken(BufferHandle frontBuffer = 0,
                        BufferHandle backBuffer = 0)
       : frontBufferHandle(frontBuffer), backBufferHandle(backBuffer) {}
