@@ -48,6 +48,7 @@ PassRefPtr<IDBKey> createIDBKeyFromScriptValueAndKeyPath(const ScriptValue&,
 bool canInjectIDBKeyIntoScriptValue(const ScriptValue&, const IDBKeyPath&);
 ScriptValue deserializeIDBValue(ScriptExecutionContext*,
                                 PassRefPtr<SerializedScriptValue>);
+ScriptValue idbKeyToScriptValue(ScriptExecutionContext*, PassRefPtr<IDBKey>);
 }
 
 #endif  // ENABLE(INDEXED_DATABASE)
