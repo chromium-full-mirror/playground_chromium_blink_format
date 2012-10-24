@@ -225,9 +225,9 @@ class QWEBKIT_EXPORT QQuickWebView : public QQuickFlickable {
   Q_PRIVATE_SLOT(d_func(),
                  void _q_onReceivedResponseFromDownload(QWebDownloadItem*));
   Q_PRIVATE_SLOT(d_func(), void _q_onIconChangedForPageURL(const QString&));
+
   // Hides QObject::d_ptr allowing us to use the convenience macros.
   QScopedPointer<QQuickWebViewPrivate> d_ptr;
-  QQuickWebViewExperimental* m_experimental;
 
   friend class QWebKitTest;
   friend class WebKit::PageViewportControllerClientQt;
@@ -322,7 +322,6 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
     DownloadRequest = QQuickWebView::IgnoreRequest - 1
   };
 
-  QQuickWebViewExperimental(QQuickWebView* webView);
   virtual ~QQuickWebViewExperimental();
 
   QQmlComponent* alertDialog() const;
@@ -423,6 +422,8 @@ class QWEBKIT_EXPORT QQuickWebViewExperimental : public QObject {
   void remoteInspectorUrlChanged();
 
  private:
+  QQuickWebViewExperimental(QQuickWebView* webView,
+                            QQuickWebViewPrivate* webViewPrivate);
   QQuickWebView* q_ptr;
   QQuickWebViewPrivate* d_ptr;
   QObject* schemeParent;
