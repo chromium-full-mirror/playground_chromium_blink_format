@@ -41,11 +41,8 @@ namespace WebCore {
 
 class ContainerNode;
 class CSSStyleSheet;
-class Element;
 class RuleSet;
 class RuleFeatureSet;
-class ShadowRoot;
-class StyleRuleHost;
 
 #if ENABLE(STYLE_SCOPED) || ENABLE(SHADOW_DOM)
 
@@ -86,12 +83,6 @@ class StyleScopeResolver {
   }
   void collectFeaturesTo(RuleFeatureSet&);
 
-  void addHostRule(StyleRuleHost*,
-                   bool hasDocumentSecurityOrigin,
-                   const ContainerNode* scope);
-  bool styleSharingCandidateMatchesHostRules(const Element*);
-  void matchHostRules(const Element*, Vector<RuleSet*>& matchedRules);
-
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
@@ -100,8 +91,6 @@ class StyleScopeResolver {
   bool stackIsConsistent(const ContainerNode* parent) const {
     return parent && parent == m_stackParent;
   }
-  RuleSet* ensureAtHostRuleSetFor(const ShadowRoot*);
-  RuleSet* atHostRuleSetFor(const ShadowRoot*) const;
 
   ScopedRuleSetMap m_authorStyles;
 
@@ -114,8 +103,6 @@ class StyleScopeResolver {
   // separately from SelectorChecker::m_parentStack.
   const ContainerNode* m_stackParent;
   int m_stackParentBoundsIndex;
-
-  ScopedRuleSetMap m_atHostRules;
 };
 
 inline bool StyleScopeResolver::ensureStackConsistency(ContainerNode* parent) {
