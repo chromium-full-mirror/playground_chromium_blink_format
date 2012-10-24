@@ -149,6 +149,10 @@ class WebPermissionClient {
     return defaultValue;
   }
 
+  // Controls whether pushState and related History APIs are enabled for this
+  // frame.
+  virtual bool allowPushState(const WebDocument&) { return true; }
+
   // Notifies the client that the frame would have instantiated a plug-in if
   // plug-ins were enabled.
   virtual void didNotAllowPlugins(WebFrame*) {}
