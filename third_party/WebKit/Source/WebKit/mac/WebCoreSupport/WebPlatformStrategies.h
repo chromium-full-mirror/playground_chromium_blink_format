@@ -27,6 +27,7 @@
 #define WebPlatformStrategies_h
 
 #include <WebCore/CookiesStrategy.h>
+#include <WebCore/LoaderStrategy.h>
 #include <WebCore/PasteboardStrategy.h>
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/PluginStrategy.h>
@@ -35,6 +36,7 @@
 
 class WebPlatformStrategies : public WebCore::PlatformStrategies,
                               private WebCore::CookiesStrategy,
+                              private WebCore::LoaderStrategy,
                               private WebCore::PasteboardStrategy,
                               private WebCore::PluginStrategy,
                               private WebCore::SharedWorkerStrategy,
@@ -47,6 +49,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
 
   // WebCore::PlatformStrategies
   virtual WebCore::CookiesStrategy* createCookiesStrategy() OVERRIDE;
+  virtual WebCore::LoaderStrategy* createLoaderStrategy() OVERRIDE;
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy() OVERRIDE;
   virtual WebCore::PluginStrategy* createPluginStrategy() OVERRIDE;
   virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy() OVERRIDE;

@@ -20,6 +20,7 @@
 #define PlatformStrategiesGtk_h
 
 #include "CookiesStrategy.h"
+#include "LoaderStrategy.h"
 #include "PasteboardStrategy.h"
 #include "PlatformStrategies.h"
 #include "PluginStrategy.h"
@@ -28,6 +29,7 @@
 
 class PlatformStrategiesGtk : public WebCore::PlatformStrategies,
                               private WebCore::CookiesStrategy,
+                              private WebCore::LoaderStrategy,
                               private WebCore::PluginStrategy,
                               private WebCore::SharedWorkerStrategy,
                               private WebCore::VisitedLinkStrategy {
@@ -39,6 +41,7 @@ class PlatformStrategiesGtk : public WebCore::PlatformStrategies,
 
   // WebCore::PlatformStrategies
   virtual WebCore::CookiesStrategy* createCookiesStrategy();
+  virtual WebCore::LoaderStrategy* createLoaderStrategy();
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy();
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy();
