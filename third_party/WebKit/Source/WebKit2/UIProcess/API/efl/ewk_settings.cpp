@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2012 Samsung Electronics
+ * Copyright (C) 2012 Intel Corporation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,9 +27,11 @@
 #include "config.h"
 #include "ewk_settings.h"
 
+#include "EwkViewImpl.h"
 #include "ewk_settings_private.h"
-#include <WebKit2/WKPreferences.h>
-#include <WebKit2/WKPreferencesPrivate.h>
+#include <WebKit2/WebPageGroup.h>
+#include <WebKit2/WebPageProxy.h>
+#include <WebKit2/WebPreferences.h>
 
 #if ENABLE(SPELLCHECK)
 #include "WKTextChecker.h"
@@ -39,6 +42,14 @@
 #endif
 
 using namespace WebKit;
+
+const WebKit::WebPreferences* Ewk_Settings::preferences() const {
+  return m_viewImpl->pageProxy->pageGroup()->preferences();
+}
+
+WebKit::WebPreferences* Ewk_Settings::preferences() {
+  return m_viewImpl->pageProxy->pageGroup()->preferences();
+}
 
 #if ENABLE(SPELLCHECK)
 static struct {
@@ -72,7 +83,7 @@ Eina_Bool ewk_settings_fullscreen_enabled_set(Ewk_Settings* settings,
                                               Eina_Bool enable) {
 #if ENABLE(FULLSCREEN_API)
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
-  WKPreferencesSetFullScreenEnabled(settings->preferences.get(), enable);
+  settings->preferences()->setFullScreenEnabled(enable);
   return true;
 #else
   return false;
@@ -82,7 +93,7 @@ Eina_Bool ewk_settings_fullscreen_enabled_set(Ewk_Settings* settings,
 Eina_Bool ewk_settings_fullscreen_enabled_get(const Ewk_Settings* settings) {
 #if ENABLE(FULLSCREEN_API)
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
-  return WKPreferencesGetFullScreenEnabled(settings->preferences.get());
+  return settings->preferences()->fullScreenEnabled();
 #else
   return false;
 #endif
@@ -92,7 +103,7 @@ Eina_Bool ewk_settings_javascript_enabled_set(Ewk_Settings* settings,
                                               Eina_Bool enable) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetJavaScriptEnabled(settings->preferences.get(), enable);
+  settings->preferences()->setJavaScriptEnabled(enable);
 
   return true;
 }
@@ -100,15 +111,14 @@ Eina_Bool ewk_settings_javascript_enabled_set(Ewk_Settings* settings,
 Eina_Bool ewk_settings_javascript_enabled_get(const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetJavaScriptEnabled(settings->preferences.get());
+  return settings->preferences()->javaScriptEnabled();
 }
 
 Eina_Bool ewk_settings_loads_images_automatically_set(Ewk_Settings* settings,
                                                       Eina_Bool automatic) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetLoadsImagesAutomatically(settings->preferences.get(),
-                                           automatic);
+  settings->preferences()->setLoadsImagesAutomatically(automatic);
 
   return true;
 }
@@ -117,14 +127,14 @@ Eina_Bool ewk_settings_loads_images_automatically_get(
     const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetLoadsImagesAutomatically(settings->preferences.get());
+  return settings->preferences()->loadsImagesAutomatically();
 }
 
 Eina_Bool ewk_settings_developer_extras_enabled_set(Ewk_Settings* settings,
                                                     Eina_Bool enable) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetDeveloperExtrasEnabled(settings->preferences.get(), enable);
+  settings->preferences()->setDeveloperExtrasEnabled(enable);
 
   return true;
 }
@@ -133,7 +143,7 @@ Eina_Bool ewk_settings_developer_extras_enabled_get(
     const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetDeveloperExtrasEnabled(settings->preferences.get());
+  return settings->preferences()->developerExtrasEnabled();
 }
 
 Eina_Bool ewk_settings_file_access_from_file_urls_allowed_set(
@@ -141,8 +151,7 @@ Eina_Bool ewk_settings_file_access_from_file_urls_allowed_set(
     Eina_Bool enable) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetFileAccessFromFileURLsAllowed(settings->preferences.get(),
-                                                enable);
+  settings->preferences()->setAllowFileAccessFromFileURLs(enable);
 
   return true;
 }
@@ -151,15 +160,14 @@ Eina_Bool ewk_settings_file_access_from_file_urls_allowed_get(
     const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetFileAccessFromFileURLsAllowed(
-      settings->preferences.get());
+  return settings->preferences()->allowFileAccessFromFileURLs();
 }
 
 Eina_Bool ewk_settings_frame_flattening_enabled_set(Ewk_Settings* settings,
                                                     Eina_Bool enable) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetFrameFlatteningEnabled(settings->preferences.get(), enable);
+  settings->preferences()->setFrameFlatteningEnabled(enable);
 
   return true;
 }
@@ -168,14 +176,14 @@ Eina_Bool ewk_settings_frame_flattening_enabled_get(
     const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetFrameFlatteningEnabled(settings->preferences.get());
+  return settings->preferences()->frameFlatteningEnabled();
 }
 
 Eina_Bool ewk_settings_dns_prefetching_enabled_set(Ewk_Settings* settings,
                                                    Eina_Bool enable) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  WKPreferencesSetDNSPrefetchingEnabled(settings->preferences.get(), enable);
+  settings->preferences()->setDNSPrefetchingEnabled(enable);
 
   return true;
 }
@@ -184,7 +192,7 @@ Eina_Bool ewk_settings_dns_prefetching_enabled_get(
     const Ewk_Settings* settings) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(settings, false);
 
-  return WKPreferencesGetDNSPrefetchingEnabled(settings->preferences.get());
+  return settings->preferences()->dnsPrefetchingEnabled();
 }
 
 void ewk_settings_continuous_spell_checking_change_cb_set(
