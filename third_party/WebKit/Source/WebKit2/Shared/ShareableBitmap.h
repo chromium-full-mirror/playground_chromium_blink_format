@@ -77,7 +77,7 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
 
     bool isNull() const { return m_handle.isNull(); }
 
-    void encode(CoreIPC::ArgumentEncoder*) const;
+    void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, Handle&);
 
    private:

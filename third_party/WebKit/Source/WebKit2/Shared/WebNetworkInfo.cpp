@@ -40,9 +40,9 @@ WebNetworkInfo::WebNetworkInfo(double bandwidth, bool metered) {
 
 WebNetworkInfo::~WebNetworkInfo() {}
 
-void WebNetworkInfo::Data::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(bandwidth);
-  encoder->encode(metered);
+void WebNetworkInfo::Data::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(bandwidth);
+  encoder.encode(metered);
 }
 
 bool WebNetworkInfo::Data::decode(CoreIPC::ArgumentDecoder* decoder,

@@ -34,11 +34,11 @@ using namespace WebCore;
 
 namespace WebKit {
 
-void OriginAndDatabases::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(originIdentifier);
-  encoder->encode(originQuota);
-  encoder->encode(originUsage);
-  encoder->encode(databases);
+void OriginAndDatabases::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(originIdentifier);
+  encoder.encode(originQuota);
+  encoder.encode(originUsage);
+  encoder.encode(databases);
 }
 
 bool OriginAndDatabases::decode(CoreIPC::ArgumentDecoder* decoder,

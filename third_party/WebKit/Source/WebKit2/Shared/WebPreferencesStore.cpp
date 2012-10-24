@@ -55,12 +55,12 @@ static BoolOverridesMap& boolTestRunnerOverridesMap() {
 
 WebPreferencesStore::WebPreferencesStore() {}
 
-void WebPreferencesStore::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(m_stringValues);
-  encoder->encode(m_boolValues);
-  encoder->encode(m_uint32Values);
-  encoder->encode(m_doubleValues);
-  encoder->encode(m_floatValues);
+void WebPreferencesStore::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_stringValues);
+  encoder.encode(m_boolValues);
+  encoder.encode(m_uint32Values);
+  encoder.encode(m_doubleValues);
+  encoder.encode(m_floatValues);
 }
 
 bool WebPreferencesStore::decode(CoreIPC::ArgumentDecoder* decoder,

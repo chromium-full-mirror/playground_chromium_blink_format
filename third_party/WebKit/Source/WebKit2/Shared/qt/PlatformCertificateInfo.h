@@ -38,7 +38,7 @@ class PlatformCertificateInfo {
 
   explicit PlatformCertificateInfo(const WebCore::ResourceResponse&) {}
 
-  void encode(CoreIPC::ArgumentEncoder*) const {}
+  void encode(CoreIPC::ArgumentEncoder&) const {}
 
   static bool decode(CoreIPC::ArgumentDecoder*, PlatformCertificateInfo&) {
     return true;

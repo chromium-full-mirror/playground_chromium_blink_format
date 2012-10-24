@@ -37,11 +37,11 @@ SecItemResponseData::SecItemResponseData(OSStatus resultCode,
                                          CFTypeRef resultObject)
     : m_resultObject(resultObject), m_resultCode(resultCode) {}
 
-void SecItemResponseData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(static_cast<int64_t>(m_resultCode));
-  encoder->encode(static_cast<bool>(m_resultObject.get()));
+void SecItemResponseData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(static_cast<int64_t>(m_resultCode));
+  encoder.encode(static_cast<bool>(m_resultObject.get()));
   if (m_resultObject)
-    CoreIPC::encode(encoder, m_resultObject.get());
+    CoreIPC::encode(&encoder, m_resultObject.get());
 }
 
 bool SecItemResponseData::decode(CoreIPC::ArgumentDecoder* decoder,

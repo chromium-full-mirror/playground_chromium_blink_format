@@ -49,10 +49,10 @@ QtNetworkRequestData::QtNetworkRequestData(const QNetworkRequest& request,
   m_replyUuid = QUuid::createUuid().toString();
 }
 
-void QtNetworkRequestData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(m_scheme);
-  encoder->encode(m_urlString);
-  encoder->encode(m_replyUuid);
+void QtNetworkRequestData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_scheme);
+  encoder.encode(m_urlString);
+  encoder.encode(m_replyUuid);
 }
 
 bool QtNetworkRequestData::decode(CoreIPC::ArgumentDecoder* decoder,

@@ -50,7 +50,7 @@ class ShareableSurface : public ThreadSafeRefCounted<ShareableSurface> {
 
     bool isNull() const;
 
-    void encode(CoreIPC::ArgumentEncoder*) const;
+    void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, Handle&);
 
 #if USE(GRAPHICS_SURFACE)

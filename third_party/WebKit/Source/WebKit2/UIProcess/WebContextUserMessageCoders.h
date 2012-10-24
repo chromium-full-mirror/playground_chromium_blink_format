@@ -44,7 +44,7 @@ class WebContextUserMessageEncoder
 
   explicit WebContextUserMessageEncoder(APIObject* root) : Base(root) {}
 
-  void encode(CoreIPC::ArgumentEncoder* encoder) const {
+  void encode(CoreIPC::ArgumentEncoder& encoder) const {
     APIObject::Type type = APIObject::TypeNull;
     if (baseEncode(encoder, type))
       return;
@@ -52,17 +52,17 @@ class WebContextUserMessageEncoder
     switch (type) {
       case APIObject::TypePage: {
         WebPageProxy* page = static_cast<WebPageProxy*>(m_root);
-        encoder->encode(page->pageID());
+        encoder.encode(page->pageID());
         break;
       }
       case APIObject::TypeFrame: {
         WebFrameProxy* frame = static_cast<WebFrameProxy*>(m_root);
-        encoder->encode(frame->frameID());
+        encoder.encode(frame->frameID());
         break;
       }
       case APIObject::TypePageGroup: {
         WebPageGroup* pageGroup = static_cast<WebPageGroup*>(m_root);
-        encoder->encode(pageGroup->data());
+        encoder.encode(pageGroup->data());
         break;
       }
       default:

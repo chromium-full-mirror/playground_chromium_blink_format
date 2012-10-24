@@ -42,8 +42,8 @@ class StringPairVector {
     m_stringPairVector.swap(stringPairVector);
   }
 
-  void encode(CoreIPC::ArgumentEncoder* encoder) const {
-    encoder->encode(m_stringPairVector);
+  void encode(CoreIPC::ArgumentEncoder& encoder) const {
+    encoder.encode(m_stringPairVector);
   }
 
   static bool decode(CoreIPC::ArgumentDecoder* decoder,

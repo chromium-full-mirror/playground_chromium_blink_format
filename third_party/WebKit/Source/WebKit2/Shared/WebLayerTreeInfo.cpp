@@ -30,8 +30,8 @@ using namespace CoreIPC;
 
 namespace WebKit {
 
-void WebLayerInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  SimpleArgumentCoder<WebLayerInfo>::encode(encoder, *this);
+void WebLayerInfo::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  SimpleArgumentCoder<WebLayerInfo>::encode(&encoder, *this);
 }
 
 bool WebLayerInfo::decode(CoreIPC::ArgumentDecoder* decoder,

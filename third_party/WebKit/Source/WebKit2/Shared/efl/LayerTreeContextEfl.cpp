@@ -35,8 +35,8 @@ LayerTreeContext::LayerTreeContext() : webLayerID(0) {}
 
 LayerTreeContext::~LayerTreeContext() {}
 
-void LayerTreeContext::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(webLayerID);
+void LayerTreeContext::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(webLayerID);
 }
 
 bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder* decoder,

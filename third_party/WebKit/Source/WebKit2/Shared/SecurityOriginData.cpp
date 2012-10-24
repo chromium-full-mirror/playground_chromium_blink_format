@@ -35,10 +35,10 @@ using namespace WebCore;
 
 namespace WebKit {
 
-void SecurityOriginData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(protocol);
-  encoder->encode(host);
-  encoder->encode(port);
+void SecurityOriginData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(protocol);
+  encoder.encode(host);
+  encoder.encode(port);
 }
 
 bool SecurityOriginData::decode(CoreIPC::ArgumentDecoder* decoder,

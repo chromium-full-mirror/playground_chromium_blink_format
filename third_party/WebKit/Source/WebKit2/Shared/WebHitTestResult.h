@@ -83,7 +83,7 @@ class WebHitTestResult : public APIObject {
           elementBoundingBox(
               elementBoundingBoxInWindowCoordinates(hitTestResult)) {}
 
-    void encode(CoreIPC::ArgumentEncoder*) const;
+    void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, WebHitTestResult::Data&);
   };
 

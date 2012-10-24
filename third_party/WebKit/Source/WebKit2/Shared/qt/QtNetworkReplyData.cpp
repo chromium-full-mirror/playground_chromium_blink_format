@@ -39,12 +39,12 @@ namespace WebKit {
 
 QtNetworkReplyData::QtNetworkReplyData() : m_contentLength(0) {}
 
-void QtNetworkReplyData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(m_urlString);
-  encoder->encode(m_contentType);
-  encoder->encode(static_cast<uint64_t>(m_contentLength));
-  encoder->encode(m_replyUuid);
-  encoder->encode(m_dataHandle);
+void QtNetworkReplyData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_urlString);
+  encoder.encode(m_contentType);
+  encoder.encode(static_cast<uint64_t>(m_contentLength));
+  encoder.encode(m_replyUuid);
+  encoder.encode(m_dataHandle);
 }
 
 bool QtNetworkReplyData::decode(CoreIPC::ArgumentDecoder* decoder,

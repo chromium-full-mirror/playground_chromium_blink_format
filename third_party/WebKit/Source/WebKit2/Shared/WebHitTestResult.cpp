@@ -34,15 +34,15 @@ PassRefPtr<WebHitTestResult> WebHitTestResult::create(
   return adoptRef(new WebHitTestResult(hitTestResultData));
 }
 
-void WebHitTestResult::Data::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(absoluteImageURL);
-  encoder->encode(absolutePDFURL);
-  encoder->encode(absoluteLinkURL);
-  encoder->encode(absoluteMediaURL);
-  encoder->encode(linkLabel);
-  encoder->encode(linkTitle);
-  encoder->encode(isContentEditable);
-  encoder->encode(elementBoundingBox);
+void WebHitTestResult::Data::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(absoluteImageURL);
+  encoder.encode(absolutePDFURL);
+  encoder.encode(absoluteLinkURL);
+  encoder.encode(absoluteMediaURL);
+  encoder.encode(linkLabel);
+  encoder.encode(linkTitle);
+  encoder.encode(isContentEditable);
+  encoder.encode(elementBoundingBox);
 }
 
 bool WebHitTestResult::Data::decode(CoreIPC::ArgumentDecoder* decoder,

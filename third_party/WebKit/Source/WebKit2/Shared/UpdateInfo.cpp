@@ -30,16 +30,16 @@
 
 namespace WebKit {
 
-void UpdateInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(viewSize);
-  encoder->encode(deviceScaleFactor);
-  encoder->encode(scrollRect);
-  encoder->encode(scrollOffset);
-  encoder->encode(updateRectBounds);
-  encoder->encode(updateRects);
-  encoder->encode(updateScaleFactor);
-  encoder->encode(bitmapHandle);
-  encoder->encode(bitmapOffset);
+void UpdateInfo::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(viewSize);
+  encoder.encode(deviceScaleFactor);
+  encoder.encode(scrollRect);
+  encoder.encode(scrollOffset);
+  encoder.encode(updateRectBounds);
+  encoder.encode(updateRects);
+  encoder.encode(updateScaleFactor);
+  encoder.encode(bitmapHandle);
+  encoder.encode(bitmapOffset);
 }
 
 bool UpdateInfo::decode(CoreIPC::ArgumentDecoder* decoder, UpdateInfo& result) {

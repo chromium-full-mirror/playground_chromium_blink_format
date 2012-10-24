@@ -35,7 +35,7 @@ namespace CoreIPC {
 struct Arguments0 {
   typedef Arguments0 ValueType;
 
-  void encode(ArgumentEncoder*) const {}
+  void encode(ArgumentEncoder&) const {}
 
   static bool decode(ArgumentDecoder*, Arguments0&) { return true; }
 };
@@ -50,7 +50,7 @@ struct Arguments1 {
 
   Arguments1(T1 t1) : argument1(t1) {}
 
-  void encode(ArgumentEncoder* encoder) const { encoder->encode(argument1); }
+  void encode(ArgumentEncoder& encoder) const { encoder.encode(argument1); }
 
   static bool decode(ArgumentDecoder* decoder, Arguments1& result) {
     return decoder->decode(result.argument1);
@@ -70,9 +70,9 @@ struct Arguments2 : Arguments1<T1> {
 
   Arguments2(T1 t1, T2 t2) : Arguments1<T1>(t1), argument2(t2) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments1<T1>::encode(encoder);
-    encoder->encode(argument2);
+    encoder.encode(argument2);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments2& result) {
@@ -97,9 +97,9 @@ struct Arguments3 : Arguments2<T1, T2> {
 
   Arguments3(T1 t1, T2 t2, T3 t3) : Arguments2<T1, T2>(t1, t2), argument3(t3) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments2<T1, T2>::encode(encoder);
-    encoder->encode(argument3);
+    encoder.encode(argument3);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments3& result) {
@@ -126,9 +126,9 @@ struct Arguments4 : Arguments3<T1, T2, T3> {
   Arguments4(T1 t1, T2 t2, T3 t3, T4 t4)
       : Arguments3<T1, T2, T3>(t1, t2, t3), argument4(t4) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments3<T1, T2, T3>::encode(encoder);
-    encoder->encode(argument4);
+    encoder.encode(argument4);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments4& result) {
@@ -156,9 +156,9 @@ struct Arguments5 : Arguments4<T1, T2, T3, T4> {
   Arguments5(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5)
       : Arguments4<T1, T2, T3, T4>(t1, t2, t3, t4), argument5(t5) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments4<T1, T2, T3, T4>::encode(encoder);
-    encoder->encode(argument5);
+    encoder.encode(argument5);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments5& result) {
@@ -192,9 +192,9 @@ struct Arguments6 : Arguments5<T1, T2, T3, T4, T5> {
   Arguments6(T1 t1, T2 t2, T3 t3, T4 t4, T5 t5, T6 t6)
       : Arguments5<T1, T2, T3, T4, T5>(t1, t2, t3, t4, t5), argument6(t6) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments5<T1, T2, T3, T4, T5>::encode(encoder);
-    encoder->encode(argument6);
+    encoder.encode(argument6);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments6& result) {
@@ -231,9 +231,9 @@ struct Arguments7 : Arguments6<T1, T2, T3, T4, T5, T6> {
       : Arguments6<T1, T2, T3, T4, T5, T6>(t1, t2, t3, t4, t5, t6),
         argument7(t7) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments6<T1, T2, T3, T4, T5, T6>::encode(encoder);
-    encoder->encode(argument7);
+    encoder.encode(argument7);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments7& result) {
@@ -272,9 +272,9 @@ struct Arguments8 : Arguments7<T1, T2, T3, T4, T5, T6, T7> {
       : Arguments7<T1, T2, T3, T4, T5, T6, T7>(t1, t2, t3, t4, t5, t6, t7),
         argument8(t8) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments7<T1, T2, T3, T4, T5, T6, T7>::encode(encoder);
-    encoder->encode(argument8);
+    encoder.encode(argument8);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments8& result) {
@@ -334,10 +334,10 @@ struct Arguments10 : Arguments8<T1, T2, T3, T4, T5, T6, T7, T8> {
         argument9(t9),
         argument10(t10) {}
 
-  void encode(ArgumentEncoder* encoder) const {
+  void encode(ArgumentEncoder& encoder) const {
     Arguments8<T1, T2, T3, T4, T5, T6, T7, T8>::encode(encoder);
-    encoder->encode(argument9);
-    encoder->encode(argument10);
+    encoder.encode(argument9);
+    encoder.encode(argument10);
   }
 
   static bool decode(ArgumentDecoder* decoder, Arguments10& result) {

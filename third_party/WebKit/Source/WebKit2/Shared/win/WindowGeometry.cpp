@@ -32,11 +32,11 @@ namespace WebKit {
 
 WindowGeometry::WindowGeometry() : window(0), visible(false) {}
 
-void WindowGeometry::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(reinterpret_cast<uint64_t>(window));
-  encoder->encode(visible);
-  encoder->encode(frame);
-  encoder->encode(clipRect);
+void WindowGeometry::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(reinterpret_cast<uint64_t>(window));
+  encoder.encode(visible);
+  encoder.encode(frame);
+  encoder.encode(clipRect);
 }
 
 bool WindowGeometry::decode(CoreIPC::ArgumentDecoder* decoder,

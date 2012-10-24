@@ -51,7 +51,7 @@ struct WebPopupItem {
                bool isLabel,
                bool isSelected);
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebPopupItem&);
 
   Type m_type;

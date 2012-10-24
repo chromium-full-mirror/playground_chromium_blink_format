@@ -53,7 +53,7 @@ class PlatformCertificateInfo {
     return m_certificateChain;
   }
 
-  void encode(CoreIPC::ArgumentEncoder* encoder) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder* decoder,
                      PlatformCertificateInfo& t);
 

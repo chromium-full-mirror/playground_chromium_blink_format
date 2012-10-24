@@ -45,11 +45,11 @@ WebBatteryStatus::WebBatteryStatus(bool isCharging,
 
 WebBatteryStatus::~WebBatteryStatus() {}
 
-void WebBatteryStatus::Data::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(isCharging);
-  encoder->encode(chargingTime);
-  encoder->encode(dischargingTime);
-  encoder->encode(level);
+void WebBatteryStatus::Data::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(isCharging);
+  encoder.encode(chargingTime);
+  encoder.encode(dischargingTime);
+  encoder.encode(level);
 }
 
 bool WebBatteryStatus::Data::decode(CoreIPC::ArgumentDecoder* decoder,

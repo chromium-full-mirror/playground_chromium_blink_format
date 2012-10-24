@@ -43,14 +43,14 @@ SecItemRequestData::SecItemRequestData(Type type,
       m_queryDictionary(query),
       m_attributesToMatch(attributesToMatch) {}
 
-void SecItemRequestData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encodeEnum(m_type);
+void SecItemRequestData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encodeEnum(m_type);
 
-  CoreIPC::encode(encoder, m_queryDictionary.get());
+  CoreIPC::encode(&encoder, m_queryDictionary.get());
 
-  encoder->encode(static_cast<bool>(m_attributesToMatch));
+  encoder.encode(static_cast<bool>(m_attributesToMatch));
   if (m_attributesToMatch)
-    CoreIPC::encode(encoder, m_attributesToMatch.get());
+    CoreIPC::encode(&encoder, m_attributesToMatch.get());
 }
 
 bool SecItemRequestData::decode(CoreIPC::ArgumentDecoder* decoder,

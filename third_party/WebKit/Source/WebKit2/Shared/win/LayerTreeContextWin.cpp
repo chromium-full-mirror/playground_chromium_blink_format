@@ -34,8 +34,8 @@ LayerTreeContext::LayerTreeContext() : window(0) {}
 
 LayerTreeContext::~LayerTreeContext() {}
 
-void LayerTreeContext::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(reinterpret_cast<uint64_t>(window));
+void LayerTreeContext::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(reinterpret_cast<uint64_t>(window));
 }
 
 bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder* decoder,

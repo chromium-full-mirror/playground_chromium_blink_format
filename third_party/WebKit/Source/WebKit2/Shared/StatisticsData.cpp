@@ -30,11 +30,11 @@
 
 namespace WebKit {
 
-void StatisticsData::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(statisticsNumbers);
-  encoder->encode(javaScriptProtectedObjectTypeCounts);
-  encoder->encode(javaScriptObjectTypeCounts);
-  encoder->encode(webCoreCacheStatistics);
+void StatisticsData::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(statisticsNumbers);
+  encoder.encode(javaScriptProtectedObjectTypeCounts);
+  encoder.encode(javaScriptObjectTypeCounts);
+  encoder.encode(webCoreCacheStatistics);
 }
 
 bool StatisticsData::decode(CoreIPC::ArgumentDecoder* decoder,

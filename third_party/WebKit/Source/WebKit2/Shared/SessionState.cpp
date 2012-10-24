@@ -58,9 +58,9 @@ bool SessionState::isEmpty() const {
   return m_list.isEmpty();
 }
 
-void SessionState::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(m_list);
-  encoder->encode(m_currentIndex);
+void SessionState::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_list);
+  encoder.encode(m_currentIndex);
 }
 
 bool SessionState::decode(CoreIPC::ArgumentDecoder* decoder,

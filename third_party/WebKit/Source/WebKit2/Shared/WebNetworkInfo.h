@@ -40,7 +40,7 @@ class WebNetworkInfo : public APIObject {
   static const Type APIType = TypeNetworkInfo;
 
   struct Data {
-    void encode(CoreIPC::ArgumentEncoder*) const;
+    void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, Data&);
 
     double bandwidth;

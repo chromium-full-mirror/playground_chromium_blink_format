@@ -104,7 +104,7 @@ class WebEvent {
 
   WebEvent(Type, Modifiers, double timestamp);
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebEvent&);
 
  private:
@@ -155,7 +155,7 @@ class WebMouseEvent : public WebEvent {
   bool didActivateWebView() const { return m_didActivateWebView; }
 #endif
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebMouseEvent&);
 
  private:
@@ -237,7 +237,7 @@ class WebWheelEvent : public WebEvent {
   }
 #endif
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebWheelEvent&);
 
  private:
@@ -286,7 +286,7 @@ class WebKeyboardEvent : public WebEvent {
   bool isKeypad() const { return m_isKeypad; }
   bool isSystemKey() const { return m_isSystemKey; }
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebKeyboardEvent&);
 
   static bool isKeyboardEventType(Type);
@@ -326,7 +326,7 @@ class WebGestureEvent : public WebEvent {
   const WebCore::IntSize area() const { return m_area; }
   const WebCore::FloatPoint delta() const { return m_delta; }
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebGestureEvent&);
 
  private:
@@ -382,7 +382,7 @@ class WebPlatformTouchPoint {
 
   void setState(TouchPointState state) { m_state = state; }
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebPlatformTouchPoint&);
 
  private:
@@ -410,7 +410,7 @@ class WebTouchEvent : public WebEvent {
     return m_touchPoints;
   }
 
-  void encode(CoreIPC::ArgumentEncoder*) const;
+  void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebTouchEvent&);
 
  private:

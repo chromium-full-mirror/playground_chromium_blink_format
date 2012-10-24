@@ -33,8 +33,8 @@
 
 namespace CoreIPC {
 
-void StringReference::encode(ArgumentEncoder* encoder) const {
-  encoder->encodeVariableLengthByteArray(
+void StringReference::encode(ArgumentEncoder& encoder) const {
+  encoder.encodeVariableLengthByteArray(
       DataReference(reinterpret_cast<const uint8_t*>(m_data), m_size));
 }
 

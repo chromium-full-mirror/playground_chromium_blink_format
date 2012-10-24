@@ -68,16 +68,16 @@ WebPopupItem::WebPopupItem(Type type,
       m_isLabel(isLabel),
       m_isSelected(isSelected) {}
 
-void WebPopupItem::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encodeEnum(m_type);
-  encoder->encode(m_text);
-  encoder->encodeEnum(m_textDirection);
-  encoder->encode(m_hasTextDirectionOverride);
-  encoder->encode(m_toolTip);
-  encoder->encode(m_accessibilityText);
-  encoder->encode(m_isEnabled);
-  encoder->encode(m_isLabel);
-  encoder->encode(m_isSelected);
+void WebPopupItem::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encodeEnum(m_type);
+  encoder.encode(m_text);
+  encoder.encodeEnum(m_textDirection);
+  encoder.encode(m_hasTextDirectionOverride);
+  encoder.encode(m_toolTip);
+  encoder.encode(m_accessibilityText);
+  encoder.encode(m_isEnabled);
+  encoder.encode(m_isLabel);
+  encoder.encode(m_isSelected);
 }
 
 bool WebPopupItem::decode(CoreIPC::ArgumentDecoder* decoder,

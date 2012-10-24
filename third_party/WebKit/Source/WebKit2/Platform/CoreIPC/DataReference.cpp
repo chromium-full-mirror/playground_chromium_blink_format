@@ -31,8 +31,8 @@
 
 namespace CoreIPC {
 
-void DataReference::encode(ArgumentEncoder* encoder) const {
-  encoder->encodeVariableLengthByteArray(*this);
+void DataReference::encode(ArgumentEncoder& encoder) const {
+  encoder.encodeVariableLengthByteArray(*this);
 }
 
 bool DataReference::decode(ArgumentDecoder* decoder,

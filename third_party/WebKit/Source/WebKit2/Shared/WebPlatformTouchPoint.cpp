@@ -62,14 +62,14 @@ WebPlatformTouchPoint::WebPlatformTouchPoint(unsigned id,
       m_rotationAngle(rotationAngle),
       m_force(force) {}
 
-void WebPlatformTouchPoint::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(m_id);
-  encoder->encode(m_state);
-  encoder->encode(m_screenPosition);
-  encoder->encode(m_position);
-  encoder->encode(m_radius);
-  encoder->encode(m_rotationAngle);
-  encoder->encode(m_force);
+void WebPlatformTouchPoint::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_id);
+  encoder.encode(m_state);
+  encoder.encode(m_screenPosition);
+  encoder.encode(m_position);
+  encoder.encode(m_radius);
+  encoder.encode(m_rotationAngle);
+  encoder.encode(m_force);
 }
 
 bool WebPlatformTouchPoint::decode(CoreIPC::ArgumentDecoder* decoder,

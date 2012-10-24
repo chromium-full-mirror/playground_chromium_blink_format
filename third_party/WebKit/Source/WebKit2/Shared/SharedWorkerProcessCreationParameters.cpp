@@ -36,12 +36,12 @@ SharedWorkerProcessCreationParameters::SharedWorkerProcessCreationParameters() {
 }
 
 void SharedWorkerProcessCreationParameters::encode(
-    CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(minimumLifetime);
-  encoder->encode(terminationTimeout);
+    CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(minimumLifetime);
+  encoder.encode(terminationTimeout);
 
 #if PLATFORM(MAC)
-  encoder->encode(parentProcessName);
+  encoder.encode(parentProcessName);
 #endif
 }
 

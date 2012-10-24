@@ -24,11 +24,11 @@
 
 namespace WebKit {
 
-void SurfaceUpdateInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(updateRect);
-  encoder->encode(scaleFactor);
-  encoder->encode(surfaceHandle);
-  encoder->encode(surfaceOffset);
+void SurfaceUpdateInfo::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(updateRect);
+  encoder.encode(scaleFactor);
+  encoder.encode(surfaceHandle);
+  encoder.encode(surfaceOffset);
 }
 
 bool SurfaceUpdateInfo::decode(CoreIPC::ArgumentDecoder* decoder,

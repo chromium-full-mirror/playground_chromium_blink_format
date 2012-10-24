@@ -58,8 +58,8 @@ bool SharedMemory::Handle::isNull() const {
   return m_fileDescriptor == -1;
 }
 
-void SharedMemory::Handle::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(releaseToAttachment());
+void SharedMemory::Handle::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(releaseToAttachment());
 }
 
 bool SharedMemory::Handle::decode(CoreIPC::ArgumentDecoder* decoder,

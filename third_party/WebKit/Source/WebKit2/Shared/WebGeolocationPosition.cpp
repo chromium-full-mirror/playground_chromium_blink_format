@@ -60,8 +60,8 @@ WebGeolocationPosition::WebGeolocationPosition(double timestamp,
 WebGeolocationPosition::~WebGeolocationPosition() {}
 
 void WebGeolocationPosition::Data::encode(
-    CoreIPC::ArgumentEncoder* encoder) const {
-  CoreIPC::SimpleArgumentCoder<WebGeolocationPosition::Data>::encode(encoder,
+    CoreIPC::ArgumentEncoder& encoder) const {
+  CoreIPC::SimpleArgumentCoder<WebGeolocationPosition::Data>::encode(&encoder,
                                                                      *this);
 }
 

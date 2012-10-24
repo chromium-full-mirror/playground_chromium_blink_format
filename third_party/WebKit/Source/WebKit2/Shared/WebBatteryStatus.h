@@ -40,7 +40,7 @@ class WebBatteryStatus : public APIObject {
   static const Type APIType = TypeBatteryStatus;
 
   struct Data {
-    void encode(CoreIPC::ArgumentEncoder*) const;
+    void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, Data&);
 
     bool isCharging;

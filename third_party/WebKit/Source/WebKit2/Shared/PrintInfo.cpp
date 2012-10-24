@@ -41,14 +41,14 @@ PrintInfo::PrintInfo()
       availablePaperWidth(0),
       availablePaperHeight(0) {}
 
-void PrintInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(pageSetupScaleFactor);
-  encoder->encode(availablePaperWidth);
-  encoder->encode(availablePaperHeight);
+void PrintInfo::encode(CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(pageSetupScaleFactor);
+  encoder.encode(availablePaperWidth);
+  encoder.encode(availablePaperHeight);
 
 #if PLATFORM(GTK)
-  CoreIPC::encode(encoder, printSettings.get());
-  CoreIPC::encode(encoder, pageSetup.get());
+  CoreIPC::encode(&encoder, printSettings.get());
+  CoreIPC::encode(&encoder, pageSetup.get());
 #endif
 }
 
