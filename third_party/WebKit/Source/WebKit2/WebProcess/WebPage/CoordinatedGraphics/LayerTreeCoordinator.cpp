@@ -298,7 +298,8 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
         contentsSize, coveredRect));
     m_waitingForUIProcess = true;
     m_shouldSyncFrame = false;
-  }
+  } else
+    unlockAnimations();
 
   if (m_forceRepaintAsyncCallbackID) {
     m_webPage->send(
