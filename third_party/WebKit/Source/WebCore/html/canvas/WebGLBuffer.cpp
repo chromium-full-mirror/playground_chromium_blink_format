@@ -68,7 +68,7 @@ bool WebGLBuffer::associateBufferDataImpl(ArrayBuffer* array,
     CheckedInt<GC3Dintptr> checkedOffset(byteOffset);
     CheckedInt<GC3Dsizeiptr> checkedLength(byteLength);
     CheckedInt<GC3Dintptr> checkedMax = checkedOffset + checkedLength;
-    if (!checkedMax.valid() ||
+    if (!checkedMax.isValid() ||
         checkedMax.value() > static_cast<int32_t>(array->byteLength()))
       return false;
   }
@@ -135,9 +135,9 @@ bool WebGLBuffer::associateBufferSubDataImpl(GC3Dintptr offset,
     CheckedInt<GC3Dintptr> checkedArrayMax = checkedArrayOffset + checkedLength;
     CheckedInt<GC3Dintptr> checkedBufferMax =
         checkedBufferOffset + checkedLength;
-    if (!checkedArrayMax.valid() ||
+    if (!checkedArrayMax.isValid() ||
         checkedArrayMax.value() > static_cast<int32_t>(array->byteLength()) ||
-        !checkedBufferMax.valid() || checkedBufferMax.value() > m_byteLength)
+        !checkedBufferMax.isValid() || checkedBufferMax.value() > m_byteLength)
       return false;
   }
 
