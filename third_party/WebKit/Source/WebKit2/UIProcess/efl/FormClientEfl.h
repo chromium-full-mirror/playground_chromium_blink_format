@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Samsung Electronics. All rights reserved.
+ * Copyright (C) 2012 Intel Corporation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,12 +23,34 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ewk_view_find_client_private_h
-#define ewk_view_find_client_private_h
+#ifndef FormClientEfl_h
+#define FormClientEfl_h
 
-#include <Evas.h>
 #include <WebKit2/WKBase.h>
+#include <wtf/PassOwnPtr.h>
 
-void ewk_view_find_client_attach(WKPageRef pageRef, Evas_Object* ewkView);
+namespace WebKit {
 
-#endif  // ewk_view_find_client_private_h
+class FormClientEfl {
+ public:
+  static PassOwnPtr<FormClientEfl> create(Evas_Object* view) {
+    return adoptPtr(new FormClientEfl(view));
+  }
+
+ private:
+  explicit FormClientEfl(Evas_Object* view);
+
+  static void willSubmitForm(WKPageRef,
+                             WKFrameRef,
+                             WKFrameRef,
+                             WKDictionaryRef values,
+                             WKTypeRef userData,
+                             WKFormSubmissionListenerRef,
+                             const void* clientInfo);
+
+  Evas_Object* m_view;
+};
+
+}  // namespace WebKit
+
+#endif  // FormClientEfl_h

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2012 Samsung Electronics. All rights reserved.
+ * Copyright (C) 2012 Intel Corporation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,42 +25,44 @@
  */
 
 #include "config.h"
+#include "FindClientEfl.h"
 
 #include "WKPage.h"
-#include "ewk_view_find_client_private.h"
 #include "ewk_view_private.h"
 
-static inline Evas_Object* toEwkView(const void* clientInfo) {
-  return static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
+namespace WebKit {
+
+static inline FindClientEfl* toFindClientEfl(const void* clientInfo) {
+  return static_cast<FindClientEfl*>(const_cast<void*>(clientInfo));
 }
 
-static void didFindString(WKPageRef,
-                          WKStringRef,
-                          unsigned matchCount,
-                          const void* clientInfo) {
-  ewk_view_text_found(toEwkView(clientInfo), matchCount);
-}
-
-static void didFailToFindString(WKPageRef,
-                                WKStringRef,
-                                const void* clientInfo) {
-  ewk_view_text_found(toEwkView(clientInfo), 0);
-}
-
-static void didCountStringMatches(WKPageRef,
+void FindClientEfl::didFindString(WKPageRef,
                                   WKStringRef,
                                   unsigned matchCount,
                                   const void* clientInfo) {
-  ewk_view_text_found(toEwkView(clientInfo), matchCount);
+  FindClientEfl* findClient = toFindClientEfl(clientInfo);
+  ewk_view_text_found(findClient->m_view, matchCount);
 }
 
-void ewk_view_find_client_attach(WKPageRef pageRef, Evas_Object* ewkView) {
+void FindClientEfl::didFailToFindString(WKPageRef,
+                                        WKStringRef,
+                                        const void* clientInfo) {
+  FindClientEfl* findClient = toFindClientEfl(clientInfo);
+  ewk_view_text_found(findClient->m_view, 0);
+}
+
+FindClientEfl::FindClientEfl(Evas_Object* view) : m_view(view) {
+  WKPageRef pageRef = ewk_view_wkpage_get(m_view);
+  ASSERT(pageRef);
+
   WKPageFindClient findClient;
   memset(&findClient, 0, sizeof(WKPageFindClient));
   findClient.version = kWKPageFindClientCurrentVersion;
-  findClient.clientInfo = ewkView;
+  findClient.clientInfo = this;
   findClient.didFindString = didFindString;
   findClient.didFailToFindString = didFailToFindString;
-  findClient.didCountStringMatches = didCountStringMatches;
+  findClient.didCountStringMatches = didFindString;
   WKPageSetPageFindClient(pageRef, &findClient);
 }
+
+}  // namespace WebKit

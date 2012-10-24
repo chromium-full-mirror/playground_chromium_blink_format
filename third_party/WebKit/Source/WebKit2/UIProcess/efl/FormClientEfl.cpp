@@ -24,33 +24,42 @@
  */
 
 #include "config.h"
+#include "FormClientEfl.h"
 
 #include "WKPage.h"
-#include "ewk_form_submission_request.h"
 #include "ewk_form_submission_request_private.h"
-#include "ewk_view_form_client_private.h"
 #include "ewk_view_private.h"
 
-static void willSubmitForm(WKPageRef,
-                           WKFrameRef /*frame*/,
-                           WKFrameRef /*sourceFrame*/,
-                           WKDictionaryRef values,
-                           WKTypeRef /*userData*/,
-                           WKFormSubmissionListenerRef listener,
-                           const void* clientInfo) {
-  Evas_Object* ewkView =
-      static_cast<Evas_Object*>(const_cast<void*>(clientInfo));
+namespace WebKit {
+
+static inline FormClientEfl* toFormClientEfl(const void* clientInfo) {
+  return static_cast<FormClientEfl*>(const_cast<void*>(clientInfo));
+}
+
+void FormClientEfl::willSubmitForm(WKPageRef,
+                                   WKFrameRef /*frame*/,
+                                   WKFrameRef /*sourceFrame*/,
+                                   WKDictionaryRef values,
+                                   WKTypeRef /*userData*/,
+                                   WKFormSubmissionListenerRef listener,
+                                   const void* clientInfo) {
+  FormClientEfl* formClient = toFormClientEfl(clientInfo);
 
   RefPtr<Ewk_Form_Submission_Request> request =
       Ewk_Form_Submission_Request::create(values, listener);
-  ewk_view_form_submission_request_new(ewkView, request.get());
+  ewk_view_form_submission_request_new(formClient->m_view, request.get());
 }
 
-void ewk_view_form_client_attach(WKPageRef pageRef, Evas_Object* ewkView) {
+FormClientEfl::FormClientEfl(Evas_Object* view) : m_view(view) {
+  WKPageRef pageRef = ewk_view_wkpage_get(m_view);
+  ASSERT(pageRef);
+
   WKPageFormClient formClient;
   memset(&formClient, 0, sizeof(WKPageFormClient));
   formClient.version = kWKPageFormClientCurrentVersion;
-  formClient.clientInfo = ewkView;
+  formClient.clientInfo = this;
   formClient.willSubmitForm = willSubmitForm;
   WKPageSetPageFormClient(pageRef, &formClient);
 }
+
+}  // namespace WebKit
