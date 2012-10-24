@@ -4972,9 +4972,11 @@ void Document::addMessage(MessageSource source,
     return;
   }
 
-  if (DOMWindow* window = domWindow())
-    window->console()->addMessage(source, type, level, message, sourceURL,
-                                  lineNumber, callStack);
+  if (DOMWindow* window = domWindow()) {
+    if (Console* console = window->console())
+      console->addMessage(source, type, level, message, sourceURL, lineNumber,
+                          callStack);
+  }
 }
 
 struct PerformTaskContext {
