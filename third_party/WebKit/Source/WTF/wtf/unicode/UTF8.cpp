@@ -407,7 +407,7 @@ ConversionResult convertUTF8ToUTF16(const char** sourceStart,
   *targetStart = target;
 
   if (sourceAllASCII)
-    *sourceAllASCII = !(orAllData & 0x7f);
+    *sourceAllASCII = !(orAllData & ~0x7f);
 
   return result;
 }
