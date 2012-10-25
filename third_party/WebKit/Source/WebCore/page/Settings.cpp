@@ -89,12 +89,15 @@ static inline const AtomicString& getGenericFontFamilyForScript(
   return emptyAtom;
 }
 
+double Settings::gDefaultMinDOMTimerInterval = 0.010;  // 10 milliseconds
+double Settings::gDefaultDOMTimerAlignmentInterval = 0;
+
 #if USE(SAFARI_THEME)
 bool Settings::gShouldPaintNativeControls = true;
 #endif
 
 #if USE(AVFOUNDATION)
-bool Settings::gAVFoundationEnabled(false);
+bool Settings::gAVFoundationEnabled = false;
 #endif
 
 bool Settings::gMockScrollbarsEnabled = false;
@@ -717,11 +720,7 @@ void Settings::setDOMPasteAllowed(bool DOMPasteAllowed) {
 }
 
 void Settings::setDefaultMinDOMTimerInterval(double interval) {
-  DOMTimer::setDefaultMinTimerInterval(interval);
-}
-
-double Settings::defaultMinDOMTimerInterval() {
-  return DOMTimer::defaultMinTimerInterval();
+  gDefaultMinDOMTimerInterval = interval;
 }
 
 void Settings::setMinDOMTimerInterval(double interval) {
@@ -733,11 +732,7 @@ double Settings::minDOMTimerInterval() {
 }
 
 void Settings::setDefaultDOMTimerAlignmentInterval(double interval) {
-  DOMTimer::setDefaultTimerAlignmentInterval(interval);
-}
-
-double Settings::defaultDOMTimerAlignmentInterval() {
-  return DOMTimer::defaultTimerAlignmentInterval();
+  gDefaultDOMTimerAlignmentInterval = interval;
 }
 
 void Settings::setDOMTimerAlignmentInterval(double interval) {

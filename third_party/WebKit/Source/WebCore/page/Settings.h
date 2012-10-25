@@ -313,14 +313,18 @@ class Settings {
 
   static void setDefaultMinDOMTimerInterval(
       double);  // Interval specified in seconds.
-  static double defaultMinDOMTimerInterval();
+  static double defaultMinDOMTimerInterval() {
+    return gDefaultMinDOMTimerInterval;
+  }
 
   void setMinDOMTimerInterval(
       double);  // Per-page; initialized to default value.
   double minDOMTimerInterval();
 
   static void setDefaultDOMTimerAlignmentInterval(double);
-  static double defaultDOMTimerAlignmentInterval();
+  static double defaultDOMTimerAlignmentInterval() {
+    return gDefaultDOMTimerAlignmentInterval;
+  }
 
   void setDOMTimerAlignmentInterval(double);
   double domTimerAlignmentInterval() const;
@@ -1120,6 +1124,9 @@ class Settings {
   void imageLoadingSettingsTimerFired(Timer<Settings>*);
 
   double m_incrementalRenderingSuppressionTimeoutInSeconds;
+
+  static double gDefaultMinDOMTimerInterval;
+  static double gDefaultDOMTimerAlignmentInterval;
 
 #if USE(AVFOUNDATION)
   static bool gAVFoundationEnabled;
