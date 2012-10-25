@@ -96,8 +96,7 @@ class TileCache : public TiledBacking {
   virtual bool scrollingPerformanceLoggingEnabled() const OVERRIDE {
     return m_scrollingPerformanceLoggingEnabled;
   }
-
-  virtual IntRect tileCoverageRect() const { return m_tileCoverageRect; }
+  virtual IntRect tileCoverageRect() const;
 
   IntRect bounds() const;
 
