@@ -67,6 +67,8 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
 
   bool canProcessDrag() const;
 
+  virtual bool willRespondToMouseClickEvents() OVERRIDE;
+
  protected:
   HTMLPlugInElement(const QualifiedName& tagName, Document*);
 
