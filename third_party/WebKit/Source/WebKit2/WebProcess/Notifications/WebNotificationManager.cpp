@@ -191,8 +191,7 @@ void WebNotificationManager::cancel(Notification* notification, WebPage* page) {
     return;
 
   m_process->connection()->send(
-      Messages::WebNotificationManagerProxy::Cancel(notificationID),
-      page->pageID());
+      Messages::WebNotificationManagerProxy::Cancel(notificationID), 0);
 #else
   UNUSED_PARAM(notification);
   UNUSED_PARAM(page);
@@ -211,7 +210,7 @@ void WebNotificationManager::clearNotifications(
   m_process->connection()->send(
       Messages::WebNotificationManagerProxy::ClearNotifications(
           notificationIDs),
-      page->pageID());
+      0);
   size_t count = notificationIDs.size();
   for (size_t i = 0; i < count; ++i) {
     RefPtr<Notification> notification =
@@ -241,7 +240,7 @@ void WebNotificationManager::didDestroyNotification(Notification* notification,
   m_process->connection()->send(
       Messages::WebNotificationManagerProxy::DidDestroyNotification(
           notificationID),
-      page->pageID());
+      0);
 #else
   UNUSED_PARAM(notification);
   UNUSED_PARAM(page);
