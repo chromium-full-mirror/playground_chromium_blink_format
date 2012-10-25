@@ -27,6 +27,7 @@
 #include "ContextHistoryClientEfl.h"
 
 #include "DownloadProxy.h"
+#include "EwkViewImpl.h"
 #include "WKAPICast.h"
 #include "WKContext.h"
 #include "WKEinaSharedString.h"
@@ -36,7 +37,6 @@
 #include "ewk_navigation_data_private.h"
 #include "ewk_url_response.h"
 #include "ewk_url_response_private.h"
-#include "ewk_view_private.h"
 
 namespace WebKit {
 
@@ -60,7 +60,7 @@ void ContextHistoryClientEfl::didNavigateWithNavigationData(
 
   RefPtr<Ewk_Navigation_Data> navigationDataEwk =
       Ewk_Navigation_Data::create(navigationData);
-  historyClient->m_navigate(ewk_view_from_page_get(toImpl(page)),
+  historyClient->m_navigate(EwkViewImpl::viewFromPageViewMap(page),
                             navigationDataEwk.get(), historyClient->m_userData);
 }
 
@@ -79,7 +79,7 @@ void ContextHistoryClientEfl::didPerformClientRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_clientRedirect(ewk_view_from_page_get(toImpl(page)),
+  historyClient->m_clientRedirect(EwkViewImpl::viewFromPageViewMap(page),
                                   sourceURLString, destinationURLString,
                                   historyClient->m_userData);
 }
@@ -99,7 +99,7 @@ void ContextHistoryClientEfl::didPerformServerRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_serverRedirect(ewk_view_from_page_get(toImpl(page)),
+  historyClient->m_serverRedirect(EwkViewImpl::viewFromPageViewMap(page),
                                   sourceURLString, destinationURLString,
                                   historyClient->m_userData);
 }
@@ -119,7 +119,7 @@ void ContextHistoryClientEfl::didUpdateHistoryTitle(WKContextRef,
   WKEinaSharedString titleString(title);
   WKEinaSharedString stringURL(URL);
 
-  historyClient->m_titleUpdated(ewk_view_from_page_get(toImpl(page)),
+  historyClient->m_titleUpdated(EwkViewImpl::viewFromPageViewMap(page),
                                 titleString, stringURL,
                                 historyClient->m_userData);
 }
