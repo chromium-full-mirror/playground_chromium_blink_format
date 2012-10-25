@@ -34,6 +34,8 @@
 #include <WebKit2/WKRetainPtr.h>
 #include <wtf/PassRefPtr.h>
 
+namespace WebKit {
+
 class NetworkInfoProvider : public RefCounted<NetworkInfoProvider>,
                             public WebCore::NetworkInfoClient {
  public:
@@ -53,6 +55,8 @@ class NetworkInfoProvider : public RefCounted<NetworkInfoProvider>,
   WKRetainPtr<WKContextRef> m_wkContext;
   WebCore::NetworkInfoProviderEfl m_provider;
 };
+
+}  // namespace WebKit
 
 #endif  // ENABLE(NETWORK_INFO)
 
