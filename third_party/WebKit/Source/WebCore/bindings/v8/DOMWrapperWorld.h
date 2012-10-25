@@ -31,6 +31,7 @@
 #ifndef DOMWrapperWorld_h
 #define DOMWrapperWorld_h
 
+#include "DOMDataStore.h"
 #include "SecurityOrigin.h"
 #include "V8DOMMap.h"
 #include <wtf/PassRefPtr.h>
@@ -71,7 +72,7 @@ class DOMWrapperWorld : public WTF::RefCountedBase {
   int extensionGroup() const { return m_extensionGroup; }
   DOMDataStore* domDataStore() const {
     ASSERT(m_worldId != uninitializedWorldId);
-    return m_domDataStore.getStore();
+    return m_domDataStore.get();
   }
   void deref() {
     if (derefBase())
@@ -82,17 +83,16 @@ class DOMWrapperWorld : public WTF::RefCountedBase {
   static int isolatedWorldCount;
   static PassRefPtr<DOMWrapperWorld> createMainWorld();
   static void deallocate(DOMWrapperWorld*);
+
   DOMWrapperWorld(int worldId, int extensionGroup)
-      : m_worldId(worldId),
-        m_extensionGroup(extensionGroup),
-        m_domDataStore(worldId != uninitializedWorldId) {}
+      : m_worldId(worldId), m_extensionGroup(extensionGroup) {
+    if (worldId != uninitializedWorldId)
+      m_domDataStore = adoptPtr(new DOMDataStore(DOMDataStore::IsolatedWorld));
+  }
 
   const int m_worldId;
   const int m_extensionGroup;
-  // The backing store for the isolated world's DOM wrappers. This class
-  // doesn't have visibility into the wrappers. This handle simply helps
-  // manage their lifetime.
-  DOMDataStoreHandle m_domDataStore;
+  OwnPtr<DOMDataStore> m_domDataStore;
 
   friend DOMWrapperWorld* mainThreadNormalWorld();
 };
