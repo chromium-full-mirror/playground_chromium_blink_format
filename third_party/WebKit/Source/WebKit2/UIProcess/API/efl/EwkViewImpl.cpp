@@ -164,7 +164,8 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view)
       evasGlSurface(0)
 #endif
       ,
-      m_view(view) {
+      m_view(view),
+      m_displayTimer(this, &EwkViewImpl::displayTimerFired) {
   ASSERT(view);
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd);
@@ -252,7 +253,7 @@ void EwkViewImpl::setCursor(const Cursor& cursor) {
                                hotspotX, hotspotY);
 }
 
-void EwkViewImpl::redrawRegion(const IntRect& rect) {
+void EwkViewImpl::displayTimerFired(WebCore::Timer<EwkViewImpl>*) {
   Ewk_View_Smart_Data* sd = smartData();
 
   if (!sd->image)
@@ -260,15 +261,36 @@ void EwkViewImpl::redrawRegion(const IntRect& rect) {
 
 #if USE(COORDINATED_GRAPHICS)
   EWK_VIEW_IMPL_GET_OR_RETURN(sd, viewImpl);
-
-  evas_gl_make_current(viewImpl->evasGl, viewImpl->evasGlSurface,
-                       viewImpl->evasGlContext);
-  viewImpl->pageViewportControllerClient->display(
-      rect, IntPoint(sd->view.x, sd->view.y));
 #endif
 
-  evas_object_image_data_update_add(sd->image, rect.x(), rect.y(), rect.width(),
-                                    rect.height());
+  Region dirtyRegion;
+  for (Vector<IntRect>::iterator it = m_dirtyRects.begin();
+       it != m_dirtyRects.end(); ++it)
+    dirtyRegion.unite(*it);
+
+  m_dirtyRects.clear();
+
+  Vector<IntRect> rects = dirtyRegion.rects();
+  Vector<IntRect>::iterator end = rects.end();
+
+  for (Vector<IntRect>::iterator it = rects.begin(); it != end; ++it) {
+    IntRect rect = *it;
+#if USE(COORDINATED_GRAPHICS)
+    evas_gl_make_current(viewImpl->evasGl, viewImpl->evasGlSurface,
+                         viewImpl->evasGlContext);
+    viewImpl->pageViewportControllerClient->display(
+        rect, IntPoint(sd->view.x, sd->view.y));
+#endif
+
+    evas_object_image_data_update_add(sd->image, rect.x(), rect.y(),
+                                      rect.width(), rect.height());
+  }
+}
+
+void EwkViewImpl::redrawRegion(const IntRect& rect) {
+  if (!m_displayTimer.isActive())
+    m_displayTimer.startOneShot(0);
+  m_dirtyRects.append(rect);
 }
 
 /**
