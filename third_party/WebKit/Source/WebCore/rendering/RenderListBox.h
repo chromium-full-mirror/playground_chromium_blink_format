@@ -68,7 +68,6 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   virtual void updateFromElement();
   virtual bool canBeReplacedWithInlineRunIn() const OVERRIDE;
   virtual bool hasControlClip() const { return true; }
-  virtual bool canHaveGeneratedChildren() const OVERRIDE { return false; }
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
   virtual LayoutRect controlClipRect(const LayoutPoint&) const;
 
