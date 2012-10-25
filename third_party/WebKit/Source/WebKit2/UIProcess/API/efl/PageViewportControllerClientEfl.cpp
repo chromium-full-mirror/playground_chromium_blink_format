@@ -93,7 +93,7 @@ void PageViewportControllerClientEfl::didChangeContentsSize(
     const WebCore::IntSize& size) {
   m_contentsSize = size;
   IntRect rect = IntRect(IntPoint(), m_viewportSize);
-  m_viewImpl->redrawArea(rect);
+  m_viewImpl->redrawRegion(rect);
 }
 
 void PageViewportControllerClientEfl::setViewportPosition(
@@ -117,7 +117,7 @@ void PageViewportControllerClientEfl::didResumeContent() {
 
 void PageViewportControllerClientEfl::didChangeVisibleContents() {
   IntRect rect = IntRect(IntPoint(), m_viewportSize);
-  m_viewImpl->redrawArea(rect);
+  m_viewImpl->redrawRegion(rect);
 }
 
 void PageViewportControllerClientEfl::didChangeViewportAttributes() {}
