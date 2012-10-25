@@ -1134,8 +1134,9 @@ bool AccessibilityRenderObject::accessibilityIsIgnored() const {
   if (m_renderer->isText()) {
     // static text beneath MenuItems and MenuButtons are just reported along
     // with the menu item, so it's ignored on an individual level
-    if (parentObjectUnignored()->ariaRoleAttribute() == MenuItemRole ||
-        parentObjectUnignored()->ariaRoleAttribute() == MenuButtonRole)
+    AccessibilityObject* parent = parentObjectUnignored();
+    if (parent && (parent->ariaRoleAttribute() == MenuItemRole ||
+                   parent->ariaRoleAttribute() == MenuButtonRole))
       return true;
     RenderText* renderText = toRenderText(m_renderer);
     if (m_renderer->isBR() || !renderText->firstTextBox())
@@ -2305,6 +2306,12 @@ AccessibilityRenderObject::correspondingControlForLabelElement() const {
   if (!correspondingControl)
     return 0;
 
+  // Make sure the corresponding control isn't a descendant of this label that's
+  // in the middle of being destroyed.
+  if (correspondingControl->renderer() &&
+      !correspondingControl->renderer()->parent())
+    return 0;
+
   return axObjectCache()->getOrCreate(correspondingControl);
 }
 
@@ -2631,7 +2638,7 @@ bool AccessibilityRenderObject::canSetTextRangeAttributes() const {
   return isTextControl();
 }
 
-void AccessibilityRenderObject::contentChanged() {
+void AccessibilityRenderObject::textChanged() {
   // If this element supports ARIA live regions, or is part of a region with an
   // ARIA editable role,
   // then notify the AT of changes.

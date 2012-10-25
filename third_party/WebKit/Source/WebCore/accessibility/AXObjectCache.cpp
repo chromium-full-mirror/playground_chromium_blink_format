@@ -60,6 +60,7 @@
 #include "HTMLAreaElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
+#include "HTMLLabelElement.h"
 #include "HTMLNames.h"
 #if ENABLE(VIDEO)
 #include "MediaControlElements.h"
@@ -342,6 +343,9 @@ AccessibilityObject* AXObjectCache::getOrCreate(Node* node) {
   m_nodeObjectMapping.set(node, newObj->axObjectID());
   m_objects.set(newObj->axObjectID(), newObj);
   attachWrapper(newObj.get());
+
+  newObj->setCachedIsIgnoredValue(newObj->accessibilityIsIgnored());
+
   return newObj.get();
 }
 
@@ -359,6 +363,9 @@ AccessibilityObject* AXObjectCache::getOrCreate(RenderObject* renderer) {
   m_renderObjectMapping.set(renderer, newObj->axObjectID());
   m_objects.set(newObj->axObjectID(), newObj);
   attachWrapper(newObj.get());
+
+  newObj->setCachedIsIgnoredValue(newObj->accessibilityIsIgnored());
+
   return newObj.get();
 }
 
@@ -525,14 +532,23 @@ void AXObjectCache::removeAXID(AccessibilityObject* object) {
   m_idsInUse.remove(objID);
 }
 
-void AXObjectCache::contentChanged(Node* node) {
-  if (AccessibilityObject* object = getOrCreate(node))
-    object->contentChanged();
+void AXObjectCache::textChanged(Node* node) {
+  textChanged(getOrCreate(node));
 }
 
-void AXObjectCache::contentChanged(RenderObject* renderer) {
-  if (AccessibilityObject* object = getOrCreate(renderer))
-    object->contentChanged();
+void AXObjectCache::textChanged(RenderObject* renderer) {
+  textChanged(getOrCreate(renderer));
+}
+
+void AXObjectCache::textChanged(AccessibilityObject* obj) {
+  if (!obj)
+    return;
+
+  bool parentAlreadyExists = obj->parentObjectIfExists();
+  obj->textChanged();
+  postNotification(obj, obj->document(), AXObjectCache::AXTextChanged, true);
+  if (parentAlreadyExists)
+    obj->notifyIfIgnoredValueChanged();
 }
 
 void AXObjectCache::updateCacheAfterNodeIsAttached(Node* node) {
@@ -544,13 +560,22 @@ void AXObjectCache::updateCacheAfterNodeIsAttached(Node* node) {
 }
 
 void AXObjectCache::childrenChanged(Node* node) {
-  if (AccessibilityObject* obj = get(node))
-    obj->childrenChanged();
+  childrenChanged(get(node));
 }
 
 void AXObjectCache::childrenChanged(RenderObject* renderer) {
-  if (AccessibilityObject* obj = get(renderer))
-    obj->childrenChanged();
+  childrenChanged(get(renderer));
+}
+
+void AXObjectCache::childrenChanged(AccessibilityObject* obj) {
+  if (!obj)
+    return;
+
+  obj->childrenChanged();
+
+  if (obj->parentObjectIfExists() &&
+      obj->cachedIsIgnoredValue() != obj->accessibilityIsIgnored())
+    childrenChanged(obj->parentObject());
 }
 
 void AXObjectCache::notificationPostTimerFired(Timer<AXObjectCache>*) {
@@ -712,8 +737,55 @@ void AXObjectCache::handleActiveDescendantChanged(Node* node) {
 }
 
 void AXObjectCache::handleAriaRoleChanged(Node* node) {
-  if (AccessibilityObject* obj = getOrCreate(node))
+  if (AccessibilityObject* obj = getOrCreate(node)) {
     obj->updateAccessibilityRole();
+    obj->notifyIfIgnoredValueChanged();
+  }
+}
+
+void AXObjectCache::handleAttributeChanged(const QualifiedName& attrName,
+                                           Element* element) {
+  if (attrName == roleAttr)
+    handleAriaRoleChanged(element);
+  else if (attrName == altAttr || attrName == titleAttr)
+    textChanged(element);
+  else if (attrName == forAttr && element->hasTagName(labelTag))
+    labelChanged(element);
+
+  if (!attrName.localName().string().startsWith("aria-"))
+    return;
+
+  if (attrName == aria_activedescendantAttr)
+    handleActiveDescendantChanged(element);
+  else if (attrName == aria_valuenowAttr || attrName == aria_valuetextAttr)
+    postNotification(element, AXObjectCache::AXValueChanged, true);
+  else if (attrName == aria_labelAttr || attrName == aria_labeledbyAttr ||
+           attrName == aria_labelledbyAttr)
+    textChanged(element);
+  else if (attrName == aria_checkedAttr)
+    checkedStateChanged(element);
+  else if (attrName == aria_selectedAttr)
+    selectedChildrenChanged(element);
+  else if (attrName == aria_expandedAttr)
+    handleAriaExpandedChange(element);
+  else if (attrName == aria_hiddenAttr)
+    childrenChanged(element->parentNode());
+  else if (attrName == aria_invalidAttr)
+    postNotification(element, AXObjectCache::AXInvalidStatusChanged, true);
+  else
+    postNotification(element, AXObjectCache::AXAriaAttributeChanged, true);
+}
+
+void AXObjectCache::labelChanged(Element* element) {
+  ASSERT(element->hasTagName(labelTag));
+  HTMLElement* correspondingControl =
+      static_cast<HTMLLabelElement*>(element)->control();
+  textChanged(correspondingControl);
+}
+
+void AXObjectCache::recomputeIsIgnored(RenderObject* renderer) {
+  if (AccessibilityObject* obj = get(renderer))
+    obj->notifyIfIgnoredValueChanged();
 }
 
 VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(
