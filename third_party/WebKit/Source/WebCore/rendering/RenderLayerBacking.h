@@ -39,6 +39,7 @@ namespace WebCore {
 
 class KeyframeList;
 class RenderLayerCompositor;
+class TiledBacking;
 
 enum CompositingLayerType {
   NormalCompositingLayer,    // non-tiled layer with backing store
@@ -165,6 +166,8 @@ class RenderLayerBacking : public GraphicsLayerClient {
   void positionOverflowControlsLayers(const IntSize& offsetFromRoot);
 
   bool usingTileCache() const { return m_usingTiledCacheLayer; }
+  TiledBacking* tiledBacking() const;
+  void adjustTileCacheCoverage();
 
   // GraphicsLayerClient interface
   virtual bool shouldUseTileCache(const GraphicsLayer*) const OVERRIDE;

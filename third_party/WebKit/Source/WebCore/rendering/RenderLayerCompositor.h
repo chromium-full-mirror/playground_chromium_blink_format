@@ -42,6 +42,7 @@ class ScrollingCoordinator;
 #if ENABLE(VIDEO)
 class RenderVideo;
 #endif
+class TiledBacking;
 
 enum CompositingUpdateType {
   CompositingUpdateAfterStyleChange,
@@ -235,6 +236,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   void frameViewDidChangeLocation(const IntPoint& contentsOffset);
   void frameViewDidChangeSize();
   void frameViewDidScroll();
+  void frameViewDidLayout();
 
   void scrollingLayerDidChange(RenderLayer*);
 
@@ -363,6 +365,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   bool isFlushingLayers() const { return m_flushingLayers; }
 
   Page* page() const;
+  TiledBacking* pageTiledBacking() const;
 
   GraphicsLayerFactory* graphicsLayerFactory() const;
   ScrollingCoordinator* scrollingCoordinator() const;
