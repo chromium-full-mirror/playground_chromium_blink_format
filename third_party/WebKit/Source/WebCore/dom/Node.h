@@ -282,7 +282,6 @@ class Node : public EventTarget,
   Node* enclosingLinkEventParentOrSelf();
 
   bool isBlockFlow() const;
-  bool isBlockFlowOrBlockTable() const;
 
   // These low-level calls give the caller responsibility for maintaining the
   // integrity of the tree.
