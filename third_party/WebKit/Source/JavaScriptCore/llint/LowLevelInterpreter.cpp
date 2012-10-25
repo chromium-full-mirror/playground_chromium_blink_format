@@ -307,6 +307,7 @@ JSValue CLoop::execute(CallFrame* callFrame,
 
 #define DEFINE_OPCODE(__opcode) \
   case __opcode:                \
+  __opcode:                     \
     RECORD_OPCODE_STATS(__opcode);
 
 // Dispatch to the current PC's bytecode:
@@ -410,7 +411,7 @@ doReturnHelper : {
 // will be referenced and which will be not, we'll just passify the
 // compiler on all such labels:
 #define LLINT_OPCODE_ENTRY(__opcode, length) UNUSED_LABEL(__opcode);
-  FOR_EACH_LLINT_NATIVE_HELPER(LLINT_OPCODE_ENTRY)
+  FOR_EACH_OPCODE_ID(LLINT_OPCODE_ENTRY);
 #undef LLINT_OPCODE_ENTRY
 
 #undef NEXT_INSTRUCTION
