@@ -90,7 +90,8 @@ static CachedResource* createResource(CachedResource::Type type,
     case CachedResource::FontResource:
       return new CachedFont(request);
     case CachedResource::RawResource:
-      return new CachedRawResource(request);
+    case CachedResource::MainResource:
+      return new CachedRawResource(request, type);
 #if ENABLE(XSLT)
     case CachedResource::XSLStyleSheet:
       return new CachedXSLStyleSheet(request);
@@ -270,6 +271,12 @@ CachedResourceLoader::requestRawResource(CachedResourceRequest& request) {
       requestResource(CachedResource::RawResource, request).get());
 }
 
+CachedResourceHandle<CachedRawResource>
+CachedResourceLoader::requestMainResource(CachedResourceRequest& request) {
+  return static_cast<CachedRawResource*>(
+      requestResource(CachedResource::MainResource, request).get());
+}
+
 bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
                                                 const KURL& url) const {
   switch (type) {
@@ -306,6 +313,7 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
       }
       break;
     }
+    case CachedResource::MainResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
     case CachedResource::LinkSubresource:
@@ -319,12 +327,7 @@ bool CachedResourceLoader::checkInsecureContent(CachedResource::Type type,
 bool CachedResourceLoader::canRequest(CachedResource::Type type,
                                       const KURL& url,
                                       bool forPreload) {
-  // FIXME: When we can load main resources through CachedResourceLoader, we'll
-  // need to allow for null document() here.
-  if (!document())
-    return false;
-
-  if (!document()->securityOrigin()->canDisplay(url)) {
+  if (document() && !document()->securityOrigin()->canDisplay(url)) {
     if (!forPreload)
       FrameLoader::reportLocalLoadFailed(document()->frame(), url.string());
     LOG(ResourceLoading,
@@ -337,6 +340,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
   // types of resources, like Images, Scripts, and CSS, can be loaded from
   // any URL.
   switch (type) {
+    case CachedResource::MainResource:
     case CachedResource::ImageResource:
     case CachedResource::CSSStyleSheet:
     case CachedResource::Script:
@@ -405,6 +409,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
         return false;
       break;
     }
+    case CachedResource::MainResource:
     case CachedResource::RawResource:
 #if ENABLE(LINK_PREFETCH)
     case CachedResource::LinkPrefetch:
@@ -573,6 +578,9 @@ CachedResourceLoader::determineRevalidationPolicy(
         "type mismatch.");
     return Reload;
   }
+
+  if (existingResource->type() == CachedResource::MainResource)
+    return Reload;
 
   if (existingResource->type() == CachedResource::RawResource &&
       !static_cast<CachedRawResource*>(existingResource)->canReuse(request))

@@ -89,6 +89,8 @@ class CachedResourceLoader : public RefCounted<CachedResourceLoader> {
   CachedResourceHandle<CachedFont> requestFont(CachedResourceRequest&);
   CachedResourceHandle<CachedRawResource> requestRawResource(
       CachedResourceRequest&);
+  CachedResourceHandle<CachedRawResource> requestMainResource(
+      CachedResourceRequest&);
 
 #if ENABLE(SVG)
   CachedResourceHandle<CachedSVGDocument> requestSVGDocument(

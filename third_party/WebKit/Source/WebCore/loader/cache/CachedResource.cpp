@@ -64,6 +64,8 @@ namespace WebCore {
 static ResourceLoadPriority defaultPriorityForResourceType(
     CachedResource::Type type) {
   switch (type) {
+    case CachedResource::MainResource:
+      return ResourceLoadPriorityVeryHigh;
     case CachedResource::CSSStyleSheet:
       return ResourceLoadPriorityHigh;
     case CachedResource::Script:
@@ -103,6 +105,8 @@ static ResourceLoadPriority defaultPriorityForResourceType(
 static ResourceRequest::TargetType cachedResourceTypeToTargetType(
     CachedResource::Type type) {
   switch (type) {
+    case CachedResource::MainResource:
+      return ResourceRequest::TargetIsMainFrame;
     case CachedResource::CSSStyleSheet:
 #if ENABLE(XSLT)
     case CachedResource::XSLStyleSheet:
@@ -295,7 +299,9 @@ void CachedResource::load(CachedResourceLoader* cachedResourceLoader,
     m_resourceRequest.setHTTPHeaderField("Purpose", "prefetch");
 #endif
   m_resourceRequest.setPriority(loadPriority());
-  addAdditionalRequestHeaders(cachedResourceLoader);
+
+  if (type() != MainResource)
+    addAdditionalRequestHeaders(cachedResourceLoader);
 
 #if USE(PLATFORM_STRATEGIES)
   m_loader = platformStrategies()

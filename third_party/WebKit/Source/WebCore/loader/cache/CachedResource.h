@@ -66,6 +66,7 @@ class CachedResource {
 
  public:
   enum Type {
+    MainResource,
     ImageResource,
     CSSStyleSheet,
     Script,
@@ -113,6 +114,9 @@ class CachedResource {
   virtual String encoding() const { return String(); }
   virtual void data(PassRefPtr<ResourceBuffer> data, bool allDataReceived);
   virtual void error(CachedResource::Status);
+
+  void setResourceError(const ResourceError& error) { m_error = error; }
+  const ResourceError& resourceError() const { return m_error; }
 
   virtual bool shouldIgnoreHTTPStatusCodeErrors() const { return false; }
 
@@ -169,7 +173,7 @@ class CachedResource {
 
   virtual bool isImage() const { return false; }
   bool ignoreForRequestCount() const {
-    return false
+    return type() == MainResource
 #if ENABLE(LINK_PREFETCH)
            || type() == LinkPrefetch || type() == LinkSubresource
 #endif
@@ -299,8 +303,6 @@ class CachedResource {
  protected:
   virtual void checkNotify();
 
-  virtual void addAdditionalRequestHeaders(CachedResourceLoader*);
-
   void setEncodedSize(unsigned);
   void setDecodedSize(unsigned);
   void didAccessDecodedData(double timeStamp);
@@ -356,9 +358,12 @@ class CachedResource {
   double currentAge() const;
   double freshnessLifetime() const;
 
+  void addAdditionalRequestHeaders(CachedResourceLoader*);
   void failBeforeStarting();
 
   RefPtr<CachedMetadata> m_cachedMetadata;
+
+  ResourceError m_error;
 
   double m_lastDecodedAccessTime;  // Used as a "thrash guard" in the cache
   double m_loadFinishTime;

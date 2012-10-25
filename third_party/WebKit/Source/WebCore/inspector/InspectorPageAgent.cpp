@@ -147,7 +147,8 @@ static bool prepareCachedResourceBuffer(CachedResource* cachedResource,
 static bool hasTextContent(CachedResource* cachedResource) {
   InspectorPageAgent::ResourceType type =
       InspectorPageAgent::cachedResourceType(*cachedResource);
-  return type == InspectorPageAgent::StylesheetResource ||
+  return type == InspectorPageAgent::DocumentResource ||
+         type == InspectorPageAgent::StylesheetResource ||
          type == InspectorPageAgent::ScriptResource ||
          type == InspectorPageAgent::XHRResource;
 }
@@ -351,6 +352,8 @@ InspectorPageAgent::ResourceType InspectorPageAgent::cachedResourceType(
       return InspectorPageAgent::ScriptResource;
     case CachedResource::RawResource:
       return InspectorPageAgent::XHRResource;
+    case CachedResource::MainResource:
+      return InspectorPageAgent::DocumentResource;
     default:
       break;
   }
