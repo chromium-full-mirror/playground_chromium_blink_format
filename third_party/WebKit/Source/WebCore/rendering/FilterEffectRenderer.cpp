@@ -54,6 +54,7 @@
 
 #if ENABLE(SVG)
 #include "CachedSVGDocument.h"
+#include "CachedSVGDocumentReference.h"
 #include "SVGElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SourceAlpha.h"
@@ -142,8 +143,10 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
     PassRefPtr<FilterEffect> previousEffect,
     ReferenceFilterOperation* op) {
 #if ENABLE(SVG)
+  CachedSVGDocumentReference* cachedSVGDocumentReference =
+      static_cast<CachedSVGDocumentReference*>(op->data());
   CachedSVGDocument* cachedSVGDocument =
-      static_cast<CachedSVGDocument*>(op->data());
+      cachedSVGDocumentReference ? cachedSVGDocumentReference->document() : 0;
 
   // If we have an SVG document, this is an external reference. Otherwise
   // we look up the referenced node in the current document.
