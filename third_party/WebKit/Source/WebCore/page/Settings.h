@@ -142,6 +142,10 @@ class Settings {
     return m_resolutionDensityPerInchOverride;
   }
 
+  // Only set by Layout Tests.
+  void setMediaTypeOverride(const String&);
+  const String& mediaTypeOverride() const { return m_mediaTypeOverride; }
+
   // Unlike areImagesEnabled, this only suppresses the network load of
   // the image URL.  A cached image will still be rendered if requested.
   void setLoadsImagesAutomatically(bool);
@@ -927,6 +931,7 @@ class Settings {
   String m_defaultTextEncodingName;
   String m_ftpDirectoryTemplatePath;
   String m_localStorageDatabasePath;
+  String m_mediaTypeOverride;
   KURL m_userStyleSheetLocation;
   ScriptFontFamilyMap m_standardFontFamilyMap;
   ScriptFontFamilyMap m_serifFontFamilyMap;

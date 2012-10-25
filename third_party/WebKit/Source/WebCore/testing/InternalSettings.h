@@ -77,6 +77,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     float m_originalTextAutosizingFontScaleFactor;
 #endif
     IntSize m_originalResolutionOverride;
+    String m_originalMediaTypeOverride;
 #if ENABLE(DIALOG_ELEMENT)
     bool m_originalDialogElementEnabled;
 #endif
@@ -147,6 +148,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setResolutionOverride(int dotsPerCSSInchHorizontally,
                              int dotsPerCSSInchVertically,
                              ExceptionCode&);
+  void setMediaTypeOverride(const String& mediaType, ExceptionCode&);
   void setEnableScrollAnimator(bool enabled, ExceptionCode&);
   bool scrollAnimatorEnabled(ExceptionCode&);
   void setCSSExclusionsEnabled(bool enabled, ExceptionCode&);
