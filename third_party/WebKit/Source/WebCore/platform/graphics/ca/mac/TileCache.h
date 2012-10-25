@@ -89,6 +89,7 @@ class TileCache : public TiledBacking {
   virtual void setTileCoverage(TileCoverage) OVERRIDE;
   virtual TileCoverage tileCoverage() const OVERRIDE { return m_tileCoverage; }
   virtual void forceRepaint() OVERRIDE;
+  virtual IntSize tileSize() const OVERRIDE { return m_tileSize; }
   virtual void setScrollingPerformanceLoggingEnabled(bool flag) OVERRIDE {
     m_scrollingPerformanceLoggingEnabled = flag;
   }
