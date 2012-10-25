@@ -2483,14 +2483,18 @@ RespectImageOrientationEnum RenderObject::shouldRespectImageOrientation()
   // Respect the image's orientation if it's being used as a full-page image or
   // it's
   // an <img> and the setting to respect it everywhere is set.
-  return document()->isImageDocument() ||
-                 (document()->settings() &&
-                  document()->settings()->shouldRespectImageOrientation() &&
-                  node() &&
-                  (node()->hasTagName(HTMLNames::imgTag) ||
-                   node()->hasTagName(HTMLNames::webkitInnerImageTag)))
-             ? RespectImageOrientation
-             : DoNotRespectImageOrientation;
+  return
+#if USE(CG)
+      // This can only be enabled for ports which honor the orientation flag in
+      // their drawing code.
+      document()->isImageDocument() ||
+#endif
+              (document()->settings() &&
+               document()->settings()->shouldRespectImageOrientation() &&
+               node() && (node()->hasTagName(HTMLNames::imgTag) ||
+                          node()->hasTagName(HTMLNames::webkitInnerImageTag)))
+          ? RespectImageOrientation
+          : DoNotRespectImageOrientation;
 }
 
 bool RenderObject::hasOutlineAnnotation() const {
