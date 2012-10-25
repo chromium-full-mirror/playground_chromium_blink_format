@@ -51,8 +51,7 @@ class TileCache : public TiledBacking {
   WTF_MAKE_NONCOPYABLE(TileCache);
 
  public:
-  static PassOwnPtr<TileCache> create(WebTileCacheLayer*,
-                                      const IntSize& tileSize);
+  static PassOwnPtr<TileCache> create(WebTileCacheLayer*);
   ~TileCache();
 
   void tileCacheLayerBoundsChanged();
@@ -82,7 +81,7 @@ class TileCache : public TiledBacking {
                                           IntPoint);
 
  private:
-  TileCache(WebTileCacheLayer*, const IntSize& tileSize);
+  TileCache(WebTileCacheLayer*);
 
   // TiledBacking member functions.
   virtual void setVisibleRect(const IntRect&) OVERRIDE;
@@ -108,6 +107,7 @@ class TileCache : public TiledBacking {
                                 TileIndex& bottomRight);
 
   IntRect computeTileCoverageRect() const;
+  IntSize tileSizeForCoverageRect(const IntRect&) const;
 
   void scheduleTileRevalidation(double interval);
   void tileRevalidationTimerFired(Timer<TileCache>*);
@@ -121,7 +121,7 @@ class TileCache : public TiledBacking {
 
   WebTileCacheLayer* m_tileCacheLayer;
   RetainPtr<CALayer> m_tileContainerLayer;
-  const IntSize m_tileSize;
+  IntSize m_tileSize;
   IntRect m_visibleRect;
 
   typedef HashMap<TileIndex, RetainPtr<WebTileLayer>> TileMap;
