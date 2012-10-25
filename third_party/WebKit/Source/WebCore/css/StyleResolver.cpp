@@ -4809,6 +4809,12 @@ bool StyleResolver::hasSelectorForAttribute(
   return m_features.attrsInRules.contains(attrname.impl());
 }
 
+bool StyleResolver::hasSelectorForId(const AtomicString& idValue) const {
+  if (idValue.isEmpty())
+    return false;
+  return m_features.idsInRules.contains(idValue.impl());
+}
+
 void StyleResolver::addViewportDependentMediaQueryResult(
     const MediaQueryExp* expr,
     bool result) {
