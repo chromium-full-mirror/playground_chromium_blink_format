@@ -56,7 +56,9 @@ class DOMNodeWrapperMap : public DOMWrapperMap<Node> {
   virtual void clear() OVERRIDE { ASSERT_NOT_REACHED(); }
 
   virtual void reportMemoryUsage(
-      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {}
+      MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
+    MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::Binding);
+  }
 
  private:
   static void weakCallback(v8::Persistent<v8::Value> value, void* context) {
