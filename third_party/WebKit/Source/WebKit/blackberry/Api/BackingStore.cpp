@@ -383,6 +383,10 @@ void BackingStorePrivate::resumeScreenAndBackingStoreUpdates(
   if (op == BackingStore::None)
     return;
 #if USE(ACCELERATED_COMPOSITING)
+  // It needs layout and render before committing root layer if we set OSDS
+  if (m_webPage->d->needsOneShotDrawingSynchronization())
+    m_webPage->d->requestLayoutIfNeeded();
+
   // This will also blit since we set the OSDS flag above.
   m_webPage->d->commitRootLayerIfNeeded();
 #else
