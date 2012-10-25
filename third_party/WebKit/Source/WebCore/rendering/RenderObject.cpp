@@ -2480,7 +2480,7 @@ RespectImageOrientationEnum RenderObject::shouldRespectImageOrientation()
   // it's
   // an <img> and the setting to respect it everywhere is set.
   return
-#if USE(CG)
+#if USE(CG) || PLATFORM(CHROMIUM)
       // This can only be enabled for ports which honor the orientation flag in
       // their drawing code.
       document()->isImageDocument() ||

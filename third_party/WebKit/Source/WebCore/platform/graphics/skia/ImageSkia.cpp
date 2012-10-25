@@ -658,7 +658,17 @@ void BitmapImage::draw(
   GraphicsContextStateSaver saveContext(*ctxt, false);
   if (orientation != DefaultImageOrientation) {
     saveContext.save();
+
+    // ImageOrientation expects the origin to be at (0, 0)
+    ctxt->translate(normDstRect.x(), normDstRect.y());
+    normDstRect.setLocation(FloatPoint());
+
+    // ImageOrientation also expects the origin in the lower left corner, so
+    // flip, transform, and then...
+    ctxt->translate(0, normDstRect.height());
+    ctxt->scale(FloatSize(1, -1));
     ctxt->concatCTM(orientation.transformFromDefault(normDstRect.size()));
+
     if (orientation.usesWidthAsHeight()) {
       // The destination rect will have it's width and height already reversed
       // for the orientation of
@@ -667,6 +677,10 @@ void BitmapImage::draw(
       normDstRect = FloatRect(normDstRect.x(), normDstRect.y(),
                               normDstRect.height(), normDstRect.width());
     }
+
+    // ...flip back.
+    ctxt->translate(0, normDstRect.height());
+    ctxt->scale(FloatSize(1, -1));
   }
 
   paintSkBitmap(ctxt->platformContext(), *bm, normSrcRect, normDstRect,
