@@ -42,7 +42,7 @@ namespace WebKit {
 PageViewportControllerClientEfl::PageViewportControllerClientEfl(
     EwkViewImpl* viewImpl)
     : m_viewImpl(viewImpl), m_scaleFactor(1), m_pageViewportController(0) {
-  ASSERT(m_viewWidget);
+  ASSERT(m_viewImpl);
 }
 
 PageViewportControllerClientEfl::~PageViewportControllerClientEfl() {}
