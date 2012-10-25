@@ -2799,32 +2799,6 @@ class SpeculativeJIT {
   void compileAllocatePropertyStorage(Node&);
   void compileReallocatePropertyStorage(Node&);
 
-#if USE(JSVALUE64)
-  MacroAssembler::JumpList compileContiguousGetByVal(Node&,
-                                                     GPRReg baseReg,
-                                                     GPRReg propertyReg,
-                                                     GPRReg storageReg,
-                                                     GPRReg resultReg);
-  MacroAssembler::JumpList compileArrayStorageGetByVal(Node&,
-                                                       GPRReg baseReg,
-                                                       GPRReg propertyReg,
-                                                       GPRReg storageReg,
-                                                       GPRReg resultReg);
-#else
-  MacroAssembler::JumpList compileContiguousGetByVal(Node&,
-                                                     GPRReg baseReg,
-                                                     GPRReg propertyReg,
-                                                     GPRReg storageReg,
-                                                     GPRReg resultTagReg,
-                                                     GPRReg resultPayloadReg);
-  MacroAssembler::JumpList compileArrayStorageGetByVal(Node&,
-                                                       GPRReg baseReg,
-                                                       GPRReg propertyReg,
-                                                       GPRReg storageReg,
-                                                       GPRReg resultTagReg,
-                                                       GPRReg resultPayloadReg);
-#endif
-
   bool putByValWillNeedExtraRegister(Array::Mode arrayMode) {
     switch (arrayMode) {
       // For ArrayStorage, we need an extra reg for stores to holes except if
@@ -2849,33 +2823,6 @@ class SpeculativeJIT {
   GPRReg temporaryRegisterForPutByVal(GPRTemporary& temporary, Node& node) {
     return temporaryRegisterForPutByVal(temporary, node.arrayMode());
   }
-#if USE(JSVALUE64)
-  MacroAssembler::JumpList compileContiguousPutByVal(Node&,
-                                                     GPRReg baseReg,
-                                                     GPRReg propertyReg,
-                                                     GPRReg storageReg,
-                                                     GPRReg valueReg,
-                                                     GPRReg tempReg);
-  MacroAssembler::JumpList compileArrayStoragePutByVal(Node&,
-                                                       GPRReg baseReg,
-                                                       GPRReg propertyReg,
-                                                       GPRReg storageReg,
-                                                       GPRReg valueReg,
-                                                       GPRReg tempReg);
-#else
-  MacroAssembler::JumpList compileContiguousPutByVal(Node&,
-                                                     GPRReg baseReg,
-                                                     GPRReg propertyReg,
-                                                     GPRReg storageReg,
-                                                     GPRReg valueTagReg,
-                                                     GPRReg valuePayloadReg);
-  MacroAssembler::JumpList compileArrayStoragePutByVal(Node&,
-                                                       GPRReg baseReg,
-                                                       GPRReg propertyReg,
-                                                       GPRReg storageReg,
-                                                       GPRReg valueTagReg,
-                                                       GPRReg valuePayloadReg);
-#endif
 
   void compileGetCharCodeAt(Node&);
   void compileGetByValOnString(Node&);
