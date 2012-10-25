@@ -51,7 +51,7 @@ void WebPopupMenuProxyEfl::showPopupMenu(const IntRect& rect,
 }
 
 void WebPopupMenuProxyEfl::hidePopupMenu() {
-  ewk_view_popup_menu_close(m_viewImpl->view());
+  m_viewImpl->closePopupMenu();
 }
 
 void WebPopupMenuProxyEfl::valueChanged(int newSelectedIndex) {

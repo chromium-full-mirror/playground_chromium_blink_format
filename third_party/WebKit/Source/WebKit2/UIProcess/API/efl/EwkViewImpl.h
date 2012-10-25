@@ -90,6 +90,7 @@ class Ewk_Intent;
 class Ewk_Intent_Service;
 class Ewk_Navigation_Policy_Decision;
 class Ewk_Resource;
+class Ewk_Popup_Menu;
 class Ewk_Settings;
 class Ewk_Url_Request;
 class Ewk_Url_Response;
@@ -171,6 +172,8 @@ class EwkViewImpl {
                         double pageScaleFactor,
                         const Vector<WebKit::WebPopupItem>& items,
                         int32_t selectedIndex);
+  void closePopupMenu();
+
   void updateTextInputState();
 
   void requestJSAlertPopup(const WKEinaSharedString& message);
@@ -248,9 +251,6 @@ class EwkViewImpl {
   OwnPtr<Ewk_Back_Forward_List> backForwardList;
   RefPtr<Ewk_Context> context;
 
-  WebKit::WebPopupMenuProxyEfl* popupMenuProxy;
-  Eina_List* popupMenuItems;
-
 #if USE(ACCELERATED_COMPOSITING)
   Evas_GL* evasGl;
   Evas_GL_Context* evasGlContext;
@@ -306,6 +306,7 @@ class EwkViewImpl {
   WKRetainPtr<WKColorPickerResultListenerRef> m_colorPickerResultListener;
   WebCore::Timer<EwkViewImpl> m_displayTimer;
   WTF::Vector<WebCore::IntRect> m_dirtyRects;
+  OwnPtr<Ewk_Popup_Menu> m_popupMenu;
 
   typedef HashMap<WKPageRef, const Evas_Object*> PageViewMap;
   static PageViewMap pageViewMap;
