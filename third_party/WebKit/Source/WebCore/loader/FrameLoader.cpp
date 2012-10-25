@@ -3636,6 +3636,12 @@ Frame* createWindow(Frame* openerFrame,
   FrameLoader::addHTTPOriginIfNeeded(requestWithReferrer.resourceRequest(),
                                      openerFrame->loader()->outgoingOrigin());
 
+  if (openerFrame->settings() &&
+      !openerFrame->settings()->supportsMultipleWindows()) {
+    created = false;
+    return openerFrame;
+  }
+
   Page* oldPage = openerFrame->page();
   if (!oldPage)
     return 0;

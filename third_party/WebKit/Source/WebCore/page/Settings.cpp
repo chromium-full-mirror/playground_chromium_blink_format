@@ -183,6 +183,7 @@ Settings::Settings(Page* page)
       m_allowUniversalAccessFromFileURLs(true),
       m_allowFileAccessFromFileURLs(true),
       m_javaScriptCanOpenWindowsAutomatically(false),
+      m_supportsMultipleWindows(true),
       m_javaScriptCanAccessClipboard(false),
       m_shouldPrintBackgrounds(false),
       m_textAreasAreResizable(false)
@@ -609,6 +610,10 @@ void Settings::setJavaScriptCanOpenWindowsAutomatically(
     bool javaScriptCanOpenWindowsAutomatically) {
   m_javaScriptCanOpenWindowsAutomatically =
       javaScriptCanOpenWindowsAutomatically;
+}
+
+void Settings::setSupportsMultipleWindows(bool supportsMultipleWindows) {
+  m_supportsMultipleWindows = supportsMultipleWindows;
 }
 
 void Settings::setJavaScriptCanAccessClipboard(

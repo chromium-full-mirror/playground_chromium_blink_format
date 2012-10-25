@@ -888,6 +888,10 @@ Frame* FrameLoaderClientImpl::dispatchCreatePage(
       m_webFrame->frame()->page()->chrome()->client());
   chromeClient->setNewWindowNavigationPolicy(policy);
 
+  if (m_webFrame->frame()->settings() &&
+      !m_webFrame->frame()->settings()->supportsMultipleWindows())
+    return m_webFrame->frame();
+
   struct WindowFeatures features;
   Page* newPage = m_webFrame->frame()->page()->chrome()->createWindow(
       m_webFrame->frame(),
