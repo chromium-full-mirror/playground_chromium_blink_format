@@ -57,6 +57,11 @@ struct StructureTransitionData {
       : previousStructure(previousStructure), newStructure(newStructure) {}
 };
 
+struct NewArrayBufferData {
+  unsigned startConstant;
+  unsigned numConstants;
+};
+
 // This type used in passing an immediate argument to Node constructor;
 // distinguishes an immediate value (typically an index into a CodeBlock data
 // structure -
@@ -375,15 +380,14 @@ struct Node {
 
   bool hasConstantBuffer() { return op() == NewArrayBuffer; }
 
-  unsigned startConstant() {
+  NewArrayBufferData* newArrayBufferData() {
     ASSERT(hasConstantBuffer());
-    return m_opInfo;
+    return reinterpret_cast<NewArrayBufferData*>(m_opInfo);
   }
 
-  unsigned numConstants() {
-    ASSERT(hasConstantBuffer());
-    return m_opInfo2;
-  }
+  unsigned startConstant() { return newArrayBufferData()->startConstant; }
+
+  unsigned numConstants() { return newArrayBufferData()->numConstants; }
 
   bool hasRegexpIndex() { return op() == NewRegexp; }
 
