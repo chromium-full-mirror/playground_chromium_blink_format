@@ -90,6 +90,8 @@ ResourceLoadScheduler::ResourceLoadScheduler()
 #endif
 }
 
+ResourceLoadScheduler::~ResourceLoadScheduler() {}
+
 PassRefPtr<SubresourceLoader> ResourceLoadScheduler::scheduleSubresourceLoad(
     Frame* frame,
     CachedResource* resource,
