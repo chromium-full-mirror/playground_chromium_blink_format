@@ -33,6 +33,7 @@
 
 #include "WebCommon.h"
 #include "WebGraphicsMemoryAllocation.h"
+#include "WebGraphicsMemoryStats.h"
 #include "WebNonCopyable.h"
 #include "WebString.h"
 
@@ -163,6 +164,8 @@ class WebGraphicsContext3D : public WebNonCopyable {
   // allocation limits.
   virtual void setMemoryAllocationChangedCallbackCHROMIUM(
       WebGraphicsMemoryAllocationChangedCallbackCHROMIUM* callback) {}
+  virtual void sendManagedMemoryStatsCHROMIUM(
+      const WebGraphicsManagedMemoryStats* stats) {}
 
   // GL_EXT_discard_framebuffer - discard/ensure existance of surface
   // backbuffer.
