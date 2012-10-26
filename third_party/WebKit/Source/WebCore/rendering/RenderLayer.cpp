@@ -3528,13 +3528,13 @@ void RenderLayer::paintLayerContents(RenderLayer* rootLayer,
       Document* document = renderer()->document();
       // FIXME: It doesn't work with forward or external SVG references
       // (https://bugs.webkit.org/show_bug.cgi?id=90405)
-      Element* clipPath =
+      Element* element =
           document
               ? document->getElementById(referenceClipPathOperation->fragment())
               : 0;
-      if (clipPath && clipPath->renderer() &&
-          clipPath->renderer()->isSVGResourceContainer())
-        static_cast<RenderSVGResourceClipper*>(clipPath->renderer())
+      if (element && element->hasTagName(SVGNames::clipPathTag) &&
+          element->renderer())
+        static_cast<RenderSVGResourceClipper*>(element->renderer())
             ->applyClippingToContext(renderer(),
                                      calculateLayerBounds(this, rootLayer, 0),
                                      paintDirtyRect, context);
