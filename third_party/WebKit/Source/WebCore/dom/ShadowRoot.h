@@ -99,6 +99,9 @@ class ShadowRoot : public DocumentFragment,
     return m_numberOfShadowElementChildren > 0;
   }
 
+  virtual void registerScopedHTMLStyleChild() OVERRIDE;
+  virtual void unregisterScopedHTMLStyleChild() OVERRIDE;
+
 #ifndef NDEBUG
   ShadowRootType type() const { return m_type; }
 #endif
@@ -122,6 +125,7 @@ class ShadowRoot : public DocumentFragment,
   bool m_resetStyleInheritance : 1;
   InsertionPoint* m_insertionPointAssignedTo;
   size_t m_numberOfShadowElementChildren;
+  size_t m_numberOfStyles;
 
 #ifndef NDEBUG
   ShadowRootType m_type;

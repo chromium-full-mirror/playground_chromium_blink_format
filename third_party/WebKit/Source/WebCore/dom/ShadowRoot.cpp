@@ -56,7 +56,8 @@ ShadowRoot::ShadowRoot(Document* document)
       m_applyAuthorStyles(false),
       m_resetStyleInheritance(false),
       m_insertionPointAssignedTo(0),
-      m_numberOfShadowElementChildren(0) {
+      m_numberOfShadowElementChildren(0),
+      m_numberOfStyles(0) {
   ASSERT(document);
 
   // Assume document as parent scope.
@@ -238,5 +239,16 @@ void ShadowRoot::childrenChanged(bool changedByParser,
   ContainerNode::childrenChanged(changedByParser, beforeChange, afterChange,
                                  childCountDelta);
   owner()->invalidateDistribution();
+}
+
+void ShadowRoot::registerScopedHTMLStyleChild() {
+  ++m_numberOfStyles;
+  setHasScopedHTMLStyleChild(true);
+}
+
+void ShadowRoot::unregisterScopedHTMLStyleChild() {
+  ASSERT(hasScopedHTMLStyleChild() && m_numberOfStyles > 0);
+  --m_numberOfStyles;
+  setHasScopedHTMLStyleChild(m_numberOfStyles > 0);
 }
 }
