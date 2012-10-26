@@ -268,7 +268,7 @@ struct SymbolTableEntry {
 
 struct SymbolTableIndexHashTraits : HashTraits<SymbolTableEntry> {
   static const bool emptyValueIsZero = true;
-  static const bool needsDestruction = false;
+  static const bool needsDestruction = true;
 };
 
 typedef HashMap<RefPtr<StringImpl>,
