@@ -32,6 +32,7 @@
 
 #include <wtf/Assertions.h>
 #include "FileSystem.h"
+#include "HistogramSupport.h"
 #include "IDBFactoryBackendImpl.h"
 #include "IDBKey.h"
 #include "IDBKeyPath.h"
@@ -51,6 +52,30 @@ using namespace IDBLevelDBCoding;
 
 const int64_t KeyGeneratorInitialNumber =
     1;  // From the IndexedDB specification.
+
+enum IDBLevelDBBackingStoreInternalErrorType {
+  IDBLevelDBBackingStoreReadError,
+  IDBLevelDBBackingStoreWriteError,
+  IDBLevelDBBackingStoreConsistencyError,
+  IDBLevelDBBackingStoreInternalErrorMax,
+};
+static inline void recordInternalError(
+    IDBLevelDBBackingStoreInternalErrorType type) {
+  HistogramSupport::histogramEnumeration(
+      "WebCore.IndexedDB.BackingStore.InternalError", type,
+      IDBLevelDBBackingStoreInternalErrorMax);
+}
+
+// Use to signal conditions that usually indicate developer error, but could be
+// caused by data corruption.
+// A macro is used instead of an inline function so that the assert and log
+// report the line number.
+#define InternalError(type)                           \
+  do {                                                \
+    ASSERT_NOT_REACHED();                             \
+    LOG_ERROR("Internal IndexedDB Error: %s", #type); \
+    recordInternalError(type);                        \
+  } while (0)
 
 template <typename DBOrTransaction>
 static bool getBool(DBOrTransaction* db,
@@ -170,8 +195,10 @@ static bool setUpMetadata(LevelDBDatabase* db, const String& origin) {
   int64_t schemaVersion = 0;
   if (!getInt(db, metaDataKey, schemaVersion)) {
     schemaVersion = latestSchemaVersion;
-    if (!putInt(db, metaDataKey, latestSchemaVersion))
+    if (!putInt(db, metaDataKey, latestSchemaVersion)) {
+      InternalError(IDBLevelDBBackingStoreWriteError);
       return false;
+    }
   } else {
     ASSERT(schemaVersion <= latestSchemaVersion);
     if (!schemaVersion) {
@@ -189,7 +216,7 @@ static bool setUpMetadata(LevelDBDatabase* db, const String& origin) {
         Vector<char> value;
         bool ok = transaction->get(it->key(), value);
         if (!ok) {
-          ASSERT_NOT_REACHED();
+          InternalError(IDBLevelDBBackingStoreReadError);
           return false;
         }
         int databaseId = decodeInt(value.begin(), value.end());
@@ -199,13 +226,13 @@ static bool setUpMetadata(LevelDBDatabase* db, const String& origin) {
                          encodeVarInt(IDBDatabaseMetadata::DefaultIntVersion));
         ok = transaction->get(it->key(), value);
         if (!ok) {
-          ASSERT_NOT_REACHED();
+          InternalError(IDBLevelDBBackingStoreReadError);
           return false;
         }
       }
       bool ok = transaction->commit();
       if (!ok) {
-        ASSERT_NOT_REACHED();
+        InternalError(IDBLevelDBBackingStoreWriteError);
         return false;
       }
     }
@@ -249,6 +276,17 @@ IDBLevelDBBackingStore::~IDBLevelDBBackingStore() {
   m_comparator.clear();
 }
 
+enum IDBLevelDBBackingStoreOpenResult {
+  IDBLevelDBBackingStoreOpenMemory,
+  IDBLevelDBBackingStoreOpenSuccess,
+  IDBLevelDBBackingStoreOpenFailedDirectory,
+  IDBLevelDBBackingStoreOpenFailedUnknownSchema,
+  IDBLevelDBBackingStoreOpenCleanupDestroyFailed,
+  IDBLevelDBBackingStoreOpenCleanupReopenFailed,
+  IDBLevelDBBackingStoreOpenCleanupReopenSuccess,
+  IDBLevelDBBackingStoreOpenMax,
+};
+
 PassRefPtr<IDBBackingStore> IDBLevelDBBackingStore::open(
     SecurityOrigin* securityOrigin,
     const String& pathBaseArg,
@@ -260,31 +298,50 @@ PassRefPtr<IDBBackingStore> IDBLevelDBBackingStore::open(
   OwnPtr<LevelDBComparator> comparator = adoptPtr(new Comparator());
   OwnPtr<LevelDBDatabase> db;
 
-  if (pathBase.isEmpty())
+  if (pathBase.isEmpty()) {
+    HistogramSupport::histogramEnumeration(
+        "WebCore.IndexedDB.BackingStore.OpenStatus",
+        IDBLevelDBBackingStoreOpenMemory, IDBLevelDBBackingStoreOpenMax);
     db = LevelDBDatabase::openInMemory(comparator.get());
-  else {
+  } else {
     if (!makeAllDirectories(pathBase)) {
       LOG_ERROR("Unable to create IndexedDB database path %s",
                 pathBase.utf8().data());
+      HistogramSupport::histogramEnumeration(
+          "WebCore.IndexedDB.BackingStore.OpenStatus",
+          IDBLevelDBBackingStoreOpenFailedDirectory,
+          IDBLevelDBBackingStoreOpenMax);
       return PassRefPtr<IDBBackingStore>();
     }
-    // FIXME: We should eventually use the same LevelDB database for all
-    // origins.
+
     String path = pathByAppendingComponent(
         pathBase, securityOrigin->databaseIdentifier() + ".indexeddb.leveldb");
 
     db = LevelDBDatabase::open(path, comparator.get());
     bool knownSchema = isSchemaKnown(db.get());
-    if (!knownSchema)
+    if (!knownSchema) {
       LOG_ERROR(
           "IndexedDB backing store had unknown schema, treating it as failure "
           "to open");
+      HistogramSupport::histogramEnumeration(
+          "WebCore.IndexedDB.BackingStore.OpenStatus",
+          IDBLevelDBBackingStoreOpenFailedUnknownSchema,
+          IDBLevelDBBackingStoreOpenMax);
+    }
 
-    if (!db || !knownSchema) {
+    if (db && knownSchema)
+      HistogramSupport::histogramEnumeration(
+          "WebCore.IndexedDB.BackingStore.OpenStatus",
+          IDBLevelDBBackingStoreOpenSuccess, IDBLevelDBBackingStoreOpenMax);
+    else {
       LOG_ERROR("IndexedDB backing store open failed, attempting cleanup");
       bool success = LevelDBDatabase::destroy(path);
       if (!success) {
         LOG_ERROR("IndexedDB backing store cleanup failed");
+        HistogramSupport::histogramEnumeration(
+            "WebCore.IndexedDB.BackingStore.OpenStatus",
+            IDBLevelDBBackingStoreOpenCleanupDestroyFailed,
+            IDBLevelDBBackingStoreOpenMax);
         return PassRefPtr<IDBBackingStore>();
       }
 
@@ -292,8 +349,16 @@ PassRefPtr<IDBBackingStore> IDBLevelDBBackingStore::open(
       db = LevelDBDatabase::open(path, comparator.get());
       if (!db) {
         LOG_ERROR("IndexedDB backing store reopen after recovery failed");
+        HistogramSupport::histogramEnumeration(
+            "WebCore.IndexedDB.BackingStore.OpenStatus",
+            IDBLevelDBBackingStoreOpenCleanupReopenFailed,
+            IDBLevelDBBackingStoreOpenMax);
         return PassRefPtr<IDBBackingStore>();
       }
+      HistogramSupport::histogramEnumeration(
+          "WebCore.IndexedDB.BackingStore.OpenStatus",
+          IDBLevelDBBackingStoreOpenCleanupReopenSuccess,
+          IDBLevelDBBackingStoreOpenMax);
     }
   }
 
@@ -349,15 +414,19 @@ bool IDBLevelDBBackingStore::getIDBDatabaseMetaData(
       getString(m_db.get(), DatabaseMetaDataKey::encode(
                                 metadata->id, DatabaseMetaDataKey::UserVersion),
                 metadata->version);
-  if (!ok)
+  if (!ok) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   ok = getVarInt(m_db.get(),
                  DatabaseMetaDataKey::encode(
                      metadata->id, DatabaseMetaDataKey::UserIntVersion),
                  metadata->intVersion);
-  if (!ok)
+  if (!ok) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
   if (metadata->intVersion == IDBDatabaseMetadata::DefaultIntVersion)
     metadata->intVersion = IDBDatabaseMetadata::NoIntVersion;
 
@@ -389,18 +458,24 @@ bool IDBLevelDBBackingStore::createIDBDatabaseMetaData(const String& name,
     return false;
 
   const Vector<char> key = DatabaseNameKey::encode(m_identifier, name);
-  if (!putInt(m_db.get(), key, rowId))
+  if (!putInt(m_db.get(), key, rowId)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
   if (!putString(m_db.get(), DatabaseMetaDataKey::encode(
                                  rowId, DatabaseMetaDataKey::UserVersion),
-                 version))
+                 version)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
   if (intVersion == IDBDatabaseMetadata::NoIntVersion)
     intVersion = IDBDatabaseMetadata::DefaultIntVersion;
   if (!putVarInt(m_db.get(), DatabaseMetaDataKey::encode(
                                  rowId, DatabaseMetaDataKey::UserIntVersion),
-                 intVersion))
+                 intVersion)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
   return true;
 }
 
@@ -415,9 +490,10 @@ bool IDBLevelDBBackingStore::updateIDBDatabaseIntVersion(
   if (!putVarInt(Transaction::levelDBTransactionFrom(transaction),
                  DatabaseMetaDataKey::encode(
                      rowId, DatabaseMetaDataKey::UserIntVersion),
-                 intVersion))
+                 intVersion)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
-
+  }
   return true;
 }
 
@@ -428,8 +504,10 @@ bool IDBLevelDBBackingStore::updateIDBDatabaseMetaData(
   if (!putString(
           Transaction::levelDBTransactionFrom(transaction),
           DatabaseMetaDataKey::encode(rowId, DatabaseMetaDataKey::UserVersion),
-          version))
+          version)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
 
   return true;
 }
@@ -440,8 +518,10 @@ static bool deleteRange(LevelDBTransaction* transaction,
   OwnPtr<LevelDBIterator> it = transaction->createIterator();
   for (it->seek(begin); it->isValid() && compareKeys(it->key(), end) < 0;
        it->next()) {
-    if (!transaction->remove(it->key()))
+    if (!transaction->remove(it->key())) {
+      InternalError(IDBLevelDBBackingStoreWriteError);
       return false;
+    }
   }
 
   return true;
@@ -507,7 +587,7 @@ Vector<IDBObjectStoreMetadata> IDBLevelDBBackingStore::getObjectStores(
     p = ObjectStoreMetaDataKey::decode(p, limit, &metaDataKey);
     ASSERT(p);
     if (metaDataKey.metaDataType() != ObjectStoreMetaDataKey::Name) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       // Possible stale metadata, but don't fail the load.
       it->next();
       continue;
@@ -522,7 +602,7 @@ Vector<IDBObjectStoreMetadata> IDBLevelDBBackingStore::getObjectStores(
     it->next();
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
                                          ObjectStoreMetaDataKey::KeyPath)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
     IDBKeyPath keyPath =
@@ -532,7 +612,7 @@ Vector<IDBObjectStoreMetadata> IDBLevelDBBackingStore::getObjectStores(
     if (!checkObjectStoreAndMetaDataType(
             it.get(), stopKey, objectStoreId,
             ObjectStoreMetaDataKey::AutoIncrement)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
     bool autoIncrement = decodeBool(it->value().begin(), it->value().end());
@@ -540,21 +620,21 @@ Vector<IDBObjectStoreMetadata> IDBLevelDBBackingStore::getObjectStores(
     it->next();  // Is evicatble.
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
                                          ObjectStoreMetaDataKey::Evictable)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
 
     it->next();  // Last version.
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
                                          ObjectStoreMetaDataKey::LastVersion)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
 
     it->next();  // Maximum index id allocated.
     if (!checkObjectStoreAndMetaDataType(it.get(), stopKey, objectStoreId,
                                          ObjectStoreMetaDataKey::MaxIndexId)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
     int64_t maxIndexId = decodeInt(it->value().begin(), it->value().end());
@@ -569,7 +649,7 @@ Vector<IDBObjectStoreMetadata> IDBLevelDBBackingStore::getObjectStores(
       // So this check is only relevant for string-type keyPaths.
       if (!hasKeyPath && (keyPath.type() == IDBKeyPath::StringType &&
                           !keyPath.string().isEmpty())) {
-        LOG_ERROR("Internal Indexed DB error.");
+        InternalError(IDBLevelDBBackingStoreReadError);
         break;
       }
       if (!hasKeyPath)
@@ -606,10 +686,14 @@ static bool setMaxObjectStoreId(LevelDBTransaction* transaction,
       getMaxObjectStoreId(transaction, maxObjectStoreIdKey);
 
   if (objectStoreId <= maxObjectStoreId) {
-    LOG_ERROR("Possible corruption: new object store id is too small.");
+    InternalError(IDBLevelDBBackingStoreConsistencyError);
     return false;
   }
-  return putInt(transaction, maxObjectStoreIdKey, objectStoreId);
+  if (!putInt(transaction, maxObjectStoreIdKey, objectStoreId)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
+    return false;
+  }
+  return true;
 }
 
 bool IDBLevelDBBackingStore::createObjectStore(
@@ -647,56 +731,56 @@ bool IDBLevelDBBackingStore::createObjectStore(
 
   bool ok = putString(levelDBTransaction, nameKey, name);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putIDBKeyPath(levelDBTransaction, keyPathKey, keyPath);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, autoIncrementKey, autoIncrement);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, evictableKey, false);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, lastVersionKey, 1);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, maxIndexIdKey, MinimumIndexId);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putBool(levelDBTransaction, hasKeyPathKey, !keyPath.isNull());
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, keyGeneratorCurrentNumberKey,
               KeyGeneratorInitialNumber);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putInt(levelDBTransaction, namesKey, objectStoreId);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
@@ -720,20 +804,26 @@ void IDBLevelDBBackingStore::deleteObjectStore(
   if (!deleteRange(
           levelDBTransaction,
           ObjectStoreMetaDataKey::encode(databaseId, objectStoreId, 0),
-          ObjectStoreMetaDataKey::encodeMaxKey(databaseId, objectStoreId)))
+          ObjectStoreMetaDataKey::encodeMaxKey(databaseId, objectStoreId))) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return;  // FIXME: Report error.
+  }
 
   levelDBTransaction->remove(
       ObjectStoreNamesKey::encode(databaseId, objectStoreName));
 
   if (!deleteRange(levelDBTransaction,
                    IndexFreeListKey::encode(databaseId, objectStoreId, 0),
-                   IndexFreeListKey::encodeMaxKey(databaseId, objectStoreId)))
+                   IndexFreeListKey::encodeMaxKey(databaseId, objectStoreId))) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return;  // FIXME: Report error.
+  }
   if (!deleteRange(levelDBTransaction,
                    IndexMetaDataKey::encode(databaseId, objectStoreId, 0, 0),
-                   IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId)))
+                   IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId))) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return;  // FIXME: Report error.
+  }
 
   clearObjectStore(transaction, databaseId, objectStoreId);
 }
@@ -756,8 +846,10 @@ String IDBLevelDBBackingStore::getObjectStoreRecord(
 
   int64_t version;
   const char* p = decodeVarInt(data.begin(), data.end(), version);
-  if (!p)
+  if (!p) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return String();
+  }
   (void)version;
 
   return decodeString(p, data.end());
@@ -839,13 +931,17 @@ bool IDBLevelDBBackingStore::putObjectStoreRecord(
   v.append(encodeVarInt(version));
   v.append(encodeString(value));
 
-  if (!levelDBTransaction->put(objectStoredataKey, v))
+  if (!levelDBTransaction->put(objectStoredataKey, v)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
 
   const Vector<char> existsEntryKey =
       ExistsEntryKey::encode(databaseId, objectStoreId, key);
-  if (!levelDBTransaction->put(existsEntryKey, encodeInt(version)))
+  if (!levelDBTransaction->put(existsEntryKey, encodeInt(version))) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
+  }
 
   LevelDBRecordIdentifier* levelDBRecordIdentifier =
       static_cast<LevelDBRecordIdentifier*>(recordIdentifier);
@@ -969,7 +1065,7 @@ bool IDBLevelDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
           ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
   bool ok = putInt(levelDBTransaction, keyGeneratorCurrentNumberKey, newNumber);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
   return true;
@@ -1028,8 +1124,10 @@ bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
     int64_t version;
     const char* q =
         decodeVarInt(it->value().begin(), it->value().end(), version);
-    if (!q)
+    if (!q) {
+      InternalError(IDBLevelDBBackingStoreReadError);
       return false;
+    }
 
     RefPtr<LevelDBRecordIdentifier> ri =
         LevelDBRecordIdentifier::create(encodeIDBKey(*primaryKey), version);
@@ -1082,7 +1180,7 @@ Vector<IDBIndexMetadata> IDBLevelDBBackingStore::getIndexes(
     p = IndexMetaDataKey::decode(p, limit, &metaDataKey);
     ASSERT(p);
     if (metaDataKey.metaDataType() != IndexMetaDataKey::Name) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       // Possible stale metadata due to http://webkit.org/b/85557 but don't fail
       // the load.
       it->next();
@@ -1096,7 +1194,7 @@ Vector<IDBIndexMetadata> IDBLevelDBBackingStore::getIndexes(
     it->next();  // unique flag
     if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId,
                                   IndexMetaDataKey::Unique)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
     bool indexUnique = decodeBool(it->value().begin(), it->value().end());
@@ -1104,7 +1202,7 @@ Vector<IDBIndexMetadata> IDBLevelDBBackingStore::getIndexes(
     it->next();  // keyPath
     if (!checkIndexAndMetaDataKey(it.get(), stopKey, indexId,
                                   IndexMetaDataKey::KeyPath)) {
-      LOG_ERROR("Internal Indexed DB error.");
+      InternalError(IDBLevelDBBackingStoreReadError);
       break;
     }
     IDBKeyPath keyPath =
@@ -1135,11 +1233,15 @@ static bool setMaxIndexId(LevelDBTransaction* transaction,
     maxIndexId = MinimumIndexId;
 
   if (indexId <= maxIndexId) {
-    LOG_ERROR("Possible corruption: new index id is too small.");
+    InternalError(IDBLevelDBBackingStoreConsistencyError);
     return false;
   }
 
-  return putInt(transaction, maxIndexIdKey, indexId);
+  if (!putInt(transaction, maxIndexIdKey, indexId)) {
+    InternalError(IDBLevelDBBackingStoreWriteError);
+    return false;
+  }
+  return true;
 }
 
 bool IDBLevelDBBackingStore::createIndex(
@@ -1168,25 +1270,25 @@ bool IDBLevelDBBackingStore::createIndex(
 
   bool ok = putString(levelDBTransaction, nameKey, name);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putBool(levelDBTransaction, uniqueKey, isUnique);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putIDBKeyPath(levelDBTransaction, keyPathKey, keyPath);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
   ok = putBool(levelDBTransaction, multiEntryKey, isMultiEntry);
   if (!ok) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return false;
   }
 
@@ -1208,7 +1310,7 @@ void IDBLevelDBBackingStore::deleteIndex(
       IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
 
   if (!deleteRange(levelDBTransaction, indexMetaDataStart, indexMetaDataEnd)) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return;
   }
 
@@ -1218,7 +1320,7 @@ void IDBLevelDBBackingStore::deleteIndex(
       IndexDataKey::encodeMaxKey(databaseId, objectStoreId, indexId);
 
   if (!deleteRange(levelDBTransaction, indexDataStart, indexDataEnd)) {
-    LOG_ERROR("Internal Indexed DB error.");
+    InternalError(IDBLevelDBBackingStoreWriteError);
     return;
   }
 }
@@ -1330,8 +1432,10 @@ bool IDBLevelDBBackingStore::findKeyInIndex(
     int64_t version;
     const char* p =
         decodeVarInt(it->value().begin(), it->value().end(), version);
-    if (!p)
+    if (!p) {
+      InternalError(IDBLevelDBBackingStoreReadError);
       return false;
+    }
     foundEncodedPrimaryKey.append(p, it->value().end() - p);
 
     if (!versionExists(levelDBTransaction, databaseId, objectStoreId, version,
@@ -1617,18 +1721,20 @@ bool ObjectStoreKeyCursorImpl::loadCurrentRow() {
   ObjectStoreDataKey objectStoreDataKey;
   keyPosition =
       ObjectStoreDataKey::decode(keyPosition, keyLimit, &objectStoreDataKey);
-  ASSERT(keyPosition);
-  if (!keyPosition)
+  if (!keyPosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   m_currentKey = objectStoreDataKey.userKey();
 
   int64_t version;
   const char* valuePosition = decodeVarInt(m_iterator->value().begin(),
                                            m_iterator->value().end(), version);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   // FIXME: This re-encodes what was just decoded; try and optimize.
   m_identifier =
@@ -1676,18 +1782,20 @@ bool ObjectStoreCursorImpl::loadCurrentRow() {
   ObjectStoreDataKey objectStoreDataKey;
   keyPosition =
       ObjectStoreDataKey::decode(keyPosition, keyLimit, &objectStoreDataKey);
-  ASSERT(keyPosition);
-  if (!keyPosition)
+  if (!keyPosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   m_currentKey = objectStoreDataKey.userKey();
 
   int64_t version;
   const char* valuePosition = decodeVarInt(m_iterator->value().begin(),
                                            m_iterator->value().end(), version);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   // FIXME: This re-encodes what was just decoded; try and optimize.
   m_identifier =
@@ -1746,15 +1854,17 @@ bool IndexKeyCursorImpl::loadCurrentRow() {
   int64_t indexDataVersion;
   const char* valuePosition = decodeVarInt(
       m_iterator->value().begin(), m_iterator->value().end(), indexDataVersion);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   valuePosition =
       decodeIDBKey(valuePosition, m_iterator->value().end(), m_primaryKey);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   Vector<char> primaryLevelDBKey = ObjectStoreDataKey::encode(
       indexDataKey.databaseId(), indexDataKey.objectStoreId(), *m_primaryKey);
@@ -1768,9 +1878,10 @@ bool IndexKeyCursorImpl::loadCurrentRow() {
   int64_t objectStoreDataVersion;
   const char* t =
       decodeVarInt(result.begin(), result.end(), objectStoreDataVersion);
-  ASSERT(t);
-  if (!t)
+  if (!t) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   if (objectStoreDataVersion != indexDataVersion) {
     m_transaction->remove(m_iterator->key());
@@ -1832,13 +1943,15 @@ bool IndexCursorImpl::loadCurrentRow() {
 
   int64_t indexDataVersion;
   valuePosition = decodeVarInt(valuePosition, valueLimit, indexDataVersion);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
   valuePosition = decodeIDBKey(valuePosition, valueLimit, m_primaryKey);
-  ASSERT(valuePosition);
-  if (!valuePosition)
+  if (!valuePosition) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   m_primaryLevelDBKey = ObjectStoreDataKey::encode(
       indexDataKey.databaseId(), indexDataKey.objectStoreId(), *m_primaryKey);
@@ -1852,9 +1965,10 @@ bool IndexCursorImpl::loadCurrentRow() {
   int64_t objectStoreDataVersion;
   const char* t =
       decodeVarInt(result.begin(), result.end(), objectStoreDataVersion);
-  ASSERT(t);
-  if (!t)
+  if (!t) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
 
   if (objectStoreDataVersion != indexDataVersion) {
     m_transaction->remove(m_iterator->key());
