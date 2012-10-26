@@ -61,7 +61,8 @@ void resetInternalsObject(JSContextRef context) {
   ScriptExecutionContext* scriptContext =
       globalObject->scriptExecutionContext();
   ASSERT(scriptContext->isDocument());
-  InternalSettings::from(static_cast<Document*>(scriptContext)->frame()->page())
-      ->reset();
+  Page* page = static_cast<Document*>(scriptContext)->frame()->page();
+  Internals::resetToConsistentState(page);
+  InternalSettings::from(page)->reset();
 }
 }

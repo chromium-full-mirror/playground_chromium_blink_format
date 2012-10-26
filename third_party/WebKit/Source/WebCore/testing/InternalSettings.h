@@ -65,9 +65,6 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     bool m_originalUnifiedSpellCheckerEnabled;
     bool m_originalFixedPositionCreatesStackingContext;
     bool m_originalSyncXHRInDocumentsEnabled;
-#if ENABLE(INSPECTOR) && ENABLE(JAVASCRIPT_DEBUGGER)
-    bool m_originalJavaScriptProfilingEnabled;
-#endif
     bool m_originalWindowFocusRestricted;
     bool m_originalDeviceSupportsTouch;
     bool m_originalDeviceSupportsMouse;
@@ -96,9 +93,6 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
 #endif
   void reset();
 
-  void setInspectorResourcesDataSizeLimits(int maximumResourcesContentSize,
-                                           int maximumSingleResourceContentSize,
-                                           ExceptionCode&);
   void setForceCompositingMode(bool enabled, ExceptionCode&);
   void setEnableCompositingForFixedPosition(bool enabled, ExceptionCode&);
   void setEnableCompositingForScrollableFrames(bool enabled, ExceptionCode&);
@@ -161,7 +155,6 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
   void setSyncXHRInDocumentsEnabled(bool, ExceptionCode&);
   void setWindowFocusRestricted(bool, ExceptionCode&);
   void setDialogElementEnabled(bool, ExceptionCode&);
-  void setJavaScriptProfilingEnabled(bool enabled, ExceptionCode&);
   Vector<String> userPreferredLanguages() const;
   void setUserPreferredLanguages(const Vector<String>&);
   void setPagination(const String& mode, int gap, ExceptionCode& ec) {
