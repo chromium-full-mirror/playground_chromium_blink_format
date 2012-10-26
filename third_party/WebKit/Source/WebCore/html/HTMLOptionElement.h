@@ -80,7 +80,6 @@ class HTMLOptionElement : public HTMLElement {
   virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
   virtual void attach();
   virtual void detach();
-  virtual void setRenderStyle(PassRefPtr<RenderStyle>);
 
   virtual void parseAttribute(const Attribute&) OVERRIDE;
 
@@ -92,7 +91,12 @@ class HTMLOptionElement : public HTMLElement {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  virtual RenderStyle* nonRendererRenderStyle() const;
+  // <option> never has a renderer so we manually manage a cached style.
+  void updateNonRenderStyle();
+  virtual RenderStyle* nonRendererStyle() const OVERRIDE;
+  virtual PassRefPtr<RenderStyle> customStyleForRenderer() OVERRIDE;
+
+  void didRecalcStyle(StyleChange) OVERRIDE;
 
   String collectOptionInnerText() const;
 

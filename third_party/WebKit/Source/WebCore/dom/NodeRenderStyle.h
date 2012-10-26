@@ -37,7 +37,7 @@ inline RenderStyle* Node::renderStyle() const {
   // function"
   if (m_renderer)
     return m_renderer->style();
-  return nonRendererRenderStyle();
+  return nonRendererStyle();
 }
 }
 #endif

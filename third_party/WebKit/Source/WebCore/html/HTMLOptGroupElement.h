@@ -51,7 +51,6 @@ class HTMLOptGroupElement : public HTMLElement {
   virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
   virtual void attach();
   virtual void detach();
-  virtual void setRenderStyle(PassRefPtr<RenderStyle>);
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
@@ -60,7 +59,10 @@ class HTMLOptGroupElement : public HTMLElement {
 
   virtual void accessKeyAction(bool sendMouseEvents);
 
-  virtual RenderStyle* nonRendererRenderStyle() const;
+  // <optgroup> never has a renderer so we manually manage a cached style.
+  void updateNonRenderStyle();
+  virtual RenderStyle* nonRendererStyle() const OVERRIDE;
+  virtual PassRefPtr<RenderStyle> customStyleForRenderer() OVERRIDE;
 
   void recalcSelectOptions();
 

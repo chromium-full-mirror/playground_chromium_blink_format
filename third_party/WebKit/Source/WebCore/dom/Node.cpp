@@ -1404,15 +1404,6 @@ RenderObject* Node::createRenderer(RenderArena*, RenderStyle*) {
   return 0;
 }
 
-RenderStyle* Node::nonRendererRenderStyle() const {
-  return 0;
-}
-
-void Node::setRenderStyle(PassRefPtr<RenderStyle> s) {
-  if (m_renderer)
-    m_renderer->setAnimatableStyle(s);
-}
-
 RenderStyle* Node::virtualComputedStyle(PseudoId pseudoElementSpecifier) {
   return parentOrHostNode()
              ? parentOrHostNode()->computedStyle(pseudoElementSpecifier)
