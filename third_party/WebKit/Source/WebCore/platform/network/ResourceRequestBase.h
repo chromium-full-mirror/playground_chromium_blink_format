@@ -156,8 +156,6 @@ class ResourceRequestBase {
     m_reportRawHeaders = reportRawHeaders;
   }
 
-  void reportMemoryUsage(MemoryObjectInfo*) const;
-
   static double
   defaultTimeoutInterval();  // May return 0 when using platform default.
   static void setDefaultTimeoutInterval(double);
@@ -190,6 +188,8 @@ class ResourceRequestBase {
 
   void updatePlatformRequest() const;
   void updateResourceRequest() const;
+
+  void reportMemoryUsageBase(MemoryObjectInfo*) const;
 
   // The ResourceRequest subclass may "shadow" this method to compare platform
   // specific fields
