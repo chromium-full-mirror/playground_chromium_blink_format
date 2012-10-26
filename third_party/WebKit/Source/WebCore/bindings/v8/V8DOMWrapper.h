@@ -111,11 +111,6 @@ class V8DOMWrapper {
       PassRefPtr<T>,
       v8::Handle<v8::Object>,
       v8::Isolate* = 0);
-  template <typename T>
-  static v8::Persistent<v8::Object> setJSWrapperForActiveDOMObject(
-      PassRefPtr<T>,
-      v8::Handle<v8::Object>,
-      v8::Isolate* = 0);
   static v8::Persistent<v8::Object> setJSWrapperForDOMNode(
       PassRefPtr<Node>,
       v8::Handle<v8::Object>,
@@ -162,19 +157,6 @@ v8::Persistent<v8::Object> V8DOMWrapper::setJSWrapperForDOMObject(
   ASSERT(maybeDOMWrapper(wrapperHandle));
   ASSERT(!domWrapperType(wrapperHandle)->toActiveDOMObjectFunction);
   getDOMObjectMap(isolate).set(object.leakRef(), wrapperHandle);
-  return wrapperHandle;
-}
-
-template <typename T>
-v8::Persistent<v8::Object> V8DOMWrapper::setJSWrapperForActiveDOMObject(
-    PassRefPtr<T> object,
-    v8::Handle<v8::Object> wrapper,
-    v8::Isolate* isolate) {
-  v8::Persistent<v8::Object> wrapperHandle =
-      v8::Persistent<v8::Object>::New(wrapper);
-  ASSERT(maybeDOMWrapper(wrapperHandle));
-  ASSERT(domWrapperType(wrapperHandle)->toActiveDOMObjectFunction);
-  getActiveDOMObjectMap(isolate).set(object.leakRef(), wrapperHandle);
   return wrapperHandle;
 }
 }
