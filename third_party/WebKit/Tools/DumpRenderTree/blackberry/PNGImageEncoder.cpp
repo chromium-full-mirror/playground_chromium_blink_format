@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Research In Motion Limited. All rights reserved.
+ * Copyright (C) 2011, 2012 Research In Motion Limited. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -21,9 +21,6 @@
 #include "config.h"
 #include "PNGImageEncoder.h"
 
-#include "SkBitmap.h"
-#include "SkUnPreMultiply.h"
-
 extern "C" {
 #include "png.h"
 }
@@ -35,21 +32,17 @@ extern "C" {
 // since we can't include this private WebCore file in a WebKit-client
 // application.
 
-// Converts BGRA->RGBA and RGBA->BGRA and undoes alpha premultiplication.
-static void preMultipliedBGRAtoRGBA(const unsigned char* input,
-                                    int numberOfPixels,
-                                    unsigned char* output) {
-  SkBitmap inputBitmap;
-  inputBitmap.setConfig(SkBitmap::kARGB_8888_Config, numberOfPixels, 1);
-  inputBitmap.setPixels(const_cast<unsigned char*>(input));
+// Keep the premultipied for as it is the most faithful information
+static void BGRAtoRGBA(const unsigned char* input,
+                       int numberOfPixels,
+                       unsigned char* output) {
   for (int x = 0; x < numberOfPixels; x++) {
-    uint32_t srcPixel = *inputBitmap.getAddr32(x, 0);
-    SkColor unmultiplied = SkUnPreMultiply::PMColorToColor(srcPixel);
-    unsigned char* pixelOut = &output[x * 4];
-    pixelOut[0] = SkColorGetR(unmultiplied);
-    pixelOut[1] = SkColorGetG(unmultiplied);
-    pixelOut[2] = SkColorGetB(unmultiplied);
-    pixelOut[3] = SkColorGetA(unmultiplied);
+    output[0] = input[2];
+    output[1] = input[1];
+    output[2] = input[0];
+    output[3] = input[3];
+    input += 4;
+    output += 4;
   }
 }
 
@@ -147,14 +140,10 @@ static bool encodeImpl(const unsigned char* input,
   return true;
 }
 
-bool encodeSkBitmapToPNG(const SkBitmap& image, Vector<unsigned char>* output) {
-  if (image.config() != SkBitmap::kARGB_8888_Config)
-    return false;  // Only support ARGB at 8 bpp now.
-
-  image.lockPixels();
-  bool result = encodeImpl(static_cast<unsigned char*>(image.getPixels()),
-                           image.width(), image.height(), image.rowBytes(),
-                           output, preMultipliedBGRAtoRGBA);
-  image.unlockPixels();
+bool encodeBitmapToPNG(unsigned char* data,
+                       int width,
+                       int height,
+                       Vector<unsigned char>* output) {
+  bool result = encodeImpl(data, width, height, width * 4, output, BGRAtoRGBA);
   return result;
 }
