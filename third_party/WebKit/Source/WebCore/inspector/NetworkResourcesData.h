@@ -61,6 +61,7 @@ class XHRReplayData : public RefCounted<XHRReplayData> {
   PassRefPtr<FormData> formData() const { return m_formData; }
   const HTTPHeaderMap& headers() const { return m_headers; }
   bool includeCredentials() const { return m_includeCredentials; }
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   XHRReplayData(const String& method,
@@ -138,6 +139,8 @@ class NetworkResourcesData {
       m_xhrReplayData = xhrReplayData;
     }
 
+    void reportMemoryUsage(MemoryObjectInfo*) const;
+
    private:
     bool hasData() const { return m_dataBuffer; }
     size_t dataLength() const;
@@ -195,6 +198,8 @@ class NetworkResourcesData {
   void reuseXHRReplayData(const String& requestId,
                           const String& reusedRequestId);
   XHRReplayData* xhrReplayData(const String& requestId);
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   void ensureNoDataForRequestId(const String& requestId);
