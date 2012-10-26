@@ -159,9 +159,6 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void postDelayedTask(WebTestRunner::WebTask*, long long ms) OVERRIDE;
   virtual WebKit::WebString registerIsolatedFileSystem(
       const WebKit::WebVector<WebKit::WebString>& absoluteFilenames) OVERRIDE;
-  virtual long long getCurrentTimeInMillisecond() OVERRIDE;
-  virtual WebKit::WebString getAbsoluteWebStringFromUTF8Path(
-      const std::string& path) OVERRIDE;
 
   // NavigationHost
   virtual bool navigate(const TestNavigationEntry&, bool reload);

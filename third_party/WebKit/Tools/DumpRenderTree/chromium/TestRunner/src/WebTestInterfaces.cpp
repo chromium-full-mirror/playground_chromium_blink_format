@@ -72,9 +72,6 @@ class WebTestInterfaces::Internal : public TestDelegate {
   virtual void postDelayedTask(WebTask*, long long ms);
   virtual WebString registerIsolatedFileSystem(
       const WebVector<WebString>& absoluteFilenames);
-  virtual long long getCurrentTimeInMillisecond();
-  virtual WebKit::WebString getAbsoluteWebStringFromUTF8Path(
-      const std::string& path);
 
  private:
   TestInterfaces m_interfaces;
@@ -142,15 +139,6 @@ void WebTestInterfaces::Internal::postDelayedTask(WebTask* task, long long ms) {
 WebString WebTestInterfaces::Internal::registerIsolatedFileSystem(
     const WebVector<WebString>& absoluteFilenames) {
   return m_delegate->registerIsolatedFileSystem(absoluteFilenames);
-}
-
-long long WebTestInterfaces::Internal::getCurrentTimeInMillisecond() {
-  return m_delegate->getCurrentTimeInMillisecond();
-}
-
-WebKit::WebString WebTestInterfaces::Internal::getAbsoluteWebStringFromUTF8Path(
-    const std::string& path) {
-  return m_delegate->getAbsoluteWebStringFromUTF8Path(path);
 }
 
 WebTestInterfaces::WebTestInterfaces() {
