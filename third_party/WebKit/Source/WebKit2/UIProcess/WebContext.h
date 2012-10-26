@@ -88,6 +88,12 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
                           CoreIPC::MessageReceiver*);
+  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
+                          uint64_t destinationID,
+                          CoreIPC::MessageReceiver*);
+  void removeMessageReceiver(CoreIPC::StringReference messageReceiverName,
+                             uint64_t destinationID);
+
   bool dispatchMessage(CoreIPC::Connection*,
                        CoreIPC::MessageID,
                        CoreIPC::MessageDecoder&);
