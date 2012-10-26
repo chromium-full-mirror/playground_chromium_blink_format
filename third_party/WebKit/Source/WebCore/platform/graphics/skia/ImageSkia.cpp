@@ -663,10 +663,6 @@ void BitmapImage::draw(
     ctxt->translate(normDstRect.x(), normDstRect.y());
     normDstRect.setLocation(FloatPoint());
 
-    // ImageOrientation also expects the origin in the lower left corner, so
-    // flip, transform, and then...
-    ctxt->translate(0, normDstRect.height());
-    ctxt->scale(FloatSize(1, -1));
     ctxt->concatCTM(orientation.transformFromDefault(normDstRect.size()));
 
     if (orientation.usesWidthAsHeight()) {
@@ -677,10 +673,6 @@ void BitmapImage::draw(
       normDstRect = FloatRect(normDstRect.x(), normDstRect.y(),
                               normDstRect.height(), normDstRect.width());
     }
-
-    // ...flip back.
-    ctxt->translate(0, normDstRect.height());
-    ctxt->scale(FloatSize(1, -1));
   }
 
   paintSkBitmap(ctxt->platformContext(), *bm, normSrcRect, normDstRect,
