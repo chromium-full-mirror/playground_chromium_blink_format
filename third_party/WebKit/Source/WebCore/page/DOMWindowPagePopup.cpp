@@ -42,7 +42,9 @@ DOMWindowPagePopup::DOMWindowPagePopup(PagePopupClient* popupClient)
   ASSERT(popupClient);
 }
 
-DOMWindowPagePopup::~DOMWindowPagePopup() {}
+DOMWindowPagePopup::~DOMWindowPagePopup() {
+  m_controller->clearPagePopupClient();
+}
 
 const AtomicString& DOMWindowPagePopup::supplementName() {
   DEFINE_STATIC_LOCAL(AtomicString, name, ("DOMWindowPagePopup"));
