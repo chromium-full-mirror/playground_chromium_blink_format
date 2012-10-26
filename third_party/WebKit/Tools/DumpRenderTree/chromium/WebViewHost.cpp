@@ -1498,6 +1498,15 @@ WebString WebViewHost::registerIsolatedFileSystem(
   return webkit_support::RegisterIsolatedFileSystem(absoluteFilenames);
 }
 
+long long WebViewHost::getCurrentTimeInMillisecond() {
+  return webkit_support::GetCurrentTimeInMillisecond();
+}
+
+WebKit::WebString WebViewHost::getAbsoluteWebStringFromUTF8Path(
+    const std::string& path) {
+  return webkit_support::GetAbsoluteWebStringFromUTF8Path(path);
+}
+
 // Public functions -----------------------------------------------------------
 
 WebViewHost::WebViewHost(TestShell* shell)
