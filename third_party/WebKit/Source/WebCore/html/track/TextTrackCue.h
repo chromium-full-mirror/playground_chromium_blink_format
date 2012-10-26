@@ -87,7 +87,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   static const AtomicString& futureNodesShadowPseudoId();
 
   TextTrack* track() const;
-  void setTrack(PassRefPtr<TextTrack>);
+  void setTrack(TextTrack*);
 
   const String& id() const { return m_id; }
   void setId(const String&);
@@ -202,7 +202,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   Alignment m_cueAlignment;
 
   RefPtr<DocumentFragment> m_documentFragment;
-  RefPtr<TextTrack> m_track;
+  TextTrack* m_track;
 
   EventTargetData m_eventTargetData;
   ScriptExecutionContext* m_scriptExecutionContext;
