@@ -35,7 +35,7 @@
 
 #if ENABLE(SPELLCHECK)
 #include "WKTextChecker.h"
-#include "WebKitTextChecker.h"
+#include "ewk_text_checker_private.h"
 #include <Ecore.h>
 #include <wtf/Vector.h>
 #include <wtf/text/CString.h>
@@ -69,7 +69,8 @@ static Eina_Bool onContinuousSpellCheckingIdler(void*) {
 static Eina_Bool spellCheckingLanguagesSetUpdate(void*) {
   // FIXME: Consider to delegate calling of this method in WebProcess to do not
   // delay/block UIProcess.
-  updateSpellCheckingLanguages(ewkTextCheckerSettings.spellCheckingLanguages);
+  Ewk_Text_Checker::updateSpellCheckingLanguages(
+      ewkTextCheckerSettings.spellCheckingLanguages);
   return ECORE_CALLBACK_CANCEL;
 }
 
@@ -219,7 +220,7 @@ void ewk_settings_continuous_spell_checking_enabled_set(Eina_Bool enable) {
     WKTextCheckerContinuousSpellCheckingEnabledStateChanged(enable);
 
     // Sets the default language if user didn't specify any.
-    if (enable && loadedSpellCheckingLanguages().isEmpty())
+    if (enable && Ewk_Text_Checker::loadedSpellCheckingLanguages().isEmpty())
       spellCheckingLanguagesSet(Vector<String>());
 
     if (ewkTextCheckerSettings.onContinuousSpellChecking)
@@ -231,7 +232,8 @@ void ewk_settings_continuous_spell_checking_enabled_set(Eina_Bool enable) {
 Eina_List* ewk_settings_spell_checking_available_languages_get() {
   Eina_List* listOflanguages = 0;
 #if ENABLE(SPELLCHECK)
-  Vector<String> languages = availableSpellCheckingLanguages();
+  const Vector<String>& languages =
+      Ewk_Text_Checker::availableSpellCheckingLanguages();
   size_t numberOfLanuages = languages.size();
 
   for (size_t i = 0; i < numberOfLanuages; ++i)
@@ -253,7 +255,7 @@ void ewk_settings_spell_checking_languages_set(const char* languages) {
 Eina_List* ewk_settings_spell_checking_languages_get() {
   Eina_List* listOflanguages = 0;
 #if ENABLE(SPELLCHECK)
-  Vector<String> languages = loadedSpellCheckingLanguages();
+  Vector<String> languages = Ewk_Text_Checker::loadedSpellCheckingLanguages();
   size_t numberOfLanuages = languages.size();
 
   for (size_t i = 0; i < numberOfLanuages; ++i)
