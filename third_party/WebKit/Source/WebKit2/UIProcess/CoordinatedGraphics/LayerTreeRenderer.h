@@ -160,7 +160,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   LayerTreeCoordinatorProxy* m_layerTreeCoordinatorProxy;
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
-  Vector<WebLayerID> m_layersToDelete;
 
   LayerMap m_layers;
   LayerMap m_fixedLayers;
