@@ -703,12 +703,6 @@ void WebViewHost::postAccessibilityNotification(
     case WebAccessibilityNotificationInvalidStatusChanged:
       notificationName = "InvalidStatusChanged";
       break;
-    case WebAccessibilityNotificationTextChanged:
-      notificationName = "TextChanged";
-      break;
-    case WebAccessibilityNotificationAriaAttributeChanged:
-      notificationName = "AriaAttributeChanged";
-      break;
     default:
       notificationName = "UnknownNotification";
       break;
