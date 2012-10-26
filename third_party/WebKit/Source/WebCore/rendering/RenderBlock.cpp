@@ -8309,6 +8309,13 @@ LayoutUnit RenderBlock::applyBeforeBreak(RenderBox* child,
       hasNextPage(logicalOffset, IncludePageBoundary)) {
     if (checkColumnBreaks)
       view()->layoutState()->addForcedColumnBreak(child, logicalOffset);
+    if (checkRegionBreaks) {
+      LayoutUnit offsetBreakAdjustment = ZERO_LAYOUT_UNIT;
+      if (enclosingRenderFlowThread()->addForcedRegionBreak(
+              offsetFromLogicalTopOfFirstPage() + logicalOffset, child, true,
+              &offsetBreakAdjustment))
+        return logicalOffset + offsetBreakAdjustment;
+    }
     return nextPageLogicalTop(logicalOffset, IncludePageBoundary);
   }
   return logicalOffset;
@@ -8335,6 +8342,16 @@ LayoutUnit RenderBlock::applyAfterBreak(RenderBox* child,
         true);  // Cause margins to be discarded for any following content.
     if (checkColumnBreaks)
       view()->layoutState()->addForcedColumnBreak(child, logicalOffset);
+    if (checkRegionBreaks) {
+      LayoutUnit marginOffset = marginInfo.canCollapseWithMarginBefore()
+                                    ? ZERO_LAYOUT_UNIT
+                                    : marginInfo.margin();
+      LayoutUnit offsetBreakAdjustment = ZERO_LAYOUT_UNIT;
+      if (enclosingRenderFlowThread()->addForcedRegionBreak(
+              offsetFromLogicalTopOfFirstPage() + logicalOffset + marginOffset,
+              child, false, &offsetBreakAdjustment))
+        return logicalOffset + offsetBreakAdjustment;
+    }
     return nextPageLogicalTop(logicalOffset, IncludePageBoundary);
   }
   return logicalOffset;
