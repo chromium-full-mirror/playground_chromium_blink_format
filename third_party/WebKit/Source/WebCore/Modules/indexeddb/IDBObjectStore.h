@@ -131,29 +131,16 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
-  // FIXME: Try to modify the code generator so this duplication is unneeded.
   PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
                                    const String& name,
                                    const String& keyPath,
                                    const Dictionary&,
                                    ExceptionCode&);
-  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
-                                   const String& name,
-                                   const String& keyPath,
-                                   ExceptionCode& ec) {
-    return createIndex(context, name, keyPath, Dictionary(), ec);
-  }
   PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
                                    const String& name,
                                    PassRefPtr<DOMStringList> keyPath,
                                    const Dictionary&,
                                    ExceptionCode&);
-  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
-                                   const String& name,
-                                   PassRefPtr<DOMStringList> keyPath,
-                                   ExceptionCode& ec) {
-    return createIndex(context, name, keyPath, Dictionary(), ec);
-  }
   PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
                                    const String&,
                                    const IDBKeyPath&,

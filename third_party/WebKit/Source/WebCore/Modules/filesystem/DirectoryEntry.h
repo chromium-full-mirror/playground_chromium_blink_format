@@ -58,11 +58,11 @@ class DirectoryEntry : public Entry {
 
   PassRefPtr<DirectoryReader> createReader();
   void getFile(const String& path,
-               const Dictionary& = Dictionary(),
+               const Dictionary&,
                PassRefPtr<EntryCallback> = 0,
                PassRefPtr<ErrorCallback> = 0);
   void getDirectory(const String& path,
-                    const Dictionary& = Dictionary(),
+                    const Dictionary&,
                     PassRefPtr<EntryCallback> = 0,
                     PassRefPtr<ErrorCallback> = 0);
   void removeRecursively(PassRefPtr<VoidCallback> successCallback = 0,
