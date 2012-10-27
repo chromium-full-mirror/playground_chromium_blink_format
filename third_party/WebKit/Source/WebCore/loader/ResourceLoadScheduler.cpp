@@ -31,12 +31,15 @@
 #include "FrameLoader.h"
 #include "InspectorInstrumentation.h"
 #include "KURL.h"
+#include "LoaderStrategy.h"
 #include "Logging.h"
 #include "NetscapePlugInStreamLoader.h"
+#include "PlatformStrategies.h"
 #include "ResourceLoader.h"
 #include "ResourceRequest.h"
 #include "SubresourceLoader.h"
 #include <wtf/MainThread.h>
+#include <wtf/TemporaryChange.h>
 #include <wtf/text/CString.h>
 
 #if PLATFORM(CHROMIUM)
@@ -74,8 +77,31 @@ ResourceLoadScheduler::HostInformation* ResourceLoadScheduler::hostForURL(
 
 ResourceLoadScheduler* resourceLoadScheduler() {
   ASSERT(isMainThread());
-  DEFINE_STATIC_LOCAL(ResourceLoadScheduler, resourceLoadScheduler, ());
-  return &resourceLoadScheduler;
+  static ResourceLoadScheduler* globalScheduler = 0;
+
+  if (!globalScheduler) {
+#if USE(PLATFORM_STRATEGIES)
+    static bool isCallingOutToStrategy = false;
+
+    // If we're re-entering resourceLoadScheduler() while calling out to the
+    // LoaderStrategy,
+    // then the LoaderStrategy is trying to use the default
+    // resourceLoadScheduler.
+    // So we'll create it here and start using it.
+    if (isCallingOutToStrategy) {
+      globalScheduler = new ResourceLoadScheduler;
+      return globalScheduler;
+    }
+
+    TemporaryChange<bool> recursionGuard(isCallingOutToStrategy, true);
+    globalScheduler =
+        platformStrategies()->loaderStrategy()->resourceLoadScheduler();
+#else
+    globalScheduler = new ResourceLoadScheduler;
+#endif
+  }
+
+  return globalScheduler;
 }
 
 ResourceLoadScheduler::ResourceLoadScheduler()
@@ -154,14 +180,18 @@ void ResourceLoadScheduler::scheduleLoad(ResourceLoader* resourceLoader,
     return;
   }
 
-  // Handle asynchronously so early low priority requests don't get scheduled
-  // before later high priority ones.
-  InspectorInstrumentation::didScheduleResourceRequest(
-      resourceLoader->frameLoader()
-          ? resourceLoader->frameLoader()->frame()->document()
-          : 0,
-      resourceLoader->url());
+  notifyDidScheduleResourceRequest(resourceLoader);
+
+  // Handle asynchronously so early low priority requests don't
+  // get scheduled before later high priority ones.
   scheduleServePendingRequests();
+}
+
+void ResourceLoadScheduler::notifyDidScheduleResourceRequest(
+    ResourceLoader* loader) {
+  InspectorInstrumentation::didScheduleResourceRequest(
+      loader->frameLoader() ? loader->frameLoader()->frame()->document() : 0,
+      loader->url());
 }
 
 void ResourceLoadScheduler::remove(ResourceLoader* resourceLoader) {
@@ -345,6 +375,11 @@ bool ResourceLoadScheduler::HostInformation::limitRequests(
          (resourceLoadScheduler()->isSerialLoadingEnabled()
               ? 1
               : m_maxRequestsInFlight);
+}
+
+void ResourceLoadScheduler::startResourceLoader(ResourceLoader* loader) {
+  ASSERT(loader);
+  loader->start();
 }
 
 }  // namespace WebCore

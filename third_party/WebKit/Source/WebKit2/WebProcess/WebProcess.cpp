@@ -336,8 +336,7 @@ void WebProcess::ensureNetworkProcessConnection() {
 #else
   ASSERT_NOT_REACHED();
 #endif
-
-  RefPtr<NetworkProcessConnection> m_networkProcessConnection =
+  m_networkProcessConnection =
       NetworkProcessConnection::create(connectionIdentifier);
 }
 #endif  // ENABLE(NETWORK_PROCESS)
@@ -1116,8 +1115,19 @@ void WebProcess::postInjectedBundleMessage(
 }
 
 #if ENABLE(NETWORK_PROCESS)
+NetworkProcessConnection* WebProcess::networkConnection() {
+  // FIXME (NetworkProcess): How do we handle not having the connection when the
+  // WebProcess needs it?
+  // If the NetworkProcess crashed, for example.  Do we respawn it?
+  ASSERT(m_networkProcessConnection);
+  return m_networkProcessConnection.get();
+}
+
 void WebProcess::networkProcessConnectionClosed(
     NetworkProcessConnection* connection) {
+  // FIXME (NetworkProcess): How do we handle not having the connection when the
+  // WebProcess needs it?
+  // If the NetworkProcess crashed, for example.  Do we respawn it?
   ASSERT(m_networkProcessConnection);
   ASSERT(m_networkProcessConnection == connection);
 
@@ -1125,6 +1135,9 @@ void WebProcess::networkProcessConnectionClosed(
 }
 
 void WebProcess::networkProcessCrashed(CoreIPC::Connection*) {
+  // FIXME (NetworkProcess): How do we handle not having the connection when the
+  // WebProcess needs it?
+  // If the NetworkProcess crashed, for example.  Do we respawn it?
   ASSERT(m_networkProcessConnection);
 
   networkProcessConnectionClosed(m_networkProcessConnection.get());

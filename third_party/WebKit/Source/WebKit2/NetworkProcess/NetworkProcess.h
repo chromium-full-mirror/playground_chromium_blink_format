@@ -29,6 +29,7 @@
 #if ENABLE(NETWORK_PROCESS)
 
 #include "ChildProcess.h"
+#include "NetworkResourceLoadScheduler.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -49,6 +50,10 @@ class NetworkProcess : ChildProcess {
   void initialize(CoreIPC::Connection::Identifier, WebCore::RunLoop*);
 
   void removeNetworkConnectionToWebProcess(NetworkConnectionToWebProcess*);
+
+  NetworkResourceLoadScheduler& networkResourceLoadScheduler() {
+    return m_networkResourceLoadScheduler;
+  }
 
  private:
   NetworkProcess();
@@ -80,6 +85,8 @@ class NetworkProcess : ChildProcess {
 
   // Connections to WebProcesses.
   Vector<RefPtr<NetworkConnectionToWebProcess>> m_webProcessConnections;
+
+  NetworkResourceLoadScheduler m_networkResourceLoadScheduler;
 };
 
 }  // namespace WebKit
