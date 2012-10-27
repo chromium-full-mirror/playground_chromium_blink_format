@@ -89,9 +89,7 @@ void RenderMathMLRoot::addChild(RenderObject* newChild,
   else
     firstChild()->addChild(
         newChild,
-        beforeChild && beforeChild->style()->position() != AbsolutePosition
-            ? beforeChild
-            : 0);
+        beforeChild && beforeChild->parent() == firstChild() ? beforeChild : 0);
 }
 
 RenderBoxModelObject* RenderMathMLRoot::index() const {

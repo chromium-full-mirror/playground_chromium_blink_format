@@ -84,13 +84,22 @@ void RenderMathMLFraction::updateFromElement() {
 }
 
 void RenderMathMLFraction::addChild(RenderObject* child,
-                                    RenderObject* beforeChild) {
-  RenderMathMLBlock* row = createAnonymousMathMLBlock();
+                                    RenderObject* /* beforeChild */) {
+  if (isEmpty()) {
+    RenderMathMLBlock* numeratorWrapper = createAnonymousMathMLBlock();
+    RenderMathMLBlock::addChild(numeratorWrapper);
+    fixChildStyle(numeratorWrapper);
 
-  RenderMathMLBlock::addChild(row, beforeChild);
-  row->addChild(child);
+    RenderMathMLBlock* denominatorWrapper = createAnonymousMathMLBlock();
+    RenderMathMLBlock::addChild(denominatorWrapper);
+    fixChildStyle(denominatorWrapper);
+  }
 
-  fixChildStyle(row);
+  if (firstChild()->isEmpty())
+    firstChild()->addChild(child);
+  else
+    lastChild()->addChild(child);
+
   updateFromElement();
 }
 
