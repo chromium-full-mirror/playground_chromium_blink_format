@@ -51,11 +51,14 @@ namespace WebKit {
 // Helper class for delaying destruction of a plug-in.
 class PluginDestructionProtector {
  public:
-  explicit PluginDestructionProtector(NetscapePlugin* plugin)
-      : m_protector(static_cast<Plugin*>(plugin)->controller()) {}
+  explicit PluginDestructionProtector(NetscapePlugin* plugin) {
+    if (plugin)
+      m_protector = adoptPtr(new PluginController::PluginDestructionProtector(
+          static_cast<Plugin*>(plugin)->controller()));
+  }
 
  private:
-  PluginController::PluginDestructionProtector m_protector;
+  OwnPtr<PluginController::PluginDestructionProtector> m_protector;
 };
 
 static bool startsWithBlankLine(const char* bytes, unsigned length) {

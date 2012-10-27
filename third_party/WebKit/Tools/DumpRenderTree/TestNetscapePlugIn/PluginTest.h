@@ -119,6 +119,7 @@ class PluginTest {
   NPObject* NPN_RetainObject(NPObject*);
   void NPN_ReleaseObject(NPObject*);
   bool NPN_RemoveProperty(NPObject*, NPIdentifier propertyName);
+  void NPN_ReleaseVariantValue(NPVariant*);
 
 #ifdef XP_MACOSX
   bool NPN_ConvertPoint(double sourceX,
@@ -158,6 +159,8 @@ class PluginTest {
   NPP m_npp;
 
   const std::string& identifier() const { return m_identifier; }
+
+  static NPNetscapeFuncs* netscapeFuncs();
 
   void waitUntilDone();
   void notifyDone();
