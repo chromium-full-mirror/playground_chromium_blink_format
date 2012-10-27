@@ -33,6 +33,7 @@
 
 #include "GraphicsContext.h"
 #include "MathMLNames.h"
+#include "RenderView.h"
 
 #if ENABLE(DEBUG_MATH_LAYOUT)
 #include "PaintInfo.h"
@@ -165,28 +166,39 @@ void RenderMathMLBlock::computeChildrenPreferredLogicalHeights() {
   // Ensure a full repaint will happen after layout finishes.
   setNeedsLayout(true, MarkOnlyThis);
 
-  LayoutUnit oldAvailableLogicalWidth = availableLogicalWidth();
-  setLogicalWidth(cLargeLogicalWidth);
+  RenderView* renderView = view();
+  bool hadLayoutState = renderView->layoutState();
+  if (!hadLayoutState)
+    renderView->pushLayoutState(this);
+  {
+    LayoutStateDisabler layoutStateDisabler(renderView);
 
-  for (RenderObject* child = firstChild(); child;
-       child = child->nextSibling()) {
-    if (!child->isBox())
-      continue;
+    LayoutUnit oldAvailableLogicalWidth = availableLogicalWidth();
+    setLogicalWidth(cLargeLogicalWidth);
 
-    // Because our width changed, |child| may need layout.
-    if (child->maxPreferredLogicalWidth() > oldAvailableLogicalWidth)
-      child->setNeedsLayout(true, MarkOnlyThis);
+    for (RenderObject* child = firstChild(); child;
+         child = child->nextSibling()) {
+      if (!child->isBox())
+        continue;
 
-    RenderMathMLBlock* childMathMLBlock =
-        child->isRenderMathMLBlock() ? toRenderMathMLBlock(child) : 0;
-    if (childMathMLBlock && !childMathMLBlock->isPreferredLogicalHeightDirty())
-      continue;
-    // Layout our child to compute its preferred logical height.
-    child->layoutIfNeeded();
-    if (childMathMLBlock)
-      childMathMLBlock->setPreferredLogicalHeight(
-          childMathMLBlock->logicalHeight());
+      // Because our width changed, |child| may need layout.
+      if (child->maxPreferredLogicalWidth() > oldAvailableLogicalWidth)
+        child->setNeedsLayout(true, MarkOnlyThis);
+
+      RenderMathMLBlock* childMathMLBlock =
+          child->isRenderMathMLBlock() ? toRenderMathMLBlock(child) : 0;
+      if (childMathMLBlock &&
+          !childMathMLBlock->isPreferredLogicalHeightDirty())
+        continue;
+      // Layout our child to compute its preferred logical height.
+      child->layoutIfNeeded();
+      if (childMathMLBlock)
+        childMathMLBlock->setPreferredLogicalHeight(
+            childMathMLBlock->logicalHeight());
+    }
   }
+  if (!hadLayoutState)
+    renderView->popLayoutState(this);
 }
 
 LayoutUnit RenderMathMLBlock::preferredLogicalHeightAfterSizing(
