@@ -98,11 +98,7 @@ void WebPlatformStrategies::notifyCookiesChanged() {
 #if ENABLE(NETWORK_PROCESS)
 
 ResourceLoadScheduler* WebPlatformStrategies::resourceLoadScheduler() {
-  static ResourceLoadScheduler* scheduler;
-  if (!scheduler)
-    scheduler = &WebProcess::shared().webResourceLoadScheduler();
-
-  return scheduler;
+  return WebCore::resourceLoadScheduler();
 }
 
 #endif
