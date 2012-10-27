@@ -85,6 +85,12 @@ class AudioBufferSourceNode : public AudioScheduledSourceNode {
   bool loop() const { return m_isLooping; }
   void setLoop(bool looping) { m_isLooping = looping; }
 
+  // Loop times in seconds.
+  double loopStart() const { return m_loopStart; }
+  double loopEnd() const { return m_loopEnd; }
+  void setLoopStart(double loopStart) { m_loopStart = loopStart; }
+  void setLoopEnd(double loopEnd) { m_loopEnd = loopEnd; }
+
   // Deprecated.
   bool looping();
   void setLooping(bool);
@@ -106,7 +112,8 @@ class AudioBufferSourceNode : public AudioScheduledSourceNode {
  private:
   AudioBufferSourceNode(AudioContext*, float sampleRate);
 
-  void renderFromBuffer(AudioBus*,
+  // Returns true on success.
+  bool renderFromBuffer(AudioBus*,
                         unsigned destinationFrameOffset,
                         size_t numberOfFrames);
 
@@ -131,6 +138,9 @@ class AudioBufferSourceNode : public AudioScheduledSourceNode {
   // If true, it will wrap around to the start of the buffer each time it
   // reaches the end.
   bool m_isLooping;
+
+  double m_loopStart;
+  double m_loopEnd;
 
   // m_virtualReadIndex is a sample-frame index into our buffer representing the
   // current playback position.
