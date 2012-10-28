@@ -269,7 +269,7 @@ class ArgumentsSimplificationPhase : public Phase {
           }
 
           case GetByVal: {
-            if (node.arrayMode() != Array::Arguments) {
+            if (node.arrayMode().type() != Array::Arguments) {
               observeBadArgumentsUses(node);
               break;
             }
@@ -283,7 +283,7 @@ class ArgumentsSimplificationPhase : public Phase {
           }
 
           case GetArrayLength: {
-            if (node.arrayMode() != Array::Arguments) {
+            if (node.arrayMode().type() != Array::Arguments) {
               observeBadArgumentsUses(node);
               break;
             }
@@ -492,7 +492,7 @@ class ArgumentsSimplificationPhase : public Phase {
           }
 
           case GetByVal: {
-            if (node.arrayMode() != Array::Arguments)
+            if (node.arrayMode().type() != Array::Arguments)
               break;
 
             // This can be simplified to GetMyArgumentByVal if we know that
@@ -516,7 +516,7 @@ class ArgumentsSimplificationPhase : public Phase {
           }
 
           case GetArrayLength: {
-            if (node.arrayMode() != Array::Arguments)
+            if (node.arrayMode().type() != Array::Arguments)
               break;
 
             if (!isOKToOptimize(m_graph[node.child1()]))

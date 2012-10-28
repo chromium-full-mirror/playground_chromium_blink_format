@@ -884,7 +884,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
 
     case GetByVal: {
       node.setCanExit(true);
-      switch (node.arrayMode()) {
+      switch (node.arrayMode().type()) {
         case Array::SelectUsingPredictions:
         case Array::Unprofiled:
           ASSERT_NOT_REACHED();
@@ -904,18 +904,12 @@ bool AbstractState::execute(unsigned indexInBlock) {
           forNode(node.child2()).filter(SpecInt32);
           forNode(nodeIndex).makeTop();
           break;
-        case IN_BOUNDS_CONTIGUOUS_MODES:
-        case IN_BOUNDS_ARRAY_STORAGE_MODES:
+        case Array::Contiguous:
+        case Array::ArrayStorage:
+        case Array::SlowPutArrayStorage:
           forNode(node.child2()).filter(SpecInt32);
-          forNode(nodeIndex).makeTop();
-          break;
-        case OUT_OF_BOUNDS_CONTIGUOUS_MODES:
-        case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES:
-        case SLOW_PUT_ARRAY_STORAGE_MODES:
-        case ALL_EFFECTFUL_MODES:
-          forNode(node.child1()).filter(SpecCell);
-          forNode(node.child2()).filter(SpecInt32);
-          clobberWorld(node.codeOrigin, indexInBlock);
+          if (node.arrayMode().isOutOfBounds())
+            clobberWorld(node.codeOrigin, indexInBlock);
           forNode(nodeIndex).makeTop();
           break;
         case Array::Int8Array:
@@ -970,31 +964,32 @@ bool AbstractState::execute(unsigned indexInBlock) {
       Edge child1 = m_graph.varArgChild(node, 0);
       Edge child2 = m_graph.varArgChild(node, 1);
       Edge child3 = m_graph.varArgChild(node, 2);
-      switch (modeForPut(node.arrayMode())) {
+      switch (node.arrayMode().modeForPut().type()) {
         case Array::ForceExit:
           m_isValid = false;
           break;
         case Array::Generic:
           clobberWorld(node.codeOrigin, indexInBlock);
           break;
-        case IN_BOUNDS_CONTIGUOUS_MODES:
-        case CONTIGUOUS_TO_TAIL_MODES:
-        case IN_BOUNDS_ARRAY_STORAGE_MODES:
-          forNode(child2).filter(SpecInt32);
-          break;
-        case OUT_OF_BOUNDS_CONTIGUOUS_MODES:
-        case ARRAY_STORAGE_TO_HOLE_MODES:
-        case OUT_OF_BOUNDS_ARRAY_STORAGE_MODES:
-        case SLOW_PUT_ARRAY_STORAGE_MODES:
-        case ALL_EFFECTFUL_MODES:
+        case Array::Contiguous:
+        case Array::ArrayStorage:
           forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
-          clobberWorld(node.codeOrigin, indexInBlock);
+          if (node.arrayMode().isOutOfBounds())
+            clobberWorld(node.codeOrigin, indexInBlock);
+          break;
+        case Array::SlowPutArrayStorage:
+          forNode(child1).filter(SpecCell);
+          forNode(child2).filter(SpecInt32);
+          if (node.arrayMode().mayStoreToHole())
+            clobberWorld(node.codeOrigin, indexInBlock);
           break;
         case Array::Arguments:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           break;
         case Array::Int8Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1002,6 +997,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Int16Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1009,6 +1005,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Int32Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1016,6 +1013,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Uint8Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1023,6 +1021,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Uint8ClampedArray:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1030,6 +1029,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Uint16Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1037,6 +1037,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Uint32Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           if (m_graph[child3].shouldSpeculateInteger())
             forNode(child3).filter(SpecInt32);
@@ -1044,15 +1045,17 @@ bool AbstractState::execute(unsigned indexInBlock) {
             forNode(child3).filter(SpecNumber);
           break;
         case Array::Float32Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           forNode(child3).filter(SpecNumber);
           break;
         case Array::Float64Array:
+          forNode(child1).filter(SpecCell);
           forNode(child2).filter(SpecInt32);
           forNode(child3).filter(SpecNumber);
           break;
         default:
-          ASSERT_NOT_REACHED();
+          CRASH();
           break;
       }
       break;
@@ -1440,7 +1443,7 @@ bool AbstractState::execute(unsigned indexInBlock) {
       forNode(nodeIndex).clear();  // The result is not a JS value.
       break;
     case CheckArray: {
-      if (modeAlreadyChecked(forNode(node.child1()), node.arrayMode())) {
+      if (node.arrayMode().alreadyChecked(forNode(node.child1()))) {
         m_foundConstants = true;
         node.setCanExit(false);
         break;
@@ -1448,12 +1451,13 @@ bool AbstractState::execute(unsigned indexInBlock) {
       node.setCanExit(true);  // Lies, but this is followed by operations (like
                               // GetByVal) that always exit, so there is no
                               // point in us trying to be clever here.
-      switch (node.arrayMode()) {
+      switch (node.arrayMode().type()) {
         case Array::String:
           forNode(node.child1()).filter(SpecString);
           break;
-        case ALL_CONTIGUOUS_MODES:
-        case ALL_ARRAY_STORAGE_MODES:
+        case Array::Contiguous:
+        case Array::ArrayStorage:
+        case Array::SlowPutArrayStorage:
           // This doesn't filter anything meaningful right now. We may want to
           // add
           // CFA tracking of array mode speculations, but we don't have that,
@@ -1494,36 +1498,31 @@ bool AbstractState::execute(unsigned indexInBlock) {
           ASSERT_NOT_REACHED();
           break;
       }
-      forNode(node.child1()).filterArrayModes(arrayModesFor(node.arrayMode()));
+      forNode(node.child1())
+          .filterArrayModes(node.arrayMode().arrayModesThatPassFiltering());
       m_haveStructures = true;
       break;
     }
     case Arrayify: {
-      if (modeAlreadyChecked(forNode(node.child1()), node.arrayMode())) {
+      if (node.arrayMode().alreadyChecked(forNode(node.child1()))) {
         m_foundConstants = true;
         node.setCanExit(false);
         break;
       }
-      switch (node.arrayMode()) {
-        case ALL_EFFECTFUL_MODES:
-          node.setCanExit(true);
-          forNode(node.child1()).filter(SpecCell);
-          if (node.child2())
-            forNode(node.child2()).filter(SpecInt32);
-          forNode(nodeIndex).clear();
-          clobberStructures(indexInBlock);
-          forNode(node.child1())
-              .filterArrayModes(arrayModesFor(node.arrayMode()));
-          m_haveStructures = true;
-          break;
-        default:
-          CRASH();
-          break;
-      }
+      ASSERT(node.arrayMode().conversion() == Array::Convert);
+      node.setCanExit(true);
+      forNode(node.child1()).filter(SpecCell);
+      if (node.child2())
+        forNode(node.child2()).filter(SpecInt32);
+      forNode(nodeIndex).clear();
+      clobberStructures(indexInBlock);
+      forNode(node.child1())
+          .filterArrayModes(node.arrayMode().arrayModesThatPassFiltering());
+      m_haveStructures = true;
       break;
     }
     case GetIndexedPropertyStorage: {
-      switch (node.arrayMode()) {
+      switch (node.arrayMode().type()) {
         case Array::String:
           // Strings are weird - we may spec fail if the string was a rope. That
           // is of course

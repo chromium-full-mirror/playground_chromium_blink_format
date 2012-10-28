@@ -103,8 +103,7 @@ class ConstantFoldingPhase : public Phase {
         }
 
         case CheckArray: {
-          if (!modeAlreadyChecked(m_state.forNode(node.child1()),
-                                  node.arrayMode()))
+          if (!node.arrayMode().alreadyChecked(m_state.forNode(node.child1())))
             break;
           ASSERT(node.refCount() == 1);
           node.setOpAndDefaultFlags(Phantom);
@@ -113,8 +112,7 @@ class ConstantFoldingPhase : public Phase {
         }
 
         case Arrayify: {
-          if (!modeAlreadyChecked(m_state.forNode(node.child1()),
-                                  node.arrayMode()))
+          if (!node.arrayMode().alreadyChecked(m_state.forNode(node.child1())))
             break;
           ASSERT(node.refCount() >= 1);
           node.setOpAndDefaultFlags(GetButterfly);
