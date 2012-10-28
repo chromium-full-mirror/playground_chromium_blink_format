@@ -286,11 +286,9 @@ bool SelectorChecker::checkSelector(CSSSelector* sel,
   }
 
   PseudoId ignoreDynamicPseudo = NOPSEUDO;
-  bool hasUnknownPseudoElements = false;
   return checkSelector(SelectorCheckingContext(
                            sel, element, SelectorChecker::VisitedMatchDisabled),
-                       ignoreDynamicPseudo,
-                       hasUnknownPseudoElements) == SelectorMatches;
+                       ignoreDynamicPseudo) == SelectorMatches;
 }
 
 namespace {
@@ -496,15 +494,13 @@ bool SelectorChecker::isFastCheckableSelector(const CSSSelector* selector) {
 // ancestor of e
 SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
     const SelectorCheckingContext& context,
-    PseudoId& dynamicPseudo,
-    bool& hasUnknownPseudoElements) const {
+    PseudoId& dynamicPseudo) const {
   // first selector has to match
   if (!checkOneSelector(context, DOMSiblingTraversalStrategy()))
     return SelectorFailsLocally;
 
   if (context.selector->m_match == CSSSelector::PseudoElement) {
     if (context.selector->isUnknownPseudoElement()) {
-      hasUnknownPseudoElements = true;
       if (context.element->shadowPseudoId() != context.selector->value())
         return SelectorFailsLocally;
     } else {
@@ -561,8 +557,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.elementParentStyle = 0;
       for (; nextContext.element;
            nextContext.element = nextContext.element->parentElement()) {
-        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo,
-                                            hasUnknownPseudoElements);
+        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo);
         if (match == SelectorMatches || match == SelectorFailsCompletely)
           return match;
         if (nextContext.element == nextContext.scope)
@@ -577,8 +572,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo,
-                           hasUnknownPseudoElements);
+      return checkSelector(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::DirectAdjacent:
       if (m_mode == ResolvingStyle && context.element->parentElement()) {
@@ -594,8 +588,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo,
-                           hasUnknownPseudoElements);
+      return checkSelector(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::IndirectAdjacent:
       if (m_mode == ResolvingStyle && context.element->parentElement()) {
@@ -612,8 +605,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       for (; nextContext.element;
            nextContext.element =
                nextContext.element->previousElementSibling()) {
-        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo,
-                                            hasUnknownPseudoElements);
+        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo);
         if (match == SelectorMatches || match == SelectorFailsAllSiblings ||
             match == SelectorFailsCompletely)
           return match;
@@ -636,8 +628,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
             nextContext.selector->m_match == CSSSelector::PseudoClass))
         return SelectorFailsCompletely;
       nextContext.isSubSelector = true;
-      return checkSelector(nextContext, dynamicPseudo,
-                           hasUnknownPseudoElements);
+      return checkSelector(nextContext, dynamicPseudo);
 
     case CSSSelector::ShadowDescendant: {
       // If we're in the same tree-scope as the scoping element, then following
@@ -652,8 +643,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo,
-                           hasUnknownPseudoElements);
+      return checkSelector(nextContext, ignoreDynamicPseudo);
     }
   }
 
@@ -1126,13 +1116,11 @@ bool SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoAny: {
         SelectorCheckingContext subContext(context);
         subContext.isSubSelector = true;
-        bool hasUnknownPseudoElements = false;
         PseudoId ignoreDynamicPseudo = NOPSEUDO;
         for (subContext.selector = selector->selectorList()->first();
              subContext.selector;
              subContext.selector = CSSSelectorList::next(subContext.selector)) {
-          if (checkSelector(subContext, ignoreDynamicPseudo,
-                            hasUnknownPseudoElements) == SelectorMatches)
+          if (checkSelector(subContext, ignoreDynamicPseudo) == SelectorMatches)
             return true;
         }
       } break;
