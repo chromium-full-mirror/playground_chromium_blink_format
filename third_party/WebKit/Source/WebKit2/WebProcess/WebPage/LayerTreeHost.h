@@ -119,7 +119,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   }
 #endif
 
-#if USE(COORDINATED_GRAPHICS)
+#if USE(COORDINATED_GRAPHICS) && ENABLE(REQUEST_ANIMATION_FRAME)
   virtual void scheduleAnimation() = 0;
 #endif
 
