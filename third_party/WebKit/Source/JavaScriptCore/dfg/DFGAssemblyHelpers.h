@@ -323,6 +323,12 @@ class AssemblyHelpers : public MacroAssembler {
                                                           baselineCodeBlock());
   }
 
+  CodeBlock* baselineCodeBlockFor(InlineCallFrame* inlineCallFrame) {
+    if (!inlineCallFrame)
+      return baselineCodeBlock();
+    return baselineCodeBlockForInlineCallFrame(inlineCallFrame);
+  }
+
   CodeBlock* baselineCodeBlock() { return m_baselineCodeBlock; }
 
   int argumentsRegisterFor(InlineCallFrame* inlineCallFrame) {
