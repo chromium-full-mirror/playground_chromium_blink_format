@@ -55,7 +55,7 @@ class TypeInfo {
   TypeInfo(JSType type, unsigned flags = 0)
       : m_type(type), m_flags(flags & 0xff), m_flags2(flags >> 8) {
     ASSERT(flags <= 0x3ff);
-    ASSERT(type <= 0xff);
+    ASSERT(static_cast<int>(type) <= 0xff);
     ASSERT(type >= CompoundType || !(flags & OverridesVisitChildren));
     // No object that doesn't ImplementsHasInstance should override it!
     ASSERT((m_flags & (ImplementsHasInstance | OverridesHasInstance)) !=
