@@ -28,7 +28,6 @@
 
 #include "AuthenticationChallengeProxy.h"
 #include "DataReference.h"
-#include "DownloadProxyMessages.h"
 #include "WebContext.h"
 #include "WebData.h"
 #include "WebProcessMessages.h"
@@ -49,10 +48,7 @@ PassRefPtr<DownloadProxy> DownloadProxy::create(WebContext* webContext) {
 }
 
 DownloadProxy::DownloadProxy(WebContext* webContext)
-    : m_webContext(webContext), m_downloadID(generateDownloadID()) {
-  m_webContext->addMessageReceiver(
-      Messages::DownloadProxy::messageReceiverName(), m_downloadID, this);
-}
+    : m_webContext(webContext), m_downloadID(generateDownloadID()) {}
 
 DownloadProxy::~DownloadProxy() {
   ASSERT(!m_webContext);
@@ -70,9 +66,6 @@ void DownloadProxy::cancel() {
 
 void DownloadProxy::invalidate() {
   ASSERT(m_webContext);
-
-  m_webContext->removeMessageReceiver(
-      Messages::DownloadProxy::messageReceiverName(), m_downloadID);
   m_webContext = 0;
 }
 
@@ -207,20 +200,5 @@ void DownloadProxy::startTransfer(const String& filename) {
       Messages::WebProcess::StartTransfer(m_downloadID, filename));
 }
 #endif
-
-void DownloadProxy::didReceiveMessage(CoreIPC::Connection* connection,
-                                      CoreIPC::MessageID messageID,
-                                      CoreIPC::MessageDecoder& decoder) {
-  didReceiveDownloadProxyMessage(connection, messageID, decoder);
-}
-
-void DownloadProxy::didReceiveSyncMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::MessageDecoder& decoder,
-    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  didReceiveSyncDownloadProxyMessage(connection, messageID, decoder,
-                                     replyEncoder);
-}
 
 }  // namespace WebKit

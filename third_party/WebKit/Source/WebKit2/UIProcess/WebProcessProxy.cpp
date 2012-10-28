@@ -119,27 +119,6 @@ WebProcessProxy* WebProcessProxy::fromConnection(
   return webProcessProxy;
 }
 
-void WebProcessProxy::addMessageReceiver(
-    CoreIPC::StringReference messageReceiverName,
-    CoreIPC::MessageReceiver* messageReceiver) {
-  m_messageReceiverMap.addMessageReceiver(messageReceiverName, messageReceiver);
-}
-
-void WebProcessProxy::addMessageReceiver(
-    CoreIPC::StringReference messageReceiverName,
-    uint64_t destinationID,
-    CoreIPC::MessageReceiver* messageReceiver) {
-  m_messageReceiverMap.addMessageReceiver(messageReceiverName, destinationID,
-                                          messageReceiver);
-}
-
-void WebProcessProxy::removeMessageReceiver(
-    CoreIPC::StringReference messageReceiverName,
-    uint64_t destinationID) {
-  m_messageReceiverMap.removeMessageReceiver(messageReceiverName,
-                                             destinationID);
-}
-
 void WebProcessProxy::connect() {
   ASSERT(!m_processLauncher);
 
@@ -471,14 +450,23 @@ void WebProcessProxy::getNetworkProcessConnection(
 void WebProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                         CoreIPC::MessageID messageID,
                                         CoreIPC::MessageDecoder& decoder) {
-  if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
-    return;
-
   if (m_context->dispatchMessage(connection, messageID, decoder))
     return;
 
-  ASSERT(messageID.is<CoreIPC::MessageClassWebProcessProxy>());
-  didReceiveWebProcessProxyMessage(connection, messageID, decoder);
+  if (messageID.is<CoreIPC::MessageClassWebProcessProxy>()) {
+    didReceiveWebProcessProxyMessage(connection, messageID, decoder);
+    return;
+  }
+
+  uint64_t pageID = decoder.destinationID();
+  if (!pageID)
+    return;
+
+  WebPageProxy* pageProxy = webPage(pageID);
+  if (!pageProxy)
+    return;
+
+  pageProxy->didReceiveMessage(connection, messageID, decoder);
 }
 
 void WebProcessProxy::didReceiveSyncMessage(
@@ -486,17 +474,26 @@ void WebProcessProxy::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  if (m_messageReceiverMap.dispatchSyncMessage(connection, messageID, decoder,
-                                               replyEncoder))
-    return;
-
   if (m_context->dispatchSyncMessage(connection, messageID, decoder,
                                      replyEncoder))
     return;
 
-  ASSERT(messageID.is<CoreIPC::MessageClassWebProcessProxy>());
-  didReceiveSyncWebProcessProxyMessage(connection, messageID, decoder,
-                                       replyEncoder);
+  if (messageID.is<CoreIPC::MessageClassWebProcessProxy>()) {
+    didReceiveSyncWebProcessProxyMessage(connection, messageID, decoder,
+                                         replyEncoder);
+    return;
+  }
+
+  uint64_t pageID = decoder.destinationID();
+  if (!pageID)
+    return;
+
+  WebPageProxy* pageProxy = webPage(pageID);
+  if (!pageProxy)
+    return;
+
+  pageProxy->didReceiveSyncMessage(connection, messageID, decoder,
+                                   replyEncoder);
 }
 
 void WebProcessProxy::didReceiveMessageOnConnectionWorkQueue(

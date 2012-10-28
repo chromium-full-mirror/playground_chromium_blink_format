@@ -700,6 +700,7 @@ void WebProcess::didReceiveSyncMessage(
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   m_messageReceiverMap.dispatchSyncMessage(connection, messageID, decoder,
                                            replyEncoder);
+  return;
 }
 
 void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
@@ -749,6 +750,18 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
     WebResourceCacheManager::shared().didReceiveMessage(connection, messageID,
                                                         decoder);
     return;
+  }
+
+  if (messageID.is<CoreIPC::MessageClassWebPageGroupProxy>()) {
+    uint64_t pageGroupID = decoder.destinationID();
+    if (!pageGroupID)
+      return;
+
+    WebPageGroupProxy* pageGroupProxy = webPageGroup(pageGroupID);
+    if (!pageGroupProxy)
+      return;
+
+    pageGroupProxy->didReceiveMessage(connection, messageID, decoder);
   }
 }
 

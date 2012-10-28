@@ -26,7 +26,6 @@
 #ifndef WebProcessProxy_h
 #define WebProcessProxy_h
 
-#include "MessageReceiverMap.h"
 #include "PlatformProcessIdentifier.h"
 #include "PluginInfoStore.h"
 #include "ProcessLauncher.h"
@@ -68,14 +67,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   static PassRefPtr<WebProcessProxy> create(PassRefPtr<WebContext>);
   ~WebProcessProxy();
-
-  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
-                          CoreIPC::MessageReceiver*);
-  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
-                          uint64_t destinationID,
-                          CoreIPC::MessageReceiver*);
-  void removeMessageReceiver(CoreIPC::StringReference messageReceiverName,
-                             uint64_t destinationID);
 
   static WebProcessProxy* fromConnection(CoreIPC::Connection*);
 
@@ -284,7 +275,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   // CoreIPC::Connection in
   // an API object.
   RefPtr<WebConnectionToWebProcess> m_connection;
-  CoreIPC::MessageReceiverMap m_messageReceiverMap;
 
   Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
       m_pendingMessages;
