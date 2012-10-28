@@ -122,7 +122,10 @@ class LayerTreeCoordinator : public LayerTreeHost,
       ShareableBitmap::Flags,
       ShareableSurface::Handle&,
       WebCore::IntPoint&);
+
+#if ENABLE(REQUEST_ANIMATION_FRAME)
   virtual void scheduleAnimation() OVERRIDE;
+#endif
 
  protected:
   explicit LayerTreeCoordinator(WebPage*);
@@ -157,6 +160,10 @@ class LayerTreeCoordinator : public LayerTreeHost,
   void layerFlushTimerFired(WebCore::Timer<LayerTreeCoordinator>*);
 
   void scheduleReleaseInactiveAtlases();
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  void animationFrameReady();
+#endif
+
   void releaseInactiveAtlasesTimerFired(WebCore::Timer<LayerTreeCoordinator>*);
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;

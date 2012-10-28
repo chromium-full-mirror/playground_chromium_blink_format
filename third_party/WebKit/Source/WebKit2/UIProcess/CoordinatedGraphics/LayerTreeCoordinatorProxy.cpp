@@ -202,6 +202,20 @@ void LayerTreeCoordinatorProxy::renderNextFrame() {
       m_drawingAreaProxy->page()->pageID());
 }
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+void LayerTreeCoordinatorProxy::requestAnimationFrame() {
+  dispatchUpdate(
+      bind(&LayerTreeRenderer::requestAnimationFrame, m_renderer.get()));
+  updateViewport();
+}
+
+void LayerTreeCoordinatorProxy::animationFrameReady() {
+  m_drawingAreaProxy->page()->process()->send(
+      Messages::LayerTreeCoordinator::AnimationFrameReady(),
+      m_drawingAreaProxy->page()->pageID());
+}
+#endif
+
 void LayerTreeCoordinatorProxy::didChangeScrollPosition(
     const IntPoint& position) {
   dispatchUpdate(bind(&LayerTreeRenderer::didChangeScrollPosition,
