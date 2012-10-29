@@ -33,6 +33,7 @@
 
 namespace JSC {
 
+class CodeBlock;
 class LLIntOffsetsExtractor;
 
 // This is a bitfield where each bit represents an IndexingType that we have
@@ -83,6 +84,7 @@ class ArrayProfile {
         m_structureIsPolymorphic(false),
         m_mayStoreToHole(false),
         m_mayInterceptIndexedAccesses(false),
+        m_usesOriginalArrayStructures(true),
         m_observedArrayModes(0) {}
 
   ArrayProfile(unsigned bytecodeOffset)
@@ -92,6 +94,7 @@ class ArrayProfile {
         m_structureIsPolymorphic(false),
         m_mayStoreToHole(false),
         m_mayInterceptIndexedAccesses(false),
+        m_usesOriginalArrayStructures(true),
         m_observedArrayModes(0) {}
 
   unsigned bytecodeOffset() const { return m_bytecodeOffset; }
@@ -104,7 +107,7 @@ class ArrayProfile {
     m_lastSeenStructure = structure;
   }
 
-  void computeUpdatedPrediction(OperationInProgress operation = NoOperation);
+  void computeUpdatedPrediction(CodeBlock*, OperationInProgress = NoOperation);
 
   Structure* expectedStructure() const { return m_expectedStructure; }
   bool structureIsPolymorphic() const { return m_structureIsPolymorphic; }
@@ -117,6 +120,10 @@ class ArrayProfile {
   }
 
   bool mayStoreToHole() const { return m_mayStoreToHole; }
+
+  bool usesOriginalArrayStructures() const {
+    return m_usesOriginalArrayStructures;
+  }
 
  private:
   friend class LLIntOffsetsExtractor;
@@ -132,6 +139,7 @@ class ArrayProfile {
                           // (two variants of ArrayStorage), this flag for now
                           // just means exactly what its name implies.
   bool m_mayInterceptIndexedAccesses;
+  bool m_usesOriginalArrayStructures;
   ArrayModes m_observedArrayModes;
 };
 

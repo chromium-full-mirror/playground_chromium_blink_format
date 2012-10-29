@@ -330,6 +330,10 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   void* addressOfArrayStructureWithArrayStorage() {
     return &m_arrayStructureWithArrayStorage;
   }
+  bool isOriginalArrayStructure(Structure* structure) {
+    return structure == m_arrayStructure.get() ||
+           structure == m_arrayStructureWithArrayStorage.get();
+  }
   Structure* booleanObjectStructure() const {
     return m_booleanObjectStructure.get();
   }

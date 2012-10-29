@@ -3037,7 +3037,8 @@ class SpeculativeJIT {
 
   JITCompiler::JumpList jumpSlowForUnwantedArrayMode(
       GPRReg tempWithIndexingTypeReg,
-      ArrayMode);
+      ArrayMode,
+      bool invert = false);
   void checkArray(Node&);
   void arrayify(Node&, GPRReg baseReg, GPRReg propertyReg);
   void arrayify(Node&);

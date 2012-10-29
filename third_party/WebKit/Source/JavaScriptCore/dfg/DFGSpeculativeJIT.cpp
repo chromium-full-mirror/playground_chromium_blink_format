@@ -398,26 +398,42 @@ const TypedArrayDescriptor* SpeculativeJIT::typedArrayDescriptor(
 
 JITCompiler::JumpList SpeculativeJIT::jumpSlowForUnwantedArrayMode(
     GPRReg tempGPR,
-    ArrayMode arrayMode) {
+    ArrayMode arrayMode,
+    bool invert) {
   JITCompiler::JumpList result;
 
   switch (arrayMode.type()) {
     case Array::Contiguous: {
       if (arrayMode.isJSArray()) {
         m_jit.and32(TrustedImm32(IsArray | IndexingShapeMask), tempGPR);
-        result.append(m_jit.branch32(MacroAssembler::NotEqual, tempGPR,
-                                     TrustedImm32(IsArray | ContiguousShape)));
+        result.append(m_jit.branch32(
+            invert ? MacroAssembler::Equal : MacroAssembler::NotEqual, tempGPR,
+            TrustedImm32(IsArray | ContiguousShape)));
         break;
       }
       m_jit.and32(TrustedImm32(IndexingShapeMask), tempGPR);
-      result.append(m_jit.branch32(MacroAssembler::NotEqual, tempGPR,
-                                   TrustedImm32(ContiguousShape)));
+      result.append(m_jit.branch32(
+          invert ? MacroAssembler::Equal : MacroAssembler::NotEqual, tempGPR,
+          TrustedImm32(ContiguousShape)));
       break;
     }
     case Array::ArrayStorage:
     case Array::SlowPutArrayStorage: {
       if (arrayMode.isJSArray()) {
         if (arrayMode.isSlowPut()) {
+          if (invert) {
+            JITCompiler::Jump slow =
+                m_jit.branchTest32(MacroAssembler::Zero, tempGPR,
+                                   MacroAssembler::TrustedImm32(IsArray));
+            m_jit.and32(TrustedImm32(IndexingShapeMask), tempGPR);
+            m_jit.sub32(TrustedImm32(ArrayStorageShape), tempGPR);
+            result.append(m_jit.branch32(
+                MacroAssembler::BelowOrEqual, tempGPR,
+                TrustedImm32(SlowPutArrayStorageShape - ArrayStorageShape)));
+
+            slow.link(&m_jit);
+          }
+
           result.append(
               m_jit.branchTest32(MacroAssembler::Zero, tempGPR,
                                  MacroAssembler::TrustedImm32(IsArray)));
@@ -429,20 +445,23 @@ JITCompiler::JumpList SpeculativeJIT::jumpSlowForUnwantedArrayMode(
           break;
         }
         m_jit.and32(TrustedImm32(IsArray | IndexingShapeMask), tempGPR);
-        result.append(m_jit.branch32(MacroAssembler::NotEqual, tempGPR,
-                                     TrustedImm32(ArrayStorageShape)));
+        result.append(m_jit.branch32(
+            invert ? MacroAssembler::Equal : MacroAssembler::NotEqual, tempGPR,
+            TrustedImm32(ArrayStorageShape)));
         break;
       }
       m_jit.and32(TrustedImm32(IndexingShapeMask), tempGPR);
       if (arrayMode.isSlowPut()) {
         m_jit.sub32(TrustedImm32(ArrayStorageShape), tempGPR);
         result.append(m_jit.branch32(
-            MacroAssembler::Above, tempGPR,
+            invert ? MacroAssembler::BelowOrEqual : MacroAssembler::Above,
+            tempGPR,
             TrustedImm32(SlowPutArrayStorageShape - ArrayStorageShape)));
         break;
       }
-      result.append(m_jit.branch32(MacroAssembler::NotEqual, tempGPR,
-                                   TrustedImm32(ArrayStorageShape)));
+      result.append(m_jit.branch32(
+          invert ? MacroAssembler::Equal : MacroAssembler::NotEqual, tempGPR,
+          TrustedImm32(ArrayStorageShape)));
       break;
     }
     default:
@@ -525,28 +544,47 @@ void SpeculativeJIT::checkArray(Node& node) {
 void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
   ASSERT(node.arrayMode().doesConversion());
 
-  GPRTemporary structure(this);
   GPRTemporary temp(this);
-  GPRReg structureGPR = structure.gpr();
+  GPRTemporary structure;
   GPRReg tempGPR = temp.gpr();
+  GPRReg structureGPR = InvalidGPRReg;
 
-  m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
-                structureGPR);
-
-  m_jit.load8(
-      MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
-      tempGPR);
+  if (node.op() != ArrayifyToStructure) {
+    GPRTemporary realStructure(this);
+    structure.adopt(realStructure);
+    structureGPR = structure.gpr();
+  }
 
   // We can skip all that comes next if we already have array storage.
-  MacroAssembler::JumpList slowCases =
-      jumpSlowForUnwantedArrayMode(tempGPR, node.arrayMode());
+  MacroAssembler::JumpList done;
 
-  m_jit.loadPtr(MacroAssembler::Address(baseReg, JSObject::butterflyOffset()),
-                tempGPR);
+  if (node.op() == ArrayifyToStructure) {
+    done.append(m_jit.branchWeakPtr(
+        JITCompiler::Equal,
+        JITCompiler::Address(baseReg, JSCell::structureOffset()),
+        node.structure()));
+  } else {
+    m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
+                  structureGPR);
 
-  MacroAssembler::Jump done = m_jit.jump();
+    m_jit.load8(
+        MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
+        tempGPR);
 
-  slowCases.link(&m_jit);
+    done = jumpSlowForUnwantedArrayMode(tempGPR, node.arrayMode(), true);
+
+    // Next check that the object does not intercept indexed accesses. If it
+    // does,
+    // then this mode won't work.
+    speculationCheck(
+        BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
+        m_jit.branchTest8(
+            MacroAssembler::NonZero,
+            MacroAssembler::Address(structureGPR,
+                                    Structure::typeInfoFlagsOffset()),
+            MacroAssembler::TrustedImm32(
+                InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero)));
+  }
 
   // If we're allegedly creating contiguous storage and the index is bogus, then
   // just don't.
@@ -556,17 +594,6 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
                      m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                     TrustedImm32(MIN_SPARSE_ARRAY_INDEX)));
   }
-
-  // Next check that the object does not intercept indexed accesses. If it does,
-  // then this mode won't work.
-  speculationCheck(
-      BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
-      m_jit.branchTest8(
-          MacroAssembler::NonZero,
-          MacroAssembler::Address(structureGPR,
-                                  Structure::typeInfoFlagsOffset()),
-          MacroAssembler::TrustedImm32(
-              InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero)));
 
   // Now call out to create the array storage.
   silentSpillAllRegisters(tempGPR);
@@ -584,42 +611,43 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
   }
   silentFillAllRegisters(tempGPR);
 
-  // Alas, we need to reload the structure because silent spilling does not save
-  // temporaries. Nor would it be useful for it to do so. Either way we're
-  // talking
-  // about a load.
-  m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
-                structureGPR);
+  if (node.op() == ArrayifyToStructure) {
+    speculationCheck(
+        BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
+        m_jit.branchWeakPtr(
+            JITCompiler::NotEqual,
+            JITCompiler::Address(baseReg, JSCell::structureOffset()),
+            node.structure()));
+  } else {
+    // Alas, we need to reload the structure because silent spilling does not
+    // save
+    // temporaries. Nor would it be useful for it to do so. Either way we're
+    // talking
+    // about a load.
+    m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
+                  structureGPR);
 
-  // Finally, check that we have the kind of array storage that we wanted to
-  // get.
-  // Note that this is a backwards speculation check, which will result in the
-  // bytecode operation corresponding to this arrayification being reexecuted.
-  // That's fine, since arrayification is not user-visible.
-  m_jit.load8(
-      MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
-      structureGPR);
-  speculationCheck(
-      BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
-      jumpSlowForUnwantedArrayMode(structureGPR, node.arrayMode()));
+    // Finally, check that we have the kind of array storage that we wanted to
+    // get.
+    // Note that this is a backwards speculation check, which will result in the
+    // bytecode operation corresponding to this arrayification being reexecuted.
+    // That's fine, since arrayification is not user-visible.
+    m_jit.load8(
+        MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
+        structureGPR);
+    speculationCheck(
+        BadIndexingType, JSValueSource::unboxedCell(baseReg), NoNode,
+        jumpSlowForUnwantedArrayMode(structureGPR, node.arrayMode()));
+  }
 
   done.link(&m_jit);
-  storageResult(tempGPR, m_compileIndex);
+  noResult(m_compileIndex);
 }
 
 void SpeculativeJIT::arrayify(Node& node) {
   ASSERT(node.arrayMode().isSpecific());
 
   SpeculateCellOperand base(this, node.child1());
-
-  if (node.arrayMode().alreadyChecked(m_state.forNode(node.child1()))) {
-    GPRTemporary temp(this);
-    m_jit.loadPtr(
-        MacroAssembler::Address(base.gpr(), JSObject::butterflyOffset()),
-        temp.gpr());
-    storageResult(temp.gpr(), m_compileIndex);
-    return;
-  }
 
   if (!node.child2()) {
     arrayify(node, base.gpr(), InvalidGPRReg);

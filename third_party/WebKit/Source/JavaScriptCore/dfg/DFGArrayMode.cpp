@@ -50,34 +50,34 @@ ArrayMode ArrayMode::fromObserved(ArrayProfile* profile,
       return ArrayMode(Array::SelectUsingPredictions);
     case asArrayModes(NonArrayWithContiguous):
       return ArrayMode(Array::Contiguous, Array::NonArray, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(ArrayWithContiguous):
       return ArrayMode(Array::Contiguous, Array::Array, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithContiguous) |
         asArrayModes(ArrayWithContiguous):
       return ArrayMode(Array::Contiguous, Array::PossiblyArray, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::NonArray, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithSlowPutArrayStorage):
     case asArrayModes(NonArrayWithArrayStorage) |
         asArrayModes(NonArrayWithSlowPutArrayStorage):
       return ArrayMode(Array::SlowPutArrayStorage, Array::NonArray, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(ArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::Array, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(ArrayWithSlowPutArrayStorage):
     case asArrayModes(ArrayWithArrayStorage) |
         asArrayModes(ArrayWithSlowPutArrayStorage):
       return ArrayMode(Array::SlowPutArrayStorage, Array::Array, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithArrayStorage) |
         asArrayModes(ArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::PossiblyArray, Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithSlowPutArrayStorage) |
         asArrayModes(ArrayWithSlowPutArrayStorage):
     case asArrayModes(NonArrayWithArrayStorage) |
@@ -86,21 +86,21 @@ ArrayMode ArrayMode::fromObserved(ArrayProfile* profile,
         asArrayModes(ArrayWithSlowPutArrayStorage):
       return ArrayMode(Array::SlowPutArrayStorage, Array::PossiblyArray,
                        Array::AsIs)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithContiguous) |
         asArrayModes(NonArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::NonArray, Array::Convert)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(ArrayWithContiguous) |
         asArrayModes(ArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::Array, Array::Convert)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArrayWithContiguous) |
         asArrayModes(NonArrayWithArrayStorage) |
         asArrayModes(ArrayWithContiguous) | asArrayModes(ArrayWithArrayStorage):
       return ArrayMode(Array::ArrayStorage, Array::PossiblyArray,
                        Array::Convert)
-          .withSpeculation(profile, makeSafe);
+          .withProfile(profile, makeSafe);
     case asArrayModes(NonArray) | asArrayModes(NonArrayWithContiguous):
       if (action == Array::Write && !profile->mayInterceptIndexedAccesses())
         return ArrayMode(Array::Contiguous, Array::NonArray, Array::OutOfBounds,
@@ -205,7 +205,7 @@ bool ArrayMode::alreadyChecked(AbstractValue& value) const {
       return isStringSpeculation(value.m_type);
 
     case Array::Contiguous:
-      if (arrayClass() == Array::Array) {
+      if (isJSArray()) {
         if (arrayModesAlreadyChecked(value.m_arrayModes,
                                      asArrayModes(ArrayWithContiguous)))
           return true;
@@ -224,7 +224,7 @@ bool ArrayMode::alreadyChecked(AbstractValue& value) const {
                  value.m_currentKnownStructure.singleton()->indexingType());
 
     case Array::ArrayStorage:
-      if (arrayClass() == Array::Array) {
+      if (isJSArray()) {
         if (arrayModesAlreadyChecked(value.m_arrayModes,
                                      asArrayModes(ArrayWithArrayStorage)))
           return true;
@@ -243,7 +243,7 @@ bool ArrayMode::alreadyChecked(AbstractValue& value) const {
                  value.m_currentKnownStructure.singleton()->indexingType());
 
     case Array::SlowPutArrayStorage:
-      if (arrayClass() == Array::Array) {
+      if (isJSArray()) {
         if (arrayModesAlreadyChecked(
                 value.m_arrayModes,
                 asArrayModes(ArrayWithArrayStorage) |
@@ -356,6 +356,8 @@ const char* arrayClassToString(Array::Class arrayClass) {
   switch (arrayClass) {
     case Array::Array:
       return "Array";
+    case Array::OriginalArray:
+      return "OriginalArray";
     case Array::NonArray:
       return "NonArray";
     case Array::PossiblyArray:
