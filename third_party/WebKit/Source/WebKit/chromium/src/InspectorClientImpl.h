@@ -70,6 +70,7 @@ class InspectorClientImpl : public WebCore::InspectorClient,
   virtual bool canClearBrowserCookies();
   virtual void clearBrowserCookies();
 
+  virtual bool canMonitorMainThread();
   virtual void startMainThreadMonitoring();
   virtual void stopMainThreadMonitoring();
 
