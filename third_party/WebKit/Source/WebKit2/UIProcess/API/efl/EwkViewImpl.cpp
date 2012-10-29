@@ -615,9 +615,8 @@ const char* EwkViewImpl::customTextEncodingName() const {
   return m_customEncoding;
 }
 
-void EwkViewImpl::setCustomTextEncodingName(const char* encoding) {
-  m_customEncoding = encoding;
-  m_pageProxy->setCustomTextEncodingName(encoding ? encoding : String());
+void EwkViewImpl::setCustomTextEncodingName(const String& encoding) {
+  m_pageProxy->setCustomTextEncodingName(encoding);
 }
 
 void EwkViewImpl::setMouseEventsEnabled(bool enabled) {
