@@ -49,14 +49,17 @@ class DocumentStyleSheetCollection {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  DocumentStyleSheetCollection(Document*);
+  static PassOwnPtr<DocumentStyleSheetCollection> create(Document* document) {
+    return adoptPtr(new DocumentStyleSheetCollection(document));
+  }
+
   ~DocumentStyleSheetCollection();
 
-  const Vector<RefPtr<StyleSheet>>& styleSheetsForStyleSheetList() {
+  const Vector<RefPtr<StyleSheet>>& styleSheetsForStyleSheetList() const {
     return m_styleSheetsForStyleSheetList;
   }
 
-  const Vector<RefPtr<CSSStyleSheet>>& activeAuthorStyleSheets() {
+  const Vector<RefPtr<CSSStyleSheet>>& activeAuthorStyleSheets() const {
     return m_activeAuthorStyleSheets;
   }
 
@@ -76,7 +79,7 @@ class DocumentStyleSheetCollection {
 
   void addUserSheet(PassRefPtr<StyleSheetContents> userSheet);
 
-  bool needsUpdateActiveStylesheetsOnStyleRecalc() {
+  bool needsUpdateActiveStylesheetsOnStyleRecalc() const {
     return m_needsUpdateActiveStylesheetsOnStyleRecalc;
   }
 
@@ -128,6 +131,8 @@ class DocumentStyleSheetCollection {
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
+  DocumentStyleSheetCollection(Document*);
+
   void collectActiveStyleSheets(Vector<RefPtr<StyleSheet>>&);
   enum StyleResolverUpdateType { Reconstruct, Reset, Additive };
   void analyzeStyleSheetChange(
