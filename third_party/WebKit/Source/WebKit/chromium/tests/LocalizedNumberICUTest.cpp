@@ -36,10 +36,10 @@
 
 using namespace WebCore;
 
-void testNumberIsReversible(const AtomicString& locale,
+void testNumberIsReversible(const AtomicString& localeIdentifier,
                             const char* original,
                             const char* shouldHave = 0) {
-  OwnPtr<Locale> locale = Locale::create(locale);
+  OwnPtr<Locale> locale = Locale::create(localeIdentifier);
   String localized = locale->convertToLocalizedNumber(original);
   if (shouldHave)
     EXPECT_TRUE(localized.contains(shouldHave));
@@ -81,8 +81,8 @@ TEST(LocalizedNumberICUTest, Reversible) {
 
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
 
-static String testDecimalSeparator(const AtomicString& locale) {
-  OwnPtr<Locale> locale = Locale::create(locale);
+static String testDecimalSeparator(const AtomicString& localeIdentifier) {
+  OwnPtr<Locale> locale = Locale::create(localeIdentifier);
   return locale->localizedDecimalSeparator();
 }
 
