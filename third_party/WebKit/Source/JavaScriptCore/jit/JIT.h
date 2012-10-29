@@ -761,7 +761,7 @@ class JIT : private JSInterfaceJIT {
   void emitJumpSlowCaseIfNotJSCell(int virtualRegisterIndex);
   void emitJumpSlowCaseIfNotJSCell(int virtualRegisterIndex, RegisterID tag);
 
-  void compileGetByIdHotPath();
+  void compileGetByIdHotPath(Identifier*);
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
                               Identifier* ident,
