@@ -300,6 +300,9 @@ void Font::drawGlyphs(GraphicsContext* context,
                       int from,
                       int numGlyphs,
                       const FloatPoint& point) const {
+  if (!fontData->platformData().size())
+    return;
+
   if (context->paintingDisabled())
     return;
 
