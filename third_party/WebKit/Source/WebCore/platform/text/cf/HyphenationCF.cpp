@@ -48,8 +48,8 @@ template <>
 RetainPtr<CFLocaleRef>
 AtomicStringKeyedMRUCache<RetainPtr<CFLocaleRef>>::createValueForKey(
     const AtomicString& localeIdentifier) {
-  RetainPtr<CFStringRef> cfLocaleIdentifier(AdoptCF,
-                                            localeIdentifier.createCFString());
+  RetainPtr<CFStringRef> cfLocaleIdentifier(
+      AdoptCF, localeIdentifier.string().createCFString());
   RetainPtr<CFLocaleRef> locale(
       AdoptCF, CFLocaleCreate(kCFAllocatorDefault, cfLocaleIdentifier.get()));
 
