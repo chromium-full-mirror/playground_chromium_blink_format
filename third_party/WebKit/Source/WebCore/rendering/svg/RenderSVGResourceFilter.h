@@ -43,11 +43,15 @@ struct FilterData {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  FilterData()
-      : savedContext(0),
-        isBuilt(false),
-        isApplying(false),
-        markedForRemoval(false) {}
+  enum FilterDataState {
+    PaintingSource,
+    Applying,
+    Built,
+    CycleDetected,
+    MarkedForRemoval
+  };
+
+  FilterData() : savedContext(0), state(PaintingSource) {}
 
   RefPtr<SVGFilter> filter;
   RefPtr<SVGFilterBuilder> builder;
@@ -56,9 +60,7 @@ struct FilterData {
   AffineTransform shearFreeAbsoluteTransform;
   FloatRect boundaries;
   FloatSize scale;
-  bool isBuilt : 1;
-  bool isApplying : 1;
-  bool markedForRemoval : 1;
+  FilterDataState state;
 };
 
 class GraphicsContext;
