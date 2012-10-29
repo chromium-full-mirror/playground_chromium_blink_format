@@ -329,6 +329,7 @@ class WebViewImpl : public WebView,
   // WebViewImpl
 
   void suppressInvalidations(bool enable);
+  void invalidateRect(const WebCore::IntRect&);
 
   void setIgnoreInputEvents(bool newValue);
   WebDevToolsAgentPrivate* devToolsAgentPrivate() {
@@ -509,7 +510,6 @@ class WebViewImpl : public WebView,
   void scheduleCompositingLayerSync();
   void scrollRootLayerRect(const WebCore::IntSize& scrollDelta,
                            const WebCore::IntRect& clipRect);
-  void invalidateRootLayerRect(const WebCore::IntRect&);
   void paintRootLayer(WebCore::GraphicsContext&,
                       const WebCore::IntRect& contentRect);
   NonCompositedContentHost* nonCompositedContentHost();
@@ -818,6 +818,7 @@ class WebViewImpl : public WebView,
   WebLayer* m_rootLayer;
   WebCore::GraphicsLayer* m_rootGraphicsLayer;
   bool m_isAcceleratedCompositingActive;
+  bool m_layerTreeViewCommitsDeferred;
   bool m_compositorCreationFailed;
   // If true, the graphics context is being restored.
   bool m_recreatingGraphicsContext;
