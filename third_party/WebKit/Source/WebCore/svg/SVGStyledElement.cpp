@@ -82,13 +82,6 @@ SVGStyledElement::SVGStyledElement(const QualifiedName& tagName,
   registerAnimatedPropertiesForSVGStyledElement();
 }
 
-SVGStyledElement::~SVGStyledElement() {
-  if (hasPendingResources() && document())
-    document()->accessSVGExtensions()->removeElementFromPendingResources(this);
-
-  ASSERT(!hasPendingResources());
-}
-
 String SVGStyledElement::title() const {
   // According to spec, we should not return titles when hovering over root
   // <svg> elements (those
@@ -394,7 +387,7 @@ void SVGStyledElement::buildPendingResourcesIfNeeded() {
   // Rebuild pending resources for each client of a pending resource that is
   // being removed.
   while (
-      SVGStyledElement* clientElement =
+      SVGElement* clientElement =
           extensions->removeElementFromPendingResourcesForRemoval(resourceId)) {
     ASSERT(clientElement->hasPendingResources());
     if (clientElement->hasPendingResources()) {
@@ -409,11 +402,6 @@ void SVGStyledElement::removedFrom(ContainerNode* rootParent) {
     updateRelativeLengthsInformation(false, this);
   SVGElement::removedFrom(rootParent);
   SVGElementInstance::invalidateAllInstancesOfElement(this);
-  Document* document = this->document();
-  if (!rootParent->inDocument() || !document)
-    return;
-
-  document->accessSVGExtensions()->removeElementFromPendingResources(this);
 }
 
 void SVGStyledElement::childrenChanged(bool changedByParser,
@@ -453,19 +441,6 @@ bool SVGStyledElement::instanceUpdatesBlocked() const {
 void SVGStyledElement::setInstanceUpdatesBlocked(bool value) {
   if (hasSVGRareData())
     svgRareData()->setInstanceUpdatesBlocked(value);
-}
-
-bool SVGStyledElement::hasPendingResources() const {
-  return hasSVGRareData() && svgRareData()->hasPendingResources();
-}
-
-void SVGStyledElement::setHasPendingResources() {
-  ensureSVGRareData()->setHasPendingResources(true);
-}
-
-void SVGStyledElement::clearHasPendingResourcesIfPossible() {
-  if (!document()->accessSVGExtensions()->isElementPendingResources(this))
-    ensureSVGRareData()->setHasPendingResources(false);
 }
 
 AffineTransform SVGStyledElement::localCoordinateSpaceTransform(

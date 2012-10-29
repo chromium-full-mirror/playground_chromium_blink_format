@@ -37,8 +37,6 @@ void mapAttributeToCSSProperty(
 
 class SVGStyledElement : public SVGElement, public SVGStylable {
  public:
-  virtual ~SVGStyledElement();
-
   virtual String title() const;
 
   bool hasRelativeLengths() const {
@@ -53,10 +51,6 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
 
   bool instanceUpdatesBlocked() const;
   void setInstanceUpdatesBlocked(bool);
-
-  bool hasPendingResources() const;
-  void setHasPendingResources();
-  void clearHasPendingResourcesIfPossible();
 
   virtual void animatedPropertyTypeForAttribute(const QualifiedName&,
                                                 Vector<AnimatedPropertyType>&);
@@ -78,7 +72,7 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForAttribute(const Attribute&,
                                         StylePropertySet*) OVERRIDE;
-  virtual void svgAttributeChanged(const QualifiedName&);
+  virtual void svgAttributeChanged(const QualifiedName&) OVERRIDE;
 
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual void removedFrom(ContainerNode*) OVERRIDE;
@@ -95,7 +89,6 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
                                         SVGStyledElement*);
 
   virtual bool selfHasRelativeLengths() const { return false; }
-  virtual void buildPendingResource() {}
 
  private:
   virtual bool isStyled() const { return true; }
