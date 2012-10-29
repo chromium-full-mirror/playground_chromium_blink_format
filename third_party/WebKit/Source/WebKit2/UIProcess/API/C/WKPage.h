@@ -721,9 +721,7 @@ WK_EXPORT void WKPageSetMemoryCacheClientCallsEnabled(
     WKPageRef page,
     bool memoryCacheClientCallsEnabled);
 
-#if defined(ENABLE_INSPECTOR) && ENABLE_INSPECTOR
 WK_EXPORT WKInspectorRef WKPageGetInspector(WKPageRef page);
-#endif
 
 WK_EXPORT WKStringRef WKPageCopyUserAgent(WKPageRef page);
 
