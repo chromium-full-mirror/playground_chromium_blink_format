@@ -153,7 +153,7 @@ String BaseDateAndTimeInputType::localizeValue(
   if (!parseToDateComponents(proposedValue, &date))
     return proposedValue;
 
-  String localized = element()->localizer().formatDateTime(date);
+  String localized = element()->locale().formatDateTime(date);
   return localized.isEmpty() ? proposedValue : localized;
 }
 
@@ -167,7 +167,7 @@ String BaseDateAndTimeInputType::convertFromVisibleValue(
     return visibleValue;
 
   double parsedValue =
-      element()->localizer().parseDateTime(visibleValue, dateType());
+      element()->locale().parseDateTime(visibleValue, dateType());
   if (!isfinite(parsedValue))
     return visibleValue;
 

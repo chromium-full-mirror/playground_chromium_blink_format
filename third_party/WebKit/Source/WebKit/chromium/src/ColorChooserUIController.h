@@ -63,7 +63,7 @@ class ColorChooserUIController : public WebColorChooserClient,
   // PagePopupClient functions:
   virtual WebCore::IntSize contentSize() OVERRIDE;
   virtual void writeDocument(WebCore::DocumentWriter&) OVERRIDE;
-  virtual WebCore::Localizer& localizer() OVERRIDE;
+  virtual WebCore::Locale& locale() OVERRIDE;
   virtual void setValueAndClosePopup(int, const String&) OVERRIDE;
   virtual void didClosePopup() OVERRIDE;
 
@@ -76,7 +76,7 @@ class ColorChooserUIController : public WebColorChooserClient,
   WebCore::ColorChooserClient* m_client;
   OwnPtr<WebColorChooser> m_chooser;
   WebCore::PagePopup* m_popup;
-  OwnPtr<WebCore::Localizer> m_localizer;
+  OwnPtr<WebCore::Locale> m_locale;
 };
 }
 

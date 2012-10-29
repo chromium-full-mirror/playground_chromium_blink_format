@@ -141,12 +141,11 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
         case countForNarrowMonth:  // Fallthrough.
         case countForAbbreviatedMonth:
           m_editElement.addField(DateTimeSymbolicMonthFieldElement::create(
-              document, m_editElement,
-              m_parameters.localizer.shortMonthLabels()));
+              document, m_editElement, m_parameters.locale.shortMonthLabels()));
           break;
         case countForFullMonth:
           m_editElement.addField(DateTimeSymbolicMonthFieldElement::create(
-              document, m_editElement, m_parameters.localizer.monthLabels()));
+              document, m_editElement, m_parameters.locale.monthLabels()));
           break;
         default:
           m_editElement.addField(DateTimeMonthFieldElement::create(
@@ -161,12 +160,12 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
         case countForAbbreviatedMonth:
           m_editElement.addField(DateTimeSymbolicMonthFieldElement::create(
               document, m_editElement,
-              m_parameters.localizer.shortStandAloneMonthLabels()));
+              m_parameters.locale.shortStandAloneMonthLabels()));
           break;
         case countForFullMonth:
           m_editElement.addField(DateTimeSymbolicMonthFieldElement::create(
               document, m_editElement,
-              m_parameters.localizer.standAloneMonthLabels()));
+              m_parameters.locale.standAloneMonthLabels()));
           break;
         default:
           m_editElement.addField(DateTimeMonthFieldElement::create(
@@ -177,7 +176,7 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
 
     case DateTimeFormat::FieldTypePeriod:
       m_editElement.addField(DateTimeAMPMFieldElement::create(
-          document, m_editElement, m_parameters.localizer.timeAMPMLabels()));
+          document, m_editElement, m_parameters.locale.timeAMPMLabels()));
       return;
 
     case DateTimeFormat::FieldTypeSecond: {
@@ -188,7 +187,7 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
         field->setReadOnly();
 
       if (needMillisecondField()) {
-        visitLiteral(m_parameters.localizer.localizedDecimalSeparator());
+        visitLiteral(m_parameters.locale.localizedDecimalSeparator());
         visitField(DateTimeFormat::FieldTypeFractionalSecond, 3);
       }
       return;

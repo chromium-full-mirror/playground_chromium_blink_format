@@ -85,7 +85,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
   virtual String value() const OVERRIDE FINAL;
 
   String formatValue(int) const;
-  Localizer& localizerForOwner() const;
+  Locale& localeForOwner() const;
 
   DOMTimeStamp m_lastDigitCharTime;
   const String m_placeholder;

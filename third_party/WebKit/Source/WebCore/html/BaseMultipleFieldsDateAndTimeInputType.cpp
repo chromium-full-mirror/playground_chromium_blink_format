@@ -318,14 +318,14 @@ void BaseMultipleFieldsDateAndTimeInputType::updateInnerTextValue() {
     return;
 
   AtomicString direction =
-      element()->localizer().isRTL()
+      element()->locale().isRTL()
           ? AtomicString("rtl", AtomicString::ConstructFromLiteral)
           : AtomicString("ltr", AtomicString::ConstructFromLiteral);
   if (Element* container = firstElementChild(element()->userAgentShadowRoot()))
     container->setAttribute(HTMLNames::dirAttr, direction);
 
   DateTimeEditElement::LayoutParameters layoutParameters(
-      element()->localizer(), createStepRange(AnyIsDefaultStep));
+      element()->locale(), createStepRange(AnyIsDefaultStep));
 
   DateComponents date;
   const bool hasValue = parseToDateComponents(element()->value(), &date);

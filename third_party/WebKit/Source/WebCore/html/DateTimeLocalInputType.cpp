@@ -161,11 +161,11 @@ void DateTimeLocalInputType::setupLayoutParameters(
     const DateComponents& date) const {
   if (shouldHaveSecondField(date)) {
     layoutParameters.dateTimeFormat =
-        layoutParameters.localizer.dateTimeFormatWithSeconds();
+        layoutParameters.locale.dateTimeFormatWithSeconds();
     layoutParameters.fallbackDateTimeFormat = "dd/MM/yyyy HH:mm:ss";
   } else {
     layoutParameters.dateTimeFormat =
-        layoutParameters.localizer.dateTimeFormatWithoutSeconds();
+        layoutParameters.locale.dateTimeFormatWithoutSeconds();
     layoutParameters.fallbackDateTimeFormat = "dd/MM/yyyy HH:mm";
   }
   layoutParameters.minimumYear = fullYear(element()->fastGetAttribute(minAttr));

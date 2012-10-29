@@ -1866,8 +1866,8 @@ AtomicString Element::computeInheritedLanguage() const {
   return value;
 }
 
-Localizer& Element::localizer() const {
-  return document()->getCachedLocalizer(computeInheritedLanguage());
+Locale& Element::locale() const {
+  return document()->getCachedLocale(computeInheritedLanguage());
 }
 
 void Element::cancelFocusAppearanceUpdate() {
