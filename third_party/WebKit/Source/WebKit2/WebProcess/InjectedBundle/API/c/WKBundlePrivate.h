@@ -218,6 +218,7 @@ WK_EXPORT void WKBundleSetTabKeyCyclesThroughElements(WKBundleRef bundle,
                                                       bool enabled);
 WK_EXPORT void WKBundleSetSerialLoadingEnabled(WKBundleRef bundle,
                                                bool enabled);
+WK_EXPORT void WKBundleSetShadowDOMEnabled(WKBundleRef bundle, bool enabled);
 WK_EXPORT void WKBundleDispatchPendingLoadRequests(WKBundleRef bundle);
 
 #ifdef __cplusplus
