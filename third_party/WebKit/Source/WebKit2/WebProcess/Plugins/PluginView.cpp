@@ -168,7 +168,6 @@ static String buildHTTPHeaders(const ResourceResponse& response,
     return String();
 
   StringBuilder stringBuilder;
-  String separator(": ");
 
   String statusLine = String::format("HTTP %d ", response.httpStatusCode());
   stringBuilder.append(statusLine);
@@ -179,7 +178,7 @@ static String buildHTTPHeaders(const ResourceResponse& response,
   for (HTTPHeaderMap::const_iterator it = response.httpHeaderFields().begin();
        it != end; ++it) {
     stringBuilder.append(it->key);
-    stringBuilder.append(separator);
+    stringBuilder.appendLiteral(": ");
     stringBuilder.append(it->value);
     stringBuilder.append('\n');
   }
