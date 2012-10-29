@@ -46,8 +46,6 @@ class RenderTable : public RenderBlock {
   explicit RenderTable(Node*);
   virtual ~RenderTable();
 
-  int getColumnPos(unsigned col) const { return m_columnPos[col]; }
-
   // Per CSS 3 writing-mode: "The first and second values of the
   // 'border-spacing' property represent spacing between columns
   // and rows respectively, not necessarily the horizontal and vertical spacing
@@ -273,6 +271,8 @@ class RenderTable : public RenderBlock {
 
   void addCaption(const RenderTableCaption*);
   void removeCaption(const RenderTableCaption*);
+  void addColumn(const RenderTableCol*);
+  void removeColumn(const RenderTableCol*);
 
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
@@ -308,6 +308,9 @@ class RenderTable : public RenderBlock {
                                  bool* startEdge,
                                  bool* endEdge) const;
 
+  void updateColumnCache() const;
+  void invalidateCachedColumns();
+
   virtual RenderBlock* firstLineBlock() const;
   virtual void updateFirstLetter();
 
@@ -335,6 +338,7 @@ class RenderTable : public RenderBlock {
   mutable Vector<int> m_columnPos;
   mutable Vector<ColumnStruct> m_columns;
   mutable Vector<RenderTableCaption*> m_captions;
+  mutable Vector<RenderTableCol*> m_columnRenderers;
 
   mutable RenderTableSection* m_head;
   mutable RenderTableSection* m_foot;
@@ -348,7 +352,9 @@ class RenderTable : public RenderBlock {
 
   mutable bool m_hasColElements : 1;
   mutable bool m_needsSectionRecalc : 1;
+
   bool m_columnLogicalWidthChanged : 1;
+  mutable bool m_columnRenderersValid : 1;
 
   short m_hSpacing;
   short m_vSpacing;
