@@ -570,7 +570,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   void applySizeOverride(int overrideWidth, int overrideHeight);
   void setTextZoomFactor(float);
 
-  bool postponeDocumentStyleRecalc();
+  void postponeDocumentStyleRecalc();
   void resumeDocumentStyleRecalc();
 
   const WebCore::HitTestResult& hitTestResult(
