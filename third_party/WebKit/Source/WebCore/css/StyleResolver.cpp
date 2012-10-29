@@ -5682,7 +5682,7 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
                                                   m_element->document())) {
         if (!svgDocumentValue->loadRequested())
           m_pendingSVGDocuments.set(operation.get(), svgDocumentValue);
-        else
+        else if (svgDocumentValue->cachedSVGDocument())
           operation->setData(adoptPtr(new CachedSVGDocumentReference(
               svgDocumentValue->cachedSVGDocument())));
       }
