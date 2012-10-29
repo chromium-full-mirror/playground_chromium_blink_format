@@ -643,10 +643,6 @@ void String::split(const String& separator,
     result.append(substring(startPos));
 }
 
-void String::split(const String& separator, Vector<String>& result) const {
-  split(separator, false, result);
-}
-
 void String::split(UChar separator,
                    bool allowEmptyEntries,
                    Vector<String>& result) const {
@@ -661,10 +657,6 @@ void String::split(UChar separator,
   }
   if (allowEmptyEntries || startPos != length())
     result.append(substring(startPos));
-}
-
-void String::split(UChar separator, Vector<String>& result) const {
-  split(String(&separator, 1), false, result);
 }
 
 CString String::ascii() const {
