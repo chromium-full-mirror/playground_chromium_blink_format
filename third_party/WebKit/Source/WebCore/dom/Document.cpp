@@ -4966,7 +4966,8 @@ void Document::addMessage(MessageSource source,
                           const String& message,
                           const String& sourceURL,
                           unsigned lineNumber,
-                          PassRefPtr<ScriptCallStack> callStack) {
+                          PassRefPtr<ScriptCallStack> callStack,
+                          unsigned long requestIdentifier) {
   if (!isContextThread()) {
     postTask(AddConsoleMessageTask::create(source, type, level, message));
     return;
@@ -4975,7 +4976,7 @@ void Document::addMessage(MessageSource source,
   if (DOMWindow* window = domWindow()) {
     if (Console* console = window->console())
       console->addMessage(source, type, level, message, sourceURL, lineNumber,
-                          callStack);
+                          callStack, requestIdentifier);
   }
 }
 

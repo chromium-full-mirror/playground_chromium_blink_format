@@ -168,7 +168,8 @@ class WorkerContext : public RefCounted<WorkerContext>,
                                  const String& message,
                                  const String& sourceURL,
                                  unsigned lineNumber,
-                                 PassRefPtr<ScriptCallStack>);
+                                 PassRefPtr<ScriptCallStack>,
+                                 unsigned long requestIdentifier = 0);
 
  private:
   virtual void refScriptExecutionContext() { ref(); }
@@ -188,7 +189,8 @@ class WorkerContext : public RefCounted<WorkerContext>,
                           const String& message,
                           const String& sourceURL,
                           unsigned lineNumber,
-                          PassRefPtr<ScriptCallStack>);
+                          PassRefPtr<ScriptCallStack>,
+                          unsigned long requestIdentifier = 0);
 
   virtual EventTarget* errorEventTarget();
 

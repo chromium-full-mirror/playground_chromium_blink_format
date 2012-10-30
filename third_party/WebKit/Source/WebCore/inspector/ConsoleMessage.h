@@ -59,19 +59,20 @@ class ConsoleMessage {
                  const String& m,
                  const String& u,
                  unsigned li,
-                 const String& requestId = String());
+                 unsigned long requestIdentifier = 0);
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& m,
                  PassRefPtr<ScriptArguments>,
-                 PassRefPtr<ScriptCallStack>);
+                 PassRefPtr<ScriptCallStack>,
+                 unsigned long requestIdentifier = 0);
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& m,
                  const String& responseUrl,
-                 const String& requestId);
+                 unsigned long requestIdentifier);
   ~ConsoleMessage();
 
   void addToFrontend(InspectorFrontend::Console*,

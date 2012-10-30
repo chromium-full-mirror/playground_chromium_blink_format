@@ -1363,7 +1363,8 @@ class Document : public ContainerNode,
                           const String& message,
                           const String& sourceURL,
                           unsigned lineNumber,
-                          PassRefPtr<ScriptCallStack>);
+                          PassRefPtr<ScriptCallStack>,
+                          unsigned long requestIdentifier = 0);
 
   virtual double minimumTimerInterval() const;
 

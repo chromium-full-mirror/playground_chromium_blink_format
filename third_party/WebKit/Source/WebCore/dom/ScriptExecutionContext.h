@@ -95,12 +95,14 @@ class ScriptExecutionContext : public SecurityContext,
                          const String& message,
                          const String& sourceURL = String(),
                          unsigned lineNumber = 0,
-                         PassRefPtr<ScriptCallStack> = 0);
+                         PassRefPtr<ScriptCallStack> = 0,
+                         unsigned long requestIdentifier = 0);
   void addConsoleMessage(MessageSource,
                          MessageType,
                          MessageLevel,
                          const String& message,
-                         PassRefPtr<ScriptCallStack>);
+                         PassRefPtr<ScriptCallStack>,
+                         unsigned long requestIdentifier = 0);
 
 #if ENABLE(BLOB)
   PublicURLManager& publicURLManager();
@@ -225,7 +227,8 @@ class ScriptExecutionContext : public SecurityContext,
                           const String& message,
                           const String& sourceURL,
                           unsigned lineNumber,
-                          PassRefPtr<ScriptCallStack>) = 0;
+                          PassRefPtr<ScriptCallStack>,
+                          unsigned long requestIdentifier = 0) = 0;
   virtual EventTarget* errorEventTarget() = 0;
   virtual void logExceptionToConsole(const String& errorMessage,
                                      const String& sourceURL,

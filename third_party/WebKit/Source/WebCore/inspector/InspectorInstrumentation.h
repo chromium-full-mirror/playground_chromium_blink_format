@@ -300,14 +300,16 @@ class InspectorInstrumentation {
                                   MessageLevel,
                                   const String& message,
                                   PassRefPtr<ScriptArguments>,
-                                  PassRefPtr<ScriptCallStack>);
+                                  PassRefPtr<ScriptCallStack>,
+                                  unsigned long requestIdentifier = 0);
   static void addMessageToConsole(Page*,
                                   MessageSource,
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
                                   const String&,
-                                  unsigned lineNumber);
+                                  unsigned lineNumber,
+                                  unsigned long requestIdentifier = 0);
 #if ENABLE(WORKERS)
   static void addMessageToConsole(WorkerContext*,
                                   MessageSource,
@@ -315,14 +317,16 @@ class InspectorInstrumentation {
                                   MessageLevel,
                                   const String& message,
                                   PassRefPtr<ScriptArguments>,
-                                  PassRefPtr<ScriptCallStack>);
+                                  PassRefPtr<ScriptCallStack>,
+                                  unsigned long requestIdentifier = 0);
   static void addMessageToConsole(WorkerContext*,
                                   MessageSource,
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
                                   const String&,
-                                  unsigned lineNumber);
+                                  unsigned lineNumber,
+                                  unsigned long requestIdentifier = 0);
 #endif
   static void consoleCount(Page*,
                            PassRefPtr<ScriptArguments>,
@@ -717,14 +721,16 @@ class InspectorInstrumentation {
                                       MessageLevel,
                                       const String& message,
                                       PassRefPtr<ScriptArguments>,
-                                      PassRefPtr<ScriptCallStack>);
+                                      PassRefPtr<ScriptCallStack>,
+                                      unsigned long requestIdentifier);
   static void addMessageToConsoleImpl(InstrumentingAgents*,
                                       MessageSource,
                                       MessageType,
                                       MessageLevel,
                                       const String& message,
                                       const String& scriptId,
-                                      unsigned lineNumber);
+                                      unsigned lineNumber,
+                                      unsigned long requestIdentifier);
   static void consoleCountImpl(InstrumentingAgents*,
                                PassRefPtr<ScriptArguments>,
                                PassRefPtr<ScriptCallStack>);

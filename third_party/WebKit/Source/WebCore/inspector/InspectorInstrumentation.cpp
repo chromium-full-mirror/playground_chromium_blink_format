@@ -1230,11 +1230,12 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     MessageLevel level,
     const String& message,
     PassRefPtr<ScriptArguments> arguments,
-    PassRefPtr<ScriptCallStack> callStack) {
+    PassRefPtr<ScriptCallStack> callStack,
+    unsigned long requestIdentifier) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, arguments,
-                                      callStack);
+                                      callStack, requestIdentifier);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDebuggerAgent* debuggerAgent =
           instrumentingAgents->inspectorDebuggerAgent())
@@ -1249,11 +1250,12 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     MessageLevel level,
     const String& message,
     const String& scriptId,
-    unsigned lineNumber) {
+    unsigned lineNumber,
+    unsigned long requestIdentifier) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, scriptId,
-                                      lineNumber);
+                                      lineNumber, requestIdentifier);
 }
 
 void InspectorInstrumentation::consoleCountImpl(

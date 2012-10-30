@@ -342,8 +342,10 @@ void ScriptExecutionContext::addConsoleMessage(
     const String& message,
     const String& sourceURL,
     unsigned lineNumber,
-    PassRefPtr<ScriptCallStack> callStack) {
-  addMessage(source, type, level, message, sourceURL, lineNumber, callStack);
+    PassRefPtr<ScriptCallStack> callStack,
+    unsigned long requestIdentifier) {
+  addMessage(source, type, level, message, sourceURL, lineNumber, callStack,
+             requestIdentifier);
 }
 
 void ScriptExecutionContext::addConsoleMessage(
@@ -351,8 +353,10 @@ void ScriptExecutionContext::addConsoleMessage(
     MessageType type,
     MessageLevel level,
     const String& message,
-    PassRefPtr<ScriptCallStack> callStack) {
-  addMessage(source, type, level, message, String(), 0, callStack);
+    PassRefPtr<ScriptCallStack> callStack,
+    unsigned long requestIdentifier) {
+  addMessage(source, type, level, message, String(), 0, callStack,
+             requestIdentifier);
 }
 
 bool ScriptExecutionContext::dispatchErrorEvent(const String& errorMessage,

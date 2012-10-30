@@ -46,12 +46,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageLevel level,
     const String& message,
     PassRefPtr<ScriptArguments> arguments,
-    PassRefPtr<ScriptCallStack> callStack) {
+    PassRefPtr<ScriptCallStack> callStack,
+    unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            arguments, callStack);
+                            arguments, callStack, requestIdentifier);
 #endif
 }
 
@@ -62,12 +63,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageLevel level,
     const String& message,
     const String& scriptId,
-    unsigned lineNumber) {
+    unsigned lineNumber,
+    unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            scriptId, lineNumber);
+                            scriptId, lineNumber, requestIdentifier);
 #endif
 }
 
@@ -79,12 +81,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageLevel level,
     const String& message,
     PassRefPtr<ScriptArguments> arguments,
-    PassRefPtr<ScriptCallStack> callStack) {
+    PassRefPtr<ScriptCallStack> callStack,
+    unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForWorkerContext(workerContext))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            arguments, callStack);
+                            arguments, callStack, requestIdentifier);
 #endif
 }
 
@@ -95,12 +98,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageLevel level,
     const String& message,
     const String& scriptId,
-    unsigned lineNumber) {
+    unsigned lineNumber,
+    unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForWorkerContext(workerContext))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            scriptId, lineNumber);
+                            scriptId, lineNumber, requestIdentifier);
 #endif
 }
 #endif

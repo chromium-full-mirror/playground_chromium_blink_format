@@ -63,7 +63,8 @@ class Console : public RefCounted<Console>, public DOMWindowProperty {
                   const String& message,
                   const String& sourceURL = String(),
                   unsigned lineNumber = 0,
-                  PassRefPtr<ScriptCallStack> = 0);
+                  PassRefPtr<ScriptCallStack> = 0,
+                  unsigned long requestIdentifier = 0);
   void addMessage(MessageSource,
                   MessageType,
                   MessageLevel,

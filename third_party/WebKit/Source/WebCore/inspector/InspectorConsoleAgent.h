@@ -81,13 +81,15 @@ class InspectorConsoleAgent
                            MessageLevel,
                            const String& message,
                            PassRefPtr<ScriptArguments>,
-                           PassRefPtr<ScriptCallStack>);
+                           PassRefPtr<ScriptCallStack>,
+                           unsigned long requestIdentifier = 0);
   void addMessageToConsole(MessageSource,
                            MessageType,
                            MessageLevel,
                            const String& message,
                            const String& scriptId,
-                           unsigned lineNumber);
+                           unsigned lineNumber,
+                           unsigned long requestIdentifier = 0);
   Vector<unsigned> consoleMessageArgumentCounts();
 
   void startTiming(const String& title);
@@ -96,12 +98,13 @@ class InspectorConsoleAgent
 
   void frameWindowDiscarded(DOMWindow*);
 
-  void didFinishXHRLoading(unsigned long identifier,
+  void didFinishXHRLoading(unsigned long requestIdentifier,
                            const String& url,
                            const String& sendURL,
                            unsigned sendLineNumber);
-  void didReceiveResponse(unsigned long identifier, const ResourceResponse&);
-  void didFailLoading(unsigned long identifier, const ResourceError&);
+  void didReceiveResponse(unsigned long requestIdentifier,
+                          const ResourceResponse&);
+  void didFailLoading(unsigned long requestIdentifier, const ResourceError&);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   void addProfileFinishedMessageToConsole(PassRefPtr<ScriptProfile>,
                                           unsigned lineNumber,

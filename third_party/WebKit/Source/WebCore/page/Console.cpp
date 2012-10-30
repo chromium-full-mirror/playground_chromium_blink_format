@@ -132,16 +132,17 @@ void Console::addMessage(MessageSource source,
                          MessageLevel level,
                          const String& message,
                          PassRefPtr<ScriptCallStack> callStack) {
-  addMessage(source, type, level, message, String(), 0, callStack);
+  addMessage(source, type, level, message, String(), 0, callStack, 0);
 }
 
 void Console::addMessage(MessageSource source,
                          MessageType type,
                          MessageLevel level,
                          const String& message,
-                         const String& sourceURL,
+                         const String& url,
                          unsigned lineNumber,
-                         PassRefPtr<ScriptCallStack> callStack) {
+                         PassRefPtr<ScriptCallStack> callStack,
+                         unsigned long requestIdentifier) {
   if (muteCount && source != ConsoleAPIMessageSource)
     return;
 
@@ -150,19 +151,19 @@ void Console::addMessage(MessageSource source,
     return;
 
   page->chrome()->client()->addMessageToConsole(source, type, level, message,
-                                                lineNumber, sourceURL);
+                                                lineNumber, url);
 
   if (callStack)
-    InspectorInstrumentation::addMessageToConsole(page, source, type, level,
-                                                  message, 0, callStack);
+    InspectorInstrumentation::addMessageToConsole(
+        page, source, type, level, message, 0, callStack, requestIdentifier);
   else
     InspectorInstrumentation::addMessageToConsole(
-        page, source, type, level, message, sourceURL, lineNumber);
+        page, source, type, level, message, url, lineNumber, requestIdentifier);
 
   if (!Console::shouldPrintExceptions())
     return;
 
-  printSourceURLAndLine(sourceURL, lineNumber);
+  printSourceURLAndLine(url, lineNumber);
   printMessageSourceAndLevelPrefix(source, level);
 
   printf(" %s\n", message.utf8().data());
