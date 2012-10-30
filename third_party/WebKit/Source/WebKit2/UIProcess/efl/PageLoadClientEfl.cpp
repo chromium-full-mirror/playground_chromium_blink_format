@@ -36,6 +36,8 @@
 #include "ewk_intent_service_private.h"
 #include "ewk_view.h"
 
+using namespace EwkViewCallbacks;
+
 namespace WebKit {
 
 static inline PageLoadClientEfl* toPageLoadClientEfl(const void* clientInfo) {
@@ -51,7 +53,7 @@ void PageLoadClientEfl::didReceiveTitleForFrame(WKPageRef,
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informTitleChange(toImpl(title)->string());
+  viewImpl->smartCallback<TitleChange>().call(toImpl(title)->string());
 }
 
 #if ENABLE(WEB_INTENTS)
@@ -62,7 +64,7 @@ void PageLoadClientEfl::didReceiveIntentForFrame(WKPageRef,
                                                  const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
   RefPtr<Ewk_Intent> ewkIntent = Ewk_Intent::create(intent);
-  viewImpl->informIntentRequest(ewkIntent.get());
+  viewImpl->smartCallback<IntentRequest>().call(ewkIntent.get());
 }
 #endif
 
@@ -76,14 +78,16 @@ void PageLoadClientEfl::registerIntentServiceForFrame(
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
   RefPtr<Ewk_Intent_Service> ewkIntentService =
       Ewk_Intent_Service::create(serviceInfo);
-  viewImpl->informIntentServiceRegistration(ewkIntentService.get());
+  viewImpl->smartCallback<IntentServiceRegistration>().call(
+      ewkIntentService.get());
 }
 #endif
 
 void PageLoadClientEfl::didChangeProgress(WKPageRef page,
                                           const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informLoadProgress(WKPageGetEstimatedProgress(page));
+  double progress = WKPageGetEstimatedProgress(page);
+  viewImpl->smartCallback<LoadProgress>().call(&progress);
 }
 
 void PageLoadClientEfl::didFinishLoadForFrame(WKPageRef,
@@ -94,7 +98,7 @@ void PageLoadClientEfl::didFinishLoadForFrame(WKPageRef,
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informLoadFinished();
+  viewImpl->smartCallback<LoadFinished>().call();
 }
 
 void PageLoadClientEfl::didFailLoadWithErrorForFrame(WKPageRef,
@@ -107,8 +111,8 @@ void PageLoadClientEfl::didFailLoadWithErrorForFrame(WKPageRef,
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
   OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
-  viewImpl->informLoadError(ewkError.get());
-  viewImpl->informLoadFinished();
+  viewImpl->smartCallback<LoadError>().call(ewkError.get());
+  viewImpl->smartCallback<LoadFinished>().call();
 }
 
 void PageLoadClientEfl::didStartProvisionalLoadForFrame(
@@ -120,7 +124,8 @@ void PageLoadClientEfl::didStartProvisionalLoadForFrame(
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informProvisionalLoadStarted();
+  viewImpl->informURLChange();
+  viewImpl->smartCallback<ProvisionalLoadStarted>().call();
 }
 
 void PageLoadClientEfl::didReceiveServerRedirectForProvisionalLoadForFrame(
@@ -132,7 +137,8 @@ void PageLoadClientEfl::didReceiveServerRedirectForProvisionalLoadForFrame(
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informProvisionalLoadRedirect();
+  viewImpl->informURLChange();
+  viewImpl->smartCallback<ProvisionalLoadRedirect>().call();
 }
 
 void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
@@ -146,7 +152,7 @@ void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
   OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
-  viewImpl->informProvisionalLoadFailed(ewkError.get());
+  viewImpl->smartCallback<ProvisionalLoadFailed>().call(ewkError.get());
 }
 
 #if USE(TILED_BACKING_STORE)
@@ -158,7 +164,7 @@ void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informLoadCommitted();
+  viewImpl->smartCallback<LoadCommitted>().call();
 }
 #endif
 
@@ -175,7 +181,7 @@ void PageLoadClientEfl::didChangeBackForwardList(
   ASSERT(list);
   list->update(addedItem, removedItems);
 
-  viewImpl->informBackForwardListChange();
+  viewImpl->smartCallback<BackForwardListChange>().call();
 }
 
 void PageLoadClientEfl::didSameDocumentNavigationForFrame(

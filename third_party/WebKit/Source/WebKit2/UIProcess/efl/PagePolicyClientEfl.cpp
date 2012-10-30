@@ -35,6 +35,8 @@
 #include <WebCore/HTTPStatusCodes.h>
 #include <wtf/text/CString.h>
 
+using namespace EwkViewCallbacks;
+
 namespace WebKit {
 
 static inline PagePolicyClientEfl* toPagePolicyClientEfl(
@@ -57,7 +59,8 @@ void PagePolicyClientEfl::decidePolicyForNavigationAction(
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
       Ewk_Navigation_Policy_Decision::create(navigationType, mouseButton,
                                              modifiers, request, 0, listener);
-  policyClient->m_viewImpl->informNavigationPolicyDecision(decision.get());
+  policyClient->m_viewImpl->smartCallback<NavigationPolicyDecision>().call(
+      decision.get());
 }
 
 void PagePolicyClientEfl::decidePolicyForNewWindowAction(
@@ -77,7 +80,8 @@ void PagePolicyClientEfl::decidePolicyForNewWindowAction(
       Ewk_Navigation_Policy_Decision::create(
           navigationType, mouseButton, modifiers, request,
           toImpl(frameName)->string().utf8().data(), listener);
-  policyClient->m_viewImpl->informNewWindowPolicyDecision(decision.get());
+  policyClient->m_viewImpl->smartCallback<NewWindowPolicyDecision>().call(
+      decision.get());
 }
 
 void PagePolicyClientEfl::decidePolicyForResponseCallback(
