@@ -242,6 +242,8 @@ class EmptyChromeClient : public ChromeClient {
   virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
     return false;
   }
+
+  virtual bool isEmptyChromeClient() const { return true; }
 };
 
 class EmptyFrameLoaderClient : public FrameLoaderClient {

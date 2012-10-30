@@ -181,6 +181,7 @@ enum AccessibilityRole {
   SplitterRole,
   StaticTextRole,
   SystemWideRole,
+  SVGRootRole,
   TabGroupRole,
   TabListRole,
   TabPanelRole,
@@ -349,6 +350,7 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual bool isAccessibilityRenderObject() const { return false; }
   virtual bool isAccessibilityScrollbar() const { return false; }
   virtual bool isAccessibilityScrollView() const { return false; }
+  virtual bool isAccessibilitySVGRoot() const { return false; }
 
   bool accessibilityObjectContainsText(String*) const;
 
