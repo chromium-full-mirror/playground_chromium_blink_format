@@ -3006,22 +3006,22 @@ String CSSComputedStyleDeclaration::item(unsigned i) const {
 }
 
 bool CSSComputedStyleDeclaration::cssPropertyMatches(
-    const CSSProperty* property) const {
-  if (property->id() == CSSPropertyFontSize &&
-      property->value()->isPrimitiveValue() && m_node) {
+    const StylePropertySet::PropertyReference& property) const {
+  if (property.id() == CSSPropertyFontSize &&
+      property.value()->isPrimitiveValue() && m_node) {
     m_node->document()->updateLayoutIgnorePendingStylesheets();
     RenderStyle* style = m_node->computedStyle(m_pseudoElementSpecifier);
     if (style && style->fontDescription().keywordSize()) {
       int sizeValue = cssIdentifierForFontSizeKeyword(
           style->fontDescription().keywordSize());
-      CSSPrimitiveValue* primitiveValue =
-          static_cast<CSSPrimitiveValue*>(property->value());
+      const CSSPrimitiveValue* primitiveValue =
+          static_cast<const CSSPrimitiveValue*>(property.value());
       if (primitiveValue->isIdent() && primitiveValue->getIdent() == sizeValue)
         return true;
     }
   }
-  RefPtr<CSSValue> value = getPropertyCSSValue(property->id());
-  return value && value->cssText() == property->value()->cssText();
+  RefPtr<CSSValue> value = getPropertyCSSValue(property.id());
+  return value && value->cssText() == property.value()->cssText();
 }
 
 PassRefPtr<StylePropertySet> CSSComputedStyleDeclaration::copy() const {

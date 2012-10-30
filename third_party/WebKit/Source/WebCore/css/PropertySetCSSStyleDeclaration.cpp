@@ -383,7 +383,7 @@ PassRefPtr<StylePropertySet> PropertySetCSSStyleDeclaration::makeMutable() {
 }
 
 bool PropertySetCSSStyleDeclaration::cssPropertyMatches(
-    const CSSProperty* property) const {
+    const StylePropertySet::PropertyReference& property) const {
   return m_propertySet->propertyMatches(property);
 }
 

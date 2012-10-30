@@ -108,7 +108,8 @@ class CSSComputedStyleDeclaration : public CSSStyleDeclaration {
                                    bool important,
                                    ExceptionCode&);
 
-  virtual bool cssPropertyMatches(const CSSProperty*) const;
+  virtual bool cssPropertyMatches(
+      const StylePropertySet::PropertyReference&) const OVERRIDE;
 
   PassRefPtr<CSSValue> valueForShadow(const ShadowData*,
                                       CSSPropertyID,
