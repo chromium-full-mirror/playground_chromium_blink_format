@@ -929,18 +929,19 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForFilter(
 
         const CustomFilterProgramMixSettings mixSettings =
             program->mixSettings();
-        if (program->programType() == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE) {
-          RefPtr<WebKitCSSMixFunctionValue> mixFunction =
-              WebKitCSSMixFunctionValue::create();
-          mixFunction->append(program->fragmentShader()->cssValue());
-          mixFunction->append(
-              cssValuePool().createValue(mixSettings.blendMode));
-          mixFunction->append(
-              cssValuePool().createValue(mixSettings.compositeOperator));
-          shadersList->append(mixFunction.release());
-        } else if (program->fragmentShader())
-          shadersList->append(program->fragmentShader()->cssValue());
-        else
+        if (program->fragmentShader()) {
+          if (program->programType() == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE) {
+            RefPtr<WebKitCSSMixFunctionValue> mixFunction =
+                WebKitCSSMixFunctionValue::create();
+            mixFunction->append(program->fragmentShader()->cssValue());
+            mixFunction->append(
+                cssValuePool().createValue(mixSettings.blendMode));
+            mixFunction->append(
+                cssValuePool().createValue(mixSettings.compositeOperator));
+            shadersList->append(mixFunction.release());
+          } else
+            shadersList->append(program->fragmentShader()->cssValue());
+        } else
           shadersList->append(
               cssValuePool().createIdentifierValue(CSSValueNone));
 

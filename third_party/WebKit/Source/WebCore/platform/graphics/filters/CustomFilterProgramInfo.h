@@ -45,7 +45,7 @@ enum CustomFilterProgramType {
 
 struct CustomFilterProgramMixSettings {
   CustomFilterProgramMixSettings()
-      : blendMode(BlendModeNormal), compositeOperator(CompositeSourceOver) {}
+      : blendMode(BlendModeNormal), compositeOperator(CompositeSourceAtop) {}
 
   bool operator==(const CustomFilterProgramMixSettings& o) const {
     return blendMode == o.blendMode && compositeOperator == o.compositeOperator;
