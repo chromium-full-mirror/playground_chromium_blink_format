@@ -63,8 +63,6 @@ class ShadowRoot : public DocumentFragment,
 
   void recalcShadowTreeStyle(StyleChange);
 
-  InsertionPoint* insertionPointFor(Node*) const;
-
   virtual bool applyAuthorStyles() const OVERRIDE;
   void setApplyAuthorStyles(bool);
   virtual bool resetStyleInheritance() const OVERRIDE;
