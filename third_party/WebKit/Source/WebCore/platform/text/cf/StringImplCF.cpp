@@ -26,6 +26,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <wtf/MainThread.h>
 #include <wtf/PassRefPtr.h>
+#include <wtf/RetainPtr.h>
 #include <wtf/Threading.h>
 
 #if PLATFORM(MAC)
@@ -130,7 +131,7 @@ static CFAllocatorRef allocator() {
 }
 }
 
-CFStringRef StringImpl::createCFString() {
+RetainPtr<CFStringRef> StringImpl::createCFString() {
   if (!m_length || !isMainThread()) {
     if (is8Bit())
       return CFStringCreateWithBytes(
@@ -159,7 +160,7 @@ CFStringRef StringImpl::createCFString() {
   // in case we did not execute allocate().
   StringWrapperCFAllocator::currentString = 0;
 
-  return string;
+  return adoptCF(string);
 }
 
 // On StringImpl creation we could check if the allocator is the

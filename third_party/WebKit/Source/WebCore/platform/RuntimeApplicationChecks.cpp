@@ -45,9 +45,8 @@ static bool mainBundleIsEqualTo(const String& bundleIdentifierString) {
   if (!bundleIdentifier)
     return false;
 
-  RetainPtr<CFStringRef> bundleIdentifierToCompare(
-      AdoptCF, bundleIdentifierString.createCFString());
-  return CFStringCompare(bundleIdentifier, bundleIdentifierToCompare.get(),
+  return CFStringCompare(bundleIdentifier,
+                         bundleIdentifierString.createCFString().get(),
                          0) == kCFCompareEqualTo;
 #else
   UNUSED_PARAM(bundleIdentifierString);

@@ -417,8 +417,8 @@ void WebDatabaseManager::dispatchDidModifyDatabase(SecurityOrigin* origin,
 
   static CFStringRef databaseNameKey =
       MarshallingHelpers::LPCOLESTRToCFStringRef(WebDatabaseNameKey);
-  RetainPtr<CFStringRef> str(AdoptCF, databaseName.createCFString());
-  CFDictionarySetValue(userInfo.get(), databaseNameKey, str.get());
+  CFDictionarySetValue(userInfo.get(), databaseNameKey,
+                       databaseName.createCFString().get());
 
   COMPtr<CFDictionaryPropertyBag> userInfoBag =
       CFDictionaryPropertyBag::createInstance();

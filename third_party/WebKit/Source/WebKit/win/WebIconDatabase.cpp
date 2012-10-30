@@ -340,7 +340,7 @@ BSTR WebIconDatabase::iconDatabaseDidAddIconNotification() {
 
 CFStringRef WebIconDatabase::iconDatabaseNotificationUserInfoURLKey() {
   static CFStringRef iconUserInfoURLKey =
-      String(WebIconNotificationUserInfoURLKey).createCFString();
+      String(WebIconNotificationUserInfoURLKey).createCFString().leakRef();
   return iconUserInfoURLKey;
 }
 
@@ -364,10 +364,10 @@ static void postDidAddIconNotification(const String& pageURL,
       AdoptCF, CFDictionaryCreateMutable(0, 0, &kCFTypeDictionaryKeyCallBacks,
                                          &kCFTypeDictionaryValueCallBacks));
 
-  RetainPtr<CFStringRef> url(AdoptCF, pageURL.createCFString());
   CFDictionaryAddValue(
       dictionary.get(),
-      WebIconDatabase::iconDatabaseNotificationUserInfoURLKey(), url.get());
+      WebIconDatabase::iconDatabaseNotificationUserInfoURLKey(),
+      pageURL.createCFString().get());
 
   COMPtr<CFDictionaryPropertyBag> userInfo =
       CFDictionaryPropertyBag::createInstance();

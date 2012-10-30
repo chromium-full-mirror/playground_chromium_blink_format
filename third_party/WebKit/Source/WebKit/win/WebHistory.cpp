@@ -724,7 +724,7 @@ void WebHistory::visitedURL(const KURL& url,
                             const String& httpMethod,
                             bool wasFailure,
                             bool increaseVisitCount) {
-  RetainPtr<CFStringRef> urlString(AdoptCF, url.string().createCFString());
+  RetainPtr<CFStringRef> urlString = url.string().createCFString();
 
   IWebHistoryItem* entry = (IWebHistoryItem*)CFDictionaryGetValue(
       m_entriesByURL.get(), urlString.get());
@@ -821,11 +821,10 @@ HRESULT WebHistory::removeItemForURLString(CFStringRef urlString) {
 
 COMPtr<IWebHistoryItem> WebHistory::itemForURLString(
     const String& urlString) const {
-  RetainPtr<CFStringRef> urlCFString(AdoptCF, urlString.createCFString());
-  if (!urlCFString)
+  if (!urlString)
     return 0;
   COMPtr<IWebHistoryItem> item;
-  if (FAILED(itemForURLString(urlCFString.get(), &item)))
+  if (FAILED(itemForURLString(urlString.createCFString().get(), &item)))
     return 0;
   return item;
 }

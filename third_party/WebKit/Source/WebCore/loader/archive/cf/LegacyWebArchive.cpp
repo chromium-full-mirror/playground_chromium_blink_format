@@ -110,9 +110,7 @@ RetainPtr<CFDictionaryRef> LegacyWebArchive::createPropertyListRepresentation(
                        cfData.get());
 
   // Resource URL cannot be null
-  RetainPtr<CFStringRef> cfURL(AdoptCF,
-                               resource->url().string().createCFString());
-  if (cfURL)
+  if (RetainPtr<CFStringRef> cfURL = resource->url().string().createCFString())
     CFDictionarySetValue(propertyList.get(), LegacyWebArchiveResourceURLKey,
                          cfURL.get());
   else {
@@ -125,30 +123,24 @@ RetainPtr<CFDictionaryRef> LegacyWebArchive::createPropertyListRepresentation(
   // FrameName should be left out if empty for subresources, but always included
   // for main resources
   const String& frameName(resource->frameName());
-  if (!frameName.isEmpty() || isMainResource) {
-    RetainPtr<CFStringRef> cfFrameName(AdoptCF, frameName.createCFString());
+  if (!frameName.isEmpty() || isMainResource)
     CFDictionarySetValue(propertyList.get(),
                          LegacyWebArchiveResourceFrameNameKey,
-                         cfFrameName.get());
-  }
+                         frameName.createCFString().get());
 
   // Set MIMEType, TextEncodingName, and ResourceResponse only if they actually
   // exist
   const String& mimeType(resource->mimeType());
-  if (!mimeType.isEmpty()) {
-    RetainPtr<CFStringRef> cfMIMEType(AdoptCF, mimeType.createCFString());
+  if (!mimeType.isEmpty())
     CFDictionarySetValue(propertyList.get(),
-                         LegacyWebArchiveResourceMIMETypeKey, cfMIMEType.get());
-  }
+                         LegacyWebArchiveResourceMIMETypeKey,
+                         mimeType.createCFString().get());
 
   const String& textEncoding(resource->textEncoding());
-  if (!textEncoding.isEmpty()) {
-    RetainPtr<CFStringRef> cfTextEncoding(AdoptCF,
-                                          textEncoding.createCFString());
+  if (!textEncoding.isEmpty())
     CFDictionarySetValue(propertyList.get(),
                          LegacyWebArchiveResourceTextEncodingNameKey,
-                         cfTextEncoding.get());
-  }
+                         textEncoding.createCFString().get());
 
   // Don't include the resource response for the main resource
   if (!isMainResource) {

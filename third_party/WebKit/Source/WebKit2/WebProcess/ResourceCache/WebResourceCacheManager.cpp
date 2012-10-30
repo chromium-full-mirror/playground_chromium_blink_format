@@ -124,8 +124,7 @@ void WebResourceCacheManager::clearCacheForOrigin(
   if (resourceCachesToClear != InMemoryResourceCachesOnly) {
     RetainPtr<CFMutableArrayRef> hostArray(
         AdoptCF, CFArrayCreateMutable(0, 0, &kCFTypeArrayCallBacks));
-    RetainPtr<CFStringRef> host(AdoptCF, origin->host().createCFString());
-    CFArrayAppendValue(hostArray.get(), host.get());
+    CFArrayAppendValue(hostArray.get(), origin->host().createCFString().get());
 
     clearCFURLCacheForHostNames(hostArray.get());
   }
