@@ -421,6 +421,7 @@ bool LayerWebKitThread::filtersCanBeComposited(
       case FilterOperation::REFERENCE:
 #if ENABLE(CSS_SHADERS)
       case FilterOperation::CUSTOM:
+      case FilterOperation::VALIDATED_CUSTOM:
 #endif
         return false;
       default:
