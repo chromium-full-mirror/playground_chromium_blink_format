@@ -308,10 +308,9 @@ void GraphicsLayerAnimation::apply(Client* client) {
   }
 }
 
-void GraphicsLayerAnimation::pause(double offset) {
-  // FIXME: should apply offset here.
+void GraphicsLayerAnimation::pause(double time) {
   setState(PausedState);
-  m_pauseTime = WTF::currentTime() - offset;
+  m_pauseTime = time;
 }
 
 void GraphicsLayerAnimations::add(const GraphicsLayerAnimation& animation) {

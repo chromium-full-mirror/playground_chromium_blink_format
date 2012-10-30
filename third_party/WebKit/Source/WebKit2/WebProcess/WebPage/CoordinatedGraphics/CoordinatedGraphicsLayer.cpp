@@ -779,7 +779,7 @@ bool CoordinatedGraphicsLayer::addAnimation(const KeyframeValueList& valueList,
                                             const IntSize& boxSize,
                                             const Animation* anim,
                                             const String& keyframesName,
-                                            double timeOffset) {
+                                            double delayAsNegativeTimeOffset) {
   ASSERT(!keyframesName.isEmpty());
 
   if (!anim || anim->isEmptyOrZeroDuration() || valueList.size() < 2 ||
@@ -794,8 +794,9 @@ bool CoordinatedGraphicsLayer::addAnimation(const KeyframeValueList& valueList,
     listsMatch =
         validateTransformOperations(valueList, ignoredHasBigRotation) >= 0;
 
+  m_lastAnimationStartTime = WTF::currentTime() - delayAsNegativeTimeOffset;
   m_animations.add(GraphicsLayerAnimation(keyframesName, valueList, boxSize,
-                                          anim, WTF::currentTime() - timeOffset,
+                                          anim, m_lastAnimationStartTime,
                                           listsMatch));
   m_animationStartedTimer.startOneShot(0);
   didChangeAnimations();
@@ -803,8 +804,8 @@ bool CoordinatedGraphicsLayer::addAnimation(const KeyframeValueList& valueList,
 }
 
 void CoordinatedGraphicsLayer::pauseAnimation(const String& animationName,
-                                              double timeOffset) {
-  m_animations.pause(animationName, timeOffset);
+                                              double time) {
+  m_animations.pause(animationName, time);
   didChangeAnimations();
 }
 
@@ -815,7 +816,7 @@ void CoordinatedGraphicsLayer::removeAnimation(const String& animationName) {
 
 void CoordinatedGraphicsLayer::animationStartedTimerFired(
     Timer<CoordinatedGraphicsLayer>*) {
-  client()->notifyAnimationStarted(this, /* DOM time */ WTF::currentTime());
+  client()->notifyAnimationStarted(this, m_lastAnimationStartTime);
 }
 }
 #endif
