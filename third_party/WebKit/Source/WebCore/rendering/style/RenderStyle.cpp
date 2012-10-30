@@ -506,8 +506,7 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->overflowWrap !=
             other->rareInheritedData->overflowWrap ||
         rareInheritedData->nbspMode != other->rareInheritedData->nbspMode ||
-        rareInheritedData->khtmlLineBreak !=
-            other->rareInheritedData->khtmlLineBreak ||
+        rareInheritedData->lineBreak != other->rareInheritedData->lineBreak ||
         rareInheritedData->textSecurity !=
             other->rareInheritedData->textSecurity ||
         rareInheritedData->hyphens != other->rareInheritedData->hyphens ||

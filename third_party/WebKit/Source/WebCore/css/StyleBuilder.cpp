@@ -3239,10 +3239,9 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::initialLineAlign>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitLineBreak,
-      ApplyPropertyDefault<
-          EKHTMLLineBreak, &RenderStyle::khtmlLineBreak, EKHTMLLineBreak,
-          &RenderStyle::setKHTMLLineBreak, EKHTMLLineBreak,
-          &RenderStyle::initialKHTMLLineBreak>::createHandler());
+      ApplyPropertyDefault<LineBreak, &RenderStyle::lineBreak, LineBreak,
+                           &RenderStyle::setLineBreak, LineBreak,
+                           &RenderStyle::initialLineBreak>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitLineClamp,
       ApplyPropertyDefault<const LineClampValue&, &RenderStyle::lineClamp,

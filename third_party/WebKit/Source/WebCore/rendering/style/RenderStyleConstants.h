@@ -274,7 +274,13 @@ enum EOverflowWrap { NormalOverflowWrap, BreakOverflowWrap };
 
 enum ENBSPMode { NBNORMAL, SPACE };
 
-enum EKHTMLLineBreak { LBNORMAL, AFTER_WHITE_SPACE };
+enum LineBreak {
+  LineBreakAuto,
+  LineBreakLoose,
+  LineBreakNormal,
+  LineBreakStrict,
+  LineBreakAfterWhiteSpace
+};
 
 enum EResize { RESIZE_NONE, RESIZE_BOTH, RESIZE_HORIZONTAL, RESIZE_VERTICAL };
 
