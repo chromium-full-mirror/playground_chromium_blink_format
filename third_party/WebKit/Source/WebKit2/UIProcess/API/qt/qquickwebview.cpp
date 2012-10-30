@@ -334,6 +334,9 @@ void QQuickWebViewPrivate::initialize(WKContextRef contextRef,
   pageClient.initialize(q_ptr, pageViewPrivate->eventHandler.data(),
                         &undoController);
   webPageProxy->initializeWebPage();
+
+  q_ptr->setAcceptedMouseButtons(Qt::MouseButtonMask);
+  q_ptr->setAcceptHoverEvents(true);
 }
 
 void QQuickWebViewPrivate::loadDidStop() {
@@ -828,11 +831,7 @@ QQuickWebViewLegacyPrivate::QQuickWebViewLegacyPrivate(QQuickWebView* viewport)
 
 void QQuickWebViewLegacyPrivate::initialize(WKContextRef contextRef,
                                             WKPageGroupRef pageGroupRef) {
-  Q_Q(QQuickWebView);
   QQuickWebViewPrivate::initialize(contextRef, pageGroupRef);
-
-  q->setAcceptedMouseButtons(Qt::MouseButtonMask);
-  q->setAcceptHoverEvents(true);
 
   // Trigger setting of correct visibility flags after everything was allocated
   // and initialized.
@@ -872,9 +871,7 @@ void QQuickWebViewLegacyPrivate::setZoomFactor(qreal factor) {
 
 QQuickWebViewFlickablePrivate::QQuickWebViewFlickablePrivate(
     QQuickWebView* viewport)
-    : QQuickWebViewPrivate(viewport) {
-  viewport->setAcceptHoverEvents(false);
-}
+    : QQuickWebViewPrivate(viewport) {}
 
 void QQuickWebViewFlickablePrivate::initialize(WKContextRef contextRef,
                                                WKPageGroupRef pageGroupRef) {
