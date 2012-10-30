@@ -3453,7 +3453,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
     } else
       ASSERT_NOT_REACHED();
 
-    bool checkForBreak = autoWrap;
+    bool checkForBreak = autoWrap || blockStyle->autoWrap();
     if (width.committedWidth() && !width.fitsOnLine() && lBreak.m_obj &&
         currWS == NOWRAP)
       checkForBreak = true;
