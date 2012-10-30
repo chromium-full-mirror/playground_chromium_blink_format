@@ -27,6 +27,7 @@
 #define WebCustomFilterProgram_h
 
 #if USE(COORDINATED_GRAPHICS) && ENABLE(CSS_SHADERS)
+#include <WebCore/CustomFilterConstants.h>
 #include <WebCore/CustomFilterProgram.h>
 
 namespace WebKit {
@@ -37,9 +38,11 @@ class WebCustomFilterProgram : public WebCore::CustomFilterProgram {
       String vertexShaderString,
       String m_fragmentShaderString,
       WebCore::CustomFilterProgramType programType,
-      WebCore::CustomFilterProgramMixSettings mixSettings) {
-    return adoptRef(new WebCustomFilterProgram(
-        vertexShaderString, m_fragmentShaderString, programType, mixSettings));
+      WebCore::CustomFilterProgramMixSettings mixSettings,
+      WebCore::CustomFilterMeshType meshType) {
+    return adoptRef(
+        new WebCustomFilterProgram(vertexShaderString, m_fragmentShaderString,
+                                   programType, mixSettings, meshType));
   }
 
   virtual bool isLoaded() const OVERRIDE { return true; }
@@ -69,8 +72,9 @@ class WebCustomFilterProgram : public WebCore::CustomFilterProgram {
   WebCustomFilterProgram(String vertexShaderString,
                          String fragmentShaderString,
                          WebCore::CustomFilterProgramType programType,
-                         WebCore::CustomFilterProgramMixSettings mixSettings)
-      : WebCore::CustomFilterProgram(programType, mixSettings),
+                         WebCore::CustomFilterProgramMixSettings mixSettings,
+                         WebCore::CustomFilterMeshType meshType)
+      : WebCore::CustomFilterProgram(programType, mixSettings, meshType),
         m_vertexShaderString(vertexShaderString),
         m_fragmentShaderString(fragmentShaderString) {}
 

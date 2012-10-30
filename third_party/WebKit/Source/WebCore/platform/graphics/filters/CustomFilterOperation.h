@@ -31,6 +31,7 @@
 #define CustomFilterOperation_h
 
 #if ENABLE(CSS_SHADERS)
+#include "CustomFilterConstants.h"
 #include "CustomFilterParameterList.h"
 #include "CustomFilterProgram.h"
 #include "FilterOperation.h"
@@ -44,15 +45,13 @@ class CustomFilterOperation : public FilterOperation {
  public:
   enum MeshBoxType { FILTER_BOX, BORDER_BOX, PADDING_BOX, CONTENT_BOX };
 
-  enum MeshType { ATTACHED, DETACHED };
-
   static PassRefPtr<CustomFilterOperation> create(
       PassRefPtr<CustomFilterProgram> program,
       const CustomFilterParameterList& sortedParameters,
       unsigned meshRows,
       unsigned meshColumns,
       MeshBoxType meshBoxType,
-      MeshType meshType) {
+      CustomFilterMeshType meshType) {
     return adoptRef(new CustomFilterOperation(program, sortedParameters,
                                               meshRows, meshColumns,
                                               meshBoxType, meshType));
@@ -66,7 +65,7 @@ class CustomFilterOperation : public FilterOperation {
   unsigned meshColumns() const { return m_meshColumns; }
 
   MeshBoxType meshBoxType() const { return m_meshBoxType; }
-  MeshType meshType() const { return m_meshType; }
+  CustomFilterMeshType meshType() const { return m_meshType; }
 
   virtual ~CustomFilterOperation();
 
@@ -99,7 +98,7 @@ class CustomFilterOperation : public FilterOperation {
                         unsigned meshRows,
                         unsigned meshColumns,
                         MeshBoxType,
-                        MeshType);
+                        CustomFilterMeshType);
 
   RefPtr<CustomFilterProgram> m_program;
   CustomFilterParameterList m_parameters;
@@ -107,7 +106,7 @@ class CustomFilterOperation : public FilterOperation {
   unsigned m_meshRows;
   unsigned m_meshColumns;
   MeshBoxType m_meshBoxType;
-  MeshType m_meshType;
+  CustomFilterMeshType m_meshType;
 };
 
 }  // namespace WebCore

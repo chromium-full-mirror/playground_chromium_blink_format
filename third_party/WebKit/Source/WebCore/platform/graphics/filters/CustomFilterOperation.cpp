@@ -44,7 +44,7 @@ CustomFilterOperation::CustomFilterOperation(
     unsigned meshRows,
     unsigned meshColumns,
     MeshBoxType meshBoxType,
-    MeshType meshType)
+    CustomFilterMeshType meshType)
     : FilterOperation(CUSTOM),
       m_program(program),
       m_parameters(sortedParameters),

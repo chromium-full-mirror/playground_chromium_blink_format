@@ -60,11 +60,13 @@ CustomFilterProgramInfo::CustomFilterProgramInfo(
     const String& vertexShader,
     const String& fragmentShader,
     CustomFilterProgramType programType,
-    const CustomFilterProgramMixSettings& mixSettings)
+    const CustomFilterProgramMixSettings& mixSettings,
+    CustomFilterMeshType meshType)
     : m_vertexShaderString(vertexShader),
       m_fragmentShaderString(fragmentShader),
       m_programType(programType),
-      m_mixSettings(mixSettings) {
+      m_mixSettings(mixSettings),
+      m_meshType(meshType) {
   // At least one of the shaders needs to be non-null.
   ASSERT(!m_vertexShaderString.isNull() || !m_fragmentShaderString.isNull());
 }
@@ -75,11 +77,13 @@ unsigned CustomFilterProgramInfo::hash() const {
 
   bool blendsElementTexture =
       (m_programType == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE);
-  uintptr_t hashCodes[5] = {
+  uintptr_t hashCodes[6] = {
       hashPossiblyNullString(m_vertexShaderString),
-      hashPossiblyNullString(m_fragmentShaderString), blendsElementTexture,
+      hashPossiblyNullString(m_fragmentShaderString),
+      blendsElementTexture,
       blendsElementTexture ? m_mixSettings.blendMode : 0,
-      blendsElementTexture ? m_mixSettings.compositeOperator : 0};
+      blendsElementTexture ? m_mixSettings.compositeOperator : 0,
+      m_meshType};
   return StringHasher::hashMemory<sizeof(hashCodes)>(&hashCodes);
 }
 
@@ -91,6 +95,7 @@ bool CustomFilterProgramInfo::operator==(
   return m_programType == o.m_programType &&
          (m_programType != PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE ||
           m_mixSettings == o.m_mixSettings) &&
+         m_meshType == o.m_meshType &&
          m_vertexShaderString == o.m_vertexShaderString &&
          m_fragmentShaderString == o.m_fragmentShaderString;
 }

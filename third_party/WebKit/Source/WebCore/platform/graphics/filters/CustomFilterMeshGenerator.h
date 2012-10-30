@@ -50,7 +50,7 @@ class CustomFilterMeshGenerator {
   CustomFilterMeshGenerator(unsigned columns,
                             unsigned rows,
                             const FloatRect& meshBox,
-                            CustomFilterOperation::MeshType);
+                            CustomFilterMeshType);
 
   const Vector<float>& vertices() const { return m_vertices; }
   const Vector<uint16_t>& indices() const { return m_indices; }
@@ -72,14 +72,12 @@ class CustomFilterMeshGenerator {
         PositionAttribSize + TexAttribSize + MeshAttribSize;
     static const unsigned DetachedMeshVertexSize =
         AttachedMeshVertexSize + TriangleAttribSize;
-    return m_meshType == CustomFilterOperation::ATTACHED
-               ? AttachedMeshVertexSize
-               : DetachedMeshVertexSize;
+    return m_meshType == MeshTypeAttached ? AttachedMeshVertexSize
+                                          : DetachedMeshVertexSize;
   }
 
   unsigned verticesCount() const {
-    return m_meshType == CustomFilterOperation::ATTACHED ? pointsCount()
-                                                         : indicesCount();
+    return m_meshType == MeshTypeAttached ? pointsCount() : indicesCount();
   }
 
  private:
@@ -134,7 +132,7 @@ class CustomFilterMeshGenerator {
   Vector<float> m_vertices;
   Vector<uint16_t> m_indices;
 
-  CustomFilterOperation::MeshType m_meshType;
+  CustomFilterMeshType m_meshType;
   IntSize m_points;
   IntSize m_tiles;
   FloatSize m_tileSizeInPixels;

@@ -51,9 +51,10 @@ class StyleCustomFilterProgram : public CustomFilterProgram,
       PassRefPtr<StyleShader> vertexShader,
       PassRefPtr<StyleShader> fragmentShader,
       CustomFilterProgramType programType,
-      const CustomFilterProgramMixSettings& mixSettings) {
-    return adoptRef(new StyleCustomFilterProgram(vertexShader, fragmentShader,
-                                                 programType, mixSettings));
+      const CustomFilterProgramMixSettings& mixSettings,
+      CustomFilterMeshType meshType) {
+    return adoptRef(new StyleCustomFilterProgram(
+        vertexShader, fragmentShader, programType, mixSettings, meshType));
   }
 
   void setVertexShader(PassRefPtr<StyleShader> shader) {
@@ -149,8 +150,9 @@ class StyleCustomFilterProgram : public CustomFilterProgram,
   StyleCustomFilterProgram(PassRefPtr<StyleShader> vertexShader,
                            PassRefPtr<StyleShader> fragmentShader,
                            CustomFilterProgramType programType,
-                           const CustomFilterProgramMixSettings& mixSettings)
-      : CustomFilterProgram(programType, mixSettings),
+                           const CustomFilterProgramMixSettings& mixSettings,
+                           CustomFilterMeshType meshType)
+      : CustomFilterProgram(programType, mixSettings, meshType),
         m_vertexShader(vertexShader),
         m_fragmentShader(fragmentShader),
         m_isVertexShaderLoaded(false),

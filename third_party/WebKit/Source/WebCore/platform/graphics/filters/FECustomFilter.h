@@ -66,7 +66,7 @@ class FECustomFilter : public FilterEffect {
       unsigned meshRows,
       unsigned meshColumns,
       CustomFilterOperation::MeshBoxType,
-      CustomFilterOperation::MeshType);
+      CustomFilterMeshType);
 
   virtual void platformApplySoftware();
   virtual void dump();
@@ -81,7 +81,7 @@ class FECustomFilter : public FilterEffect {
                  unsigned meshRows,
                  unsigned meshColumns,
                  CustomFilterOperation::MeshBoxType,
-                 CustomFilterOperation::MeshType);
+                 CustomFilterMeshType);
   ~FECustomFilter();
 
   bool applyShader();
@@ -144,7 +144,7 @@ class FECustomFilter : public FilterEffect {
 
   unsigned m_meshRows;
   unsigned m_meshColumns;
-  CustomFilterOperation::MeshType m_meshType;
+  CustomFilterMeshType m_meshType;
 };
 
 }  // namespace WebCore

@@ -93,7 +93,7 @@ FECustomFilter::FECustomFilter(
     unsigned meshRows,
     unsigned meshColumns,
     CustomFilterOperation::MeshBoxType,
-    CustomFilterOperation::MeshType meshType)
+    CustomFilterMeshType meshType)
     : FilterEffect(filter),
       m_globalContext(customFilterGlobalContext),
       m_validatedProgram(validatedProgram),
@@ -125,7 +125,7 @@ PassRefPtr<FECustomFilter> FECustomFilter::create(
     unsigned meshRows,
     unsigned meshColumns,
     CustomFilterOperation::MeshBoxType meshBoxType,
-    CustomFilterOperation::MeshType meshType) {
+    CustomFilterMeshType meshType) {
   return adoptRef(new FECustomFilter(filter, customFilterGlobalContext,
                                      validatedProgram, parameters, meshRows,
                                      meshColumns, meshBoxType, meshType));
@@ -672,7 +672,7 @@ void FECustomFilter::bindProgramAndBuffers(Platform3DObject inputTexture) {
                       TexAttribSize, TexAttribOffset);
   bindVertexAttribute(m_compiledProgram->meshAttribLocation(), MeshAttribSize,
                       MeshAttribOffset);
-  if (m_meshType == CustomFilterOperation::DETACHED)
+  if (m_meshType == MeshTypeDetached)
     bindVertexAttribute(m_compiledProgram->triangleAttribLocation(),
                         TriangleAttribSize, TriangleAttribOffset);
 
@@ -684,7 +684,7 @@ void FECustomFilter::unbindVertexAttributes() {
   unbindVertexAttribute(m_compiledProgram->texAttribLocation());
   unbindVertexAttribute(m_compiledProgram->internalTexCoordAttribLocation());
   unbindVertexAttribute(m_compiledProgram->meshAttribLocation());
-  if (m_meshType == CustomFilterOperation::DETACHED)
+  if (m_meshType == MeshTypeDetached)
     unbindVertexAttribute(m_compiledProgram->triangleAttribLocation());
 }
 
