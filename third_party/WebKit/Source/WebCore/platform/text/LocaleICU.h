@@ -53,8 +53,6 @@ class LocaleICU : public Locale {
   // For LocalizedDate
   virtual double parseDateTime(const String&, DateComponents::Type) OVERRIDE;
 #if ENABLE(CALENDAR_PICKER)
-  virtual String dateFormatText() OVERRIDE;
-
   virtual const Vector<String>& weekDayShortLabels() OVERRIDE;
   virtual unsigned firstDayOfWeek() OVERRIDE;
   virtual bool isRTL() OVERRIDE;
@@ -90,7 +88,6 @@ class LocaleICU : public Locale {
                               UDateFormatStyle dateStyle) const;
 
 #if ENABLE(CALENDAR_PICKER)
-  void initializeLocalizedDateFormatText();
   void initializeCalendar();
 #endif
 
@@ -112,7 +109,6 @@ class LocaleICU : public Locale {
   bool m_didCreateShortDateFormat;
 
 #if ENABLE(CALENDAR_PICKER)
-  String m_localizedDateFormatText;
   OwnPtr<Vector<String>> m_weekDayShortLabels;
   unsigned m_firstDayOfWeek;
 #endif
