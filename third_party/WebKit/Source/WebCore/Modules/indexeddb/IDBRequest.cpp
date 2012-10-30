@@ -42,6 +42,9 @@
 #include "IDBTracing.h"
 #include "IDBTransaction.h"
 #include "ScriptExecutionContext.h"
+#if USE(V8)
+#include "V8Binding.h"
+#endif
 
 namespace WebCore {
 
@@ -85,7 +88,12 @@ IDBRequest::IDBRequest(ScriptExecutionContext* context,
       m_cursorFinished(false),
       m_pendingCursor(0),
       m_didFireUpgradeNeededEvent(false),
-      m_preventPropagation(false) {
+      m_preventPropagation(false)
+#if USE(V8)
+      ,
+      m_worldContextHandle(UseCurrentWorld)
+#endif
+{
   if (m_transaction) {
     m_transaction->registerRequest(this);
   }
@@ -283,6 +291,15 @@ void IDBRequest::onSuccess(PassRefPtr<IDBCursorBackendInterface> backend,
   if (!shouldEnqueueEvent())
     return;
 
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Local<v8::Context> context =
+      toV8Context(scriptExecutionContext(), m_worldContextHandle);
+  if (context.IsEmpty())
+    CRASH();
+  v8::Context::Scope contextScope(context);
+#endif
+
   ScriptValue value =
       deserializeIDBValue(scriptExecutionContext(), serializedValue);
   ASSERT(m_cursorType != IDBCursorBackendInterface::InvalidCursorType);
@@ -343,6 +360,15 @@ void IDBRequest::onSuccess(
   if (!shouldEnqueueEvent())
     return;
 
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Local<v8::Context> context =
+      toV8Context(scriptExecutionContext(), m_worldContextHandle);
+  if (context.IsEmpty())
+    CRASH();
+  v8::Context::Scope contextScope(context);
+#endif
+
   ScriptValue value =
       deserializeIDBValue(scriptExecutionContext(), serializedScriptValue);
   onSuccessInternal(value);
@@ -368,6 +394,15 @@ void IDBRequest::onSuccess(
   IDB_TRACE("IDBRequest::onSuccess(SerializedScriptValue, IDBKey, IDBKeyPath)");
   if (!shouldEnqueueEvent())
     return;
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Local<v8::Context> context =
+      toV8Context(scriptExecutionContext(), m_worldContextHandle);
+  if (context.IsEmpty())
+    CRASH();
+  v8::Context::Scope contextScope(context);
+#endif
 
 #ifndef NDEBUG
   ASSERT(keyPath == effectiveObjectStore(m_source)->keyPath());
@@ -409,6 +444,15 @@ void IDBRequest::onSuccess(PassRefPtr<IDBKey> key,
   IDB_TRACE("IDBRequest::onSuccess(key, primaryKey, value)");
   if (!shouldEnqueueEvent())
     return;
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Local<v8::Context> context =
+      toV8Context(scriptExecutionContext(), m_worldContextHandle);
+  if (context.IsEmpty())
+    CRASH();
+  v8::Context::Scope contextScope(context);
+#endif
 
   ScriptValue value =
       deserializeIDBValue(scriptExecutionContext(), serializedValue);
@@ -456,6 +500,16 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
       m_readyState < DONE,
       "When dispatching event %s, m_readyState < DONE(%d), was %d",
       event->type().string().utf8().data(), DONE, m_readyState);
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Local<v8::Context> context =
+      toV8Context(scriptExecutionContext(), m_worldContextHandle);
+  if (context.IsEmpty())
+    CRASH();
+  v8::Context::Scope contextScope(context);
+#endif
+
   if (event->type() != eventNames().blockedEvent)
     m_readyState = DONE;
 

@@ -84,7 +84,6 @@ class V8PerIsolateData {
   V8HiddenPropertyName* hiddenPropertyName() {
     return m_hiddenPropertyName.get();
   }
-  v8::Handle<v8::Context> ensureAuxiliaryContext();
 
   void registerDOMDataStore(DOMDataStore* domDataStore) {
     ASSERT(m_domDataList.find(domDataStore) == notFound);
