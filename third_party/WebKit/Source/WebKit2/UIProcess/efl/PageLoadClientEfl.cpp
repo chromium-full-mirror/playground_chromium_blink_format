@@ -164,7 +164,7 @@ void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->smartCallback<LoadCommitted>().call();
+  viewImpl->informLoadCommitted();
 }
 #endif
 
