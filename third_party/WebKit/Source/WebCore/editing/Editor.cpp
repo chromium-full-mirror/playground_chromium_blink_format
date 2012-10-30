@@ -2382,8 +2382,12 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
       } else if (canEdit() &&
                  shouldInsertText(result->replacement, rangeToReplace.get(),
                                   EditorInsertActionTyped)) {
+        Node* root = paragraph.paragraphRange()->startContainer();
+        while (ContainerNode* parent = root->parentNode())
+          root = parent;
+
         int paragraphStartIndex = TextIterator::rangeLength(
-            Range::create(m_frame->document(), m_frame->document(), 0,
+            Range::create(m_frame->document(), root, 0,
                           paragraph.paragraphRange()->startContainer(),
                           paragraph.paragraphRange()->startOffset())
                 .get());
@@ -2396,7 +2400,7 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
         // valid. Radar: 10305315 Bugzilla: 89526
         RefPtr<Range> newParagraphRange =
             TextIterator::rangeFromLocationAndLength(
-                m_frame->document(), paragraphStartIndex,
+                toContainerNode(root), paragraphStartIndex,
                 paragraphLength + replacementLength - resultLength);
         paragraph = TextCheckingParagraph(
             TextIterator::subrange(newParagraphRange.get(), resultLocation,
