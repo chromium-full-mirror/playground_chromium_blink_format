@@ -36,9 +36,9 @@ namespace WebKit {
 
 struct WebNavigationDataStore {
   void encode(CoreIPC::ArgumentEncoder& encoder) const {
-    encoder.encode(url);
-    encoder.encode(title);
-    encoder.encode(originalRequest);
+    encoder << url;
+    encoder << title;
+    encoder << originalRequest;
   }
 
   static bool decode(CoreIPC::ArgumentDecoder* decoder,

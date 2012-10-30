@@ -44,7 +44,7 @@ WebTouchEvent::WebTouchEvent(WebEvent::Type type,
 void WebTouchEvent::encode(CoreIPC::ArgumentEncoder& encoder) const {
   WebEvent::encode(encoder);
 
-  encoder.encode(m_touchPoints);
+  encoder << m_touchPoints;
 }
 
 bool WebTouchEvent::decode(CoreIPC::ArgumentDecoder* decoder,

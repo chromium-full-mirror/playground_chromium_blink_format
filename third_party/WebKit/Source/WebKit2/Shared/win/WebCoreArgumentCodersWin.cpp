@@ -64,7 +64,7 @@ void ArgumentCoder<ResourceRequest>::encodePlatformData(
       AdoptCF,
       wkCFURLRequestCreateSerializableRepresentation(
           resourceRequest.cfURLRequest(), CoreIPC::tokenNullTypeRef()));
-  CoreIPC::encode(encoder, dictionary.get());
+  CoreIPC::encode(*encoder, dictionary.get());
 #endif
 }
 
@@ -118,7 +118,7 @@ void ArgumentCoder<ResourceResponse>::encodePlatformData(
       AdoptCF,
       wkCFURLResponseCreateSerializableRepresentation(
           resourceResponse.cfURLResponse(), CoreIPC::tokenNullTypeRef()));
-  CoreIPC::encode(encoder, dictionary.get());
+  CoreIPC::encode(*encoder, dictionary.get());
 #endif
 }
 

@@ -64,7 +64,7 @@ WebConnectionToWebProcess::WebConnectionToWebProcess(
 void WebConnectionToWebProcess::encodeMessageBody(
     CoreIPC::ArgumentEncoder& encoder,
     APIObject* messageBody) {
-  encoder.encode(WebContextUserMessageEncoder(messageBody));
+  encoder << WebContextUserMessageEncoder(messageBody);
 }
 
 bool WebConnectionToWebProcess::decodeMessageBody(

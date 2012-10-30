@@ -37,9 +37,9 @@ namespace WebKit {
 ShareableBitmap::Handle::Handle() : m_flags(0) {}
 
 void ShareableBitmap::Handle::encode(CoreIPC::ArgumentEncoder& encoder) const {
-  encoder.encode(m_handle);
-  encoder.encode(m_size);
-  encoder.encode(m_flags);
+  encoder << m_handle;
+  encoder << m_size;
+  encoder << m_flags;
 }
 
 bool ShareableBitmap::Handle::decode(CoreIPC::ArgumentDecoder* decoder,

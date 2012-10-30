@@ -658,7 +658,7 @@ void handleMessage(MessageDecoder& decoder,
 
   typename T::Reply::ValueType replyArguments;
   callMemberFunction(arguments, replyArguments, object, function);
-  replyEncoder.encode(replyArguments);
+  replyEncoder << replyArguments;
 }
 
 template <typename T, typename C, typename MF>
@@ -691,7 +691,7 @@ void handleMessageVariadic(MessageDecoder& decoder,
 
   typename T::Reply::ValueType replyArguments;
   callMemberFunction(arguments, decoder, replyArguments, object, function);
-  replyEncoder.encode(replyArguments);
+  replyEncoder << replyArguments;
 }
 
 template <typename T, typename C, typename MF>
