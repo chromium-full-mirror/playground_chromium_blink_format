@@ -95,7 +95,7 @@ void InjectedBundle::postMessage(const String& messageName,
   OwnPtr<CoreIPC::MessageEncoder> encoder = CoreIPC::MessageEncoder::create(
       CoreIPC::MessageKindTraits<
           WebContextLegacyMessage::Kind>::messageReceiverName(),
-      "", 0);
+      CoreIPC::StringReference("PostMessage"), 0);
   encoder->encode(messageName);
   encoder->encode(InjectedBundleUserMessageEncoder(messageBody));
 
@@ -114,7 +114,7 @@ void InjectedBundle::postSynchronousMessage(const String& messageName,
       WebProcess::shared().connection()->createSyncMessageEncoder(
           CoreIPC::MessageKindTraits<
               WebContextLegacyMessage::Kind>::messageReceiverName(),
-          "", 0, syncRequestID);
+          CoreIPC::StringReference("PostSynchronousMessage"), 0, syncRequestID);
   encoder->encode(messageName);
   encoder->encode(InjectedBundleUserMessageEncoder(messageBody));
 
