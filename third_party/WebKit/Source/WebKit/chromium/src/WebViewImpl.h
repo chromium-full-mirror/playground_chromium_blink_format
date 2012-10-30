@@ -548,8 +548,8 @@ class WebViewImpl : public WebView,
                                        float& scale,
                                        WebPoint& scroll,
                                        bool& isAnchor);
-  WebCore::Node* bestTouchLinkNode(WebCore::IntPoint touchEventLocation);
-  void enableTouchHighlight(WebCore::IntPoint touchEventLocation);
+  WebCore::Node* bestTouchLinkNode(const WebGestureEvent& touchEvent);
+  void enableTouchHighlight(const WebGestureEvent& touchEvent);
 #endif
   void animateZoomAroundPoint(const WebCore::IntPoint&, AutoZoomType);
 
