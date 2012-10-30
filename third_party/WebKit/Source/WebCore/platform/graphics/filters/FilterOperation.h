@@ -69,7 +69,6 @@ class FilterOperation : public RefCounted<FilterOperation> {
     DROP_SHADOW,
 #if ENABLE(CSS_SHADERS)
     CUSTOM,
-    VALIDATED_CUSTOM,
 #endif
     PASSTHROUGH,
     NONE
