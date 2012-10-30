@@ -45,6 +45,9 @@ class WorkQueueManager {
                             // loading is started), returns 'false' otherwise.
 
   void queueLoad(const String& url, const String& target);
+  void queueLoadHTMLString(const String& content,
+                           const String& baseURL,
+                           const String& unreachableURL);
   void queueBackNavigation(unsigned howFarBackward);
   void queueForwardNavigation(unsigned howFarForward);
   void queueReload();
