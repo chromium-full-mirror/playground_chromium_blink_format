@@ -50,7 +50,7 @@ namespace WebCore {
 using namespace HTMLNames;
 
 inline PickerIndicatorElement::PickerIndicatorElement(Document* document)
-    : HTMLDivElement(divTag, document), m_chooser(nullptr) {
+    : HTMLDivElement(divTag, document) {
   setShadowPseudoId("-webkit-calendar-picker-indicator");
 }
 

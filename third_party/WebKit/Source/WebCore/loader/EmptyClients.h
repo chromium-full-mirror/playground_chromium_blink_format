@@ -206,7 +206,7 @@ class EmptyChromeClient : public ChromeClient {
 #endif
 
 #if ENABLE(CALENDAR_PICKER)
-  virtual PassOwnPtr<DateTimeChooser> openDateTimeChooser(
+  virtual PassRefPtr<DateTimeChooser> openDateTimeChooser(
       DateTimeChooserClient*,
       const DateTimeChooserParameters&) OVERRIDE;
 #endif

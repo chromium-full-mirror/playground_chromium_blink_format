@@ -656,10 +656,10 @@ PassOwnPtr<WebColorChooser> ChromeClientImpl::createWebColorChooser(
 #endif
 
 #if ENABLE(CALENDAR_PICKER)
-PassOwnPtr<WebCore::DateTimeChooser> ChromeClientImpl::openDateTimeChooser(
-    WebCore::DateTimeChooserClient* pickerClient,
-    const WebCore::DateTimeChooserParameters& parameters) {
-  return adoptPtr(new DateTimeChooserImpl(this, pickerClient, parameters));
+PassRefPtr<DateTimeChooser> ChromeClientImpl::openDateTimeChooser(
+    DateTimeChooserClient* pickerClient,
+    const DateTimeChooserParameters& parameters) {
+  return DateTimeChooserImpl::create(this, pickerClient, parameters);
 }
 #endif
 
