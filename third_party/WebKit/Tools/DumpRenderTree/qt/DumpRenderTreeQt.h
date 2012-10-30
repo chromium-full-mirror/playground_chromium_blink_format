@@ -140,7 +140,6 @@ class DumpRenderTree : public QObject {
   void dryRunPrint(QWebFrame*);
   void loadNextTestInStandAloneMode();
   void geolocationPermissionSet();
-  void finishedResetting(bool);
 
  private:
   void setStandAloneMode(bool flag) { m_standAloneMode = flag; }
@@ -169,7 +168,6 @@ class DumpRenderTree : public QObject {
   bool m_enableTextOutput;
   bool m_standAloneMode;
   bool m_graphicsBased;
-  bool m_finishedResetting;
   QString m_persistentStoragePath;
   QString m_redirectOutputFileName;
   QString m_redirectErrorFileName;
