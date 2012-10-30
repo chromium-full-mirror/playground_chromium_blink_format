@@ -749,7 +749,7 @@ static inline EncodedJSValue replaceUsingStringSearch(ExecState* exec,
   String leftPart(StringImpl::create(stringImpl, 0, matchStart));
 
   size_t matchEnd = matchStart + searchString.impl()->length();
-  int ovector[2] = {matchStart, matchEnd};
+  int ovector[2] = {static_cast<int>(matchStart), static_cast<int>(matchEnd)};
   String middlePart =
       substituteBackreferences(replaceString, string, ovector, 0);
 

@@ -79,10 +79,11 @@ unsigned CustomFilterProgramInfo::hash() const {
       (m_programType == PROGRAM_TYPE_BLENDS_ELEMENT_TEXTURE);
   uintptr_t hashCodes[6] = {
       hashPossiblyNullString(m_vertexShaderString),
-      hashPossiblyNullString(m_fragmentShaderString),
-      blendsElementTexture,
-      blendsElementTexture ? m_mixSettings.blendMode : 0,
-      blendsElementTexture ? m_mixSettings.compositeOperator : 0,
+      hashPossiblyNullString(m_fragmentShaderString), blendsElementTexture,
+      static_cast<uintptr_t>(blendsElementTexture ? m_mixSettings.blendMode
+                                                  : 0),
+      static_cast<uintptr_t>(
+          blendsElementTexture ? m_mixSettings.compositeOperator : 0),
       m_meshType};
   return StringHasher::hashMemory<sizeof(hashCodes)>(&hashCodes);
 }

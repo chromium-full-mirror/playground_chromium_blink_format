@@ -206,7 +206,7 @@ PassRefPtr<StringImpl> Identifier::add(JSGlobalData* globalData,
 
   if (!length)
     return StringImpl::empty();
-  CharBuffer<T> buf = {s, length};
+  CharBuffer<T> buf = {s, static_cast<unsigned>(length)};
   HashSet<StringImpl*>::AddResult addResult =
       globalData->identifierTable
           ->add<CharBuffer<T>, IdentifierCharBufferTranslator<T>>(buf);
