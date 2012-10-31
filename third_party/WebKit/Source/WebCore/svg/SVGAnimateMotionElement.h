@@ -31,6 +31,7 @@ class SVGAnimateMotionElement : public SVGAnimationElement {
  public:
   static PassRefPtr<SVGAnimateMotionElement> create(const QualifiedName&,
                                                     Document*);
+  void updateAnimationPath();
 
  private:
   SVGAnimateMotionElement(const QualifiedName&, Document*);
@@ -55,13 +56,14 @@ class SVGAnimateMotionElement : public SVGAnimationElement {
   virtual void applyResultsToTarget();
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
-  virtual Path animationPath() const;
 
   enum RotateMode { RotateAngle, RotateAuto, RotateAutoReverse };
   RotateMode rotateMode() const;
   void buildTransformForProgress(AffineTransform*, float percentage);
 
   bool m_hasToPointAtEndOfDuration;
+
+  virtual void updateAnimationMode() OVERRIDE;
 
   // Note: we do not support percentage values for to/from coords as the spec
   // implies we should (opera doesn't either)
@@ -70,6 +72,7 @@ class SVGAnimateMotionElement : public SVGAnimationElement {
   FloatPoint m_toPointAtEndOfDuration;
 
   Path m_path;
+  Path m_animationPath;
 };
 
 }  // namespace WebCore

@@ -112,6 +112,7 @@ void SVGAnimateMotionElement::parseAttribute(const Attribute& attribute) {
   if (attribute.name() == SVGNames::pathAttr) {
     m_path = Path();
     buildPathFromString(attribute.value(), m_path);
+    updateAnimationPath();
     return;
   }
 
@@ -130,20 +131,26 @@ SVGAnimateMotionElement::RotateMode SVGAnimateMotionElement::rotateMode()
   return RotateAngle;
 }
 
-Path SVGAnimateMotionElement::animationPath() const {
+void SVGAnimateMotionElement::updateAnimationPath() {
+  m_animationPath = Path();
+  bool foundMPath = false;
+
   for (Node* child = firstChild(); child; child = child->nextSibling()) {
     if (child->hasTagName(SVGNames::mpathTag)) {
       SVGMPathElement* mPath = static_cast<SVGMPathElement*>(child);
       SVGPathElement* pathElement = mPath->pathElement();
-      Path path;
-      if (pathElement)
-        updatePathFromGraphicsElement(pathElement, path);
-      return path;
+      if (pathElement) {
+        updatePathFromGraphicsElement(pathElement, m_animationPath);
+        foundMPath = true;
+        break;
+      }
     }
   }
-  if (fastHasAttribute(SVGNames::pathAttr))
-    return m_path;
-  return Path();
+
+  if (!foundMPath && fastHasAttribute(SVGNames::pathAttr))
+    m_animationPath = m_path;
+
+  updateAnimationMode();
 }
 
 static bool parsePoint(const String& s, FloatPoint& point) {
@@ -217,19 +224,18 @@ bool SVGAnimateMotionElement::calculateFromAndByValues(const String& fromString,
 void SVGAnimateMotionElement::buildTransformForProgress(
     AffineTransform* transform,
     float percentage) {
-  Path path = animationPath();
-  ASSERT(!path.isEmpty());
+  ASSERT(!m_animationPath.isEmpty());
 
   bool ok = false;
-  float positionOnPath = path.length() * percentage;
-  FloatPoint position = path.pointAtLength(positionOnPath, ok);
+  float positionOnPath = m_animationPath.length() * percentage;
+  FloatPoint position = m_animationPath.pointAtLength(positionOnPath, ok);
   if (!ok)
     return;
   transform->translate(position.x(), position.y());
   RotateMode rotateMode = this->rotateMode();
   if (rotateMode != RotateAuto && rotateMode != RotateAutoReverse)
     return;
-  float angle = path.normalAngleAtLength(positionOnPath, ok);
+  float angle = m_animationPath.normalAngleAtLength(positionOnPath, ok);
   if (rotateMode == RotateAutoReverse)
     angle += 180;
   transform->rotate(angle);
@@ -320,6 +326,13 @@ float SVGAnimateMotionElement::calculateDistance(const String& fromString,
     return -1;
   FloatSize diff = to - from;
   return sqrtf(diff.width() * diff.width() + diff.height() * diff.height());
+}
+
+void SVGAnimateMotionElement::updateAnimationMode() {
+  if (!m_animationPath.isEmpty())
+    setAnimationMode(PathAnimation);
+  else
+    SVGAnimationElement::updateAnimationMode();
 }
 }
 #endif  // ENABLE(SVG)

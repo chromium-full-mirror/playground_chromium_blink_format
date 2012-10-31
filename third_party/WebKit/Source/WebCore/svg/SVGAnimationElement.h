@@ -27,7 +27,6 @@
 
 #if ENABLE(SVG)
 #include "ElementTimeControl.h"
-#include "Path.h"
 #include "SMILTime.h"
 #include "SVGAnimatedBoolean.h"
 #include "SVGExternalResourcesRequired.h"
@@ -87,7 +86,7 @@ class SVGAnimationElement : public SVGSMILElement,
 
   virtual bool isAdditive() const;
   bool isAccumulated() const;
-  AnimationMode animationMode() const;
+  AnimationMode animationMode() const { return m_animationMode; }
   CalcMode calcMode() const { return m_calcMode; }
 
   enum ShouldApplyAnimation {
@@ -221,6 +220,10 @@ class SVGAnimationElement : public SVGSMILElement,
     return m_hasInvalidCSSAttributeType;
   }
 
+  virtual void updateAnimationMode();
+  void setAnimationMode(AnimationMode animationMode) {
+    m_animationMode = animationMode;
+  }
   void setCalcMode(CalcMode calcMode) { m_calcMode = calcMode; }
 
  private:
@@ -243,7 +246,6 @@ class SVGAnimationElement : public SVGSMILElement,
                                   const String& /*toString*/) {
     return -1.f;
   }
-  virtual Path animationPath() const { return Path(); }
 
   void currentValuesForValuesAnimation(float percent,
                                        float& effectivePercent,
@@ -295,6 +297,7 @@ class SVGAnimationElement : public SVGSMILElement,
   String m_lastValuesAnimationTo;
   bool m_hasInvalidCSSAttributeType;
   CalcMode m_calcMode;
+  AnimationMode m_animationMode;
 };
 
 }  // namespace WebCore
