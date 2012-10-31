@@ -33,6 +33,10 @@
 #include <Eina.h>
 #include <Evas.h>
 
+#if USE(ACCELERATED_COMPOSITING)
+#include <Evas_GL.h>
+#endif
+
 namespace WTF {
 
 void deleteOwnedPtr(Ecore_Evas* ptr) {
@@ -65,4 +69,11 @@ void deleteOwnedPtr(Ecore_IMF_Context* ptr) {
   if (ptr)
     ecore_imf_context_del(ptr);
 }
+
+#if USE(ACCELERATED_COMPOSITING)
+void deleteOwnedPtr(Evas_GL* ptr) {
+  if (ptr)
+    evas_gl_free(ptr);
+}
+#endif
 }
