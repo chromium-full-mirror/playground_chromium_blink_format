@@ -40,6 +40,7 @@ class HTTPHeaderMap;
 class ResourceResponseBase;
 
 enum XSSProtectionDisposition {
+  XSSProtectionInvalid,
   XSSProtectionDisabled,
   XSSProtectionEnabled,
   XSSProtectionBlockEnabled
@@ -66,7 +67,8 @@ void findCharsetInMediaType(const String& mediaType,
                             unsigned int& charsetPos,
                             unsigned int& charsetLen,
                             unsigned int start = 0);
-XSSProtectionDisposition parseXSSProtectionHeader(const String&);
+XSSProtectionDisposition parseXSSProtectionHeader(const String& header,
+                                                  String& failureReason);
 String extractReasonPhraseFromHTTPStatusLine(const String&);
 
 // -1 could be set to one of the return parameters to indicate the value is not
