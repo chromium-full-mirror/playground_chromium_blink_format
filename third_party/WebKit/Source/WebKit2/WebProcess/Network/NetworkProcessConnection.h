@@ -59,8 +59,10 @@ class NetworkProcessConnection : public RefCounted<NetworkProcessConnection>,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName) OVERRIDE;
 
   void didReceiveNetworkProcessConnectionMessage(CoreIPC::Connection*,
                                                  CoreIPC::MessageID,

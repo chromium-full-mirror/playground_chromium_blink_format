@@ -788,7 +788,8 @@ void WebProcess::didClose(CoreIPC::Connection*) {
 }
 
 void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID) {
+                                          CoreIPC::StringReference,
+                                          CoreIPC::StringReference) {
   // We received an invalid message, but since this is from the UI process
   // (which we trust),
   // we'll let it slide.

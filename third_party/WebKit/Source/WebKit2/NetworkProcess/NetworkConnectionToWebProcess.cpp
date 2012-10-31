@@ -116,7 +116,8 @@ void NetworkConnectionToWebProcess::didClose(CoreIPC::Connection*) {
 
 void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
     CoreIPC::Connection*,
-    CoreIPC::MessageID) {}
+    CoreIPC::StringReference,
+    CoreIPC::StringReference) {}
 
 void NetworkConnectionToWebProcess::scheduleNetworkRequest(
     const ResourceRequest& request,

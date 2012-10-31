@@ -151,7 +151,8 @@ void PluginProcess::didClose(CoreIPC::Connection*) {
 }
 
 void PluginProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                             CoreIPC::MessageID) {}
+                                             CoreIPC::StringReference,
+                                             CoreIPC::StringReference) {}
 
 void PluginProcess::initializePluginProcess(
     const PluginProcessCreationParameters& parameters) {

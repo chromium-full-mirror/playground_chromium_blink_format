@@ -199,7 +199,8 @@ void PluginProcessProxy::didClose(CoreIPC::Connection*) {
 }
 
 void PluginProcessProxy::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                                  CoreIPC::MessageID) {}
+                                                  CoreIPC::StringReference,
+                                                  CoreIPC::StringReference) {}
 
 void PluginProcessProxy::didFinishLaunching(
     ProcessLauncher*,

@@ -74,8 +74,10 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*);
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName);
 
   // Message handlers.
   void didReceiveWebProcessConnectionMessage(CoreIPC::Connection*,

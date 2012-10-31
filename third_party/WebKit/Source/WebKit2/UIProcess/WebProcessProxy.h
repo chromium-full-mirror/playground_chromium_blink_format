@@ -214,8 +214,10 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName);
 #if PLATFORM(WIN)
   virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
 #endif

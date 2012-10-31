@@ -339,8 +339,10 @@ class WebProcess : public ChildProcess,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName) OVERRIDE;
 #if PLATFORM(WIN)
   virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
 #endif

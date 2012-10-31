@@ -116,7 +116,8 @@ void NetworkProcessProxy::didClose(CoreIPC::Connection*) {
 }
 
 void NetworkProcessProxy::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                                   CoreIPC::MessageID) {}
+                                                   CoreIPC::StringReference,
+                                                   CoreIPC::StringReference) {}
 
 void NetworkProcessProxy::syncMessageSendTimedOut(CoreIPC::Connection*) {}
 

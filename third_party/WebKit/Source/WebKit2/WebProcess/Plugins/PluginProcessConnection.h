@@ -85,8 +85,10 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*);
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID);
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName) OVERRIDE;
 
   // Message handlers.
   void didReceiveSyncPluginProcessConnectionMessage(

@@ -99,8 +99,10 @@ void WebConnectionToUIProcess::didClose(CoreIPC::Connection* connection) {
 
 void WebConnectionToUIProcess::didReceiveInvalidMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID) {
-  m_process->didReceiveInvalidMessage(connection, messageID);
+    CoreIPC::StringReference messageReceiverName,
+    CoreIPC::StringReference messageName) {
+  m_process->didReceiveInvalidMessage(connection, messageReceiverName,
+                                      messageName);
 }
 
 #if PLATFORM(WIN)

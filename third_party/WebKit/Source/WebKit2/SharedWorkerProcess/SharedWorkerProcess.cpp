@@ -114,7 +114,8 @@ void SharedWorkerProcess::didClose(CoreIPC::Connection*) {
 }
 
 void SharedWorkerProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                                   CoreIPC::MessageID) {}
+                                                   CoreIPC::StringReference,
+                                                   CoreIPC::StringReference) {}
 
 void SharedWorkerProcess::initializeSharedWorkerProcess(
     const SharedWorkerProcessCreationParameters& parameters) {

@@ -211,7 +211,8 @@ void WebProcessConnection::destroyPlugin(uint64_t pluginInstanceID,
 }
 
 void WebProcessConnection::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                                    CoreIPC::MessageID) {
+                                                    CoreIPC::StringReference,
+                                                    CoreIPC::StringReference) {
   // FIXME: Implement.
 }
 

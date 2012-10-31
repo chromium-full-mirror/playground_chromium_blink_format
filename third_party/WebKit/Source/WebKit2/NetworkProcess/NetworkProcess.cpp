@@ -85,7 +85,8 @@ void NetworkProcess::didClose(CoreIPC::Connection*) {
 }
 
 void NetworkProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID) {
+                                              CoreIPC::StringReference,
+                                              CoreIPC::StringReference) {
   RunLoop::current()->stop();
 }
 

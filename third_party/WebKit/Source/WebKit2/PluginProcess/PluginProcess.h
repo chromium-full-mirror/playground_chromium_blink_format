@@ -81,8 +81,10 @@ class PluginProcess : ChildProcess {
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*) OVERRIDE;
-  virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID) OVERRIDE;
+  virtual void didReceiveInvalidMessage(
+      CoreIPC::Connection*,
+      CoreIPC::StringReference messageReceiverName,
+      CoreIPC::StringReference messageName) OVERRIDE;
 
   // Message handlers.
   void didReceivePluginProcessMessage(CoreIPC::Connection*,
