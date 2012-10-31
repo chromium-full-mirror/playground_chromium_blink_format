@@ -37,11 +37,6 @@
 #include "InjectedScript.h"
 #include "InjectedScriptManager.h"
 #include "InspectorValues.h"
-#include "InstrumentingAgents.h"
-#include "WorkerContext.h"
-#include "WorkerDebuggerAgent.h"
-#include "WorkerRunLoop.h"
-#include "WorkerThread.h"
 #include <wtf/PassRefPtr.h>
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
@@ -67,14 +62,10 @@ InspectorRuntimeAgent::InspectorRuntimeAgent(
       ,
       m_scriptDebugServer(0)
 #endif
-      ,
-      m_paused(false) {
-  m_instrumentingAgents->setInspectorRuntimeAgent(this);
+{
 }
 
-InspectorRuntimeAgent::~InspectorRuntimeAgent() {
-  m_instrumentingAgents->setInspectorRuntimeAgent(0);
-}
+InspectorRuntimeAgent::~InspectorRuntimeAgent() {}
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 static ScriptDebugServer::PauseOnExceptionsState setPauseOnExceptionsState(
@@ -215,27 +206,13 @@ void InspectorRuntimeAgent::releaseObjectGroup(ErrorString*,
   m_injectedScriptManager->releaseObjectGroup(objectGroup);
 }
 
-void InspectorRuntimeAgent::run(ErrorString*) {
-  m_paused = false;
-}
+void InspectorRuntimeAgent::run(ErrorString*) {}
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 void InspectorRuntimeAgent::setScriptDebugServer(
     ScriptDebugServer* scriptDebugServer) {
   m_scriptDebugServer = scriptDebugServer;
 }
-
-#if ENABLE(WORKERS)
-void InspectorRuntimeAgent::pauseWorkerContext(WorkerContext* context) {
-  m_paused = true;
-  MessageQueueWaitResult result;
-  do {
-    result = context->thread()->runLoop().runInMode(
-        context, WorkerDebuggerAgent::debuggerTaskMode);
-    // Keep waiting until execution is resumed.
-  } while (result == MessageQueueMessageReceived && m_paused);
-}
-#endif  // ENABLE(WORKERS)
 #endif  // ENABLE(JAVASCRIPT_DEBUGGER)
 
 }  // namespace WebCore

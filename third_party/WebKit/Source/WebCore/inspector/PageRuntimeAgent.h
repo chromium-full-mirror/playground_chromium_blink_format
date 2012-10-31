@@ -40,7 +40,6 @@
 
 namespace WebCore {
 
-class InspectorAgent;
 class InspectorPageAgent;
 class Page;
 class SecurityOrigin;
@@ -52,11 +51,9 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
       InspectorState* state,
       InjectedScriptManager* injectedScriptManager,
       Page* page,
-      InspectorPageAgent* pageAgent,
-      InspectorAgent* inspectorAgent) {
-    return adoptPtr(new PageRuntimeAgent(instrumentingAgents, state,
-                                         injectedScriptManager, page, pageAgent,
-                                         inspectorAgent));
+      InspectorPageAgent* pageAgent) {
+    return adoptPtr(new PageRuntimeAgent(
+        instrumentingAgents, state, injectedScriptManager, page, pageAgent));
   }
   virtual ~PageRuntimeAgent();
   virtual void setFrontend(InspectorFrontend*);
@@ -65,7 +62,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
 
-  void didClearWindowObject(Frame*);
+  void didCreateMainWorldContext(Frame*);
   void didCreateIsolatedContext(Frame*, ScriptState*, SecurityOrigin*);
 
  private:
@@ -73,8 +70,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
                    InspectorState*,
                    InjectedScriptManager*,
                    Page*,
-                   InspectorPageAgent*,
-                   InspectorAgent*);
+                   InspectorPageAgent*);
 
   virtual InjectedScript injectedScriptForEval(ErrorString*,
                                                const int* executionContextId);
@@ -88,8 +84,8 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
 
   Page* m_inspectedPage;
   InspectorPageAgent* m_pageAgent;
-  InspectorAgent* m_inspectorAgent;
   InspectorFrontend::Runtime* m_frontend;
+  bool m_mainWorldContextCreated;
 };
 
 }  // namespace WebCore
