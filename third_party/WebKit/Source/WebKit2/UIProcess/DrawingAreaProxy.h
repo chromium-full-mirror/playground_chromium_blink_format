@@ -35,14 +35,6 @@
 #include <stdint.h>
 #include <wtf/Noncopyable.h>
 
-#if PLATFORM(QT)
-QT_BEGIN_NAMESPACE
-class QPainter;
-QT_END_NAMESPACE
-#elif PLATFORM(GTK)
-typedef struct _cairo cairo_t;
-#endif
-
 namespace CoreIPC {
 class Connection;
 class MessageDecoder;
@@ -98,7 +90,6 @@ class DrawingAreaProxy {
     return contentsRect();
   }
   virtual WebCore::IntRect contentsRect() const;
-  virtual bool isBackingStoreReady() const { return true; }
   LayerTreeCoordinatorProxy* layerTreeCoordinatorProxy() const {
     return m_layerTreeCoordinatorProxy.get();
   }
@@ -106,13 +97,6 @@ class DrawingAreaProxy {
       const WebCore::FloatRect& /* visibleContentsRect */,
       float /* scale */,
       const WebCore::FloatPoint& /* trajectoryVector */) {}
-  virtual void createTileForLayer(int /* layerID */,
-                                  int /* tileID */,
-                                  const WebKit::UpdateInfo&) {}
-  virtual void updateTileForLayer(int /* layerID */,
-                                  int /* tileID */,
-                                  const WebKit::UpdateInfo&) {}
-  virtual void removeTileForLayer(int /* layerID */, int /* tileID */) {}
   virtual void didReceiveLayerTreeCoordinatorProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
