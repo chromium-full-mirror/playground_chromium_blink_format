@@ -146,6 +146,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void injectUserScripts(UserScriptInjectionTime);
 
   String layerTreeAsText(LayerTreeFlags = 0) const;
+  String trackedRepaintRectsAsText() const;
 
   static Frame* frameForWidget(const Widget*);
 

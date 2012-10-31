@@ -404,6 +404,7 @@ class FrameView : public ScrollView {
   const Vector<IntRect>& trackedRepaintRects() const {
     return m_trackedRepaintRects;
   }
+  String trackedRepaintRectsAsText() const;
 
   typedef HashSet<ScrollableArea*> ScrollableAreaSet;
   void addScrollableArea(ScrollableArea*);
