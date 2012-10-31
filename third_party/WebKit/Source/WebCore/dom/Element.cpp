@@ -789,14 +789,15 @@ void Element::classAttributeChanged(const AtomicString& newClassString) {
     attributeData->setClass(newClassString, shouldFoldCase);
     if (shouldInvalidateStyle)
       collectAddedAndRemovedClasses(addedAndRemovedClasses, oldClasses,
-                                    mutableAttributeData()->classNames());
-  } else if (attributeData()) {
+                                    attributeData->classNames());
+  } else if (const ElementAttributeData* attributeData =
+                 this->attributeData()) {
     if (shouldInvalidateStyle) {
-      const SpaceSplitString& oldClasses = attributeData()->classNames();
+      const SpaceSplitString& oldClasses = attributeData->classNames();
       for (unsigned i = 0; i < oldClasses.size(); ++i)
         addedAndRemovedClasses.append(oldClasses[i]);
     }
-    mutableAttributeData()->clearClass();
+    attributeData->clearClass();
   }
 
   if (DOMTokenList* classList = optionalClassList())
@@ -808,7 +809,7 @@ void Element::classAttributeChanged(const AtomicString& newClassString) {
     if (document()->styleResolverIfExists()->hasSelectorForClass(
             addedAndRemovedClasses[i])) {
       setNeedsStyleRecalc();
-      break;
+      return;
     }
   }
 }
