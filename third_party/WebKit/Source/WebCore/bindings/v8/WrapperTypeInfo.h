@@ -47,7 +47,9 @@ static const uint16_t v8DOMSubtreeClassId = 1;
 typedef v8::Persistent<v8::FunctionTemplate> (*GetTemplateFunction)();
 typedef void (*DerefObjectFunction)(void*);
 typedef ActiveDOMObject* (*ToActiveDOMObjectFunction)(v8::Handle<v8::Object>);
-typedef void* (*OpaqueRootForGC)(void*, v8::Persistent<v8::Object>);
+typedef void (*DOMWrapperVisitorFunction)(DOMDataStore*,
+                                          void*,
+                                          v8::Persistent<v8::Object>);
 typedef void (*InstallPerContextPrototypePropertiesFunction)(
     v8::Handle<v8::Object>);
 
@@ -99,16 +101,17 @@ struct WrapperTypeInfo {
     return toActiveDOMObjectFunction(object);
   }
 
-  void* opaqueRootForGC(void* object, v8::Persistent<v8::Object> wrapper) {
-    if (!opaqueRootForGCFunction)
-      return object;
-    return opaqueRootForGCFunction(object, wrapper);
+  void visitDOMWrapper(DOMDataStore* store,
+                       void* object,
+                       v8::Persistent<v8::Object> wrapper) {
+    if (domWrapperVisitorFunction)
+      domWrapperVisitorFunction(store, object, wrapper);
   }
 
   const GetTemplateFunction getTemplateFunction;
   const DerefObjectFunction derefObjectFunction;
   const ToActiveDOMObjectFunction toActiveDOMObjectFunction;
-  const OpaqueRootForGC opaqueRootForGCFunction;
+  const DOMWrapperVisitorFunction domWrapperVisitorFunction;
   const InstallPerContextPrototypePropertiesFunction
       installPerContextPrototypePropertiesFunction;
   const WrapperTypeInfo* parentClass;
