@@ -32,15 +32,18 @@
 
 namespace WebKit {
 
-NativeWebTouchEvent::NativeWebTouchEvent(Ewk_Touch_Event_Type type,
-                                         const Eina_List* points,
-                                         const Evas_Modifier* modifiers,
-                                         const Evas_Point* position,
-                                         double timestamp)
+NativeWebTouchEvent::NativeWebTouchEvent(
+    Ewk_Touch_Event_Type type,
+    const Eina_List* points,
+    const Evas_Modifier* modifiers,
+    const WebCore::AffineTransform& toWebContent,
+    const WebCore::AffineTransform& toDeviceScreen,
+    double timestamp)
     : WebTouchEvent(WebEventFactory::createWebTouchEvent(type,
                                                          points,
                                                          modifiers,
-                                                         position,
+                                                         toWebContent,
+                                                         toDeviceScreen,
                                                          timestamp)) {}
 
 }  // namespace WebKit
