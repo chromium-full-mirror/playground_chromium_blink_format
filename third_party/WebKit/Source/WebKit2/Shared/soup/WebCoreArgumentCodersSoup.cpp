@@ -37,9 +37,9 @@ using namespace WebCore;
 namespace CoreIPC {
 
 void ArgumentCoder<ResourceRequest>::encodePlatformData(
-    ArgumentEncoder* encoder,
+    ArgumentEncoder& encoder,
     const ResourceRequest& resourceRequest) {
-  encoder->encode(static_cast<uint32_t>(resourceRequest.soupMessageFlags()));
+  encoder << static_cast<uint32_t>(resourceRequest.soupMessageFlags());
 }
 
 bool ArgumentCoder<ResourceRequest>::decodePlatformData(
@@ -54,9 +54,9 @@ bool ArgumentCoder<ResourceRequest>::decodePlatformData(
 }
 
 void ArgumentCoder<ResourceResponse>::encodePlatformData(
-    ArgumentEncoder* encoder,
+    ArgumentEncoder& encoder,
     const ResourceResponse& resourceResponse) {
-  encoder->encode(static_cast<uint32_t>(resourceResponse.soupMessageFlags()));
+  encoder << static_cast<uint32_t>(resourceResponse.soupMessageFlags());
 }
 
 bool ArgumentCoder<ResourceResponse>::decodePlatformData(
@@ -70,7 +70,7 @@ bool ArgumentCoder<ResourceResponse>::decodePlatformData(
   return true;
 }
 
-void ArgumentCoder<ResourceError>::encodePlatformData(ArgumentEncoder*,
+void ArgumentCoder<ResourceError>::encodePlatformData(ArgumentEncoder&,
                                                       const ResourceError&) {}
 
 bool ArgumentCoder<ResourceError>::decodePlatformData(ArgumentDecoder*,

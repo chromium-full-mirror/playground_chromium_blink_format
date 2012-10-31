@@ -51,11 +51,11 @@ namespace CoreIPC {
 // file.
 
 void ArgumentCoder<ResourceRequest>::encodePlatformData(
-    ArgumentEncoder* encoder,
+    ArgumentEncoder& encoder,
     const ResourceRequest& resourceRequest) {
 #if USE(CFNETWORK)
   bool requestIsPresent = resourceRequest.cfURLRequest();
-  encoder->encode(requestIsPresent);
+  encoder << requestIsPresent;
 
   if (!requestIsPresent)
     return;
@@ -64,7 +64,7 @@ void ArgumentCoder<ResourceRequest>::encodePlatformData(
       AdoptCF,
       wkCFURLRequestCreateSerializableRepresentation(
           resourceRequest.cfURLRequest(), CoreIPC::tokenNullTypeRef()));
-  CoreIPC::encode(*encoder, dictionary.get());
+  CoreIPC::encode(encoder, dictionary.get());
 #endif
 }
 
@@ -105,11 +105,11 @@ bool ArgumentCoder<ResourceRequest>::decodePlatformData(
 }
 
 void ArgumentCoder<ResourceResponse>::encodePlatformData(
-    ArgumentEncoder* encoder,
+    ArgumentEncoder& encoder,
     const ResourceResponse& resourceResponse) {
 #if USE(CFNETWORK)
   bool responseIsPresent = resourceResponse.cfURLResponse();
-  encoder->encode(responseIsPresent);
+  encoder << responseIsPresent;
 
   if (!responseIsPresent)
     return;
@@ -118,7 +118,7 @@ void ArgumentCoder<ResourceResponse>::encodePlatformData(
       AdoptCF,
       wkCFURLResponseCreateSerializableRepresentation(
           resourceResponse.cfURLResponse(), CoreIPC::tokenNullTypeRef()));
-  CoreIPC::encode(*encoder, dictionary.get());
+  CoreIPC::encode(encoder, dictionary.get());
 #endif
 }
 
@@ -153,10 +153,10 @@ bool ArgumentCoder<ResourceResponse>::decodePlatformData(
 }
 
 void ArgumentCoder<ResourceError>::encodePlatformData(
-    ArgumentEncoder* encoder,
+    ArgumentEncoder& encoder,
     const ResourceError& resourceError) {
 #if USE(CFNETWORK)
-  encoder->encode(PlatformCertificateInfo(resourceError.certificate()));
+  encoder << PlatformCertificateInfo(resourceError.certificate());
 #endif
 }
 

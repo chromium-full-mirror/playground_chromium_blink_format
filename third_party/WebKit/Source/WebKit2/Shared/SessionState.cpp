@@ -32,8 +32,8 @@ namespace CoreIPC {
 // points to and it is never null.
 template <typename T>
 struct ArgumentCoder<RefPtr<T>> {
-  static void encode(ArgumentEncoder* encoder, const RefPtr<T>& item) {
-    item->encode(*encoder);
+  static void encode(ArgumentEncoder& encoder, const RefPtr<T>& item) {
+    item->encode(encoder);
   }
 
   static bool decode(ArgumentDecoder* decoder, RefPtr<T>& item) {
