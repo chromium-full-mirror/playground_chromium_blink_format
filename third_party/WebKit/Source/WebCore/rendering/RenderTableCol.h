@@ -37,6 +37,15 @@ class RenderTableCol : public RenderBox {
  public:
   explicit RenderTableCol(Node*);
 
+  RenderObject* firstChild() const {
+    ASSERT(children() == virtualChildren());
+    return children()->firstChild();
+  }
+  RenderObject* lastChild() const {
+    ASSERT(children() == virtualChildren());
+    return children()->lastChild();
+  }
+
   const RenderObjectChildList* children() const { return &m_children; }
   RenderObjectChildList* children() { return &m_children; }
 
