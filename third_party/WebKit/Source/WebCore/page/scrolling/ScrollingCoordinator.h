@@ -47,6 +47,11 @@ namespace WebCore {
 typedef unsigned MainThreadScrollingReasons;
 typedef uint64_t ScrollingNodeID;
 
+enum ScrollingNodeType {
+  ScrollingNode
+  // FIXME: This will soon contain other types such as FixedNode.
+};
+
 class Frame;
 class FrameView;
 class GraphicsLayer;
@@ -118,7 +123,8 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
     return true;
   }
   virtual void updateMainFrameScrollPositionAndScrollLayerPosition() {}
-  virtual ScrollingNodeID attachToStateTree(ScrollingNodeID newNodeID,
+  virtual ScrollingNodeID attachToStateTree(ScrollingNodeType,
+                                            ScrollingNodeID newNodeID,
                                             ScrollingNodeID /*parentID*/) {
     return newNodeID;
   }

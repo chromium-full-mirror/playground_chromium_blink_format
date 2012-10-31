@@ -1124,9 +1124,10 @@ void RenderLayerBacking::attachToScrollingCoordinator(
   if (!scrollingCoordinator)
     return;
 
+  ScrollingNodeType nodeType = ScrollingNode;
   ScrollingNodeID parentID = parent ? parent->scrollLayerID() : 0;
   m_scrollLayerID = scrollingCoordinator->attachToStateTree(
-      scrollingCoordinator->uniqueScrollLayerID(), parentID);
+      nodeType, scrollingCoordinator->uniqueScrollLayerID(), parentID);
 }
 
 void RenderLayerBacking::detachFromScrollingCoordinator() {
