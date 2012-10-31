@@ -723,18 +723,28 @@ void FrameLoader::didBeginDocument(bool dispatch) {
     if (!dnsPrefetchControl.isEmpty())
       m_frame->document()->parseDNSPrefetchControlHeader(dnsPrefetchControl);
 
-    String contentSecurityPolicy =
-        m_documentLoader->response().httpHeaderField("X-WebKit-CSP");
-    if (!contentSecurityPolicy.isEmpty())
+    String policyValue =
+        m_documentLoader->response().httpHeaderField("Content-Security-Policy");
+    if (!policyValue.isEmpty())
       m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
-          contentSecurityPolicy, ContentSecurityPolicy::EnforcePolicy);
+          policyValue, ContentSecurityPolicy::EnforceStableDirectives);
 
-    String reportOnlyContentSecurityPolicy =
-        m_documentLoader->response().httpHeaderField(
-            "X-WebKit-CSP-Report-Only");
-    if (!reportOnlyContentSecurityPolicy.isEmpty())
+    policyValue = m_documentLoader->response().httpHeaderField(
+        "Content-Security-Policy-Report-Only");
+    if (!policyValue.isEmpty())
       m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
-          reportOnlyContentSecurityPolicy, ContentSecurityPolicy::ReportOnly);
+          policyValue, ContentSecurityPolicy::ReportStableDirectives);
+
+    policyValue = m_documentLoader->response().httpHeaderField("X-WebKit-CSP");
+    if (!policyValue.isEmpty())
+      m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
+          policyValue, ContentSecurityPolicy::EnforceAllDirectives);
+
+    policyValue = m_documentLoader->response().httpHeaderField(
+        "X-WebKit-CSP-Report-Only");
+    if (!policyValue.isEmpty())
+      m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
+          policyValue, ContentSecurityPolicy::ReportAllDirectives);
 
     String headerContentLanguage =
         m_documentLoader->response().httpHeaderField("Content-Language");

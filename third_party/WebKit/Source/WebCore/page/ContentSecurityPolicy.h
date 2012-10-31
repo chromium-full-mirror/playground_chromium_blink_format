@@ -60,7 +60,12 @@ class ContentSecurityPolicy {
 
   void copyStateFrom(const ContentSecurityPolicy*);
 
-  enum HeaderType { ReportOnly, EnforcePolicy };
+  enum HeaderType {
+    ReportStableDirectives,
+    EnforceStableDirectives,
+    ReportAllDirectives,
+    EnforceAllDirectives
+  };
 
   enum ReportingStatus { SendReport, SuppressReport };
 
