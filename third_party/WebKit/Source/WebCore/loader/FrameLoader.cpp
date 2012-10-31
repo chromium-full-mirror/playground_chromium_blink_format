@@ -1542,7 +1542,7 @@ void FrameLoader::reportLocalLoadFailed(Frame* frame, const String& url) {
   if (!frame)
     return;
 
-  frame->document()->domWindow()->console()->addMessage(
+  frame->document()->addConsoleMessage(
       JSMessageSource, LogMessageType, ErrorMessageLevel,
       "Not allowed to load local resource: " + url);
 }
