@@ -46,7 +46,7 @@ PassOwnPtr<ScrollingStateTree> ScrollingStateTree::commit() {
   OwnPtr<ScrollingStateTree> treeStateClone = ScrollingStateTree::create();
   treeStateClone->setRootStateNode(
       static_pointer_cast<ScrollingStateScrollingNode>(
-          m_rootStateNode->cloneAndResetNode()));
+          m_rootStateNode->cloneAndReset()));
 
   // Copy the IDs of the nodes that have been removed since the last commit into
   // the clone.
