@@ -65,7 +65,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
   virtual void enable(ErrorString*);
   virtual void disable(ErrorString*);
 
-  void didClearWindowObject(Frame*);
+  void didCreateMainWorldContext(Frame*);
   void didCreateIsolatedContext(Frame*, ScriptState*, SecurityOrigin*);
 
  private:
@@ -90,6 +90,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
   InspectorPageAgent* m_pageAgent;
   InspectorAgent* m_inspectorAgent;
   InspectorFrontend::Runtime* m_frontend;
+  bool m_mainWorldContextCreated;
 };
 
 }  // namespace WebCore

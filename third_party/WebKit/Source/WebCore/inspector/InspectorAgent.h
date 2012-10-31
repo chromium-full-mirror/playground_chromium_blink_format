@@ -86,7 +86,6 @@ class InspectorAgent
 
   void didCommitLoad();
   void domContentLoadedEventFired();
-  bool didCommitLoadFired() { return m_didCommitLoadFired; }
 
   bool hasFrontend() const { return m_frontend; }
 
@@ -121,7 +120,6 @@ class InspectorAgent
       m_pendingInspectData;
   typedef HashMap<String, String> InjectedScriptForOriginMap;
   InjectedScriptForOriginMap m_injectedScriptForOrigin;
-  bool m_didCommitLoadFired;
 };
 
 }  // namespace WebCore

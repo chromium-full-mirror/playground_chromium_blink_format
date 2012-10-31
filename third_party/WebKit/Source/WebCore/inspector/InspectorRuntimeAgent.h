@@ -97,9 +97,6 @@ class InspectorRuntimeAgent
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   void setScriptDebugServer(ScriptDebugServer*);
-#if ENABLE(WORKERS)
-  void pauseWorkerContext(WorkerContext*);
-#endif
 #endif
 
  protected:
@@ -123,7 +120,6 @@ class InspectorRuntimeAgent
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   ScriptDebugServer* m_scriptDebugServer;
 #endif
-  bool m_paused;
 };
 
 }  // namespace WebCore
