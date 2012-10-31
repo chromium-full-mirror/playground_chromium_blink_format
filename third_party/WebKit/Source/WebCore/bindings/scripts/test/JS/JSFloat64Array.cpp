@@ -54,9 +54,15 @@ static const HashTableValue JSFloat64ArrayConstructorTableValues[] = {
 
 static const HashTable JSFloat64ArrayConstructorTable = {
     1, 0, JSFloat64ArrayConstructorTableValues, 0};
+static const HashTable* getJSFloat64ArrayConstructorTable(ExecState* exec) {
+  return getHashTableForGlobalData(exec->globalData(),
+                                   &JSFloat64ArrayConstructorTable);
+}
+
 const ClassInfo JSFloat64ArrayConstructor::s_info = {
-    "Float64ArrayConstructor", &Base::s_info, &JSFloat64ArrayConstructorTable,
-    0, CREATE_METHOD_TABLE(JSFloat64ArrayConstructor)};
+    "Float64ArrayConstructor", &Base::s_info, 0,
+    getJSFloat64ArrayConstructorTable,
+    CREATE_METHOD_TABLE(JSFloat64ArrayConstructor)};
 
 JSFloat64ArrayConstructor::JSFloat64ArrayConstructor(
     Structure* structure,
@@ -80,7 +86,7 @@ bool JSFloat64ArrayConstructor::getOwnPropertySlot(JSCell* cell,
                                                    PropertyName propertyName,
                                                    PropertySlot& slot) {
   return getStaticValueSlot<JSFloat64ArrayConstructor, JSDOMWrapper>(
-      exec, &JSFloat64ArrayConstructorTable,
+      exec, getJSFloat64ArrayConstructorTable(exec),
       jsCast<JSFloat64ArrayConstructor*>(cell), propertyName, slot);
 }
 
@@ -90,7 +96,7 @@ bool JSFloat64ArrayConstructor::getOwnPropertyDescriptor(
     PropertyName propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<JSFloat64ArrayConstructor, JSDOMWrapper>(
-      exec, &JSFloat64ArrayConstructorTable,
+      exec, getJSFloat64ArrayConstructorTable(exec),
       jsCast<JSFloat64ArrayConstructor*>(object), propertyName, descriptor);
 }
 
