@@ -91,7 +91,7 @@ class ScrollingCoordinatorMac : public ScrollingCoordinator {
       MainThreadScrollingReasons);
 
   void ensureRootStateNodeForFrameView(FrameView*);
-  ScrollingStateScrollingNode* stateNodeForID(ScrollingNodeID);
+  ScrollingStateNode* stateNodeForID(ScrollingNodeID);
 
   struct ScrollParameters {
     ScrollElasticity horizontalScrollElasticity;
