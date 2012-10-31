@@ -174,6 +174,8 @@ DRTTestRunner::DRTTestRunner(TestShell* shell)
              &DRTTestRunner::evaluateScriptInIsolatedWorldAndReturnValue);
   bindMethod("setIsolatedWorldSecurityOrigin",
              &DRTTestRunner::setIsolatedWorldSecurityOrigin);
+  bindMethod("setIsolatedWorldContentSecurityPolicy",
+             &DRTTestRunner::setIsolatedWorldContentSecurityPolicy);
   bindMethod("execCommand", &DRTTestRunner::execCommand);
   bindMethod("forceRedSelectionColors",
              &DRTTestRunner::forceRedSelectionColors);
@@ -1513,6 +1515,19 @@ void DRTTestRunner::setIsolatedWorldSecurityOrigin(
         cppVariantToWebString(arguments[1]));
   m_shell->webView()->focusedFrame()->setIsolatedWorldSecurityOrigin(
       arguments[0].toInt32(), origin);
+}
+
+void DRTTestRunner::setIsolatedWorldContentSecurityPolicy(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->setNull();
+
+  if (arguments.size() != 2 || !arguments[0].isNumber() ||
+      !arguments[1].isString())
+    return;
+
+  m_shell->webView()->focusedFrame()->setIsolatedWorldContentSecurityPolicy(
+      arguments[0].toInt32(), cppVariantToWebString(arguments[1]));
 }
 
 void DRTTestRunner::setAllowUniversalAccessFromFileURLs(
