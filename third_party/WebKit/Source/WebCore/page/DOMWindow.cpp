@@ -1597,7 +1597,7 @@ bool DOMWindow::addEventListener(const AtomicString& eventType,
              RuntimeEnabledFeatures::deviceOrientationEnabled()) {
     if (DeviceOrientationController* controller =
             DeviceOrientationController::from(page()))
-      controller->addListener(this);
+      controller->addDeviceEventListener(this);
   }
 #endif
 
@@ -1630,7 +1630,7 @@ bool DOMWindow::removeEventListener(const AtomicString& eventType,
   } else if (eventType == eventNames().deviceorientationEvent) {
     if (DeviceOrientationController* controller =
             DeviceOrientationController::from(page()))
-      controller->removeListener(this);
+      controller->removeDeviceEventListener(this);
   }
 #endif
 
@@ -1692,7 +1692,7 @@ void DOMWindow::removeAllEventListeners() {
     controller->removeAllListeners(this);
   if (DeviceOrientationController* controller =
           DeviceOrientationController::from(page()))
-    controller->removeAllListeners(this);
+    controller->removeAllDeviceEventListeners(this);
 #endif
 
   removeAllUnloadEventListeners(this);
