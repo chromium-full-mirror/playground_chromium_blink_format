@@ -140,6 +140,10 @@ class BLACKBERRY_EXPORT WebPageClient {
                                    unsigned lineNumber) = 0;
   virtual int showAlertDialog(AlertType) = 0;
 
+  virtual BlackBerry::Platform::String serializePageCacheState() const = 0;
+  virtual void deserializePageCacheState(
+      const BlackBerry::Platform::String& state) = 0;
+
   virtual void runJavaScriptAlert(const unsigned short* message,
                                   unsigned messageLength,
                                   const char* origin,
