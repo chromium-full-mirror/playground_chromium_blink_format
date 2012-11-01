@@ -55,7 +55,6 @@ void TestEventPrinter::handleTextHeader() const {
 
 void TestEventPrinter::handleTextFooter() const {
   printf("#EOF\n");
-  fprintf(stderr, "#EOF\n");
 }
 
 void TestEventPrinter::handleAudio(const void* audioData,
@@ -85,6 +84,7 @@ void TestEventPrinter::handleImage(const char* actualHash,
 
 void TestEventPrinter::handleTestFooter(bool) const {
   printf("#EOF\n");
+  fprintf(stderr, "#EOF\n");
 }
 
 void TestEventPrinter::handleBinary(const void* data, size_t size) const {
