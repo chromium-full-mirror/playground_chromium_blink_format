@@ -103,6 +103,11 @@ class PageLoadClientEfl {
                                                 WKSameDocumentNavigationType,
                                                 WKTypeRef,
                                                 const void* clientInfo);
+  static void didReceiveAuthenticationChallengeInFrame(
+      WKPageRef,
+      WKFrameRef,
+      WKAuthenticationChallengeRef,
+      const void* clientInfo);
 
   EwkViewImpl* m_viewImpl;
 };

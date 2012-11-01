@@ -96,7 +96,7 @@ template <typename T>
 class Timer;
 
 class ResourceHandle : public RefCounted<ResourceHandle>
-#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL)
+#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || PLATFORM(EFL)
                        ,
                        public AuthenticationClient
 #endif
@@ -124,7 +124,7 @@ class ResourceHandle : public RefCounted<ResourceHandle>
                        const ResourceResponse& redirectResponse);
   bool shouldUseCredentialStorage();
 #endif
-#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL)
+#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || PLATFORM(EFL)
   void didReceiveAuthenticationChallenge(const AuthenticationChallenge&);
   virtual void receivedCredential(const AuthenticationChallenge&,
                                   const Credential&);
