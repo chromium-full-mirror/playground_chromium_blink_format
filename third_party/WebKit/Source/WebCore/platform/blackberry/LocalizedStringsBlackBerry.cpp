@@ -26,6 +26,7 @@
 #include <LocaleHandler.h>
 #include <LocalizeResource.h>
 #include <wtf/Vector.h>
+#include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -410,14 +411,16 @@ String validationMessageTooLongText(int, int) {
   return String();
 }
 
-String validationMessageRangeUnderflowText(const String&) {
-  notImplemented();
-  return String();
+String validationMessageRangeUnderflowText(const String& text) {
+  return String::format(
+      s_resource.getString(BlackBerry::Platform::VALIDATION_RANGE_UNDERFLOW),
+      text.utf8().data());
 }
 
-String validationMessageRangeOverflowText(const String&) {
-  notImplemented();
-  return String();
+String validationMessageRangeOverflowText(const String& text) {
+  return String::format(
+      s_resource.getString(BlackBerry::Platform::VALIDATION_RANGE_OVERFLOW),
+      text.utf8().data());
 }
 
 String validationMessageStepMismatchText(const String&, const String&) {
