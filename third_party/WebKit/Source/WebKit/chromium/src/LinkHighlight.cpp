@@ -255,6 +255,7 @@ bool LinkHighlight::computeHighlightLayerPathAndPosition(
 
 void LinkHighlight::paintContents(WebCanvas* canvas,
                                   const WebRect& webClipRect,
+                                  bool,
                                   WebFloatRect&) {
   if (!m_node || !m_node->renderer())
     return;
