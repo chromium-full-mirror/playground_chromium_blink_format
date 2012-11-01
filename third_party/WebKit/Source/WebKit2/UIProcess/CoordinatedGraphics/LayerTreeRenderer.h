@@ -62,7 +62,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
           surface(newSurface),
           offset(newOffset) {}
   };
-  LayerTreeRenderer(LayerTreeCoordinatorProxy*);
+  explicit LayerTreeRenderer(LayerTreeCoordinatorProxy*);
   virtual ~LayerTreeRenderer();
   void purgeGLResources();
   void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
@@ -83,7 +83,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   void detach();
   void appendUpdate(const Function<void()>&);
-  void updateViewport();
   void setActive(bool);
 
   void deleteLayer(WebLayerID);
@@ -129,8 +128,16 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
                      WebCore::GraphicsContext&,
                      WebCore::GraphicsLayerPaintingPhase,
                      const WebCore::IntRect&) {}
+  void updateViewport();
   void dispatchOnMainThread(const Function<void()>&);
   void adjustPositionForFixedLayers();
+
+  void assignImageToLayer(WebCore::GraphicsLayer*, int64_t imageID);
+  void ensureRootLayer();
+  void ensureLayer(WebLayerID);
+  void commitTileOperations();
+  void renderNextFrame();
+  void purgeBackingStores();
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
   WebCore::FloatSize m_contentsSize;
@@ -152,16 +159,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
       SurfaceBackingStoreMap;
   SurfaceBackingStoreMap m_surfaceBackingStores;
 #endif
-
-  void scheduleWebViewUpdate();
-  void synchronizeViewport();
-  void assignImageToLayer(WebCore::GraphicsLayer*, int64_t imageID);
-  void ensureRootLayer();
-  void ensureLayer(WebLayerID);
-  void commitTileOperations();
-  void syncAnimations();
-  void renderNextFrame();
-  void purgeBackingStores();
 
   LayerTreeCoordinatorProxy* m_layerTreeCoordinatorProxy;
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
