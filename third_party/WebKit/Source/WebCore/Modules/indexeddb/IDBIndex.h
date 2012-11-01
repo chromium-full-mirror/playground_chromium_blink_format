@@ -62,6 +62,7 @@ class IDBIndex : public RefCounted<IDBIndex> {
   const IDBKeyPath keyPath() const { return m_metadata.keyPath; }
   bool unique() const { return m_metadata.unique; }
   bool multiEntry() const { return m_metadata.multiEntry; }
+  int64_t id() const { return m_metadata.id; }
 
   // FIXME: Try to modify the code generator so this is unneeded.
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,

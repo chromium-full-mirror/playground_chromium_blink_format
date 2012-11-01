@@ -66,6 +66,15 @@ class WebIDBObjectStore {
                                 WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void put(const WebSerializedScriptValue&,
+                   const WebIDBKey&,
+                   PutMode,
+                   WebIDBCallbacks*,
+                   const WebIDBTransaction&,
+                   const WebVector<long long>& indexIds,
+                   const WebVector<WebIndexKeys>&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void deleteFunction(const WebIDBKeyRange&,
                               WebIDBCallbacks*,
                               const WebIDBTransaction&,
@@ -102,7 +111,17 @@ class WebIDBObjectStore {
                             const WebIDBTransaction&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void setIndexKeys(const WebIDBKey&,
+                            const WebVector<long long>&,
+                            const WebVector<WebIndexKeys>&,
+                            const WebIDBTransaction&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void setIndexesReady(const WebVector<WebString>&,
+                               const WebIDBTransaction&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  };
+  virtual void setIndexesReady(const WebVector<long long>&,
                                const WebIDBTransaction&) {
     WEBKIT_ASSERT_NOT_REACHED();
   };
@@ -111,7 +130,16 @@ class WebIDBObjectStore {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }
+  virtual WebIDBIndex* index(const long long) {
+    WEBKIT_ASSERT_NOT_REACHED();
+    return 0;
+  }
   virtual void deleteIndex(const WebString& name,
+                           const WebIDBTransaction&,
+                           WebExceptionCode&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void deleteIndex(long long indexId,
                            const WebIDBTransaction&,
                            WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();

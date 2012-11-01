@@ -40,17 +40,18 @@
 namespace WebCore {
 
 PassRefPtr<IDBTransactionBackendImpl> IDBTransactionBackendImpl::create(
-    DOMStringList* objectStores,
+    const Vector<int64_t>& objectStoreIds,
     unsigned short mode,
     IDBDatabaseBackendImpl* database) {
-  return adoptRef(new IDBTransactionBackendImpl(objectStores, mode, database));
+  return adoptRef(
+      new IDBTransactionBackendImpl(objectStoreIds, mode, database));
 }
 
 IDBTransactionBackendImpl::IDBTransactionBackendImpl(
-    DOMStringList* objectStores,
+    const Vector<int64_t>& objectStoreIds,
     unsigned short mode,
     IDBDatabaseBackendImpl* database)
-    : m_objectStoreNames(objectStores),
+    : m_objectStoreIds(objectStoreIds),
       m_mode(mode),
       m_state(Unused),
       m_database(database),
@@ -59,9 +60,6 @@ IDBTransactionBackendImpl::IDBTransactionBackendImpl(
       m_taskEventTimer(this, &IDBTransactionBackendImpl::taskEventTimerFired),
       m_pendingPreemptiveEvents(0),
       m_pendingEvents(0) {
-  ASSERT(m_objectStoreNames);
-  ASSERT(m_mode == IDBTransaction::VERSION_CHANGE ||
-         !m_objectStoreNames->isEmpty());
   m_database->transactionCoordinator()->didCreateTransaction(this);
 }
 
@@ -72,32 +70,20 @@ IDBTransactionBackendImpl::~IDBTransactionBackendImpl() {
 }
 
 PassRefPtr<IDBObjectStoreBackendInterface>
-IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
+IDBTransactionBackendImpl::objectStore(int64_t id, ExceptionCode& ec) {
   if (m_state == Finished) {
     ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
     return 0;
   }
 
-  // Does a linear search, but it really shouldn't be that slow in practice.
-  if (m_mode != IDBTransaction::VERSION_CHANGE &&
-      !m_objectStoreNames->contains(name)) {
-    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
-    return 0;
-  }
-
-  RefPtr<IDBObjectStoreBackendImpl> objectStore = m_database->objectStore(name);
-  // FIXME: This is only necessary right now beacuse a setVersion transaction
-  // could modify things
-  //        between its creation (where another check occurs) and the
-  //        .objectStore call.
-  //        There's a bug to make this impossible in the spec. When we make it
-  //        impossible here, we
-  //        can remove this check.
-  if (!objectStore) {
-    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
-    return 0;
-  }
+  RefPtr<IDBObjectStoreBackendImpl> objectStore = m_database->objectStore(id);
+  ASSERT(objectStore);
   return objectStore.release();
+}
+
+PassRefPtr<IDBObjectStoreBackendInterface>
+IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
+  return objectStore(m_database->getObjectStoreId(name), ec);
 }
 
 bool IDBTransactionBackendImpl::scheduleTask(
