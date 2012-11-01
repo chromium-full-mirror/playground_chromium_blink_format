@@ -1316,7 +1316,7 @@ void BackingStorePrivate::paintDefaultBackground(
       viewportAccessor->pixelContentsRect();
   Platform::IntRectRegion overScrollRegion =
       Platform::IntRectRegion::subtractRegions(
-          dstRect,
+          clippedDstRect,
           viewportAccessor->pixelViewportFromContents(pixelContentsRect));
 
   IntRectList overScrollRects = overScrollRegion.rects();
