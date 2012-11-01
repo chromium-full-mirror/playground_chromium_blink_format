@@ -3973,7 +3973,8 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     if (m_layerTreeView && !page()->settings()->forceCompositingMode())
       m_layerTreeView->finishAllRendering();
     m_client->didDeactivateCompositor();
-    if (WebKit::Platform::current()
+    if (!m_layerTreeViewCommitsDeferred &&
+        WebKit::Platform::current()
             ->compositorSupport()
             ->isThreadingEnabled()) {
       ASSERT(m_layerTreeView);
