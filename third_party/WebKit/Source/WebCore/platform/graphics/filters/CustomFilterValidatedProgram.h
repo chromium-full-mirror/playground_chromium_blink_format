@@ -50,6 +50,7 @@ typedef WebCore::LayerCompiledProgram PlatformCompiledProgram;
 
 namespace WebCore {
 
+struct ANGLEShaderSymbol;
 class CustomFilterCompiledProgram;
 class CustomFilterGlobalContext;
 
@@ -115,7 +116,7 @@ class CustomFilterValidatedProgram
   static String blendFunctionString(BlendMode);
   static String compositeFunctionString(CompositeOperator);
 
-  void rewriteMixVertexShader();
+  void rewriteMixVertexShader(const Vector<ANGLEShaderSymbol>& symbols);
   void rewriteMixFragmentShader();
 
   bool needsInputTexture() const;
