@@ -127,7 +127,7 @@ class ContentSecurityPolicy {
   void reportInvalidPluginTypes(const String&) const;
   void reportInvalidSourceExpression(const String& directiveName,
                                      const String& source) const;
-  void reportUnrecognizedDirective(const String&) const;
+  void reportUnsupportedDirective(const String&) const;
   void reportViolation(
       const String& directiveText,
       const String& consoleMessage,
