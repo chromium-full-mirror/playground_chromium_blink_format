@@ -110,7 +110,7 @@ PassRefPtr<DOMStringList> IDBDatabase::objectStoreNames() const {
   for (IDBDatabaseMetadata::ObjectStoreMap::const_iterator it =
            m_metadata.objectStores.begin();
        it != m_metadata.objectStores.end(); ++it)
-    objectStoreNames->append(it->value.name);
+    objectStoreNames->append(it->key);
   objectStoreNames->sort();
   return objectStoreNames.release();
 }
@@ -145,7 +145,7 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
       keyPath = IDBKeyPath(keyPathString);
   }
 
-  if (m_metadata.containsObjectStore(name)) {
+  if (m_metadata.objectStores.contains(name)) {
     ec = IDBDatabaseException::CONSTRAINT_ERR;
     return 0;
   }
@@ -180,7 +180,7 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
       IDBObjectStoreBackendInterface::MinimumIndexId);
   RefPtr<IDBObjectStore> objectStore = IDBObjectStore::create(
       metadata, objectStoreBackend.release(), m_versionChangeTransaction.get());
-  m_metadata.objectStores.set(metadata.id, metadata);
+  m_metadata.objectStores.set(name, metadata);
   ++m_metadata.maxObjectStoreId;
 
   m_versionChangeTransaction->objectStoreCreated(name, objectStore);
@@ -196,9 +196,7 @@ void IDBDatabase::deleteObjectStore(const String& name, ExceptionCode& ec) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
-
-  int64 objectStoreId = m_metadata.findObjectStore(name);
-  if (objectStoreId == IDBObjectStoreMetadata::InvalidId) {
+  if (!m_metadata.objectStores.contains(name)) {
     ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
     return;
   }
@@ -206,7 +204,7 @@ void IDBDatabase::deleteObjectStore(const String& name, ExceptionCode& ec) {
   m_backend->deleteObjectStore(name, m_versionChangeTransaction->backend(), ec);
   if (!ec) {
     m_versionChangeTransaction->objectStoreDeleted(name);
-    m_metadata.objectStores.remove(objectStoreId);
+    m_metadata.objectStores.remove(name);
   }
 }
 
@@ -262,13 +260,6 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     return 0;
   }
 
-  for (size_t i = 0; i < storeNames->length(); ++i) {
-    if (!m_metadata.containsObjectStore(storeNames->item(i))) {
-      ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
-      return 0;
-    }
-  }
-
   // We need to create a new transaction synchronously. Locks are acquired
   // asynchronously. Operations
   // can be queued against the transaction at any point. They will start
@@ -282,8 +273,8 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     ASSERT(ec);
     return 0;
   }
-  RefPtr<IDBTransaction> transaction = IDBTransaction::create(
-      context, transactionBackend, *storeNames, mode, this);
+  RefPtr<IDBTransaction> transaction =
+      IDBTransaction::create(context, transactionBackend, mode, this);
   transactionBackend->setCallbacks(transaction.get());
   return transaction.release();
 }

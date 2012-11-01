@@ -44,7 +44,6 @@ class WebIDBTransactionImpl : public WebIDBTransaction {
 
   virtual WebIDBObjectStore* objectStore(const WebString& name,
                                          WebExceptionCode&);
-  virtual WebIDBObjectStore* objectStore(long long indexId, WebExceptionCode&);
   virtual void commit();
   virtual void abort();
   virtual void didCompleteTaskEvents();

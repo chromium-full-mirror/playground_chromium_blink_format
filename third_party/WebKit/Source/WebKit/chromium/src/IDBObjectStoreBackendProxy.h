@@ -57,13 +57,6 @@ class IDBObjectStoreBackendProxy
                                 const WTF::Vector<WTF::String>&,
                                 const WTF::Vector<IndexKeys>&,
                                 WebCore::ExceptionCode&);
-  virtual void put(PassRefPtr<WebCore::SerializedScriptValue>,
-                   PassRefPtr<WebCore::IDBKey>,
-                   PutMode,
-                   PassRefPtr<WebCore::IDBCallbacks>,
-                   WebCore::IDBTransactionBackendInterface*,
-                   const WTF::Vector<int64_t>&,
-                   const WTF::Vector<IndexKeys>&);
   virtual void deleteFunction(PassRefPtr<WebCore::IDBKeyRange>,
                               PassRefPtr<WebCore::IDBCallbacks>,
                               WebCore::IDBTransactionBackendInterface*,
@@ -89,24 +82,14 @@ class IDBObjectStoreBackendProxy
       WebCore::ExceptionCode&);
   virtual void setIndexKeys(PassRefPtr<WebCore::IDBKey> prpPrimaryKey,
                             const WTF::Vector<WTF::String>&,
-                            const Vector<IndexKeys>&,
-                            WebCore::IDBTransactionBackendInterface*);
-  virtual void setIndexKeys(PassRefPtr<WebCore::IDBKey> prpPrimaryKey,
-                            const WTF::Vector<int64_t>&,
-                            const Vector<IndexKeys>&,
+                            const WTF::Vector<IndexKeys>&,
                             WebCore::IDBTransactionBackendInterface*);
   virtual void setIndexesReady(const Vector<String>&,
-                               WebCore::IDBTransactionBackendInterface*);
-  virtual void setIndexesReady(const Vector<int64_t>&,
                                WebCore::IDBTransactionBackendInterface*);
 
   PassRefPtr<WebCore::IDBIndexBackendInterface> index(const String& name,
                                                       WebCore::ExceptionCode&);
-  PassRefPtr<WebCore::IDBIndexBackendInterface> index(int64_t);
   void deleteIndex(const String& name,
-                   WebCore::IDBTransactionBackendInterface*,
-                   WebCore::ExceptionCode&);
-  void deleteIndex(int64_t,
                    WebCore::IDBTransactionBackendInterface*,
                    WebCore::ExceptionCode&);
 

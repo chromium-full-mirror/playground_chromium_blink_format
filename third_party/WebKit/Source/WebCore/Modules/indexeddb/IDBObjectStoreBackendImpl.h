@@ -54,7 +54,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   }
   virtual ~IDBObjectStoreBackendImpl();
 
-  typedef HashMap<int64_t, RefPtr<IDBIndexBackendImpl>> IndexMap;
+  typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;
 
   static const int64_t InvalidId = 0;
   int64_t id() const {
@@ -75,14 +75,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                                 const Vector<String>&,
                                 const Vector<IndexKeys>&,
                                 ExceptionCode&);
-  virtual void put(PassRefPtr<SerializedScriptValue>,
-                   PassRefPtr<IDBKey>,
-                   PutMode,
-                   PassRefPtr<IDBCallbacks>,
-                   IDBTransactionBackendInterface*,
-                   const Vector<int64_t>&,
-                   const Vector<IndexKeys>&);
-
   virtual void deleteFunction(PassRefPtr<IDBKeyRange>,
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
@@ -103,21 +95,11 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             const Vector<String>&,
                             const Vector<IndexKeys>&,
                             IDBTransactionBackendInterface*);
-  virtual void setIndexKeys(PassRefPtr<IDBKey> prpPrimaryKey,
-                            const Vector<int64_t>&,
-                            const Vector<IndexKeys>&,
-                            IDBTransactionBackendInterface*);
   virtual void setIndexesReady(const Vector<String>&,
-                               IDBTransactionBackendInterface*);
-  virtual void setIndexesReady(const Vector<int64_t>&,
                                IDBTransactionBackendInterface*);
   virtual PassRefPtr<IDBIndexBackendInterface> index(const String& name,
                                                      ExceptionCode&);
-  virtual PassRefPtr<IDBIndexBackendInterface> index(int64_t);
   virtual void deleteIndex(const String& name,
-                           IDBTransactionBackendInterface*,
-                           ExceptionCode&);
-  virtual void deleteIndex(int64_t,
                            IDBTransactionBackendInterface*,
                            ExceptionCode&);
 
@@ -150,9 +132,6 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   }
   int64_t databaseId() const { return m_database->id(); }
 
-  int64_t getIndexId(const String&);
-  Vector<int64_t> getIndexIds(const Vector<String>&);
-
  private:
   IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
                             const IDBObjectStoreMetadata&);
@@ -175,7 +154,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           PutMode,
                           PassRefPtr<IDBCallbacks>,
                           PassRefPtr<IDBTransactionBackendImpl>,
-                          PassOwnPtr<Vector<int64_t>> popIndexNames,
+                          PassOwnPtr<Vector<String>> popIndexNames,
                           PassOwnPtr<Vector<IndexKeys>>);
   static void deleteInternal(ScriptExecutionContext*,
                              PassRefPtr<IDBObjectStoreBackendImpl>,
@@ -184,7 +163,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                              PassRefPtr<IDBTransactionBackendImpl>);
   static void setIndexesReadyInternal(ScriptExecutionContext*,
                                       PassRefPtr<IDBObjectStoreBackendImpl>,
-                                      PassOwnPtr<Vector<int64_t>> popIndexNames,
+                                      PassOwnPtr<Vector<String>> popIndexNames,
                                       PassRefPtr<IDBTransactionBackendImpl>);
   static void clearInternal(ScriptExecutionContext*,
                             PassRefPtr<IDBObjectStoreBackendImpl>,

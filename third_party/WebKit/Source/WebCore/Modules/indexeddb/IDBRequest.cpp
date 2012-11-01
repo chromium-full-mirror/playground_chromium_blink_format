@@ -342,8 +342,8 @@ void IDBRequest::onSuccess(
     return;
 
   RefPtr<IDBTransaction> frontend = IDBTransaction::create(
-      scriptExecutionContext(), backend, Vector<String>(),
-      IDBTransaction::VERSION_CHANGE, m_source->idbDatabase().get());
+      scriptExecutionContext(), backend, IDBTransaction::VERSION_CHANGE,
+      m_source->idbDatabase().get());
   backend->setCallbacks(frontend.get());
   m_transaction = frontend;
 

@@ -30,6 +30,7 @@
 
 #include "ActiveDOMObject.h"
 #include "DOMError.h"
+#include "DOMStringList.h"
 #include "Event.h"
 #include "EventListener.h"
 #include "EventNames.h"
@@ -56,13 +57,11 @@ class IDBTransaction : public IDBTransactionCallbacks,
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
       PassRefPtr<IDBTransactionBackendInterface>,
-      const Vector<String>& objectStoreNames,
       Mode,
       IDBDatabase*);
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
       PassRefPtr<IDBTransactionBackendInterface>,
-      const Vector<String>& objectStoreNames,
       Mode,
       IDBDatabase*,
       IDBOpenDBRequest*);
@@ -137,7 +136,6 @@ class IDBTransaction : public IDBTransactionCallbacks,
  private:
   IDBTransaction(ScriptExecutionContext*,
                  PassRefPtr<IDBTransactionBackendInterface>,
-                 const Vector<String>&,
                  Mode,
                  IDBDatabase*,
                  IDBOpenDBRequest*);
@@ -163,7 +161,6 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   RefPtr<IDBTransactionBackendInterface> m_backend;
   RefPtr<IDBDatabase> m_database;
-  const Vector<String> m_objectStoreNames;
   IDBOpenDBRequest* m_openDBRequest;
   const Mode m_mode;
   bool m_active;
