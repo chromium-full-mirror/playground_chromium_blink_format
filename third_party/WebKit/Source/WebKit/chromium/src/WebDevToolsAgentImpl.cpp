@@ -347,6 +347,15 @@ class DeviceMetricsSupport {
   double m_originalZoomFactor;
 };
 
+class SerializingFrontendChannel : public InspectorFrontendChannel {
+ public:
+  virtual bool sendMessageToFrontend(const String& message) {
+    m_message = message;
+    return true;
+  }
+  String m_message;
+};
+
 WebDevToolsAgentImpl::WebDevToolsAgentImpl(WebViewImpl* webViewImpl,
                                            WebDevToolsAgentClient* client)
     : m_hostId(client->hostIdentifier()),
@@ -660,20 +669,25 @@ void WebDevToolsAgent::processPendingMessages() {
   PageScriptDebugServer::shared().runPendingTasks();
 }
 
-WebString WebDevToolsAgent::disconnectEventAsText() {
-  class ChannelImpl : public InspectorFrontendChannel {
-   public:
-    virtual bool sendMessageToFrontend(const String& message) {
-      m_message = message;
-      return true;
-    }
-    String m_message;
-  } channel;
+WebString WebDevToolsAgent::inspectorDetachedEvent(const WebString& reason) {
+  SerializingFrontendChannel channel;
+  InspectorFrontend::Inspector inspector(&channel);
+  inspector.detached(reason);
+  return channel.m_message;
+}
+
+WebString WebDevToolsAgent::workerDisconnectedFromWorkerEvent() {
+  SerializingFrontendChannel channel;
 #if ENABLE(WORKERS)
   InspectorFrontend::Worker inspector(&channel);
   inspector.disconnectedFromWorker();
 #endif
   return channel.m_message;
+}
+
+// FIXME: remove this once migrated to workerDisconnectedFromWorkerEvent().
+WebString WebDevToolsAgent::disconnectEventAsText() {
+  return WebDevToolsAgent::workerDisconnectedFromWorkerEvent();
 }
 
 }  // namespace WebKit
