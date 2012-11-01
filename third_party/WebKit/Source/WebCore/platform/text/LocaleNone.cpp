@@ -36,7 +36,6 @@ class LocaleNone : public Locale {
 
  private:
   virtual void initializeLocaleData() OVERRIDE FINAL;
-  virtual double parseDateTime(const String&, DateComponents::Type) OVERRIDE;
 #if ENABLE(CALENDAR_PICKER)
   virtual bool isRTL() OVERRIDE;
 #endif
@@ -68,10 +67,6 @@ PassOwnPtr<Locale> Locale::create(const AtomicString&) {
 LocaleNone::~LocaleNone() {}
 
 void LocaleNone::initializeLocaleData() {}
-
-double LocaleNone::parseDateTime(const String&, DateComponents::Type) {
-  return std::numeric_limits<double>::quiet_NaN();
-}
 
 #if ENABLE(CALENDAR_PICKER)
 bool LocaleNone::isRTL() {
