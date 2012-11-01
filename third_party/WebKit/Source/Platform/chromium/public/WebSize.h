@@ -37,6 +37,7 @@
 #include "IntSize.h"
 #else
 #include <ui/gfx/size.h>
+#include <ui/gfx/vector2d.h>
 #endif
 
 namespace WebKit {
@@ -64,13 +65,23 @@ struct WebSize {
 #else
   WebSize(const gfx::Size& s) : width(s.width()), height(s.height()) {}
 
+  WebSize(const gfx::Vector2d& v) : width(v.x()), height(v.y()) {}
+
   WebSize& operator=(const gfx::Size& s) {
     width = s.width();
     height = s.height();
     return *this;
   }
 
+  WebSize& operator=(const gfx::Vector2d& v) {
+    width = v.x();
+    height = v.y();
+    return *this;
+  }
+
   operator gfx::Size() const { return gfx::Size(width, height); }
+
+  operator gfx::Vector2d() const { return gfx::Vector2d(width, height); }
 #endif
 };
 
