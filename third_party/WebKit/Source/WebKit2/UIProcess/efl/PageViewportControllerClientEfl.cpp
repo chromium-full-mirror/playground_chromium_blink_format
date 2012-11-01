@@ -41,7 +41,7 @@ namespace WebKit {
 
 PageViewportControllerClientEfl::PageViewportControllerClientEfl(
     EwkViewImpl* viewImpl)
-    : m_viewImpl(viewImpl), m_scaleFactor(1), m_pageViewportController(0) {
+    : m_viewImpl(viewImpl), m_scaleFactor(1), m_controller(0) {
   ASSERT(m_viewImpl);
 }
 
@@ -76,7 +76,9 @@ void PageViewportControllerClientEfl::updateViewportSize(
     const IntSize& viewportSize) {
   m_viewportSize = viewportSize;
   m_viewImpl->page()->setViewportSize(viewportSize);
-  m_pageViewportController->didChangeViewportSize(viewportSize);
+
+  ASSERT(m_controller);
+  m_controller->didChangeViewportSize(viewportSize);
 }
 
 void PageViewportControllerClientEfl::setVisibleContentsRect(
@@ -85,8 +87,10 @@ void PageViewportControllerClientEfl::setVisibleContentsRect(
     const FloatPoint& /*trajectory*/) {
   m_scaleFactor = newScale;
   m_scrollPosition = newScrollPosition;
-  m_pageViewportController->didChangeContentsVisibility(
-      m_scrollPosition, m_scaleFactor, FloatPoint());
+
+  ASSERT(m_controller);
+  m_controller->didChangeContentsVisibility(m_scrollPosition, m_scaleFactor,
+                                            FloatPoint());
 }
 
 void PageViewportControllerClientEfl::didChangeContentsSize(
@@ -111,8 +115,8 @@ void PageViewportControllerClientEfl::setContentsScale(
 }
 
 void PageViewportControllerClientEfl::didResumeContent() {
-  m_pageViewportController->didChangeContentsVisibility(m_scrollPosition,
-                                                        m_scaleFactor);
+  ASSERT(m_controller);
+  m_controller->didChangeContentsVisibility(m_scrollPosition, m_scaleFactor);
 }
 
 void PageViewportControllerClientEfl::didChangeVisibleContents() {
@@ -123,8 +127,8 @@ void PageViewportControllerClientEfl::didChangeVisibleContents() {
 void PageViewportControllerClientEfl::didChangeViewportAttributes() {}
 
 void PageViewportControllerClientEfl::setController(
-    PageViewportController* pageViewportController) {
-  m_pageViewportController = pageViewportController;
+    PageViewportController* controller) {
+  m_controller = controller;
 }
 
 }  // namespace WebKit
