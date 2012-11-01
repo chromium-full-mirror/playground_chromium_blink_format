@@ -155,7 +155,8 @@ struct BoundsChecker<Target, Source, true, false> {
 
 template <typename Target,
           typename Source,
-          bool SameType = IsSameType<Target, Source>::value>
+          bool CanElide = IsSameType<Target, Source>::value ||
+                          (sizeof(Target) > sizeof(Source))>
 struct BoundsCheckElider;
 template <typename Target, typename Source>
 struct BoundsCheckElider<Target, Source, true> {
@@ -299,8 +300,10 @@ struct ArithmeticOperations<LHS, RHS, ResultType, true, true> {
         if (lhs && (std::numeric_limits<ResultType>::max() / lhs) < rhs)
           return false;
       } else {
-        if (lhs == std::numeric_limits<ResultType>::min() ||
-            rhs == std::numeric_limits<ResultType>::min())
+        if (static_cast<ResultType>(lhs) ==
+                std::numeric_limits<ResultType>::min() ||
+            static_cast<ResultType>(rhs) ==
+                std::numeric_limits<ResultType>::min())
           return false;
         if ((std::numeric_limits<ResultType>::max() / -lhs) < -rhs)
           return false;
