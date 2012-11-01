@@ -44,7 +44,7 @@ class RenderMathMLSubSup : public RenderMathMLBlock {
   virtual void layout();
 
  private:
-  void fixScriptsStyle();
+  void fixAnonymousStyles();
   virtual void styleDidChange(StyleDifference,
                               const RenderStyle* oldStyle) OVERRIDE;
 
