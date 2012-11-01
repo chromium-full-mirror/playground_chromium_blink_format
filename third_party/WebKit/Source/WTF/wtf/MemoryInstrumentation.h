@@ -242,7 +242,8 @@ class MemoryClassInfo {
     m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size);
   }
   void addPrivateBuffer(size_t size) {
-    m_memoryInstrumentation->countObjectSize(0, m_objectType, size);
+    if (size)
+      m_memoryInstrumentation->countObjectSize(0, m_objectType, size);
   }
 
   void addWeakPointer(void*) {}
