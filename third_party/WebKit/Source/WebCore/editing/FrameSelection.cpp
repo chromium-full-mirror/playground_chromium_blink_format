@@ -605,6 +605,19 @@ VisiblePosition FrameSelection::endForPlatform() const {
   return positionForPlatform(false);
 }
 
+#if ENABLE(USERSELECT_ALL)
+static void adjustPositionForUserSelectAll(VisiblePosition& pos,
+                                           bool isForward) {
+  if (Node* rootUserSelectAll =
+          Position::rootUserSelectAllForNode(pos.deepEquivalent().anchorNode()))
+    pos = isForward
+              ? positionAfterNode(rootUserSelectAll)
+                    .downstream(CanCrossEditingBoundary)
+              : positionBeforeNode(rootUserSelectAll)
+                    .upstream(CanCrossEditingBoundary);
+}
+#endif
+
 VisiblePosition FrameSelection::modifyExtendingRight(
     TextGranularity granularity) {
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
@@ -644,6 +657,9 @@ VisiblePosition FrameSelection::modifyExtendingRight(
       pos = modifyExtendingForward(granularity);
       break;
   }
+#if ENABLE(USERSELECT_ALL)
+  adjustPositionForUserSelectAll(pos, directionOfEnclosingBlock() == LTR);
+#endif
   return pos;
 }
 
@@ -685,7 +701,9 @@ VisiblePosition FrameSelection::modifyExtendingForward(
         pos = endOfDocument(pos);
       break;
   }
-
+#if ENABLE(USERSELECT_ALL)
+  adjustPositionForUserSelectAll(pos, directionOfEnclosingBlock() == LTR);
+#endif
   return pos;
 }
 
@@ -827,6 +845,9 @@ VisiblePosition FrameSelection::modifyExtendingLeft(
       pos = modifyExtendingBackward(granularity);
       break;
   }
+#if ENABLE(USERSELECT_ALL)
+  adjustPositionForUserSelectAll(pos, !(directionOfEnclosingBlock() == LTR));
+#endif
   return pos;
 }
 
@@ -876,6 +897,9 @@ VisiblePosition FrameSelection::modifyExtendingBackward(
         pos = startOfDocument(pos);
       break;
   }
+#if ENABLE(USERSELECT_ALL)
+  adjustPositionForUserSelectAll(pos, !(directionOfEnclosingBlock() == LTR));
+#endif
   return pos;
 }
 
@@ -1046,6 +1070,7 @@ bool FrameSelection::modify(EAlteration alter,
       moveTo(position, userTriggered);
       break;
     case AlterationExtend:
+
       if (!m_selection.isCaret() && (granularity == WordGranularity ||
                                      granularity == ParagraphGranularity ||
                                      granularity == LineGranularity) &&
@@ -1498,7 +1523,9 @@ void CaretBase::invalidateCaretRect(Node* node, bool caretRectChanged) {
 
   if (!caretRectChanged) {
     RenderView* view = toRenderView(node->document()->renderer());
-    if (view && shouldRepaintCaret(view, node->isContentEditable()))
+    if (view &&
+        shouldRepaintCaret(view, node->isContentEditable(
+                                     Node::UserSelectAllIsAlwaysNonEditable)))
       view->repaintRectangleInViewAndCompositedLayers(caretRepaintRect(node),
                                                       false);
   }

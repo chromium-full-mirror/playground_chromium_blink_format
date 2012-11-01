@@ -420,15 +420,22 @@ class Node : public EventTarget,
   virtual bool isMouseFocusable() const;
   virtual Node* focusDelegate();
 
-  bool isContentEditable();
+  enum UserSelectAllTreatment {
+    UserSelectAllDoesNotAffectEditability,
+    UserSelectAllIsAlwaysNonEditable
+  };
+  bool isContentEditable(
+      UserSelectAllTreatment = UserSelectAllDoesNotAffectEditability);
   bool isContentRichlyEditable();
 
   void inspect();
 
-  bool rendererIsEditable(EditableType editableType = ContentIsEditable) const {
+  bool rendererIsEditable(EditableType editableType = ContentIsEditable,
+                          UserSelectAllTreatment treatment =
+                              UserSelectAllIsAlwaysNonEditable) const {
     switch (editableType) {
       case ContentIsEditable:
-        return rendererIsEditable(Editable);
+        return rendererIsEditable(Editable, treatment);
       case HasEditableAXRole:
         return isEditableToAccessibility(Editable);
     }
@@ -440,7 +447,8 @@ class Node : public EventTarget,
       EditableType editableType = ContentIsEditable) const {
     switch (editableType) {
       case ContentIsEditable:
-        return rendererIsEditable(RichlyEditable);
+        return rendererIsEditable(RichlyEditable,
+                                  UserSelectAllIsAlwaysNonEditable);
       case HasEditableAXRole:
         return isEditableToAccessibility(RichlyEditable);
     }
@@ -884,7 +892,9 @@ class Node : public EventTarget,
   void setDocument(Document*);
 
   enum EditableLevel { Editable, RichlyEditable };
-  bool rendererIsEditable(EditableLevel) const;
+  bool rendererIsEditable(
+      EditableLevel,
+      UserSelectAllTreatment = UserSelectAllIsAlwaysNonEditable) const;
   bool isEditableToAccessibility(EditableLevel) const;
 
   void setStyleChange(StyleChangeType);

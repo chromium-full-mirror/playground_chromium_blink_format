@@ -928,7 +928,9 @@ bool ApplyStyleCommand::removeInlineStyleFromElement(
     EditingStyle* extractedStyle) {
   ASSERT(element);
 
-  if (!element->parentNode() || !element->parentNode()->isContentEditable())
+  if (!element->parentNode() ||
+      !element->parentNode()->isContentEditable(
+          Node::UserSelectAllIsAlwaysNonEditable))
     return false;
 
   if (isStyledInlineElementToRemove(element.get())) {
@@ -1478,7 +1480,7 @@ void ApplyStyleCommand::surroundNodeRangeWithElement(
   RefPtr<Node> node = startNode;
   while (node) {
     RefPtr<Node> next = node->nextSibling();
-    if (node->isContentEditable()) {
+    if (node->isContentEditable(Node::UserSelectAllIsAlwaysNonEditable)) {
       removeNode(node);
       appendNode(node, element);
     }
