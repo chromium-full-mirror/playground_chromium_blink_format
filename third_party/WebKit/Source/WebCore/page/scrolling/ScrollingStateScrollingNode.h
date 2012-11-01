@@ -135,6 +135,8 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
     return m_requestedScrollPositionRepresentsProgrammaticScroll;
   }
 
+  virtual void dumpProperties(TextStream&, int indent) const OVERRIDE;
+
  private:
   ScrollingStateScrollingNode(ScrollingStateTree*, ScrollingNodeID);
 

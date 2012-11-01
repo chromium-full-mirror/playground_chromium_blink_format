@@ -130,6 +130,7 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   }
   virtual void detachFromStateTree(ScrollingNodeID) {}
   virtual void clearStateTree() {}
+  virtual String scrollingStateTreeAsText() const;
 
   // Generated a unique id for scroll layers.
   ScrollingNodeID uniqueScrollLayerID();
