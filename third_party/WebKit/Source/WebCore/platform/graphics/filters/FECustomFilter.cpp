@@ -51,7 +51,7 @@ FECustomFilter::FECustomFilter(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterOperation::MeshBoxType meshBoxType,
+    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType)
     : FilterEffect(filter),
       m_context(context),
@@ -78,7 +78,7 @@ PassRefPtr<FECustomFilter> FECustomFilter::create(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterOperation::MeshBoxType meshBoxType,
+    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType) {
   return adoptRef(new FECustomFilter(filter, context, validatedProgram,
                                      parameters, meshRows, meshColumns,

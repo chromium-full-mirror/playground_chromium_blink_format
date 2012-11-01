@@ -34,8 +34,9 @@
 #if ENABLE(CSS_SHADERS) && USE(3D_GRAPHICS)
 
 #include "CustomFilterConstants.h"
-#include "CustomFilterOperation.h"
+#include "CustomFilterParameterList.h"
 #include "GraphicsTypes3D.h"
+#include "IntSize.h"
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
@@ -48,7 +49,6 @@ class CustomFilterNumberParameter;
 class CustomFilterTransformParameter;
 class CustomFilterValidatedProgram;
 class GraphicsContext3D;
-class IntSize;
 
 class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
  public:
@@ -58,7 +58,7 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
       const CustomFilterParameterList&,
       unsigned meshRows,
       unsigned meshColumns,
-      CustomFilterOperation::MeshBoxType,
+      CustomFilterMeshBoxType,
       CustomFilterMeshType);
   ~CustomFilterRenderer();
 
@@ -75,7 +75,7 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
                        const CustomFilterParameterList&,
                        unsigned meshRows,
                        unsigned meshColumns,
-                       CustomFilterOperation::MeshBoxType,
+                       CustomFilterMeshBoxType,
                        CustomFilterMeshType);
 
   void initializeCompiledProgramIfNeeded();

@@ -43,7 +43,7 @@ CustomFilterOperation::CustomFilterOperation(
     const CustomFilterParameterList& sortedParameters,
     unsigned meshRows,
     unsigned meshColumns,
-    MeshBoxType meshBoxType,
+    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType)
     : FilterOperation(CUSTOM),
       m_program(program),

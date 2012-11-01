@@ -47,6 +47,13 @@ enum CustomFilterMeshConstants {
 
 enum CustomFilterMeshType { MeshTypeAttached, MeshTypeDetached };
 
+enum CustomFilterMeshBoxType {
+  MeshBoxTypeFilter,
+  MeshBoxTypeBorder,
+  MeshBoxTypePadding,
+  MeshBoxTypeContent
+};
+
 }  // namespace WebCore
 
 #endif  // CustomFilterConstants_h
