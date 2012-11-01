@@ -88,6 +88,7 @@ void InspectorRuntimeAgent::evaluate(
     const bool* const doNotPauseOnExceptionsAndMuteConsole,
     const int* executionContextId,
     const bool* const returnByValue,
+    const bool* generatePreview,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   InjectedScript injectedScript =
@@ -104,9 +105,10 @@ void InspectorRuntimeAgent::evaluate(
   if (asBool(doNotPauseOnExceptionsAndMuteConsole))
     muteConsole();
 
-  injectedScript.evaluate(
-      errorString, expression, objectGroup ? *objectGroup : "",
-      asBool(includeCommandLineAPI), asBool(returnByValue), &result, wasThrown);
+  injectedScript.evaluate(errorString, expression,
+                          objectGroup ? *objectGroup : "",
+                          asBool(includeCommandLineAPI), asBool(returnByValue),
+                          asBool(generatePreview), &result, wasThrown);
 
   if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
     unmuteConsole();
@@ -124,6 +126,7 @@ void InspectorRuntimeAgent::callFunctionOn(
     const RefPtr<InspectorArray>* const optionalArguments,
     const bool* const doNotPauseOnExceptionsAndMuteConsole,
     const bool* const returnByValue,
+    const bool* generatePreview,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   InjectedScript injectedScript =
@@ -147,7 +150,8 @@ void InspectorRuntimeAgent::callFunctionOn(
     muteConsole();
 
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
-                                asBool(returnByValue), &result, wasThrown);
+                                asBool(returnByValue), asBool(generatePreview),
+                                &result, wasThrown);
 
   if (asBool(doNotPauseOnExceptionsAndMuteConsole)) {
     unmuteConsole();

@@ -580,6 +580,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const bool* const includeCommandLineAPI,
     const bool* const doNotPauseOnExceptionsAndMuteConsole,
     const bool* const returnByValue,
+    const bool* generatePreview,
     RefPtr<TypeBuilder::Runtime::RemoteObject>& result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   InjectedScript injectedScript =
@@ -605,7 +606,8 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
       objectGroup ? *objectGroup : "",
       includeCommandLineAPI ? *includeCommandLineAPI : false,
-      returnByValue ? *returnByValue : false, &result, wasThrown);
+      returnByValue ? *returnByValue : false,
+      generatePreview ? *generatePreview : false, &result, wasThrown);
 
   if (doNotPauseOnExceptionsAndMuteConsole
           ? *doNotPauseOnExceptionsAndMuteConsole

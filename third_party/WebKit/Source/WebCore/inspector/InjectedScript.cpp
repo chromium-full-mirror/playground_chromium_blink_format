@@ -63,6 +63,7 @@ void InjectedScript::evaluate(
     const String& objectGroup,
     bool includeCommandLineAPI,
     bool returnByValue,
+    bool generatePreview,
     RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(injectedScriptObject(), "evaluate");
@@ -70,6 +71,7 @@ void InjectedScript::evaluate(
   function.appendArgument(objectGroup);
   function.appendArgument(includeCommandLineAPI);
   function.appendArgument(returnByValue);
+  function.appendArgument(generatePreview);
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
@@ -79,6 +81,7 @@ void InjectedScript::callFunctionOn(
     const String& expression,
     const String& arguments,
     bool returnByValue,
+    bool generatePreview,
     RefPtr<TypeBuilder::Runtime::RemoteObject>* result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(injectedScriptObject(), "callFunctionOn");
@@ -86,6 +89,7 @@ void InjectedScript::callFunctionOn(
   function.appendArgument(expression);
   function.appendArgument(arguments);
   function.appendArgument(returnByValue);
+  function.appendArgument(generatePreview);
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
@@ -97,6 +101,7 @@ void InjectedScript::evaluateOnCallFrame(
     const String& objectGroup,
     bool includeCommandLineAPI,
     bool returnByValue,
+    bool generatePreview,
     RefPtr<RemoteObject>* result,
     TypeBuilder::OptOutput<bool>* wasThrown) {
   ScriptFunctionCall function(injectedScriptObject(), "evaluateOnCallFrame");
@@ -106,6 +111,7 @@ void InjectedScript::evaluateOnCallFrame(
   function.appendArgument(objectGroup);
   function.appendArgument(includeCommandLineAPI);
   function.appendArgument(returnByValue);
+  function.appendArgument(generatePreview);
   makeEvalCall(errorString, function, result, wasThrown);
 }
 
