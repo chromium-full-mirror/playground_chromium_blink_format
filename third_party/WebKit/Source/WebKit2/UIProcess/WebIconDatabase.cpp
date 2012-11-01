@@ -55,7 +55,9 @@ WebIconDatabase::WebIconDatabase(WebContext* context)
       Messages::WebIconDatabase::messageReceiverName(), this);
 }
 
-void WebIconDatabase::invalidate() {}
+void WebIconDatabase::invalidate() {
+  setGlobalIconDatabase(0);
+}
 
 void WebIconDatabase::setDatabasePath(const String& path) {
   if (isOpen()) {
