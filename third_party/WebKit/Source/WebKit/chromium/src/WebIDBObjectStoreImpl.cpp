@@ -87,6 +87,32 @@ void WebIDBObjectStoreImpl::putWithIndexKeys(
       ec);
 }
 
+void WebIDBObjectStoreImpl::put(const WebSerializedScriptValue& value,
+                                const WebIDBKey& key,
+                                PutMode putMode,
+                                WebIDBCallbacks* callbacks,
+                                const WebIDBTransaction& transaction,
+                                const WebVector<long long>& webIndexIds,
+                                const WebVector<WebIndexKeys>& webIndexKeys) {
+  ASSERT(webIndexIds.size() == webIndexKeys.size());
+  Vector<int64_t> indexIds(webIndexIds.size());
+  Vector<IDBObjectStoreBackendInterface::IndexKeys> indexKeys(
+      webIndexKeys.size());
+
+  for (size_t i = 0; i < webIndexIds.size(); ++i) {
+    indexIds[i] = webIndexIds[i];
+    Vector<RefPtr<IDBKey>> indexKeyList(webIndexKeys[i].size());
+    for (size_t j = 0; j < webIndexKeys[i].size(); ++j)
+      indexKeyList[j] = webIndexKeys[i][j];
+    indexKeys[i] = indexKeyList;
+  }
+
+  m_objectStore->put(
+      value, key, static_cast<IDBObjectStoreBackendInterface::PutMode>(putMode),
+      IDBCallbacksProxy::create(adoptPtr(callbacks)),
+      transaction.getIDBTransactionBackendInterface(), indexIds, indexKeys);
+}
+
 void WebIDBObjectStoreImpl::setIndexKeys(
     const WebIDBKey& primaryKey,
     const WebVector<WebString>& webIndexNames,
@@ -108,6 +134,27 @@ void WebIDBObjectStoreImpl::setIndexKeys(
                               transaction.getIDBTransactionBackendInterface());
 }
 
+void WebIDBObjectStoreImpl::setIndexKeys(
+    const WebIDBKey& primaryKey,
+    const WebVector<long long>& webIndexIds,
+    const WebVector<WebIndexKeys>& webIndexKeys,
+    const WebIDBTransaction& transaction) {
+  ASSERT(webIndexIds.size() == webIndexKeys.size());
+  Vector<int64_t> indexIds(webIndexIds.size());
+  Vector<IDBObjectStoreBackendInterface::IndexKeys> indexKeys(
+      webIndexKeys.size());
+
+  for (size_t i = 0; i < webIndexIds.size(); ++i) {
+    indexIds[i] = webIndexIds[i];
+    Vector<RefPtr<IDBKey>> indexKeyList(webIndexKeys[i].size());
+    for (size_t j = 0; j < webIndexKeys[i].size(); ++j)
+      indexKeyList[j] = webIndexKeys[i][j];
+    indexKeys[i] = indexKeyList;
+  }
+  m_objectStore->setIndexKeys(primaryKey, indexIds, indexKeys,
+                              transaction.getIDBTransactionBackendInterface());
+}
+
 void WebIDBObjectStoreImpl::setIndexesReady(
     const WebVector<WebString>& webIndexNames,
     const WebIDBTransaction& transaction) {
@@ -116,6 +163,16 @@ void WebIDBObjectStoreImpl::setIndexesReady(
     indexNames[i] = webIndexNames[i];
   m_objectStore->setIndexesReady(
       indexNames, transaction.getIDBTransactionBackendInterface());
+}
+
+void WebIDBObjectStoreImpl::setIndexesReady(
+    const WebVector<long long>& webIndexNames,
+    const WebIDBTransaction& transaction) {
+  Vector<int64_t> indexIds(webIndexNames.size());
+  for (size_t i = 0; i < webIndexNames.size(); ++i)
+    indexIds[i] = webIndexNames[i];
+  m_objectStore->setIndexesReady(
+      indexIds, transaction.getIDBTransactionBackendInterface());
 }
 
 void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKeyRange& keyRange,
@@ -158,11 +215,25 @@ WebIDBIndex* WebIDBObjectStoreImpl::index(const WebString& name,
   return new WebIDBIndexImpl(index);
 }
 
+WebIDBIndex* WebIDBObjectStoreImpl::index(long long objectStoreId) {
+  RefPtr<IDBIndexBackendInterface> index = m_objectStore->index(objectStoreId);
+  if (!index)
+    return 0;
+  return new WebIDBIndexImpl(index);
+}
+
 void WebIDBObjectStoreImpl::deleteIndex(const WebString& name,
                                         const WebIDBTransaction& transaction,
                                         WebExceptionCode& ec) {
   m_objectStore->deleteIndex(
       name, transaction.getIDBTransactionBackendInterface(), ec);
+}
+
+void WebIDBObjectStoreImpl::deleteIndex(long long objectStoreId,
+                                        const WebIDBTransaction& transaction,
+                                        WebExceptionCode& ec) {
+  m_objectStore->deleteIndex(
+      objectStoreId, transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 void WebIDBObjectStoreImpl::openCursor(const WebIDBKeyRange& keyRange,

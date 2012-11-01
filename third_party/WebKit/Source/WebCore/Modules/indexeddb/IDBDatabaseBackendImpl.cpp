@@ -188,7 +188,7 @@ IDBDatabaseMetadata IDBDatabaseBackendImpl::metadata() const {
   IDBDatabaseMetadata metadata(m_metadata);
   for (ObjectStoreMap::const_iterator it = m_objectStores.begin();
        it != m_objectStores.end(); ++it)
-    metadata.objectStores.set(it->key, it->value->metadata());
+    metadata.objectStores.set(it->value->id(), it->value->metadata());
   return metadata;
 }
 
@@ -200,7 +200,7 @@ IDBDatabaseBackendImpl::createObjectStore(
     bool autoIncrement,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(!m_objectStores.contains(name));
+  ASSERT(!m_objectStores.contains(id));
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore =
       IDBObjectStoreBackendImpl::create(
@@ -228,7 +228,7 @@ IDBDatabaseBackendImpl::createObjectStore(
     return 0;
   }
 
-  m_objectStores.set(name, objectStore);
+  m_objectStores.set(id, objectStore);
   return objectStore.release();
 }
 
@@ -249,18 +249,28 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
 }
 
 PassRefPtr<IDBObjectStoreBackendImpl> IDBDatabaseBackendImpl::objectStore(
-    const String& name) {
-  return m_objectStores.get(name);
+    int64_t id) {
+  return m_objectStores.get(id);
+}
+
+int64_t IDBDatabaseBackendImpl::getObjectStoreId(const String& name) {
+  for (ObjectStoreMap::const_iterator it = m_objectStores.begin();
+       it != m_objectStores.end(); ++it) {
+    if (it->value->name() == name)
+      return it->key;
+  }
+  ASSERT_NOT_REACHED();
+  return 0;
 }
 
 void IDBDatabaseBackendImpl::deleteObjectStore(
-    const String& name,
+    int64_t id,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT(m_objectStores.contains(name));
+  ASSERT(m_objectStores.contains(id));
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
-  RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(name);
+  RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(id);
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
   ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
@@ -273,7 +283,7 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
-  m_objectStores.remove(name);
+  m_objectStores.remove(id);
 }
 
 void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
@@ -521,20 +531,21 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
 }
 
 PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
-    DOMStringList* objectStoreNames,
+    DOMStringList*,
     unsigned short mode,
-    ExceptionCode& ec) {
-  for (size_t i = 0; i < objectStoreNames->length(); ++i) {
-    if (!m_objectStores.contains(objectStoreNames->item(i))) {
-      ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
-      return 0;
-    }
-  }
-
+    ExceptionCode&) {
+  // FIXME: First parameter isn't used for anything yet anyway, and this method
+  // is going away.
   RefPtr<IDBTransactionBackendImpl> transaction =
-      IDBTransactionBackendImpl::create(objectStoreNames, mode, this);
+      IDBTransactionBackendImpl::create(Vector<int64_t>(), mode, this);
   m_transactions.add(transaction.get());
   return transaction.release();
+}
+
+PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
+    const Vector<int64_t>& objectStoreIds,
+    unsigned short mode) {
+  return transaction(objectStoreIds, mode);
 }
 
 void IDBDatabaseBackendImpl::openConnection(
@@ -751,8 +762,8 @@ void IDBDatabaseBackendImpl::loadObjectStores() {
       m_backingStore->getObjectStores(m_metadata.id);
 
   for (size_t i = 0; i < objectStores.size(); i++)
-    m_objectStores.set(objectStores[i].name, IDBObjectStoreBackendImpl::create(
-                                                 this, objectStores[i]));
+    m_objectStores.set(objectStores[i].id, IDBObjectStoreBackendImpl::create(
+                                               this, objectStores[i]));
 }
 
 void IDBDatabaseBackendImpl::removeObjectStoreFromMap(
@@ -760,8 +771,8 @@ void IDBDatabaseBackendImpl::removeObjectStoreFromMap(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> prpObjectStore) {
   RefPtr<IDBObjectStoreBackendImpl> objectStore = prpObjectStore;
-  ASSERT(database->m_objectStores.contains(objectStore->name()));
-  database->m_objectStores.remove(objectStore->name());
+  ASSERT(database->m_objectStores.contains(objectStore->id()));
+  database->m_objectStores.remove(objectStore->id());
 }
 
 void IDBDatabaseBackendImpl::addObjectStoreToMap(
@@ -769,8 +780,8 @@ void IDBDatabaseBackendImpl::addObjectStoreToMap(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
   RefPtr<IDBObjectStoreBackendImpl> objectStorePtr = objectStore;
-  ASSERT(!database->m_objectStores.contains(objectStorePtr->name()));
-  database->m_objectStores.set(objectStorePtr->name(), objectStorePtr);
+  ASSERT(!database->m_objectStores.contains(objectStorePtr->id()));
+  database->m_objectStores.set(objectStorePtr->id(), objectStorePtr);
 }
 
 void IDBDatabaseBackendImpl::resetVersion(

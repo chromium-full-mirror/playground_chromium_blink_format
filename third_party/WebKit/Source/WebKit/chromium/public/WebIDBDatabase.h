@@ -63,6 +63,11 @@ class WebIDBDatabase {
                                  WebExceptionCode& ec) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void deleteObjectStore(long long objectStoreId,
+                                 const WebIDBTransaction& transaction,
+                                 WebExceptionCode& ec) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void setVersion(const WebString& version,
                           WebIDBCallbacks* callbacks,
                           WebExceptionCode&) {
@@ -72,6 +77,11 @@ class WebIDBDatabase {
   virtual WebIDBTransaction* transaction(const WebDOMStringList& names,
                                          unsigned short mode,
                                          WebExceptionCode& ec) {
+    WEBKIT_ASSERT_NOT_REACHED();
+    return 0;
+  }
+  virtual WebIDBTransaction* transaction(const WebVector<long long>&,
+                                         unsigned short mode) {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }

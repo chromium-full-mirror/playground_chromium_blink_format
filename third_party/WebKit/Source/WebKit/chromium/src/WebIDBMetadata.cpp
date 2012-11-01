@@ -51,6 +51,7 @@ WebIDBMetadata::WebIDBMetadata(const WebCore::IDBDatabaseMetadata& metadata) {
        storeIterator != metadata.objectStores.end(); ++storeIterator) {
     const IDBObjectStoreMetadata& objectStore = storeIterator->value;
     ObjectStore webObjectStore;
+    webObjectStore.id = objectStore.id;
     webObjectStore.name = objectStore.name;
     webObjectStore.keyPath = objectStore.keyPath;
     webObjectStore.autoIncrement = objectStore.autoIncrement;
@@ -64,6 +65,7 @@ WebIDBMetadata::WebIDBMetadata(const WebCore::IDBDatabaseMetadata& metadata) {
          indexIterator != objectStore.indexes.end(); ++indexIterator) {
       const IDBIndexMetadata& index = indexIterator->value;
       Index webIndex;
+      webIndex.id = index.id;
       webIndex.name = index.name;
       webIndex.keyPath = index.keyPath;
       webIndex.unique = index.unique;
@@ -86,9 +88,9 @@ WebIDBMetadata::operator IDBDatabaseMetadata() const {
       const Index webIndex = webObjectStore.indexes[j];
       IDBIndexMetadata index(webIndex.name, webIndex.id, webIndex.keyPath,
                              webIndex.unique, webIndex.multiEntry);
-      objectStore.indexes.set(index.name, index);
+      objectStore.indexes.set(index.id, index);
     }
-    db.objectStores.set(objectStore.name, objectStore);
+    db.objectStores.set(objectStore.id, objectStore);
   }
   return db;
 }

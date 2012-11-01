@@ -101,7 +101,7 @@ void IDBOpenDBRequest::onUpgradeNeeded(
   m_databaseCallbacks = 0;
 
   RefPtr<IDBTransaction> frontend = IDBTransaction::create(
-      scriptExecutionContext(), transactionBackend,
+      scriptExecutionContext(), transactionBackend, Vector<String>(),
       IDBTransaction::VERSION_CHANGE, idbDatabase.get(), this);
   transactionBackend->setCallbacks(frontend.get());
   m_transaction = frontend;

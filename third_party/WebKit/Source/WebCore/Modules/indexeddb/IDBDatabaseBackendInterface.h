@@ -67,6 +67,9 @@ class IDBDatabaseBackendInterface
   virtual void deleteObjectStore(const String& name,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) = 0;
+  virtual void deleteObjectStore(int64_t,
+                                 IDBTransactionBackendInterface*,
+                                 ExceptionCode&) = 0;
   virtual void setVersion(const String& version,
                           PassRefPtr<IDBCallbacks>,
                           PassRefPtr<IDBDatabaseCallbacks>,
@@ -75,6 +78,9 @@ class IDBDatabaseBackendInterface
       DOMStringList* storeNames,
       unsigned short mode,
       ExceptionCode&) = 0;
+  virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
+      const Vector<int64_t>& objectStoreIds,
+      unsigned short mode) = 0;
   virtual void close(PassRefPtr<IDBDatabaseCallbacks>) = 0;
 };
 
