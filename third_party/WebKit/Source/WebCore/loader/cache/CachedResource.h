@@ -99,9 +99,7 @@ class CachedResource {
     Unknown,  // let cache decide what to do with it
     Pending,  // only partially loaded
     Cached,   // regular case
-    Canceled,
     LoadError,
-    TimeoutError,
     DecodeError
   };
 
@@ -235,16 +233,11 @@ class CachedResource {
   String accept() const { return m_accept; }
   void setAccept(const String& accept) { m_accept = accept; }
 
-  bool wasCanceled() const { return m_status == Canceled; }
+  bool wasCanceled() const { return m_error.isCancellation(); }
   bool errorOccurred() const {
-    return (m_status == LoadError || m_status == DecodeError ||
-            m_status == TimeoutError);
+    return m_status == LoadError || m_status == DecodeError;
   }
-  bool loadFailedOrCanceled() {
-    return m_status == Canceled || m_status == LoadError ||
-           m_status == TimeoutError;
-  }
-  bool timedOut() const { return m_status == TimeoutError; }
+  bool loadFailedOrCanceled() { return !m_error.isNull(); }
 
   bool shouldSendResourceLoadCallbacks() const {
     return m_options.sendLoadCallbacks == SendCallbacks;
