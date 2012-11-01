@@ -62,7 +62,6 @@ class LinkHighlight : public WebContentLayerClient,
   // WebContentLayerClient implementation.
   virtual void paintContents(WebCanvas*,
                              const WebRect& clipRect,
-                             bool canPaintLCDText,
                              WebFloatRect& opaque) OVERRIDE;
 
   // WebAnimationDelegate implementation.

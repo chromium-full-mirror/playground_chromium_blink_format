@@ -63,7 +63,6 @@ class OpaqueRectTrackingContentLayerDelegate
   // WebKit::WebContentLayerClient implementation.
   virtual void paintContents(SkCanvas*,
                              const WebKit::WebRect& clip,
-                             bool canPaintLCDText,
                              WebKit::WebFloatRect& opaque) OVERRIDE;
 
  private:
