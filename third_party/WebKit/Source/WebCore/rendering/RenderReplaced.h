@@ -29,7 +29,7 @@ namespace WebCore {
 class RenderReplaced : public RenderBox {
  public:
   RenderReplaced(Node*);
-  RenderReplaced(Node*, const IntSize& intrinsicSize);
+  RenderReplaced(Node*, const LayoutSize& intrinsicSize);
   virtual ~RenderReplaced();
 
   virtual LayoutUnit computeReplacedLogicalWidth(
@@ -44,13 +44,13 @@ class RenderReplaced : public RenderBox {
 
   virtual void layout();
 
-  virtual IntSize intrinsicSize() const { return m_intrinsicSize; }
+  virtual LayoutSize intrinsicSize() const OVERRIDE { return m_intrinsicSize; }
   virtual void computeIntrinsicRatioInformation(
       FloatSize& intrinsicSize,
       double& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
-  virtual int minimumReplacedHeight() const { return 0; }
+  virtual LayoutUnit minimumReplacedHeight() const { return LayoutUnit(); }
 
   virtual void setSelectionState(SelectionState);
 
@@ -58,7 +58,7 @@ class RenderReplaced : public RenderBox {
 
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
-  void setIntrinsicSize(const IntSize& intrinsicSize) {
+  void setIntrinsicSize(const LayoutSize& intrinsicSize) {
     m_intrinsicSize = intrinsicSize;
   }
   virtual void intrinsicSizeChanged();
@@ -95,7 +95,7 @@ class RenderReplaced : public RenderBox {
       double& intrinsicRatio,
       bool& isPercentageIntrinsicSize) const;
 
-  mutable IntSize m_intrinsicSize;
+  mutable LayoutSize m_intrinsicSize;
 };
 }
 

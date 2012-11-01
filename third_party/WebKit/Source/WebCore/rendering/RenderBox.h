@@ -542,7 +542,7 @@ class RenderBox : public RenderBoxModelObject {
            !document()->shouldDisplaySeamlesslyWithParent();
   }
 
-  virtual IntSize intrinsicSize() const { return IntSize(); }
+  virtual LayoutSize intrinsicSize() const { return LayoutSize(); }
   LayoutUnit intrinsicLogicalWidth() const {
     return style()->isHorizontalWritingMode() ? intrinsicSize().width()
                                               : intrinsicSize().height();

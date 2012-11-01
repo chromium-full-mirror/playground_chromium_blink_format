@@ -69,8 +69,9 @@ class StylePendingImage : public StyleImage {
   }
 #endif
 
-  virtual IntSize imageSize(const RenderObject*, float /*multiplier*/) const {
-    return IntSize();
+  virtual LayoutSize imageSize(const RenderObject*,
+                               float /*multiplier*/) const OVERRIDE {
+    return LayoutSize();
   }
   virtual bool imageHasRelativeWidth() const { return false; }
   virtual bool imageHasRelativeHeight() const { return false; }

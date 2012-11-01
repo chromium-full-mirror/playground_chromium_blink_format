@@ -81,6 +81,11 @@ class FractionalLayoutSize {
     m_height *= scale;
   }
 
+  void scale(float widthScale, float heightScale) {
+    m_width *= widthScale;
+    m_height *= heightScale;
+  }
+
   FractionalLayoutSize expandedTo(const FractionalLayoutSize& other) const {
     return FractionalLayoutSize(
         m_width > other.m_width ? m_width : other.m_width,
@@ -94,6 +99,13 @@ class FractionalLayoutSize {
   }
 
   void clampNegativeToZero() { *this = expandedTo(FractionalLayoutSize()); }
+
+  void clampToMinimumSize(const FractionalLayoutSize& minimumSize) {
+    if (m_width < minimumSize.width())
+      m_width = minimumSize.width();
+    if (m_height < minimumSize.height())
+      m_height = minimumSize.height();
+  }
 
   FractionalLayoutSize transposedSize() const {
     return FractionalLayoutSize(m_height, m_width);

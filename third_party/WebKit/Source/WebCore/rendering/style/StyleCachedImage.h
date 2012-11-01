@@ -50,7 +50,8 @@ class StyleCachedImage : public StyleImage, private CachedImageClient {
   virtual bool canRender(const RenderObject*, float multiplier) const;
   virtual bool isLoaded() const;
   virtual bool errorOccurred() const;
-  virtual IntSize imageSize(const RenderObject*, float multiplier) const;
+  virtual LayoutSize imageSize(const RenderObject*,
+                               float multiplier) const OVERRIDE;
   virtual bool imageHasRelativeWidth() const;
   virtual bool imageHasRelativeHeight() const;
   virtual void computeIntrinsicDimensions(const RenderObject*,

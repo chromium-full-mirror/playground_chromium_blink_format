@@ -60,7 +60,7 @@ class RenderImageResourceStyleImage : public RenderImageResource {
     return m_styleImage->imageHasRelativeHeight();
   }
 
-  virtual IntSize imageSize(float multiplier) const {
+  virtual LayoutSize imageSize(float multiplier) const OVERRIDE {
     return m_styleImage->imageSize(m_renderer, multiplier);
   }
 

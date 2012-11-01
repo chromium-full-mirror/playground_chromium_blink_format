@@ -46,7 +46,7 @@ RenderReplaced::RenderReplaced(Node* node)
   setReplaced(true);
 }
 
-RenderReplaced::RenderReplaced(Node* node, const IntSize& intrinsicSize)
+RenderReplaced::RenderReplaced(Node* node, const LayoutSize& intrinsicSize)
     : RenderBox(node), m_intrinsicSize(intrinsicSize) {
   setReplaced(true);
 }
@@ -319,10 +319,7 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
     // min and max widths.
     if (intrinsicRatio && !isPercentageIntrinsicSize &&
         !intrinsicSize.isEmpty())
-      m_intrinsicSize =
-          flooredIntSize(intrinsicSize);  // FIXME: This introduces precision
-                                          // errors. We should convert
-                                          // m_intrinsicSize to be a float.
+      m_intrinsicSize = LayoutSize(intrinsicSize);
 
     if (!isHorizontalWritingMode()) {
       if (intrinsicRatio)
@@ -335,13 +332,9 @@ void RenderReplaced::computeAspectRatioInformationForRenderBox(
     if (intrinsicRatio) {
       ASSERT(!isPercentageIntrinsicSize);
       if (!intrinsicSize.isEmpty())
-        m_intrinsicSize =
-            isHorizontalWritingMode()
-                ? flooredIntSize(intrinsicSize)
-                : flooredIntSize(intrinsicSize)
-                      .transposedSize();  // FIXME: This introduces precision
-                                          // errors. We should convert
-                                          // m_intrinsicSize to be a float.
+        m_intrinsicSize = LayoutSize(isHorizontalWritingMode()
+                                         ? intrinsicSize
+                                         : intrinsicSize.transposedSize());
     }
   }
 
@@ -407,8 +400,6 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
                                             intrinsicRatio,
                                             isPercentageIntrinsicSize);
 
-  // FIXME: Remove unnecessary round/roundToInt calls from this method when
-  // layout is off ints: webkit.org/b/63656
   if (style()->logicalWidth().isAuto()) {
     bool heightIsAuto = style()->logicalHeight().isAuto();
     bool hasIntrinsicWidth =
@@ -419,7 +410,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
     // used value of 'width'.
     if (heightIsAuto && hasIntrinsicWidth)
       return computeReplacedLogicalWidthRespectingMinMaxWidth(
-          roundToInt(constrainedSize.width()), includeMaxWidth);
+          constrainedSize.width(), includeMaxWidth);
 
     bool hasIntrinsicHeight =
         !isPercentageIntrinsicSize && constrainedSize.height() > 0;
@@ -475,8 +466,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
             max(ZERO_LAYOUT_UNIT, logicalWidth - (marginStart + marginEnd +
                                                   (width() - clientWidth())));
         if (isPercentageIntrinsicSize)
-          logicalWidth =
-              roundToInt(logicalWidth * constrainedSize.width() / 100);
+          logicalWidth = logicalWidth * constrainedSize.width() / 100;
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
             logicalWidth, includeMaxWidth);
       }
@@ -487,7 +477,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
     // 'width'.
     if (hasIntrinsicWidth)
       return computeReplacedLogicalWidthRespectingMinMaxWidth(
-          roundToInt(constrainedSize.width()), includeMaxWidth);
+          constrainedSize.width(), includeMaxWidth);
 
     // Otherwise, if 'width' has a computed value of 'auto', but none of the
     // conditions above are met, then the used value of 'width' becomes 300px.
@@ -527,8 +517,6 @@ LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
                                             intrinsicRatio,
                                             isPercentageIntrinsicSize);
 
-  // FIXME: Remove unnecessary round/roundToInt calls from this method when
-  // layout is off ints: webkit.org/b/63656
   bool widthIsAuto = style()->logicalWidth().isAuto();
   bool hasIntrinsicHeight =
       !isPercentageIntrinsicSize && constrainedSize.height() > 0;
@@ -538,7 +526,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
   // of 'height'.
   if (widthIsAuto && hasIntrinsicHeight)
     return computeReplacedLogicalHeightRespectingMinMaxHeight(
-        roundToInt(constrainedSize.height()));
+        constrainedSize.height());
 
   // Otherwise, if 'height' has a computed value of 'auto', and the element has
   // an intrinsic ratio then the used value of 'height' is:
@@ -552,7 +540,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
   // 'height'.
   if (hasIntrinsicHeight)
     return computeReplacedLogicalHeightRespectingMinMaxHeight(
-        roundToInt(constrainedSize.height()));
+        constrainedSize.height());
 
   // Otherwise, if 'height' has a computed value of 'auto', but none of the
   // conditions above are met, then the used value of 'height' must be set to

@@ -24,9 +24,10 @@
 #define CachedImage_h
 
 #include "CachedResource.h"
-#include "SVGImageCache.h"
 #include "ImageObserver.h"
 #include "IntRect.h"
+#include "LayoutTypesInlineMethods.h"
+#include "SVGImageCache.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
@@ -70,7 +71,7 @@ class CachedImage : public CachedResource, public ImageObserver {
 
   // This method takes a zoom multiplier that can be used to increase the
   // natural size of the image by the zoom.
-  IntSize imageSizeForRenderer(
+  LayoutSize imageSizeForRenderer(
       const RenderObject*,
       float multiplier);  // returns the size of the complete image.
   void computeIntrinsicDimensions(Length& intrinsicWidth,

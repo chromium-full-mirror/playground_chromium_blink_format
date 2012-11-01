@@ -30,6 +30,7 @@
 #include "CachedImage.h"
 #include "CachedResourceHandle.h"
 #include "Image.h"
+#include "LayoutTypesInlineMethods.h"
 #include "StyleImage.h"
 
 namespace WebCore {
@@ -76,10 +77,10 @@ class RenderImageResource {
     return m_cachedImage ? m_cachedImage->imageHasRelativeHeight() : false;
   }
 
-  virtual IntSize imageSize(float multiplier) const {
+  virtual LayoutSize imageSize(float multiplier) const {
     return m_cachedImage
                ? m_cachedImage->imageSizeForRenderer(m_renderer, multiplier)
-               : IntSize();
+               : LayoutSize();
   }
 
   virtual WrappedImagePtr imagePtr() const { return m_cachedImage.get(); }

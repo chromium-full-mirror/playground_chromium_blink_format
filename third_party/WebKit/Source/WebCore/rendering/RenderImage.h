@@ -98,7 +98,7 @@ class RenderImage : public RenderReplaced {
 
   virtual bool backgroundIsObscured() const;
 
-  virtual int minimumReplacedHeight() const;
+  virtual LayoutUnit minimumReplacedHeight() const OVERRIDE;
 
   virtual void notifyFinished(CachedResource*);
   virtual bool nodeAtPoint(const HitTestRequest&,
@@ -113,7 +113,7 @@ class RenderImage : public RenderReplaced {
 
   IntSize imageSizeForError(CachedImage*) const;
   void imageDimensionsChanged(bool imageSizeChanged, const IntRect* = 0);
-  bool updateIntrinsicSizeIfNeeded(const IntSize&, bool imageSizeChanged);
+  bool updateIntrinsicSizeIfNeeded(const LayoutSize&, bool imageSizeChanged);
 
   void paintAreaElementFocusRing(PaintInfo&);
 

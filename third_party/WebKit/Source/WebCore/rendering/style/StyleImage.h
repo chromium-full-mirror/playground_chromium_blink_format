@@ -27,6 +27,7 @@
 #include "CSSValue.h"
 #include "Image.h"
 #include "IntSize.h"
+#include "LayoutTypes.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -53,7 +54,7 @@ class StyleImage : public RefCounted<StyleImage> {
   }
   virtual bool isLoaded() const { return true; }
   virtual bool errorOccurred() const { return false; }
-  virtual IntSize imageSize(const RenderObject*, float multiplier) const = 0;
+  virtual LayoutSize imageSize(const RenderObject*, float multiplier) const = 0;
   virtual void computeIntrinsicDimensions(const RenderObject*,
                                           Length& intrinsicWidth,
                                           Length& intrinsicHeight,

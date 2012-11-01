@@ -73,7 +73,7 @@ void RenderVideo::intrinsicSizeChanged() {
 }
 
 void RenderVideo::updateIntrinsicSize() {
-  IntSize size = calculateIntrinsicSize();
+  LayoutSize size = calculateIntrinsicSize();
   size.scale(style()->effectiveZoom());
 
   // Never set the element size to zero when in a media document.
@@ -89,7 +89,7 @@ void RenderVideo::updateIntrinsicSize() {
   setNeedsLayout(true);
 }
 
-IntSize RenderVideo::calculateIntrinsicSize() {
+LayoutSize RenderVideo::calculateIntrinsicSize() {
   HTMLVideoElement* video = videoElement();
 
   // Spec text from 4.8.6
@@ -107,7 +107,7 @@ IntSize RenderVideo::calculateIntrinsicSize() {
   // pixels.
   MediaPlayer* player = mediaElement()->player();
   if (player && video->readyState() >= HTMLVideoElement::HAVE_METADATA) {
-    IntSize size = player->naturalSize();
+    LayoutSize size = player->naturalSize();
     if (!size.isEmpty())
       return size;
   }
@@ -121,7 +121,7 @@ IntSize RenderVideo::calculateIntrinsicSize() {
   // until
   // better values become available.
   if (video->hasAttribute(widthAttr) && video->hasAttribute(heightAttr))
-    return IntSize(video->width(), video->height());
+    return LayoutSize(video->width(), video->height());
 
   // <video> in standalone media documents should not use the default 300x150
   // size since they also have audio-only files. By setting the intrinsic
@@ -129,7 +129,7 @@ IntSize RenderVideo::calculateIntrinsicSize() {
   // have the correct height (it needs to be > 0 for controls to render
   // properly).
   if (video->ownerDocument() && video->ownerDocument()->isMediaDocument())
-    return IntSize(defaultSize().width(), 1);
+    return LayoutSize(defaultSize().width(), 1);
 
   return defaultSize();
 }
@@ -155,7 +155,7 @@ IntRect RenderVideo::videoBox() const {
   if (m_cachedImageSize.isEmpty() && videoElement()->shouldDisplayPosterImage())
     return IntRect();
 
-  IntSize elementSize;
+  LayoutSize elementSize;
   if (videoElement()->shouldDisplayPosterImage())
     elementSize = m_cachedImageSize;
   else
@@ -165,11 +165,11 @@ IntRect RenderVideo::videoBox() const {
   if (elementSize.isEmpty() || contentRect.isEmpty())
     return IntRect();
 
-  IntRect renderBox = contentRect;
-  int ratio = renderBox.width() * elementSize.height() -
-              renderBox.height() * elementSize.width();
+  LayoutRect renderBox = contentRect;
+  LayoutUnit ratio = renderBox.width() * elementSize.height() -
+                     renderBox.height() * elementSize.width();
   if (ratio > 0) {
-    int newWidth =
+    LayoutUnit newWidth =
         renderBox.height() * elementSize.width() / elementSize.height();
     // Just fill the whole area if the difference is one pixel or less (in both
     // sides)
@@ -177,14 +177,14 @@ IntRect RenderVideo::videoBox() const {
       renderBox.setWidth(newWidth);
     renderBox.move((contentRect.width() - renderBox.width()) / 2, 0);
   } else if (ratio < 0) {
-    int newHeight =
+    LayoutUnit newHeight =
         renderBox.width() * elementSize.height() / elementSize.width();
     if (renderBox.height() - newHeight > 2)
       renderBox.setHeight(newHeight);
     renderBox.move(0, (contentRect.height() - renderBox.height()) / 2);
   }
 
-  return renderBox;
+  return pixelSnappedIntRect(renderBox);
 }
 
 bool RenderVideo::shouldDisplayVideo() const {
@@ -275,7 +275,7 @@ LayoutUnit RenderVideo::computeReplacedLogicalHeight() const {
   return RenderReplaced::computeReplacedLogicalHeight();
 }
 
-int RenderVideo::minimumReplacedHeight() const {
+LayoutUnit RenderVideo::minimumReplacedHeight() const {
   return RenderReplaced::minimumReplacedHeight();
 }
 
