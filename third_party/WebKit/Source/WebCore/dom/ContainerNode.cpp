@@ -46,7 +46,6 @@
 #include "RenderTheme.h"
 #include "RenderWidget.h"
 #include "RootInlineBox.h"
-#include "UndoManager.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/Vector.h>
 
@@ -359,11 +358,6 @@ static void willRemoveChild(Node* child) {
   ChildListMutationScope(child->parentNode()).willRemoveChild(child);
   child->notifyMutationObserversNodeWillDetach();
 #endif
-#if ENABLE(UNDO_MANAGER)
-  if (UndoManager::isRecordingAutomaticTransaction(child->parentNode()))
-    UndoManager::addTransactionStep(
-        NodeRemovingDOMTransactionStep::create(child->parentNode(), child));
-#endif
 
   dispatchChildRemovalEvents(child);
   child->document()->nodeWillBeRemoved(
@@ -388,11 +382,6 @@ static void willRemoveChildren(ContainerNode* container) {
 #if ENABLE(MUTATION_OBSERVERS)
     mutation.willRemoveChild(child);
     child->notifyMutationObserversNodeWillDetach();
-#endif
-#if ENABLE(UNDO_MANAGER)
-    if (UndoManager::isRecordingAutomaticTransaction(container))
-      UndoManager::addTransactionStep(
-          NodeRemovingDOMTransactionStep::create(container, child));
 #endif
 
     // fire removed from document mutation events.
@@ -1062,12 +1051,6 @@ static void updateTreeAfterInsertion(ContainerNode* parent,
 
 #if ENABLE(MUTATION_OBSERVERS)
   ChildListMutationScope(parent).childAdded(child);
-#endif
-
-#if ENABLE(UNDO_MANAGER)
-  if (UndoManager::isRecordingAutomaticTransaction(parent))
-    UndoManager::addTransactionStep(
-        NodeInsertingDOMTransactionStep::create(parent, child));
 #endif
 
   parent->childrenChanged(false, child->previousSibling(), child->nextSibling(),
