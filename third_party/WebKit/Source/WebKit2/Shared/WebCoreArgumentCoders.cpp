@@ -160,7 +160,7 @@ bool ArgumentCoder<MimeClassInfo>::decode(ArgumentDecoder* decoder,
 
 void ArgumentCoder<PluginInfo>::encode(ArgumentEncoder& encoder,
                                        const PluginInfo& pluginInfo) {
-  encoder << pluginInfo.name << pluginInfo.name << pluginInfo.desc
+  encoder << pluginInfo.name << pluginInfo.file << pluginInfo.desc
           << pluginInfo.mimes;
 }
 
