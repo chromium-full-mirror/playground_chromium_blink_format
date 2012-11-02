@@ -229,6 +229,10 @@ class BLACKBERRY_EXPORT WebPageClient {
                              int x,
                              int y) = 0;
 
+  virtual void requestGlobalLocalServicePermission(
+      Platform::GeoTrackerListener*,
+      const BlackBerry::Platform::String& origin) = 0;
+
   virtual void requestGeolocationPermission(
       Platform::GeoTrackerListener*,
       const BlackBerry::Platform::String& origin) = 0;

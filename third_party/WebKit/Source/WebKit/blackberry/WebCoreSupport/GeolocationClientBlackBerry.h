@@ -47,6 +47,7 @@ class GeolocationClientBlackBerry
   virtual void requestPermission(Geolocation*);
   virtual void cancelPermissionRequest(Geolocation*);
 
+  virtual bool requiresHighAccuracy() { return m_accuracy; }
   virtual void onLocationUpdate(double timestamp,
                                 double latitude,
                                 double longitude,
@@ -61,14 +62,13 @@ class GeolocationClientBlackBerry
                                 bool headingValid);
   virtual void onLocationError(const char* error);
   virtual void onPermission(bool isAllowed);
-  BlackBerry::Platform::GeoTracker* tracker() const { return m_tracker; }
 
  private:
   BlackBerry::WebKit::WebPagePrivate* m_webPagePrivate;
-  BlackBerry::Platform::GeoTracker* m_tracker;
   RefPtr<Geolocation> m_pendingPermissionGeolocation;
   RefPtr<GeolocationPosition> m_lastPosition;
   bool m_accuracy;
+  bool m_isActive;
 };
 }
 
