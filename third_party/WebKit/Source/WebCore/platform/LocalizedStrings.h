@@ -202,6 +202,8 @@ String missingPluginText();
 String crashedPluginText();
 String blockedPluginByContentSecurityPolicyText();
 String insecurePluginVersionText();
+String inactivePluginText();
+
 String multipleFileUploadText(unsigned numberOfFiles);
 String unknownFileSizeText();
 

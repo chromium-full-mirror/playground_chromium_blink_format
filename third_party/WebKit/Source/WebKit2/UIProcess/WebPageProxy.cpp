@@ -2835,6 +2835,7 @@ void WebPageProxy::unavailablePluginButtonClicked(
       break;
 
     case RenderEmbeddedObject::PluginBlockedByContentSecurityPolicy:
+    case RenderEmbeddedObject::PluginInactive:
       ASSERT_NOT_REACHED();
   }
 

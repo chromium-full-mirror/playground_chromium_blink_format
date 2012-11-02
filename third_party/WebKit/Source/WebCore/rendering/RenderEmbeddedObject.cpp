@@ -115,6 +115,8 @@ static String unavailablePluginReplacementText(
       return blockedPluginByContentSecurityPolicyText();
     case RenderEmbeddedObject::InsecurePluginVersion:
       return insecurePluginVersionText();
+    case RenderEmbeddedObject::PluginInactive:
+      return inactivePluginText();
   }
 
   ASSERT_NOT_REACHED();
