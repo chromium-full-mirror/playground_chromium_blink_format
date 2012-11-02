@@ -103,8 +103,8 @@ class MemoryInstrumentation {
   virtual ~MemoryInstrumentation() {}
 
   template <typename T>
-  void addRootObject(const T& t) {
-    addObject(t, 0);
+  void addRootObject(const T& t, MemoryObjectType objectType = 0) {
+    addObject(t, objectType);
     processDeferredInstrumentedPointers();
   }
 

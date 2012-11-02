@@ -559,6 +559,7 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
 
   RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
   addPlatformComponentsInfo(children);
+  WebCoreMemoryInstrumentation::reportMemoryUsage(&memoryInstrumentation);
 
   memoryInstrumentation.addRootObject(this);
   memoryInstrumentation.addRootObject(memoryInstrumentation);
