@@ -1301,14 +1301,15 @@ InspectorCSSAgent::buildObjectForAttributesStyle(Element* element) {
   if (!element->isStyledElement())
     return 0;
 
-  const StylePropertySet* attributeStyle =
-      static_cast<StyledElement*>(element)->attributeStyle();
-  if (!attributeStyle)
+  const StylePropertySet* presentationAttributeStyle =
+      static_cast<StyledElement*>(element)->presentationAttributeStyle();
+  if (!presentationAttributeStyle)
     return 0;
 
   RefPtr<InspectorStyle> inspectorStyle = InspectorStyle::create(
-      InspectorCSSId(), const_cast<StylePropertySet*>(attributeStyle)
-                            ->ensureCSSStyleDeclaration(),
+      InspectorCSSId(),
+      const_cast<StylePropertySet*>(presentationAttributeStyle)
+          ->ensureCSSStyleDeclaration(),
       0);
   return inspectorStyle->buildObjectForStyle();
 }
