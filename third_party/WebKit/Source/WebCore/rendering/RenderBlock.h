@@ -901,6 +901,8 @@ class RenderBlock : public RenderBox {
   void updateFirstLetterStyle(RenderObject* firstLetterBlock,
                               RenderObject* firstLetterContainer);
 
+  Node* nodeForHitTest() const;
+
   struct FloatWithRect {
     FloatWithRect(RenderBox* f)
         : object(f),

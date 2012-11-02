@@ -5668,6 +5668,13 @@ bool RenderBlock::isPointInOverflowControl(
       roundedIntPoint(locationInContainer - toLayoutSize(accumulatedOffset)));
 }
 
+Node* RenderBlock::nodeForHitTest() const {
+  // If we are in the margins of block elements that are part of a
+  // continuation we're actually still inside the enclosing element
+  // that was split. Use the appropriate inner node.
+  return isAnonymousBlockContinuation() ? continuation()->node() : node();
+}
+
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
                               const HitTestLocation& locationInContainer,
@@ -5691,7 +5698,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                                adjustedLocation)) {
     updateHitTestResult(result, locationInContainer.point() - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
-    if (!result.addNodeToRectBasedTestResult(node(), request,
+    if (!result.addNodeToRectBasedTestResult(nodeForHitTest(), request,
                                              locationInContainer))
       return true;
   }
@@ -5740,7 +5747,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
       updateHitTestResult(
           result,
           flipForWritingMode(locationInContainer.point() - localOffset));
-      if (!result.addNodeToRectBasedTestResult(node(), request,
+      if (!result.addNodeToRectBasedTestResult(nodeForHitTest(), request,
                                                locationInContainer, boundsRect))
         return true;
     }
@@ -8123,15 +8130,7 @@ void RenderBlock::updateHitTestResult(HitTestResult& result,
   if (result.innerNode())
     return;
 
-  Node* n = node();
-  if (isAnonymousBlockContinuation())
-    // We are in the margins of block elements that are part of a continuation.
-    // In
-    // this case we're actually still inside the enclosing element that was
-    // split.  Go ahead and set our inner node accordingly.
-    n = continuation()->node();
-
-  if (n) {
+  if (Node* n = nodeForHitTest()) {
     result.setInnerNode(n);
     if (!result.innerNonSharedNode())
       result.setInnerNonSharedNode(n);
