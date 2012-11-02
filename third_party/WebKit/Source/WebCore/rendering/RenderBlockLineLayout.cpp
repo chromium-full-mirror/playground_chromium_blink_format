@@ -3092,6 +3092,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
       bool breakAll =
           currentStyle->wordBreak() == BreakAllWordBreak && autoWrap;
       float hyphenWidth = 0;
+      bool isLooseCJKMode = false;
 
       if (t->isWordBreak()) {
         width.commit();
@@ -3105,7 +3106,10 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
         renderTextInfo.m_font = &f;
         renderTextInfo.m_layout =
             f.createLayout(t, width.currentWidth(), collapseWhiteSpace);
-        renderTextInfo.m_lineBreakIterator.reset(t->text(), style->locale());
+        renderTextInfo.m_lineBreakIterator.reset(
+            t->text(), style->locale(),
+            mapLineBreakToIteratorMode(blockStyle->lineBreak()));
+        isLooseCJKMode = renderTextInfo.m_lineBreakIterator.isLooseCJKMode();
       } else if (renderTextInfo.m_layout && renderTextInfo.m_font != &f) {
         renderTextInfo.m_font = &f;
         renderTextInfo.m_layout =
@@ -3161,7 +3165,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
             c == '\n' ||
             (currWS != PRE && !atStart &&
              isBreakable(renderTextInfo.m_lineBreakIterator, current.m_pos,
-                         current.m_nextBreakablePosition, breakNBSP) &&
+                         current.m_nextBreakablePosition, breakNBSP,
+                         isLooseCJKMode) &&
              (style->hyphens() != HyphensNone ||
               (current.previousInSameNode() != softHyphen)));
 
