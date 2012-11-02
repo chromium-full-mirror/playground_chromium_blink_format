@@ -1350,6 +1350,8 @@ String Internals::layerTreeAsText(Document* document,
     layerTreeFlags |= LayerTreeFlagsIncludeVisibleRects;
   if (flags & LAYER_TREE_INCLUDES_TILE_CACHES)
     layerTreeFlags |= LayerTreeFlagsIncludeTileCaches;
+  if (flags & LAYER_TREE_INCLUDES_REPAINT_RECTS)
+    layerTreeFlags |= LayerTreeFlagsIncludeRepaintRects;
 
   return document->frame()->layerTreeAsText(layerTreeFlags);
 }

@@ -203,4 +203,8 @@ bool NonCompositedContentHost::showRepaintCounter(
   return false;
 }
 
+bool NonCompositedContentHost::isTrackingRepaints() const {
+  return m_webView->isTrackingRepaints();
+}
+
 }  // namespace WebKit

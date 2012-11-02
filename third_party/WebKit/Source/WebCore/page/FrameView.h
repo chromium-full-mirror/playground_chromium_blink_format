@@ -400,7 +400,7 @@ class FrameView : public ScrollView {
 
   void setTracksRepaints(bool);
   bool isTrackingRepaints() const { return m_isTrackingRepaints; }
-  void resetTrackedRepaints() { m_trackedRepaintRects.clear(); }
+  void resetTrackedRepaints();
   const Vector<IntRect>& trackedRepaintRects() const {
     return m_trackedRepaintRects;
   }

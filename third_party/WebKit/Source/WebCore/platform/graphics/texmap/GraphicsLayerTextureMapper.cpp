@@ -84,12 +84,14 @@ void GraphicsLayerTextureMapper::willBeDestroyed() {
 void GraphicsLayerTextureMapper::setNeedsDisplay() {
   m_needsDisplay = true;
   notifyChange(TextureMapperLayer::DisplayChange);
+  addRepaintRect(FloatRect(FloatPoint(), m_size));
 }
 
 /* \reimp (GraphicsLayer.h)
 */
 void GraphicsLayerTextureMapper::setContentsNeedsDisplay() {
   notifyChange(TextureMapperLayer::DisplayChange);
+  addRepaintRect(contentsRect());
 }
 
 /* \reimp (GraphicsLayer.h)
@@ -99,6 +101,7 @@ void GraphicsLayerTextureMapper::setNeedsDisplayInRect(const FloatRect& rect) {
     return;
   m_needsDisplayRect.unite(rect);
   notifyChange(TextureMapperLayer::DisplayChange);
+  addRepaintRect(rect);
 }
 
 /* \reimp (GraphicsLayer.h)

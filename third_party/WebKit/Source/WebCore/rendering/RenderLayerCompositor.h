@@ -277,6 +277,9 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   void documentBackgroundColorDidChange();
 
+  void resetTrackedRepaintRects();
+  void setTracksRepaints(bool);
+
  private:
   class OverlapMap;
 
@@ -292,6 +295,8 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   virtual bool showDebugBorders(const GraphicsLayer*) const OVERRIDE;
   virtual bool showRepaintCounter(const GraphicsLayer*) const OVERRIDE;
+
+  virtual bool isTrackingRepaints() const OVERRIDE;
 
   // GraphicsLayerUpdaterClient implementation
   virtual void flushLayers(GraphicsLayerUpdater*) OVERRIDE;
@@ -427,6 +432,8 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   bool m_flushingLayers;
   bool m_shouldFlushOnReattach;
   bool m_forceCompositingMode;
+
+  bool m_isTrackingRepaints;  // Used for testing.
 
   RootLayerAttachment m_rootLayerAttachment;
 

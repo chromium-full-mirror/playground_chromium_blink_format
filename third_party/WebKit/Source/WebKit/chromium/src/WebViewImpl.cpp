@@ -1895,6 +1895,13 @@ void WebViewImpl::paint(WebCanvas* canvas,
   }
 }
 
+bool WebViewImpl::isTrackingRepaints() const {
+  if (!page())
+    return false;
+  FrameView* view = page()->mainFrame()->view();
+  return view->isTrackingRepaints();
+}
+
 void WebViewImpl::themeChanged() {
   if (!page())
     return;
