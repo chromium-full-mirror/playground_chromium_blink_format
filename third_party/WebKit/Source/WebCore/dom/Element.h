@@ -351,6 +351,9 @@ class Element : public ContainerNode {
 
   virtual String title() const;
 
+  const AtomicString& pseudo() const;
+  void setPseudo(const AtomicString&);
+
   void updateId(const AtomicString& oldId, const AtomicString& newId);
   void updateId(TreeScope*,
                 const AtomicString& oldId,
