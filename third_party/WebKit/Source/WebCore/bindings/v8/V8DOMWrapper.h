@@ -72,8 +72,6 @@ class V8DOMWrapper {
                             WrapperTypeInfo* type,
                             void* cptr) {
     ASSERT(object->InternalFieldCount() >= 2);
-    ASSERT(type);
-    ASSERT(cptr);
     object->SetPointerInInternalField(v8DOMWrapperObjectIndex, cptr);
     object->SetPointerInInternalField(v8DOMWrapperTypeIndex, type);
   }
