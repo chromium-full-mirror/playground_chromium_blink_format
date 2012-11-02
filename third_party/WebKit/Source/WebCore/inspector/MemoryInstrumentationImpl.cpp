@@ -72,10 +72,8 @@ void MemoryInstrumentationClientImpl::countObjectSize(
   if (!checkInstrumentedObjects())
     return;
 
-  if (object) {
+  if (object)
     m_countedObjects.add(object, size);
-    checkCountedObject(object);
-  }
 }
 
 bool MemoryInstrumentationClientImpl::visited(const void* object) {

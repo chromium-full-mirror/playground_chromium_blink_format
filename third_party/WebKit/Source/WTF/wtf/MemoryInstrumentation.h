@@ -271,7 +271,6 @@ void MemoryInstrumentation::addObjectImpl(const T* const& object,
   } else {
     if (!object || visited(object))
       return;
-    checkCountedObject(object);
     deferInstrumentedPointer(
         adoptPtr(new InstrumentedPointer<T>(object, ownerObjectType)));
   }
@@ -307,6 +306,7 @@ void MemoryInstrumentation::InstrumentedPointer<T>::process(
     return;
   memoryInstrumentation->countObjectSize(pointer, memoryObjectInfo.objectType(),
                                          memoryObjectInfo.objectSize());
+  memoryInstrumentation->checkCountedObject(pointer);
 }
 
 // Link time guard for classes with external memory instrumentation.
