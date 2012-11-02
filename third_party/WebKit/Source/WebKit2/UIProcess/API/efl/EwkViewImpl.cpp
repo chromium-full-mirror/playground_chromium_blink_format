@@ -166,6 +166,8 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
 }
 
 EwkViewImpl::~EwkViewImpl() {
+  m_pageProxy->close();
+
   // Unregister icon change callback.
   Ewk_Favicon_Database* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
