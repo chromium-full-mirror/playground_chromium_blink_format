@@ -369,8 +369,10 @@ bool HTMLMediaElement::isMouseFocusable() const {
 void HTMLMediaElement::parseAttribute(const Attribute& attribute) {
   if (attribute.name() == srcAttr) {
     // Trigger a reload, as long as the 'src' attribute is present.
-    if (fastHasAttribute(srcAttr))
+    if (fastHasAttribute(srcAttr)) {
+      clearMediaPlayer(MediaResource);
       scheduleLoad(MediaResource);
+    }
   } else if (attribute.name() == controlsAttr)
     configureMediaControls();
 #if PLATFORM(MAC)
@@ -3890,16 +3892,10 @@ void HTMLMediaElement::userCancelledLoad() {
   if (m_networkState == NETWORK_EMPTY || m_completelyLoaded)
     return;
 
-// If the media data fetching process is aborted by the user:
+  // If the media data fetching process is aborted by the user:
 
-// 1 - The user agent should cancel the fetching process.
-#if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)
-  m_player.clear();
-#endif
-  stopPeriodicTimers();
-  m_loadTimer.stop();
-  m_loadState = WaitingForSource;
-  m_pendingLoadFlags = 0;
+  // 1 - The user agent should cancel the fetching process.
+  clearMediaPlayer(-1);
 
   // 2 - Set the error attribute to a new MediaError object whose code attribute
   // is set to MEDIA_ERR_ABORTED.
@@ -3939,6 +3935,17 @@ void HTMLMediaElement::userCancelledLoad() {
   if (RuntimeEnabledFeatures::webkitVideoTrackEnabled())
     updateActiveTextTrackCues(0);
 #endif
+}
+
+void HTMLMediaElement::clearMediaPlayer(unsigned flags) {
+#if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)
+  m_player.clear();
+#endif
+  stopPeriodicTimers();
+  m_loadTimer.stop();
+
+  m_pendingLoadFlags &= ~flags;
+  m_loadState = WaitingForSource;
 }
 
 bool HTMLMediaElement::canSuspend() const {
