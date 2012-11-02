@@ -1302,11 +1302,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   int m_numVars;
   bool m_isConstructor;
 
-  int globalObjectConstant() const { return m_globalObjectConstant; }
-  void setGlobalObjectConstant(int globalRegister) {
-    m_globalObjectConstant = globalRegister;
-  }
-
  protected:
 #if ENABLE(JIT)
   virtual bool jitCompileImpl(ExecState*) = 0;
@@ -1408,7 +1403,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   int m_thisRegister;
   int m_argumentsRegister;
   int m_activationRegister;
-  int m_globalObjectConstant;
 
   bool m_needsFullScopeChain;
   bool m_usesEval;
