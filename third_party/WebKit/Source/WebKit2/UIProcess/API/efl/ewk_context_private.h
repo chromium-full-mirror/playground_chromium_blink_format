@@ -57,6 +57,8 @@ class Ewk_Context : public RefCounted<Ewk_Context> {
 
   Ewk_Favicon_Database* faviconDatabase();
 
+  Ewk_Storage_Manager* storageManager() const;
+
   WebKit::RequestManagerClientEfl* requestManager();
 
 #if ENABLE(VIBRATION)
@@ -84,6 +86,7 @@ class Ewk_Context : public RefCounted<Ewk_Context> {
 
   OwnPtr<Ewk_Cookie_Manager> m_cookieManager;
   OwnPtr<Ewk_Favicon_Database> m_faviconDatabase;
+  OwnPtr<Ewk_Storage_Manager> m_storageManager;
 #if ENABLE(BATTERY_STATUS)
   RefPtr<WebKit::BatteryProvider> m_batteryProvider;
 #endif
