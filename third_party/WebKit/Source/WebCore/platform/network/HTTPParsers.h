@@ -68,7 +68,9 @@ void findCharsetInMediaType(const String& mediaType,
                             unsigned int& charsetLen,
                             unsigned int start = 0);
 XSSProtectionDisposition parseXSSProtectionHeader(const String& header,
-                                                  String& failureReason);
+                                                  String& failureReason,
+                                                  unsigned& failurePosition,
+                                                  String& reportURL);
 String extractReasonPhraseFromHTTPStatusLine(const String&);
 
 // -1 could be set to one of the return parameters to indicate the value is not

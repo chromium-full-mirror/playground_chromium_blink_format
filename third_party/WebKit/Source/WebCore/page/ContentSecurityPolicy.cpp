@@ -1849,8 +1849,7 @@ void ContentSecurityPolicy::reportViolation(
       FormData::create(reportObject->toJSONString().utf8());
 
   for (size_t i = 0; i < reportURIs.size(); ++i)
-    PingLoader::reportContentSecurityPolicyViolation(frame, reportURIs[i],
-                                                     report);
+    PingLoader::sendViolationReport(frame, reportURIs[i], report);
 }
 
 void ContentSecurityPolicy::reportUnsupportedDirective(

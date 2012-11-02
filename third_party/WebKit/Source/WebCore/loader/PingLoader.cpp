@@ -110,10 +110,9 @@ void PingLoader::sendPing(Frame* frame,
   UNUSED_PARAM(leakedPingLoader);
 }
 
-void PingLoader::reportContentSecurityPolicyViolation(
-    Frame* frame,
-    const KURL& reportURL,
-    PassRefPtr<FormData> report) {
+void PingLoader::sendViolationReport(Frame* frame,
+                                     const KURL& reportURL,
+                                     PassRefPtr<FormData> report) {
   ResourceRequest request(reportURL);
 #if PLATFORM(CHROMIUM) || PLATFORM(BLACKBERRY)
   request.setTargetType(ResourceRequest::TargetIsSubresource);

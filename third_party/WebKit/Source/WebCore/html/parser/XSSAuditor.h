@@ -84,6 +84,8 @@ class XSSAuditor {
   bool m_isEnabled;
   XSSProtectionDisposition m_xssProtection;
 
+  String m_originalURL;
+  String m_originalHTTPBody;
   String m_decodedURL;
   String m_decodedHTTPBody;
   OwnPtr<SuffixTree<ASCIICodebook>> m_decodedHTTPBodySuffixTree;
@@ -92,7 +94,8 @@ class XSSAuditor {
   String m_cachedDecodedSnippet;
   bool m_shouldAllowCDATA;
   unsigned m_scriptTagNestingLevel;
-  bool m_notifiedClient;
+  bool m_notifyClient;
+  KURL m_reportURL;
 };
 }
 
