@@ -1715,10 +1715,14 @@ void JIT::privateCompileGetByVal(ByValInfo* byValInfo,
           SignedTypedArray);
       break;
     case JITUint8Array:
-    case JITUint8ClampedArray:
       slowCases = emitIntTypedArrayGetByVal(
           currentInstruction, badType, m_globalData->uint8ArrayDescriptor(), 1,
           UnsignedTypedArray);
+      break;
+    case JITUint8ClampedArray:
+      slowCases = emitIntTypedArrayGetByVal(
+          currentInstruction, badType,
+          m_globalData->uint8ClampedArrayDescriptor(), 1, UnsignedTypedArray);
       break;
     case JITUint16Array:
       slowCases = emitIntTypedArrayGetByVal(
