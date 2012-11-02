@@ -128,11 +128,11 @@ float AudioParamTimeline::valueForContextTime(AudioContext* context,
 
   // Ask for just a single value.
   float value;
-  float sampleRate = context->sampleRate();
-  float startTime = narrowPrecisionToFloat(context->currentTime());
-  float endTime =
-      startTime + 1.1f / sampleRate;  // time just beyond one sample-frame
-  float controlRate =
+  double sampleRate = context->sampleRate();
+  double startTime = context->currentTime();
+  double endTime =
+      startTime + 1.1 / sampleRate;  // time just beyond one sample-frame
+  double controlRate =
       sampleRate / AudioNode::ProcessingSizeInFrames;  // one parameter change
                                                        // per render quantum
   value = valuesForTimeRange(startTime, endTime, defaultValue, &value, 1,
@@ -142,13 +142,13 @@ float AudioParamTimeline::valueForContextTime(AudioContext* context,
   return value;
 }
 
-float AudioParamTimeline::valuesForTimeRange(float startTime,
-                                             float endTime,
+float AudioParamTimeline::valuesForTimeRange(double startTime,
+                                             double endTime,
                                              float defaultValue,
                                              float* values,
                                              unsigned numberOfValues,
-                                             float sampleRate,
-                                             float controlRate) {
+                                             double sampleRate,
+                                             double controlRate) {
   // We can't contend the lock in the realtime audio thread.
   MutexTryLocker tryLocker(m_eventsLock);
   if (!tryLocker.locked()) {
@@ -165,13 +165,13 @@ float AudioParamTimeline::valuesForTimeRange(float startTime,
   return value;
 }
 
-float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
-                                                 float endTime,
+float AudioParamTimeline::valuesForTimeRangeImpl(double startTime,
+                                                 double endTime,
                                                  float defaultValue,
                                                  float* values,
                                                  unsigned numberOfValues,
-                                                 float sampleRate,
-                                                 float controlRate) {
+                                                 double sampleRate,
+                                                 double controlRate) {
   ASSERT(values);
   if (!values)
     return defaultValue;
@@ -185,15 +185,15 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
   }
 
   // Maintain a running time and index for writing the values buffer.
-  float currentTime = startTime;
+  double currentTime = startTime;
   unsigned writeIndex = 0;
 
   // If first event is after startTime then fill initial part of values buffer
   // with defaultValue
   // until we reach the first event time.
-  float firstEventTime = m_events[0].time();
+  double firstEventTime = m_events[0].time();
   if (firstEventTime > startTime) {
-    float fillToTime = min(endTime, firstEventTime);
+    double fillToTime = min(endTime, firstEventTime);
     unsigned fillToFrame =
         AudioUtilities::timeToSampleFrame(fillToTime - startTime, sampleRate);
     fillToFrame = min(fillToFrame, numberOfValues);
@@ -220,15 +220,15 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
       continue;
 
     float value1 = event.value();
-    float time1 = event.time();
+    double time1 = event.time();
     float value2 = nextEvent ? nextEvent->value() : value1;
-    float time2 = nextEvent ? nextEvent->time() : endTime + 1;
+    double time2 = nextEvent ? nextEvent->time() : endTime + 1;
 
-    float deltaTime = time2 - time1;
+    double deltaTime = time2 - time1;
     float k = deltaTime > 0 ? 1 / deltaTime : 0;
-    float sampleFrameTimeIncr = 1 / sampleRate;
+    double sampleFrameTimeIncr = 1 / sampleRate;
 
-    float fillToTime = min(endTime, time2);
+    double fillToTime = min(endTime, time2);
     unsigned fillToFrame =
         AudioUtilities::timeToSampleFrame(fillToTime - startTime, sampleRate);
     fillToFrame = min(fillToFrame, numberOfValues);

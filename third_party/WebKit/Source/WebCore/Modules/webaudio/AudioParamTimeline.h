@@ -62,13 +62,13 @@ class AudioParamTimeline {
   // otherwise will usually match
   // the render quantum size such that the parameter value changes once per
   // render quantum.
-  float valuesForTimeRange(float startTime,
-                           float endTime,
+  float valuesForTimeRange(double startTime,
+                           double endTime,
                            float defaultValue,
                            float* values,
                            unsigned numberOfValues,
-                           float sampleRate,
-                           float controlRate);
+                           double sampleRate,
+                           double controlRate);
 
   bool hasValues() { return m_events.size(); }
 
@@ -114,13 +114,13 @@ class AudioParamTimeline {
   };
 
   void insertEvent(const ParamEvent&);
-  float valuesForTimeRangeImpl(float startTime,
-                               float endTime,
+  float valuesForTimeRangeImpl(double startTime,
+                               double endTime,
                                float defaultValue,
                                float* values,
                                unsigned numberOfValues,
-                               float sampleRate,
-                               float controlRate);
+                               double sampleRate,
+                               double controlRate);
 
   Vector<ParamEvent> m_events;
 
