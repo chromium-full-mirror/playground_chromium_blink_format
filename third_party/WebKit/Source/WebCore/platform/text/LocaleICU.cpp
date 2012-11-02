@@ -58,7 +58,7 @@ LocaleICU::LocaleICU(const char* locale)
       ,
       m_firstDayOfWeek(0)
 #endif
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
       ,
       m_mediumTimeFormat(0),
       m_shortTimeFormat(0),
@@ -70,7 +70,7 @@ LocaleICU::LocaleICU(const char* locale)
 LocaleICU::~LocaleICU() {
   unum_close(m_numberFormat);
   udat_close(m_shortDateFormat);
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
   udat_close(m_mediumTimeFormat);
   udat_close(m_shortTimeFormat);
 #endif
@@ -156,7 +156,7 @@ UDateFormat* LocaleICU::openDateFormat(UDateFormatStyle timeStyle,
                    WTF_ARRAY_LENGTH(gmtTimezone), 0, -1, &status);
 }
 
-#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
 static String getDateFormatPattern(const UDateFormat* dateFormat) {
   if (!dateFormat)
     return emptyString();
@@ -172,9 +172,7 @@ static String getDateFormatPattern(const UDateFormat* dateFormat) {
     return emptyString();
   return String::adopt(buffer);
 }
-#endif
 
-#if ENABLE(CALENDAR_PICKER)
 PassOwnPtr<Vector<String>> LocaleICU::createLabelVector(
     const UDateFormat* dateFormat,
     UDateFormatSymbolType type,
@@ -203,7 +201,9 @@ PassOwnPtr<Vector<String>> LocaleICU::createLabelVector(
   }
   return labels.release();
 }
+#endif
 
+#if ENABLE(CALENDAR_PICKER)
 static PassOwnPtr<Vector<String>> createFallbackWeekDayShortLabels() {
   OwnPtr<Vector<String>> labels = adoptPtr(new Vector<String>());
   labels->reserveCapacity(7);
@@ -237,7 +237,7 @@ void LocaleICU::initializeCalendar() {
 }
 #endif
 
-#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
 static PassOwnPtr<Vector<String>> createFallbackMonthLabels() {
   OwnPtr<Vector<String>> labels = adoptPtr(new Vector<String>());
   labels->reserveCapacity(WTF_ARRAY_LENGTH(WTF::monthFullName));
@@ -278,7 +278,7 @@ bool LocaleICU::isRTL() {
 }
 #endif
 
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
 static PassOwnPtr<Vector<String>> createFallbackAMPMLabels() {
   OwnPtr<Vector<String>> labels = adoptPtr(new Vector<String>());
   labels->reserveCapacity(2);

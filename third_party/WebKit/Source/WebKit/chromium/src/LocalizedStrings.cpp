@@ -227,7 +227,9 @@ String placeholderForMonthField() {
 String placeholderForYearField() {
   return query(WebLocalizedString::PlaceholderForYearField);
 }
+#endif
 
+#if ENABLE(INPUT_TYPE_WEEK)
 String weekFormatInLDML() {
   String templ = query(WebLocalizedString::WeekFormatTemplate);
   // Converts a string like "Week $2, $1" to an LDML date format pattern like

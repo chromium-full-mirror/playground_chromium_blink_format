@@ -164,7 +164,7 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium,
   PassOwnPtr<WebColorChooser> createWebColorChooser(WebColorChooserClient*,
                                                     const WebColor&);
 #endif
-#if ENABLE(CALENDAR_PICKER)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
   virtual PassRefPtr<WebCore::DateTimeChooser> openDateTimeChooser(
       WebCore::DateTimeChooserClient*,
       const WebCore::DateTimeChooserParameters&) OVERRIDE;

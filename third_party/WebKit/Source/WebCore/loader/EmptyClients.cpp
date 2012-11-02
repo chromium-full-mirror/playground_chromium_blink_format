@@ -108,7 +108,7 @@ PassOwnPtr<ColorChooser> EmptyChromeClient::createColorChooser(
 }
 #endif
 
-#if ENABLE(CALENDAR_PICKER)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
 PassRefPtr<DateTimeChooser> EmptyChromeClient::openDateTimeChooser(
     DateTimeChooserClient*,
     const DateTimeChooserParameters&) {

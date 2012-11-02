@@ -31,10 +31,9 @@
 #ifndef DateTimeChooserImpl_h
 #define DateTimeChooserImpl_h
 
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
 #include "DateTimeChooser.h"
 #include "PagePopupClient.h"
-
-#if ENABLE(CALENDAR_PICKER)
 
 namespace WebCore {
 class PagePopup;
@@ -76,6 +75,6 @@ class DateTimeChooserImpl : public WebCore::DateTimeChooser,
 };
 }
 
-#endif  // ENABLE(CALENDAR_PICKER)
+#endif  // ENABLE(INPUT_MULTIPLE_FIELDS_UI)
 
 #endif  // DateTimeChooserImpl_h

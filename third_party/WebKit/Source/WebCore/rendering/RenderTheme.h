@@ -168,7 +168,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   // given input type.
   virtual bool supportsDataListUI(const AtomicString&) const { return false; }
 
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI) && ENABLE(CALENDAR_PICKER)
+#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   // A method asking if the platform is able to show a calendar picker for a
   // given input type.
   virtual bool supportsCalendarPicker(const AtomicString&) const {

@@ -55,14 +55,12 @@ class LocaleICU : public Locale {
   virtual unsigned firstDayOfWeek() OVERRIDE;
   virtual bool isRTL() OVERRIDE;
 #endif
-#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_MULTIPLE_FIELDS_UI)
-  virtual const Vector<String>& monthLabels() OVERRIDE;
-#endif
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
   virtual String dateFormat() OVERRIDE;
   virtual String monthFormat() OVERRIDE;
   virtual String timeFormat() OVERRIDE;
   virtual String shortTimeFormat() OVERRIDE;
+  virtual const Vector<String>& monthLabels() OVERRIDE;
   virtual const Vector<String>& shortMonthLabels() OVERRIDE;
   virtual const Vector<String>& standAloneMonthLabels() OVERRIDE;
   virtual const Vector<String>& shortStandAloneMonthLabels() OVERRIDE;
@@ -89,14 +87,11 @@ class LocaleICU : public Locale {
   void initializeCalendar();
 #endif
 
-#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
   PassOwnPtr<Vector<String>> createLabelVector(const UDateFormat*,
                                                UDateFormatSymbolType,
                                                int32_t startIndex,
                                                int32_t size);
-#endif
-
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   void initializeDateTimeFormat();
 #endif
 
@@ -110,10 +105,8 @@ class LocaleICU : public Locale {
   OwnPtr<Vector<String>> m_weekDayShortLabels;
   unsigned m_firstDayOfWeek;
 #endif
-#if ENABLE(CALENDAR_PICKER) || ENABLE(INPUT_MULTIPLE_FIELDS_UI)
+#if ENABLE(DATE_AND_TIME_INPUT_TYPES)
   OwnPtr<Vector<String>> m_monthLabels;
-#endif
-#if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   String m_dateFormat;
   String m_monthFormat;
   String m_timeFormatWithSeconds;
