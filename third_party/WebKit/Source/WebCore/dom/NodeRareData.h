@@ -206,7 +206,7 @@ class NodeListsNodeData {
   TagNodeListCacheNS m_tagNodeListCacheNS;
 };
 
-class NodeRareData {
+class NodeRareData : public NodeRareDataBase {
   WTF_MAKE_NONCOPYABLE(NodeRareData);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -228,17 +228,6 @@ class NodeRareData {
   }
 
   virtual ~NodeRareData() {}
-
-  typedef HashMap<const Node*, NodeRareData*> NodeRareDataMap;
-
-  static NodeRareDataMap& rareDataMap() {
-    static NodeRareDataMap* dataMap = new NodeRareDataMap;
-    return *dataMap;
-  }
-
-  static NodeRareData* rareDataFromMap(const Node* node) {
-    return rareDataMap().get(node);
-  }
 
   TreeScope* treeScope() const { return m_treeScope; }
   void setTreeScope(TreeScope* treeScope) { m_treeScope = treeScope; }

@@ -118,7 +118,6 @@ class MouseEventWithHitTestResults;
 class NamedFlowCollection;
 class NodeFilter;
 class NodeIterator;
-class NodeRareData;
 class Page;
 class PlatformMouseEvent;
 class ProcessingInstruction;
@@ -502,9 +501,6 @@ class Document : public ContainerNode,
   virtual bool isFrameSet() const { return false; }
 
   bool isSrcdocDocument() const { return m_isSrcdocDocument; }
-
-  NodeRareData* documentRareData() const { return m_documentRareData; };
-  void setDocumentRareData(NodeRareData*);
 
   StyleResolver* styleResolverIfExists() const { return m_styleResolver.get(); }
 
@@ -1610,8 +1606,6 @@ class Document : public ContainerNode,
   bool m_sawElementsInKnownNamespaces;
   bool m_isSrcdocDocument;
 
-  NodeRareData* m_documentRareData;
-
   RefPtr<DocumentEventQueue> m_eventQueue;
 
   RefPtr<DocumentWeakReference> m_weakReference;
@@ -1702,11 +1696,7 @@ inline bool Node::isDocumentNode() const {
 }
 
 inline Node::Node(Document* document, ConstructionType type)
-    : m_nodeFlags(type),
-      m_document(document),
-      m_previous(0),
-      m_next(0),
-      m_renderer(0) {
+    : m_nodeFlags(type), m_document(document), m_previous(0), m_next(0) {
   if (document)
     document->guardRef();
 #if !defined(NDEBUG) || (defined(DUMP_NODE_STATISTICS) && DUMP_NODE_STATISTICS)

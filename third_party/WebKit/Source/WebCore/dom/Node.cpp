@@ -486,11 +486,7 @@ TreeScope* Node::treeScope() const {
 
 NodeRareData* Node::rareData() const {
   ASSERT(hasRareData());
-  NodeRareData* data =
-      isDocumentNode() ? static_cast<const Document*>(this)->documentRareData()
-                       : NodeRareData::rareDataFromMap(this);
-  ASSERT(data);
-  return data;
+  return static_cast<NodeRareData*>(m_data.m_rareData);
 }
 
 NodeRareData* Node::ensureRareData() {
@@ -498,14 +494,9 @@ NodeRareData* Node::ensureRareData() {
     return rareData();
 
   NodeRareData* data = createRareData().leakPtr();
-  if (isDocumentNode()) {
-    // Fast path for a Document. A Document knows a pointer to NodeRareData.
-    ASSERT(!static_cast<Document*>(this)->documentRareData());
-    static_cast<Document*>(this)->setDocumentRareData(data);
-  } else {
-    ASSERT(!NodeRareData::rareDataMap().contains(this));
-    NodeRareData::rareDataMap().set(this, data);
-  }
+  ASSERT(data);
+  data->setRenderer(m_data.m_renderer);
+  m_data.m_rareData = data;
   setFlag(HasRareDataFlag);
   return data;
 }
@@ -522,19 +513,9 @@ void Node::clearRareData() {
          transientMutationObserverRegistry()->isEmpty());
 #endif
 
-  if (isDocumentNode()) {
-    Document* document = static_cast<Document*>(this);
-    NodeRareData* data = document->documentRareData();
-    ASSERT(data);
-    delete data;
-    document->setDocumentRareData(0);
-  } else {
-    NodeRareData::NodeRareDataMap& dataMap = NodeRareData::rareDataMap();
-    NodeRareData::NodeRareDataMap::iterator it = dataMap.find(this);
-    ASSERT(it != dataMap.end());
-    delete it->value;
-    dataMap.remove(it);
-  }
+  RenderObject* renderer = m_data.m_rareData->renderer();
+  delete m_data.m_rareData;
+  m_data.m_renderer = renderer;
   clearFlag(HasRareDataFlag);
 }
 
@@ -805,12 +786,14 @@ bool Node::shouldUseInputMethod() {
 }
 
 RenderBox* Node::renderBox() const {
-  return m_renderer && m_renderer->isBox() ? toRenderBox(m_renderer) : 0;
+  RenderObject* renderer = this->renderer();
+  return renderer && renderer->isBox() ? toRenderBox(renderer) : 0;
 }
 
 RenderBoxModelObject* Node::renderBoxModelObject() const {
-  return m_renderer && m_renderer->isBoxModelObject()
-             ? toRenderBoxModelObject(m_renderer)
+  RenderObject* renderer = this->renderer();
+  return renderer && renderer->isBoxModelObject()
+             ? toRenderBoxModelObject(renderer)
              : 0;
 }
 
@@ -2923,8 +2906,8 @@ void Node::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
   info.addMember(m_document);
   info.addMember(m_next);
   info.addMember(m_previous);
-  if (m_renderer)
-    info.addMember(m_renderer->style());
+  if (RenderObject* renderer = this->renderer())
+    info.addMember(renderer->style());
   if (hasRareData())
     info.addMember(rareData());
 }
