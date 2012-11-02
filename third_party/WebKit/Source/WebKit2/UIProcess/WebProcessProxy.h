@@ -167,7 +167,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   void getPluginPath(const String& mimeType,
                      const String& urlString,
                      String& pluginPath,
-                     bool& blocked);
+                     uint32_t& pluginLoadPolicy);
   void handleGetPlugins(uint64_t requestID, bool refresh);
   void sendDidGetPlugins(uint64_t requestID,
                          PassOwnPtr<Vector<WebCore::PluginInfo>>);

@@ -384,21 +384,20 @@ void WebProcessProxy::getPlugins(CoreIPC::Connection*,
 void WebProcessProxy::getPluginPath(const String& mimeType,
                                     const String& urlString,
                                     String& pluginPath,
-                                    bool& blocked) {
+                                    uint32_t& pluginLoadPolicy) {
   MESSAGE_CHECK_URL(urlString);
 
   String newMimeType = mimeType.lower();
 
-  blocked = false;
+  pluginLoadPolicy = PluginModuleLoadNormally;
   PluginModuleInfo plugin = m_context->pluginInfoStore().findPlugin(
       newMimeType, KURL(KURL(), urlString));
   if (!plugin.path)
     return;
 
-  if (m_context->pluginInfoStore().shouldBlockPlugin(plugin)) {
-    blocked = true;
+  pluginLoadPolicy = PluginInfoStore::policyForPlugin(plugin);
+  if (pluginLoadPolicy != PluginModuleLoadNormally)
     return;
-  }
 
   pluginPath = plugin.path;
 }
