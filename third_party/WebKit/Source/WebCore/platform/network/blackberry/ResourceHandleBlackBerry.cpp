@@ -131,6 +131,7 @@ bool ResourceHandle::willLoadFromCache(ResourceRequest&, Frame*) {
 
 void ResourceHandle::cancel() {
   NetworkManager::instance()->stopJob(this);
+  setClient(0);
 }
 
 void ResourceHandle::loadResourceSynchronously(NetworkingContext* context,
