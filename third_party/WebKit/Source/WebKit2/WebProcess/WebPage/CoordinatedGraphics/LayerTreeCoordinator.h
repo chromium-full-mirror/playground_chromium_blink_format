@@ -40,6 +40,7 @@ class WebPage;
 class LayerTreeCoordinator : public LayerTreeHost,
                              WebCore::GraphicsLayerClient,
                              public CoordinatedGraphicsLayerClient,
+                             public UpdateAtlasClient,
                              public WebCore::GraphicsLayerFactory {
  public:
   static PassRefPtr<LayerTreeCoordinator> create(WebPage*);
@@ -118,8 +119,12 @@ class LayerTreeCoordinator : public LayerTreeHost,
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
       ShareableBitmap::Flags,
-      ShareableSurface::Handle&,
+      int& atlasID,
       WebCore::IntPoint&);
+
+  // UpdateAtlasClient
+  virtual void createUpdateAtlas(int atlasID, const ShareableSurface::Handle&);
+  virtual void removeUpdateAtlas(int atlasID);
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   virtual void scheduleAnimation() OVERRIDE;

@@ -28,7 +28,6 @@
 
 #if USE(TILED_BACKING_STORE)
 
-#include "ShareableSurface.h"
 #include "Tile.h"
 #include "TiledBackingStore.h"
 #include "WebCore/IntRect.h"
@@ -92,7 +91,7 @@ class CoordinatedTileClient {
   virtual void removeTile(int tileID) = 0;
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
-      ShareableSurface::Handle&,
+      int& atlasID,
       WebCore::IntPoint&) = 0;
 };
 

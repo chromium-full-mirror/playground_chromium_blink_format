@@ -610,10 +610,10 @@ Color CoordinatedGraphicsLayer::tiledBackingStoreBackgroundColor() const {
 
 PassOwnPtr<WebCore::GraphicsContext>
 CoordinatedGraphicsLayer::beginContentUpdate(const WebCore::IntSize& size,
-                                             ShareableSurface::Handle& handle,
+                                             int& atlas,
                                              WebCore::IntPoint& offset) {
   return m_CoordinatedGraphicsLayerClient->beginContentUpdate(
-      size, contentsOpaque() ? 0 : ShareableBitmap::SupportsAlpha, handle,
+      size, contentsOpaque() ? 0 : ShareableBitmap::SupportsAlpha, atlas,
       offset);
 }
 

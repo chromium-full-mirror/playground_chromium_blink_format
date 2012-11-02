@@ -85,7 +85,7 @@ class CoordinatedGraphicsLayerClient {
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
       ShareableBitmap::Flags,
-      ShareableSurface::Handle&,
+      int& atlasID,
       WebCore::IntPoint&) = 0;
 };
 }
@@ -177,10 +177,9 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                           const WebKit::SurfaceUpdateInfo&,
                           const IntRect&) OVERRIDE;
   virtual void removeTile(int tileID) OVERRIDE;
-  virtual PassOwnPtr<GraphicsContext> beginContentUpdate(
-      const IntSize&,
-      WebKit::ShareableSurface::Handle&,
-      IntPoint&) OVERRIDE;
+  virtual PassOwnPtr<GraphicsContext> beginContentUpdate(const IntSize&,
+                                                         int& atlasID,
+                                                         IntPoint&) OVERRIDE;
 
   void setCoordinatedGraphicsLayerClient(
       WebKit::CoordinatedGraphicsLayerClient*);
