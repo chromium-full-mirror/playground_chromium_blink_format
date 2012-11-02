@@ -472,4 +472,11 @@ HTMLFormControlElement* HTMLFormControlElement::enclosingFormControlElement(
   return 0;
 }
 
+void HTMLFormControlElement::reportMemoryUsage(
+    MemoryObjectInfo* memoryObjectInfo) const {
+  MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
+  LabelableElement::reportMemoryUsage(memoryObjectInfo);
+  info.addMember(m_validationMessage);
+}
+
 }  // namespace Webcore

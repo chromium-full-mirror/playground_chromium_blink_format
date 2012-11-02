@@ -105,6 +105,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
     m_textAsOfLastFormControlChangeEvent = text;
   }
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   HTMLTextFormControlElement(const QualifiedName&, Document*, HTMLFormElement*);
   bool isPlaceholderEmpty() const;

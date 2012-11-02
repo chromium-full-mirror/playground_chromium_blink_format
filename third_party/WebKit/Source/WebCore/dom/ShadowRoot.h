@@ -106,6 +106,8 @@ class ShadowRoot : public DocumentFragment,
 
   PassRefPtr<Node> cloneNode(bool, ExceptionCode&);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   explicit ShadowRoot(Document*);
   virtual ~ShadowRoot();

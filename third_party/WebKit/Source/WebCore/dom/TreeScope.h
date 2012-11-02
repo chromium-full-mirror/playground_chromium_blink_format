@@ -97,6 +97,8 @@ class TreeScope {
     return *m_idTargetObserverRegistry.get();
   }
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
+
  protected:
   explicit TreeScope(ContainerNode*);
   virtual ~TreeScope();

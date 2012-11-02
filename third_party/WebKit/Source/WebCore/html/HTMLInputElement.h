@@ -320,6 +320,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
                             const String& selectionMode,
                             ExceptionCode&) OVERRIDE;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   HTMLInputElement(const QualifiedName&,
                    Document*,

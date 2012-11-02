@@ -184,6 +184,8 @@ class NodeListsNodeData {
     }
   }
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   NodeListsNodeData() {}
 
@@ -340,6 +342,8 @@ class NodeRareData {
 
   bool isFocused() const { return m_isFocused; }
   void setFocused(bool focused) { m_isFocused = focused; }
+
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
   // for ElementRareData

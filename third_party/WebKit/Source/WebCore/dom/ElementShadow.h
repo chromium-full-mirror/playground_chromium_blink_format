@@ -74,6 +74,8 @@ class ElementShadow {
   ContentDistributor& distributor();
   const ContentDistributor& distributor() const;
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   void invalidateDistribution(Element* host);
 
