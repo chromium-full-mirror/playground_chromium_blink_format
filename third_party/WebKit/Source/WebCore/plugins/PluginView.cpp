@@ -1558,6 +1558,11 @@ NPError PluginView::getAuthenticationInfo(const char* protocol,
                                           uint32_t* /* ulen */,
                                           char** /* password */,
                                           uint32_t* /* plen */) {
+#if LOG_DISABLED
+  UNUSED_PARAM(protocol);
+  UNUSED_PARAM(host);
+  UNUSED_PARAM(port);
+#endif
   LOG(Plugins,
       "PluginView::getAuthenticationInfo: protocol=%s, host=%s, port=%d",
       protocol, host, port);
