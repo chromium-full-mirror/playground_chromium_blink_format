@@ -109,6 +109,8 @@ InternalSettings::Backup::Backup(Page* page, Settings* settings)
 #endif
       ,
       m_canStartMedia(page->canStartMedia()),
+      m_originalCompositingForFixedPositionEnabled(
+          settings->acceleratedCompositingForFixedPositionEnabled()),
       m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled()),
       m_langAttributeAwareFormControlUIEnabled(
           RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled()),
@@ -158,6 +160,8 @@ void InternalSettings::Backup::restoreTo(Page* page, Settings* settings) {
       m_originalDialogElementEnabled);
 #endif
   page->setCanStartMedia(m_canStartMedia);
+  settings->setAcceleratedCompositingForFixedPositionEnabled(
+      m_originalCompositingForFixedPositionEnabled);
   settings->setMockScrollbarsEnabled(m_originalMockScrollbarsEnabled);
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(
       m_langAttributeAwareFormControlUIEnabled);

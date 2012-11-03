@@ -79,6 +79,7 @@ class InternalSettings : public RefCountedSupplement<Page, InternalSettings> {
     bool m_originalDialogElementEnabled;
 #endif
     bool m_canStartMedia;
+    bool m_originalCompositingForFixedPositionEnabled;
     bool m_originalMockScrollbarsEnabled;
     bool m_langAttributeAwareFormControlUIEnabled;
     bool m_imagesEnabled;
