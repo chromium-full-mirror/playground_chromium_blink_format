@@ -1037,21 +1037,6 @@ static float maxWordFragmentWidth(RenderText* renderer,
   return maxFragmentWidth;
 }
 
-LineBreakIteratorMode mapLineBreakToIteratorMode(LineBreak lineBreak) {
-  switch (lineBreak) {
-    case LineBreakAuto:
-    case LineBreakAfterWhiteSpace:
-      return LineBreakIteratorModeUAX14;
-    case LineBreakLoose:
-      return LineBreakIteratorModeUAX14Loose;
-    case LineBreakNormal:
-      return LineBreakIteratorModeUAX14Normal;
-    case LineBreakStrict:
-      return LineBreakIteratorModeUAX14Strict;
-  }
-  return LineBreakIteratorModeUAX14;
-}
-
 void RenderText::computePreferredLogicalWidths(
     float leadWidth,
     HashSet<const SimpleFontData*>& fallbackFonts,
@@ -1079,9 +1064,7 @@ void RenderText::computePreferredLogicalWidths(
   const Font& f = styleToUse->font();  // FIXME: This ignores first-line.
   float wordSpacing = styleToUse->wordSpacing();
   int len = textLength();
-  LazyLineBreakIterator breakIterator(
-      m_text, styleToUse->locale(),
-      mapLineBreakToIteratorMode(styleToUse->lineBreak()));
+  LazyLineBreakIterator breakIterator(m_text, styleToUse->locale());
   bool needsWordSpacing = false;
   bool ignoringSpaces = false;
   bool isSpace = false;
@@ -1126,7 +1109,6 @@ void RenderText::computePreferredLogicalWidths(
   bool breakAll = (styleToUse->wordBreak() == BreakAllWordBreak ||
                    styleToUse->wordBreak() == BreakWordBreak) &&
                   styleToUse->autoWrap();
-  bool isLooseCJKMode = breakIterator.isLooseCJKMode();
 
   for (int i = 0; i < len; i++) {
     UChar c = characterAt(i);
@@ -1177,8 +1159,8 @@ void RenderText::computePreferredLogicalWidths(
       continue;
     }
 
-    bool hasBreak = breakAll || isBreakable(breakIterator, i, nextBreakable,
-                                            breakNBSP, isLooseCJKMode);
+    bool hasBreak =
+        breakAll || isBreakable(breakIterator, i, nextBreakable, breakNBSP);
     bool betweenWords = true;
     int j = i;
     while (c != '\n' && !isSpaceAccordingToStyle(c, styleToUse) && c != '\t' &&
@@ -1187,8 +1169,7 @@ void RenderText::computePreferredLogicalWidths(
       if (j == len)
         break;
       c = characterAt(j);
-      if (isBreakable(breakIterator, j, nextBreakable, breakNBSP,
-                      isLooseCJKMode) &&
+      if (isBreakable(breakIterator, j, nextBreakable, breakNBSP) &&
           characterAt(j - 1) != softHyphen)
         break;
       if (breakAll) {
