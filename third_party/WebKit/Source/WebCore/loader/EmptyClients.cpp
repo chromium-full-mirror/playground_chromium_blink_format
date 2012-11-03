@@ -210,4 +210,8 @@ PassOwnPtr<ContextMenu> EmptyContextMenuClient::customizeMenu(
 }
 #endif
 #endif
+
+#if ENABLE(REQUEST_AUTOCOMPLETE)
+void EmptyFrameLoaderClient::didRequestAutocomplete(PassRefPtr<FormState>) {}
+#endif
 }

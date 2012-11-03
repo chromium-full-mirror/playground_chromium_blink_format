@@ -96,6 +96,14 @@ void WebFormElement::getFormControlElements(
   result.assign(tempVector);
 }
 
+void WebFormElement::finishRequestAutocomplete(
+    WebFormElement::AutocompleteResult result) {
+#if ENABLE(REQUEST_AUTOCOMPLETE)
+  unwrap<HTMLFormElement>()->finishRequestAutocomplete(
+      static_cast<HTMLFormElement::AutocompleteResult>(result));
+#endif
+}
+
 WebFormElement::WebFormElement(const PassRefPtr<HTMLFormElement>& e)
     : WebElement(e) {}
 

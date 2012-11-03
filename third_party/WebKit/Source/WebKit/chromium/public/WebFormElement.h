@@ -71,6 +71,13 @@ class WebFormElement : public WebElement {
   WEBKIT_EXPORT void getFormControlElements(
       WebVector<WebFormControlElement>&) const;
 
+  enum AutocompleteResult {
+    AutocompleteResultSuccess,
+    AutocompleteResultError
+  };
+  WEBKIT_EXPORT void finishRequestAutocomplete(
+      WebFormElement::AutocompleteResult);
+
 #if WEBKIT_IMPLEMENTATION
   WebFormElement(const WTF::PassRefPtr<WebCore::HTMLFormElement>&);
   WebFormElement& operator=(const WTF::PassRefPtr<WebCore::HTMLFormElement>&);
