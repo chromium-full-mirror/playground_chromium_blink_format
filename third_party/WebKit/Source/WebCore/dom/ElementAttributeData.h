@@ -34,7 +34,6 @@
 
 namespace WebCore {
 
-class Attr;
 class Element;
 class ImmutableElementAttributeData;
 class MutableElementAttributeData;
@@ -85,11 +84,6 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   size_t length() const;
   bool isEmpty() const { return !length(); }
 
-  PassRefPtr<Attr> getAttributeNode(const String&,
-                                    bool shouldIgnoreAttributeCase,
-                                    Element*) const;
-  PassRefPtr<Attr> getAttributeNode(const QualifiedName&, Element*) const;
-
   // Internal interface.
   const Attribute* attributeItem(unsigned index) const;
   const Attribute* getAttributeItem(const QualifiedName&) const;
@@ -107,12 +101,6 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   bool hasClass() const { return !m_classNames.isNull(); }
 
   bool isEquivalent(const ElementAttributeData* other) const;
-
-  void setAttr(Element*, const QualifiedName&, Attr*) const;
-  void removeAttr(Element*, const QualifiedName&) const;
-  PassRefPtr<Attr> attrIfExists(Element*, const QualifiedName&) const;
-  PassRefPtr<Attr> ensureAttr(Element*, const QualifiedName&) const;
-  void detachAttrObjectsFromElement(Element*) const;
 
   bool styleAttributeIsDirty() const { return m_styleAttributeIsDirty; }
   void setStyleAttributeIsDirty(bool f) const { m_styleAttributeIsDirty = f; }
@@ -166,7 +154,7 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   void cloneDataFrom(const ElementAttributeData& sourceData,
                      const Element& sourceElement,
                      Element& targetElement);
-  void clearAttributes(Element*);
+  void clearAttributes();
 
   PassRefPtr<ElementAttributeData> makeMutableCopy() const;
 

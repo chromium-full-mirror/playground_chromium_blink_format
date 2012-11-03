@@ -256,8 +256,14 @@ class Node : public EventTarget,
   bool isDocumentNode() const;
   bool isShadowRoot() const { return getFlag(IsShadowRootFlag); }
   bool inNamedFlow() const { return getFlag(InNamedFlowFlag); }
-  bool hasAttrList() const { return getFlag(HasAttrListFlag); }
   bool hasCustomCallbacks() const { return getFlag(HasCustomCallbacksFlag); }
+
+  bool hasSyntheticAttrChildNodes() const {
+    return getFlag(HasSyntheticAttrChildNodesFlag);
+  }
+  void setHasSyntheticAttrChildNodes(bool flag) {
+    setFlag(flag, HasSyntheticAttrChildNodesFlag);
+  }
 
   // If this node is in a shadow tree, returns its shadow host. Otherwise,
   // returns 0.
@@ -392,9 +398,6 @@ class Node : public EventTarget,
 
   void setInNamedFlow() { setFlag(InNamedFlowFlag); }
   void clearInNamedFlow() { clearFlag(InNamedFlowFlag); }
-
-  void setHasAttrList() { setFlag(HasAttrListFlag); }
-  void clearHasAttrList() { clearFlag(HasAttrListFlag); }
 
   bool hasScopedHTMLStyleChild() const {
     return getFlag(HasScopedHTMLStyleChildFlag);
@@ -845,7 +848,7 @@ class Node : public EventTarget,
     DefaultNodeFlags = IsParsingChildrenFinishedFlag,
 #endif
     InNamedFlowFlag = 1 << 23,
-    HasAttrListFlag = 1 << 24,
+    HasSyntheticAttrChildNodesFlag = 1 << 24,
     HasCustomCallbacksFlag = 1 << 25,
     HasScopedHTMLStyleChildFlag = 1 << 26,
     HasEventTargetDataFlag = 1 << 27,
