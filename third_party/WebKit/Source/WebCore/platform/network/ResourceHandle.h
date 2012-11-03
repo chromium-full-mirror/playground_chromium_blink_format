@@ -96,7 +96,7 @@ template <typename T>
 class Timer;
 
 class ResourceHandle : public RefCounted<ResourceHandle>
-#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || PLATFORM(EFL)
+#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || USE(SOUP)
                        ,
                        public AuthenticationClient
 #endif
@@ -124,7 +124,7 @@ class ResourceHandle : public RefCounted<ResourceHandle>
                        const ResourceResponse& redirectResponse);
   bool shouldUseCredentialStorage();
 #endif
-#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || PLATFORM(EFL)
+#if PLATFORM(MAC) || USE(CFNETWORK) || USE(CURL) || USE(SOUP)
   void didReceiveAuthenticationChallenge(const AuthenticationChallenge&);
   virtual void receivedCredential(const AuthenticationChallenge&,
                                   const Credential&);
@@ -187,12 +187,6 @@ class ResourceHandle : public RefCounted<ResourceHandle>
   static void setHostAllowsAnyHTTPSCertificate(const String&);
   static void setClientCertificate(const String& host, GTlsCertificate*);
   static void setIgnoreSSLErrors(bool);
-
-#if PLATFORM(GTK)
-  void didReceiveAuthenticationChallenge(const AuthenticationChallenge&);
-  virtual void receivedRequestToContinueWithoutCredential(
-      const AuthenticationChallenge&);
-#endif
 #endif
 
   // Used to work around the fact that you don't get any more NSURLConnection
