@@ -70,13 +70,11 @@ void WebContext::platformInitializeWebProcess(
     parameters.diskCacheDirectory.remove(
         parameters.diskCacheDirectory.length() - 1);
 
-#if USE(CFURLSTORAGESESSIONS)
   parameters.uiProcessBundleIdentifier =
       String(reinterpret_cast<CFStringRef>(CFBundleGetValueForInfoDictionaryKey(
           CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
   parameters.serializedDefaultStorageSession.adoptCF(
       wkCopySerializedDefaultStorageSession());
-#endif  // USE(CFURLSTORAGESESSIONS)
 
   parameters.initialHTTPCookieAcceptPolicy = m_initialHTTPCookieAcceptPolicy;
 

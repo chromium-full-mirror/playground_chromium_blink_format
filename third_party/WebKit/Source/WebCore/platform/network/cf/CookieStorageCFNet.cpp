@@ -28,8 +28,6 @@
 
 #include "CookieStorageCFNet.h"
 
-#if USE(CFNETWORK) || USE(CFURLSTORAGESESSIONS)
-
 #include "ResourceHandle.h"
 #include <wtf/MainThread.h>
 
@@ -46,8 +44,6 @@
 #include "PlatformStrategies.h"
 #endif
 
-#endif
-
 namespace WebCore {
 
 #if PLATFORM(WIN)
@@ -59,19 +55,15 @@ static RetainPtr<CFHTTPCookieStorageRef>& cookieStorageOverride() {
 
 #endif
 
-#if USE(CFNETWORK) || USE(CFURLSTORAGESESSIONS)
-
 RetainPtr<CFHTTPCookieStorageRef> currentCFHTTPCookieStorage() {
 #if PLATFORM(WIN)
   if (RetainPtr<CFHTTPCookieStorageRef>& override = cookieStorageOverride())
     return override;
 #endif
 
-#if USE(CFNETWORK) || USE(CFURLSTORAGESESSIONS)
   if (CFURLStorageSessionRef session = ResourceHandle::currentStorageSession())
     return RetainPtr<CFHTTPCookieStorageRef>(AdoptCF,
                                              wkCopyHTTPCookieStorage(session));
-#endif
 
 #if USE(CFNETWORK)
   return wkGetDefaultHTTPCookieStorage();
@@ -81,9 +73,7 @@ RetainPtr<CFHTTPCookieStorageRef> currentCFHTTPCookieStorage() {
 #endif
 }
 
-#endif  // USE(CFNETWORK) || USE(CFURLSTORAGESESSIONS)
-
-#if USE(CFNETWORK) && PLATFORM(WIN)
+#if PLATFORM(WIN)
 
 void overrideCookieStorage(CFHTTPCookieStorageRef cookieStorage) {
   ASSERT(isMainThread());
@@ -158,6 +148,6 @@ void stopObservingCookieChanges() {
                                            kCFRunLoopCommonModes);
 }
 
-#endif  // USE(CFNETWORK) && PLATFORM(WIN)
+#endif  // PLATFORM(WIN)
 
 }  // namespace WebCore

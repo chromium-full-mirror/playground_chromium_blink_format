@@ -362,7 +362,7 @@ void InjectedBundle::setPopupBlockingEnabled(WebPageGroupProxy* pageGroup,
 }
 
 void InjectedBundle::switchNetworkLoaderToNewTestingSession() {
-#if USE(CFURLSTORAGESESSIONS)
+#if PLATFORM(MAC) || USE(CFNETWORK)
   // Set a private session for testing to avoid interfering with global cookies.
   // This should be different from private browsing session.
   RetainPtr<CFURLStorageSessionRef> session =
