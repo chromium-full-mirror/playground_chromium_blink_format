@@ -62,6 +62,7 @@ class WebPopupMenuProxyEfl;
 }
 
 namespace WebCore {
+class AffineTransform;
 class Color;
 class Cursor;
 class IntSize;
@@ -108,6 +109,10 @@ class EwkViewImpl {
   WebCore::IntSize size() const;
   bool isFocused() const;
   bool isVisible() const;
+
+  WebCore::AffineTransform transformToScene() const;
+  WebCore::AffineTransform transformFromScene() const;
+  WebCore::AffineTransform transformToScreen() const;
 
   const char* url() const { return m_url; }
   const char* faviconURL() const { return m_faviconURL; }
@@ -189,10 +194,11 @@ class EwkViewImpl {
       unsigned long long expectedUsage);
 
 #if USE(TILED_BACKING_STORE)
-  WebKit::PageViewportControllerClientEfl* pageViewportControllerClient() {
+  WebKit::PageViewportControllerClientEfl* pageViewportControllerClient()
+      const {
     return m_pageViewportControllerClient.get();
   }
-  WebKit::PageViewportController* pageViewportController() {
+  WebKit::PageViewportController* pageViewportController() const {
     return m_pageViewportController.get();
   }
 #endif
@@ -211,7 +217,7 @@ class EwkViewImpl {
   void informURLChange();
 
  private:
-  inline Ewk_View_Smart_Data* smartData();
+  inline Ewk_View_Smart_Data* smartData() const;
   void displayTimerFired(WebCore::Timer<EwkViewImpl>*);
 
   void informIconChange();
