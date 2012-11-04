@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2012 Nokia Corporation and/or its subsidiary(-ies)
- * Copyright (C) 2012 University of Szeged. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -11,8 +10,11 @@
  * 2.  Redistributions in binary form must reproduce the above copyright
  *     notice, this list of conditions and the following disclaimer in the
  *     documentation and/or other materials provided with the distribution.
+ * 3.  Neither the name of Apple Computer, Inc. ("Apple") nor the names of
+ *     its contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
  *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS "AS IS" AND ANY
+ * THIS SOFTWARE IS PROVIDED BY APPLE AND ITS CONTRIBUTORS "AS IS" AND ANY
  * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
  * DISCLAIMED. IN NO EVENT SHALL APPLE OR ITS CONTRIBUTORS BE LIABLE FOR ANY
@@ -25,13 +27,8 @@
  */
 
 #include "config.h"
-#include "QtTestSupport.h"
 
-#include "CrossOriginPreflightResultCache.h"
-#include "FontCache.h"
-#include "MemoryCache.h"
-#include "PageCache.h"
-#include <QFontDatabase>
+#include "QtInitializeTestFonts.h"
 
 #if HAVE(FONTCONFIG)
 #include <QByteArray>
@@ -39,27 +36,9 @@
 #include <fontconfig/fontconfig.h>
 #endif
 
-using namespace WebCore;
-
 namespace WebKit {
 
-void QtTestSupport::clearMemoryCaches() {
-  if (!memoryCache()->disabled()) {
-    memoryCache()->setDisabled(true);
-    memoryCache()->setDisabled(false);
-  }
-
-  int pageCapacity = WebCore::pageCache()->capacity();
-  WebCore::pageCache()->setCapacity(0);
-  WebCore::pageCache()->releaseAutoreleasedPagesNow();
-  WebCore::pageCache()->setCapacity(pageCapacity);
-
-  WebCore::fontCache()->invalidate();
-
-  WebCore::CrossOriginPreflightResultCache::shared().empty();
-}
-
-void QtTestSupport::initializeTestFonts() {
+void initializeTestFonts() {
 #if HAVE(FONTCONFIG)
   static int numFonts = -1;
 
@@ -97,9 +76,6 @@ void QtTestSupport::initializeTestFonts() {
 
   appFontSet = FcConfigGetFonts(config, FcSetApplication);
   numFonts = appFontSet->nfont;
-
-  WebCore::fontCache()->invalidate();
-  QFontDatabase::removeAllApplicationFonts();
 #endif
 }
 }
