@@ -2872,7 +2872,8 @@ bool EventHandler::handleGestureForTextSelectionOrContextMenu(
       m_frame->view()->windowToContents(gestureEvent.position());
   HitTestResult result = hitTestResultAtPoint(hitTestPoint, true);
   Node* innerNode = result.targetNode();
-  if (!result.isLiveLink() && innerNode && canMouseDownStartSelect(innerNode)) {
+  if (!result.isLiveLink() && innerNode &&
+      (innerNode->isContentEditable() || innerNode->isTextNode())) {
     selectClosestWordFromHitTestResult(result, DontAppendTrailingWhitespace);
     if (m_frame->selection()->isRange())
       return true;
@@ -3026,7 +3027,8 @@ bool EventHandler::sendContextMenuEvent(const PlatformMouseEvent& event) {
       // If the selection is non-editable, we do word selection to make it
       // easier to use the contextual menu items
       // available for text selections.  But only if we're above text.
-      && canMouseDownStartSelect(mev.targetNode())) {
+      && (m_frame->selection()->isContentEditable() ||
+          (mev.targetNode() && mev.targetNode()->isTextNode()))) {
     m_mouseDownMayStartSelect =
         true;  // context menu events are always allowed to perform a selection
     selectClosestWordOrLinkFromMouseEvent(mev);
