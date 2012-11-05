@@ -26,11 +26,13 @@
 #ifndef ewk_favicon_database_private_h
 #define ewk_favicon_database_private_h
 
-#include "WKIconDatabase.h"
-#include "WKRetainPtr.h"
 #include "ewk_favicon_database.h"
 #include <WebKit2/WKBase.h>
 #include <wtf/HashMap.h>
+
+namespace WebKit {
+class WebIconDatabase;
+}
 
 struct IconChangeCallbackData {
   Ewk_Favicon_Database_Icon_Change_Cb callback;
@@ -65,9 +67,10 @@ typedef HashMap<String /* pageURL */, PendingIconRequestVector>
 class Ewk_Favicon_Database {
  public:
   static PassOwnPtr<Ewk_Favicon_Database> create(
-      WKIconDatabaseRef iconDatabaseRef) {
-    return adoptPtr(new Ewk_Favicon_Database(iconDatabaseRef));
+      WebKit::WebIconDatabase* iconDatabase) {
+    return adoptPtr(new Ewk_Favicon_Database(iconDatabase));
   }
+  ~Ewk_Favicon_Database();
 
   String iconURLForPageURL(const String& pageURL) const;
   void iconForPageURL(const String& pageURL,
@@ -77,7 +80,7 @@ class Ewk_Favicon_Database {
   void unwatchChanges(Ewk_Favicon_Database_Icon_Change_Cb callback);
 
  private:
-  explicit Ewk_Favicon_Database(WKIconDatabaseRef iconDatabaseRef);
+  explicit Ewk_Favicon_Database(WebKit::WebIconDatabase* iconDatabase);
 
   PassRefPtr<cairo_surface_t> getIconSurfaceSynchronously(
       const String& pageURL) const;
@@ -89,7 +92,7 @@ class Ewk_Favicon_Database {
                                       WKURLRef pageURL,
                                       const void* clientInfo);
 
-  WKRetainPtr<WKIconDatabaseRef> m_wkIconDatabase;
+  RefPtr<WebKit::WebIconDatabase> m_iconDatabase;
   ChangeListenerMap m_changeListeners;
   PendingIconRequestMap m_iconRequests;
 };
