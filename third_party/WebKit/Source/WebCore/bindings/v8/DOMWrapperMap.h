@@ -79,6 +79,7 @@ class DOMWrapperHashMap : public DOMWrapperMap<KeyType> {
       v8::Persistent<v8::Object> wrapper = it->value;
       toWrapperTypeInfo(wrapper)->derefObject(it->key);
       wrapper.Dispose();
+      wrapper.Clear();
     }
     m_map.clear();
   }
@@ -109,6 +110,7 @@ class DOMWrapperHashMap : public DOMWrapperMap<KeyType> {
 
     map->remove(key, wrapper);
     wrapper.Dispose();
+    wrapper.Clear();
     type->derefObject(key);
   }
 

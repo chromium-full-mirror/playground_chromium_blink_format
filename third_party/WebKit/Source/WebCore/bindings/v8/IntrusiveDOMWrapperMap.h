@@ -64,6 +64,7 @@ class IntrusiveDOMWrapperMap : public DOMWrapperMap<KeyType> {
 
     key->clearWrapper();
     value.Dispose();
+    value.Clear();
     key->deref();
   }
 };
