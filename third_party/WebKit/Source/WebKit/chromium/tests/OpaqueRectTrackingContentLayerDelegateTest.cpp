@@ -144,7 +144,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
   WebFloatRect opaqueRect;
-  delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
+  delegate.paintContents(skCanvas(), canvasRect(), false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(0, 0, 400, 400), opaqueRect);
 }
 
@@ -155,7 +155,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
   WebFloatRect opaqueRect;
-  delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
+  delegate.paintContents(skCanvas(), canvasRect(), false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
@@ -168,7 +168,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   delegate.setOpaque(true);
 
   WebFloatRect opaqueRect;
-  delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
+  delegate.paintContents(skCanvas(), canvasRect(), false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
@@ -181,7 +181,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   delegate.setOpaque(true);
 
   WebFloatRect opaqueRect;
-  delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
+  delegate.paintContents(skCanvas(), canvasRect(), false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(0, 0, 0, 0), opaqueRect);
 }
 
@@ -193,7 +193,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
   OpaqueRectTrackingContentLayerDelegate delegate(&painter);
 
   WebFloatRect opaqueRect;
-  delegate.paintContents(skCanvas(), canvasRect(), opaqueRect);
+  delegate.paintContents(skCanvas(), canvasRect(), false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(partialRect.x(), partialRect.y(),
                               partialRect.width(), partialRect.height()),
                  opaqueRect);
@@ -208,7 +208,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest,
 
   WebFloatRect opaqueRect;
   WebRect contentRect(11, 12, 389, 388);
-  delegate.paintContents(skCanvas(), contentRect, opaqueRect);
+  delegate.paintContents(skCanvas(), contentRect, false, opaqueRect);
   EXPECT_EQ_RECT(WebFloatRect(partialRect.x(), partialRect.y(),
                               partialRect.width(), partialRect.height()),
                  opaqueRect);
@@ -227,7 +227,7 @@ TEST_F(OpaqueRectTrackingContentLayerDelegateTest, testHintingScaleFactorSet) {
 
   IntRect rectA;
   WebFloatRect rectB;
-  delegate.paintContents(&canvas, rectA, rectB);
+  delegate.paintContents(&canvas, rectA, false, rectB);
   EXPECT_EQ(callback.hintingScale, hintingScale);
 }
 #endif

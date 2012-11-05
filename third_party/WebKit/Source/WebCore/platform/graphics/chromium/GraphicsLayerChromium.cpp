@@ -295,6 +295,7 @@ void GraphicsLayerChromium::clearBackgroundColor() {
 void GraphicsLayerChromium::setContentsOpaque(bool opaque) {
   GraphicsLayer::setContentsOpaque(opaque);
   m_layer->layer()->setOpaque(m_contentsOpaque);
+  m_opaqueRectTrackingContentLayerDelegate->setOpaque(m_contentsOpaque);
 }
 
 static bool copyWebCoreFilterOperationsToWebFilterOperations(
@@ -869,7 +870,6 @@ bool GraphicsLayerChromium::appliesPageScale() const {
 
 void GraphicsLayerChromium::paint(GraphicsContext& context,
                                   const IntRect& clip) {
-  context.platformContext()->setDrawingToImageBuffer(true);
   paintGraphicsLayerContents(context, clip);
 }
 
