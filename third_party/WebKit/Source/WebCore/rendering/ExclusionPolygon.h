@@ -84,6 +84,7 @@ class ExclusionPolygon : public ExclusionShape {
   void computeEdgeIntersections(float minY,
                                 float maxY,
                                 Vector<ExclusionInterval>&) const;
+  unsigned findNextEdgeVertexIndex(unsigned vertexIndex1, bool clockwise) const;
 
   typedef PODInterval<float, ExclusionPolygonEdge*> EdgeInterval;
   typedef PODIntervalTree<float, ExclusionPolygonEdge*> EdgeIntervalTree;
