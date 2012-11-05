@@ -59,7 +59,7 @@ void ContextHistoryClientEfl::didNavigateWithNavigationData(
     return;
 
   RefPtr<Ewk_Navigation_Data> navigationDataEwk =
-      Ewk_Navigation_Data::create(navigationData);
+      EwkNavigationData::create(navigationData);
   historyClient->m_navigate(EwkViewImpl::viewFromPageViewMap(page),
                             navigationDataEwk.get(), historyClient->m_userData);
 }

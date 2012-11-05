@@ -75,7 +75,7 @@ void DownloadManagerEfl::didReceiveResponse(WKContextRef,
       toDownloadManagerEfl(clientInfo)
           ->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
-  download->setResponse(Ewk_Url_Response::create(wkResponse));
+  download->setResponse(EwkUrlResponse::create(wkResponse));
 }
 
 void DownloadManagerEfl::didCreateDestination(WKContextRef,
