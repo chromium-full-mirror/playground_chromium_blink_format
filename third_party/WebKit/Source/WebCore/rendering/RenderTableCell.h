@@ -176,7 +176,7 @@ class RenderTableCell : public RenderBlock {
   // FIXME: Eventually this function should replaced by style() once we support
   // direction
   // on all table parts and writing-mode on cells.
-  const RenderStyle* styleForCellFlow() const { return section()->style(); }
+  const RenderStyle* styleForCellFlow() const { return row()->style(); }
 
   const BorderValue& borderAdjoiningTableStart() const {
     ASSERT(isFirstOrLastCellInRow());
@@ -259,6 +259,9 @@ class RenderTableCell : public RenderBlock {
     setIntrinsicPaddingBefore(before);
     setIntrinsicPaddingAfter(after);
   }
+
+  bool hasStartBorderAdjoiningTable() const;
+  bool hasEndBorderAdjoiningTable() const;
 
   CollapsedBorderValue collapsedStartBorder(
       IncludeBorderColorOrNot = IncludeBorderColor) const;
