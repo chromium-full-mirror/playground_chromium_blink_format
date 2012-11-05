@@ -63,7 +63,7 @@ class StyledElement : public Element {
 
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
-  const StylePropertySet* presentationAttributeStyle();
+  const StylePropertySet* attributeStyle();
 
   virtual void collectStyleForAttribute(const Attribute&, StylePropertySet*) {}
 
@@ -105,20 +105,17 @@ class StyledElement : public Element {
   void inlineStyleChanged();
 
   void makePresentationAttributeCacheKey(PresentationAttributeCacheKey&) const;
-  void rebuildPresentationAttributeStyle();
+  void updateAttributeStyle();
 };
 
 inline void StyledElement::invalidateStyleAttribute() {
-  ASSERT(attributeData());
-  attributeData()->setStyleAttributeIsDirty(true);
+  clearIsStyleAttributeValid();
 }
 
-inline const StylePropertySet* StyledElement::presentationAttributeStyle() {
-  if (!attributeData())
-    return 0;
-  if (attributeData()->presentationAttributeStyleIsDirty())
-    rebuildPresentationAttributeStyle();
-  return attributeData()->presentationAttributeStyle();
+inline const StylePropertySet* StyledElement::attributeStyle() {
+  if (attributeStyleDirty())
+    updateAttributeStyle();
+  return attributeData() ? attributeData()->attributeStyle() : 0;
 }
 
 }  // namespace

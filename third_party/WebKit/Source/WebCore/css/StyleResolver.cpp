@@ -506,7 +506,7 @@ void StyleResolver::sweepMatchedPropertiesCache(Timer<StyleResolver>*) {
   // Look for cache entries containing a style declaration with a single ref and
   // remove them.
   // This may happen when an element attribute mutation causes it to generate a
-  // new presentationAttributeStyle(),
+  // new attributeStyle(),
   // potentially leaving this cache with the last ref on the old one.
   Vector<unsigned, 16> toRemove;
   MatchedPropertiesCache::iterator it = m_matchedPropertiesCache.begin();
@@ -1017,8 +1017,7 @@ void StyleResolver::matchAllRules(MatchResult& result,
   // Now check author rules, beginning first with presentational attributes
   // mapped from HTML.
   if (m_styledElement) {
-    addElementStyleProperties(result,
-                              m_styledElement->presentationAttributeStyle());
+    addElementStyleProperties(result, m_styledElement->attributeStyle());
 
     // Now we check additional mapped declarations.
     // Tables and table cells share an additional mapped rule that must be
@@ -1297,8 +1296,7 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
       static_cast<SVGElement*>(element)->animatedSMILStyleProperties())
     return false;
 #endif
-  if (!!element->presentationAttributeStyle() !=
-      !!m_styledElement->presentationAttributeStyle())
+  if (!!element->attributeStyle() != !!m_styledElement->attributeStyle())
     return false;
   const StylePropertySet* additionalAttributeStyleA =
       element->additionalAttributeStyle();
@@ -1403,9 +1401,9 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
       return false;
   }
 
-  if (element->presentationAttributeStyle() &&
-      !attributeStylesEqual(element->presentationAttributeStyle(),
-                            m_styledElement->presentationAttributeStyle()))
+  if (element->attributeStyle() &&
+      !attributeStylesEqual(element->attributeStyle(),
+                            m_styledElement->attributeStyle()))
     return false;
 
   if (additionalAttributeStyleA &&
