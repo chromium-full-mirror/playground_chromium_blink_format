@@ -213,7 +213,7 @@ JSValueRef JSValueMakeNumber(JSContextRef ctx, double value) {
   // generated internally to JavaScriptCore naturally have that representation,
   // but an external NaN might not.
   if (isnan(value))
-    value = std::numeric_limits<double>::quiet_NaN();
+    value = QNaN;
 
   return toRef(exec, jsNumber(value));
 }
@@ -278,7 +278,7 @@ double JSValueToNumber(JSContextRef ctx,
     if (exception)
       *exception = toRef(exec, exec->exception());
     exec->clearException();
-    number = std::numeric_limits<double>::quiet_NaN();
+    number = QNaN;
   }
   return number;
 }

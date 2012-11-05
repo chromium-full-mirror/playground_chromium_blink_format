@@ -179,7 +179,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType, HeapType heapType)
 #endif
       ,
       dynamicGlobalObject(0),
-      cachedUTCOffset(std::numeric_limits<double>::quiet_NaN()),
+      cachedUTCOffset(QNaN),
       m_enabledProfiler(0),
       m_regExpCache(new RegExpCache(this))
 #if ENABLE(REGEXP_TRACING)
@@ -426,10 +426,10 @@ NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function,
 JSGlobalData::ClientData::~ClientData() {}
 
 void JSGlobalData::resetDateCache() {
-  cachedUTCOffset = std::numeric_limits<double>::quiet_NaN();
+  cachedUTCOffset = QNaN;
   dstOffsetCache.reset();
   cachedDateString = String();
-  cachedDateStringValue = std::numeric_limits<double>::quiet_NaN();
+  cachedDateStringValue = QNaN;
   dateInstanceCache.reset();
 }
 
