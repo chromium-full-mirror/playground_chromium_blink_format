@@ -42,7 +42,8 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
   static PassOwnPtr<ScrollingStateScrollingNode> create(ScrollingStateTree*,
                                                         ScrollingNodeID);
 
-  ScrollingStateScrollingNode(const ScrollingStateScrollingNode&);
+  virtual PassOwnPtr<ScrollingStateNode> clone();
+
   virtual ~ScrollingStateScrollingNode();
 
   enum ChangedProperty {
@@ -61,7 +62,7 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
     RequestedScrollPosition = 1 << 12,
   };
 
-  virtual bool isScrollingStateScrollingNode() OVERRIDE { return true; }
+  virtual bool isScrollingNode() OVERRIDE { return true; }
 
   virtual bool hasChangedProperties() const OVERRIDE {
     return m_changedProperties;
@@ -139,6 +140,7 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
 
  private:
   ScrollingStateScrollingNode(ScrollingStateTree*, ScrollingNodeID);
+  ScrollingStateScrollingNode(const ScrollingStateScrollingNode&);
 
   unsigned m_changedProperties;
 
@@ -167,7 +169,7 @@ class ScrollingStateScrollingNode : public ScrollingStateNode {
 
 inline ScrollingStateScrollingNode* toScrollingStateScrollingNode(
     ScrollingStateNode* node) {
-  ASSERT(!node || node->isScrollingStateScrollingNode());
+  ASSERT(!node || node->isScrollingNode());
   return static_cast<ScrollingStateScrollingNode*>(node);
 }
 

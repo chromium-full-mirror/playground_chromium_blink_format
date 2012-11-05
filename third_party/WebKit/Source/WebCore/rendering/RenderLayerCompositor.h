@@ -34,11 +34,13 @@
 
 namespace WebCore {
 
+class FixedPositionViewportConstraints;
 class GraphicsLayer;
 class GraphicsLayerUpdater;
 class RenderEmbeddedObject;
 class RenderPart;
 class ScrollingCoordinator;
+class StickyPositionViewportConstraints;
 #if ENABLE(VIDEO)
 class RenderVideo;
 #endif
@@ -271,6 +273,9 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   void documentBackgroundColorDidChange();
 
+  void updateViewportConstraintStatus(RenderLayer*);
+  void removeViewportConstrainedLayer(RenderLayer*);
+
   void resetTrackedRepaintRects();
   void setTracksRepaints(bool);
 
@@ -385,6 +390,15 @@ class RenderLayerCompositor : public GraphicsLayerClient,
       bool has3DTransformedDescendants,
       RenderLayer::IndirectCompositingReason&) const;
 
+  void addViewportConstrainedLayer(RenderLayer*);
+  void registerOrUpdateViewportConstrainedLayer(RenderLayer*);
+  void unregisterViewportConstrainedLayer(RenderLayer*);
+
+  const FixedPositionViewportConstraints computeFixedViewportConstraints(
+      RenderLayer*);
+  const StickyPositionViewportConstraints computeStickyViewportConstraints(
+      RenderLayer*);
+
   bool requiresScrollLayer(RootLayerAttachment) const;
   bool requiresHorizontalScrollbarLayer() const;
   bool requiresVerticalScrollbarLayer() const;
@@ -431,6 +445,9 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   // Enclosing clipping layer for iframe content
   OwnPtr<GraphicsLayer> m_clipLayer;
   OwnPtr<GraphicsLayer> m_scrollLayer;
+
+  HashSet<RenderLayer*> m_viewportConstrainedLayers;
+  HashSet<RenderLayer*> m_viewportConstrainedLayersNeedingUpdate;
 
   // Enclosing layer for overflow controls and the clipping layer
   OwnPtr<GraphicsLayer> m_overflowControlsHostLayer;

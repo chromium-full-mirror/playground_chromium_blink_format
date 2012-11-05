@@ -46,12 +46,6 @@ class ViewportConstraints {
   };
   typedef unsigned AnchorEdges;
 
-  ViewportConstraints() : m_anchorEdges(0) {}
-
-  ViewportConstraints(ViewportConstraints* constraints)
-      : m_alignmentOffset(constraints->alignmentOffset()),
-        m_anchorEdges(constraints->anchorEdges()) {}
-
   virtual ~ViewportConstraints() {}
 
   virtual ConstraintType constraintType() const = 0;
@@ -69,6 +63,12 @@ class ViewportConstraints {
   }
 
  protected:
+  ViewportConstraints() : m_anchorEdges(0) {}
+
+  ViewportConstraints(const ViewportConstraints& constraints)
+      : m_alignmentOffset(constraints.alignmentOffset()),
+        m_anchorEdges(constraints.anchorEdges()) {}
+
   FloatSize m_alignmentOffset;
   AnchorEdges m_anchorEdges;
 };
@@ -78,10 +78,10 @@ class FixedPositionViewportConstraints : public ViewportConstraints {
   FixedPositionViewportConstraints() {}
 
   FixedPositionViewportConstraints(
-      FixedPositionViewportConstraints* constraints)
+      const FixedPositionViewportConstraints& constraints)
       : ViewportConstraints(constraints),
-        m_viewportRectAtLastLayout(constraints->viewportRectAtLastLayout()),
-        m_layerPositionAtLastLayout(constraints->layerPositionAtLastLayout()) {}
+        m_viewportRectAtLastLayout(constraints.viewportRectAtLastLayout()),
+        m_layerPositionAtLastLayout(constraints.layerPositionAtLastLayout()) {}
 
   virtual ConstraintType constraintType() const OVERRIDE {
     return FixedPositionConstaint;
@@ -101,6 +101,17 @@ class FixedPositionViewportConstraints : public ViewportConstraints {
   }
   void setLayerPositionAtLastLayout(const FloatPoint& point) {
     m_layerPositionAtLastLayout = point;
+  }
+
+  bool operator==(const FixedPositionViewportConstraints& other) const {
+    return m_alignmentOffset == other.m_alignmentOffset &&
+           m_anchorEdges == other.m_anchorEdges &&
+           m_viewportRectAtLastLayout == other.m_viewportRectAtLastLayout &&
+           m_layerPositionAtLastLayout == other.m_layerPositionAtLastLayout;
+  }
+
+  bool operator!=(const FixedPositionViewportConstraints& other) const {
+    return !(*this == other);
   }
 
  private:

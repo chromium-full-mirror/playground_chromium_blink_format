@@ -103,6 +103,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   }
 
   void attachToScrollingCoordinator(RenderLayerBacking* parent);
+  void detachFromScrollingCoordinator();
   uint64_t scrollLayerID() const { return m_scrollLayerID; }
 
   bool hasMaskLayer() const { return m_maskLayer != 0; }
@@ -246,8 +247,6 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool requiresVerticalScrollbarLayer() const;
   bool requiresScrollCornerLayer() const;
   bool updateScrollingLayers(bool scrollingLayers);
-
-  void detachFromScrollingCoordinator();
 
   GraphicsLayerPaintingPhase paintingPhaseForPrimaryLayer() const;
 

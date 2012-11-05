@@ -244,8 +244,10 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
   if (GraphicsLayer* scrollLayer = scrollLayerForFrameView(frameView)) {
     if (programmaticScroll)
       scrollLayer->setPosition(-frameView->scrollPosition());
-    else
+    else {
       scrollLayer->syncPosition(-frameView->scrollPosition());
+      syncChildPositions(frameView->visibleContentRect());
+    }
   }
 #endif
 }
