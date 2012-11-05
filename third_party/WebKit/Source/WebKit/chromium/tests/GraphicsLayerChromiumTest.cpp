@@ -59,12 +59,6 @@ class MockGraphicsLayerClient : public GraphicsLayerClient {
                              GraphicsContext&,
                              GraphicsLayerPaintingPhase,
                              const IntRect& inClip) OVERRIDE {}
-  virtual bool showDebugBorders(const GraphicsLayer*) const OVERRIDE {
-    return false;
-  }
-  virtual bool showRepaintCounter(const GraphicsLayer*) const OVERRIDE {
-    return false;
-  }
   virtual float deviceScaleFactor() const OVERRIDE { return 2; }
 };
 

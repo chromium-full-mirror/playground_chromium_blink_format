@@ -503,8 +503,6 @@ class WebPagePrivate : public PageClientBlackBerry,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& inClip) {}
-  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
-  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 
   // WebKit thread, plumbed through from ChromeClientBlackBerry.
   void setRootLayerWebKitThread(WebCore::Frame*, WebCore::LayerWebKitThread*);

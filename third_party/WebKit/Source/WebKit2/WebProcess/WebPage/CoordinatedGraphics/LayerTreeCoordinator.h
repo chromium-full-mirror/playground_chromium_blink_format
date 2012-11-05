@@ -142,8 +142,6 @@ class LayerTreeCoordinator : public LayerTreeHost,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& clipRect);
-  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
-  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 
   // GraphicsLayerFactory
   virtual PassOwnPtr<WebCore::GraphicsLayer> createGraphicsLayer(

@@ -82,8 +82,6 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& clipRect) OVERRIDE;
-  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const OVERRIDE;
-  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const OVERRIDE;
   virtual float deviceScaleFactor() const OVERRIDE;
 
   // WebCore::LayerFlushSchedulerClient

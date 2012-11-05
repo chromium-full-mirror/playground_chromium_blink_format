@@ -59,8 +59,6 @@ class InspectorOverlay : public WebCore::GraphicsLayerClient {
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& inClip);
-  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const;
-  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const;
 #endif
 
  private:

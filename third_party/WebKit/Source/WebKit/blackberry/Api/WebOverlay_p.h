@@ -177,12 +177,6 @@ class WebOverlayPrivateWebKitThread : public WebOverlayPrivate,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& inClip);
-  virtual bool showDebugBorders(const WebCore::GraphicsLayer*) const {
-    return false;
-  }
-  virtual bool showRepaintCounter(const WebCore::GraphicsLayer*) const {
-    return false;
-  }
   virtual bool contentsVisible(const WebCore::GraphicsLayer*,
                                const WebCore::IntRect& contentRect) const {
     return true;

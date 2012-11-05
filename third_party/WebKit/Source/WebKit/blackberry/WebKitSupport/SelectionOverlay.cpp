@@ -112,14 +112,6 @@ void SelectionOverlay::paintContents(const GraphicsLayer*,
   c.restore();
 }
 
-bool SelectionOverlay::showDebugBorders(const GraphicsLayer* layer) const {
-  return m_page->showDebugBorders(layer);
-}
-
-bool SelectionOverlay::showRepaintCounter(const GraphicsLayer* layer) const {
-  return m_page->showRepaintCounter(layer);
-}
-
 }  // namespace WebKit
 }  // namespace BlackBerry
 

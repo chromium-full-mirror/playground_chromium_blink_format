@@ -128,6 +128,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 
   virtual bool hasContentsLayer() const { return m_contentsLayer; }
 
+  virtual void setShowDebugBorder(bool) OVERRIDE;
+  virtual void setShowRepaintCounter(bool) OVERRIDE;
+
   virtual void setDebugBackgroundColor(const Color&);
   virtual void setDebugBorder(const Color&, float borderWidth);
 
@@ -168,7 +171,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void platformCALayerPaintContents(GraphicsContext&,
                                             const IntRect& clip);
   virtual bool platformCALayerShowDebugBorders() const {
-    return showDebugBorders();
+    return isShowingDebugBorder();
   }
   virtual bool platformCALayerShowRepaintCounter(PlatformCALayer*) const;
   virtual int platformCALayerIncrementRepaintCount() {
@@ -418,6 +421,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateLayerAnimations();
   void updateContentsNeedsDisplay();
   void updateAcceleratesDrawing();
+  void updateDebugBorder();
   void updateVisibleRect(const FloatRect& oldVisibleRect);
   void updateContentsScale(float pixelAlignmentScale,
                            const FloatPoint& positionRelativeToBase);
@@ -499,9 +503,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
     ContentsScaleChanged = 1 << 23,
     ContentsVisibilityChanged = 1 << 24,
     VisibleRectChanged = 1 << 25,
-#if ENABLE(CSS_FILTERS)
     FiltersChanged = 1 << 26,
-#endif
+    DebugIndicatorsChanged = 1 << 27
   };
   typedef unsigned LayerChangeFlags;
   void noteLayerPropertyChanged(LayerChangeFlags flags);
