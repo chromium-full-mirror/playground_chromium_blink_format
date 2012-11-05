@@ -88,6 +88,7 @@ class Internals : public RefCounted<Internals>,
                                                         ExceptionCode&);
   ShadowRootIfShadowDOMEnabledOrNode* olderShadowRoot(Node* shadow,
                                                       ExceptionCode&);
+  String shadowRootType(const Node*, ExceptionCode&) const;
   bool hasShadowInsertionPoint(const Node*, ExceptionCode&) const;
   bool hasContentElement(const Node*, ExceptionCode&) const;
   Element* includerFor(Node*, ExceptionCode&);

@@ -132,9 +132,7 @@ PassRefPtr<ShadowRoot> ShadowRoot::create(Element* element,
   }
 
   RefPtr<ShadowRoot> shadowRoot = adoptRef(new ShadowRoot(element->document()));
-#ifndef NDEBUG
   shadowRoot->m_type = type;
-#endif
 
   ec = 0;
   element->ensureShadow()->addShadowRoot(element, shadowRoot, type, ec);
