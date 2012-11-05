@@ -1117,7 +1117,7 @@ PassRefPtr<Range> InputHandler::getRangeForSpellCheckWithFineGranularity(
 
 bool InputHandler::openDatePopup(HTMLInputElement* element,
                                  BlackBerryInputType type) {
-  if (!element || element->disabled() ||
+  if (!element || element->disabled() || element->readOnly() ||
       !DOMSupport::isDateTimeInputField(element))
     return false;
 
@@ -1148,7 +1148,7 @@ bool InputHandler::openDatePopup(HTMLInputElement* element,
 }
 
 bool InputHandler::openColorPopup(HTMLInputElement* element) {
-  if (!element || element->disabled() ||
+  if (!element || element->disabled() || element->readOnly() ||
       !DOMSupport::isColorInputField(element))
     return false;
 
