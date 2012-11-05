@@ -48,12 +48,10 @@ namespace WebKit {
 class FindClientEfl;
 class FormClientEfl;
 class InputMethodContextEfl;
-class PageClientImpl;
+class PageClientBase;
 class PageLoadClientEfl;
 class PagePolicyClientEfl;
 class PageUIClientEfl;
-class PageViewportControllerClientEfl;
-class PageViewportController;
 class ResourceLoadClientEfl;
 class WebPageGroup;
 class WebPageProxy;
@@ -90,9 +88,11 @@ typedef struct Ewk_View_Smart_Data Ewk_View_Smart_Data;
 
 class EwkViewImpl {
  public:
+  enum ViewBehavior { LegacyBehavior, DefaultBehavior };
   EwkViewImpl(Evas_Object* view,
               PassRefPtr<Ewk_Context> context,
-              PassRefPtr<WebKit::WebPageGroup> pageGroup);
+              PassRefPtr<WebKit::WebPageGroup> pageGroup,
+              ViewBehavior);
   ~EwkViewImpl();
 
   static EwkViewImpl* fromEvasObject(const Evas_Object* view);
@@ -192,13 +192,15 @@ class EwkViewImpl {
       unsigned long long expectedUsage);
 
 #if USE(TILED_BACKING_STORE)
-  WebKit::PageViewportControllerClientEfl* pageViewportControllerClient()
-      const {
-    return m_pageViewportControllerClient.get();
+  WebKit::PageClientBase* pageClient() { return m_pageClient.get(); }
+
+  void setScaleFactor(float scaleFactor) { m_scaleFactor = scaleFactor; }
+  float scaleFactor() const { return m_scaleFactor; }
+
+  void setScrollPosition(WebCore::IntPoint position) {
+    m_scrollPosition = position;
   }
-  WebKit::PageViewportController* pageViewportController() const {
-    return m_pageViewportController.get();
-  }
+  const WebCore::IntPoint scrollPosition() const { return m_scrollPosition; }
 #endif
 #if USE(ACCELERATED_COMPOSITING)
   Evas_GL* evasGL() { return m_evasGL.get(); }
@@ -248,7 +250,7 @@ class EwkViewImpl {
   OwnPtr<WebKit::EvasGLContext> m_evasGLContext;
   OwnPtr<WebKit::EvasGLSurface> m_evasGLSurface;
 #endif
-  OwnPtr<WebKit::PageClientImpl> m_pageClient;
+  OwnPtr<WebKit::PageClientBase> m_pageClient;
   RefPtr<WebKit::WebPageProxy> m_pageProxy;
   OwnPtr<WebKit::PageLoadClientEfl> m_pageLoadClient;
   OwnPtr<WebKit::PagePolicyClientEfl> m_pagePolicyClient;
@@ -258,9 +260,8 @@ class EwkViewImpl {
   OwnPtr<WebKit::FormClientEfl> m_formClient;
   OwnPtr<Ewk_Back_Forward_List> m_backForwardList;
 #if USE(TILED_BACKING_STORE)
-  OwnPtr<WebKit::PageViewportControllerClientEfl>
-      m_pageViewportControllerClient;
-  OwnPtr<WebKit::PageViewportController> m_pageViewportController;
+  float m_scaleFactor;
+  WebCore::IntPoint m_scrollPosition;
 #endif
   OwnPtr<Ewk_Settings> m_settings;
   const char* m_cursorGroup;  // This is an address, do not free it or use
