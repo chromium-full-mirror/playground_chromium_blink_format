@@ -757,13 +757,13 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
   failureCases.append(branchPtr(NotEqual,
                                 Address(regT0, JSCell::structureOffset()),
                                 TrustedImmPtr(oldStructure)));
-  testPrototype(oldStructure->storedPrototype(), failureCases);
+  testPrototype(oldStructure->storedPrototype(), failureCases, stubInfo);
 
   if (!direct) {
     // Verify that nothing in the prototype chain has a setter for this
     // property.
     for (WriteBarrier<Structure>* it = chain->head(); *it; ++it)
-      testPrototype((*it)->storedPrototype(), failureCases);
+      testPrototype((*it)->storedPrototype(), failureCases, stubInfo);
   }
 
 // If we succeed in all of our checks, and the code was optimizable, then make
@@ -1026,10 +1026,8 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  move(TrustedImmPtr(protoObject), regT3);
-  Jump failureCases2 =
-      branchPtr(NotEqual, Address(regT3, JSCell::structureOffset()),
-                TrustedImmPtr(prototypeStructure));
+  Jump failureCases2 = addStructureTransitionCheck(
+      protoObject, prototypeStructure, stubInfo, regT3);
 
   bool needsStubLink = false;
   // Checks out okay!
@@ -1064,7 +1062,8 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   CodeLocationLabel slowCaseBegin = stubInfo->callReturnLocation.labelAtOffset(
       -stubInfo->patch.baseline.u.get.coldPathBegin);
   patchBuffer.link(failureCases1, slowCaseBegin);
-  patchBuffer.link(failureCases2, slowCaseBegin);
+  if (failureCases2.isSet())
+    patchBuffer.link(failureCases2, slowCaseBegin);
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
@@ -1212,10 +1211,8 @@ void JIT::privateCompileGetByIdProtoList(
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  move(TrustedImmPtr(protoObject), regT3);
-  Jump failureCases2 =
-      branchPtr(NotEqual, Address(regT3, JSCell::structureOffset()),
-                TrustedImmPtr(prototypeStructure));
+  Jump failureCases2 = addStructureTransitionCheck(
+      protoObject, prototypeStructure, stubInfo, regT3);
 
   bool needsStubLink = false;
   bool isDirect = false;
@@ -1259,7 +1256,8 @@ void JIT::privateCompileGetByIdProtoList(
       CodeLocationLabel(JITStubRoutine::asCodePtr(
           prototypeStructures->list[currentIndex - 1].stubRoutine));
   patchBuffer.link(failureCases1, lastProtoBegin);
-  patchBuffer.link(failureCases2, lastProtoBegin);
+  if (failureCases2.isSet())
+    patchBuffer.link(failureCases2, lastProtoBegin);
 
   // On success return back to the hot patch code, at a point it will perform
   // the store to dest for us.
@@ -1315,7 +1313,7 @@ void JIT::privateCompileGetByIdChainList(
   for (unsigned i = 0; i < count; ++i, ++it) {
     protoObject = asObject(currStructure->prototypeForLookup(callFrame));
     currStructure = it->get();
-    testPrototype(protoObject, bucketsOfFail);
+    testPrototype(protoObject, bucketsOfFail, stubInfo);
   }
   ASSERT(protoObject);
 
@@ -1416,7 +1414,7 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   for (unsigned i = 0; i < count; ++i, ++it) {
     protoObject = asObject(currStructure->prototypeForLookup(callFrame));
     currStructure = it->get();
-    testPrototype(protoObject, bucketsOfFail);
+    testPrototype(protoObject, bucketsOfFail, stubInfo);
   }
   ASSERT(protoObject);
 
