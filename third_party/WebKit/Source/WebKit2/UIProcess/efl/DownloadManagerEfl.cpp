@@ -48,7 +48,7 @@ WKStringRef DownloadManagerEfl::decideDestinationWithSuggestedFilename(
     WKStringRef filename,
     bool* /*allowOverwrite*/,
     const void* clientInfo) {
-  Ewk_Download_Job* download =
+  EwkDownloadJob* download =
       toDownloadManagerEfl(clientInfo)
           ->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
@@ -71,7 +71,7 @@ void DownloadManagerEfl::didReceiveResponse(WKContextRef,
                                             WKDownloadRef wkDownload,
                                             WKURLResponseRef wkResponse,
                                             const void* clientInfo) {
-  Ewk_Download_Job* download =
+  EwkDownloadJob* download =
       toDownloadManagerEfl(clientInfo)
           ->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
@@ -82,7 +82,7 @@ void DownloadManagerEfl::didCreateDestination(WKContextRef,
                                               WKDownloadRef wkDownload,
                                               WKStringRef /*path*/,
                                               const void* clientInfo) {
-  Ewk_Download_Job* download =
+  EwkDownloadJob* download =
       toDownloadManagerEfl(clientInfo)
           ->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
@@ -94,7 +94,7 @@ void DownloadManagerEfl::didReceiveData(WKContextRef,
                                         WKDownloadRef wkDownload,
                                         uint64_t length,
                                         const void* clientInfo) {
-  Ewk_Download_Job* download =
+  EwkDownloadJob* download =
       toDownloadManagerEfl(clientInfo)
           ->downloadJob(toImpl(wkDownload)->downloadID());
   ASSERT(download);
@@ -107,7 +107,7 @@ void DownloadManagerEfl::didFail(WKContextRef,
                                  const void* clientInfo) {
   DownloadManagerEfl* downloadManager = toDownloadManagerEfl(clientInfo);
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
-  Ewk_Download_Job* download = downloadManager->downloadJob(downloadId);
+  EwkDownloadJob* download = downloadManager->downloadJob(downloadId);
   ASSERT(download);
 
   OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
@@ -122,7 +122,7 @@ void DownloadManagerEfl::didCancel(WKContextRef,
                                    const void* clientInfo) {
   DownloadManagerEfl* downloadManager = toDownloadManagerEfl(clientInfo);
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
-  Ewk_Download_Job* download = downloadManager->downloadJob(downloadId);
+  EwkDownloadJob* download = downloadManager->downloadJob(downloadId);
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_CANCELLED);
@@ -135,7 +135,7 @@ void DownloadManagerEfl::didFinish(WKContextRef,
                                    const void* clientInfo) {
   DownloadManagerEfl* downloadManager = toDownloadManagerEfl(clientInfo);
   uint64_t downloadId = toImpl(wkDownload)->downloadID();
-  Ewk_Download_Job* download = downloadManager->downloadJob(downloadId);
+  EwkDownloadJob* download = downloadManager->downloadJob(downloadId);
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_FINISHED);
@@ -168,12 +168,12 @@ void DownloadManagerEfl::registerDownload(DownloadProxy* download,
   if (m_downloadJobs.contains(downloadId))
     return;
 
-  RefPtr<Ewk_Download_Job> ewkDownload =
-      Ewk_Download_Job::create(download, viewImpl);
+  RefPtr<EwkDownloadJob> ewkDownload =
+      EwkDownloadJob::create(download, viewImpl);
   m_downloadJobs.add(downloadId, ewkDownload);
 }
 
-Ewk_Download_Job* DownloadManagerEfl::downloadJob(uint64_t id) const {
+EwkDownloadJob* DownloadManagerEfl::downloadJob(uint64_t id) const {
   return m_downloadJobs.get(id).get();
 }
 
