@@ -143,7 +143,7 @@ void DownloadManagerEfl::didFinish(WKContextRef,
   downloadManager->unregisterDownloadJob(downloadId);
 }
 
-DownloadManagerEfl::DownloadManagerEfl(Ewk_Context* context)
+DownloadManagerEfl::DownloadManagerEfl(EwkContext* context)
     : m_context(context) {
   WKContextDownloadClient wkDownloadClient;
   memset(&wkDownloadClient, 0, sizeof(WKContextDownloadClient));

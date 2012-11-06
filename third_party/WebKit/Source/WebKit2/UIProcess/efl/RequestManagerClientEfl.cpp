@@ -68,7 +68,7 @@ void RequestManagerClientEfl::didReceiveURIRequest(
   handler.callback(schemeRequest.get(), handler.userData);
 }
 
-RequestManagerClientEfl::RequestManagerClientEfl(Ewk_Context* context)
+RequestManagerClientEfl::RequestManagerClientEfl(EwkContext* context)
     : m_soupRequestManager(
           WKContextGetSoupRequestManager(context->wkContext())) {
   ASSERT(context);

@@ -93,7 +93,7 @@ const Evas_Object* EwkViewImpl::viewFromPageViewMap(const WKPageRef page) {
 }
 
 EwkViewImpl::EwkViewImpl(Evas_Object* view,
-                         PassRefPtr<Ewk_Context> context,
+                         PassRefPtr<EwkContext> context,
                          PassRefPtr<WebPageGroup> pageGroup,
                          ViewBehavior behavior)
     : m_view(view),
