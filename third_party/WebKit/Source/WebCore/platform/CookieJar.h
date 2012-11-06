@@ -35,14 +35,15 @@ namespace WebCore {
 
 class Document;
 class KURL;
-
 struct Cookie;
 
-// cookies omits HttpOnly cookies.
+// These two functions implement document.cookie API, with special rules for
+// HttpOnly cookies.
 String cookies(const Document*, const KURL&);
-String cookieRequestHeaderFieldValue(const Document*, const KURL&);
 void setCookies(Document*, const KURL&, const String&);
+
 bool cookiesEnabled(const Document*);
+String cookieRequestHeaderFieldValue(const Document*, const KURL&);
 bool getRawCookies(const Document*, const KURL&, Vector<Cookie>&);
 void deleteCookie(const Document*, const KURL&, const String&);
 
