@@ -567,6 +567,7 @@ class FrameView : public ScrollView {
 
   bool m_layoutSchedulingEnabled;
   bool m_inLayout;
+  bool m_doingPreLayoutStyleUpdate;
   bool m_inSynchronousPostLayout;
   int m_layoutCount;
   unsigned m_nestedLayoutCount;

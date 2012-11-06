@@ -1924,13 +1924,8 @@ void Document::recalcStyle(StyleChange change) {
     }
 
 #if USE(ACCELERATED_COMPOSITING)
-    if (view()) {
-      bool layoutPending = view()->layoutPending() || renderer()->needsLayout();
-      // If we didn't update compositing layers because of layout(), we need to
-      // do so here.
-      if (!layoutPending)
-        view()->updateCompositingLayersAfterStyleChange();
-    }
+    if (view())
+      view()->updateCompositingLayersAfterStyleChange();
 #endif
 
   bailOut:
