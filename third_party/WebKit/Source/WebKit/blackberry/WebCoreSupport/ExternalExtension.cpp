@@ -113,8 +113,8 @@ static void externalExtensionFinalize(JSObjectRef object) {
 }
 
 static JSStaticFunction externalExtensionStaticFunctions[] = {
-    {"addSearchProvider", addSearchProviderMethod, kJSPropertyAttributeNone},
-    {"isSearchProviderInstalled", IsSearchProviderInstalledMethod,
+    {"AddSearchProvider", addSearchProviderMethod, kJSPropertyAttributeNone},
+    {"IsSearchProviderInstalled", IsSearchProviderInstalledMethod,
      kJSPropertyAttributeReadOnly},
     {0, 0, 0}};
 
