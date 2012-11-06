@@ -595,8 +595,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         operand == unmodifiedArgumentsRegister(argumentsRegister()))
       return true;
 
-    return operand >= m_symbolTable->captureStart() &&
-           operand < m_symbolTable->captureEnd();
+    return operand >= symbolTable()->captureStart() &&
+           operand < symbolTable()->captureEnd();
   }
 
   CodeType codeType() const { return m_codeType; }
@@ -1034,7 +1034,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_rareData->m_stringSwitchJumpTables[tableIndex];
   }
 
-  SharedSymbolTable* symbolTable() { return m_symbolTable.get(); }
+  SharedSymbolTable* symbolTable() const { return m_symbolTable.get(); }
 
   EvalCodeCache& evalCodeCache() {
     createRareDataIfNecessary();
