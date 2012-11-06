@@ -62,7 +62,7 @@ class InspectorWorkerAgent::WorkerFrontendChannel
         m_proxy(proxy),
         m_id(s_nextId++),
         m_connected(false) {}
-  virtual ~WorkerFrontendChannel() {}
+  virtual ~WorkerFrontendChannel() { disconnectFromWorkerContext(); }
 
   int id() const { return m_id; }
   WorkerContextProxy* proxy() const { return m_proxy; }
@@ -133,9 +133,9 @@ void InspectorWorkerAgent::restore() {
 }
 
 void InspectorWorkerAgent::clearFrontend() {
-  m_inspectorFrontend = 0;
   m_state->setBoolean(WorkerAgentState::autoconnectToWorkers, false);
-  destroyWorkerFrontendChannels();
+  disable(0);
+  m_inspectorFrontend = 0;
 }
 
 void InspectorWorkerAgent::enable(ErrorString*) {
