@@ -29,6 +29,7 @@
 #if ENABLE(CSS_FILTERS)
 
 #include "Color.h"
+#include "FilterEffect.h"
 #include "LayoutTypes.h"
 #include "Length.h"
 #include <wtf/OwnPtr.h>
@@ -170,6 +171,10 @@ class ReferenceFilterOperation : public FilterOperation {
 
   Data* data() const { return m_data.get(); }
   void setData(PassOwnPtr<Data> data) { m_data = data; }
+  FilterEffect* filterEffect() const { return m_filterEffect.get(); }
+  void setFilterEffect(PassRefPtr<FilterEffect> filterEffect) {
+    m_filterEffect = filterEffect;
+  }
 
  private:
   virtual bool operator==(const FilterOperation& o) const {
@@ -188,6 +193,7 @@ class ReferenceFilterOperation : public FilterOperation {
   String m_url;
   String m_fragment;
   OwnPtr<Data> m_data;
+  RefPtr<FilterEffect> m_filterEffect;
 };
 
 // GRAYSCALE, SEPIA, SATURATE and HUE_ROTATE are variations on a basic color

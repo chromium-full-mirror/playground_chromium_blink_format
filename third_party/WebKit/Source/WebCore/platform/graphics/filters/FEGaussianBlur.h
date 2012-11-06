@@ -94,6 +94,7 @@ class FEGaussianBlur : public FilterEffect {
                                    IntSize& paintSize);
 #if USE(SKIA)
   virtual bool platformApplySkia();
+  virtual SkImageFilter* createImageFilter(SkiaImageFilterBuilder*);
 #endif
 
   float m_stdX;
