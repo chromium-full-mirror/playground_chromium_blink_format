@@ -60,6 +60,7 @@ class StyledElement : public Element {
                               const String& value,
                               bool important = false);
   bool removeInlineStyleProperty(CSSPropertyID);
+  void removeAllInlineStyleProperties();
 
   virtual CSSStyleDeclaration* style() OVERRIDE;
 
