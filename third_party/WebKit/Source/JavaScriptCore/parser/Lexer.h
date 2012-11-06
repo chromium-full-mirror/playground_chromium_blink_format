@@ -155,9 +155,10 @@ class Lexer {
                                                       size_t length);
   ALWAYS_INLINE const Identifier* makeLCharIdentifier(const UChar* characters,
                                                       size_t length);
-  ALWAYS_INLINE const Identifier* makeIdentifierSameType(
+  ALWAYS_INLINE const Identifier* makeRightSizedIdentifier(
       const UChar* characters,
-      size_t length);
+      size_t length,
+      UChar orAllChars);
   ALWAYS_INLINE const Identifier* makeIdentifierLCharFromUChar(
       const UChar* characters,
       size_t length);
@@ -260,17 +261,23 @@ ALWAYS_INLINE const Identifier* Lexer<T>::makeIdentifier(
 }
 
 template <>
-ALWAYS_INLINE const Identifier* Lexer<LChar>::makeIdentifierSameType(
+ALWAYS_INLINE const Identifier* Lexer<LChar>::makeRightSizedIdentifier(
     const UChar* characters,
-    size_t length) {
+    size_t length,
+    UChar) {
   return &m_arena->makeIdentifierLCharFromUChar(m_globalData, characters,
                                                 length);
 }
 
 template <>
-ALWAYS_INLINE const Identifier* Lexer<UChar>::makeIdentifierSameType(
+ALWAYS_INLINE const Identifier* Lexer<UChar>::makeRightSizedIdentifier(
     const UChar* characters,
-    size_t length) {
+    size_t length,
+    UChar orAllChars) {
+  if (!(orAllChars & ~0xff))
+    return &m_arena->makeIdentifierLCharFromUChar(m_globalData, characters,
+                                                  length);
+
   return &m_arena->makeIdentifier(m_globalData, characters, length);
 }
 
