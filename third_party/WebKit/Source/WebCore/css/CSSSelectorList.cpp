@@ -196,15 +196,16 @@ bool CSSSelectorList::selectorsNeedNamespaceResolution() {
   return forEachSelector(functor, this);
 }
 
-class SelectorHasUnknownPseudoElementFunctor {
+class SelectorHasInvalidSelectorFunctor {
  public:
   bool operator()(CSSSelector* selector) {
-    return selector->isUnknownPseudoElement();
+    return selector->isUnknownPseudoElement() ||
+           selector->isCustomPseudoElement();
   }
 };
 
-bool CSSSelectorList::hasUnknownPseudoElements() const {
-  SelectorHasUnknownPseudoElementFunctor functor;
+bool CSSSelectorList::hasInvalidSelector() const {
+  SelectorHasInvalidSelectorFunctor functor;
   return forEachSelector(functor, this);
 }
 

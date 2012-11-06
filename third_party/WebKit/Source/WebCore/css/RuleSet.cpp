@@ -249,7 +249,7 @@ void RuleSet::addRule(StyleRule* rule,
     addToRuleSet(selector->value().impl(), m_classRules, ruleData);
     return;
   }
-  if (selector->isUnknownPseudoElement()) {
+  if (selector->isCustomPseudoElement()) {
     addToRuleSet(selector->value().impl(), m_shadowPseudoElementRules,
                  ruleData);
     return;
