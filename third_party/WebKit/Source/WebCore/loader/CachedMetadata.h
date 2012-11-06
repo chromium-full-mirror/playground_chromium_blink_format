@@ -31,6 +31,7 @@
 #ifndef CachedMetadata_h
 #define CachedMetadata_h
 
+#include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 
@@ -69,6 +70,8 @@ class CachedMetadata : public RefCounted<CachedMetadata> {
       return 0;
     return m_serializedData.size() - dataStart;
   }
+
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
   // Reads an unsigned value at position. Returns 0 on error.
