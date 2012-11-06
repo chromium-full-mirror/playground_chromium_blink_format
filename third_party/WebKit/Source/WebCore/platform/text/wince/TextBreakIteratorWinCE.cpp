@@ -247,9 +247,7 @@ static TextBreakIterator* staticLineBreakIterator;
 
 TextBreakIterator* acquireLineBreakIterator(const UChar* string,
                                             int length,
-                                            const AtomicString&,
-                                            LineBreakIteratorMode,
-                                            bool) {
+                                            const AtomicString&) {
   TextBreakIterator* lineBreakIterator = 0;
   if (staticLineBreakIterator) {
     staticLineBreakIterator->reset(string, length);

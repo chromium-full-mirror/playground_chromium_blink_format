@@ -186,9 +186,7 @@ static TextBreakIterator* setUpIterator(bool& createdIterator,
                                         TextBreakIterator*& iterator,
                                         UBreakIteratorType type,
                                         const UChar* string,
-                                        int length,
-                                        LineBreakIteratorMode,
-                                        bool) {
+                                        int length) {
   if (!string)
     return 0;
 
@@ -258,20 +256,18 @@ static TextBreakIterator* staticLineBreakIterator;
 
 TextBreakIterator* acquireLineBreakIterator(const UChar* string,
                                             int length,
-                                            const AtomicString&,
-                                            LineBreakIteratorMode mode,
-                                            bool isCJK) {
+                                            const AtomicString&) {
   TextBreakIterator* lineBreakIterator = 0;
   if (!createdLineBreakIterator || staticLineBreakIterator) {
     setUpIterator(createdLineBreakIterator, staticLineBreakIterator, UBRK_LINE,
-                  string, length, mode, isCJK);
+                  string, length);
     swap(staticLineBreakIterator, lineBreakIterator);
   }
 
   if (!lineBreakIterator) {
     bool createdNewLineBreakIterator = false;
     setUpIterator(createdNewLineBreakIterator, lineBreakIterator, UBRK_LINE,
-                  string, length, mode, isCJK);
+                  string, length);
   }
 
   return lineBreakIterator;
