@@ -186,6 +186,7 @@ class BLACKBERRY_EXPORT WebPageClient {
                            bool isMaxZoomed,
                            bool isAtInitialZoom,
                            double newZoom) const = 0;
+  virtual void updateInteractionViews() = 0;
 
   virtual void requestUpdateViewport(int width, int height) = 0;
 
