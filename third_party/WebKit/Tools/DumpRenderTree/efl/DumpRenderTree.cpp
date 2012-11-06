@@ -69,6 +69,7 @@ RefPtr<TestRunner> gTestRunner;
 volatile bool done = false;
 
 static bool dumpPixelsForCurrentTest;
+static int dumpPixelsForAllTests = false;
 static int dumpTree = true;
 static int printSeparators = true;
 
@@ -182,9 +183,11 @@ static Eina_Bool useLongRunningServerMode(int argc, char** argv) {
 }
 
 static bool parseCommandLineOptions(int argc, char** argv) {
-  static const option options[] = {{"notree", no_argument, &dumpTree, false},
-                                   {"tree", no_argument, &dumpTree, true},
-                                   {0, 0, 0, 0}};
+  static const option options[] = {
+      {"notree", no_argument, &dumpTree, false},
+      {"pixel-tests", no_argument, &dumpPixelsForAllTests, true},
+      {"tree", no_argument, &dumpTree, true},
+      {0, 0, 0, 0}};
 
   int option;
   while ((option = getopt_long(argc, (char* const*)argv, "", options, 0)) !=
@@ -246,7 +249,7 @@ static void runTest(const char* inputLine) {
   TestCommand command = parseInputLine(inputLine);
   const String testPathOrURL(command.pathOrURL.c_str());
   ASSERT(!testPathOrURL.isEmpty());
-  dumpPixelsForCurrentTest = command.shouldDumpPixels;
+  dumpPixelsForCurrentTest = command.shouldDumpPixels || dumpPixelsForAllTests;
   const String expectedPixelHash(command.expectedPixelHash.c_str());
 
   // Convert the path into a full file URL if it does not look
