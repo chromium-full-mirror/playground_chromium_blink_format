@@ -336,11 +336,6 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     return 0;
   }
 
-#if ENABLE(SVG) && !ENABLE(EXTERNAL_SVG_REFERENCES)
-  if (type == CachedResource::SVGDocumentResource)
-    return false;
-#endif
-
   bool shouldBypassMainWorldContentSecurityPolicy =
       (frame() &&
        frame()->script()->shouldBypassMainWorldContentSecurityPolicy());
