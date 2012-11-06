@@ -478,8 +478,6 @@ class BytecodeGenerator {
                             RegisterID* value,
                             NonlocalResolveInfo&);
 
-  void emitMethodCheck();
-
   RegisterID* emitGetById(RegisterID* dst,
                           RegisterID* base,
                           const Identifier& property);

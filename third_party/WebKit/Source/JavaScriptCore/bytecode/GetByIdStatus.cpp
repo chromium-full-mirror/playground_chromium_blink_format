@@ -43,9 +43,6 @@ GetByIdStatus GetByIdStatus::computeFromLLInt(CodeBlock* profiledBlock,
   Instruction* instruction =
       profiledBlock->instructions().begin() + bytecodeIndex;
 
-  if (instruction[0].u.opcode == LLInt::getOpcode(llint_op_method_check))
-    instruction++;
-
   if (instruction[0].u.opcode == LLInt::getOpcode(llint_op_get_array_length))
     return GetByIdStatus(NoInformation, false);
 

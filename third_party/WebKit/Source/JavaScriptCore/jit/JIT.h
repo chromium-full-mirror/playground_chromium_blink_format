@@ -141,7 +141,7 @@ enum PropertyStubGetById_T { PropertyStubGetById };
 enum PropertyStubPutById_T { PropertyStubPutById };
 
 struct PropertyStubCompilationInfo {
-  enum Type { GetById, PutById, MethodCheck } m_type;
+  enum Type { GetById, PutById } m_type;
 
   unsigned bytecodeIndex;
   MacroAssembler::Call callReturnLocation;
@@ -164,10 +164,6 @@ struct PropertyStubCompilationInfo {
   MacroAssembler::DataLabel32 putDisplacementLabel1;
   MacroAssembler::DataLabel32 putDisplacementLabel2;
 #endif
-  MacroAssembler::DataLabelPtr methodCheckStructureToCompare;
-  MacroAssembler::DataLabelPtr methodCheckProtoObj;
-  MacroAssembler::DataLabelPtr methodCheckProtoStructureToCompare;
-  MacroAssembler::DataLabelPtr methodCheckPutFunction;
 
 #if !ASSERT_DISABLED
   PropertyStubCompilationInfo()
@@ -238,7 +234,7 @@ struct PropertyStubCompilationInfo {
   void slowCaseInfo(PropertyStubGetById_T,
                     MacroAssembler::Label coldPathBegin,
                     MacroAssembler::Call call) {
-    ASSERT(m_type == GetById || m_type == MethodCheck);
+    ASSERT(m_type == GetById);
     callReturnLocation = call;
     getColdPathBegin = coldPathBegin;
   }
@@ -246,17 +242,6 @@ struct PropertyStubCompilationInfo {
   void slowCaseInfo(PropertyStubPutById_T, MacroAssembler::Call call) {
     ASSERT(m_type == PutById);
     callReturnLocation = call;
-  }
-
-  void addMethodCheckInfo(MacroAssembler::DataLabelPtr structureToCompare,
-                          MacroAssembler::DataLabelPtr protoObj,
-                          MacroAssembler::DataLabelPtr protoStructureToCompare,
-                          MacroAssembler::DataLabelPtr putFunction) {
-    m_type = MethodCheck;
-    methodCheckStructureToCompare = structureToCompare;
-    methodCheckProtoObj = protoObj;
-    methodCheckProtoStructureToCompare = protoStructureToCompare;
-    methodCheckPutFunction = putFunction;
   }
 
   void copyToStubInfo(StructureStubInfo& info, LinkBuffer& patchBuffer);
@@ -288,17 +273,6 @@ struct StructureStubCompilationInfo {
   MacroAssembler::Call callReturnLocation;
   CallLinkInfo::CallType callType;
   unsigned bytecodeIndex;
-};
-
-struct MethodCallCompilationInfo {
-  MethodCallCompilationInfo(unsigned bytecodeIndex,
-                            unsigned propertyAccessIndex)
-      : bytecodeIndex(bytecodeIndex),
-        propertyAccessIndex(propertyAccessIndex) {}
-
-  unsigned bytecodeIndex;
-  MacroAssembler::DataLabelPtr structureToCompare;
-  unsigned propertyAccessIndex;
 };
 
 // Near calls can only be patched to other JIT code, regular calls can be
@@ -498,14 +472,6 @@ class JIT : private JSInterfaceJIT {
                                   PropertyOffset cachedOffset,
                                   ReturnAddressPtr,
                                   bool direct);
-  static void patchMethodCallProto(JSGlobalData&,
-                                   CodeBlock*,
-                                   MethodCallLinkInfo&,
-                                   StructureStubInfo&,
-                                   JSObject*,
-                                   Structure*,
-                                   JSObject*,
-                                   ReturnAddressPtr);
 
   static void compilePatchGetArrayLength(JSGlobalData* globalData,
                                          CodeBlock* codeBlock,
@@ -774,9 +740,8 @@ class JIT : private JSInterfaceJIT {
   void compileGetByIdHotPath(Identifier*);
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
-                              Identifier* ident,
-                              Vector<SlowCaseEntry>::iterator& iter,
-                              bool isMethodCheck = false);
+                              Identifier*,
+                              Vector<SlowCaseEntry>::iterator&);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
@@ -818,9 +783,6 @@ class JIT : private JSInterfaceJIT {
   // sequenceOpCall
   static const int sequenceOpCallInstructionSpace = 12;
   static const int sequenceOpCallConstantSpace = 2;
-  // sequenceMethodCheck
-  static const int sequenceMethodCheckInstructionSpace = 40;
-  static const int sequenceMethodCheckConstantSpace = 6;
   // sequenceGetByIdHotPath
   static const int sequenceGetByIdHotPathInstructionSpace = 36;
   static const int sequenceGetByIdHotPathConstantSpace = 4;
@@ -834,9 +796,6 @@ class JIT : private JSInterfaceJIT {
   // sequenceOpCall
   static const int sequenceOpCallInstructionSpace = 12;
   static const int sequenceOpCallConstantSpace = 2;
-  // sequenceMethodCheck
-  static const int sequenceMethodCheckInstructionSpace = 40;
-  static const int sequenceMethodCheckConstantSpace = 6;
   // sequenceGetByIdHotPath
   static const int sequenceGetByIdHotPathInstructionSpace = 36;
   static const int sequenceGetByIdHotPathConstantSpace = 5;
@@ -904,9 +863,8 @@ class JIT : private JSInterfaceJIT {
   void compileGetByIdHotPath(int baseVReg, Identifier*);
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
-                              Identifier* ident,
-                              Vector<SlowCaseEntry>::iterator& iter,
-                              bool isMethodCheck = false);
+                              Identifier*,
+                              Vector<SlowCaseEntry>::iterator&);
   void compileGetDirectOffset(RegisterID base,
                               RegisterID result,
                               PropertyOffset cachedOffset);
@@ -1016,7 +974,6 @@ class JIT : private JSInterfaceJIT {
   void emit_op_loop_if_true(Instruction*);
   void emit_op_loop_if_false(Instruction*);
   void emit_op_lshift(Instruction*);
-  void emit_op_method_check(Instruction*);
   void emit_op_mod(Instruction*);
   void emit_op_mov(Instruction*);
   void emit_op_mul(Instruction*);
@@ -1121,7 +1078,6 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_loop_if_false(Instruction*,
                                  Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_lshift(Instruction*, Vector<SlowCaseEntry>::iterator&);
-  void emitSlow_op_method_check(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_mod(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_mul(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_negate(Instruction*, Vector<SlowCaseEntry>::iterator&);
@@ -1265,7 +1221,6 @@ class JIT : private JSInterfaceJIT {
   Vector<PropertyStubCompilationInfo> m_propertyAccessCompilationInfo;
   Vector<ByValCompilationInfo> m_byValCompilationInfo;
   Vector<StructureStubCompilationInfo> m_callStructureStubCompilationInfo;
-  Vector<MethodCallCompilationInfo> m_methodCallCompilationInfo;
   Vector<JumpTable> m_jmpTable;
 
   unsigned m_bytecodeOffset;

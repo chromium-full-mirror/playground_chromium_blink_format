@@ -316,7 +316,6 @@ void JIT::privateCompileMainPass() {
         DEFINE_OP(op_loop_if_true)
         DEFINE_OP(op_loop_if_false)
         DEFINE_OP(op_lshift)
-        DEFINE_OP(op_method_check)
         DEFINE_OP(op_mod)
         DEFINE_OP(op_mov)
         DEFINE_OP(op_mul)
@@ -510,7 +509,6 @@ void JIT::privateCompileSlowCases() {
         DEFINE_SLOWCASE_OP(op_loop_if_true)
         DEFINE_SLOWCASE_OP(op_loop_if_false)
         DEFINE_SLOWCASE_OP(op_lshift)
-        DEFINE_SLOWCASE_OP(op_method_check)
         DEFINE_SLOWCASE_OP(op_mod)
         DEFINE_SLOWCASE_OP(op_mul)
         DEFINE_SLOWCASE_OP(op_negate)
@@ -594,23 +592,6 @@ ALWAYS_INLINE void PropertyStubCompilationInfo::copyToStubInfo(
   info.hotPathBegin = linkBuffer.locationOf(hotPathBegin);
 
   switch (m_type) {
-    case MethodCheck: {
-      CodeLocationDataLabelPtr structureToCompareLocation =
-          linkBuffer.locationOf(methodCheckStructureToCompare);
-      info.patch.baseline.methodCheckProtoObj =
-          MacroAssembler::differenceBetweenCodePtr(
-              structureToCompareLocation,
-              linkBuffer.locationOf(methodCheckProtoObj));
-      info.patch.baseline.methodCheckProtoStructureToCompare =
-          MacroAssembler::differenceBetweenCodePtr(
-              structureToCompareLocation,
-              linkBuffer.locationOf(methodCheckProtoStructureToCompare));
-      info.patch.baseline.methodCheckPutFunction =
-          MacroAssembler::differenceBetweenCodePtr(
-              structureToCompareLocation,
-              linkBuffer.locationOf(methodCheckPutFunction));
-      // No break - fall through to GetById.
-    }
     case GetById: {
       CodeLocationLabel hotPathBeginLocation =
           linkBuffer.locationOf(hotPathBegin);
@@ -907,19 +888,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck,
         m_callStructureStubCompilationInfo[i].hotPathBegin);
     info.hotPathOther = patchBuffer.locationOfNearCall(
         m_callStructureStubCompilationInfo[i].hotPathOther);
-  }
-  unsigned methodCallCount = m_methodCallCompilationInfo.size();
-  m_codeBlock->addMethodCallLinkInfos(methodCallCount);
-  for (unsigned i = 0; i < methodCallCount; ++i) {
-    MethodCallLinkInfo& info = m_codeBlock->methodCallLinkInfo(i);
-    info.bytecodeIndex = m_methodCallCompilationInfo[i].bytecodeIndex;
-    info.cachedStructure.setLocation(patchBuffer.locationOf(
-        m_methodCallCompilationInfo[i].structureToCompare));
-    info.callReturnLocation =
-        m_codeBlock
-            ->structureStubInfo(
-                m_methodCallCompilationInfo[i].propertyAccessIndex)
-            .callReturnLocation;
   }
 
 #if ENABLE(DFG_JIT) || ENABLE(LLINT)
