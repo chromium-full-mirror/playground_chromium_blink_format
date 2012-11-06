@@ -35,12 +35,14 @@ namespace DFG {
 
 enum ExitKind {
   ExitKindUnset,
-  BadType,             // We exited because a type prediction was wrong.
-  BadCache,            // We exited because an inline cache was wrong.
-  BadIndexingType,     // We exited because an indexing type was wrong.
-  Overflow,            // We exited because of overflow.
-  NegativeZero,        // We exited because we encountered negative zero.
-  OutOfBounds,         // We had an out-of-bounds access to an array.
+  BadType,               // We exited because a type prediction was wrong.
+  BadCache,              // We exited because an inline cache was wrong.
+  BadWeakConstantCache,  // We exited because a cache on a weak constant
+                         // (usually a prototype) was wrong.
+  BadIndexingType,       // We exited because an indexing type was wrong.
+  Overflow,              // We exited because of overflow.
+  NegativeZero,          // We exited because we encountered negative zero.
+  OutOfBounds,           // We had an out-of-bounds access to an array.
   InadequateCoverage,  // We exited because we ended up in code that didn't have
                        // profiling coverage.
   ArgumentsEscaped,  // We exited because arguments escaped but we didn't expect
@@ -59,6 +61,8 @@ inline const char* exitKindToString(ExitKind kind) {
       return "BadType";
     case BadCache:
       return "BadCache";
+    case BadWeakConstantCache:
+      return "BadWeakConstantCache";
     case Overflow:
       return "Overflow";
     case NegativeZero:
