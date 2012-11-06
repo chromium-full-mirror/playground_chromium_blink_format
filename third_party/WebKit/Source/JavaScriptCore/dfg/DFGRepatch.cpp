@@ -444,7 +444,7 @@ static bool tryCacheGetByID(ExecState* exec,
   PropertyOffset offset = slot.cachedOffset();
   size_t count = normalizePrototypeChain(exec, baseValue, slot.slotBase(),
                                          propertyName, offset);
-  if (!count)
+  if (count == InvalidPrototypeChain)
     return false;
 
   StructureChain* prototypeChain = structure->prototypeChain(exec);
@@ -769,7 +769,7 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
   PropertyOffset offset = slot.cachedOffset();
   size_t count = normalizePrototypeChain(exec, baseValue, slot.slotBase(),
                                          propertyName, offset);
-  if (!count)
+  if (count == InvalidPrototypeChain)
     return false;
 
   Structure* structure = baseValue.asCell()->structure();
@@ -1316,7 +1316,8 @@ static bool tryCachePutByID(ExecState* exec,
       if (hasIndexingHeader(oldStructure->indexingType()))
         return false;
 
-      normalizePrototypeChain(exec, baseCell);
+      if (normalizePrototypeChain(exec, baseCell) == InvalidPrototypeChain)
+        return false;
 
       StructureChain* prototypeChain = structure->prototypeChain(exec);
 
@@ -1407,7 +1408,8 @@ static bool tryBuildPutByIdList(ExecState* exec,
       if (hasIndexingHeader(oldStructure->indexingType()))
         return false;
 
-      normalizePrototypeChain(exec, baseCell);
+      if (normalizePrototypeChain(exec, baseCell) == InvalidPrototypeChain)
+        return false;
 
       StructureChain* prototypeChain = structure->prototypeChain(exec);
 
