@@ -73,6 +73,8 @@ EventSenderProxy::EventSenderProxy(TestController* testController)
       m_clickButton(kWKEventMouseButtonNoButton),
       m_mouseButtonCurrentlyDown(0) {}
 
+EventSenderProxy::~EventSenderProxy() {}
+
 static guint getMouseButtonModifiers(int gdkButton) {
   if (gdkButton == 1)
     return GDK_BUTTON1_MASK;
