@@ -47,6 +47,8 @@ void PageClientLegacyImpl::updateViewportSize(const WebCore::IntSize& size) {
   m_viewImpl->page()->drawingArea()->setVisibleContentsRect(
       IntRect(m_viewImpl->scrollPosition(), size), m_viewImpl->scaleFactor(),
       FloatPoint());
+#else
+  UNUSED_PARAM(size);
 #endif
 }
 
