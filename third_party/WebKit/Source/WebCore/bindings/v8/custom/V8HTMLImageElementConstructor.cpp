@@ -95,7 +95,7 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::setDOMWrapper(wrapper, &V8HTMLImageElementConstructor::info,
                               image.get());
-  V8DOMWrapper::setJSWrapperForDOMObject(image.release(), wrapper);
+  V8DOMWrapper::setJSWrapperForDOMNode(image.release(), wrapper);
   return wrapper;
 }
 

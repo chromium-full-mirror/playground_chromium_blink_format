@@ -64,7 +64,7 @@ v8::Handle<v8::Object> V8TestEventConstructor::wrap(
     TestEventConstructor* impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
-  v8::Handle<v8::Object> wrapper = DOMDataStore::current(isolate)->get(impl);
+  v8::Handle<v8::Object> wrapper = getDOMObjectMap(isolate).get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
   return V8TestEventConstructor::wrapSlow(impl, creationContext, isolate);

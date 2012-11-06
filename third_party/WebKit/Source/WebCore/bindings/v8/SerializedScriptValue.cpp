@@ -2214,14 +2214,13 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::release() {
 SerializedScriptValue::SerializedScriptValue()
     : m_externallyAllocatedMemory(0) {}
 
-template <typename T>
-inline void neuterBinding(T* object) {
+static void neuterBinding(void* domObject) {
   Vector<DOMDataStore*>& allStores = V8PerIsolateData::current()->allStores();
   for (size_t i = 0; i < allStores.size(); i++) {
-    v8::Handle<v8::Object> wrapper = allStores[i]->get(object);
-    if (!wrapper.IsEmpty())
-      wrapper->SetIndexedPropertiesToExternalArrayData(
-          0, v8::kExternalByteArray, 0);
+    v8::Handle<v8::Object> obj = allStores[i]->domObjectMap().get(domObject);
+    if (!obj.IsEmpty())
+      obj->SetIndexedPropertiesToExternalArrayData(0, v8::kExternalByteArray,
+                                                   0);
   }
 }
 
