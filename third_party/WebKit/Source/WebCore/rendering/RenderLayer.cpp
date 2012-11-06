@@ -2046,6 +2046,7 @@ void RenderLayer::scrollRectToVisible(const LayoutRect& rect,
     frameView->resumeScheduledEvents();
 }
 
+#if USE(ACCELERATED_COMPOSITING)
 static FrameView* frameViewFromLayer(const RenderLayer* layer) {
   Frame* frame = layer->renderer()->frame();
   if (!frame)
@@ -2053,6 +2054,7 @@ static FrameView* frameViewFromLayer(const RenderLayer* layer) {
 
   return frame->view();
 }
+#endif
 
 void RenderLayer::updateCompositingLayersAfterScroll() {
 #if USE(ACCELERATED_COMPOSITING)
