@@ -257,7 +257,7 @@ JSValue CLoop::execute(CallFrame* callFrame,
   union CLoopDoubleRegister {
     double d;
 #if USE(JSVALUE64)
-    void* castToVoidPtr;
+    int64_t castToInt64;
 #endif
   };
 
