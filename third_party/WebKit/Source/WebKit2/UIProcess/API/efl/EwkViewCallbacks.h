@@ -26,6 +26,7 @@
 #ifndef EwkViewCallbacks_h
 #define EwkViewCallbacks_h
 
+#include "WKEinaSharedString.h"
 #include "ewk_private.h"
 #include <Evas.h>
 #include <wtf/text/CString.h>
@@ -54,12 +55,15 @@ namespace EwkViewCallbacks {
 enum CallbackType {
   AuthenticationRequest,
   BackForwardListChange,
+  CloseWindow,
+  CreateWindow,
   DownloadJobCancelled,
   DownloadJobFailed,
   DownloadJobFinished,
   DownloadJobRequested,
   FileChooserRequest,
   NewFormSubmissionRequest,
+  IconChanged,
   LoadError,
   LoadFinished,
   LoadProgress,
@@ -77,6 +81,7 @@ enum CallbackType {
   TitleChange,
   TooltipTextUnset,
   TooltipTextSet,
+  URLChanged,
   WebProcessCrashed,
 #if ENABLE(WEB_INTENTS)
   IntentRequest,
@@ -126,6 +131,10 @@ class CallBack {
 
   void call(const String& arg) { call(const_cast<char*>(arg.utf8().data())); }
 
+  void call(const WKEinaSharedString& arg) {
+    call(const_cast<char*>(static_cast<const char*>(arg)));
+  }
+
  private:
   Evas_Object* m_view;
 };
@@ -144,6 +153,8 @@ DECLARE_EWK_VIEW_CALLBACK(AuthenticationRequest,
 DECLARE_EWK_VIEW_CALLBACK(BackForwardListChange,
                           "back,forward,list,changed",
                           void);
+DECLARE_EWK_VIEW_CALLBACK(CloseWindow, "close,window", void);
+DECLARE_EWK_VIEW_CALLBACK(CreateWindow, "create,window", Evas_Object*);
 DECLARE_EWK_VIEW_CALLBACK(DownloadJobCancelled,
                           "download,cancelled",
                           Ewk_Download_Job);
@@ -162,6 +173,7 @@ DECLARE_EWK_VIEW_CALLBACK(FileChooserRequest,
 DECLARE_EWK_VIEW_CALLBACK(NewFormSubmissionRequest,
                           "form,submission,request",
                           Ewk_Form_Submission_Request);
+DECLARE_EWK_VIEW_CALLBACK(IconChanged, "icon,changed", void);
 DECLARE_EWK_VIEW_CALLBACK(LoadError, "load,error", Ewk_Error);
 DECLARE_EWK_VIEW_CALLBACK(LoadFinished, "load,finished", void);
 DECLARE_EWK_VIEW_CALLBACK(LoadProgress, "load,progress", double);
@@ -199,6 +211,7 @@ DECLARE_EWK_VIEW_CALLBACK(TextFound, "text,found", unsigned);
 DECLARE_EWK_VIEW_CALLBACK(TitleChange, "title,changed", char);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextUnset, "tooltip,text,unset", void);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextSet, "tooltip,text,set", char);
+DECLARE_EWK_VIEW_CALLBACK(URLChanged, "url,changed", char);
 DECLARE_EWK_VIEW_CALLBACK(WebProcessCrashed, "webprocess,crashed", bool);
 #if ENABLE(WEB_INTENTS)
 DECLARE_EWK_VIEW_CALLBACK(IntentRequest, "intent,request,new", Ewk_Intent);
