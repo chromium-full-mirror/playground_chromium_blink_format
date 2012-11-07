@@ -98,7 +98,9 @@ void SelectPopupClient::generateHTML(
   source.append('[');
   for (int i = 0; i < size; i++) {
     source.append("'" +
-                  String(labels[i]).replace('\\', "\\\\").replace('\'', "\\'") +
+                  String(labels[i])
+                      .replaceWithLiteral('\\', "\\\\")
+                      .replaceWithLiteral('\'', "\\'") +
                   "'");
     // Don't append ',' to last element.
     if (i != size - 1)

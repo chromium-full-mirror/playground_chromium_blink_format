@@ -431,6 +431,16 @@ class String {
     return *this;
   }
 
+  template <unsigned charactersCount>
+  ALWAYS_INLINE String& replaceWithLiteral(
+      UChar a,
+      const char (&characters)[charactersCount]) {
+    if (m_impl)
+      m_impl = m_impl->replace(a, characters, charactersCount - 1);
+
+    return *this;
+  }
+
   void makeLower() {
     if (m_impl)
       m_impl = m_impl->lower();
