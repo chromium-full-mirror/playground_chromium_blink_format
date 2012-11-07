@@ -317,6 +317,7 @@ void DrawingAreaImpl::layerHostDidFlushLayers() {
 #endif
 }
 
+#if USE(ACCELERATED_COMPOSITING)
 GraphicsLayerFactory* DrawingAreaImpl::graphicsLayerFactory() {
   if (m_layerTreeHost)
     return m_layerTreeHost->graphicsLayerFactory();
@@ -374,6 +375,7 @@ void DrawingAreaImpl::scheduleCompositingLayerFlush() {
     return;
   m_layerTreeHost->scheduleLayerFlush();
 }
+#endif
 
 void DrawingAreaImpl::updateBackingStoreState(
     uint64_t stateID,
