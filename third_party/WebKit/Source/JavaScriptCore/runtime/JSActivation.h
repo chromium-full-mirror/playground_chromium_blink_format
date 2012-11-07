@@ -48,12 +48,12 @@ class JSActivation : public JSVariableObject {
 
   static JSActivation* create(JSGlobalData& globalData,
                               CallFrame* callFrame,
-                              FunctionExecutable* functionExecutable) {
-    JSActivation* activation = new (
-        NotNull,
-        allocateCell<JSActivation>(
-            globalData.heap, allocationSize(functionExecutable->symbolTable())))
-        JSActivation(globalData, callFrame, functionExecutable->symbolTable());
+                              CodeBlock* codeBlock) {
+    SharedSymbolTable* symbolTable = codeBlock->symbolTable();
+    JSActivation* activation =
+        new (NotNull, allocateCell<JSActivation>(globalData.heap,
+                                                 allocationSize(symbolTable)))
+            JSActivation(globalData, callFrame, symbolTable);
     activation->finishCreation(globalData);
     return activation;
   }

@@ -154,8 +154,7 @@ class ByteCodeCache {
       JSObject* exception;
       value.owned = true;
       value.codeBlock = key.executable()
-                            ->produceCodeBlockFor(scope, OptimizingCompilation,
-                                                  key.kind(), exception)
+                            ->produceCodeBlockFor(scope, key.kind(), exception)
                             .leakPtr();
     }
 

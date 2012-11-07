@@ -298,9 +298,9 @@ inline void Arguments::finishCreation(CallFrame* callFrame,
   m_isStrictMode =
       jsCast<FunctionExecutable*>(inlineCallFrame->executable.get())
           ->isStrictMode();
-
   ASSERT(!jsCast<FunctionExecutable*>(inlineCallFrame->executable.get())
-              ->symbolTable()
+              ->symbolTable(inlineCallFrame->isCall ? CodeForCall
+                                                    : CodeForConstruct)
               ->slowArguments());
 
   // The bytecode generator omits op_tear_off_activation in cases of no

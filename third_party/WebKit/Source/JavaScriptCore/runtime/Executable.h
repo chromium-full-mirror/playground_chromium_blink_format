@@ -35,6 +35,7 @@
 #include "LLIntCLoop.h"
 #include "Nodes.h"
 #include "SamplingTool.h"
+#include "UnlinkedCodeBlock.h"
 #include <wtf/PassOwnPtr.h>
 
 namespace JSC {
@@ -383,7 +384,19 @@ class ScriptExecutable : public ExecutableBase {
 
   void unlinkCalls();
 
+  CodeFeatures features() const { return m_features; }
+
   static const ClassInfo s_info;
+
+  void recordParse(CodeFeatures features,
+                   bool hasCapturedVariables,
+                   int firstLine,
+                   int lastLine) {
+    m_features = features;
+    m_hasCapturedVariables = hasCapturedVariables;
+    m_firstLine = firstLine;
+    m_lastLine = lastLine;
+  }
 
  protected:
   void finishCreation(JSGlobalData& globalData) {
@@ -395,16 +408,6 @@ class ScriptExecutable : public ExecutableBase {
     if (SamplingTool* sampler = globalData.interpreter->sampler())
       sampler->notifyOfScope(globalData, this);
 #endif
-  }
-
-  void recordParse(CodeFeatures features,
-                   bool hasCapturedVariables,
-                   int firstLine,
-                   int lastLine) {
-    m_features = features;
-    m_hasCapturedVariables = hasCapturedVariables;
-    m_firstLine = firstLine;
-    m_lastLine = lastLine;
   }
 
   SourceCode m_source;
@@ -470,6 +473,10 @@ class EvalExecutable : public ScriptExecutable {
 
   void clearCode();
 
+  ExecutableInfo executableInfo() const {
+    return ExecutableInfo(needsActivation(), usesEval(), isStrictMode(), false);
+  }
+
  private:
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
@@ -482,6 +489,7 @@ class EvalExecutable : public ScriptExecutable {
   static void visitChildren(JSCell*, SlotVisitor&);
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
+  WriteBarrier<UnlinkedEvalCodeBlock> m_unlinkedEvalCodeBlock;
 };
 
 class ProgramExecutable : public ScriptExecutable {
@@ -497,6 +505,8 @@ class ProgramExecutable : public ScriptExecutable {
     executable->finishCreation(exec->globalData());
     return executable;
   }
+
+  JSObject* initalizeGlobalProperties(JSGlobalData&, CallFrame*, JSScope*);
 
   static void destroy(JSCell*);
 
@@ -541,10 +551,22 @@ class ProgramExecutable : public ScriptExecutable {
 
   void clearCode();
 
+  ExecutableInfo executableInfo() const {
+    return ExecutableInfo(needsActivation(), usesEval(), isStrictMode(), false);
+  }
+
  private:
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
+
   ProgramExecutable(ExecState*, const SourceCode&);
+
+  enum ConstantMode { IsConstant, IsVariable };
+  enum FunctionMode { IsFunctionToSpecialize, NotFunctionOrNotSpecializable };
+  int addGlobalVar(JSGlobalObject*,
+                   const Identifier&,
+                   ConstantMode,
+                   FunctionMode);
 
   JSObject* compileInternal(ExecState*,
                             JSScope*,
@@ -552,6 +574,7 @@ class ProgramExecutable : public ScriptExecutable {
                             unsigned bytecodeIndex = UINT_MAX);
   static void visitChildren(JSCell*, SlotVisitor&);
 
+  WriteBarrier<UnlinkedProgramCodeBlock> m_unlinkedProgramCodeBlock;
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
 
@@ -562,11 +585,16 @@ class FunctionExecutable : public ScriptExecutable {
  public:
   typedef ScriptExecutable Base;
 
-  static FunctionExecutable* create(JSGlobalData& globalData,
-                                    FunctionBodyNode* node) {
+  static FunctionExecutable* create(
+      JSGlobalData& globalData,
+      const SourceCode& source,
+      UnlinkedFunctionExecutable* unlinkedExecutable,
+      unsigned firstLine,
+      unsigned lastLine) {
     FunctionExecutable* executable =
         new (NotNull, allocateCell<FunctionExecutable>(globalData.heap))
-            FunctionExecutable(globalData, node);
+            FunctionExecutable(globalData, source, unlinkedExecutable,
+                               firstLine, lastLine);
     executable->finishCreation(globalData);
     return executable;
   }
@@ -591,7 +619,6 @@ class FunctionExecutable : public ScriptExecutable {
   FunctionCodeBlock* codeBlockWithBytecodeFor(CodeSpecializationKind);
 
   PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(JSScope*,
-                                                    CompilationKind,
                                                     CodeSpecializationKind,
                                                     JSObject*& exception);
 
@@ -712,16 +739,21 @@ class FunctionExecutable : public ScriptExecutable {
     return baselineCodeBlockFor(kind);
   }
 
-  const Identifier& name() { return m_name; }
-  const Identifier& inferredName() { return m_inferredName; }
-  JSString* nameValue() const { return m_nameValue.get(); }
+  const Identifier& name() { return m_unlinkedExecutable->name(); }
+  const Identifier& inferredName() {
+    return m_unlinkedExecutable->inferredName();
+  }
+  JSString* nameValue() const { return m_unlinkedExecutable->nameValue(); }
   size_t parameterCount() const {
-    return m_parameters->size();
+    return m_unlinkedExecutable->parameterCount();
   }  // Excluding 'this'!
   String paramString() const;
-  SharedSymbolTable* symbolTable() const { return m_symbolTable.get(); }
+  SharedSymbolTable* symbolTable(CodeSpecializationKind kind) const {
+    return m_unlinkedExecutable->symbolTable(kind);
+  }
 
   void clearCodeIfNotCompiling();
+  void clearUnlinkedCodeIfNotCompiling();
   static void visitChildren(JSCell*, SlotVisitor&);
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
@@ -737,14 +769,12 @@ class FunctionExecutable : public ScriptExecutable {
 
   void clearCode();
 
- protected:
-  void finishCreation(JSGlobalData& globalData) {
-    Base::finishCreation(globalData);
-    m_nameValue.set(globalData, this, jsString(&globalData, name().string()));
-  }
-
  private:
-  FunctionExecutable(JSGlobalData&, FunctionBodyNode*);
+  FunctionExecutable(JSGlobalData&,
+                     const SourceCode&,
+                     UnlinkedFunctionExecutable*,
+                     unsigned firstLine,
+                     unsigned lastLine);
 
   JSObject* compileForCallInternal(ExecState*,
                                    JSScope*,
@@ -774,16 +804,9 @@ class FunctionExecutable : public ScriptExecutable {
 
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
-  bool m_forceUsesArguments;
-
-  RefPtr<FunctionParameters> m_parameters;
+  WriteBarrier<UnlinkedFunctionExecutable> m_unlinkedExecutable;
   OwnPtr<FunctionCodeBlock> m_codeBlockForCall;
   OwnPtr<FunctionCodeBlock> m_codeBlockForConstruct;
-  Identifier m_name;
-  Identifier m_inferredName;
-  FunctionNameIsInScopeToggle m_functionNameIsInScopeToggle;
-  WriteBarrier<JSString> m_nameValue;
-  WriteBarrier<SharedSymbolTable> m_symbolTable;
 };
 
 inline JSFunction::JSFunction(JSGlobalData& globalData,

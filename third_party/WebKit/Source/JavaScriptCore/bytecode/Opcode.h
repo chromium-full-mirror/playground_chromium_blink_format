@@ -101,8 +101,9 @@ namespace JSC {
                                                                                \
       macro(op_put_to_base, 5) macro(op_put_to_base_variable, 5)               \
                                                                                \
-          macro(op_init_global_const, 3) macro(op_init_global_const_check, 5)  \
-              macro(op_get_by_id, 9)      /* has value profiling */            \
+          macro(op_init_global_const_nop, 5) macro(op_init_global_const, 5)    \
+              macro(op_init_global_const_check, 5)                             \
+                  macro(op_get_by_id, 9)  /* has value profiling */            \
       macro(op_get_by_id_out_of_line, 9)  /* has value profiling */            \
       macro(op_get_by_id_self, 9)         /* has value profiling */            \
       macro(op_get_by_id_proto, 9)        /* has value profiling */            \
@@ -170,7 +171,7 @@ namespace JSC {
                       op_push_name_scope, 4)                                   \
                                                                                \
                       macro(op_catch, 2) macro(op_throw, 2) macro(             \
-                          op_throw_reference_error, 2)                         \
+                          op_throw_static_error, 3)                            \
                                                                                \
                           macro(op_debug, 5) macro(op_profile_will_call, 2)    \
                               macro(op_profile_did_call, 2)                    \

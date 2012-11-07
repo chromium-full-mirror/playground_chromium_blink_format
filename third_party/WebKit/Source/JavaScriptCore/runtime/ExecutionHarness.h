@@ -60,7 +60,6 @@ inline bool prepareFunctionForExecution(
     OwnPtr<FunctionCodeBlock>& codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
-    WriteBarrier<SharedSymbolTable>& symbolTable,
     JITCode::JITType jitType,
     unsigned bytecodeIndex,
     CodeSpecializationKind kind) {
@@ -76,8 +75,7 @@ inline bool prepareFunctionForExecution(
   UNUSED_PARAM(kind);
 #endif  // ENABLE(LLINT)
   return jitCompileFunctionIfAppropriate(
-      exec, codeBlock, jitCode, jitCodeWithArityCheck, symbolTable, jitType,
-      bytecodeIndex,
+      exec, codeBlock, jitCode, jitCodeWithArityCheck, jitType, bytecodeIndex,
       JITCode::isBaselineCode(jitType) ? JITCompilationMustSucceed
                                        : JITCompilationCanFail);
 }

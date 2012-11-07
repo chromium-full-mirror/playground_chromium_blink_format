@@ -86,7 +86,6 @@ inline bool jitCompileFunctionIfAppropriate(
     OwnPtr<FunctionCodeBlock>& codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck,
-    WriteBarrier<SharedSymbolTable>& symbolTable,
     JITCode::JITType jitType,
     unsigned bytecodeIndex,
     JITCompilationEffort effort) {
@@ -114,8 +113,6 @@ inline bool jitCompileFunctionIfAppropriate(
     if (codeBlock->alternative()) {
       codeBlock = static_pointer_cast<FunctionCodeBlock>(
           codeBlock->releaseAlternative());
-      symbolTable.set(exec->globalData(), codeBlock->ownerExecutable(),
-                      codeBlock->symbolTable());
       jitCode = oldJITCode;
       jitCodeWithArityCheck = oldJITCodeWithArityCheck;
       return false;

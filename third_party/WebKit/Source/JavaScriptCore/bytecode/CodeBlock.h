@@ -127,11 +127,11 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   CodeBlock(CopyParsedBlockTag, CodeBlock& other);
 
   CodeBlock(ScriptExecutable* ownerExecutable,
-            CodeType,
+            UnlinkedCodeBlock*,
             JSGlobalObject*,
+            unsigned baseScopeDepth,
             PassRefPtr<SourceProvider>,
             unsigned sourceOffset,
-            bool isConstructor,
             PassOwnPtr<CodeBlock> alternative);
 
   WriteBarrier<JSGlobalObject> m_globalObject;
@@ -142,7 +142,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   int numParameters() const { return m_numParameters; }
   void setNumParameters(int newValue);
-  void addParameter();
 
   int* addressOfNumParameters() { return &m_numParameters; }
   static ptrdiff_t offsetOfNumParameters() {
@@ -435,10 +434,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return static_cast<Instruction*>(returnAddress) - instructions().begin();
   }
 
-  void setIsNumericCompareFunction(bool isNumericCompareFunction) {
-    m_isNumericCompareFunction = isNumericCompareFunction;
+  bool isNumericCompareFunction() {
+    return m_unlinkedCode->isNumericCompareFunction();
   }
-  bool isNumericCompareFunction() { return m_isNumericCompareFunction; }
 
   unsigned numberOfInstructions() const { return m_instructions.size(); }
   RefCountedArray<Instruction>& instructions() { return m_instructions; }
@@ -535,12 +533,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   void setThisRegister(int thisRegister) { m_thisRegister = thisRegister; }
   int thisRegister() const { return m_thisRegister; }
 
-  void setNeedsFullScopeChain(bool needsFullScopeChain) {
-    m_needsFullScopeChain = needsFullScopeChain;
+  bool needsFullScopeChain() const {
+    return m_unlinkedCode->needsFullScopeChain();
   }
-  bool needsFullScopeChain() const { return m_needsFullScopeChain; }
-  void setUsesEval(bool usesEval) { m_usesEval = usesEval; }
-  bool usesEval() const { return m_usesEval; }
+  bool usesEval() const { return m_unlinkedCode->usesEval(); }
 
   void setArgumentsRegister(int argumentsRegister) {
     ASSERT(argumentsRegister != -1);
@@ -595,19 +591,25 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         operand == unmodifiedArgumentsRegister(argumentsRegister()))
       return true;
 
+    // We're in global code so there are no locals to capture
+    if (!symbolTable())
+      return false;
+
     return operand >= symbolTable()->captureStart() &&
            operand < symbolTable()->captureEnd();
   }
 
-  CodeType codeType() const { return m_codeType; }
+  CodeType codeType() const { return m_unlinkedCode->codeType(); }
 
   SourceProvider* source() const { return m_source.get(); }
   unsigned sourceOffset() const { return m_sourceOffset; }
 
-  size_t numberOfJumpTargets() const { return m_jumpTargets.size(); }
-  void addJumpTarget(unsigned jumpTarget) { m_jumpTargets.append(jumpTarget); }
-  unsigned jumpTarget(int index) const { return m_jumpTargets[index]; }
-  unsigned lastJumpTarget() const { return m_jumpTargets.last(); }
+  size_t numberOfJumpTargets() const {
+    return m_unlinkedCode->numberOfJumpTargets();
+  }
+  unsigned jumpTarget(int index) const {
+    return m_unlinkedCode->jumpTarget(index);
+  }
 
   void createActivation(CallFrame*);
 
@@ -615,15 +617,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   String nameForRegister(int registerNumber);
 
-  void addPropertyAccessInstruction(unsigned propertyAccessInstruction) {
-    m_propertyAccessInstructions.append(propertyAccessInstruction);
-  }
-#if ENABLE(LLINT)
-  LLIntCallLinkInfo* addLLIntCallLinkInfo() {
-    m_llintCallLinkInfos.append(LLIntCallLinkInfo());
-    return &m_llintCallLinkInfos.last();
-  }
-#endif
 #if ENABLE(JIT)
   void setNumberOfStructureStubInfos(size_t size) {
     m_structureStubInfos.grow(size);
@@ -657,13 +650,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return result;
   }
 
-  ValueProfile* addValueProfile(int bytecodeOffset) {
-    ASSERT(bytecodeOffset != -1);
-    ASSERT(m_valueProfiles.isEmpty() ||
-           m_valueProfiles.last().m_bytecodeOffset < bytecodeOffset);
-    m_valueProfiles.append(ValueProfile(bytecodeOffset));
-    return &m_valueProfiles.last();
-  }
   unsigned numberOfValueProfiles() { return m_valueProfiles.size(); }
   ValueProfile* valueProfile(int index) {
     ValueProfile* result = &m_valueProfiles[index];
@@ -812,31 +798,26 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   size_t numberOfExceptionHandlers() const {
     return m_rareData ? m_rareData->m_exceptionHandlers.size() : 0;
   }
-  void addExceptionHandler(const HandlerInfo& hanler) {
+  void allocateHandlers(const Vector<UnlinkedHandlerInfo>& unlinkedHandlers) {
+    size_t count = unlinkedHandlers.size();
+    if (!count)
+      return;
     createRareDataIfNecessary();
-    return m_rareData->m_exceptionHandlers.append(hanler);
+    m_rareData->m_exceptionHandlers.resize(count);
+    for (size_t i = 0; i < count; ++i) {
+      m_rareData->m_exceptionHandlers[i].start = unlinkedHandlers[i].start;
+      m_rareData->m_exceptionHandlers[i].end = unlinkedHandlers[i].end;
+      m_rareData->m_exceptionHandlers[i].target = unlinkedHandlers[i].target;
+      m_rareData->m_exceptionHandlers[i].scopeDepth =
+          unlinkedHandlers[i].scopeDepth;
+    }
   }
   HandlerInfo& exceptionHandler(int index) {
     ASSERT(m_rareData);
     return m_rareData->m_exceptionHandlers[index];
   }
 
-  void addExpressionInfo(const ExpressionRangeInfo& expressionInfo) {
-    createRareDataIfNecessary();
-    m_rareData->m_expressionInfo.append(expressionInfo);
-  }
-
-  void addLineInfo(unsigned bytecodeOffset, int lineNo) {
-    Vector<LineInfo>& lineInfo = m_lineInfo;
-    if (!lineInfo.size() || lineInfo.last().lineNumber != lineNo) {
-      LineInfo info = {bytecodeOffset, lineNo};
-      lineInfo.append(info);
-    }
-  }
-
-  bool hasExpressionInfo() {
-    return m_rareData && m_rareData->m_expressionInfo.size();
-  }
+  bool hasExpressionInfo() { return m_unlinkedCode->hasExpressionInfo(); }
 
 #if ENABLE(JIT)
   Vector<CallReturnOffsetToBytecodeOffset>& callReturnIndexVector() {
@@ -910,6 +891,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                                    m_ownerExecutable.get(), v);
     return result;
   }
+
   unsigned addOrFindConstant(JSValue);
   WriteBarrier<Unknown>& constantRegister(int index) {
     return m_constantRegisters[index - FirstConstantRegisterIndex];
@@ -943,22 +925,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_functionExprs[index].get();
   }
 
-  unsigned addRegExp(RegExp* r) {
-    createRareDataIfNecessary();
-    unsigned size = m_rareData->m_regexps.size();
-    m_rareData->m_regexps.append(
-        WriteBarrier<RegExp>(*m_globalData, ownerExecutable(), r));
-    return size;
-  }
-  unsigned numberOfRegExps() const {
-    if (!m_rareData)
-      return 0;
-    return m_rareData->m_regexps.size();
-  }
-  RegExp* regexp(int index) const {
-    ASSERT(m_rareData);
-    return m_rareData->m_regexps[index].get();
-  }
+  RegExp* regexp(int index) const { return m_unlinkedCode->regexp(index); }
 
   unsigned numberOfConstantBuffers() const {
     if (!m_rareData)
@@ -970,9 +937,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     unsigned size = m_rareData->m_constantBuffers.size();
     m_rareData->m_constantBuffers.append(buffer);
     return size;
-  }
-  unsigned addConstantBuffer(unsigned length) {
-    return addConstantBuffer(Vector<JSValue>(length));
   }
 
   Vector<JSValue>& constantBufferAsVector(unsigned index) {
@@ -1034,7 +998,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_rareData->m_stringSwitchJumpTables[tableIndex];
   }
 
-  SharedSymbolTable* symbolTable() const { return m_symbolTable.get(); }
+  SharedSymbolTable* symbolTable() const {
+    return m_unlinkedCode->symbolTable();
+  }
 
   EvalCodeCache& evalCodeCache() {
     createRareDataIfNecessary();
@@ -1285,6 +1251,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   virtual void visitWeakReferences(SlotVisitor&);
   virtual void finalizeUnconditionally();
 
+  UnlinkedCodeBlock* unlinkedCodeBlock() const { return m_unlinkedCode.get(); }
+
  private:
   friend class DFGCodeBlocks;
 
@@ -1299,6 +1267,19 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       unsigned& numberOfLiveNonArgumentValueProfiles,
       unsigned& numberOfSamplesInProfiles);
 #endif
+
+  void setIdentifiers(const Vector<Identifier>& identifiers) {
+    ASSERT(m_identifiers.isEmpty());
+    m_identifiers.appendVector(identifiers);
+  }
+
+  void setConstantRegisters(const Vector<WriteBarrier<Unknown>>& constants) {
+    size_t count = constants.size();
+    m_constantRegisters.resize(count);
+    for (size_t i = 0; i < count; i++)
+      m_constantRegisters[i].set(*m_globalData, ownerExecutable(),
+                                 constants[i].get());
+  }
 
   void dump(ExecState*,
             const Vector<Instruction>::const_iterator& begin,
@@ -1368,29 +1349,21 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #if ENABLE(JIT)
   void resetStubInternal(RepatchBuffer&, StructureStubInfo&);
 #endif
-
+  WriteBarrier<UnlinkedCodeBlock> m_unlinkedCode;
   int m_numParameters;
-
   WriteBarrier<ScriptExecutable> m_ownerExecutable;
   JSGlobalData* m_globalData;
 
   RefCountedArray<Instruction> m_instructions;
-
   int m_thisRegister;
   int m_argumentsRegister;
   int m_activationRegister;
 
-  bool m_needsFullScopeChain;
-  bool m_usesEval;
-  bool m_isNumericCompareFunction;
   bool m_isStrictMode;
-
-  CodeType m_codeType;
 
   RefPtr<SourceProvider> m_source;
   unsigned m_sourceOffset;
 
-  Vector<unsigned> m_propertyAccessInstructions;
 #if ENABLE(LLINT)
   SegmentedVector<LLIntCallLinkInfo, 8> m_llintCallLinkInfos;
   SentinelLinkedList<LLIntCallLinkInfo, BasicRawSentinelNode<LLIntCallLinkInfo>>
@@ -1464,18 +1437,16 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   unsigned m_executionEntryCount;
 #endif
 
-  Vector<unsigned> m_jumpTargets;
-  Vector<unsigned> m_loopTargets;
-
   // Constant Pool
   Vector<Identifier> m_identifiers;
   COMPILE_ASSERT(sizeof(Register) == sizeof(WriteBarrier<Unknown>),
                  Register_must_be_same_size_as_WriteBarrier_Unknown);
+  // TODO: This could just be a pointer to m_unlinkedCodeBlock's data, but the
+  // DFG mutates
+  // it, so we're stuck with it for now.
   Vector<WriteBarrier<Unknown>> m_constantRegisters;
   Vector<WriteBarrier<FunctionExecutable>> m_functionDecls;
   Vector<WriteBarrier<FunctionExecutable>> m_functionExprs;
-
-  WriteBarrier<SharedSymbolTable> m_symbolTable;
 
   OwnPtr<CodeBlock> m_alternative;
 
@@ -1487,11 +1458,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   uint16_t m_optimizationDelayCounter;
   uint16_t m_reoptimizationRetryCounter;
 
-  Vector<LineInfo> m_lineInfo;
-#if ENABLE(BYTECODE_COMMENTS)
-  Vector<Comment> m_bytecodeComments;
-  size_t m_bytecodeCommentIterator;
-#endif
   Vector<ResolveOperations> m_resolveOperations;
   Vector<PutToBaseOperation, 1> m_putToBaseOperations;
 
@@ -1500,9 +1466,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
    public:
     Vector<HandlerInfo> m_exceptionHandlers;
-
-    // Rare Constants
-    Vector<WriteBarrier<RegExp>> m_regexps;
 
     // Buffers used for large array literals
     Vector<Vector<JSValue>> m_constantBuffers;
@@ -1514,9 +1477,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
     EvalCodeCache m_evalCodeCache;
 
-    // Expression info - present if debugging.
-    Vector<ExpressionRangeInfo> m_expressionInfo;
-// Line info - present if profiling or debugging.
 #if ENABLE(JIT)
     Vector<CallReturnOffsetToBytecodeOffset> m_callReturnIndexVector;
 #endif
@@ -1543,17 +1503,18 @@ class GlobalCodeBlock : public CodeBlock {
       : CodeBlock(CopyParsedBlock, other) {}
 
   GlobalCodeBlock(ScriptExecutable* ownerExecutable,
-                  CodeType codeType,
+                  UnlinkedCodeBlock* unlinkedCodeBlock,
                   JSGlobalObject* globalObject,
+                  unsigned baseScopeDepth,
                   PassRefPtr<SourceProvider> sourceProvider,
                   unsigned sourceOffset,
                   PassOwnPtr<CodeBlock> alternative)
       : CodeBlock(ownerExecutable,
-                  codeType,
+                  unlinkedCodeBlock,
                   globalObject,
+                  baseScopeDepth,
                   sourceProvider,
                   sourceOffset,
-                  false,
                   alternative) {}
 };
 
@@ -1563,13 +1524,14 @@ class ProgramCodeBlock : public GlobalCodeBlock {
       : GlobalCodeBlock(CopyParsedBlock, other) {}
 
   ProgramCodeBlock(ProgramExecutable* ownerExecutable,
-                   CodeType codeType,
+                   UnlinkedProgramCodeBlock* unlinkedCodeBlock,
                    JSGlobalObject* globalObject,
                    PassRefPtr<SourceProvider> sourceProvider,
                    PassOwnPtr<CodeBlock> alternative)
       : GlobalCodeBlock(ownerExecutable,
-                        codeType,
+                        unlinkedCodeBlock,
                         globalObject,
+                        0,
                         sourceProvider,
                         0,
                         alternative) {}
@@ -1589,31 +1551,26 @@ class ProgramCodeBlock : public GlobalCodeBlock {
 class EvalCodeBlock : public GlobalCodeBlock {
  public:
   EvalCodeBlock(CopyParsedBlockTag, EvalCodeBlock& other)
-      : GlobalCodeBlock(CopyParsedBlock, other),
-        m_baseScopeDepth(other.m_baseScopeDepth),
-        m_variables(other.m_variables) {}
+      : GlobalCodeBlock(CopyParsedBlock, other) {}
 
   EvalCodeBlock(EvalExecutable* ownerExecutable,
+                UnlinkedEvalCodeBlock* unlinkedCodeBlock,
                 JSGlobalObject* globalObject,
                 PassRefPtr<SourceProvider> sourceProvider,
                 int baseScopeDepth,
                 PassOwnPtr<CodeBlock> alternative)
       : GlobalCodeBlock(ownerExecutable,
-                        EvalCode,
+                        unlinkedCodeBlock,
                         globalObject,
+                        baseScopeDepth,
                         sourceProvider,
                         0,
-                        alternative),
-        m_baseScopeDepth(baseScopeDepth) {}
+                        alternative) {}
 
-  int baseScopeDepth() const { return m_baseScopeDepth; }
-
-  const Identifier& variable(unsigned index) { return m_variables[index]; }
-  unsigned numVariables() { return m_variables.size(); }
-  void adoptVariables(Vector<Identifier>& variables) {
-    ASSERT(m_variables.isEmpty());
-    m_variables.swap(variables);
+  const Identifier& variable(unsigned index) {
+    return unlinkedEvalCodeBlock()->variable(index);
   }
+  unsigned numVariables() { return unlinkedEvalCodeBlock()->numVariables(); }
 
 #if ENABLE(JIT)
  protected:
@@ -1627,8 +1584,9 @@ class EvalCodeBlock : public GlobalCodeBlock {
 #endif
 
  private:
-  int m_baseScopeDepth;
-  Vector<Identifier> m_variables;
+  UnlinkedEvalCodeBlock* unlinkedEvalCodeBlock() const {
+    return jsCast<UnlinkedEvalCodeBlock*>(unlinkedCodeBlock());
+  }
 };
 
 class FunctionCodeBlock : public CodeBlock {
@@ -1637,18 +1595,17 @@ class FunctionCodeBlock : public CodeBlock {
       : CodeBlock(CopyParsedBlock, other) {}
 
   FunctionCodeBlock(FunctionExecutable* ownerExecutable,
-                    CodeType codeType,
+                    UnlinkedFunctionCodeBlock* unlinkedCodeBlock,
                     JSGlobalObject* globalObject,
                     PassRefPtr<SourceProvider> sourceProvider,
                     unsigned sourceOffset,
-                    bool isConstructor,
                     PassOwnPtr<CodeBlock> alternative = nullptr)
       : CodeBlock(ownerExecutable,
-                  codeType,
+                  unlinkedCodeBlock,
                   globalObject,
+                  0,
                   sourceProvider,
                   sourceOffset,
-                  isConstructor,
                   alternative) {}
 
 #if ENABLE(JIT)
