@@ -1979,16 +1979,12 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForPoint(
     return VisiblePosition();
 
   // convert absolute point to view coordinates
-  Document* topDoc = topDocument();
-  if (!topDoc || !topDoc->renderer() || !topDoc->renderer()->view())
-    return VisiblePosition();
-
-  FrameView* frameView = topDoc->renderer()->view()->frameView();
-  if (!frameView)
-    return VisiblePosition();
-
   RenderView* renderView = topRenderer();
   if (!renderView)
+    return VisiblePosition();
+
+  FrameView* frameView = renderView->frameView();
+  if (!frameView)
     return VisiblePosition();
 
   Node* innerNode = 0;

@@ -61,7 +61,7 @@ void PrintContext::computePageRects(const FloatRect& printRect,
   outPageHeight = 0;
 
   if (!m_frame->document() || !m_frame->view() ||
-      !m_frame->document()->renderer())
+      !m_frame->document()->renderView())
     return;
 
   if (userScaleFactor <= 0) {
@@ -69,7 +69,7 @@ void PrintContext::computePageRects(const FloatRect& printRect,
     return;
   }
 
-  RenderView* view = toRenderView(m_frame->document()->renderer());
+  RenderView* view = m_frame->document()->renderView();
   const IntRect& documentRect = view->documentRect();
   FloatSize pageSize = m_frame->resizePageRectsKeepingRatio(
       FloatSize(printRect.width(), printRect.height()),
@@ -102,10 +102,10 @@ void PrintContext::computePageRectsWithPageSizeInternal(
     const FloatSize& pageSizeInPixels,
     bool allowInlineDirectionTiling) {
   if (!m_frame->document() || !m_frame->view() ||
-      !m_frame->document()->renderer())
+      !m_frame->document()->renderView())
     return;
 
-  RenderView* view = toRenderView(m_frame->document()->renderer());
+  RenderView* view = m_frame->document()->renderView();
 
   IntRect docRect = view->documentRect();
 
