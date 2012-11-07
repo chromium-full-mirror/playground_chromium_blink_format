@@ -6209,9 +6209,7 @@ void WebPagePrivate::didChangeSettings(WebSettings* webSettings) {
       m_webSettings->isAsynchronousSpellCheckingEnabled());
 
   BlackBerry::Platform::String stylesheetURL =
-      webSettings->userStyleSheetString();
-  if (stylesheetURL.empty())
-    stylesheetURL = webSettings->userStyleSheetLocation();
+      webSettings->userStyleSheetLocation();
   if (!stylesheetURL.empty())
     coreSettings->setUserStyleSheetLocation(KURL(KURL(), stylesheetURL));
 
