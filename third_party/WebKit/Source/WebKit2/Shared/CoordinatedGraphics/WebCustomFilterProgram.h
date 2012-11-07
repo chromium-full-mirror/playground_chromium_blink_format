@@ -48,12 +48,16 @@ class WebCustomFilterProgram : public WebCore::CustomFilterProgram {
   virtual bool isLoaded() const OVERRIDE { return true; }
 
   virtual bool operator==(const CustomFilterProgram& o) const OVERRIDE {
+    // We don't use the != operator because that would recursively call this
+    // method.
+    if (!CustomFilterProgram::operator==(o))
+      return false;
+
     // The following cast is ugly, but WebCustomFilterProgram is the single
     // implementation of CustomFilterProgram on UI Process.
     const WebCustomFilterProgram* other =
         static_cast<const WebCustomFilterProgram*>(&o);
-    return mixSettings() == other->mixSettings() &&
-           m_vertexShaderString == other->vertexShaderString() &&
+    return m_vertexShaderString == other->vertexShaderString() &&
            m_fragmentShaderString == other->fragmentShaderString();
   }
 
