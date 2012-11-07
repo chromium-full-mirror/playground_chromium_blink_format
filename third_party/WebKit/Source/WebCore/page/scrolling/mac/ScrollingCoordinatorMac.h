@@ -111,6 +111,10 @@ class ScrollingCoordinatorMac : public ScrollingCoordinator {
   virtual void setShouldUpdateScrollLayerPositionOnMainThread(
       MainThreadScrollingReasons);
 
+  virtual bool hasVisibleSlowRepaintFixedObjects(FrameView*) const {
+    return false;
+  }
+
   void ensureRootStateNodeForFrameView(FrameView*);
   ScrollingStateNode* stateNodeForID(ScrollingNodeID);
 

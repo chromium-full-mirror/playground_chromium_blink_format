@@ -179,7 +179,7 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   virtual void setShouldUpdateScrollLayerPositionOnMainThread(
       MainThreadScrollingReasons) {}
 
-  bool hasNonLayerFixedObjects(FrameView*) const;
+  virtual bool hasVisibleSlowRepaintFixedObjects(FrameView*) const;
   void updateShouldUpdateScrollLayerPositionOnMainThread();
 
   bool m_forceMainThreadScrollLayerPositionUpdates;

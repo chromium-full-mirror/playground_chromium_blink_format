@@ -160,7 +160,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   // If layerBoundingBox is not 0, on return it contains the bounding box of
   // this layer only.
   IntRect calculateCompositedBounds(const RenderLayer*,
-                                    const RenderLayer* ancestorLayer);
+                                    const RenderLayer* ancestorLayer) const;
 
   // Repaint the appropriate layers when the given RenderLayer starts or stops
   // being composited.
