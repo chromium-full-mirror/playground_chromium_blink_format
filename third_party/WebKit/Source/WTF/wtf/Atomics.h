@@ -189,8 +189,8 @@ inline bool weakCompareAndSwap(unsigned* location,
 #endif
 {
 #if ENABLE(COMPARE_AND_SWAP)
-  bool result;
 #if CPU(X86) || CPU(X86_64)
+  unsigned char result;
   asm volatile(
       "lock; cmpxchgl %3, %2\n\t"
       "sete %1"
@@ -199,6 +199,7 @@ inline bool weakCompareAndSwap(unsigned* location,
       : "memory");
 #elif CPU(ARM_THUMB2)
   unsigned tmp;
+  unsigned result;
   asm volatile(
       "movw %1, #1\n\t"
       "ldrex %2, %0\n\t"
@@ -219,7 +220,7 @@ inline bool weakCompareAndSwap(unsigned* location,
   UNUSED_PARAM(expected);
   UNUSED_PARAM(newValue);
   CRASH();
-  return 0;
+  return false;
 #endif
 }
 
