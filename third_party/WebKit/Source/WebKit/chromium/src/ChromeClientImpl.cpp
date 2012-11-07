@@ -573,14 +573,6 @@ void ChromeClientImpl::dispatchViewportPropertiesDidChange(
       !m_webView->page())
     return;
 
-  ViewportArguments args;
-  if (arguments == args) {
-    // Default viewport arguments passed in. This is a signal to reset the
-    // viewport.
-    args.width = ViewportArguments::ValueDesktopWidth;
-  } else
-    args = arguments;
-
   FrameView* frameView = m_webView->mainFrameImpl()->frameView();
   int dpi = screenHorizontalDPI(frameView);
   ASSERT(dpi > 0);
@@ -595,7 +587,7 @@ void ChromeClientImpl::dispatchViewportPropertiesDidChange(
   float devicePixelRatio = dpi / ViewportArguments::deprecatedTargetDPI;
   // Call the common viewport computing logic in ViewportArguments.cpp.
   ViewportAttributes computed = computeViewportAttributes(
-      args, settings->layoutFallbackWidth(), deviceRect.width,
+      arguments, settings->layoutFallbackWidth(), deviceRect.width,
       deviceRect.height, devicePixelRatio,
       IntSize(deviceRect.width, deviceRect.height));
 
