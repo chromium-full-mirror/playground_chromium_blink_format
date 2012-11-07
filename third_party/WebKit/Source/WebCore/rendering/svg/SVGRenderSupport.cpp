@@ -124,6 +124,17 @@ const RenderObject* SVGRenderSupport::pushMappingToContainer(
   return parent;
 }
 
+bool SVGRenderSupport::checkForSVGRepaintDuringLayout(RenderObject* object) {
+  if (!object->checkForRepaintDuringLayout())
+    return false;
+  // When a parent container is transformed in SVG, all children will be painted
+  // automatically
+  // so we are able to skip redundant repaint checks.
+  RenderObject* parent = object->parent();
+  return !(parent && parent->isSVGContainer() &&
+           toRenderSVGContainer(parent)->didTransformToRootUpdate());
+}
+
 // Update a bounding box taking into account the validity of the other bounding
 // box.
 static inline void updateObjectBoundingBox(FloatRect& objectBoundingBox,

@@ -92,6 +92,7 @@ class SVGRenderSupport {
       const RenderObject*,
       const RenderLayerModelObject* ancestorToStopAt,
       RenderGeometryMap&);
+  static bool checkForSVGRepaintDuringLayout(RenderObject*);
 
   // Shared between SVG renderers and resources.
   static void applyStrokeStyleToContext(GraphicsContext*,
