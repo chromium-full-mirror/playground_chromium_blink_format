@@ -48,7 +48,7 @@ void FormClientEfl::willSubmitForm(WKPageRef,
   FormClientEfl* formClient = toFormClientEfl(clientInfo);
 
   RefPtr<Ewk_Form_Submission_Request> request =
-      Ewk_Form_Submission_Request::create(values, listener);
+      EwkFormSubmissionRequest::create(values, listener);
   formClient->m_viewImpl->smartCallback<NewFormSubmissionRequest>().call(
       request.get());
 }

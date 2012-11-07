@@ -57,8 +57,8 @@ void PagePolicyClientEfl::decidePolicyForNavigationAction(
   PagePolicyClientEfl* policyClient = toPagePolicyClientEfl(clientInfo);
 
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
-      Ewk_Navigation_Policy_Decision::create(navigationType, mouseButton,
-                                             modifiers, request, 0, listener);
+      EwkNavigationPolicyDecision::create(navigationType, mouseButton,
+                                          modifiers, request, 0, listener);
   policyClient->m_viewImpl->smartCallback<NavigationPolicyDecision>().call(
       decision.get());
 }
@@ -77,7 +77,7 @@ void PagePolicyClientEfl::decidePolicyForNewWindowAction(
   PagePolicyClientEfl* policyClient = toPagePolicyClientEfl(clientInfo);
 
   RefPtr<Ewk_Navigation_Policy_Decision> decision =
-      Ewk_Navigation_Policy_Decision::create(
+      EwkNavigationPolicyDecision::create(
           navigationType, mouseButton, modifiers, request,
           toImpl(frameName)->string().utf8().data(), listener);
   policyClient->m_viewImpl->smartCallback<NewWindowPolicyDecision>().call(

@@ -60,7 +60,7 @@ void ResourceLoadClientEfl::didInitiateLoadForResource(
   WKRetainPtr<WKURLRef> wkUrl(AdoptWK, WKURLRequestCopyURL(wkRequest));
 
   RefPtr<Ewk_Resource> resource =
-      Ewk_Resource::create(wkUrl.get(), isMainResource);
+      EwkResource::create(wkUrl.get(), isMainResource);
 
   // Keep the resource internally to reuse it later.
   resourceLoadClient->m_loadingResourcesMap.add(resourceIdentifier, resource);

@@ -64,7 +64,7 @@ void PageLoadClientEfl::didReceiveIntentForFrame(WKPageRef,
                                                  WKTypeRef,
                                                  const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  RefPtr<Ewk_Intent> ewkIntent = Ewk_Intent::create(intent);
+  RefPtr<Ewk_Intent> ewkIntent = EwkIntent::create(intent);
   viewImpl->smartCallback<IntentRequest>().call(ewkIntent.get());
 }
 #endif
@@ -78,7 +78,7 @@ void PageLoadClientEfl::registerIntentServiceForFrame(
     const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
   RefPtr<Ewk_Intent_Service> ewkIntentService =
-      Ewk_Intent_Service::create(serviceInfo);
+      EwkIntentService::create(serviceInfo);
   viewImpl->smartCallback<IntentServiceRegistration>().call(
       ewkIntentService.get());
 }
