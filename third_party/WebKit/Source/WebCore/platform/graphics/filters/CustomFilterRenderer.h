@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2012 Adobe Systems Incorporated. All rights reserved.
  * Copyright (C) 2011 Adobe Systems Incorporated. All rights reserved.
  * Copyright (C) 2012 Company 100, Inc. All rights reserved.
  *
@@ -47,14 +48,13 @@ class CustomFilterCompiledProgram;
 class CustomFilterMesh;
 class CustomFilterNumberParameter;
 class CustomFilterTransformParameter;
-class CustomFilterValidatedProgram;
 class GraphicsContext3D;
 
 class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
  public:
   static PassRefPtr<CustomFilterRenderer> create(
       PassRefPtr<GraphicsContext3D>,
-      PassRefPtr<CustomFilterValidatedProgram>,
+      CustomFilterProgramType,
       const CustomFilterParameterList&,
       unsigned meshRows,
       unsigned meshColumns,
@@ -69,9 +69,14 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
 
   void draw(Platform3DObject, const IntSize&);
 
+  CustomFilterCompiledProgram* compiledProgram() const {
+    return m_compiledProgram.get();
+  }
+  void setCompiledProgram(PassRefPtr<CustomFilterCompiledProgram>);
+
  private:
   CustomFilterRenderer(PassRefPtr<GraphicsContext3D>,
-                       PassRefPtr<CustomFilterValidatedProgram>,
+                       CustomFilterProgramType,
                        const CustomFilterParameterList&,
                        unsigned meshRows,
                        unsigned meshColumns,
@@ -96,8 +101,8 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
   void unbindVertexAttributes();
 
   RefPtr<GraphicsContext3D> m_context;
-  RefPtr<CustomFilterValidatedProgram> m_validatedProgram;
   RefPtr<CustomFilterCompiledProgram> m_compiledProgram;
+  CustomFilterProgramType m_programType;
   RefPtr<CustomFilterMesh> m_mesh;
   IntSize m_contextSize;
 
