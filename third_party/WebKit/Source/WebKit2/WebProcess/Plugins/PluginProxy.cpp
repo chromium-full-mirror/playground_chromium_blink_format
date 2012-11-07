@@ -257,6 +257,9 @@ PassRefPtr<ShareableBitmap> PluginProxy::snapshot() {
       Messages::PluginControllerProxy::Snapshot::Reply(snapshotStoreHandle),
       m_pluginInstanceID);
 
+  if (snapshotStoreHandle.isNull())
+    return 0;
+
   RefPtr<ShareableBitmap> snapshotBuffer =
       ShareableBitmap::create(snapshotStoreHandle);
   return snapshotBuffer.release();
