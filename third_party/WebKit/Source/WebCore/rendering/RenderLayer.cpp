@@ -5891,7 +5891,7 @@ FilterOperations RenderLayer::computeFilterOperations(
           ValidatedCustomFilterOperation::create(
               validatedProgram.release(), customOperation->parameters(),
               customOperation->meshRows(), customOperation->meshColumns(),
-              customOperation->meshType());
+              customOperation->meshBoxType(), customOperation->meshType());
       outputFilters.operations().append(validatedOperation.release());
       continue;
     }
