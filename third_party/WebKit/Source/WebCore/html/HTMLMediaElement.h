@@ -537,7 +537,7 @@ class HTMLMediaElement : public HTMLElement,
   void scheduleNextSourceChild();
   void loadNextSourceChild();
   void userCancelledLoad();
-  void clearMediaPlayer(signed flags);
+  void clearMediaPlayer(int flags);
   bool havePotentialSourceChild();
   void noneSupported();
   void mediaEngineError(PassRefPtr<MediaError> err);
