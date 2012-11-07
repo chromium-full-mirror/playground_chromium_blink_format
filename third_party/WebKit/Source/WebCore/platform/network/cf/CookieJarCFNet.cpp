@@ -245,7 +245,7 @@ void deleteCookie(const Document*, const KURL& url, const String& name) {
 
 void getHostnamesWithCookies(HashSet<String>& hostnames) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      currentCFHTTPCookieStorage();
+      defaultCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
@@ -265,7 +265,7 @@ void getHostnamesWithCookies(HashSet<String>& hostnames) {
 
 void deleteCookiesForHostname(const String& hostname) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      currentCFHTTPCookieStorage();
+      defaultCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
@@ -286,7 +286,7 @@ void deleteCookiesForHostname(const String& hostname) {
 
 void deleteAllCookies() {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      currentCFHTTPCookieStorage();
+      defaultCFHTTPCookieStorage();
   if (!cookieStorage)
     return;
 
