@@ -581,6 +581,11 @@ void WebProcessProxy::didFinishLaunching(
 
   // Tell the context that we finished launching.
   m_context->processDidFinishLaunching(this);
+
+#if PLATFORM(MAC)
+  if (WebContext::applicationIsOccluded())
+    connection()->send(Messages::WebProcess::SetApplicationIsOccluded(true), 0);
+#endif
 }
 
 WebFrameProxy* WebProcessProxy::webFrame(uint64_t frameID) const {

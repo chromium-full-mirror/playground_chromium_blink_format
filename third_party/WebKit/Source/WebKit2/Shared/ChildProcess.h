@@ -29,6 +29,10 @@
 #include "Connection.h"
 #include <WebCore/RunLoop.h>
 
+#if PLATFORM(MAC)
+OBJC_CLASS NSString;
+#endif
+
 namespace WebKit {
 
 class ChildProcess : protected CoreIPC::Connection::Client {
@@ -55,6 +59,11 @@ class ChildProcess : protected CoreIPC::Connection::Client {
     ChildProcess& m_childProcess;
   };
 
+#if PLATFORM(MAC)
+  bool applicationIsOccluded() const { return m_applicationIsOccluded; }
+  void setApplicationIsOccluded(bool);
+#endif
+
   static void didCloseOnConnectionWorkQueue(WorkQueue&, CoreIPC::Connection*);
 
  protected:
@@ -69,6 +78,13 @@ class ChildProcess : protected CoreIPC::Connection::Client {
   virtual bool shouldTerminate() = 0;
   virtual void terminate();
 
+#if PLATFORM(MAC)
+  void disableProcessSuppression(NSString* reason);
+  void enableProcessSuppression(NSString* reason);
+
+  static NSString* const processSuppressionVisibleApplicationReason;
+#endif
+
   // The timeout, in seconds, before this process will be terminated if
   // termination
   // has been enabled. If the timeout is 0 seconds, the process will be
@@ -81,6 +97,10 @@ class ChildProcess : protected CoreIPC::Connection::Client {
   unsigned m_terminationCounter;
 
   WebCore::RunLoop::Timer<ChildProcess> m_terminationTimer;
+
+#if PLATFORM(MAC)
+  bool m_applicationIsOccluded;
+#endif
 };
 
 }  // namespace WebKit

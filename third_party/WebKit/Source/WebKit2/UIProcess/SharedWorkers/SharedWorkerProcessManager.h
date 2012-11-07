@@ -58,6 +58,10 @@ class SharedWorkerProcessManager {
                      DelayedReply>);
   void removeSharedWorkerProcessProxy(SharedWorkerProcessProxy*);
 
+#if PLATFORM(MAC)
+  void setApplicationIsOccluded(bool);
+#endif
+
  private:
   SharedWorkerProcessManager();
 

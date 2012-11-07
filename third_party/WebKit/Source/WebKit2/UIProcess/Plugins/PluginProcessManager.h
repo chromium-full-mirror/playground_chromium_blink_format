@@ -68,6 +68,10 @@ class PluginProcessManager {
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
+#if PLATFORM(MAC)
+  void setApplicationIsOccluded(bool);
+#endif
+
  private:
   PluginProcessManager();
 

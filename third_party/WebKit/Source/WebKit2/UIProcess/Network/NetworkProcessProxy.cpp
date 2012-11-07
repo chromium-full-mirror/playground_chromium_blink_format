@@ -167,6 +167,12 @@ void NetworkProcessProxy::didFinishLaunching(
         Messages::NetworkProcess::CreateNetworkConnectionToWebProcess(), 0);
 
   m_numPendingConnectionRequests = 0;
+
+#if PLATFORM(MAC)
+  if (WebContext::applicationIsOccluded())
+    m_connection->send(Messages::NetworkProcess::SetApplicationIsOccluded(true),
+                       0);
+#endif
 }
 
 }  // namespace WebKit

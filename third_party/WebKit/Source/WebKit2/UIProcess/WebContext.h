@@ -308,6 +308,10 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   void setUsesNetworkProcess(bool);
 
+#if PLATFORM(MAC)
+  static bool applicationIsOccluded() { return s_applicationIsOccluded; }
+#endif
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
 
@@ -386,6 +390,21 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   String cookieStorageDirectory() const;
   String platformDefaultCookieStorageDirectory() const;
+
+#if PLATFORM(MAC)
+  static void applicationBecameVisible(uint32_t,
+                                       void*,
+                                       uint32_t,
+                                       void*,
+                                       uint32_t);
+  static void applicationBecameOccluded(uint32_t,
+                                        void*,
+                                        uint32_t,
+                                        void*,
+                                        uint32_t);
+  static void initializeProcessSuppressionSupport();
+  static void registerOcclusionNotificationHandlers();
+#endif
 
   ProcessModel m_processModel;
 
@@ -483,6 +502,10 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   HashMap<uint64_t, RefPtr<DictionaryCallback>> m_dictionaryCallbacks;
 
   CoreIPC::MessageReceiverMap m_messageReceiverMap;
+
+#if PLATFORM(MAC)
+  static bool s_applicationIsOccluded;
+#endif
 };
 
 template <typename U>
