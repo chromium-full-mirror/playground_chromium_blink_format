@@ -18,20 +18,20 @@
 */
 
 #include "config.h"
-#include "FractionalLayoutPoint.h"
+#include "LayoutPoint.h"
 
 #include <QPoint>
 #include <QPointF>
 
 namespace WebCore {
 
-FractionalLayoutPoint::FractionalLayoutPoint(const QPoint& point)
+LayoutPoint::LayoutPoint(const QPoint& point)
     : m_x(point.x()), m_y(point.y()) {}
 
-FractionalLayoutPoint::FractionalLayoutPoint(const QPointF& point)
+LayoutPoint::LayoutPoint(const QPointF& point)
     : m_x(point.x()), m_y(point.y()) {}
 
-FractionalLayoutPoint::operator QPointF() const {
+LayoutPoint::operator QPointF() const {
   return QPointF(m_x, m_y);
 }
 

@@ -199,16 +199,15 @@ class RenderTable : public RenderBlock {
       return static_cast<LayoutUnit>(effectiveColumnCount + 1) *
              hBorderSpacing();
 
-    return ZERO_LAYOUT_UNIT;
+    return 0;
   }
 
   LayoutUnit bordersPaddingAndSpacingInRowDirection() const {
     // 'border-spacing' only applies to separate borders (see 17.6.1 The
     // separated borders model).
     return borderStart() + borderEnd() +
-           (collapseBorders() ? ZERO_LAYOUT_UNIT
-                              : (paddingStart() + paddingEnd() +
-                                 borderSpacingInRowDirection()));
+           (collapseBorders() ? LayoutUnit() : (paddingStart() + paddingEnd() +
+                                                borderSpacingInRowDirection()));
   }
 
   // Return the first column or column-group.

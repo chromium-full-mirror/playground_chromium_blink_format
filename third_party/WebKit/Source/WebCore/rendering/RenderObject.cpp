@@ -1595,8 +1595,7 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowRight;
     style()->getBoxShadowHorizontalExtent(shadowLeft, shadowRight);
     int borderRight = isBox() ? toRenderBox(this)->borderRight() : 0;
-    LayoutUnit boxWidth =
-        isBox() ? toRenderBox(this)->width() : ZERO_LAYOUT_UNIT;
+    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : LayoutUnit();
     LayoutUnit minInsetRightShadowExtent =
         min<LayoutUnit>(-insetShadowExtent.right(),
                         min<LayoutUnit>(newBounds.width(), oldBounds.width()));
@@ -1629,8 +1628,7 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
     LayoutUnit shadowBottom;
     style()->getBoxShadowVerticalExtent(shadowTop, shadowBottom);
     int borderBottom = isBox() ? toRenderBox(this)->borderBottom() : 0;
-    LayoutUnit boxHeight =
-        isBox() ? toRenderBox(this)->height() : ZERO_LAYOUT_UNIT;
+    LayoutUnit boxHeight = isBox() ? toRenderBox(this)->height() : LayoutUnit();
     LayoutUnit minInsetBottomShadowExtent = min<LayoutUnit>(
         -insetShadowExtent.bottom(),
         min<LayoutUnit>(newBounds.height(), oldBounds.height()));

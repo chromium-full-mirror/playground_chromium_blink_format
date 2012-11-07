@@ -177,13 +177,13 @@ class RenderBlock : public RenderBox {
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage,
       LayoutUnit logicalHeight = 0) const {
-    return max(ZERO_LAYOUT_UNIT,
-               logicalRightOffsetForLine(position, firstLine, region,
-                                         offsetFromLogicalTopOfFirstPage,
-                                         logicalHeight) -
-                   logicalLeftOffsetForLine(position, firstLine, region,
-                                            offsetFromLogicalTopOfFirstPage,
-                                            logicalHeight));
+    return max<LayoutUnit>(
+        0, logicalRightOffsetForLine(position, firstLine, region,
+                                     offsetFromLogicalTopOfFirstPage,
+                                     logicalHeight) -
+               logicalLeftOffsetForLine(position, firstLine, region,
+                                        offsetFromLogicalTopOfFirstPage,
+                                        logicalHeight));
   }
   LayoutUnit logicalRightOffsetForLine(
       LayoutUnit position,
@@ -466,7 +466,7 @@ class RenderBlock : public RenderBox {
   LayoutRect columnRectAt(ColumnInfo*, unsigned) const;
 
   LayoutUnit paginationStrut() const {
-    return m_rareData ? m_rareData->m_paginationStrut : ZERO_LAYOUT_UNIT;
+    return m_rareData ? m_rareData->m_paginationStrut : LayoutUnit();
   }
   void setPaginationStrut(LayoutUnit);
 
@@ -475,7 +475,7 @@ class RenderBlock : public RenderBox {
   // direction (so an x-offset in vertical text and a y-offset for horizontal
   // text).
   LayoutUnit pageLogicalOffset() const {
-    return m_rareData ? m_rareData->m_pageLogicalOffset : ZERO_LAYOUT_UNIT;
+    return m_rareData ? m_rareData->m_pageLogicalOffset : LayoutUnit();
   }
   void setPageLogicalOffset(LayoutUnit);
 
@@ -590,11 +590,10 @@ class RenderBlock : public RenderBox {
   LayoutUnit availableLogicalWidthForContent(
       RenderRegion* region,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const {
-    return max(
-        ZERO_LAYOUT_UNIT,
-        logicalRightOffsetForContent(region, offsetFromLogicalTopOfFirstPage) -
-            logicalLeftOffsetForContent(region,
-                                        offsetFromLogicalTopOfFirstPage));
+    return max<LayoutUnit>(0, logicalRightOffsetForContent(
+                                  region, offsetFromLogicalTopOfFirstPage) -
+                                  logicalLeftOffsetForContent(
+                                      region, offsetFromLogicalTopOfFirstPage));
   }
   LayoutUnit startOffsetForContent(
       RenderRegion* region,
@@ -1727,17 +1726,17 @@ class RenderBlock : public RenderBox {
           m_lineGridBox(0) {}
 
     static LayoutUnit positiveMarginBeforeDefault(const RenderBlock* block) {
-      return std::max(block->marginBefore(), ZERO_LAYOUT_UNIT);
+      return std::max<LayoutUnit>(block->marginBefore(), 0);
     }
 
     static LayoutUnit negativeMarginBeforeDefault(const RenderBlock* block) {
-      return std::max(-block->marginBefore(), ZERO_LAYOUT_UNIT);
+      return std::max<LayoutUnit>(-block->marginBefore(), 0);
     }
     static LayoutUnit positiveMarginAfterDefault(const RenderBlock* block) {
-      return std::max(block->marginAfter(), ZERO_LAYOUT_UNIT);
+      return std::max<LayoutUnit>(block->marginAfter(), 0);
     }
     static LayoutUnit negativeMarginAfterDefault(const RenderBlock* block) {
-      return std::max(-block->marginAfter(), ZERO_LAYOUT_UNIT);
+      return std::max<LayoutUnit>(-block->marginAfter(), 0);
     }
 
     MarginValues m_margins;

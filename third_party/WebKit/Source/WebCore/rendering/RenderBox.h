@@ -100,7 +100,7 @@ class RenderBox : public RenderBoxModelObject {
       LayoutUnit,
       RenderBlock*,
       RenderRegion* = 0,
-      LayoutUnit offsetFromLogicalTopOfFirstPage = ZERO_LAYOUT_UNIT) const;
+      LayoutUnit offsetFromLogicalTopOfFirstPage = 0) const;
   LayoutUnit constrainLogicalHeightByMinMax(LayoutUnit) const;
 
   int pixelSnappedLogicalHeight() const {
@@ -534,7 +534,7 @@ class RenderBox : public RenderBoxModelObject {
   void computeLogicalWidthInRegion(
       LogicalExtentComputedValues&,
       RenderRegion* = 0,
-      LayoutUnit offsetFromLogicalTopOfFirstPage = ZERO_LAYOUT_UNIT) const;
+      LayoutUnit offsetFromLogicalTopOfFirstPage = 0) const;
 
   bool stretchesToViewport() const {
     return document()->inQuirksMode() && style()->logicalHeight().isAuto() &&

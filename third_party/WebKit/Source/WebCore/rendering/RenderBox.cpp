@@ -388,7 +388,7 @@ int RenderBox::scrollWidth() const {
         max(clientWidth(), layoutOverflowRect().maxX() - borderLeft()),
         x() + clientLeft());
   return clientWidth() -
-         min(ZERO_LAYOUT_UNIT, layoutOverflowRect().x() - borderLeft());
+         min<LayoutUnit>(0, layoutOverflowRect().x() - borderLeft());
 }
 
 int RenderBox::scrollHeight() const {
@@ -1317,7 +1317,7 @@ LayoutUnit RenderBox::shrinkLogicalWidthToAvoidFloats(
         region
             ? region->logicalTopForFlowThreadContent() -
                   offsetFromLogicalTopOfFirstPage
-            : ZERO_LAYOUT_UNIT;
+            : LayoutUnit();
     logicalTopPosition = max(logicalTopPosition,
                              logicalTopPosition + offsetFromLogicalTopOfRegion);
     containingBlockRegion = cb->clampToStartAndEndRegions(region);
@@ -1402,7 +1402,7 @@ LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
         region
             ? region->logicalTopForFlowThreadContent() -
                   offsetFromLogicalTopOfFirstPage
-            : ZERO_LAYOUT_UNIT;
+            : LayoutUnit();
     logicalTopPosition = max(logicalTopPosition,
                              logicalTopPosition + offsetFromLogicalTopOfRegion);
     containingBlockRegion = cb->clampToStartAndEndRegions(region);
@@ -4346,7 +4346,7 @@ VisiblePosition RenderBox::positionForPoint(const LayoutPoint& point) {
   }
 
   // Pass off to the closest child.
-  LayoutUnit minDist = MAX_LAYOUT_UNIT;
+  LayoutUnit minDist = LayoutUnit::max();
   RenderBox* closestRenderer = 0;
   LayoutPoint adjustedPoint = point;
   if (isTableRow())
@@ -4365,10 +4365,10 @@ VisiblePosition RenderBox::positionForPoint(const LayoutPoint& point) {
     RenderBox* renderer = toRenderBox(renderObject);
 
     LayoutUnit top = renderer->borderTop() + renderer->paddingTop() +
-                     (isTableRow() ? ZERO_LAYOUT_UNIT : renderer->y());
+                     (isTableRow() ? LayoutUnit() : renderer->y());
     LayoutUnit bottom = top + renderer->contentHeight();
     LayoutUnit left = renderer->borderLeft() + renderer->paddingLeft() +
-                      (isTableRow() ? ZERO_LAYOUT_UNIT : renderer->x());
+                      (isTableRow() ? LayoutUnit() : renderer->x());
     LayoutUnit right = left + renderer->contentWidth();
 
     if (point.x() <= right && point.x() >= left && point.y() <= top &&

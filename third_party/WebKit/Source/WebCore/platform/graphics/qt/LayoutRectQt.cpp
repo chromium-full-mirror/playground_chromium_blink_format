@@ -18,22 +18,21 @@
 */
 
 #include "config.h"
+#include "LayoutRect.h"
 
-#include "FractionalLayoutSize.h"
-
-#include <QSize>
-#include <QSizeF>
+#include <QRect>
+#include <QRectF>
 
 namespace WebCore {
 
-FractionalLayoutSize::FractionalLayoutSize(const QSize& size)
-    : m_width(size.width()), m_height(size.height()) {}
+LayoutRect::LayoutRect(const QRect& r)
+    : m_location(r.topLeft()), m_size(r.width(), r.height()) {}
 
-FractionalLayoutSize::FractionalLayoutSize(const QSizeF& size)
-    : m_width(size.width()), m_height(size.height()) {}
+LayoutRect::LayoutRect(const QRectF& r)
+    : m_location(r.topLeft()), m_size(r.width(), r.height()) {}
 
-FractionalLayoutSize::operator QSizeF() const {
-  return QSizeF(width(), height());
+LayoutRect::operator QRectF() const {
+  return QRectF(x(), y(), width(), height());
 }
 
 }  // namespace

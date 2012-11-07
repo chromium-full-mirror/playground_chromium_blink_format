@@ -298,7 +298,7 @@ class InlineFlowBox : public InlineBox {
   LayoutRect layoutOverflowRect(LayoutUnit lineTop,
                                 LayoutUnit lineBottom) const {
     return m_overflow ? m_overflow->layoutOverflowRect()
-                      : enclosingLayoutRect(
+                      : enclosingIntRect(
                             frameRectIncludingLineHeight(lineTop, lineBottom));
   }
   LayoutUnit logicalLeftLayoutOverflow() const {
@@ -335,7 +335,7 @@ class InlineFlowBox : public InlineBox {
   LayoutRect visualOverflowRect(LayoutUnit lineTop,
                                 LayoutUnit lineBottom) const {
     return m_overflow ? m_overflow->visualOverflowRect()
-                      : enclosingLayoutRect(
+                      : enclosingIntRect(
                             frameRectIncludingLineHeight(lineTop, lineBottom));
   }
   LayoutUnit logicalLeftVisualOverflow() const {

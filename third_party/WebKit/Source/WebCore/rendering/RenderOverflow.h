@@ -22,7 +22,7 @@
 #ifndef RenderOverflow_h
 #define RenderOverflow_h
 
-#include "LayoutTypes.h"
+#include "LayoutRect.h"
 
 namespace WebCore {
 // RenderOverflow is a class for tracking content that spills out of a box.

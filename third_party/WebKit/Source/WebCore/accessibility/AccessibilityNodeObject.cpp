@@ -236,8 +236,8 @@ LayoutRect AccessibilityNodeObject::boundingBoxRect() const {
     if (positionProvider->isAccessibilityRenderObject()) {
       LayoutRect parentRect = positionProvider->elementRect();
       boundingBox.setSize(LayoutSize(
-          parentRect.width(), FractionalLayoutUnit(std::min(
-                                  10.0f, parentRect.height().toFloat()))));
+          parentRect.width(),
+          LayoutUnit(std::min(10.0f, parentRect.height().toFloat()))));
       boundingBox.setLocation(parentRect.location());
       break;
     }

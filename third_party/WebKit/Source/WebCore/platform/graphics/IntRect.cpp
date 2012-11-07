@@ -26,8 +26,8 @@
 #include "config.h"
 #include "IntRect.h"
 
-#include "FractionalLayoutRect.h"
 #include "FloatRect.h"
+#include "LayoutRect.h"
 #include <algorithm>
 
 using std::max;
@@ -39,7 +39,7 @@ IntRect::IntRect(const FloatRect& r)
     : m_location(clampToInteger(r.x()), clampToInteger(r.y())),
       m_size(clampToInteger(r.width()), clampToInteger(r.height())) {}
 
-IntRect::IntRect(const FractionalLayoutRect& r)
+IntRect::IntRect(const LayoutRect& r)
     : m_location(r.x(), r.y()), m_size(r.width(), r.height()) {}
 
 bool IntRect::intersects(const IntRect& other) const {

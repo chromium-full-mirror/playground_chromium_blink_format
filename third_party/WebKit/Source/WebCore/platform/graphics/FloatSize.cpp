@@ -27,9 +27,9 @@
 #include "config.h"
 #include "FloatSize.h"
 
-#include "FractionalLayoutSize.h"
 #include "FloatConversion.h"
 #include "IntSize.h"
+#include "LayoutSize.h"
 #include <limits>
 #include <math.h>
 
@@ -40,7 +40,7 @@ namespace WebCore {
 FloatSize::FloatSize(const IntSize& size)
     : m_width(size.width()), m_height(size.height()) {}
 
-FloatSize::FloatSize(const FractionalLayoutSize& size)
+FloatSize::FloatSize(const LayoutSize& size)
     : m_width(size.width()), m_height(size.height()) {}
 
 float FloatSize::diagonalLength() const {

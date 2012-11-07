@@ -152,12 +152,11 @@ class RenderView : public RenderBlock {
       m_layoutState->m_layoutDelta += delta;
 #if !ASSERT_DISABLED && ENABLE(SATURATED_LAYOUT_ARITHMETIC)
       m_layoutState->m_layoutDeltaXSaturated |=
-          m_layoutState->m_layoutDelta.width() == FractionalLayoutUnit::max() ||
-          m_layoutState->m_layoutDelta.width() == FractionalLayoutUnit::min();
+          m_layoutState->m_layoutDelta.width() == LayoutUnit::max() ||
+          m_layoutState->m_layoutDelta.width() == LayoutUnit::min();
       m_layoutState->m_layoutDeltaYSaturated |=
-          m_layoutState->m_layoutDelta.height() ==
-              FractionalLayoutUnit::max() ||
-          m_layoutState->m_layoutDelta.height() == FractionalLayoutUnit::min();
+          m_layoutState->m_layoutDelta.height() == LayoutUnit::max() ||
+          m_layoutState->m_layoutDelta.height() == LayoutUnit::min();
 #endif
     }
   }

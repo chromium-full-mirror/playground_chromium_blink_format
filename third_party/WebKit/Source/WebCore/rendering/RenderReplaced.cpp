@@ -462,9 +462,9 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
             minimumValueForLength(style()->marginStart(), logicalWidth);
         LayoutUnit marginEnd =
             minimumValueForLength(style()->marginEnd(), logicalWidth);
-        logicalWidth =
-            max(ZERO_LAYOUT_UNIT, logicalWidth - (marginStart + marginEnd +
-                                                  (width() - clientWidth())));
+        logicalWidth = max<LayoutUnit>(
+            0, logicalWidth -
+                   (marginStart + marginEnd + (width() - clientWidth())));
         if (isPercentageIntrinsicSize)
           logicalWidth = logicalWidth * constrainedSize.width() / 100;
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
@@ -577,7 +577,7 @@ void RenderReplaced::computePreferredLogicalWidths() {
         m_maxPreferredLogicalWidth,
         style()->maxWidth().value() + (style()->boxSizing() == CONTENT_BOX
                                            ? borderAndPadding
-                                           : ZERO_LAYOUT_UNIT));
+                                           : LayoutUnit()));
 
   if (hasRelativeDimensions())
     m_minPreferredLogicalWidth = 0;
