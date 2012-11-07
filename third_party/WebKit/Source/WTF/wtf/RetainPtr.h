@@ -34,6 +34,14 @@
 #import <Foundation/Foundation.h>
 #endif
 
+#ifndef CF_RELEASES_ARGUMENT
+#define CF_RELEASES_ARGUMENT
+#endif
+
+#ifndef NS_RELEASES_ARGUMENT
+#define NS_RELEASES_ARGUMENT
+#endif
+
 namespace WTF {
 
 // Unlike most most of our smart pointers, RetainPtr can take either the pointer
@@ -284,14 +292,14 @@ inline bool operator!=(T* a, const RetainPtr<U>& b) {
 }
 
 template <typename T>
-inline RetainPtr<T> adoptCF(T) WARN_UNUSED_RETURN;
+inline RetainPtr<T> adoptCF(T CF_RELEASES_ARGUMENT) WARN_UNUSED_RETURN;
 template <typename T>
 inline RetainPtr<T> adoptCF(T o) {
   return RetainPtr<T>(AdoptCF, o);
 }
 
 template <typename T>
-inline RetainPtr<T> adoptNS(T) WARN_UNUSED_RETURN;
+inline RetainPtr<T> adoptNS(T NS_RELEASES_ARGUMENT) WARN_UNUSED_RETURN;
 template <typename T>
 inline RetainPtr<T> adoptNS(T o) {
   return RetainPtr<T>(AdoptNS, o);
