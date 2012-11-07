@@ -53,6 +53,7 @@
 #include "RenderStyle.h"
 #include "ScrollableArea.h"
 #include "ScrollbarTheme.h"
+#include "ShadowRoot.h"
 #include "SiblingTraversalStrategies.h"
 #include "StyledElement.h"
 #include "Text.h"
@@ -501,7 +502,15 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
 
   if (context.selector->m_match == CSSSelector::PseudoElement) {
     if (context.selector->isCustomPseudoElement()) {
-      if (context.element->shadowPseudoId() != context.selector->value())
+      if (ShadowRoot* root = context.element->shadowRoot()) {
+        if (context.element->shadowPseudoId() != context.selector->value())
+          return SelectorFailsLocally;
+
+        if (context.selector->pseudoType() ==
+                CSSSelector::PseudoWebKitCustomElement &&
+            root->type() != ShadowRoot::UserAgentShadowRoot)
+          return SelectorFailsLocally;
+      } else
         return SelectorFailsLocally;
     } else {
       if ((!context.elementStyle && m_mode == ResolvingStyle) ||
