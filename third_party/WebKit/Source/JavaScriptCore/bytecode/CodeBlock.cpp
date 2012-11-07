@@ -2036,7 +2036,10 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
         int arrayProfileIndex = pc[i + opLength - 1].u.operand;
         m_arrayProfiles[arrayProfileIndex] = ArrayProfile(i);
         instructions[i + opLength - 1] = &m_arrayProfiles[arrayProfileIndex];
-        // fallthrough
+// fallthrough
+#if !ENABLE(LLINT)
+        break;
+#endif
       }
 #endif
 #if ENABLE(LLINT)
