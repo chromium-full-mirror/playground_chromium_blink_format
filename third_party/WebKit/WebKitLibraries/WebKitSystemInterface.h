@@ -612,9 +612,6 @@ CGFloat WKNSElasticDeltaForReboundDelta(CGFloat delta);
 CGFloat WKNSReboundDeltaForElasticDelta(CGFloat delta);
 #endif
 
-Boolean WKJLIsRuntimeAndWebComponentsInstalled(void);
-void WKJLReportWebComponentsUsed(void);
-
 typedef enum {
   WKCaptionFontStyleDefault = 0,
   WKCaptionFontStyleMonospacedWithSerif,
@@ -667,6 +664,9 @@ bool WKRegisterOcclusionNotificationHandler(WKOcclusionNotificationType,
 bool WKUnregisterOcclusionNotificationHandler(WKOcclusionNotificationType,
                                               WKOcclusionNotificationHandler);
 #endif
+
+bool WKIsJavaPlugInActive(void);
+void WKActivateJavaPlugIn(void);
 
 #ifdef __cplusplus
 }
