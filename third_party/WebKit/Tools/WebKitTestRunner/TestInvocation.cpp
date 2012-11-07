@@ -106,7 +106,8 @@ TestInvocation::TestInvocation(const std::string& pathOrURL)
       m_gotInitialResponse(false),
       m_gotFinalMessage(false),
       m_gotRepaint(false),
-      m_error(false) {}
+      m_error(false),
+      m_webProcessIsUnrensponsive(false) {}
 
 TestInvocation::~TestInvocation() {}
 
@@ -199,17 +200,16 @@ void TestInvocation::invoke() {
                                        messageName.get(),
                                        beginTestMessageBody.get());
 
-  const char* errorMessage = 0;
   TestController::shared().runUntil(m_gotInitialResponse,
                                     TestController::ShortTimeout);
   if (!m_gotInitialResponse) {
-    errorMessage = "Timed out waiting for initial response from web process\n";
+    m_errorMessage =
+        "Timed out waiting for initial response from web process\n";
+    m_webProcessIsUnrensponsive = true;
     goto end;
   }
-  if (m_error) {
-    errorMessage = "FAIL\n";
+  if (m_error)
     goto end;
-  }
 
 #if ENABLE(INSPECTOR)
   if (shouldOpenWebInspector(m_pathOrURL.c_str()))
@@ -224,13 +224,12 @@ void TestInvocation::invoke() {
                              ? TestController::LongTimeout
                              : TestController::NoTimeout);
   if (!m_gotFinalMessage) {
-    errorMessage = "Timed out waiting for final message from web process\n";
+    m_errorMessage = "Timed out waiting for final message from web process\n";
+    m_webProcessIsUnrensponsive = true;
     goto end;
   }
-  if (m_error) {
-    errorMessage = "FAIL\n";
+  if (m_error)
     goto end;
-  }
 
   dumpResults();
 
@@ -241,14 +240,15 @@ end:
         WKPageGetInspector(TestController::shared().mainWebView()->page()));
 #endif  // ENABLE(INSPECTOR)
 
-  if (errorMessage)
-    dumpWebProcessUnresponsiveness(errorMessage);
-  else if (!TestController::shared().resetStateToConsistentValues())
-    dumpWebProcessUnresponsiveness(
-        "Timed out loading about:blank before the next test");
+  if (m_webProcessIsUnrensponsive)
+    dumpWebProcessUnresponsiveness();
+  else if (!TestController::shared().resetStateToConsistentValues()) {
+    m_errorMessage = "Timed out loading about:blank before the next test";
+    dumpWebProcessUnresponsiveness();
+  }
 }
 
-void TestInvocation::dumpWebProcessUnresponsiveness(const char* textToStdout) {
+void TestInvocation::dumpWebProcessUnresponsiveness() {
   const char* errorMessageToStderr = 0;
 #if PLATFORM(MAC)
   char buffer[64];
@@ -261,7 +261,7 @@ void TestInvocation::dumpWebProcessUnresponsiveness(const char* textToStdout) {
   errorMessageToStderr = "#PROCESS UNRESPONSIVE - WebProcess";
 #endif
 
-  dump(textToStdout, errorMessageToStderr, true);
+  dump(m_errorMessage.c_str(), errorMessageToStderr, true);
 }
 
 void TestInvocation::dump(const char* textToStdout,
@@ -314,6 +314,7 @@ void TestInvocation::didReceiveMessageFromInjectedBundle(
     m_gotInitialResponse = true;
     m_gotFinalMessage = true;
     m_error = true;
+    m_errorMessage = "FAIL\n";
     TestController::shared().notifyDone();
     return;
   }

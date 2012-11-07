@@ -48,7 +48,7 @@ class TestInvocation {
       WKStringRef messageName,
       WKTypeRef messageBody);
 
-  static void dumpWebProcessUnresponsiveness(const char* textToStdout);
+  void dumpWebProcessUnresponsiveness();
 
  private:
   void dumpResults();
@@ -78,6 +78,8 @@ class TestInvocation {
   WKRetainPtr<WKStringRef> m_textOutput;
   WKRetainPtr<WKImageRef> m_pixelResult;
   WKRetainPtr<WKArrayRef> m_repaintRects;
+  std::string m_errorMessage;
+  bool m_webProcessIsUnrensponsive;
 };
 
 }  // namespace WTR
