@@ -384,8 +384,10 @@ void IDBDatabaseBackendImpl::setIntVersionInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     int64_t version,
-    PassRefPtr<IDBCallbacks> callbacks,
+    PassRefPtr<IDBCallbacks> prpCallbacks,
+    PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
+  RefPtr<IDBCallbacks> callbacks(prpCallbacks);
   int64_t databaseId = database->id();
   int64_t oldVersion = database->m_metadata.intVersion;
   ASSERT(version > oldVersion);
@@ -400,6 +402,9 @@ void IDBDatabaseBackendImpl::setIntVersionInternal(
     transaction->abort(error);
     return;
   }
+  ASSERT(!database->m_pendingSecondHalfOpenWithVersion);
+  database->m_pendingSecondHalfOpenWithVersion =
+      PendingOpenWithVersionCall::create(callbacks, databaseCallbacks, version);
   callbacks->onUpgradeNeeded(oldVersion, transaction, database);
 }
 
@@ -614,9 +619,9 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
   ASSERT(!ec);
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
-  OwnPtr<ScriptExecutionContext::Task> intVersionTask =
-      createCallbackTask(&IDBDatabaseBackendImpl::setIntVersionInternal,
-                         database, requestedVersion, callbacks, transaction);
+  OwnPtr<ScriptExecutionContext::Task> intVersionTask = createCallbackTask(
+      &IDBDatabaseBackendImpl::setIntVersionInternal, database,
+      requestedVersion, callbacks, databaseCallbacks, transaction);
   OwnPtr<ScriptExecutionContext::Task> resetVersionOnAbortTask =
       createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
                          m_metadata.version, m_metadata.intVersion);
@@ -627,8 +632,6 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
   ASSERT(!m_pendingSecondHalfOpenWithVersion);
-  m_pendingSecondHalfOpenWithVersion = PendingOpenWithVersionCall::create(
-      callbacks, databaseCallbacks, requestedVersion);
   m_databaseCallbacksSet.add(databaseCallbacks);
 }
 
