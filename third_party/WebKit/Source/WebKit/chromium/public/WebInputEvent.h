@@ -117,6 +117,7 @@ class WebInputEvent {
     GestureDoubleTap,
     GestureTwoFingerTap,
     GestureLongPress,
+    GestureLongTap,
     GesturePinchBegin,
     GesturePinchEnd,
     GesturePinchUpdate,
@@ -189,8 +190,8 @@ class WebInputEvent {
            type == GestureTap || type == GestureTapDown ||
            type == GestureTapCancel || type == GestureDoubleTap ||
            type == GestureTwoFingerTap || type == GestureLongPress ||
-           type == GesturePinchBegin || type == GesturePinchEnd ||
-           type == GesturePinchUpdate;
+           type == GestureLongTap || type == GesturePinchBegin ||
+           type == GesturePinchEnd || type == GesturePinchUpdate;
   }
 };
 

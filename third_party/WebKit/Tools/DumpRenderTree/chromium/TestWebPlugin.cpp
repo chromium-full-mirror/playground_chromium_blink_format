@@ -500,6 +500,9 @@ bool TestWebPlugin::handleInputEvent(const WebKit::WebInputEvent& event,
     case WebKit::WebInputEvent::GestureLongPress:
       eventName = "GestureLongPress";
       break;
+    case WebKit::WebInputEvent::GestureLongTap:
+      eventName = "GestureLongTap";
+      break;
     case WebKit::WebInputEvent::GesturePinchBegin:
       eventName = "GesturePinchBegin";
       break;

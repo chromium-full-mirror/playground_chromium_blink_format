@@ -58,6 +58,7 @@ class PlatformEvent {
     GestureDoubleTap,
     GestureTwoFingerTap,
     GestureLongPress,
+    GestureLongTap,
     GesturePinchBegin,
     GesturePinchEnd,
     GesturePinchUpdate,
