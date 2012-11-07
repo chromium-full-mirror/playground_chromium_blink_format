@@ -184,6 +184,8 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
 
     CopyImageUrlToClipboard,
 
+    OpenLinkInThisWindow,
+
     WebActionCount
   };
 
