@@ -41,8 +41,9 @@ struct BidiRun : BidiCharacterRun {
           WTF::Unicode::Direction dir)
       : BidiCharacterRun(start, stop, context, dir),
         m_object(object),
-        m_box(0),
-        m_hasHyphen(false) {}
+        m_box(0) {
+    m_hasHyphen = false;  // Stored in base class to save space.
+  }
 
   void destroy();
 
@@ -62,7 +63,6 @@ struct BidiRun : BidiCharacterRun {
  public:
   RenderObject* m_object;
   InlineBox* m_box;
-  bool m_hasHyphen;
 };
 }
 
