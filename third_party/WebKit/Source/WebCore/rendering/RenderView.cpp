@@ -313,10 +313,23 @@ static inline bool isComposited(RenderObject* object) {
          toRenderLayerModelObject(object)->layer()->isComposited();
 }
 
-static inline bool rendererObscuresBackground(RenderObject* object) {
-  return object && object->style()->visibility() == VISIBLE &&
-         object->style()->opacity() == 1 && !object->style()->hasTransform() &&
-         !isComposited(object);
+static inline bool rendererObscuresBackground(RenderObject* rootObject) {
+  if (!rootObject)
+    return false;
+
+  RenderStyle* style = rootObject->style();
+  if (style->visibility() != VISIBLE || style->opacity() != 1 ||
+      style->hasTransform())
+    return false;
+
+  if (isComposited(rootObject))
+    return false;
+
+  const RenderObject* rootRenderer = rootObject->rendererForRootBackground();
+  if (rootRenderer->style()->backgroundClip() == TextFillBox)
+    return false;
+
+  return true;
 }
 
 void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&) {
@@ -352,6 +365,7 @@ void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&) {
     return;
 
   bool rootFillsViewport = false;
+  bool rootObscuresBackground = false;
   Node* documentElement = document()->documentElement();
   if (RenderObject* rootRenderer =
           documentElement ? documentElement->renderer() : 0) {
@@ -361,14 +375,14 @@ void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&) {
     rootFillsViewport = rootBox && !rootBox->x() && !rootBox->y() &&
                         rootBox->width() >= width() &&
                         rootBox->height() >= height();
+    rootObscuresBackground = rendererObscuresBackground(rootRenderer);
   }
 
   Page* page = document()->page();
   float pageScaleFactor = page ? page->pageScaleFactor() : 1;
 
   // If painting will entirely fill the view, no need to fill the background.
-  if (rootFillsViewport && rendererObscuresBackground(firstChild()) &&
-      pageScaleFactor >= 1)
+  if (rootFillsViewport && rootObscuresBackground && pageScaleFactor >= 1)
     return;
 
   // This code typically only executes if the root element's visibility has been
