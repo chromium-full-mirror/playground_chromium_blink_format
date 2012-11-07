@@ -113,8 +113,10 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<TestObj> result = imp->readOnlyTestObjAttr();
   v8::Handle<v8::Value> wrapper =
-      result.get() ? getDOMObjectMap(info.GetIsolate()).get(result.get())
-                   : v8Undefined();
+      result.get()
+          ? v8::Handle<v8::Value>(
+                DOMDataStore::current(info.GetIsolate())->get(result.get()))
+          : v8Undefined();
   if (wrapper.IsEmpty()) {
     wrapper = toV8(result.get(), info.Holder(), info.GetIsolate());
     if (!wrapper.IsEmpty())
