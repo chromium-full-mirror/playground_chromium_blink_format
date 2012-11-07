@@ -67,8 +67,12 @@ class DOMDataStore {
     return m_domNodeMap->get(object);
   }
 
-  DOMWrapperMap<Node>& domNodeMap() { return *m_domNodeMap; }
-  DOMWrapperMap<void>& domObjectMap() { return *m_domObjectMap; }
+  inline void set(void* object, v8::Persistent<v8::Object> wrapper) {
+    return m_domObjectMap->set(object, wrapper);
+  }
+  inline void set(Node* object, v8::Persistent<v8::Object> wrapper) {
+    return m_domNodeMap->set(object, wrapper);
+  }
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
