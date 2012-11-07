@@ -45,6 +45,8 @@
 #include <QTimer>
 #include <QUrl>
 #include <limits>
+#include <qmediametadata.h>
+#include <qmultimedia.h>
 #include <wtf/HashSet.h>
 #include <wtf/text/CString.h>
 
@@ -95,7 +97,7 @@ MediaPlayer::SupportsType MediaPlayerPrivateQt::supportsType(
   }
 
   if (QMediaPlayer::hasSupport(mime, codecListTrimmed) >=
-      QtMultimedia::ProbablySupported)
+      QMultimedia::ProbablySupported)
     return MediaPlayer::IsSupported;
 
   return MediaPlayer::MayBeSupported;
@@ -364,8 +366,8 @@ bool MediaPlayerPrivateQt::didLoadingProgress() const {
 }
 
 unsigned MediaPlayerPrivateQt::totalBytes() const {
-  if (m_mediaPlayer->availableMetaData().contains(QtMultimedia::MetaData::Size))
-    return m_mediaPlayer->metaData(QtMultimedia::MetaData::Size).toInt();
+  if (m_mediaPlayer->availableMetaData().contains(QMediaMetaData::Size))
+    return m_mediaPlayer->metaData(QMediaMetaData::Size).toInt();
 
   return 100;
 }
