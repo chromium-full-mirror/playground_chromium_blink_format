@@ -64,21 +64,30 @@ class DOMDataStore {
     return m_domObjectMap->get(object);
   }
   inline v8::Handle<v8::Object> get(Node* object) const {
-    return m_domNodeMap->get(object);
+    if (m_type == MainWorld)
+      return object->wrapper();
+    return m_domObjectMap->get(object);
   }
 
   inline void set(void* object, v8::Persistent<v8::Object> wrapper) {
-    return m_domObjectMap->set(object, wrapper);
+    m_domObjectMap->set(object, wrapper);
   }
   inline void set(Node* object, v8::Persistent<v8::Object> wrapper) {
-    return m_domNodeMap->set(object, wrapper);
+    if (m_type == MainWorld) {
+      ASSERT(object->wrapper().IsEmpty());
+      object->setWrapper(wrapper);
+      wrapper.MakeWeak(object, weakCallback);
+      return;
+    }
+    m_domObjectMap->set(object, wrapper);
   }
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
- protected:
+ private:
+  static void weakCallback(v8::Persistent<v8::Value>, void* context);
+
   Type m_type;
-  OwnPtr<DOMWrapperMap<Node>> m_domNodeMap;
   OwnPtr<DOMWrapperMap<void>> m_domObjectMap;
 };
 
