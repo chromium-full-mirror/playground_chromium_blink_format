@@ -162,7 +162,7 @@ void IDBIndexBackendImpl::countInternal(
   do {
     ++count;
   } while (backingStoreCursor->continueFunction(0));
-  backingStoreCursor->close();
+
   callbacks->onSuccess(count);
 }
 
@@ -203,14 +203,13 @@ void IDBIndexBackendImpl::getInternal(
       return;
     }
     key = backingStoreCursor->key();
-    backingStoreCursor->close();
   }
 
   RefPtr<IDBKey> primaryKey = index->backingStore()->getPrimaryKeyViaIndex(
       transaction->backingStoreTransaction(), index->databaseId(),
       index->m_objectStoreBackend->id(), index->id(), *key);
 
-  String value = index->backingStore()->getObjectStoreRecord(
+  String value = index->backingStore()->getRecord(
       transaction->backingStoreTransaction(), index->databaseId(),
       index->m_objectStoreBackend->id(), *primaryKey);
 
@@ -252,11 +251,9 @@ void IDBIndexBackendImpl::getKeyInternal(
       *backingStoreCursor->key());
   if (!keyResult) {
     callbacks->onSuccess(static_cast<IDBKey*>(0));
-    backingStoreCursor->close();
     return;
   }
   callbacks->onSuccess(keyResult.get());
-  backingStoreCursor->close();
 }
 
 void IDBIndexBackendImpl::get(PassRefPtr<IDBKeyRange> prpKeyRange,

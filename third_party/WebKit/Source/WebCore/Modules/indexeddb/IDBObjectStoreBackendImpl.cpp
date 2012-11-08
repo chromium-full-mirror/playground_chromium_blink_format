@@ -100,10 +100,9 @@ void IDBObjectStoreBackendImpl::getInternal(
       return;
     }
     key = backingStoreCursor->key();
-    backingStoreCursor->close();
   }
 
-  String wireData = objectStore->backingStore()->getObjectStoreRecord(
+  String wireData = objectStore->backingStore()->getRecord(
       transaction->backingStoreTransaction(), objectStore->databaseId(),
       objectStore->id(), *key);
   if (wireData.isNull()) {
@@ -195,12 +194,11 @@ class IndexWriter {
     return true;
   }
 
-  bool writeIndexKeys(
-      const IDBBackingStore::ObjectStoreRecordIdentifier* recordIdentifier,
-      IDBBackingStore& backingStore,
-      IDBBackingStore::Transaction* transaction,
-      int64_t databaseId,
-      int64_t objectStoreId) const {
+  bool writeIndexKeys(const IDBBackingStore::RecordIdentifier* recordIdentifier,
+                      IDBBackingStore& backingStore,
+                      IDBBackingStore::Transaction* transaction,
+                      int64_t databaseId,
+                      int64_t objectStoreId) const {
     int64_t indexId = m_indexMetadata.id;
     for (size_t i = 0; i < m_indexKeys.size(); ++i) {
       if (!backingStore.deleteIndexDataForRecord(transaction, databaseId,
@@ -298,7 +296,7 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
 
   // FIXME: This method could be asynchronous, but we need to evaluate if it's
   // worth the extra complexity.
-  RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
+  RefPtr<IDBBackingStore::RecordIdentifier> recordIdentifier =
       backingStore()->createInvalidRecordIdentifier();
   if (!backingStore()->keyExistsInObjectStore(
           transaction->backingStoreTransaction(), databaseId(), id(),
@@ -425,7 +423,7 @@ void IDBObjectStoreBackendImpl::putInternal(
 
   ASSERT(key && key->isValid());
 
-  RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
+  RefPtr<IDBBackingStore::RecordIdentifier> recordIdentifier =
       objectStore->backingStore()->createInvalidRecordIdentifier();
   if (putMode == AddOnly &&
       objectStore->backingStore()->keyExistsInObjectStore(
@@ -449,7 +447,7 @@ void IDBObjectStoreBackendImpl::putInternal(
   // Before this point, don't do any mutation.  After this point, rollback the
   // transaction in case of error.
 
-  if (!objectStore->backingStore()->putObjectStoreRecord(
+  if (!objectStore->backingStore()->putRecord(
           transaction->backingStoreTransaction(), objectStore->databaseId(),
           objectStore->id(), *key, value->toWireString(),
           recordIdentifier.get())) {
@@ -512,7 +510,7 @@ void IDBObjectStoreBackendImpl::deleteInternal(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
   IDB_TRACE("IDBObjectStoreBackendImpl::deleteInternal");
-  RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier;
+  RefPtr<IDBBackingStore::RecordIdentifier> recordIdentifier;
 
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->backingStore()->openObjectStoreCursor(
@@ -531,13 +529,11 @@ void IDBObjectStoreBackendImpl::deleteInternal(
         ASSERT_UNUSED(success, success);
       }
 
-      objectStore->backingStore()->deleteObjectStoreRecord(
+      objectStore->backingStore()->deleteRecord(
           transaction->backingStoreTransaction(), objectStore->databaseId(),
           objectStore->id(), recordIdentifier.get());
 
     } while (backingStoreCursor->continueFunction(0));
-
-    backingStoreCursor->close();
   }
 
   callbacks->onSuccess();
@@ -788,7 +784,6 @@ void IDBObjectStoreBackendImpl::countInternal(
     ++count;
   } while (backingStoreCursor->continueFunction(0));
 
-  backingStoreCursor->close();
   callbacks->onSuccess(count);
 }
 

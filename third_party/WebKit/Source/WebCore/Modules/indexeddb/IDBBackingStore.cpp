@@ -829,12 +829,12 @@ void IDBLevelDBBackingStore::deleteObjectStore(
   clearObjectStore(transaction, databaseId, objectStoreId);
 }
 
-String IDBLevelDBBackingStore::getObjectStoreRecord(
+String IDBLevelDBBackingStore::getRecord(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key) {
-  IDB_TRACE("IDBLevelDBBackingStore::getObjectStoreRecord");
+  IDB_TRACE("IDBLevelDBBackingStore::getRecord");
   LevelDBTransaction* levelDBTransaction =
       Transaction::levelDBTransactionFrom(transaction);
 
@@ -857,8 +857,7 @@ String IDBLevelDBBackingStore::getObjectStoreRecord(
 }
 
 namespace {
-class LevelDBRecordIdentifier
-    : public IDBBackingStore::ObjectStoreRecordIdentifier {
+class LevelDBRecordIdentifier : public IDBBackingStore::RecordIdentifier {
  public:
   static PassRefPtr<LevelDBRecordIdentifier> create(
       const Vector<char>& primaryKey,
@@ -912,14 +911,14 @@ static int64_t getNewVersionNumber(LevelDBTransaction* transaction,
   return version;
 }
 
-bool IDBLevelDBBackingStore::putObjectStoreRecord(
+bool IDBLevelDBBackingStore::putRecord(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key,
     const String& value,
-    ObjectStoreRecordIdentifier* recordIdentifier) {
-  IDB_TRACE("IDBLevelDBBackingStore::putObjectStoreRecord");
+    RecordIdentifier* recordIdentifier) {
+  IDB_TRACE("IDBLevelDBBackingStore::putRecord");
   ASSERT(key.isValid());
   LevelDBTransaction* levelDBTransaction =
       Transaction::levelDBTransactionFrom(transaction);
@@ -966,17 +965,17 @@ void IDBLevelDBBackingStore::clearObjectStore(
   deleteRange(levelDBTransaction, startKey, stopKey);
 }
 
-PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+PassRefPtr<IDBBackingStore::RecordIdentifier>
 IDBLevelDBBackingStore::createInvalidRecordIdentifier() {
   return LevelDBRecordIdentifier::create();
 }
 
-void IDBLevelDBBackingStore::deleteObjectStoreRecord(
+void IDBLevelDBBackingStore::deleteRecord(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
-    const ObjectStoreRecordIdentifier* recordIdentifier) {
-  IDB_TRACE("IDBLevelDBBackingStore::deleteObjectStoreRecord");
+    const RecordIdentifier* recordIdentifier) {
+  IDB_TRACE("IDBLevelDBBackingStore::deleteRecord");
   LevelDBTransaction* levelDBTransaction =
       Transaction::levelDBTransactionFrom(transaction);
   const LevelDBRecordIdentifier* levelDBRecordIdentifier =
@@ -1077,7 +1076,7 @@ bool IDBLevelDBBackingStore::keyExistsInObjectStore(
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key,
-    ObjectStoreRecordIdentifier* foundRecordIdentifier) {
+    RecordIdentifier* foundRecordIdentifier) {
   IDB_TRACE("IDBLevelDBBackingStore::keyExistsInObjectStore");
   LevelDBTransaction* levelDBTransaction =
       Transaction::levelDBTransactionFrom(transaction);
@@ -1096,48 +1095,6 @@ bool IDBLevelDBBackingStore::keyExistsInObjectStore(
       static_cast<LevelDBRecordIdentifier*>(foundRecordIdentifier);
   levelDBRecordIdentifier->setPrimaryKey(encodeIDBKey(key));
   levelDBRecordIdentifier->setVersion(version);
-  return true;
-}
-
-bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
-    IDBBackingStore::Transaction* transaction,
-    int64_t databaseId,
-    int64_t objectStoreId,
-    ObjectStoreRecordCallback& callback) {
-  LevelDBTransaction* levelDBTransaction =
-      Transaction::levelDBTransactionFrom(transaction);
-  const Vector<char> startKey =
-      ObjectStoreDataKey::encode(databaseId, objectStoreId, minIDBKey());
-  const Vector<char> stopKey =
-      ObjectStoreDataKey::encode(databaseId, objectStoreId, maxIDBKey());
-
-  OwnPtr<LevelDBIterator> it = levelDBTransaction->createIterator();
-  for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
-       it->next()) {
-    const char* p = it->key().begin();
-    const char* limit = it->key().end();
-    ObjectStoreDataKey dataKey;
-    p = ObjectStoreDataKey::decode(p, limit, &dataKey);
-    ASSERT(p);
-
-    RefPtr<IDBKey> primaryKey = dataKey.userKey();
-
-    int64_t version;
-    const char* q =
-        decodeVarInt(it->value().begin(), it->value().end(), version);
-    if (!q) {
-      InternalError(IDBLevelDBBackingStoreReadError);
-      return false;
-    }
-
-    RefPtr<LevelDBRecordIdentifier> ri =
-        LevelDBRecordIdentifier::create(encodeIDBKey(*primaryKey), version);
-    String idbValue = decodeString(q, it->value().end());
-
-    if (!callback.callback(ri.get(), idbValue))
-      return false;
-  }
-
   return true;
 }
 
@@ -1332,7 +1289,7 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
     int64_t objectStoreId,
     int64_t indexId,
     const IDBKey& key,
-    const ObjectStoreRecordIdentifier* recordIdentifier) {
+    const RecordIdentifier* recordIdentifier) {
   IDB_TRACE("IDBLevelDBBackingStore::putIndexDataForRecord");
   ASSERT(key.isValid());
   ASSERT(indexId >= MinimumIndexId);
@@ -1386,7 +1343,7 @@ bool IDBLevelDBBackingStore::deleteIndexDataForRecord(
     int64_t,
     int64_t,
     int64_t,
-    const ObjectStoreRecordIdentifier*) {
+    const RecordIdentifier*) {
   // FIXME: This isn't needed since we invalidate index data via the version
   // number mechanism.
   return true;
@@ -1509,9 +1466,8 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   virtual PassRefPtr<IDBKey> key() { return m_currentKey; }
   virtual PassRefPtr<IDBKey> primaryKey() { return m_currentKey; }
   virtual String value() = 0;
-  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  virtual PassRefPtr<IDBBackingStore::RecordIdentifier>
   objectStoreRecordIdentifier() = 0;
-  virtual void close() {}
 
   virtual bool loadCurrentRow() = 0;
   bool firstSeek();
@@ -1698,7 +1654,7 @@ class ObjectStoreKeyCursorImpl : public CursorImplCommon {
     ASSERT_NOT_REACHED();
     return String();
   }
-  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  virtual PassRefPtr<IDBBackingStore::RecordIdentifier>
   objectStoreRecordIdentifier() OVERRIDE {
     return m_identifier;
   }
@@ -1758,7 +1714,7 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
 
   // CursorImplCommon
   virtual String value() { return m_currentValue; }
-  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  virtual PassRefPtr<IDBBackingStore::RecordIdentifier>
   objectStoreRecordIdentifier() OVERRIDE {
     return m_identifier;
   }
@@ -1825,7 +1781,7 @@ class IndexKeyCursorImpl : public CursorImplCommon {
     return String();
   }
   virtual PassRefPtr<IDBKey> primaryKey() { return m_primaryKey; }
-  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  virtual PassRefPtr<IDBBackingStore::RecordIdentifier>
   objectStoreRecordIdentifier() {
     ASSERT_NOT_REACHED();
     return 0;
@@ -1907,7 +1863,7 @@ class IndexCursorImpl : public CursorImplCommon {
   // CursorImplCommon
   virtual String value() { return m_value; }
   virtual PassRefPtr<IDBKey> primaryKey() { return m_primaryKey; }
-  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  virtual PassRefPtr<IDBBackingStore::RecordIdentifier>
   objectStoreRecordIdentifier() {
     ASSERT_NOT_REACHED();
     return 0;

@@ -227,8 +227,6 @@ void IDBCursorBackendImpl::prefetchReset(int usedPrefetches,
 void IDBCursorBackendImpl::close() {
   IDB_TRACE("IDBCursorBackendImpl::close");
   m_closed = true;
-  if (m_cursor)
-    m_cursor->close();
   m_cursor.clear();
   m_savedCursor.clear();
 }

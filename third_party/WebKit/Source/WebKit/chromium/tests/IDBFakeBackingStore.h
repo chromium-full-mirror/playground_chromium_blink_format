@@ -73,33 +73,32 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                  int64_t databaseId,
                                  int64_t objectStoreId) OVERRIDE {}
 
-  virtual PassRefPtr<ObjectStoreRecordIdentifier>
-  createInvalidRecordIdentifier() OVERRIDE {
-    return PassRefPtr<ObjectStoreRecordIdentifier>();
+  virtual PassRefPtr<RecordIdentifier> createInvalidRecordIdentifier()
+      OVERRIDE {
+    return PassRefPtr<RecordIdentifier>();
   }
 
-  virtual String getObjectStoreRecord(Transaction*,
-                                      int64_t databaseId,
-                                      int64_t objectStoreId,
-                                      const IDBKey&) OVERRIDE {
+  virtual String getRecord(Transaction*,
+                           int64_t databaseId,
+                           int64_t objectStoreId,
+                           const IDBKey&) OVERRIDE {
     return String();
   }
-  virtual bool putObjectStoreRecord(Transaction*,
-                                    int64_t databaseId,
-                                    int64_t objectStoreId,
-                                    const IDBKey&,
-                                    const String& value,
-                                    ObjectStoreRecordIdentifier*) OVERRIDE {
+  virtual bool putRecord(Transaction*,
+                         int64_t databaseId,
+                         int64_t objectStoreId,
+                         const IDBKey&,
+                         const String& value,
+                         RecordIdentifier*) OVERRIDE {
     return false;
   }
   virtual void clearObjectStore(Transaction*,
                                 int64_t databaseId,
                                 int64_t objectStoreId) OVERRIDE {}
-  virtual void deleteObjectStoreRecord(
-      Transaction*,
-      int64_t databaseId,
-      int64_t objectStoreId,
-      const ObjectStoreRecordIdentifier*) OVERRIDE {}
+  virtual void deleteRecord(Transaction*,
+                            int64_t databaseId,
+                            int64_t objectStoreId,
+                            const RecordIdentifier*) OVERRIDE {}
   virtual int64_t getKeyGeneratorCurrentNumber(Transaction*,
                                                int64_t databaseId,
                                                int64_t objectStoreId) OVERRIDE {
@@ -118,14 +117,7 @@ class IDBFakeBackingStore : public IDBBackingStore {
       int64_t databaseId,
       int64_t objectStoreId,
       const IDBKey&,
-      ObjectStoreRecordIdentifier* foundRecordIdentifier) OVERRIDE {
-    return false;
-  }
-
-  virtual bool forEachObjectStoreRecord(Transaction*,
-                                        int64_t databaseId,
-                                        int64_t objectStoreId,
-                                        ObjectStoreRecordCallback&) OVERRIDE {
+      RecordIdentifier* foundRecordIdentifier) OVERRIDE {
     return false;
   }
 
@@ -147,21 +139,19 @@ class IDBFakeBackingStore : public IDBBackingStore {
                            int64_t databaseId,
                            int64_t objectStoreId,
                            int64_t indexId) OVERRIDE {}
-  virtual bool putIndexDataForRecord(
-      Transaction*,
-      int64_t databaseId,
-      int64_t objectStoreId,
-      int64_t indexId,
-      const IDBKey&,
-      const ObjectStoreRecordIdentifier*) OVERRIDE {
+  virtual bool putIndexDataForRecord(Transaction*,
+                                     int64_t databaseId,
+                                     int64_t objectStoreId,
+                                     int64_t indexId,
+                                     const IDBKey&,
+                                     const RecordIdentifier*) OVERRIDE {
     return false;
   }
-  virtual bool deleteIndexDataForRecord(
-      Transaction*,
-      int64_t databaseId,
-      int64_t objectStoreId,
-      int64_t indexId,
-      const ObjectStoreRecordIdentifier*) OVERRIDE {
+  virtual bool deleteIndexDataForRecord(Transaction*,
+                                        int64_t databaseId,
+                                        int64_t objectStoreId,
+                                        int64_t indexId,
+                                        const RecordIdentifier*) OVERRIDE {
     return false;
   }
   virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(Transaction*,

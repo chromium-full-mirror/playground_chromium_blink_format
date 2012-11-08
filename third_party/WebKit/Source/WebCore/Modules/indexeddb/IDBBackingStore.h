@@ -77,32 +77,30 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                  int64_t databaseId,
                                  int64_t objectStoreId) = 0;
 
-  class ObjectStoreRecordIdentifier
-      : public RefCounted<ObjectStoreRecordIdentifier> {
+  class RecordIdentifier : public RefCounted<RecordIdentifier> {
    public:
     virtual bool isValid() const = 0;
-    virtual ~ObjectStoreRecordIdentifier() {}
+    virtual ~RecordIdentifier() {}
   };
-  virtual PassRefPtr<ObjectStoreRecordIdentifier>
-  createInvalidRecordIdentifier() = 0;
+  virtual PassRefPtr<RecordIdentifier> createInvalidRecordIdentifier() = 0;
 
-  virtual String getObjectStoreRecord(Transaction*,
-                                      int64_t databaseId,
-                                      int64_t objectStoreId,
-                                      const IDBKey&) = 0;
-  virtual bool putObjectStoreRecord(Transaction*,
-                                    int64_t databaseId,
-                                    int64_t objectStoreId,
-                                    const IDBKey&,
-                                    const String& value,
-                                    ObjectStoreRecordIdentifier*) = 0;
+  virtual String getRecord(Transaction*,
+                           int64_t databaseId,
+                           int64_t objectStoreId,
+                           const IDBKey&) = 0;
+  virtual bool putRecord(Transaction*,
+                         int64_t databaseId,
+                         int64_t objectStoreId,
+                         const IDBKey&,
+                         const String& value,
+                         RecordIdentifier*) = 0;
   virtual void clearObjectStore(Transaction*,
                                 int64_t databaseId,
                                 int64_t objectStoreId) = 0;
-  virtual void deleteObjectStoreRecord(Transaction*,
-                                       int64_t databaseId,
-                                       int64_t objectStoreId,
-                                       const ObjectStoreRecordIdentifier*) = 0;
+  virtual void deleteRecord(Transaction*,
+                            int64_t databaseId,
+                            int64_t objectStoreId,
+                            const RecordIdentifier*) = 0;
   virtual int64_t getKeyGeneratorCurrentNumber(Transaction*,
                                                int64_t databaseId,
                                                int64_t objectStoreId) = 0;
@@ -116,18 +114,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
       int64_t databaseId,
       int64_t objectStoreId,
       const IDBKey&,
-      ObjectStoreRecordIdentifier* foundRecordIdentifier) = 0;
-
-  class ObjectStoreRecordCallback {
-   public:
-    virtual bool callback(const ObjectStoreRecordIdentifier*,
-                          const String& value) = 0;
-    virtual ~ObjectStoreRecordCallback(){};
-  };
-  virtual bool forEachObjectStoreRecord(Transaction*,
-                                        int64_t databaseId,
-                                        int64_t objectStoreId,
-                                        ObjectStoreRecordCallback&) = 0;
+      RecordIdentifier* foundRecordIdentifier) = 0;
 
   virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
                                               int64_t objectStoreId) = 0;
@@ -148,12 +135,12 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                      int64_t objectStoreId,
                                      int64_t indexId,
                                      const IDBKey&,
-                                     const ObjectStoreRecordIdentifier*) = 0;
+                                     const RecordIdentifier*) = 0;
   virtual bool deleteIndexDataForRecord(Transaction*,
                                         int64_t databaseId,
                                         int64_t objectStoreId,
                                         int64_t indexId,
-                                        const ObjectStoreRecordIdentifier*) = 0;
+                                        const RecordIdentifier*) = 0;
   virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(Transaction*,
                                                    int64_t databaseId,
                                                    int64_t objectStoreId,
@@ -176,9 +163,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     virtual PassRefPtr<IDBKey> key() = 0;
     virtual PassRefPtr<IDBKey> primaryKey() = 0;
     virtual String value() = 0;
-    virtual PassRefPtr<ObjectStoreRecordIdentifier>
-    objectStoreRecordIdentifier() = 0;
-    virtual void close() = 0;
+    virtual PassRefPtr<RecordIdentifier> objectStoreRecordIdentifier() = 0;
     virtual ~Cursor(){};
   };
 
