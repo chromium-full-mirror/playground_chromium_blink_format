@@ -24,27 +24,28 @@
  */
 
 #include "config.h"
-#include "IDBLevelDBBackingStore.h"
-#include "IDBTracing.h"
+#include "IDBBackingStore.h"
 
 #if ENABLE(INDEXED_DATABASE)
 #if USE(LEVELDB)
 
-#include <wtf/Assertions.h>
 #include "FileSystem.h"
 #include "HistogramSupport.h"
 #include "IDBFactoryBackendImpl.h"
 #include "IDBKey.h"
 #include "IDBKeyPath.h"
 #include "IDBKeyRange.h"
+#include "IDBLevelDBBackingStore.h"
 #include "IDBLevelDBCoding.h"
 #include "IDBMetadata.h"
+#include "IDBTracing.h"
 #include "LevelDBComparator.h"
 #include "LevelDBDatabase.h"
 #include "LevelDBIterator.h"
 #include "LevelDBSlice.h"
 #include "LevelDBTransaction.h"
 #include "SecurityOrigin.h"
+#include <wtf/Assertions.h>
 
 namespace WebCore {
 
