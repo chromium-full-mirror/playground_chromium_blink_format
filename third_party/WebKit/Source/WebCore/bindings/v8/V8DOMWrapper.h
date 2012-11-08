@@ -140,7 +140,7 @@ class V8DOMWrapper {
     if (LIKELY(!context))
       return node->wrapper();
 
-    return context->world()->domDataStore()->get(node);
+    return context->world()->isolatedWorldDOMDataStore()->get(node);
   }
 
  private:

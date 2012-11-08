@@ -84,8 +84,8 @@ class DOMWrapperWorld : public WTF::RefCountedBase {
   bool isIsolatedWorld() { return isIsolatedWorldId(m_worldId); }
   int worldId() const { return m_worldId; }
   int extensionGroup() const { return m_extensionGroup; }
-  DOMDataStore* domDataStore() const {
-    ASSERT(m_worldId != uninitializedWorldId);
+  DOMDataStore* isolatedWorldDOMDataStore() const {
+    ASSERT(isIsolatedWorld());
     return m_domDataStore.get();
   }
   void deref() {
@@ -100,7 +100,7 @@ class DOMWrapperWorld : public WTF::RefCountedBase {
 
   DOMWrapperWorld(int worldId, int extensionGroup)
       : m_worldId(worldId), m_extensionGroup(extensionGroup) {
-    if (worldId != uninitializedWorldId)
+    if (isIsolatedWorld())
       m_domDataStore = adoptPtr(new DOMDataStore(DOMDataStore::IsolatedWorld));
   }
 
