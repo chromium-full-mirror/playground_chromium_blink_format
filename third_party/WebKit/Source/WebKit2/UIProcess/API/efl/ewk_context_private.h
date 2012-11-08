@@ -78,6 +78,10 @@ class EwkContext : public Ewk_Object {
 
   WebKit::ContextHistoryClientEfl* historyClient();
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
+  void setAdditionalPluginPath(const String&);
+#endif
+
  private:
   explicit EwkContext(PassRefPtr<WebContext>);
 
