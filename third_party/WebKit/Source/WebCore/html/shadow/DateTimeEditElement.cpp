@@ -260,7 +260,7 @@ void DateTimeEditBuilder::visitLiteral(const String& text) {
   ASSERT(text.length());
   RefPtr<HTMLDivElement> element =
       HTMLDivElement::create(m_editElement.document());
-  element->setPseudo(textPseudoId);
+  element->setShadowPseudoId(textPseudoId);
   element->appendChild(Text::create(m_editElement.document(), text));
   m_editElement.appendChild(element);
 }
@@ -272,10 +272,9 @@ DateTimeEditElement::EditControlOwner::~EditControlOwner() {}
 DateTimeEditElement::DateTimeEditElement(Document* document,
                                          EditControlOwner& editControlOwner)
     : HTMLDivElement(divTag, document), m_editControlOwner(&editControlOwner) {
-  DEFINE_STATIC_LOCAL(
-      AtomicString, dateTimeEditPseudoId,
-      ("-webkit-datetime-edit", AtomicString::ConstructFromLiteral));
-  setPseudo(dateTimeEditPseudoId);
+  DEFINE_STATIC_LOCAL(AtomicString, dateTimeEditPseudoId,
+                      ("-webkit-datetime-edit"));
+  setShadowPseudoId(dateTimeEditPseudoId);
 }
 
 DateTimeEditElement::~DateTimeEditElement() {
