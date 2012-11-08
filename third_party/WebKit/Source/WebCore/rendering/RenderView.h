@@ -87,7 +87,8 @@ class RenderView : public RenderBlock {
       const RenderLayerModelObject* repaintContainer,
       LayoutRect&,
       bool fixed = false) const OVERRIDE;
-  virtual void repaintViewRectangle(const LayoutRect&, bool immediate = false);
+  virtual void repaintViewRectangle(const LayoutRect&,
+                                    bool immediate = false) const;
   // Repaint the view, and all composited layers that intersect the given
   // absolute rectangle.
   // FIXME: ideally we'd never have to do this, if all repaints are
