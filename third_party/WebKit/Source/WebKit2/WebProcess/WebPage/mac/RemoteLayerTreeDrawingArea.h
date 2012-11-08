@@ -48,6 +48,7 @@ class RemoteLayerTreeDrawingArea : public DrawingArea {
   virtual void scroll(const WebCore::IntRect& scrollRect,
                       const WebCore::IntSize& scrollOffset) OVERRIDE;
 
+  virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() OVERRIDE;
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*) OVERRIDE;
   virtual void scheduleCompositingLayerFlush() OVERRIDE;
 
