@@ -26,6 +26,10 @@
 #include <BlackBerryPlatformPlayer.h>
 
 namespace BlackBerry {
+namespace Platform {
+class IntRect;
+}
+
 namespace WebKit {
 class WebPageClient;
 }
@@ -118,10 +122,7 @@ class MediaPlayerPrivate
   void setFullscreenWebPageClient(BlackBerry::WebKit::WebPageClient*);
   BlackBerry::Platform::Graphics::Window* getWindow();
   BlackBerry::Platform::Graphics::Window* getPeerWindow(const char*) const;
-  int getWindowPosition(unsigned& x,
-                        unsigned& y,
-                        unsigned& width,
-                        unsigned& height) const;
+  BlackBerry::Platform::IntRect getWindowScreenRect() const;
   const char* mmrContextName();
   float percentLoaded();
   unsigned sourceWidth();

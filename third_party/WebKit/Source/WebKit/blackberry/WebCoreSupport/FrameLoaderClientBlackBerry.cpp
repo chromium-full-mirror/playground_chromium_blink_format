@@ -985,7 +985,7 @@ void FrameLoaderClientBlackBerry::dispatchDidLayout(
       if (backingStorePrivate->renderVisibleContents()) {
         if (!backingStorePrivate->shouldDirectRenderingToWindow())
           backingStorePrivate->blitVisibleContents();
-        m_webPagePrivate->m_client->notifyContentRendered(
+        m_webPagePrivate->m_client->notifyPixelContentRendered(
             backingStorePrivate->visibleContentsRect());
       }
     }

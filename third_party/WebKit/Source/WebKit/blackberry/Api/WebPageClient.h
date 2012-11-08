@@ -179,13 +179,10 @@ class BLACKBERRY_EXPORT WebPageClient {
                                 unsigned stackLength) = 0;
   virtual void javascriptContinued() = 0;
 
-  // All of these methods use transformed coordinates.
-  virtual void contentsSizeChanged(const Platform::IntSize&) const = 0;
-  virtual void scrollChanged(const Platform::IntPoint&) const = 0;
-  virtual void zoomChanged(bool isMinZoomed,
-                           bool isMaxZoomed,
-                           bool isAtInitialZoom,
-                           double newZoom) const = 0;
+  virtual void contentsSizeChanged() = 0;
+  virtual void scrollChanged() = 0;
+  virtual void scaleChanged() = 0;
+
   virtual void updateInteractionViews() = 0;
 
   virtual void requestUpdateViewport(int width, int height) = 0;
@@ -195,7 +192,7 @@ class BLACKBERRY_EXPORT WebPageClient {
 
   virtual Platform::Graphics::Window* window() const = 0;
 
-  virtual void notifyContentRendered(const Platform::IntRect&) = 0;
+  virtual void notifyPixelContentRendered(const Platform::IntRect&) = 0;
   virtual void resizeSurfaceIfNeeded() = 0;
 
   virtual void inputFocusGained(int64_t inputStyle,
@@ -213,22 +210,22 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual int32_t checkSpellingOfStringAsync(wchar_t* text, int length) = 0;
 
   virtual void notifySelectionDetailsChanged(
-      const Platform::IntRect& start,
-      const Platform::IntRect& end,
-      const Platform::IntRectRegion&,
+      const Platform::IntRect& documentStartRect,
+      const Platform::IntRect& documentEndRect,
+      const Platform::IntRectRegion& documentRegion,
       bool overrideTouchHandling = false) = 0;
   virtual void cancelSelectionVisuals() = 0;
   virtual void notifySelectionHandlesReversed() = 0;
   virtual void notifyCaretChanged(
-      const Platform::IntRect& caret,
+      const Platform::IntRect& documentCaretRect,
       bool userTouchTriggered,
-      bool singleLineInput = false,
-      const Platform::IntRect& singleLineBoundingBox = Platform::IntRect()) = 0;
+      bool isSingleLineInput = false,
+      const Platform::IntRect& singleLineDocumentBoundingBox =
+          Platform::IntRect()) = 0;
 
   virtual void cursorChanged(Platform::CursorType,
                              const char* url,
-                             int x,
-                             int y) = 0;
+                             const Platform::IntPoint& hotSpotInImage) = 0;
 
   virtual void requestGlobalLocalServicePermission(
       Platform::GeoTrackerListener*,
@@ -263,22 +260,6 @@ class BLACKBERRY_EXPORT WebPageClient {
       const SharedArray<BlackBerry::Platform::String>& initialFiles,
       const BlackBerry::Platform::String& capture,
       SharedArray<BlackBerry::Platform::String>& chosenFiles) = 0;
-
-  virtual void loadPluginForMimetype(
-      int,
-      int width,
-      int height,
-      const SharedArray<BlackBerry::Platform::String>& paramNames,
-      const SharedArray<BlackBerry::Platform::String>& paramValues,
-      const char* url) = 0;
-  virtual void notifyPluginRectChanged(int, Platform::IntRect rectChanged) = 0;
-  virtual void destroyPlugin(int) = 0;
-  virtual void playMedia(int) = 0;
-  virtual void pauseMedia(int) = 0;
-  virtual float getTime(int) = 0;
-  virtual void setTime(int, float) = 0;
-  virtual void setVolume(int, float) = 0;
-  virtual void setMuted(int, bool) = 0;
 
   virtual WebPage* createWindow(
       int x,
@@ -338,8 +319,9 @@ class BLACKBERRY_EXPORT WebPageClient {
   userInterfaceViewportAccessor() const = 0;
 
   virtual void resetBitmapZoomScale(double scale) = 0;
-  virtual void animateBlockZoom(const Platform::FloatPoint& finalPoint,
-                                double finalScale) = 0;
+  virtual void animateBlockZoom(
+      double finalScale,
+      const Platform::FloatPoint& finalDocumentScrollPosition) = 0;
 
   virtual void setPreventsScreenIdleDimming(bool noDimming) = 0;
   virtual bool authenticationChallenge(
@@ -352,8 +334,7 @@ class BLACKBERRY_EXPORT WebPageClient {
       const BlackBerry::Platform::String& username,
       const BlackBerry::Platform::String& password) = 0;
   virtual void notifyPopupAutofillDialog(
-      const std::vector<BlackBerry::Platform::String>&,
-      const Platform::IntRect&) = 0;
+      const std::vector<BlackBerry::Platform::String>&) = 0;
   virtual void notifyDismissAutofillDialog() = 0;
 
   virtual bool shouldPluginEnterFullScreen() = 0;
@@ -379,19 +360,15 @@ class BLACKBERRY_EXPORT WebPageClient {
       const BlackBerry::Platform::String& suggestedFilename) = 0;
 
   virtual int fullscreenStart() = 0;
-  virtual int fullscreenStart(const char* contextName,
-                              Platform::Graphics::Window*,
-                              unsigned x,
-                              unsigned y,
-                              unsigned width,
-                              unsigned height) = 0;
+  virtual int fullscreenStart(
+      const char* contextName,
+      Platform::Graphics::Window*,
+      const BlackBerry::Platform::IntRect& windowScreenRect) = 0;
 
   virtual int fullscreenStop() = 0;
 
-  virtual int fullscreenWindowSet(unsigned x,
-                                  unsigned y,
-                                  unsigned width,
-                                  unsigned height) = 0;
+  virtual int fullscreenSetWindowRect(
+      const BlackBerry::Platform::IntRect& newWindowScreenRect) = 0;
 
   virtual void drawVerticalScrollbar() = 0;
   virtual void drawHorizontalScrollbar() = 0;

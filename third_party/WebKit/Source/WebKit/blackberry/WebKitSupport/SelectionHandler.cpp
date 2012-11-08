@@ -1164,17 +1164,6 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
       adjustCaretRects(startCaret, shouldClipStartCaret, endCaret,
                        shouldClipEndCaret, visibleSelectionRegion.rects(),
                        startCaretReferencePoint, endCaretReferencePoint, isRTL);
-
-      // Translate the caret values as they must be in transformed coordinates.
-      if (!shouldClipStartCaret) {
-        startCaret = m_webPage->mapToTransformed(startCaret);
-        m_webPage->clipToTransformedContentsRect(startCaret);
-      }
-
-      if (!shouldClipEndCaret) {
-        endCaret = m_webPage->mapToTransformed(endCaret);
-        m_webPage->clipToTransformedContentsRect(endCaret);
-      }
     }
   }
 
@@ -1207,7 +1196,6 @@ void SelectionHandler::notifyCaretPositionChangedIfNeeded() {
   }
 }
 
-// NOTE: This function is not in WebKit coordinates.
 void SelectionHandler::caretPositionChanged() {
   SelectionLog(LogLevelInfo, "SelectionHandler::caretPositionChanged");
 
@@ -1256,34 +1244,29 @@ void SelectionHandler::caretPositionChanged() {
       caretLocation.x(), caretLocation.y(), caretLocation.width(),
       caretLocation.height());
 
-  caretLocation = m_webPage->mapToTransformed(caretLocation);
-  m_webPage->clipToTransformedContentsRect(caretLocation);
-
-  bool singleLineInput = !m_webPage->m_inputHandler->isMultilineInputMode();
+  bool isSingleLineInput = !m_webPage->m_inputHandler->isMultilineInputMode();
   WebCore::IntRect nodeBoundingBox =
-      singleLineInput ? m_webPage->m_inputHandler->boundingBoxForInputField()
-                      : WebCore::IntRect();
+      isSingleLineInput ? m_webPage->m_inputHandler->boundingBoxForInputField()
+                        : WebCore::IntRect();
 
   if (!nodeBoundingBox.isEmpty()) {
     nodeBoundingBox.move(frameOffset.x(), frameOffset.y());
 
     // Clip against the containing frame and node boundaries.
     nodeBoundingBox.intersect(clippingRectForContent);
-
-    nodeBoundingBox = m_webPage->mapToTransformed(nodeBoundingBox);
-    m_webPage->clipToTransformedContentsRect(nodeBoundingBox);
   }
 
-  SelectionLog(
-      LogLevelInfo,
-      "SelectionHandler::single line %s single line bounding box %d, %d, %dx%d",
-      singleLineInput ? "true" : "false", nodeBoundingBox.x(),
-      nodeBoundingBox.y(), nodeBoundingBox.width(), nodeBoundingBox.height());
+  SelectionLog(LogLevelInfo,
+               "SelectionHandler::caretPositionChanged: %s line input, single "
+               "line bounding box (%d, %d) %dx%d",
+               isSingleLineInput ? "single" : "multi", nodeBoundingBox.x(),
+               nodeBoundingBox.y(), nodeBoundingBox.width(),
+               nodeBoundingBox.height());
 
   m_webPage->m_client->notifyCaretChanged(
       caretLocation, m_webPage->m_touchEventHandler->lastFatFingersResult()
                          .isTextInput() /* userTouchTriggered */,
-      singleLineInput, nodeBoundingBox);
+      isSingleLineInput, nodeBoundingBox);
 }
 
 bool SelectionHandler::selectionContains(const WebCore::IntPoint& point) {

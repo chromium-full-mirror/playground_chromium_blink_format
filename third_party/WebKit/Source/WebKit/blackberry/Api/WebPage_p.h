@@ -206,7 +206,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   WebCore::IntPoint scrollPosition() const;
   WebCore::IntPoint maximumScrollPosition() const;
   void setScrollPosition(const WebCore::IntPoint&);
-  void scrollBy(int deltaX, int deltaY);
 
   void notifyInRegionScrollStopped();
   void setScrollOriginPoint(const Platform::IntPoint&);
@@ -278,8 +277,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   void overflowExceedsContentsSize() { m_overflowExceedsContentsSize = true; }
   void layoutFinished();
   void setNeedTouchEvents(bool);
-  void notifyPopupAutofillDialog(const Vector<String>&,
-                                 const WebCore::IntRect&);
+  void notifyPopupAutofillDialog(const Vector<String>&);
   void notifyDismissAutofillDialog();
 
   bool shouldZoomToInitialScaleOnLoad() const {
@@ -393,9 +391,6 @@ class WebPagePrivate : public PageClientBlackBerry,
                                   double margin);
   double maxBlockZoomScale() const;
 
-  // Plugin Methods.
-  void notifyPluginRectChanged(int id, const WebCore::IntRect& rectChanged);
-
   // Context Methods.
   Platform::WebContext webContext(TargetDetectionStrategy);
   PassRefPtr<WebCore::Node> contextNode(TargetDetectionStrategy);
@@ -442,7 +437,7 @@ class WebPagePrivate : public PageClientBlackBerry,
 #endif
 
   void dispatchViewportPropertiesDidChange(const WebCore::ViewportArguments&);
-  WebCore::IntSize recomputeVirtualViewportFromViewportArguments();
+  Platform::IntSize recomputeVirtualViewportFromViewportArguments();
 
   void resetBlockZoom();
 
@@ -475,9 +470,6 @@ class WebPagePrivate : public PageClientBlackBerry,
   void unscheduleAllDeferrableTimers();
   void willDeferLoading();
   void didResumeLoading();
-
-  // Returns true if the escape key handler should zoom.
-  bool shouldZoomOnEscape() const;
 
   WebCore::TransformationMatrix* transformationMatrix() const {
     return m_transformationMatrix;
@@ -611,8 +603,7 @@ class WebPagePrivate : public PageClientBlackBerry,
   WebCore::IntSize m_previousContentsSize;
   int m_actualVisibleWidth;
   int m_actualVisibleHeight;
-  int m_virtualViewportWidth;
-  int m_virtualViewportHeight;
+  WebCore::IntSize m_virtualViewportSize;
   WebCore::IntSize m_defaultLayoutSize;
   WebCore::ViewportArguments m_viewportArguments;  // We keep this around since
                                                    // we may need to re-evaluate
