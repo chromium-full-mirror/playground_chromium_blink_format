@@ -30,7 +30,6 @@ class CacheClientBlackBerry {
 
  private:
   CacheClientBlackBerry();
-  unsigned m_lastCapacity;
 };
 
 }  // WebCore
