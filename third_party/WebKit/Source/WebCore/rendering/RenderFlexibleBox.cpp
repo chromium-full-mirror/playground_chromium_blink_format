@@ -981,6 +981,7 @@ bool RenderFlexibleBox::computeNextFlexLine(
     return false;
 
   LayoutUnit lineBreakLength = mainAxisContentExtent(LayoutUnit::max());
+  bool lineHasInFlowItem = false;
 
   for (RenderBox* child = iterator.currentChild(); child;
        child = iterator.next()) {
@@ -999,9 +1000,10 @@ bool RenderFlexibleBox::computeNextFlexLine(
     if (isMultiline() &&
         preferredMainAxisExtent + childMainAxisMarginBoxExtent >
             lineBreakLength &&
-        orderedChildren.size() > 0)
+        lineHasInFlowItem)
       break;
     orderedChildren.append(child);
+    lineHasInFlowItem = true;
     preferredMainAxisExtent += childMainAxisMarginBoxExtent;
     totalFlexGrow += child->style()->flexGrow();
     totalWeightedFlexShrink +=
