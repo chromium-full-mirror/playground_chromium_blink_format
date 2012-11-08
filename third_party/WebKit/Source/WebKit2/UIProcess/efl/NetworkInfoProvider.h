@@ -50,7 +50,7 @@ class NetworkInfoProvider : public RefCounted<NetworkInfoProvider>,
   virtual void stopUpdating();
 
  private:
-  NetworkInfoProvider(WKContextRef);
+  explicit NetworkInfoProvider(WKContextRef);
 
   WKRetainPtr<WKContextRef> m_wkContext;
   WebCore::NetworkInfoProviderEfl m_provider;

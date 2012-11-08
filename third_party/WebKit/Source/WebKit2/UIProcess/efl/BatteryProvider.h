@@ -47,7 +47,7 @@ class BatteryProvider : public RefCounted<BatteryProvider>,
   void stopUpdating();
 
  private:
-  BatteryProvider(WKContextRef);
+  explicit BatteryProvider(WKContextRef);
 
   // BatteryProviderEflClient interface.
   virtual void didChangeBatteryStatus(const AtomicString& eventType,
