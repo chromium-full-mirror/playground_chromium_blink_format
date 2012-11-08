@@ -372,6 +372,17 @@ PassRefPtr<CoordinatedBackingStore> LayerTreeRenderer::getBackingStore(
   return backingStore;
 }
 
+void LayerTreeRenderer::removeBackingStoreIfNeeded(WebLayerID layerID,
+                                                   int tileID) {
+  TextureMapperLayer* layer = toTextureMapperLayer(layerByID(layerID));
+  ASSERT(layer);
+  RefPtr<CoordinatedBackingStore> backingStore =
+      static_cast<CoordinatedBackingStore*>(layer->backingStore().get());
+  ASSERT(backingStore);
+  if (backingStore->isEmpty())
+    layer->setBackingStore(0);
+}
+
 void LayerTreeRenderer::createTile(WebLayerID layerID,
                                    int tileID,
                                    float scale) {
@@ -380,6 +391,7 @@ void LayerTreeRenderer::createTile(WebLayerID layerID,
 
 void LayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {
   getBackingStore(layerID)->removeTile(tileID);
+  removeBackingStoreIfNeeded(layerID, tileID);
 }
 
 void LayerTreeRenderer::updateTile(WebLayerID layerID,

@@ -25,6 +25,7 @@
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
 #include <wtf/HashMap.h>
+#include <wtf/HashSet.h>
 
 namespace WebKit {
 
@@ -64,6 +65,7 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
                   const WebCore::IntRect&,
                   PassRefPtr<ShareableSurface>,
                   const WebCore::IntPoint&);
+  bool isEmpty() const;
   static PassRefPtr<CoordinatedBackingStore> create() {
     return adoptRef(new CoordinatedBackingStore);
   }
@@ -78,7 +80,7 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
  private:
   CoordinatedBackingStore() : m_scale(1.) {}
   HashMap<int, CoordinatedBackingStoreTile> m_tiles;
-  Vector<int> m_tilesToRemove;
+  HashSet<int> m_tilesToRemove;
   float m_scale;
 };
 

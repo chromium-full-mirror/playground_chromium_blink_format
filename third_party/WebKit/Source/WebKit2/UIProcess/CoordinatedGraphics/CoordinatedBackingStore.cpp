@@ -76,7 +76,8 @@ void CoordinatedBackingStore::createTile(int id, float scale) {
 }
 
 void CoordinatedBackingStore::removeTile(int id) {
-  m_tilesToRemove.append(id);
+  ASSERT(m_tiles.contains(id));
+  m_tilesToRemove.add(id);
 }
 
 void CoordinatedBackingStore::updateTile(
@@ -89,6 +90,10 @@ void CoordinatedBackingStore::updateTile(
   ASSERT(it != m_tiles.end());
   it->value.incrementRepaintCount();
   it->value.setBackBuffer(targetRect, sourceRect, backBuffer, offset);
+}
+
+bool CoordinatedBackingStore::isEmpty() const {
+  return m_tiles.size() == m_tilesToRemove.size();
 }
 
 PassRefPtr<BitmapTexture> CoordinatedBackingStore::texture() const {
@@ -169,8 +174,8 @@ void CoordinatedBackingStore::paintToTextureMapper(
 
 void CoordinatedBackingStore::commitTileOperations(
     TextureMapper* textureMapper) {
-  Vector<int>::iterator tilesToRemoveEnd = m_tilesToRemove.end();
-  for (Vector<int>::iterator it = m_tilesToRemove.begin();
+  HashSet<int>::iterator tilesToRemoveEnd = m_tilesToRemove.end();
+  for (HashSet<int>::iterator it = m_tilesToRemove.begin();
        it != tilesToRemoveEnd; ++it)
     m_tiles.remove(*it);
   m_tilesToRemove.clear();
