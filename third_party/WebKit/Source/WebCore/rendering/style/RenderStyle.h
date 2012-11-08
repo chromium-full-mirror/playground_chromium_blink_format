@@ -1537,7 +1537,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   ESpeak speak() const { return static_cast<ESpeak>(rareInheritedData->speak); }
 
 #if ENABLE(CSS_FILTERS)
-  FilterOperations& filter() {
+  FilterOperations& mutableFilter() {
     return rareNonInheritedData.access()->m_filter.access()->m_operations;
   }
   const FilterOperations& filter() const {
