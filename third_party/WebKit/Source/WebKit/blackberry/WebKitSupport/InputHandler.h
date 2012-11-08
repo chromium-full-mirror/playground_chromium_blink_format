@@ -161,7 +161,8 @@ class InputHandler {
   bool shouldRequestSpellCheckingOptionsForPoint(Platform::IntPoint&,
                                                  const WebCore::Element*,
                                                  imf_sp_text_t&);
-  void requestSpellingCheckingOptions(imf_sp_text_t&);
+  void requestSpellingCheckingOptions(imf_sp_text_t&,
+                                      const WebCore::IntSize& screenOffset);
 
  private:
   enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };

@@ -315,9 +315,13 @@ bool TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
       m_lastFatFingersResult.reset();  // Reset the fat finger result as its no
                                        // longer valid when a user's finger is
                                        // not on the screen.
-      if (shouldRequestSpellCheckOptions)
+      if (shouldRequestSpellCheckOptions) {
+        IntPoint pixelPositionRelativeToViewport =
+            m_webPage->mapToTransformed(adjustedPoint);
         m_webPage->m_inputHandler->requestSpellingCheckingOptions(
-            spellCheckOptionRequest);
+            spellCheckOptionRequest,
+            IntSize(m_lastScreenPoint - pixelPositionRelativeToViewport));
+      }
       return true;
     }
     case Platform::TouchPoint::TouchMoved:
