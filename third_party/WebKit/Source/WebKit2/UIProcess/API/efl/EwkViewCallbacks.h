@@ -56,6 +56,7 @@ namespace EwkViewCallbacks {
 enum CallbackType {
   AuthenticationRequest,
   BackForwardListChange,
+  CancelVibration,
   CloseWindow,
   CreateWindow,
   DownloadJobCancelled,
@@ -83,6 +84,7 @@ enum CallbackType {
   TooltipTextUnset,
   TooltipTextSet,
   URLChanged,
+  Vibrate,
   WebProcessCrashed,
 #if ENABLE(WEB_INTENTS)
   IntentRequest,
@@ -154,6 +156,7 @@ DECLARE_EWK_VIEW_CALLBACK(AuthenticationRequest,
 DECLARE_EWK_VIEW_CALLBACK(BackForwardListChange,
                           "back,forward,list,changed",
                           void);
+DECLARE_EWK_VIEW_CALLBACK(CancelVibration, "cancel,vibration", void);
 DECLARE_EWK_VIEW_CALLBACK(CloseWindow, "close,window", void);
 DECLARE_EWK_VIEW_CALLBACK(CreateWindow, "create,window", Evas_Object*);
 DECLARE_EWK_VIEW_CALLBACK(DownloadJobCancelled,
@@ -213,6 +216,7 @@ DECLARE_EWK_VIEW_CALLBACK(TitleChange, "title,changed", char);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextUnset, "tooltip,text,unset", void);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextSet, "tooltip,text,set", char);
 DECLARE_EWK_VIEW_CALLBACK(URLChanged, "url,changed", char);
+DECLARE_EWK_VIEW_CALLBACK(Vibrate, "vibrate", uint64_t);
 DECLARE_EWK_VIEW_CALLBACK(WebProcessCrashed, "webprocess,crashed", bool);
 #if ENABLE(WEB_INTENTS)
 DECLARE_EWK_VIEW_CALLBACK(IntentRequest, "intent,request,new", Ewk_Intent);

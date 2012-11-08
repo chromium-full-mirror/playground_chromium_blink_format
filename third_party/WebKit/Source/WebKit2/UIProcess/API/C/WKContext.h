@@ -272,7 +272,6 @@ WK_EXPORT WKPluginSiteDataManagerRef
 WKContextGetPluginSiteDataManager(WKContextRef context);
 WK_EXPORT WKResourceCacheManagerRef
 WKContextGetResourceCacheManager(WKContextRef context);
-WK_EXPORT WKVibrationRef WKContextGetVibration(WKContextRef context);
 
 typedef void (*WKContextGetStatisticsFunction)(WKDictionaryRef statistics,
                                                WKErrorRef error,
