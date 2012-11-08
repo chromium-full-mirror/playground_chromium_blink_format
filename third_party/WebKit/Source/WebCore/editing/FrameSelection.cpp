@@ -1391,10 +1391,14 @@ RenderObject* DragCaretController::caretRenderer() const {
   return CaretBase::caretRenderer(m_position.deepEquivalent().deprecatedNode());
 }
 
+static bool isNonOrphanedCaret(const VisibleSelection& selection) {
+  return selection.isCaret() && !selection.start().isOrphan() &&
+         !selection.end().isOrphan();
+}
+
 LayoutRect FrameSelection::localCaretRect() {
   if (shouldUpdateCaretRect()) {
-    if (!isCaret() || m_selection.start().isOrphan() ||
-        m_selection.end().isOrphan())
+    if (!isNonOrphanedCaret(m_selection))
       clearCaretRect();
     else if (updateCaretRect(
                  m_frame->document(),
@@ -1451,6 +1455,7 @@ bool FrameSelection::recomputeCaretRect() {
   FrameView* v = m_frame->document()->view();
   if (!v)
     return false;
+  ASSERT(!v->needsLayout());
 
   LayoutRect oldRect = localCaretRectWithoutUpdate();
   LayoutRect newRect = localCaretRect();
@@ -1881,7 +1886,12 @@ inline static bool shouldStopBlinkingDueToTypingCommand(Frame* frame) {
 
 void FrameSelection::updateAppearance() {
 #if ENABLE(TEXT_CARET)
-  bool caretRectChanged = recomputeCaretRect();
+  bool caretRectChangedOrCleared = false;
+  if (isNonOrphanedCaret(m_selection)) {
+    m_frame->document()->updateLayout();
+    caretRectChangedOrCleared = recomputeCaretRect();
+  } else
+    caretRectChangedOrCleared = true;
 
   bool caretBrowsing =
       m_frame->settings() && m_frame->settings()->caretBrowsingEnabled();
@@ -1890,7 +1900,7 @@ void FrameSelection::updateAppearance() {
 
   // If the caret moved, stop the blink timer so we can restart with a
   // black caret in the new location.
-  if (caretRectChanged || !shouldBlink ||
+  if (caretRectChangedOrCleared || !shouldBlink ||
       shouldStopBlinkingDueToTypingCommand(m_frame))
     m_caretBlinkTimer.stop();
 
