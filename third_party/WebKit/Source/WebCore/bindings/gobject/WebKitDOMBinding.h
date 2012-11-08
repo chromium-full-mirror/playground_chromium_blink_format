@@ -25,8 +25,7 @@
 #ifndef WebKitDOMBinding_h
 #define WebKitDOMBinding_h
 
-#include "webkit/webkitdomdefines.h"
-#include <glib.h>
+#include <webkit/webkitdomdefines.h>
 
 namespace WebCore {
 class Node;

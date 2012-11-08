@@ -27,6 +27,7 @@
 #include <webkit/webkitdomdefines.h>
 
 G_BEGIN_DECLS
+
 #define WEBKIT_TYPE_DOM_TEST_EVENT_TARGET \
   (webkit_dom_test_event_target_get_type())
 #define WEBKIT_DOM_TEST_EVENT_TARGET(obj)                               \

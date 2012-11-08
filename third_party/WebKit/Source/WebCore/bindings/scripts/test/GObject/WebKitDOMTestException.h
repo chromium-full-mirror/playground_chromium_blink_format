@@ -27,6 +27,7 @@
 #include <webkit/webkitdomdefines.h>
 
 G_BEGIN_DECLS
+
 #define WEBKIT_TYPE_DOM_TEST_EXCEPTION (webkit_dom_test_exception_get_type())
 #define WEBKIT_DOM_TEST_EXCEPTION(obj)                               \
   (G_TYPE_CHECK_INSTANCE_CAST((obj), WEBKIT_TYPE_DOM_TEST_EXCEPTION, \
