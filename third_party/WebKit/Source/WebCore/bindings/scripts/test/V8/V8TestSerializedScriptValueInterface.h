@@ -42,7 +42,7 @@ class V8TestSerializedScriptValueInterface {
   static TestSerializedScriptValueInterface* toNative(
       v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestSerializedScriptValueInterface*>(
-        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestSerializedScriptValueInterface*,

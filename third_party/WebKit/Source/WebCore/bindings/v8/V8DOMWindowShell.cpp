@@ -178,14 +178,14 @@ static void checkDocumentWrapper(v8::Handle<v8::Object> wrapper,
 
 static void setIsolatedWorldField(V8DOMWindowShell* shell,
                                   v8::Local<v8::Context> context) {
-  toInnerGlobalObject(context)->SetAlignedPointerInInternalField(
+  toInnerGlobalObject(context)->SetPointerInInternalField(
       V8DOMWindow::enteredIsolatedWorldIndex, shell);
 }
 
 V8DOMWindowShell* V8DOMWindowShell::enteredIsolatedWorldContext() {
   return static_cast<V8DOMWindowShell*>(
       toInnerGlobalObject(v8::Context::GetEntered())
-          ->GetAlignedPointerFromInternalField(
+          ->GetPointerFromInternalField(
               V8DOMWindow::enteredIsolatedWorldIndex));
 }
 

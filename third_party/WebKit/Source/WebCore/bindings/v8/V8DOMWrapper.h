@@ -70,16 +70,16 @@ class V8DOMWrapper {
                             WrapperTypeInfo* type,
                             void* cptr) {
     ASSERT(object->InternalFieldCount() >= 2);
-    object->SetAlignedPointerInInternalField(v8DOMWrapperObjectIndex, cptr);
-    object->SetAlignedPointerInInternalField(v8DOMWrapperTypeIndex, type);
+    object->SetPointerInInternalField(v8DOMWrapperObjectIndex, cptr);
+    object->SetPointerInInternalField(v8DOMWrapperTypeIndex, type);
   }
 
   static void clearDOMWrapper(v8::Handle<v8::Object> object,
                               WrapperTypeInfo* type) {
     ASSERT(object->InternalFieldCount() >= 2);
     ASSERT(type);
-    object->SetAlignedPointerInInternalField(v8DOMWrapperTypeIndex, type);
-    object->SetAlignedPointerInInternalField(v8DOMWrapperObjectIndex, 0);
+    object->SetPointerInInternalField(v8DOMWrapperTypeIndex, type);
+    object->SetPointerInInternalField(v8DOMWrapperObjectIndex, 0);
   }
 
   static v8::Handle<v8::Object> lookupDOMWrapper(

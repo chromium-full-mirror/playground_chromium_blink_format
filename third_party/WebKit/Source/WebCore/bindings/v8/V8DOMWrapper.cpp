@@ -165,7 +165,7 @@ bool V8DOMWrapper::isWrapperOfType(v8::Handle<v8::Value> value,
   ASSERT_UNUSED(wrapper, wrapper->IsNumber() || wrapper->IsExternal());
 
   WrapperTypeInfo* typeInfo = static_cast<WrapperTypeInfo*>(
-      object->GetAlignedPointerFromInternalField(v8DOMWrapperTypeIndex));
+      object->GetPointerFromInternalField(v8DOMWrapperTypeIndex));
   return typeInfo == type;
 }
 

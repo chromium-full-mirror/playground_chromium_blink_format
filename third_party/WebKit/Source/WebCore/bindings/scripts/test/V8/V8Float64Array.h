@@ -41,7 +41,7 @@ class V8Float64Array {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static Float64Array* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<Float64Array*>(
-        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       Float64Array*,
