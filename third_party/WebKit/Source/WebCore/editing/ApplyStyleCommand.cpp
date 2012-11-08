@@ -1070,6 +1070,8 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(Node* node,
                                                    EditingStyle* style) {
   ASSERT(node);
 
+  node->document()->updateStyleIfNeeded();
+
   if (!style || style->isEmpty() || !node->renderer())
     return;
 

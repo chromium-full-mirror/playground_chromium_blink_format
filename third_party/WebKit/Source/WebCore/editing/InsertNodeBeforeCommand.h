@@ -34,14 +34,17 @@ class InsertNodeBeforeCommand : public SimpleEditCommand {
  public:
   static PassRefPtr<InsertNodeBeforeCommand> create(
       PassRefPtr<Node> childToInsert,
-      PassRefPtr<Node> childToInsertBefore) {
+      PassRefPtr<Node> childToInsertBefore,
+      ShouldAssumeContentIsAlwaysEditable shouldAssumeContentIsAlwaysEditable) {
     return adoptRef(
-        new InsertNodeBeforeCommand(childToInsert, childToInsertBefore));
+        new InsertNodeBeforeCommand(childToInsert, childToInsertBefore,
+                                    shouldAssumeContentIsAlwaysEditable));
   }
 
  private:
   InsertNodeBeforeCommand(PassRefPtr<Node> childToInsert,
-                          PassRefPtr<Node> childToInsertBefore);
+                          PassRefPtr<Node> childToInsertBefore,
+                          ShouldAssumeContentIsAlwaysEditable);
 
   virtual void doApply() OVERRIDE;
   virtual void doUnapply() OVERRIDE;
@@ -52,6 +55,7 @@ class InsertNodeBeforeCommand : public SimpleEditCommand {
 
   RefPtr<Node> m_insertChild;
   RefPtr<Node> m_refChild;
+  ShouldAssumeContentIsAlwaysEditable m_shouldAssumeContentIsAlwaysEditable;
 };
 
 }  // namespace WebCore
