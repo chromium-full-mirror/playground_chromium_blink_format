@@ -6,6 +6,7 @@
 #include "NetworkConnectionToWebProcess.h"
 #include "NetworkProcessconnectionMessages.h"
 #include "NetworkRequest.h"
+#include <wtf/MainThread.h>
 #include <wtf/text/CString.h>
 
 #if ENABLE(NETWORK_PROCESS)
@@ -44,7 +45,7 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleNetworkRequest(
     NetworkConnectionToWebProcess* connection) {
   ResourceLoadIdentifier identifier = ++s_currentResourceLoadIdentifier;
 
-  LOG(Network,
+  LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::scheduleNetworkRequest "
       "resource %llu '%s'",
       identifier, request.url().string().utf8().data());
@@ -73,7 +74,7 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::addLoadInProgress(
     const WebCore::KURL& url) {
   ResourceLoadIdentifier identifier = ++s_currentResourceLoadIdentifier;
 
-  LOG(Network,
+  LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::addLoadInProgress "
       "resource %llu with url '%s'",
       identifier, url.string().utf8().data());
@@ -104,15 +105,20 @@ HostRecord* NetworkResourceLoadScheduler::hostForURL(
 
 void NetworkResourceLoadScheduler::removeLoadIdentifier(
     ResourceLoadIdentifier identifier) {
+  ASSERT(isMainThread());
   ASSERT(identifier);
 
-  LOG(Network,
+  LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::removeLoadIdentifier "
       "removing load identifier %llu",
       identifier);
 
   HostRecord* host = m_identifiers.take(identifier);
-  ASSERT(host);
+
+  // Due to a race condition the WebProcess might have messaged the
+  // NetworkProcess to remove this identifier
+  // after the NetworkProcess has already removed it internally.
+  // In this situation we might not have a HostRecord to clean up.
   if (host)
     host->remove(identifier);
 
@@ -122,7 +128,8 @@ void NetworkResourceLoadScheduler::removeLoadIdentifier(
 void NetworkResourceLoadScheduler::crossOriginRedirectReceived(
     ResourceLoadIdentifier identifier,
     const WebCore::KURL& redirectURL) {
-  LOG(Network,
+  ASSERT(isMainThread());
+  LOG(NetworkScheduling,
       "(NetworkProcess) "
       "NetworkResourceLoadScheduler::crossOriginRedirectReceived resource %llu "
       "redirected to '%s'",
@@ -146,7 +153,7 @@ void NetworkResourceLoadScheduler::servePendingRequests(
   if (m_suspendPendingRequestsCount)
     return;
 
-  LOG(Network,
+  LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::servePendingRequests "
       "Serving requests for up to %i hosts",
       m_hosts.size());
@@ -172,7 +179,7 @@ void NetworkResourceLoadScheduler::servePendingRequests(
 void NetworkResourceLoadScheduler::servePendingRequestsForHost(
     HostRecord* host,
     ResourceLoadPriority minimumPriority) {
-  LOG(Network,
+  LOG(NetworkScheduling,
       "NetworkResourceLoadScheduler::servePendingRequests Host name='%s'",
       host->name().utf8().data());
 
@@ -217,10 +224,7 @@ void NetworkResourceLoadScheduler::servePendingRequestsForHost(
       requestsPending.removeFirst();
       host->addLoadInProgress(request->identifier());
 
-      request->connectionToWebProcess()->connection()->send(
-          Messages::NetworkProcessConnection::StartResourceLoad(
-              request->identifier()),
-          0);
+      request->start();
     }
   }
 }
@@ -237,6 +241,44 @@ void NetworkResourceLoadScheduler::resumePendingRequests() {
 
   if (!m_hosts.isEmpty() || m_nonHTTPProtocolHost->hasRequests())
     scheduleServePendingRequests();
+}
+
+static bool removeScheduledLoadIdentifiersCalled = false;
+
+void NetworkResourceLoadScheduler::removeScheduledLoadIdentifiers(
+    void* context) {
+  ASSERT(isMainThread());
+  ASSERT(removeScheduledLoadIdentifiersCalled);
+
+  NetworkResourceLoadScheduler* scheduler =
+      static_cast<NetworkResourceLoadScheduler*>(context);
+  scheduler->removeScheduledLoadIdentifiers();
+}
+
+void NetworkResourceLoadScheduler::removeScheduledLoadIdentifiers() {
+  Vector<ResourceLoadIdentifier> identifiers;
+  {
+    MutexLocker locker(m_identifiersToRemoveMutex);
+    copyToVector(m_identifiersToRemove, identifiers);
+    m_identifiersToRemove.clear();
+    removeScheduledLoadIdentifiersCalled = false;
+  }
+
+  for (size_t i = 0; i < identifiers.size(); ++i)
+    removeLoadIdentifier(identifiers[i]);
+}
+
+void NetworkResourceLoadScheduler::scheduleRemoveLoadIdentifier(
+    ResourceLoadIdentifier identifier) {
+  MutexLocker locker(m_identifiersToRemoveMutex);
+
+  m_identifiersToRemove.add(identifier);
+
+  if (!removeScheduledLoadIdentifiersCalled) {
+    removeScheduledLoadIdentifiersCalled = true;
+    callOnMainThread(
+        NetworkResourceLoadScheduler::removeScheduledLoadIdentifiers, this);
+  }
 }
 
 }  // namespace WebKit

@@ -54,10 +54,10 @@ class ResourceBuffer : public RefCounted<ResourceBuffer> {
     return shared ? adoptRef(new ResourceBuffer(shared)) : 0;
   }
 
-  ~ResourceBuffer();
+  virtual ~ResourceBuffer();
 
-  const char* data() const;
-  unsigned size() const;
+  virtual const char* data() const;
+  virtual unsigned size() const;
   bool isEmpty() const;
 
   void append(const char*, unsigned);
@@ -85,8 +85,10 @@ class ResourceBuffer : public RefCounted<ResourceBuffer> {
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
- private:
+ protected:
   ResourceBuffer();
+
+ private:
   ResourceBuffer(const char*, int);
   ResourceBuffer(PassRefPtr<SharedBuffer>);
 
