@@ -74,7 +74,7 @@ class RenderListMarker : public RenderBox {
 
   virtual void setSelectionState(SelectionState);
   virtual LayoutRect selectionRectForRepaint(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       bool clipToVisibleContent = true) OVERRIDE;
   virtual bool canBeSelectionLeaf() const { return true; }
 

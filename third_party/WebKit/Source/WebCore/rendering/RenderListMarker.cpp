@@ -1726,7 +1726,7 @@ void RenderListMarker::setSelectionState(SelectionState state) {
 }
 
 LayoutRect RenderListMarker::selectionRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     bool clipToVisibleContent) {
   ASSERT(!needsLayout());
 

@@ -45,13 +45,13 @@ RenderSVGModelObject::RenderSVGModelObject(SVGStyledElement* node)
     : RenderObject(node), m_hasSVGShadow(false) {}
 
 LayoutRect RenderSVGModelObject::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGModelObject::computeFloatRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
@@ -59,7 +59,7 @@ void RenderSVGModelObject::computeFloatRectForRepaint(
 }
 
 void RenderSVGModelObject::mapLocalToContainer(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {
@@ -82,7 +82,7 @@ const RenderObject* RenderSVGModelObject::pushMappingToContainer(
 // on borderBoundingBox() which SVG RenderBox subclases (like SVGRenderBlock) do
 // not implement.
 LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutPoint*) const {
   LayoutRect box = enclosingLayoutRect(repaintRectInLocalCoordinates());
   adjustRectForOutlineAndShadow(box);

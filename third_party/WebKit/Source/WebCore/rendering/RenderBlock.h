@@ -316,7 +316,7 @@ class RenderBlock : public RenderBox {
   bool containsNonZeroBidiLevel() const;
 
   GapRects selectionGapRectsForRepaint(
-      RenderLayerModelObject* repaintContainer);
+      const RenderLayerModelObject* repaintContainer);
   LayoutRect logicalLeftSelectionGap(
       RenderBlock* rootBlock,
       const LayoutPoint& rootBlockPhysicalPosition,
@@ -1281,7 +1281,7 @@ class RenderBlock : public RenderBox {
   virtual RenderBlock* firstLineBlock() const;
 
   virtual LayoutRect rectWithOutlineForRepaint(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       LayoutUnit outlineWidth) const OVERRIDE;
   virtual RenderStyle* outlineStyleForRepaint() const;
 
@@ -1290,7 +1290,7 @@ class RenderBlock : public RenderBox {
   virtual void childBecameNonInline(RenderObject* child);
 
   virtual LayoutRect selectionRectForRepaint(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       bool /*clipToVisibleContent*/) OVERRIDE {
     return selectionGapRectsForRepaint(repaintContainer);
   }

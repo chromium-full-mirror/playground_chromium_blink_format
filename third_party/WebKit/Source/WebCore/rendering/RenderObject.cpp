@@ -1400,7 +1400,7 @@ RenderLayerModelObject* RenderObject::containerForRepaint() const {
 }
 
 void RenderObject::repaintUsingContainer(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     const IntRect& r,
     bool immediate) const {
   if (!repaintContainer) {
@@ -1493,7 +1493,7 @@ IntRect RenderObject::pixelSnappedAbsoluteClippedOverflowRect() const {
 }
 
 bool RenderObject::repaintAfterLayoutIfNeeded(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     const LayoutRect& oldBounds,
     const LayoutRect& oldOutlineBox,
     const LayoutRect* newBoundsPtr,
@@ -1671,7 +1671,7 @@ bool RenderObject::checkForRepaintDuringLayout() const {
 }
 
 LayoutRect RenderObject::rectWithOutlineForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutUnit outlineWidth) const {
   LayoutRect r(clippedOverflowRectForRepaint(repaintContainer));
   r.inflate(outlineWidth);
@@ -1679,13 +1679,13 @@ LayoutRect RenderObject::rectWithOutlineForRepaint(
 }
 
 LayoutRect RenderObject::clippedOverflowRectForRepaint(
-    RenderLayerModelObject*) const {
+    const RenderLayerModelObject*) const {
   ASSERT_NOT_REACHED();
   return LayoutRect();
 }
 
 void RenderObject::computeRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutRect& rect,
     bool fixed) const {
   if (repaintContainer == this)
@@ -1709,7 +1709,7 @@ void RenderObject::computeRectForRepaint(
   }
 }
 
-void RenderObject::computeFloatRectForRepaint(RenderLayerModelObject*,
+void RenderObject::computeFloatRectForRepaint(const RenderLayerModelObject*,
                                               FloatRect&,
                                               bool) const {
   ASSERT_NOT_REACHED();
@@ -2255,10 +2255,11 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
   return transformState.lastPlanarPoint();
 }
 
-void RenderObject::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
-                                       TransformState& transformState,
-                                       MapCoordinatesFlags mode,
-                                       bool* wasFixed) const {
+void RenderObject::mapLocalToContainer(
+    const RenderLayerModelObject* repaintContainer,
+    TransformState& transformState,
+    MapCoordinatesFlags mode,
+    bool* wasFixed) const {
   if (repaintContainer == this)
     return;
 
@@ -2369,7 +2370,7 @@ void RenderObject::getTransformFromContainer(
 
 FloatQuad RenderObject::localToContainerQuad(
     const FloatQuad& localQuad,
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {
   // Track the point at the center of the quad's bounding box. As
@@ -2387,7 +2388,7 @@ FloatQuad RenderObject::localToContainerQuad(
 
 FloatPoint RenderObject::localToContainerPoint(
     const FloatPoint& localPoint,
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {
   TransformState transformState(TransformState::ApplyTransformDirection,

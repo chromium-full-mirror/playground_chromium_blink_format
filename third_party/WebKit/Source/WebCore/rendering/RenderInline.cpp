@@ -1095,7 +1095,7 @@ LayoutRect RenderInline::linesVisualOverflowBoundingBox() const {
 }
 
 LayoutRect RenderInline::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   // Only run-ins are allowed in here during layout.
   ASSERT(!view() || !view()->layoutStateEnabled() || isRunIn());
 
@@ -1152,7 +1152,7 @@ LayoutRect RenderInline::clippedOverflowRectForRepaint(
 }
 
 LayoutRect RenderInline::rectWithOutlineForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutUnit outlineWidth) const {
   LayoutRect r(RenderBoxModelObject::rectWithOutlineForRepaint(repaintContainer,
                                                                outlineWidth));
@@ -1164,7 +1164,7 @@ LayoutRect RenderInline::rectWithOutlineForRepaint(
 }
 
 void RenderInline::computeRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutRect& rect,
     bool fixed) const {
   if (RenderView* v = view()) {
@@ -1256,10 +1256,11 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
   return offset;
 }
 
-void RenderInline::mapLocalToContainer(RenderLayerModelObject* repaintContainer,
-                                       TransformState& transformState,
-                                       MapCoordinatesFlags mode,
-                                       bool* wasFixed) const {
+void RenderInline::mapLocalToContainer(
+    const RenderLayerModelObject* repaintContainer,
+    TransformState& transformState,
+    MapCoordinatesFlags mode,
+    bool* wasFixed) const {
   if (repaintContainer == this)
     return;
 

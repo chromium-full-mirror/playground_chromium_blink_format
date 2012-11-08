@@ -201,7 +201,7 @@ class RenderBox : public RenderBoxModelObject {
 
   // Bounds of the outline box in absolute coords. Respects transforms
   virtual LayoutRect outlineBoundsForRepaint(
-      RenderLayerModelObject* /*repaintContainer*/,
+      const RenderLayerModelObject* /*repaintContainer*/,
       LayoutPoint* cachedOffsetToRepaintContainer) const OVERRIDE;
   virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
@@ -505,10 +505,11 @@ class RenderBox : public RenderBoxModelObject {
   void deleteLineBoxWrapper();
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderLayerModelObject* repaintContainer) const OVERRIDE;
-  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
-                                     LayoutRect&,
-                                     bool fixed = false) const OVERRIDE;
+      const RenderLayerModelObject* repaintContainer) const OVERRIDE;
+  virtual void computeRectForRepaint(
+      const RenderLayerModelObject* repaintContainer,
+      LayoutRect&,
+      bool fixed = false) const OVERRIDE;
 
   virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 
@@ -865,7 +866,7 @@ class RenderBox : public RenderBoxModelObject {
   }
 
   virtual void mapLocalToContainer(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;

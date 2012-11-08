@@ -132,14 +132,14 @@ class RenderSVGRoot : public RenderReplaced {
                            HitTestAction) OVERRIDE;
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+      const RenderLayerModelObject* repaintContainer) const OVERRIDE;
   virtual void computeFloatRectForRepaint(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       FloatRect& repaintRect,
       bool fixed) const OVERRIDE;
 
   virtual void mapLocalToContainer(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;

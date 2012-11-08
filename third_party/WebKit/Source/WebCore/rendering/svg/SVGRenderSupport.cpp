@@ -60,7 +60,7 @@ SVGRenderSupport::repaintRectForRendererInLocalCoordinatesExcludingSVGShadow(
 
 LayoutRect SVGRenderSupport::clippedOverflowRectForRepaint(
     const RenderObject* object,
-    RenderLayerModelObject* repaintContainer) {
+    const RenderLayerModelObject* repaintContainer) {
   // Return early for any cases where we don't actually paint
   if (object->style()->visibility() != VISIBLE &&
       !object->enclosingLayer()->hasVisibleContent())
@@ -79,7 +79,7 @@ LayoutRect SVGRenderSupport::clippedOverflowRectForRepaint(
 
 void SVGRenderSupport::computeFloatRectForRepaint(
     const RenderObject* object,
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) {
   const SVGRenderStyle* svgStyle = object->style()->svgStyle();
@@ -96,7 +96,7 @@ void SVGRenderSupport::computeFloatRectForRepaint(
 
 void SVGRenderSupport::mapLocalToContainer(
     const RenderObject* object,
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     bool snapOffsetForTransforms,
     bool* wasFixed) {

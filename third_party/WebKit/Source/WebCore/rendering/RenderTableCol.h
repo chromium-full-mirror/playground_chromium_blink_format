@@ -100,7 +100,7 @@ class RenderTableCol : public RenderBox {
   virtual bool requiresLayer() const { return false; }
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+      const RenderLayerModelObject* repaintContainer) const OVERRIDE;
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);

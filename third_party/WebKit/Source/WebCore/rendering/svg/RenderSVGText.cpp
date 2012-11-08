@@ -90,13 +90,13 @@ const RenderSVGText* RenderSVGText::locateRenderSVGTextAncestor(
 }
 
 LayoutRect RenderSVGText::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGText::computeRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutRect& rect,
     bool fixed) const {
   FloatRect repaintRect = rect;
@@ -105,7 +105,7 @@ void RenderSVGText::computeRectForRepaint(
 }
 
 void RenderSVGText::computeFloatRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
@@ -113,7 +113,7 @@ void RenderSVGText::computeFloatRectForRepaint(
 }
 
 void RenderSVGText::mapLocalToContainer(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {

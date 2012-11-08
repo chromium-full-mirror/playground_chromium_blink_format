@@ -83,9 +83,10 @@ class RenderView : public RenderBlock {
 
   FrameView* frameView() const { return m_frameView; }
 
-  virtual void computeRectForRepaint(RenderLayerModelObject* repaintContainer,
-                                     LayoutRect&,
-                                     bool fixed = false) const OVERRIDE;
+  virtual void computeRectForRepaint(
+      const RenderLayerModelObject* repaintContainer,
+      LayoutRect&,
+      bool fixed = false) const OVERRIDE;
   virtual void repaintViewRectangle(const LayoutRect&, bool immediate = false);
   // Repaint the view, and all composited layers that intersect the given
   // absolute rectangle.
@@ -278,7 +279,7 @@ class RenderView : public RenderBlock {
 
  protected:
   virtual void mapLocalToContainer(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       TransformState&,
       MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
       bool* wasFixed = 0) const OVERRIDE;

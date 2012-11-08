@@ -44,7 +44,7 @@ class RenderSVGGradientStop : public RenderObject {
   // RenderObject's default implementations ASSERT_NOT_REACHED()
   // https://bugs.webkit.org/show_bug.cgi?id=20400
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderLayerModelObject*) const OVERRIDE {
+      const RenderLayerModelObject*) const OVERRIDE {
     return LayoutRect();
   }
   virtual FloatRect objectBoundingBox() const { return FloatRect(); }

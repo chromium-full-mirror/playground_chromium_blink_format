@@ -87,13 +87,13 @@ void RenderSVGForeignObject::paint(PaintInfo& paintInfo, const LayoutPoint&) {
 }
 
 LayoutRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGForeignObject::computeFloatRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeFloatRectForRepaint(this, repaintContainer,
@@ -216,7 +216,7 @@ bool RenderSVGForeignObject::nodeAtPoint(const HitTestRequest&,
 }
 
 void RenderSVGForeignObject::mapLocalToContainer(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {

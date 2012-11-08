@@ -149,7 +149,7 @@ class RenderText : public RenderObject {
   virtual bool canBeSelectionLeaf() const { return true; }
   virtual void setSelectionState(SelectionState s);
   virtual LayoutRect selectionRectForRepaint(
-      RenderLayerModelObject* repaintContainer,
+      const RenderLayerModelObject* repaintContainer,
       bool clipToVisibleContent = true) OVERRIDE;
   virtual LayoutRect localCaretRect(InlineBox*,
                                     int caretOffset,
@@ -163,7 +163,7 @@ class RenderText : public RenderObject {
   }
 
   virtual LayoutRect clippedOverflowRectForRepaint(
-      RenderLayerModelObject* repaintContainer) const OVERRIDE;
+      const RenderLayerModelObject* repaintContainer) const OVERRIDE;
 
   InlineTextBox* firstTextBox() const { return m_firstTextBox; }
   InlineTextBox* lastTextBox() const { return m_lastTextBox; }

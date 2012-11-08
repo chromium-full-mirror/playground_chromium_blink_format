@@ -325,7 +325,7 @@ LayoutSize RenderTableCell::offsetFromContainer(
 }
 
 LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   // If the table grid is dirty, we cannot get reliable information about
   // adjoining cells,
   // so we ignore outside borders. This should not be a problem because it means
@@ -384,7 +384,7 @@ LayoutRect RenderTableCell::clippedOverflowRectForRepaint(
 }
 
 void RenderTableCell::computeRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     LayoutRect& r,
     bool fixed) const {
   if (repaintContainer == this)

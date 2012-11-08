@@ -428,13 +428,13 @@ const AffineTransform& RenderSVGRoot::localToParentTransform() const {
 }
 
 LayoutRect RenderSVGRoot::clippedOverflowRectForRepaint(
-    RenderLayerModelObject* repaintContainer) const {
+    const RenderLayerModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
 
 void RenderSVGRoot::computeFloatRectForRepaint(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     FloatRect& repaintRect,
     bool fixed) const {
   // Apply our local transforms (except for x/y translation), then our shadow,
@@ -459,7 +459,7 @@ void RenderSVGRoot::computeFloatRectForRepaint(
 // localToBorderBoxTransform
 // to convert from SVG viewport coordinates to local CSS box coordinates.
 void RenderSVGRoot::mapLocalToContainer(
-    RenderLayerModelObject* repaintContainer,
+    const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
     MapCoordinatesFlags mode,
     bool* wasFixed) const {
