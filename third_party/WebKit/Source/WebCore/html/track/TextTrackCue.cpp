@@ -86,9 +86,7 @@ static const String& verticalGrowingRightKeyword() {
 // ----------------------------
 
 TextTrackCueBox::TextTrackCueBox(Document* document, TextTrackCue* cue)
-    : HTMLElement(divTag, document), m_cue(cue) {
-  setShadowPseudoId(shadowPseudoId());
-}
+    : HTMLElement(divTag, document), m_cue(cue) {}
 
 TextTrackCue* TextTrackCueBox::getCue() const {
   return m_cue;
@@ -682,10 +680,10 @@ void TextTrackCue::updateDisplayTree(float movieTime) {
 
   // Clear the contents of the two sets.
   m_futureDocumentNodes->removeChildren();
-  m_futureDocumentNodes->setShadowPseudoId(futureNodesShadowPseudoId());
+  m_futureDocumentNodes->setPseudo(futureNodesShadowPseudoId());
 
   m_pastDocumentNodes->removeChildren();
-  m_pastDocumentNodes->setShadowPseudoId(pastNodesShadowPseudoId());
+  m_pastDocumentNodes->setPseudo(pastNodesShadowPseudoId());
 
   // Update the two sets containing past and future WebVTT objects.
   RefPtr<DocumentFragment> referenceTree = getCueAsHTML();

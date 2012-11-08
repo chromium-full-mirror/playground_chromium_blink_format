@@ -523,7 +523,7 @@ void Internals::setShadowPseudoId(Element* element,
     return;
   }
 
-  return element->setShadowPseudoId(id, ec);
+  return element->setPseudo(id);
 }
 
 String Internals::visiblePlaceholder(Element* element) {
