@@ -424,8 +424,8 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
       r.httpHeaderFields().find(AtomicString("x-frame-options"));
   if (it != r.httpHeaderFields().end()) {
     String content = it->value;
-    if (m_frame->loader()->shouldInterruptLoadForXFrameOptions(content,
-                                                               r.url())) {
+    if (m_frame->loader()->shouldInterruptLoadForXFrameOptions(content, r.url(),
+                                                               identifier())) {
       InspectorInstrumentation::continueAfterXFrameOptionsDenied(
           m_frame.get(), documentLoader(), identifier(), r);
       String message = "Refused to display '" + r.url().string() +
