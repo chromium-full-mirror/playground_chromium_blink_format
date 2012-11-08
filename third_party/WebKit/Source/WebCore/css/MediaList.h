@@ -33,6 +33,7 @@ namespace WebCore {
 
 class CSSRule;
 class CSSStyleSheet;
+class Document;
 class MediaList;
 class MediaQuery;
 
@@ -128,6 +129,12 @@ class MediaList : public RefCounted<MediaList> {
   CSSStyleSheet* m_parentStyleSheet;
   CSSRule* m_parentRule;
 };
+
+#if ENABLE(RESOLUTION_MEDIA_QUERY)
+// Adds message to inspector console whenever dpi or dpcm values are used for
+// "screen" media.
+void reportMediaQueryWarningIfNeeded(Document*, const MediaQuerySet*);
+#endif
 
 }  // namespace
 
