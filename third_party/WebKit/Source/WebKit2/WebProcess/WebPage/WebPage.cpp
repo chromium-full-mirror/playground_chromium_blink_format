@@ -2475,6 +2475,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
 
   settings->setPlugInSnapshottingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::plugInSnapshottingEnabledKey()));
+  settings->setUsesEncodingDetector(
+      store.getBoolValueForKey(WebPreferencesKey::usesEncodingDetectorKey()));
 
   platformPreferencesDidChange(store);
 
