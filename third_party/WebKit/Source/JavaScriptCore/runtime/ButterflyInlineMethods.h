@@ -77,11 +77,10 @@ inline Butterfly* Butterfly::createUninitializedDuringCollection(
     size_t propertyCapacity,
     bool hasIndexingHeader,
     size_t indexingPayloadSizeInBytes) {
+  size_t size = totalSize(preCapacity, propertyCapacity, hasIndexingHeader,
+                          indexingPayloadSizeInBytes);
   Butterfly* result =
-      fromBase(visitor.allocateNewSpace(totalSize(preCapacity, propertyCapacity,
-                                                  hasIndexingHeader,
-                                                  indexingPayloadSizeInBytes)),
-               preCapacity, propertyCapacity);
+      fromBase(visitor.allocateNewSpace(size), preCapacity, propertyCapacity);
   return result;
 }
 

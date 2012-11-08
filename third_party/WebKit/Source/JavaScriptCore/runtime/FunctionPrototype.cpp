@@ -212,7 +212,10 @@ EncodedJSValue JSC_HOST_CALL functionProtoFuncBind(ExecState* exec) {
   size_t numBoundArgs =
       exec->argumentCount() > 1 ? exec->argumentCount() - 1 : 0;
   JSArray* boundArgs = JSArray::tryCreateUninitialized(
-      exec->globalData(), globalObject->arrayStructure(), numBoundArgs);
+      exec->globalData(),
+      globalObject->arrayStructureForIndexingTypeDuringAllocation(
+          ArrayWithUndecided),
+      numBoundArgs);
   if (!boundArgs)
     return JSValue::encode(throwOutOfMemoryError(exec));
 

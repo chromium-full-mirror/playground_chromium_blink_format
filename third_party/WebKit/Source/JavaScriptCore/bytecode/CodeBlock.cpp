@@ -718,6 +718,7 @@ void CodeBlock::dump(ExecState* exec,
               registerName(exec, dst).data(), registerName(exec, argv).data(),
               argc);
       dumpBytecodeCommentAndNewLine(location);
+      ++it;  // Skip array allocation profile.
       break;
     }
     case op_new_array_with_size: {
@@ -727,6 +728,7 @@ void CodeBlock::dump(ExecState* exec,
               registerName(exec, dst).data(),
               registerName(exec, length).data());
       dumpBytecodeCommentAndNewLine(location);
+      ++it;  // Skip array allocation profile.
       break;
     }
     case op_new_array_buffer: {
@@ -736,6 +738,7 @@ void CodeBlock::dump(ExecState* exec,
       dataLog("[%4d] new_array_buffer\t %s, %d, %d", location,
               registerName(exec, dst).data(), argv, argc);
       dumpBytecodeCommentAndNewLine(location);
+      ++it;  // Skip array allocation profile.
       break;
     }
     case op_new_regexp: {
@@ -1976,6 +1979,8 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
 #if ENABLE(DFG_JIT)
   if (size_t size = unlinkedCodeBlock->numberOfArrayProfiles())
     m_arrayProfiles.grow(size);
+  if (size_t size = unlinkedCodeBlock->numberOfArrayAllocationProfiles())
+    m_arrayAllocationProfiles.grow(size);
   if (size_t size = unlinkedCodeBlock->numberOfValueProfiles())
     m_valueProfiles.grow(size);
 #endif
@@ -2028,6 +2033,15 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
         int arrayProfileIndex = pc[i + opLength - 1].u.operand;
         m_arrayProfiles[arrayProfileIndex] = ArrayProfile(i);
         instructions[i + opLength - 1] = &m_arrayProfiles[arrayProfileIndex];
+        break;
+      }
+
+      case op_new_array:
+      case op_new_array_buffer:
+      case op_new_array_with_size: {
+        int arrayAllocationProfileIndex = pc[i + opLength - 1].u.operand;
+        instructions[i + opLength - 1] =
+            &m_arrayAllocationProfiles[arrayAllocationProfileIndex];
         break;
       }
 
@@ -3075,17 +3089,26 @@ void CodeBlock::updateAllPredictionsAndCountLiveness(
 #if ENABLE(DFG_JIT)
   m_lazyOperandValueProfiles.computeUpdatedPredictions(operation);
 #endif
+}
 
-  // Don't count the array profiles towards statistics, since each array profile
-  // site also has a value profile site - so we already know whether or not it's
-  // live.
+void CodeBlock::updateAllValueProfilePredictions(
+    OperationInProgress operation) {
+  unsigned ignoredValue1, ignoredValue2;
+  updateAllPredictionsAndCountLiveness(operation, ignoredValue1, ignoredValue2);
+}
+
+void CodeBlock::updateAllArrayPredictions(OperationInProgress operation) {
   for (unsigned i = m_arrayProfiles.size(); i--;)
     m_arrayProfiles[i].computeUpdatedPrediction(this, operation);
+
+  // Don't count these either, for similar reasons.
+  for (unsigned i = m_arrayAllocationProfiles.size(); i--;)
+    m_arrayAllocationProfiles[i].updateIndexingType();
 }
 
 void CodeBlock::updateAllPredictions(OperationInProgress operation) {
-  unsigned ignoredValue1, ignoredValue2;
-  updateAllPredictionsAndCountLiveness(operation, ignoredValue1, ignoredValue2);
+  updateAllValueProfilePredictions(operation);
+  updateAllArrayPredictions(operation);
 }
 
 bool CodeBlock::shouldOptimizeNow() {
@@ -3100,6 +3123,8 @@ bool CodeBlock::shouldOptimizeNow() {
   if (m_optimizationDelayCounter >= Options::maximumOptimizationDelay())
     return true;
 
+  updateAllArrayPredictions();
+
   unsigned numberOfLiveNonArgumentValueProfiles;
   unsigned numberOfSamplesInProfiles;
   updateAllPredictionsAndCountLiveness(NoOperation,
@@ -3108,10 +3133,13 @@ bool CodeBlock::shouldOptimizeNow() {
 
 #if ENABLE(JIT_VERBOSE_OSR)
   dataLog(
-      "Profile hotness: %lf, %lf\n",
+      "Profile hotness: %lf (%u / %u), %lf (%u / %u)\n",
       (double)numberOfLiveNonArgumentValueProfiles / numberOfValueProfiles(),
+      numberOfLiveNonArgumentValueProfiles, numberOfValueProfiles(),
       (double)numberOfSamplesInProfiles / ValueProfile::numberOfBuckets /
-          numberOfValueProfiles());
+          numberOfValueProfiles(),
+      numberOfSamplesInProfiles,
+      ValueProfile::numberOfBuckets * numberOfValueProfiles());
 #endif
 
   if ((!numberOfValueProfiles() ||

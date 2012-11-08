@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -51,6 +51,7 @@ namespace JSC {
 // solution for now - will need to something smarter if/when we actually want
 // mixed-mode operation.
 
+class ArrayAllocationProfile;
 class ArrayProfile;
 class JSCell;
 class Structure;
@@ -213,6 +214,9 @@ struct Instruction {
 
   Instruction(ValueProfile* profile) { u.profile = profile; }
   Instruction(ArrayProfile* profile) { u.arrayProfile = profile; }
+  Instruction(ArrayAllocationProfile* profile) {
+    u.arrayAllocationProfile = profile;
+  }
 
   Instruction(WriteBarrier<Unknown>* registerPointer) {
     u.registerPointer = registerPointer;
@@ -234,6 +238,7 @@ struct Instruction {
     LLIntCallLinkInfo* callLinkInfo;
     ValueProfile* profile;
     ArrayProfile* arrayProfile;
+    ArrayAllocationProfile* arrayAllocationProfile;
     void* pointer;
     bool* predicatePointer;
   } u;

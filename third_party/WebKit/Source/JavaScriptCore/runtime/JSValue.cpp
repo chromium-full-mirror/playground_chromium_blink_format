@@ -226,7 +226,8 @@ char* JSValue::description() const {
              u.asTwoInt32s[0], asDouble());
 #endif
   } else if (isCell()) {
-    snprintf(description, size, "Cell: %p (%p: %s, %s)", asCell(),
+    snprintf(description, size, "Cell: %p -> %p (%p: %s, %s)", asCell(),
+             isObject() ? asObject(*this)->butterfly() : 0,
              asCell()->structure(),
              asCell()->structure()->classInfo()->className,
              indexingTypeToString(

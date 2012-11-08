@@ -73,6 +73,9 @@ typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECI)(ExecState*,
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_ECJ)(ExecState*,
                                                            JSCell*,
                                                            EncodedJSValue);
+typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EDA)(ExecState*,
+                                                           double,
+                                                           JSArray*);
 typedef EncodedJSValue DFG_OPERATION (*J_DFGOperation_EGriJsgI)(
     ExecState*,
     ResolveOperation*,
@@ -139,6 +142,10 @@ typedef size_t DFG_OPERATION (*S_DFGOperation_EJJ)(ExecState*,
                                                    EncodedJSValue,
                                                    EncodedJSValue);
 typedef size_t DFG_OPERATION (*S_DFGOperation_J)(EncodedJSValue);
+typedef void DFG_OPERATION (*V_DFGOperation_EOZD)(ExecState*,
+                                                  JSObject*,
+                                                  int32_t,
+                                                  double);
 typedef void DFG_OPERATION (*V_DFGOperation_EOZJ)(ExecState*,
                                                   JSObject*,
                                                   int32_t,
@@ -308,9 +315,22 @@ void DFG_OPERATION operationPutByValBeyondArrayBoundsNonStrict(
     JSObject*,
     int32_t index,
     EncodedJSValue encodedValue) WTF_INTERNAL;
+void DFG_OPERATION operationPutDoubleByValBeyondArrayBoundsStrict(ExecState*,
+                                                                  JSObject*,
+                                                                  int32_t index,
+                                                                  double value)
+    WTF_INTERNAL;
+void DFG_OPERATION
+operationPutDoubleByValBeyondArrayBoundsNonStrict(ExecState*,
+                                                  JSObject*,
+                                                  int32_t index,
+                                                  double value) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationArrayPush(ExecState*,
                                                 EncodedJSValue encodedValue,
                                                 JSArray*) WTF_INTERNAL;
+EncodedJSValue DFG_OPERATION operationArrayPushDouble(ExecState*,
+                                                      double value,
+                                                      JSArray*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationArrayPop(ExecState*,
                                                JSArray*) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION
@@ -450,11 +470,10 @@ char* DFG_OPERATION
 operationReallocateButterflyToGrowPropertyStorage(ExecState*,
                                                   JSObject*,
                                                   size_t newSize) WTF_INTERNAL;
+char* DFG_OPERATION operationEnsureInt32(ExecState*, JSObject*);
+char* DFG_OPERATION operationEnsureDouble(ExecState*, JSObject*);
 char* DFG_OPERATION operationEnsureContiguous(ExecState*, JSObject*);
 char* DFG_OPERATION operationEnsureArrayStorage(ExecState*, JSObject*);
-char* DFG_OPERATION operationEnsureContiguousOrArrayStorage(ExecState*,
-                                                            JSObject*,
-                                                            int32_t);
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

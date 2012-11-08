@@ -1604,7 +1604,8 @@ DeserializationResult CloneDeserializer::deserialize() {
           fail();
           goto error;
         }
-        JSArray* outArray = constructEmptyArray(m_exec, m_globalObject, length);
+        JSArray* outArray =
+            constructEmptyArray(m_exec, 0, m_globalObject, length);
         m_gcBuffer.append(outArray);
         outputArrayStack.append(outArray);
         // fallthrough

@@ -45,6 +45,7 @@ namespace JSC {
 
 struct StructureStubInfo;
 
+class ArrayAllocationProfile;
 class CodeBlock;
 class ExecutablePool;
 class FunctionExecutable;
@@ -95,6 +96,9 @@ union JITStubArg {
   }
   PutToBaseOperation* putToBaseOperation() {
     return static_cast<PutToBaseOperation*>(asPointer);
+  }
+  ArrayAllocationProfile* arrayAllocationProfile() {
+    return static_cast<ArrayAllocationProfile*>(asPointer);
   }
 };
 

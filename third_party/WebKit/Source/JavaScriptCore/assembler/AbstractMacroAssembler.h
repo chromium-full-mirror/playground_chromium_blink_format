@@ -491,6 +491,10 @@ class AbstractMacroAssembler {
    public:
     typedef Vector<Jump, 16> JumpVector;
 
+    JumpList() {}
+
+    JumpList(Jump jump) { append(jump); }
+
     void link(AbstractMacroAssembler<AssemblerType>* masm) {
       size_t size = m_jumps.size();
       for (size_t i = 0; i < size; ++i)

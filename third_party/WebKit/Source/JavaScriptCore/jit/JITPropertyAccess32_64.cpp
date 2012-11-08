@@ -155,6 +155,12 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
 
   JITArrayMode mode = chooseArrayMode(profile);
   switch (mode) {
+    case JITInt32:
+      slowCases = emitInt32GetByVal(currentInstruction, badType);
+      break;
+    case JITDouble:
+      slowCases = emitDoubleGetByVal(currentInstruction, badType);
+      break;
     case JITContiguous:
       slowCases = emitContiguousGetByVal(currentInstruction, badType);
       break;
@@ -186,10 +192,11 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
 }
 
 JIT::JumpList JIT::emitContiguousGetByVal(Instruction*,
-                                          PatchableJump& badType) {
+                                          PatchableJump& badType,
+                                          IndexingType expectedShape) {
   JumpList slowCases;
 
-  badType = patchableBranch32(NotEqual, regT1, TrustedImm32(ContiguousShape));
+  badType = patchableBranch32(NotEqual, regT1, TrustedImm32(expectedShape));
 
   loadPtr(Address(regT0, JSObject::butterflyOffset()), regT3);
   slowCases.append(branch32(AboveOrEqual, regT2,
@@ -203,6 +210,22 @@ JIT::JumpList JIT::emitContiguousGetByVal(Instruction*,
          regT0);  // payload
   slowCases.append(
       branch32(Equal, regT1, TrustedImm32(JSValue::EmptyValueTag)));
+
+  return slowCases;
+}
+
+JIT::JumpList JIT::emitDoubleGetByVal(Instruction*, PatchableJump& badType) {
+  JumpList slowCases;
+
+  badType = patchableBranch32(NotEqual, regT1, TrustedImm32(DoubleShape));
+
+  loadPtr(Address(regT0, JSObject::butterflyOffset()), regT3);
+  slowCases.append(branch32(AboveOrEqual, regT2,
+                            Address(regT3, Butterfly::offsetOfPublicLength())));
+
+  loadDouble(BaseIndex(regT3, regT2, TimesEight), fpRegT0);
+  slowCases.append(branchDouble(DoubleNotEqualOrUnordered, fpRegT0, fpRegT0));
+  moveDoubleToInts(fpRegT0, regT0, regT1);
 
   return slowCases;
 }
@@ -290,6 +313,12 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
 
   JITArrayMode mode = chooseArrayMode(profile);
   switch (mode) {
+    case JITInt32:
+      slowCases = emitInt32PutByVal(currentInstruction, badType);
+      break;
+    case JITDouble:
+      slowCases = emitDoublePutByVal(currentInstruction, badType);
+      break;
     case JITContiguous:
       slowCases = emitContiguousPutByVal(currentInstruction, badType);
       break;
@@ -310,8 +339,10 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
       ByValCompilationInfo(m_bytecodeOffset, badType, mode, done));
 }
 
-JIT::JumpList JIT::emitContiguousPutByVal(Instruction* currentInstruction,
-                                          PatchableJump& badType) {
+template <IndexingType indexingShape>
+JIT::JumpList JIT::emitGenericContiguousPutByVal(
+    Instruction* currentInstruction,
+    PatchableJump& badType) {
   unsigned value = currentInstruction[3].u.operand;
   ArrayProfile* profile = currentInstruction[4].u.arrayProfile;
 
@@ -325,10 +356,34 @@ JIT::JumpList JIT::emitContiguousPutByVal(Instruction* currentInstruction,
 
   Label storeResult = label();
   emitLoad(value, regT1, regT0);
-  store32(regT0, BaseIndex(regT3, regT2, TimesEight,
-                           OBJECT_OFFSETOF(JSValue, u.asBits.payload)));
-  store32(regT1, BaseIndex(regT3, regT2, TimesEight,
-                           OBJECT_OFFSETOF(JSValue, u.asBits.tag)));
+  switch (indexingShape) {
+    case Int32Shape:
+      slowCases.append(
+          branch32(NotEqual, regT1, TrustedImm32(JSValue::Int32Tag)));
+    // Fall through.
+    case ContiguousShape:
+      store32(regT0, BaseIndex(regT3, regT2, TimesEight,
+                               OBJECT_OFFSETOF(JSValue, u.asBits.payload)));
+      store32(regT1, BaseIndex(regT3, regT2, TimesEight,
+                               OBJECT_OFFSETOF(JSValue, u.asBits.tag)));
+      break;
+    case DoubleShape: {
+      Jump notInt = branch32(NotEqual, regT1, TrustedImm32(JSValue::Int32Tag));
+      convertInt32ToDouble(regT0, fpRegT0);
+      Jump ready = jump();
+      notInt.link(this);
+      moveIntsToDouble(regT0, regT1, fpRegT0, fpRegT1);
+      slowCases.append(
+          branchDouble(DoubleNotEqualOrUnordered, fpRegT0, fpRegT0));
+      ready.link(this);
+      storeDouble(fpRegT0, BaseIndex(regT3, regT2, TimesEight));
+      break;
+    }
+    default:
+      CRASH();
+      break;
+  }
+
   Jump done = jump();
 
   outOfBounds.link(this);
@@ -403,11 +458,22 @@ void JIT::emitSlow_op_put_by_val(Instruction* currentInstruction,
   unsigned base = currentInstruction[1].u.operand;
   unsigned property = currentInstruction[2].u.operand;
   unsigned value = currentInstruction[3].u.operand;
+  ArrayProfile* profile = currentInstruction[4].u.arrayProfile;
 
   linkSlowCase(iter);                   // property int32 check
   linkSlowCaseIfNotJSCell(iter, base);  // base cell check
   linkSlowCase(iter);                   // base not array check
   linkSlowCase(iter);                   // out of bounds
+
+  JITArrayMode mode = chooseArrayMode(profile);
+  switch (mode) {
+    case JITInt32:
+    case JITDouble:
+      linkSlowCase(iter);  // value type check
+      break;
+    default:
+      break;
+  }
 
   Label slowPath = label();
 

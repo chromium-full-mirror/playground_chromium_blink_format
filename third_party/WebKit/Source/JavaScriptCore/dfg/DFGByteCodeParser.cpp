@@ -974,9 +974,13 @@ class ByteCodeParser {
     return getPrediction(m_graph.size(), m_currentProfilingIndex);
   }
 
-  ArrayMode getArrayMode(ArrayProfile* profile) {
+  ArrayMode getArrayMode(ArrayProfile* profile, Array::Action action) {
     profile->computeUpdatedPrediction(m_inlineStackTop->m_codeBlock);
-    return ArrayMode::fromObserved(profile, Array::Read, false);
+    return ArrayMode::fromObserved(profile, action, false);
+  }
+
+  ArrayMode getArrayMode(ArrayProfile* profile) {
+    return getArrayMode(profile, Array::Read);
   }
 
   ArrayMode getArrayModeAndEmitChecks(ArrayProfile* profile,
@@ -1834,7 +1838,12 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
 
       ArrayMode arrayMode =
           getArrayMode(m_currentInstruction[5].u.arrayProfile);
+      if (!arrayMode.isJSArray())
+        return false;
       switch (arrayMode.type()) {
+        case Array::Undecided:
+        case Array::Int32:
+        case Array::Double:
         case Array::Contiguous:
         case Array::ArrayStorage: {
           NodeIndex arrayPush = addToGraph(
@@ -1858,7 +1867,11 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
 
       ArrayMode arrayMode =
           getArrayMode(m_currentInstruction[5].u.arrayProfile);
+      if (!arrayMode.isJSArray())
+        return false;
       switch (arrayMode.type()) {
+        case Array::Int32:
+        case Array::Double:
         case Array::Contiguous:
         case Array::ArrayStorage: {
           NodeIndex arrayPop = addToGraph(
@@ -1963,16 +1976,16 @@ bool ByteCodeParser::handleConstantInternalFunction(
     if (argumentCountIncludingThis == 2) {
       setIntrinsicResult(
           usesResult, resultOperand,
-          addToGraph(NewArrayWithSize,
+          addToGraph(NewArrayWithSize, OpInfo(ArrayWithUndecided),
                      get(registerOffset + argumentToOperand(1))));
       return true;
     }
 
     for (int i = 1; i < argumentCountIncludingThis; ++i)
       addVarArgChild(get(registerOffset + argumentToOperand(i)));
-    setIntrinsicResult(
-        usesResult, resultOperand,
-        addToGraph(Node::VarArg, NewArray, OpInfo(0), OpInfo(0)));
+    setIntrinsicResult(usesResult, resultOperand,
+                       addToGraph(Node::VarArg, NewArray,
+                                  OpInfo(ArrayWithUndecided), OpInfo(0)));
     return true;
   }
 
@@ -2396,28 +2409,46 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       case op_new_array: {
         int startOperand = currentInstruction[2].u.operand;
         int numOperands = currentInstruction[3].u.operand;
+        ArrayAllocationProfile* profile =
+            currentInstruction[4].u.arrayAllocationProfile;
         for (int operandIdx = startOperand;
              operandIdx < startOperand + numOperands; ++operandIdx)
           addVarArgChild(get(operandIdx));
         set(currentInstruction[1].u.operand,
-            addToGraph(Node::VarArg, NewArray, OpInfo(0), OpInfo(0)));
+            addToGraph(Node::VarArg, NewArray,
+                       OpInfo(profile->selectIndexingType()), OpInfo(0)));
         NEXT_OPCODE(op_new_array);
       }
 
       case op_new_array_with_size: {
         int lengthOperand = currentInstruction[2].u.operand;
+        ArrayAllocationProfile* profile =
+            currentInstruction[3].u.arrayAllocationProfile;
         set(currentInstruction[1].u.operand,
-            addToGraph(NewArrayWithSize, get(lengthOperand)));
+            addToGraph(NewArrayWithSize, OpInfo(profile->selectIndexingType()),
+                       get(lengthOperand)));
         NEXT_OPCODE(op_new_array_with_size);
       }
 
       case op_new_array_buffer: {
         int startConstant = currentInstruction[2].u.operand;
         int numConstants = currentInstruction[3].u.operand;
+        ArrayAllocationProfile* profile =
+            currentInstruction[4].u.arrayAllocationProfile;
         NewArrayBufferData data;
         data.startConstant =
             m_inlineStackTop->m_constantBufferRemap[startConstant];
         data.numConstants = numConstants;
+        data.indexingType = profile->selectIndexingType();
+
+        // If this statement has never executed, we'll have the wrong indexing
+        // type in the profile.
+        for (int i = 0; i < numConstants; ++i) {
+          data.indexingType = leastUpperBoundOfIndexingTypeAndValue(
+              data.indexingType,
+              m_codeBlock->constantBuffer(data.startConstant)[i]);
+        }
+
         m_graph.m_newArrayBufferData.append(data);
         set(currentInstruction[1].u.operand,
             addToGraph(NewArrayBuffer,

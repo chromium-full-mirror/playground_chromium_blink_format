@@ -74,7 +74,10 @@ class ArrayConstructor : public InternalFunction {
   static CallType getCallData(JSCell*, CallData&);
 };
 
-JSObject* constructArrayWithSizeQuirk(ExecState*, JSGlobalObject*, JSValue);
+JSObject* constructArrayWithSizeQuirk(ExecState*,
+                                      ArrayAllocationProfile*,
+                                      JSGlobalObject*,
+                                      JSValue);
 
 }  // namespace JSC
 

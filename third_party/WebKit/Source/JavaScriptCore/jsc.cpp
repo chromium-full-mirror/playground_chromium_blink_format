@@ -246,7 +246,7 @@ class GlobalObject : public JSGlobalObject {
     addConstructableFunction(globalData, "Float64Array",
                              constructJSFloat64Array, 1);
 
-    JSArray* array = constructEmptyArray(globalExec());
+    JSArray* array = constructEmptyArray(globalExec(), 0);
     for (size_t i = 0; i < arguments.size(); ++i)
       array->putDirectIndex(globalExec(), i,
                             jsString(globalExec(), arguments[i]));

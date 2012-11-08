@@ -441,7 +441,7 @@ JSC::JSValue jsArray(JSC::ExecState* exec,
        iter != end; ++iter)
     list.append(TraitsType::arrayJSValue(exec, globalObject, *iter));
 
-  return JSC::constructArray(exec, globalObject, list);
+  return JSC::constructArray(exec, 0, globalObject, list);
 }
 
 JSC::JSValue jsArray(JSC::ExecState*,
