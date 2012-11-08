@@ -102,10 +102,13 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
                                             PassRefPtr<SharedMemory>);
 
   // Create a shareable bitmap from a handle.
-  static PassRefPtr<ShareableBitmap> create(const Handle&);
+  static PassRefPtr<ShareableBitmap> create(
+      const Handle&,
+      SharedMemory::Protection = SharedMemory::ReadWrite);
 
   // Create a handle.
-  bool createHandle(Handle&);
+  bool createHandle(Handle&,
+                    SharedMemory::Protection = SharedMemory::ReadWrite);
 
   ~ShareableBitmap();
 

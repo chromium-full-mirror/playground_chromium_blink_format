@@ -820,10 +820,10 @@ class WebPageProxy : public APIObject
                                const PrintInfo&,
                                PassRefPtr<ComputedPagesCallback>);
 #if PLATFORM(MAC) || PLATFORM(WIN)
-  void drawRectToPDF(WebFrameProxy*,
-                     const PrintInfo&,
-                     const WebCore::IntRect&,
-                     PassRefPtr<DataCallback>);
+  void drawRectToImage(WebFrameProxy*,
+                       const PrintInfo&,
+                       const WebCore::IntRect&,
+                       PassRefPtr<ImageCallback>);
   void drawPagesToPDF(WebFrameProxy*,
                       const PrintInfo&,
                       uint32_t first,
@@ -1262,6 +1262,7 @@ class WebPageProxy : public APIObject
 
   void voidCallback(uint64_t);
   void dataCallback(const CoreIPC::DataReference&, uint64_t);
+  void imageCallback(const ShareableBitmap::Handle&, uint64_t);
   void stringCallback(const String&, uint64_t);
   void scriptValueCallback(const CoreIPC::DataReference&, uint64_t);
   void computedPagesCallback(const Vector<WebCore::IntRect>&,
@@ -1397,6 +1398,7 @@ class WebPageProxy : public APIObject
 
   HashMap<uint64_t, RefPtr<VoidCallback>> m_voidCallbacks;
   HashMap<uint64_t, RefPtr<DataCallback>> m_dataCallbacks;
+  HashMap<uint64_t, RefPtr<ImageCallback>> m_imageCallbacks;
   HashMap<uint64_t, RefPtr<StringCallback>> m_stringCallbacks;
   HashSet<uint64_t> m_loadDependentStringCallbackIDs;
   HashMap<uint64_t, RefPtr<ScriptValueCallback>> m_scriptValueCallbacks;
