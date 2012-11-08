@@ -1708,7 +1708,7 @@ static v8::Handle<v8::Value> methodWithCallbackArgCallback(
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0 || !args[0]->IsFunction())
-    return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return throwTypeError(0, args.GetIsolate());
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
   imp->methodWithCallbackArg(callback);
@@ -1724,7 +1724,7 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
   EXCEPTION_BLOCK(int, nonCallback, toInt32(MAYBE_MISSING_PARAMETER(
                                         args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1 || !args[1]->IsFunction())
-    return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return throwTypeError(0, args.GetIsolate());
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[1], getScriptExecutionContext());
   imp->methodWithNonCallbackArgAndCallbackArg(nonCallback, callback);
@@ -1738,7 +1738,7 @@ static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
   RefPtr<TestCallback> callback;
   if (args.Length() > 0 && !args[0]->IsNull() && !args[0]->IsUndefined()) {
     if (!args[0]->IsFunction())
-      return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+      return throwTypeError(0, args.GetIsolate());
     callback = V8TestCallback::create(args[0], getScriptExecutionContext());
   }
   imp->methodWithCallbackAndOptionalArg(callback);
@@ -1855,7 +1855,7 @@ static v8::Handle<v8::Value> overloadedMethod5Callback(
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0 || !args[0]->IsFunction())
-    return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return throwTypeError(0, args.GetIsolate());
   RefPtr<TestCallback> callback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
   imp->overloadedMethod(callback);
@@ -2778,7 +2778,7 @@ v8::Handle<v8::Value> V8TestObj::constructorCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   if (args.Length() <= 0 || !args[0]->IsFunction())
-    return setDOMException(TYPE_MISMATCH_ERR, args.GetIsolate());
+    return throwTypeError(0, args.GetIsolate());
   RefPtr<TestCallback> testCallback =
       V8TestCallback::create(args[0], getScriptExecutionContext());
 
