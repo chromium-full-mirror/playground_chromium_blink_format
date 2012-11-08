@@ -39,7 +39,7 @@ class V8TestException {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestException* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestException*>(
-        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestException*,

@@ -40,7 +40,7 @@ class V8TestEventConstructor {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestEventConstructor* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestEventConstructor*>(
-        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestEventConstructor*,

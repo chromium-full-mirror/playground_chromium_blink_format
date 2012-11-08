@@ -39,7 +39,7 @@ class V8TestActiveDOMObject {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestActiveDOMObject* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestActiveDOMObject*>(
-        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestActiveDOMObject*,
