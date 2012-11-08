@@ -112,7 +112,7 @@ static void buildNodeHighlight(Node* node,
   if (!renderer || !containingFrame)
     return;
 
-  highlight->setColors(highlightConfig);
+  highlight->setDataFromConfig(highlightConfig);
   FrameView* containingView = containingFrame->view();
   FrameView* mainView = containingFrame->page()->mainFrame()->view();
   IntRect boundingBox = pixelSnappedIntRect(
@@ -222,7 +222,7 @@ static void buildRectHighlight(Page* page,
                                Highlight* highlight) {
   if (!page)
     return;
-  highlight->setColors(highlightConfig);
+  highlight->setDataFromConfig(highlightConfig);
   FloatRect highlightRect(*rect);
   highlight->type = HighlightTypeRects;
   highlight->quads.append(highlightRect);
@@ -365,6 +365,7 @@ static PassRefPtr<InspectorObject> buildObjectForHighlight(
   for (size_t i = 0; i < highlight.quads.size(); ++i)
     array->pushArray(buildArrayForQuad(highlight.quads[i]));
   object->setArray("quads", array.release());
+  object->setBoolean("showRulers", highlight.showRulers);
   object->setString("contentColor", highlight.contentColor.serialized());
   object->setString("contentOutlineColor",
                     highlight.contentOutlineColor.serialized());

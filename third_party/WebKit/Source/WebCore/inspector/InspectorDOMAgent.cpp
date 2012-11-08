@@ -1091,6 +1091,9 @@ InspectorDOMAgent::highlightConfigFromInspectorObject(
   bool showInfo = false;  // Default: false (do not show a tooltip).
   highlightInspectorObject->getBoolean("showInfo", &showInfo);
   highlightConfig->showInfo = showInfo;
+  bool showRulers = false;  // Default: false (do not show rulers).
+  highlightInspectorObject->getBoolean("showRulers", &showRulers);
+  highlightConfig->showRulers = showRulers;
   highlightConfig->content =
       parseConfigColor("contentColor", highlightInspectorObject);
   highlightConfig->contentOutline =
