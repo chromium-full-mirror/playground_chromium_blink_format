@@ -265,7 +265,6 @@ class FrameSelection : private CaretBase {
   void setCaretVisible(bool caretIsVisible) {
     setCaretVisibility(caretIsVisible ? Visible : Hidden);
   }
-  void clearCaretRectIfNeeded();
   bool recomputeCaretRect();
   void invalidateCaretRect();
   void paintCaret(GraphicsContext*,
