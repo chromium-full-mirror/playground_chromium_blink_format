@@ -553,7 +553,7 @@ Evas_Object* ewk_view_base_add(Evas* canvas,
                                WKContextRef contextRef,
                                WKPageGroupRef pageGroupRef) {
   return createEwkView(canvas, createEwkViewSmartClass(),
-                       EwkContext::create(contextRef), pageGroupRef,
+                       EwkContext::create(toImpl(contextRef)), pageGroupRef,
                        EwkViewImpl::LegacyBehavior);
 }
 

@@ -29,6 +29,7 @@
 #include "WKAPICast.h"
 #include "WKArray.h"
 #include "WKDatabaseManager.h"
+#include "WebDatabaseManagerProxy.h"
 #include "ewk_database_manager_private.h"
 #include "ewk_error_private.h"
 #include "ewk_security_origin.h"
@@ -38,13 +39,13 @@
 using namespace WebKit;
 
 Ewk_Database_Manager::Ewk_Database_Manager(
-    WKDatabaseManagerRef databaseManagerRef)
-    : m_databaseManager(databaseManagerRef) {}
+    WebDatabaseManagerProxy* databaseManager)
+    : m_databaseManager(databaseManager) {}
 
 void Ewk_Database_Manager::getDatabaseOrigins(
     WKDatabaseManagerGetDatabaseOriginsFunction callback,
     void* context) const {
-  WKDatabaseManagerGetDatabaseOrigins(m_databaseManager.get(), context,
+  WKDatabaseManagerGetDatabaseOrigins(toAPI(m_databaseManager.get()), context,
                                       callback);
 }
 
