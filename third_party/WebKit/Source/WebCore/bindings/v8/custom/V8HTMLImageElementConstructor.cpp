@@ -45,7 +45,7 @@ namespace WebCore {
 
 WrapperTypeInfo V8HTMLImageElementConstructor::info = {
     V8HTMLImageElementConstructor::GetTemplate,
-    0,
+    V8HTMLImageElement::derefObject,
     0,
     0,
     V8HTMLImageElement::installPerContextPrototypeProperties,
