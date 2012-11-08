@@ -213,7 +213,7 @@ class Graph : public Vector<Node, 64> {
     if (right.hasConstant())
       return addImmediateShouldSpeculateInteger(add, left, right);
 
-    return Node::shouldSpeculateInteger(left, right) &&
+    return Node::shouldSpeculateIntegerExpectingDefined(left, right) &&
            add.canSpeculateInteger();
   }
 
@@ -228,13 +228,13 @@ class Graph : public Vector<Node, 64> {
     if (right.hasConstant())
       return mulImmediateShouldSpeculateInteger(mul, left, right);
 
-    return Node::shouldSpeculateInteger(left, right) &&
+    return Node::shouldSpeculateIntegerForArithmetic(left, right) &&
            mul.canSpeculateInteger() && !nodeMayOverflow(mul.arithNodeFlags());
   }
 
   bool negateShouldSpeculateInteger(Node& negate) {
     ASSERT(negate.op() == ArithNegate);
-    return at(negate.child1()).shouldSpeculateInteger() &&
+    return at(negate.child1()).shouldSpeculateIntegerForArithmetic() &&
            negate.canSpeculateInteger();
   }
 
@@ -685,7 +685,7 @@ class Graph : public Vector<Node, 64> {
     if (!immediateValue.isNumber())
       return false;
 
-    if (!variable.shouldSpeculateInteger())
+    if (!variable.shouldSpeculateIntegerExpectingDefined())
       return false;
 
     if (immediateValue.isInt32())
@@ -708,7 +708,7 @@ class Graph : public Vector<Node, 64> {
     if (!immediateValue.isInt32())
       return false;
 
-    if (!variable.shouldSpeculateInteger())
+    if (!variable.shouldSpeculateIntegerForArithmetic())
       return false;
 
     int32_t intImmediate = immediateValue.asInt32();

@@ -269,8 +269,8 @@ class FixupPhase : public Phase {
       case ValueAdd: {
         if (m_graph.addShouldSpeculateInteger(node))
           break;
-        if (!Node::shouldSpeculateNumber(m_graph[node.child1()],
-                                         m_graph[node.child2()]))
+        if (!Node::shouldSpeculateNumberExpectingDefined(
+                m_graph[node.child1()], m_graph[node.child2()]))
           break;
         fixDoubleEdge(0);
         fixDoubleEdge(1);
@@ -296,8 +296,8 @@ class FixupPhase : public Phase {
       case ArithMin:
       case ArithMax:
       case ArithMod: {
-        if (Node::shouldSpeculateInteger(m_graph[node.child1()],
-                                         m_graph[node.child2()]) &&
+        if (Node::shouldSpeculateIntegerForArithmetic(m_graph[node.child1()],
+                                                      m_graph[node.child2()]) &&
             node.canSpeculateInteger())
           break;
         fixDoubleEdge(0);
@@ -314,8 +314,8 @@ class FixupPhase : public Phase {
       }
 
       case ArithDiv: {
-        if (Node::shouldSpeculateInteger(m_graph[node.child1()],
-                                         m_graph[node.child2()]) &&
+        if (Node::shouldSpeculateIntegerForArithmetic(m_graph[node.child1()],
+                                                      m_graph[node.child2()]) &&
             node.canSpeculateInteger()) {
           if (isX86())
             break;
@@ -344,7 +344,7 @@ class FixupPhase : public Phase {
       }
 
       case ArithAbs: {
-        if (m_graph[node.child1()].shouldSpeculateInteger() &&
+        if (m_graph[node.child1()].shouldSpeculateIntegerForArithmetic() &&
             node.canSpeculateInteger())
           break;
         fixDoubleEdge(0);
