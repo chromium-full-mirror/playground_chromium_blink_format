@@ -70,7 +70,7 @@ void RequestManagerClientEfl::didReceiveURIRequest(
 
 RequestManagerClientEfl::RequestManagerClientEfl(EwkContext* context)
     : m_soupRequestManager(
-          WKContextGetSoupRequestManager(toAPI(context->webContext()))) {
+          WKContextGetSoupRequestManager(toAPI(context->webContext().get()))) {
   ASSERT(context);
 
   WKSoupRequestManagerClient wkRequestManagerClient;
