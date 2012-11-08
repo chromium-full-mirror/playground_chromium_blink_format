@@ -42,7 +42,7 @@
 namespace WebCore {
 
 RenderSVGModelObject::RenderSVGModelObject(SVGStyledElement* node)
-    : RenderObject(node) {}
+    : RenderObject(node), m_hasSVGShadow(false) {}
 
 LayoutRect RenderSVGModelObject::clippedOverflowRectForRepaint(
     RenderLayerModelObject* repaintContainer) const {

@@ -86,6 +86,9 @@ class RenderSVGRoot : public RenderReplaced {
   // method during layout when they are invalidated by a filter.
   static void addResourceForClientInvalidation(RenderSVGResourceContainer*);
 
+  bool hasSVGShadow() const { return m_hasSVGShadow; }
+  void setHasSVGShadow(bool hasShadow) { m_hasSVGShadow = hasShadow; }
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
@@ -117,6 +120,9 @@ class RenderSVGRoot : public RenderReplaced {
   virtual FloatRect strokeBoundingBox() const { return m_strokeBoundingBox; }
   virtual FloatRect repaintRectInLocalCoordinates() const {
     return m_repaintBoundingBox;
+  }
+  virtual FloatRect repaintRectInLocalCoordinatesExcludingSVGShadow() const {
+    return m_repaintBoundingBoxExcludingShadow;
   }
 
   virtual bool nodeAtPoint(const HitTestRequest&,
@@ -153,11 +159,13 @@ class RenderSVGRoot : public RenderReplaced {
   bool m_objectBoundingBoxValid;
   FloatRect m_strokeBoundingBox;
   FloatRect m_repaintBoundingBox;
+  FloatRect m_repaintBoundingBoxExcludingShadow;
   mutable AffineTransform m_localToParentTransform;
   AffineTransform m_localToBorderBoxTransform;
   HashSet<RenderSVGResourceContainer*> m_resourcesNeedingToInvalidateClients;
   bool m_isLayoutSizeChanged : 1;
   bool m_needsBoundariesOrTransformUpdate : 1;
+  bool m_hasSVGShadow : 1;
 };
 
 inline RenderSVGRoot* toRenderSVGRoot(RenderObject* object) {
