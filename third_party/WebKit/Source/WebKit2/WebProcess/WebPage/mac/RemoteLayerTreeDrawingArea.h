@@ -31,6 +31,8 @@
 
 namespace WebKit {
 
+class RemoteLayerTreeController;
+
 class RemoteLayerTreeDrawingArea : public DrawingArea {
  public:
   static PassOwnPtr<RemoteLayerTreeDrawingArea> create(
@@ -48,6 +50,8 @@ class RemoteLayerTreeDrawingArea : public DrawingArea {
 
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*) OVERRIDE;
   virtual void scheduleCompositingLayerFlush() OVERRIDE;
+
+  OwnPtr<RemoteLayerTreeController> m_remoteLayerTreeController;
 };
 
 }  // namespace WebKit
