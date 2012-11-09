@@ -32,6 +32,7 @@
 #include "Element.h"
 #include "HTMLNames.h"
 #include "SpaceSplitString.h"
+#include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
 
@@ -74,7 +75,7 @@ class ClassList : public DOMTokenList {
   }
 
   Element* m_element;
-  SpaceSplitString m_classNamesForQuirksMode;
+  mutable OwnPtr<SpaceSplitString> m_classNamesForQuirksMode;
 };
 
 }  // namespace WebCore
