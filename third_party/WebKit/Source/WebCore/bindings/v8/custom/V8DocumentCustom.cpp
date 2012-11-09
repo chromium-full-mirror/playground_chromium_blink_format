@@ -112,7 +112,9 @@ v8::Handle<v8::Value> toV8(Document* impl,
     return wrapper;
   if (!V8DOMWindowShell::getEntered()) {
     if (Frame* frame = impl->frame())
-      frame->script()->windowShell()->updateDocumentWrapper(wrapper);
+      frame->script()
+          ->windowShell(mainThreadNormalWorld())
+          ->updateDocumentWrapper(wrapper);
   }
   return wrapper;
 }

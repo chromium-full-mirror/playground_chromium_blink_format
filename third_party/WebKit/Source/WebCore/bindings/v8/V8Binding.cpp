@@ -319,7 +319,9 @@ V8PerContextData* perContextDataForCurrentWorld(Frame* frame) {
   V8DOMWindowShell* isolatedShell;
   if (UNLIKELY(!!(isolatedShell = V8DOMWindowShell::getEntered())))
     return isolatedShell->perContextData();
-  return frame->script()->windowShell()->perContextData();
+  V8DOMWindowShell* mainShell =
+      frame->script()->existingWindowShell(mainThreadNormalWorld());
+  return mainShell ? mainShell->perContextData() : 0;
 }
 
 bool handleOutOfMemory() {
@@ -333,8 +335,7 @@ bool handleOutOfMemory() {
   if (!frame)
     return true;
 
-  frame->script()->clearForClose();
-  frame->script()->windowShell()->destroyGlobal();
+  frame->script()->clearForOutOfMemory();
 
 #if PLATFORM(CHROMIUM)
   frame->loader()->client()->didExhaustMemoryAvailableForScript();
