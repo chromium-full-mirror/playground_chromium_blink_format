@@ -70,11 +70,10 @@ class NetworkRequest : public RefCounted<NetworkRequest>,
   virtual void willSendRequest(
       WebCore::ResourceHandle*,
       WebCore::ResourceRequest&,
-      const WebCore::ResourceResponse& /*redirectResponse*/) OVERRIDE {}
+      const WebCore::ResourceResponse& /*redirectResponse*/) OVERRIDE;
   virtual void didSendData(WebCore::ResourceHandle*,
                            unsigned long long /*bytesSent*/,
-                           unsigned long long /*totalBytesToBeSent*/) OVERRIDE {
-  }
+                           unsigned long long /*totalBytesToBeSent*/) OVERRIDE;
   virtual void didReceiveResponse(WebCore::ResourceHandle*,
                                   const WebCore::ResourceResponse&) OVERRIDE;
   virtual void didReceiveData(WebCore::ResourceHandle*,
@@ -83,70 +82,55 @@ class NetworkRequest : public RefCounted<NetworkRequest>,
                               int /*encodedDataLength*/) OVERRIDE;
   virtual void didReceiveCachedMetadata(WebCore::ResourceHandle*,
                                         const char*,
-                                        int) OVERRIDE {}
+                                        int) OVERRIDE;
   virtual void didFinishLoading(WebCore::ResourceHandle*,
                                 double /*finishTime*/) OVERRIDE;
   virtual void didFail(WebCore::ResourceHandle*,
                        const WebCore::ResourceError&) OVERRIDE;
-  virtual void wasBlocked(WebCore::ResourceHandle*) OVERRIDE {}
-  virtual void cannotShowURL(WebCore::ResourceHandle*) OVERRIDE {}
-#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
-  virtual bool supportsDataArray() OVERRIDE { return false; }
-  virtual void didReceiveDataArray(WebCore::ResourceHandle*,
-                                   CFArrayRef) OVERRIDE {}
-#endif
+  virtual void wasBlocked(WebCore::ResourceHandle*) OVERRIDE;
+  virtual void cannotShowURL(WebCore::ResourceHandle*) OVERRIDE;
   virtual void willCacheResponse(WebCore::ResourceHandle*,
-                                 WebCore::CacheStoragePolicy&) OVERRIDE {}
-  virtual bool shouldUseCredentialStorage(WebCore::ResourceHandle*) OVERRIDE {
-    return false;
-  }
+                                 WebCore::CacheStoragePolicy&) OVERRIDE;
+  virtual bool shouldUseCredentialStorage(WebCore::ResourceHandle*) OVERRIDE;
   virtual void didReceiveAuthenticationChallenge(
       WebCore::ResourceHandle*,
-      const WebCore::AuthenticationChallenge&) OVERRIDE {}
+      const WebCore::AuthenticationChallenge&) OVERRIDE;
   virtual void didCancelAuthenticationChallenge(
       WebCore::ResourceHandle*,
-      const WebCore::AuthenticationChallenge&) OVERRIDE {}
+      const WebCore::AuthenticationChallenge&) OVERRIDE;
+  virtual void receivedCancellation(
+      WebCore::ResourceHandle*,
+      const WebCore::AuthenticationChallenge&) OVERRIDE;
+
 #if USE(PROTECTION_SPACE_AUTH_CALLBACK)
   virtual bool canAuthenticateAgainstProtectionSpace(
       WebCore::ResourceHandle*,
-      const WebCore::ProtectionSpace&) OVERRIDE {
-    return false;
-  }
+      const WebCore::ProtectionSpace&) OVERRIDE;
 #endif
-  virtual void receivedCancellation(
-      WebCore::ResourceHandle*,
-      const WebCore::AuthenticationChallenge&) OVERRIDE {}
+
+#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
+  virtual bool supportsDataArray() OVERRIDE;
+  virtual void didReceiveDataArray(WebCore::ResourceHandle*,
+                                   CFArrayRef) OVERRIDE;
+#endif
+
 #if PLATFORM(MAC)
 #if USE(CFNETWORK)
   virtual CFCachedURLResponseRef willCacheResponse(
       WebCore::ResourceHandle*,
-      CFCachedURLResponseRef response) OVERRIDE {
-    return response;
-  }
+      CFCachedURLResponseRef) OVERRIDE;
 #else
-  virtual NSCachedURLResponse* willCacheResponse(
-      WebCore::ResourceHandle*,
-      NSCachedURLResponse* response) OVERRIDE {
-    return response;
-  }
+  virtual NSCachedURLResponse* willCacheResponse(WebCore::ResourceHandle*,
+                                                 NSCachedURLResponse*) OVERRIDE;
 #endif
   virtual void willStopBufferingData(WebCore::ResourceHandle*,
                                      const char*,
-                                     int) OVERRIDE {}
+                                     int) OVERRIDE;
 #endif  // PLATFORM(MAC)
-
-#if PLATFORM(WIN) && USE(CFNETWORK)
-  virtual bool shouldCacheResponse(WebCore::ResourceHandle*,
-                                   CFCachedURLResponseRef) OVERRIDE {
-    return true;
-  }
-#endif
 
 #if ENABLE(BLOB)
   virtual WebCore::AsyncFileStream* createAsyncFileStream(
-      WebCore::FileStreamClient*) OVERRIDE {
-    return 0;
-  }
+      WebCore::FileStreamClient*) OVERRIDE;
 #endif
 
  private:
