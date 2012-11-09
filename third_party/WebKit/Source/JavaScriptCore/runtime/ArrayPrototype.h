@@ -29,7 +29,7 @@ namespace JSC {
 
 class ArrayPrototype : public JSArray {
  private:
-  ArrayPrototype(JSGlobalObject*, Structure*, Butterfly*);
+  ArrayPrototype(JSGlobalObject*, Structure*);
 
  public:
   typedef JSArray Base;
@@ -52,7 +52,7 @@ class ArrayPrototype : public JSArray {
                                     JSValue prototype) {
     return Structure::create(globalData, globalObject, prototype,
                              TypeInfo(ObjectType, StructureFlags), &s_info,
-                             ArrayWithArrayStorage);
+                             ArrayClass);
   }
 
  protected:
