@@ -242,9 +242,6 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void navigateBackForwardSoon(int offset);
   virtual int historyBackListCount();
   virtual int historyForwardListCount();
-  virtual void postAccessibilityNotification(
-      const WebKit::WebAccessibilityObject&,
-      WebKit::WebAccessibilityNotification);
 #if ENABLE(NOTIFICATIONS)
   virtual WebKit::WebNotificationPresenter* notificationPresenter();
 #endif
