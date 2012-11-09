@@ -75,7 +75,7 @@ void TextCheckerEnchant::checkSpellingOfString(const String& string,
   misspellingLocation = -1;
   misspellingLength = 0;
 
-  if (m_enchantDictionaries.isEmpty())
+  if (!hasDictionary())
     return;
 
   size_t numberOfCharacters = string.length();
@@ -127,7 +127,7 @@ void TextCheckerEnchant::checkSpellingOfString(const String& string,
 
 Vector<String> TextCheckerEnchant::getGuessesForWord(const String& word) {
   Vector<String> guesses;
-  if (m_enchantDictionaries.isEmpty())
+  if (!hasDictionary())
     return guesses;
 
   for (Vector<EnchantDict*>::const_iterator iter =
@@ -192,7 +192,7 @@ void TextCheckerEnchant::updateSpellCheckingLanguages(
 
 Vector<String> TextCheckerEnchant::loadedSpellCheckingLanguages() const {
   Vector<String> languages;
-  if (m_enchantDictionaries.isEmpty())
+  if (!hasDictionary())
     return languages;
 
   // Get a Vector<CString> with the list of languages in use.
