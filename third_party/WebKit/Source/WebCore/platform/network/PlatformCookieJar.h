@@ -23,37 +23,33 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef CookieJar_h
-#define CookieJar_h
+#ifndef PlatformCookieJar_h
+#define PlatformCookieJar_h
 
 #include <wtf/Forward.h>
 #include <wtf/HashSet.h>
-#include <wtf/text/WTFString.h>
 #include <wtf/Vector.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
-class Document;
 class KURL;
+class NetworkingContext;
 struct Cookie;
 
-// These two functions implement document.cookie API, with special rules for
-// HttpOnly cookies.
-String cookies(const Document*, const KURL&);
-void setCookies(Document*, const KURL&, const String&);
-
-// These methods use current cookie storage, thus taking private browsing mode
-// into account.
-bool cookiesEnabled(const Document*);
-String cookieRequestHeaderFieldValue(const Document*, const KURL&);
-bool getRawCookies(const Document*, const KURL&, Vector<Cookie>&);
-void deleteCookie(const Document*, const KURL&, const String&);
-
-// These functions always access default cookie storage, not taking private
-// browsing mode into account.
-void getHostnamesWithCookies(HashSet<String>& hostnames);
-void deleteCookiesForHostname(const String& hostname);
-void deleteAllCookies();
+// If networking context is null, default cookie storage is used.
+String cookiesForDOM(NetworkingContext*, const KURL& firstParty, const KURL&);
+void setCookiesFromDOM(NetworkingContext*,
+                       const KURL& firstParty,
+                       const KURL&,
+                       const String&);
+bool cookiesEnabled(NetworkingContext*);
+String cookieRequestHeaderFieldValue(NetworkingContext*, const KURL&);
+bool getRawCookies(NetworkingContext*, const KURL&, Vector<Cookie>&);
+void deleteCookie(NetworkingContext*, const KURL&, const String&);
+void getHostnamesWithCookies(NetworkingContext*, HashSet<String>& hostnames);
+void deleteCookiesForHostname(NetworkingContext*, const String& hostname);
+void deleteAllCookies(NetworkingContext*);
 }
 
 #endif
