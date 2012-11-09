@@ -66,7 +66,7 @@ PassRefPtr<NetworkInfoProvider> NetworkInfoProvider::create(
 
 NetworkInfoProvider::NetworkInfoProvider(PassRefPtr<WebContext> context)
     : m_context(context) {
-  ASSERT(context);
+  ASSERT(m_context);
 
   WKNetworkInfoProvider wkNetworkInfoProvider = {
       kWKNetworkInfoProviderCurrentVersion,

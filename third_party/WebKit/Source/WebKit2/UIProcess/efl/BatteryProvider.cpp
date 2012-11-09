@@ -64,7 +64,7 @@ PassRefPtr<BatteryProvider> BatteryProvider::create(
 
 BatteryProvider::BatteryProvider(PassRefPtr<WebContext> context)
     : m_context(context), m_provider(this) {
-  ASSERT(context);
+  ASSERT(m_context);
 
   WKBatteryProvider wkBatteryProvider = {kWKBatteryProviderCurrentVersion,
                                          this,  // clientInfo
