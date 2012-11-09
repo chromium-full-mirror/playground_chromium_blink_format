@@ -42,6 +42,7 @@
 #include "IDBCallbacks.h"
 #include "IDBCursor.h"
 #include "IDBCursorBackendInterface.h"
+#include "ScriptWrappable.h"
 #if USE(V8)
 #include "WorldContextHandle.h"
 #endif
@@ -52,7 +53,8 @@ class IDBTransaction;
 
 typedef int ExceptionCode;
 
-class IDBRequest : public IDBCallbacks,
+class IDBRequest : public ScriptWrappable,
+                   public IDBCallbacks,
                    public EventTarget,
                    public ActiveDOMObject {
  public:
