@@ -77,7 +77,8 @@ void PageViewportControllerClientEfl::setVisibleContentsRect(
 }
 
 void PageViewportControllerClientEfl::didChangeContentsSize(
-    const WebCore::IntSize&) {
+    const WebCore::IntSize& contentsSize) {
+  drawingArea()->layerTreeCoordinatorProxy()->setContentsSize(contentsSize);
   m_viewImpl->update();
 }
 
