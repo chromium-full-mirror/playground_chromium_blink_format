@@ -73,6 +73,11 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                  int64_t databaseId,
                                  int64_t objectStoreId) OVERRIDE {}
 
+  virtual PassRefPtr<RecordIdentifier> createInvalidRecordIdentifier()
+      OVERRIDE {
+    return PassRefPtr<RecordIdentifier>();
+  }
+
   virtual String getRecord(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
@@ -196,6 +201,10 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                              const IDBKeyRange*,
                                              IDBCursor::Direction) OVERRIDE {
     return PassRefPtr<Cursor>();
+  }
+
+  virtual PassRefPtr<Transaction> createTransaction() OVERRIDE {
+    return PassRefPtr<Transaction>();
   }
 };
 

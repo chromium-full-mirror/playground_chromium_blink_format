@@ -84,7 +84,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
     ASSERT(m_pendingPreemptiveEvents >= 0);
   }
   IDBBackingStore::Transaction* backingStoreTransaction() {
-    return &m_transaction;
+    return m_transaction.get();
   }
 
  private:
@@ -120,7 +120,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   TaskQueue m_preemptiveTaskQueue;
   TaskQueue m_abortTaskQueue;
 
-  IDBBackingStore::Transaction m_transaction;
+  RefPtr<IDBBackingStore::Transaction> m_transaction;
 
   // FIXME: delete the timer once we have threads instead.
   Timer<IDBTransactionBackendImpl> m_taskTimer;
