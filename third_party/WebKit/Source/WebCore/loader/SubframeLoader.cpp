@@ -218,22 +218,25 @@ static void logPluginRequest(Page* page,
       return;
   }
 
+  String pluginFile = page->pluginData()->pluginFileForMimeType(newMIMEType);
+  String description = !pluginFile ? newMIMEType : pluginFile;
+
   ChromeClient* client = page->chrome()->client();
   client->logDiagnosticMessage(
       success ? DiagnosticLoggingKeys::pluginLoadedKey()
               : DiagnosticLoggingKeys::pluginLoadingFailedKey(),
-      newMIMEType, DiagnosticLoggingKeys::noopKey());
+      description, DiagnosticLoggingKeys::noopKey());
 
   if (!page->hasSeenAnyPlugin())
     client->logDiagnosticMessage(
         DiagnosticLoggingKeys::pageContainsAtLeastOnePluginKey(), emptyString(),
         DiagnosticLoggingKeys::noopKey());
 
-  if (!page->hasSeenPlugin(newMIMEType))
+  if (!page->hasSeenPlugin(description))
     client->logDiagnosticMessage(DiagnosticLoggingKeys::pageContainsPluginKey(),
-                                 newMIMEType, DiagnosticLoggingKeys::noopKey());
+                                 description, DiagnosticLoggingKeys::noopKey());
 
-  page->sawPlugin(newMIMEType);
+  page->sawPlugin(description);
 }
 
 bool SubframeLoader::requestObject(HTMLPlugInImageElement* ownerElement,
