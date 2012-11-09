@@ -53,11 +53,11 @@ class SourceCode;
 class SourceProvider;
 
 template <typename KeyType, typename EntryType, int CacheSize>
-class Thingy {
+class CacheMap {
   typedef typename HashMap<KeyType, unsigned>::iterator iterator;
 
  public:
-  Thingy()
+  CacheMap()
       : m_randomGenerator(
             (static_cast<uint32_t>(randomNumber() * UINT32_MAX))) {}
   const EntryType* find(const KeyType& key) {
@@ -155,15 +155,15 @@ class CodeCache {
     kMaxFunctionCodeBlocks = 1024
   };
 
-  Thingy<CodeBlockKey, Strong<UnlinkedCodeBlock>, kMaxCodeBlockEntries>
+  CacheMap<CodeBlockKey, Strong<UnlinkedCodeBlock>, kMaxCodeBlockEntries>
       m_cachedCodeBlocks;
-  Thingy<GlobalFunctionKey,
-         Strong<UnlinkedFunctionExecutable>,
-         kMaxGlobalFunctionEntries>
+  CacheMap<GlobalFunctionKey,
+           Strong<UnlinkedFunctionExecutable>,
+           kMaxGlobalFunctionEntries>
       m_cachedGlobalFunctions;
-  Thingy<UnlinkedFunctionCodeBlock*,
-         Strong<UnlinkedFunctionCodeBlock>,
-         kMaxFunctionCodeBlocks>
+  CacheMap<UnlinkedFunctionCodeBlock*,
+           Strong<UnlinkedFunctionCodeBlock>,
+           kMaxFunctionCodeBlocks>
       m_cachedFunctionCode;
 };
 }
