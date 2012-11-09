@@ -373,7 +373,7 @@ PassRefPtr<CoordinatedBackingStore> LayerTreeRenderer::getBackingStore(
 }
 
 void LayerTreeRenderer::removeBackingStoreIfNeeded(WebLayerID layerID,
-                                                   int tileID) {
+                                                   int /*tileID*/) {
   TextureMapperLayer* layer = toTextureMapperLayer(layerByID(layerID));
   ASSERT(layer);
   RefPtr<CoordinatedBackingStore> backingStore =
