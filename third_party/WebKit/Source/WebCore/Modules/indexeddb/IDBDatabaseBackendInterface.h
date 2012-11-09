@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class DOMStringList;
 class IDBCallbacks;
 class IDBDatabaseCallbacks;
 class IDBKeyPath;
@@ -63,6 +64,9 @@ class IDBDatabaseBackendInterface
       bool autoIncrement,
       IDBTransactionBackendInterface*,
       ExceptionCode&) = 0;
+  virtual void deleteObjectStore(const String& name,
+                                 IDBTransactionBackendInterface*,
+                                 ExceptionCode&) = 0;
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) = 0;
@@ -70,6 +74,10 @@ class IDBDatabaseBackendInterface
                           PassRefPtr<IDBCallbacks>,
                           PassRefPtr<IDBDatabaseCallbacks>,
                           ExceptionCode&) = 0;
+  virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
+      DOMStringList* storeNames,
+      unsigned short mode,
+      ExceptionCode&) = 0;
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
       const Vector<int64_t>& objectStoreIds,
       unsigned short mode) = 0;

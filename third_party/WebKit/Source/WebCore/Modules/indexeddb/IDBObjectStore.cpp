@@ -223,21 +223,23 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     return 0;
   }
 
-  Vector<int64_t> indexIds;
+  Vector<String> indexNames;
   Vector<IndexKeys> indexKeys;
   for (IDBObjectStoreMetadata::IndexMap::const_iterator it =
            m_metadata.indexes.begin();
        it != m_metadata.indexes.end(); ++it) {
     IndexKeys keys;
     generateIndexKeysForValue(it->value, value, &keys);
-    indexIds.append(it->key);
+    indexNames.append(it->value.name);
     indexKeys.append(keys);
   }
+  ASSERT(indexKeys.size() == indexNames.size());
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, source, m_transaction.get());
-  m_backend->put(serializedValue.release(), key.release(), putMode, request,
-                 m_transaction->backend(), indexIds, indexKeys);
+  m_backend->putWithIndexKeys(serializedValue.release(), key.release(), putMode,
+                              request, m_transaction->backend(), indexNames,
+                              indexKeys, ec);
   ASSERT(!ec);
   return request.release();
 }
@@ -344,8 +346,8 @@ class IndexPopulator : public EventListener {
     if (cursorAny->type() == IDBAny::IDBCursorWithValueType)
       cursor = cursorAny->idbCursorWithValue();
 
-    Vector<int64_t, 1> indexIds;
-    indexIds.append(m_indexMetadata.id);
+    Vector<String, 1> indexNames;
+    indexNames.append(m_indexMetadata.name);
     if (cursor) {
       cursor->continueFunction(ec);
       ASSERT(!ec);
@@ -359,13 +361,13 @@ class IndexPopulator : public EventListener {
       Vector<IDBObjectStore::IndexKeys, 1> indexKeysList;
       indexKeysList.append(indexKeys);
 
-      m_objectStoreBackend->setIndexKeys(primaryKey, indexIds, indexKeysList,
+      m_objectStoreBackend->setIndexKeys(primaryKey, indexNames, indexKeysList,
                                          m_transaction.get());
 
     } else {
       // Now that we are done indexing, tell the backend to go
       // back to processing tasks of type NormalTask.
-      m_objectStoreBackend->setIndexesReady(indexIds, m_transaction.get());
+      m_objectStoreBackend->setIndexesReady(indexNames, m_transaction.get());
       m_objectStoreBackend.clear();
       m_transaction.clear();
     }
@@ -418,7 +420,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
     ec = NATIVE_TYPE_ERR;
     return 0;
   }
-  if (containsIndex(name)) {
+  if (m_metadata.containsIndex(name)) {
     ec = IDBDatabaseException::CONSTRAINT_ERR;
     return 0;
   }
@@ -487,13 +489,12 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
   if (it != m_indexMap.end())
     return it->value;
 
-  int64_t indexId = findIndexId(name);
-  if (indexId == IDBIndexMetadata::InvalidId) {
+  if (!m_metadata.containsIndex(name)) {
     ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
     return 0;
   }
 
-  RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->index(indexId);
+  RefPtr<IDBIndexBackendInterface> indexBackend = m_backend->index(name, ec);
   ASSERT(!ec && indexBackend);
 
   const IDBIndexMetadata* indexMetadata(0);
@@ -522,14 +523,14 @@ void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
-  int64_t indexId = findIndexId(name);
-  if (indexId == IDBIndexMetadata::InvalidId) {
+  if (!m_metadata.containsIndex(name)) {
     ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
     return;
   }
 
-  m_backend->deleteIndex(indexId, m_transaction->backend(), ec);
+  m_backend->deleteIndex(name, m_transaction->backend(), ec);
   if (!ec) {
+    ASSERT(m_metadata.containsIndex(name));
     IDBIndexMap::iterator it = m_indexMap.find(name);
     if (it != m_indexMap.end()) {
       m_metadata.indexes.remove(it->value->id());
@@ -615,18 +616,6 @@ void IDBObjectStore::transactionFinished() {
 
   // Break reference cycles.
   m_indexMap.clear();
-}
-
-int64_t IDBObjectStore::findIndexId(const String& name) const {
-  for (IDBObjectStoreMetadata::IndexMap::const_iterator it =
-           m_metadata.indexes.begin();
-       it != m_metadata.indexes.end(); ++it) {
-    if (it->value.name == name) {
-      ASSERT(it->key != IDBIndexMetadata::InvalidId);
-      return it->key;
-    }
-  }
-  return IDBIndexMetadata::InvalidId;
 }
 
 }  // namespace WebCore
