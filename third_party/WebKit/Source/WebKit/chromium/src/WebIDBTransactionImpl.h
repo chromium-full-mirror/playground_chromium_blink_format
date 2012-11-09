@@ -42,6 +42,8 @@ class WebIDBTransactionImpl : public WebIDBTransaction {
       WTF::PassRefPtr<WebCore::IDBTransactionBackendInterface>);
   virtual ~WebIDBTransactionImpl();
 
+  virtual WebIDBObjectStore* objectStore(const WebString& name,
+                                         WebExceptionCode&);
   virtual WebIDBObjectStore* objectStore(long long indexId, WebExceptionCode&);
   virtual void commit();
   virtual void abort();

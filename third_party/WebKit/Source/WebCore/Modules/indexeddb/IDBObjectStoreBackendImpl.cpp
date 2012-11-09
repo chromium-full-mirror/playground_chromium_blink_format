@@ -126,7 +126,7 @@ void IDBObjectStoreBackendImpl::put(
     IDBTransactionBackendInterface* transactionPtr,
     const Vector<int64_t>& indexIds,
     const Vector<IndexKeys>& indexKeys) {
-  IDB_TRACE("IDBObjectStoreBackendImpl::put");
+  IDB_TRACE("IDBObjectStoreBackendImpl::putWithIndexKeys");
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<SerializedScriptValue> value = prpValue;
@@ -150,6 +150,18 @@ void IDBObjectStoreBackendImpl::put(
         IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
 }
 
+void IDBObjectStoreBackendImpl::putWithIndexKeys(
+    PassRefPtr<SerializedScriptValue> prpValue,
+    PassRefPtr<IDBKey> prpKey,
+    PutMode putMode,
+    PassRefPtr<IDBCallbacks> prpCallbacks,
+    IDBTransactionBackendInterface* transactionPtr,
+    const Vector<String>& indexNames,
+    const Vector<IndexKeys>& indexKeys,
+    ExceptionCode&) {
+  return put(prpValue, prpKey, putMode, prpCallbacks, transactionPtr,
+             getIndexIds(indexNames), indexKeys);
+}
 namespace {
 class IndexWriter {
  public:
@@ -316,6 +328,15 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
   }
 }
 
+void IDBObjectStoreBackendImpl::setIndexKeys(
+    PassRefPtr<IDBKey> prpPrimaryKey,
+    const Vector<String>& indexNames,
+    const Vector<IndexKeys>& indexKeys,
+    IDBTransactionBackendInterface* transactionPtr) {
+  Vector<int64_t> indexIds = getIndexIds(indexNames);
+  return setIndexKeys(prpPrimaryKey, indexIds, indexKeys, transactionPtr);
+}
+
 void IDBObjectStoreBackendImpl::setIndexesReady(
     const Vector<int64_t>& indexIds,
     IDBTransactionBackendInterface* transactionInterface) {
@@ -332,6 +353,27 @@ void IDBObjectStoreBackendImpl::setIndexesReady(
               &IDBObjectStoreBackendImpl::setIndexesReadyInternal, objectStore,
               newIndexIds.release(), transaction)))
     ASSERT_NOT_REACHED();
+}
+
+void IDBObjectStoreBackendImpl::setIndexesReady(
+    const Vector<String>& indexNames,
+    IDBTransactionBackendInterface* transactionInterface) {
+  Vector<int64_t> indexIds(indexNames.size());
+  // FIXME: We manually convert each name to an indexId, even if the name has
+  // already been deleted, because we have to remove exactly that many
+  // preemptive events, but this will go away when
+  // https://bugs.webkit.org/show_bug.cgi?id=100426 lands.
+  for (size_t i = 0; i < indexNames.size(); ++i) {
+    indexIds[i] = InvalidId;
+    for (IndexMap::const_iterator it = m_indexes.begin(); it != m_indexes.end();
+         ++it) {
+      if (it->value->name() == indexNames[i]) {
+        indexIds[i] = it->key;
+        break;
+      }
+    }
+  }
+  return setIndexesReady(indexIds, transactionInterface);
 }
 
 void IDBObjectStoreBackendImpl::setIndexesReadyInternal(
@@ -587,6 +629,30 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::index(
   return index.release();
 }
 
+PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::index(
+    const String& name,
+    ExceptionCode&) {
+  return index(getIndexId(name));
+}
+
+int64_t IDBObjectStoreBackendImpl::getIndexId(const String& name) {
+  for (IndexMap::const_iterator it = m_indexes.begin(); it != m_indexes.end();
+       ++it) {
+    if (it->value->name() == name)
+      return it->key;
+  }
+  ASSERT_NOT_REACHED();
+  return 0;
+}
+
+Vector<int64_t> IDBObjectStoreBackendImpl::getIndexIds(
+    const Vector<String>& names) {
+  Vector<int64_t> result;
+  for (size_t i = 0; i < names.size(); ++i)
+    result.append(getIndexId(names[i]));
+  return result;
+}
+
 void IDBObjectStoreBackendImpl::deleteIndex(
     int64_t indexId,
     IDBTransactionBackendInterface* transactionPtr,
@@ -608,6 +674,13 @@ void IDBObjectStoreBackendImpl::deleteIndex(
     return;
   }
   m_indexes.remove(indexId);
+}
+
+void IDBObjectStoreBackendImpl::deleteIndex(
+    const String& name,
+    IDBTransactionBackendInterface* transactionPtr,
+    ExceptionCode& ec) {
+  return deleteIndex(getIndexId(name), transactionPtr, ec);
 }
 
 void IDBObjectStoreBackendImpl::deleteIndexInternal(
