@@ -26,6 +26,7 @@
 #ifndef ContextHistoryClientEfl_h
 #define ContextHistoryClientEfl_h
 
+#include "WebContext.h"
 #include "ewk_context.h"
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
@@ -34,7 +35,8 @@ namespace WebKit {
 
 class ContextHistoryClientEfl {
  public:
-  static PassOwnPtr<ContextHistoryClientEfl> create(WKContextRef context) {
+  static PassOwnPtr<ContextHistoryClientEfl> create(
+      PassRefPtr<WebContext> context) {
     return adoptPtr(new ContextHistoryClientEfl(context));
   }
 
@@ -46,7 +48,7 @@ class ContextHistoryClientEfl {
                     void*);
 
  private:
-  explicit ContextHistoryClientEfl(WKContextRef);
+  explicit ContextHistoryClientEfl(PassRefPtr<WebContext>);
 
   static void didNavigateWithNavigationData(WKContextRef,
                                             WKPageRef,

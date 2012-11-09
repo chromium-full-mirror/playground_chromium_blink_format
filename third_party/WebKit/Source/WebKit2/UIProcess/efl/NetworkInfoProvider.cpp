@@ -28,8 +28,9 @@
 
 #if ENABLE(NETWORK_INFO)
 
-#include "WKContext.h"
 #include "WKNetworkInfoManager.h"
+#include "WebContext.h"
+#include "WebNetworkInfoManagerProxy.h"
 #include <NotImplemented.h>
 
 using namespace WebKit;
@@ -59,17 +60,13 @@ static bool isMeteredCallback(WKNetworkInfoManagerRef, const void* clientInfo) {
 }
 
 PassRefPtr<NetworkInfoProvider> NetworkInfoProvider::create(
-    WKContextRef wkContext) {
-  return adoptRef(new NetworkInfoProvider(wkContext));
+    PassRefPtr<WebContext> context) {
+  return adoptRef(new NetworkInfoProvider(context));
 }
 
-NetworkInfoProvider::NetworkInfoProvider(WKContextRef wkContext)
-    : m_wkContext(wkContext) {
-  ASSERT(wkContext);
-
-  WKNetworkInfoManagerRef wkNetworkInfoManager =
-      WKContextGetNetworkInfoManager(m_wkContext.get());
-  ASSERT(wkNetworkInfoManager);
+NetworkInfoProvider::NetworkInfoProvider(PassRefPtr<WebContext> context)
+    : m_context(context) {
+  ASSERT(context);
 
   WKNetworkInfoProvider wkNetworkInfoProvider = {
       kWKNetworkInfoProviderCurrentVersion,
@@ -78,15 +75,15 @@ NetworkInfoProvider::NetworkInfoProvider(WKContextRef wkContext)
       stopUpdatingCallback,
       getBandwidthCallback,
       isMeteredCallback};
-  WKNetworkInfoManagerSetProvider(wkNetworkInfoManager, &wkNetworkInfoProvider);
+
+  ASSERT(m_context->networkInfoManagerProxy());
+  m_context->networkInfoManagerProxy()->initializeProvider(
+      &wkNetworkInfoProvider);
 }
 
 NetworkInfoProvider::~NetworkInfoProvider() {
-  WKNetworkInfoManagerRef wkNetworkInfoManager =
-      WKContextGetNetworkInfoManager(m_wkContext.get());
-  ASSERT(wkNetworkInfoManager);
-
-  WKNetworkInfoManagerSetProvider(wkNetworkInfoManager, 0);
+  ASSERT(m_context->networkInfoManagerProxy());
+  m_context->networkInfoManagerProxy()->initializeProvider(0);
 }
 
 double NetworkInfoProvider::bandwidth() const {
