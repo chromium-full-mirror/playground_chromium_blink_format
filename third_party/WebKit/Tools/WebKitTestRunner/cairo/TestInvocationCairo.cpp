@@ -115,7 +115,7 @@ void TestInvocation::dumpPixelsAndCompareWithExpected(WKImageRef wkImage,
                                                       WKArrayRef repaintRects) {
   cairo_surface_t* surface = WKImageCreateCairoSurface(wkImage);
 
-  if (repaintRects)
+  if (WKArrayGetSize(repaintRects))
     paintRepaintRectOverlay(surface, repaintRects);
 
   char actualHash[33];
