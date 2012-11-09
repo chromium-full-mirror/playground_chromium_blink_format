@@ -285,7 +285,7 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
   // FIXME: This method could be asynchronous, but we need to evaluate if it's
   // worth the extra complexity.
   RefPtr<IDBBackingStore::RecordIdentifier> recordIdentifier =
-      backingStore()->createInvalidRecordIdentifier();
+      IDBBackingStore::RecordIdentifier::create();
   if (!backingStore()->keyExistsInObjectStore(
           transaction->backingStoreTransaction(), databaseId(), id(),
           *primaryKey, recordIdentifier.get())) {
@@ -382,7 +382,7 @@ void IDBObjectStoreBackendImpl::putInternal(
   ASSERT(key && key->isValid());
 
   RefPtr<IDBBackingStore::RecordIdentifier> recordIdentifier =
-      objectStore->backingStore()->createInvalidRecordIdentifier();
+      IDBBackingStore::RecordIdentifier::create();
   if (putMode == AddOnly &&
       objectStore->backingStore()->keyExistsInObjectStore(
           transaction->backingStoreTransaction(), objectStore->databaseId(),
@@ -476,7 +476,7 @@ void IDBObjectStoreBackendImpl::deleteInternal(
           objectStore->id(), keyRange.get(), IDBCursor::NEXT);
   if (backingStoreCursor) {
     do {
-      recordIdentifier = backingStoreCursor->objectStoreRecordIdentifier();
+      recordIdentifier = backingStoreCursor->recordIdentifier();
 
       for (IDBObjectStoreBackendImpl::IndexMap::iterator it =
                objectStore->m_indexes.begin();
