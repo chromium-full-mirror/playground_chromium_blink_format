@@ -695,6 +695,11 @@ void InspectorResourceAgent::getResponseBody(ErrorString* errorString,
     return;
   }
 
+  if (resourceData->isContentEvicted()) {
+    *errorString = "Request content was evicted from inspector cache";
+    return;
+  }
+
   if (resourceData->buffer() && !resourceData->textEncodingName().isNull()) {
     *base64Encoded = false;
     if (InspectorPageAgent::sharedBufferContent(
