@@ -25,8 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MarkupTokenizerInlineMethods_h
-#define MarkupTokenizerInlineMethods_h
+#ifndef MarkupTokenizerInlines_h
+#define MarkupTokenizerInlines_h
 
 #include "SegmentedString.h"
 
@@ -94,4 +94,4 @@ inline void advanceStringAndASSERT(SegmentedString& source,
   } while (false)
 }
 
-#endif  // MarkupTokenizerInlineMethods_h
+#endif  // MarkupTokenizerInlines_h

@@ -23,8 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MarkStackInlineMethods_h
-#define MarkStackInlineMethods_h
+#ifndef MarkStackInlines_h
+#define MarkStackInlines_h
 
 #include "GCThreadSharedData.h"
 #include "MarkStack.h"
@@ -100,4 +100,4 @@ inline size_t MarkStackArray::size() {
 
 }  // namespace JSC
 
-#endif
+#endif  // MarkStackInlines_h
