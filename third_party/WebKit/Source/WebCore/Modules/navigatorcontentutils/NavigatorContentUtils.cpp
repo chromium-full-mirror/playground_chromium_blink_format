@@ -218,7 +218,8 @@ void NavigatorContentUtils::unregisterProtocolHandler(Navigator* navigator,
 #endif
 
 const AtomicString& NavigatorContentUtils::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("NavigatorContentUtils"));
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("NavigatorContentUtils",
+                                           AtomicString::ConstructFromLiteral));
   return name;
 }
 

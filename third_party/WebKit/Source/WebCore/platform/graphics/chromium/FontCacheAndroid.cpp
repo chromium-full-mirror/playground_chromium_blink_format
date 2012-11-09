@@ -125,9 +125,12 @@ PassRefPtr<SimpleFontData> FontCache::getSimilarFontPlatformData(
 PassRefPtr<SimpleFontData> FontCache::getLastResortFallbackFont(
     const FontDescription& description,
     ShouldRetain shouldRetain) {
-  DEFINE_STATIC_LOCAL(const AtomicString, serif, ("Serif"));
-  DEFINE_STATIC_LOCAL(const AtomicString, monospace, ("Monospace"));
-  DEFINE_STATIC_LOCAL(const AtomicString, sans, ("Sans"));
+  DEFINE_STATIC_LOCAL(const AtomicString, serif,
+                      ("Serif", AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(const AtomicString, monospace,
+                      ("Monospace", AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(const AtomicString, sans,
+                      ("Sans", AtomicString::ConstructFromLiteral));
 
   FontPlatformData* fontPlatformData = 0;
   switch (description.genericFamily()) {

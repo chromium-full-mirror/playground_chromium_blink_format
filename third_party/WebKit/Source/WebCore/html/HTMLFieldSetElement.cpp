@@ -84,7 +84,8 @@ bool HTMLFieldSetElement::supportsFocus() const {
 }
 
 const AtomicString& HTMLFieldSetElement::formControlType() const {
-  DEFINE_STATIC_LOCAL(const AtomicString, fieldset, ("fieldset"));
+  DEFINE_STATIC_LOCAL(const AtomicString, fieldset,
+                      ("fieldset", AtomicString::ConstructFromLiteral));
   return fieldset;
 }
 

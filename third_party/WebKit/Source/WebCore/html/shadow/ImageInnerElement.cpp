@@ -64,7 +64,9 @@ RenderObject* ImageInnerElement::createRenderer(RenderArena* arena,
 }
 
 const AtomicString& ImageInnerElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-image-inner-element"));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, pseudoId,
+      ("-webkit-image-inner-element", AtomicString::ConstructFromLiteral));
   return pseudoId;
 }
 }

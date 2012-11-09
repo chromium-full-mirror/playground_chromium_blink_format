@@ -44,7 +44,8 @@ MediaControlOverlayEnclosureElement::create(Document* document) {
 const AtomicString& MediaControlOverlayEnclosureElement::shadowPseudoId()
     const {
   DEFINE_STATIC_LOCAL(AtomicString, id,
-                      ("-webkit-media-controls-overlay-enclosure"));
+                      ("-webkit-media-controls-overlay-enclosure",
+                       AtomicString::ConstructFromLiteral));
   return id;
 }
 

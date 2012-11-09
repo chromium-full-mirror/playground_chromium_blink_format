@@ -41,7 +41,8 @@ PassRefPtr<SVGAnimateColorElement> SVGAnimateColorElement::create(
 }
 
 static bool attributeValueIsCurrentColor(const String& value) {
-  DEFINE_STATIC_LOCAL(const AtomicString, currentColor, ("currentColor"));
+  DEFINE_STATIC_LOCAL(const AtomicString, currentColor,
+                      ("currentColor", AtomicString::ConstructFromLiteral));
   return value == currentColor;
 }
 

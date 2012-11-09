@@ -50,7 +50,9 @@ class KeygenSelectElement : public HTMLSelectElement {
   }
 
   virtual const AtomicString& shadowPseudoId() const {
-    DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-keygen-select"));
+    DEFINE_STATIC_LOCAL(
+        AtomicString, pseudoId,
+        ("-webkit-keygen-select", AtomicString::ConstructFromLiteral));
     return pseudoId;
   }
 
@@ -118,7 +120,8 @@ bool HTMLKeygenElement::appendFormData(FormDataList& encoded_values, bool) {
 }
 
 const AtomicString& HTMLKeygenElement::formControlType() const {
-  DEFINE_STATIC_LOCAL(const AtomicString, keygen, ("keygen"));
+  DEFINE_STATIC_LOCAL(const AtomicString, keygen,
+                      ("keygen", AtomicString::ConstructFromLiteral));
   return keygen;
 }
 

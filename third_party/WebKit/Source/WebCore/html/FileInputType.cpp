@@ -82,7 +82,9 @@ UploadButtonElement::UploadButtonElement(Document* document)
     : HTMLInputElement(inputTag, document, 0, false) {}
 
 const AtomicString& UploadButtonElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-file-upload-button"));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, pseudoId,
+      ("-webkit-file-upload-button", AtomicString::ConstructFromLiteral));
   return pseudoId;
 }
 

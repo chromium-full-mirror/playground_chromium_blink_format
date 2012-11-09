@@ -67,7 +67,8 @@ void SVGStyleElement::setDisabled(bool setDisabled) {
 }
 
 const AtomicString& SVGStyleElement::type() const {
-  DEFINE_STATIC_LOCAL(const AtomicString, defaultValue, ("text/css"));
+  DEFINE_STATIC_LOCAL(const AtomicString, defaultValue,
+                      ("text/css", AtomicString::ConstructFromLiteral));
   const AtomicString& n = getAttribute(SVGNames::typeAttr);
   return n.isNull() ? defaultValue : n;
 }
@@ -77,7 +78,8 @@ void SVGStyleElement::setType(const AtomicString& type, ExceptionCode&) {
 }
 
 const AtomicString& SVGStyleElement::media() const {
-  DEFINE_STATIC_LOCAL(const AtomicString, defaultValue, ("all"));
+  DEFINE_STATIC_LOCAL(const AtomicString, defaultValue,
+                      ("all", AtomicString::ConstructFromLiteral));
   const AtomicString& n = fastGetAttribute(SVGNames::mediaAttr);
   return n.isNull() ? defaultValue : n;
 }

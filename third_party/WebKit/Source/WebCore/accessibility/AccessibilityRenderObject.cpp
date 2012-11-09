@@ -2984,9 +2984,11 @@ bool AccessibilityRenderObject::canHaveChildren() const {
 
 const AtomicString& AccessibilityRenderObject::ariaLiveRegionStatus() const {
   DEFINE_STATIC_LOCAL(const AtomicString, liveRegionStatusAssertive,
-                      ("assertive"));
-  DEFINE_STATIC_LOCAL(const AtomicString, liveRegionStatusPolite, ("polite"));
-  DEFINE_STATIC_LOCAL(const AtomicString, liveRegionStatusOff, ("off"));
+                      ("assertive", AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(const AtomicString, liveRegionStatusPolite,
+                      ("polite", AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(const AtomicString, liveRegionStatusOff,
+                      ("off", AtomicString::ConstructFromLiteral));
 
   const AtomicString& liveRegionStatus = getAttribute(aria_liveAttr);
   // These roles have implicit live region status.
@@ -3011,7 +3013,7 @@ const AtomicString& AccessibilityRenderObject::ariaLiveRegionStatus() const {
 
 const AtomicString& AccessibilityRenderObject::ariaLiveRegionRelevant() const {
   DEFINE_STATIC_LOCAL(const AtomicString, defaultLiveRegionRelevant,
-                      ("additions text"));
+                      ("additions text", AtomicString::ConstructFromLiteral));
   const AtomicString& relevant = getAttribute(aria_relevantAttr);
 
   // Default aria-relevant = "additions text".

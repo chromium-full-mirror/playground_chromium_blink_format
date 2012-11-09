@@ -57,7 +57,8 @@ DOMFileSystem* DraggedIsolatedFileSystem::getDOMFileSystem(
 // static
 const AtomicString& DraggedIsolatedFileSystem::supplementName() {
   ASSERT(isMainThread());
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DraggedIsolatedFileSystem"));
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("DraggedIsolatedFileSystem",
+                                           AtomicString::ConstructFromLiteral));
   return name;
 }
 

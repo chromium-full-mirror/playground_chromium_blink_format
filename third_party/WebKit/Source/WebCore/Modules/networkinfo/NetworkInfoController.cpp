@@ -75,7 +75,8 @@ void NetworkInfoController::didChangeNetworkInformation(
 }
 
 const AtomicString& NetworkInfoController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("NetworkInfoController"));
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("NetworkInfoController",
+                                           AtomicString::ConstructFromLiteral));
   return name;
 }
 

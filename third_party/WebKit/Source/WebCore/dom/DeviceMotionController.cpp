@@ -129,7 +129,8 @@ void DeviceMotionController::didChangeDeviceMotion(
 }
 
 const AtomicString& DeviceMotionController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DeviceMotionController"));
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("DeviceMotionController",
+                                           AtomicString::ConstructFromLiteral));
   return name;
 }
 

@@ -50,7 +50,8 @@ v8::Handle<v8::Value> V8NodeList::namedPropertyGetter(
   AtomicString key = toWebCoreAtomicString(name);
 
   // Length property cannot be overridden.
-  DEFINE_STATIC_LOCAL(const AtomicString, length, ("length"));
+  DEFINE_STATIC_LOCAL(const AtomicString, length,
+                      ("length", AtomicString::ConstructFromLiteral));
   if (key == length)
     return v8Integer(list->length(), info.GetIsolate());
 

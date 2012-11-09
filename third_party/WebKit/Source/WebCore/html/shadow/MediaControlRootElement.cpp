@@ -672,7 +672,8 @@ void MediaControlRootElement::updateTextTrackDisplay() {
 #endif
 
 const AtomicString& MediaControlRootElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, id, ("-webkit-media-controls"));
+  DEFINE_STATIC_LOCAL(AtomicString, id, ("-webkit-media-controls",
+                                         AtomicString::ConstructFromLiteral));
   return id;
 }
 

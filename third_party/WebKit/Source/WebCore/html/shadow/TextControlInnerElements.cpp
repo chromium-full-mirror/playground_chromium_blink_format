@@ -122,12 +122,15 @@ SearchFieldResultsButtonElement::create(Document* document) {
 }
 
 const AtomicString& SearchFieldResultsButtonElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, resultsId,
-                      ("-webkit-search-results-button"));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, resultsId,
+      ("-webkit-search-results-button", AtomicString::ConstructFromLiteral));
   DEFINE_STATIC_LOCAL(AtomicString, resultsDecorationId,
-                      ("-webkit-search-results-decoration"));
-  DEFINE_STATIC_LOCAL(AtomicString, decorationId,
-                      ("-webkit-search-decoration"));
+                      ("-webkit-search-results-decoration",
+                       AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, decorationId,
+      ("-webkit-search-decoration", AtomicString::ConstructFromLiteral));
   Element* host = shadowHost();
   if (!host)
     return resultsId;
@@ -176,7 +179,9 @@ SearchFieldCancelButtonElement::create(Document* document) {
 }
 
 const AtomicString& SearchFieldCancelButtonElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-search-cancel-button"));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, pseudoId,
+      ("-webkit-search-cancel-button", AtomicString::ConstructFromLiteral));
   return pseudoId;
 }
 
@@ -436,7 +441,9 @@ void InputFieldSpeechButtonElement::stopSpeechInput() {
 }
 
 const AtomicString& InputFieldSpeechButtonElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-input-speech-button"));
+  DEFINE_STATIC_LOCAL(
+      AtomicString, pseudoId,
+      ("-webkit-input-speech-button", AtomicString::ConstructFromLiteral));
   return pseudoId;
 }
 
