@@ -81,11 +81,6 @@ IDBTransactionBackendImpl::objectStore(int64_t id, ExceptionCode& ec) {
   return objectStore.release();
 }
 
-PassRefPtr<IDBObjectStoreBackendInterface>
-IDBTransactionBackendImpl::objectStore(const String& name, ExceptionCode& ec) {
-  return objectStore(m_database->getObjectStoreId(name), ec);
-}
-
 bool IDBTransactionBackendImpl::scheduleTask(
     TaskType type,
     PassOwnPtr<ScriptExecutionContext::Task> task,
