@@ -537,8 +537,6 @@ void InspectorProfilerAgent::reportMemoryUsage(
   info.addWeakPointer(m_frontend);
   info.addMember(m_profiles);
   info.addMember(m_snapshots);
-
-  info.addPrivateBuffer(ScriptProfiler::profilerSnapshotsSize());
 }
 
 }  // namespace WebCore
