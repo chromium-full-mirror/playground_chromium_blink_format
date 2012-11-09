@@ -230,6 +230,7 @@ void LayerTreeCoordinatorProxy::syncCanvas(uint32_t id,
 #endif
 
 void LayerTreeCoordinatorProxy::purgeBackingStores() {
+  m_surfaces.clear();
   m_drawingAreaProxy->page()->process()->send(
       Messages::LayerTreeCoordinator::PurgeBackingStores(),
       m_drawingAreaProxy->page()->pageID());
