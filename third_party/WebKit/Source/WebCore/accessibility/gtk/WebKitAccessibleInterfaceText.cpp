@@ -47,8 +47,11 @@
 #include "WebKitAccessibleUtil.h"
 #include "WebKitAccessibleWrapperAtk.h"
 #include "htmlediting.h"
+
+#if PLATFORM(GTK)
 #include <libgail-util/gail-util.h>
 #include <pango/pango.h>
+#endif
 
 using namespace WebCore;
 
@@ -163,6 +166,7 @@ static gchar* webkitAccessibleTextGetText(AtkText*,
                                           gint startOffset,
                                           gint endOffset);
 
+#if PLATFORM(GTK)
 static GailTextUtil* getGailTextUtilForAtk(AtkText* textObject) {
   GailTextUtil* gailTextUtil = gail_text_util_new();
   gail_text_util_text_setup(gailTextUtil,
@@ -189,6 +193,7 @@ static PangoLayout* getPangoLayoutForAtk(AtkText* textObject) {
       static_cast<GtkWidget*>(webView), textForObject(coreObject));
   return layout;
 }
+#endif
 
 static int baselinePositionForRenderObject(RenderObject* renderObject) {
   // FIXME: This implementation of baselinePosition originates from
@@ -632,9 +637,14 @@ static gchar* webkitAccessibleTextGetTextAfterOffset(
     AtkTextBoundary boundaryType,
     gint* startOffset,
     gint* endOffset) {
+#if PLATFORM(GTK)
   return gail_text_util_get_text(getGailTextUtilForAtk(text),
                                  getPangoLayoutForAtk(text), GAIL_AFTER_OFFSET,
                                  boundaryType, offset, startOffset, endOffset);
+#else
+  notImplemented();
+  return 0;
+#endif
 }
 
 static gchar* webkitAccessibleTextGetTextAtOffset(AtkText* text,
@@ -642,9 +652,14 @@ static gchar* webkitAccessibleTextGetTextAtOffset(AtkText* text,
                                                   AtkTextBoundary boundaryType,
                                                   gint* startOffset,
                                                   gint* endOffset) {
+#if PLATFORM(GTK)
   return gail_text_util_get_text(getGailTextUtilForAtk(text),
                                  getPangoLayoutForAtk(text), GAIL_AT_OFFSET,
                                  boundaryType, offset, startOffset, endOffset);
+#else
+  notImplemented();
+  return 0;
+#endif
 }
 
 static gchar* webkitAccessibleTextGetTextBeforeOffset(
@@ -653,9 +668,14 @@ static gchar* webkitAccessibleTextGetTextBeforeOffset(
     AtkTextBoundary boundaryType,
     gint* startOffset,
     gint* endOffset) {
+#if PLATFORM(GTK)
   return gail_text_util_get_text(getGailTextUtilForAtk(text),
                                  getPangoLayoutForAtk(text), GAIL_BEFORE_OFFSET,
                                  boundaryType, offset, startOffset, endOffset);
+#else
+  notImplemented();
+  return 0;
+#endif
 }
 
 static gunichar webkitAccessibleTextGetCharacterAtOffset(AtkText*, gint) {
