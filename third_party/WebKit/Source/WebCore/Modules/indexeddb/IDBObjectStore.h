@@ -185,6 +185,11 @@ class IDBObjectStore : public ScriptWrappable,
                  PassRefPtr<IDBObjectStoreBackendInterface>,
                  IDBTransaction*);
 
+  int64_t findIndexId(const String& name) const;
+  bool containsIndex(const String& name) const {
+    return findIndexId(name) != IDBIndexMetadata::InvalidId;
+  }
+
   IDBObjectStoreMetadata m_metadata;
   RefPtr<IDBObjectStoreBackendInterface> m_backend;
   RefPtr<IDBTransaction> m_transaction;

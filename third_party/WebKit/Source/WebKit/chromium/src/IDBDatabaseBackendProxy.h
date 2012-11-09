@@ -63,10 +63,6 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
                           PassRefPtr<WebCore::IDBDatabaseCallbacks>,
                           WebCore::ExceptionCode&);
   virtual PassRefPtr<WebCore::IDBTransactionBackendInterface> transaction(
-      WebCore::DOMStringList* storeNames,
-      unsigned short mode,
-      WebCore::ExceptionCode&);
-  virtual PassRefPtr<WebCore::IDBTransactionBackendInterface> transaction(
       const Vector<int64_t>&,
       unsigned short mode);
   virtual void close(PassRefPtr<WebCore::IDBDatabaseCallbacks>);

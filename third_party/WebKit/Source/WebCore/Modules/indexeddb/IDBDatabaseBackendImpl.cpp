@@ -29,7 +29,6 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "CrossThreadTask.h"
-#include "DOMStringList.h"
 #include "IDBBackingStore.h"
 #include "IDBDatabaseException.h"
 #include "IDBFactoryBackendImpl.h"
@@ -253,16 +252,6 @@ PassRefPtr<IDBObjectStoreBackendImpl> IDBDatabaseBackendImpl::objectStore(
   return m_objectStores.get(id);
 }
 
-int64_t IDBDatabaseBackendImpl::getObjectStoreId(const String& name) {
-  for (ObjectStoreMap::const_iterator it = m_objectStores.begin();
-       it != m_objectStores.end(); ++it) {
-    if (it->value->name() == name)
-      return it->key;
-  }
-  ASSERT_NOT_REACHED();
-  return 0;
-}
-
 void IDBDatabaseBackendImpl::deleteObjectStore(
     int64_t id,
     IDBTransactionBackendInterface* transactionPtr,
@@ -334,10 +323,9 @@ void IDBDatabaseBackendImpl::setVersion(
     return;
   }
 
-  RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
+  Vector<int64_t> objectStoreIds;
   RefPtr<IDBTransactionBackendInterface> transactionInterface =
-      this->transaction(objectStoreNames.get(), IDBTransaction::VERSION_CHANGE,
-                        ec);
+      this->transaction(objectStoreIds, IDBTransaction::VERSION_CHANGE);
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionInterface.get());
   ASSERT(!ec);
@@ -536,21 +524,12 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
 }
 
 PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
-    DOMStringList*,
-    unsigned short mode,
-    ExceptionCode&) {
-  // FIXME: First parameter isn't used for anything yet anyway, and this method
-  // is going away.
-  RefPtr<IDBTransactionBackendImpl> transaction =
-      IDBTransactionBackendImpl::create(Vector<int64_t>(), mode, this);
-  m_transactions.add(transaction.get());
-  return transaction.release();
-}
-
-PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
     const Vector<int64_t>& objectStoreIds,
     unsigned short mode) {
-  return transaction(objectStoreIds, mode);
+  RefPtr<IDBTransactionBackendImpl> transaction =
+      IDBTransactionBackendImpl::create(objectStoreIds, mode, this);
+  m_transactions.add(transaction.get());
+  return transaction.release();
 }
 
 void IDBDatabaseBackendImpl::openConnection(
@@ -610,13 +589,11 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
     return;
   }
 
-  RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
-  ExceptionCode ec = 0;
+  Vector<int64_t> objectStoreIds;
   RefPtr<IDBTransactionBackendInterface> transactionInterface =
-      transaction(objectStoreNames.get(), IDBTransaction::VERSION_CHANGE, ec);
+      transaction(objectStoreIds, IDBTransaction::VERSION_CHANGE);
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionInterface.get());
-  ASSERT(!ec);
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
   OwnPtr<ScriptExecutionContext::Task> intVersionTask = createCallbackTask(
@@ -627,9 +604,7 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
                          m_metadata.version, m_metadata.intVersion);
   if (!transaction->scheduleTask(intVersionTask.release(),
                                  resetVersionOnAbortTask.release())) {
-    // FIXME: Remove one of the following lines.
     ASSERT_NOT_REACHED();
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
   }
   ASSERT(!m_pendingSecondHalfOpenWithVersion);
   m_databaseCallbacksSet.add(databaseCallbacks);
