@@ -21,6 +21,7 @@
 #define BackingStore_p_h
 
 #include "BackingStore.h"
+#include "Color.h"
 #include "RenderQueue.h"
 #include "TileIndex.h"
 #include "TileIndexHash.h"
@@ -382,6 +383,10 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
                   const Platform::IntPoint& contentsOrigin,
                   double contentsScale);
 
+  WebCore::Color webPageBackgroundColorUserInterfaceThread()
+      const;  // use WebSettings::backgroundColor() for the WebKit thread
+  void setWebPageBackgroundColor(const WebCore::Color&);
+
   void invalidateWindow();
   void invalidateWindow(const Platform::IntRect& dst);
   void clearWindow(const Platform::IntRect&,
@@ -434,6 +439,9 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   bool m_defersBlit;
   bool m_hasBlitJobs;
+
+  WebCore::Color m_webPageBackgroundColor;  // for user interface thread
+                                            // operations such as blitting
 
   mutable unsigned m_frontState;
   mutable unsigned m_backState;
