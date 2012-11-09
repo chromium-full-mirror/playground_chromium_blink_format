@@ -242,15 +242,6 @@ class RuntimeEnabledFeatures {
   static void setPeerConnectionEnabled(bool isEnabled) {
     isPeerConnectionEnabled = isEnabled;
   }
-  static bool deprecatedPeerConnectionEnabled() {
-    return isMediaStreamEnabled && isDeprecatedPeerConnectionEnabled;
-  }
-  static void setDeprecatedPeerConnectionEnabled(bool isEnabled) {
-    isDeprecatedPeerConnectionEnabled = isEnabled;
-  }
-  static bool webkitPeerConnection00Enabled() {
-    return deprecatedPeerConnectionEnabled();
-  }
   static bool webkitRTCPeerConnectionEnabled() {
     return peerConnectionEnabled();
   }
@@ -411,7 +402,6 @@ class RuntimeEnabledFeatures {
 #if ENABLE(MEDIA_STREAM)
   static bool isMediaStreamEnabled;
   static bool isPeerConnectionEnabled;
-  static bool isDeprecatedPeerConnectionEnabled;
 #endif
 
 #if ENABLE(GAMEPAD)

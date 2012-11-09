@@ -41,11 +41,9 @@
 
 namespace WebCore {
 
-class IceCandidateDescriptor;
 class MediaStreamComponent;
 class MediaStreamDescriptor;
 class MediaStreamSourcesQueryClient;
-class SessionDescriptionDescriptor;
 
 class MediaStreamCenterBlackBerry : public MediaStreamCenter {
  public:
@@ -63,8 +61,6 @@ class MediaStreamCenterBlackBerry : public MediaStreamCenter {
                                          MediaStreamComponent*) OVERRIDE;
   virtual void didStopLocalMediaStream(MediaStreamDescriptor*) OVERRIDE;
   virtual void didCreateMediaStream(MediaStreamDescriptor*) OVERRIDE;
-  virtual String constructSDP(IceCandidateDescriptor*) OVERRIDE;
-  virtual String constructSDP(SessionDescriptionDescriptor*) OVERRIDE;
 };
 
 }  // namespace WebCore
