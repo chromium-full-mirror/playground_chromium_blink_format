@@ -31,6 +31,7 @@
 namespace WebCore {
 
 class StyleRule;
+class CSSSelector;
 
 struct RuleFeature {
   RuleFeature(StyleRule* rule,
@@ -49,7 +50,11 @@ struct RuleFeatureSet {
 
   void add(const RuleFeatureSet&);
   void clear();
+
+  void collectFeaturesFromSelector(const CSSSelector*);
+
   void reportMemoryUsage(MemoryObjectInfo*) const;
+
   HashSet<AtomicStringImpl*> idsInRules;
   HashSet<AtomicStringImpl*> classesInRules;
   HashSet<AtomicStringImpl*> attrsInRules;
