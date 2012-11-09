@@ -35,8 +35,7 @@
 
 namespace JSC {
 
-CodeCache::CodeCache()
-    : m_randomGenerator(static_cast<uint32_t>(randomNumber() * UINT32_MAX)) {}
+CodeCache::CodeCache() {}
 
 CodeCache::~CodeCache() {}
 
@@ -74,10 +73,10 @@ UnlinkedCodeBlockType* CodeCache::getCodeBlock(JSGlobalData& globalData,
       source, CacheTypes<UnlinkedCodeBlockType>::codeType, strictness);
   bool storeInCache = false;
   if (debuggerMode == DebuggerOff && profilerMode == ProfilerOff) {
-    CodeBlockIndicesMap::iterator result = m_cachedCodeBlockIndices.find(key);
-    if (result != m_cachedCodeBlockIndices.end()) {
-      UnlinkedCodeBlockType* unlinkedCode = jsCast<UnlinkedCodeBlockType*>(
-          m_cachedCodeBlocks[result->value].second.get());
+    const Strong<UnlinkedCodeBlock>* result = m_cachedCodeBlocks.find(key);
+    if (result) {
+      UnlinkedCodeBlockType* unlinkedCode =
+          jsCast<UnlinkedCodeBlockType*>(result->get());
       unsigned firstLine = source.firstLine() + unlinkedCode->firstLine();
       executable->recordParse(unlinkedCode->codeFeatures(),
                               unlinkedCode->hasCapturedVariables(), firstLine,
@@ -110,14 +109,9 @@ UnlinkedCodeBlockType* CodeCache::getCodeBlock(JSGlobalData& globalData,
   if (error.m_type != ParserError::ErrorNone)
     return 0;
 
-  if (storeInCache) {
-    size_t index = m_randomGenerator.getUint32() % kMaxCodeBlockEntries;
-    if (m_cachedCodeBlocks[index].second)
-      m_cachedCodeBlockIndices.remove(m_cachedCodeBlocks[index].first);
-    m_cachedCodeBlockIndices.set(key, index);
-    m_cachedCodeBlocks[index].second.set(globalData, unlinkedCode);
-    m_cachedCodeBlocks[index].first = key;
-  }
+  if (storeInCache)
+    m_cachedCodeBlocks.add(key,
+                           Strong<UnlinkedCodeBlock>(globalData, unlinkedCode));
 
   return unlinkedCode;
 }
@@ -183,6 +177,8 @@ UnlinkedFunctionCodeBlock* CodeCache::generateFunctionCodeBlock(
   body->destroyData();
   if (error.m_type != ParserError::ErrorNone)
     return 0;
+  m_cachedFunctionCode.add(
+      result, Strong<UnlinkedFunctionCodeBlock>(globalData, result));
   return result;
 }
 
@@ -210,10 +206,10 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
     const SourceCode& source,
     ParserError& error) {
   GlobalFunctionKey key = makeGlobalFunctionKey(source, name.string());
-  GlobalFunctionIndicesMap::iterator result =
-      m_cachedGlobalFunctionIndices.find(key);
-  if (result != m_cachedGlobalFunctionIndices.end())
-    return m_cachedGlobalFunctions[result->value].second.get();
+  const Strong<UnlinkedFunctionExecutable>* result =
+      m_cachedGlobalFunctions.find(key);
+  if (result)
+    return result->get();
 
   RefPtr<ProgramNode> program =
       parse<ProgramNode>(&globalData, source, 0, Identifier(), JSParseNormal,
@@ -241,13 +237,14 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
   functionExecutable->m_nameValue.set(globalData, functionExecutable,
                                       jsString(&globalData, name.string()));
 
-  size_t index = m_randomGenerator.getUint32() % kMaxGlobalFunctionEntries;
-  if (m_cachedGlobalFunctions[index].second)
-    m_cachedGlobalFunctionIndices.remove(m_cachedGlobalFunctions[index].first);
-  m_cachedGlobalFunctionIndices.set(key, index);
-  m_cachedGlobalFunctions[index].second.set(globalData, functionExecutable);
-  m_cachedGlobalFunctions[index].first = key;
-
+  m_cachedGlobalFunctions.add(
+      key, Strong<UnlinkedFunctionExecutable>(globalData, functionExecutable));
   return functionExecutable;
+}
+
+void CodeCache::usedFunctionCode(JSGlobalData& globalData,
+                                 UnlinkedFunctionCodeBlock* codeBlock) {
+  m_cachedFunctionCode.add(
+      codeBlock, Strong<UnlinkedFunctionCodeBlock>(globalData, codeBlock));
 }
 }

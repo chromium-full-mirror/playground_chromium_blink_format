@@ -753,7 +753,7 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   void clearCodeIfNotCompiling();
-  void clearUnlinkedCodeIfNotCompiling();
+  void clearUnlinkedCodeForRecompilationIfNotCompiling();
   static void visitChildren(JSCell*, SlotVisitor&);
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
