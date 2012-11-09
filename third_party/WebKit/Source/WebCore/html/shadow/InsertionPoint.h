@@ -31,6 +31,7 @@
 #ifndef InsertionPoint_h
 #define InsertionPoint_h
 
+#include "CSSSelectorList.h"
 #include "ContentDistributor.h"
 #include "ElementShadow.h"
 #include "HTMLElement.h"
@@ -55,7 +56,8 @@ class InsertionPoint : public HTMLElement {
   PassRefPtr<NodeList> getDistributedNodes() const;
 
   virtual const AtomicString& select() const = 0;
-  virtual bool isSelectValid() const = 0;
+  virtual bool isSelectValid() = 0;
+  virtual const CSSSelectorList& selectorList() = 0;
 
   bool resetStyleInheritance() const;
   void setResetStyleInheritance(bool);

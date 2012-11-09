@@ -42,8 +42,9 @@ class HTMLShadowElement : public InsertionPoint {
 
   virtual ~HTMLShadowElement();
 
-  const AtomicString& select() const;
-  bool isSelectValid() const OVERRIDE { return true; }
+  virtual const AtomicString& select() const;
+  virtual bool isSelectValid() OVERRIDE { return true; }
+  virtual const CSSSelectorList& selectorList() { return emptySelectorList(); }
 
  protected:
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
@@ -51,6 +52,8 @@ class HTMLShadowElement : public InsertionPoint {
 
  private:
   HTMLShadowElement(const QualifiedName&, Document*);
+
+  static const CSSSelectorList& emptySelectorList();
 
   bool m_registeredWithShadowRoot;
 };
