@@ -80,7 +80,9 @@ class ExclusionPolygon : public ExclusionShape {
                                     SegmentList&) const OVERRIDE;
 
  private:
-  void computeXIntersections(float y, Vector<ExclusionInterval>&) const;
+  void computeXIntersections(float y,
+                             bool isMinY,
+                             Vector<ExclusionInterval>&) const;
   void computeEdgeIntersections(float minY,
                                 float maxY,
                                 Vector<ExclusionInterval>&) const;
@@ -116,7 +118,7 @@ struct ExclusionPolygonEdge {
 
   const ExclusionPolygonEdge& previousEdge() const {
     ASSERT(polygon && polygon->numberOfEdges() > 1);
-    return polygon->edgeAt((edgeIndex + polygon->numberOfEdges() - 2) %
+    return polygon->edgeAt((edgeIndex + polygon->numberOfEdges() - 1) %
                            polygon->numberOfEdges());
   }
 
