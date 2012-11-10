@@ -385,8 +385,11 @@ void LayerTreeRenderer::removeBackingStoreIfNeeded(WebLayerID layerID,
 
 void LayerTreeRenderer::createTile(WebLayerID layerID,
                                    int tileID,
-                                   float scale) {
-  getBackingStore(layerID)->createTile(tileID, scale);
+                                   float scale,
+                                   const WebCore::IntSize& backingSize) {
+  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layerID);
+  backingStore->createTile(tileID, scale);
+  backingStore->setSize(backingSize);
 }
 
 void LayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {

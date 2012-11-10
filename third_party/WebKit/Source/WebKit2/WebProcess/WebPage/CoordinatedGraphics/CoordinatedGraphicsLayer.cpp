@@ -618,9 +618,10 @@ CoordinatedGraphicsLayer::beginContentUpdate(const WebCore::IntSize& size,
 
 void CoordinatedGraphicsLayer::createTile(int tileID,
                                           const SurfaceUpdateInfo& updateInfo,
-                                          const IntRect& targetRect) {
+                                          const WebCore::IntRect& targetRect,
+                                          const WebCore::IntSize& backingSize) {
   m_CoordinatedGraphicsLayerClient->createTile(id(), tileID, updateInfo,
-                                               targetRect);
+                                               targetRect, backingSize);
 }
 
 void CoordinatedGraphicsLayer::updateTile(int tileID,

@@ -68,7 +68,8 @@ class LayerTreeCoordinatorProxy {
                       const WebCore::IntRect& coveredRect);
   void createTileForLayer(int layerID,
                           int tileID,
-                          const WebCore::IntRect&,
+                          const WebCore::IntRect& targetRect,
+                          const WebCore::IntSize& backingSize,
                           const SurfaceUpdateInfo&);
   void updateTileForLayer(int layerID,
                           int tileID,

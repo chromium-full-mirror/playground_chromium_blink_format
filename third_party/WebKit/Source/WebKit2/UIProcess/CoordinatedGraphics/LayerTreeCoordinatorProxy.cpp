@@ -56,10 +56,11 @@ void LayerTreeCoordinatorProxy::dispatchUpdate(
 void LayerTreeCoordinatorProxy::createTileForLayer(
     int layerID,
     int tileID,
-    const IntRect& targetRect,
+    const WebCore::IntRect& targetRect,
+    const WebCore::IntSize& backingSize,
     const WebKit::SurfaceUpdateInfo& updateInfo) {
   dispatchUpdate(bind(&LayerTreeRenderer::createTile, m_renderer.get(), layerID,
-                      tileID, updateInfo.scaleFactor));
+                      tileID, updateInfo.scaleFactor, backingSize));
   updateTileForLayer(layerID, tileID, targetRect, updateInfo);
 }
 

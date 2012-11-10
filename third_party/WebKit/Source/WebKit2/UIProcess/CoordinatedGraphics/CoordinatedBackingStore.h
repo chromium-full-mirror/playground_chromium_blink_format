@@ -71,6 +71,7 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
   }
   void commitTileOperations(WebCore::TextureMapper*);
   PassRefPtr<WebCore::BitmapTexture> texture() const;
+  void setSize(const WebCore::IntSize&);
   virtual void paintToTextureMapper(WebCore::TextureMapper*,
                                     const WebCore::FloatRect&,
                                     const WebCore::TransformationMatrix&,
@@ -81,6 +82,7 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
   CoordinatedBackingStore() : m_scale(1.) {}
   HashMap<int, CoordinatedBackingStoreTile> m_tiles;
   HashSet<int> m_tilesToRemove;
+  WebCore::IntSize m_size;
   float m_scale;
 };
 
