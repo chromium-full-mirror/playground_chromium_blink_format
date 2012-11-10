@@ -37,6 +37,7 @@
 #include "AccessibilityObject.h"
 #include "ApplicationCacheHost.h"
 #include "ContentSecurityPolicy.h"
+#include "Cursor.h"
 #include "DocumentMarker.h"
 #include "EditorInsertAction.h"
 #include "ExceptionCode.h"
@@ -64,7 +65,6 @@
 #include "MediaStreamSource.h"
 #include "NotificationClient.h"
 #include "PageVisibilityState.h"
-#include "PlatformCursor.h"
 #include "RTCDataChannelDescriptor.h"
 #include "RTCPeerConnectionHandlerClient.h"
 #include "ReferrerPolicy.h"
@@ -354,86 +354,72 @@ COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::CachedEvent,
 COMPILE_ASSERT_MATCHING_ENUM(WebApplicationCacheHost::ObsoleteEvent,
                              ApplicationCacheHost::OBSOLETE_EVENT);
 
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypePointer,
-                             PlatformCursor::TypePointer);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCross,
-                             PlatformCursor::TypeCross);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeHand, PlatformCursor::TypeHand);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeIBeam,
-                             PlatformCursor::TypeIBeam);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeWait, PlatformCursor::TypeWait);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeHelp, PlatformCursor::TypeHelp);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeEastResize,
-                             PlatformCursor::TypeEastResize);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypePointer, Cursor::Pointer);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCross, Cursor::Cross);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeHand, Cursor::Hand);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeIBeam, Cursor::IBeam);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeWait, Cursor::Wait);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeHelp, Cursor::Help);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeEastResize, Cursor::EastResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthResize,
-                             PlatformCursor::TypeNorthResize);
+                             Cursor::NorthResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthEastResize,
-                             PlatformCursor::TypeNorthEastResize);
+                             Cursor::NorthEastResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthWestResize,
-                             PlatformCursor::TypeNorthWestResize);
+                             Cursor::NorthWestResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthResize,
-                             PlatformCursor::TypeSouthResize);
+                             Cursor::SouthResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthEastResize,
-                             PlatformCursor::TypeSouthEastResize);
+                             Cursor::SouthEastResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthWestResize,
-                             PlatformCursor::TypeSouthWestResize);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeWestResize,
-                             PlatformCursor::TypeWestResize);
+                             Cursor::SouthWestResize);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeWestResize, Cursor::WestResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthSouthResize,
-                             PlatformCursor::TypeNorthSouthResize);
+                             Cursor::NorthSouthResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeEastWestResize,
-                             PlatformCursor::TypeEastWestResize);
+                             Cursor::EastWestResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthEastSouthWestResize,
-                             PlatformCursor::TypeNorthEastSouthWestResize);
+                             Cursor::NorthEastSouthWestResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthWestSouthEastResize,
-                             PlatformCursor::TypeNorthWestSouthEastResize);
+                             Cursor::NorthWestSouthEastResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeColumnResize,
-                             PlatformCursor::TypeColumnResize);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeRowResize,
-                             PlatformCursor::TypeRowResize);
+                             Cursor::ColumnResize);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeRowResize, Cursor::RowResize);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeMiddlePanning,
-                             PlatformCursor::TypeMiddlePanning);
+                             Cursor::MiddlePanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeEastPanning,
-                             PlatformCursor::TypeEastPanning);
+                             Cursor::EastPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthPanning,
-                             PlatformCursor::TypeNorthPanning);
+                             Cursor::NorthPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthEastPanning,
-                             PlatformCursor::TypeNorthEastPanning);
+                             Cursor::NorthEastPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNorthWestPanning,
-                             PlatformCursor::TypeNorthWestPanning);
+                             Cursor::NorthWestPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthPanning,
-                             PlatformCursor::TypeSouthPanning);
+                             Cursor::SouthPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthEastPanning,
-                             PlatformCursor::TypeSouthEastPanning);
+                             Cursor::SouthEastPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeSouthWestPanning,
-                             PlatformCursor::TypeSouthWestPanning);
+                             Cursor::SouthWestPanning);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeWestPanning,
-                             PlatformCursor::TypeWestPanning);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeMove, PlatformCursor::TypeMove);
+                             Cursor::WestPanning);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeMove, Cursor::Move);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeVerticalText,
-                             PlatformCursor::TypeVerticalText);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCell, PlatformCursor::TypeCell);
+                             Cursor::VerticalText);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCell, Cursor::Cell);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeContextMenu,
-                             PlatformCursor::TypeContextMenu);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeAlias,
-                             PlatformCursor::TypeAlias);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeProgress,
-                             PlatformCursor::TypeProgress);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNoDrop,
-                             PlatformCursor::TypeNoDrop);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCopy, PlatformCursor::TypeCopy);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNone, PlatformCursor::TypeNone);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNotAllowed,
-                             PlatformCursor::TypeNotAllowed);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomIn,
-                             PlatformCursor::TypeZoomIn);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomOut,
-                             PlatformCursor::TypeZoomOut);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrab, PlatformCursor::TypeGrab);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrabbing,
-                             PlatformCursor::TypeGrabbing);
-COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCustom,
-                             PlatformCursor::TypeCustom);
+                             Cursor::ContextMenu);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeAlias, Cursor::Alias);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeProgress, Cursor::Progress);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNoDrop, Cursor::NoDrop);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCopy, Cursor::Copy);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNone, Cursor::None);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeNotAllowed, Cursor::NotAllowed);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomIn, Cursor::ZoomIn);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomOut, Cursor::ZoomOut);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrab, Cursor::Grab);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrabbing, Cursor::Grabbing);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCustom, Cursor::Custom);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebEditingActionTyped, EditorInsertActionTyped);
 COMPILE_ASSERT_MATCHING_ENUM(WebEditingActionPasted, EditorInsertActionPasted);
