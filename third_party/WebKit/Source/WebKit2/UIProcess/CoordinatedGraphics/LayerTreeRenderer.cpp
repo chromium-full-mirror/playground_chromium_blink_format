@@ -401,7 +401,7 @@ void LayerTreeRenderer::updateTile(WebLayerID layerID,
                                    int tileID,
                                    const TileUpdate& update) {
   RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layerID);
-  backingStore->updateTile(tileID, update.sourceRect, update.targetRect,
+  backingStore->updateTile(tileID, update.sourceRect, update.tileRect,
                            update.surface, update.offset);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }

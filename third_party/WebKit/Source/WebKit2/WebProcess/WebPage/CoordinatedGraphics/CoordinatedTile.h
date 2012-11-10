@@ -84,7 +84,7 @@ class CoordinatedTileClient {
   virtual ~CoordinatedTileClient() {}
   virtual void createTile(int tileID,
                           const SurfaceUpdateInfo&,
-                          const WebCore::IntRect& targetRect,
+                          const WebCore::IntRect& tileRect,
                           const WebCore::IntSize& backingSize) = 0;
   virtual void updateTile(int tileID,
                           const SurfaceUpdateInfo&,

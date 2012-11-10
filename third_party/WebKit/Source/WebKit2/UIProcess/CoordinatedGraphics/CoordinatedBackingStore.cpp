@@ -35,11 +35,11 @@ void CoordinatedBackingStoreTile::swapBuffers(
   if (!m_surface)
     return;
 
-  FloatRect targetRect(m_targetRect);
-  targetRect.scale(1. / m_scale);
+  FloatRect tileRect(m_tileRect);
+  tileRect.scale(1. / m_scale);
   bool shouldReset = false;
-  if (targetRect != rect()) {
-    setRect(targetRect);
+  if (tileRect != rect()) {
+    setRect(tileRect);
     shouldReset = true;
   }
   RefPtr<BitmapTexture> texture = this->texture();
@@ -50,7 +50,7 @@ void CoordinatedBackingStoreTile::swapBuffers(
   }
 
   if (shouldReset)
-    texture->reset(m_targetRect.size(),
+    texture->reset(m_tileRect.size(),
                    m_surface->flags() & ShareableBitmap::SupportsAlpha
                        ? BitmapTexture::SupportsAlpha
                        : 0);
@@ -60,12 +60,12 @@ void CoordinatedBackingStoreTile::swapBuffers(
 }
 
 void CoordinatedBackingStoreTile::setBackBuffer(
-    const IntRect& targetRect,
+    const IntRect& tileRect,
     const IntRect& sourceRect,
     PassRefPtr<ShareableSurface> buffer,
     const IntPoint& offset) {
   m_sourceRect = sourceRect;
-  m_targetRect = targetRect;
+  m_tileRect = tileRect;
   m_surfaceOffset = offset;
   m_surface = buffer;
 }
@@ -83,13 +83,13 @@ void CoordinatedBackingStore::removeTile(int id) {
 void CoordinatedBackingStore::updateTile(
     int id,
     const IntRect& sourceRect,
-    const IntRect& targetRect,
+    const IntRect& tileRect,
     PassRefPtr<ShareableSurface> backBuffer,
     const IntPoint& offset) {
   HashMap<int, CoordinatedBackingStoreTile>::iterator it = m_tiles.find(id);
   ASSERT(it != m_tiles.end());
   it->value.incrementRepaintCount();
-  it->value.setBackBuffer(targetRect, sourceRect, backBuffer, offset);
+  it->value.setBackBuffer(tileRect, sourceRect, backBuffer, offset);
 }
 
 bool CoordinatedBackingStore::isEmpty() const {
