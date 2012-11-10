@@ -2017,7 +2017,8 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
     if (FrameView* view = m_frame->view()) {
       OptionalCursor optionalCursor = selectCursor(mev, scrollbar);
       if (optionalCursor.isCursorChange())
-        view->setCursor(optionalCursor.cursor());
+        m_currentMouseCursor = optionalCursor.cursor();
+      view->setCursor(m_currentMouseCursor);
     }
   }
 
