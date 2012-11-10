@@ -420,10 +420,6 @@ bool RenderMediaControlsChromium::paintMediaControlsPart(
     case MediaTextTrackDisplay:
     case MediaFullScreenVolumeSlider:
     case MediaFullScreenVolumeSliderThumb:
-    case MediaFullScreenVolumeSlider:
-    case MediaFullScreenVolumeSliderThumb:
-    case MediaClosedCaptionsContainer:
-    case MediaClosedCaptionsTrackList:
       ASSERT_NOT_REACHED();
       break;
   }
