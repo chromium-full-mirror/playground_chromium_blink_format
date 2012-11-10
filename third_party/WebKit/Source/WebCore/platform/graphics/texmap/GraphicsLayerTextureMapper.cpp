@@ -44,6 +44,7 @@ GraphicsLayerTextureMapper::GraphicsLayerTextureMapper(
     GraphicsLayerClient* client)
     : GraphicsLayer(client),
       m_layer(adoptPtr(new TextureMapperLayer())),
+      m_compositedNativeImagePtr(0),
       m_changeMask(0),
       m_needsDisplay(false),
       m_fixedToViewport(false),
@@ -328,8 +329,10 @@ void GraphicsLayerTextureMapper::setContentsToImage(Image* image) {
     if (!m_compositedImage)
       m_compositedImage = TextureMapperTiledBackingStore::create();
     m_compositedImage->setContentsToImage(image);
-  } else
+  } else {
+    m_compositedNativeImagePtr = 0;
     m_compositedImage = 0;
+  }
 
   setContentsToMedia(m_compositedImage.get());
   notifyChange(TextureMapperLayer::ContentChange);
