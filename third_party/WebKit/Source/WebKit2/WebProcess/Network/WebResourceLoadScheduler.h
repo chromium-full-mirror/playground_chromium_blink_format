@@ -71,6 +71,9 @@ class WebResourceLoadScheduler : public WebCore::ResourceLoadScheduler {
 
   virtual void setSerialLoadingEnabled(bool) OVERRIDE;
 
+  void willSendRequest(ResourceLoadIdentifier,
+                       WebCore::ResourceRequest&,
+                       const WebCore::ResourceResponse& redirectResponse);
   void didReceiveResponse(ResourceLoadIdentifier,
                           const WebCore::ResourceResponse&);
   void didReceiveResource(ResourceLoadIdentifier,

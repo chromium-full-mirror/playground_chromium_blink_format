@@ -35,6 +35,7 @@
 
 namespace WebCore {
 class ResourceError;
+class ResourceRequest;
 class ResourceResponse;
 }
 
@@ -74,6 +75,10 @@ class NetworkProcessConnection : public RefCounted<NetworkProcessConnection>,
                                                  CoreIPC::MessageID,
                                                  CoreIPC::MessageDecoder&);
 
+  void willSendRequest(uint64_t requestID,
+                       ResourceLoadIdentifier,
+                       const WebCore::ResourceRequest&,
+                       const WebCore::ResourceResponse&);
   void didReceiveResponse(ResourceLoadIdentifier,
                           const WebCore::ResourceResponse&);
   void didReceiveResource(ResourceLoadIdentifier,
