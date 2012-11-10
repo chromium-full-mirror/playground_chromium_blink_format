@@ -256,6 +256,8 @@ class NetscapePlugin : public Plugin {
                                     const String& argument) OVERRIDE;
   virtual bool isEditingCommandEnabled(const String&) OVERRIDE;
 
+  virtual bool shouldAllowScripting() OVERRIDE;
+
   virtual bool handlesPageScaleFactor() OVERRIDE;
 
   virtual NPObject* pluginScriptableNPObject();

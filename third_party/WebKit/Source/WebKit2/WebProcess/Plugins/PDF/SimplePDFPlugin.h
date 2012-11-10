@@ -214,6 +214,8 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
   virtual bool handleEditingCommand(const String&, const String&) OVERRIDE;
   virtual bool handlesPageScaleFactor() OVERRIDE;
 
+  virtual bool shouldAllowScripting() OVERRIDE { return false; }
+
  private:
   JSObjectRef makeJSPDFDoc(JSContextRef);
   static JSValueRef jsPDFDocPrint(JSContextRef,
