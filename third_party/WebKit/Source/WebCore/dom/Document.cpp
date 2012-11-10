@@ -1505,10 +1505,10 @@ static Node* nodeFromPoint(Frame* frame,
   if (!frameView)
     return 0;
 
-  float zoomFactor = frame->pageZoomFactor();
+  float scaleFactor = frame->pageZoomFactor() * frame->frameScaleFactor();
   IntPoint point =
-      roundedIntPoint(FloatPoint(x * zoomFactor + frameView->scrollX(),
-                                 y * zoomFactor + frameView->scrollY()));
+      roundedIntPoint(FloatPoint(x * scaleFactor + frameView->scrollX(),
+                                 y * scaleFactor + frameView->scrollY()));
 
   if (!frameView->visibleContentRect().contains(point))
     return 0;
