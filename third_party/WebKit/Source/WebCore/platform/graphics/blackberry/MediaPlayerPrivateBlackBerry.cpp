@@ -753,8 +753,8 @@ void MediaPlayerPrivate::notifyChallengeResult(
     return;
 
   m_platformPlayer->reloadWithCredential(
-      credential.user().utf8(true).data(),
-      credential.password().utf8(true).data(),
+      credential.user().utf8(String::StrictConversion).data(),
+      credential.password().utf8(String::StrictConversion).data(),
       static_cast<MMRAuthChallenge::CredentialPersistence>(
           credential.persistence()));
 }
