@@ -272,7 +272,8 @@ void ScrollingCoordinator::frameViewRootLayerDidChange(FrameView* frameView) {
 
 void ScrollingCoordinator::updateMainFrameScrollPosition(
     const IntPoint& scrollPosition,
-    bool programmaticScroll) {
+    bool programmaticScroll,
+    SetOrSyncScrollingLayerPosition scrollingLayerPositionAction) {
   ASSERT(isMainThread());
 
   if (!m_page)
@@ -293,7 +294,8 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
 
 #if USE(ACCELERATED_COMPOSITING)
   if (GraphicsLayer* scrollLayer = scrollLayerForFrameView(frameView)) {
-    if (programmaticScroll)
+    if (programmaticScroll ||
+        scrollingLayerPositionAction == SetScrollingLayerPosition)
       scrollLayer->setPosition(-frameView->scrollPosition());
     else {
       scrollLayer->syncPosition(-frameView->scrollPosition());
