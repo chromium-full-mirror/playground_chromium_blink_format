@@ -423,6 +423,8 @@ class JSGlobalObject : public JSSegmentedVariableObject {
 
   void haveABadTime(JSGlobalData&);
 
+  bool arrayPrototypeChainIsSane();
+
   void setProfileGroup(unsigned value) {
     createRareDataIfNeeded();
     m_rareData->profileGroup = value;

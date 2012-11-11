@@ -91,7 +91,13 @@ enum Class {
   PossiblyArray   // Some object that may or may not be a JSArray.
 };
 
-enum Speculation { InBounds, ToHole, OutOfBounds };
+enum Speculation {
+  SaneChain,   // In bounds and the array prototype chain is still intact, i.e.
+               // loading a hole doesn't require special treatment.
+  InBounds,    // In bounds and not loading a hole.
+  ToHole,      // Potentially storing to a hole.
+  OutOfBounds  // Out-of-bounds access and anything can happen.
+};
 enum Conversion { AsIs, Convert };
 }  // namespace Array
 
@@ -222,7 +228,17 @@ class ArrayMode {
     return arrayClass() == Array::OriginalArray;
   }
 
-  bool isInBounds() const { return speculation() == Array::InBounds; }
+  bool isSaneChain() const { return speculation() == Array::SaneChain; }
+
+  bool isInBounds() const {
+    switch (speculation()) {
+      case Array::SaneChain:
+      case Array::InBounds:
+        return true;
+      default:
+        return false;
+    }
+  }
 
   bool mayStoreToHole() const { return !isInBounds(); }
 
