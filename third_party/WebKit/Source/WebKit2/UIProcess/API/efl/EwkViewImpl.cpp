@@ -160,6 +160,9 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
   m_pageProxy->pageGroup()->preferences()->setFullScreenEnabled(true);
 #endif
 
+  m_pageProxy->pageGroup()->preferences()->setOfflineWebApplicationCacheEnabled(
+      true);
+
   // Enable mouse events by default
   setMouseEventsEnabled(true);
 
