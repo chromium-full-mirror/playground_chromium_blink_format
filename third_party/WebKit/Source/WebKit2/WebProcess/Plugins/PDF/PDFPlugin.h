@@ -86,6 +86,7 @@ class PDFPlugin : public SimplePDFPlugin {
       const WebCore::IntSize& pluginSize,
       const WebCore::IntRect& clipRect,
       const WebCore::AffineTransform& pluginToRootViewTransform) OVERRIDE;
+  virtual void contentsScaleFactorChanged(float) OVERRIDE;
   virtual bool handleMouseEvent(const WebMouseEvent&) OVERRIDE;
   virtual bool handleKeyboardEvent(const WebKeyboardEvent&) OVERRIDE;
   virtual bool handleEditingCommand(const String& commandName,
