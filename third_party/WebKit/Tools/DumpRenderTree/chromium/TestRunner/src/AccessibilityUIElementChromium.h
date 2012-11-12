@@ -36,6 +36,8 @@
 #include <vector>
 #include <wtf/Vector.h>
 
+namespace WebTestRunner {
+
 class AccessibilityUIElement : public CppBoundClass {
  public:
   class Factory {
@@ -169,5 +171,6 @@ class AccessibilityUIElementList : public AccessibilityUIElement::Factory {
   typedef Vector<AccessibilityUIElement*> ElementList;
   ElementList m_elements;
 };
+}
 
 #endif  // AccessibilityUIElementChromium_h

@@ -46,6 +46,8 @@
 #include <string>
 #include <wtf/Vector.h>
 
+namespace WebTestRunner {
+
 class CppVariant : public NPVariant {
  public:
   CppVariant();
@@ -139,5 +141,6 @@ class CppVariant : public NPVariant {
                      uint32_t argumentCount,
                      CppVariant& result) const;
 };
+}
 
 #endif  // CppVariant_h

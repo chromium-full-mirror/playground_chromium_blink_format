@@ -34,6 +34,8 @@
 
 using namespace WebKit;
 
+namespace WebTestRunner {
+
 GamepadController::GamepadController() {
   bindMethod("connect", &GamepadController::connect);
   bindMethod("disconnect", &GamepadController::disconnect);
@@ -199,4 +201,5 @@ void GamepadController::fallbackCallback(const CppArgumentList&,
       "CONSOLE MESSAGE: JavaScript ERROR: unknown method called on "
       "GamepadController\n");
   result->setNull();
+}
 }

@@ -42,9 +42,13 @@
 using namespace WebKit;
 using namespace std;
 
+namespace WebTestRunner {
+
+namespace {
+
 // Map role value to string, matching Safari/Mac platform implementation to
 // avoid rebaselining layout tests.
-static string roleToString(WebAccessibilityRole role) {
+string roleToString(WebAccessibilityRole role) {
   string result = "AXRole: AX";
   switch (role) {
     case WebAccessibilityRoleButton:
@@ -337,6 +341,7 @@ class AttributesCollector {
  private:
   string m_attributes;
 };
+}
 
 AccessibilityUIElement::AccessibilityUIElement(
     const WebAccessibilityObject& object,
@@ -981,4 +986,5 @@ AccessibilityUIElement* AccessibilityUIElementList::createRoot(
       new RootAccessibilityUIElement(object, this);
   m_elements.append(element);
   return element;
+}
 }
