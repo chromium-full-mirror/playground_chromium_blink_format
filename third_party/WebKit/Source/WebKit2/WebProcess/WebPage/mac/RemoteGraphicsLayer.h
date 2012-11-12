@@ -39,6 +39,8 @@ class RemoteGraphicsLayer : public WebCore::GraphicsLayer {
       RemoteLayerTreeController*);
   virtual ~RemoteGraphicsLayer();
 
+  uint64_t layerID() const { return m_layerID; }
+
  private:
   RemoteGraphicsLayer(WebCore::GraphicsLayerClient*,
                       RemoteLayerTreeController*);
@@ -53,8 +55,8 @@ class RemoteGraphicsLayer : public WebCore::GraphicsLayer {
   void noteLayerPropertiesChanged(unsigned layerChanges);
   void recursiveCommitChanges();
 
+  uint64_t m_layerID;
   RemoteLayerTreeController* m_controller;
-
   unsigned m_uncommittedLayerChanges;
 };
 
