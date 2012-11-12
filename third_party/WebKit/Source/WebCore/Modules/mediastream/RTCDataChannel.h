@@ -33,6 +33,7 @@
 #include "ActiveDOMObject.h"
 #include "EventTarget.h"
 #include "RTCDataChannelDescriptor.h"
+#include "Timer.h"
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -92,6 +93,9 @@ class RTCDataChannel : public RefCounted<RTCDataChannel>,
                  RTCPeerConnectionHandler*,
                  PassRefPtr<RTCDataChannelDescriptor>);
 
+  void scheduleDispatchEvent(PassRefPtr<Event>);
+  void scheduledEventTimerFired(Timer<RTCDataChannel>*);
+
   // EventTarget
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
@@ -114,6 +118,9 @@ class RTCDataChannel : public RefCounted<RTCDataChannel>,
 
   // Not owned by this class.
   RTCPeerConnectionHandler* m_handler;
+
+  Timer<RTCDataChannel> m_scheduledEventTimer;
+  Vector<RefPtr<Event>> m_scheduledEvents;
 };
 
 }  // namespace WebCore

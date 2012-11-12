@@ -351,7 +351,7 @@ bool MockWebRTCPeerConnectionHandler::sendStringData(
   if (m_stopped)
     return false;
 
-  postTask(new StringDataTask(this, dataChannel, data));
+  dataChannel.dataArrived(data);
   return true;
 }
 
@@ -362,7 +362,7 @@ bool MockWebRTCPeerConnectionHandler::sendRawData(
   if (m_stopped)
     return false;
 
-  postTask(new CharPtrDataTask(this, dataChannel, data, length));
+  dataChannel.dataArrived(data, length);
   return true;
 }
 
