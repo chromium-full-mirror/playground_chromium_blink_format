@@ -30,6 +30,7 @@
 
 #include "NetworkConnectionToWebProcess.h"
 #include <WebCore/ResourceHandleClient.h>
+#include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
 
 namespace WebCore {
@@ -49,8 +50,10 @@ class NetworkRequest : public RefCounted<NetworkRequest>,
   static RefPtr<NetworkRequest> create(
       const WebCore::ResourceRequest& request,
       ResourceLoadIdentifier identifier,
+      WebCore::ContentSniffingPolicy contentSniffingPolicy,
       NetworkConnectionToWebProcess* connection) {
-    return adoptRef(new NetworkRequest(request, identifier, connection));
+    return adoptRef(new NetworkRequest(request, identifier,
+                                       contentSniffingPolicy, connection));
   }
 
   ~NetworkRequest();
@@ -136,6 +139,7 @@ class NetworkRequest : public RefCounted<NetworkRequest>,
  private:
   NetworkRequest(const WebCore::ResourceRequest&,
                  ResourceLoadIdentifier,
+                 WebCore::ContentSniffingPolicy,
                  NetworkConnectionToWebProcess*);
 
   void scheduleStopOnMainThread();
@@ -148,7 +152,7 @@ class NetworkRequest : public RefCounted<NetworkRequest>,
 
   RefPtr<RemoteNetworkingContext> m_networkingContext;
   RefPtr<WebCore::ResourceHandle> m_handle;
-
+  WebCore::ContentSniffingPolicy m_contentSniffingPolicy;
   RefPtr<NetworkConnectionToWebProcess> m_connection;
 
   // FIXME (NetworkProcess): Response data lifetime should be managed outside

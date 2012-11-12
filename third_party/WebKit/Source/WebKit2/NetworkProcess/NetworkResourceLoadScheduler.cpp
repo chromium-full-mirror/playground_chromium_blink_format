@@ -42,6 +42,7 @@ void NetworkResourceLoadScheduler::requestTimerFired(
 ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleNetworkRequest(
     const ResourceRequest& request,
     ResourceLoadPriority priority,
+    ContentSniffingPolicy contentSniffingPolicy,
     NetworkConnectionToWebProcess* connection) {
   ResourceLoadIdentifier identifier = ++s_currentResourceLoadIdentifier;
 
@@ -52,7 +53,8 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleNetworkRequest(
 
   HostRecord* host = hostForURL(request.url(), CreateIfNotFound);
   bool hadRequests = host->hasRequests();
-  host->schedule(NetworkRequest::create(request, identifier, connection),
+  host->schedule(NetworkRequest::create(request, identifier,
+                                        contentSniffingPolicy, connection),
                  priority);
   m_identifiers.add(identifier, host);
 

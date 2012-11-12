@@ -47,8 +47,12 @@ namespace WebKit {
 
 NetworkRequest::NetworkRequest(const WebCore::ResourceRequest& request,
                                ResourceLoadIdentifier identifier,
+                               ContentSniffingPolicy contentSniffingPolicy,
                                NetworkConnectionToWebProcess* connection)
-    : m_request(request), m_identifier(identifier), m_connection(connection) {
+    : m_request(request),
+      m_identifier(identifier),
+      m_contentSniffingPolicy(contentSniffingPolicy),
+      m_connection(connection) {
   ASSERT(isMainThread());
   connection->registerObserver(this);
 }
@@ -70,10 +74,10 @@ void NetworkRequest::start() {
   // settings.
   m_networkingContext = RemoteNetworkingContext::create(false, false);
 
-  // FIXME (NetworkProcess): Pass an actual value for shouldContentSniff
-  // (XMLHttpRequest needs that).
+  // FIXME (NetworkProcess): Pass an actual value for defersLoading
   m_handle = ResourceHandle::create(m_networkingContext.get(), m_request, this,
-                                    false, false);
+                                    false /* defersLoading */,
+                                    m_contentSniffingPolicy == SniffContent);
 }
 
 static bool stopRequestsCalled = false;
