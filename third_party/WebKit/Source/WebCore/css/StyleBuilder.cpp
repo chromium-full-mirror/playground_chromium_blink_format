@@ -2814,6 +2814,12 @@ StyleBuilder::StyleBuilder() {
           TextDecorationStyle, &RenderStyle::setTextDecorationStyle,
           TextDecorationStyle,
           &RenderStyle::initialTextDecorationStyle>::createHandler());
+  setPropertyHandler(
+      CSSPropertyWebkitTextAlignLast,
+      ApplyPropertyDefault<
+          ETextAlignLast, &RenderStyle::textAlignLast, ETextAlignLast,
+          &RenderStyle::setTextAlignLast, ETextAlignLast,
+          &RenderStyle::initialTextAlignLast>::createHandler());
 #endif  // CSS3_TEXT
   setPropertyHandler(
       CSSPropertyTextIndent,

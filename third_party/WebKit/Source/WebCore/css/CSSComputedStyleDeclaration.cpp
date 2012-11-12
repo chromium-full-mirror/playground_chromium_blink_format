@@ -134,6 +134,7 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyTextDecoration,
 #if ENABLE(CSS3_TEXT)
     CSSPropertyWebkitTextDecorationLine, CSSPropertyWebkitTextDecorationStyle,
+    CSSPropertyWebkitTextAlignLast,
 #endif  // CSS3_TEXT
     CSSPropertyTextIndent, CSSPropertyTextRendering, CSSPropertyTextShadow,
     CSSPropertyTextOverflow, CSSPropertyTextTransform, CSSPropertyTop,
@@ -2227,6 +2228,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitTextDecorationStyle:
       return renderTextDecorationStyleFlagsToCSSValue(
           style->textDecorationStyle());
+    case CSSPropertyWebkitTextAlignLast:
+      return cssValuePool().createValue(style->textAlignLast());
 #endif  // CSS3_TEXT
     case CSSPropertyWebkitTextDecorationsInEffect:
       return renderTextDecorationFlagsToCSSValue(

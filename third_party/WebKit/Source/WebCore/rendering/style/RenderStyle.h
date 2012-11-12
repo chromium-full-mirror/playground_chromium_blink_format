@@ -789,6 +789,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<TextDecorationStyle>(
         rareNonInheritedData->m_textDecorationStyle);
   }
+  ETextAlignLast textAlignLast() const {
+    return static_cast<ETextAlignLast>(rareInheritedData->m_textAlignLast);
+  }
 #else
   TextDecorationStyle textDecorationStyle() const {
     return TextDecorationStyleSolid;
@@ -1843,6 +1846,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextDecorationStyle(TextDecorationStyle v) {
     SET_VAR(rareNonInheritedData, m_textDecorationStyle, v);
   }
+  void setTextAlignLast(ETextAlignLast v) {
+    SET_VAR(rareInheritedData, m_textAlignLast, v)
+  }
 #endif  // CSS3_TEXT
   void setDirection(TextDirection v) { inherited_flags._direction = v; }
   void setLineHeight(Length specifiedLineHeight);
@@ -2677,6 +2683,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static TextDecorationStyle initialTextDecorationStyle() {
     return TextDecorationStyleSolid;
   }
+  static ETextAlignLast initialTextAlignLast() { return TextAlignLastAuto; }
 #endif  // CSS3_TEXT
   static float initialZoom() { return 1.0f; }
   static int initialOutlineOffset() { return 0; }
