@@ -223,13 +223,8 @@ class Graph : public Vector<Node, 64> {
     Node& left = at(mul.child1());
     Node& right = at(mul.child2());
 
-    if (left.hasConstant())
-      return mulImmediateShouldSpeculateInteger(mul, right, left);
-    if (right.hasConstant())
-      return mulImmediateShouldSpeculateInteger(mul, left, right);
-
     return Node::shouldSpeculateIntegerForArithmetic(left, right) &&
-           mul.canSpeculateInteger() && !nodeMayOverflow(mul.arithNodeFlags());
+           mul.canSpeculateInteger();
   }
 
   bool negateShouldSpeculateInteger(Node& negate) {
