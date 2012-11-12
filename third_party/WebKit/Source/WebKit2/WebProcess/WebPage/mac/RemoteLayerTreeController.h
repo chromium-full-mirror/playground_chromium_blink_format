@@ -31,6 +31,7 @@
 
 namespace WebKit {
 
+class RemoteLayerTreeTransaction;
 class WebPage;
 
 class RemoteLayerTreeController : public WebCore::GraphicsLayerFactory {
@@ -40,6 +41,8 @@ class RemoteLayerTreeController : public WebCore::GraphicsLayerFactory {
 
   void setRootLayer(WebCore::GraphicsLayer*);
   void scheduleLayerFlush();
+
+  RemoteLayerTreeTransaction& currentTransaction();
 
  private:
   explicit RemoteLayerTreeController(WebPage*);
@@ -53,6 +56,7 @@ class RemoteLayerTreeController : public WebCore::GraphicsLayerFactory {
 
   WebPage* m_webPage;
   WebCore::Timer<RemoteLayerTreeController> m_layerFlushTimer;
+  RemoteLayerTreeTransaction* m_currentTransaction;
 };
 
 }  // namespace WebKit
