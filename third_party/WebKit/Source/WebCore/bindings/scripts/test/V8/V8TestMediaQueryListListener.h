@@ -39,7 +39,7 @@ class V8TestMediaQueryListListener {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestMediaQueryListListener* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestMediaQueryListListener*>(
-        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestMediaQueryListListener*,

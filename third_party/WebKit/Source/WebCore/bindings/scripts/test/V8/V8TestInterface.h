@@ -41,7 +41,7 @@ class V8TestInterface {
   static v8::Persistent<v8::FunctionTemplate> GetTemplate();
   static TestInterface* toNative(v8::Handle<v8::Object> object) {
     return reinterpret_cast<TestInterface*>(
-        object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+        object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
   }
   inline static v8::Handle<v8::Object> wrap(
       TestInterface*,

@@ -54,7 +54,7 @@ static v8::Handle<v8::Value> getV8Object(T* implementation,
 template <class Collection>
 static Collection* toNativeCollection(v8::Local<v8::Object> object) {
   return reinterpret_cast<Collection*>(
-      object->GetPointerFromInternalField(v8DOMWrapperObjectIndex));
+      object->GetAlignedPointerFromInternalField(v8DOMWrapperObjectIndex));
 }
 
 template <class T>
