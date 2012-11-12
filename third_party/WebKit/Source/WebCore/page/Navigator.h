@@ -22,6 +22,7 @@
 
 #include "DOMWindowProperty.h"
 #include "NavigatorBase.h"
+#include "ScriptWrappable.h"
 #include "Supplementable.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -39,6 +40,7 @@ class PluginData;
 typedef int ExceptionCode;
 
 class Navigator : public NavigatorBase,
+                  public ScriptWrappable,
                   public RefCounted<Navigator>,
                   public DOMWindowProperty,
                   public Supplementable<Navigator> {
