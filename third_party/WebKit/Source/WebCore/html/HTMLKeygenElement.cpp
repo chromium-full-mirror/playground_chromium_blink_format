@@ -49,16 +49,14 @@ class KeygenSelectElement : public HTMLSelectElement {
     return adoptRef(new KeygenSelectElement(document));
   }
 
-  virtual const AtomicString& shadowPseudoId() const {
+ protected:
+  KeygenSelectElement(Document* document)
+      : HTMLSelectElement(selectTag, document, 0) {
     DEFINE_STATIC_LOCAL(
         AtomicString, pseudoId,
         ("-webkit-keygen-select", AtomicString::ConstructFromLiteral));
-    return pseudoId;
+    setPseudo(pseudoId);
   }
-
- protected:
-  KeygenSelectElement(Document* document)
-      : HTMLSelectElement(selectTag, document, 0) {}
 
  private:
   virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() {
