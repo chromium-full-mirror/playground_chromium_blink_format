@@ -75,7 +75,7 @@ class RegisterBank {
   static const SpillHint SpillHintInvalid = 0xffffffff;
 
  public:
-  RegisterBank() : m_lastAllocated(NUM_REGS - 1) {}
+  RegisterBank() {}
 
   // Attempt to allocate a register - this function finds an unlocked
   // register, locks it, and returns it. If none can be found, this
@@ -83,12 +83,7 @@ class RegisterBank {
   RegID tryAllocate() {
     VirtualRegister ignored;
 
-    for (uint32_t i = m_lastAllocated + 1; i < NUM_REGS; ++i) {
-      if (!m_data[i].lockCount && m_data[i].name == InvalidVirtualRegister)
-        return allocateInternal(i, ignored);
-    }
-    // Loop over the remaining entries.
-    for (uint32_t i = 0; i <= m_lastAllocated; ++i) {
+    for (uint32_t i = 0; i < NUM_REGS; ++i) {
       if (!m_data[i].lockCount && m_data[i].name == InvalidVirtualRegister)
         return allocateInternal(i, ignored);
     }
@@ -111,10 +106,6 @@ class RegisterBank {
     uint32_t currentLowest = NUM_REGS;
     SpillHint currentSpillOrder = SpillHintInvalid;
 
-    // Scan through all register, starting at the last allocated & looping
-    // around.
-    ASSERT(m_lastAllocated < NUM_REGS);
-
     // This loop is broken into two halves, looping from the last allocated
     // register (the register returned last time this method was called) to
     // the maximum register value, then from 0 to the last allocated.
@@ -122,7 +113,7 @@ class RegisterBank {
     // thrash, and minimize time spent scanning locked registers in allocation.
     // If a unlocked and unnamed register is found return it immediately.
     // Otherwise, find the first unlocked register with the lowest spillOrder.
-    for (uint32_t i = m_lastAllocated + 1; i < NUM_REGS; ++i) {
+    for (uint32_t i = 0; i < NUM_REGS; ++i) {
       // (1) If the current register is locked, it is not a candidate.
       if (m_data[i].lockCount)
         continue;
@@ -134,18 +125,6 @@ class RegisterBank {
       // If this register is better (has a lower spill order value) than any
       // prior
       // candidate, then record it.
-      if (spillOrder < currentSpillOrder) {
-        currentSpillOrder = spillOrder;
-        currentLowest = i;
-      }
-    }
-    // Loop over the remaining entries.
-    for (uint32_t i = 0; i <= m_lastAllocated; ++i) {
-      if (m_data[i].lockCount)
-        continue;
-      SpillHint spillOrder = m_data[i].spillOrder;
-      if (spillOrder == SpillHintInvalid)
-        return allocateInternal(i, spillMe);
       if (spillOrder < currentSpillOrder) {
         currentSpillOrder = spillOrder;
         currentLowest = i;
@@ -310,7 +289,6 @@ class RegisterBank {
     // Mark the register as locked (with a lock count of 1).
     m_data[i].lockCount = 1;
 
-    m_lastAllocated = i;
     return BankInfo::toRegister(i);
   }
 
@@ -332,8 +310,6 @@ class RegisterBank {
 
   // Holds the current status of all registers.
   MapEntry m_data[NUM_REGS];
-  // Used to to implement a simple round-robin like allocation scheme.
-  uint32_t m_lastAllocated;
 };
 }
 }  // namespace JSC::DFG
