@@ -157,13 +157,15 @@ class RenderThemeBlackBerry : public RenderTheme {
                                              const PaintInfo&,
                                              const IntRect&);
   bool paintSliderTrackRect(RenderObject*, const PaintInfo&, const IntRect&);
+
   bool paintSliderTrackRect(RenderObject*,
                             const PaintInfo&,
                             const IntRect&,
-                            RGBA32 strokeColorStart,
-                            RGBA32 strokeColorEnd,
-                            RGBA32 fillColorStart,
-                            RGBA32 fillColorEnd);
+                            Image*);
+  IntRect convertToPaintingRect(RenderObject* inputRenderer,
+                                const RenderObject* partRenderer,
+                                LayoutRect partRect,
+                                const IntRect& localOffset) const;
 };
 
 }  // namespace WebCore
