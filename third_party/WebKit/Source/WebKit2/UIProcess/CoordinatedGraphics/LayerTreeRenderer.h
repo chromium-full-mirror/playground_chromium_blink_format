@@ -107,6 +107,12 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void animationFrameReady();
 #endif
 
+  void setAccelerationMode(WebCore::TextureMapper::AccelerationMode mode) {
+    // The acceleration mode is set only before TextureMapper was created.
+    ASSERT(!m_textureMapper);
+    m_accelerationMode = mode;
+  }
+
  private:
   PassOwnPtr<WebCore::GraphicsLayer> createLayer(WebLayerID);
 
@@ -169,6 +175,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   bool m_animationFrameRequested;
 #endif
+  WebCore::TextureMapper::AccelerationMode m_accelerationMode;
 };
 };
 

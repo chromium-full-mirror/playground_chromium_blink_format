@@ -217,6 +217,8 @@ class EwkViewImpl {
   // FIXME: needs refactoring (split callback invoke)
   void informURLChange();
 
+  bool isHardwareAccelerated() const { return m_isHardwareAccelerated; }
+
  private:
   inline Ewk_View_Smart_Data* smartData() const;
   void displayTimerFired(WebCore::Timer<EwkViewImpl>*);
@@ -282,6 +284,7 @@ class EwkViewImpl {
   OwnPtr<Ewk_Popup_Menu> m_popupMenu;
   OwnPtr<WebKit::InputMethodContextEfl> m_inputMethodContext;
   OwnPtr<Ewk_Color_Picker> m_colorPicker;
+  bool m_isHardwareAccelerated;
 };
 
 #endif  // EwkViewImpl_h

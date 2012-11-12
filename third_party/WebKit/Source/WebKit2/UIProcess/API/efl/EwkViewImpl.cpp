@@ -54,6 +54,7 @@
 #include <Ecore_Evas.h>
 #include <Ecore_X.h>
 #include <Edje.h>
+#include <WebCore/CairoUtilitiesEfl.h>
 #include <WebCore/Cursor.h>
 
 #if ENABLE(VIBRATION)
@@ -137,7 +138,8 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
       ,
       m_displayTimer(this, &EwkViewImpl::displayTimerFired),
       m_inputMethodContext(
-          InputMethodContextEfl::create(this, smartData()->base.evas)) {
+          InputMethodContextEfl::create(this, smartData()->base.evas)),
+      m_isHardwareAccelerated(true) {
   ASSERT(m_view);
   ASSERT(m_context);
   ASSERT(m_pageProxy);
@@ -345,12 +347,28 @@ void EwkViewImpl::displayTimerFired(Timer<EwkViewImpl>*) {
       page()->drawingArea()->layerTreeCoordinatorProxy()->layerTreeRenderer();
   renderer->setActive(true);
   renderer->syncRemoteContent();
+  if (m_isHardwareAccelerated) {
+    renderer->paintToCurrentGLContext(
+        transformToScene().toTransformationMatrix(), /* opacity */ 1, viewport);
+    // sd->image is tied to a native surface. The native surface is in the
+    // parent's coordinates,
+    // so we need to account for the viewport position when calling
+    // evas_object_image_data_update_add.
+    evas_object_image_data_update_add(sd->image, viewport.x(), viewport.y(),
+                                      viewport.width(), viewport.height());
+  } else {
+    RefPtr<cairo_surface_t> surface = createSurfaceForImage(sd->image);
+    if (!surface)
+      return;
 
-  renderer->paintToCurrentGLContext(transformToScene().toTransformationMatrix(),
-                                    /* opacity */ 1, viewport);
-
-  evas_object_image_data_update_add(sd->image, viewport.x(), viewport.y(),
-                                    viewport.width(), viewport.height());
+    RefPtr<cairo_t> graphicsContext = adoptRef(cairo_create(surface.get()));
+    cairo_translate(graphicsContext.get(), -m_scrollPosition.x(),
+                    -m_scrollPosition.y());
+    cairo_scale(graphicsContext.get(), m_scaleFactor, m_scaleFactor);
+    renderer->paintToGraphicsContext(graphicsContext.get());
+    evas_object_image_data_update_add(sd->image, 0, 0, viewport.width(),
+                                      viewport.height());
+  }
 #endif
 }
 
@@ -585,11 +603,24 @@ void EwkViewImpl::informIconChange() {
 
 #if USE(ACCELERATED_COMPOSITING)
 bool EwkViewImpl::createGLSurface(const IntSize& viewSize) {
+  if (!m_isHardwareAccelerated)
+    return true;
+
   if (!m_evasGL) {
     Evas* evas = evas_object_evas_get(m_view);
     m_evasGL = adoptPtr(evas_gl_new(evas));
-    if (!m_evasGL)
+    if (!m_evasGL) {
+      m_isHardwareAccelerated = false;
+      page()
+          ->drawingArea()
+          ->layerTreeCoordinatorProxy()
+          ->layerTreeRenderer()
+          ->setAccelerationMode(TextureMapper::SoftwareMode);
+#if ENABLE(WEBGL)
+      m_pageProxy->pageGroup()->preferences()->setWebGLEnabled(false);
+#endif
       return false;
+    }
   }
 
   if (!m_evasGLContext) {
@@ -625,6 +656,15 @@ bool EwkViewImpl::createGLSurface(const IntSize& viewSize) {
 }
 
 bool EwkViewImpl::enterAcceleratedCompositingMode() {
+  page()
+      ->drawingArea()
+      ->layerTreeCoordinatorProxy()
+      ->layerTreeRenderer()
+      ->setActive(true);
+
+  if (!m_isHardwareAccelerated)
+    return true;
+
   if (!m_evasGLSurface) {
     if (!createGLSurface(size())) {
       WARN("Failed to create GLSurface.");
@@ -632,11 +672,6 @@ bool EwkViewImpl::enterAcceleratedCompositingMode() {
     }
   }
 
-  page()
-      ->drawingArea()
-      ->layerTreeCoordinatorProxy()
-      ->layerTreeRenderer()
-      ->setActive(true);
   return true;
 }
 
