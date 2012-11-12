@@ -761,12 +761,12 @@ StyleDifference RenderStyle::diff(
           other->rareNonInheritedData->m_textDecorationStyle
 #endif  // CSS3_TEXT
       ||
-      rareInheritedData->textFillColor !=
-          other->rareInheritedData->textFillColor ||
-      rareInheritedData->textStrokeColor !=
-          other->rareInheritedData->textStrokeColor ||
-      rareInheritedData->textEmphasisColor !=
-          other->rareInheritedData->textEmphasisColor ||
+      rareInheritedData->textFillColor() !=
+          other->rareInheritedData->textFillColor() ||
+      rareInheritedData->textStrokeColor() !=
+          other->rareInheritedData->textStrokeColor() ||
+      rareInheritedData->textEmphasisColor() !=
+          other->rareInheritedData->textEmphasisColor() ||
       rareInheritedData->textEmphasisFill !=
           other->rareInheritedData->textEmphasisFill ||
       rareInheritedData->m_imageRendering !=
@@ -1116,9 +1116,20 @@ Color RenderStyle::color() const {
 Color RenderStyle::visitedLinkColor() const {
   return inherited->visitedLinkColor;
 }
-void RenderStyle::setColor(const Color& v){SET_VAR(inherited, color, v)};
+
+void RenderStyle::setColor(const Color& v) {
+  ASSERT(v.isValid());
+  SET_VAR(inherited, color, v.rgb());
+}
+
 void RenderStyle::setVisitedLinkColor(const Color& v) {
-  SET_VAR(inherited, visitedLinkColor, v)
+  ASSERT(v.isValid());
+  SET_VAR(inherited, visitedLinkColor, v.rgb());
+}
+
+void RenderStyle::setBackgroundColor(const Color& v) {
+  ASSERT(v.isValid());
+  SET_VAR(m_background, m_color, v.rgb());
 }
 
 short RenderStyle::horizontalBorderSpacing() const {
@@ -1773,6 +1784,13 @@ TextEmphasisMark RenderStyle::textEmphasisMark() const {
     return TextEmphasisMarkDot;
 
   return TextEmphasisMarkSesame;
+}
+
+void RenderStyle::setVisitedLinkColumnRuleColor(const Color& color) {
+  if (rareNonInheritedData->m_multiCol->visitedLinkColumnRuleColor() != color)
+    rareNonInheritedData.access()
+        ->m_multiCol.access()
+        ->setVisitedLinkColumnRuleColor(color);
 }
 
 #if ENABLE(TOUCH_EVENTS)

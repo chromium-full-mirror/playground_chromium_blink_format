@@ -100,6 +100,10 @@ inline bool compareEqual(const T& t, const U& u) {
   if (!compareEqual(group->variable.color(), value))  \
     group.access()->variable.setColor(value);
 
+#define SET_ACCESSOR_VAR(group, getter, setter, value) \
+  if (!compareEqual(group->getter(), value))           \
+    group.access()->setter(value);
+
 namespace WebCore {
 
 using std::max;
@@ -1669,7 +1673,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_bottomRight, initialBorderRadius())
   }
 
-  void setBackgroundColor(const Color& v) { SET_VAR(m_background, m_color, v) }
+  void setBackgroundColor(const Color&);
 
   void setBackgroundXPosition(Length l) {
     SET_VAR(m_background, m_background.m_xPosition, l)
@@ -2019,13 +2023,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setOutlineOffset(int v) { SET_VAR(m_background, m_outline.m_offset, v) }
   void setTextShadow(PassOwnPtr<ShadowData>, bool add = false);
   void setTextStrokeColor(const Color& c) {
-    SET_VAR(rareInheritedData, textStrokeColor, c)
+    SET_ACCESSOR_VAR(rareInheritedData, textStrokeColor, setTextStrokeColor, c)
   }
   void setTextStrokeWidth(float w) {
     SET_VAR(rareInheritedData, textStrokeWidth, w)
   }
   void setTextFillColor(const Color& c) {
-    SET_VAR(rareInheritedData, textFillColor, c)
+    SET_ACCESSOR_VAR(rareInheritedData, textFillColor, setTextFillColor, c)
   }
   void setColorSpace(ColorSpace space) {
     SET_VAR(rareInheritedData, colorSpace, space)
@@ -2267,7 +2271,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_textCombine, v);
   }
   void setTextEmphasisColor(const Color& c) {
-    SET_VAR(rareInheritedData, textEmphasisColor, c)
+    SET_ACCESSOR_VAR(rareInheritedData, textEmphasisColor, setTextEmphasisColor,
+                     c)
   }
   void setTextEmphasisFill(TextEmphasisFill fill) {
     SET_VAR(rareInheritedData, textEmphasisFill, fill);
@@ -2384,7 +2389,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 #if ENABLE(TOUCH_EVENTS)
   void setTapHighlightColor(const Color& c) {
-    SET_VAR(rareInheritedData, tapHighlightColor, c);
+    SET_VAR(rareInheritedData, tapHighlightColor, c.rgb());
   }
 #endif
 #if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
@@ -2760,7 +2765,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Length initialPerspectiveOriginX() { return Length(50.0, Percent); }
   static Length initialPerspectiveOriginY() { return Length(50.0, Percent); }
   static Color initialBackgroundColor() { return Color::transparent; }
-  static Color initialTextEmphasisColor() { return TextEmphasisFillFilled; }
+  static Color initialTextEmphasisColor() { return Color::transparent; }
   static TextEmphasisFill initialTextEmphasisFill() {
     return TextEmphasisFillFilled;
   }
@@ -2846,36 +2851,43 @@ class RenderStyle : public RefCounted<RenderStyle> {
 #endif
  private:
   void setVisitedLinkColor(const Color&);
+
   void setVisitedLinkBackgroundColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBackgroundColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkBackgroundColor,
+                     setVisitedLinkBackgroundColor, v)
   }
   void setVisitedLinkBorderLeftColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderLeftColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkBorderLeftColor,
+                     setVisitedLinkBorderLeftColor, v)
   }
   void setVisitedLinkBorderRightColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderRightColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkBorderRightColor,
+                     setVisitedLinkBorderRightColor, v)
   }
   void setVisitedLinkBorderBottomColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderBottomColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkBorderBottomColor,
+                     setVisitedLinkBorderBottomColor, v)
   }
   void setVisitedLinkBorderTopColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderTopColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkBorderTopColor,
+                     setVisitedLinkBorderTopColor, v)
   }
   void setVisitedLinkOutlineColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkOutlineColor, v)
+    SET_ACCESSOR_VAR(rareNonInheritedData, visitedLinkOutlineColor,
+                     setVisitedLinkOutlineColor, v)
   }
-  void setVisitedLinkColumnRuleColor(const Color& v) {
-    SET_VAR(rareNonInheritedData.access()->m_multiCol,
-            m_visitedLinkColumnRuleColor, v)
-  }
+  void setVisitedLinkColumnRuleColor(const Color&);
   void setVisitedLinkTextEmphasisColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextEmphasisColor, v)
+    SET_ACCESSOR_VAR(rareInheritedData, visitedLinkTextEmphasisColor,
+                     setVisitedLinkTextEmphasisColor, v)
   }
   void setVisitedLinkTextFillColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextFillColor, v)
+    SET_ACCESSOR_VAR(rareInheritedData, visitedLinkTextFillColor,
+                     setVisitedLinkTextFillColor, v)
   }
   void setVisitedLinkTextStrokeColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextStrokeColor, v)
+    SET_ACCESSOR_VAR(rareInheritedData, visitedLinkTextStrokeColor,
+                     setVisitedLinkTextStrokeColor, v)
   }
 
   void inheritUnicodeBidiFrom(const RenderStyle* parent) {
@@ -2935,40 +2947,40 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   Color outlineColor() const { return m_background->outline().color(); }
   Color textEmphasisColor() const {
-    return rareInheritedData->textEmphasisColor;
+    return rareInheritedData->textEmphasisColor();
   }
-  Color textFillColor() const { return rareInheritedData->textFillColor; }
-  Color textStrokeColor() const { return rareInheritedData->textStrokeColor; }
+  Color textFillColor() const { return rareInheritedData->textFillColor(); }
+  Color textStrokeColor() const { return rareInheritedData->textStrokeColor(); }
   Color visitedLinkColor() const;
   Color visitedLinkBackgroundColor() const {
-    return rareNonInheritedData->m_visitedLinkBackgroundColor;
+    return rareNonInheritedData->visitedLinkBackgroundColor();
   }
   Color visitedLinkBorderLeftColor() const {
-    return rareNonInheritedData->m_visitedLinkBorderLeftColor;
+    return rareNonInheritedData->visitedLinkBorderLeftColor();
   }
   Color visitedLinkBorderRightColor() const {
-    return rareNonInheritedData->m_visitedLinkBorderRightColor;
+    return rareNonInheritedData->visitedLinkBorderRightColor();
   }
   Color visitedLinkBorderBottomColor() const {
-    return rareNonInheritedData->m_visitedLinkBorderBottomColor;
+    return rareNonInheritedData->visitedLinkBorderBottomColor();
   }
   Color visitedLinkBorderTopColor() const {
-    return rareNonInheritedData->m_visitedLinkBorderTopColor;
+    return rareNonInheritedData->visitedLinkBorderTopColor();
   }
   Color visitedLinkOutlineColor() const {
-    return rareNonInheritedData->m_visitedLinkOutlineColor;
+    return rareNonInheritedData->visitedLinkOutlineColor();
   }
   Color visitedLinkColumnRuleColor() const {
-    return rareNonInheritedData->m_multiCol->m_visitedLinkColumnRuleColor;
+    return rareNonInheritedData->m_multiCol->visitedLinkColumnRuleColor();
   }
   Color visitedLinkTextEmphasisColor() const {
-    return rareInheritedData->visitedLinkTextEmphasisColor;
+    return rareInheritedData->visitedLinkTextEmphasisColor();
   }
   Color visitedLinkTextFillColor() const {
-    return rareInheritedData->visitedLinkTextFillColor;
+    return rareInheritedData->visitedLinkTextFillColor();
   }
   Color visitedLinkTextStrokeColor() const {
-    return rareInheritedData->visitedLinkTextStrokeColor;
+    return rareInheritedData->visitedLinkTextStrokeColor();
   }
 
   Color colorIncludingFallback(int colorProperty, bool visitedLink) const;
