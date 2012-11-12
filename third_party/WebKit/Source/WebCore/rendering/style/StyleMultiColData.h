@@ -57,12 +57,7 @@ class StyleMultiColData : public RefCounted<StyleMultiColData> {
   unsigned short m_count;
   float m_gap;
   BorderValue m_rule;
-
-  Color visitedLinkColumnRuleColor() const {
-    return m_hasVisitedLinkColumnRuleColor ? Color(m_visitedLinkColumnRuleColor)
-                                           : Color();
-  }
-  void setVisitedLinkColumnRuleColor(const Color&);
+  Color m_visitedLinkColumnRuleColor;
 
   bool m_autoWidth : 1;
   bool m_autoCount : 1;
@@ -75,9 +70,6 @@ class StyleMultiColData : public RefCounted<StyleMultiColData> {
   unsigned m_progression : 2;  // ColumnProgression
 
  private:
-  bool m_hasVisitedLinkColumnRuleColor : 1;
-  RGBA32 m_visitedLinkColumnRuleColor;
-
   StyleMultiColData();
   StyleMultiColData(const StyleMultiColData&);
 };
