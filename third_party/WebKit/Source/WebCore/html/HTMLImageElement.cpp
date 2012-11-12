@@ -144,8 +144,9 @@ bool HTMLImageElement::isPresentationAttribute(
   return HTMLElement::isPresentationAttribute(name);
 }
 
-void HTMLImageElement::collectStyleForAttribute(const Attribute& attribute,
-                                                StylePropertySet* style) {
+void HTMLImageElement::collectStyleForPresentationAttribute(
+    const Attribute& attribute,
+    StylePropertySet* style) {
   if (attribute.name() == widthAttr)
     addHTMLLengthToStyle(style, CSSPropertyWidth, attribute.value());
   else if (attribute.name() == heightAttr)
@@ -161,10 +162,10 @@ void HTMLImageElement::collectStyleForAttribute(const Attribute& attribute,
   } else if (attribute.name() == alignAttr)
     applyAlignmentAttributeToStyle(attribute, style);
   else if (attribute.name() == valignAttr)
-    addPropertyToAttributeStyle(style, CSSPropertyVerticalAlign,
-                                attribute.value());
+    addPropertyToPresentationAttributeStyle(style, CSSPropertyVerticalAlign,
+                                            attribute.value());
   else
-    HTMLElement::collectStyleForAttribute(attribute, style);
+    HTMLElement::collectStyleForPresentationAttribute(attribute, style);
 }
 
 void HTMLImageElement::parseAttribute(const Attribute& attribute) {

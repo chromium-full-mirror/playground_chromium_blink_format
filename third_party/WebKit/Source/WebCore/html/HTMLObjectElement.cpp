@@ -94,12 +94,14 @@ bool HTMLObjectElement::isPresentationAttribute(
   return HTMLPlugInImageElement::isPresentationAttribute(name);
 }
 
-void HTMLObjectElement::collectStyleForAttribute(const Attribute& attribute,
-                                                 StylePropertySet* style) {
+void HTMLObjectElement::collectStyleForPresentationAttribute(
+    const Attribute& attribute,
+    StylePropertySet* style) {
   if (attribute.name() == borderAttr)
     applyBorderAttributeToStyle(attribute, style);
   else
-    HTMLPlugInImageElement::collectStyleForAttribute(attribute, style);
+    HTMLPlugInImageElement::collectStyleForPresentationAttribute(attribute,
+                                                                 style);
 }
 
 void HTMLObjectElement::parseAttribute(const Attribute& attribute) {

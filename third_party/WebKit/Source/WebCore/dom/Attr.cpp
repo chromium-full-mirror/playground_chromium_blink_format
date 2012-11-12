@@ -185,7 +185,7 @@ CSSStyleDeclaration* Attr::style() {
   if (!m_element || !m_element->isStyledElement())
     return 0;
   m_style = StylePropertySet::create();
-  static_cast<StyledElement*>(m_element)->collectStyleForAttribute(
+  static_cast<StyledElement*>(m_element)->collectStyleForPresentationAttribute(
       elementAttribute(), m_style.get());
   return m_style->ensureCSSStyleDeclaration();
 }

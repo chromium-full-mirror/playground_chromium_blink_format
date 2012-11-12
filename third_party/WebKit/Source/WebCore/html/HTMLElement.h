@@ -131,8 +131,8 @@ class HTMLElement : public StyledElement {
 
   virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(const Attribute&,
-                                        StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForPresentationAttribute(const Attribute&,
+                                                    StylePropertySet*) OVERRIDE;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

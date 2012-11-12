@@ -594,8 +594,9 @@ bool HTMLInputElement::isPresentationAttribute(
   return HTMLTextFormControlElement::isPresentationAttribute(name);
 }
 
-void HTMLInputElement::collectStyleForAttribute(const Attribute& attribute,
-                                                StylePropertySet* style) {
+void HTMLInputElement::collectStyleForPresentationAttribute(
+    const Attribute& attribute,
+    StylePropertySet* style) {
   if (attribute.name() == vspaceAttr) {
     addHTMLLengthToStyle(style, CSSPropertyMarginTop, attribute.value());
     addHTMLLengthToStyle(style, CSSPropertyMarginBottom, attribute.value());
@@ -614,7 +615,8 @@ void HTMLInputElement::collectStyleForAttribute(const Attribute& attribute,
   } else if (attribute.name() == borderAttr && isImageButton())
     applyBorderAttributeToStyle(attribute, style);
   else
-    HTMLTextFormControlElement::collectStyleForAttribute(attribute, style);
+    HTMLTextFormControlElement::collectStyleForPresentationAttribute(attribute,
+                                                                     style);
 }
 
 void HTMLInputElement::parseAttribute(const Attribute& attribute) {

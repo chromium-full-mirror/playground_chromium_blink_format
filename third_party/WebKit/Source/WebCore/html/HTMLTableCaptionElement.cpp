@@ -53,14 +53,14 @@ bool HTMLTableCaptionElement::isPresentationAttribute(
   return HTMLElement::isPresentationAttribute(name);
 }
 
-void HTMLTableCaptionElement::collectStyleForAttribute(
+void HTMLTableCaptionElement::collectStyleForPresentationAttribute(
     const Attribute& attribute,
     StylePropertySet* style) {
   if (attribute.name() == alignAttr) {
     if (!attribute.isEmpty())
-      addPropertyToAttributeStyle(style, CSSPropertyCaptionSide,
-                                  attribute.value());
+      addPropertyToPresentationAttributeStyle(style, CSSPropertyCaptionSide,
+                                              attribute.value());
   } else
-    HTMLElement::collectStyleForAttribute(attribute, style);
+    HTMLElement::collectStyleForPresentationAttribute(attribute, style);
 }
 }

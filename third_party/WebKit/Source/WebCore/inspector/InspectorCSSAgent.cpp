@@ -1302,7 +1302,7 @@ InspectorCSSAgent::buildObjectForAttributesStyle(Element* element) {
     return 0;
 
   const StylePropertySet* attributeStyle =
-      static_cast<StyledElement*>(element)->attributeStyle();
+      static_cast<StyledElement*>(element)->presentationAttributeStyle();
   if (!attributeStyle)
     return 0;
 

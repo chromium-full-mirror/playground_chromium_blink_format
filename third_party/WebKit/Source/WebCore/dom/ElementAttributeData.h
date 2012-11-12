@@ -74,11 +74,11 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   void destroyInlineStyle(StyledElement*);
   void detachCSSOMWrapperIfNeeded(StyledElement*);
 
-  const StylePropertySet* attributeStyle() const {
-    return m_attributeStyle.get();
+  const StylePropertySet* presentationAttributeStyle() const {
+    return m_presentationAttributeStyle.get();
   }
-  void setAttributeStyle(PassRefPtr<StylePropertySet> style) const {
-    m_attributeStyle = style;
+  void setPresentationAttributeStyle(PassRefPtr<StylePropertySet> style) const {
+    m_presentationAttributeStyle = style;
   }
 
   size_t length() const;
@@ -117,7 +117,7 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   unsigned m_arraySize : 31;
 
   mutable RefPtr<StylePropertySet> m_inlineStyleDecl;
-  mutable RefPtr<StylePropertySet> m_attributeStyle;
+  mutable RefPtr<StylePropertySet> m_presentationAttributeStyle;
   mutable SpaceSplitString m_classNames;
   mutable AtomicString m_idForStyleResolution;
 

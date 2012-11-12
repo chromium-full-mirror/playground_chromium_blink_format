@@ -38,8 +38,8 @@ class HTMLEmbedElement : public HTMLPlugInImageElement {
 
   virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(const Attribute&,
-                                        StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForPresentationAttribute(const Attribute&,
+                                                    StylePropertySet*) OVERRIDE;
 
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 

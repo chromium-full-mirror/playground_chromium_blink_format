@@ -56,8 +56,8 @@ class HTMLOListElement : public HTMLElement {
 
   virtual void parseAttribute(const Attribute&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(const Attribute&,
-                                        StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForPresentationAttribute(const Attribute&,
+                                                    StylePropertySet*) OVERRIDE;
 
   int m_start;
   unsigned m_itemCount;

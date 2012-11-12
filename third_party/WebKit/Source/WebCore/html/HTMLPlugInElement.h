@@ -74,8 +74,8 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
 
   virtual void detach();
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(const Attribute&,
-                                        StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForPresentationAttribute(const Attribute&,
+                                                    StylePropertySet*) OVERRIDE;
   virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   bool m_inBeforeLoadEventHandler;

@@ -50,8 +50,8 @@ class MathMLElement : public StyledElement {
   virtual bool isMathMLElement() const { return true; }
 
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
-  virtual void collectStyleForAttribute(const Attribute&,
-                                        StylePropertySet*) OVERRIDE;
+  virtual void collectStyleForPresentationAttribute(const Attribute&,
+                                                    StylePropertySet*) OVERRIDE;
 };
 
 inline MathMLElement* toMathMLElement(Node* node) {
