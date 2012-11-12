@@ -345,7 +345,7 @@ LayoutUnit RenderTable::convertStyleLogicalWidthToComputedWidth(
   // tables' width styles do not.
   LayoutUnit borders = 0;
   bool isCSSTable = !node() || !node()->hasTagName(tableTag);
-  if (isCSSTable && styleLogicalWidth.isFixed() &&
+  if (isCSSTable && styleLogicalWidth.isSpecified() &&
       styleLogicalWidth.isPositive()) {
     recalcBordersInRowDirection();
     if (style()->boxSizing() == CONTENT_BOX)
