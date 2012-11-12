@@ -631,7 +631,7 @@ void FrameLoader::clear(Document* newDocument,
                                         m_frame->document()->inPageCache());
   }
 
-  m_frame->selection()->clear();
+  m_frame->selection()->prepareForDestruction();
   m_frame->eventHandler()->clear();
   if (clearFrameView && m_frame->view())
     m_frame->view()->clear();
