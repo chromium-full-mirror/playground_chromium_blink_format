@@ -69,12 +69,11 @@ void DateTimeAMPMFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeAMPMFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (dateTimeFieldsState.hasAMPM())
     setValueAsInteger(dateTimeFieldsState.ampm());
   else
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
 }
 
 // ----------------------------
@@ -109,10 +108,9 @@ void DateTimeDayFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeDayFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasDayOfMonth()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -122,7 +120,7 @@ void DateTimeDayFieldElement::setValueAsDateTimeFieldsState(
     return;
   }
 
-  setEmptyValue(dateForReadOnlyField);
+  setEmptyValue();
 }
 
 // ----------------------------
@@ -194,17 +192,16 @@ void DateTimeHourFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeHourFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasHour()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
   const int hour12 = dateTimeFieldsState.hour();
 
   if (hour12 < 1 || hour12 > 12) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -277,16 +274,15 @@ void DateTimeMillisecondFieldElement::setValueAsDate(
 }
 
 void DateTimeMillisecondFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasMillisecond()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
   const unsigned value = dateTimeFieldsState.millisecond();
   if (value > static_cast<unsigned>(maximum())) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -322,16 +318,15 @@ void DateTimeMinuteFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeMinuteFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasMinute()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
   const unsigned value = dateTimeFieldsState.minute();
   if (value > static_cast<unsigned>(maximum())) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -371,10 +366,9 @@ void DateTimeMonthFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeMonthFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasMonth()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -384,7 +378,7 @@ void DateTimeMonthFieldElement::setValueAsDateTimeFieldsState(
     return;
   }
 
-  setEmptyValue(dateForReadOnlyField);
+  setEmptyValue();
 }
 
 // ----------------------------
@@ -416,16 +410,15 @@ void DateTimeSecondFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeSecondFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasSecond()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
   const unsigned value = dateTimeFieldsState.second();
   if (value > static_cast<unsigned>(maximum())) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -467,16 +460,15 @@ void DateTimeSymbolicMonthFieldElement::setValueAsDate(
 }
 
 void DateTimeSymbolicMonthFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasMonth()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
   const unsigned value = dateTimeFieldsState.month() - 1;
   if (value >= symbolsSize()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -516,10 +508,9 @@ void DateTimeWeekFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeWeekFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasWeekOfYear()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -529,7 +520,7 @@ void DateTimeWeekFieldElement::setValueAsDateTimeFieldsState(
     return;
   }
 
-  setEmptyValue(dateForReadOnlyField);
+  setEmptyValue();
 }
 
 // ----------------------------
@@ -603,10 +594,9 @@ void DateTimeYearFieldElement::setValueAsDate(const DateComponents& date) {
 }
 
 void DateTimeYearFieldElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   if (!dateTimeFieldsState.hasYear()) {
-    setEmptyValue(dateForReadOnlyField);
+    setEmptyValue();
     return;
   }
 
@@ -616,7 +606,7 @@ void DateTimeYearFieldElement::setValueAsDateTimeFieldsState(
     return;
   }
 
-  setEmptyValue(dateForReadOnlyField);
+  setEmptyValue();
 }
 
 }  // namespace WebCore

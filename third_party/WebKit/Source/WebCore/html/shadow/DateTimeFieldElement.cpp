@@ -109,7 +109,7 @@ void DateTimeFieldElement::defaultKeyboardEventHandler(
 
   if (keyIdentifier == "U+0008" || keyIdentifier == "U+007F") {
     keyboardEvent->setDefaultHandled();
-    setEmptyValue(DateComponents(), DispatchEvent);
+    setEmptyValue(DispatchEvent);
     return;
   }
 }

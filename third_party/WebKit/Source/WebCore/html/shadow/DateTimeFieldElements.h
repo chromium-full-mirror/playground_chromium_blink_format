@@ -47,8 +47,7 @@ class DateTimeAMPMFieldElement : public DateTimeSymbolicFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeDayFieldElement : public DateTimeNumericFieldElement {
@@ -66,8 +65,7 @@ class DateTimeDayFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 // DateTimeHourFieldElement is used for hour field of date time format
@@ -92,8 +90,7 @@ class DateTimeHourFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsInteger(int, EventBehavior = DispatchNoEvent)
       OVERRIDE FINAL;
   virtual int valueAsInteger() const OVERRIDE FINAL;
@@ -115,8 +112,7 @@ class DateTimeMillisecondFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeMinuteFieldElement : public DateTimeNumericFieldElement {
@@ -132,8 +128,7 @@ class DateTimeMinuteFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeMonthFieldElement : public DateTimeNumericFieldElement {
@@ -150,8 +145,7 @@ class DateTimeMonthFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeSecondFieldElement : public DateTimeNumericFieldElement {
@@ -167,8 +161,7 @@ class DateTimeSecondFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeSymbolicMonthFieldElement : public DateTimeSymbolicFieldElement {
@@ -187,8 +180,7 @@ class DateTimeSymbolicMonthFieldElement : public DateTimeSymbolicFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeWeekFieldElement : public DateTimeNumericFieldElement {
@@ -204,8 +196,7 @@ class DateTimeWeekFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 };
 
 class DateTimeYearFieldElement : public DateTimeNumericFieldElement {
@@ -237,8 +228,7 @@ class DateTimeYearFieldElement : public DateTimeNumericFieldElement {
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsDate(const DateComponents&) OVERRIDE FINAL;
   virtual void setValueAsDateTimeFieldsState(
-      const DateTimeFieldsState&,
-      const DateComponents& dateForReadOnlyField) OVERRIDE FINAL;
+      const DateTimeFieldsState&) OVERRIDE FINAL;
 
   // DateTimeNumericFieldElement functions.
   virtual int clampValueForHardLimits(int) const OVERRIDE FINAL;

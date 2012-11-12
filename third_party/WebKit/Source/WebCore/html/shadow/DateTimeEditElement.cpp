@@ -131,8 +131,10 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
       RefPtr<DateTimeNumericFieldElement> field =
           DateTimeMinuteFieldElement::create(document, m_editElement);
       m_editElement.addField(field);
-      if (shouldMinuteFieldReadOnly())
+      if (shouldMinuteFieldReadOnly()) {
+        field->setValueAsDate(m_dateValue);
         field->setReadOnly();
+      }
       return;
     }
 
@@ -180,11 +182,13 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
       return;
 
     case DateTimeFormat::FieldTypeSecond: {
-      RefPtr<DateTimeSecondFieldElement> field =
+      RefPtr<DateTimeNumericFieldElement> field =
           DateTimeSecondFieldElement::create(document, m_editElement);
       m_editElement.addField(field);
-      if (shouldSecondFieldReadOnly())
+      if (shouldSecondFieldReadOnly()) {
+        field->setValueAsDate(m_dateValue);
         field->setReadOnly();
+      }
 
       if (needMillisecondField()) {
         visitLiteral(m_parameters.locale.localizedDecimalSeparator());
@@ -194,11 +198,13 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType,
     }
 
     case DateTimeFormat::FieldTypeFractionalSecond: {
-      RefPtr<DateTimeMillisecondFieldElement> field =
+      RefPtr<DateTimeNumericFieldElement> field =
           DateTimeMillisecondFieldElement::create(document, m_editElement);
       m_editElement.addField(field);
-      if (shouldMillisecondFieldReadOnly())
+      if (shouldMillisecondFieldReadOnly()) {
+        field->setValueAsDate(m_dateValue);
         field->setReadOnly();
+      }
       return;
     }
 
@@ -473,11 +479,9 @@ void DateTimeEditElement::setValueAsDate(
 }
 
 void DateTimeEditElement::setValueAsDateTimeFieldsState(
-    const DateTimeFieldsState& dateTimeFieldsState,
-    const DateComponents& dateForReadOnlyField) {
+    const DateTimeFieldsState& dateTimeFieldsState) {
   for (size_t fieldIndex = 0; fieldIndex < m_fields.size(); ++fieldIndex)
-    m_fields[fieldIndex]->setValueAsDateTimeFieldsState(dateTimeFieldsState,
-                                                        dateForReadOnlyField);
+    m_fields[fieldIndex]->setValueAsDateTimeFieldsState(dateTimeFieldsState);
 }
 
 void DateTimeEditElement::setEmptyValue(
@@ -485,8 +489,7 @@ void DateTimeEditElement::setEmptyValue(
     const DateComponents& dateForReadOnlyField) {
   layout(layoutParameters, dateForReadOnlyField);
   for (size_t fieldIndex = 0; fieldIndex < m_fields.size(); ++fieldIndex)
-    m_fields[fieldIndex]->setEmptyValue(dateForReadOnlyField,
-                                        DateTimeFieldElement::DispatchNoEvent);
+    m_fields[fieldIndex]->setEmptyValue(DateTimeFieldElement::DispatchNoEvent);
 }
 
 bool DateTimeEditElement::hasFocusedField() {
