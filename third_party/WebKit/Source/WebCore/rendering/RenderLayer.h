@@ -874,59 +874,48 @@ class RenderLayer : public ScrollableArea {
 
   void updateCompositingAndLayerListsIfNeeded();
 
-  void paintLayer(RenderLayer* rootLayer,
-                  GraphicsContext*,
-                  const LayoutRect& paintDirtyRect,
-                  const LayoutSize& subPixelAccumulation,
-                  PaintBehavior,
-                  RenderObject* paintingRoot,
-                  RenderRegion* = 0,
-                  OverlapTestRequestMap* = 0,
-                  PaintLayerFlags = 0);
-  void paintLayerContentsAndReflection(RenderLayer* rootLayer,
-                                       GraphicsContext*,
-                                       const LayoutRect& paintDirtyRect,
-                                       const LayoutSize& subPixelAccumulation,
-                                       PaintBehavior,
-                                       RenderObject* paintingRoot,
-                                       RenderRegion* = 0,
-                                       OverlapTestRequestMap* = 0,
-                                       PaintLayerFlags = 0);
-  void paintLayerContents(RenderLayer* rootLayer,
-                          GraphicsContext*,
-                          const LayoutRect& paintDirtyRect,
-                          const LayoutSize& subPixelAccumulation,
-                          PaintBehavior,
-                          RenderObject* paintingRoot,
-                          RenderRegion* = 0,
-                          OverlapTestRequestMap* = 0,
-                          PaintLayerFlags = 0);
+  struct LayerPaintingInfo {
+    LayerPaintingInfo(RenderLayer* inRootLayer,
+                      const LayoutRect& inDirtyRect,
+                      PaintBehavior inPaintBehavior,
+                      const LayoutSize& inSubPixelAccumulation,
+                      RenderObject* inPaintingRoot,
+                      RenderRegion* inRegion = 0,
+                      OverlapTestRequestMap* inOverlapTestRequests = 0)
+        : rootLayer(inRootLayer),
+          paintingRoot(inPaintingRoot),
+          paintDirtyRect(inDirtyRect),
+          subPixelAccumulation(inSubPixelAccumulation),
+          region(inRegion),
+          overlapTestRequests(inOverlapTestRequests),
+          paintBehavior(inPaintBehavior) {}
+    RenderLayer* rootLayer;
+    RenderObject* paintingRoot;  // only paint descendants of this object
+    LayoutRect paintDirtyRect;   // relative to rootLayer;
+    LayoutSize subPixelAccumulation;
+    RenderRegion* region;                        // May be null.
+    OverlapTestRequestMap* overlapTestRequests;  // May be null.
+    PaintBehavior paintBehavior;
+  };
+
+  void paintLayer(GraphicsContext*, const LayerPaintingInfo&, PaintLayerFlags);
+  void paintLayerContentsAndReflection(GraphicsContext*,
+                                       const LayerPaintingInfo&,
+                                       PaintLayerFlags);
+  void paintLayerContents(GraphicsContext*,
+                          const LayerPaintingInfo&,
+                          PaintLayerFlags);
   void paintList(Vector<RenderLayer*>*,
-                 RenderLayer* rootLayer,
-                 GraphicsContext* p,
-                 const LayoutRect& paintDirtyRect,
-                 PaintBehavior,
-                 RenderObject* paintingRoot,
-                 RenderRegion*,
-                 OverlapTestRequestMap*,
+                 GraphicsContext*,
+                 const LayerPaintingInfo&,
                  PaintLayerFlags);
   void paintPaginatedChildLayer(RenderLayer* childLayer,
-                                RenderLayer* rootLayer,
                                 GraphicsContext*,
-                                const LayoutRect& paintDirtyRect,
-                                PaintBehavior,
-                                RenderObject* paintingRoot,
-                                RenderRegion*,
-                                OverlapTestRequestMap*,
+                                const LayerPaintingInfo&,
                                 PaintLayerFlags);
   void paintChildLayerIntoColumns(RenderLayer* childLayer,
-                                  RenderLayer* rootLayer,
                                   GraphicsContext*,
-                                  const LayoutRect& paintDirtyRect,
-                                  PaintBehavior,
-                                  RenderObject* paintingRoot,
-                                  RenderRegion*,
-                                  OverlapTestRequestMap*,
+                                  const LayerPaintingInfo&,
                                   PaintLayerFlags,
                                   const Vector<RenderLayer*>& columnLayers,
                                   size_t columnIndex);
