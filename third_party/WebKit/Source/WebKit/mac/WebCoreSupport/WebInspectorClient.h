@@ -96,6 +96,8 @@ class WebInspectorFrontendClient
                              WebCore::Page*,
                              PassOwnPtr<Settings>);
 
+  void attachAvailabilityChanged(bool);
+
   virtual void frontendLoaded();
 
   virtual String localizedStringsURL();
