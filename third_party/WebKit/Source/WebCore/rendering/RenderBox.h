@@ -247,6 +247,8 @@ class RenderBox : public RenderBoxModelObject {
                                               : visualOverflowRect().maxY();
   }
 
+  LayoutRect overflowRectForPaintRejection() const;
+
   void addLayoutOverflow(const LayoutRect&);
   void addVisualOverflow(const LayoutRect&);
 
@@ -654,6 +656,7 @@ class RenderBox : public RenderBoxModelObject {
     return hasOverflowClip() &&
            (style()->overflowY() == OSCROLL || hasAutoVerticalScrollbar());
   }
+  bool usesCompositedScrolling() const;
 
   bool hasUnsplittableScrollingOverflow() const;
   bool isUnsplittableForPagination() const;

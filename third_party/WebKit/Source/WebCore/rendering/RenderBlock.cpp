@@ -3210,7 +3210,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   // that the RenderView
   // paints the root's background.
   if (!isRoot()) {
-    LayoutRect overflowBox = visualOverflowRect();
+    LayoutRect overflowBox = overflowRectForPaintRejection();
     flipForWritingMode(overflowBox);
     overflowBox.inflate(maximalOutlineSize(paintInfo.phase));
     overflowBox.moveBy(adjustedPaintOffset);

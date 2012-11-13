@@ -4985,7 +4985,7 @@ void RenderLayer::repaintBlockSelectionGaps() {
 
   LayoutRect rect = m_blockSelectionGapsBounds;
   rect.move(-scrolledContentOffset());
-  if (renderer()->hasOverflowClip())
+  if (renderer()->hasOverflowClip() && !usesCompositedScrolling())
     rect.intersect(
         toRenderBox(renderer())
             ->overflowClipRect(LayoutPoint(),
