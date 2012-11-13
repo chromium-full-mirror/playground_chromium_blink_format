@@ -47,7 +47,7 @@ PassRefPtr<JSCustomXPathNSResolver> JSCustomXPathNSResolver::create(
 
   JSObject* resolverObject = value.getObject();
   if (!resolverObject) {
-    setDOMException(exec, TYPE_MISMATCH_ERR);
+    setDOMException(exec, NATIVE_TYPE_ERR);
     return 0;
   }
 

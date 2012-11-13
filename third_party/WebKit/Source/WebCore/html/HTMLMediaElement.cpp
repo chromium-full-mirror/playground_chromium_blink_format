@@ -2629,7 +2629,7 @@ void HTMLMediaElement::webkitAddKey(const String& keySystem,
   }
 
   if (!key->length()) {
-    ec = TYPE_MISMATCH_ERR;
+    ec = NATIVE_TYPE_ERR;
     return;
   }
 
