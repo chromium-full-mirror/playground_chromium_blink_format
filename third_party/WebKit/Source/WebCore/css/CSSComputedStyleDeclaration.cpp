@@ -235,8 +235,8 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitAppRegion,
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
-    CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
-    CSSPropertyWebkitWrapPadding, CSSPropertyWebkitWrapThrough,
+    CSSPropertyWebkitWrapFlow, CSSPropertyWebkitShapeMargin,
+    CSSPropertyWebkitShapePadding, CSSPropertyWebkitWrapThrough,
 #endif
 #if ENABLE(SVG)
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
@@ -2776,10 +2776,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
 #if ENABLE(CSS_EXCLUSIONS)
     case CSSPropertyWebkitWrapFlow:
       return cssValuePool().createValue(style->wrapFlow());
-    case CSSPropertyWebkitWrapMargin:
-      return cssValuePool().createValue(style->wrapMargin());
-    case CSSPropertyWebkitWrapPadding:
-      return cssValuePool().createValue(style->wrapPadding());
+    case CSSPropertyWebkitShapeMargin:
+      return cssValuePool().createValue(style->shapeMargin());
+    case CSSPropertyWebkitShapePadding:
+      return cssValuePool().createValue(style->shapePadding());
     case CSSPropertyWebkitShapeInside:
       if (!style->shapeInside())
         return cssValuePool().createIdentifierValue(CSSValueAuto);

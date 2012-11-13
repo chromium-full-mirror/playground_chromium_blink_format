@@ -452,8 +452,8 @@ const StylePropertyShorthand& webkitTransformOriginShorthand() {
 #if ENABLE(CSS_EXCLUSIONS)
 const StylePropertyShorthand& webkitWrapShorthand() {
   static const CSSPropertyID webkitWrapProperties[] = {
-      CSSPropertyWebkitWrapFlow, CSSPropertyWebkitWrapMargin,
-      CSSPropertyWebkitWrapPadding};
+      CSSPropertyWebkitWrapFlow, CSSPropertyWebkitShapeMargin,
+      CSSPropertyWebkitShapePadding};
   DEFINE_STATIC_LOCAL(
       StylePropertyShorthand, webkitWrapLonghands,
       (webkitWrapProperties, WTF_ARRAY_LENGTH(webkitWrapProperties)));

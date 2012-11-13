@@ -3596,22 +3596,23 @@ StyleBuilder::StyleBuilder() {
   setPropertyHandler(
       CSSPropertyWebkitWrap,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyWebkitWrapFlow,
-                             CSSPropertyWebkitWrapMargin,
-                             CSSPropertyWebkitWrapPadding>::createHandler());
+                             CSSPropertyWebkitShapeMargin,
+                             CSSPropertyWebkitShapePadding>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitWrapFlow,
       ApplyPropertyDefault<WrapFlow, &RenderStyle::wrapFlow, WrapFlow,
                            &RenderStyle::setWrapFlow, WrapFlow,
                            &RenderStyle::initialWrapFlow>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitWrapMargin,
-      ApplyPropertyLength<&RenderStyle::wrapMargin, &RenderStyle::setWrapMargin,
-                          &RenderStyle::initialWrapMargin>::createHandler());
+      CSSPropertyWebkitShapeMargin,
+      ApplyPropertyLength<&RenderStyle::shapeMargin,
+                          &RenderStyle::setShapeMargin,
+                          &RenderStyle::initialShapeMargin>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitWrapPadding,
-      ApplyPropertyLength<&RenderStyle::wrapPadding,
-                          &RenderStyle::setWrapPadding,
-                          &RenderStyle::initialWrapPadding>::createHandler());
+      CSSPropertyWebkitShapePadding,
+      ApplyPropertyLength<&RenderStyle::shapePadding,
+                          &RenderStyle::setShapePadding,
+                          &RenderStyle::initialShapePadding>::createHandler());
   setPropertyHandler(
       CSSPropertyWebkitWrapThrough,
       ApplyPropertyDefault<WrapThrough, &RenderStyle::wrapThrough, WrapThrough,
