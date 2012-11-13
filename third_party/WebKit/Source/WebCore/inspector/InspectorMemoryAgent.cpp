@@ -123,8 +123,12 @@ class MemoryUsageStatsGenerator {
                              const Vector<String>& objectTypes,
                              InspectorMemoryBlocks* array) {
     String typeName = objectTypes[index];
+    size_t dotPosition = typeName.reverseFind('.');
+    String blockName = (dotPosition == notFound)
+                           ? typeName
+                           : typeName.substring(dotPosition + 1);
     RefPtr<InspectorMemoryBlock> block =
-        InspectorMemoryBlock::create().setName(typeName);
+        InspectorMemoryBlock::create().setName(blockName);
     block->setSize(m_sizesMap.get(typeName));
     String prefix = typeName;
     prefix.append('.');
