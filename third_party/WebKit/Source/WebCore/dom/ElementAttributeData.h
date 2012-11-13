@@ -66,7 +66,6 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   const StylePropertySet* inlineStyle() const {
     return m_inlineStyleDecl.get();
   }
-  StylePropertySet* inlineStyle() { return m_inlineStyleDecl.get(); }
   StylePropertySet* ensureInlineStyle(StyledElement*);
   StylePropertySet* ensureMutableInlineStyle(StyledElement*);
   void updateInlineStyleAvoidingMutation(StyledElement*,
