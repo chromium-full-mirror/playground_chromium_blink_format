@@ -30,6 +30,7 @@
 
 namespace WebKit {
 
+class RemoteLayerTreeTransaction;
 class WebPageProxy;
 
 class RemoteLayerTreeHost : CoreIPC::MessageReceiver {
@@ -49,7 +50,7 @@ class RemoteLayerTreeHost : CoreIPC::MessageReceiver {
                                             CoreIPC::MessageDecoder&);
 
   // Message handlers.
-  void commit();
+  void commit(const RemoteLayerTreeTransaction&);
 
   WebPageProxy* m_webPageProxy;
 };
