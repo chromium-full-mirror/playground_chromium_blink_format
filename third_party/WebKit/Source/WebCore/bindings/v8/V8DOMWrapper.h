@@ -120,8 +120,6 @@ class V8DOMWrapper {
       v8::Handle<v8::Object>,
       v8::Isolate* = 0);
 
-  static bool isValidDOMObject(v8::Handle<v8::Value>);
-
   // Check whether a V8 value is a wrapper of type |classType|.
   static bool isWrapperOfType(v8::Handle<v8::Value>, WrapperTypeInfo*);
 
