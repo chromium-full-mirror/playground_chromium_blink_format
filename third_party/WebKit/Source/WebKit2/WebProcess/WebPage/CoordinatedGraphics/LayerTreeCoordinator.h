@@ -81,8 +81,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
   virtual void createTile(WebLayerID,
                           int tileID,
                           const SurfaceUpdateInfo&,
-                          const WebCore::IntRect& tileRect,
-                          const WebCore::IntSize& backingSize);
+                          const WebCore::IntRect&);
   virtual void updateTile(WebLayerID,
                           int tileID,
                           const SurfaceUpdateInfo&,

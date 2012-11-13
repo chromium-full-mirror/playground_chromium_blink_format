@@ -360,8 +360,8 @@ void LayerTreeRenderer::setRootLayerID(WebLayerID layerID) {
 }
 
 PassRefPtr<CoordinatedBackingStore> LayerTreeRenderer::getBackingStore(
-    WebLayerID id) {
-  TextureMapperLayer* layer = toTextureMapperLayer(layerByID(id));
+    GraphicsLayer* graphicsLayer) {
+  TextureMapperLayer* layer = toTextureMapperLayer(graphicsLayer);
   ASSERT(layer);
   RefPtr<CoordinatedBackingStore> backingStore =
       static_cast<CoordinatedBackingStore*>(layer->backingStore().get());
@@ -373,9 +373,9 @@ PassRefPtr<CoordinatedBackingStore> LayerTreeRenderer::getBackingStore(
   return backingStore;
 }
 
-void LayerTreeRenderer::removeBackingStoreIfNeeded(WebLayerID layerID,
-                                                   int /*tileID*/) {
-  TextureMapperLayer* layer = toTextureMapperLayer(layerByID(layerID));
+void LayerTreeRenderer::removeBackingStoreIfNeeded(
+    GraphicsLayer* graphicsLayer) {
+  TextureMapperLayer* layer = toTextureMapperLayer(graphicsLayer);
   ASSERT(layer);
   RefPtr<CoordinatedBackingStore> backingStore =
       static_cast<CoordinatedBackingStore*>(layer->backingStore().get());
@@ -384,26 +384,44 @@ void LayerTreeRenderer::removeBackingStoreIfNeeded(WebLayerID layerID,
     layer->setBackingStore(0);
 }
 
+void LayerTreeRenderer::resetBackingStoreSizeToLayerSize(
+    GraphicsLayer* graphicsLayer) {
+  TextureMapperLayer* layer = toTextureMapperLayer(graphicsLayer);
+  ASSERT(layer);
+  RefPtr<CoordinatedBackingStore> backingStore =
+      static_cast<CoordinatedBackingStore*>(layer->backingStore().get());
+  ASSERT(backingStore);
+  backingStore->setSize(graphicsLayer->size());
+}
+
 void LayerTreeRenderer::createTile(WebLayerID layerID,
                                    int tileID,
-                                   float scale,
-                                   const WebCore::IntSize& backingSize) {
-  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layerID);
+                                   float scale) {
+  GraphicsLayer* layer = layerByID(layerID);
+  ASSERT(layer);
+  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layer);
   backingStore->createTile(tileID, scale);
-  backingStore->setSize(backingSize);
+  resetBackingStoreSizeToLayerSize(layer);
 }
 
 void LayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {
-  getBackingStore(layerID)->removeTile(tileID);
-  removeBackingStoreIfNeeded(layerID, tileID);
+  GraphicsLayer* layer = layerByID(layerID);
+  ASSERT(layer);
+  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layer);
+  backingStore->removeTile(tileID);
+  resetBackingStoreSizeToLayerSize(layer);
+  removeBackingStoreIfNeeded(layer);
 }
 
 void LayerTreeRenderer::updateTile(WebLayerID layerID,
                                    int tileID,
                                    const TileUpdate& update) {
-  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layerID);
+  GraphicsLayer* layer = layerByID(layerID);
+  ASSERT(layer);
+  RefPtr<CoordinatedBackingStore> backingStore = getBackingStore(layer);
   backingStore->updateTile(tileID, update.sourceRect, update.tileRect,
                            update.surface, update.offset);
+  resetBackingStoreSizeToLayerSize(layer);
   m_backingStoresWithPendingBuffers.add(backingStore);
 }
 

@@ -640,11 +640,10 @@ bool LayerTreeHost::supportsAcceleratedCompositing() {
 void LayerTreeCoordinator::createTile(WebLayerID layerID,
                                       int tileID,
                                       const SurfaceUpdateInfo& updateInfo,
-                                      const WebCore::IntRect& tileRect,
-                                      const WebCore::IntSize& backingSize) {
+                                      const WebCore::IntRect& tileRect) {
   m_shouldSyncFrame = true;
   m_webPage->send(Messages::LayerTreeCoordinatorProxy::CreateTileForLayer(
-      layerID, tileID, tileRect, backingSize, updateInfo));
+      layerID, tileID, tileRect, updateInfo));
 }
 
 void LayerTreeCoordinator::updateTile(WebLayerID layerID,
