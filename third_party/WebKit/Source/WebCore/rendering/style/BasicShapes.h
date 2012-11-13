@@ -54,6 +54,7 @@ class BasicShape : public RefCounted<BasicShape> {
 
   virtual void path(Path&, const FloatRect&) = 0;
   virtual WindRule windRule() const { return RULE_NONZERO; }
+  virtual PassRefPtr<BasicShape> blend(const BasicShape*, double) const = 0;
 
   virtual Type type() const = 0;
 
@@ -81,7 +82,9 @@ class BasicShapeRectangle : public BasicShape {
   void setCornerRadiusX(Length radiusX) { m_cornerRadiusX = radiusX; }
   void setCornerRadiusY(Length radiusY) { m_cornerRadiusY = radiusY; }
 
-  virtual void path(Path&, const FloatRect&);
+  virtual void path(Path&, const FloatRect&) OVERRIDE;
+  virtual PassRefPtr<BasicShape> blend(const BasicShape*,
+                                       double) const OVERRIDE;
 
   virtual Type type() const { return BASIC_SHAPE_RECTANGLE; }
 
@@ -111,7 +114,9 @@ class BasicShapeCircle : public BasicShape {
   void setCenterY(Length centerY) { m_centerY = centerY; }
   void setRadius(Length radius) { m_radius = radius; }
 
-  virtual void path(Path&, const FloatRect&);
+  virtual void path(Path&, const FloatRect&) OVERRIDE;
+  virtual PassRefPtr<BasicShape> blend(const BasicShape*,
+                                       double) const OVERRIDE;
 
   virtual Type type() const { return BASIC_SHAPE_CIRCLE; }
 
@@ -139,7 +144,9 @@ class BasicShapeEllipse : public BasicShape {
   void setRadiusX(Length radiusX) { m_radiusX = radiusX; }
   void setRadiusY(Length radiusY) { m_radiusY = radiusY; }
 
-  virtual void path(Path&, const FloatRect&);
+  virtual void path(Path&, const FloatRect&) OVERRIDE;
+  virtual PassRefPtr<BasicShape> blend(const BasicShape*,
+                                       double) const OVERRIDE;
 
   virtual Type type() const { return BASIC_SHAPE_ELLIPSE; }
 
@@ -168,7 +175,10 @@ class BasicShapePolygon : public BasicShape {
     m_values.append(y);
   }
 
-  virtual void path(Path&, const FloatRect&);
+  virtual void path(Path&, const FloatRect&) OVERRIDE;
+  virtual PassRefPtr<BasicShape> blend(const BasicShape*,
+                                       double) const OVERRIDE;
+
   virtual WindRule windRule() const { return m_windRule; }
 
   virtual Type type() const { return BASIC_SHAPE_POLYGON; }
