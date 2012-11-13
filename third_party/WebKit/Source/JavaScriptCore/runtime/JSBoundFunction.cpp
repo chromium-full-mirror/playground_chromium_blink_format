@@ -101,6 +101,10 @@ JSBoundFunction* JSBoundFunction::create(ExecState* exec,
   return function;
 }
 
+void JSBoundFunction::destroy(JSCell* cell) {
+  static_cast<JSBoundFunction*>(cell)->JSBoundFunction::~JSBoundFunction();
+}
+
 bool JSBoundFunction::customHasInstance(JSObject* object,
                                         ExecState* exec,
                                         JSValue value) {
