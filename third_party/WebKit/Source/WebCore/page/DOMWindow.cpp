@@ -303,23 +303,19 @@ void DOMWindow::dispatchAllPendingUnloadEvents() {
 }
 
 // This function:
-// 1) Validates the pending changes are not changing any value to NaN; in that
-// case keep original value.
+// 1) Validates the pending changes are not changing to NaN
 // 2) Constrains the window rect to the minimum window size and no bigger than
-// the float rect's dimensions.
-// 3) Constrains the window rect to within the top and left boundaries of the
-// available screen rect.
-// 4) Constrains the window rect to within the bottom and right boundaries of
-// the available screen rect.
+//    the the float rect's dimensions.
+// 3) Constrain window rect to within the top and left boundaries of the screen
+// rect
+// 4) Constraint the window rect to within the bottom and right boundaries of
+// the
+//    screen rect.
 // 5) Translate the window rect coordinates to be within the coordinate space of
-// the screen.
-FloatRect DOMWindow::adjustWindowRect(Page* page,
-                                      const FloatRect& pendingChanges) {
-  ASSERT(page);
-
-  FloatRect screen = screenAvailableRect(page->mainFrame()->view());
-  FloatRect window = page->chrome()->windowRect();
-
+//    the screen rect.
+void DOMWindow::adjustWindowRect(const FloatRect& screen,
+                                 FloatRect& window,
+                                 const FloatRect& pendingChanges) const {
   // Make sure we're in a valid state before adjusting dimensions.
   ASSERT(isfinite(screen.x()));
   ASSERT(isfinite(screen.y()));
@@ -340,18 +336,20 @@ FloatRect DOMWindow::adjustWindowRect(Page* page,
   if (!isnan(pendingChanges.height()))
     window.setHeight(pendingChanges.height());
 
-  FloatSize minimumSize = page->chrome()->client()->minimumWindowSize();
+  ASSERT(m_frame);
+  Page* page = m_frame->page();
+  FloatSize minimumSize =
+      page ? m_frame->page()->chrome()->client()->minimumWindowSize()
+           : FloatSize(100, 100);
   window.setWidth(
       min(max(minimumSize.width(), window.width()), screen.width()));
   window.setHeight(
       min(max(minimumSize.height(), window.height()), screen.height()));
 
-  // Constrain the window position within the valid screen area.
+  // Constrain the window position to the screen.
   window.setX(max(screen.x(), min(window.x(), screen.maxX() - window.width())));
   window.setY(
       max(screen.y(), min(window.y(), screen.maxY() - window.height())));
-
-  return window;
 }
 
 // FIXME: We can remove this function once V8 showModalDialog is changed to use
@@ -1443,7 +1441,8 @@ void DOMWindow::moveBy(float x, float y) const {
   update.move(x, y);
   // Security check (the spec talks about UniversalBrowserWrite to disable this
   // check...)
-  page->chrome()->setWindowRect(adjustWindowRect(page, update));
+  adjustWindowRect(screenAvailableRect(page->mainFrame()->view()), fr, update);
+  page->chrome()->setWindowRect(fr);
 }
 
 void DOMWindow::moveTo(float x, float y) const {
@@ -1464,7 +1463,8 @@ void DOMWindow::moveTo(float x, float y) const {
   update.move(x, y);
   // Security check (the spec talks about UniversalBrowserWrite to disable this
   // check...)
-  page->chrome()->setWindowRect(adjustWindowRect(page, update));
+  adjustWindowRect(sr, fr, update);
+  page->chrome()->setWindowRect(fr);
 }
 
 void DOMWindow::resizeBy(float x, float y) const {
@@ -1481,7 +1481,8 @@ void DOMWindow::resizeBy(float x, float y) const {
   FloatRect fr = page->chrome()->windowRect();
   FloatSize dest = fr.size() + FloatSize(x, y);
   FloatRect update(fr.location(), dest);
-  page->chrome()->setWindowRect(adjustWindowRect(page, update));
+  adjustWindowRect(screenAvailableRect(page->mainFrame()->view()), fr, update);
+  page->chrome()->setWindowRect(fr);
 }
 
 void DOMWindow::resizeTo(float width, float height) const {
@@ -1498,7 +1499,8 @@ void DOMWindow::resizeTo(float width, float height) const {
   FloatRect fr = page->chrome()->windowRect();
   FloatSize dest = FloatSize(width, height);
   FloatRect update(fr.location(), dest);
-  page->chrome()->setWindowRect(adjustWindowRect(page, update));
+  adjustWindowRect(screenAvailableRect(page->mainFrame()->view()), fr, update);
+  page->chrome()->setWindowRect(fr);
 }
 
 int DOMWindow::setTimeout(PassOwnPtr<ScheduledAction> action,
@@ -1981,6 +1983,19 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
   }
 
   WindowFeatures windowFeatures(windowFeaturesString);
+  FloatRect windowRect(windowFeatures.xSet ? windowFeatures.x : 0,
+                       windowFeatures.ySet ? windowFeatures.y : 0,
+                       windowFeatures.widthSet ? windowFeatures.width : 0,
+                       windowFeatures.heightSet ? windowFeatures.height : 0);
+  Page* page = m_frame->page();
+  DOMWindow::adjustWindowRect(
+      screenAvailableRect(page ? page->mainFrame()->view() : 0), windowRect,
+      windowRect);
+  windowFeatures.x = windowRect.x();
+  windowFeatures.y = windowRect.y();
+  windowFeatures.height = windowRect.height();
+  windowFeatures.width = windowRect.width();
+
   Frame* result = createWindow(urlString, frameName, windowFeatures,
                                activeWindow, firstFrame, m_frame);
   return result ? result->document()->domWindow() : 0;
@@ -2004,11 +2019,11 @@ void DOMWindow::showModalDialog(const String& urlString,
   if (!canShowModalDialogNow(m_frame) || !firstWindow->allowPopUp())
     return;
 
-  WindowFeatures windowFeatures(dialogFeaturesString,
-                                screenAvailableRect(m_frame->view()));
-  Frame* dialogFrame =
-      createWindow(urlString, emptyAtom, windowFeatures, activeWindow,
-                   firstFrame, m_frame, function, functionContext);
+  Frame* dialogFrame = createWindow(
+      urlString, emptyAtom,
+      WindowFeatures(dialogFeaturesString,
+                     screenAvailableRect(m_frame->view())),
+      activeWindow, firstFrame, m_frame, function, functionContext);
   if (!dialogFrame)
     return;
 
