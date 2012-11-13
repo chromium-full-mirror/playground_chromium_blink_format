@@ -57,6 +57,8 @@ class RemoteGraphicsLayer : public WebCore::GraphicsLayer {
   virtual bool replaceChild(WebCore::GraphicsLayer* oldChild,
                             WebCore::GraphicsLayer* newChild);
 
+  virtual void removeFromParent() OVERRIDE;
+
   virtual void setPosition(const WebCore::FloatPoint&) OVERRIDE;
   virtual void setSize(const WebCore::FloatSize&) OVERRIDE;
 
