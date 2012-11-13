@@ -216,6 +216,8 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
 
   virtual bool shouldAllowScripting() OVERRIDE { return false; }
 
+  WebCore::IntSize m_scrollOffset;
+
  private:
   JSObjectRef makeJSPDFDoc(JSContextRef);
   static JSValueRef jsPDFDocPrint(JSContextRef,
@@ -240,8 +242,6 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
   RefPtr<WebCore::Scrollbar> m_verticalScrollbar;
 
   WebFrame* m_frame;
-
-  WebCore::IntSize m_scrollOffset;
 };
 
 }  // namespace WebKit

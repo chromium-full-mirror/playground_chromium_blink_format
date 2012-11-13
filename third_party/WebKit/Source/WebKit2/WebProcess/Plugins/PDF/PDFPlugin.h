@@ -63,6 +63,7 @@ class PDFPlugin : public SimplePDFPlugin {
   void setActiveAnnotation(PDFAnnotation*);
 
   using ScrollableArea::notifyScrollPositionChanged;
+  void notifyContentScaleFactorChanged(CGFloat scaleFactor);
 
   void clickedLink(NSURL*);
 
@@ -88,6 +89,7 @@ class PDFPlugin : public SimplePDFPlugin {
       const WebCore::AffineTransform& pluginToRootViewTransform) OVERRIDE;
   virtual void contentsScaleFactorChanged(float) OVERRIDE;
   virtual bool handleMouseEvent(const WebMouseEvent&) OVERRIDE;
+  virtual bool handleContextMenuEvent(const WebMouseEvent&) OVERRIDE;
   virtual bool handleKeyboardEvent(const WebKeyboardEvent&) OVERRIDE;
   virtual bool handleEditingCommand(const String& commandName,
                                     const String& argument) OVERRIDE;
@@ -99,6 +101,8 @@ class PDFPlugin : public SimplePDFPlugin {
   virtual void invalidateScrollbarRect(WebCore::Scrollbar*,
                                        const WebCore::IntRect&) OVERRIDE;
   virtual void invalidateScrollCornerRect(const WebCore::IntRect&) OVERRIDE;
+
+  NSEvent* nsEventForWebMouseEvent(const WebMouseEvent&);
 
   bool supportsForms();
 
