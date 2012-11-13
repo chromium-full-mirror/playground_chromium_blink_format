@@ -1695,14 +1695,15 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   static bool canJumpReplacePatchableBranchPtrWithPatch() { return false; }
 
   static CodeLocationLabel startOfPatchableBranchPtrWithPatch(
-      CodeLocationDataLabelPtr label) {
+      CodeLocationDataLabelPtr) {
     UNREACHABLE_FOR_PLATFORM();
+    return CodeLocationLabel();
   }
 
   static void revertJumpReplacementToPatchableBranchPtrWithPatch(
-      CodeLocationLabel instructionStart,
+      CodeLocationLabel,
       Address,
-      void* initialValue) {
+      void*) {
     UNREACHABLE_FOR_PLATFORM();
   }
 
