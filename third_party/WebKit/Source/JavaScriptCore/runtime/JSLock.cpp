@@ -65,7 +65,7 @@ JSLockHolder::~JSLockHolder() {
   m_globalData->apiLock().unlock();
 }
 
-JSLock::JSLock() : m_lockCount(0) {
+JSLock::JSLock() : m_ownerThread(0), m_lockCount(0), m_lockDropDepth(0) {
   m_spinLock.Init();
 }
 
