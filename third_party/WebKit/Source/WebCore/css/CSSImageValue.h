@@ -27,7 +27,6 @@
 namespace WebCore {
 
 class CachedResourceLoader;
-class Element;
 class StyleCachedImage;
 class StyleImage;
 
@@ -42,8 +41,7 @@ class CSSImageValue : public CSSValue {
   }
   ~CSSImageValue();
 
-  StyleCachedImage* cachedImage(CachedResourceLoader*,
-                                Element* initiatorElement = 0);
+  StyleCachedImage* cachedImage(CachedResourceLoader*);
   // Returns a StyleCachedImage if the image is cached already, otherwise a
   // StylePendingImage.
   StyleImage* cachedOrPendingImage();
@@ -61,9 +59,7 @@ class CSSImageValue : public CSSValue {
  protected:
   CSSImageValue(ClassType, const String& url);
 
-  StyleCachedImage* cachedImage(CachedResourceLoader*,
-                                const String& url,
-                                Element* initiatorElement = 0);
+  StyleCachedImage* cachedImage(CachedResourceLoader*, const String& url);
   String cachedImageURL();
   void clearCachedImage();
 

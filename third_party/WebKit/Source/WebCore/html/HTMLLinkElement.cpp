@@ -241,7 +241,6 @@ void HTMLLinkElement::process() {
         blocking ? ResourceLoadPriorityUnresolved : ResourceLoadPriorityVeryLow;
     CachedResourceRequest request(
         ResourceRequest(document()->completeURL(m_url)), charset, priority);
-    request.setInitiator(this);
     m_cachedSheet =
         document()->cachedResourceLoader()->requestCSSStyleSheet(request);
 

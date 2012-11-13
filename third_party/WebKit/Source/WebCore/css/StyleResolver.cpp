@@ -5828,7 +5828,7 @@ PassRefPtr<StyleImage> StyleResolver::loadPendingImage(
 
   if (pendingImage->cssImageValue()) {
     CSSImageValue* imageValue = pendingImage->cssImageValue();
-    return imageValue->cachedImage(cachedResourceLoader, m_element);
+    return imageValue->cachedImage(cachedResourceLoader);
   }
 
   if (pendingImage->cssImageGeneratorValue()) {

@@ -291,7 +291,6 @@ bool ScriptElement::requestScript(const String& sourceUrl) {
                                     allowCredentials);
     }
     request.setCharset(scriptCharset());
-    request.setInitiator(element());
 
     m_cachedScript =
         m_element->document()->cachedResourceLoader()->requestScript(request);
