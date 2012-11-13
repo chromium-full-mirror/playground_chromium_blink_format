@@ -45,11 +45,6 @@ class WebIDBTransaction {
 
   enum TaskType { NormalTask = 0, PreemptiveTask };
 
-  virtual WebIDBObjectStore* objectStore(const WebString& name,
-                                         WebExceptionCode&) {
-    WEBKIT_ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual WebIDBObjectStore* objectStore(long long, WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;

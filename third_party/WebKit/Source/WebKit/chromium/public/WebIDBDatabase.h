@@ -58,11 +58,6 @@ class WebIDBDatabase {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }
-  virtual void deleteObjectStore(const WebString& name,
-                                 const WebIDBTransaction& transaction,
-                                 WebExceptionCode& ec) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
   virtual void deleteObjectStore(long long objectStoreId,
                                  const WebIDBTransaction& transaction,
                                  WebExceptionCode& ec) {
@@ -74,12 +69,6 @@ class WebIDBDatabase {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   // Transfers ownership of the WebIDBTransaction to the caller.
-  virtual WebIDBTransaction* transaction(const WebDOMStringList& names,
-                                         unsigned short mode,
-                                         WebExceptionCode& ec) {
-    WEBKIT_ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual WebIDBTransaction* transaction(const WebVector<long long>&,
                                          unsigned short mode) {
     WEBKIT_ASSERT_NOT_REACHED();
