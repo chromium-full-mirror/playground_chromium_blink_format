@@ -186,13 +186,7 @@ inline Frame::Frame(Page* page,
 #endif
   } else {
     page->incrementSubframeCount();
-
-    // Make sure we will not end up with two frames referencing the same owner
-    // element.
-    Frame*& contentFrameSlot = ownerElement->m_contentFrame;
-    ASSERT(!contentFrameSlot ||
-           contentFrameSlot->ownerElement() != ownerElement);
-    contentFrameSlot = this;
+    ownerElement->setContentFrame(this);
   }
 
 #ifndef NDEBUG
@@ -730,7 +724,7 @@ void Frame::disconnectOwnerElement() {
   if (m_ownerElement) {
     if (Document* doc = document())
       doc->clearAXObjectCache();
-    m_ownerElement->m_contentFrame = 0;
+    m_ownerElement->clearContentFrame();
     if (m_page)
       m_page->decrementSubframeCount();
   }
