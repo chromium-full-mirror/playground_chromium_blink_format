@@ -657,10 +657,9 @@ class RenderLayer : public ScrollableArea {
                                        IncludeLayerFilterOutsets
   };
   typedef unsigned CalculateLayerBoundsFlags;
-  static IntRect calculateLayerBounds(
-      const RenderLayer*,
+  IntRect calculateLayerBounds(
       const RenderLayer* ancestorLayer,
-      CalculateLayerBoundsFlags = DefaultCalculateLayerBoundsFlags);
+      CalculateLayerBoundsFlags = DefaultCalculateLayerBoundsFlags) const;
 
   // WARNING: This method returns the offset for the parent as this is what
   // updateLayerPositions expects.
