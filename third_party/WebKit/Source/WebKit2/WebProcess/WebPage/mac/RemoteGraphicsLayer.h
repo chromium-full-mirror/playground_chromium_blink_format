@@ -67,6 +67,8 @@ class RemoteGraphicsLayer : public WebCore::GraphicsLayer {
   virtual void flushCompositingState(const WebCore::FloatRect&) OVERRIDE;
   virtual void flushCompositingStateForThisLayerOnly() OVERRIDE;
 
+  virtual void willBeDestroyed() OVERRIDE;
+
   void noteLayerPropertiesChanged(unsigned layerChanges);
   void noteSublayersChanged();
 
