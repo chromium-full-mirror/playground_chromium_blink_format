@@ -386,7 +386,7 @@ unsigned TestRunner::numberOfActiveAnimations() const {
   return animationController->numberOfActiveAnimations(mainFrame->document());
 }
 
-unsigned int TestRunner::workerThreadCount() const {
+unsigned TestRunner::workerThreadCount() const {
 #if ENABLE_WORKERS
   return WebCore::WorkerThread::workerThreadCount();
 #else
@@ -752,6 +752,17 @@ bool TestRunner::findString(JSContextRef context,
     else if (JSStringIsEqualToUTF8CString(optionName.get(), "StartInSelection"))
       options |= WebCore::StartInSelection;
   }
+
+  // FIXME: we don't need to call WebPage::findNextString(), this is a
+  // workaround
+  // so that test
+  // platform/blackberry/editing/text-iterator/findString-markers.html can pass.
+
+  // Our layout tests assume find will wrap and highlight all matches.
+  BlackBerry::WebKit::DumpRenderTree::currentInstance()->page()->findNextString(
+      nameStr.utf8().data(), !(options & WebCore::Backwards),
+      !(options & WebCore::CaseInsensitive), true /* wrap */,
+      true /* highlightAllMatches */);
 
   return mainFrame->page()->findString(nameStr, options);
 }
