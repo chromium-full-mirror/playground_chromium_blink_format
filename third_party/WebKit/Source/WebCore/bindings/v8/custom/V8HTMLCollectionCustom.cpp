@@ -92,16 +92,15 @@ v8::Handle<v8::Value> V8HTMLCollection::namedItemCallback(
   return result;
 }
 
-v8::Handle<v8::Value> toV8(HTMLCollection* impl,
-                           v8::Handle<v8::Object> creationContext,
-                           v8::Isolate* isolate) {
-  if (!impl)
-    return v8NullWithCheck(isolate);
-
+v8::Handle<v8::Object> V8HTMLCollection::dispatchWrapCustom(
+    HTMLCollection* impl,
+    v8::Handle<v8::Object> creationContext,
+    v8::Isolate* isolate) {
+  ASSERT(impl);
   if (impl->type() == DocAll)
-    return toV8(static_cast<HTMLAllCollection*>(impl), creationContext,
-                isolate);
-  return V8HTMLCollection::wrap(impl, creationContext, isolate);
+    return dispatchWrap(static_cast<HTMLAllCollection*>(impl), creationContext,
+                        isolate);
+  return V8HTMLCollection::wrapSlow(impl, creationContext, isolate);
 }
 
 }  // namespace WebCore

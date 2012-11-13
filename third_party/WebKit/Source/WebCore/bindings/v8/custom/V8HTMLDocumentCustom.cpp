@@ -179,13 +179,13 @@ void V8HTMLDocument::allAccessorSetter(v8::Local<v8::String> name,
   info.This()->ForceSet(name, value);
 }
 
-v8::Handle<v8::Value> toV8(HTMLDocument* impl,
-                           v8::Handle<v8::Object> creationContext,
-                           v8::Isolate* isolate) {
-  if (!impl)
-    return v8NullWithCheck(isolate);
+v8::Handle<v8::Object> V8HTMLDocument::dispatchWrapCustom(
+    HTMLDocument* impl,
+    v8::Handle<v8::Object> creationContext,
+    v8::Isolate* isolate) {
+  ASSERT(impl);
   v8::Handle<v8::Object> wrapper =
-      V8HTMLDocument::wrap(impl, creationContext, isolate);
+      V8HTMLDocument::wrapSlow(impl, creationContext, isolate);
   if (wrapper.IsEmpty())
     return wrapper;
   if (!V8DOMWindowShell::getEntered()) {
