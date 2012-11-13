@@ -103,9 +103,6 @@ void V8PerIsolateData::reportMemoryUsage(
   info.addMember(m_stringCache);
   info.addMember(m_domDataList);
 
-  for (size_t i = 0; i < m_domDataList.size(); i++)
-    info.addMember(m_domDataList[i]);
-
   info.addPrivateBuffer(ScriptProfiler::profilerSnapshotsSize(),
                         WebCoreMemoryTypes::InspectorProfilerAgent);
 }
