@@ -3513,7 +3513,6 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
   LayoutPoint paintOffset;
-  LayoutRect paintDirtyRect = paintingInfo.paintDirtyRect;
 
   bool useClipRect = true;
   GraphicsContext* transparencyLayerContext = context;
@@ -3558,6 +3557,7 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 #endif
   }
 
+  LayerPaintingInfo localPaintingInfo(paintingInfo);
 #if ENABLE(CSS_FILTERS)
   FilterEffectRendererHelper filterPainter(filterRenderer() &&
                                            paintsWithFilters());
@@ -3588,7 +3588,7 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       // Check that we didn't fail to allocate the graphics context for the
       // offscreen buffer.
       if (filterPainter.hasStartedFilterEffect()) {
-        paintDirtyRect = filterPainter.repaintRect();
+        localPaintingInfo.paintDirtyRect = filterPainter.repaintRect();
         // If the filter needs the full source image, we need to avoid using the
         // clip rectangles.
         // Otherwise, if for example this layer has overflow:hidden, a drop
@@ -3602,24 +3602,25 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 #endif
 
   if (shouldPaintContent || shouldPaintOutline || isPaintingOverlayScrollbars) {
-    calculateRects(paintingInfo.rootLayer, paintingInfo.region,
+    calculateRects(localPaintingInfo.rootLayer, localPaintingInfo.region,
                    (localPaintFlags & PaintLayerTemporaryClipRects)
                        ? TemporaryClipRects
                        : PaintingClipRects,
-                   paintDirtyRect, layerBounds, damageRect, clipRectToApply,
-                   outlineRect, IgnoreOverlayScrollbarSize,
+                   localPaintingInfo.paintDirtyRect, layerBounds, damageRect,
+                   clipRectToApply, outlineRect, IgnoreOverlayScrollbarSize,
                    localPaintFlags & PaintLayerPaintingOverflowContents
                        ? IgnoreOverflowClip
                        : RespectOverflowClip);
     paintOffset = toPoint(layerBounds.location() - renderBoxLocation() +
-                          paintingInfo.subPixelAccumulation);
-    if (this == paintingInfo.rootLayer)
+                          localPaintingInfo.subPixelAccumulation);
+    if (this == localPaintingInfo.rootLayer)
       paintOffset = roundedIntPoint(paintOffset);
   }
 
   bool forceBlackText =
-      paintingInfo.paintBehavior & PaintBehaviorForceBlackText;
-  bool selectionOnly = paintingInfo.paintBehavior & PaintBehaviorSelectionOnly;
+      localPaintingInfo.paintBehavior & PaintBehaviorForceBlackText;
+  bool selectionOnly =
+      localPaintingInfo.paintBehavior & PaintBehaviorSelectionOnly;
 
   // If this layer's renderer is a child of the paintingRoot, we render
   // unconditionally, which
@@ -3629,19 +3630,19 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   // pass that root along
   // so it will be tested against as we descend through the renderers.
   RenderObject* paintingRootForRenderer = 0;
-  if (paintingInfo.paintingRoot &&
-      !renderer()->isDescendantOf(paintingInfo.paintingRoot))
-    paintingRootForRenderer = paintingInfo.paintingRoot;
+  if (localPaintingInfo.paintingRoot &&
+      !renderer()->isDescendantOf(localPaintingInfo.paintingRoot))
+    paintingRootForRenderer = localPaintingInfo.paintingRoot;
 
-  if (paintingInfo.overlapTestRequests && isSelfPaintingLayer)
-    performOverlapTests(*paintingInfo.overlapTestRequests,
-                        paintingInfo.rootLayer, this);
+  if (localPaintingInfo.overlapTestRequests && isSelfPaintingLayer)
+    performOverlapTests(*localPaintingInfo.overlapTestRequests,
+                        localPaintingInfo.rootLayer, this);
 
   // We want to paint our layer, but only if we intersect the damage rect.
-  if (this != paintingInfo.rootLayer ||
+  if (this != localPaintingInfo.rootLayer ||
       !(localPaintFlags & PaintLayerPaintingOverflowContents))
     shouldPaintContent &= intersectsDamageRect(layerBounds, damageRect.rect(),
-                                               paintingInfo.rootLayer);
+                                               localPaintingInfo.rootLayer);
 
   if (localPaintFlags & PaintLayerPaintingCompositingBackgroundPhase) {
     if (shouldPaintContent && !selectionOnly) {
@@ -3649,34 +3650,33 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       // something.
       if (haveTransparency)
         beginTransparencyLayers(
-            transparencyLayerContext, paintingInfo.rootLayer,
-            paintingInfo.paintDirtyRect, paintingInfo.paintBehavior);
+            transparencyLayerContext, localPaintingInfo.rootLayer,
+            localPaintingInfo.paintDirtyRect, localPaintingInfo.paintBehavior);
 
       if (useClipRect) {
         // Paint our background first, before painting any child layers.
         // Establish the clip used to paint our background.
-        clipToRect(paintingInfo.rootLayer, context, paintingInfo.paintDirtyRect,
-                   damageRect, DoNotIncludeSelfForBorderRadius);  // Background
-                                                                  // painting
-                                                                  // will handle
-                                                                  // clipping to
-                                                                  // self.
+        clipToRect(localPaintingInfo.rootLayer, context,
+                   localPaintingInfo.paintDirtyRect, damageRect,
+                   DoNotIncludeSelfForBorderRadius);  // Background painting
+                                                      // will handle clipping to
+                                                      // self.
       }
 
       // Paint the background.
       PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
                           PaintPhaseBlockBackground, false,
-                          paintingRootForRenderer, paintingInfo.region, 0);
+                          paintingRootForRenderer, localPaintingInfo.region, 0);
       renderer()->paint(paintInfo, paintOffset);
 
       if (useClipRect) {
         // Restore the clip.
-        restoreClip(context, paintingInfo.paintDirtyRect, damageRect);
+        restoreClip(context, localPaintingInfo.paintDirtyRect, damageRect);
       }
     }
 
     // Now walk the sorted list of children with negative z-indices.
-    paintList(negZOrderList(), context, paintingInfo, localPaintFlags);
+    paintList(negZOrderList(), context, localPaintingInfo, localPaintFlags);
   }
 
   if (localPaintFlags & PaintLayerPaintingCompositingForegroundPhase) {
@@ -3686,25 +3686,25 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       // something.
       if (haveTransparency)
         beginTransparencyLayers(
-            transparencyLayerContext, paintingInfo.rootLayer,
-            paintingInfo.paintDirtyRect, paintingInfo.paintBehavior);
+            transparencyLayerContext, localPaintingInfo.rootLayer,
+            localPaintingInfo.paintDirtyRect, localPaintingInfo.paintBehavior);
 
       if (useClipRect) {
         // Set up the clip used when painting our children.
-        clipToRect(paintingInfo.rootLayer, context, paintingInfo.paintDirtyRect,
-                   clipRectToApply);
+        clipToRect(localPaintingInfo.rootLayer, context,
+                   localPaintingInfo.paintDirtyRect, clipRectToApply);
       }
 
       PaintInfo paintInfo(
           context, pixelSnappedIntRect(clipRectToApply.rect()),
           selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
-          forceBlackText, paintingRootForRenderer, paintingInfo.region, 0);
+          forceBlackText, paintingRootForRenderer, localPaintingInfo.region, 0);
       renderer()->paint(paintInfo, paintOffset);
       if (!selectionOnly) {
         paintInfo.phase = PaintPhaseFloat;
         renderer()->paint(paintInfo, paintOffset);
         paintInfo.phase = PaintPhaseForeground;
-        paintInfo.overlapTestRequests = paintingInfo.overlapTestRequests;
+        paintInfo.overlapTestRequests = localPaintingInfo.overlapTestRequests;
         renderer()->paint(paintInfo, paintOffset);
         paintInfo.phase = PaintPhaseChildOutlines;
         renderer()->paint(paintInfo, paintOffset);
@@ -3712,7 +3712,7 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 
       if (useClipRect) {
         // Now restore our clip.
-        restoreClip(context, paintingInfo.paintDirtyRect, clipRectToApply);
+        restoreClip(context, localPaintingInfo.paintDirtyRect, clipRectToApply);
       }
     }
 
@@ -3720,34 +3720,36 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       // Paint our own outline
       PaintInfo paintInfo(context, pixelSnappedIntRect(outlineRect.rect()),
                           PaintPhaseSelfOutline, false, paintingRootForRenderer,
-                          paintingInfo.region, 0);
-      clipToRect(paintingInfo.rootLayer, context, paintingInfo.paintDirtyRect,
-                 outlineRect, DoNotIncludeSelfForBorderRadius);
+                          localPaintingInfo.region, 0);
+      clipToRect(localPaintingInfo.rootLayer, context,
+                 localPaintingInfo.paintDirtyRect, outlineRect,
+                 DoNotIncludeSelfForBorderRadius);
       renderer()->paint(paintInfo, paintOffset);
-      restoreClip(context, paintingInfo.paintDirtyRect, outlineRect);
+      restoreClip(context, localPaintingInfo.paintDirtyRect, outlineRect);
     }
 
     // Paint any child layers that have overflow.
-    paintList(m_normalFlowList, context, paintingInfo, localPaintFlags);
+    paintList(m_normalFlowList, context, localPaintingInfo, localPaintFlags);
 
     // Now walk the sorted list of children with positive z-indices.
-    paintList(posZOrderList(), context, paintingInfo, localPaintFlags);
+    paintList(posZOrderList(), context, localPaintingInfo, localPaintFlags);
   }
 
   if (isPaintingOverlayScrollbars) {
-    clipToRect(paintingInfo.rootLayer, context, paintDirtyRect, damageRect);
+    clipToRect(localPaintingInfo.rootLayer, context,
+               localPaintingInfo.paintDirtyRect, damageRect);
     paintOverflowControls(context, roundedIntPoint(paintOffset),
                           pixelSnappedIntRect(damageRect.rect()), true);
-    restoreClip(context, paintingInfo.paintDirtyRect, damageRect);
+    restoreClip(context, localPaintingInfo.paintDirtyRect, damageRect);
   }
 
 #if ENABLE(CSS_FILTERS)
   if (filterPainter.hasStartedFilterEffect()) {
     // Apply the correct clipping (ie. overflow: hidden).
-    clipToRect(paintingInfo.rootLayer, transparencyLayerContext,
-               paintingInfo.paintDirtyRect, damageRect);
+    clipToRect(localPaintingInfo.rootLayer, transparencyLayerContext,
+               localPaintingInfo.paintDirtyRect, damageRect);
     context = filterPainter.applyFilterEffect();
-    restoreClip(transparencyLayerContext, paintingInfo.paintDirtyRect,
+    restoreClip(transparencyLayerContext, localPaintingInfo.paintDirtyRect,
                 damageRect);
   }
 #endif
@@ -3758,21 +3760,20 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   if ((localPaintFlags & PaintLayerPaintingCompositingMaskPhase) &&
       shouldPaintContent && renderer()->hasMask() && !selectionOnly) {
     if (useClipRect)
-      clipToRect(paintingInfo.rootLayer, context, paintingInfo.paintDirtyRect,
-                 damageRect, DoNotIncludeSelfForBorderRadius);  // Mask painting
-                                                                // will handle
-                                                                // clipping to
-                                                                // self.
+      clipToRect(localPaintingInfo.rootLayer, context,
+                 localPaintingInfo.paintDirtyRect, damageRect,
+                 DoNotIncludeSelfForBorderRadius);  // Mask painting will handle
+                                                    // clipping to self.
 
     // Paint the mask.
     PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
                         PaintPhaseMask, false, paintingRootForRenderer,
-                        paintingInfo.region, 0);
+                        localPaintingInfo.region, 0);
     renderer()->paint(paintInfo, paintOffset);
 
     if (useClipRect) {
       // Restore the clip.
-      restoreClip(context, paintingInfo.paintDirtyRect, damageRect);
+      restoreClip(context, localPaintingInfo.paintDirtyRect, damageRect);
     }
   }
 
