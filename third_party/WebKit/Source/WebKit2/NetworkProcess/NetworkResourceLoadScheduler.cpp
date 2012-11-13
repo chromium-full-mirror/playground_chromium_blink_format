@@ -127,14 +127,13 @@ void NetworkResourceLoadScheduler::removeLoadIdentifier(
   scheduleServePendingRequests();
 }
 
-void NetworkResourceLoadScheduler::crossOriginRedirectReceived(
+void NetworkResourceLoadScheduler::receivedRedirect(
     ResourceLoadIdentifier identifier,
     const WebCore::KURL& redirectURL) {
   ASSERT(isMainThread());
   LOG(NetworkScheduling,
-      "(NetworkProcess) "
-      "NetworkResourceLoadScheduler::crossOriginRedirectReceived resource %llu "
-      "redirected to '%s'",
+      "(NetworkProcess) NetworkResourceLoadScheduler::receivedRedirect "
+      "resource %llu redirected to '%s'",
       identifier, redirectURL.string().utf8().data());
 
   HostRecord* oldHost = m_identifiers.get(identifier);

@@ -63,8 +63,8 @@ class NetworkResourceLoadScheduler {
   // load has finished.
   void scheduleRemoveLoadIdentifier(ResourceLoadIdentifier);
 
-  void crossOriginRedirectReceived(ResourceLoadIdentifier,
-                                   const WebCore::KURL& redirectURL);
+  void receivedRedirect(ResourceLoadIdentifier,
+                        const WebCore::KURL& redirectURL);
   void servePendingRequests(
       WebCore::ResourceLoadPriority = WebCore::ResourceLoadPriorityVeryLow);
   void suspendPendingRequests();

@@ -148,14 +148,6 @@ void NetworkConnectionToWebProcess::removeLoadIdentifier(
       identifier);
 }
 
-void NetworkConnectionToWebProcess::crossOriginRedirectReceived(
-    ResourceLoadIdentifier identifier,
-    const KURL& redirectURL) {
-  NetworkProcess::shared()
-      .networkResourceLoadScheduler()
-      .crossOriginRedirectReceived(identifier, redirectURL);
-}
-
 void NetworkConnectionToWebProcess::servePendingRequests(
     uint32_t resourceLoadPriority) {
   NetworkProcess::shared().networkResourceLoadScheduler().servePendingRequests(

@@ -224,6 +224,10 @@ void didReceiveWillSendRequestHandled(uint64_t requestID,
 void NetworkRequest::willSendRequest(ResourceHandle*,
                                      ResourceRequest& request,
                                      const ResourceResponse& redirectResponse) {
+  // We only expect to get the willSendRequest callback from ResourceHandle as
+  // the result of a redirect
+  ASSERT(!redirectResponse.isNull());
+
   uint64_t requestID = generateWillSendRequestID();
 
   if (!connectionToWebProcess()->connection()->send(
@@ -236,6 +240,9 @@ void NetworkRequest::willSendRequest(ResourceHandle*,
 
   OwnPtr<ResourceRequest> newRequest = responseMap().waitForResponse(requestID);
   request = *newRequest;
+
+  NetworkProcess::shared().networkResourceLoadScheduler().receivedRedirect(
+      m_identifier, request.url());
 }
 
 void NetworkRequest::didSendData(WebCore::ResourceHandle*,
