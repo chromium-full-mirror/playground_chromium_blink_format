@@ -718,8 +718,8 @@ IntRect RenderLayerCompositor::calculateCompositedBounds(
   if (!canBeComposited(layer))
     return IntRect();
   return layer->calculateLayerBounds(
-      ancestorLayer, RenderLayer::DefaultCalculateLayerBoundsFlags |
-                         RenderLayer::ExcludeHiddenDescendants);
+      ancestorLayer, 0, RenderLayer::DefaultCalculateLayerBoundsFlags |
+                            RenderLayer::ExcludeHiddenDescendants);
 }
 
 void RenderLayerCompositor::layerWasAdded(RenderLayer* /*parent*/,

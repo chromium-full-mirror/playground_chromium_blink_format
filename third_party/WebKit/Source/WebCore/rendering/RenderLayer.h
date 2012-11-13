@@ -593,6 +593,7 @@ class RenderLayer : public ScrollableArea {
   // This method figures out our layerBounds in coordinates relative to
   // |rootLayer}.  It also computes our background and foreground clip rects
   // for painting/event handling.
+  // Pass offsetFromRoot if known.
   void calculateRects(
       const RenderLayer* rootLayer,
       RenderRegion*,
@@ -602,6 +603,7 @@ class RenderLayer : public ScrollableArea {
       ClipRect& backgroundRect,
       ClipRect& foregroundRect,
       ClipRect& outlineRect,
+      const LayoutPoint* offsetFromRoot = 0,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize,
       ShouldRespectOverflowClip = RespectOverflowClip) const;
 
@@ -636,12 +638,15 @@ class RenderLayer : public ScrollableArea {
   LayoutRect localClipRect() const;  // Returns the background clip rect of the
                                      // layer in the local coordinate space.
 
+  // Pass offsetFromRoot if known.
   bool intersectsDamageRect(const LayoutRect& layerBounds,
                             const LayoutRect& damageRect,
-                            const RenderLayer* rootLayer) const;
+                            const RenderLayer* rootLayer,
+                            const LayoutPoint* offsetFromRoot = 0) const;
 
-  // Bounding box relative to some ancestor layer.
-  LayoutRect boundingBox(const RenderLayer* rootLayer) const;
+  // Bounding box relative to some ancestor layer. Pass offsetFromRoot if known.
+  LayoutRect boundingBox(const RenderLayer* rootLayer,
+                         const LayoutPoint* offsetFromRoot = 0) const;
   // Bounding box in the coordinates of this layer.
   LayoutRect localBoundingBox() const;
   // Pixel snapped bounding box relative to the root.
@@ -657,8 +662,10 @@ class RenderLayer : public ScrollableArea {
                                        IncludeLayerFilterOutsets
   };
   typedef unsigned CalculateLayerBoundsFlags;
+  // Can pass offsetFromRoot if known.
   IntRect calculateLayerBounds(
       const RenderLayer* ancestorLayer,
+      const LayoutPoint* offsetFromRoot = 0,
       CalculateLayerBoundsFlags = DefaultCalculateLayerBoundsFlags) const;
 
   // WARNING: This method returns the offset for the parent as this is what
