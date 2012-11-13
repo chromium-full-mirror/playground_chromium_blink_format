@@ -33,6 +33,7 @@
 #include "CachedImage.h"
 #include "CachedResourceLoader.h"
 #include "CachedResourceRequest.h"
+#include "CachedResourceRequestInitiators.h"
 #include "Document.h"
 #include "Page.h"
 #include "StyleCachedImageSet.h"
@@ -110,6 +111,7 @@ StyleCachedImageSet* CSSImageSetValue::cachedImageSet(
     ImageWithScale image = bestImageForScaleFactor();
     CachedResourceRequest request(
         ResourceRequest(loader->document()->completeURL(image.imageURL)));
+    request.setInitiator(cachedResourceRequestInitiators().css, document);
     if (CachedResourceHandle<CachedImage> cachedImage =
             loader->requestImage(request)) {
       m_imageSet = StyleCachedImageSet::create(cachedImage.get(),

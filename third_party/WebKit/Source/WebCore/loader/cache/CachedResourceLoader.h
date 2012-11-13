@@ -28,9 +28,10 @@
 #ifndef CachedResourceLoader_h
 #define CachedResourceLoader_h
 
+#include "CachePolicy.h"
 #include "CachedResource.h"
 #include "CachedResourceHandle.h"
-#include "CachePolicy.h"
+#include "CachedResourceRequest.h"
 #include "ResourceLoadPriority.h"
 #include "Timer.h"
 #include <wtf/Deque.h>
@@ -46,7 +47,6 @@ class CachedSVGDocument;
 class CachedFont;
 class CachedImage;
 class CachedRawResource;
-class CachedResourceRequest;
 class CachedScript;
 class CachedShader;
 class CachedTextTrack;
@@ -73,7 +73,6 @@ class CachedResourceLoader : public RefCounted<CachedResourceLoader> {
   friend class ResourceCacheValidationSuppressor;
 
  public:
-  enum DeferOption { NoDefer, DeferredByClient };
   static PassRefPtr<CachedResourceLoader> create(
       DocumentLoader* documentLoader) {
     return adoptRef(new CachedResourceLoader(documentLoader));
@@ -151,7 +150,7 @@ class CachedResourceLoader : public RefCounted<CachedResourceLoader> {
   void clearPreloads();
   void clearPendingPreloads();
   void preload(CachedResource::Type,
-               ResourceRequest&,
+               CachedResourceRequest&,
                const String& charset,
                bool referencedFromBody);
   void checkForPendingPreloads();
@@ -181,7 +180,7 @@ class CachedResourceLoader : public RefCounted<CachedResourceLoader> {
       ResourceRequest&,
       bool forPreload,
       CachedResource* existingResource,
-      DeferOption) const;
+      CachedResourceRequest::DeferOption) const;
 
   void notifyLoadedFromMemoryCache(CachedResource*);
   bool checkInsecureContent(CachedResource::Type, const KURL&) const;
