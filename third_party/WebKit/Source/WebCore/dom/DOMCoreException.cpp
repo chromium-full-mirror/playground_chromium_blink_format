@@ -39,7 +39,7 @@ static struct CoreException {
      "Index or size was negative, or greater than the allowed value."},
     {"DOMSTRING_SIZE_ERR",
      "The specified range of text did not fit into a DOMString."},
-    {"HIERARCHY_REQUEST_ERR",
+    {"HierarchyRequestError",
      "A Node was inserted somewhere it doesn't belong."},
     {"WRONG_DOCUMENT_ERR",
      "A Node was used in a different document than the one that created it "
