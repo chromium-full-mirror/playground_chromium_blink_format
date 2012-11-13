@@ -4016,12 +4016,6 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
     layerTreeViewSettings.showPaintRects = settingsImpl()->showPaintRects();
     layerTreeViewSettings.renderVSyncEnabled =
         settingsImpl()->renderVSyncEnabled();
-    layerTreeViewSettings.perTilePaintingEnabled =
-        settingsImpl()->perTilePaintingEnabled();
-    layerTreeViewSettings.acceleratedAnimationEnabled =
-        settingsImpl()->acceleratedAnimationEnabled();
-    layerTreeViewSettings.pageScalePinchZoomEnabled =
-        settingsImpl()->applyPageScaleFactorInCompositor();
 
     layerTreeViewSettings.defaultTileSize = settingsImpl()->defaultTileSize();
     layerTreeViewSettings.maxUntiledLayerSize =
