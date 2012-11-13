@@ -133,16 +133,20 @@ class IDBObjectStore : public ScriptWrappable,
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
-  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
                                    const String& name,
                                    const String& keyPath,
-                                   const Dictionary&,
-                                   ExceptionCode&);
-  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+                                   const Dictionary& options,
+                                   ExceptionCode& ec) {
+    return createIndex(context, name, IDBKeyPath(keyPath), options, ec);
+  }
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext* context,
                                    const String& name,
-                                   PassRefPtr<DOMStringList> keyPath,
-                                   const Dictionary&,
-                                   ExceptionCode&);
+                                   const Vector<String>& keyPath,
+                                   const Dictionary& options,
+                                   ExceptionCode& ec) {
+    return createIndex(context, name, IDBKeyPath(keyPath), options, ec);
+  }
   PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
                                    const String&,
                                    const IDBKeyPath&,

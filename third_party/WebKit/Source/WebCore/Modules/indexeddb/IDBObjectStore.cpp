@@ -380,24 +380,6 @@ class IndexPopulator : public EventListener {
 PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
     ScriptExecutionContext* context,
     const String& name,
-    const String& keyPath,
-    const Dictionary& options,
-    ExceptionCode& ec) {
-  return createIndex(context, name, IDBKeyPath(keyPath), options, ec);
-}
-
-PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
-    ScriptExecutionContext* context,
-    const String& name,
-    PassRefPtr<DOMStringList> keyPath,
-    const Dictionary& options,
-    ExceptionCode& ec) {
-  return createIndex(context, name, IDBKeyPath(*keyPath), options, ec);
-}
-
-PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
-    ScriptExecutionContext* context,
-    const String& name,
     const IDBKeyPath& keyPath,
     const Dictionary& options,
     ExceptionCode& ec) {
