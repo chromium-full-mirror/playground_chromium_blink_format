@@ -27,6 +27,7 @@
 #ifndef ElementShadow_h
 #define ElementShadow_h
 
+#include "CSSSelector.h"
 #include "ContentDistributor.h"
 #include "ExceptionCode.h"
 #include "SelectRuleFeatureSet.h"
@@ -95,6 +96,10 @@ class ElementShadow {
   SelectRuleFeatureSet m_selectFeatures;
   bool m_shouldCollectSelectFeatureSet : 1;
 };
+
+void invalidateParentDistributionIfNecessary(
+    Element*,
+    CSSSelector::PseudoType updatedPseudoType);
 
 inline ShadowRoot* ElementShadow::youngestShadowRoot() const {
   return m_shadowRoots.head();
