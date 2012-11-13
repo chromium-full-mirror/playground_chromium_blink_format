@@ -201,6 +201,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 #if ENABLE(CSS_FILTERS)
   void didChangeFilters();
 #endif
+  void didChangeImageBacking();
 
   void syncLayerState();
   void syncAnimations();
@@ -208,12 +209,14 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 #if ENABLE(CSS_FILTERS)
   void syncFilters();
 #endif
+  void syncImageBacking();
   void syncCanvas();
   void ensureImageBackingStore();
   void computeTransformedVisibleRect();
   void updateContentBuffers();
 
   void createBackingStore();
+  void releaseImageBackingIfNeeded();
 
   bool selfOrAncestorHaveNonAffineTransforms();
   bool shouldUseTiledBackingStore();
@@ -226,7 +229,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 
   WebKit::WebLayerID m_id;
   WebKit::WebLayerInfo m_layerInfo;
-  RefPtr<Image> m_image;
   GraphicsLayer* m_maskTarget;
   FloatRect m_needsDisplayRect;
   GraphicsLayerTransform m_layerTransform;
@@ -235,6 +237,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   bool m_shouldSyncLayerState : 1;
   bool m_shouldSyncChildren : 1;
   bool m_shouldSyncFilters : 1;
+  bool m_shouldSyncImageBacking : 1;
   bool m_shouldSyncAnimations : 1;
   bool m_fixedToViewport : 1;
   bool m_canvasNeedsDisplay : 1;
@@ -246,6 +249,10 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   OwnPtr<TiledBackingStore> m_mainBackingStore;
   OwnPtr<TiledBackingStore> m_previousBackingStore;
   float m_contentsScale;
+
+  RefPtr<Image> m_compositedImage;
+  NativeImagePtr m_compositedNativeImagePtr;
+
   PlatformLayer* m_canvasPlatformLayer;
   Timer<CoordinatedGraphicsLayer> m_animationStartedTimer;
   GraphicsLayerAnimations m_animations;
