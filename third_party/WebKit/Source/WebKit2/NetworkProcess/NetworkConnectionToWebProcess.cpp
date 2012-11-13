@@ -28,7 +28,7 @@
 
 #include "ConnectionStack.h"
 #include "NetworkProcess.h"
-#include "NetworkRequest.h"
+#include "NetworkResourceLoader.h"
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
 #include <WebCore/RunLoop.h>
@@ -121,17 +121,12 @@ void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
     CoreIPC::StringReference,
     CoreIPC::StringReference) {}
 
-void NetworkConnectionToWebProcess::scheduleNetworkRequest(
-    const ResourceRequest& request,
-    uint32_t resourceLoadPriority,
-    bool shouldContentSniff,
+void NetworkConnectionToWebProcess::scheduleResourceLoad(
+    const NetworkResourceLoadParameters& loadParameters,
     ResourceLoadIdentifier& resourceLoadIdentifier) {
-  resourceLoadIdentifier =
-      NetworkProcess::shared()
-          .networkResourceLoadScheduler()
-          .scheduleNetworkRequest(
-              request, static_cast<ResourceLoadPriority>(resourceLoadPriority),
-              shouldContentSniff ? SniffContent : DoNotSniffContent, this);
+  resourceLoadIdentifier = NetworkProcess::shared()
+                               .networkResourceLoadScheduler()
+                               .scheduleResourceLoad(loadParameters, this);
 }
 
 void NetworkConnectionToWebProcess::addLoadInProgress(
