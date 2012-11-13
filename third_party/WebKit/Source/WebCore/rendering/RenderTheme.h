@@ -251,6 +251,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
   virtual bool usesVerticalVolumeSlider() const { return true; }
   virtual double mediaControlsFadeInDuration() { return 0.1; }
   virtual double mediaControlsFadeOutDuration() { return 0.3; }
+  virtual double timeWithoutMouseMovementBeforeHidingControls() { return 3.0; }
   virtual String formatMediaControlsTime(float time) const;
   virtual String formatMediaControlsCurrentTime(float currentTime,
                                                 float duration) const;
