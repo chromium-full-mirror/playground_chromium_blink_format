@@ -2396,8 +2396,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_create_this: {
+        int calleeOperand = currentInstruction[2].u.operand;
         set(currentInstruction[1].u.operand,
-            addToGraph(CreateThis, get(JSStack::Callee)));
+            addToGraph(CreateThis, get(calleeOperand)));
         NEXT_OPCODE(op_create_this);
       }
 
@@ -2460,6 +2461,11 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         set(currentInstruction[1].u.operand,
             addToGraph(NewRegexp, OpInfo(currentInstruction[2].u.operand)));
         NEXT_OPCODE(op_new_regexp);
+      }
+
+      case op_get_callee: {
+        set(currentInstruction[1].u.operand, get(JSStack::Callee));
+        NEXT_OPCODE(op_get_callee);
       }
 
       // === Bitwise operations ===

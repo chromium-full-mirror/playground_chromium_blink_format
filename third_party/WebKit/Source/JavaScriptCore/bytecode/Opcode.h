@@ -41,9 +41,10 @@ namespace JSC {
 
 #define FOR_EACH_CORE_OPCODE_ID_WITH_EXTENSION(macro, extension__)             \
   macro(op_enter, 1) macro(op_create_activation, 2) macro(                     \
-      op_init_lazy_reg, 2) macro(op_create_arguments,                          \
-                                 2) macro(op_create_this,                      \
-                                          2) macro(op_convert_this, 3)         \
+      op_init_lazy_reg,                                                        \
+      2) macro(op_create_arguments,                                            \
+               2) macro(op_create_this, 3) macro(op_get_callee,                \
+                                                 2) macro(op_convert_this, 3)  \
                                                                                \
       macro(op_new_object, 2) macro(op_new_array, 5) macro(                    \
           op_new_array_with_size, 4) macro(op_new_array_buffer,                \
@@ -135,20 +136,21 @@ namespace JSC {
                                   4) macro(op_put_getter_setter, 5)            \
                                                                                \
           macro(op_jmp, 2) macro(op_jtrue, 3) macro(op_jfalse, 3) macro(       \
-              op_jeq_null, 3) macro(op_jneq_null, 3) macro(op_jneq_ptr, 4)     \
-              macro(op_jless, 4) macro(op_jlesseq, 4) macro(                   \
-                  op_jgreater, 4) macro(op_jgreatereq, 4) macro(op_jnless, 4)  \
-                  macro(op_jnlesseq, 4) macro(op_jngreater, 4)                 \
-                      macro(op_jngreatereq, 4) macro(op_jmp_scopes, 3) macro(  \
-                          op_loop, 2) macro(op_loop_if_true, 3)                \
-                          macro(op_loop_if_false, 3) macro(                    \
-                              op_loop_if_less, 4) macro(op_loop_if_lesseq, 4)  \
-                              macro(op_loop_if_greater, 4) macro(              \
-                                  op_loop_if_greatereq,                        \
-                                  4) macro(op_loop_hint,                       \
-                                           1) macro(op_switch_imm, 4)          \
-                                  macro(op_switch_char,                        \
-                                        4) macro(op_switch_string, 4)          \
+              op_jeq_null, 3) macro(op_jneq_null, 3)                           \
+              macro(op_jneq_ptr, 4) macro(op_jless, 4) macro(op_jlesseq, 4)    \
+                  macro(op_jgreater, 4) macro(op_jgreatereq, 4) macro(         \
+                      op_jnless, 4) macro(op_jnlesseq, 4)                      \
+                      macro(op_jngreater, 4) macro(op_jngreatereq, 4) macro(   \
+                          op_jmp_scopes, 3) macro(op_loop, 2)                  \
+                          macro(op_loop_if_true, 3) macro(op_loop_if_false, 3) \
+                              macro(op_loop_if_less, 4) macro(                 \
+                                  op_loop_if_lesseq,                           \
+                                  4) macro(op_loop_if_greater,                 \
+                                           4) macro(op_loop_if_greatereq, 4)   \
+                                  macro(op_loop_hint, 1) macro(                \
+                                      op_switch_imm,                           \
+                                      4) macro(op_switch_char,                 \
+                                               4) macro(op_switch_string, 4)   \
                                                                                \
                                       macro(op_new_func, 4) macro(             \
                                           op_new_func_exp,                     \
