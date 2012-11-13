@@ -151,6 +151,23 @@ static void addStructureTransitionCheck(JSValue prototype,
                               stubInfo, jit, failureCases, scratchGPR);
 }
 
+static void replaceWithJump(RepatchBuffer& repatchBuffer,
+                            StructureStubInfo& stubInfo,
+                            const MacroAssemblerCodePtr target) {
+  if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
+    repatchBuffer.replaceWithJump(
+        RepatchBuffer::startOfPatchableBranchPtrWithPatch(
+            stubInfo.callReturnLocation.dataLabelPtrAtOffset(
+                -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall)),
+        CodeLocationLabel(target));
+    return;
+  }
+
+  repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
+                           stubInfo.patch.dfg.deltaCallToStructCheck),
+                       CodeLocationLabel(target));
+}
+
 static void emitRestoreScratch(MacroAssembler& stubJit,
                                bool needToRestoreScratch,
                                GPRReg scratchGPR,
@@ -395,10 +412,8 @@ static bool tryCacheGetByID(ExecState* exec,
              .executableAddress()));
 
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(
-        stubInfo.callReturnLocation.jumpAtOffset(
-            stubInfo.patch.dfg.deltaCallToStructCheck),
-        CodeLocationLabel(stubInfo.stubRoutine->code().code()));
+    replaceWithJump(repatchBuffer, stubInfo,
+                    stubInfo.stubRoutine->code().code());
     repatchBuffer.relink(stubInfo.callReturnLocation, operationGetById);
 
     return true;
@@ -460,9 +475,7 @@ static bool tryCacheGetByID(ExecState* exec,
                                stubInfo.stubRoutine);
 
   RepatchBuffer repatchBuffer(codeBlock);
-  repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
-                           stubInfo.patch.dfg.deltaCallToStructCheck),
-                       CodeLocationLabel(stubInfo.stubRoutine->code().code()));
+  replaceWithJump(repatchBuffer, stubInfo, stubInfo.stubRoutine->code().code());
   repatchBuffer.relink(stubInfo.callReturnLocation,
                        operationGetByIdProtoBuildList);
 
@@ -727,10 +740,9 @@ static bool tryBuildGetByIDList(ExecState* exec,
         *globalData, codeBlock->ownerExecutable(), stubRoutine, structure,
         isDirect);
 
-    CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
-        stubInfo.patch.dfg.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation,
+    repatchBuffer.relink(stubInfo.callReturnLocation.jumpAtOffset(
+                             stubInfo.patch.dfg.deltaCallToStructCheck),
                          CodeLocationLabel(stubRoutine->code().code()));
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
@@ -815,11 +827,8 @@ static bool tryBuildGetByIDProtoList(ExecState* exec,
                                                   codeBlock->ownerExecutable(),
                                                   stubRoutine, structure, true);
 
-    CodeLocationJump jumpLocation = stubInfo.callReturnLocation.jumpAtOffset(
-        stubInfo.patch.dfg.deltaCallToStructCheck);
     RepatchBuffer repatchBuffer(codeBlock);
-    repatchBuffer.relink(jumpLocation,
-                         CodeLocationLabel(stubRoutine->code().code()));
+    replaceWithJump(repatchBuffer, stubInfo, stubRoutine->code().code());
 
     if (listIndex < (POLYMORPHIC_LIST_CACHE_SIZE - 1))
       return true;
@@ -1507,9 +1516,18 @@ void dfgLinkFor(ExecState* exec,
 void dfgResetGetByID(RepatchBuffer& repatchBuffer,
                      StructureStubInfo& stubInfo) {
   repatchBuffer.relink(stubInfo.callReturnLocation, operationGetByIdOptimize);
-  repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
-                            -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
-                        reinterpret_cast<void*>(-1));
+  CodeLocationDataLabelPtr structureLabel =
+      stubInfo.callReturnLocation.dataLabelPtrAtOffset(
+          -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall);
+  if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
+    repatchBuffer.revertJumpReplacementToPatchableBranchPtrWithPatch(
+        RepatchBuffer::startOfPatchableBranchPtrWithPatch(structureLabel),
+        MacroAssembler::Address(
+            static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
+            JSCell::structureOffset()),
+        reinterpret_cast<void*>(-1));
+  }
+  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(-1));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelCompactAtOffset(
                             stubInfo.patch.dfg.deltaCallToLoadOrStore),
@@ -1549,9 +1567,18 @@ void dfgResetPutByID(RepatchBuffer& repatchBuffer,
     optimizedFunction = operationPutByIdDirectNonStrictOptimize;
   }
   repatchBuffer.relink(stubInfo.callReturnLocation, optimizedFunction);
-  repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelPtrAtOffset(
-                            -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall),
-                        reinterpret_cast<void*>(-1));
+  CodeLocationDataLabelPtr structureLabel =
+      stubInfo.callReturnLocation.dataLabelPtrAtOffset(
+          -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall);
+  if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
+    repatchBuffer.revertJumpReplacementToPatchableBranchPtrWithPatch(
+        RepatchBuffer::startOfPatchableBranchPtrWithPatch(structureLabel),
+        MacroAssembler::Address(
+            static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
+            JSCell::structureOffset()),
+        reinterpret_cast<void*>(-1));
+  }
+  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(-1));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabel32AtOffset(
                             stubInfo.patch.dfg.deltaCallToLoadOrStore),
