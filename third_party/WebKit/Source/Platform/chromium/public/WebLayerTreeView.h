@@ -191,6 +191,9 @@ class WebLayerTreeView {
   // compositor thread.
   virtual void renderingStats(WebRenderingStats&) const = 0;
 
+  // Toggles the FPS counter in the HUD layer
+  virtual void setShowFPSCounter(bool) {}
+
   // Provides a font atlas to use for debug visualizations. The atlas must be a
   // bitmap containing glyph data, a table of
   // ASCII character values to a subrectangle of the atlas representing the
