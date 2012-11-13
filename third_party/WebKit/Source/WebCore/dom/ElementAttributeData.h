@@ -3,7 +3,7 @@
  *           (C) 1999 Antti Koivisto (koivisto@kde.org)
  *           (C) 2001 Peter Kelly (pmk@post.com)
  *           (C) 2001 Dirk Mueller (mueller@kde.org)
- * Copyright (C) 2003, 2004, 2005, 2006, 2008, 2010 Apple Inc. All rights
+ * Copyright (C) 2003, 2004, 2005, 2006, 2008, 2010, 2012 Apple Inc. All rights
  * reserved.
  * Copyright (C) 2012 Nokia Corporation and/or its subsidiary(-ies).
  *
@@ -113,6 +113,8 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
   ElementAttributeData(unsigned arraySize)
       : m_isMutable(false), m_arraySize(arraySize) {}
 
+  ElementAttributeData(const ElementAttributeData&, bool isMutable);
+
   unsigned m_isMutable : 1;
   unsigned m_arraySize : 31;
 
@@ -133,12 +135,9 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
                                     bool shouldIgnoreAttributeCase) const;
   size_t getAttributeItemIndexSlowCase(const AtomicString& name,
                                        bool shouldIgnoreAttributeCase) const;
-  void cloneDataFrom(const ElementAttributeData& sourceData,
-                     const Element& sourceElement,
-                     Element& targetElement);
-  void clearAttributes();
 
   PassRefPtr<ElementAttributeData> makeMutableCopy() const;
+  PassRefPtr<ElementAttributeData> makeImmutableCopy() const;
 
   Vector<Attribute, 4>& mutableAttributeVector();
   const Vector<Attribute, 4>& mutableAttributeVector() const;
@@ -147,6 +146,7 @@ class ElementAttributeData : public RefCounted<ElementAttributeData> {
 class ImmutableElementAttributeData : public ElementAttributeData {
  public:
   ImmutableElementAttributeData(const Vector<Attribute>&);
+  ImmutableElementAttributeData(const MutableElementAttributeData&);
   ~ImmutableElementAttributeData();
 
   void* m_attributeArray;
@@ -156,6 +156,7 @@ class MutableElementAttributeData : public ElementAttributeData {
  public:
   MutableElementAttributeData() {}
   MutableElementAttributeData(const ImmutableElementAttributeData&);
+  MutableElementAttributeData(const MutableElementAttributeData&);
 
   Vector<Attribute, 4> m_attributeVector;
 };
