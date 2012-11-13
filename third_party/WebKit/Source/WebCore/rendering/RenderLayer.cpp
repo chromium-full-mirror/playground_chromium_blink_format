@@ -91,6 +91,7 @@
 #include "ScrollAnimator.h"
 #include "Scrollbar.h"
 #include "ScrollbarTheme.h"
+#include "ScrollingCoordinator.h"
 #include "Settings.h"
 #include "SourceGraphic.h"
 #include "StylePropertySet.h"
@@ -3520,6 +3521,32 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   // Ensure our lists are up-to-date.
   updateLayerListsIfNeeded();
 
+  bool didQuantizeFonts = true;
+  bool scrollingOnMainThread = true;
+  Frame* frame = renderer()->frame();
+#if ENABLE(THREADED_SCROLLING)
+  if (frame) {
+    if (Page* page = frame->page()) {
+      if (ScrollingCoordinator* scrollingCoordinator =
+              page->scrollingCoordinator())
+        scrollingOnMainThread =
+            scrollingCoordinator->shouldUpdateScrollLayerPositionOnMainThread();
+    }
+  }
+#endif
+
+  // FIXME: We shouldn't have to disable subpixel quantization for overflow
+  // clips or subframes once we scroll those
+  // things on the scrolling thread.
+  bool needToAdjustSubpixelQuantization =
+      scrollingOnMainThread ||
+      (renderer()->hasOverflowClip() && !usesCompositedScrolling()) ||
+      (frame && frame->ownerElement());
+  if (needToAdjustSubpixelQuantization) {
+    didQuantizeFonts = context->shouldSubpixelQuantizeFonts();
+    context->setShouldSubpixelQuantizeFonts(false);
+  }
+
   // Apply clip-path to context.
   bool hasClipPath = false;
   RenderStyle* style = renderer()->style();
@@ -3783,6 +3810,10 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
     context->restore();
     m_usedTransparency = false;
   }
+
+  // Re-set this to whatever it was before we painted the layer.
+  if (needToAdjustSubpixelQuantization)
+    context->setShouldSubpixelQuantizeFonts(didQuantizeFonts);
 
   if (hasClipPath)
     context->restore();
