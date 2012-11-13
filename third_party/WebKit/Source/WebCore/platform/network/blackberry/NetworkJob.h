@@ -186,6 +186,7 @@ class NetworkJob : public AuthenticationChallengeClient,
   bool m_needsRetryAsFTPDirectory;
   bool m_isOverrideContentType;
   bool m_newJobWithCredentialsStarted;
+  bool m_isHeadMethod;
 
   // If an HTTP status code is received, m_extendedStatusCode and
   // m_response.httpStatusCode will both be set to it.
