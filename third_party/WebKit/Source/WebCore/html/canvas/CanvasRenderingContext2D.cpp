@@ -1344,7 +1344,7 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
                                          float y,
                                          ExceptionCode& ec) {
   if (!image) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   LayoutSize s = size(image);
@@ -1358,7 +1358,7 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
                                          float height,
                                          ExceptionCode& ec) {
   if (!image) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   LayoutSize s = size(image);
@@ -1392,7 +1392,7 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
                                          const CompositeOperator& op,
                                          ExceptionCode& ec) {
   if (!image) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -1492,7 +1492,7 @@ void CanvasRenderingContext2D::drawImage(HTMLCanvasElement* sourceCanvas,
                                          const FloatRect& dstRect,
                                          ExceptionCode& ec) {
   if (!sourceCanvas) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -1567,7 +1567,7 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
                                          float y,
                                          ExceptionCode& ec) {
   if (!video) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   IntSize s = size(video);
@@ -1581,7 +1581,7 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
                                          float height,
                                          ExceptionCode& ec) {
   if (!video) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   IntSize s = size(video);
@@ -1607,7 +1607,7 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
                                          const FloatRect& dstRect,
                                          ExceptionCode& ec) {
   if (!video) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -1891,7 +1891,7 @@ PassRefPtr<CanvasPattern> CanvasRenderingContext2D::createPattern(
     const String& repetitionType,
     ExceptionCode& ec) {
   if (!image) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return 0;
   }
   bool repeatX, repeatY;
@@ -1918,7 +1918,7 @@ PassRefPtr<CanvasPattern> CanvasRenderingContext2D::createPattern(
     const String& repetitionType,
     ExceptionCode& ec) {
   if (!canvas) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return 0;
   }
   if (!canvas->width() || !canvas->height()) {
@@ -2121,7 +2121,7 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
                                             float dy,
                                             ExceptionCode& ec) {
   if (!data) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   putImageData(data, dx, dy, 0, 0, data->width(), data->height(), ec);
@@ -2132,7 +2132,7 @@ void CanvasRenderingContext2D::webkitPutImageDataHD(ImageData* data,
                                                     float dy,
                                                     ExceptionCode& ec) {
   if (!data) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   webkitPutImageDataHD(data, dx, dy, 0, 0, data->width(), data->height(), ec);
@@ -2173,7 +2173,7 @@ void CanvasRenderingContext2D::putImageData(
     float dirtyHeight,
     ExceptionCode& ec) {
   if (!data) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   if (!isfinite(dx) || !isfinite(dy) || !isfinite(dirtyX) ||

@@ -47,7 +47,7 @@ PassRefPtr<RTCIceCandidate> RTCIceCandidate::create(
   String candidate;
   bool ok = dictionary.get("candidate", candidate);
   if (!ok || !candidate.length()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return 0;
   }
 

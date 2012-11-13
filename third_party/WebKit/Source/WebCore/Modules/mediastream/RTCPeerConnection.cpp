@@ -70,14 +70,14 @@ PassRefPtr<RTCConfiguration> RTCPeerConnection::parseConfiguration(
   ArrayValue iceServers;
   bool ok = configuration.get("iceServers", iceServers);
   if (!ok || iceServers.isUndefinedOrNull()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return 0;
   }
 
   size_t numberOfServers;
   ok = iceServers.length(numberOfServers);
   if (!ok) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return 0;
   }
 
@@ -87,19 +87,19 @@ PassRefPtr<RTCConfiguration> RTCPeerConnection::parseConfiguration(
     Dictionary iceServer;
     ok = iceServers.get(i, iceServer);
     if (!ok) {
-      ec = NATIVE_TYPE_ERR;
+      ec = TYPE_MISMATCH_ERR;
       return 0;
     }
 
     String urlString, credential;
     ok = iceServer.get("url", urlString);
     if (!ok) {
-      ec = NATIVE_TYPE_ERR;
+      ec = TYPE_MISMATCH_ERR;
       return 0;
     }
     KURL url(KURL(), urlString);
     if (!url.isValid() || !(url.protocolIs("turn") || url.protocolIs("stun"))) {
-      ec = NATIVE_TYPE_ERR;
+      ec = TYPE_MISMATCH_ERR;
       return 0;
     }
 
@@ -184,7 +184,7 @@ void RTCPeerConnection::createOffer(
   }
 
   if (!successCallback) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -210,7 +210,7 @@ void RTCPeerConnection::createAnswer(
   }
 
   if (!successCallback) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -237,7 +237,7 @@ void RTCPeerConnection::setLocalDescription(
 
   RefPtr<RTCSessionDescription> sessionDescription = prpSessionDescription;
   if (!sessionDescription) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -276,7 +276,7 @@ void RTCPeerConnection::setRemoteDescription(
 
   RefPtr<RTCSessionDescription> sessionDescription = prpSessionDescription;
   if (!sessionDescription) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -334,7 +334,7 @@ void RTCPeerConnection::addIceCandidate(RTCIceCandidate* iceCandidate,
   }
 
   if (!iceCandidate) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -395,7 +395,7 @@ void RTCPeerConnection::addStream(PassRefPtr<MediaStream> prpStream,
 
   RefPtr<MediaStream> stream = prpStream;
   if (!stream) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -421,7 +421,7 @@ void RTCPeerConnection::removeStream(MediaStream* stream, ExceptionCode& ec) {
   }
 
   if (!stream) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 

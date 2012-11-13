@@ -80,7 +80,7 @@ void MediaStreamTrackList::add(PassRefPtr<MediaStreamTrack> prpTrack,
 
   RefPtr<MediaStreamTrack> track = prpTrack;
   if (!track) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 
@@ -107,7 +107,7 @@ void MediaStreamTrackList::remove(PassRefPtr<MediaStreamTrack> prpTrack,
 
   RefPtr<MediaStreamTrack> track = prpTrack;
   if (!track) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
 

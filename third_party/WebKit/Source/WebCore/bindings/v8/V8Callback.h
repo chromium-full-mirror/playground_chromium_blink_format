@@ -75,7 +75,7 @@ PassRefPtr<V8CallbackType> createFunctionOnlyCallback(
 
   if (!value->IsFunction()) {
     succeeded = false;
-    setDOMException(NATIVE_TYPE_ERR, isolate);
+    setDOMException(TYPE_MISMATCH_ERR, isolate);
     return 0;
   }
 
