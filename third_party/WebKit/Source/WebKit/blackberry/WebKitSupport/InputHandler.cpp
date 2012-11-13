@@ -1263,9 +1263,22 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
     }
     case VisibleSelection::NoSelection:
       if (m_focusZoomScale) {
-        m_webPage->zoomAboutPoint(m_focusZoomScale, m_focusZoomLocation);
+        m_webPage->zoomAboutPoint(m_focusZoomScale,
+                                  selectionFocusRect.location());
+        InputLog(
+            LogLevelInfo,
+            "InputHandler::ensureFocusTextElementVisible resetting zoom to %f",
+            m_focusZoomScale);
         m_focusZoomScale = 0.0;
-        m_focusZoomLocation = WebCore::IntPoint();
+      }
+
+      if (m_focusScrollLocation != WebCore::IntPoint(-1, -1)) {
+        mainFrameView->setScrollPosition(m_focusScrollLocation);
+        InputLog(LogLevelInfo,
+                 "InputHandler::ensureFocusTextElementVisible resetting scroll "
+                 "to %d, %d",
+                 m_focusScrollLocation.x(), m_focusScrollLocation.y());
+        m_focusScrollLocation = WebCore::IntPoint(-1, -1);
       }
       return;
   }
@@ -1273,6 +1286,8 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
   int fontHeight = selectionFocusRect.height();
 
   m_webPage->suspendBackingStore();
+
+  WebCore::IntPoint sourceScrollPosition = mainFrameView->scrollPosition();
 
   // If the text is too small, zoom in to make it a minimum size.
   // The minimum size being defined as 3 mm is a good value based on my
@@ -1285,19 +1300,16 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
       !isRunningDrt()) {
     if (!m_focusZoomScale) {
       m_focusZoomScale = m_webPage->currentScale();
-      m_focusZoomLocation = selectionFocusRect.location();
+      m_focusScrollLocation = sourceScrollPosition;
     }
     double zoomScaleRequired =
         static_cast<double>(s_minimumTextHeightInPixels) / fontHeight;
-    m_webPage->zoomAboutPoint(zoomScaleRequired, m_focusZoomLocation);
+    m_webPage->zoomAboutPoint(zoomScaleRequired, selectionFocusRect.location());
     InputLog(LogLevelInfo,
              "InputHandler::ensureFocusTextElementVisible zooming in to %f at "
              "point %d, %d",
-             zoomScaleRequired, m_focusZoomLocation.x(),
-             m_focusZoomLocation.y());
-  } else {
-    m_focusZoomScale = 0.0;
-    m_focusZoomLocation = WebCore::IntPoint();
+             zoomScaleRequired, selectionFocusRect.location().x(),
+             selectionFocusRect.location().y());
   }
 
   if (elementFrame != mainFrame) {  // Element is in a subframe.
@@ -1391,12 +1403,16 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
           mainFrameView->contentsWidth() - actualScreenRect.width(),
           mainFrameView->contentsHeight() - actualScreenRect.height());
       scrollLocation = scrollLocation.shrunkTo(maximumScrollPosition);
-      mainFrameView->setScrollPosition(scrollLocation);
-      mainFrameView->setConstrainsScrollingToContentEdge(true);
-      InputLog(LogLevelInfo,
-               "InputHandler::ensureFocusTextElementVisible scrolling to point "
-               "%d, %d",
-               scrollLocation.x(), scrollLocation.y());
+      if (scrollLocation != mainFrameView->scrollPosition()) {
+        if (m_focusScrollLocation == WebCore::IntPoint(-1, -1))
+          m_focusScrollLocation = sourceScrollPosition;
+        mainFrameView->setScrollPosition(scrollLocation);
+        mainFrameView->setConstrainsScrollingToContentEdge(true);
+        InputLog(LogLevelInfo,
+                 "InputHandler::ensureFocusTextElementVisible scrolling to "
+                 "point %d, %d",
+                 scrollLocation.x(), scrollLocation.y());
+      }
     }
   }
   m_webPage->resumeBackingStore();
