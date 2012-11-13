@@ -268,6 +268,7 @@ class InputHandler {
   WebCore::FloatPoint m_focusZoomLocation;
 
   bool m_receivedBackspaceKeyDown;
+  unsigned short m_expectedKeyUpChar;
 };
 }
 }
