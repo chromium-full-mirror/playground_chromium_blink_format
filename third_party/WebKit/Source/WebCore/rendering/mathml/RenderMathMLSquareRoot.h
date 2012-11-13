@@ -38,6 +38,7 @@ class RenderMathMLSquareRoot : public RenderMathMLRoot {
   RenderMathMLSquareRoot(Element*);
 
  private:
+  virtual bool isRenderMathMLSquareRoot() const { return true; }
   virtual const char* renderName() const { return "RenderMathMLSquareRoot"; }
 };
 }
