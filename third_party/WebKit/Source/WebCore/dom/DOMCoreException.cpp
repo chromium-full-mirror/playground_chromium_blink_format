@@ -35,7 +35,7 @@ static struct CoreException {
   const char* const name;
   const char* const description;
 } coreExceptions[] = {
-    {"INDEX_SIZE_ERR",
+    {"IndexSizeError",
      "Index or size was negative, or greater than the allowed value."},
     {"DOMSTRING_SIZE_ERR",
      "The specified range of text did not fit into a DOMString."},
