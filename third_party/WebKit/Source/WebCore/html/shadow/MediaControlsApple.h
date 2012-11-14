@@ -58,6 +58,8 @@ class MediaControlsApple : public MediaControls {
   virtual void updateCurrentTimeDisplay() OVERRIDE;
   virtual void updateStatusDisplay() OVERRIDE;
 
+  void toggleClosedCaptionTrackList();
+
  private:
   MediaControlsApple(Document*);
 
@@ -68,6 +70,8 @@ class MediaControlsApple : public MediaControls {
   MediaControlTimelineContainerElement* m_timelineContainer;
   MediaControlSeekBackButtonElement* m_seekBackButton;
   MediaControlSeekForwardButtonElement* m_seekForwardButton;
+  MediaControlClosedCaptionsTrackListElement* m_closedCaptionsTrackList;
+  MediaControlClosedCaptionsContainerElement* m_closedCaptionsContainer;
   MediaControlVolumeSliderMuteButtonElement* m_volumeSliderMuteButton;
   MediaControlVolumeSliderContainerElement* m_volumeSliderContainer;
   MediaControlFullscreenVolumeMinButtonElement* m_fullScreenMinVolumeButton;

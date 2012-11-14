@@ -253,6 +253,8 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
       ASSERT_NOT_REACHED();
     case MediaTextTrackDisplayContainer:
     case MediaTextTrackDisplay:
+    case MediaClosedCaptionsContainer:
+    case MediaClosedCaptionsTrackList:
       ASSERT_NOT_REACHED();
       break;
   }

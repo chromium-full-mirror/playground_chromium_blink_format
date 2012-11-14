@@ -141,7 +141,8 @@ bool MediaControlsChromium::initializeControls(Document* document) {
   if (document->page()->theme()->supportsClosedCaptioning()) {
     RefPtr<MediaControlToggleClosedCaptionsButtonElement>
         toggleClosedCaptionsButton =
-            MediaControlToggleClosedCaptionsButtonElement::create(document);
+            MediaControlToggleClosedCaptionsButtonElement::create(document,
+                                                                  this);
     m_toggleClosedCaptionsButton = toggleClosedCaptionsButton.get();
     panel->appendChild(toggleClosedCaptionsButton.release(), ec, true);
     if (ec)
