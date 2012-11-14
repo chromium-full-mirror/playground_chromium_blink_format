@@ -62,9 +62,8 @@ v8::Handle<v8::Value> V8TestNode::constructorCallback(
   RefPtr<TestNode> impl = TestNode::create();
   v8::Handle<v8::Object> wrapper = args.Holder();
 
-  V8DOMWrapper::setDOMWrapper(wrapper, &info, impl.get());
-  V8DOMWrapper::setJSWrapperForDOMObject(impl.release(), wrapper,
-                                         args.GetIsolate());
+  V8DOMWrapper::createDOMWrapper(impl.release(), &info, wrapper,
+                                 args.GetIsolate());
   return wrapper;
 }
 
@@ -132,7 +131,7 @@ v8::Handle<v8::Object> V8TestNode::wrapSlow(
 
   installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
-      V8DOMWrapper::setJSWrapperForDOMObject(impl, wrapper, isolate);
+      V8DOMWrapper::createDOMWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
   return wrapper;
