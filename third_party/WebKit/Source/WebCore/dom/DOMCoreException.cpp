@@ -41,7 +41,7 @@ static struct CoreException {
      "The specified range of text did not fit into a DOMString."},
     {"HierarchyRequestError",
      "A Node was inserted somewhere it doesn't belong."},
-    {"WRONG_DOCUMENT_ERR",
+    {"WrongDocumentError",
      "A Node was used in a different document than the one that created it "
      "(that doesn't support it)."},
     {"InvalidCharacterError",
