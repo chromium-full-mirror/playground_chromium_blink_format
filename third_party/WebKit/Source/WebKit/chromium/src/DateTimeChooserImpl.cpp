@@ -64,7 +64,7 @@ DateTimeChooserImpl::DateTimeChooserImpl(
       m_client(client),
       m_popup(0),
       m_parameters(parameters),
-      m_locale(WebCore::Locale::create(parameters.locale)) {
+      m_locale(WebCore::Locale::createDefault()) {
   ASSERT(m_chromeClient);
   ASSERT(m_client);
   m_popup =
@@ -163,7 +163,7 @@ void DateTimeChooserImpl::writeDocument(WebCore::DocumentWriter& writer) {
   addProperty("stepBase", stepBaseString, writer);
   addProperty("required", m_parameters.required, writer);
   addProperty("currentValue", m_parameters.currentValue, writer);
-  addProperty("locale", m_parameters.locale.string(), writer);
+  addProperty("locale", WebCore::defaultLanguage(), writer);
   addProperty("todayLabel", todayLabelString, writer);
   addProperty("clearLabel", Platform::current()->queryLocalizedString(
                                 WebLocalizedString::CalendarClear),
