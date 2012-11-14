@@ -48,6 +48,7 @@ class WebLayerTreeView {
   struct Settings {
     Settings()
         : acceleratePainting(false),
+          showDebugBorders(false),
           showFPSCounter(false),
           showPlatformLayerTree(false),
           showPaintRects(false),
@@ -61,6 +62,7 @@ class WebLayerTreeView {
           maxUntiledLayerSize(WebSize(512, 512)) {}
 
     bool acceleratePainting;
+    bool showDebugBorders;
     bool showFPSCounter;
     bool showPlatformLayerTree;
     bool showPaintRects;
