@@ -27,13 +27,16 @@
 #define RemoteLayerTreeHost_h
 
 #include "MessageReceiver.h"
+#include <WebCore/GraphicsLayerClient.h>
+#include <wtf/HashMap.h>
 
 namespace WebKit {
 
 class RemoteLayerTreeTransaction;
 class WebPageProxy;
 
-class RemoteLayerTreeHost : CoreIPC::MessageReceiver {
+class RemoteLayerTreeHost : private CoreIPC::MessageReceiver,
+                            WebCore::GraphicsLayerClient {
  public:
   explicit RemoteLayerTreeHost(WebPageProxy*);
   ~RemoteLayerTreeHost();
@@ -44,6 +47,15 @@ class RemoteLayerTreeHost : CoreIPC::MessageReceiver {
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
+  // WebCore::GraphicsLayerClient.
+  virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*,
+                                      double time) OVERRIDE;
+  virtual void notifyFlushRequired(const WebCore::GraphicsLayer*) OVERRIDE;
+  virtual void paintContents(const WebCore::GraphicsLayer*,
+                             WebCore::GraphicsContext&,
+                             WebCore::GraphicsLayerPaintingPhase,
+                             const WebCore::IntRect& clipRect) OVERRIDE;
+
   // Implemented in generated RemoteLayerTreeHostMessageReceiver.cpp
   void didReceiveRemoteLayerTreeHostMessage(CoreIPC::Connection*,
                                             CoreIPC::MessageID,
@@ -52,7 +64,12 @@ class RemoteLayerTreeHost : CoreIPC::MessageReceiver {
   // Message handlers.
   void commit(const RemoteLayerTreeTransaction&);
 
+  WebCore::GraphicsLayer* getOrCreateLayer(uint64_t layerID);
+
   WebPageProxy* m_webPageProxy;
+
+  WebCore::GraphicsLayer* m_rootLayer;
+  HashMap<uint64_t, OwnPtr<WebCore::GraphicsLayer>> m_layers;
 };
 
 }  // namespace WebKit
