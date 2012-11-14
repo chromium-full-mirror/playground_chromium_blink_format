@@ -226,7 +226,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBDatabase::setVersion(
   }
 
   if (version.isNull()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TypeError;
     return 0;
   }
 

@@ -109,7 +109,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::open(ScriptExecutionContext* context,
   // FIXME: This should only need to check for 0 once webkit.org/b/96798 lands.
   const int64_t maxECMAScriptInteger = 0x20000000000000LL - 1;
   if (version < 1 || version > maxECMAScriptInteger) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TypeError;
     return 0;
   }
   return openInternal(context, name, version, ec);
@@ -122,7 +122,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
     ExceptionCode& ec) {
   ASSERT(version >= 1 || version == IDBDatabaseMetadata::NoIntVersion);
   if (name.isNull()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TypeError;
     return 0;
   }
   if (!isContextValid(context))
@@ -149,7 +149,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBFactory::deleteDatabase(
     const String& name,
     ExceptionCode& ec) {
   if (name.isNull()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TypeError;
     return 0;
   }
   if (!isContextValid(context))

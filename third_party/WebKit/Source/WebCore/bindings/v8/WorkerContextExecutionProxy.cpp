@@ -223,7 +223,7 @@ ScriptValue WorkerContextExecutionProxy::evaluate(
     if (m_workerContext->sanitizeScriptError(
             state->errorMessage, state->lineNumber, state->sourceURL))
       state->exception =
-          throwError(GeneralError, state->errorMessage.utf8().data());
+          throwError(v8GeneralError, state->errorMessage.utf8().data());
     else
       state->exception = ScriptValue(exceptionCatcher.Exception());
 

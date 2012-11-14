@@ -369,7 +369,7 @@ IDBTransaction::Mode IDBTransaction::stringToMode(
                                              (modeString[0] - '0'));
   }
 
-  ec = NATIVE_TYPE_ERR;
+  ec = TypeError;
   return IDBTransaction::READ_ONLY;
 }
 
@@ -389,7 +389,7 @@ const AtomicString& IDBTransaction::modeToString(IDBTransaction::Mode mode,
       break;
 
     default:
-      ec = NATIVE_TYPE_ERR;
+      ec = TypeError;
       return IDBTransaction::modeReadOnly();
   }
 }

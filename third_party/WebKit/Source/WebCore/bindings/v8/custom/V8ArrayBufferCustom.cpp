@@ -83,7 +83,8 @@ v8::Handle<v8::Value> V8ArrayBuffer::constructorCallback(
     buffer = ArrayBuffer::create(static_cast<unsigned>(length), 1);
   if (!buffer.get())
     return throwError(
-        RangeError, "ArrayBuffer size is not a small enough positive integer.",
+        v8RangeError,
+        "ArrayBuffer size is not a small enough positive integer.",
         args.GetIsolate());
   buffer->setDeallocationObserver(
       V8ArrayBufferDeallocationObserver::instance());

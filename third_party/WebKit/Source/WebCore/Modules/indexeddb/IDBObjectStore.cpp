@@ -397,7 +397,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
     return 0;
   }
   if (name.isNull()) {
-    ec = NATIVE_TYPE_ERR;
+    ec = TypeError;
     return 0;
   }
   if (containsIndex(name)) {
