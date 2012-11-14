@@ -72,6 +72,9 @@ class RenderEmbeddedObject : public RenderPart {
   RenderObjectChildList* children() { return &m_children; }
 #endif
 
+ protected:
+  virtual void layout() OVERRIDE;
+
  private:
   virtual const char* renderName() const { return "RenderEmbeddedObject"; }
   virtual bool isEmbeddedObject() const { return true; }
@@ -80,7 +83,6 @@ class RenderEmbeddedObject : public RenderPart {
   virtual bool requiresLayer() const;
 #endif
 
-  virtual void layout();
   virtual void viewCleared();
 
   virtual bool nodeAtPoint(const HitTestRequest&,
