@@ -136,15 +136,16 @@ class FixupPhase : public Phase {
 
         blessArrayOperation(node.child1(), node.child2(), 2);
 
-        ArrayMode arrayMode = node.arrayMode();
+        Node* nodePtr = &m_graph[m_compileIndex];
+        ArrayMode arrayMode = nodePtr->arrayMode();
         if (arrayMode.type() == Array::Double &&
             arrayMode.arrayClass() == Array::OriginalArray &&
             arrayMode.speculation() == Array::InBounds &&
             arrayMode.conversion() == Array::AsIs &&
-            m_graph.globalObjectFor(node.codeOrigin)
+            m_graph.globalObjectFor(nodePtr->codeOrigin)
                 ->arrayPrototypeChainIsSane() &&
-            !(node.flags() & NodeUsedAsOther))
-          node.setArrayMode(arrayMode.withSpeculation(Array::SaneChain));
+            !(nodePtr->flags() & NodeUsedAsOther))
+          nodePtr->setArrayMode(arrayMode.withSpeculation(Array::SaneChain));
 
         break;
       }
