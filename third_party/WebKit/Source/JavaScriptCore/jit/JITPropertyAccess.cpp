@@ -388,10 +388,10 @@ void JIT::emit_op_put_by_val(Instruction* currentInstruction) {
                    WriteBarrierForPropertyAccess);
 }
 
-template <IndexingType indexingShape>
 JIT::JumpList JIT::emitGenericContiguousPutByVal(
     Instruction* currentInstruction,
-    PatchableJump& badType) {
+    PatchableJump& badType,
+    IndexingType indexingShape) {
   unsigned value = currentInstruction[3].u.operand;
   ArrayProfile* profile = currentInstruction[4].u.arrayProfile;
 
