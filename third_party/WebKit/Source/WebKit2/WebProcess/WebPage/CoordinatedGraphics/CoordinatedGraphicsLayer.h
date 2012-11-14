@@ -182,7 +182,8 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                                                          int& atlasID,
                                                          IntPoint&) OVERRIDE;
 
-  void setCoordinator(WebKit::CoordinatedGraphicsLayerClient*);
+  void setCoordinatedGraphicsLayerClient(
+      WebKit::CoordinatedGraphicsLayerClient*);
 
   void adjustVisibleRect();
   void purgeBackingStores();
@@ -244,7 +245,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   float m_effectiveOpacity;
   TransformationMatrix m_effectiveTransform;
 
-  WebKit::CoordinatedGraphicsLayerClient* m_coordinator;
+  WebKit::CoordinatedGraphicsLayerClient* m_CoordinatedGraphicsLayerClient;
   OwnPtr<TiledBackingStore> m_mainBackingStore;
   OwnPtr<TiledBackingStore> m_previousBackingStore;
   float m_contentsScale;
