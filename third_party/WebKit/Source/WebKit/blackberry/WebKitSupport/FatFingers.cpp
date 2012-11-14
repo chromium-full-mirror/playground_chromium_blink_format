@@ -316,9 +316,15 @@ bool FatFingers::checkFingerIntersection(
         String::format("%s node", toElement(node)->tagName().latin1().data());
   else
     nodeName = "unknown node";
-  BBLOG(LogLevelInfo, "%s has region %s, intersecting at %s (area %d)",
-        nodeName.latin1().data(), regionCopy.toString().c_str(),
-        intersection.toString().c_str(), intersection.area());
+  if (node->isInShadowTree()) {
+    nodeName = nodeName + "(in shadow tree";
+    if (node->isElementNode() && !toElement(node)->shadowPseudoId().isEmpty())
+      nodeName = nodeName + ", pseudo id " + toElement(node)->shadowPseudoId();
+    nodeName = nodeName + ")";
+  }
+  logAlways(LogLevelInfo, "%s has region %s, intersecting at %s (area %d)",
+            nodeName.latin1().data(), regionCopy.toString().c_str(),
+            intersection.toString().c_str(), intersection.area());
 #endif
 
   intersectingRegions.append(std::make_pair(node, intersection));
@@ -345,9 +351,9 @@ bool FatFingers::findIntersectingRegions(
 #if DEBUG_FAT_FINGERS
   IntRect fingerRect(fingerRectForPoint(frameContentPos));
   IntRect screenFingerRect = m_webPage->mapToTransformed(fingerRect);
-  BBLOG(LogLevelInfo, "fat finger rect now %d, %d, %d, %d",
-        screenFingerRect.x(), screenFingerRect.y(), screenFingerRect.width(),
-        screenFingerRect.height());
+  logAlways(LogLevelInfo, "fat finger rect now %d, %d, %d, %d",
+            screenFingerRect.x(), screenFingerRect.y(),
+            screenFingerRect.width(), screenFingerRect.height());
 
   // only record the first finger rect
   if (document == m_webPage->m_mainFrame->document())
@@ -506,8 +512,8 @@ bool FatFingers::checkForText(Node* curNode,
           Range::create(document, curText, lastOffset, curText, offset);
       if (!range->text().stripWhiteSpace().isEmpty()) {
 #if DEBUG_FAT_FINGERS
-        BBLOG(LogLevelInfo, "Checking word '%s'",
-              range->text().latin1().data());
+        logAlways(LogLevelInfo, "Checking word '%s'",
+                  range->text().latin1().data());
 #endif
         IntRectRegion rangeRegion(
             DOMSupport::transformedBoundingBoxForRange(*range));
