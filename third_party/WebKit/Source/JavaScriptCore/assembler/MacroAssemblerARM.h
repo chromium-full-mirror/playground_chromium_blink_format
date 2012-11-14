@@ -1240,6 +1240,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   static CodeLocationLabel startOfPatchableBranchPtrWithPatch(
       CodeLocationDataLabelPtr label) {
     UNREACHABLE_FOR_PLATFORM();
+    return CodeLocationLabel();
   }
 
   static void revertJumpReplacementToPatchableBranchPtrWithPatch(
