@@ -370,6 +370,11 @@ class WebProcess : public ChildProcess,
                      const Vector<WebCore::PluginInfo>&);
 #endif
 
+#if ENABLE(CUSTOM_PROTOCOLS)
+  void registerSchemeForCustomProtocol(const WTF::String&);
+  void unregisterSchemeForCustomProtocol(const WTF::String&);
+#endif
+
   RefPtr<WebConnectionToUIProcess> m_connection;
   CoreIPC::MessageReceiverMap m_messageReceiverMap;
 
