@@ -189,7 +189,7 @@ class RenderFlexibleBox : public RenderBlock {
                           LayoutUnit crossAxisStartEdge);
 
   OwnPtr<OrderIterator> m_orderIterator;
-  size_t m_numberOfChildrenOnFirstLine;
+  int m_numberOfInFlowChildrenOnFirstLine;
 };
 
 }  // namespace WebCore
