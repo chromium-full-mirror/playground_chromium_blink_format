@@ -43,7 +43,8 @@ bool RenderThemeChromiumCommon::supportsDataListUI(const AtomicString& type) {
 #if ENABLE(CALENDAR_PICKER)
          || type == InputTypeNames::date()
 #endif
-         || type == InputTypeNames::time() || type == InputTypeNames::range();
+         || type == InputTypeNames::month() || type == InputTypeNames::week() ||
+         type == InputTypeNames::time() || type == InputTypeNames::range();
 }
 
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
