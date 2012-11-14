@@ -122,7 +122,7 @@ void base64Encode(const char* data,
   // Add padding
   while (didx < out.size()) {
     out[didx] = '=';
-    didx++;
+    ++didx;
   }
 }
 
@@ -151,7 +151,7 @@ static inline bool base64DecodeInternal(const T* data,
 
   bool sawEqualsSign = false;
   unsigned outLength = 0;
-  for (unsigned idx = 0; idx < len; idx++) {
+  for (unsigned idx = 0; idx < len; ++idx) {
     unsigned ch = data[idx];
     if (ch == '=')
       sawEqualsSign = true;
@@ -160,7 +160,7 @@ static inline bool base64DecodeInternal(const T* data,
       if (sawEqualsSign)
         return false;
       out[outLength] = base64DecMap[ch];
-      outLength++;
+      ++outLength;
     } else if (policy == Base64FailOnInvalidCharacter ||
                (policy == Base64IgnoreWhitespace && !isSpaceOrNewline(ch)))
       return false;

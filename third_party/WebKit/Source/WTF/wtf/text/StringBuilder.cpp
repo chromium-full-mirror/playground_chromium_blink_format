@@ -141,7 +141,7 @@ void StringBuilder::allocateBufferUpConvert(const LChar* currentCharacters,
   // the existing data.
   RefPtr<StringImpl> buffer =
       StringImpl::createUninitialized(requiredLength, m_bufferCharacters16);
-  for (unsigned i = 0; i < m_length; i++)
+  for (unsigned i = 0; i < m_length; ++i)
     m_bufferCharacters16[i] = currentCharacters[i];
 
   m_is8Bit = false;

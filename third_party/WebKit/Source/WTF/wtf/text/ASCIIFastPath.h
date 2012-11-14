@@ -124,7 +124,7 @@ inline void copyLCharsFromUCharSource(LChar* destination,
     const unsigned endLength = length - ucharsPerLoop + 1;
     for (; i < endLength; i += ucharsPerLoop) {
 #ifndef NDEBUG
-      for (unsigned checkIndex = 0; checkIndex < ucharsPerLoop; checkIndex++)
+      for (unsigned checkIndex = 0; checkIndex < ucharsPerLoop; ++checkIndex)
         ASSERT(!(source[i + checkIndex] & 0xff00));
 #endif
       __m128i first8UChars =
