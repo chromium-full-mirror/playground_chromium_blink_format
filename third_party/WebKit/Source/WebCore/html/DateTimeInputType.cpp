@@ -127,7 +127,7 @@ String DateTimeInputType::formatDateTimeFieldsState(
       dateTimeFieldsState.millisecond()) {
     return String::format(
         "%04u-%02u-%02uT%02u:%02u:%02u.%03uZ", dateTimeFieldsState.year(),
-        dateTimeFieldsState.month() + 1, dateTimeFieldsState.dayOfMonth(),
+        dateTimeFieldsState.month(), dateTimeFieldsState.dayOfMonth(),
         dateTimeFieldsState.hour23(), dateTimeFieldsState.minute(),
         dateTimeFieldsState.hasSecond() ? dateTimeFieldsState.second() : 0,
         dateTimeFieldsState.millisecond());
@@ -136,14 +136,14 @@ String DateTimeInputType::formatDateTimeFieldsState(
   if (dateTimeFieldsState.hasSecond() && dateTimeFieldsState.second()) {
     return String::format(
         "%04u-%02u-%02uT%02u:%02u:%02uZ", dateTimeFieldsState.year(),
-        dateTimeFieldsState.month() + 1, dateTimeFieldsState.dayOfMonth(),
+        dateTimeFieldsState.month(), dateTimeFieldsState.dayOfMonth(),
         dateTimeFieldsState.hour23(), dateTimeFieldsState.minute(),
         dateTimeFieldsState.second());
   }
 
   return String::format(
       "%04u-%02u-%02uT%02u:%02uZ", dateTimeFieldsState.year(),
-      dateTimeFieldsState.month() + 1, dateTimeFieldsState.dayOfMonth(),
+      dateTimeFieldsState.month(), dateTimeFieldsState.dayOfMonth(),
       dateTimeFieldsState.hour23(), dateTimeFieldsState.minute());
 }
 
