@@ -130,6 +130,7 @@ typedef JSCell* DFG_OPERATION (*C_DFGOperation_ECC)(ExecState*,
                                                     JSCell*);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_EIcf)(ExecState*,
                                                      InlineCallFrame*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_ESt)(ExecState*, Structure*);
 typedef double DFG_OPERATION (*D_DFGOperation_DD)(double, double);
 typedef double DFG_OPERATION (*D_DFGOperation_ZZ)(int32_t, int32_t);
 typedef double DFG_OPERATION (*D_DFGOperation_EJ)(ExecState*, EncodedJSValue);
@@ -206,7 +207,7 @@ typedef char* DFG_OPERATION (*P_DFGOperation_EStZ)(ExecState*,
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
-JSCell* DFG_OPERATION operationNewObject(ExecState*) WTF_INTERNAL;
+JSCell* DFG_OPERATION operationNewObject(ExecState*, Structure*) WTF_INTERNAL;
 JSCell* DFG_OPERATION operationCreateThis(ExecState*,
                                           JSCell* constructor) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION

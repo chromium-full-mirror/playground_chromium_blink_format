@@ -332,11 +332,12 @@ JSCell* DFG_OPERATION operationCreateThis(ExecState* exec,
       exec, jsCast<JSFunction*>(constructor)->cachedInheritorID(exec));
 }
 
-JSCell* DFG_OPERATION operationNewObject(ExecState* exec) {
+JSCell* DFG_OPERATION operationNewObject(ExecState* exec,
+                                         Structure* structure) {
   JSGlobalData* globalData = &exec->globalData();
   NativeCallFrameTracer tracer(globalData, exec);
 
-  return constructEmptyObject(exec);
+  return constructEmptyObject(exec, structure);
 }
 
 EncodedJSValue DFG_OPERATION operationValueAdd(ExecState* exec,

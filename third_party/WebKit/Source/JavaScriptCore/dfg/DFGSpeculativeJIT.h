@@ -1551,6 +1551,12 @@ class SpeculativeJIT {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(inlineCallFrame));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
+  JITCompiler::Call callOperation(C_DFGOperation_ESt operation,
+                                  GPRReg result,
+                                  Structure* structure) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
   JITCompiler::Call callOperation(S_DFGOperation_J operation,
                                   GPRReg result,
                                   GPRReg arg1) {
@@ -2107,6 +2113,12 @@ class SpeculativeJIT {
                                   GPRReg result,
                                   InlineCallFrame* inlineCallFrame) {
     m_jit.setupArgumentsWithExecState(TrustedImmPtr(inlineCallFrame));
+    return appendCallWithExceptionCheckSetResult(operation, result);
+  }
+  JITCompiler::Call callOperation(C_DFGOperation_ESt operation,
+                                  GPRReg result,
+                                  Structure* structure) {
+    m_jit.setupArgumentsWithExecState(TrustedImmPtr(structure));
     return appendCallWithExceptionCheckSetResult(operation, result);
   }
   JITCompiler::Call callOperation(S_DFGOperation_J operation,

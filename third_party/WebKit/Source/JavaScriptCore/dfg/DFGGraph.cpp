@@ -276,6 +276,10 @@ void Graph::dump(const char* prefix, NodeIndex nodeIndex) {
             node.structureTransitionData().newStructure);
     hasPrinted = true;
   }
+  if (node.hasFunction()) {
+    dataLog("%s%p", hasPrinted ? ", " : "", node.function());
+    hasPrinted = true;
+  }
   if (node.hasStorageAccessData()) {
     StorageAccessData& storageAccessData =
         m_storageAccessData[node.storageAccessDataIndex()];

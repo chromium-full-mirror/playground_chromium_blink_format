@@ -586,11 +586,21 @@ struct Node {
     return mergeSpeculation(m_opInfo2, prediction);
   }
 
-  bool hasFunctionCheckData() { return op() == CheckFunction; }
+  bool hasFunction() {
+    switch (op()) {
+      case CheckFunction:
+      case InheritorIDWatchpoint:
+        return true;
+      default:
+        return false;
+    }
+  }
 
-  JSFunction* function() {
-    ASSERT(hasFunctionCheckData());
-    return reinterpret_cast<JSFunction*>(m_opInfo);
+  JSCell* function() {
+    ASSERT(hasFunction());
+    JSCell* result = reinterpret_cast<JSFunction*>(m_opInfo);
+    ASSERT(JSValue(result).isFunction());
+    return result;
   }
 
   bool hasStructureTransitionData() {
@@ -630,6 +640,7 @@ struct Node {
       case StructureTransitionWatchpoint:
       case ForwardStructureTransitionWatchpoint:
       case ArrayifyToStructure:
+      case NewObject:
         return true;
       default:
         return false;
