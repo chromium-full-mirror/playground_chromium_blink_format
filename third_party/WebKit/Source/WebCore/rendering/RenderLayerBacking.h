@@ -301,8 +301,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
                       GraphicsContext*,
                       const IntRect& paintDirtyRect,
                       PaintBehavior,
-                      GraphicsLayerPaintingPhase,
-                      RenderObject* paintingRoot);
+                      GraphicsLayerPaintingPhase);
 
   static CSSPropertyID graphicsLayerToCSSProperty(AnimatedPropertyID);
   static AnimatedPropertyID cssToGraphicsLayerProperty(CSSPropertyID);

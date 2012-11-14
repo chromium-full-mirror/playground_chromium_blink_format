@@ -586,7 +586,7 @@ class RenderLayer : public ScrollableArea {
   void paintOverlayScrollbars(GraphicsContext*,
                               const LayoutRect& damageRect,
                               PaintBehavior,
-                              RenderObject* paintingRoot);
+                              RenderObject* paintingRoot = 0);
 
   enum ShouldRespectOverflowClip { IgnoreOverflowClip, RespectOverflowClip };
 
@@ -885,7 +885,7 @@ class RenderLayer : public ScrollableArea {
                       const LayoutRect& inDirtyRect,
                       PaintBehavior inPaintBehavior,
                       const LayoutSize& inSubPixelAccumulation,
-                      RenderObject* inPaintingRoot,
+                      RenderObject* inPaintingRoot = 0,
                       RenderRegion* inRegion = 0,
                       OverlapTestRequestMap* inOverlapTestRequests = 0)
         : rootLayer(inRootLayer),

@@ -1632,8 +1632,7 @@ void RenderLayerBacking::paintIntoLayer(
     GraphicsContext* context,
     const IntRect& paintDirtyRect,  // In the coords of rootLayer.
     PaintBehavior paintBehavior,
-    GraphicsLayerPaintingPhase paintingPhase,
-    RenderObject* paintingRoot) {
+    GraphicsLayerPaintingPhase paintingPhase) {
   if (paintsIntoWindow() || paintsIntoCompositedAncestor()) {
     ASSERT_NOT_REACHED();
     return;
@@ -1652,13 +1651,13 @@ void RenderLayerBacking::paintIntoLayer(
     paintFlags |= RenderLayer::PaintLayerPaintingOverflowContents;
 
   // FIXME: GraphicsLayers need a way to split for RenderRegions.
-  RenderLayer::LayerPaintingInfo paintingInfo(
-      rootLayer, paintDirtyRect, paintBehavior, LayoutSize(), paintingRoot);
+  RenderLayer::LayerPaintingInfo paintingInfo(rootLayer, paintDirtyRect,
+                                              paintBehavior, LayoutSize());
   m_owningLayer->paintLayerContents(context, paintingInfo, paintFlags);
 
   if (m_owningLayer->containsDirtyOverlayScrollbars())
     m_owningLayer->paintOverlayScrollbars(context, paintDirtyRect,
-                                          paintBehavior, paintingRoot);
+                                          paintBehavior);
 
   ASSERT(!m_owningLayer->m_usedTransparency);
 }
@@ -1703,7 +1702,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer* graphicsLayer,
     // We have to use the same root as for hit testing, because both methods can
     // compute and cache clipRects.
     paintIntoLayer(m_owningLayer, &context, dirtyRect, PaintBehaviorNormal,
-                   paintingPhase, renderer());
+                   paintingPhase);
 
     if (m_usingTiledCacheLayer)
       m_owningLayer->renderer()->frame()->view()->setLastPaintTime(
