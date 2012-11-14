@@ -420,6 +420,9 @@ class Node : public EventTarget,
     setFlag(flag, HasEventTargetDataFlag);
   }
 
+  bool inEden() const { return getFlag(InEdenFlag); }
+  void setEden(bool flag) { setFlag(flag, InEdenFlag); }
+
   enum ShouldSetAttached { SetAttached, DoNotSetAttached };
   void lazyAttach(ShouldSetAttached = SetAttached);
   void lazyReattach(ShouldSetAttached = SetAttached);
@@ -866,9 +869,10 @@ class Node : public EventTarget,
     HasCustomCallbacksFlag = 1 << 28,
     HasScopedHTMLStyleChildFlag = 1 << 29,
     HasEventTargetDataFlag = 1 << 30,
+    InEdenFlag = 1 << 31
   };
 
-  // 2 bits remaining
+  // 1 bit remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
