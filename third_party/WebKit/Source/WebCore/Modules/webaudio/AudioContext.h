@@ -301,6 +301,8 @@ class AudioContext : public ActiveDOMObject,
 
   static unsigned s_hardwareContextCount;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   explicit AudioContext(Document*);
   AudioContext(Document*,

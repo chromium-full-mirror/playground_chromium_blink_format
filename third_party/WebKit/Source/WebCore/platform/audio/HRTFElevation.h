@@ -123,6 +123,8 @@ class HRTFElevation {
       RefPtr<HRTFKernel>& kernelL,
       RefPtr<HRTFKernel>& kernelR);
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   HRTFElevation(PassOwnPtr<HRTFKernelList> kernelListL,
                 PassOwnPtr<HRTFKernelList> kernelListR,
