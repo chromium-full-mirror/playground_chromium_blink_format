@@ -30,6 +30,7 @@
 
 #include "AudioBasicProcessorNode.h"
 #include "DelayProcessor.h"
+#include "ExceptionCode.h"
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
@@ -40,14 +41,18 @@ class DelayNode : public AudioBasicProcessorNode {
  public:
   static PassRefPtr<DelayNode> create(AudioContext* context,
                                       float sampleRate,
-                                      double maxDelayTime) {
-    return adoptRef(new DelayNode(context, sampleRate, maxDelayTime));
+                                      double maxDelayTime,
+                                      ExceptionCode& ec) {
+    return adoptRef(new DelayNode(context, sampleRate, maxDelayTime, ec));
   }
 
   AudioParam* delayTime();
 
  private:
-  DelayNode(AudioContext*, float sampleRate, double maxDelayTime);
+  DelayNode(AudioContext*,
+            float sampleRate,
+            double maxDelayTime,
+            ExceptionCode&);
 
   DelayProcessor* delayProcessor() {
     return static_cast<DelayProcessor*>(processor());
