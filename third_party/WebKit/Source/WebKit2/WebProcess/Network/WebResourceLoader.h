@@ -49,6 +49,9 @@ class WebResourceLoader : public RefCounted<WebResourceLoader> {
   ~WebResourceLoader();
 
   WebCore::ResourceLoader* coreLoader() const { return m_coreLoader.get(); }
+  ResourceLoadIdentifier resourceLoadIdentifier() const {
+    return m_resourceLoadIdentifier;
+  }
 
  private:
   WebResourceLoader(ResourceLoadIdentifier,
