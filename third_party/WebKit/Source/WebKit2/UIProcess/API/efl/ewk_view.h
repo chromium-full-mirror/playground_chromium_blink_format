@@ -208,6 +208,12 @@ struct Ewk_View_Smart_Class {
       unsigned long long currentOriginUsage,
       unsigned long long currentDatabaseUsage,
       unsigned long long expectedUsage);
+
+  // new window:
+  //   - Create a new window with specified size
+  Evas_Object* (*window_create_new)(Ewk_View_Smart_Data* sd,
+                                    Evas_Coord width,
+                                    Evas_Coord height);
 };
 
 /**
@@ -229,7 +235,7 @@ struct Ewk_View_Smart_Class {
 #define EWK_VIEW_SMART_CLASS_INIT(smart_class_init)                            \
   {                                                                            \
     smart_class_init, EWK_VIEW_SMART_CLASS_VERSION, 0, 0, 0, 0, 0, 0, 0, 0, 0, \
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0                                        \
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0                                     \
   }
 
 /**

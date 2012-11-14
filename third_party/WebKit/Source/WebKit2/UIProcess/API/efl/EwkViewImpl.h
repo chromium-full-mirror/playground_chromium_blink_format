@@ -156,7 +156,7 @@ class EwkViewImpl {
   void dismissColorPicker();
 #endif
 
-  WKPageRef createNewPage();
+  WKPageRef createNewPage(WKDictionaryRef windowFeatures);
   void closePage();
 
   void requestPopupMenu(WebKit::WebPopupMenuProxyEfl*,
