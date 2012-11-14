@@ -42,9 +42,6 @@
 #include "IDBTracing.h"
 #include "IDBTransaction.h"
 #include "ScriptExecutionContext.h"
-#if USE(V8)
-#include "V8Binding.h"
-#endif
 
 namespace WebCore {
 
@@ -88,12 +85,8 @@ IDBRequest::IDBRequest(ScriptExecutionContext* context,
       m_cursorFinished(false),
       m_pendingCursor(0),
       m_didFireUpgradeNeededEvent(false),
-      m_preventPropagation(false)
-#if USE(V8)
-      ,
-      m_worldContextHandle(UseCurrentWorld)
-#endif
-{
+      m_preventPropagation(false),
+      m_requestState(context) {
   if (m_transaction) {
     m_transaction->registerRequest(this);
   }
@@ -293,17 +286,8 @@ void IDBRequest::onSuccess(PassRefPtr<IDBCursorBackendInterface> backend,
   if (!shouldEnqueueEvent())
     return;
 
-#if USE(V8)
-  v8::HandleScope handleScope;
-  v8::Local<v8::Context> context =
-      toV8Context(scriptExecutionContext(), m_worldContextHandle);
-  if (context.IsEmpty())
-    CRASH();
-  v8::Context::Scope contextScope(context);
-#endif
-
-  ScriptValue value =
-      deserializeIDBValue(scriptExecutionContext(), serializedValue);
+  DOMRequestState::Scope scope(m_requestState);
+  ScriptValue value = deserializeIDBValue(&m_requestState, serializedValue);
   ASSERT(m_cursorType != IDBCursorBackendInterface::InvalidCursorType);
   RefPtr<IDBCursor> cursor;
   if (m_cursorType == IDBCursorBackendInterface::IndexKeyCursor)
@@ -362,17 +346,9 @@ void IDBRequest::onSuccess(
   if (!shouldEnqueueEvent())
     return;
 
-#if USE(V8)
-  v8::HandleScope handleScope;
-  v8::Local<v8::Context> context =
-      toV8Context(scriptExecutionContext(), m_worldContextHandle);
-  if (context.IsEmpty())
-    CRASH();
-  v8::Context::Scope contextScope(context);
-#endif
-
+  DOMRequestState::Scope scope(m_requestState);
   ScriptValue value =
-      deserializeIDBValue(scriptExecutionContext(), serializedScriptValue);
+      deserializeIDBValue(&m_requestState, serializedScriptValue);
   onSuccessInternal(value);
 }
 
@@ -397,20 +373,12 @@ void IDBRequest::onSuccess(
   if (!shouldEnqueueEvent())
     return;
 
-#if USE(V8)
-  v8::HandleScope handleScope;
-  v8::Local<v8::Context> context =
-      toV8Context(scriptExecutionContext(), m_worldContextHandle);
-  if (context.IsEmpty())
-    CRASH();
-  v8::Context::Scope contextScope(context);
-#endif
-
 #ifndef NDEBUG
   ASSERT(keyPath == effectiveObjectStore(m_source)->keyPath());
 #endif
+  DOMRequestState::Scope scope(m_requestState);
   ScriptValue value =
-      deserializeIDBValue(scriptExecutionContext(), prpSerializedScriptValue);
+      deserializeIDBValue(&m_requestState, prpSerializedScriptValue);
 
   RefPtr<IDBKey> primaryKey = prpPrimaryKey;
 #ifndef NDEBUG
@@ -447,17 +415,8 @@ void IDBRequest::onSuccess(PassRefPtr<IDBKey> key,
   if (!shouldEnqueueEvent())
     return;
 
-#if USE(V8)
-  v8::HandleScope handleScope;
-  v8::Local<v8::Context> context =
-      toV8Context(scriptExecutionContext(), m_worldContextHandle);
-  if (context.IsEmpty())
-    CRASH();
-  v8::Context::Scope contextScope(context);
-#endif
-
-  ScriptValue value =
-      deserializeIDBValue(scriptExecutionContext(), serializedValue);
+  DOMRequestState::Scope scope(m_requestState);
+  ScriptValue value = deserializeIDBValue(&m_requestState, serializedValue);
   ASSERT(m_pendingCursor);
   setResultCursor(m_pendingCursor.release(), key, primaryKey, value);
   enqueueEvent(createSuccessEvent());
@@ -478,6 +437,7 @@ void IDBRequest::stop() {
     return;
 
   m_contextStopped = true;
+  m_requestState.clear();
   if (m_readyState == PENDING)
     markEarlyDeath();
 }
@@ -503,14 +463,7 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
       "When dispatching event %s, m_readyState < DONE(%d), was %d",
       event->type().string().utf8().data(), DONE, m_readyState);
 
-#if USE(V8)
-  v8::HandleScope handleScope;
-  v8::Local<v8::Context> context =
-      toV8Context(scriptExecutionContext(), m_worldContextHandle);
-  if (context.IsEmpty())
-    CRASH();
-  v8::Context::Scope contextScope(context);
-#endif
+  DOMRequestState::Scope scope(m_requestState);
 
   if (event->type() != eventNames().blockedEvent)
     m_readyState = DONE;
@@ -537,9 +490,9 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
   if (event->type() == eventNames().successEvent) {
     cursorToNotify = getResultCursor();
     if (cursorToNotify) {
-      cursorToNotify->setValueReady(
-          scriptExecutionContext(), m_cursorKey.release(),
-          m_cursorPrimaryKey.release(), m_cursorValue);
+      cursorToNotify->setValueReady(&m_requestState, m_cursorKey.release(),
+                                    m_cursorPrimaryKey.release(),
+                                    m_cursorValue);
       m_cursorValue.clear();
     }
   }

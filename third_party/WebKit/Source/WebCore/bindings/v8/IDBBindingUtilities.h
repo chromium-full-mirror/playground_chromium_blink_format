@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class DOMRequestState;
 class IDBKey;
 class IDBKeyPath;
 class SerializedScriptValue;
@@ -46,9 +47,9 @@ bool injectIDBKeyIntoScriptValue(PassRefPtr<IDBKey>,
 PassRefPtr<IDBKey> createIDBKeyFromScriptValueAndKeyPath(const ScriptValue&,
                                                          const IDBKeyPath&);
 bool canInjectIDBKeyIntoScriptValue(const ScriptValue&, const IDBKeyPath&);
-ScriptValue deserializeIDBValue(ScriptExecutionContext*,
+ScriptValue deserializeIDBValue(DOMRequestState*,
                                 PassRefPtr<SerializedScriptValue>);
-ScriptValue idbKeyToScriptValue(ScriptExecutionContext*, PassRefPtr<IDBKey>);
+ScriptValue idbKeyToScriptValue(DOMRequestState*, PassRefPtr<IDBKey>);
 }
 
 #endif  // ENABLE(INDEXED_DATABASE)
