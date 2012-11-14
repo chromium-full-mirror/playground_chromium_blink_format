@@ -824,6 +824,8 @@ void RenderThemeWin::adjustMenuListButtonStyle(StyleResolver* styleResolver,
 
   style->setMinHeight(Length(minHeight, Fixed));
 
+  style->setLineHeight(RenderStyle::initialLineHeight());
+
   // White-space is locked to pre
   style->setWhiteSpace(PRE);
 }
