@@ -115,7 +115,7 @@ void CookieDatabaseBackingStore::invokeOpen(const String& cookieJar) {
   }
 
   m_db.executeCommand("PRAGMA locking_mode=EXCLUSIVE;");
-  m_db.executeCommand("PRAGMA journal_mode=TRUNCATE;");
+  m_db.executeCommand("PRAGMA journal_mode=WAL;");
 
   const String primaryKeyFields("PRIMARY KEY (protocol, host, path, name)");
   const String databaseFields(
