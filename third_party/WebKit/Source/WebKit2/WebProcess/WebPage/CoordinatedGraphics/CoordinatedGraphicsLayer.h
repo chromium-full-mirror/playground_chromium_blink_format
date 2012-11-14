@@ -79,7 +79,6 @@ class CoordinatedGraphicsLayerClient {
   virtual void setLayerAnimations(WebLayerID,
                                   const WebCore::GraphicsLayerAnimations&) = 0;
 
-  virtual void attachLayer(WebCore::CoordinatedGraphicsLayer*) = 0;
   virtual void detachLayer(WebCore::CoordinatedGraphicsLayer*) = 0;
   virtual void syncFixedLayers() = 0;
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
@@ -182,8 +181,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                                                          int& atlasID,
                                                          IntPoint&) OVERRIDE;
 
-  void setCoordinatedGraphicsLayerClient(
-      WebKit::CoordinatedGraphicsLayerClient*);
+  void setCoordinator(WebKit::CoordinatedGraphicsLayerClient*);
 
   void adjustVisibleRect();
   void purgeBackingStores();
@@ -245,7 +243,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   float m_effectiveOpacity;
   TransformationMatrix m_effectiveTransform;
 
-  WebKit::CoordinatedGraphicsLayerClient* m_CoordinatedGraphicsLayerClient;
+  WebKit::CoordinatedGraphicsLayerClient* m_coordinator;
   OwnPtr<TiledBackingStore> m_mainBackingStore;
   OwnPtr<TiledBackingStore> m_previousBackingStore;
   float m_contentsScale;

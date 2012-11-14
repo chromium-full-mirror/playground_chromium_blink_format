@@ -112,7 +112,6 @@ class LayerTreeCoordinator : public LayerTreeHost,
                           const WebCore::GraphicsSurfaceToken&,
                           uint32_t frontBuffer) OVERRIDE;
 #endif
-  virtual void attachLayer(WebCore::CoordinatedGraphicsLayer*);
   virtual void detachLayer(WebCore::CoordinatedGraphicsLayer*);
   virtual void syncFixedLayers();
 
