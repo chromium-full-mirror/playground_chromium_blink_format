@@ -57,7 +57,7 @@ static struct CoreException {
     {"NOT_SUPPORTED_ERR",
      "The implementation did not support the requested type of object or "
      "operation."},
-    {"INUSE_ATTRIBUTE_ERR",
+    {"InUseAttributeError",
      "An attempt was made to add an attribute that is already in use "
      "elsewhere."},
     {"InvalidStateError",
