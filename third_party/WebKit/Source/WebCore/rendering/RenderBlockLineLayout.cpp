@@ -1817,10 +1817,6 @@ void RenderBlock::layoutRunsAndFloatsInRange(
 
             setLogicalHeight(lineBox->lineBottomWithLeading());
           }
-
-          if (inRenderFlowThread())
-            lineBox->setContainingRegion(
-                regionAtBlockOffset(lineBox->lineTopWithLeading()));
         }
       }
 
@@ -1882,9 +1878,6 @@ void RenderBlock::linkToEndLineIfNeeded(LineLayoutState& layoutState) {
           layoutState.updateRepaintRangeFromBox(line, delta);
           line->adjustBlockDirectionPosition(delta);
         }
-        if (inRenderFlowThread())
-          line->setContainingRegion(
-              regionAtBlockOffset(line->lineTopWithLeading()));
         if (Vector<RenderBox*>* cleanLineFloats = line->floatsPtr()) {
           Vector<RenderBox*>::iterator end = cleanLineFloats->end();
           for (Vector<RenderBox*>::iterator f = cleanLineFloats->begin();
@@ -1940,9 +1933,6 @@ void RenderBlock::linkToEndLineIfNeeded(LineLayoutState& layoutState) {
           logicalLayoutOverflow, logicalVisualOverflow,
           trailingFloatsLineBox->lineTop(),
           trailingFloatsLineBox->lineBottom());
-      if (inRenderFlowThread())
-        trailingFloatsLineBox->setContainingRegion(
-            regionAtBlockOffset(trailingFloatsLineBox->lineTopWithLeading()));
     }
 
     const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
@@ -2174,9 +2164,6 @@ RootInlineBox* RenderBlock::determineStartPosition(
           layoutState.updateRepaintRangeFromBox(curr, paginationDelta);
           curr->adjustBlockDirectionPosition(paginationDelta);
         }
-        if (inRenderFlowThread())
-          curr->setContainingRegion(
-              regionAtBlockOffset(curr->lineTopWithLeading()));
       }
 
       // If a new float has been inserted before this line or before its last
