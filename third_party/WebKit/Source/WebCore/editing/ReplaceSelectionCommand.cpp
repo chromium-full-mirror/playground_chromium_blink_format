@@ -737,7 +737,7 @@ void ReplaceSelectionCommand::handleStyleSpans(InsertedNodes& insertedNodes) {
     return;
 
   RefPtr<EditingStyle> style =
-      EditingStyle::create(wrappingStyleSpan->ensureInlineStyle());
+      EditingStyle::create(wrappingStyleSpan->ensureMutableInlineStyle());
   ContainerNode* context = wrappingStyleSpan->parentNode();
 
   // If Mail wraps the fragment with a Paste as Quotation blockquote, or if

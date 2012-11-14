@@ -1154,6 +1154,13 @@ PassRefPtr<StylePropertySet> StylePropertySet::copyPropertiesInSet(
   return StylePropertySet::create(list.data(), list.size());
 }
 
+PropertySetCSSStyleDeclaration* StylePropertySet::cssStyleDeclaration() {
+  if (!m_ownsCSSOMWrapper)
+    return 0;
+  ASSERT(isMutable());
+  return propertySetCSSOMWrapperMap().get(this);
+}
+
 CSSStyleDeclaration* StylePropertySet::ensureCSSStyleDeclaration() {
   ASSERT(isMutable());
 
@@ -1186,15 +1193,6 @@ CSSStyleDeclaration* StylePropertySet::ensureInlineCSSStyleDeclaration(
                                     const_cast<StyledElement*>(parentElement));
   propertySetCSSOMWrapperMap().add(this, adoptPtr(cssomWrapper));
   return cssomWrapper;
-}
-
-void StylePropertySet::clearParentElement(StyledElement* element) {
-  if (!m_ownsCSSOMWrapper)
-    return;
-  ASSERT_UNUSED(
-      element,
-      propertySetCSSOMWrapperMap().get(this)->parentElement() == element);
-  propertySetCSSOMWrapperMap().get(this)->clearParentElement();
 }
 
 unsigned StylePropertySet::averageSizeInBytes() {

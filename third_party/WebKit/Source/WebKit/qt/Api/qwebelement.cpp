@@ -781,7 +781,7 @@ QString QWebElement::styleProperty(const QString& name,
     return QString();
 
   const StylePropertySet* style =
-      static_cast<StyledElement*>(m_element)->ensureInlineStyle();
+      static_cast<StyledElement*>(m_element)->ensureMutableInlineStyle();
 
   if (strategy == InlineStyle)
     return style->getPropertyValue(propID);

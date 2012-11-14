@@ -75,7 +75,8 @@ RGBA32 currentColor(HTMLCanvasElement* canvas) {
     return Color::black;
   RGBA32 rgba = Color::black;
   CSSParser::parseColor(
-      rgba, canvas->ensureInlineStyle()->getPropertyValue(CSSPropertyColor));
+      rgba,
+      canvas->ensureMutableInlineStyle()->getPropertyValue(CSSPropertyColor));
   return rgba;
 }
 

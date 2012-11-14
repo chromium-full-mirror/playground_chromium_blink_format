@@ -44,11 +44,9 @@ class StyledElement : public Element {
   void invalidateStyleAttribute();
 
   const StylePropertySet* inlineStyle() const {
-    return attributeData() ? attributeData()->inlineStyle() : 0;
+    return attributeData() ? attributeData()->m_inlineStyle.get() : 0;
   }
-  StylePropertySet* ensureInlineStyle() {
-    return mutableAttributeData()->ensureMutableInlineStyle(this);
-  }
+  StylePropertySet* ensureMutableInlineStyle();
 
   // Unlike StylePropertySet setters, these implement invalidation.
   bool setInlineStyleProperty(CSSPropertyID,
@@ -107,6 +105,7 @@ class StyledElement : public Element {
  private:
   virtual void updateStyleAttribute() const;
   void inlineStyleChanged();
+  PropertySetCSSStyleDeclaration* inlineStyleCSSOMWrapper();
 
   void makePresentationAttributeCacheKey(PresentationAttributeCacheKey&) const;
   void rebuildPresentationAttributeStyle();
