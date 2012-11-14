@@ -69,6 +69,8 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
   WebCore::IntSize pdfDocumentSize() const { return m_pdfDocumentSize; }
   void setPDFDocumentSize(WebCore::IntSize size) { m_pdfDocumentSize = size; }
 
+  const String& suggestedFilename() { return m_suggestedFilename; }
+
   RetainPtr<CFMutableDataRef> data() const { return m_data; }
 
   // Regular plug-ins don't need access to view, but we add scrollbars to

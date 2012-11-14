@@ -858,6 +858,9 @@ class WebPageProxy : public APIObject
                                        const String& mimeType,
                                        const String& originatingURLString,
                                        WebData*);
+  void savePDFToFileInDownloadsFolder(const String& suggestedFilename,
+                                      const String& originatingURLString,
+                                      const CoreIPC::DataReference&);
 
   void linkClicked(const String&, const WebMouseEvent&);
 
