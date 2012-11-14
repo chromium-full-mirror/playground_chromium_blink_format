@@ -358,9 +358,6 @@ class Node : public EventTarget,
       bool /* error loading subresource */) {}
   virtual void startLoadingDynamicSheet() { ASSERT_NOT_REACHED(); }
 
-  bool attributeStyleDirty() const {
-    return getFlag(PresentationAttributeStyleDirtyFlag);
-  }
   bool hasName() const { return getFlag(HasNameFlag); }
   bool hasID() const;
   bool hasClass() const;
@@ -379,13 +376,6 @@ class Node : public EventTarget,
     return getFlag(ChildNeedsStyleRecalcFlag);
   }
   bool isLink() const { return getFlag(IsLinkFlag); }
-
-  void setPresentationAttributeStyleDirty() {
-    setFlag(PresentationAttributeStyleDirtyFlag);
-  }
-  void clearPresentationAttributeStyleDirty() {
-    clearFlag(PresentationAttributeStyleDirtyFlag);
-  }
 
   void setHasName(bool f) { setFlag(f, HasNameFlag); }
   void setChildNeedsStyleRecalc() { setFlag(ChildNeedsStyleRecalcFlag); }
@@ -854,7 +844,12 @@ class Node : public EventTarget,
 
     HasNameFlag = 1 << 23,
 
-    PresentationAttributeStyleDirtyFlag = 1 << 24,
+    InNamedFlowFlag = 1 << 24,
+    HasSyntheticAttrChildNodesFlag = 1 << 25,
+    HasCustomCallbacksFlag = 1 << 26,
+    HasScopedHTMLStyleChildFlag = 1 << 27,
+    HasEventTargetDataFlag = 1 << 28,
+    InEdenFlag = 1 << 29,
 
 #if ENABLE(SVG)
     DefaultNodeFlags = IsParsingChildrenFinishedFlag |
@@ -864,15 +859,9 @@ class Node : public EventTarget,
     DefaultNodeFlags =
         IsParsingChildrenFinishedFlag | IsStyleAttributeValidFlag,
 #endif
-    InNamedFlowFlag = 1 << 26,
-    HasSyntheticAttrChildNodesFlag = 1 << 27,
-    HasCustomCallbacksFlag = 1 << 28,
-    HasScopedHTMLStyleChildFlag = 1 << 29,
-    HasEventTargetDataFlag = 1 << 30,
-    InEdenFlag = 1 << 31
   };
 
-  // 1 bit remaining
+  // 2 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
