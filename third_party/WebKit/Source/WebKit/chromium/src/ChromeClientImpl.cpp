@@ -283,8 +283,15 @@ static inline void updatePolicyForEvent(const WebInputEvent* inputEvent,
   bool alt = mouseEvent->modifiers & WebMouseEvent::AltKey;
   bool meta = mouseEvent->modifiers & WebMouseEvent::MetaKey;
 
+  WebNavigationPolicy userPolicy = *policy;
   WebViewImpl::navigationPolicyFromMouseEvent(buttonNumber, ctrl, shift, alt,
-                                              meta, policy);
+                                              meta, &userPolicy);
+  // User and app agree that we want a new window; let the app override the
+  // decorations.
+  if (userPolicy == WebNavigationPolicyNewWindow &&
+      *policy == WebNavigationPolicyNewPopup)
+    return;
+  *policy = userPolicy;
 }
 
 WebNavigationPolicy ChromeClientImpl::getNavigationPolicy() {
