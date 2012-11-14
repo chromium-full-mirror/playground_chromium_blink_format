@@ -160,6 +160,9 @@ class TextureMapper {
       float opacity = 1.0f,
       const BitmapTexture* maskTexture = 0,
       unsigned exposedEdges = AllEdges) = 0;
+  virtual void drawSolidColor(const FloatRect&,
+                              const TransformationMatrix&,
+                              const Color&) = 0;
 
   // makes a surface the target for the following drawTexture calls.
   virtual void bindSurface(BitmapTexture* surface) = 0;

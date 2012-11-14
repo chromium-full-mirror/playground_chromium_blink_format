@@ -71,6 +71,9 @@ class TextureMapperGL : public TextureMapper {
                            float opacity,
                            const BitmapTexture* maskTexture,
                            unsigned exposedEdges = AllEdges);
+  virtual void drawSolidColor(const FloatRect&,
+                              const TransformationMatrix&,
+                              const Color&) OVERRIDE;
 
 #if !USE(TEXMAP_OPENGL_ES_2)
   virtual void drawTextureRectangleARB(
