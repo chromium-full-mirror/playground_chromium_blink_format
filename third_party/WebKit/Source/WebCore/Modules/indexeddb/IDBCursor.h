@@ -38,7 +38,6 @@
 
 namespace WebCore {
 
-class DOMRequestState;
 class IDBAny;
 class IDBCallbacks;
 class IDBCursorBackendInterface;
@@ -95,7 +94,7 @@ class IDBCursor : public ScriptWrappable, public RefCounted<IDBCursor> {
 
   void postSuccessHandlerCallback();
   void close();
-  void setValueReady(DOMRequestState*,
+  void setValueReady(ScriptExecutionContext*,
                      PassRefPtr<IDBKey>,
                      PassRefPtr<IDBKey> primaryKey,
                      ScriptValue&);

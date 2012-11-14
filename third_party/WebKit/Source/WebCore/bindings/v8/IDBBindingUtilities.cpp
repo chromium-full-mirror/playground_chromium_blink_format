@@ -35,6 +35,7 @@
 #include "SerializedScriptValue.h"
 #include "V8Binding.h"
 #include "V8IDBKey.h"
+#include "WorldContextHandle.h"
 #include <wtf/MathExtras.h>
 #include <wtf/Vector.h>
 
@@ -222,7 +223,7 @@ PassRefPtr<IDBKey> createIDBKeyFromScriptValueAndKeyPath(
   return createIDBKeyFromScriptValueAndKeyPath(value, keyPath.string());
 }
 
-ScriptValue deserializeIDBValue(DOMRequestState* state,
+ScriptValue deserializeIDBValue(ScriptExecutionContext* scriptContext,
                                 PassRefPtr<SerializedScriptValue> prpValue) {
   ASSERT(v8::Context::InContext());
   v8::HandleScope handleScope;
@@ -277,7 +278,7 @@ bool canInjectIDBKeyIntoScriptValue(const ScriptValue& scriptValue,
                                     keyPathElements.size() - 1);
 }
 
-ScriptValue idbKeyToScriptValue(DOMRequestState* state,
+ScriptValue idbKeyToScriptValue(ScriptExecutionContext* scriptContext,
                                 PassRefPtr<IDBKey> key) {
   ASSERT(v8::Context::InContext());
   v8::HandleScope handleScope;
