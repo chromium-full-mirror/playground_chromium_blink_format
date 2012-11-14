@@ -354,7 +354,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     PutMode putMode,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendImpl> prpTransaction,
-    PassOwnPtr<Vector<int64>> popIndexIds,
+    PassOwnPtr<Vector<int64_t>> popIndexIds,
     PassOwnPtr<Vector<IndexKeys>> popIndexKeys) {
   IDB_TRACE("IDBObjectStoreBackendImpl::putInternal");
   RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
