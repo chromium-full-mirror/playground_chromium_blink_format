@@ -112,6 +112,9 @@ class Internals : public RefCounted<Internals>,
   bool hasSelectorForAttributeInShadow(Element* host,
                                        const String& attributeName,
                                        ExceptionCode&);
+  bool hasSelectorForPseudoClassInShadow(Element* host,
+                                         const String& pseudoClass,
+                                         ExceptionCode&);
 
   bool attached(Node*, ExceptionCode&);
 
