@@ -128,6 +128,7 @@ class WebFrame : public APIObject {
                                   double* alpha);
   bool containsAnyFormElements() const;
   void stopLoading();
+  bool handlesPageScaleGesture() const;
 
   static WebFrame* frameForContext(JSContextRef);
 
