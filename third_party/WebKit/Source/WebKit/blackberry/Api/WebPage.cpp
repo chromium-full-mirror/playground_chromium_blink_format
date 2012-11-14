@@ -2815,12 +2815,6 @@ PassRefPtr<Node> WebPagePrivate::contextNode(TargetDetectionStrategy strategy) {
   if (isTouching && lastFatFingersResult.isTextInput())
     return lastFatFingersResult.node(FatFingersResult::ShadowContentNotAllowed);
 
-  IntPoint contentPos;
-  if (isTouching)
-    contentPos = lastFatFingersResult.adjustedPosition();
-  else
-    contentPos = mapFromViewportToContents(m_lastMouseEvent.position());
-
   if (strategy == RectBased) {
     FatFingersResult result =
         FatFingers(this, lastFatFingersResult.adjustedPosition(),
@@ -2828,6 +2822,14 @@ PassRefPtr<Node> WebPagePrivate::contextNode(TargetDetectionStrategy strategy) {
             .findBestPoint();
     return result.node(FatFingersResult::ShadowContentNotAllowed);
   }
+  if (strategy == FocusBased)
+    return m_inputHandler->currentFocusElement();
+
+  IntPoint contentPos;
+  if (isTouching)
+    contentPos = lastFatFingersResult.adjustedPosition();
+  else
+    contentPos = mapFromViewportToContents(m_lastMouseEvent.position());
 
   HitTestResult result = eventHandler->hitTestResultAtPoint(
       contentPos, false /*allowShadowContent*/);

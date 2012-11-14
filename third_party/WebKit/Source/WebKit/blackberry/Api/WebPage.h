@@ -97,7 +97,7 @@ enum ActivationStateType {
   ActivationStandby
 };
 
-enum TargetDetectionStrategy { PointBased, RectBased };
+enum TargetDetectionStrategy { PointBased, RectBased, FocusBased };
 
 class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
  public:

@@ -117,6 +117,9 @@ class InputHandler {
            elementType(m_currentFocusElement.get()) ==
                BlackBerry::Platform::InputTypeTextArea;
   }
+  PassRefPtr<WebCore::Element> currentFocusElement() const {
+    return m_currentFocusElement;
+  }
 
   void ensureFocusElementVisible(bool centerFieldInDisplay = true);
   void handleInputLocaleChanged(bool isRTL);
