@@ -60,7 +60,7 @@ static struct CoreException {
     {"INUSE_ATTRIBUTE_ERR",
      "An attempt was made to add an attribute that is already in use "
      "elsewhere."},
-    {"INVALID_STATE_ERR",
+    {"InvalidStateError",
      "An attempt was made to use an object that is not, or is no longer, "
      "usable."},
     {"SYNTAX_ERR", "An invalid or illegal string was specified."},
