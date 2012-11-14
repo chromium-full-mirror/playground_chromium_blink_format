@@ -72,6 +72,8 @@ class WebSocketServerConnection : public WebCore::SocketStreamHandleClient {
   virtual void didReceiveSocketStreamData(WebCore::SocketStreamHandle*,
                                           const char* data,
                                           int length);
+  virtual void didUpdateBufferedAmount(WebCore::SocketStreamHandle*,
+                                       size_t bufferedAmount);
   virtual void didFailSocketStream(WebCore::SocketStreamHandle*,
                                    const WebCore::SocketStreamError&);
 
@@ -91,6 +93,7 @@ class WebSocketServerConnection : public WebCore::SocketStreamHandleClient {
   RefPtr<WebCore::SocketStreamHandle> m_socket;
   WebSocketServer* m_server;
   WebSocketServerClient* m_client;
+  bool m_shutdownAfterSend;
 };
 }
 
