@@ -199,7 +199,12 @@ FrameView::FrameView(Frame* frame)
       m_scrollCorner(0),
       m_shouldAutoSize(false),
       m_inAutoSize(false),
-      m_didRunAutosize(false) {
+      m_didRunAutosize(false)
+#if ENABLE(CSS_FILTERS)
+      ,
+      m_hasSoftwareFilters(false)
+#endif
+{
   init();
 
   // FIXME: Can m_frame ever be null here?
