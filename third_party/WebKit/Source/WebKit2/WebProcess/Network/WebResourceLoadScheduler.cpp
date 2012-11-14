@@ -32,6 +32,7 @@
 #include "NetworkResourceLoadParameters.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebProcess.h"
+#include "WebResourceLoader.h"
 #include <WebCore/DocumentLoader.h>
 #include <WebCore/Frame.h>
 #include <WebCore/FrameLoader.h>
@@ -121,7 +122,8 @@ void WebResourceLoadScheduler::scheduleLoad(ResourceLoader* resourceLoader,
   }
 
   resourceLoader->setIdentifier(identifier);
-  m_pendingResourceLoaders.set(identifier, resourceLoader);
+  m_webResourceLoaders.set(
+      identifier, WebResourceLoader::create(identifier, resourceLoader));
 
   notifyDidScheduleResourceRequest(resourceLoader);
 }
@@ -146,7 +148,7 @@ void WebResourceLoadScheduler::addMainResourceLoad(
 
   resourceLoader->setIdentifier(identifier);
 
-  m_activeResourceLoaders.set(identifier, resourceLoader);
+  m_coreResourceLoaders.set(identifier, resourceLoader);
 }
 
 void WebResourceLoadScheduler::remove(ResourceLoader* resourceLoader) {
@@ -178,10 +180,10 @@ void WebResourceLoadScheduler::remove(ResourceLoader* resourceLoader) {
       Messages::NetworkConnectionToWebProcess::RemoveLoadIdentifier(identifier),
       0);
 
-  ASSERT(m_pendingResourceLoaders.contains(identifier) ||
-         m_activeResourceLoaders.contains(identifier));
-  m_pendingResourceLoaders.remove(identifier);
-  m_activeResourceLoaders.remove(identifier);
+  ASSERT(m_webResourceLoaders.contains(identifier) ||
+         m_coreResourceLoaders.contains(identifier));
+  m_webResourceLoaders.remove(identifier);
+  m_coreResourceLoaders.remove(identifier);
 }
 
 void WebResourceLoadScheduler::crossOriginRedirectReceived(ResourceLoader*,
@@ -236,7 +238,8 @@ void WebResourceLoadScheduler::willSendRequest(
     ResourceLoadIdentifier identifier,
     WebCore::ResourceRequest& request,
     const WebCore::ResourceResponse& redirectResponse) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network, "(WebProcess) WebResourceLoadScheduler::willSendRequest to '%s'",
@@ -247,7 +250,8 @@ void WebResourceLoadScheduler::willSendRequest(
 void WebResourceLoadScheduler::didReceiveResponse(
     ResourceLoadIdentifier identifier,
     const WebCore::ResourceResponse& response) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network,
@@ -261,7 +265,8 @@ void WebResourceLoadScheduler::didReceiveData(ResourceLoadIdentifier identifier,
                                               int size,
                                               int64_t encodedDataLength,
                                               bool allAtOnce) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network,
@@ -274,7 +279,8 @@ void WebResourceLoadScheduler::didReceiveData(ResourceLoadIdentifier identifier,
 void WebResourceLoadScheduler::didFinishResourceLoad(
     ResourceLoadIdentifier identifier,
     double finishTime) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network,
@@ -287,7 +293,8 @@ void WebResourceLoadScheduler::didReceiveResource(
     ResourceLoadIdentifier identifier,
     const ResourceBuffer& buffer,
     double finishTime) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network,
@@ -310,7 +317,8 @@ void WebResourceLoadScheduler::didReceiveResource(
 void WebResourceLoadScheduler::didFailResourceLoad(
     ResourceLoadIdentifier identifier,
     const WebCore::ResourceError& error) {
-  RefPtr<ResourceLoader> loader = m_pendingResourceLoaders.get(identifier);
+  RefPtr<ResourceLoader> loader =
+      m_webResourceLoaders.get(identifier)->coreLoader();
   ASSERT(loader);
 
   LOG(Network,
