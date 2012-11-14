@@ -44,7 +44,7 @@ static struct CoreException {
     {"WRONG_DOCUMENT_ERR",
      "A Node was used in a different document than the one that created it "
      "(that doesn't support it)."},
-    {"INVALID_CHARACTER_ERR",
+    {"InvalidCharacterError",
      "An invalid or illegal character was specified, such as in an XML name."},
     {"NO_DATA_ALLOWED_ERR",
      "Data was specified for a Node which does not support data."},
