@@ -696,7 +696,7 @@ RoundedRect RenderBoxModelObject::getBackgroundRoundedRect(
     LayoutUnit inlineBoxWidth,
     LayoutUnit inlineBoxHeight,
     bool includeLogicalLeftEdge,
-    bool includeLogicalRightEdge) {
+    bool includeLogicalRightEdge) const {
   RenderView* renderView = view();
   RoundedRect border = style()->getRoundedBorderFor(
       borderRect, renderView, includeLogicalLeftEdge, includeLogicalRightEdge);
@@ -754,20 +754,49 @@ void RenderBoxModelObject::clipRoundedInnerRect(GraphicsContext* context,
   }
 }
 
-static LayoutRect backgroundRectAdjustedForBleedAvoidance(
+static LayoutRect shrinkRectByOnePixel(GraphicsContext* context,
+                                       const LayoutRect& rect) {
+  LayoutRect shrunkRect = rect;
+  AffineTransform transform = context->getCTM();
+  shrunkRect.inflateX(-static_cast<LayoutUnit>(ceil(1 / transform.xScale())));
+  shrunkRect.inflateY(-static_cast<LayoutUnit>(ceil(1 / transform.yScale())));
+  return shrunkRect;
+}
+
+LayoutRect RenderBoxModelObject::borderInnerRectAdjustedForBleedAvoidance(
+    GraphicsContext* context,
+    const LayoutRect& rect,
+    BackgroundBleedAvoidance bleedAvoidance) const {
+  // We shrink the rectangle by one pixel on each side to make it fully overlap
+  // the anti-aliased background border
+  return (bleedAvoidance == BackgroundBleedBackgroundOverBorder)
+             ? shrinkRectByOnePixel(context, rect)
+             : rect;
+}
+
+RoundedRect
+RenderBoxModelObject::backgroundRoundedRectAdjustedForBleedAvoidance(
     GraphicsContext* context,
     const LayoutRect& borderRect,
-    BackgroundBleedAvoidance bleedAvoidance) {
-  if (bleedAvoidance != BackgroundBleedShrinkBackground)
-    return borderRect;
+    BackgroundBleedAvoidance bleedAvoidance,
+    InlineFlowBox* box,
+    const LayoutSize& boxSize,
+    bool includeLogicalLeftEdge,
+    bool includeLogicalRightEdge) const {
+  if (bleedAvoidance == BackgroundBleedShrinkBackground) {
+    // We shrink the rectangle by one pixel on each side because the bleed is
+    // one pixel maximum.
+    return getBackgroundRoundedRect(
+        shrinkRectByOnePixel(context, borderRect), box, boxSize.width(),
+        boxSize.height(), includeLogicalLeftEdge, includeLogicalRightEdge);
+  }
+  if (bleedAvoidance == BackgroundBleedBackgroundOverBorder)
+    return style()->getRoundedInnerBorderFor(borderRect, includeLogicalLeftEdge,
+                                             includeLogicalRightEdge);
 
-  // We shrink the rectangle by one pixel on each side because the bleed is one
-  // pixel maximum.
-  AffineTransform transform = context->getCTM();
-  LayoutRect adjustedRect = borderRect;
-  adjustedRect.inflateX(-static_cast<LayoutUnit>(ceil(1 / transform.xScale())));
-  adjustedRect.inflateY(-static_cast<LayoutUnit>(ceil(1 / transform.yScale())));
-  return adjustedRect;
+  return getBackgroundRoundedRect(borderRect, box, boxSize.width(),
+                                  boxSize.height(), includeLogicalLeftEdge,
+                                  includeLogicalRightEdge);
 }
 
 static void applyBoxShadowForBackground(GraphicsContext* context,
@@ -862,11 +891,9 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
     if (hasRoundedBorder &&
         bleedAvoidance != BackgroundBleedUseTransparencyLayer) {
-      RoundedRect border =
-          getBackgroundRoundedRect(backgroundRectAdjustedForBleedAvoidance(
-                                       context, rect, bleedAvoidance),
-                                   box, boxSize.width(), boxSize.height(),
-                                   includeLeftEdge, includeRightEdge);
+      RoundedRect border = backgroundRoundedRectAdjustedForBleedAvoidance(
+          context, rect, bleedAvoidance, box, boxSize, includeLeftEdge,
+          includeRightEdge);
       context->fillRoundedRect(border, bgColor, style()->colorSpace());
     } else
       context->fillRect(pixelSnappedIntRect(rect), bgColor,
@@ -883,13 +910,13 @@ void RenderBoxModelObject::paintFillLayerExtended(
   GraphicsContextStateSaver clipToBorderStateSaver(*context,
                                                    clipToBorderRadius);
   if (clipToBorderRadius) {
-    LayoutRect adjustedRect = isBorderFill
-                                  ? backgroundRectAdjustedForBleedAvoidance(
-                                        context, rect, bleedAvoidance)
-                                  : rect;
-    RoundedRect border = getBackgroundRoundedRect(
-        adjustedRect, box, boxSize.width(), boxSize.height(), includeLeftEdge,
-        includeRightEdge);
+    RoundedRect border = isBorderFill
+                             ? backgroundRoundedRectAdjustedForBleedAvoidance(
+                                   context, rect, bleedAvoidance, box, boxSize,
+                                   includeLeftEdge, includeRightEdge)
+                             : getBackgroundRoundedRect(
+                                   rect, box, boxSize.width(), boxSize.height(),
+                                   includeLeftEdge, includeRightEdge);
 
     // Clip to the padding or content boxes as necessary.
     if (bgLayer->clip() == ContentFillBox) {
@@ -2078,6 +2105,7 @@ void RenderBoxModelObject::paintBorderSides(
     const RenderStyle* style,
     const RoundedRect& outerBorder,
     const RoundedRect& innerBorder,
+    const IntPoint& innerBorderAdjustment,
     const BorderEdge edges[],
     BorderEdgeFlags edgeSet,
     BackgroundBleedAvoidance bleedAvoidance,
@@ -2091,9 +2119,17 @@ void RenderBoxModelObject::paintBorderSides(
   if (renderRadii)
     roundedPath.addRoundedRect(outerBorder);
 
+  // The inner border adjustment for bleed avoidance mode
+  // BackgroundBleedBackgroundOverBorder
+  // is only applied to sideRect, which is okay since
+  // BackgroundBleedBackgroundOverBorder
+  // is only to be used for solid borders and the shape of the border painted by
+  // drawBoxSideFromPath
+  // only depends on sideRect when painting solid borders.
+
   if (edges[BSTop].shouldRender() && includesEdge(edgeSet, BSTop)) {
     IntRect sideRect = outerBorder.rect();
-    sideRect.setHeight(edges[BSTop].width);
+    sideRect.setHeight(edges[BSTop].width + innerBorderAdjustment.y());
 
     bool usePath =
         renderRadii && (borderStyleHasInnerDetail(edges[BSTop].style) ||
@@ -2108,7 +2144,8 @@ void RenderBoxModelObject::paintBorderSides(
 
   if (edges[BSBottom].shouldRender() && includesEdge(edgeSet, BSBottom)) {
     IntRect sideRect = outerBorder.rect();
-    sideRect.shiftYEdgeTo(sideRect.maxY() - edges[BSBottom].width);
+    sideRect.shiftYEdgeTo(sideRect.maxY() - edges[BSBottom].width -
+                          innerBorderAdjustment.y());
 
     bool usePath = renderRadii &&
                    (borderStyleHasInnerDetail(edges[BSBottom].style) ||
@@ -2123,7 +2160,7 @@ void RenderBoxModelObject::paintBorderSides(
 
   if (edges[BSLeft].shouldRender() && includesEdge(edgeSet, BSLeft)) {
     IntRect sideRect = outerBorder.rect();
-    sideRect.setWidth(edges[BSLeft].width);
+    sideRect.setWidth(edges[BSLeft].width + innerBorderAdjustment.x());
 
     bool usePath =
         renderRadii && (borderStyleHasInnerDetail(edges[BSLeft].style) ||
@@ -2138,7 +2175,8 @@ void RenderBoxModelObject::paintBorderSides(
 
   if (edges[BSRight].shouldRender() && includesEdge(edgeSet, BSRight)) {
     IntRect sideRect = outerBorder.rect();
-    sideRect.shiftXEdgeTo(sideRect.maxX() - edges[BSRight].width);
+    sideRect.shiftXEdgeTo(sideRect.maxX() - edges[BSRight].width -
+                          innerBorderAdjustment.x());
 
     bool usePath = renderRadii &&
                    (borderStyleHasInnerDetail(edges[BSRight].style) ||
@@ -2157,6 +2195,7 @@ void RenderBoxModelObject::paintTranslucentBorderSides(
     const RenderStyle* style,
     const RoundedRect& outerBorder,
     const RoundedRect& innerBorder,
+    const IntPoint& innerBorderAdjustment,
     const BorderEdge edges[],
     BackgroundBleedAvoidance bleedAvoidance,
     bool includeLogicalLeftEdge,
@@ -2193,8 +2232,9 @@ void RenderBoxModelObject::paintTranslucentBorderSides(
           Color(commonColor.red(), commonColor.green(), commonColor.blue());
     }
 
-    paintBorderSides(graphicsContext, style, outerBorder, innerBorder, edges,
-                     commonColorEdgeSet, bleedAvoidance, includeLogicalLeftEdge,
+    paintBorderSides(graphicsContext, style, outerBorder, innerBorder,
+                     innerBorderAdjustment, edges, commonColorEdgeSet,
+                     bleedAvoidance, includeLogicalLeftEdge,
                      includeLogicalRightEdge, antialias, &commonColor);
 
     if (useTransparencyLayer)
@@ -2224,7 +2264,9 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   RoundedRect outerBorder = style->getRoundedBorderFor(
       rect, view(), includeLogicalLeftEdge, includeLogicalRightEdge);
   RoundedRect innerBorder = style->getRoundedInnerBorderFor(
-      rect, includeLogicalLeftEdge, includeLogicalRightEdge);
+      borderInnerRectAdjustedForBleedAvoidance(graphicsContext, rect,
+                                               bleedAvoidance),
+      includeLogicalLeftEdge, includeLogicalRightEdge);
 
   bool haveAlphaColor = false;
   bool haveAllSolidEdges = true;
@@ -2373,13 +2415,23 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
   // If only one edge visible antialiasing doesn't create seams
   bool antialias =
       shouldAntialiasLines(graphicsContext) || numEdgesVisible == 1;
+  RoundedRect unadjustedInnerBorder =
+      (bleedAvoidance == BackgroundBleedBackgroundOverBorder)
+          ? style->getRoundedInnerBorderFor(rect, includeLogicalLeftEdge,
+                                            includeLogicalRightEdge)
+          : innerBorder;
+  IntPoint innerBorderAdjustment(
+      innerBorder.rect().x() - unadjustedInnerBorder.rect().x(),
+      innerBorder.rect().y() - unadjustedInnerBorder.rect().y());
   if (haveAlphaColor)
-    paintTranslucentBorderSides(
-        graphicsContext, style, outerBorder, innerBorder, edges, bleedAvoidance,
-        includeLogicalLeftEdge, includeLogicalRightEdge, antialias);
+    paintTranslucentBorderSides(graphicsContext, style, outerBorder,
+                                unadjustedInnerBorder, innerBorderAdjustment,
+                                edges, bleedAvoidance, includeLogicalLeftEdge,
+                                includeLogicalRightEdge, antialias);
   else
-    paintBorderSides(graphicsContext, style, outerBorder, innerBorder, edges,
-                     AllBorderEdges, bleedAvoidance, includeLogicalLeftEdge,
+    paintBorderSides(graphicsContext, style, outerBorder, unadjustedInnerBorder,
+                     innerBorderAdjustment, edges, AllBorderEdges,
+                     bleedAvoidance, includeLogicalLeftEdge,
                      includeLogicalRightEdge, antialias);
 }
 

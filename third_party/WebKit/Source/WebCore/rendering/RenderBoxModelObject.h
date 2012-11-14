@@ -38,7 +38,8 @@ typedef unsigned BorderEdgeFlags;
 enum BackgroundBleedAvoidance {
   BackgroundBleedNone,
   BackgroundBleedShrinkBackground,
-  BackgroundBleedUseTransparencyLayer
+  BackgroundBleedUseTransparencyLayer,
+  BackgroundBleedBackgroundOverBorder
 };
 
 enum ContentChangeType {
@@ -307,6 +308,18 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                          bool includeLogicalRightEdge = true) const;
   bool borderObscuresBackgroundEdge(const FloatSize& contextScale) const;
   bool borderObscuresBackground() const;
+  RoundedRect backgroundRoundedRectAdjustedForBleedAvoidance(
+      GraphicsContext*,
+      const LayoutRect&,
+      BackgroundBleedAvoidance,
+      InlineFlowBox*,
+      const LayoutSize&,
+      bool includeLogicalLeftEdge,
+      bool includeLogicalRightEdge) const;
+  LayoutRect borderInnerRectAdjustedForBleedAvoidance(
+      GraphicsContext*,
+      const LayoutRect&,
+      BackgroundBleedAvoidance) const;
 
   bool shouldPaintAtLowQuality(GraphicsContext*,
                                Image*,
@@ -393,7 +406,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                                        LayoutUnit inlineBoxWidth,
                                        LayoutUnit inlineBoxHeight,
                                        bool includeLogicalLeftEdge,
-                                       bool includeLogicalRightEdge);
+                                       bool includeLogicalRightEdge) const;
 
   void clipBorderSidePolygon(GraphicsContext*,
                              const RoundedRect& outerBorder,
@@ -425,6 +438,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                                    const RenderStyle*,
                                    const RoundedRect& outerBorder,
                                    const RoundedRect& innerBorder,
+                                   const IntPoint& innerBorderAdjustment,
                                    const class BorderEdge[],
                                    BackgroundBleedAvoidance,
                                    bool includeLogicalLeftEdge,
@@ -434,6 +448,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                         const RenderStyle*,
                         const RoundedRect& outerBorder,
                         const RoundedRect& innerBorder,
+                        const IntPoint& innerBorderAdjustment,
                         const class BorderEdge[],
                         BorderEdgeFlags,
                         BackgroundBleedAvoidance,
