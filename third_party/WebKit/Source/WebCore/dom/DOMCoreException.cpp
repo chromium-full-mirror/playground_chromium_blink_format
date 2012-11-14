@@ -51,7 +51,7 @@ static struct CoreException {
     {"NO_MODIFICATION_ALLOWED_ERR",
      "An attempt was made to modify an object where modifications are not "
      "allowed."},
-    {"NOT_FOUND_ERR",
+    {"NotFoundError",
      "An attempt was made to reference a Node in a context where it does not "
      "exist."},
     {"NOT_SUPPORTED_ERR",
