@@ -50,9 +50,9 @@ class EWK2UnitTestBase : public ::testing::Test {
   bool waitUntilURLChangedTo(const char* expectedURL,
                              double timeoutSeconds = defaultTimeoutSeconds);
 
-  void mouseClick(int x, int y);
-  void mouseDown(int x, int y);
-  void mouseUp(int x, int y);
+  void mouseClick(int x, int y, int button = 1 /*Left*/);
+  void mouseDown(int x, int y, int button = 1 /*Left*/);
+  void mouseUp(int x, int y, int button = 1 /*Left*/);
   void mouseMove(int x, int y);
   void multiDown(int id, int x, int y);
   void multiUp(int id, int x, int y);
