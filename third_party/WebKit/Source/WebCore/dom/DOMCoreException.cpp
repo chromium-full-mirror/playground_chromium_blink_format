@@ -64,7 +64,7 @@ static struct CoreException {
      "An attempt was made to use an object that is not, or is no longer, "
      "usable."},
     {"SYNTAX_ERR", "An invalid or illegal string was specified."},
-    {"INVALID_MODIFICATION_ERR",
+    {"InvalidModificationError",
      "An attempt was made to modify the type of the underlying object."},
     {"NAMESPACE_ERR",
      "An attempt was made to create or change an object in a way which is "
