@@ -109,7 +109,7 @@ class CSSParser {
                    bool important,
                    bool implicit = false);
   void rollbackLastProperties(int num);
-  bool hasProperties() const { return !m_parsedProperties->isEmpty(); }
+  bool hasProperties() const { return !m_parsedProperties.isEmpty(); }
 
   bool parseValue(CSSPropertyID, bool important);
   bool parseShorthand(CSSPropertyID,
@@ -331,8 +331,9 @@ class CSSParser {
   CSSParserSelector* createFloatingSelector();
   PassOwnPtr<CSSParserSelector> sinkFloatingSelector(CSSParserSelector*);
 
-  CSSSelectorVector* createFloatingSelectorVector();
-  PassOwnPtr<CSSSelectorVector> sinkFloatingSelectorVector(CSSSelectorVector*);
+  Vector<OwnPtr<CSSParserSelector>>* createFloatingSelectorVector();
+  PassOwnPtr<Vector<OwnPtr<CSSParserSelector>>> sinkFloatingSelectorVector(
+      Vector<OwnPtr<CSSParserSelector>>*);
 
   CSSParserValueList* createFloatingValueList();
   PassOwnPtr<CSSParserValueList> sinkFloatingValueList(CSSParserValueList*);
@@ -352,11 +353,12 @@ class CSSParser {
   typedef Vector<RefPtr<StyleRuleBase>> RuleList;
   StyleRuleBase* createMediaRule(MediaQuerySet*, RuleList*);
   RuleList* createRuleList();
-  StyleRuleBase* createStyleRule(CSSSelectorVector* selectors);
+  StyleRuleBase* createStyleRule(Vector<OwnPtr<CSSParserSelector>>* selectors);
   StyleRuleBase* createFontFaceRule();
   StyleRuleBase* createPageRule(PassOwnPtr<CSSParserSelector> pageSelector);
-  StyleRuleBase* createRegionRule(CSSSelectorVector* regionSelector,
-                                  RuleList* rules);
+  StyleRuleBase* createRegionRule(
+      Vector<OwnPtr<CSSParserSelector>>* regionSelector,
+      RuleList* rules);
   StyleRuleBase* createMarginAtRule(CSSSelector::MarginBoxType);
 #if ENABLE(SHADOW_DOM)
   StyleRuleBase* createHostRule(RuleList* rules);
@@ -392,10 +394,13 @@ class CSSParser {
 
   void invalidBlockHit();
 
-  CSSSelectorVector* selectorVector() { return m_selectorVector.get(); }
+  Vector<OwnPtr<CSSParserSelector>>* reusableSelectorVector() {
+    return &m_reusableSelectorVector;
+  }
 
-  void setReusableRegionSelectorVector(CSSSelectorVector* selectors);
-  CSSSelectorVector* reusableRegionSelectorVector() {
+  void setReusableRegionSelectorVector(
+      Vector<OwnPtr<CSSParserSelector>>* selectors);
+  Vector<OwnPtr<CSSParserSelector>>* reusableRegionSelectorVector() {
     return &m_reusableRegionSelectorVector;
   }
 
@@ -415,9 +420,8 @@ class CSSParser {
   RefPtr<StyleKeyframe> m_keyframe;
   OwnPtr<MediaQuery> m_mediaQuery;
   OwnPtr<CSSParserValueList> m_valueList;
-
   typedef Vector<CSSProperty, 256> ParsedPropertyVector;
-  OwnPtr<ParsedPropertyVector> m_parsedProperties;
+  ParsedPropertyVector m_parsedProperties;
   CSSSelectorList* m_selectorListForParseSelector;
 
   unsigned m_numParsedPropertiesBeforeMarginBox;
@@ -657,7 +661,7 @@ class CSSParser {
   Vector<RefPtr<MediaQuerySet>> m_parsedMediaQuerySets;
   Vector<OwnPtr<RuleList>> m_parsedRuleLists;
   HashSet<CSSParserSelector*> m_floatingSelectors;
-  HashSet<CSSSelectorVector*> m_floatingSelectorVectors;
+  HashSet<Vector<OwnPtr<CSSParserSelector>>*> m_floatingSelectorVectors;
   HashSet<CSSParserValueList*> m_floatingValueLists;
   HashSet<CSSParserFunction*> m_floatingFunctions;
 
@@ -667,8 +671,8 @@ class CSSParser {
 
   OwnPtr<Vector<RefPtr<StyleKeyframe>>> m_floatingKeyframeVector;
 
-  OwnPtr<CSSSelectorVector> m_selectorVector;
-  CSSSelectorVector m_reusableRegionSelectorVector;
+  Vector<OwnPtr<CSSParserSelector>> m_reusableSelectorVector;
+  Vector<OwnPtr<CSSParserSelector>> m_reusableRegionSelectorVector;
 
   RefPtr<CSSCalcValue> m_parsedCalculation;
 
