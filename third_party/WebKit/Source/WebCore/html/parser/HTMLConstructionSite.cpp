@@ -191,7 +191,8 @@ void HTMLConstructionSite::mergeAttributesFromTokenIntoElement(
 
   for (unsigned i = 0; i < token->attributes().size(); ++i) {
     const Attribute& tokenAttribute = token->attributes().at(i);
-    if (!element->fastHasAttribute(tokenAttribute.name()))
+    if (!element->attributeData() ||
+        !element->getAttributeItem(tokenAttribute.name()))
       element->setAttribute(tokenAttribute.name(), tokenAttribute.value());
   }
 }
