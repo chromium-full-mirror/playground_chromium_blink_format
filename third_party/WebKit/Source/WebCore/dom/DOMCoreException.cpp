@@ -37,7 +37,7 @@ static struct CoreException {
 } coreExceptions[] = {
     {"IndexSizeError",
      "Index or size was negative, or greater than the allowed value."},
-    {"DOMSTRING_SIZE_ERR",
+    {"DOMStringSizeError",
      "The specified range of text did not fit into a DOMString."},
     {"HierarchyRequestError",
      "A Node was inserted somewhere it doesn't belong."},
