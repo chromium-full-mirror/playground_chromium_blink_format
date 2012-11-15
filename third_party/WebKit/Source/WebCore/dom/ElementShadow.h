@@ -98,7 +98,7 @@ class ElementShadow {
 
 void invalidateParentDistributionIfNecessary(
     Element*,
-    SelectRuleFeatureSet::SelectRuleFeature updatedFeature);
+    SelectRuleFeatureSet::SelectRuleFeatureMask updatedFeatures);
 
 inline ShadowRoot* ElementShadow::youngestShadowRoot() const {
   return m_shadowRoots.head();

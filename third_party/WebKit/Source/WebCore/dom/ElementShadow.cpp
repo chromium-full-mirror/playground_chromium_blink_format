@@ -265,13 +265,13 @@ void ElementShadow::reportMemoryUsage(
 
 void invalidateParentDistributionIfNecessary(
     Element* element,
-    SelectRuleFeatureSet::SelectRuleFeature updatedFeature) {
+    SelectRuleFeatureSet::SelectRuleFeatureMask updatedFeatures) {
   ElementShadow* elementShadow = shadowOfParentForDistribution(element);
   if (!elementShadow)
     return;
 
   elementShadow->ensureSelectFeatureSetCollected();
-  if (elementShadow->selectRuleFeatureSet().hasSelectorFor(updatedFeature))
+  if (elementShadow->selectRuleFeatureSet().hasSelectorFor(updatedFeatures))
     elementShadow->invalidateDistribution();
 }
 
