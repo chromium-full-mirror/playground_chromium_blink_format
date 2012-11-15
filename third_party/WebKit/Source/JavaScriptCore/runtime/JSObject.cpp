@@ -399,6 +399,8 @@ void JSObject::put(JSCell* cell,
          obj = asObject(prototype)) {
       prototype = obj->prototype();
       if (prototype.isNull()) {
+        ASSERT(!thisObject->structure()->prototypeChainMayInterceptStoreTo(
+            exec->globalData(), propertyName));
         if (!thisObject->putDirectInternal<PutModePut>(
                 globalData, propertyName, value, 0, slot,
                 getCallableObject(value)) &&
@@ -410,13 +412,17 @@ void JSObject::put(JSCell* cell,
     }
   }
 
-  for (JSObject* obj = thisObject;; obj = asObject(prototype)) {
+  JSObject* obj;
+  for (obj = thisObject;; obj = asObject(prototype)) {
     unsigned attributes;
     JSCell* specificValue;
     PropertyOffset offset = obj->structure()->get(globalData, propertyName,
                                                   attributes, specificValue);
     if (isValidOffset(offset)) {
       if (attributes & ReadOnly) {
+        ASSERT(thisObject->structure()->prototypeChainMayInterceptStoreTo(
+                   exec->globalData(), propertyName) ||
+               obj == thisObject);
         if (slot.isStrictMode())
           throwError(
               exec,
@@ -427,6 +433,10 @@ void JSObject::put(JSCell* cell,
 
       JSValue gs = obj->getDirectOffset(offset);
       if (gs.isGetterSetter()) {
+        ASSERT(attributes & Accessor);
+        ASSERT(thisObject->structure()->prototypeChainMayInterceptStoreTo(
+                   exec->globalData(), propertyName) ||
+               obj == thisObject);
         JSObject* setterFunc = asGetterSetter(gs)->setter();
         if (!setterFunc) {
           if (slot.isStrictMode())
@@ -449,7 +459,8 @@ void JSObject::put(JSCell* cell,
         call(exec, setterFunc, callType, callData,
              thisObject->methodTable()->toThisObject(thisObject, exec), args);
         return;
-      }
+      } else
+        ASSERT(!(attributes & Accessor));
 
       // If there's an existing property on the object or one of its
       // prototypes it should be replaced, so break here.
@@ -461,6 +472,9 @@ void JSObject::put(JSCell* cell,
       break;
   }
 
+  ASSERT(!thisObject->structure()->prototypeChainMayInterceptStoreTo(
+             exec->globalData(), propertyName) ||
+         obj == thisObject);
   if (!thisObject->putDirectInternal<PutModePut>(
           globalData, propertyName, value, 0, slot, getCallableObject(value)) &&
       slot.isStrictMode())
