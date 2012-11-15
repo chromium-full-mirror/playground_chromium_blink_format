@@ -163,7 +163,10 @@ class OptionalCursor {
       : m_isCursorChange(true), m_cursor(cursor) {}
 
   bool isCursorChange() const { return m_isCursorChange; }
-  const Cursor& cursor() const { return m_cursor; }
+  const Cursor& cursor() const {
+    ASSERT(m_isCursorChange);
+    return m_cursor;
+  }
 
  private:
   bool m_isCursorChange;
@@ -2029,8 +2032,10 @@ bool EventHandler::handleMouseMoveEvent(const PlatformMouseEvent& mouseEvent,
                                           // scrollbar hovering.
     if (FrameView* view = m_frame->view()) {
       OptionalCursor optionalCursor = selectCursor(mev, scrollbar);
-      if (optionalCursor.isCursorChange())
-        view->setCursor(optionalCursor.cursor());
+      if (optionalCursor.isCursorChange()) {
+        m_currentMouseCursor = optionalCursor.cursor();
+        view->setCursor(m_currentMouseCursor);
+      }
     }
   }
 

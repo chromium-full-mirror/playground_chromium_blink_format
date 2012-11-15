@@ -28,6 +28,7 @@
 
 #include "Image.h"
 #include "IntPoint.h"
+#include <wtf/Assertions.h>
 #include <wtf/RefPtr.h>
 
 #if PLATFORM(WIN)
@@ -106,7 +107,7 @@ class Cursor {
 
  public:
   enum Type {
-    Pointer,
+    Pointer = 0,
     Cross,
     Hand,
     IBeam,
@@ -156,8 +157,14 @@ class Cursor {
 
   Cursor()
 #if !PLATFORM(IOS) && !PLATFORM(BLACKBERRY)
+#if USE(LAZY_NATIVE_CURSOR)
+      // This is an invalid Cursor and should never actually get used.
+      : m_type(static_cast<Type>(-1)),
+        m_platformCursor(0)
+#else
       : m_platformCursor(0)
-#endif
+#endif  // USE(LAZY_NATIVE_CURSOR)
+#endif  // !PLATFORM(IOS) && !PLATFORM(BLACKBERRY)
   {
   }
 
@@ -169,7 +176,10 @@ class Cursor {
 
 #if USE(LAZY_NATIVE_CURSOR)
   explicit Cursor(Type);
-  Type type() const { return m_type; }
+  Type type() const {
+    ASSERT(m_type >= 0 && m_type <= Custom);
+    return m_type;
+  }
   Image* image() const { return m_image.get(); }
   const IntPoint& hotSpot() const { return m_hotSpot; }
   PlatformCursor platformCursor() const;
