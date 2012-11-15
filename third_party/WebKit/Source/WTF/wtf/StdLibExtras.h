@@ -183,7 +183,7 @@ inline size_t roundUpToMultipleOf(size_t x) {
 enum BinarySearchMode { KeyMustBePresentInArray, KeyMustNotBePresentInArray };
 
 // Binary search algorithm, calls extractKey on pre-sorted elements in array,
-// compares result with key (KeyTypes should be comparable with '--', '<', '>').
+// compares result with key (KeyTypes should be comparable with '==', and '<').
 template <typename ArrayElementType,
           typename KeyType,
           KeyType (*extractKey)(ArrayElementType*)>
