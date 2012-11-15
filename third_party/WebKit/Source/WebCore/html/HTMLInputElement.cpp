@@ -37,6 +37,7 @@
 #include "CSSValueKeywords.h"
 #include "DateTimeChooser.h"
 #include "Document.h"
+#include "ElementShadow.h"
 #include "EventNames.h"
 #include "ExceptionCode.h"
 #include "FileInputType.h"
@@ -885,6 +886,9 @@ void HTMLInputElement::setChecked(bool nowChecked,
     setTextAsOfLastFormControlChangeEvent(String());
     dispatchFormControlChangeEvent();
   }
+
+  invalidateParentDistributionIfNecessary(
+      this, SelectRuleFeatureSet::RuleFeatureChecked);
 }
 
 void HTMLInputElement::setIndeterminate(bool newValue) {
