@@ -36,6 +36,7 @@
 #if WEBKIT_IMPLEMENTATION
 #include "IntSize.h"
 #else
+#include <cmath>
 #include <ui/gfx/size.h>
 #include <ui/gfx/vector2d.h>
 #endif
@@ -79,7 +80,9 @@ struct WebSize {
     return *this;
   }
 
-  operator gfx::Size() const { return gfx::Size(width, height); }
+  operator gfx::Size() const {
+    return gfx::Size(std::max(0, width), std::max(0, height));
+  }
 
   operator gfx::Vector2d() const { return gfx::Vector2d(width, height); }
 #endif
