@@ -197,6 +197,12 @@ void RTCPeerConnectionHandlerChromium::didChangeReadyState(
       static_cast<RTCPeerConnectionHandlerClient::ReadyState>(state));
 }
 
+void RTCPeerConnectionHandlerChromium::didChangeICEGatheringState(
+    WebKit::WebRTCPeerConnectionHandlerClient::ICEGatheringState state) {
+  m_client->didChangeIceGatheringState(
+      static_cast<RTCPeerConnectionHandlerClient::IceGatheringState>(state));
+}
+
 void RTCPeerConnectionHandlerChromium::didChangeICEState(
     WebKit::WebRTCPeerConnectionHandlerClient::ICEState state) {
   m_client->didChangeIceState(

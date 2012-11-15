@@ -96,6 +96,8 @@ class RTCPeerConnectionHandlerChromium
       const WebKit::WebRTCICECandidate&) OVERRIDE;
   virtual void didChangeReadyState(
       WebKit::WebRTCPeerConnectionHandlerClient::ReadyState) OVERRIDE;
+  virtual void didChangeICEGatheringState(
+      WebKit::WebRTCPeerConnectionHandlerClient::ICEGatheringState) OVERRIDE;
   virtual void didChangeICEState(
       WebKit::WebRTCPeerConnectionHandlerClient::ICEState) OVERRIDE;
   virtual void didAddRemoteStream(
