@@ -1238,7 +1238,7 @@ static v8::Handle<v8::Value> TestObjConstructorGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.constructors._get");
   v8::Handle<v8::Value> data = info.Data();
-  ASSERT(data->IsExternal() || data->IsNumber());
+  ASSERT(data->IsExternal());
   V8PerContextData* perContextData =
       V8PerContextData::from(info.Holder()->CreationContext());
   if (!perContextData)

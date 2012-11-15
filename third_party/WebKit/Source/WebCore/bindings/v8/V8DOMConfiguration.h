@@ -64,7 +64,7 @@ class V8DOMConfiguration {
                                         const BatchedAttribute& attribute) {
     (attribute.onPrototype ? prototype : instance)
         ->SetAccessor(v8::String::NewSymbol(attribute.name), attribute.getter,
-                      attribute.setter, v8::External::Wrap(attribute.data),
+                      attribute.setter, v8::External::New(attribute.data),
                       attribute.settings, attribute.attribute);
   }
 

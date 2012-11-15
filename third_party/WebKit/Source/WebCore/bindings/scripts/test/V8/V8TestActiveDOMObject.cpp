@@ -163,7 +163,7 @@ ConfigureV8TestActiveDOMObjectTemplate(
   instance->SetAccessCheckCallbacks(
       V8TestActiveDOMObject::namedSecurityCheck,
       V8TestActiveDOMObject::indexedSecurityCheck,
-      v8::External::Wrap(&V8TestActiveDOMObject::info));
+      v8::External::New(&V8TestActiveDOMObject::info));
 
   // Custom Signature 'excitingFunction'
   const int excitingFunctionArgc = 1;
