@@ -87,7 +87,7 @@ class SubframeLoadingDisabler {
   ~SubframeLoadingDisabler() { disabledSubtreeRoots().remove(m_root); }
 
   static bool canLoadFrame(HTMLFrameOwnerElement* owner) {
-    for (Node* node = owner; node; node = node->parentNode()) {
+    for (Node* node = owner; node; node = node->parentOrHostNode()) {
       if (disabledSubtreeRoots().contains(node))
         return false;
     }
