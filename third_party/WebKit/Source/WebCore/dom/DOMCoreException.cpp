@@ -54,7 +54,7 @@ static struct CoreException {
     {"NotFoundError",
      "An attempt was made to reference a Node in a context where it does not "
      "exist."},
-    {"NOT_SUPPORTED_ERR",
+    {"NotSupportedError",
      "The implementation did not support the requested type of object or "
      "operation."},
     {"InUseAttributeError",
