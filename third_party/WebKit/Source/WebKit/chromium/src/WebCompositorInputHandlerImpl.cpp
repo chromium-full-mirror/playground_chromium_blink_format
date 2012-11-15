@@ -131,11 +131,11 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
         TRACE_EVENT_INSTANT2(
             "cc", "WebCompositorInputHandlerImpl::handleInput wheel scroll",
             "deltaX", -wheelEvent.deltaX, "deltaY", -wheelEvent.deltaY);
-        m_inputHandlerClient->scrollBy(
+        bool didScroll = m_inputHandlerClient->scrollByIfPossible(
             WebPoint(wheelEvent.x, wheelEvent.y),
             IntSize(-wheelEvent.deltaX, -wheelEvent.deltaY));
         m_inputHandlerClient->scrollEnd();
-        return DidHandle;
+        return didScroll ? DidHandle : DropEvent;
       }
       case WebInputHandlerClient::ScrollStatusIgnored:
         // FIXME: This should be DropEvent, but in cases where we fail to
@@ -175,11 +175,11 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
 
     const WebGestureEvent& gestureEvent =
         *static_cast<const WebGestureEvent*>(&event);
-    m_inputHandlerClient->scrollBy(
+    bool didScroll = m_inputHandlerClient->scrollByIfPossible(
         WebPoint(gestureEvent.x, gestureEvent.y),
         IntSize(-gestureEvent.data.scrollUpdate.deltaX,
                 -gestureEvent.data.scrollUpdate.deltaY));
-    return DidHandle;
+    return didScroll ? DidHandle : DropEvent;
   } else if (event.type == WebInputEvent::GestureScrollEnd) {
     ASSERT(m_expectScrollUpdateEnd);
 #ifndef NDEBUG
