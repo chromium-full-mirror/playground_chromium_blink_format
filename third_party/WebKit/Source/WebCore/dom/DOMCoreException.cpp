@@ -48,7 +48,7 @@ static struct CoreException {
      "An invalid or illegal character was specified, such as in an XML name."},
     {"NoDataAllowedError",
      "Data was specified for a Node which does not support data."},
-    {"NO_MODIFICATION_ALLOWED_ERR",
+    {"NoModificationAllowedError",
      "An attempt was made to modify an object where modifications are not "
      "allowed."},
     {"NotFoundError",
