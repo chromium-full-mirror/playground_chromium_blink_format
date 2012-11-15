@@ -1471,8 +1471,11 @@ void CSPDirectiveList::applySandboxPolicy(const String& name,
     return;
   }
   m_haveSandboxPolicy = true;
+  String invalidTokens;
   m_policy->enforceSandboxFlags(
-      SecurityContext::parseSandboxPolicy(sandboxPolicy));
+      SecurityContext::parseSandboxPolicy(sandboxPolicy, invalidTokens));
+  if (!invalidTokens.isNull())
+    m_policy->reportInvalidSandboxFlags(invalidTokens);
 }
 
 void CSPDirectiveList::addDirective(const String& name, const String& value) {
@@ -1931,6 +1934,13 @@ void ContentSecurityPolicy::reportInvalidPluginTypes(
         "directive: '",
         pluginType, "'.\n");
   logToConsole(message);
+}
+
+void ContentSecurityPolicy::reportInvalidSandboxFlags(
+    const String& invalidFlags) const {
+  logToConsole(
+      "Error while parsing the 'sandbox' Content Security Policy directive: " +
+      invalidFlags);
 }
 
 void ContentSecurityPolicy::reportInvalidDirectiveValueCharacter(

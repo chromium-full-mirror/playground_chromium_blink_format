@@ -125,6 +125,7 @@ class ContentSecurityPolicy {
                                   const char) const;
   void reportInvalidNonce(const String&) const;
   void reportInvalidPluginTypes(const String&) const;
+  void reportInvalidSandboxFlags(const String&) const;
   void reportInvalidSourceExpression(const String& directiveName,
                                      const String& source) const;
   void reportUnsupportedDirective(const String&) const;
