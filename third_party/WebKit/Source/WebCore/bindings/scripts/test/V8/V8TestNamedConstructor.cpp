@@ -177,7 +177,7 @@ ActiveDOMObject* V8TestNamedConstructor::toActiveDOMObject(
   return toNative(object);
 }
 
-v8::Handle<v8::Object> V8TestNamedConstructor::wrapSlow(
+v8::Handle<v8::Object> V8TestNamedConstructor::createWrapper(
     PassRefPtr<TestNamedConstructor> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

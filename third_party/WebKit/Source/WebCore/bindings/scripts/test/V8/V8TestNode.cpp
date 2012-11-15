@@ -115,7 +115,7 @@ bool V8TestNode::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestNode::wrapSlow(
+v8::Handle<v8::Object> V8TestNode::createWrapper(
     PassRefPtr<TestNode> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

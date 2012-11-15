@@ -163,7 +163,7 @@ bool V8TestEventConstructor::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestEventConstructor::wrapSlow(
+v8::Handle<v8::Object> V8TestEventConstructor::createWrapper(
     PassRefPtr<TestEventConstructor> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

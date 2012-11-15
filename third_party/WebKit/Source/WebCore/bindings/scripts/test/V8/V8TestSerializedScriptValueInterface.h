@@ -54,28 +54,22 @@ class V8TestSerializedScriptValueInterface {
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:
-  friend v8::Handle<v8::Object> dispatchWrap(
-      TestSerializedScriptValueInterface*,
-      v8::Handle<v8::Object> creationContext,
-      v8::Isolate*);
-  static v8::Handle<v8::Object> dispatchWrapCustom(
-      TestSerializedScriptValueInterface*,
-      v8::Handle<v8::Object> creationContext,
-      v8::Isolate*);
-  static v8::Handle<v8::Object> wrapSlow(
+  friend v8::Handle<v8::Object> wrap(TestSerializedScriptValueInterface*,
+                                     v8::Handle<v8::Object> creationContext,
+                                     v8::Isolate*);
+  static v8::Handle<v8::Object> createWrapper(
       PassRefPtr<TestSerializedScriptValueInterface>,
       v8::Handle<v8::Object> creationContext,
       v8::Isolate*);
 };
 
-inline v8::Handle<v8::Object> dispatchWrap(
-    TestSerializedScriptValueInterface* impl,
-    v8::Handle<v8::Object> creationContext,
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Object> wrap(TestSerializedScriptValueInterface* impl,
+                                   v8::Handle<v8::Object> creationContext,
+                                   v8::Isolate* isolate = 0) {
   ASSERT(impl);
   ASSERT(DOMDataStore::current(isolate)->get(impl).IsEmpty());
-  return V8TestSerializedScriptValueInterface::wrapSlow(impl, creationContext,
-                                                        isolate);
+  return V8TestSerializedScriptValueInterface::createWrapper(
+      impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Object> toV8Object(
@@ -87,7 +81,7 @@ inline v8::Handle<v8::Object> toV8Object(
   v8::Handle<v8::Object> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(
@@ -99,7 +93,7 @@ inline v8::Handle<v8::Value> toV8(
   v8::Handle<v8::Value> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(

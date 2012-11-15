@@ -413,7 +413,7 @@ ActiveDOMObject* V8TestInterface::toActiveDOMObject(
   return toNative(object);
 }
 
-v8::Handle<v8::Object> V8TestInterface::wrapSlow(
+v8::Handle<v8::Object> V8TestInterface::createWrapper(
     PassRefPtr<TestInterface> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

@@ -207,7 +207,7 @@ bool V8TestOverloadedConstructors::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestOverloadedConstructors::wrapSlow(
+v8::Handle<v8::Object> V8TestOverloadedConstructors::createWrapper(
     PassRefPtr<TestOverloadedConstructors> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

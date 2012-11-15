@@ -109,7 +109,7 @@ bool V8TestException::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestException::wrapSlow(
+v8::Handle<v8::Object> V8TestException::createWrapper(
     PassRefPtr<TestException> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

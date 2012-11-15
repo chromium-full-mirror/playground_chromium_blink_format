@@ -51,26 +51,21 @@ class V8TestEventConstructor {
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:
-  friend v8::Handle<v8::Object> dispatchWrap(
-      TestEventConstructor*,
+  friend v8::Handle<v8::Object> wrap(TestEventConstructor*,
+                                     v8::Handle<v8::Object> creationContext,
+                                     v8::Isolate*);
+  static v8::Handle<v8::Object> createWrapper(
+      PassRefPtr<TestEventConstructor>,
       v8::Handle<v8::Object> creationContext,
       v8::Isolate*);
-  static v8::Handle<v8::Object> dispatchWrapCustom(
-      TestEventConstructor*,
-      v8::Handle<v8::Object> creationContext,
-      v8::Isolate*);
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestEventConstructor>,
-                                         v8::Handle<v8::Object> creationContext,
-                                         v8::Isolate*);
 };
 
-inline v8::Handle<v8::Object> dispatchWrap(
-    TestEventConstructor* impl,
-    v8::Handle<v8::Object> creationContext,
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Object> wrap(TestEventConstructor* impl,
+                                   v8::Handle<v8::Object> creationContext,
+                                   v8::Isolate* isolate = 0) {
   ASSERT(impl);
   ASSERT(DOMDataStore::current(isolate)->get(impl).IsEmpty());
-  return V8TestEventConstructor::wrapSlow(impl, creationContext, isolate);
+  return V8TestEventConstructor::createWrapper(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Object> toV8Object(
@@ -82,7 +77,7 @@ inline v8::Handle<v8::Object> toV8Object(
   v8::Handle<v8::Object> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(
@@ -94,7 +89,7 @@ inline v8::Handle<v8::Value> toV8(
   v8::Handle<v8::Value> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(

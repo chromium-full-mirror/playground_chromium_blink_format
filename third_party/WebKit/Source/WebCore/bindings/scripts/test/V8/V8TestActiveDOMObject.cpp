@@ -221,7 +221,7 @@ bool V8TestActiveDOMObject::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestActiveDOMObject::wrapSlow(
+v8::Handle<v8::Object> V8TestActiveDOMObject::createWrapper(
     PassRefPtr<TestActiveDOMObject> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

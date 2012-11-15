@@ -59,24 +59,21 @@ class V8TestObj {
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>);
 
  private:
-  friend v8::Handle<v8::Object>
-  dispatchWrap(TestObj*, v8::Handle<v8::Object> creationContext, v8::Isolate*);
-  static v8::Handle<v8::Object> dispatchWrapCustom(
-      TestObj*,
+  friend v8::Handle<v8::Object> wrap(TestObj*,
+                                     v8::Handle<v8::Object> creationContext,
+                                     v8::Isolate*);
+  static v8::Handle<v8::Object> createWrapper(
+      PassRefPtr<TestObj>,
       v8::Handle<v8::Object> creationContext,
       v8::Isolate*);
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestObj>,
-                                         v8::Handle<v8::Object> creationContext,
-                                         v8::Isolate*);
 };
 
-inline v8::Handle<v8::Object> dispatchWrap(
-    TestObj* impl,
-    v8::Handle<v8::Object> creationContext,
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Object> wrap(TestObj* impl,
+                                   v8::Handle<v8::Object> creationContext,
+                                   v8::Isolate* isolate = 0) {
   ASSERT(impl);
   ASSERT(DOMDataStore::current(isolate)->get(impl).IsEmpty());
-  return V8TestObj::wrapSlow(impl, creationContext, isolate);
+  return V8TestObj::createWrapper(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Object> toV8Object(
@@ -88,7 +85,7 @@ inline v8::Handle<v8::Object> toV8Object(
   v8::Handle<v8::Object> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(
@@ -100,7 +97,7 @@ inline v8::Handle<v8::Value> toV8(
   v8::Handle<v8::Value> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(

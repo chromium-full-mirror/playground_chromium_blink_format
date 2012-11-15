@@ -123,7 +123,7 @@ bool V8TestCustomNamedGetter::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestCustomNamedGetter::wrapSlow(
+v8::Handle<v8::Object> V8TestCustomNamedGetter::createWrapper(
     PassRefPtr<TestCustomNamedGetter> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

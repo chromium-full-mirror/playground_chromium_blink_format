@@ -56,26 +56,21 @@ class V8TestInterface {
   static void installPerContextPrototypeProperties(v8::Handle<v8::Object>) {}
 
  private:
-  friend v8::Handle<v8::Object> dispatchWrap(
-      TestInterface*,
+  friend v8::Handle<v8::Object> wrap(TestInterface*,
+                                     v8::Handle<v8::Object> creationContext,
+                                     v8::Isolate*);
+  static v8::Handle<v8::Object> createWrapper(
+      PassRefPtr<TestInterface>,
       v8::Handle<v8::Object> creationContext,
       v8::Isolate*);
-  static v8::Handle<v8::Object> dispatchWrapCustom(
-      TestInterface*,
-      v8::Handle<v8::Object> creationContext,
-      v8::Isolate*);
-  static v8::Handle<v8::Object> wrapSlow(PassRefPtr<TestInterface>,
-                                         v8::Handle<v8::Object> creationContext,
-                                         v8::Isolate*);
 };
 
-inline v8::Handle<v8::Object> dispatchWrap(
-    TestInterface* impl,
-    v8::Handle<v8::Object> creationContext,
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Object> wrap(TestInterface* impl,
+                                   v8::Handle<v8::Object> creationContext,
+                                   v8::Isolate* isolate = 0) {
   ASSERT(impl);
   ASSERT(DOMDataStore::current(isolate)->get(impl).IsEmpty());
-  return V8TestInterface::wrapSlow(impl, creationContext, isolate);
+  return V8TestInterface::createWrapper(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Object> toV8Object(
@@ -87,7 +82,7 @@ inline v8::Handle<v8::Object> toV8Object(
   v8::Handle<v8::Object> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(
@@ -99,7 +94,7 @@ inline v8::Handle<v8::Value> toV8(
   v8::Handle<v8::Value> wrapper = DOMDataStore::current(isolate)->get(impl);
   if (!wrapper.IsEmpty())
     return wrapper;
-  return dispatchWrap(impl, creationContext, isolate);
+  return wrap(impl, creationContext, isolate);
 }
 
 inline v8::Handle<v8::Value> toV8(

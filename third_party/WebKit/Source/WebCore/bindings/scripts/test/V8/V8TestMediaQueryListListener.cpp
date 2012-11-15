@@ -124,7 +124,7 @@ bool V8TestMediaQueryListListener::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestMediaQueryListListener::wrapSlow(
+v8::Handle<v8::Object> V8TestMediaQueryListListener::createWrapper(
     PassRefPtr<TestMediaQueryListListener> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

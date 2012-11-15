@@ -3078,7 +3078,7 @@ void V8TestObj::installPerContextPrototypeProperties(
   }
 }
 
-v8::Handle<v8::Object> V8TestObj::wrapSlow(
+v8::Handle<v8::Object> V8TestObj::createWrapper(
     PassRefPtr<TestObj> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {

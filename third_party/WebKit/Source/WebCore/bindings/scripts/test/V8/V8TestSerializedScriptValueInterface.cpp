@@ -371,7 +371,7 @@ bool V8TestSerializedScriptValueInterface::HasInstance(
   return GetRawTemplate()->HasInstance(value);
 }
 
-v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrapSlow(
+v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::createWrapper(
     PassRefPtr<TestSerializedScriptValueInterface> impl,
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
