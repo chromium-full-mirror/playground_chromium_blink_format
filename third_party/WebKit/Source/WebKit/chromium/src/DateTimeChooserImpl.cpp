@@ -172,7 +172,6 @@ void DateTimeChooserImpl::writeDocument(WebCore::DocumentWriter& writer) {
                                WebLocalizedString::WeekNumberLabel),
               writer);
   addProperty("weekStartDay", m_locale->firstDayOfWeek(), writer);
-  addProperty("monthLabels", m_locale->monthLabels(), writer);
   addProperty("dayLabels", m_locale->weekDayShortLabels(), writer);
   addProperty("isCalendarRTL", m_locale->isRTL(), writer);
   addProperty("isRTL", m_parameters.isAnchorElementRTL, writer);
