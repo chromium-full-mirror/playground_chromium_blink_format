@@ -186,7 +186,6 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   bool isVisible() const;
 
   void setScreenOrientation(int);
-  void setHasPendingSurfaceSizeChange();
   void applyPendingOrientationIfNeeded();
 
   Platform::ViewportAccessor* webkitThreadViewportAccessor() const;

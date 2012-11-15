@@ -193,7 +193,6 @@ class BLACKBERRY_EXPORT WebPageClient {
   virtual Platform::Graphics::Window* window() const = 0;
 
   virtual void notifyPixelContentRendered(const Platform::IntRect&) = 0;
-  virtual void resizeSurfaceIfNeeded() = 0;
 
   virtual void inputFocusGained(int64_t inputStyle,
                                 Platform::VirtualKeyboardType,
