@@ -171,8 +171,8 @@ ViewportAttributes ViewportArguments::resolve(
   return result;
 }
 
-FloatSize convertToUserSpace(const FloatSize& deviceSize,
-                             float devicePixelRatio) {
+static FloatSize convertToUserSpace(const FloatSize& deviceSize,
+                                    float devicePixelRatio) {
   FloatSize result = deviceSize;
   if (devicePixelRatio != 1)
     result.scale(1 / devicePixelRatio);
