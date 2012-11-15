@@ -311,6 +311,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 
   virtual const AtomicString& name() const OVERRIDE;
 
+  void endEditing();
+
   static Vector<FileChooserFileInfo> filesFromFileInputFormControlState(
       const FormControlState&);
 
@@ -352,7 +354,6 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual bool isEnumeratable() const;
   virtual bool supportLabels() const OVERRIDE;
   virtual void updateFocusAppearance(bool restorePreviousSelection);
-  virtual void aboutToUnload();
   virtual bool shouldUseInputMethod();
 
   virtual bool isTextFormControl() const { return isTextField(); }

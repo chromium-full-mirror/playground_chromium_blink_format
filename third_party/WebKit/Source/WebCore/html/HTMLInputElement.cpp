@@ -392,15 +392,12 @@ void HTMLInputElement::updateFocusAppearance(bool restorePreviousSelection) {
     HTMLTextFormControlElement::updateFocusAppearance(restorePreviousSelection);
 }
 
-void HTMLInputElement::aboutToUnload() {
-  if (!isTextField() || !focused())
+void HTMLInputElement::endEditing() {
+  if (!isTextField())
     return;
 
-  Frame* frame = document()->frame();
-  if (!frame)
-    return;
-
-  frame->editor()->textFieldDidEndEditing(this);
+  if (Frame* frame = document()->frame())
+    frame->editor()->textFieldDidEndEditing(this);
 }
 
 bool HTMLInputElement::shouldUseInputMethod() {
