@@ -140,7 +140,7 @@ void ValidationMessage::setMessageDOMAndStartTimer(Timer<ValidationMessage>*) {
 
   int magnification =
       doc->page()
-          ? doc->page()->settings()->validationMessageTimerMaginification()
+          ? doc->page()->settings()->validationMessageTimerMagnification()
           : -1;
   if (magnification <= 0)
     m_timer.clear();
