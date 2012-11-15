@@ -95,7 +95,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                                  public TiledBackingStoreClient,
                                  public WebKit::CoordinatedTileClient {
  public:
-  CoordinatedGraphicsLayer(GraphicsLayerClient*);
+  explicit CoordinatedGraphicsLayer(GraphicsLayerClient*);
   virtual ~CoordinatedGraphicsLayer();
 
   // Reimplementations from GraphicsLayer.h.
@@ -191,7 +191,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   bool fixedToViewport() const { return m_fixedToViewport; }
   void setMaskTarget(GraphicsLayer* layer) { m_maskTarget = layer; }
 
-  void notifyChange();
   void didChangeLayerState();
   void didChangeAnimations();
   void didChangeGeometry();
@@ -209,7 +208,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 #endif
   void syncImageBacking();
   void syncCanvas();
-  void ensureImageBackingStore();
   void computeTransformedVisibleRect();
   void updateContentBuffers();
 
@@ -228,7 +226,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   WebKit::WebLayerID m_id;
   WebKit::WebLayerInfo m_layerInfo;
   GraphicsLayer* m_maskTarget;
-  FloatRect m_needsDisplayRect;
   GraphicsLayerTransform m_layerTransform;
   bool m_inUpdateMode : 1;
   bool m_shouldUpdateVisibleRect : 1;
@@ -239,9 +236,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   bool m_shouldSyncAnimations : 1;
   bool m_fixedToViewport : 1;
   bool m_canvasNeedsDisplay : 1;
-
-  float m_effectiveOpacity;
-  TransformationMatrix m_effectiveTransform;
 
   WebKit::CoordinatedGraphicsLayerClient* m_coordinator;
   OwnPtr<TiledBackingStore> m_mainBackingStore;
