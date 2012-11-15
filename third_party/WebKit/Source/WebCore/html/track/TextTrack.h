@@ -123,6 +123,7 @@ class TextTrack : public TrackBase {
   void invalidateTrackIndex();
 
   bool isRendered();
+  int trackIndexRelativeToRenderedTracks();
 
  protected:
   TextTrack(ScriptExecutionContext*,
@@ -144,8 +145,9 @@ class TextTrack : public TrackBase {
   TextTrackClient* m_client;
   TextTrackType m_trackType;
   ReadinessState m_readinessState;
-  bool m_showingByDefault;
   int m_trackIndex;
+  int m_renderedTrackIndex;
+  bool m_showingByDefault;
 };
 
 }  // namespace WebCore
