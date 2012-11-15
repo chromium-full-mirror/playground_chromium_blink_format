@@ -4193,19 +4193,12 @@ RenderLayer* RenderLayer::hitTestLayer(
   // The natural thing would be to keep HitTestingTransformState on the stack,
   // but it's big, so we heap-allocate.
 
-  bool useTemporaryClipRects =
-      renderer()
-          ->view()
-          ->frameView()
-          ->containsScrollableAreaWithOverlayScrollbars();
-
   // Apply a transform if we have one.
   if (transform() && !appliedTransform) {
     // Make sure the parent's clip rects have been calculated.
     if (parent()) {
       ClipRect clipRect = backgroundClipRect(
-          rootLayer, hitTestLocation.region(),
-          useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
+          rootLayer, hitTestLocation.region(), RootRelativeClipRects,
           IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
       if (!clipRect.intersects(hitTestLocation))
@@ -4292,11 +4285,9 @@ RenderLayer* RenderLayer::hitTestLayer(
   ClipRect bgRect;
   ClipRect fgRect;
   ClipRect outlineRect;
-  calculateRects(
-      rootLayer, hitTestLocation.region(),
-      useTemporaryClipRects ? TemporaryClipRects : RootRelativeClipRects,
-      hitTestRect, layerBounds, bgRect, fgRect, outlineRect, 0,
-      IncludeOverlayScrollbarSize);
+  calculateRects(rootLayer, hitTestLocation.region(), RootRelativeClipRects,
+                 hitTestRect, layerBounds, bgRect, fgRect, outlineRect, 0,
+                 IncludeOverlayScrollbarSize);
 
   // The following are used for keeping track of the z-depth of the hit point of
   // 3d-transformed
@@ -4662,6 +4653,7 @@ void RenderLayer::updateClipRects(
     ASSERT(rootLayer == m_clipRectsCache->m_clipRectsRoot[clipRectsType]);
     ASSERT(m_clipRectsCache->m_respectingOverflowClip[clipRectsType] ==
            (respectOverflowClip == RespectOverflowClip));
+    ASSERT(m_clipRectsCache->m_scrollbarRelevancy[clipRectsType] == relevancy);
     return;  // We have the correct cached value.
   }
 
@@ -4691,6 +4683,7 @@ void RenderLayer::updateClipRects(
   m_clipRectsCache->m_clipRectsRoot[clipRectsType] = rootLayer;
   m_clipRectsCache->m_respectingOverflowClip[clipRectsType] =
       respectOverflowClip == RespectOverflowClip;
+  m_clipRectsCache->m_scrollbarRelevancy[clipRectsType] = relevancy;
 #endif
 }
 
