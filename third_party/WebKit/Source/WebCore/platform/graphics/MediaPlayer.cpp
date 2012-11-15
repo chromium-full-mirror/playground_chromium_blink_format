@@ -1107,6 +1107,13 @@ GraphicsDeviceAdapter* MediaPlayer::graphicsDeviceAdapter() const {
   return m_mediaPlayerClient->mediaPlayerGraphicsDeviceAdapter(this);
 }
 #endif
+
+CachedResourceLoader* MediaPlayer::cachedResourceLoader() {
+  if (!m_mediaPlayerClient)
+    return 0;
+
+  return m_mediaPlayerClient->mediaPlayerCachedResourceLoader();
+}
 }
 
 #endif
