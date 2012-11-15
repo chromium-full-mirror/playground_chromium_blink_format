@@ -50,6 +50,8 @@ class GraphicsLayerAnimation {
                          bool);
   void apply(Client*);
   void pause(double);
+  void resume();
+  double computeTotalRunningTime();
   AnimationState state() const { return m_state; }
   void setState(AnimationState s, double pauseTime = 0) {
     m_state = s;
@@ -77,6 +79,8 @@ class GraphicsLayerAnimation {
   bool m_listsMatch;
   double m_startTime;
   double m_pauseTime;
+  double m_totalRunningTime;
+  double m_lastRefreshedTime;
   AnimationState m_state;
 };
 
@@ -87,6 +91,8 @@ class GraphicsLayerAnimations {
   void add(const GraphicsLayerAnimation&);
   void remove(const String& name);
   void pause(const String&, double);
+  void suspend(double);
+  void resume();
   void apply(GraphicsLayerAnimation::Client*);
   bool isEmpty() const { return m_animations.isEmpty(); }
   size_t size() const { return m_animations.size(); }
