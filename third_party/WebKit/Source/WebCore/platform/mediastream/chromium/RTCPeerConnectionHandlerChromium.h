@@ -42,6 +42,7 @@
 
 namespace WebKit {
 class WebMediaStreamDescriptor;
+class WebRTCDataChannel;
 class WebRTCICECandidate;
 }
 
@@ -104,6 +105,8 @@ class RTCPeerConnectionHandlerChromium
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
   virtual void didRemoveRemoteStream(
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
+  virtual void didAddRemoteDataChannel(
+      const WebKit::WebRTCDataChannel&) OVERRIDE;
 
   static WebKit::WebRTCPeerConnectionHandler* toWebRTCPeerConnectionHandler(
       RTCPeerConnectionHandler*);
