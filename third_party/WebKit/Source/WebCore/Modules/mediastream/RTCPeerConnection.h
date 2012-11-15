@@ -99,8 +99,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
 
   void addIceCandidate(RTCIceCandidate*, ExceptionCode&);
 
-  String iceGatheringState() const;
-
   String iceState() const;
 
   MediaStreamList* localStreams() const;
@@ -129,7 +127,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(statechange);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(addstream);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(removestream);
-  DEFINE_ATTRIBUTE_EVENT_LISTENER(gatheringchange);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(icechange);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(datachannel);
 
@@ -138,7 +135,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   virtual void didGenerateIceCandidate(
       PassRefPtr<RTCIceCandidateDescriptor>) OVERRIDE;
   virtual void didChangeReadyState(ReadyState) OVERRIDE;
-  virtual void didChangeIceGatheringState(IceGatheringState) OVERRIDE;
   virtual void didChangeIceState(IceState) OVERRIDE;
   virtual void didAddRemoteStream(PassRefPtr<MediaStreamDescriptor>) OVERRIDE;
   virtual void didRemoveRemoteStream(MediaStreamDescriptor*) OVERRIDE;
@@ -178,7 +174,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   void changeIceState(IceState);
 
   ReadyState m_readyState;
-  IceGatheringState m_iceGatheringState;
   IceState m_iceState;
 
   RefPtr<MediaStreamList> m_localStreams;
@@ -190,8 +185,6 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
 
   Timer<RTCPeerConnection> m_scheduledEventTimer;
   Vector<RefPtr<Event>> m_scheduledEvents;
-
-  bool m_stopped;
 };
 
 }  // namespace WebCore

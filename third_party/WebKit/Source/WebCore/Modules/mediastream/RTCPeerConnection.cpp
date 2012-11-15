@@ -141,12 +141,11 @@ RTCPeerConnection::RTCPeerConnection(ScriptExecutionContext* context,
                                      ExceptionCode& ec)
     : ActiveDOMObject(context, this),
       m_readyState(ReadyStateNew),
-      m_iceGatheringState(IceGatheringStateNew),
-      m_iceState(IceStateStarting),
+      m_iceState(IceStateClosed),
       m_localStreams(MediaStreamList::create()),
       m_remoteStreams(MediaStreamList::create()),
-      m_scheduledEventTimer(this, &RTCPeerConnection::scheduledEventTimerFired),
-      m_stopped(false) {
+      m_scheduledEventTimer(this,
+                            &RTCPeerConnection::scheduledEventTimerFired) {
   ASSERT(m_scriptExecutionContext->isDocument());
   Document* document = static_cast<Document*>(m_scriptExecutionContext);
 
@@ -179,7 +178,7 @@ void RTCPeerConnection::createOffer(
     PassRefPtr<RTCErrorCallback> errorCallback,
     const Dictionary& mediaConstraints,
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -205,7 +204,7 @@ void RTCPeerConnection::createAnswer(
     PassRefPtr<RTCErrorCallback> errorCallback,
     const Dictionary& mediaConstraints,
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -231,7 +230,7 @@ void RTCPeerConnection::setLocalDescription(
     PassRefPtr<VoidCallback> successCallback,
     PassRefPtr<RTCErrorCallback> errorCallback,
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -250,7 +249,7 @@ void RTCPeerConnection::setLocalDescription(
 
 PassRefPtr<RTCSessionDescription> RTCPeerConnection::localDescription(
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return 0;
   }
@@ -270,7 +269,7 @@ void RTCPeerConnection::setRemoteDescription(
     PassRefPtr<VoidCallback> successCallback,
     PassRefPtr<RTCErrorCallback> errorCallback,
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -289,7 +288,7 @@ void RTCPeerConnection::setRemoteDescription(
 
 PassRefPtr<RTCSessionDescription> RTCPeerConnection::remoteDescription(
     ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return 0;
   }
@@ -307,7 +306,7 @@ PassRefPtr<RTCSessionDescription> RTCPeerConnection::remoteDescription(
 void RTCPeerConnection::updateIce(const Dictionary& rtcConfiguration,
                                   const Dictionary& mediaConstraints,
                                   ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -329,7 +328,7 @@ void RTCPeerConnection::updateIce(const Dictionary& rtcConfiguration,
 
 void RTCPeerConnection::addIceCandidate(RTCIceCandidate* iceCandidate,
                                         ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -348,46 +347,28 @@ String RTCPeerConnection::readyState() const {
   switch (m_readyState) {
     case ReadyStateNew:
       return ASCIILiteral("new");
-    case ReadyStateHaveLocalOffer:
-      return ASCIILiteral("have-local-offer");
-    case ReadyStateHaveLocalPrAnswer:
-      return ASCIILiteral("have-local-pranswer");
-    case ReadyStateHaveRemotePrAnswer:
-      return ASCIILiteral("have-remote-pranswer");
-    case ReadyStateActive:
-      return ASCIILiteral("active");
-    case ReadyStateClosed:
-      return ASCIILiteral("closed");
-
-    // DEPRECATED
     case ReadyStateOpening:
       return ASCIILiteral("opening");
+    case ReadyStateActive:
+      return ASCIILiteral("active");
     case ReadyStateClosing:
       return ASCIILiteral("closing");
+    case ReadyStateClosed:
+      return ASCIILiteral("closed");
   }
 
   ASSERT_NOT_REACHED();
-  return String();
-}
-
-String RTCPeerConnection::iceGatheringState() const {
-  switch (m_iceGatheringState) {
-    case IceGatheringStateNew:
-      return ASCIILiteral("new");
-    case IceGatheringStateGathering:
-      return ASCIILiteral("gathering");
-    case IceGatheringStateComplete:
-      return ASCIILiteral("complete");
-  }
-
-  ASSERT_NOT_REACHED();
-  return String();
+  return ASCIILiteral("");
 }
 
 String RTCPeerConnection::iceState() const {
   switch (m_iceState) {
-    case IceStateStarting:
-      return ASCIILiteral("starting");
+    case IceStateNew:
+      return ASCIILiteral("new");
+    case IceStateGathering:
+      return ASCIILiteral("gathering");
+    case IceStateWaiting:
+      return ASCIILiteral("waiting");
     case IceStateChecking:
       return ASCIILiteral("checking");
     case IceStateConnected:
@@ -396,18 +377,8 @@ String RTCPeerConnection::iceState() const {
       return ASCIILiteral("completed");
     case IceStateFailed:
       return ASCIILiteral("failed");
-    case IceStateDisconnected:
-      return ASCIILiteral("disconnected");
     case IceStateClosed:
       return ASCIILiteral("closed");
-
-    // DEPRECATED
-    case IceStateNew:
-      return ASCIILiteral("new");
-    case IceStateGathering:
-      return ASCIILiteral("gathering");
-    case IceStateWaiting:
-      return ASCIILiteral("waiting");
   }
 
   ASSERT_NOT_REACHED();
@@ -417,7 +388,7 @@ String RTCPeerConnection::iceState() const {
 void RTCPeerConnection::addStream(PassRefPtr<MediaStream> prpStream,
                                   const Dictionary& mediaConstraints,
                                   ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -498,7 +469,7 @@ PassRefPtr<RTCDataChannel> RTCPeerConnection::createDataChannel(
 }
 
 void RTCPeerConnection::close(ExceptionCode& ec) {
-  if (m_readyState == ReadyStateClosed) {
+  if (m_readyState == ReadyStateClosing || m_readyState == ReadyStateClosed) {
     ec = INVALID_STATE_ERR;
     return;
   }
@@ -530,16 +501,6 @@ void RTCPeerConnection::didGenerateIceCandidate(
 void RTCPeerConnection::didChangeReadyState(ReadyState newState) {
   ASSERT(scriptExecutionContext()->isContextThread());
   changeReadyState(newState);
-}
-
-void RTCPeerConnection::didChangeIceGatheringState(IceGatheringState newState) {
-  ASSERT(scriptExecutionContext()->isContextThread());
-  if (newState == m_iceGatheringState || m_readyState == ReadyStateClosed)
-    return;
-
-  m_iceGatheringState = newState;
-  scheduleDispatchEvent(
-      Event::create(eventNames().gatheringchangeEvent, false, false));
 }
 
 void RTCPeerConnection::didChangeIceState(IceState newState) {
@@ -605,7 +566,6 @@ ScriptExecutionContext* RTCPeerConnection::scriptExecutionContext() const {
 }
 
 void RTCPeerConnection::stop() {
-  m_stopped = true;
   m_iceState = IceStateClosed;
   m_readyState = ReadyStateClosed;
 
@@ -623,18 +583,25 @@ EventTargetData* RTCPeerConnection::ensureEventTargetData() {
 }
 
 void RTCPeerConnection::changeReadyState(ReadyState readyState) {
-  if (readyState == ReadyStateNew) {
-    ASSERT_NOT_REACHED();
-    return;
-  }
-
   if (readyState == m_readyState || m_readyState == ReadyStateClosed)
     return;
 
   m_readyState = readyState;
 
-  if (m_readyState == ReadyStateActive)
-    scheduleDispatchEvent(Event::create(eventNames().openEvent, false, false));
+  switch (m_readyState) {
+    case ReadyStateOpening:
+      break;
+    case ReadyStateActive:
+      scheduleDispatchEvent(
+          Event::create(eventNames().openEvent, false, false));
+      break;
+    case ReadyStateClosing:
+    case ReadyStateClosed:
+      break;
+    case ReadyStateNew:
+      ASSERT_NOT_REACHED();
+      break;
+  }
 
   scheduleDispatchEvent(
       Event::create(eventNames().statechangeEvent, false, false));
@@ -657,9 +624,6 @@ void RTCPeerConnection::scheduleDispatchEvent(PassRefPtr<Event> event) {
 }
 
 void RTCPeerConnection::scheduledEventTimerFired(Timer<RTCPeerConnection>*) {
-  if (m_stopped)
-    return;
-
   Vector<RefPtr<Event>> events;
   events.swap(m_scheduledEvents);
 
