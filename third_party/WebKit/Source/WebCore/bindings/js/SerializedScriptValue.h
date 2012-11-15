@@ -83,9 +83,6 @@ class SerializedScriptValue :
                                                   JSValueRef* exception);
 
   static PassRefPtr<SerializedScriptValue> create(const String&);
-  static PassRefPtr<SerializedScriptValue> createFromWire(const String& value) {
-    return create(value);
-  }
   static PassRefPtr<SerializedScriptValue> adopt(Vector<uint8_t>& buffer) {
     return adoptRef(new SerializedScriptValue(buffer));
   }
@@ -96,7 +93,6 @@ class SerializedScriptValue :
   static PassRefPtr<SerializedScriptValue> booleanValue(bool value);
 
   String toString();
-  String toWireString() { return toString(); }
 
   JSC::JSValue deserialize(JSC::ExecState*,
                            JSC::JSGlobalObject*,
