@@ -54,6 +54,10 @@ PassRefPtr<SVGMPathElement> SVGMPathElement::create(
   return adoptRef(new SVGMPathElement(tagName, document));
 }
 
+SVGMPathElement::~SVGMPathElement() {
+  clearResourceReferences();
+}
+
 void SVGMPathElement::buildPendingResource() {
   clearResourceReferences();
   if (!inDocument())
