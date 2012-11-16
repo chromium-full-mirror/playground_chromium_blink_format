@@ -109,7 +109,7 @@ struct ViewportArguments {
   static const float deprecatedTargetDPI;
 };
 
-ViewportAttributes computeViewportAttributes(const ViewportArguments& args,
+ViewportAttributes computeViewportAttributes(ViewportArguments args,
                                              int desktopWidth,
                                              int deviceWidth,
                                              int deviceHeight,
