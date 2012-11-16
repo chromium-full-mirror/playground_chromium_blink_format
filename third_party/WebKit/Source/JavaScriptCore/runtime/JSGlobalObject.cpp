@@ -405,8 +405,6 @@ void JSGlobalObject::reset(JSValue prototype) {
                         RegExpObject::createStructure(exec->globalData(), this,
                                                       m_regExpPrototype.get()));
 
-  m_methodCallDummy.set(exec->globalData(), this, constructEmptyObject(exec));
-
   m_errorPrototype.set(
       exec->globalData(), this,
       ErrorPrototype::create(
@@ -755,7 +753,6 @@ void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   Base::visitChildren(thisObject, visitor);
 
   visitor.append(&thisObject->m_globalThis);
-  visitor.append(&thisObject->m_methodCallDummy);
 
   visitor.append(&thisObject->m_regExpConstructor);
   visitor.append(&thisObject->m_errorConstructor);
