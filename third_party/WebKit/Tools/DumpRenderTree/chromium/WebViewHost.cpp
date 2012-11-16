@@ -144,15 +144,6 @@ static string descriptionSuitableForTestResult(const string& url) {
   return url.substr(pos + 1);
 }
 
-// Adds a file called "DRTFakeFile" to dragData (CF_HDROP). Use to fake
-// dragging a file.
-static void addDRTFakeFileToDataObject(WebDragData* dragData) {
-  WebDragData::Item item;
-  item.storageType = WebDragData::Item::StorageTypeFilename;
-  item.filenameData = WebString::fromUTF8("DRTFakeFile");
-  dragData->addItem(item);
-}
-
 // Get a debugging string from a WebNavigationType.
 static const char* webNavigationTypeToString(WebNavigationType type) {
   switch (type) {
@@ -336,7 +327,7 @@ bool WebViewHost::shouldBeginEditing(const WebRange& range) {
     printRangeDescription(range);
     fputs("\n", stdout);
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldEndEditing(const WebRange& range) {
@@ -345,7 +336,7 @@ bool WebViewHost::shouldEndEditing(const WebRange& range) {
     printRangeDescription(range);
     fputs("\n", stdout);
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldInsertNode(const WebNode& node,
@@ -358,7 +349,7 @@ bool WebViewHost::shouldInsertNode(const WebNode& node,
     printRangeDescription(range);
     printf(" givenAction:%s\n", editingActionDescription(action).c_str());
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldInsertText(const WebString& text,
@@ -370,7 +361,7 @@ bool WebViewHost::shouldInsertText(const WebString& text,
     printRangeDescription(range);
     printf(" givenAction:%s\n", editingActionDescription(action).c_str());
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldChangeSelectedRange(const WebRange& fromRange,
@@ -386,7 +377,7 @@ bool WebViewHost::shouldChangeSelectedRange(const WebRange& fromRange,
            textAffinityDescription(affinity).c_str(),
            (stillSelecting ? "TRUE" : "FALSE"));
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldDeleteRange(const WebRange& range) {
@@ -395,7 +386,7 @@ bool WebViewHost::shouldDeleteRange(const WebRange& range) {
     printRangeDescription(range);
     fputs("\n", stdout);
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::shouldApplyStyle(const WebString& style,
@@ -406,7 +397,7 @@ bool WebViewHost::shouldApplyStyle(const WebString& style,
     printRangeDescription(range);
     fputs("\n", stdout);
   }
-  return testRunner()->acceptsEditing();
+  return true;
 }
 
 bool WebViewHost::isSmartInsertDeleteEnabled() {
@@ -598,15 +589,9 @@ void WebViewHost::startDragging(WebFrame*,
                                 WebDragOperationsMask mask,
                                 const WebImage&,
                                 const WebPoint&) {
-  WebDragData mutableDragData = data;
-  if (testRunner()->shouldAddFileToPasteboard()) {
-    // Add a file called DRTFakeFile to the drag&drop clipboard.
-    addDRTFakeFileToDataObject(&mutableDragData);
-  }
-
   // When running a test, we need to fake a drag drop operation otherwise
   // Windows waits for real mouse events to know when the drag is over.
-  m_shell->eventSender()->doDragDrop(mutableDragData, mask);
+  m_shell->eventSender()->doDragDrop(data, mask);
 }
 
 void WebViewHost::didUpdateLayout() {
@@ -1727,17 +1712,11 @@ void WebViewHost::setAddressBarURL(const WebURL&) {
 }
 
 void WebViewHost::enterFullScreenNow() {
-  if (testRunner()->hasCustomFullScreenBehavior())
-    return;
-
   webView()->willEnterFullScreen();
   webView()->didEnterFullScreen();
 }
 
 void WebViewHost::exitFullScreenNow() {
-  if (testRunner()->hasCustomFullScreenBehavior())
-    return;
-
   webView()->willExitFullScreen();
   webView()->didExitFullScreen();
 }
