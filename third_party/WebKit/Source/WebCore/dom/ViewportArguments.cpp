@@ -176,7 +176,7 @@ static FloatSize convertToUserSpace(const FloatSize& deviceSize,
   return result;
 }
 
-ViewportAttributes computeViewportAttributes(ViewportArguments args,
+ViewportAttributes computeViewportAttributes(const ViewportArguments& args,
                                              int desktopWidth,
                                              int deviceWidth,
                                              int deviceHeight,
