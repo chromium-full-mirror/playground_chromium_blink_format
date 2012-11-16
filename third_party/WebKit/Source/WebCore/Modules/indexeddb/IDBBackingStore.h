@@ -194,7 +194,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
 
     Cursor(LevelDBTransaction* transaction, const CursorOptions& cursorOptions)
         : m_transaction(transaction), m_cursorOptions(cursorOptions) {}
-    Cursor(const IDBBackingStore::Cursor* other);
+    explicit Cursor(const IDBBackingStore::Cursor* other);
 
     PassRefPtr<IDBKey> key() const { return m_currentKey; }
     bool continueFunction(const IDBKey* = 0, IteratorState = Seek);
@@ -245,10 +245,14 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
 
   class Transaction {
    public:
-    Transaction(IDBBackingStore*);
+    explicit Transaction(IDBBackingStore*);
     void begin();
     bool commit();
     void rollback();
+    void reset() {
+      m_backingStore = 0;
+      m_transaction = 0;
+    }
 
     static LevelDBTransaction* levelDBTransactionFrom(
         Transaction* transaction) {

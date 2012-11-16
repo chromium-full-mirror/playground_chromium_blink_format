@@ -138,7 +138,7 @@ void IDBTransactionBackendImpl::abort(PassRefPtr<IDBDatabaseError> error) {
   // backing store
   // itself to be released, and order is critical.
   closeOpenCursors();
-  m_transaction = 0;
+  m_transaction.reset();
 
   // Transactions must also be marked as completed before the front-end is
   // notified, as
@@ -221,7 +221,7 @@ void IDBTransactionBackendImpl::commit() {
   // backing store
   // itself to be released, and order is critical.
   closeOpenCursors();
-  m_transaction = 0;
+  m_transaction.reset();
 
   // Transactions must also be marked as completed before the front-end is
   // notified, as
