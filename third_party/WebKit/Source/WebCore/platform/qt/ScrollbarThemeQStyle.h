@@ -46,8 +46,7 @@ class ScrollbarThemeQStyle : public ScrollbarTheme {
                                  GraphicsContext*,
                                  const IntRect& cornerRect);
 
-  virtual ScrollbarPart hitTest(ScrollbarThemeClient*,
-                                const PlatformMouseEvent&);
+  virtual ScrollbarPart hitTest(ScrollbarThemeClient*, const IntPoint&);
 
   virtual bool shouldCenterOnThumb(ScrollbarThemeClient*,
                                    const PlatformMouseEvent&);

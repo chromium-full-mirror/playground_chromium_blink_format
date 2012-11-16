@@ -191,6 +191,7 @@ class EventHandler {
   bool handleGestureLongPress(const PlatformGestureEvent&);
   bool handleGestureTwoFingerTap(const PlatformGestureEvent&);
   bool handleGestureScrollUpdate(const PlatformGestureEvent&);
+  bool isScrollbarHandlingGestures() const;
 #endif
 
 #if ENABLE(TOUCH_ADJUSTMENT)
@@ -528,6 +529,7 @@ class EventHandler {
 
 #if ENABLE(GESTURE_EVENTS)
   RefPtr<Node> m_scrollGestureHandlingNode;
+  RefPtr<Scrollbar> m_scrollbarHandlingScrollGesture;
 #endif
 
   double m_mouseMovedDurationRunningAverage;

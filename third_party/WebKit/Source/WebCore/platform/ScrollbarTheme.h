@@ -55,8 +55,7 @@ class ScrollbarTheme {
                      const IntRect& /*damageRect*/) {
     return false;
   }
-  virtual ScrollbarPart hitTest(ScrollbarThemeClient*,
-                                const PlatformMouseEvent&) {
+  virtual ScrollbarPart hitTest(ScrollbarThemeClient*, const IntPoint&) {
     return NoPart;
   }
 
