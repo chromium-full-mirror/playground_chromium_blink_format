@@ -294,10 +294,6 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                       int width,
                                       bool multipleFilesAllowed) const;
 
-  virtual void paintPlugInSnapshotOverlay(RenderSnapshottedPlugIn*,
-                                          const PaintInfo&,
-                                          const LayoutPoint&) const {}
-
   virtual bool shouldOpenPickerWithF4Key() const;
 
  protected:

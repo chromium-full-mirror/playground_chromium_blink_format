@@ -110,10 +110,6 @@ class RenderThemeMacShared : public RenderTheme {
   // view and return a fake.
   virtual NSView* documentViewFor(RenderObject*) const = 0;
 
-  virtual void paintPlugInSnapshotOverlay(RenderSnapshottedPlugIn*,
-                                          const PaintInfo&,
-                                          const LayoutPoint&) const OVERRIDE;
-
  protected:
   RenderThemeMacShared();
   virtual ~RenderThemeMacShared();
