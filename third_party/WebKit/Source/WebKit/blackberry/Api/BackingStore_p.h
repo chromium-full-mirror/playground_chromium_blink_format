@@ -335,6 +335,7 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   TileRectList mapFromTransformedContentsToTiles(const Platform::IntRect&,
                                                  BackingStoreGeometry*) const;
 
+  void setTileMatrixNeedsUpdate() { m_tileMatrixNeedsUpdate = true; }
   void updateTileMatrixIfNeeded();
 
   // Called by WebPagePrivate::notifyTransformedContentsSizeChanged.
@@ -439,6 +440,7 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
 
   bool m_suspendRenderJobs;
   bool m_suspendRegularRenderJobs;
+  bool m_tileMatrixNeedsUpdate;
   bool m_isScrollingOrZooming;
   WebPage* m_webPage;
   BackingStoreClient* m_client;
