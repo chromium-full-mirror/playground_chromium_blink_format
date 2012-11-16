@@ -753,7 +753,7 @@ class Node : public EventTarget,
 #if ENABLE(GESTURE_EVENTS)
   bool dispatchGestureEvent(const PlatformGestureEvent&);
 #endif
-  void dispatchSimulatedClick(PassRefPtr<Event> underlyingEvent,
+  void dispatchSimulatedClick(Event* underlyingEvent,
                               bool sendMouseEvents = false,
                               bool showPressedLook = true);
   bool dispatchBeforeLoadEvent(const String& sourceURL);

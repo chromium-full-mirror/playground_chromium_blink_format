@@ -226,7 +226,7 @@ void EventDispatcher::dispatchScopedEvent(
 }
 
 void EventDispatcher::dispatchSimulatedClick(Node* node,
-                                             PassRefPtr<Event> underlyingEvent,
+                                             Event* underlyingEvent,
                                              bool sendMouseEvents,
                                              bool showPressedLook) {
   if (node->disabled())

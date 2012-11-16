@@ -70,7 +70,7 @@ class EventDispatcher {
   static void dispatchScopedEvent(Node*, PassRefPtr<EventDispatchMediator>);
 
   static void dispatchSimulatedClick(Node*,
-                                     PassRefPtr<Event> underlyingEvent,
+                                     Event* underlyingEvent,
                                      bool sendMouseEvents,
                                      bool showPressedLook);
 
