@@ -614,9 +614,9 @@ IntRect CoordinatedGraphicsLayer::tiledBackingStoreVisibleRect() {
   // box of this quad,
   // so it might spread further than the real visible area (and then even more
   // amplified by the cover rect multiplier).
-  return enclosingIntRect(
-      m_layerTransform.combined().inverse().clampedBoundsOfProjectedQuad(
-          FloatQuad(FloatRect(m_coordinator->visibleContentsRect()))));
+  ASSERT(m_cachedInverseTransform == m_layerTransform.combined().inverse());
+  return enclosingIntRect(m_cachedInverseTransform.clampedBoundsOfProjectedQuad(
+      FloatQuad(FloatRect(m_coordinator->visibleContentsRect()))));
 }
 
 Color CoordinatedGraphicsLayer::tiledBackingStoreBackgroundColor() const {
@@ -731,6 +731,7 @@ void CoordinatedGraphicsLayer::computeTransformedVisibleRect() {
           ? toCoordinatedGraphicsLayer(parent())
                 ->m_layerTransform.combinedForChildren()
           : TransformationMatrix());
+  m_cachedInverseTransform = m_layerTransform.combined().inverse();
 
   // The combined transform will be used in tiledBackingStoreVisibleRect.
   adjustVisibleRect();
