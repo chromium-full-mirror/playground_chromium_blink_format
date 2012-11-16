@@ -136,6 +136,8 @@ class IDBRequest : public ScriptWrappable,
 
   IDBTransactionBackendInterface::TaskType taskType() { return m_taskType; }
 
+  DOMRequestState* requestState() { return &m_requestState; }
+
  protected:
   IDBRequest(ScriptExecutionContext*,
              PassRefPtr<IDBAny> source,

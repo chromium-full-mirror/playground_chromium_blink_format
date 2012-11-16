@@ -198,6 +198,7 @@ static PassRefPtr<IDBKey> createIDBKeyFromScriptValueAndKeyPath(
 }
 
 PassRefPtr<IDBKey> createIDBKeyFromScriptValueAndKeyPath(
+    DOMRequestState*,
     const ScriptValue& value,
     const IDBKeyPath& keyPath) {
   IDB_TRACE("createIDBKeyFromScriptValueAndKeyPath");
@@ -232,7 +233,8 @@ ScriptValue deserializeIDBValue(DOMRequestState* state,
   return ScriptValue(v8::Null());
 }
 
-bool injectIDBKeyIntoScriptValue(PassRefPtr<IDBKey> key,
+bool injectIDBKeyIntoScriptValue(DOMRequestState*,
+                                 PassRefPtr<IDBKey> key,
                                  ScriptValue& value,
                                  const IDBKeyPath& keyPath) {
   IDB_TRACE("injectIDBKeyIntoScriptValue");
@@ -260,7 +262,8 @@ bool injectIDBKeyIntoScriptValue(PassRefPtr<IDBKey> key,
   return true;
 }
 
-bool canInjectIDBKeyIntoScriptValue(const ScriptValue& scriptValue,
+bool canInjectIDBKeyIntoScriptValue(DOMRequestState*,
+                                    const ScriptValue& scriptValue,
                                     const IDBKeyPath& keyPath) {
   IDB_TRACE("canInjectIDBKeyIntoScriptValue");
   ASSERT(keyPath.type() == IDBKeyPath::StringType);

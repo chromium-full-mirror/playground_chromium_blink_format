@@ -107,12 +107,13 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
   return get(context, keyRange.release(), ec);
 }
 
-static void generateIndexKeysForValue(const IDBIndexMetadata& indexMetadata,
+static void generateIndexKeysForValue(DOMRequestState* requestState,
+                                      const IDBIndexMetadata& indexMetadata,
                                       const ScriptValue& objectValue,
                                       IDBObjectStore::IndexKeys* indexKeys) {
   ASSERT(indexKeys);
-  RefPtr<IDBKey> indexKey =
-      createIDBKeyFromScriptValueAndKeyPath(objectValue, indexMetadata.keyPath);
+  RefPtr<IDBKey> indexKey = createIDBKeyFromScriptValueAndKeyPath(
+      requestState, objectValue, indexMetadata.keyPath);
 
   if (!indexKey)
     return;
@@ -188,6 +189,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
   const IDBKeyPath& keyPath = m_metadata.keyPath;
   const bool usesInLineKeys = !keyPath.isNull();
   const bool hasKeyGenerator = autoIncrement();
+  DOMRequestState requestState(context);
 
   if (putMode != IDBObjectStoreBackendInterface::CursorUpdate &&
       usesInLineKeys && key) {
@@ -200,7 +202,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
   }
   if (usesInLineKeys) {
     RefPtr<IDBKey> keyPathKey =
-        createIDBKeyFromScriptValueAndKeyPath(value, keyPath);
+        createIDBKeyFromScriptValueAndKeyPath(&requestState, value, keyPath);
     if (keyPathKey && !keyPathKey->isValid()) {
       ec = IDBDatabaseException::DATA_ERR;
       return 0;
@@ -210,7 +212,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
       return 0;
     }
     if (hasKeyGenerator && !keyPathKey) {
-      if (!canInjectIDBKeyIntoScriptValue(value, keyPath)) {
+      if (!canInjectIDBKeyIntoScriptValue(&requestState, value, keyPath)) {
         ec = IDBDatabaseException::DATA_ERR;
         return 0;
       }
@@ -229,7 +231,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
            m_metadata.indexes.begin();
        it != m_metadata.indexes.end(); ++it) {
     IndexKeys keys;
-    generateIndexKeysForValue(it->value, value, &keys);
+    generateIndexKeysForValue(&requestState, it->value, value, &keys);
     indexIds.append(it->key);
     indexKeys.append(keys);
   }
@@ -354,7 +356,8 @@ class IndexPopulator : public EventListener {
       ScriptValue value = cursor->value();
 
       IDBObjectStore::IndexKeys indexKeys;
-      generateIndexKeysForValue(m_indexMetadata, value, &indexKeys);
+      generateIndexKeysForValue(request->requestState(), m_indexMetadata, value,
+                                &indexKeys);
 
       Vector<IDBObjectStore::IndexKeys, 1> indexKeysList;
       indexKeysList.append(indexKeys);
