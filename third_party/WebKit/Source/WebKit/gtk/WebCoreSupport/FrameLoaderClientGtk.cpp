@@ -197,8 +197,7 @@ void FrameLoaderClient::committedLoad(WebCore::DocumentLoader* loader,
 
 bool FrameLoaderClient::shouldUseCredentialStorage(WebCore::DocumentLoader*,
                                                    unsigned long identifier) {
-  notImplemented();
-  return false;
+  return true;
 }
 
 void FrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
