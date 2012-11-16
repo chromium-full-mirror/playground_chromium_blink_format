@@ -35,7 +35,6 @@
 #include "Document.h"
 #include "Font.h"
 #include "FrameView.h"
-#include <wtf/gobject/GOwnPtr.h>
 #include "HostWindow.h"
 #include "InlineTextBox.h"
 #include "NotImplemented.h"
@@ -47,6 +46,7 @@
 #include "WebKitAccessibleUtil.h"
 #include "WebKitAccessibleWrapperAtk.h"
 #include "htmlediting.h"
+#include <wtf/gobject/GOwnPtr.h>
 
 #if PLATFORM(GTK)
 #include <libgail-util/gail-util.h>
