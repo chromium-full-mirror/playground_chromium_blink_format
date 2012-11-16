@@ -75,7 +75,7 @@ static struct CoreException {
      "A call to a method such as insertBefore or removeChild would make the "
      "Node invalid with respect to \"partial validity\", this exception would "
      "be raised and the operation would not be done."},
-    {"TYPE_MISMATCH_ERR",
+    {"TypeMismatchError",
      "The type of an object was incompatible with the expected type of the "
      "parameter associated to the object."},
     {"SECURITY_ERR",
