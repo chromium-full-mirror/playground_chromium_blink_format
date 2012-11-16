@@ -218,6 +218,7 @@ class EwkViewImpl {
   void informURLChange();
 
   bool isHardwareAccelerated() const { return m_isHardwareAccelerated; }
+  void setDrawsBackground(bool enable) { m_setDrawsBackground = enable; }
 
  private:
   inline Ewk_View_Smart_Data* smartData() const;
@@ -285,6 +286,7 @@ class EwkViewImpl {
   OwnPtr<WebKit::InputMethodContextEfl> m_inputMethodContext;
   OwnPtr<Ewk_Color_Picker> m_colorPicker;
   bool m_isHardwareAccelerated;
+  bool m_setDrawsBackground;
 };
 
 #endif  // EwkViewImpl_h

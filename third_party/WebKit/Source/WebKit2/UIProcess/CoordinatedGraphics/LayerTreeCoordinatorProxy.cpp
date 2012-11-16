@@ -242,5 +242,11 @@ void LayerTreeCoordinatorProxy::purgeBackingStores() {
       Messages::LayerTreeCoordinator::PurgeBackingStores(),
       m_drawingAreaProxy->page()->pageID());
 }
+
+void LayerTreeCoordinatorProxy::setBackgroundColor(
+    const WebCore::Color& color) {
+  dispatchUpdate(
+      bind(&LayerTreeRenderer::setBackgroundColor, m_renderer.get(), color));
+}
 }
 #endif  // USE(COORDINATED_GRAPHICS)

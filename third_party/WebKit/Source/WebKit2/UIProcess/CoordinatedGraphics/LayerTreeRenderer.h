@@ -103,6 +103,8 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void removeImageBacking(CoordinatedImageBackingID);
   void setLayerAnimations(WebLayerID, const WebCore::GraphicsLayerAnimations&);
   void setAnimationsLocked(bool);
+  void setBackgroundColor(const WebCore::Color&);
+  void setDrawsBackground(bool enable) { m_setDrawsBackground = enable; }
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   void requestAnimationFrame();
@@ -185,6 +187,8 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   bool m_animationFrameRequested;
 #endif
   WebCore::TextureMapper::AccelerationMode m_accelerationMode;
+  WebCore::Color m_backgroundColor;
+  bool m_setDrawsBackground;
 };
 };
 

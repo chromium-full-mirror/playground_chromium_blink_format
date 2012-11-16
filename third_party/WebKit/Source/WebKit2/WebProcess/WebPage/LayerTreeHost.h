@@ -27,6 +27,7 @@
 #define LayerTreeHost_h
 
 #include "LayerTreeContext.h"
+#include <WebCore/Color.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -90,6 +91,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void resumeRendering() {}
 
   virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() { return 0; }
+  virtual void setBackgroundColor(const WebCore::Color&) {}
 
 #if USE(COORDINATED_GRAPHICS)
   virtual void setVisibleContentsRect(const WebCore::IntRect&,
