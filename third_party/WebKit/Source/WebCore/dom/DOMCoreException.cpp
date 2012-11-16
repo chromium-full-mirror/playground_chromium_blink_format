@@ -63,7 +63,7 @@ static struct CoreException {
     {"InvalidStateError",
      "An attempt was made to use an object that is not, or is no longer, "
      "usable."},
-    {"SYNTAX_ERR", "An invalid or illegal string was specified."},
+    {"SyntaxError", "An invalid or illegal string was specified."},
     {"InvalidModificationError",
      "An attempt was made to modify the type of the underlying object."},
     {"NAMESPACE_ERR",
