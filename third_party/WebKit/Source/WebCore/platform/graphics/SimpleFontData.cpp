@@ -69,7 +69,7 @@ SimpleFontData::SimpleFontData(const FontPlatformData& platformData,
   if (platformData.orientation() == Vertical && !isTextOrientationFallback) {
     m_verticalData = platformData.verticalData();
     m_hasVerticalGlyphs =
-        m_verticalData && m_verticalData->hasVerticalMetrics();
+        m_verticalData.get() && m_verticalData->hasVerticalMetrics();
   }
 #endif
 }
