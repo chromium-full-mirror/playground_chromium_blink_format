@@ -149,6 +149,7 @@ String cookiesForDOM(NetworkingContext* context, const KURL&, const KURL& url) {
 }
 
 String cookieRequestHeaderFieldValue(NetworkingContext* context,
+                                     const KURL& /*firstParty*/,
                                      const KURL& url) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
       context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
@@ -167,7 +168,9 @@ String cookieRequestHeaderFieldValue(NetworkingContext* context,
   return (CFStringRef)CFDictionaryGetValue(headerCF.get(), s_cookieCF);
 }
 
-bool cookiesEnabled(NetworkingContext* context) {
+bool cookiesEnabled(NetworkingContext* context,
+                    const KURL& /*firstParty*/,
+                    const KURL& /*url*/) {
   CFHTTPCookieStorageAcceptPolicy policy =
       CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain;
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
@@ -179,6 +182,7 @@ bool cookiesEnabled(NetworkingContext* context) {
 }
 
 bool getRawCookies(NetworkingContext* context,
+                   const KURL& /*firstParty*/,
                    const KURL& url,
                    Vector<Cookie>& rawCookies) {
   rawCookies.clear();

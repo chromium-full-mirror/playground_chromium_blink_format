@@ -104,6 +104,7 @@ String cookiesForDOM(NetworkingContext* context,
 }
 
 String cookieRequestHeaderFieldValue(NetworkingContext* context,
+                                     const KURL& /*firstParty*/,
                                      const KURL& url) {
   QNetworkCookieJar* jar = context
                                ? context->networkAccessManager()->cookieJar()
@@ -123,15 +124,18 @@ String cookieRequestHeaderFieldValue(NetworkingContext* context,
   return resultCookies.join(QLatin1String("; "));
 }
 
-bool cookiesEnabled(NetworkingContext* context) {
+bool cookiesEnabled(NetworkingContext* context,
+                    const KURL& /*firstParty*/,
+                    const KURL& /*url*/) {
   QNetworkCookieJar* jar = context
                                ? context->networkAccessManager()->cookieJar()
                                : SharedCookieJarQt::shared();
   return !!jar;
 }
 
-bool getRawCookies(NetworkingContext*,
-                   const KURL&,
+bool getRawCookies(NetworkingContext* context,
+                   const KURL& /*firstParty*/,
+                   const KURL& /*url*/,
                    Vector<Cookie>& rawCookies) {
   // FIXME: Not yet implemented
   rawCookies.clear();
