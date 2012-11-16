@@ -55,7 +55,9 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
 
   // WebCore::CookiesStrategy
   virtual void notifyCookiesChanged();
+#if USE(CFNETWORK)
   virtual RetainPtr<CFHTTPCookieStorageRef> defaultCookieStorage();
+#endif
 
   // WebCore::PluginStrategy
   virtual void refreshPlugins();
