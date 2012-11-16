@@ -64,19 +64,18 @@ class DocumentStyleSheetCollection {
   }
 
   CSSStyleSheet* pageUserSheet();
-  const Vector<RefPtr<CSSStyleSheet>>& documentUserStyleSheets() const {
-    return m_userStyleSheets;
+  const Vector<RefPtr<CSSStyleSheet>>* pageGroupUserSheets() const;
+  const Vector<RefPtr<CSSStyleSheet>>* documentUserSheets() const {
+    return m_userSheets.get();
   }
-  const Vector<RefPtr<CSSStyleSheet>>& injectedUserStyleSheets() const;
-  const Vector<RefPtr<CSSStyleSheet>>& injectedAuthorStyleSheets() const;
 
   void addStyleSheetCandidateNode(Node*, bool createdByParser);
   void removeStyleSheetCandidateNode(Node*);
 
   void clearPageUserSheet();
   void updatePageUserSheet();
-  void invalidateInjectedStyleSheetCache();
-  void updateInjectedStyleSheetCache() const;
+  void clearPageGroupUserSheets();
+  void updatePageGroupUserSheets();
 
   void addUserSheet(PassRefPtr<StyleSheetContents> userSheet);
 
@@ -155,12 +154,9 @@ class DocumentStyleSheetCollection {
   int m_pendingStylesheets;
 
   RefPtr<CSSStyleSheet> m_pageUserSheet;
-
-  mutable Vector<RefPtr<CSSStyleSheet>> m_injectedUserStyleSheets;
-  mutable Vector<RefPtr<CSSStyleSheet>> m_injectedAuthorStyleSheets;
-  mutable bool m_injectedStyleSheetCacheValid;
-
-  Vector<RefPtr<CSSStyleSheet>> m_userStyleSheets;
+  mutable OwnPtr<Vector<RefPtr<CSSStyleSheet>>> m_pageGroupUserSheets;
+  OwnPtr<Vector<RefPtr<CSSStyleSheet>>> m_userSheets;
+  mutable bool m_pageGroupUserSheetCacheValid;
 
   bool m_hadActiveLoadingStylesheet;
   bool m_needsUpdateActiveStylesheetsOnStyleRecalc;
