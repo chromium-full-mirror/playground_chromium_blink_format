@@ -169,8 +169,8 @@ CachedResourceHandle<CachedImage> CachedResourceLoader::requestImage(
     }
   }
   request.setDefer(clientDefersImage(request.resourceRequest().url())
-                       ? DeferredByClient
-                       : NoDefer);
+                       ? CachedResourceRequest::DeferredByClient
+                       : CachedResourceRequest::NoDefer);
   return static_cast<CachedImage*>(
       requestResource(CachedResource::ImageResource, request).get());
 }
@@ -507,7 +507,7 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
 
   resource->setLoadPriority(request.priority());
   if ((policy != Use || resource->stillNeedsLoad()) &&
-      NoDefer == request.defer()) {
+      CachedResourceRequest::NoDefer == request.defer()) {
     resource->load(this, request.options());
 
     // We don't support immediate loads, but we do support immediate failure.
@@ -572,7 +572,7 @@ CachedResourceLoader::determineRevalidationPolicy(
     ResourceRequest& request,
     bool forPreload,
     CachedResource* existingResource,
-    DeferOption defer) const {
+    CachedResourceRequest::DeferOption defer) const {
   if (!existingResource)
     return Load;
 
@@ -607,7 +607,7 @@ CachedResourceLoader::determineRevalidationPolicy(
   // Do not load from cache if images are not enabled. The load for this image
   // will be blocked
   // in CachedImage::load.
-  if (DeferredByClient == defer)
+  if (CachedResourceRequest::DeferredByClient == defer)
     return Reload;
 
   // Don't reload resources while pasting.
@@ -850,7 +850,7 @@ void CachedResourceLoader::decrementRequestCount(const CachedResource* res) {
 }
 
 void CachedResourceLoader::preload(CachedResource::Type type,
-                                   ResourceRequest& request,
+                                   CachedResourceRequest& request,
                                    const String& charset,
                                    bool referencedFromBody) {
   // FIXME: Rip this out when we are sure it is no longer necessary (even for
@@ -870,12 +870,13 @@ void CachedResourceLoader::preload(CachedResource::Type type,
       // something to draw.
       // This helps prevent preloads from delaying first display when bandwidth
       // is limited.
-      PendingPreload pendingPreload = {type, request, charset};
+      PendingPreload pendingPreload = {type, request.resourceRequest(),
+                                       charset};
       m_pendingPreloads.append(pendingPreload);
       return;
     }
   }
-  requestPreload(type, request, charset);
+  requestPreload(type, request.mutableResourceRequest(), charset);
 }
 
 void CachedResourceLoader::checkForPendingPreloads() {

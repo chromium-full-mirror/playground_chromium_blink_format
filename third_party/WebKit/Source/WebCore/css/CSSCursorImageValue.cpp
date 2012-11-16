@@ -138,7 +138,8 @@ StyleCachedImage* CSSCursorImageValue::cachedImage(
     // 59827)
     if (SVGCursorElement* cursorElement =
             resourceReferencedByCursorElement(url(), loader->document()))
-      return CSSImageValue::cachedImage(loader, cursorElement->href());
+      return CSSImageValue::cachedImage(loader, cursorElement->href(),
+                                        cursorElement);
   }
 #endif
 

@@ -180,6 +180,7 @@ void ImageLoader::updateFromElement() {
   if (!attr.isNull() && !stripLeadingAndTrailingHTMLSpaces(attr).isEmpty()) {
     CachedResourceRequest request(
         ResourceRequest(document()->completeURL(sourceURI(attr))));
+    request.setInitiator(client()->sourceElement());
 
     String crossOriginMode =
         client()->sourceElement()->fastGetAttribute(HTMLNames::crossoriginAttr);

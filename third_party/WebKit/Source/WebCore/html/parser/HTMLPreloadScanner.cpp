@@ -126,7 +126,9 @@ class PreloadTask {
 
     CachedResourceLoader* cachedResourceLoader =
         document->cachedResourceLoader();
-    ResourceRequest request = document->completeURL(m_urlToLoad, baseURL);
+    CachedResourceRequest request(
+        ResourceRequest(document->completeURL(m_urlToLoad, baseURL)));
+    request.setInitiator(tagName(), document);
     if (m_tagName == scriptTag)
       cachedResourceLoader->preload(CachedResource::Script, request, m_charset,
                                     scanningBody);
