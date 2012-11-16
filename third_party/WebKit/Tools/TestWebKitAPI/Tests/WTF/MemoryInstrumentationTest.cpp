@@ -99,7 +99,7 @@ class MemoryInstrumentationTestClient
   virtual bool visited(const void* object) {
     return !m_visitedObjects.add(object).isNewEntry;
   }
-  virtual void checkCountedObject(const void*) {}
+  virtual bool checkCountedObject(const void*) { return true; }
 
   size_t visitedObjects() const { return m_visitedObjects.size(); }
   size_t totalSize(const MemoryObjectType objectType) const {
@@ -866,9 +866,10 @@ class CheckCountedObjectsClient : public MemoryInstrumentationTestClient {
  public:
   CheckCountedObjectsClient(const void* expectedPointer)
       : m_expectedPointer(expectedPointer), m_expectedPointerFound(false) {}
-  virtual void checkCountedObject(const void* pointer) {
+  virtual bool checkCountedObject(const void* pointer) {
     EXPECT_EQ(pointer, m_expectedPointer);
     m_expectedPointerFound = true;
+    return true;
   }
   bool expectedPointerFound() { return m_expectedPointerFound; }
 
