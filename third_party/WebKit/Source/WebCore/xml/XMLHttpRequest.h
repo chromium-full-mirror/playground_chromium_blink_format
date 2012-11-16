@@ -29,6 +29,7 @@
 #include "EventTarget.h"
 #include "FormData.h"
 #include "ResourceResponse.h"
+#include "ScriptWrappable.h"
 #include "SecurityOrigin.h"
 #include "ThreadableLoaderClient.h"
 #include "XMLHttpRequestProgressEventThrottle.h"
@@ -47,7 +48,8 @@ class SharedBuffer;
 class TextResourceDecoder;
 class ThreadableLoader;
 
-class XMLHttpRequest : public RefCounted<XMLHttpRequest>,
+class XMLHttpRequest : public ScriptWrappable,
+                       public RefCounted<XMLHttpRequest>,
                        public EventTarget,
                        private ThreadableLoaderClient,
                        public ActiveDOMObject {
