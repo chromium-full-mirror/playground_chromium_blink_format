@@ -53,7 +53,7 @@ MediaControlsChromiumAndroid::MediaControlsChromiumAndroid(Document* document)
       m_overlayEnclosure(0) {}
 
 PassRefPtr<MediaControls> MediaControls::create(Document* document) {
-  return MediaControlsChromiumAndroid::create(document);
+  return MediaControlsChromiumAndroid::createControls(document);
 }
 
 PassRefPtr<MediaControlsChromiumAndroid>
