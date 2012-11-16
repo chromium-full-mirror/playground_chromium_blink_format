@@ -68,10 +68,10 @@ String cookiesForDOM(NetworkingContext*, const KURL&, const KURL& url) {
 }
 
 String cookieRequestHeaderFieldValue(NetworkingContext* context,
-                                     const KURL& /*firstParty*/,
+                                     const KURL& firstParty,
                                      const KURL& url) {
   // FIXME: include HttpOnly cookie
-  return cookiesForDOM(context, url);
+  return cookiesForDOM(context, firstParty, url);
 }
 
 bool cookiesEnabled(NetworkingContext* context,
