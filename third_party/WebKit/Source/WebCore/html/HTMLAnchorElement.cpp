@@ -231,7 +231,8 @@ void HTMLAnchorElement::parseAttribute(const Attribute& attribute) {
       setNeedsStyleRecalc();
       invalidateParentDistributionIfNecessary(
           this, SelectRuleFeatureSet::RuleFeatureLink |
-                    SelectRuleFeatureSet::RuleFeatureVisited);
+                    SelectRuleFeatureSet::RuleFeatureVisited |
+                    SelectRuleFeatureSet::RuleFeatureEnabled);
     }
     if (isLink()) {
       String parsedURL = stripLeadingAndTrailingHTMLSpaces(attribute.value());

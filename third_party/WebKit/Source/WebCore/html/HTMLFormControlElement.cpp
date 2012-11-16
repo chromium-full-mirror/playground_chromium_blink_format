@@ -149,7 +149,8 @@ void HTMLFormControlElement::disabledAttributeChanged() {
   setNeedsWillValidateCheck();
   setNeedsStyleRecalc();
   invalidateParentDistributionIfNecessary(
-      this, SelectRuleFeatureSet::RuleFeatureDisabled);
+      this, SelectRuleFeatureSet::RuleFeatureDisabled |
+                SelectRuleFeatureSet::RuleFeatureEnabled);
   if (renderer() && renderer()->style()->hasAppearance())
     renderer()->theme()->stateChanged(renderer(), EnabledState);
 }

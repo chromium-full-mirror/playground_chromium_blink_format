@@ -87,7 +87,8 @@ void HTMLOptGroupElement::parseAttribute(const Attribute& attribute) {
 
   if (attribute.name() == disabledAttr)
     invalidateParentDistributionIfNecessary(
-        this, SelectRuleFeatureSet::RuleFeatureDisabled);
+        this, SelectRuleFeatureSet::RuleFeatureDisabled |
+                  SelectRuleFeatureSet::RuleFeatureEnabled);
 }
 
 void HTMLOptGroupElement::recalcSelectOptions() {
