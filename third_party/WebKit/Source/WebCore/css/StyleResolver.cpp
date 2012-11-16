@@ -3234,6 +3234,9 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
 
   ASSERT(!isInherit ||
          !isInitial);  // isInherit -> !isInitial && isInitial -> !isInherit
+  ASSERT(!isInherit ||
+         (m_parentNode &&
+          m_parentStyle));  // isInherit -> (m_parentNode && m_parentStyle)
 
   if (!applyPropertyToRegularStyle() &&
       (!applyPropertyToVisitedLinkStyle() || !isValidVisitedLinkProperty(id))) {
@@ -3242,8 +3245,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
     return;
   }
 
-  if (isInherit && m_parentStyle &&
-      !m_parentStyle->hasExplicitlyInheritedProperties() &&
+  if (isInherit && !m_parentStyle->hasExplicitlyInheritedProperties() &&
       !CSSProperty::isInheritedProperty(id))
     m_parentStyle->setHasExplicitlyInheritedProperties();
 
@@ -3397,8 +3399,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
       }
     case CSSPropertyQuotes:
       if (isInherit) {
-        if (m_parentStyle)
-          m_style->setQuotes(m_parentStyle->quotes());
+        m_style->setQuotes(m_parentStyle->quotes());
         return;
       }
       if (isInitial) {
