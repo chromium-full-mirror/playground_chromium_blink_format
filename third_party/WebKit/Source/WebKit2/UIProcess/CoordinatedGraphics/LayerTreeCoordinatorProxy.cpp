@@ -140,16 +140,23 @@ void LayerTreeCoordinatorProxy::didRenderFrame(
 #endif
 }
 
-void LayerTreeCoordinatorProxy::createDirectlyCompositedImage(
-    int64_t key,
-    const WebKit::ShareableBitmap::Handle& handle) {
-  RefPtr<ShareableBitmap> bitmap = ShareableBitmap::create(handle);
+void LayerTreeCoordinatorProxy::createImageBacking(
+    CoordinatedImageBackingID imageID) {
   dispatchUpdate(
-      bind(&LayerTreeRenderer::createImage, m_renderer.get(), key, bitmap));
+      bind(&LayerTreeRenderer::createImageBacking, m_renderer.get(), imageID));
 }
 
-void LayerTreeCoordinatorProxy::destroyDirectlyCompositedImage(int64_t key) {
-  dispatchUpdate(bind(&LayerTreeRenderer::destroyImage, m_renderer.get(), key));
+void LayerTreeCoordinatorProxy::updateImageBacking(
+    CoordinatedImageBackingID imageID,
+    const ShareableSurface::Handle& handle) {
+  dispatchUpdate(bind(&LayerTreeRenderer::updateImageBacking, m_renderer.get(),
+                      imageID, ShareableSurface::create(handle)));
+}
+
+void LayerTreeCoordinatorProxy::removeImageBacking(
+    CoordinatedImageBackingID imageID) {
+  dispatchUpdate(
+      bind(&LayerTreeRenderer::removeImageBacking, m_renderer.get(), imageID));
 }
 
 void LayerTreeCoordinatorProxy::setContentsSize(const FloatSize& contentsSize) {
