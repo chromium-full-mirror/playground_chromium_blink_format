@@ -218,7 +218,9 @@ static void logPluginRequest(Page* page,
       return;
   }
 
-  String pluginFile = page->pluginData()->pluginFileForMimeType(newMIMEType);
+  PluginData* pluginData = page->pluginData();
+  String pluginFile =
+      pluginData ? pluginData->pluginFileForMimeType(newMIMEType) : String();
   String description = !pluginFile ? newMIMEType : pluginFile;
 
   ChromeClient* client = page->chrome()->client();
