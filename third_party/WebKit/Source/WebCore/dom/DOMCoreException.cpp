@@ -71,7 +71,7 @@ static struct CoreException {
      "incorrect with regard to namespaces."},
     {"INVALID_ACCESS_ERR",
      "A parameter or an operation was not supported by the underlying object."},
-    {"VALIDATION_ERR",
+    {"ValidationError",
      "A call to a method such as insertBefore or removeChild would make the "
      "Node invalid with respect to \"partial validity\", this exception would "
      "be raised and the operation would not be done."},
