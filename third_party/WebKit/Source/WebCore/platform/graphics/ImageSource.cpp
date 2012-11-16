@@ -123,8 +123,8 @@ IntSize ImageSource::frameSizeAtIndex(
   return size;
 }
 
-bool ImageSource::getHotSpot(IntPoint&) const {
-  return false;
+bool ImageSource::getHotSpot(IntPoint& hotSpot) const {
+  return m_decoder ? m_decoder->hotSpot(hotSpot) : false;
 }
 
 size_t ImageSource::bytesDecodedToDetermineProperties() const {
