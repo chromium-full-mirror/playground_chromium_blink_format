@@ -49,6 +49,7 @@
 
 namespace WebCore {
 
+class CachedScript;
 class DOMTimer;
 class EventListener;
 class EventQueue;
@@ -84,11 +85,13 @@ class ScriptExecutionContext : public SecurityContext,
 
   bool sanitizeScriptError(String& errorMessage,
                            int& lineNumber,
-                           String& sourceURL);
+                           String& sourceURL,
+                           CachedScript* = 0);
   void reportException(const String& errorMessage,
                        int lineNumber,
                        const String& sourceURL,
-                       PassRefPtr<ScriptCallStack>);
+                       PassRefPtr<ScriptCallStack>,
+                       CachedScript* = 0);
   void addConsoleMessage(MessageSource,
                          MessageType,
                          MessageLevel,
@@ -238,7 +241,8 @@ class ScriptExecutionContext : public SecurityContext,
                                      PassRefPtr<ScriptCallStack>) = 0;
   bool dispatchErrorEvent(const String& errorMessage,
                           int lineNumber,
-                          const String& sourceURL);
+                          const String& sourceURL,
+                          CachedScript*);
 
   void closeMessagePorts();
 

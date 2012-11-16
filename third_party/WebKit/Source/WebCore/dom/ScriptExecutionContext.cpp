@@ -28,6 +28,7 @@
 #include "config.h"
 #include "ScriptExecutionContext.h"
 
+#include "CachedScript.h"
 #include "ContentSecurityPolicy.h"
 #include "DOMTimer.h"
 #include "ErrorEvent.h"
@@ -307,9 +308,12 @@ void ScriptExecutionContext::closeMessagePorts() {
 
 bool ScriptExecutionContext::sanitizeScriptError(String& errorMessage,
                                                  int& lineNumber,
-                                                 String& sourceURL) {
+                                                 String& sourceURL,
+                                                 CachedScript* cachedScript) {
   KURL targetURL = completeURL(sourceURL);
-  if (securityOrigin()->canRequest(targetURL))
+  if (securityOrigin()->canRequest(targetURL) ||
+      (cachedScript &&
+       cachedScript->passesAccessControlCheck(securityOrigin())))
     return false;
   errorMessage = "Script error.";
   sourceURL = String();
@@ -321,7 +325,8 @@ void ScriptExecutionContext::reportException(
     const String& errorMessage,
     int lineNumber,
     const String& sourceURL,
-    PassRefPtr<ScriptCallStack> callStack) {
+    PassRefPtr<ScriptCallStack> callStack,
+    CachedScript* cachedScript) {
   if (m_inDispatchErrorEvent) {
     if (!m_pendingExceptions)
       m_pendingExceptions = adoptPtr(new Vector<OwnPtr<PendingException>>());
@@ -331,7 +336,7 @@ void ScriptExecutionContext::reportException(
   }
 
   // First report the original exception and only then all the nested ones.
-  if (!dispatchErrorEvent(errorMessage, lineNumber, sourceURL))
+  if (!dispatchErrorEvent(errorMessage, lineNumber, sourceURL, cachedScript))
     logExceptionToConsole(errorMessage, sourceURL, lineNumber, callStack);
 
   if (!m_pendingExceptions)
@@ -371,7 +376,8 @@ void ScriptExecutionContext::addConsoleMessage(
 
 bool ScriptExecutionContext::dispatchErrorEvent(const String& errorMessage,
                                                 int lineNumber,
-                                                const String& sourceURL) {
+                                                const String& sourceURL,
+                                                CachedScript* cachedScript) {
   EventTarget* target = errorEventTarget();
   if (!target)
     return false;
@@ -379,7 +385,7 @@ bool ScriptExecutionContext::dispatchErrorEvent(const String& errorMessage,
   String message = errorMessage;
   int line = lineNumber;
   String sourceName = sourceURL;
-  sanitizeScriptError(message, line, sourceName);
+  sanitizeScriptError(message, line, sourceName, cachedScript);
 
   ASSERT(!m_inDispatchErrorEvent);
   m_inDispatchErrorEvent = true;

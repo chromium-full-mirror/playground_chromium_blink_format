@@ -59,6 +59,7 @@ enum ParameterDefaultPolicy { DefaultIsUndefined, DefaultIsNullString };
        ? (JSValue())                                                       \
        : ((exec)->argument(index)))
 
+class CachedScript;
 class Frame;
 class KURL;
 
@@ -299,7 +300,9 @@ const JSC::HashTable* getHashTableForGlobalData(
     JSC::JSGlobalData&,
     const JSC::HashTable* staticTable);
 
-void reportException(JSC::ExecState*, JSC::JSValue exception);
+void reportException(JSC::ExecState*,
+                     JSC::JSValue exception,
+                     CachedScript* = 0);
 void reportCurrentException(JSC::ExecState*);
 
 // Convert a DOM implementation exception code into a JavaScript exception in
