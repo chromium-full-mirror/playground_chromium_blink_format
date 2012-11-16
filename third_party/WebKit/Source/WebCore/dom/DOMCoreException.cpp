@@ -66,7 +66,7 @@ static struct CoreException {
     {"SyntaxError", "An invalid or illegal string was specified."},
     {"InvalidModificationError",
      "An attempt was made to modify the type of the underlying object."},
-    {"NAMESPACE_ERR",
+    {"NamespaceError",
      "An attempt was made to create or change an object in a way which is "
      "incorrect with regard to namespaces."},
     {"INVALID_ACCESS_ERR",
