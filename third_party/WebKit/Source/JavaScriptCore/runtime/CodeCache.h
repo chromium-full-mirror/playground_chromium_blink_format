@@ -58,8 +58,8 @@ class CacheMap {
 
  public:
   CacheMap()
-      : m_randomGenerator(
-            (static_cast<uint32_t>(randomNumber() * UINT32_MAX))) {}
+      : m_randomGenerator((static_cast<uint32_t>(
+            randomNumber() * std::numeric_limits<uint32_t>::max()))) {}
   const EntryType* find(const KeyType& key) {
     iterator result = m_map.find(key);
     if (result == m_map.end())
