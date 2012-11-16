@@ -860,6 +860,9 @@ String String::fromUTF8(const LChar* stringStart, size_t length) {
   if (!stringStart)
     return String();
 
+  if (!length)
+    return emptyString();
+
   // We'll use a StringImpl as a buffer; if the source string only contains
   // ascii this should be
   // the right length, if there are any multi-byte sequences this buffer will be
@@ -870,10 +873,14 @@ String String::fromUTF8(const LChar* stringStart, size_t length) {
 
   // Try converting into the buffer.
   const char* stringCurrent = reinterpret_cast<const char*>(stringStart);
+  bool isAllASCII;
   if (convertUTF8ToUTF16(&stringCurrent,
                          reinterpret_cast<const char*>(stringStart + length),
-                         &buffer, bufferEnd) != conversionOK)
+                         &buffer, bufferEnd, &isAllASCII) != conversionOK)
     return String();
+
+  if (isAllASCII)
+    return String(stringStart, length);
 
   // stringBuffer is full (the input must have been all ascii) so just return
   // it!
