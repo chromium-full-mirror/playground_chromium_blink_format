@@ -723,10 +723,11 @@ class PredictionPropagationPhase : public Phase {
       case PhantomArguments:
       case CheckArray:
       case Arrayify:
-      case ArrayifyToStructure: {
+      case ArrayifyToStructure:
+      case Identity: {
         // This node should never be visible at this stage of compilation. It is
         // inserted by fixup(), which follows this phase.
-        ASSERT_NOT_REACHED();
+        CRASH();
         break;
       }
 
@@ -791,7 +792,7 @@ class PredictionPropagationPhase : public Phase {
         break;
 
       case LastNodeType:
-        ASSERT_NOT_REACHED();
+        CRASH();
         break;
 #else
       default:
