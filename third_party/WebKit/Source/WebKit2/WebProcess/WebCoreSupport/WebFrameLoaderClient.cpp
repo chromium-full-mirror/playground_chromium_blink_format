@@ -204,7 +204,6 @@ bool WebFrameLoaderClient::shouldUseCredentialStorage(
       webPage, m_frame, identifier);
 }
 
-#if !PLATFORM(GTK)
 void WebFrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
     DocumentLoader*,
     unsigned long,
@@ -221,7 +220,6 @@ void WebFrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
   AuthenticationManager::shared().didReceiveAuthenticationChallenge(m_frame,
                                                                     challenge);
 }
-#endif
 
 void WebFrameLoaderClient::dispatchDidCancelAuthenticationChallenge(
     DocumentLoader*,
