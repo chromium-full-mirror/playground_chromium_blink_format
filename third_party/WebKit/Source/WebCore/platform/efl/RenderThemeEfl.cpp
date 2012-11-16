@@ -433,7 +433,7 @@ static void applyColorCallback(void* data,
   that->platformColorsDidChange();  // Triggers relayout.
 }
 
-static bool fillColorsFromEdjeClass(Evas_Object* o,
+static void fillColorsFromEdjeClass(Evas_Object* o,
                                     const char* colorClass,
                                     Color* color1,
                                     Color* color2 = 0,
@@ -444,8 +444,7 @@ static bool fillColorsFromEdjeClass(Evas_Object* o,
 
   bool ok = edje_object_color_class_get(o, colorClass, &r1, &g1, &b1, &a1, &r2,
                                         &g2, &b2, &a2, &r3, &g3, &b3, &a3);
-  _ASSERT_ON_RELEASE_RETURN_VAL(ok, false, "Could not get color class '%s'\n",
-                                colorClass);
+  _ASSERT_ON_RELEASE_RETURN(ok, "Could not get color class '%s'\n", colorClass);
 
   if (color1)
     color1->setRGB(makeRGBA(r1, g1, b1, a1));
@@ -453,20 +452,18 @@ static bool fillColorsFromEdjeClass(Evas_Object* o,
     color2->setRGB(makeRGBA(r2, g2, b2, a2));
   if (color3)
     color3->setRGB(makeRGBA(r3, g3, b3, a3));
-
-  return true;
 }
 
 void RenderThemeEfl::setColorFromThemeClass(const char* colorClass) {
   ASSERT(edje());
 
-  if (!strcmp("webkit/selection/foreground", colorClass))
-    m_supportsSelectionForegroundColor = fillColorsFromEdjeClass(
-        edje(), colorClass, &m_activeSelectionForegroundColor,
-        &m_inactiveSelectionForegroundColor);
-  else if (!strcmp("webkit/selection/background", colorClass))
+  if (!strcmp("webkit/selection/active", colorClass))
     fillColorsFromEdjeClass(edje(), colorClass,
-                            &m_activeSelectionBackgroundColor,
+                            &m_activeSelectionForegroundColor,
+                            &m_activeSelectionBackgroundColor);
+  else if (!strcmp("webkit/selection/inactive", colorClass))
+    fillColorsFromEdjeClass(edje(), colorClass,
+                            &m_inactiveSelectionForegroundColor,
                             &m_inactiveSelectionBackgroundColor);
   else if (!strcmp("webkit/focus_ring", colorClass)) {
     fillColorsFromEdjeClass(edje(), colorClass, &m_focusRingColor);
@@ -532,18 +529,18 @@ bool RenderThemeEfl::loadTheme() {
   m_edje = o;
 
   edje_object_signal_callback_add(edje(), "color_class,set",
-                                  "webkit/selection/foreground",
-                                  applyColorCallback, this);
+                                  "webkit/selection/active", applyColorCallback,
+                                  this);
   edje_object_signal_callback_add(edje(), "color_class,set",
-                                  "webkit/selection/background",
+                                  "webkit/selection/inactive",
                                   applyColorCallback, this);
   edje_object_signal_callback_add(
       edje(), "color_class,set", "webkit/focus_ring", applyColorCallback, this);
 
   applyPartDescriptionsFrom(m_themePath);
 
-  setColorFromThemeClass("webkit/selection/foreground");
-  setColorFromThemeClass("webkit/selection/background");
+  setColorFromThemeClass("webkit/selection/active");
+  setColorFromThemeClass("webkit/selection/inactive");
   setColorFromThemeClass("webkit/focus_ring");
 
   platformColorsDidChange();  // Schedules a relayout, do last.
@@ -643,8 +640,7 @@ RenderThemeEfl::RenderThemeEfl(Page* page)
       ,
       m_mediaSliderColor(Color::white)
 #endif
-      ,
-      m_supportsSelectionForegroundColor(false) {
+{
 }
 
 RenderThemeEfl::~RenderThemeEfl() {
@@ -711,11 +707,6 @@ Color RenderThemeEfl::platformInactiveSelectionForegroundColor() const {
 Color RenderThemeEfl::platformFocusRingColor() const {
   loadThemeIfNeeded();
   return m_focusRingColor;
-}
-
-bool RenderThemeEfl::supportsSelectionForegroundColors() const {
-  loadThemeIfNeeded();
-  return m_supportsSelectionForegroundColor;
 }
 
 bool RenderThemeEfl::paintSliderTrack(RenderObject* object,
