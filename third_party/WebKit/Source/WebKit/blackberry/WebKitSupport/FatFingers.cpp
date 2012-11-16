@@ -93,9 +93,7 @@ bool FatFingers::isElementClickable(Element* element) const {
                  "a[href],*:link,*:visited,*[role=button],button,input,select,"
                  "label[for],area[href],textarea,embed,object",
                  ec) ||
-             element->isMediaControlElement() ||
-             (element->isContentEditable() && !element->isInShadowTree()) ||
-             element->shadowPseudoId() == "-webkit-search-cancel-button";
+             element->isMediaControlElement() || element->isContentEditable();
     }
     case MadeClickableByTheWebpage:
 
