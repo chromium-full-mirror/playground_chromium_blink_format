@@ -43,6 +43,7 @@
 #include "ScriptArguments.h"
 #include "ScriptCallFrame.h"
 #include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "ScriptController.h"
 #include "ScriptObject.h"
 #include "ScriptProfiler.h"
@@ -159,7 +160,6 @@ void InspectorConsoleAgent::addMessageToConsole(
     MessageType type,
     MessageLevel level,
     const String& message,
-    PassRefPtr<ScriptArguments> arguments,
     PassRefPtr<ScriptCallStack> callStack,
     unsigned long requestIdentifier) {
   if (!developerExtrasEnabled())
@@ -170,8 +170,30 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  addConsoleMessage(adoptPtr(new ConsoleMessage(
-      source, type, level, message, arguments, callStack, requestIdentifier)));
+  addConsoleMessage(adoptPtr(new ConsoleMessage(source, type, level, message, 0,
+                                                callStack, requestIdentifier)));
+}
+
+void InspectorConsoleAgent::addMessageToConsole(
+    MessageSource source,
+    MessageType type,
+    MessageLevel level,
+    const String& message,
+    ScriptState* state,
+    PassRefPtr<ScriptArguments> arguments,
+    unsigned long requestIdentifier) {
+  if (!developerExtrasEnabled())
+    return;
+
+  if (type == ClearMessageType) {
+    ErrorString error;
+    clearMessages(&error);
+  }
+
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(state));
+  addConsoleMessage(
+      adoptPtr(new ConsoleMessage(source, type, level, message, arguments,
+                                  callStack.release(), requestIdentifier)));
 }
 
 void InspectorConsoleAgent::addMessageToConsole(
@@ -184,6 +206,12 @@ void InspectorConsoleAgent::addMessageToConsole(
     unsigned long requestIdentifier) {
   if (!developerExtrasEnabled())
     return;
+
+  if (type == ClearMessageType) {
+    ErrorString error;
+    clearMessages(&error);
+  }
+
   addConsoleMessage(adoptPtr(new ConsoleMessage(
       source, type, level, message, scriptId, lineNumber, requestIdentifier)));
 }
@@ -225,8 +253,9 @@ void InspectorConsoleAgent::stopTiming(const String& title,
                       lastCaller.sourceURL(), lastCaller.lineNumber());
 }
 
-void InspectorConsoleAgent::count(PassRefPtr<ScriptArguments> arguments,
-                                  PassRefPtr<ScriptCallStack> callStack) {
+void InspectorConsoleAgent::count(ScriptState* state,
+                                  PassRefPtr<ScriptArguments> arguments) {
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(state));
   const ScriptCallFrame& lastCaller = callStack->at(0);
   // Follow Firebug's behavior of counting with null and undefined title in
   // the same bucket as no argument

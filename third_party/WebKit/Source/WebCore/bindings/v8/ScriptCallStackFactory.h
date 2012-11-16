@@ -31,6 +31,7 @@
 #ifndef ScriptCallStackFactory_h
 #define ScriptCallStackFactory_h
 
+#include "ScriptCallStack.h"
 #include <v8.h>
 #include <wtf/Forward.h>
 
@@ -51,7 +52,8 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(v8::Handle<v8::StackTrace>,
 PassRefPtr<ScriptCallStack> createScriptCallStack(
     size_t maxStackSize,
     bool emptyStackIsAllowed = false);
-PassRefPtr<ScriptCallStack> createScriptCallStackForConsole();
+PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(
+    size_t maxStackSize = ScriptCallStack::maxCallStackSizeToCapture);
 PassRefPtr<ScriptArguments> createScriptArguments(
     const v8::Arguments& v8arguments,
     unsigned skipArgumentCount);
@@ -59,6 +61,9 @@ PassRefPtr<ScriptArguments> createScriptArguments(
 // This is just an alias to 'createScriptCallStackForConsole();' for compat with
 // JSC.
 PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(ScriptState*);
+PassRefPtr<ScriptCallStack> createScriptCallStack(
+    ScriptState*,
+    size_t maxStackSize = ScriptCallStack::maxCallStackSizeToCapture);
 
 }  // namespace WebCore
 

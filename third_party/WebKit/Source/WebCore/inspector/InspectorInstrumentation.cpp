@@ -1225,19 +1225,39 @@ void InspectorInstrumentation::didWriteHTMLImpl(
     timelineAgent->didWriteHTML(endLine);
 }
 
+// FIXME: Drop this once we no longer generate stacks outside of Inspector.
 void InspectorInstrumentation::addMessageToConsoleImpl(
     InstrumentingAgents* instrumentingAgents,
     MessageSource source,
     MessageType type,
     MessageLevel level,
     const String& message,
-    PassRefPtr<ScriptArguments> arguments,
     PassRefPtr<ScriptCallStack> callStack,
     unsigned long requestIdentifier) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
-    consoleAgent->addMessageToConsole(source, type, level, message, arguments,
-                                      callStack, requestIdentifier);
+    consoleAgent->addMessageToConsole(source, type, level, message, callStack,
+                                      requestIdentifier);
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  if (InspectorDebuggerAgent* debuggerAgent =
+          instrumentingAgents->inspectorDebuggerAgent())
+    debuggerAgent->addMessageToConsole(source, type);
+#endif
+}
+
+void InspectorInstrumentation::addMessageToConsoleImpl(
+    InstrumentingAgents* instrumentingAgents,
+    MessageSource source,
+    MessageType type,
+    MessageLevel level,
+    const String& message,
+    ScriptState* state,
+    PassRefPtr<ScriptArguments> arguments,
+    unsigned long requestIdentifier) {
+  if (InspectorConsoleAgent* consoleAgent =
+          instrumentingAgents->inspectorConsoleAgent())
+    consoleAgent->addMessageToConsole(source, type, level, message, state,
+                                      arguments, requestIdentifier);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDebuggerAgent* debuggerAgent =
           instrumentingAgents->inspectorDebuggerAgent())
@@ -1262,11 +1282,11 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
 
 void InspectorInstrumentation::consoleCountImpl(
     InstrumentingAgents* instrumentingAgents,
-    PassRefPtr<ScriptArguments> arguments,
-    PassRefPtr<ScriptCallStack> stack) {
+    ScriptState* state,
+    PassRefPtr<ScriptArguments> arguments) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
-    consoleAgent->count(arguments, stack);
+    consoleAgent->count(state, arguments);
 }
 
 void InspectorInstrumentation::startConsoleTimingImpl(

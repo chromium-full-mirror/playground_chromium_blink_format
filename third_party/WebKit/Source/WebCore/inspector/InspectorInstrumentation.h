@@ -294,13 +294,21 @@ class InspectorInstrumentation {
   static void didWriteHTML(const InspectorInstrumentationCookie&,
                            unsigned int endLine);
 
+  // FIXME: Remove once we no longer generate stacks outside of Inspector.
   static void addMessageToConsole(Page*,
                                   MessageSource,
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
-                                  PassRefPtr<ScriptArguments>,
                                   PassRefPtr<ScriptCallStack>,
+                                  unsigned long requestIdentifier = 0);
+  static void addMessageToConsole(Page*,
+                                  MessageSource,
+                                  MessageType,
+                                  MessageLevel,
+                                  const String& message,
+                                  ScriptState*,
+                                  PassRefPtr<ScriptArguments>,
                                   unsigned long requestIdentifier = 0);
   static void addMessageToConsole(Page*,
                                   MessageSource,
@@ -311,12 +319,12 @@ class InspectorInstrumentation {
                                   unsigned lineNumber,
                                   unsigned long requestIdentifier = 0);
 #if ENABLE(WORKERS)
+  // FIXME: Convert to ScriptArguments to match non-worker context.
   static void addMessageToConsole(WorkerContext*,
                                   MessageSource,
                                   MessageType,
                                   MessageLevel,
                                   const String& message,
-                                  PassRefPtr<ScriptArguments>,
                                   PassRefPtr<ScriptCallStack>,
                                   unsigned long requestIdentifier = 0);
   static void addMessageToConsole(WorkerContext*,
@@ -328,9 +336,7 @@ class InspectorInstrumentation {
                                   unsigned lineNumber,
                                   unsigned long requestIdentifier = 0);
 #endif
-  static void consoleCount(Page*,
-                           PassRefPtr<ScriptArguments>,
-                           PassRefPtr<ScriptCallStack>);
+  static void consoleCount(Page*, ScriptState*, PassRefPtr<ScriptArguments>);
   static void startConsoleTiming(Frame*, const String& title);
   static void stopConsoleTiming(Frame*,
                                 const String& title,
@@ -719,8 +725,8 @@ class InspectorInstrumentation {
                                       MessageType,
                                       MessageLevel,
                                       const String& message,
+                                      ScriptState*,
                                       PassRefPtr<ScriptArguments>,
-                                      PassRefPtr<ScriptCallStack>,
                                       unsigned long requestIdentifier);
   static void addMessageToConsoleImpl(InstrumentingAgents*,
                                       MessageSource,
@@ -730,9 +736,19 @@ class InspectorInstrumentation {
                                       const String& scriptId,
                                       unsigned lineNumber,
                                       unsigned long requestIdentifier);
+
+  // FIXME: Remove once we no longer generate stacks outside of Inspector.
+  static void addMessageToConsoleImpl(InstrumentingAgents*,
+                                      MessageSource,
+                                      MessageType,
+                                      MessageLevel,
+                                      const String& message,
+                                      PassRefPtr<ScriptCallStack>,
+                                      unsigned long requestIdentifier);
+
   static void consoleCountImpl(InstrumentingAgents*,
-                               PassRefPtr<ScriptArguments>,
-                               PassRefPtr<ScriptCallStack>);
+                               ScriptState*,
+                               PassRefPtr<ScriptArguments>);
   static void startConsoleTimingImpl(InstrumentingAgents*,
                                      Frame*,
                                      const String& title);

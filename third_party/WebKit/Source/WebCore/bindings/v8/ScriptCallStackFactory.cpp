@@ -114,20 +114,25 @@ PassRefPtr<ScriptCallStack> createScriptCallStack(size_t maxStackSize,
   return createScriptCallStack(stackTrace, maxStackSize, emptyStackIsAllowed);
 }
 
-PassRefPtr<ScriptCallStack> createScriptCallStackForConsole() {
-  size_t maxStackSize = 1;
+PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(
+    size_t maxStackSize) {
+  size_t stackSize = 1;
   if (InspectorInstrumentation::hasFrontends()) {
     ScriptExecutionContext* scriptExecutionContext =
         getScriptExecutionContext();
     if (InspectorInstrumentation::consoleAgentEnabled(scriptExecutionContext))
-      maxStackSize = ScriptCallStack::maxCallStackSizeToCapture;
+      stackSize = maxStackSize;
   }
-  return createScriptCallStack(maxStackSize);
+  return createScriptCallStack(stackSize);
 }
 
-PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(
-    ScriptState* /* state */) {
+PassRefPtr<ScriptCallStack> createScriptCallStackForConsole(ScriptState*) {
   return createScriptCallStackForConsole();
+}
+
+PassRefPtr<ScriptCallStack> createScriptCallStack(ScriptState*,
+                                                  size_t maxStackSize) {
+  return createScriptCallStackForConsole(maxStackSize);
 }
 
 PassRefPtr<ScriptArguments> createScriptArguments(
