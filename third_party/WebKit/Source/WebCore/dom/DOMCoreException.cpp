@@ -69,7 +69,7 @@ static struct CoreException {
     {"NamespaceError",
      "An attempt was made to create or change an object in a way which is "
      "incorrect with regard to namespaces."},
-    {"INVALID_ACCESS_ERR",
+    {"InvalidAccessError",
      "A parameter or an operation was not supported by the underlying object."},
     {"ValidationError",
      "A call to a method such as insertBefore or removeChild would make the "
