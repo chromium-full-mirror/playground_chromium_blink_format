@@ -103,7 +103,7 @@ class TextureMapperTile {
                      const unsigned exposedEdges);
   virtual ~TextureMapperTile() {}
 
-  TextureMapperTile(const FloatRect& rect) : m_rect(rect) {}
+  explicit TextureMapperTile(const FloatRect& rect) : m_rect(rect) {}
 
  private:
   RefPtr<BitmapTexture> m_texture;

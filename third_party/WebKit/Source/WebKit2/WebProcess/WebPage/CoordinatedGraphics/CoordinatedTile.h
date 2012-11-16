@@ -107,7 +107,7 @@ class CoordinatedTileBackend : public WebCore::TiledBackingStoreBackend {
                            const WebCore::FloatRect&);
 
  private:
-  CoordinatedTileBackend(CoordinatedTileClient*);
+  explicit CoordinatedTileBackend(CoordinatedTileClient*);
   CoordinatedTileClient* m_client;
 };
 
