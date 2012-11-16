@@ -40,6 +40,7 @@ class WebPlugin;
 class WebString;
 class WebURL;
 class WebURLRequest;
+struct WebPoint;
 struct WebRect;
 
 class WebPluginContainer {
@@ -112,6 +113,9 @@ class WebPluginContainer {
 
   // Notifies when the plugin starts/stops accepting touch events.
   virtual void setIsAcceptingTouchEvents(bool) = 0;
+
+  // Converts view's window coordinates to plugin's local coordinates.
+  virtual WebPoint windowToLocalPoint(const WebPoint&) = 0;
 
   virtual WebPlugin* plugin() = 0;
   virtual void setPlugin(WebPlugin*) = 0;
