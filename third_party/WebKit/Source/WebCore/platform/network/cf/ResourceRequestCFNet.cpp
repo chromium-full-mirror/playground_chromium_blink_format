@@ -167,8 +167,6 @@ void ResourceRequest::doUpdatePlatformRequest() {
     cfRequest = CFURLRequestCreateMutable(
         0, url.get(), (CFURLRequestCachePolicy)cachePolicy(), timeoutInterval(),
         firstPartyForCookies.get());
-  wkSetRequestStorageSession(ResourceHandle::currentStorageSession(),
-                             cfRequest);
 
   CFURLRequestSetHTTPRequestMethod(cfRequest,
                                    httpMethod().createCFString().get());

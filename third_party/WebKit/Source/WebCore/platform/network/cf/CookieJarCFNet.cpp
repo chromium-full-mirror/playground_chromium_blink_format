@@ -31,6 +31,7 @@
 #include "Cookie.h"
 #include "CookieStorageCFNet.h"
 #include "KURL.h"
+#include "NetworkingContext.h"
 #include "ResourceHandle.h"
 #include "SoftLinking.h"
 #include <CFNetwork/CFHTTPCookiesPriv.h>
@@ -102,9 +103,9 @@ void setCookiesFromDOM(NetworkingContext* context,
     return;
 
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFURLRef> urlCF(AdoptCF, url.createCFURL());
   RetainPtr<CFURLRef> firstPartyForCookiesCF(AdoptCF, firstParty.createCFURL());
@@ -132,9 +133,9 @@ void setCookiesFromDOM(NetworkingContext* context,
 
 String cookiesForDOM(NetworkingContext* context, const KURL&, const KURL& url) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return String();
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFURLRef> urlCF(AdoptCF, url.createCFURL());
 
@@ -152,9 +153,9 @@ String cookieRequestHeaderFieldValue(NetworkingContext* context,
                                      const KURL& /*firstParty*/,
                                      const KURL& url) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return String();
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFURLRef> urlCF(AdoptCF, url.createCFURL());
 
@@ -171,12 +172,13 @@ String cookieRequestHeaderFieldValue(NetworkingContext* context,
 bool cookiesEnabled(NetworkingContext* context,
                     const KURL& /*firstParty*/,
                     const KURL& /*url*/) {
-  CFHTTPCookieStorageAcceptPolicy policy =
-      CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain;
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (cookieStorage)
-    policy = CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage.get());
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
+
+  CFHTTPCookieStorageAcceptPolicy policy =
+      CFHTTPCookieStorageGetCookieAcceptPolicy(cookieStorage.get());
   return policy == CFHTTPCookieStorageAcceptPolicyOnlyFromMainDocumentDomain ||
          policy == CFHTTPCookieStorageAcceptPolicyAlways;
 }
@@ -187,9 +189,9 @@ bool getRawCookies(NetworkingContext* context,
                    Vector<Cookie>& rawCookies) {
   rawCookies.clear();
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return false;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFURLRef> urlCF(AdoptCF, url.createCFURL());
 
@@ -229,9 +231,9 @@ void deleteCookie(NetworkingContext* context,
                   const KURL& url,
                   const String& name) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFURLRef> urlCF(AdoptCF, url.createCFURL());
 
@@ -254,9 +256,9 @@ void deleteCookie(NetworkingContext* context,
 void getHostnamesWithCookies(NetworkingContext* context,
                              HashSet<String>& hostnames) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFArrayRef> cookiesCF(
       AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage.get()));
@@ -275,9 +277,9 @@ void getHostnamesWithCookies(NetworkingContext* context,
 void deleteCookiesForHostname(NetworkingContext* context,
                               const String& hostname) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   RetainPtr<CFArrayRef> cookiesCF(
       AdoptCF, CFHTTPCookieStorageCopyCookies(cookieStorage.get()));
@@ -296,9 +298,9 @@ void deleteCookiesForHostname(NetworkingContext* context,
 
 void deleteAllCookies(NetworkingContext* context) {
   RetainPtr<CFHTTPCookieStorageRef> cookieStorage =
-      context ? currentCFHTTPCookieStorage() : defaultCFHTTPCookieStorage();
-  if (!cookieStorage)
-    return;
+      context ? currentCFHTTPCookieStorage(context)
+              : defaultCFHTTPCookieStorage();
+  ASSERT(cookieStorage);
 
   CFHTTPCookieStorageDeleteAllCookies(cookieStorage.get());
 }
