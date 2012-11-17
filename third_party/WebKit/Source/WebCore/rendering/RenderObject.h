@@ -1215,7 +1215,7 @@ class RenderObject : public CachedImageClient {
 
   virtual LayoutRect outlineBoundsForRepaint(
       const RenderLayerModelObject* /*repaintContainer*/,
-      LayoutPoint* /*cachedOffsetToRepaintContainer*/ = 0) const {
+      const RenderGeometryMap* = 0) const {
     return LayoutRect();
   }
 

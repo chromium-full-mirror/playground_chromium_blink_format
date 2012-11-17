@@ -62,6 +62,7 @@ class FilterOperations;
 class HitTestRequest;
 class HitTestResult;
 class HitTestingTransformState;
+class RenderGeometryMap;
 class RenderMarquee;
 class RenderReplica;
 class RenderScrollbarPart;
@@ -425,11 +426,10 @@ class RenderLayer : public ScrollableArea {
   typedef unsigned UpdateLayerPositionsFlags;
   static const UpdateLayerPositionsFlags defaultFlags =
       CheckForRepaint | IsCompositingUpdateRoot | UpdateCompositingLayers;
-  // Providing |cachedOffset| prevents a outlineBoxForRepaint from walking back
-  // to the root for each layer in our subtree.
-  // This is an optimistic optimization that is not guaranteed to succeed.
-  void updateLayerPositions(LayoutPoint* offsetFromRoot,
-                            UpdateLayerPositionsFlags = defaultFlags);
+
+  void updateLayerPositionsAfterLayout(const RenderLayer* rootLayer,
+                                       UpdateLayerPositionsFlags);
+  void updateLayerPositionsAfterScroll();
 
   bool isPaginated() const { return m_isPaginated; }
 
@@ -536,8 +536,7 @@ class RenderLayer : public ScrollableArea {
   bool canUseConvertToLayerCoords() const {
     // These RenderObject have an impact on their layers' without them knowing
     // about it.
-    return !renderer()->hasColumns() && !renderer()->hasTransform() &&
-           !isComposited()
+    return !renderer()->hasColumns() && !renderer()->hasTransform()
 #if ENABLE(SVG)
            && !renderer()->isSVGRoot()
 #endif
@@ -679,15 +678,6 @@ class RenderLayer : public ScrollableArea {
   LayoutRect repaintRect() const { return m_repaintRect; }
   LayoutRect repaintRectIncludingNonCompositingDescendants() const;
 
-  enum UpdateLayerPositionsAfterScrollFlag {
-    NoFlag = 0,
-    HasSeenViewportConstrainedAncestor = 1 << 0,
-    HasSeenAncestorWithOverflowClip = 1 << 1
-  };
-
-  typedef unsigned UpdateLayerPositionsAfterScrollFlags;
-  void updateLayerPositionsAfterScroll(
-      UpdateLayerPositionsAfterScrollFlags = NoFlag);
   void setRepaintStatus(RepaintStatus status) { m_repaintStatus = status; }
 
   LayoutUnit staticInlinePosition() const { return m_staticInlinePosition; }
@@ -834,7 +824,7 @@ class RenderLayer : public ScrollableArea {
   void dirtyAncestorChainHasSelfPaintingLayerDescendantStatus();
 
   void computeRepaintRects(const RenderLayerModelObject* repaintContainer,
-                           LayoutPoint* offsetFromRoot = 0);
+                           const RenderGeometryMap* = 0);
   void computeRepaintRectsIncludingDescendants();
   void clearRepaintRects();
 
@@ -854,6 +844,19 @@ class RenderLayer : public ScrollableArea {
 
   void updateScrollbarsAfterStyleChange(const RenderStyle* oldStyle);
   void updateScrollbarsAfterLayout();
+
+  void updateLayerPositions(RenderGeometryMap* = 0,
+                            UpdateLayerPositionsFlags = defaultFlags);
+
+  enum UpdateLayerPositionsAfterScrollFlag {
+    NoFlag = 0,
+    HasSeenViewportConstrainedAncestor = 1 << 0,
+    HasSeenAncestorWithOverflowClip = 1 << 1
+  };
+  typedef unsigned UpdateLayerPositionsAfterScrollFlags;
+  void updateLayerPositionsAfterScroll(
+      RenderGeometryMap*,
+      UpdateLayerPositionsAfterScrollFlags = NoFlag);
 
   friend IntSize RenderBox::scrolledContentOffset() const;
   IntSize scrolledContentOffset() const { return m_scrollOffset; }

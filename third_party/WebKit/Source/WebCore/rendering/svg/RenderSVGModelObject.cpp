@@ -83,7 +83,7 @@ const RenderObject* RenderSVGModelObject::pushMappingToContainer(
 // not implement.
 LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
     const RenderLayerModelObject* repaintContainer,
-    LayoutPoint*) const {
+    const RenderGeometryMap*) const {
   LayoutRect box = enclosingLayoutRect(repaintRectInLocalCoordinates());
   adjustRectForOutlineAndShadow(box);
 

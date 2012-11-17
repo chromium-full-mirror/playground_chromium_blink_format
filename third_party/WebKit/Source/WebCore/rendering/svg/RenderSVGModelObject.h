@@ -59,7 +59,7 @@ class RenderSVGModelObject : public RenderObject {
       bool fixed = false) const OVERRIDE;
   virtual LayoutRect outlineBoundsForRepaint(
       const RenderLayerModelObject* repaintContainer,
-      LayoutPoint*) const OVERRIDE;
+      const RenderGeometryMap*) const OVERRIDE;
 
   virtual void absoluteRects(Vector<IntRect>&,
                              const LayoutPoint& accumulatedOffset) const;

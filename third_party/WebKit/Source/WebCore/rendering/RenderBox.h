@@ -202,7 +202,7 @@ class RenderBox : public RenderBoxModelObject {
   // Bounds of the outline box in absolute coords. Respects transforms
   virtual LayoutRect outlineBoundsForRepaint(
       const RenderLayerModelObject* /*repaintContainer*/,
-      LayoutPoint* cachedOffsetToRepaintContainer) const OVERRIDE;
+      const RenderGeometryMap*) const OVERRIDE;
   virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
   // Use this with caution! No type checking is done!
