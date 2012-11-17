@@ -2305,7 +2305,7 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
 
   bool privateBrowsingEnabled =
       store.getBoolValueForKey(WebPreferencesKey::privateBrowsingEnabledKey());
-#if PLATFORM(MAC) || USE(CFNETWORK)
+#if (PLATFORM(MAC) || USE(CFNETWORK)) && !PLATFORM(WIN)
   if (privateBrowsingEnabled)
     WebFrameNetworkingContext::ensurePrivateBrowsingSession();
   else
