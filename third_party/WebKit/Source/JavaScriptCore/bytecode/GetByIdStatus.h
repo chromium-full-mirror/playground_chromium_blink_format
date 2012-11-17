@@ -47,6 +47,12 @@ class GetByIdStatus {
 
   GetByIdStatus() : m_state(NoInformation), m_offset(invalidOffset) {}
 
+  explicit GetByIdStatus(State state)
+      : m_state(state), m_offset(invalidOffset) {
+    ASSERT(state == NoInformation || state == TakesSlowPath ||
+           state == MakesCalls);
+  }
+
   GetByIdStatus(State state,
                 bool wasSeenInJIT,
                 const StructureSet& structureSet = StructureSet(),
@@ -65,6 +71,7 @@ class GetByIdStatus {
   static GetByIdStatus computeFor(CodeBlock*,
                                   unsigned bytecodeIndex,
                                   Identifier&);
+  static GetByIdStatus computeFor(JSGlobalData&, Structure*, Identifier&);
 
   State state() const { return m_state; }
 
