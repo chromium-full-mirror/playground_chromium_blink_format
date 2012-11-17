@@ -2726,6 +2726,8 @@ static bool isCacheableInMatchedPropertiesCache(
     return false;
   if (style->zoom() != RenderStyle::initialZoom())
     return false;
+  if (style->writingMode() != RenderStyle::initialWritingMode())
+    return false;
   // The cache assumes static knowledge about which properties are inherited.
   if (parentStyle->hasExplicitlyInheritedProperties())
     return false;
