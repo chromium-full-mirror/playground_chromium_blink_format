@@ -385,13 +385,6 @@ class ScrollView : public Widget, public ScrollableArea {
       const Scrollbar*,
       const IntPoint&) const OVERRIDE;
 
-  bool containsScrollableAreaWithOverlayScrollbars() const {
-    return m_containsScrollableAreaWithOverlayScrollbars;
-  }
-  void setContainsScrollableAreaWithOverlayScrollbars(bool contains) {
-    m_containsScrollableAreaWithOverlayScrollbars = contains;
-  }
-
   void calculateAndPaintOverhangAreas(GraphicsContext*,
                                       const IntRect& dirtyRect);
 
@@ -472,8 +465,6 @@ class ScrollView : public Widget, public ScrollableArea {
   bool m_paintsEntireContents;
   bool m_clipsRepaints;
   bool m_delegatesScrolling;
-
-  bool m_containsScrollableAreaWithOverlayScrollbars;
 
   void init();
   void destroy();
