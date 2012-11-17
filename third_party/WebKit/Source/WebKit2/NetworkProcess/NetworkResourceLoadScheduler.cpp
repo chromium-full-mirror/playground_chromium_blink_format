@@ -50,6 +50,8 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleResourceLoad(
   RefPtr<NetworkResourceLoader> loader =
       NetworkResourceLoader::create(loadParameters, identifier, connection);
 
+  m_resourceLoaders.add(identifier, loader);
+
   LOG(NetworkScheduling,
       "(NetworkProcess) "
       "NetworkResourceLoadScheduler::scheduleNetworkResourceRequest resource "
@@ -127,7 +129,16 @@ void NetworkResourceLoadScheduler::removeLoadIdentifier(
   if (host)
     host->remove(identifier);
 
+  m_resourceLoaders.remove(identifier);
+
   scheduleServePendingRequests();
+}
+
+NetworkResourceLoader*
+NetworkResourceLoadScheduler::networkResourceLoaderForIdentifier(
+    ResourceLoadIdentifier identifier) {
+  ASSERT(m_resourceLoaders.get(identifier));
+  return m_resourceLoaders.get(identifier).get();
 }
 
 void NetworkResourceLoadScheduler::receivedRedirect(

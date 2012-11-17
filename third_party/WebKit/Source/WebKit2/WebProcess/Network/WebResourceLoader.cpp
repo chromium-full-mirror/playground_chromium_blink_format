@@ -32,6 +32,7 @@
 #include "Logging.h"
 #include "NetworkConnectionToWebProcessMessages.h"
 #include "NetworkProcessConnection.h"
+#include "NetworkResourceLoaderMessages.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebProcess.h"
 #include <WebCore/ResourceLoader.h>
@@ -51,6 +52,14 @@ WebResourceLoader::WebResourceLoader(
 
 WebResourceLoader::~WebResourceLoader() {}
 
+CoreIPC::Connection* WebResourceLoader::connection() const {
+  return WebProcess::shared().networkConnection()->connection();
+}
+
+uint64_t WebResourceLoader::destinationID() const {
+  return m_coreLoader->identifier();
+}
+
 void WebResourceLoader::willSendRequest(
     uint64_t requestID,
     const ResourceRequest& proposedRequest,
@@ -61,10 +70,8 @@ void WebResourceLoader::willSendRequest(
   ResourceRequest newRequest = proposedRequest;
   m_coreLoader->willSendRequest(newRequest, redirectResponse);
 
-  WebProcess::shared().networkConnection()->connection()->send(
-      Messages::NetworkConnectionToWebProcess::WillSendRequestHandled(
-          requestID, newRequest),
-      0);
+  send(Messages::NetworkResourceLoader::WillSendRequestHandled(requestID,
+                                                               newRequest));
 }
 
 void WebResourceLoader::didReceiveResponse(

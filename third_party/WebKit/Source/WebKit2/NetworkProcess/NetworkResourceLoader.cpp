@@ -202,12 +202,6 @@ static uint64_t generateWillSendRequestID() {
   return OSAtomicIncrement64Barrier(&uniqueWillSendRequestID);
 }
 
-void didReceiveWillSendRequestHandled(uint64_t requestID,
-                                      const ResourceRequest& request) {
-  responseMap().didReceiveResponse(requestID,
-                                   adoptPtr(new ResourceRequest(request)));
-}
-
 void NetworkResourceLoader::willSendRequest(
     ResourceHandle*,
     ResourceRequest& request,
@@ -228,6 +222,13 @@ void NetworkResourceLoader::willSendRequest(
       WTF::bind(&NetworkResourceLoadScheduler::receivedRedirect,
                 &NetworkProcess::shared().networkResourceLoadScheduler(),
                 m_identifier, request.url()));
+}
+
+void NetworkResourceLoader::willSendRequestHandled(
+    uint64_t requestID,
+    const WebCore::ResourceRequest& newRequest) {
+  responseMap().didReceiveResponse(requestID,
+                                   adoptPtr(new ResourceRequest(newRequest)));
 }
 
 // FIXME (NetworkProcess): Many of the following ResourceHandleClient methods

@@ -65,6 +65,10 @@ class NetworkResourceLoader
   CoreIPC::Connection* connection() const;
   uint64_t destinationID() const { return identifier(); }
 
+  void didReceiveNetworkResourceLoaderMessage(CoreIPC::Connection*,
+                                              CoreIPC::MessageID,
+                                              CoreIPC::MessageDecoder&);
+
   void start();
 
   virtual void connectionToWebProcessDidClose(
@@ -149,6 +153,9 @@ class NetworkResourceLoader
                         ResourceLoadIdentifier,
                         NetworkConnectionToWebProcess*);
 
+  void willSendRequestHandled(uint64_t requestID,
+                              const WebCore::ResourceRequest&);
+
   void scheduleStopOnMainThread();
   static void performStops(void*);
 
@@ -161,9 +168,6 @@ class NetworkResourceLoader
   RefPtr<WebCore::ResourceHandle> m_handle;
   RefPtr<NetworkConnectionToWebProcess> m_connection;
 };
-
-void didReceiveWillSendRequestHandled(uint64_t requestID,
-                                      const WebCore::ResourceRequest&);
 
 }  // namespace WebKit
 
