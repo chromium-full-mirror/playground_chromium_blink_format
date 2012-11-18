@@ -92,6 +92,7 @@ class JSTestException : public JSDOMWrapper {
 };
 
 class JSTestExceptionOwner : public JSC::WeakHandleOwner {
+ public:
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
                                           JSC::SlotVisitor&);

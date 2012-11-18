@@ -94,6 +94,7 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
 };
 
 class JSTestMediaQueryListListenerOwner : public JSC::WeakHandleOwner {
+ public:
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
                                           JSC::SlotVisitor&);

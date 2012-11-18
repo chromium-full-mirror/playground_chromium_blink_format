@@ -93,6 +93,7 @@ class JSTestNamedConstructor : public JSDOMWrapper {
 };
 
 class JSTestNamedConstructorOwner : public JSC::WeakHandleOwner {
+ public:
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
                                           JSC::SlotVisitor&);

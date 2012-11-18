@@ -106,6 +106,7 @@ class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
 };
 
 class JSTestSerializedScriptValueInterfaceOwner : public JSC::WeakHandleOwner {
+ public:
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
                                           JSC::SlotVisitor&);
