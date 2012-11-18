@@ -1,6 +1,5 @@
 /*
     Copyright (C) 2012 Samsung Electronics
-    Copyright (C) 2012 Intel Corporation.
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -28,6 +27,7 @@
 #include "NotImplemented.h"
 #include "OpenGLShims.h"
 #include "PlatformContextCairo.h"
+#include <GL/glx.h>
 
 #if USE(OPENGL_ES_2)
 #include "Extensions3DOpenGLES.h"
@@ -41,9 +41,6 @@ PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
     GraphicsContext3D::Attributes attrs,
     HostWindow* hostWindow,
     RenderStyle renderStyle) {
-  if (renderStyle == RenderDirectlyToHostWindow)
-    return 0;
-
   RefPtr<GraphicsContext3D> context =
       adoptRef(new GraphicsContext3D(attrs, hostWindow, renderStyle));
   return context->m_private ? context.release() : 0;
@@ -77,12 +74,31 @@ GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attrs,
       m_multisampleColorBuffer(0),
       m_private(adoptPtr(
           new GraphicsContext3DPrivate(this, hostWindow, renderStyle))) {
-  if (!m_private || !m_private->m_platformContext) {
+  validateAttributes();
+
+  if (!m_private)
+    return;
+
+  static bool initializedShims = false;
+  static bool success = true;
+  if (!initializedShims) {
+    success = initializeOpenGLShims();
+    initializedShims = true;
+  }
+  if (!success) {
     m_private = nullptr;
     return;
   }
 
-  validateAttributes();
+  if (renderStyle == RenderToCurrentGLContext) {
+    // Evas doesn't allow including gl headers and Evas_GL headers at the same
+    // time,
+    // so we need to query the current gl context/surface here instead of in
+    // GraphicsContext3DPrivate.
+    void* currentContext = (void*)glXGetCurrentContext();
+    void* currentSurface = (void*)glXGetCurrentDrawable();
+    m_private->setCurrentGLContext(currentContext, currentSurface);
+  }
 
   if (renderStyle == RenderOffscreen) {
     // Create buffers for the canvas FBO.
@@ -155,18 +171,13 @@ GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attrs,
   glEnable(GL_POINT_SPRITE);
   glEnable(GL_VERTEX_PROGRAM_POINT_SIZE);
 #endif
-  glClearColor(0.0, 0.0, 0.0, 0.0);
 }
 
 GraphicsContext3D::~GraphicsContext3D() {
-  if (!m_private || !makeContextCurrent())
+  if (m_renderStyle == RenderToCurrentGLContext || !m_private)
     return;
 
-  if (!m_fbo) {
-    m_private->releaseResources();
-    return;
-  }
-
+  makeContextCurrent();
   glDeleteTextures(1, &m_texture);
 
   if (m_attrs.antialias) {
@@ -186,9 +197,7 @@ GraphicsContext3D::~GraphicsContext3D() {
 #endif
     glDeleteRenderbuffers(1, &m_depthStencilBuffer);
   }
-
   glDeleteFramebuffers(1, &m_fbo);
-  m_private->releaseResources();
 }
 
 PlatformGraphicsContext3D GraphicsContext3D::platformGraphicsContext3D() {
@@ -207,6 +216,12 @@ PlatformLayer* GraphicsContext3D::platformLayer() const {
 #endif
 
 bool GraphicsContext3D::makeContextCurrent() {
+  if (!m_private)
+    return false;
+
+  if (m_renderStyle == RenderToCurrentGLContext)
+    return true;
+
   return m_private->makeContextCurrent();
 }
 
@@ -219,8 +234,8 @@ bool GraphicsContext3D::isGLES2Compliant() const {
 }
 
 void GraphicsContext3D::setContextLostCallback(
-    PassOwnPtr<ContextLostCallback> callBack) {
-  m_private->setContextLostCallback(callBack);
+    PassOwnPtr<ContextLostCallback>) {
+  notImplemented();
 }
 
 void GraphicsContext3D::setErrorMessageCallback(
