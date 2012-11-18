@@ -30,7 +30,7 @@
 namespace WebCore {
 
 AuthenticationChallengeBase::AuthenticationChallengeBase()
-    : m_isNull(true), m_previousFailureCount(0) {}
+    : m_isNull(true), m_previousFailureCount(0), m_identifier(0) {}
 
 AuthenticationChallengeBase::AuthenticationChallengeBase(
     const ProtectionSpace& protectionSpace,
@@ -43,7 +43,8 @@ AuthenticationChallengeBase::AuthenticationChallengeBase(
       m_proposedCredential(proposedCredential),
       m_previousFailureCount(previousFailureCount),
       m_failureResponse(response),
-      m_error(error) {}
+      m_error(error),
+      m_identifier(0) {}
 
 unsigned AuthenticationChallengeBase::previousFailureCount() const {
   return m_previousFailureCount;

@@ -155,7 +155,7 @@ WebURLAuthenticationChallenge::initWithProtectionSpace(
   m_authenticationChallenge = AuthenticationChallenge(
       webSpace->protectionSpace(), webCredential->credential(),
       previousFailureCount, webResponse->resourceResponse(),
-      webError->resourceError());
+      webError->resourceError(), 0);
 #endif
   return S_OK;
 }

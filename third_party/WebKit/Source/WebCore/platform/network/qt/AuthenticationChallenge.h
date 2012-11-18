@@ -39,12 +39,15 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
                           const Credential& proposedCredential,
                           unsigned previousFailureCount,
                           const ResourceResponse& response,
-                          const ResourceError& error)
+                          const ResourceError& error,
+                          uint64_t identifier)
       : AuthenticationChallengeBase(protectionSpace,
                                     proposedCredential,
                                     previousFailureCount,
                                     response,
-                                    error) {}
+                                    error) {
+    m_identifier = identifier;
+  }
 
   AuthenticationClient* authenticationClient() const {
     return 0;

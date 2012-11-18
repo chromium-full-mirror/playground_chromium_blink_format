@@ -49,11 +49,12 @@ namespace WebCore {
 class AuthenticationChallenge : public AuthenticationChallengeBase {
  public:
   AuthenticationChallenge() {}
-  AuthenticationChallenge(const ProtectionSpace& protectionSpace,
+  AuthenticationChallenge(const ProtectionSpace&,
                           const Credential& proposedCredential,
                           unsigned previousFailureCount,
-                          const ResourceResponse& response,
-                          const ResourceError& error);
+                          const ResourceResponse&,
+                          const ResourceError&,
+                          uint64_t identifier);
 #if USE(CFNETWORK)
   AuthenticationChallenge(CFURLAuthChallengeRef, AuthenticationClient*);
 
