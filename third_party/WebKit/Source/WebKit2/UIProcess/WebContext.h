@@ -131,8 +131,6 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
                                          WebPageGroup*,
                                          WebPageProxy* relatedPage = 0);
 
-  WebProcessProxy* relaunchProcessIfNecessary();
-
   const String& injectedBundlePath() const { return m_injectedBundlePath; }
 
   DownloadProxy* download(WebPageProxy* initiatingPage,
@@ -280,7 +278,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
     m_overrideCookieStorageDirectory = dir;
   }
 
-  void ensureSharedWebProcess();
+  WebProcessProxy* ensureSharedWebProcess();
   PassRefPtr<WebProcessProxy> createNewWebProcess();
   void warmInitialProcess();
 
@@ -523,7 +521,7 @@ void WebContext::sendToAllProcessesRelaunchingThemIfNecessary(
   // exited, so it cannot relaunch these. Perhaps this functionality won't be
   // needed in this mode.
   if (m_processModel == ProcessModelSharedSecondaryProcess)
-    relaunchProcessIfNecessary();
+    ensureSharedWebProcess();
   sendToAllProcesses(message);
 }
 
