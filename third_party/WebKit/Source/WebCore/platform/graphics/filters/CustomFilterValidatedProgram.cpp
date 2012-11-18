@@ -510,6 +510,15 @@ CustomFilterValidatedProgram::~CustomFilterValidatedProgram() {
     m_globalContext->removeValidatedProgram(this);
 }
 
+CustomFilterProgramInfo CustomFilterValidatedProgram::validatedProgramInfo()
+    const {
+  ASSERT(m_isInitialized);
+  return CustomFilterProgramInfo(
+      m_validatedVertexShader, m_validatedFragmentShader,
+      m_programInfo.programType(), m_programInfo.mixSettings(),
+      m_programInfo.meshType());
+}
+
 #if !PLATFORM(BLACKBERRY) && !USE(TEXTURE_MAPPER)
 void CustomFilterValidatedProgram::platformInit() {}
 

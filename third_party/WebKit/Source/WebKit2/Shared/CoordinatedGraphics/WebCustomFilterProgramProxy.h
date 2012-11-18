@@ -63,9 +63,8 @@ class WebCustomFilterProgramProxy
   using RefCounted<WebCustomFilterProgramProxy>::ref;
   using RefCounted<WebCustomFilterProgramProxy>::deref;
 
-  static PassRefPtr<WebCustomFilterProgramProxy> create(
-      WebCustomFilterProgramProxyClient* client) {
-    return adoptRef(new WebCustomFilterProgramProxy(client));
+  static PassRefPtr<WebCustomFilterProgramProxy> create() {
+    return adoptRef(new WebCustomFilterProgramProxy());
   }
 
   int id() const { return m_id; }
@@ -83,8 +82,7 @@ class WebCustomFilterProgramProxy
   WebCustomFilterProgramProxyClient* client() const { return m_client; }
 
  private:
-  WebCustomFilterProgramProxy(WebCustomFilterProgramProxyClient* client)
-      : m_client(client), m_id(s_nextId++) {}
+  WebCustomFilterProgramProxy() : m_client(0), m_id(s_nextId++) {}
 
   WebCustomFilterProgramProxyClient* m_client;
   int m_id;

@@ -56,6 +56,9 @@ class CustomFilterOperation : public FilterOperation {
   }
 
   CustomFilterProgram* program() const { return m_program.get(); }
+  void setProgram(PassRefPtr<CustomFilterProgram> program) {
+    m_program = program;
+  }
 
   const CustomFilterParameterList& parameters() const { return m_parameters; }
 
@@ -76,6 +79,14 @@ class CustomFilterOperation : public FilterOperation {
                                             const LayoutSize&,
                                             bool blendToPassthrough = false);
 
+ protected:
+  CustomFilterOperation(PassRefPtr<CustomFilterProgram>,
+                        const CustomFilterParameterList&,
+                        unsigned meshRows,
+                        unsigned meshColumns,
+                        CustomFilterMeshBoxType,
+                        CustomFilterMeshType);
+
  private:
   virtual bool operator==(const FilterOperation& o) const {
     if (!isSameType(o))
@@ -90,13 +101,6 @@ class CustomFilterOperation : public FilterOperation {
            m_meshType == other->m_meshType &&
            m_parameters == other->m_parameters;
   }
-
-  CustomFilterOperation(PassRefPtr<CustomFilterProgram>,
-                        const CustomFilterParameterList&,
-                        unsigned meshRows,
-                        unsigned meshColumns,
-                        CustomFilterMeshBoxType,
-                        CustomFilterMeshType);
 
   RefPtr<CustomFilterProgram> m_program;
   CustomFilterParameterList m_parameters;
