@@ -97,6 +97,7 @@ struct WebCursorInfo {
 
   Type type;
   WebPoint hotSpot;
+  float imageScaleFactor;
   WebImage customImage;
 
 #ifdef WIN32
@@ -107,7 +108,8 @@ struct WebCursorInfo {
   HCURSOR externalHandle;
 #endif
 
-  explicit WebCursorInfo(Type type = TypePointer) : type(type) {
+  explicit WebCursorInfo(Type type = TypePointer)
+      : type(type), imageScaleFactor(1) {
 #ifdef WIN32
     externalHandle = 0;
 #endif
