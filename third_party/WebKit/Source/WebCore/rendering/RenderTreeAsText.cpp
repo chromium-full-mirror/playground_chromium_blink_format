@@ -797,8 +797,9 @@ static void writeLayers(TextStream& ts,
   // Calculate the clip rects we should use.
   LayoutRect layerBounds;
   ClipRect damageRect, clipRectToApply, outlineRect;
-  l->calculateRects(rootLayer, 0, TemporaryClipRects, paintDirtyRect,
-                    layerBounds, damageRect, clipRectToApply, outlineRect);
+  l->calculateRects(
+      RenderLayer::ClipRectsContext(rootLayer, 0, TemporaryClipRects),
+      paintDirtyRect, layerBounds, damageRect, clipRectToApply, outlineRect);
 
   // Ensure our lists are up-to-date.
   l->updateLayerListsIfNeeded();

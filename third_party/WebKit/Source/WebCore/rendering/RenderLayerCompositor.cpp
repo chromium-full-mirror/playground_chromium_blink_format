@@ -781,7 +781,9 @@ void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
   }
 
   IntRect clipRect = pixelSnappedIntRect(
-      layer->backgroundClipRect(rootRenderLayer(), 0, AbsoluteClipRects)
+      layer
+          ->backgroundClipRect(RenderLayer::ClipRectsContext(
+              rootRenderLayer(), 0, AbsoluteClipRects))
           .rect());  // FIXME: Incorrect for CSS regions.
   clipRect.scale(pageScaleFactor());
   clipRect.intersect(layerBounds);
@@ -1889,7 +1891,9 @@ bool RenderLayerCompositor::clippedByAncestor(RenderLayer* layer) const {
   if (!computeClipRoot || computeClipRoot == layer)
     return false;
 
-  return layer->backgroundClipRect(computeClipRoot, 0, TemporaryClipRects)
+  return layer
+             ->backgroundClipRect(RenderLayer::ClipRectsContext(
+                 computeClipRoot, 0, TemporaryClipRects))
              .rect() !=
          PaintInfo::infiniteRect();  // FIXME: Incorrect for CSS regions.
 }
