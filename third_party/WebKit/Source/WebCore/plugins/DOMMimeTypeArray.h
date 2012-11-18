@@ -23,6 +23,7 @@
 
 #include "DOMMimeType.h"
 #include "DOMWindowProperty.h"
+#include "ScriptWrappable.h"
 #include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -33,7 +34,8 @@ namespace WebCore {
 class Frame;
 class PluginData;
 
-class DOMMimeTypeArray : public RefCounted<DOMMimeTypeArray>,
+class DOMMimeTypeArray : public ScriptWrappable,
+                         public RefCounted<DOMMimeTypeArray>,
                          public DOMWindowProperty {
  public:
   static PassRefPtr<DOMMimeTypeArray> create(Frame* frame) {
