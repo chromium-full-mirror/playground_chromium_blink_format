@@ -60,7 +60,7 @@ using namespace HTMLNames;
 DocumentStyleSheetCollection::DocumentStyleSheetCollection(Document* document)
     : m_document(document),
       m_pendingStylesheets(0),
-      m_pageGroupUserSheetCacheValid(false),
+      m_injectedStyleSheetCacheValid(false),
       m_hadActiveLoadingStylesheet(false),
       m_needsUpdateActiveStylesheetsOnStyleRecalc(false),
       m_usesSiblingRules(false),
@@ -74,14 +74,12 @@ DocumentStyleSheetCollection::DocumentStyleSheetCollection(Document* document)
 DocumentStyleSheetCollection::~DocumentStyleSheetCollection() {
   if (m_pageUserSheet)
     m_pageUserSheet->clearOwnerNode();
-  if (m_pageGroupUserSheets) {
-    for (size_t i = 0; i < m_pageGroupUserSheets->size(); ++i)
-      (*m_pageGroupUserSheets)[i]->clearOwnerNode();
-  }
-  if (m_userSheets) {
-    for (size_t i = 0; i < m_userSheets->size(); ++i)
-      (*m_userSheets)[i]->clearOwnerNode();
-  }
+  for (unsigned i = 0; i < m_injectedUserStyleSheets.size(); ++i)
+    m_injectedUserStyleSheets[i]->clearOwnerNode();
+  for (unsigned i = 0; i < m_injectedAuthorStyleSheets.size(); ++i)
+    m_injectedAuthorStyleSheets[i]->clearOwnerNode();
+  for (unsigned i = 0; i < m_userStyleSheets.size(); ++i)
+    m_userStyleSheets[i]->clearOwnerNode();
 }
 
 void DocumentStyleSheetCollection::combineCSSFeatureFlags() {
@@ -136,21 +134,33 @@ void DocumentStyleSheetCollection::updatePageUserSheet() {
     m_document->styleResolverChanged(RecalcStyleImmediately);
 }
 
-const Vector<RefPtr<CSSStyleSheet>>*
-DocumentStyleSheetCollection::pageGroupUserSheets() const {
-  if (m_pageGroupUserSheetCacheValid)
-    return m_pageGroupUserSheets.get();
+const Vector<RefPtr<CSSStyleSheet>>&
+DocumentStyleSheetCollection::injectedUserStyleSheets() const {
+  updateInjectedStyleSheetCache();
+  return m_injectedUserStyleSheets;
+}
 
-  m_pageGroupUserSheetCacheValid = true;
+const Vector<RefPtr<CSSStyleSheet>>&
+DocumentStyleSheetCollection::injectedAuthorStyleSheets() const {
+  updateInjectedStyleSheetCache();
+  return m_injectedAuthorStyleSheets;
+}
+
+void DocumentStyleSheetCollection::updateInjectedStyleSheetCache() const {
+  if (m_injectedStyleSheetCacheValid)
+    return;
+  m_injectedStyleSheetCacheValid = true;
+  m_injectedUserStyleSheets.clear();
+  m_injectedAuthorStyleSheets.clear();
 
   Page* owningPage = m_document->page();
   if (!owningPage)
-    return 0;
+    return;
 
   const PageGroup& pageGroup = owningPage->group();
   const UserStyleSheetMap* sheetsMap = pageGroup.userStyleSheets();
   if (!sheetsMap)
-    return 0;
+    return;
 
   UserStyleSheetMap::const_iterator end = sheetsMap->end();
   for (UserStyleSheetMap::const_iterator it = sheetsMap->begin(); it != end;
@@ -166,37 +176,25 @@ DocumentStyleSheetCollection::pageGroupUserSheets() const {
         continue;
       RefPtr<CSSStyleSheet> groupSheet = CSSStyleSheet::createInline(
           const_cast<Document*>(m_document), sheet->url());
-      if (!m_pageGroupUserSheets)
-        m_pageGroupUserSheets = adoptPtr(new Vector<RefPtr<CSSStyleSheet>>);
-      m_pageGroupUserSheets->append(groupSheet);
-      groupSheet->contents()->setIsUserStyleSheet(sheet->level() ==
-                                                  UserStyleUserLevel);
+      bool isUserStyleSheet = sheet->level() == UserStyleUserLevel;
+      if (isUserStyleSheet)
+        m_injectedUserStyleSheets.append(groupSheet);
+      else
+        m_injectedAuthorStyleSheets.append(groupSheet);
+      groupSheet->contents()->setIsUserStyleSheet(isUserStyleSheet);
       groupSheet->contents()->parseString(sheet->source());
     }
   }
-
-  return m_pageGroupUserSheets.get();
 }
 
-void DocumentStyleSheetCollection::clearPageGroupUserSheets() {
-  m_pageGroupUserSheetCacheValid = false;
-  if (m_pageGroupUserSheets && m_pageGroupUserSheets->size()) {
-    m_pageGroupUserSheets->clear();
-    m_document->styleResolverChanged(DeferRecalcStyle);
-  }
-}
-
-void DocumentStyleSheetCollection::updatePageGroupUserSheets() {
-  clearPageGroupUserSheets();
-  if (pageGroupUserSheets() && pageGroupUserSheets()->size())
-    m_document->styleResolverChanged(RecalcStyleImmediately);
+void DocumentStyleSheetCollection::invalidateInjectedStyleSheetCache() {
+  m_injectedStyleSheetCacheValid = false;
+  m_document->styleResolverChanged(DeferRecalcStyle);
 }
 
 void DocumentStyleSheetCollection::addUserSheet(
     PassRefPtr<StyleSheetContents> userSheet) {
-  if (!m_userSheets)
-    m_userSheets = adoptPtr(new Vector<RefPtr<CSSStyleSheet>>);
-  m_userSheets->append(CSSStyleSheet::create(userSheet, m_document));
+  m_userStyleSheets.append(CSSStyleSheet::create(userSheet, m_document));
   m_document->styleResolverChanged(RecalcStyleImmediately);
 }
 
@@ -485,6 +483,7 @@ bool DocumentStyleSheetCollection::updateActiveStyleSheets(
   collectActiveStyleSheets(activeStyleSheets);
 
   Vector<RefPtr<CSSStyleSheet>> activeCSSStyleSheets;
+  activeCSSStyleSheets.append(injectedAuthorStyleSheets());
   collectActiveCSSStyleSheetsFromSeamlessParents(activeCSSStyleSheets,
                                                  m_document);
   filterEnabledCSSStyleSheets(activeCSSStyleSheets, activeStyleSheets);
@@ -523,8 +522,9 @@ void DocumentStyleSheetCollection::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
   info.addMember(m_pageUserSheet);
-  info.addMember(m_pageGroupUserSheets);
-  info.addMember(m_userSheets);
+  info.addMember(m_injectedUserStyleSheets);
+  info.addMember(m_injectedAuthorStyleSheets);
+  info.addMember(m_userStyleSheets);
   info.addMember(m_activeAuthorStyleSheets);
   info.addMember(m_styleSheetsForStyleSheetList);
   info.addMember(m_styleSheetCandidateNodes);

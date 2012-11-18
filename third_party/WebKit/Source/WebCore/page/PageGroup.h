@@ -133,7 +133,7 @@ class PageGroup : public Supplementable<PageGroup> {
   PageGroup(Page*);
 
   void addVisitedLink(LinkHash stringHash);
-  void resetUserStyleCacheInAllFrames();
+  void invalidatedInjectedStyleSheetCacheInAllFrames();
 
 #if ENABLE(VIDEO_TRACK)
   CaptionUserPreferences* captionPreferences();
