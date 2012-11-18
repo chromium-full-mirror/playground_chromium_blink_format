@@ -63,13 +63,14 @@ void HTMLTableColElement::collectStyleForPresentationAttribute(
                                                                style);
 }
 
-void HTMLTableColElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == spanAttr) {
-    m_span = !attribute.isNull() ? attribute.value().toInt() : 1;
+void HTMLTableColElement::parseAttribute(const QualifiedName& name,
+                                         const AtomicString& value) {
+  if (name == spanAttr) {
+    m_span = !value.isNull() ? value.toInt() : 1;
     if (renderer() && renderer()->isRenderTableCol())
       renderer()->updateFromElement();
-  } else if (attribute.name() == widthAttr) {
-    if (!attribute.isEmpty()) {
+  } else if (name == widthAttr) {
+    if (!value.isEmpty()) {
       if (renderer() && renderer()->isRenderTableCol()) {
         RenderTableCol* col = toRenderTableCol(renderer());
         int newWidth = width().toInt();
@@ -78,7 +79,7 @@ void HTMLTableColElement::parseAttribute(const Attribute& attribute) {
       }
     }
   } else
-    HTMLTablePartElement::parseAttribute(attribute);
+    HTMLTablePartElement::parseAttribute(name, value);
 }
 
 const StylePropertySet*

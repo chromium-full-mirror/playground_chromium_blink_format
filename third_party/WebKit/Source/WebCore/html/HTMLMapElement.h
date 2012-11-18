@@ -46,7 +46,8 @@ class HTMLMapElement : public HTMLElement {
  private:
   HTMLMapElement(const QualifiedName&, Document*);
 
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
 
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual void removedFrom(ContainerNode*) OVERRIDE;

@@ -106,15 +106,16 @@ void HTMLTableCellElement::collectStyleForPresentationAttribute(
                                                                style);
 }
 
-void HTMLTableCellElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == rowspanAttr) {
+void HTMLTableCellElement::parseAttribute(const QualifiedName& name,
+                                          const AtomicString& value) {
+  if (name == rowspanAttr) {
     if (renderer() && renderer()->isTableCell())
       toRenderTableCell(renderer())->colSpanOrRowSpanChanged();
-  } else if (attribute.name() == colspanAttr) {
+  } else if (name == colspanAttr) {
     if (renderer() && renderer()->isTableCell())
       toRenderTableCell(renderer())->colSpanOrRowSpanChanged();
   } else
-    HTMLTablePartElement::parseAttribute(attribute);
+    HTMLTablePartElement::parseAttribute(name, value);
 }
 
 const StylePropertySet*

@@ -45,11 +45,12 @@ PassRefPtr<HTMLBaseElement> HTMLBaseElement::create(
   return adoptRef(new HTMLBaseElement(tagName, document));
 }
 
-void HTMLBaseElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == hrefAttr || attribute.name() == targetAttr)
+void HTMLBaseElement::parseAttribute(const QualifiedName& name,
+                                     const AtomicString& value) {
+  if (name == hrefAttr || name == targetAttr)
     document()->processBaseElement();
   else
-    HTMLElement::parseAttribute(attribute);
+    HTMLElement::parseAttribute(name, value);
 }
 
 Node::InsertionNotificationRequest HTMLBaseElement::insertedInto(

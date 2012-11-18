@@ -80,12 +80,13 @@ void HTMLLIElement::collectStyleForPresentationAttribute(
     HTMLElement::collectStyleForPresentationAttribute(attribute, style);
 }
 
-void HTMLLIElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == valueAttr) {
+void HTMLLIElement::parseAttribute(const QualifiedName& name,
+                                   const AtomicString& value) {
+  if (name == valueAttr) {
     if (renderer() && renderer()->isListItem())
-      parseValue(attribute.value());
+      parseValue(value);
   } else
-    HTMLElement::parseAttribute(attribute);
+    HTMLElement::parseAttribute(name, value);
 }
 
 void HTMLLIElement::attach() {

@@ -148,13 +148,13 @@ bool SVGElement::isOutermostSVGSVGElement() const {
 }
 
 void SVGElement::reportAttributeParsingError(SVGParsingError error,
-                                             const Attribute& attribute) {
+                                             const QualifiedName& name,
+                                             const AtomicString& value) {
   if (error == NoError)
     return;
 
-  String errorString = "<" + tagName() + "> attribute " +
-                       attribute.name().toString() + "=\"" + attribute.value() +
-                       "\"";
+  String errorString =
+      "<" + tagName() + "> attribute " + name.toString() + "=\"" + value + "\"";
   SVGDocumentExtensions* extensions = document()->accessSVGExtensions();
 
   if (error == NegativeValueForbiddenError) {
@@ -314,40 +314,41 @@ void SVGElement::setCorrespondingElement(SVGElement* correspondingElement) {
   ensureSVGRareData()->setCorrespondingElement(correspondingElement);
 }
 
-void SVGElement::parseAttribute(const Attribute& attribute) {
+void SVGElement::parseAttribute(const QualifiedName& name,
+                                const AtomicString& value) {
   // standard events
-  if (attribute.name() == onloadAttr)
+  if (name == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onclickAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onclickAttr)
     setAttributeEventListener(eventNames().clickEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onmousedownAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onmousedownAttr)
     setAttributeEventListener(eventNames().mousedownEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onmousemoveAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onmousemoveAttr)
     setAttributeEventListener(eventNames().mousemoveEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onmouseoutAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onmouseoutAttr)
     setAttributeEventListener(eventNames().mouseoutEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onmouseoverAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onmouseoverAttr)
     setAttributeEventListener(eventNames().mouseoverEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onmouseupAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onmouseupAttr)
     setAttributeEventListener(eventNames().mouseupEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == SVGNames::onfocusinAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == SVGNames::onfocusinAttr)
     setAttributeEventListener(eventNames().focusinEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == SVGNames::onfocusoutAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == SVGNames::onfocusoutAttr)
     setAttributeEventListener(eventNames().focusoutEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == SVGNames::onactivateAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == SVGNames::onactivateAttr)
     setAttributeEventListener(eventNames().DOMActivateEvent,
-                              createAttributeEventListener(this, attribute));
+                              createAttributeEventListener(this, name, value));
   else
-    StyledElement::parseAttribute(attribute);
+    StyledElement::parseAttribute(name, value);
 }
 
 void SVGElement::animatedPropertyTypeForAttribute(

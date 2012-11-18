@@ -109,8 +109,9 @@ bool HTMLVideoElement::isPresentationAttribute(
   return HTMLMediaElement::isPresentationAttribute(name);
 }
 
-void HTMLVideoElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == posterAttr) {
+void HTMLVideoElement::parseAttribute(const QualifiedName& name,
+                                      const AtomicString& value) {
+  if (name == posterAttr) {
     // Force a poster recalc by setting m_displayMode to Unknown directly before
     // calling updateDisplayState.
     HTMLMediaElement::setDisplayMode(Unknown);
@@ -126,7 +127,7 @@ void HTMLVideoElement::parseAttribute(const Attribute& attribute) {
     }
 #endif
   } else
-    HTMLMediaElement::parseAttribute(attribute);
+    HTMLMediaElement::parseAttribute(name, value);
 }
 
 bool HTMLVideoElement::supportsFullscreen() const {

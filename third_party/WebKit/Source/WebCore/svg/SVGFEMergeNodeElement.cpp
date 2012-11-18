@@ -63,14 +63,15 @@ bool SVGFEMergeNodeElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEMergeNodeElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGElement::parseAttribute(attribute);
+void SVGFEMergeNodeElement::parseAttribute(const QualifiedName& name,
+                                           const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGElement::parseAttribute(name, value);
     return;
   }
 
-  if (attribute.name() == SVGNames::inAttr) {
-    setIn1BaseValue(attribute.value());
+  if (name == SVGNames::inAttr) {
+    setIn1BaseValue(value);
     return;
   }
 

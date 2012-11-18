@@ -49,7 +49,8 @@ class SVGFEImageElement : public SVGFilterPrimitiveStandardAttributes,
   SVGFEImageElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void notifyFinished(CachedResource*);
 

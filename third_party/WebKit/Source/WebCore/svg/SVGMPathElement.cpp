@@ -115,15 +115,16 @@ bool SVGMPathElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGMPathElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGElement::parseAttribute(attribute);
+void SVGMPathElement::parseAttribute(const QualifiedName& name,
+                                     const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGElement::parseAttribute(name, value);
     return;
   }
 
-  if (SVGURIReference::parseAttribute(attribute))
+  if (SVGURIReference::parseAttribute(name, value))
     return;
-  if (SVGExternalResourcesRequired::parseAttribute(attribute))
+  if (SVGExternalResourcesRequired::parseAttribute(name, value))
     return;
 
   ASSERT_NOT_REACHED();

@@ -113,16 +113,16 @@ static CSSPropertyID cssPropertyIdForSVGAttributeName(
   return propertyNameToIdMap->get(attrName.localName().impl());
 }
 
-void SVGFontFaceElement::parseAttribute(const Attribute& attribute) {
-  CSSPropertyID propId = cssPropertyIdForSVGAttributeName(attribute.name());
+void SVGFontFaceElement::parseAttribute(const QualifiedName& name,
+                                        const AtomicString& value) {
+  CSSPropertyID propId = cssPropertyIdForSVGAttributeName(name);
   if (propId > 0) {
-    m_fontFaceRule->mutableProperties()->setProperty(propId, attribute.value(),
-                                                     false);
+    m_fontFaceRule->mutableProperties()->setProperty(propId, value, false);
     rebuildFontFace();
     return;
   }
 
-  SVGElement::parseAttribute(attribute);
+  SVGElement::parseAttribute(name, value);
 }
 
 unsigned SVGFontFaceElement::unitsPerEm() const {

@@ -168,29 +168,30 @@ void HTMLImageElement::collectStyleForPresentationAttribute(
     HTMLElement::collectStyleForPresentationAttribute(attribute, style);
 }
 
-void HTMLImageElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == altAttr) {
+void HTMLImageElement::parseAttribute(const QualifiedName& name,
+                                      const AtomicString& value) {
+  if (name == altAttr) {
     RenderObject* renderObject =
         shadow() ? innerElement()->renderer() : renderer();
     if (renderObject && renderObject->isImage())
       toRenderImage(renderObject)->updateAltText();
-  } else if (attribute.name() == srcAttr) {
+  } else if (name == srcAttr) {
     m_imageLoader.updateFromElementIgnoringPreviousError();
     if (ElementShadow* elementShadow = shadow())
       elementShadow->invalidateDistribution();
-  } else if (attribute.name() == usemapAttr)
-    setIsLink(!attribute.isNull());
-  else if (attribute.name() == onloadAttr)
+  } else if (name == usemapAttr)
+    setIsLink(!value.isNull());
+  else if (name == onloadAttr)
     setAttributeEventListener(eventNames().loadEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == onbeforeloadAttr)
+                              createAttributeEventListener(this, name, value));
+  else if (name == onbeforeloadAttr)
     setAttributeEventListener(eventNames().beforeloadEvent,
-                              createAttributeEventListener(this, attribute));
-  else if (attribute.name() == compositeAttr) {
-    if (!parseCompositeOperator(attribute.value(), m_compositeOperator))
+                              createAttributeEventListener(this, name, value));
+  else if (name == compositeAttr) {
+    if (!parseCompositeOperator(value, m_compositeOperator))
       m_compositeOperator = CompositeSourceOver;
   } else
-    HTMLElement::parseAttribute(attribute);
+    HTMLElement::parseAttribute(name, value);
 }
 
 String HTMLImageElement::altText() const {

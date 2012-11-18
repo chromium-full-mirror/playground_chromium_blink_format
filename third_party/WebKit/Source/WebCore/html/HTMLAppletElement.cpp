@@ -58,15 +58,15 @@ PassRefPtr<HTMLAppletElement> HTMLAppletElement::create(
   return adoptRef(new HTMLAppletElement(tagName, document, createdByParser));
 }
 
-void HTMLAppletElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == altAttr || attribute.name() == archiveAttr ||
-      attribute.name() == codeAttr || attribute.name() == codebaseAttr ||
-      attribute.name() == mayscriptAttr || attribute.name() == objectAttr) {
+void HTMLAppletElement::parseAttribute(const QualifiedName& name,
+                                       const AtomicString& value) {
+  if (name == altAttr || name == archiveAttr || name == codeAttr ||
+      name == codebaseAttr || name == mayscriptAttr || name == objectAttr) {
     // Do nothing.
     return;
   }
 
-  HTMLPlugInImageElement::parseAttribute(attribute);
+  HTMLPlugInImageElement::parseAttribute(name, value);
 }
 
 bool HTMLAppletElement::rendererIsNeeded(const NodeRenderingContext& context) {

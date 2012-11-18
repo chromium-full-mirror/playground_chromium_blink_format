@@ -223,10 +223,11 @@ void HTMLAnchorElement::setActive(bool down, bool pause) {
   ContainerNode::setActive(down, pause);
 }
 
-void HTMLAnchorElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == hrefAttr) {
+void HTMLAnchorElement::parseAttribute(const QualifiedName& name,
+                                       const AtomicString& value) {
+  if (name == hrefAttr) {
     bool wasLink = isLink();
-    setIsLink(!attribute.isNull());
+    setIsLink(!value.isNull());
     if (wasLink != isLink()) {
       setNeedsStyleRecalc();
       invalidateParentDistributionIfNecessary(
@@ -235,7 +236,7 @@ void HTMLAnchorElement::parseAttribute(const Attribute& attribute) {
                     SelectRuleFeatureSet::RuleFeatureEnabled);
     }
     if (isLink()) {
-      String parsedURL = stripLeadingAndTrailingHTMLSpaces(attribute.value());
+      String parsedURL = stripLeadingAndTrailingHTMLSpaces(value);
       if (document()->isDNSPrefetchEnabled()) {
         if (protocolIs(parsedURL, "http") || protocolIs(parsedURL, "https") ||
             parsedURL.startsWith("//"))
@@ -243,12 +244,12 @@ void HTMLAnchorElement::parseAttribute(const Attribute& attribute) {
       }
     }
     invalidateCachedVisitedLinkHash();
-  } else if (attribute.name() == nameAttr || attribute.name() == titleAttr) {
+  } else if (name == nameAttr || name == titleAttr) {
     // Do nothing.
-  } else if (attribute.name() == relAttr)
-    setRel(attribute.value());
+  } else if (name == relAttr)
+    setRel(value);
   else
-    HTMLElement::parseAttribute(attribute);
+    HTMLElement::parseAttribute(name, value);
 }
 
 void HTMLAnchorElement::accessKeyAction(bool sendMouseEvents) {

@@ -30,9 +30,10 @@
 
 namespace WebCore {
 
-bool SVGURIReference::parseAttribute(const Attribute& attribute) {
-  if (attribute.name().matches(XLinkNames::hrefAttr)) {
-    setHrefBaseValue(attribute.value());
+bool SVGURIReference::parseAttribute(const QualifiedName& name,
+                                     const AtomicString& value) {
+  if (name.matches(XLinkNames::hrefAttr)) {
+    setHrefBaseValue(value);
     return true;
   }
 

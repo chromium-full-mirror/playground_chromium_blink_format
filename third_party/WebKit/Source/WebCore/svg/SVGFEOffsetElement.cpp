@@ -67,24 +67,24 @@ bool SVGFEOffsetElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEOffsetElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
+void SVGFEOffsetElement::parseAttribute(const QualifiedName& name,
+                                        const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(name, value);
     return;
   }
 
-  const AtomicString& value = attribute.value();
-  if (attribute.name() == SVGNames::dxAttr) {
+  if (name == SVGNames::dxAttr) {
     setDxBaseValue(value.toFloat());
     return;
   }
 
-  if (attribute.name() == SVGNames::dyAttr) {
+  if (name == SVGNames::dyAttr) {
     setDyBaseValue(value.toFloat());
     return;
   }
 
-  if (attribute.name() == SVGNames::inAttr) {
+  if (name == SVGNames::inAttr) {
     setIn1BaseValue(value);
     return;
   }

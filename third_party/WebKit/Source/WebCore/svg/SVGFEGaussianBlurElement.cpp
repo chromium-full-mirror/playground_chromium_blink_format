@@ -95,14 +95,14 @@ bool SVGFEGaussianBlurElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFEGaussianBlurElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
+void SVGFEGaussianBlurElement::parseAttribute(const QualifiedName& name,
+                                              const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(name, value);
     return;
   }
 
-  const AtomicString& value = attribute.value();
-  if (attribute.name() == SVGNames::stdDeviationAttr) {
+  if (name == SVGNames::stdDeviationAttr) {
     float x, y;
     if (parseNumberOptionalNumber(value, x, y)) {
       setStdDeviationXBaseValue(x);
@@ -111,7 +111,7 @@ void SVGFEGaussianBlurElement::parseAttribute(const Attribute& attribute) {
     return;
   }
 
-  if (attribute.name() == SVGNames::inAttr) {
+  if (name == SVGNames::inAttr) {
     setIn1BaseValue(value);
     return;
   }

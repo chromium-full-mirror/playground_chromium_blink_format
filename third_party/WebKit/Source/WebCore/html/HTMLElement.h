@@ -129,7 +129,8 @@ class HTMLElement : public StyledElement {
   void applyAlignmentAttributeToStyle(const Attribute&, StylePropertySet*);
   void applyBorderAttributeToStyle(const Attribute&, StylePropertySet*);
 
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForPresentationAttribute(const Attribute&,
                                                     StylePropertySet*) OVERRIDE;
@@ -152,7 +153,7 @@ class HTMLElement : public StyledElement {
   Node* insertAdjacent(const String& where, Node* newChild, ExceptionCode&);
   PassRefPtr<DocumentFragment> textToFragment(const String&, ExceptionCode&);
 
-  void dirAttributeChanged(const Attribute&);
+  void dirAttributeChanged(const AtomicString&);
   void adjustDirectionalityIfNeededAfterChildAttributeChanged(Element* child);
   void adjustDirectionalityIfNeededAfterChildrenChanged(Node* beforeChange,
                                                         int childCountDelta);

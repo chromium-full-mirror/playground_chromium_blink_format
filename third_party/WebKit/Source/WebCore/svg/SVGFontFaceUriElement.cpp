@@ -63,12 +63,12 @@ PassRefPtr<CSSFontFaceSrcValue> SVGFontFaceUriElement::srcValue() const {
   return src.release();
 }
 
-void SVGFontFaceUriElement::parseAttribute(const Attribute& attribute) {
-  const QualifiedName& attrName = attribute.name();
-  if (attrName == XLinkNames::hrefAttr)
+void SVGFontFaceUriElement::parseAttribute(const QualifiedName& name,
+                                           const AtomicString& value) {
+  if (name == XLinkNames::hrefAttr)
     loadFont();
   else
-    SVGElement::parseAttribute(attribute);
+    SVGElement::parseAttribute(name, value);
 }
 
 void SVGFontFaceUriElement::childrenChanged(bool changedByParser,

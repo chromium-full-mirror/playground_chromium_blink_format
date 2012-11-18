@@ -51,7 +51,8 @@ class HTMLButtonElement : public HTMLFormControlElement {
 
   virtual void willAddAuthorShadowRoot() OVERRIDE;
 
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void defaultEventHandler(Event*);
 

@@ -81,11 +81,12 @@ void HTMLOptGroupElement::childrenChanged(bool changedByParser,
                                childCountDelta);
 }
 
-void HTMLOptGroupElement::parseAttribute(const Attribute& attribute) {
-  HTMLElement::parseAttribute(attribute);
+void HTMLOptGroupElement::parseAttribute(const QualifiedName& name,
+                                         const AtomicString& value) {
+  HTMLElement::parseAttribute(name, value);
   recalcSelectOptions();
 
-  if (attribute.name() == disabledAttr)
+  if (name == disabledAttr)
     invalidateParentDistributionIfNecessary(
         this, SelectRuleFeatureSet::RuleFeatureDisabled |
                   SelectRuleFeatureSet::RuleFeatureEnabled);

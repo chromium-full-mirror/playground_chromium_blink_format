@@ -221,15 +221,15 @@ bool SVGTRefElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGTRefElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGTextPositioningElement::parseAttribute(attribute);
+void SVGTRefElement::parseAttribute(const QualifiedName& name,
+                                    const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGTextPositioningElement::parseAttribute(name, value);
     return;
   }
 
-  if (SVGURIReference::parseAttribute(attribute)) {
+  if (SVGURIReference::parseAttribute(name, value))
     return;
-  }
 
   ASSERT_NOT_REACHED();
 }

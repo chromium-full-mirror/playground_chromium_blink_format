@@ -67,15 +67,16 @@ bool SVGTextElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGTextElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGTextPositioningElement::parseAttribute(attribute);
+void SVGTextElement::parseAttribute(const QualifiedName& name,
+                                    const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGTextPositioningElement::parseAttribute(name, value);
     return;
   }
 
-  if (attribute.name() == SVGNames::transformAttr) {
+  if (name == SVGNames::transformAttr) {
     SVGTransformList newList;
-    newList.parse(attribute.value());
+    newList.parse(value);
     detachAnimatedTransformListWrappers(newList.size());
     setTransformBaseValue(newList);
     return;

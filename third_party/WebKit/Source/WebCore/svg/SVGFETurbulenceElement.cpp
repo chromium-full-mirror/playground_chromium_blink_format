@@ -112,14 +112,14 @@ bool SVGFETurbulenceElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGFETurbulenceElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGFilterPrimitiveStandardAttributes::parseAttribute(attribute);
+void SVGFETurbulenceElement::parseAttribute(const QualifiedName& name,
+                                            const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGFilterPrimitiveStandardAttributes::parseAttribute(name, value);
     return;
   }
 
-  const AtomicString& value = attribute.value();
-  if (attribute.name() == SVGNames::typeAttr) {
+  if (name == SVGNames::typeAttr) {
     TurbulenceType propertyValue =
         SVGPropertyTraits<TurbulenceType>::fromString(value);
     if (propertyValue > 0)
@@ -127,7 +127,7 @@ void SVGFETurbulenceElement::parseAttribute(const Attribute& attribute) {
     return;
   }
 
-  if (attribute.name() == SVGNames::stitchTilesAttr) {
+  if (name == SVGNames::stitchTilesAttr) {
     SVGStitchOptions propertyValue =
         SVGPropertyTraits<SVGStitchOptions>::fromString(value);
     if (propertyValue > 0)
@@ -135,7 +135,7 @@ void SVGFETurbulenceElement::parseAttribute(const Attribute& attribute) {
     return;
   }
 
-  if (attribute.name() == SVGNames::baseFrequencyAttr) {
+  if (name == SVGNames::baseFrequencyAttr) {
     float x, y;
     if (parseNumberOptionalNumber(value, x, y)) {
       setBaseFrequencyXBaseValue(x);
@@ -144,12 +144,12 @@ void SVGFETurbulenceElement::parseAttribute(const Attribute& attribute) {
     return;
   }
 
-  if (attribute.name() == SVGNames::seedAttr) {
+  if (name == SVGNames::seedAttr) {
     setSeedBaseValue(value.toFloat());
     return;
   }
 
-  if (attribute.name() == SVGNames::numOctavesAttr) {
+  if (name == SVGNames::numOctavesAttr) {
     setNumOctavesBaseValue(value.string().toUIntStrict());
     return;
   }

@@ -68,7 +68,8 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
   HTMLStyleElement(const QualifiedName&, Document*, bool createdByParser);
 
   // overload from HTMLElement
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual InsertionNotificationRequest insertedInto(ContainerNode*) OVERRIDE;
   virtual void removedFrom(ContainerNode*) OVERRIDE;
   virtual void childrenChanged(bool changedByParser = false,

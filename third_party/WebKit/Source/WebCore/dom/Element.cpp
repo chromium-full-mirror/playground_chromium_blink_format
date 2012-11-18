@@ -754,7 +754,7 @@ static bool checkNeedsStyleInvalidationForIdChange(
 
 void Element::attributeChanged(const QualifiedName& name,
                                const AtomicString& newValue) {
-  parseAttribute(Attribute(name, newValue));
+  parseAttribute(name, newValue);
 
   document()->incDOMTreeVersion();
 
@@ -791,9 +791,10 @@ void Element::attributeChanged(const QualifiedName& name,
     document()->axObjectCache()->handleAttributeChanged(name, this);
 }
 
-void Element::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == classAttr)
-    classAttributeChanged(attribute.value());
+void Element::parseAttribute(const QualifiedName& name,
+                             const AtomicString& value) {
+  if (name == classAttr)
+    classAttributeChanged(value);
 }
 
 template <typename CharacterType>

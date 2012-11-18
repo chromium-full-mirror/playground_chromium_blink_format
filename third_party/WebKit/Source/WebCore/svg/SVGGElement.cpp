@@ -67,17 +67,18 @@ bool SVGGElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGGElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGStyledTransformableElement::parseAttribute(attribute);
+void SVGGElement::parseAttribute(const QualifiedName& name,
+                                 const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGStyledTransformableElement::parseAttribute(name, value);
     return;
   }
 
-  if (SVGTests::parseAttribute(attribute))
+  if (SVGTests::parseAttribute(name, value))
     return;
-  if (SVGLangSpace::parseAttribute(attribute))
+  if (SVGLangSpace::parseAttribute(name, value))
     return;
-  if (SVGExternalResourcesRequired::parseAttribute(attribute))
+  if (SVGExternalResourcesRequired::parseAttribute(name, value))
     return;
 
   ASSERT_NOT_REACHED();

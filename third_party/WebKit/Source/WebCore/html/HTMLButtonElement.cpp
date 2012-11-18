@@ -102,17 +102,18 @@ bool HTMLButtonElement::isPresentationAttribute(
   return HTMLFormControlElement::isPresentationAttribute(name);
 }
 
-void HTMLButtonElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == typeAttr) {
-    if (equalIgnoringCase(attribute.value(), "reset"))
+void HTMLButtonElement::parseAttribute(const QualifiedName& name,
+                                       const AtomicString& value) {
+  if (name == typeAttr) {
+    if (equalIgnoringCase(value, "reset"))
       m_type = RESET;
-    else if (equalIgnoringCase(attribute.value(), "button"))
+    else if (equalIgnoringCase(value, "button"))
       m_type = BUTTON;
     else
       m_type = SUBMIT;
     setNeedsWillValidateCheck();
   } else
-    HTMLFormControlElement::parseAttribute(attribute);
+    HTMLFormControlElement::parseAttribute(name, value);
 }
 
 void HTMLButtonElement::defaultEventHandler(Event* event) {

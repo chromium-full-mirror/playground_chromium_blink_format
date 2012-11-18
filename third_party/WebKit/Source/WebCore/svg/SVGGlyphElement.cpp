@@ -53,11 +53,12 @@ void SVGGlyphElement::invalidateGlyphCache() {
   }
 }
 
-void SVGGlyphElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == SVGNames::dAttr)
+void SVGGlyphElement::parseAttribute(const QualifiedName& name,
+                                     const AtomicString& value) {
+  if (name == SVGNames::dAttr)
     invalidateGlyphCache();
   else
-    SVGStyledElement::parseAttribute(attribute);
+    SVGStyledElement::parseAttribute(name, value);
 }
 
 Node::InsertionNotificationRequest SVGGlyphElement::insertedInto(

@@ -99,7 +99,8 @@ class SVGFETurbulenceElement : public SVGFilterPrimitiveStandardAttributes {
   SVGFETurbulenceElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual bool setFilterEffectAttribute(FilterEffect*,
                                         const QualifiedName& attrName);
   virtual void svgAttributeChanged(const QualifiedName&);

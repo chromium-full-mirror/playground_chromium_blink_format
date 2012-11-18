@@ -81,20 +81,20 @@ void HTMLFrameSetElement::collectStyleForPresentationAttribute(
     HTMLElement::collectStyleForPresentationAttribute(attribute, style);
 }
 
-void HTMLFrameSetElement::parseAttribute(const Attribute& attribute) {
-  if (attribute.name() == rowsAttr) {
-    if (!attribute.isNull()) {
-      m_rowLengths = newLengthArray(attribute.value().string(), m_totalRows);
+void HTMLFrameSetElement::parseAttribute(const QualifiedName& name,
+                                         const AtomicString& value) {
+  if (name == rowsAttr) {
+    if (!value.isNull()) {
+      m_rowLengths = newLengthArray(value.string(), m_totalRows);
       setNeedsStyleRecalc();
     }
-  } else if (attribute.name() == colsAttr) {
-    if (!attribute.isNull()) {
-      m_colLengths = newLengthArray(attribute.value().string(), m_totalCols);
+  } else if (name == colsAttr) {
+    if (!value.isNull()) {
+      m_colLengths = newLengthArray(value.string(), m_totalCols);
       setNeedsStyleRecalc();
     }
-  } else if (attribute.name() == frameborderAttr) {
-    if (!attribute.isNull()) {
-      const AtomicString& value = attribute.value();
+  } else if (name == frameborderAttr) {
+    if (!value.isNull()) {
       if (equalIgnoringCase(value, "no") || equalIgnoringCase(value, "0")) {
         m_frameborder = false;
         m_frameborderSet = true;
@@ -106,80 +106,80 @@ void HTMLFrameSetElement::parseAttribute(const Attribute& attribute) {
       m_frameborder = false;
       m_frameborderSet = false;
     }
-  } else if (attribute.name() == noresizeAttr) {
+  } else if (name == noresizeAttr) {
     m_noresize = true;
-  } else if (attribute.name() == borderAttr) {
-    if (!attribute.isNull()) {
-      m_border = attribute.value().toInt();
+  } else if (name == borderAttr) {
+    if (!value.isNull()) {
+      m_border = value.toInt();
       m_borderSet = true;
     } else
       m_borderSet = false;
-  } else if (attribute.name() == bordercolorAttr)
-    m_borderColorSet = !attribute.isEmpty();
-  else if (attribute.name() == onloadAttr)
+  } else if (name == bordercolorAttr)
+    m_borderColorSet = !value.isEmpty();
+  else if (name == onloadAttr)
     document()->setWindowAttributeEventListener(
         eventNames().loadEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onbeforeunloadAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onbeforeunloadAttr)
     document()->setWindowAttributeEventListener(
         eventNames().beforeunloadEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onunloadAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onunloadAttr)
     document()->setWindowAttributeEventListener(
         eventNames().unloadEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onblurAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onblurAttr)
     document()->setWindowAttributeEventListener(
         eventNames().blurEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onfocusAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onfocusAttr)
     document()->setWindowAttributeEventListener(
         eventNames().focusEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onfocusinAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onfocusinAttr)
     document()->setWindowAttributeEventListener(
         eventNames().focusinEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onfocusoutAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onfocusoutAttr)
     document()->setWindowAttributeEventListener(
         eventNames().focusoutEvent,
-        createAttributeEventListener(document()->frame(), attribute));
+        createAttributeEventListener(document()->frame(), name, value));
 #if ENABLE(ORIENTATION_EVENTS)
-  else if (attribute.name() == onorientationchangeAttr)
+  else if (name == onorientationchangeAttr)
     document()->setWindowAttributeEventListener(
         eventNames().orientationchangeEvent,
-        createAttributeEventListener(document()->frame(), attribute));
+        createAttributeEventListener(document()->frame(), name, value));
 #endif
-  else if (attribute.name() == onhashchangeAttr)
+  else if (name == onhashchangeAttr)
     document()->setWindowAttributeEventListener(
         eventNames().hashchangeEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onresizeAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onresizeAttr)
     document()->setWindowAttributeEventListener(
         eventNames().resizeEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onscrollAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onscrollAttr)
     document()->setWindowAttributeEventListener(
         eventNames().scrollEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onstorageAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onstorageAttr)
     document()->setWindowAttributeEventListener(
         eventNames().storageEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == ononlineAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == ononlineAttr)
     document()->setWindowAttributeEventListener(
         eventNames().onlineEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onofflineAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onofflineAttr)
     document()->setWindowAttributeEventListener(
         eventNames().offlineEvent,
-        createAttributeEventListener(document()->frame(), attribute));
-  else if (attribute.name() == onpopstateAttr)
+        createAttributeEventListener(document()->frame(), name, value));
+  else if (name == onpopstateAttr)
     document()->setWindowAttributeEventListener(
         eventNames().popstateEvent,
-        createAttributeEventListener(document()->frame(), attribute));
+        createAttributeEventListener(document()->frame(), name, value));
   else
-    HTMLElement::parseAttribute(attribute);
+    HTMLElement::parseAttribute(name, value);
 }
 
 bool HTMLFrameSetElement::rendererIsNeeded(

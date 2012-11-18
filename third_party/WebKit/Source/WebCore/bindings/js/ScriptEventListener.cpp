@@ -53,9 +53,10 @@ static const String& eventParameterName(bool isSVGEvent) {
 
 PassRefPtr<JSLazyEventListener> createAttributeEventListener(
     Node* node,
-    const Attribute& attribute) {
+    const QualifiedName& name,
+    const AtomicString& value) {
   ASSERT(node);
-  if (attribute.isNull())
+  if (value.isNull())
     return 0;
 
   TextPosition position = TextPosition::minimumPosition();
@@ -74,17 +75,18 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(
   }
 
   return JSLazyEventListener::create(
-      attribute.localName().string(), eventParameterName(node->isSVGElement()),
-      attribute.value(), node, sourceURL, position, 0, mainThreadNormalWorld());
+      name.localName().string(), eventParameterName(node->isSVGElement()),
+      value, node, sourceURL, position, 0, mainThreadNormalWorld());
 }
 
 PassRefPtr<JSLazyEventListener> createAttributeEventListener(
     Frame* frame,
-    const Attribute& attribute) {
+    const QualifiedName& name,
+    const AtomicString& value) {
   if (!frame)
     return 0;
 
-  if (attribute.isNull())
+  if (value.isNull())
     return 0;
 
   ScriptController* scriptController = frame->script();
@@ -95,9 +97,9 @@ PassRefPtr<JSLazyEventListener> createAttributeEventListener(
   String sourceURL = frame->document()->url().string();
   JSObject* wrapper = toJSDOMWindow(frame, mainThreadNormalWorld());
   return JSLazyEventListener::create(
-      attribute.localName().string(),
-      eventParameterName(frame->document()->isSVGDocument()), attribute.value(),
-      0, sourceURL, position, wrapper, mainThreadNormalWorld());
+      name.localName().string(),
+      eventParameterName(frame->document()->isSVGDocument()), value, 0,
+      sourceURL, position, wrapper, mainThreadNormalWorld());
 }
 
 String eventListenerHandlerBody(Document* document,

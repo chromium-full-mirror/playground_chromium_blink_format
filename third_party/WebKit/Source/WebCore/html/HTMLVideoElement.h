@@ -81,7 +81,8 @@ class HTMLVideoElement : public HTMLMediaElement,
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 #endif
   virtual void attach();
-  virtual void parseAttribute(const Attribute&) OVERRIDE;
+  virtual void parseAttribute(const QualifiedName&,
+                              const AtomicString&) OVERRIDE;
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForPresentationAttribute(const Attribute&,
                                                     StylePropertySet*) OVERRIDE;

@@ -103,15 +103,16 @@ bool SVGAnimateMotionElement::isSupportedAttribute(
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGAnimateMotionElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGAnimationElement::parseAttribute(attribute);
+void SVGAnimateMotionElement::parseAttribute(const QualifiedName& name,
+                                             const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGAnimationElement::parseAttribute(name, value);
     return;
   }
 
-  if (attribute.name() == SVGNames::pathAttr) {
+  if (name == SVGNames::pathAttr) {
     m_path = Path();
-    buildPathFromString(attribute.value(), m_path);
+    buildPathFromString(value, m_path);
     updateAnimationPath();
     return;
   }

@@ -43,10 +43,14 @@ class EventListener;
 class Frame;
 class Node;
 
-PassRefPtr<JSLazyEventListener> createAttributeEventListener(Node*,
-                                                             const Attribute&);
-PassRefPtr<JSLazyEventListener> createAttributeEventListener(Frame*,
-                                                             const Attribute&);
+PassRefPtr<JSLazyEventListener> createAttributeEventListener(
+    Node*,
+    const QualifiedName&,
+    const AtomicString& value);
+PassRefPtr<JSLazyEventListener> createAttributeEventListener(
+    Frame*,
+    const QualifiedName&,
+    const AtomicString& value);
 String eventListenerHandlerBody(Document*, EventListener*);
 bool eventListenerHandlerLocation(Document*,
                                   EventListener*,

@@ -78,26 +78,27 @@ bool SVGScriptElement::isSupportedAttribute(const QualifiedName& attrName) {
       .contains<QualifiedName, SVGAttributeHashTranslator>(attrName);
 }
 
-void SVGScriptElement::parseAttribute(const Attribute& attribute) {
-  if (!isSupportedAttribute(attribute.name())) {
-    SVGElement::parseAttribute(attribute);
+void SVGScriptElement::parseAttribute(const QualifiedName& name,
+                                      const AtomicString& value) {
+  if (!isSupportedAttribute(name)) {
+    SVGElement::parseAttribute(name, value);
     return;
   }
 
-  if (attribute.name() == SVGNames::typeAttr) {
-    setType(attribute.value());
+  if (name == SVGNames::typeAttr) {
+    setType(value);
     return;
   }
 
-  if (attribute.name() == HTMLNames::onerrorAttr) {
+  if (name == HTMLNames::onerrorAttr) {
     setAttributeEventListener(eventNames().errorEvent,
-                              createAttributeEventListener(this, attribute));
+                              createAttributeEventListener(this, name, value));
     return;
   }
 
-  if (SVGURIReference::parseAttribute(attribute))
+  if (SVGURIReference::parseAttribute(name, value))
     return;
-  if (SVGExternalResourcesRequired::parseAttribute(attribute))
+  if (SVGExternalResourcesRequired::parseAttribute(name, value))
     return;
 
   ASSERT_NOT_REACHED();
