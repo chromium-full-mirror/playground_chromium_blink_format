@@ -70,7 +70,10 @@ class StyledElement : public Element {
                                                     StylePropertySet*) {}
 
  protected:
-  StyledElement(const QualifiedName&, Document*, ConstructionType);
+  StyledElement(const QualifiedName& name,
+                Document* document,
+                ConstructionType type)
+      : Element(name, document, type) {}
 
   virtual void attributeChanged(const QualifiedName&,
                                 const AtomicString&) OVERRIDE;

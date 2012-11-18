@@ -138,11 +138,6 @@ void StyledElement::updateStyleAttribute() const {
         styleAttr, inlineStyle->asText());
 }
 
-StyledElement::StyledElement(const QualifiedName& name,
-                             Document* document,
-                             ConstructionType type)
-    : Element(name, document, type) {}
-
 StyledElement::~StyledElement() {
   if (PropertySetCSSStyleDeclaration* cssomWrapper = inlineStyleCSSOMWrapper())
     cssomWrapper->clearParentElement();
