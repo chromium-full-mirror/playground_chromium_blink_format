@@ -42,6 +42,7 @@ class TextureMapperPlatformLayer {
       BitmapTexture* mask = 0) = 0;
   virtual void swapBuffers() {}
 #if USE(GRAPHICS_SURFACE)
+  virtual IntSize platformLayerSize() const { return IntSize(); }
   virtual uint32_t copyToGraphicsSurface() { return 0; }
   virtual GraphicsSurfaceToken graphicsSurfaceToken() const {
     return GraphicsSurfaceToken();
