@@ -74,7 +74,7 @@ class WebCustomFilterProgramProxy
   virtual void refFromValidatedProgram() { ref(); }
   virtual void derefFromValidatedProgram() { deref(); }
 
-  ~WebCustomFilterProgramProxy();
+  virtual ~WebCustomFilterProgramProxy();
 
   void setClient(WebCustomFilterProgramProxyClient* client) {
     m_client = client;
