@@ -561,6 +561,8 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
   collectDomTreeInfo(memoryInstrumentation,
                      m_page);  // FIXME: collect for all pages?
 
+  PlatformMemoryInstrumentation::reportMemoryUsage(&memoryInstrumentation);
+
   RefPtr<InspectorMemoryBlocks> children = InspectorMemoryBlocks::create();
   addPlatformComponentsInfo(children);
 
