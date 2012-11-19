@@ -108,9 +108,24 @@ void WebResourceLoadScheduler::scheduleLoad(ResourceLoader* resourceLoader,
     DEFINE_STATIC_LOCAL(KURL, dataURL, (KURL(), "data:"));
     request.setURL(dataURL);
   }
+
+  // FIXME (NetworkProcess): When the ResourceLoader asks its FrameLoaderClient
+  // about using
+  // credential storage it passes along its identifier.
+  // But at this point it doesn't have the correct identifier yet.
+  // In practice clients we know about don't care about the identifier, but this
+  // is another reason
+  // we need to make sure ResourceLoaders get correct identifiers right off the
+  // bat.
+  StoredCredentials allowStoredCredentials =
+      resourceLoader->shouldUseCredentialStorage()
+          ? AllowStoredCredentials
+          : DoNotAllowStoredCredentials;
+
   NetworkResourceLoadParameters loadParameters(
       request, priority,
-      resourceLoader->shouldSniffContent() ? SniffContent : DoNotSniffContent);
+      resourceLoader->shouldSniffContent() ? SniffContent : DoNotSniffContent,
+      allowStoredCredentials);
   if (!WebProcess::shared().networkConnection()->connection()->sendSync(
           Messages::NetworkConnectionToWebProcess::ScheduleResourceLoad(
               loadParameters),

@@ -36,21 +36,25 @@ using namespace WebCore;
 namespace WebKit {
 NetworkResourceLoadParameters::NetworkResourceLoadParameters()
     : m_priority(ResourceLoadPriorityVeryLow),
-      m_contentSniffingPolicy(SniffContent) {}
+      m_contentSniffingPolicy(SniffContent),
+      m_allowStoredCredentials(DoNotAllowStoredCredentials) {}
 
 NetworkResourceLoadParameters::NetworkResourceLoadParameters(
     const ResourceRequest& request,
     ResourceLoadPriority priority,
-    ContentSniffingPolicy contentSniffingPolicy)
+    ContentSniffingPolicy contentSniffingPolicy,
+    StoredCredentials allowStoredCredentials)
     : m_request(request),
       m_priority(priority),
-      m_contentSniffingPolicy(contentSniffingPolicy) {}
+      m_contentSniffingPolicy(contentSniffingPolicy),
+      m_allowStoredCredentials(allowStoredCredentials) {}
 
 void NetworkResourceLoadParameters::encode(
     CoreIPC::ArgumentEncoder& encoder) const {
   encoder.encode(m_request);
   encoder.encodeEnum(m_priority);
   encoder.encodeEnum(m_contentSniffingPolicy);
+  encoder.encodeEnum(m_allowStoredCredentials);
 }
 
 bool NetworkResourceLoadParameters::decode(
@@ -61,6 +65,8 @@ bool NetworkResourceLoadParameters::decode(
   if (!decoder->decodeEnum(result.m_priority))
     return false;
   if (!decoder->decodeEnum(result.m_contentSniffingPolicy))
+    return false;
+  if (!decoder->decodeEnum(result.m_allowStoredCredentials))
     return false;
 
   return true;

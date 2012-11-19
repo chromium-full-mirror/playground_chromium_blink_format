@@ -26,6 +26,7 @@
 #ifndef NetworkResourceLoadParameters_h
 #define NetworkResourceLoadParameters_h
 
+#include <WebCore/ResourceHandle.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
 
@@ -45,7 +46,8 @@ class NetworkResourceLoadParameters {
   NetworkResourceLoadParameters();
   NetworkResourceLoadParameters(const WebCore::ResourceRequest&,
                                 WebCore::ResourceLoadPriority,
-                                WebCore::ContentSniffingPolicy);
+                                WebCore::ContentSniffingPolicy,
+                                WebCore::StoredCredentials);
 
   void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, NetworkResourceLoadParameters&);
@@ -55,11 +57,15 @@ class NetworkResourceLoadParameters {
   WebCore::ContentSniffingPolicy contentSniffingPolicy() const {
     return m_contentSniffingPolicy;
   }
+  WebCore::StoredCredentials allowStoredCredentials() const {
+    return m_allowStoredCredentials;
+  }
 
  private:
   WebCore::ResourceRequest m_request;
   WebCore::ResourceLoadPriority m_priority;
   WebCore::ContentSniffingPolicy m_contentSniffingPolicy;
+  WebCore::StoredCredentials m_allowStoredCredentials;
 };
 
 }  // namespace WebKit
