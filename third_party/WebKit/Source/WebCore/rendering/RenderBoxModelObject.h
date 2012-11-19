@@ -440,6 +440,7 @@ class RenderBoxModelObject : public RenderLayerModelObject {
                                    const RoundedRect& innerBorder,
                                    const IntPoint& innerBorderAdjustment,
                                    const class BorderEdge[],
+                                   BorderEdgeFlags,
                                    BackgroundBleedAvoidance,
                                    bool includeLogicalLeftEdge,
                                    bool includeLogicalRightEdge,
