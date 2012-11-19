@@ -78,7 +78,7 @@ static struct CoreException {
     {"TypeMismatchError",
      "The type of an object was incompatible with the expected type of the "
      "parameter associated to the object."},
-    {"SECURITY_ERR",
+    {"SecurityError",
      "An attempt was made to break through the security policy of the user "
      "agent."},
     // FIXME: Couldn't find a description in the HTML/DOM specifications for
