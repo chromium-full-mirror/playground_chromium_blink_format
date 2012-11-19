@@ -34,7 +34,8 @@
 
 namespace WebCore {
 
-FrameLoaderStateMachine::FrameLoaderStateMachine() : m_state(Uninitialized) {}
+FrameLoaderStateMachine::FrameLoaderStateMachine()
+    : m_state(CreatingInitialEmptyDocument) {}
 
 bool FrameLoaderStateMachine::committingFirstRealLoad() const {
   return m_state == DisplayingInitialEmptyDocument;
