@@ -54,13 +54,8 @@ bool GlyphPage::fill(unsigned offset,
             setGlyphDataForIndex(offset + i, buffer[i], 0);
         }
         return true;
-#if defined(IMLANG_FONT_LINK) && (IMLANG_FONT_LINK == 2)
-      } else if (IMLangFontLink2* langFontLink =
+      } else if (IMLangFontLinkType* langFontLink =
                      fontCache()->getFontLinkInterface()) {
-#else
-      } else if (IMLangFontLink* langFontLink =
-                     fontCache()->getFontLinkInterface()) {
-#endif
         for (unsigned i = 0; i < bufferLength; ++i) {
           DWORD actualCodePages;
           langFontLink->GetCharCodePages(buffer[i], &actualCodePages);

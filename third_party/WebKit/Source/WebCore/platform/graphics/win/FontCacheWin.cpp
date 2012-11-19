@@ -52,7 +52,7 @@ void FontCache::platformInit() {
 #endif
 }
 
-IMLangFontLink2* FontCache::getFontLinkInterface() {
+IMLangFontLinkType* FontCache::getFontLinkInterface() {
   static IMultiLanguage* multiLanguage;
   if (!multiLanguage) {
     if (CoCreateInstance(CLSID_CMultiLanguage, 0, CLSCTX_ALL,
@@ -60,7 +60,7 @@ IMLangFontLink2* FontCache::getFontLinkInterface() {
       return 0;
   }
 
-  static IMLangFontLink2* langFontLink;
+  static IMLangFontLinkType* langFontLink;
   if (!langFontLink) {
     if (multiLanguage->QueryInterface(&langFontLink) != S_OK)
       return 0;
@@ -145,7 +145,7 @@ static const Vector<DWORD, 4>& getCJKCodePageMasks() {
   static bool initialized;
   if (!initialized) {
     initialized = true;
-    IMLangFontLink2* langFontLink = fontCache()->getFontLinkInterface();
+    IMLangFontLinkType* langFontLink = fontCache()->getFontLinkInterface();
     if (!langFontLink)
       return codePageMasks;
 
@@ -189,7 +189,7 @@ static bool currentFontContainsCharacter(HDC hdc, UChar character) {
              character;
 }
 
-static HFONT createMLangFont(IMLangFontLink2* langFontLink,
+static HFONT createMLangFont(IMLangFontLinkType* langFontLink,
                              HDC hdc,
                              DWORD codePageMask,
                              UChar character = 0) {
@@ -220,7 +220,7 @@ PassRefPtr<SimpleFontData> FontCache::getFontDataForCharacters(
   HGDIOBJ oldFont = SelectObject(hdc, primaryFont);
   HFONT hfont = 0;
 
-  if (IMLangFontLink2* langFontLink = getFontLinkInterface()) {
+  if (IMLangFontLinkType* langFontLink = getFontLinkInterface()) {
     // Try MLang font linking first.
     DWORD codePages = 0;
     langFontLink->GetCharCodePages(character, &codePages);
