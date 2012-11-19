@@ -78,42 +78,33 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                  int64_t databaseId,
                                  int64_t objectStoreId);
 
-  class RecordIdentifier : public RefCounted<RecordIdentifier> {
+  class RecordIdentifier {
    public:
-    static PassRefPtr<RecordIdentifier> create(const Vector<char>& primaryKey,
-                                               int64_t version) {
-      return adoptRef(new RecordIdentifier(primaryKey, version));
-    }
-    static PassRefPtr<RecordIdentifier> create() {
-      return adoptRef(new RecordIdentifier());
-    }
-    virtual ~RecordIdentifier() {}
-
-    virtual bool isValid() const { return m_primaryKey.isEmpty(); }
-    Vector<char> primaryKey() const { return m_primaryKey; }
-    void setPrimaryKey(const Vector<char>& primaryKey) {
-      m_primaryKey = primaryKey;
-    }
-    int64_t version() const { return m_version; }
-    void setVersion(int64_t version) { m_version = version; }
-
-   private:
     RecordIdentifier(const Vector<char>& primaryKey, int64_t version)
         : m_primaryKey(primaryKey), m_version(version) {
       ASSERT(!primaryKey.isEmpty());
     }
     RecordIdentifier() : m_primaryKey(), m_version(-1) {}
 
+    const Vector<char> primaryKey() const { return m_primaryKey; }
+    int64_t version() const { return m_version; }
+    void reset(const Vector<char>& primaryKey, int64_t version) {
+      m_primaryKey = primaryKey;
+      m_version = version;
+    }
+
+   private:
     Vector<char> m_primaryKey;  // FIXME: Make it more clear that this is the
                                 // *encoded* version of the key.
     int64_t m_version;
+    DISALLOW_COPY_AND_ASSIGN(RecordIdentifier);
   };
 
   virtual String getRecord(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
                            const IDBKey&);
-  virtual bool putRecord(IDBBackingStore::Transaction*,
+  virtual void putRecord(IDBBackingStore::Transaction*,
                          int64_t databaseId,
                          int64_t objectStoreId,
                          const IDBKey&,
@@ -125,11 +116,11 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual void deleteRecord(IDBBackingStore::Transaction*,
                             int64_t databaseId,
                             int64_t objectStoreId,
-                            const RecordIdentifier*);
+                            const RecordIdentifier&);
   virtual int64_t getKeyGeneratorCurrentNumber(IDBBackingStore::Transaction*,
                                                int64_t databaseId,
                                                int64_t objectStoreId);
-  virtual bool maybeUpdateKeyGeneratorCurrentNumber(
+  virtual void maybeUpdateKeyGeneratorCurrentNumber(
       IDBBackingStore::Transaction*,
       int64_t databaseId,
       int64_t objectStoreId,
@@ -155,17 +146,12 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                            int64_t databaseId,
                            int64_t objectStoreId,
                            int64_t indexId);
-  virtual bool putIndexDataForRecord(IDBBackingStore::Transaction*,
+  virtual void putIndexDataForRecord(IDBBackingStore::Transaction*,
                                      int64_t databaseId,
                                      int64_t objectStoreId,
                                      int64_t indexId,
                                      const IDBKey&,
-                                     const RecordIdentifier*);
-  virtual bool deleteIndexDataForRecord(IDBBackingStore::Transaction*,
-                                        int64_t databaseId,
-                                        int64_t objectStoreId,
-                                        int64_t indexId,
-                                        const RecordIdentifier*);
+                                     const RecordIdentifier&);
   virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(
       IDBBackingStore::Transaction*,
       int64_t databaseId,
@@ -192,10 +178,6 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
       bool unique;
     };
 
-    Cursor(LevelDBTransaction* transaction, const CursorOptions& cursorOptions)
-        : m_transaction(transaction), m_cursorOptions(cursorOptions) {}
-    explicit Cursor(const IDBBackingStore::Cursor* other);
-
     PassRefPtr<IDBKey> key() const { return m_currentKey; }
     bool continueFunction(const IDBKey* = 0, IteratorState = Seek);
     bool advance(unsigned long);
@@ -204,11 +186,17 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     virtual PassRefPtr<Cursor> clone() = 0;
     virtual PassRefPtr<IDBKey> primaryKey() const { return m_currentKey; }
     virtual String value() const = 0;
-    virtual PassRefPtr<RecordIdentifier> recordIdentifier() = 0;
+    virtual const RecordIdentifier& recordIdentifier() const {
+      return m_recordIdentifier;
+    }
     virtual ~Cursor() {}
     virtual bool loadCurrentRow() = 0;
 
    protected:
+    Cursor(LevelDBTransaction* transaction, const CursorOptions& cursorOptions)
+        : m_transaction(transaction), m_cursorOptions(cursorOptions) {}
+    explicit Cursor(const IDBBackingStore::Cursor* other);
+
     bool isPastBounds() const;
     bool haveEnteredRange() const;
 
@@ -216,6 +204,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     const CursorOptions m_cursorOptions;
     OwnPtr<LevelDBIterator> m_iterator;
     RefPtr<IDBKey> m_currentKey;
+    IDBBackingStore::RecordIdentifier m_recordIdentifier;
   };
 
   virtual PassRefPtr<Cursor> openObjectStoreKeyCursor(
