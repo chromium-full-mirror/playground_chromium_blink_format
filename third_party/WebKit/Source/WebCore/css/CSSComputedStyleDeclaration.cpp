@@ -1030,12 +1030,11 @@ static PassRefPtr<CSSValue> valueForGridTrackList(
   return list.release();
 }
 
-static PassRefPtr<CSSValue> valueForGridPosition(const Length& position) {
+static PassRefPtr<CSSValue> valueForGridPosition(const GridPosition& position) {
   if (position.isAuto())
     return cssValuePool().createIdentifierValue(CSSValueAuto);
 
-  ASSERT(position.isFixed());
-  return cssValuePool().createValue(position.value(),
+  return cssValuePool().createValue(position.integerPosition(),
                                     CSSPrimitiveValue::CSS_NUMBER);
 }
 

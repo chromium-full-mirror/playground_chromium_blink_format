@@ -31,7 +31,7 @@
 #ifndef StyleGridItemData_h
 #define StyleGridItemData_h
 
-#include "Length.h"
+#include "GridPosition.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
@@ -53,13 +53,8 @@ class StyleGridItemData : public RefCounted<StyleGridItemData> {
 
   bool operator!=(const StyleGridItemData& o) const { return !(*this == o); }
 
-  // FIXME: For the moment, we only support a subset of the grammar which
-  // correspond to:
-  // 'auto' | <length>
-  // When we add more of the syntax, we will need a dedicated GridPosition
-  // class.
-  Length m_gridColumn;
-  Length m_gridRow;
+  GridPosition m_gridColumn;
+  GridPosition m_gridRow;
 
  private:
   StyleGridItemData();

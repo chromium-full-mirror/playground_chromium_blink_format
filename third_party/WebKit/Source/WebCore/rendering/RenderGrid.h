@@ -54,7 +54,7 @@ class RenderGrid : public RenderBlock {
   LayoutPoint findChildLogicalPosition(RenderBox*,
                                        const Vector<GridTrack>& columnTracks,
                                        const Vector<GridTrack>& rowTracks);
-  size_t resolveGridPosition(const Length&) const;
+  size_t resolveGridPosition(const GridPosition&) const;
 };
 
 }  // namespace WebCore

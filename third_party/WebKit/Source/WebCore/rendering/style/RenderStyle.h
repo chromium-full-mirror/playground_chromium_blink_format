@@ -1154,10 +1154,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_grid->m_gridRows;
   }
 
-  Length gridItemColumn() const {
+  const GridPosition& gridItemColumn() const {
     return rareNonInheritedData->m_gridItem->m_gridColumn;
   }
-  Length gridItemRow() const {
+  const GridPosition& gridItemRow() const {
     return rareNonInheritedData->m_gridItem->m_gridRow;
   }
 
@@ -2109,11 +2109,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setGridRows(const Vector<Length>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridRows, lengths);
   }
-  void setGridItemColumn(const Length& columnPosition) {
+  void setGridItemColumn(const GridPosition& columnPosition) {
     SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridColumn,
             columnPosition);
   }
-  void setGridItemRow(const Length& rowPosition) {
+  void setGridItemRow(const GridPosition& rowPosition) {
     SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridRow, rowPosition);
   }
 
@@ -2805,8 +2805,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Vector<Length> initialGridRows() { return initialGridTrackValue(); }
 
   // 'auto' is the default.
-  static Length initialGridItemColumn() { return Length(); }
-  static Length initialGridItemRow() { return Length(); }
+  static GridPosition initialGridItemColumn() { return GridPosition(); }
+  static GridPosition initialGridItemRow() { return GridPosition(); }
 
   static unsigned initialTabSize() { return 8; }
 
