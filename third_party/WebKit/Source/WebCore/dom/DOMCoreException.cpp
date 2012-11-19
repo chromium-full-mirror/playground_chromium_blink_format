@@ -85,7 +85,7 @@ static struct CoreException {
     // NETWORK_ERR, ABORT_ERR, URL_MISMATCH_ERR, and QUOTA_EXCEEDED_ERR
     {"NetworkError", "A network error occurred."},
     {"AbortError", "The user aborted a request."},
-    {"URL_MISMATCH_ERR",
+    {"URLMismatchError",
      "A worker global scope represented an absolute URL that is not equal to "
      "the resulting absolute URL."},
     {"QuotaExceededError",
