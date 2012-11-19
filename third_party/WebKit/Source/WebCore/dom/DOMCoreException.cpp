@@ -83,7 +83,7 @@ static struct CoreException {
      "agent."},
     // FIXME: Couldn't find a description in the HTML/DOM specifications for
     // NETWORK_ERR, ABORT_ERR, URL_MISMATCH_ERR, and QUOTA_EXCEEDED_ERR
-    {"NETWORK_ERR", "A network error occurred."},
+    {"NetworkError", "A network error occurred."},
     {"AbortError", "The user aborted a request."},
     {"URL_MISMATCH_ERR",
      "A worker global scope represented an absolute URL that is not equal to "
