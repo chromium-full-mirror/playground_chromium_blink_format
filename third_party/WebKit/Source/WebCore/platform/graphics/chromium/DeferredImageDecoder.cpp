@@ -76,8 +76,6 @@ SkBitmap DeferredImageDecoder::createResizedLazyDecodingBitmap(
     const SkIRect& scaledSubset) {
   LazyDecodingPixelRef* pixelRef =
       static_cast<LazyDecodingPixelRef*>(bitmap.pixelRef());
-  ASSERT(!pixelRef->isScaled(pixelRef->frameGenerator()->fullSize()) &&
-         !pixelRef->isClipped());
 
   int rowBytes = 0;
   rowBytes = SkBitmap::ComputeRowBytes(SkBitmap::kARGB_8888_Config,
@@ -199,8 +197,10 @@ SkBitmap DeferredImageDecoder::createLazyDecodingBitmap() {
   bitmap.setConfig(SkBitmap::kARGB_8888_Config, fullSize.width(),
                    fullSize.height());
 
-  m_frameGenerator = ImageFrameGenerator::create(
-      m_actualDecoder.release(), m_data.release(), m_allDataReceived);
+  m_frameGenerator =
+      ImageFrameGenerator::create(m_data.release(), m_allDataReceived);
+  m_actualDecoder.clear();
+
   bitmap
       .setPixelRef(
           new LazyDecodingPixelRef(m_frameGenerator, fullSize, fullRect))
