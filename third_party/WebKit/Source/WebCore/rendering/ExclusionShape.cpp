@@ -85,8 +85,7 @@ PassOwnPtr<ExclusionShape> ExclusionShape::createExclusionShape(
     float logicalBoxWidth,
     float logicalBoxHeight,
     WritingMode writingMode) {
-  if (!basicShape)
-    return nullptr;
+  ASSERT(basicShape);
 
   bool horizontalWritingMode = isHorizontalWritingMode(writingMode);
   float boxWidth = horizontalWritingMode ? logicalBoxWidth : logicalBoxHeight;
