@@ -55,14 +55,11 @@ JSMutationObserverConstructor::constructJSMutationObserver(ExecState* exec) {
 
   JSMutationObserverConstructor* jsConstructor =
       jsCast<JSMutationObserverConstructor*>(exec->callee());
-  RefPtr<JSMutationCallback> callback =
+  RefPtr<MutationCallback> callback =
       JSMutationCallback::create(object, jsConstructor->globalObject());
-  RefPtr<MutationObserver> observer = MutationObserver::create(
-      jsConstructor->globalObject()->scriptExecutionContext(), callback);
-  JSObject* wrapper =
-      asObject(toJS(exec, jsConstructor->globalObject(), observer.release()));
-
-  return JSValue::encode(wrapper);
+  return JSValue::encode(
+      asObject(toJS(exec, jsConstructor->globalObject(),
+                    MutationObserver::create(callback.release()))));
 }
 
 }  // namespace WebCore
