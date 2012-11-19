@@ -280,7 +280,7 @@ class Element : public ContainerNode {
 
   // This method is called whenever an attribute is added, changed or removed.
   virtual void attributeChanged(const QualifiedName&, const AtomicString&);
-  virtual void parseAttribute(const QualifiedName&, const AtomicString&);
+  virtual void parseAttribute(const QualifiedName&, const AtomicString&) {}
 
   // Only called by the parser immediately after element construction.
   void parserSetAttributes(const Vector<Attribute>&,
