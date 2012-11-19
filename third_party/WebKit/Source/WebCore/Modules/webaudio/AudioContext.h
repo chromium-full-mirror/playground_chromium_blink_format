@@ -326,8 +326,6 @@ class AudioContext : public ActiveDOMObject,
   bool m_isInitialized;
   bool m_isAudioThreadFinished;
 
-  Document* m_document;
-
   // The context itself keeps a reference to all source nodes.  The source
   // nodes, then reference all nodes they're connected to.
   // In turn, these nodes reference all nodes they're connected to.  All nodes
