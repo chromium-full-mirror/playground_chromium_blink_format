@@ -145,10 +145,6 @@ enum OptimizationFixpointState {
   FixpointNotConverged,
   FixpointConverged
 };
-
-inline bool shouldShowDisassembly() {
-  return Options::showDisassembly() || Options::showDFGDisassembly();
-}
 }
 }  // namespace JSC::DFG
 
@@ -169,7 +165,11 @@ enum CapabilityLevel {
 // Unconditionally disable DFG disassembly support if the DFG is not compiled
 // in.
 inline bool shouldShowDisassembly() {
+#if ENABLE(DFG_JIT)
+  return Options::showDisassembly() || Options::showDFGDisassembly();
+#else
   return false;
+#endif
 }
 }
 }  // namespace JSC::DFG
