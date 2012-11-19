@@ -34,9 +34,9 @@
 #include "AudioContext.h"
 #include "AudioNodeOutput.h"
 #include "AudioUtilities.h"
-#include "Document.h"
 #include "FloatConversion.h"
 #include "ScriptCallStack.h"
+#include "ScriptExecutionContext.h"
 #include <algorithm>
 #include <wtf/MainThread.h>
 #include <wtf/MathExtras.h>
@@ -478,8 +478,8 @@ double AudioBufferSourceNode::totalPitchRate() {
 
 bool AudioBufferSourceNode::looping() {
   static bool firstTime = true;
-  if (firstTime && context() && context()->document()) {
-    context()->document()->addConsoleMessage(
+  if (firstTime && context() && context()->scriptExecutionContext()) {
+    context()->scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, WarningMessageLevel,
         "AudioBufferSourceNode 'looping' attribute is deprecated.  Use 'loop' "
         "instead.");
@@ -491,8 +491,8 @@ bool AudioBufferSourceNode::looping() {
 
 void AudioBufferSourceNode::setLooping(bool looping) {
   static bool firstTime = true;
-  if (firstTime && context() && context()->document()) {
-    context()->document()->addConsoleMessage(
+  if (firstTime && context() && context()->scriptExecutionContext()) {
+    context()->scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, WarningMessageLevel,
         "AudioBufferSourceNode 'looping' attribute is deprecated.  Use 'loop' "
         "instead.");
