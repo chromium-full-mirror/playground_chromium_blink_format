@@ -81,6 +81,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   virtual bool getFormValue(String&);
   virtual bool supportsKeyboardFocus() const;
   virtual bool canProcessDrag() const;
+  virtual bool wantsWheelEvents();
 
   // Widget methods
   virtual void setFrameRect(const WebCore::IntRect&);
@@ -118,6 +119,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   virtual void setOpaque(bool);
   virtual bool isRectTopmost(const WebRect&);
   virtual void setIsAcceptingTouchEvents(bool);
+  virtual void setWantsWheelEvents(bool);
 
   // This cannot be null.
   WebPlugin* plugin() { return m_webPlugin; }
@@ -211,6 +213,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   OwnPtr<ScrollbarGroup> m_scrollbarGroup;
 
   bool m_isAcceptingTouchEvents;
+  bool m_wantsWheelEvents;
 };
 
 }  // namespace WebKit
