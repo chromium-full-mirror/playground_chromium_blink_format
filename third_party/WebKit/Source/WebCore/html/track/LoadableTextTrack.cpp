@@ -40,11 +40,11 @@ namespace WebCore {
 LoadableTextTrack::LoadableTextTrack(HTMLTrackElement* track,
                                      const String& kind,
                                      const String& label,
-                                     const String& language,
-                                     bool)
+                                     const String& language)
     : TextTrack(track->document(), track, kind, label, language, TrackElement),
       m_trackElement(track),
-      m_loadTimer(this, &LoadableTextTrack::loadTimerFired) {}
+      m_loadTimer(this, &LoadableTextTrack::loadTimerFired),
+      m_isDefault(false) {}
 
 LoadableTextTrack::~LoadableTextTrack() {}
 

@@ -111,7 +111,8 @@ TextTrack::TextTrack(ScriptExecutionContext* context,
       m_readinessState(NotLoaded),
       m_trackIndex(invalidTrackIndex),
       m_renderedTrackIndex(invalidTrackIndex),
-      m_showingByDefault(false) {
+      m_showingByDefault(false),
+      m_hasBeenConfigured(false) {
   setKind(kind);
 }
 

@@ -264,9 +264,9 @@ class HTMLMediaElement : public HTMLElement,
     TrackGroup(GroupKind kind)
         : visibleTrack(0), defaultTrack(0), kind(kind), hasSrcLang(false) {}
 
-    Vector<HTMLTrackElement*> tracks;
-    HTMLTrackElement* visibleTrack;
-    HTMLTrackElement* defaultTrack;
+    Vector<RefPtr<TextTrack>> tracks;
+    RefPtr<TextTrack> visibleTrack;
+    RefPtr<TextTrack> defaultTrack;
     GroupKind kind;
     bool hasSrcLang;
   };

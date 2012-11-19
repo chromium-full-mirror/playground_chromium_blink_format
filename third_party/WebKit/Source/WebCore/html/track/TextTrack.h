@@ -125,6 +125,12 @@ class TextTrack : public TrackBase {
   bool isRendered();
   int trackIndexRelativeToRenderedTracks();
 
+  bool hasBeenConfigured() const { return m_hasBeenConfigured; }
+  void setHasBeenConfigured(bool flag) { m_hasBeenConfigured = flag; }
+
+  virtual bool isDefault() const { return false; }
+  virtual void setIsDefault(bool) {}
+
  protected:
   TextTrack(ScriptExecutionContext*,
             TextTrackClient*,
@@ -148,6 +154,7 @@ class TextTrack : public TrackBase {
   int m_trackIndex;
   int m_renderedTrackIndex;
   bool m_showingByDefault;
+  bool m_hasBeenConfigured;
 };
 
 }  // namespace WebCore
