@@ -254,6 +254,7 @@ class Node : public EventTarget,
   virtual bool isPluginElement() const { return false; }
   bool isDocumentNode() const;
   bool isShadowRoot() const { return getFlag(IsShadowRootFlag); }
+  bool isInsertionPoint() const { return getFlag(IsInsertionPointFlag); }
   bool inNamedFlow() const { return getFlag(InNamedFlowFlag); }
   bool hasCustomCallbacks() const { return getFlag(HasCustomCallbacksFlag); }
 
@@ -846,6 +847,7 @@ class Node : public EventTarget,
     HasScopedHTMLStyleChildFlag = 1 << 26,
     HasEventTargetDataFlag = 1 << 27,
     InEdenFlag = 1 << 28,
+    IsInsertionPointFlag = 1 << 29,
 
 #if ENABLE(SVG)
     DefaultNodeFlags =
@@ -855,7 +857,7 @@ class Node : public EventTarget,
 #endif
   };
 
-  // 3 bits remaining
+  // 2 bits remaining
 
   bool getFlag(NodeFlags mask) const { return m_nodeFlags & mask; }
   void setFlag(bool f, NodeFlags mask) const {
@@ -875,7 +877,8 @@ class Node : public EventTarget,
     CreateHTMLElement = CreateStyledElement | IsHTMLFlag,
     CreateFrameOwnerElement = CreateHTMLElement | HasCustomCallbacksFlag,
     CreateSVGElement = CreateStyledElement | IsSVGFlag,
-    CreateDocument = CreateContainer | InDocumentFlag
+    CreateDocument = CreateContainer | InDocumentFlag,
+    CreateInsertionPoint = CreateHTMLElement | IsInsertionPointFlag
   };
   Node(Document*, ConstructionType);
 

@@ -38,7 +38,8 @@
 namespace WebCore {
 
 InsertionPoint::InsertionPoint(const QualifiedName& tagName, Document* document)
-    : HTMLElement(tagName, document), m_shouldResetStyleInheritance(false) {}
+    : HTMLElement(tagName, document, CreateInsertionPoint),
+      m_shouldResetStyleInheritance(false) {}
 
 InsertionPoint::~InsertionPoint() {}
 
