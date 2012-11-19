@@ -75,7 +75,6 @@
 
 #include <BlackBerryPlatformExecutableMessage.h>
 #include <BlackBerryPlatformLog.h>
-#include <BlackBerryPlatformMediaDocument.h>
 #include <BlackBerryPlatformMessageClient.h>
 #include <BlackBerryPlatformScreen.h>
 #include <JavaScriptCore/APICast.h>
@@ -444,8 +443,7 @@ PassRefPtr<DocumentLoader> FrameLoaderClientBlackBerry::createDocumentLoader(
       // The first 6 letters is "about:"
       String aboutWhat = request.url().string().substring(6);
       source = aboutData(aboutWhat);
-    } else if (request.url().protocolIs("rtsp"))
-      source = BlackBerry::Platform::mediaDocument(request.url().string());
+    }
 
     if (!source.isEmpty()) {
       // Always ignore existing substitute data if any.
