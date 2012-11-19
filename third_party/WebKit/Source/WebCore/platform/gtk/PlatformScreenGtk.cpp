@@ -61,16 +61,6 @@ static GdkVisual* getVisual(Widget* widget) {
                    : 0;
 }
 
-int screenHorizontalDPI(Widget* widget) {
-  notImplemented();
-  return 0;
-}
-
-int screenVerticalDPI(Widget* widget) {
-  notImplemented();
-  return 0;
-}
-
 int screenDepth(Widget* widget) {
   GdkVisual* visual = getVisual(widget);
   if (!visual)
