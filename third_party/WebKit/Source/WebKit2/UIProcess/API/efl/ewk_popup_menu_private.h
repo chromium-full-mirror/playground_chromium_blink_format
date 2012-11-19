@@ -38,17 +38,17 @@ class WebPopupMenuProxyEfl;
 
 class EwkViewImpl;
 
-class Ewk_Popup_Menu {
+class EwkPopupMenu {
  public:
-  static PassOwnPtr<Ewk_Popup_Menu> create(
+  static PassOwnPtr<EwkPopupMenu> create(
       EwkViewImpl* viewImpl,
       WebKit::WebPopupMenuProxyEfl* popupMenuProxy,
       const Vector<WebKit::WebPopupItem>& items,
       unsigned selectedIndex) {
     return adoptPtr(
-        new Ewk_Popup_Menu(viewImpl, popupMenuProxy, items, selectedIndex));
+        new EwkPopupMenu(viewImpl, popupMenuProxy, items, selectedIndex));
   }
-  ~Ewk_Popup_Menu();
+  ~EwkPopupMenu();
 
   void close();
 
@@ -58,10 +58,10 @@ class Ewk_Popup_Menu {
   unsigned selectedIndex() const;
 
  private:
-  Ewk_Popup_Menu(EwkViewImpl* viewImpl,
-                 WebKit::WebPopupMenuProxyEfl*,
-                 const Vector<WebKit::WebPopupItem>& items,
-                 unsigned selectedIndex);
+  EwkPopupMenu(EwkViewImpl* viewImpl,
+               WebKit::WebPopupMenuProxyEfl*,
+               const Vector<WebKit::WebPopupItem>& items,
+               unsigned selectedIndex);
 
   EwkViewImpl* m_viewImpl;
   WebKit::WebPopupMenuProxyEfl* m_popupMenuProxy;

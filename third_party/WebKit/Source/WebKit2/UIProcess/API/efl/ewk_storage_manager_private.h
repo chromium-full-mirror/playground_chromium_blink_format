@@ -35,13 +35,12 @@
 
 using namespace WebKit;
 
-class Ewk_Storage_Manager {
+class EwkStorageManager {
  public:
-  static PassOwnPtr<Ewk_Storage_Manager> create(
-      PassRefPtr<WebContext> context) {
+  static PassOwnPtr<EwkStorageManager> create(PassRefPtr<WebContext> context) {
     ASSERT(context);
     return adoptPtr(
-        new Ewk_Storage_Manager(context->keyValueStorageManagerProxy()));
+        new EwkStorageManager(context->keyValueStorageManagerProxy()));
   }
 
   Eina_List* createOriginList(WKArrayRef wkList) const;
@@ -50,7 +49,7 @@ class Ewk_Storage_Manager {
       WKKeyValueStorageManagerGetKeyValueStorageOriginsFunction callback) const;
 
  private:
-  explicit Ewk_Storage_Manager(
+  explicit EwkStorageManager(
       WebKeyValueStorageManagerProxy* storageManagerProxy);
 
   RefPtr<WebKeyValueStorageManagerProxy> m_storageManager;

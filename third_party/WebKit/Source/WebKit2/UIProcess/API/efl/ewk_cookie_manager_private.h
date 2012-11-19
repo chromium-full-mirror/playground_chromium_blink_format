@@ -44,14 +44,14 @@ struct Cookie_Change_Handler {
       : callback(_callback), userData(_userData) {}
 };
 
-class Ewk_Cookie_Manager {
+class EwkCookieManager {
  public:
-  static PassOwnPtr<Ewk_Cookie_Manager> create(
+  static PassOwnPtr<EwkCookieManager> create(
       WKCookieManagerRef cookieManagerRef) {
     return adoptPtr(new Ewk_Cookie_Manager(cookieManagerRef));
   }
 
-  ~Ewk_Cookie_Manager();
+  ~EwkCookieManager();
 
   void setPersistentStorage(const String& filename,
                             WebKit::SoupCookiePersistentStorageType storage);
@@ -70,7 +70,7 @@ class Ewk_Cookie_Manager {
   void watchChanges(const Cookie_Change_Handler& changeHandler);
 
  private:
-  explicit Ewk_Cookie_Manager(WKCookieManagerRef cookieManagerRef);
+  explicit EwkCookieManager(WKCookieManagerRef cookieManagerRef);
 
   bool isWatchingForChanges() const;
 
