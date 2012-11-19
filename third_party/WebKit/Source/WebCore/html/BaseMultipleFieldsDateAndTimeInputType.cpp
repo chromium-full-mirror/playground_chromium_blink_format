@@ -323,7 +323,9 @@ void BaseMultipleFieldsDateAndTimeInputType::setValue(
     bool valueChanged,
     TextFieldEventBehavior eventBehavior) {
   InputType::setValue(sanitizedValue, valueChanged, eventBehavior);
-  if (valueChanged)
+  if (valueChanged ||
+      (sanitizedValue.isEmpty() && m_dateTimeEditElement &&
+       m_dateTimeEditElement->valueAsDateTimeFieldsState().hasAnyValue()))
     updateInnerTextValue();
 }
 
