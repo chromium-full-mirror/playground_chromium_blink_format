@@ -88,7 +88,7 @@ static struct CoreException {
     {"URL_MISMATCH_ERR",
      "A worker global scope represented an absolute URL that is not equal to "
      "the resulting absolute URL."},
-    {"QUOTA_EXCEEDED_ERR",
+    {"QuotaExceededError",
      "An attempt was made to add something to storage that exceeded the "
      "quota."},
     {"TIMEOUT_ERR", "A timeout occurred."},
