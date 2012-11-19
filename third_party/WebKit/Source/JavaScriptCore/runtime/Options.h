@@ -63,6 +63,8 @@ namespace JSC {
 #define JSC_OPTIONS(v)                                                                           \
   v(bool, useJIT, true) v(bool, useDFGJIT, true) v(bool, useRegExpJIT, true)                     \
                                                                                                  \
+      v(bool, forceDFGCodeBlockLiveness, false)                                                  \
+                                                                                                 \
       /* showDisassembly implies showDFGDisassembly. */                                          \
       v(bool, showDisassembly, false) v(bool, showDFGDisassembly, false)                         \
                                                                                                  \

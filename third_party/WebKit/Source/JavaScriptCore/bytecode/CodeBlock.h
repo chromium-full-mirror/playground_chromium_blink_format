@@ -1342,6 +1342,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     if (m_dfgData->mayBeExecuting)
       return true;
 
+    if (Options::forceDFGCodeBlockLiveness())
+      return true;
+
     return false;
   }
 #else
