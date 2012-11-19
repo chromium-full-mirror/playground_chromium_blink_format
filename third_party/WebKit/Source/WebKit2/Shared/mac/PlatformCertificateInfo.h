@@ -34,6 +34,10 @@ class ArgumentDecoder;
 class ArgumentEncoder;
 }
 
+namespace WebCore {
+class AuthenticationChallenge;
+}
+
 namespace WebKit {
 
 class PlatformCertificateInfo {
@@ -55,6 +59,10 @@ class PlatformCertificateInfo {
  private:
   RetainPtr<CFArrayRef> m_certificateChain;
 };
+
+bool tryUsePlatformCertificateInfoForChallenge(
+    const WebCore::AuthenticationChallenge&,
+    const PlatformCertificateInfo&);
 
 }  // namespace WebKit
 

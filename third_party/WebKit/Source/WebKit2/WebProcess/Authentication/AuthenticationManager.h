@@ -76,10 +76,6 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
                                               CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&);
 
-  bool tryUsePlatformCertificateInfoForChallenge(
-      const WebCore::AuthenticationChallenge&,
-      const PlatformCertificateInfo&);
-
   typedef HashMap<uint64_t, WebCore::AuthenticationChallenge>
       AuthenticationChallengeMap;
   AuthenticationChallengeMap m_challenges;
