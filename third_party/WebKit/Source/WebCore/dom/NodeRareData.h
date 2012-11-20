@@ -224,6 +224,10 @@ class NodeRareData : public NodeRareDataBase {
         ,
         m_containsFullScreenElement(false)
 #endif
+#if ENABLE(DIALOG_ELEMENT)
+        ,
+        m_isInTopLayer(false)
+#endif
   {
   }
 
@@ -352,6 +356,10 @@ class NodeRareData : public NodeRareDataBase {
     m_containsFullScreenElement = value;
   }
 #endif
+#if ENABLE(DIALOG_ELEMENT)
+  bool isInTopLayer() const { return m_isInTopLayer; }
+  void setIsInTopLayer(bool value) { m_isInTopLayer = value; }
+#endif
 
  private:
   TreeScope* m_treeScope;
@@ -365,6 +373,9 @@ class NodeRareData : public NodeRareDataBase {
   bool m_isInCanvasSubtree : 1;
 #if ENABLE(FULLSCREEN_API)
   bool m_containsFullScreenElement : 1;
+#endif
+#if ENABLE(DIALOG_ELEMENT)
+  bool m_isInTopLayer : 1;
 #endif
 
 #if ENABLE(MUTATION_OBSERVERS)

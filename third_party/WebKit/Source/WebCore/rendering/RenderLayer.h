@@ -810,6 +810,11 @@ class RenderLayer : public ScrollableArea {
 
   Node* enclosingElement() const;
 
+#if ENABLE(DIALOG_ELEMENT)
+  bool isInTopLayer() const;
+  bool isInTopLayerSubtree() const;
+#endif
+
  private:
   void updateZOrderLists();
   void rebuildZOrderLists();

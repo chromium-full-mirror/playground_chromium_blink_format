@@ -2226,6 +2226,9 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
        || ((style->overflowX() != OHIDDEN || style->overflowY() != OHIDDEN) &&
            style->useTouchOverflowScrolling())
 #endif
+#if ENABLE(DIALOG_ELEMENT)
+       || (e && e->isInTopLayer())
+#endif
            ))
     style->setZIndex(0);
 
