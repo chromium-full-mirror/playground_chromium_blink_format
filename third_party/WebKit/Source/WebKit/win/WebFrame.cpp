@@ -530,7 +530,8 @@ HRESULT STDMETHODCALLTYPE WebFrame::loadRequest(
   if (!coreFrame)
     return E_FAIL;
 
-  coreFrame->loader()->load(requestImpl->resourceRequest(), false);
+  coreFrame->loader()->load(
+      FrameLoadRequest(coreFrame, requestImpl->resourceRequest()));
   return S_OK;
 }
 
@@ -559,8 +560,10 @@ void WebFrame::loadData(PassRefPtr<WebCore::SharedBuffer> data,
 
   // This method is only called from IWebFrame methods, so don't ASSERT that the
   // Frame pointer isn't null.
-  if (Frame* coreFrame = core(this))
-    coreFrame->loader()->load(request, substituteData, false);
+  if (Frame* coreFrame = core(this)) {
+    FrameLoadRequest frameRequest(coreFrame, request, substituteData);
+    coreFrame->loader()->load(frameRequest);
+  }
 }
 
 HRESULT STDMETHODCALLTYPE WebFrame::loadData(

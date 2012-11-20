@@ -35,6 +35,7 @@
 #include "CredentialTransformData.h"
 #include "DumpRenderTreeClient.h"
 #include "ExternalExtension.h"
+#include "FrameLoadRequest.h"
 #include "FrameNetworkingContextBlackBerry.h"
 #include "FrameView.h"
 #include "HTMLFormElement.h"
@@ -837,7 +838,8 @@ void FrameLoaderClientBlackBerry::dispatchDidFailProvisionalLoad(
   }
 
   m_loadingErrorPage = true;
-  m_frame->loader()->load(originalRequest, errorData, false);
+  FrameLoadRequest frameRequest(m_frame, originalRequest, errorData);
+  m_frame->loader()->load(frameRequest);
 }
 
 void FrameLoaderClientBlackBerry::dispatchWillSubmitForm(

@@ -37,6 +37,7 @@
 #include "CSSPropertyNames.h"
 #include "DocumentLoader.h"
 #include "FormState.h"
+#include "FrameLoadRequest.h"
 #include "FrameNetworkingContextQt.h"
 #include "FrameTree.h"
 #include "FrameView.h"
@@ -1189,7 +1190,8 @@ bool FrameLoaderClientQt::callErrorPageExtension(
       output.content.constData(), output.content.length());
   WebCore::SubstituteData substituteData(buffer, output.contentType,
                                          output.encoding, failingUrl);
-  m_frame->loader()->load(request, substituteData, false);
+  WebCore::FrameLoadRequest frameRequest(m_frame, request, substituteData);
+  m_frame->loader()->load(frameRequest);
   return true;
 }
 

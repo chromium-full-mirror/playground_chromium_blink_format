@@ -984,7 +984,10 @@ void PluginView::performFrameLoadURLRequest(URLRequest* request) {
   if (!targetFrame) {
     // We did not find a target frame. Ask our frame to load the page. This may
     // or may not create a popup window.
-    frame->loader()->load(request->request(), request->target(), false);
+    FrameLoadRequest frameRequest(frame, request->request());
+    frameRequest.setFrameName(request->target());
+    frameRequest.setShouldCheckNewWindowPolicy(true);
+    frame->loader()->load(frameRequest);
 
     // FIXME: We don't know whether the window was successfully created here so
     // we just assume that it worked.
@@ -994,7 +997,8 @@ void PluginView::performFrameLoadURLRequest(URLRequest* request) {
   }
 
   // Now ask the frame to load the request.
-  targetFrame->loader()->load(request->request(), false);
+  targetFrame->loader()->load(
+      FrameLoadRequest(targetFrame, request->request()));
 
   WebFrame* targetWebFrame =
       static_cast<WebFrameLoaderClient*>(targetFrame->loader()->client())
