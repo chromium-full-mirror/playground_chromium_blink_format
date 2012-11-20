@@ -1833,6 +1833,7 @@ void FrameLoader::commitProvisionalLoad() {
       m_loadingFromCachedPage ? pageCache()->get(history()->provisionalItem())
                               : 0;
   RefPtr<DocumentLoader> pdl = m_provisionalDocumentLoader;
+  RefPtr<Frame> protect(m_frame);
 
   LOG(PageCache,
       "WebCoreLoading %s: About to commit provisional load from previous URL "
