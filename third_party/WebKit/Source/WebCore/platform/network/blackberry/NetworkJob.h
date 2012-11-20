@@ -22,7 +22,7 @@
 
 #include "AuthenticationChallengeManager.h"
 #include "DeferredData.h"
-#include "PlatformString.h"
+#include "FrameDestructionObserver.h"
 #include "ResourceHandle.h"
 #include "ResourceResponse.h"
 #include "Timer.h"
@@ -49,7 +49,8 @@ class ProtectionSpace;
 class ResourceRequest;
 
 class NetworkJob : public AuthenticationChallengeClient,
-                   public BlackBerry::Platform::FilterStream {
+                   public BlackBerry::Platform::FilterStream,
+                   public FrameDestructionObserver {
  public:
   NetworkJob();
   ~NetworkJob();
@@ -60,7 +61,7 @@ class NetworkJob : public AuthenticationChallengeClient,
                   const BlackBerry::Platform::NetworkRequest&,
                   PassRefPtr<ResourceHandle>,
                   BlackBerry::Platform::NetworkStreamFactory*,
-                  const Frame&,
+                  Frame*,
                   int deferLoadingCount,
                   int redirectCount);
   PassRefPtr<ResourceHandle> handle() const { return m_handle; }
@@ -105,6 +106,10 @@ class NetworkJob : public AuthenticationChallengeClient,
                                      const ProtectionSpace&,
                                      AuthenticationChallengeResult,
                                      const Credential&);
+
+  // Implementation of FrameDestructionObserver pure virtuals.
+  virtual void frameDestroyed();
+  virtual void willDetachPage();
 
  private:
   bool isClientAvailable() const {
@@ -198,7 +203,6 @@ class NetworkJob : public AuthenticationChallengeClient,
 
   DeferredData m_deferredData;
   int m_deferLoadingCount;
-  const Frame* m_frame;
 
   bool m_isAuthenticationChallenging;
 };

@@ -41,7 +41,7 @@ SINGLETON_INITIALIZER_THREADUNSAFE(NetworkManager)
 
 bool NetworkManager::startJob(int playerId,
                               PassRefPtr<ResourceHandle> job,
-                              const Frame& frame,
+                              Frame* frame,
                               bool defersLoading) {
   ASSERT(job.get());
   // We shouldn't call methods on PassRefPtr so make a new RefPt.
@@ -53,9 +53,9 @@ bool NetworkManager::startJob(int playerId,
 bool NetworkManager::startJob(int playerId,
                               PassRefPtr<ResourceHandle> job,
                               const ResourceRequest& request,
-                              const Frame& frame,
+                              Frame* frame,
                               bool defersLoading) {
-  Page* page = frame.page();
+  Page* page = frame->page();
   if (!page)
     return false;
   BlackBerry::Platform::NetworkStreamFactory* streamFactory =
@@ -70,7 +70,7 @@ bool NetworkManager::startJob(
     PassRefPtr<ResourceHandle> job,
     const ResourceRequest& request,
     BlackBerry::Platform::NetworkStreamFactory* streamFactory,
-    const Frame& frame,
+    Frame* frame,
     int deferLoadingCount,
     int redirectCount) {
   // Make sure the ResourceHandle doesn't go out of scope while calling
@@ -87,18 +87,18 @@ bool NetworkManager::startJob(
   BlackBerry::Platform::NetworkRequest platformRequest;
   request.initializePlatformRequest(
       platformRequest,
-      frame.loader() && frame.loader()->client() &&
-          static_cast<FrameLoaderClientBlackBerry*>(frame.loader()->client())
+      frame->loader() && frame->loader()->client() &&
+          static_cast<FrameLoaderClientBlackBerry*>(frame->loader()->client())
               ->cookiesEnabled(),
       isInitial, redirectCount);
 
-  const String& documentUrl = frame.document()->url().string();
+  const String& documentUrl = frame->document()->url().string();
   if (!documentUrl.isEmpty()) {
     platformRequest.setReferrer(documentUrl);
   }
 
   platformRequest.setSecurityOrigin(
-      frame.document()->securityOrigin()->toRawString());
+      frame->document()->securityOrigin()->toRawString());
 
   // Attach any applicable auth credentials to the NetworkRequest.
   AuthenticationChallenge& challenge =

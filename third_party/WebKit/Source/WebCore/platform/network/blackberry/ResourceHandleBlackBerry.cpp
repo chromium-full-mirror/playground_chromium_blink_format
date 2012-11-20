@@ -115,7 +115,7 @@ bool ResourceHandle::start(NetworkingContext* context) {
   int playerId =
       static_cast<FrameLoaderClientBlackBerry*>(frame->loader()->client())
           ->playerId();
-  return NetworkManager::instance()->startJob(playerId, this, *frame,
+  return NetworkManager::instance()->startJob(playerId, this, frame,
                                               d->m_defersLoading);
 }
 
@@ -171,7 +171,7 @@ void ResourceHandle::loadResourceSynchronously(NetworkingContext* context,
 
   RefPtr<ResourceHandle> handle = adoptRef(new ResourceHandle(
       request, &syncLoader, defersLoading, shouldContentSniff));
-  NetworkManager::instance()->startJob(playerId, handle, *frame, defersLoading);
+  NetworkManager::instance()->startJob(playerId, handle, frame, defersLoading);
 
   const double syncLoadTimeOut = 60;  // seconds
 

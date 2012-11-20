@@ -45,12 +45,12 @@ class NetworkManager
   KURL initialURL() { return m_initialURL; }
   bool startJob(int playerId,
                 PassRefPtr<ResourceHandle> job,
-                const Frame&,
+                Frame*,
                 bool defersLoading);
   bool startJob(int playerId,
                 PassRefPtr<ResourceHandle> job,
                 const ResourceRequest&,
-                const Frame&,
+                Frame*,
                 bool defersLoading);
   bool stopJob(PassRefPtr<ResourceHandle>);
   void setDefersLoading(PassRefPtr<ResourceHandle> job, bool defersLoading);
@@ -68,7 +68,7 @@ class NetworkManager
                 PassRefPtr<ResourceHandle>,
                 const ResourceRequest&,
                 BlackBerry::Platform::NetworkStreamFactory*,
-                const Frame&,
+                Frame*,
                 int deferLoadingCount = 0,
                 int redirectCount = 0);
 
