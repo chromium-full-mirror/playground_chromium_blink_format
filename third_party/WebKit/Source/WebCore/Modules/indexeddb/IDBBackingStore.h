@@ -79,6 +79,8 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                  int64_t objectStoreId);
 
   class RecordIdentifier {
+    WTF_MAKE_NONCOPYABLE(RecordIdentifier);
+
    public:
     RecordIdentifier(const Vector<char>& primaryKey, int64_t version)
         : m_primaryKey(primaryKey), m_version(version) {
@@ -97,7 +99,6 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     Vector<char> m_primaryKey;  // FIXME: Make it more clear that this is the
                                 // *encoded* version of the key.
     int64_t m_version;
-    DISALLOW_COPY_AND_ASSIGN(RecordIdentifier);
   };
 
   virtual String getRecord(IDBBackingStore::Transaction*,
