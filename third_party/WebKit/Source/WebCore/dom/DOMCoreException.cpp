@@ -37,8 +37,7 @@ static struct CoreException {
 } coreExceptions[] = {
     {"IndexSizeError",
      "Index or size was negative, or greater than the allowed value."},
-    {"DOMStringSizeError",
-     "The specified range of text did not fit into a DOMString."},
+    {0, 0},  // DOMStringSizeError
     {"HierarchyRequestError",
      "A Node was inserted somewhere it doesn't belong."},
     {"WrongDocumentError",
@@ -46,8 +45,7 @@ static struct CoreException {
      "(that doesn't support it)."},
     {"InvalidCharacterError",
      "An invalid or illegal character was specified, such as in an XML name."},
-    {"NoDataAllowedError",
-     "Data was specified for a Node which does not support data."},
+    {0, 0},  // NoDataAllowedError
     {"NoModificationAllowedError",
      "An attempt was made to modify an object where modifications are not "
      "allowed."},
@@ -71,10 +69,7 @@ static struct CoreException {
      "incorrect with regard to namespaces."},
     {"InvalidAccessError",
      "A parameter or an operation was not supported by the underlying object."},
-    {"ValidationError",
-     "A call to a method such as insertBefore or removeChild would make the "
-     "Node invalid with respect to \"partial validity\", this exception would "
-     "be raised and the operation would not be done."},
+    {0, 0},  // ValidationError
     {"TypeMismatchError",
      "The type of an object was incompatible with the expected type of the "
      "parameter associated to the object."},
