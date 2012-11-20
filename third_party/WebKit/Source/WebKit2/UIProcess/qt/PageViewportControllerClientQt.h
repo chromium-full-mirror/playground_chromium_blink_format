@@ -135,6 +135,7 @@ class PageViewportControllerClientQt : public QObject,
   void animateContentRectVisible(const QRectF& contentRect);
   void scaleContent(qreal itemScale,
                     const QPointF& centerInCSSCoordinates = QPointF());
+  void clearRelativeZoomState();
 
   ScaleAnimation* m_scaleAnimation;
   QPointF m_lastPinchCenterInViewportCoordinates;
