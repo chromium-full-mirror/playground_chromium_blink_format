@@ -338,6 +338,8 @@ void CoordinatedGraphicsLayer::setContentsToCanvas(
     m_canvasNeedsDisplay = true;
   if (client())
     client()->notifyFlushRequired(this);
+#else
+  UNUSED_PARAM(platformLayer);
 #endif
 }
 
