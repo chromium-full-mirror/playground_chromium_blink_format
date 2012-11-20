@@ -57,16 +57,19 @@ class ProgressInnerElement : public ProgressShadowElement {
 
  private:
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) OVERRIDE;
-  virtual const AtomicString& shadowPseudoId() const;
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 };
 
 class ProgressBarElement : public ProgressShadowElement {
  public:
-  ProgressBarElement(Document* document) : ProgressShadowElement(document) {}
+  ProgressBarElement(Document* document) : ProgressShadowElement(document) {
+    DEFINE_STATIC_LOCAL(
+        AtomicString, pseudoId,
+        ("-webkit-progress-bar", AtomicString::ConstructFromLiteral));
+    setPseudo(pseudoId);
+  }
 
   static PassRefPtr<ProgressBarElement> create(Document*);
-  virtual const AtomicString& shadowPseudoId() const;
 };
 
 inline PassRefPtr<ProgressBarElement> ProgressBarElement::create(
@@ -76,9 +79,13 @@ inline PassRefPtr<ProgressBarElement> ProgressBarElement::create(
 
 class ProgressValueElement : public ProgressShadowElement {
  public:
-  ProgressValueElement(Document* document) : ProgressShadowElement(document) {}
+  ProgressValueElement(Document* document) : ProgressShadowElement(document) {
+    DEFINE_STATIC_LOCAL(
+        AtomicString, pseudoId,
+        ("-webkit-progress-value", AtomicString::ConstructFromLiteral));
+    setPseudo(pseudoId);
+  }
 
-  virtual const AtomicString& shadowPseudoId() const;
   static PassRefPtr<ProgressValueElement> create(Document*);
   void setWidthPercentage(double);
 };
