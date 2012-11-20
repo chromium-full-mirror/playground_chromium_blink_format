@@ -175,12 +175,14 @@ WebDocumentType WebDocument::doctype() const {
 }
 
 void WebDocument::insertUserStyleSheet(const WebString& sourceCode,
-                                       UserStyleLevel level) {
+                                       UserStyleLevel) {
   RefPtr<Document> document = unwrap<Document>();
 
+  // FIXME: We currently ignore the passed in UserStyleLevel.
+  // http://crbug.com/162096
   RefPtr<StyleSheetContents> parsedSheet =
       StyleSheetContents::create(document.get());
-  parsedSheet->setIsUserStyleSheet(level == UserStyleUserLevel);
+  parsedSheet->setIsUserStyleSheet(true);
   parsedSheet->parseString(sourceCode);
   document->styleSheetCollection()->addUserSheet(parsedSheet.release());
 }
