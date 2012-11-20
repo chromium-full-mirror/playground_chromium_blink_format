@@ -38,15 +38,21 @@ template <typename StringType>
 StringType v8StringToWebCoreString(v8::Handle<v8::String>, ExternalMode);
 String int32ToWebCoreString(int value);
 
-class V8ParameterBase {
+// V8Parameter is an adapter class that converts V8 values to Strings
+// or AtomicStrings as appropriate, using multiple typecast operators.
+enum V8ParameterMode { DefaultMode, WithNullCheck, WithUndefinedOrNullCheck };
+
+template <V8ParameterMode Mode = DefaultMode>
+class V8Parameter {
  public:
+  V8Parameter(v8::Local<v8::Value> object)
+      : m_v8Object(object), m_mode(Externalize), m_string() {}
+
+  bool prepare();
   operator String() { return toString<String>(); }
   operator AtomicString() { return toString<AtomicString>(); }
 
- protected:
-  V8ParameterBase(v8::Local<v8::Value> object)
-      : m_v8Object(object), m_mode(Externalize), m_string() {}
-
+ private:
   bool prepareBase() {
     if (m_v8Object.IsEmpty())
       return true;
@@ -78,11 +84,6 @@ class V8ParameterBase {
     m_v8Object.Clear();  // To signal that String is ready.
   }
 
- private:
-  v8::Local<v8::Value> m_v8Object;
-  ExternalMode m_mode;
-  String m_string;
-
   template <class StringType>
   StringType toString() {
     if (LIKELY(!m_v8Object.IsEmpty()))
@@ -91,26 +92,15 @@ class V8ParameterBase {
 
     return StringType(m_string);
   }
-};
 
-// V8Parameter is an adapter class that converts V8 values to Strings
-// or AtomicStrings as appropriate, using multiple typecast operators.
-enum V8ParameterMode { DefaultMode, WithNullCheck, WithUndefinedOrNullCheck };
-
-template <V8ParameterMode MODE = DefaultMode>
-class V8Parameter : public V8ParameterBase {
- public:
-  V8Parameter(v8::Local<v8::Value> object) : V8ParameterBase(object) {}
-  V8Parameter(v8::Local<v8::Value> object, bool) : V8ParameterBase(object) {
-    prepare();
-  }
-
-  bool prepare();
+  v8::Local<v8::Value> m_v8Object;
+  ExternalMode m_mode;
+  String m_string;
 };
 
 template <>
 inline bool V8Parameter<DefaultMode>::prepare() {
-  return V8ParameterBase::prepareBase();
+  return prepareBase();
 }
 
 template <>
@@ -119,8 +109,7 @@ inline bool V8Parameter<WithNullCheck>::prepare() {
     setString(String());
     return true;
   }
-
-  return V8ParameterBase::prepareBase();
+  return prepareBase();
 }
 
 template <>
@@ -129,8 +118,7 @@ inline bool V8Parameter<WithUndefinedOrNullCheck>::prepare() {
     setString(String());
     return true;
   }
-
-  return V8ParameterBase::prepareBase();
+  return prepareBase();
 }
 
 }  // namespace WebCore
