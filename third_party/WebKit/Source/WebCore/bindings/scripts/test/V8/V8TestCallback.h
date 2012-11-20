@@ -41,7 +41,8 @@ class V8TestCallback : public TestCallback, public ActiveDOMCallback {
       v8::Handle<v8::Object> owner = v8::Handle<v8::Object>()) {
     ASSERT(value->IsObject());
     ASSERT(context);
-    return adoptRef(new V8TestCallback(value->ToObject(), context, owner));
+    return adoptRef(new V8TestCallback(v8::Handle<v8::Object>::Cast(value),
+                                       context, owner));
   }
 
   virtual ~V8TestCallback();
