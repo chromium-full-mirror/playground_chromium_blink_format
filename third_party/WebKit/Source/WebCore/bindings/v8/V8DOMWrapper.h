@@ -132,20 +132,6 @@ class V8DOMWrapper {
       WrapperTypeInfo*,
       void*);
 
-  static v8::Handle<v8::Object> getCachedWrapper(Node* node) {
-    ASSERT(isMainThread());
-    if (LIKELY(!DOMWrapperWorld::isolatedWorldsExist()) ||
-        !v8::Context::InContext())
-      return node->wrapper();
-
-    v8::Handle<v8::Context> context = v8::Context::GetEntered();
-    V8DOMWindowShell* shell = V8DOMWindowShell::isolated(context);
-    if (LIKELY(!shell))
-      return node->wrapper();
-
-    return shell->world()->isolatedWorldDOMDataStore()->get(node);
-  }
-
  private:
   static void setWrapperClass(void*, v8::Persistent<v8::Object> wrapper) {
     wrapper.SetWrapperClassId(v8DOMObjectClassId);
