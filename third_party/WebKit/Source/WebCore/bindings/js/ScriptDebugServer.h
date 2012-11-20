@@ -156,10 +156,10 @@ class ScriptDebugServer : protected JSC::Debugger {
                                    int errorLine,
                                    const String& errorMessage);
 
-  void createCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
-                                       intptr_t sourceID,
-                                       int lineNumber,
-                                       int columnNumber);
+  void createCallFrame(const JSC::DebuggerCallFrame&,
+                       intptr_t sourceID,
+                       int lineNumber,
+                       int columnNumber);
   void updateCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
                                        intptr_t sourceID,
                                        int lineNumber,

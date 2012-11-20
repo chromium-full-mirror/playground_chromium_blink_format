@@ -410,7 +410,7 @@ void ScriptDebugServer::dispatchFunctionToListeners(
   m_callingListeners = false;
 }
 
-void ScriptDebugServer::createCallFrameAndPauseIfNeeded(
+void ScriptDebugServer::createCallFrame(
     const DebuggerCallFrame& debuggerCallFrame,
     intptr_t sourceID,
     int lineNumber,
@@ -423,7 +423,6 @@ void ScriptDebugServer::createCallFrameAndPauseIfNeeded(
     m_lastExecutedLine = -1;
     m_lastExecutedSourceId = sourceID;
   }
-  pauseIfNeeded(debuggerCallFrame.dynamicGlobalObject());
 }
 
 void ScriptDebugServer::updateCallFrameAndPauseIfNeeded(
@@ -480,9 +479,10 @@ void ScriptDebugServer::callEvent(const DebuggerCallFrame& debuggerCallFrame,
                                   intptr_t sourceID,
                                   int lineNumber,
                                   int columnNumber) {
-  if (!m_paused)
-    createCallFrameAndPauseIfNeeded(debuggerCallFrame, sourceID, lineNumber,
-                                    columnNumber);
+  if (!m_paused) {
+    createCallFrame(debuggerCallFrame, sourceID, lineNumber, columnNumber);
+    pauseIfNeeded(debuggerCallFrame.dynamicGlobalObject());
+  }
 }
 
 void ScriptDebugServer::atStatement(const DebuggerCallFrame& debuggerCallFrame,
@@ -535,9 +535,10 @@ void ScriptDebugServer::willExecuteProgram(
     intptr_t sourceID,
     int lineNumber,
     int columnNumber) {
-  if (!m_paused)
-    createCallFrameAndPauseIfNeeded(debuggerCallFrame, sourceID, lineNumber,
-                                    columnNumber);
+  if (!m_paused) {
+    createCallFrame(debuggerCallFrame, sourceID, lineNumber, columnNumber);
+    pauseIfNeeded(debuggerCallFrame.dynamicGlobalObject());
+  }
 }
 
 void ScriptDebugServer::didExecuteProgram(
