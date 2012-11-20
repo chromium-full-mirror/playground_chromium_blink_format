@@ -83,28 +83,14 @@ class V8DOMWindowShell {
 
   void destroyGlobal();
 
-  V8PerContextData* perContextData() { return m_perContextData.get(); }
-
-  DOMWrapperWorld* world() { return m_world.get(); }
-
-  // Returns the isolated world associated with
-  // v8::Context::GetEntered(). Because worlds are isolated, the entire
-  // JavaScript call stack should be from the same isolated world.
-  // Returns 0 if the entered context is from the main world.
-  //
-  // FIXME: Consider edge cases with DOM mutation events that might
-  // violate this invariant.
-  //
-  // FIXME: This is poorly named after the deletion of isolated contexts.
-  static V8DOMWindowShell* getEntered() {
-    if (!DOMWrapperWorld::isolatedWorldsExist())
-      return 0;
-    if (!v8::Context::InContext())
-      return 0;
+  static V8DOMWindowShell* isolated(v8::Handle<v8::Context> context) {
     return static_cast<V8DOMWindowShell*>(
-        v8::Context::GetEntered()->GetAlignedPointerFromEmbedderData(
+        context->GetAlignedPointerFromEmbedderData(
             v8ContextIsolatedWindowShell));
   }
+
+  V8PerContextData* perContextData() { return m_perContextData.get(); }
+  DOMWrapperWorld* world() { return m_world.get(); }
 
   void destroyIsolatedShell();
 
