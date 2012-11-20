@@ -37,6 +37,7 @@
 
 #if ENABLE(CSS_EXCLUSIONS)
 #include "ExclusionShapeInsideInfo.h"
+#include "ExclusionShapeValue.h"
 #endif
 
 namespace WebCore {
@@ -819,8 +820,8 @@ class RenderBlock : public RenderBox {
 #if ENABLE(CSS_EXCLUSIONS)
   void computeExclusionShapeSize();
   void updateExclusionShapeInsideInfoAfterStyleChange(
-      const BasicShape*,
-      const BasicShape* oldWrapShape);
+      const ExclusionShapeValue*,
+      const ExclusionShapeValue* oldExclusionShape);
 #endif
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
