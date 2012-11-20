@@ -57,9 +57,8 @@ class HRTFKernel : public RefCounted<HRTFKernel> {
   // The length of channel must be a power of two.
   static PassRefPtr<HRTFKernel> create(AudioChannel* channel,
                                        size_t fftSize,
-                                       float sampleRate,
-                                       bool bassBoost) {
-    return adoptRef(new HRTFKernel(channel, fftSize, sampleRate, bassBoost));
+                                       float sampleRate) {
+    return adoptRef(new HRTFKernel(channel, fftSize, sampleRate));
   }
 
   static PassRefPtr<HRTFKernel> create(PassOwnPtr<FFTFrame> fftFrame,
@@ -89,7 +88,7 @@ class HRTFKernel : public RefCounted<HRTFKernel> {
 
  private:
   // Note: this is destructive on the passed in AudioChannel.
-  HRTFKernel(AudioChannel*, size_t fftSize, float sampleRate, bool bassBoost);
+  HRTFKernel(AudioChannel*, size_t fftSize, float sampleRate);
 
   HRTFKernel(PassOwnPtr<FFTFrame> fftFrame, float frameDelay, float sampleRate)
       : m_fftFrame(fftFrame),
