@@ -84,6 +84,8 @@ class MutationObserver : public RefCounted<MutationObserver> {
   void enqueueMutationRecord(PassRefPtr<MutationRecord>);
   void setHasTransientRegistration();
 
+  HashSet<Node*> getObservedNodes() const;
+
  private:
   struct ObserverLessThan;
 

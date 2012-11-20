@@ -75,6 +75,8 @@ class MutationObserverRegistration {
     return m_options & MutationObserver::AllMutationTypes;
   }
 
+  void addRegistrationNodesToSet(HashSet<Node*>&) const;
+
  private:
   MutationObserverRegistration(PassRefPtr<MutationObserver>,
                                Node*,
