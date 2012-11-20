@@ -62,19 +62,15 @@ class DocumentStyleSheetCollection {
   const Vector<RefPtr<CSSStyleSheet>>& activeAuthorStyleSheets() const {
     return m_activeAuthorStyleSheets;
   }
-
-  CSSStyleSheet* pageUserSheet();
-  const Vector<RefPtr<CSSStyleSheet>>& documentUserStyleSheets() const {
-    return m_userStyleSheets;
+  const Vector<RefPtr<CSSStyleSheet>>& activeUserStyleSheets() const {
+    return m_activeUserStyleSheets;
   }
-  const Vector<RefPtr<CSSStyleSheet>>& injectedUserStyleSheets() const;
-  const Vector<RefPtr<CSSStyleSheet>>& injectedAuthorStyleSheets() const;
 
   void addStyleSheetCandidateNode(Node*, bool createdByParser);
   void removeStyleSheetCandidateNode(Node*);
 
-  void clearPageUserSheet();
-  void updatePageUserSheet();
+  void clearPageUserStyleSheet();
+  void updatePageUserStyleSheet();
   void invalidateInjectedStyleSheetCache();
   void updateInjectedStyleSheetCache() const;
 
@@ -141,11 +137,22 @@ class DocumentStyleSheetCollection {
       const Vector<RefPtr<CSSStyleSheet>>& newStylesheets,
       StyleResolverUpdateType&,
       bool& requiresFullStyleRecalc);
+  void updateStyleResolver(
+      StyleResolverUpdateType,
+      const Vector<RefPtr<CSSStyleSheet>>& activeAuthorStyleSheets);
+
+  CSSStyleSheet* pageUserStyleSheet();
+  const Vector<RefPtr<CSSStyleSheet>>& documentUserStyleSheets() const {
+    return m_userStyleSheets;
+  }
+  const Vector<RefPtr<CSSStyleSheet>>& injectedUserStyleSheets() const;
+  const Vector<RefPtr<CSSStyleSheet>>& injectedAuthorStyleSheets() const;
 
   Document* m_document;
 
   Vector<RefPtr<StyleSheet>> m_styleSheetsForStyleSheetList;
   Vector<RefPtr<CSSStyleSheet>> m_activeAuthorStyleSheets;
+  Vector<RefPtr<CSSStyleSheet>> m_activeUserStyleSheets;
 
   // Track the number of currently loading top-level stylesheets needed for
   // rendering.
@@ -154,7 +161,7 @@ class DocumentStyleSheetCollection {
   // elements and when it is safe to execute scripts.
   int m_pendingStylesheets;
 
-  RefPtr<CSSStyleSheet> m_pageUserSheet;
+  RefPtr<CSSStyleSheet> m_pageUserStyleSheet;
 
   mutable Vector<RefPtr<CSSStyleSheet>> m_injectedUserStyleSheets;
   mutable Vector<RefPtr<CSSStyleSheet>> m_injectedAuthorStyleSheets;
