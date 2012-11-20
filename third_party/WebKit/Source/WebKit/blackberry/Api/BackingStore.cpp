@@ -418,9 +418,6 @@ void BackingStorePrivate::resumeScreenUpdates(
 void BackingStorePrivate::repaint(const Platform::IntRect& windowRect,
                                   bool contentChanged,
                                   bool immediate) {
-  if (m_suspendBackingStoreUpdates)
-    return;
-
   // If immediate is true, then we're being asked to perform synchronously.
   // NOTE: WebCore::ScrollView will call this method with immediate:true and
   // contentChanged:false.
@@ -456,6 +453,9 @@ void BackingStorePrivate::repaint(const Platform::IntRect& windowRect,
 #endif
 
     if (immediate) {
+      if (m_suspendBackingStoreUpdates)
+        return;
+
       if (render(rect)) {
         if (!shouldDirectRenderingToWindow() &&
             !m_webPage->d->commitRootLayerIfNeeded())
@@ -2830,6 +2830,8 @@ void BackingStorePrivate::setScrollingOrZooming(bool scrollingOrZooming,
   else if (shouldBlit && !shouldDirectRenderingToWindow())
     blitVisibleContents();
 #endif
+  if (!scrollingOrZooming && shouldPerformRegularRenderJobs())
+    dispatchRenderJob();
 }
 
 void BackingStorePrivate::lockBackingStore() {
