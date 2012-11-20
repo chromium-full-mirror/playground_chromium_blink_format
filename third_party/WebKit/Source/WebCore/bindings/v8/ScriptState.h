@@ -54,6 +54,7 @@ class ScriptState {
   bool hadException() { return !m_exception.IsEmpty(); }
   void setException(v8::Local<v8::Value> exception) { m_exception = exception; }
   v8::Local<v8::Value> exception() { return m_exception; }
+  void clearException() { m_exception.Clear(); }
 
   v8::Local<v8::Context> context() const {
     return v8::Local<v8::Context>::New(m_context.get());
