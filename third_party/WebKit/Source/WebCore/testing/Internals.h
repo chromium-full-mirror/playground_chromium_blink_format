@@ -355,6 +355,8 @@ class Internals : public RefCounted<Internals>,
   PassRefPtr<SerializedScriptValue> deserializeBuffer(
       PassRefPtr<ArrayBuffer>) const;
 
+  void setUsesOverlayScrollbars(bool enabled);
+
   String getCurrentCursorInfo(Document*, ExceptionCode&);
 
  private:
