@@ -95,6 +95,7 @@ namespace WebCore {
 
 class CoordinatedGraphicsLayer : public GraphicsLayer,
                                  public TiledBackingStoreClient,
+                                 public WebKit::CoordinatedImageBacking::Host,
                                  public WebKit::CoordinatedTileClient {
  public:
   explicit CoordinatedGraphicsLayer(GraphicsLayerClient*);
@@ -217,6 +218,9 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 
   void createBackingStore();
   void releaseImageBackingIfNeeded();
+
+  // CoordinatedImageBacking::Host
+  virtual bool imageBackingVisible() OVERRIDE;
 
   void destroyCanvasIfNeeded();
   void createCanvasIfNeeded();

@@ -171,6 +171,12 @@ void LayerTreeCoordinatorProxy::updateImageBacking(
                       imageID, ShareableSurface::create(handle)));
 }
 
+void LayerTreeCoordinatorProxy::clearImageBackingContents(
+    CoordinatedImageBackingID imageID) {
+  dispatchUpdate(bind(&LayerTreeRenderer::clearImageBackingContents,
+                      m_renderer.get(), imageID));
+}
+
 void LayerTreeCoordinatorProxy::removeImageBacking(
     CoordinatedImageBackingID imageID) {
   dispatchUpdate(
