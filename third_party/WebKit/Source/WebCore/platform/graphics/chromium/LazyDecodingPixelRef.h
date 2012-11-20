@@ -33,6 +33,7 @@
 #include "SkSize.h"
 
 #include <wtf/RefPtr.h>
+#include <wtf/ThreadingPrimitives.h>
 
 namespace WebCore {
 
@@ -65,6 +66,7 @@ class LazyDecodingPixelRef : public SkPixelRef {
   SkIRect m_scaledSubset;
 
   SkBitmap m_lockedBitmap;
+  Mutex m_mutex;
 };
 
 }  // namespace WebCore
