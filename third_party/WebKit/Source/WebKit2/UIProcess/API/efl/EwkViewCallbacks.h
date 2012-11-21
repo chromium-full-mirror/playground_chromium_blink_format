@@ -57,8 +57,6 @@ enum CallbackType {
   AuthenticationRequest,
   BackForwardListChange,
   CancelVibration,
-  CloseWindow,
-  CreateWindow,
   DownloadJobCancelled,
   DownloadJobFailed,
   DownloadJobFinished,
@@ -69,6 +67,7 @@ enum CallbackType {
   LoadError,
   LoadFinished,
   LoadProgress,
+  MenuBarVisible,
   ProvisionalLoadFailed,
   ProvisionalLoadRedirect,
   ProvisionalLoadStarted,
@@ -77,15 +76,18 @@ enum CallbackType {
   ResourceLoadFailed,
   ResourceLoadFinished,
   ResourceRequestSent,
+  StatusBarVisible,
   NavigationPolicyDecision,
   NewWindowPolicyDecision,
   TextFound,
   TitleChange,
+  ToolbarVisible,
   TooltipTextUnset,
   TooltipTextSet,
   URLChanged,
   Vibrate,
   WebProcessCrashed,
+  WindowResizable,
 #if ENABLE(WEB_INTENTS)
   IntentRequest,
 #endif
@@ -157,8 +159,6 @@ DECLARE_EWK_VIEW_CALLBACK(BackForwardListChange,
                           "back,forward,list,changed",
                           void);
 DECLARE_EWK_VIEW_CALLBACK(CancelVibration, "cancel,vibration", void);
-DECLARE_EWK_VIEW_CALLBACK(CloseWindow, "close,window", void);
-DECLARE_EWK_VIEW_CALLBACK(CreateWindow, "create,window", Evas_Object*);
 DECLARE_EWK_VIEW_CALLBACK(DownloadJobCancelled,
                           "download,cancelled",
                           Ewk_Download_Job);
@@ -190,6 +190,7 @@ DECLARE_EWK_VIEW_CALLBACK(ProvisionalLoadRedirect,
 DECLARE_EWK_VIEW_CALLBACK(ProvisionalLoadStarted,
                           "load,provisional,started",
                           void);
+DECLARE_EWK_VIEW_CALLBACK(MenuBarVisible, "menubar,visible", bool);
 DECLARE_EWK_VIEW_CALLBACK(NavigationPolicyDecision,
                           "policy,decision,navigation",
                           Ewk_Navigation_Policy_Decision);
@@ -211,13 +212,16 @@ DECLARE_EWK_VIEW_CALLBACK(ResourceLoadFinished,
 DECLARE_EWK_VIEW_CALLBACK(ResourceRequestSent,
                           "resource,request,sent",
                           Ewk_Resource_Request);
+DECLARE_EWK_VIEW_CALLBACK(StatusBarVisible, "statusbar,visible", bool);
 DECLARE_EWK_VIEW_CALLBACK(TextFound, "text,found", unsigned);
 DECLARE_EWK_VIEW_CALLBACK(TitleChange, "title,changed", char);
+DECLARE_EWK_VIEW_CALLBACK(ToolbarVisible, "toolbar,visible", bool);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextUnset, "tooltip,text,unset", void);
 DECLARE_EWK_VIEW_CALLBACK(TooltipTextSet, "tooltip,text,set", char);
 DECLARE_EWK_VIEW_CALLBACK(URLChanged, "url,changed", char);
 DECLARE_EWK_VIEW_CALLBACK(Vibrate, "vibrate", uint64_t);
 DECLARE_EWK_VIEW_CALLBACK(WebProcessCrashed, "webprocess,crashed", bool);
+DECLARE_EWK_VIEW_CALLBACK(WindowResizable, "window,resizable", bool);
 #if ENABLE(WEB_INTENTS)
 DECLARE_EWK_VIEW_CALLBACK(IntentRequest, "intent,request,new", Ewk_Intent);
 #endif

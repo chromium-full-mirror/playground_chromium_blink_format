@@ -22,6 +22,7 @@
 #define EwkViewImpl_h
 
 #include "EwkViewCallbacks.h"
+#include "ImmutableDictionary.h"
 #include "RefPtrEfl.h"
 #include "WKEinaSharedString.h"
 #include "WKGeometry.h"
@@ -80,6 +81,7 @@ class EwkBackForwardList;
 class EwkColorPicker;
 class EwkPopupMenu;
 class EwkSettings;
+class EwkWindowFeatures;
 
 #if USE(ACCELERATED_COMPOSITING)
 typedef struct _Evas_GL_Context Evas_GL_Context;
@@ -105,6 +107,7 @@ class EwkViewImpl {
   EwkContext* ewkContext() { return m_context.get(); }
   EwkSettings* settings() { return m_settings.get(); }
   EwkBackForwardList* backForwardList() { return m_backForwardList.get(); }
+  EwkWindowFeatures* windowFeatures();
 
   WebCore::IntSize size() const;
   bool isFocused() const;
@@ -160,7 +163,7 @@ class EwkViewImpl {
   void dismissColorPicker();
 #endif
 
-  WKPageRef createNewPage(WKDictionaryRef windowFeatures);
+  WKPageRef createNewPage(WebKit::ImmutableDictionary* windowFeatures);
   void closePage();
 
   void requestPopupMenu(WebKit::WebPopupMenuProxyEfl*,
@@ -279,6 +282,7 @@ class EwkViewImpl {
   WebCore::IntPoint m_scrollPosition;
 #endif
   OwnPtr<EwkSettings> m_settings;
+  RefPtr<EwkWindowFeatures> m_windowFeatures;
   const void* m_cursorIdentifier;  // This is an address, do not free it.
   WKEinaSharedString m_faviconURL;
   WKEinaSharedString m_url;
