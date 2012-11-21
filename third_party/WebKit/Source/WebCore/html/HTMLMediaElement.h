@@ -70,6 +70,8 @@ class DisplaySleepDisabler;
 #endif
 
 #if ENABLE(VIDEO_TRACK)
+class InbandTextTrackPrivate;
+
 typedef PODIntervalTree<double, TextTrackCue*> CueIntervalTree;
 typedef Vector<CueIntervalTree::IntervalType> CueList;
 #endif
@@ -245,6 +247,8 @@ class HTMLMediaElement : public HTMLElement,
   PassRefPtr<TextTrack> addTextTrack(const String& kind, ExceptionCode& ec) {
     return addTextTrack(kind, emptyString(), emptyString(), ec);
   }
+
+  void processInbandTextTracks();
 
   TextTrackList* textTracks();
   CueList currentlyActiveCues() const { return m_currentlyActiveCues; }

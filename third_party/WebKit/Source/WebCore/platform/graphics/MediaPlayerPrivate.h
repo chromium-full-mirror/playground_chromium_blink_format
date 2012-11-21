@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009, 2010, 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2009, 2010, 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -112,7 +112,7 @@ class MediaPlayerPrivateInterface {
     paint(c, r);
   }
 
-  virtual void setPreload(MediaPlayer::Preload){};
+  virtual void setPreload(MediaPlayer::Preload) {}
 
   virtual bool hasAvailableVideoFrame() const {
     return readyState() >= MediaPlayer::HaveCurrentData;
@@ -203,7 +203,7 @@ class MediaPlayerPrivateInterface {
   }
   virtual bool sourceAbort(const String& id) { return false; }
   virtual void sourceSetDuration(double) {}
-  virtual void sourceEndOfStream(MediaPlayer::EndOfStreamStatus){};
+  virtual void sourceEndOfStream(MediaPlayer::EndOfStreamStatus) {}
   virtual bool sourceSetTimestampOffset(const String& id, double offset) {
     return false;
   }
@@ -226,6 +226,11 @@ class MediaPlayerPrivateInterface {
                                                           const String&) {
     return MediaPlayer::KeySystemNotSupported;
   }
+#endif
+
+#if ENABLE(VIDEO_TRACK)
+  virtual void getTextTracks(Vector<RefPtr<InbandTextTrackPrivate>>&) {}
+  virtual void setTextTrackClient(TextTrackClient*) {}
 #endif
 };
 }

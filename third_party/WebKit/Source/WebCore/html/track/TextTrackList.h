@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc.  All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc.  All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -87,6 +87,8 @@ class TextTrackList : public RefCounted<TextTrackList>, public EventTarget {
   void scheduleAddTrackEvent(PassRefPtr<TextTrack>);
   void asyncEventTimerFired(Timer<TextTrackList>*);
 
+  void invalidateTrackIndexesAfterTrack(TextTrack*);
+
   ScriptExecutionContext* m_context;
   HTMLMediaElement* m_owner;
 
@@ -96,6 +98,7 @@ class TextTrackList : public RefCounted<TextTrackList>, public EventTarget {
   EventTargetData m_eventTargetData;
   Vector<RefPtr<TextTrack>> m_addTrackTracks;
   Vector<RefPtr<TextTrack>> m_elementTracks;
+  Vector<RefPtr<TextTrack>> m_inbandTracks;
 
   int m_dispatchingEvents;
 };
