@@ -553,7 +553,7 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
 
   static bool canJumpReplacePatchableBranchPtrWithPatch() { return true; }
 
-  static CodeLocationLabel startOfPatchableBranchPtrWithPatch(
+  static CodeLocationLabel startOfBranchPtrWithPatchOnRegister(
       CodeLocationDataLabelPtr label) {
     const int rexBytes = 1;
     const int opcodeBytes = 1;
@@ -563,9 +563,23 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     return label.labelAtOffset(-totalBytes);
   }
 
+  static CodeLocationLabel startOfPatchableBranchPtrWithPatchOnAddress(
+      CodeLocationDataLabelPtr label) {
+    return startOfBranchPtrWithPatchOnRegister(label);
+  }
+
   static void revertJumpReplacementToPatchableBranchPtrWithPatch(
       CodeLocationLabel instructionStart,
       Address,
+      void* initialValue) {
+    X86Assembler::revertJumpTo_movq_i64r(
+        instructionStart.executableAddress(),
+        reinterpret_cast<intptr_t>(initialValue), scratchRegister);
+  }
+
+  static void revertJumpReplacementToBranchPtrWithPatch(
+      CodeLocationLabel instructionStart,
+      RegisterID,
       void* initialValue) {
     X86Assembler::revertJumpTo_movq_i64r(
         instructionStart.executableAddress(),

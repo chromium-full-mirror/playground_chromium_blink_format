@@ -156,7 +156,7 @@ static void replaceWithJump(RepatchBuffer& repatchBuffer,
                             const MacroAssemblerCodePtr target) {
   if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
     repatchBuffer.replaceWithJump(
-        RepatchBuffer::startOfPatchableBranchPtrWithPatch(
+        RepatchBuffer::startOfPatchableBranchPtrWithPatchOnAddress(
             stubInfo.callReturnLocation.dataLabelPtrAtOffset(
                 -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall)),
         CodeLocationLabel(target));
@@ -1521,7 +1521,8 @@ void dfgResetGetByID(RepatchBuffer& repatchBuffer,
           -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall);
   if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
     repatchBuffer.revertJumpReplacementToPatchableBranchPtrWithPatch(
-        RepatchBuffer::startOfPatchableBranchPtrWithPatch(structureLabel),
+        RepatchBuffer::startOfPatchableBranchPtrWithPatchOnAddress(
+            structureLabel),
         MacroAssembler::Address(
             static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
             JSCell::structureOffset()),
@@ -1572,7 +1573,8 @@ void dfgResetPutByID(RepatchBuffer& repatchBuffer,
           -(intptr_t)stubInfo.patch.dfg.deltaCheckImmToCall);
   if (MacroAssembler::canJumpReplacePatchableBranchPtrWithPatch()) {
     repatchBuffer.revertJumpReplacementToPatchableBranchPtrWithPatch(
-        RepatchBuffer::startOfPatchableBranchPtrWithPatch(structureLabel),
+        RepatchBuffer::startOfPatchableBranchPtrWithPatchOnAddress(
+            structureLabel),
         MacroAssembler::Address(
             static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
             JSCell::structureOffset()),

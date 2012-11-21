@@ -241,7 +241,17 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
 
   static bool canJumpReplacePatchableBranchPtrWithPatch() { return true; }
 
-  static CodeLocationLabel startOfPatchableBranchPtrWithPatch(
+  static CodeLocationLabel startOfBranchPtrWithPatchOnRegister(
+      CodeLocationDataLabelPtr label) {
+    const int opcodeBytes = 1;
+    const int modRMBytes = 1;
+    const int immediateBytes = 4;
+    const int totalBytes = opcodeBytes + modRMBytes + immediateBytes;
+    ASSERT(totalBytes >= maxJumpReplacementSize());
+    return label.labelAtOffset(-totalBytes);
+  }
+
+  static CodeLocationLabel startOfPatchableBranchPtrWithPatchOnAddress(
       CodeLocationDataLabelPtr label) {
     const int opcodeBytes = 1;
     const int modRMBytes = 1;
@@ -251,6 +261,15 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
         opcodeBytes + modRMBytes + offsetBytes + immediateBytes;
     ASSERT(totalBytes >= maxJumpReplacementSize());
     return label.labelAtOffset(-totalBytes);
+  }
+
+  static void revertJumpReplacementToBranchPtrWithPatch(
+      CodeLocationLabel instructionStart,
+      RegisterID reg,
+      void* initialValue) {
+    X86Assembler::revertJumpTo_cmpl_ir_force32(
+        instructionStart.executableAddress(),
+        reinterpret_cast<intptr_t>(initialValue), reg);
   }
 
   static void revertJumpReplacementToPatchableBranchPtrWithPatch(
