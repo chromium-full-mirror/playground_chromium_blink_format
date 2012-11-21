@@ -125,7 +125,7 @@ static String selectMisspelledWord(const ContextMenu* defaultMenu,
           selectedFrame->page()
               ->contextMenuController()
               ->hitTestResult()
-              .point(),
+              .pointInInnerNodeFrame(),
           true);
   Node* innerNode = hitTestResult.innerNode();
   VisiblePosition pos(
@@ -160,11 +160,11 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
     return 0;
 
   HitTestResult r = m_webView->page()->contextMenuController()->hitTestResult();
-  Frame* selectedFrame = r.innerNonSharedNode()->document()->frame();
+  Frame* selectedFrame = r.innerNodeFrame();
 
   WebContextMenuData data;
   data.mousePosition =
-      selectedFrame->view()->contentsToWindow(r.roundedPoint());
+      selectedFrame->view()->contentsToWindow(r.roundedPointInInnerNodeFrame());
 
   // Compute edit flags.
   data.editFlags = WebContextMenuData::CanDoNone;

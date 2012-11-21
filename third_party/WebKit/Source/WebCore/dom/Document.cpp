@@ -1452,8 +1452,8 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
   if (ignoreClipping)
     type |= HitTestRequest::IgnoreClipping;
   else if (!frameView->visibleContentRect().intersects(
-               HitTestResult::rectForPoint(point, topPadding, rightPadding,
-                                           bottomPadding, leftPadding)))
+               HitTestLocation::rectForPoint(point, topPadding, rightPadding,
+                                             bottomPadding, leftPadding)))
     return 0;
   if (allowShadowContent)
     type |= HitTestRequest::AllowShadowContent;

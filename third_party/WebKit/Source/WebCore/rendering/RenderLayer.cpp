@@ -4097,7 +4097,8 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
     // document.
     if ((request.active() || request.release()) && isRootLayer()) {
       renderer()->updateHitTestResult(
-          result, toRenderView(renderer())->flipForWritingMode(result.point()));
+          result, toRenderView(renderer())
+                      ->flipForWritingMode(hitTestLocation.point()));
       insideLayer = this;
     }
   }

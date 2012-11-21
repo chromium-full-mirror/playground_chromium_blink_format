@@ -1649,7 +1649,7 @@ IntPoint QWebPagePrivate::TouchAdjuster::findCandidatePointForTouch(
   FrameView* view = document->frame()->view();
 
   // Touch rect in contents coordinates.
-  IntRect touchRect(HitTestResult::rectForPoint(
+  IntRect touchRect(HitTestLocation::rectForPoint(
       view->windowToContents(IntPoint(x, y)), m_topPadding, m_rightPadding,
       m_bottomPadding, m_leftPadding));
 

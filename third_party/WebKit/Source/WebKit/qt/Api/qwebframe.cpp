@@ -1619,7 +1619,9 @@ QWebHitTestResultPrivate::QWebHitTestResultPrivate(
     : isContentEditable(false), isContentSelected(false), isScrollBar(false) {
   if (!hitTest.innerNode())
     return;
-  pos = hitTest.roundedPoint();
+  // FIXME: This should probably use roundedPointInMainFrame if it is to match
+  // the documentation of QWebHitTestResult.
+  pos = hitTest.roundedPointInInnerNodeFrame();
   WebCore::TextDirection dir;
   title = hitTest.title(dir);
   linkText = hitTest.textContent();

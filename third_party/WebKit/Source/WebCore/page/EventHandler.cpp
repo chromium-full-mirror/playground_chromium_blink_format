@@ -836,9 +836,9 @@ bool EventHandler::eventMayStartDrag(const PlatformMouseEvent& event) const {
   m_frame->contentRenderer()->hitTest(request, result);
   DragState state;
   return result.innerNode() &&
-         page->dragController()->draggableNode(m_frame, result.innerNode(),
-                                               roundedIntPoint(result.point()),
-                                               state);
+         page->dragController()->draggableNode(
+             m_frame, result.innerNode(), result.roundedPointInInnerNodeFrame(),
+             state);
 }
 
 void EventHandler::updateSelectionForMouseDrag() {
@@ -1230,7 +1230,8 @@ HitTestResult EventHandler::hitTestResultAtPoint(
     hitType |= HitTestRequest::IgnoreClipping;
   if (allowShadowContent)
     hitType |= HitTestRequest::AllowShadowContent;
-  m_frame->contentRenderer()->hitTest(HitTestRequest(hitType), result);
+  HitTestRequest request(hitType);
+  m_frame->contentRenderer()->hitTest(request, result);
 
   while (true) {
     Node* n = result.innerNode();
@@ -1253,8 +1254,8 @@ HitTestResult EventHandler::hitTestResultAtPoint(
     HitTestResult widgetHitTestResult(widgetPoint, padding.height(),
                                       padding.width(), padding.height(),
                                       padding.width());
-    frame->contentRenderer()->hitTest(HitTestRequest(hitType),
-                                      widgetHitTestResult);
+    widgetHitTestResult.setPointInMainFrame(result.pointInMainFrame());
+    frame->contentRenderer()->hitTest(request, widgetHitTestResult);
     result = widgetHitTestResult;
 
     if (testScrollbars == ShouldHitTestScrollbars) {
