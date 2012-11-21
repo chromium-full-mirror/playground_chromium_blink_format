@@ -1286,7 +1286,8 @@ static inline bool haveIdenticalStyleAffectingAttributes(StyledElement* a,
         return false;
     } else
 #endif
-        if (a->fastGetAttribute(classAttr) != b->fastGetAttribute(classAttr))
+        if (a->attributeData()->classNames() !=
+            b->attributeData()->classNames())
       return false;
   }
 
