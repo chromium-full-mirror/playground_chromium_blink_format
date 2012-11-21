@@ -707,6 +707,15 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
   IDBFactory* idbFactory = assertIDBFactory(errorString, document);
   if (!idbFactory)
     return;
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Handle<v8::Context> context =
+      document->frame()->script()->mainWorldContext();
+  ASSERT(!context.IsEmpty());
+  v8::Context::Scope contextScope(context);
+#endif
+
   RefPtr<IDBRequest> idbRequest = idbFactory->getDatabaseNames(document);
   idbRequest->addEventListener(
       eventNames().successEvent,
@@ -726,6 +735,14 @@ void InspectorIndexedDBAgent::requestDatabase(
   IDBFactory* idbFactory = assertIDBFactory(errorString, document);
   if (!idbFactory)
     return;
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Handle<v8::Context> context =
+      document->frame()->script()->mainWorldContext();
+  ASSERT(!context.IsEmpty());
+  v8::Context::Scope contextScope(context);
+#endif
 
   RefPtr<DatabaseLoader> databaseLoader =
       DatabaseLoader::create(document, requestCallback);
@@ -761,6 +778,14 @@ void InspectorIndexedDBAgent::requestData(
     *errorString = "Can not parse key range.";
     return;
   }
+
+#if USE(V8)
+  v8::HandleScope handleScope;
+  v8::Handle<v8::Context> context =
+      document->frame()->script()->mainWorldContext();
+  ASSERT(!context.IsEmpty());
+  v8::Context::Scope contextScope(context);
+#endif
 
   RefPtr<DataLoader> dataLoader = DataLoader::create(
       document, requestCallback, injectedScript, objectStoreName, indexName,
