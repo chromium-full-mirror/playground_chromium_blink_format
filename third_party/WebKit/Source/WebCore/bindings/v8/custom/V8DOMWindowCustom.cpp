@@ -335,26 +335,20 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
   //   postMessage(message, {sequence of transferrables}, targetOrigin);
   MessagePortArray portArray;
   ArrayBufferArray arrayBufferArray;
-  String targetOrigin;
-  {
-    v8::TryCatch tryCatch;
-    int targetOriginArgIndex = 1;
-    if (args.Length() > 2) {
-      int transferablesArgIndex = 2;
-      if (isLegacyTargetOriginDesignation(args[2])) {
-        targetOriginArgIndex = 2;
-        transferablesArgIndex = 1;
-      }
-      if (!extractTransferables(args[transferablesArgIndex], portArray,
-                                arrayBufferArray, args.GetIsolate()))
-        return v8::Undefined();
+  int targetOriginArgIndex = 1;
+  if (args.Length() > 2) {
+    int transferablesArgIndex = 2;
+    if (isLegacyTargetOriginDesignation(args[2])) {
+      targetOriginArgIndex = 2;
+      transferablesArgIndex = 1;
     }
-    targetOrigin =
-        toWebCoreStringWithNullOrUndefinedCheck(args[targetOriginArgIndex]);
-
-    if (tryCatch.HasCaught())
+    if (!extractTransferables(args[transferablesArgIndex], portArray,
+                              arrayBufferArray, args.GetIsolate()))
       return v8::Undefined();
   }
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
+                                        targetOrigin,
+                                        args[targetOriginArgIndex]);
 
   bool didThrow = false;
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(

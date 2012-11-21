@@ -106,9 +106,8 @@ v8::Handle<v8::Value> V8WorkerContext::importScriptsCallback(
 
   Vector<String> urls;
   for (int i = 0; i < args.Length(); i++) {
-    v8::TryCatch tryCatch;
-    v8::Handle<v8::String> scriptUrl = args[i]->ToString();
-    if (tryCatch.HasCaught() || scriptUrl.IsEmpty())
+    EXCEPTION_BLOCK(v8::Handle<v8::String>, scriptUrl, args[i]->ToString());
+    if (scriptUrl.IsEmpty())
       return v8::Undefined();
     urls.append(toWebCoreString(scriptUrl));
   }
