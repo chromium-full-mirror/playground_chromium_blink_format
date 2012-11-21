@@ -2533,7 +2533,7 @@ PassRefPtr<HTMLCollection> ElementRareData::ensureCachedHTMLCollection(
     return ensureNodeLists()
         ->addCacheWithAtomicName<HTMLFormControlsCollection>(element, type);
 #if ENABLE(MICRODATA)
-  } else if (nodeLists()->type == ItemProperties) {
+  } else if (type == ItemProperties) {
     return ensureNodeLists()->addCacheWithAtomicName<HTMLPropertiesCollection>(
         element, type);
 #endif
