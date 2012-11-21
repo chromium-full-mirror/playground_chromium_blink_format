@@ -48,7 +48,7 @@ class V8Parameter {
   V8Parameter() : m_mode(Externalize), m_string() {}
 
   // This can throw. You must use this through the
-  // STRING_TO_V8PARAMETER_EXCEPTION_BLOCK() macro.
+  // EXCEPTION_BLOCK() macro.
   V8Parameter& operator=(v8::Local<v8::Value>);
   operator String() { return toString<String>(); }
   operator AtomicString() { return toString<AtomicString>(); }

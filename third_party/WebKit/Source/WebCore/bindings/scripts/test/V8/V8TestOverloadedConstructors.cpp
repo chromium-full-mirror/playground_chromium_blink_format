@@ -119,9 +119,8 @@ v8::Handle<v8::Value> V8TestOverloadedConstructors::constructor4Callback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestOverloadedConstructors.Constructor4");
 
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8Parameter<>, string,
-      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
+  EXCEPTION_BLOCK(V8Parameter<>, string,
+                  MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
 
   RefPtr<TestOverloadedConstructors> impl =
       TestOverloadedConstructors::create(string);
