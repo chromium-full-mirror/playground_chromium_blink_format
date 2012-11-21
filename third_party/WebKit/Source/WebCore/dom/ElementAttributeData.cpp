@@ -35,7 +35,7 @@ namespace WebCore {
 struct SameSizeAsElementAttributeData
     : public RefCounted<SameSizeAsElementAttributeData> {
   unsigned bitfield;
-  void* refPtrs[4];
+  void* refPtrs[3];
 };
 
 COMPILE_ASSERT(sizeof(ElementAttributeData) == sizeof(ElementAttributeData),
@@ -75,6 +75,8 @@ ImmutableElementAttributeData::~ImmutableElementAttributeData() {
 ImmutableElementAttributeData::ImmutableElementAttributeData(
     const MutableElementAttributeData& other)
     : ElementAttributeData(other, false) {
+  ASSERT(!other.m_presentationAttributeStyle);
+
   if (other.m_inlineStyle) {
     ASSERT(!other.m_inlineStyle->isMutable());
     m_inlineStyle = other.m_inlineStyle->immutableCopyIfNeeded();
@@ -92,7 +94,6 @@ ElementAttributeData::ElementAttributeData(const ElementAttributeData& other,
       m_presentationAttributeStyleIsDirty(
           other.m_presentationAttributeStyleIsDirty),
       m_styleAttributeIsDirty(other.m_styleAttributeIsDirty),
-      m_presentationAttributeStyle(other.m_presentationAttributeStyle),
       m_classNames(other.m_classNames),
       m_idForStyleResolution(other.m_idForStyleResolution) {
   // NOTE: The inline style is copied by the subclass copy constructor since we
@@ -102,6 +103,7 @@ ElementAttributeData::ElementAttributeData(const ElementAttributeData& other,
 MutableElementAttributeData::MutableElementAttributeData(
     const MutableElementAttributeData& other)
     : ElementAttributeData(other, true),
+      m_presentationAttributeStyle(other.m_presentationAttributeStyle),
       m_attributeVector(other.m_attributeVector) {
   m_inlineStyle = other.m_inlineStyle ? other.m_inlineStyle->copy() : 0;
 }
@@ -176,11 +178,12 @@ void ElementAttributeData::reportMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM,
                        actualSize);
   info.addMember(m_inlineStyle);
-  info.addMember(m_presentationAttributeStyle);
   info.addMember(m_classNames);
   info.addMember(m_idForStyleResolution);
-  if (m_isMutable)
+  if (m_isMutable) {
+    info.addMember(presentationAttributeStyle());
     info.addMember(mutableAttributeVector());
+  }
   for (unsigned i = 0, len = length(); i < len; i++)
     info.addMember(*attributeItem(i));
 }

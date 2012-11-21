@@ -6096,16 +6096,11 @@ void Document::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
 
 class ImmutableAttributeDataCacheKey {
  public:
-  ImmutableAttributeDataCacheKey(const QualifiedName& tagName,
-                                 const Attribute* attributes,
+  ImmutableAttributeDataCacheKey(const Attribute* attributes,
                                  unsigned attributeCount)
-      : m_tagQName(tagName),
-        m_attributes(attributes),
-        m_attributeCount(attributeCount) {}
+      : m_attributes(attributes), m_attributeCount(attributeCount) {}
 
   bool operator!=(const ImmutableAttributeDataCacheKey& other) const {
-    if (m_tagQName != other.m_tagQName)
-      return true;
     if (m_attributeCount != other.m_attributeCount)
       return true;
     return memcmp(m_attributes, other.m_attributes,
@@ -6113,14 +6108,11 @@ class ImmutableAttributeDataCacheKey {
   }
 
   unsigned hash() const {
-    unsigned attributeHash = StringHasher::hashMemory(
-        m_attributes, m_attributeCount * sizeof(Attribute));
-    return WTF::pairIntHash(m_tagQName.localName().impl()->existingHash(),
-                            attributeHash);
+    return StringHasher::hashMemory(m_attributes,
+                                    m_attributeCount * sizeof(Attribute));
   }
 
  private:
-  QualifiedName m_tagQName;
   const Attribute* m_attributes;
   unsigned m_attributeCount;
 };
@@ -6135,12 +6127,10 @@ struct ImmutableAttributeDataCacheEntry {
 };
 
 PassRefPtr<ElementAttributeData> Document::cachedImmutableAttributeData(
-    const Element* element,
     const Vector<Attribute>& attributes) {
   ASSERT(!attributes.isEmpty());
 
-  ImmutableAttributeDataCacheKey cacheKey(element->tagQName(),
-                                          attributes.data(), attributes.size());
+  ImmutableAttributeDataCacheKey cacheKey(attributes.data(), attributes.size());
   unsigned cacheHash = cacheKey.hash();
 
   ImmutableAttributeDataCache::iterator cacheIterator =
@@ -6158,8 +6148,7 @@ PassRefPtr<ElementAttributeData> Document::cachedImmutableAttributeData(
     return attributeData.release();
 
   cacheIterator->value = adoptPtr(new ImmutableAttributeDataCacheEntry(
-      ImmutableAttributeDataCacheKey(element->tagQName(),
-                                     attributeData->immutableAttributeArray(),
+      ImmutableAttributeDataCacheKey(attributeData->immutableAttributeArray(),
                                      attributeData->length()),
       attributeData));
 

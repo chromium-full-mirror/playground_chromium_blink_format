@@ -1306,7 +1306,6 @@ class Document : public ContainerNode,
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
   PassRefPtr<ElementAttributeData> cachedImmutableAttributeData(
-      const Element*,
       const Vector<Attribute>&);
 
   void didRemoveAllPendingStylesheet();
