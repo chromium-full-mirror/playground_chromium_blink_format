@@ -35,6 +35,8 @@
 #include "MediaPlayer.h"
 #include "TextTrackCueList.h"
 
+#include <wtf/UnusedParam.h>
+
 namespace WebCore {
 
 InbandTextTrack::InbandTextTrack(
@@ -101,6 +103,7 @@ void InbandTextTrack::addCue(InbandTextTrackPrivate* trackPrivate,
                              const String& id,
                              const String& content,
                              const String& settings) {
+  UNUSED_PARAM(trackPrivate);
   ASSERT(trackPrivate == m_private);
 
   RefPtr<TextTrackCue> cue =
