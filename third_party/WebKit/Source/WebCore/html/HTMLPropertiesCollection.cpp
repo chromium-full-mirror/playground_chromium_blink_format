@@ -49,7 +49,8 @@ namespace WebCore {
 using namespace HTMLNames;
 
 PassRefPtr<HTMLPropertiesCollection> HTMLPropertiesCollection::create(
-    Node* itemNode) {
+    Node* itemNode,
+    CollectionType) {
   return adoptRef(new HTMLPropertiesCollection(itemNode));
 }
 
