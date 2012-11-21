@@ -84,7 +84,7 @@ static void supplementalStaticAttrAttrSetter(v8::Local<v8::String> name,
                                              v8::Local<v8::Value> value,
                                              const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalStaticAttr._set");
-  EXCEPTION_BLOCK_VOID(V8Parameter<>, v, value);
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<>, v, value);
   TestSupplemental::setSupplementalStaticAttr(v);
   return;
 }
@@ -122,7 +122,7 @@ static void supplementalStr2AttrSetter(v8::Local<v8::String> name,
                                        const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalStr2._set");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  EXCEPTION_BLOCK_VOID(V8Parameter<>, v, value);
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(V8Parameter<>, v, value);
   TestSupplemental::setSupplementalStr2(imp, v);
   return;
 }
@@ -180,8 +180,9 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
   TestInterface* imp = V8TestInterface::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
-    EXCEPTION_BLOCK(V8Parameter<>, strArg,
-                    MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
+    STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+        V8Parameter<>, strArg,
+        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
     EXCEPTION_BLOCK(
         TestObj*, objArg,
         V8TestObj::HasInstance(
@@ -309,10 +310,12 @@ v8::Handle<v8::Value> V8TestInterface::constructorCallback(
     return throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
-  EXCEPTION_BLOCK(V8Parameter<>, str1,
-                  MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-  EXCEPTION_BLOCK(V8Parameter<>, str2,
-                  MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str1,
+      MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str2,
+      MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
 
   ScriptExecutionContext* context = getScriptExecutionContext();
 

@@ -53,7 +53,7 @@ v8::Handle<v8::Value> V8SQLTransaction::executeSqlCallback(
   if (args.Length() == 0)
     return setDOMException(SYNTAX_ERR, args.GetIsolate());
 
-  EXCEPTION_BLOCK(V8Parameter<>, statement, args[0]);
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<>, statement, args[0]);
 
   Vector<SQLValue> sqlValues;
 
@@ -81,7 +81,7 @@ v8::Handle<v8::Value> V8SQLTransaction::executeSqlCallback(
         EXCEPTION_BLOCK(double, sqlValue, value->NumberValue());
         sqlValues.append(SQLValue(sqlValue));
       } else {
-        EXCEPTION_BLOCK(V8Parameter<>, sqlValue, value);
+        STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<>, sqlValue, value);
         sqlValues.append(SQLValue(sqlValue));
       }
     }

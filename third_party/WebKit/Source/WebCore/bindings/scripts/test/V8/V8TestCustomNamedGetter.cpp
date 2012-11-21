@@ -52,8 +52,8 @@ static v8::Handle<v8::Value> anotherFunctionCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestCustomNamedGetter* imp = V8TestCustomNamedGetter::toNative(args.Holder());
-  EXCEPTION_BLOCK(V8Parameter<>, str,
-                  MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+      V8Parameter<>, str, MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->anotherFunction(str);
   return v8Undefined();
 }

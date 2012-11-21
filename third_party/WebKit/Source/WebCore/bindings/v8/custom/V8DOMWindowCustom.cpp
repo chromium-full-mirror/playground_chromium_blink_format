@@ -346,8 +346,9 @@ static v8::Handle<v8::Value> handlePostMessageCallback(
                               arrayBufferArray, args.GetIsolate()))
       return v8::Undefined();
   }
-  EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>, targetOrigin,
-                  args[targetOriginArgIndex]);
+  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(V8Parameter<WithUndefinedOrNullCheck>,
+                                        targetOrigin,
+                                        args[targetOriginArgIndex]);
 
   bool didThrow = false;
   RefPtr<SerializedScriptValue> message = SerializedScriptValue::create(

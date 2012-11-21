@@ -50,16 +50,15 @@ enum ParameterDefaultPolicy { DefaultIsUndefined, DefaultIsNullString };
       return block.ReThrow();             \
   }
 
-#define EXCEPTION_BLOCK_VOID(type, var, value) \
-  type var;                                    \
-  {                                            \
-    v8::TryCatch block;                        \
-    var = (value);                             \
-    if (block.HasCaught()) {                   \
-      block.ReThrow();                         \
-      return;                                  \
-    }                                          \
-  }
+#define STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(type, var, value) \
+  type var(value);                                              \
+  if (!var.prepare())                                           \
+    return v8::Undefined();
+
+#define STRING_TO_V8PARAMETER_EXCEPTION_BLOCK_VOID(type, var, value) \
+  type var(value);                                                   \
+  if (!var.prepare())                                                \
+    return;
 
 #define MAYBE_MISSING_PARAMETER(args, index, policy)               \
   (((policy) == DefaultIsNullString && (index) >= (args).Length()) \
