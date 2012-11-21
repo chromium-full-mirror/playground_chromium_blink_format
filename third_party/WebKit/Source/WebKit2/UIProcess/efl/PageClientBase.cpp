@@ -35,7 +35,7 @@
 #include "NotImplemented.h"
 #include "TextureMapper.h"
 #include "WebContext.h"
-#include "WebContextMenuProxy.h"
+#include "WebContextMenuProxyEfl.h"
 #include "WebPageGroup.h"
 #include "WebPageProxy.h"
 #include "WebPopupMenuProxyEfl.h"
@@ -201,9 +201,8 @@ PassRefPtr<WebPopupMenuProxy> PageClientBase::createPopupMenuProxy(
 }
 
 PassRefPtr<WebContextMenuProxy> PageClientBase::createContextMenuProxy(
-    WebPageProxy*) {
-  notImplemented();
-  return 0;
+    WebPageProxy* page) {
+  return WebContextMenuProxyEfl::create(m_viewImpl, page);
 }
 
 #if ENABLE(INPUT_TYPE_COLOR)
