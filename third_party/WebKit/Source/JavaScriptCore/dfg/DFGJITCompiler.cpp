@@ -219,7 +219,7 @@ void JITCompiler::link(LinkBuffer& linkBuffer) {
     CallLinkInfo& info = m_codeBlock->callLinkInfo(i);
     info.callType = m_jsCalls[i].m_callType;
     info.isDFG = true;
-    info.bytecodeIndex = m_jsCalls[i].m_codeOrigin.bytecodeIndex;
+    info.codeOrigin = m_jsCalls[i].m_codeOrigin;
     linkBuffer.link(m_jsCalls[i].m_slowCall,
                     FunctionPtr((m_globalData->getCTIStub(
                                      info.callType == CallLinkInfo::Construct
@@ -231,6 +231,7 @@ void JITCompiler::link(LinkBuffer& linkBuffer) {
         linkBuffer.locationOfNearCall(m_jsCalls[i].m_slowCall);
     info.hotPathBegin = linkBuffer.locationOf(m_jsCalls[i].m_targetToCheck);
     info.hotPathOther = linkBuffer.locationOfNearCall(m_jsCalls[i].m_fastCall);
+    info.calleeGPR = static_cast<unsigned>(m_jsCalls[i].m_callee);
   }
 
   MacroAssemblerCodeRef osrExitThunk =

@@ -69,6 +69,13 @@ void dfgLinkFor(ExecState*,
                 JSFunction* callee,
                 MacroAssemblerCodePtr,
                 CodeSpecializationKind);
+void dfgLinkSlowFor(ExecState*, CallLinkInfo&, CodeSpecializationKind);
+void dfgLinkClosureCall(ExecState*,
+                        CallLinkInfo&,
+                        CodeBlock*,
+                        Structure*,
+                        ExecutableBase*,
+                        MacroAssemblerCodePtr);
 void dfgResetGetByID(RepatchBuffer&, StructureStubInfo&);
 void dfgResetPutByID(RepatchBuffer&, StructureStubInfo&);
 }

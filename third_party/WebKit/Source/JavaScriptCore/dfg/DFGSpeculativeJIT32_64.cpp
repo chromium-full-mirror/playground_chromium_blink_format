@@ -1219,10 +1219,10 @@ void SpeculativeJIT::emitCall(Node& node) {
       TrustedImm32(m_jit.codeBlock()->m_numCalleeRegisters * sizeof(Register)),
       GPRInfo::callFrameRegister);
 
-  slowPath.append(m_jit.branchPtrWithPatch(MacroAssembler::NotEqual,
-                                           calleePayloadGPR, targetToCheck));
   slowPath.append(m_jit.branch32(MacroAssembler::NotEqual, calleeTagGPR,
                                  TrustedImm32(JSValue::CellTag)));
+  slowPath.append(m_jit.branchPtrWithPatch(MacroAssembler::NotEqual,
+                                           calleePayloadGPR, targetToCheck));
   m_jit.loadPtr(MacroAssembler::Address(calleePayloadGPR,
                                         OBJECT_OFFSETOF(JSFunction, m_scope)),
                 resultPayloadGPR);
@@ -1269,7 +1269,7 @@ void SpeculativeJIT::emitCall(Node& node) {
   jsValueResult(resultTagGPR, resultPayloadGPR, m_compileIndex, DataFormatJS,
                 UseChildrenCalledExplicitly);
 
-  m_jit.addJSCall(fastCall, slowCall, targetToCheck, callType,
+  m_jit.addJSCall(fastCall, slowCall, targetToCheck, callType, calleePayloadGPR,
                   at(m_compileIndex).codeOrigin);
 }
 

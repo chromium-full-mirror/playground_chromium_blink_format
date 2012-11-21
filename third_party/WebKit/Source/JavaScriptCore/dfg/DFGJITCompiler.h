@@ -358,9 +358,10 @@ class JITCompiler : public CCallHelpers {
                  Call slowCall,
                  DataLabelPtr targetToCheck,
                  CallLinkInfo::CallType callType,
+                 GPRReg callee,
                  CodeOrigin codeOrigin) {
-    m_jsCalls.append(
-        JSCallRecord(fastCall, slowCall, targetToCheck, callType, codeOrigin));
+    m_jsCalls.append(JSCallRecord(fastCall, slowCall, targetToCheck, callType,
+                                  callee, codeOrigin));
   }
 
   void addWeakReference(JSCell* target) {
@@ -451,17 +452,20 @@ class JITCompiler : public CCallHelpers {
                  Call slowCall,
                  DataLabelPtr targetToCheck,
                  CallLinkInfo::CallType callType,
+                 GPRReg callee,
                  CodeOrigin codeOrigin)
         : m_fastCall(fastCall),
           m_slowCall(slowCall),
           m_targetToCheck(targetToCheck),
           m_callType(callType),
+          m_callee(callee),
           m_codeOrigin(codeOrigin) {}
 
     Call m_fastCall;
     Call m_slowCall;
     DataLabelPtr m_targetToCheck;
     CallLinkInfo::CallType m_callType;
+    GPRReg m_callee;
     CodeOrigin m_codeOrigin;
   };
 

@@ -37,6 +37,9 @@ void CallLinkInfo::unlink(JSGlobalData& globalData,
                           RepatchBuffer& repatchBuffer) {
   ASSERT(isLinked());
 
+  repatchBuffer.revertJumpReplacementToBranchPtrWithPatch(
+      RepatchBuffer::startOfBranchPtrWithPatchOnRegister(hotPathBegin),
+      static_cast<MacroAssembler::RegisterID>(calleeGPR), 0);
   if (isDFG) {
 #if ENABLE(DFG_JIT)
     repatchBuffer.relink(
@@ -55,6 +58,7 @@ void CallLinkInfo::unlink(JSGlobalData& globalData,
                              : globalData.jitStubs->ctiVirtualCallLink());
   hasSeenShouldRepatch = false;
   callee.clear();
+  stub.clear();
 
   // It will be on a list if the callee has a code block.
   if (isOnList())

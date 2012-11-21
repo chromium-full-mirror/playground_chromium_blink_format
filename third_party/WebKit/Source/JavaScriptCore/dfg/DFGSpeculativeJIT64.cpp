@@ -1197,7 +1197,7 @@ void SpeculativeJIT::emitCall(Node& node) {
   jsValueResult(resultGPR, m_compileIndex, DataFormatJS,
                 UseChildrenCalledExplicitly);
 
-  m_jit.addJSCall(fastCall, slowCall, targetToCheck, callType,
+  m_jit.addJSCall(fastCall, slowCall, targetToCheck, callType, calleeGPR,
                   at(m_compileIndex).codeOrigin);
 }
 
