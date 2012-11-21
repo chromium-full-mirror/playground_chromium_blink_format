@@ -33,7 +33,8 @@ HTMLOptionsCollection::HTMLOptionsCollection(Element* select)
 }
 
 PassRefPtr<HTMLOptionsCollection> HTMLOptionsCollection::create(
-    Element* select) {
+    Element* select,
+    CollectionType) {
   return adoptRef(new HTMLOptionsCollection(select));
 }
 

@@ -228,6 +228,7 @@ class DynamicNodeList : public NodeList, public DynamicNodeListCacheBase {
     LabelsNodeListType,
     MicroDataItemListType,
     PropertyNodeListType,
+    PastLastNodeListType,
   };
   DynamicNodeList(PassRefPtr<Node> ownerNode,
                   NodeListType type,

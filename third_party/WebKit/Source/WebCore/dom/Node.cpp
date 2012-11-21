@@ -1023,8 +1023,6 @@ void Node::invalidateNodeListCachesInAncestors(const QualifiedName* attrName,
     NodeRareData* data = node->rareData();
     if (data->nodeLists())
       data->nodeLists()->invalidateCaches(attrName);
-    if (node->isElementNode())
-      static_cast<ElementRareData*>(data)->clearHTMLCollectionCaches(attrName);
   }
 }
 

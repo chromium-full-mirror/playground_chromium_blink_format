@@ -170,7 +170,8 @@ HTMLTableRowsCollection::HTMLTableRowsCollection(Element* table)
 }
 
 PassRefPtr<HTMLTableRowsCollection> HTMLTableRowsCollection::create(
-    Element* table) {
+    Element* table,
+    CollectionType) {
   return adoptRef(new HTMLTableRowsCollection(table));
 }
 

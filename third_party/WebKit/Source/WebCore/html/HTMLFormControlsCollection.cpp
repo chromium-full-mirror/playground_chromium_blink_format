@@ -43,7 +43,8 @@ HTMLFormControlsCollection::HTMLFormControlsCollection(Element* base)
 }
 
 PassRefPtr<HTMLFormControlsCollection> HTMLFormControlsCollection::create(
-    Element* base) {
+    Element* base,
+    CollectionType) {
   return adoptRef(new HTMLFormControlsCollection(base));
 }
 

@@ -40,7 +40,6 @@ void ElementRareData::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::DOM);
   NodeRareData::reportMemoryUsage(memoryObjectInfo);
-  info.addMember(m_cachedCollections);
   info.addMember(m_computedStyle);
 
   info.addMember(m_datasetDOMStringMap);
