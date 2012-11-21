@@ -56,6 +56,8 @@ class DOMTimer : public SuspendableTimer {
   // to events like moving a tab to the background.
   void adjustMinimumTimerInterval(double oldMinimumTimerInterval);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   DOMTimer(ScriptExecutionContext*,
            PassOwnPtr<ScheduledAction>,
