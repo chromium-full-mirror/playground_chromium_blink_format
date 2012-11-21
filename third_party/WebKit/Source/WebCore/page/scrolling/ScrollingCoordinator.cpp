@@ -347,6 +347,8 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
       syncChildPositions(viewportRect);
     }
   }
+#else
+  UNUSED_PARAM(scrollingLayerPositionAction);
 #endif
 }
 
