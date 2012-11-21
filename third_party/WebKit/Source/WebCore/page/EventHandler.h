@@ -195,6 +195,8 @@ class EventHandler {
 #endif
 
 #if ENABLE(TOUCH_ADJUSTMENT)
+  bool shouldApplyTouchAdjustment(const PlatformGestureEvent&) const;
+
   bool bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                       const IntSize& touchRadius,
                                       IntPoint& targetPoint,

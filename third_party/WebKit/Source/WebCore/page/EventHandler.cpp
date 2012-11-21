@@ -2771,8 +2771,7 @@ bool EventHandler::handleGestureEvent(
   HitTestRequest::HitTestRequestType hitType = HitTestRequest::TouchEvent;
   if (gestureEvent.type() == PlatformEvent::GestureTapDown) {
 #if ENABLE(TOUCH_ADJUSTMENT)
-    if (!gestureEvent.area().isEmpty())
-      adjustGesturePosition(gestureEvent, adjustedPoint);
+    adjustGesturePosition(gestureEvent, adjustedPoint);
 #endif
     hitType |= HitTestRequest::Active;
   } else if (gestureEvent.type() == PlatformEvent::GestureTap ||
@@ -2866,8 +2865,7 @@ bool EventHandler::handleGestureTap(const PlatformGestureEvent& gestureEvent) {
   // redundant hit tests.
   IntPoint adjustedPoint = gestureEvent.position();
 #if ENABLE(TOUCH_ADJUSTMENT)
-  if (!gestureEvent.area().isEmpty())
-    adjustGesturePosition(gestureEvent, adjustedPoint);
+  adjustGesturePosition(gestureEvent, adjustedPoint);
 #endif
 
   PlatformMouseEvent fakeMouseMove(
@@ -2961,6 +2959,13 @@ bool EventHandler::handleGestureScrollCore(
 #endif
 
 #if ENABLE(TOUCH_ADJUSTMENT)
+bool EventHandler::shouldApplyTouchAdjustment(
+    const PlatformGestureEvent& event) const {
+  if (m_frame->settings() && !m_frame->settings()->touchAdjustmentEnabled())
+    return false;
+  return !event.area().isEmpty();
+}
+
 bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
                                                   const IntSize& touchRadius,
                                                   IntPoint& targetPoint,
@@ -3029,6 +3034,9 @@ bool EventHandler::bestZoomableAreaForTouchPoint(const IntPoint& touchCenter,
 bool EventHandler::adjustGesturePosition(
     const PlatformGestureEvent& gestureEvent,
     IntPoint& adjustedPoint) {
+  if (!shouldApplyTouchAdjustment(gestureEvent))
+    return false;
+
   Node* targetNode = 0;
   switch (gestureEvent.type()) {
     case PlatformEvent::GestureTap:
@@ -3178,8 +3186,7 @@ bool EventHandler::sendContextMenuEventForGesture(
 
   IntPoint adjustedPoint = event.position();
 #if ENABLE(TOUCH_ADJUSTMENT)
-  if (!event.area().isEmpty())
-    adjustGesturePosition(event, adjustedPoint);
+  adjustGesturePosition(event, adjustedPoint);
 #endif
   PlatformMouseEvent mouseEvent(adjustedPoint, event.globalPosition(),
                                 RightButton, eventType, 1, false, false, false,
