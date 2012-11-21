@@ -89,17 +89,18 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   CoreIPC::Connection* connection() const {
     ASSERT(m_connection);
-
-    return m_connection->connection();
+    return m_connection.get();
   }
 
+  void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
+                          CoreIPC::MessageReceiver*);
   void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
                           uint64_t destinationID,
                           CoreIPC::MessageReceiver*);
   void removeMessageReceiver(CoreIPC::StringReference messageReceiverName,
                              uint64_t destinationID);
 
-  WebConnection* webConnection() const { return m_connection.get(); }
+  WebConnection* webConnection() const { return m_webConnection.get(); }
 
   WebContext* context() const { return m_context.get(); }
 
@@ -285,10 +286,8 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   ResponsivenessTimer m_responsivenessTimer;
 
-  // This is not a CoreIPC::Connection so that we can wrap the
-  // CoreIPC::Connection in
-  // an API object.
-  RefPtr<WebConnectionToWebProcess> m_connection;
+  RefPtr<CoreIPC::Connection> m_connection;
+  RefPtr<WebConnectionToWebProcess> m_webConnection;
   CoreIPC::MessageReceiverMap m_messageReceiverMap;
 
   Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
