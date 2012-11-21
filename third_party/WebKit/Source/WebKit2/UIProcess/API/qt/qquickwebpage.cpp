@@ -87,7 +87,6 @@ QSGNode* QQuickWebPage::updatePaintNode(QSGNode* oldNode,
   if (!node)
     node = new QtWebPageSGNode();
   node->setRenderer(renderer);
-  renderer->syncRemoteContent();
 
   node->setScale(d->contentsScale);
   QColor backgroundColor = d->webPageProxy->drawsTransparentBackground()
