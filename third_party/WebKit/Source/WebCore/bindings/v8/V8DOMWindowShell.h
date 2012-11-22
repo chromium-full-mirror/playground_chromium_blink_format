@@ -83,19 +83,6 @@ class V8DOMWindowShell {
 
   void destroyGlobal();
 
-#ifndef NDEBUG
-  static void assertContextHasCorrectPrototype();
-#endif
-
-  static V8DOMWindowShell* isolated(v8::Handle<v8::Context> context) {
-#ifndef NDEBUG
-    assertContextHasCorrectPrototype();
-#endif
-    return static_cast<V8DOMWindowShell*>(
-        context->GetAlignedPointerFromEmbedderData(
-            v8ContextIsolatedWindowShell));
-  }
-
   V8PerContextData* perContextData() { return m_perContextData.get(); }
   DOMWrapperWorld* world() { return m_world.get(); }
 
@@ -104,7 +91,7 @@ class V8DOMWindowShell {
  private:
   V8DOMWindowShell(Frame*, PassRefPtr<DOMWrapperWorld>);
 
-  void disposeContext(bool weak = false);
+  void disposeContext();
 
   void setSecurityToken();
 
