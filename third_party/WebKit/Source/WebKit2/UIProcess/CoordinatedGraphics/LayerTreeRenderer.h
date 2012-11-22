@@ -124,12 +124,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void animationFrameReady();
 #endif
 
-  void setAccelerationMode(WebCore::TextureMapper::AccelerationMode mode) {
-    // The acceleration mode is set only before TextureMapper was created.
-    ASSERT(!m_textureMapper);
-    m_accelerationMode = mode;
-  }
-
  private:
   PassOwnPtr<WebCore::GraphicsLayer> createLayer(WebLayerID);
 
@@ -143,10 +137,11 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   // Reimplementations from WebCore::GraphicsLayerClient.
   virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*, double) {}
   virtual void notifyFlushRequired(const WebCore::GraphicsLayer*) {}
-  void paintContents(const WebCore::GraphicsLayer*,
-                     WebCore::GraphicsContext&,
-                     WebCore::GraphicsLayerPaintingPhase,
-                     const WebCore::IntRect&) {}
+  virtual void paintContents(const WebCore::GraphicsLayer*,
+                             WebCore::GraphicsContext&,
+                             WebCore::GraphicsLayerPaintingPhase,
+                             const WebCore::IntRect&) OVERRIDE {}
+
   void updateViewport();
   void dispatchOnMainThread(const Function<void()>&);
   void adjustPositionForFixedLayers();
@@ -158,7 +153,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void ensureLayer(WebLayerID);
   void commitTileOperations();
   void renderNextFrame();
-  void purgeBackingStores();
 
   PassRefPtr<CoordinatedBackingStore> getBackingStore(WebCore::GraphicsLayer*);
   void removeBackingStoreIfNeeded(WebCore::GraphicsLayer*);
@@ -201,7 +195,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   bool m_animationFrameRequested;
 #endif
-  WebCore::TextureMapper::AccelerationMode m_accelerationMode;
   WebCore::Color m_backgroundColor;
   bool m_setDrawsBackground;
 
