@@ -125,7 +125,7 @@ IDBAny* IDBCursor::source() const {
   return m_source.get();
 }
 
-PassRefPtr<IDBRequest> IDBCursor::update(ScriptExecutionContext* context,
+PassRefPtr<IDBRequest> IDBCursor::update(ScriptState* state,
                                          ScriptValue& value,
                                          ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::update");
@@ -156,7 +156,7 @@ PassRefPtr<IDBRequest> IDBCursor::update(ScriptExecutionContext* context,
   }
 
   return objectStore->put(IDBObjectStoreBackendInterface::CursorUpdate,
-                          IDBAny::create(this), context, value,
+                          IDBAny::create(this), state, value,
                           m_currentPrimaryKey, ec);
 }
 

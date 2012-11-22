@@ -70,15 +70,15 @@ class IDBObjectStore : public ScriptWrappable,
   PassRefPtr<IDBTransaction> transaction() const { return m_transaction; }
   bool autoIncrement() const { return m_metadata.autoIncrement; }
 
-  PassRefPtr<IDBRequest> add(ScriptExecutionContext* context,
+  PassRefPtr<IDBRequest> add(ScriptState* state,
                              ScriptValue& value,
                              ExceptionCode& ec) {
-    return add(context, value, 0, ec);
+    return add(state, value, 0, ec);
   }
-  PassRefPtr<IDBRequest> put(ScriptExecutionContext* context,
+  PassRefPtr<IDBRequest> put(ScriptState* state,
                              ScriptValue& value,
                              ExceptionCode& ec) {
-    return put(context, value, 0, ec);
+    return put(state, value, 0, ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     ExceptionCode& ec) {
@@ -117,11 +117,11 @@ class IDBObjectStore : public ScriptWrappable,
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKeyRange>,
                              ExceptionCode&);
-  PassRefPtr<IDBRequest> add(ScriptExecutionContext*,
+  PassRefPtr<IDBRequest> add(ScriptState*,
                              ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
-  PassRefPtr<IDBRequest> put(ScriptExecutionContext*,
+  PassRefPtr<IDBRequest> put(ScriptState*,
                              ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);
@@ -169,7 +169,7 @@ class IDBObjectStore : public ScriptWrappable,
 
   PassRefPtr<IDBRequest> put(IDBObjectStoreBackendInterface::PutMode,
                              PassRefPtr<IDBAny> source,
-                             ScriptExecutionContext*,
+                             ScriptState*,
                              ScriptValue&,
                              PassRefPtr<IDBKey>,
                              ExceptionCode&);

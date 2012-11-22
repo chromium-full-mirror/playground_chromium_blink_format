@@ -133,28 +133,28 @@ static void generateIndexKeysForValue(DOMRequestState* requestState,
   }
 }
 
-PassRefPtr<IDBRequest> IDBObjectStore::add(ScriptExecutionContext* context,
+PassRefPtr<IDBRequest> IDBObjectStore::add(ScriptState* state,
                                            ScriptValue& value,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::add");
   return put(IDBObjectStoreBackendInterface::AddOnly, IDBAny::create(this),
-             context, value, key, ec);
+             state, value, key, ec);
 }
 
-PassRefPtr<IDBRequest> IDBObjectStore::put(ScriptExecutionContext* context,
+PassRefPtr<IDBRequest> IDBObjectStore::put(ScriptState* state,
                                            ScriptValue& value,
                                            PassRefPtr<IDBKey> key,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
   return put(IDBObjectStoreBackendInterface::AddOrUpdate, IDBAny::create(this),
-             context, value, key, ec);
+             state, value, key, ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::put(
     IDBObjectStoreBackendInterface::PutMode putMode,
     PassRefPtr<IDBAny> source,
-    ScriptExecutionContext* context,
+    ScriptState* state,
     ScriptValue& value,
     PassRefPtr<IDBKey> prpKey,
     ExceptionCode& ec) {
@@ -173,7 +173,6 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     return 0;
   }
 
-  ScriptState* state = ScriptState::current();
   RefPtr<SerializedScriptValue> serializedValue = value.serialize(state);
   if (state->hadException()) {
     ec = IDBDatabaseException::IDB_DATA_CLONE_ERR;
@@ -189,6 +188,9 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
   const IDBKeyPath& keyPath = m_metadata.keyPath;
   const bool usesInLineKeys = !keyPath.isNull();
   const bool hasKeyGenerator = autoIncrement();
+
+  ScriptExecutionContext* context =
+      scriptExecutionContextFromScriptState(state);
   DOMRequestState requestState(context);
 
   if (putMode != IDBObjectStoreBackendInterface::CursorUpdate &&
