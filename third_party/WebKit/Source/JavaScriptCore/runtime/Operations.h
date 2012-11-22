@@ -91,6 +91,7 @@ ALWAYS_INLINE JSValue jsString(ExecState* exec,
 
     if (ropeBuilder.length() < oldLength)  // True for overflow
       return throwOutOfMemoryError(exec);
+    oldLength = ropeBuilder.length();
   }
 
   return ropeBuilder.release();
@@ -110,6 +111,7 @@ ALWAYS_INLINE JSValue jsStringFromArguments(ExecState* exec,
 
     if (ropeBuilder.length() < oldLength)  // True for overflow
       return throwOutOfMemoryError(exec);
+    oldLength = ropeBuilder.length();
   }
 
   return ropeBuilder.release();
