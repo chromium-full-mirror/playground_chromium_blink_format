@@ -228,6 +228,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   // Should only be called on the main frame of a page.
   void notifyChromeClientWheelEventHandlerCountChanged() const;
 
+  bool isURLAllowed(const KURL&) const;
+
   // ========
 
  private:
