@@ -230,8 +230,8 @@ WebTouchEvent WebEventFactory::createWebTouchEvent(
 
     IntPoint pos(point->x, point->y);
     touchPoints.append(WebPlatformTouchPoint(point->id, state,
-                                             toWebContent.mapPoint(pos),
-                                             toDeviceScreen.mapPoint(pos)));
+                                             toDeviceScreen.mapPoint(pos),
+                                             toWebContent.mapPoint(pos)));
   }
 
   return WebTouchEvent(typeForTouchEvent(type), touchPoints,
