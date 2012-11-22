@@ -57,8 +57,6 @@ class Text : public CharacterData {
   Text(Document* document, const String& data, ConstructionType type)
       : CharacterData(document, data, type) {}
 
-  virtual void willRecalcTextStyle(StyleChange);
-
  private:
   virtual String nodeName() const;
   virtual NodeType nodeType() const;
