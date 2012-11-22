@@ -65,7 +65,7 @@ class Geolocation : public ScriptWrappable,
   int watchPosition(PassRefPtr<PositionCallback>,
                     PassRefPtr<PositionErrorCallback>,
                     PassRefPtr<PositionOptions>);
-  void clearWatch(int watchId);
+  void clearWatch(int watchID);
 
   void setIsAllowed(bool);
   bool isAllowed() const { return m_allowGeolocation == Yes; }

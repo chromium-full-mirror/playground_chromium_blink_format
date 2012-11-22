@@ -52,8 +52,6 @@ static const char failedToStartServiceErrorMessage[] =
 static const char framelessDocumentErrorMessage[] =
     "Geolocation cannot be used in frameless documents";
 
-static const int firstAvailableWatchId = 1;
-
 static PassRefPtr<Geoposition> createGeoposition(
     GeolocationPosition* position) {
   if (!position)
@@ -304,13 +302,9 @@ int Geolocation::watchPosition(PassRefPtr<PositionCallback> successCallback,
       GeoNotifier::create(this, successCallback, errorCallback, options);
   startRequest(notifier.get());
 
-  static int nextAvailableWatchId = firstAvailableWatchId;
-  // In case of overflow, make sure the ID remains positive, but reuse the ID
-  // values.
-  if (nextAvailableWatchId < 1)
-    nextAvailableWatchId = 1;
-  m_watchers.set(nextAvailableWatchId, notifier.release());
-  return nextAvailableWatchId++;
+  int watchID = m_scriptExecutionContext->newUniqueID();
+  m_watchers.set(watchID, notifier.release());
+  return watchID;
 }
 
 void Geolocation::startRequest(GeoNotifier* notifier) {
@@ -417,13 +411,13 @@ bool Geolocation::haveSuitableCachedPosition(PositionOptions* options) {
          currentTimeMillis - options->maximumAge();
 }
 
-void Geolocation::clearWatch(int watchId) {
-  if (watchId < firstAvailableWatchId)
+void Geolocation::clearWatch(int watchID) {
+  if (watchID <= 0)
     return;
 
-  if (GeoNotifier* notifier = m_watchers.find(watchId))
+  if (GeoNotifier* notifier = m_watchers.find(watchID))
     m_pendingForPermissionNotifiers.remove(notifier);
-  m_watchers.remove(watchId);
+  m_watchers.remove(watchID);
 
   if (!hasListeners())
     stopUpdating();

@@ -101,6 +101,7 @@ void ScriptExecutionContext::AddConsoleMessageTask::performTask(
 ScriptExecutionContext::ScriptExecutionContext()
     : m_iteratingActiveDOMObjects(false),
       m_inDestructor(false),
+      m_sequentialID(0),
       m_inDispatchErrorEvent(false),
       m_activeDOMObjectsAreSuspended(false),
       m_reasonForSuspendingActiveDOMObjects(
@@ -395,17 +396,15 @@ bool ScriptExecutionContext::dispatchErrorEvent(const String& errorMessage,
   return errorEvent->defaultPrevented();
 }
 
-void ScriptExecutionContext::addTimeout(int timeoutId, DOMTimer* timer) {
-  ASSERT(!m_timeouts.contains(timeoutId));
-  m_timeouts.set(timeoutId, timer);
-}
-
-void ScriptExecutionContext::removeTimeout(int timeoutId) {
-  m_timeouts.remove(timeoutId);
-}
-
-DOMTimer* ScriptExecutionContext::findTimeout(int timeoutId) {
-  return m_timeouts.get(timeoutId);
+int ScriptExecutionContext::newUniqueID() {
+  ++m_sequentialID;
+  // FIXME: We prevent wraparound from becoming negative with a simple solution
+  // which
+  // ensures the result has a correct range, but without fully guaranteeing
+  // uniqueness.
+  if (m_sequentialID <= 0)
+    m_sequentialID = 1;
+  return m_sequentialID;
 }
 
 #if ENABLE(BLOB)
