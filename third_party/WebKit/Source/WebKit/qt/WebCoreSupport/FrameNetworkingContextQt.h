@@ -28,14 +28,12 @@ class FrameNetworkingContextQt : public FrameNetworkingContext {
  public:
   static PassRefPtr<FrameNetworkingContextQt> create(Frame*,
                                                      QObject* originatingObject,
-                                                     bool mimeSniffingEnabled,
-                                                     QNetworkAccessManager*);
+                                                     bool mimeSniffingEnabled);
 
  private:
   FrameNetworkingContextQt(Frame*,
                            QObject* originatingObject,
-                           bool mimeSniffingEnabled,
-                           QNetworkAccessManager*);
+                           bool mimeSniffingEnabled);
 
   virtual QObject* originatingObject() const;
   virtual QNetworkAccessManager* networkAccessManager() const;
@@ -43,7 +41,6 @@ class FrameNetworkingContextQt : public FrameNetworkingContext {
   virtual bool thirdPartyCookiePolicyPermission(const QUrl&) const;
 
   QObject* m_originatingObject;
-  QNetworkAccessManager* m_networkAccessManager;
   bool m_mimeSniffingEnabled;
 };
 }

@@ -30,7 +30,6 @@
 #include "ChromeClientQt.h"
 #include "FrameView.h"
 #include "PopupMenuClient.h"
-
 #include "qwebkitplatformplugin.h"
 
 class SelectData : public QWebSelectData {

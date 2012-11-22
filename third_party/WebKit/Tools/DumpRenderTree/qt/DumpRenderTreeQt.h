@@ -53,7 +53,8 @@ class QUrl;
 class QFile;
 QT_END_NAMESPACE
 
-class QWebFrame;
+class QWebFrameAdapter;
+class QWebPageAdapter;
 
 class TestRunner;
 class DumpRenderTreeSupportQt;
@@ -101,6 +102,9 @@ class DumpRenderTree : public QObject {
   void switchFocus(bool focused);
 
   WebPage* webPage() const { return m_page; }
+  QWebPageAdapter* pageAdapter() const;
+  QWebFrameAdapter* mainFrameAdapter() const;
+
   QList<WebPage*> getAllPages() const;
 
   void processArgsLine(const QStringList&);

@@ -43,8 +43,6 @@
 #include "FrameLoaderClientQt.h"
 #include "FrameView.h"
 #include "GCController.h"
-#include "JSNode.h"
-#include "qt_runtime.h"
 #include "GeolocationClient.h"
 #include "GeolocationClientMock.h"
 #include "GeolocationController.h"
@@ -53,8 +51,8 @@
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
 #include "HistoryItem.h"
-#include "InitWebCoreQt.h"
 #include "InspectorController.h"
+#include "JSNode.h"
 #include "NodeList.h"
 #include "NotificationPresenterClientQt.h"
 #include "Page.h"
@@ -63,6 +61,8 @@
 #include "PluginView.h"
 #include "PositionError.h"
 #include "PrintContext.h"
+#include "QWebFrameAdapter.h"
+#include "QWebPageAdapter.h"
 #include "RenderListItem.h"
 #include "RenderTreeAsText.h"
 #include "SchemeRegistry.h"
@@ -76,15 +76,10 @@
 #include "ThirdPartyCookiesQt.h"
 #include "WebCoreTestSupport.h"
 #include "WorkerThread.h"
-#include <wtf/CurrentTime.h>
-
+#include "qt_runtime.h"
 #include "qwebelement.h"
-#include "qwebframe.h"
-#include "qwebframe_p.h"
 #include "qwebhistory.h"
 #include "qwebhistory_p.h"
-#include "qwebpage.h"
-#include "qwebpage_p.h"
 #include "qwebscriptworld.h"
 
 #if ENABLE(VIDEO) && USE(QT_MULTIMEDIA)
@@ -92,9 +87,8 @@
 #include "MediaPlayerPrivateQt.h"
 #endif
 
-#include <QAction>
-#include <QMenu>
 #include <QPainter>
+#include <wtf/CurrentTime.h>
 
 using namespace WebCore;
 
@@ -102,7 +96,7 @@ QMap<int, QWebScriptWorld*> m_worldMap;
 
 #if ENABLE(GEOLOCATION)
 GeolocationClientMock* toGeolocationClientMock(GeolocationClient* client) {
-  ASSERT(QWebPagePrivate::drtRun);
+  ASSERT(QWebPageAdapter::drtRun);
   return static_cast<GeolocationClientMock*>(client);
 }
 #endif
@@ -110,7 +104,7 @@ GeolocationClientMock* toGeolocationClientMock(GeolocationClient* client) {
 #if ENABLE(DEVICE_ORIENTATION)
 DeviceOrientationClientMock* toDeviceOrientationClientMock(
     DeviceOrientationClient* client) {
-  ASSERT(QWebPagePrivate::drtRun);
+  ASSERT(QWebPageAdapter::drtRun);
   return static_cast<DeviceOrientationClientMock*>(client);
 }
 #endif
@@ -186,7 +180,6 @@ DumpRenderTreeSupportQt::DumpRenderTreeSupportQt() {}
 DumpRenderTreeSupportQt::~DumpRenderTreeSupportQt() {}
 
 void DumpRenderTreeSupportQt::initialize() {
-  WebCore::initializeWebCoreQt();
   QtDRTNodeRuntime::initialize();
 }
 
@@ -210,56 +203,58 @@ int DumpRenderTreeSupportQt::workerThreadCount() {
 }
 
 void DumpRenderTreeSupportQt::setDumpRenderTreeModeEnabled(bool b) {
-  QWebPagePrivate::drtRun = b;
+  QWebPageAdapter::drtRun = b;
 #if ENABLE(NETSCAPE_PLUGIN_API) && defined(XP_UNIX)
   // PluginViewQt (X11) needs a few workarounds when running under DRT
   PluginView::setIsRunningUnderDRT(b);
 #endif
 }
 
-void DumpRenderTreeSupportQt::setFrameFlatteningEnabled(QWebPage* page,
-                                                        bool enabled) {
-  QWebPagePrivate::core(page)->settings()->setFrameFlatteningEnabled(enabled);
+void DumpRenderTreeSupportQt::setFrameFlatteningEnabled(
+    QWebPageAdapter* adapter,
+    bool enabled) {
+  adapter->page->settings()->setFrameFlatteningEnabled(enabled);
 }
 
-void DumpRenderTreeSupportQt::webPageSetGroupName(QWebPage* page,
+void DumpRenderTreeSupportQt::webPageSetGroupName(QWebPageAdapter* adapter,
                                                   const QString& groupName) {
-  page->handle()->page->setGroupName(groupName);
+  adapter->page->setGroupName(groupName);
 }
 
-QString DumpRenderTreeSupportQt::webPageGroupName(QWebPage* page) {
-  return page->handle()->page->groupName();
+QString DumpRenderTreeSupportQt::webPageGroupName(QWebPageAdapter* adapter) {
+  return adapter->page->groupName();
 }
 
-void DumpRenderTreeSupportQt::webInspectorExecuteScript(QWebPage* page,
-                                                        long callId,
-                                                        const QString& script) {
+void DumpRenderTreeSupportQt::webInspectorExecuteScript(
+    QWebPageAdapter* adapter,
+    long callId,
+    const QString& script) {
 #if ENABLE(INSPECTOR)
-  if (!page->handle()->page->inspectorController())
+  if (!adapter->page->inspectorController())
     return;
-  page->handle()->page->inspectorController()->evaluateForTestInFrontend(
-      callId, script);
+  adapter->page->inspectorController()->evaluateForTestInFrontend(callId,
+                                                                  script);
 #endif
 }
 
-void DumpRenderTreeSupportQt::webInspectorClose(QWebPage* page) {
+void DumpRenderTreeSupportQt::webInspectorShow(QWebPageAdapter* adapter) {
 #if ENABLE(INSPECTOR)
-  if (!page->handle()->page->inspectorController())
+  if (!adapter->page->inspectorController())
     return;
-  page->handle()->page->inspectorController()->close();
+  adapter->page->inspectorController()->show();
 #endif
 }
 
-void DumpRenderTreeSupportQt::webInspectorShow(QWebPage* page) {
+void DumpRenderTreeSupportQt::webInspectorClose(QWebPageAdapter* adapter) {
 #if ENABLE(INSPECTOR)
-  if (!page->handle()->page->inspectorController())
+  if (!adapter->page->inspectorController())
     return;
-  page->handle()->page->inspectorController()->show();
+  adapter->page->inspectorController()->close();
 #endif
 }
 
-bool DumpRenderTreeSupportQt::hasDocumentElement(QWebFrame* frame) {
-  return QWebFramePrivate::core(frame)->document()->documentElement();
+bool DumpRenderTreeSupportQt::hasDocumentElement(QWebFrameAdapter* adapter) {
+  return adapter->frame->document()->documentElement();
 }
 
 void DumpRenderTreeSupportQt::setAutofilled(const QWebElement& element,
@@ -292,11 +287,11 @@ void DumpRenderTreeSupportQt::setValueForUser(const QWebElement& element,
 // time.
 // This method is only intended to be used for testing the CSS animation and
 // transition system.
-bool DumpRenderTreeSupportQt::pauseAnimation(QWebFrame* frame,
+bool DumpRenderTreeSupportQt::pauseAnimation(QWebFrameAdapter* adapter,
                                              const QString& animationName,
                                              double time,
                                              const QString& elementId) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+  Frame* coreFrame = adapter->frame;
   if (!coreFrame)
     return false;
 
@@ -316,11 +311,11 @@ bool DumpRenderTreeSupportQt::pauseAnimation(QWebFrame* frame,
 }
 
 bool DumpRenderTreeSupportQt::pauseTransitionOfProperty(
-    QWebFrame* frame,
+    QWebFrameAdapter* adapter,
     const QString& propertyName,
     double time,
     const QString& elementId) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+  Frame* coreFrame = adapter->frame;
   if (!coreFrame)
     return false;
 
@@ -341,8 +336,9 @@ bool DumpRenderTreeSupportQt::pauseTransitionOfProperty(
 
 // Returns the total number of currently running animations (includes both CSS
 // transitions and CSS animations).
-int DumpRenderTreeSupportQt::numberOfActiveAnimations(QWebFrame* frame) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+int DumpRenderTreeSupportQt::numberOfActiveAnimations(
+    QWebFrameAdapter* adapter) {
+  Frame* coreFrame = adapter->frame;
   if (!coreFrame)
     return false;
 
@@ -353,8 +349,8 @@ int DumpRenderTreeSupportQt::numberOfActiveAnimations(QWebFrame* frame) {
   return controller->numberOfActiveAnimations(coreFrame->document());
 }
 
-void DumpRenderTreeSupportQt::clearFrameName(QWebFrame* frame) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+void DumpRenderTreeSupportQt::clearFrameName(QWebFrameAdapter* adapter) {
+  Frame* coreFrame = adapter->frame;
   coreFrame->tree()->clearName();
 }
 
@@ -369,24 +365,6 @@ void DumpRenderTreeSupportQt::garbageCollectorCollect() {
 void DumpRenderTreeSupportQt::garbageCollectorCollectOnAlternateThread(
     bool waitUntilDone) {
   gcController().garbageCollectOnAlternateThreadForDebugging(waitUntilDone);
-}
-
-// Suspend active DOM objects in this frame.
-void DumpRenderTreeSupportQt::suspendActiveDOMObjects(QWebFrame* frame) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
-  if (coreFrame->document())
-    // FIXME: This function should be changed take a ReasonForSuspension
-    // parameter
-    // https://bugs.webkit.org/show_bug.cgi?id=45732
-    coreFrame->document()->suspendActiveDOMObjects(
-        ActiveDOMObject::JavaScriptDebuggerPaused);
-}
-
-// Resume active DOM objects in this frame.
-void DumpRenderTreeSupportQt::resumeActiveDOMObjects(QWebFrame* frame) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
-  if (coreFrame->document())
-    coreFrame->document()->resumeActiveDOMObjects();
 }
 
 void DumpRenderTreeSupportQt::whiteListAccessFromOrigin(
@@ -419,48 +397,51 @@ void DumpRenderTreeSupportQt::setDomainRelaxationForbiddenForURLScheme(
   SchemeRegistry::setDomainRelaxationForbiddenForURLScheme(forbidden, scheme);
 }
 
-void DumpRenderTreeSupportQt::setCaretBrowsingEnabled(QWebPage* page,
+void DumpRenderTreeSupportQt::setCaretBrowsingEnabled(QWebPageAdapter* adapter,
                                                       bool value) {
-  page->handle()->page->settings()->setCaretBrowsingEnabled(value);
+  adapter->page->settings()->setCaretBrowsingEnabled(value);
 }
 
-void DumpRenderTreeSupportQt::setAuthorAndUserStylesEnabled(QWebPage* page,
-                                                            bool value) {
-  page->handle()->page->settings()->setAuthorAndUserStylesEnabled(value);
+void DumpRenderTreeSupportQt::setAuthorAndUserStylesEnabled(
+    QWebPageAdapter* adapter,
+    bool value) {
+  adapter->page->settings()->setAuthorAndUserStylesEnabled(value);
 }
 
-void DumpRenderTreeSupportQt::setSmartInsertDeleteEnabled(QWebPage* page,
-                                                          bool enabled) {
-  page->d->smartInsertDeleteEnabled = enabled;
+void DumpRenderTreeSupportQt::setSmartInsertDeleteEnabled(
+    QWebPageAdapter* adapter,
+    bool enabled) {
+  static_cast<EditorClientQt*>(adapter->page->editorClient())
+      ->setSmartInsertDeleteEnabled(enabled);
 }
 
-void DumpRenderTreeSupportQt::setSelectTrailingWhitespaceEnabled(QWebPage* page,
-                                                                 bool enabled) {
-  page->d->selectTrailingWhitespaceEnabled = enabled;
+void DumpRenderTreeSupportQt::setSelectTrailingWhitespaceEnabled(
+    QWebPageAdapter* adapter,
+    bool enabled) {
+  static_cast<EditorClientQt*>(adapter->page->editorClient())
+      ->setSelectTrailingWhitespaceEnabled(enabled);
 }
 
-void DumpRenderTreeSupportQt::executeCoreCommandByName(QWebPage* page,
+void DumpRenderTreeSupportQt::executeCoreCommandByName(QWebPageAdapter* adapter,
                                                        const QString& name,
                                                        const QString& value) {
-  page->handle()
-      ->page->focusController()
+  adapter->page->focusController()
       ->focusedOrMainFrame()
       ->editor()
       ->command(name)
       .execute(value);
 }
 
-bool DumpRenderTreeSupportQt::isCommandEnabled(QWebPage* page,
+bool DumpRenderTreeSupportQt::isCommandEnabled(QWebPageAdapter* adapter,
                                                const QString& name) {
-  return page->handle()
-      ->page->focusController()
+  return adapter->page->focusController()
       ->focusedOrMainFrame()
       ->editor()
       ->command(name)
       .isEnabled();
 }
 
-bool DumpRenderTreeSupportQt::findString(QWebPage* page,
+bool DumpRenderTreeSupportQt::findString(QWebPageAdapter* adapter,
                                          const QString& string,
                                          const QStringList& optionArray) {
   // 1. Parse the options from the array
@@ -484,7 +465,7 @@ bool DumpRenderTreeSupportQt::findString(QWebPage* page,
 
   // 2. find the string
   WebCore::Frame* frame =
-      page->handle()->page->focusController()->focusedOrMainFrame();
+      adapter->page->focusController()->focusedOrMainFrame();
   return frame && frame->editor()->findString(string, options);
 }
 
@@ -526,9 +507,9 @@ QVariantMap DumpRenderTreeSupportQt::computedStyleIncludingVisitedInfo(
   return res;
 }
 
-QVariantList DumpRenderTreeSupportQt::selectedRange(QWebPage* page) {
+QVariantList DumpRenderTreeSupportQt::selectedRange(QWebPageAdapter* adapter) {
   WebCore::Frame* frame =
-      page->handle()->page->focusController()->focusedOrMainFrame();
+      adapter->page->focusController()->focusedOrMainFrame();
   QVariantList selectedRange;
   RefPtr<Range> range = frame->selection()->toNormalizedRange().get();
 
@@ -552,11 +533,12 @@ QVariantList DumpRenderTreeSupportQt::selectedRange(QWebPage* page) {
   return selectedRange;
 }
 
-QVariantList DumpRenderTreeSupportQt::firstRectForCharacterRange(QWebPage* page,
-                                                                 int location,
-                                                                 int length) {
+QVariantList DumpRenderTreeSupportQt::firstRectForCharacterRange(
+    QWebPageAdapter* adapter,
+    int location,
+    int length) {
   WebCore::Frame* frame =
-      page->handle()->page->focusController()->focusedOrMainFrame();
+      adapter->page->focusController()->focusedOrMainFrame();
   QVariantList rect;
 
   if ((location + length < location) && (location + length))
@@ -576,9 +558,9 @@ QVariantList DumpRenderTreeSupportQt::firstRectForCharacterRange(QWebPage* page,
 }
 
 bool DumpRenderTreeSupportQt::elementDoesAutoCompleteForElementWithId(
-    QWebFrame* frame,
+    QWebFrameAdapter* adapter,
     const QString& elementId) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+  Frame* coreFrame = adapter->frame;
   if (!coreFrame)
     return false;
 
@@ -596,8 +578,8 @@ bool DumpRenderTreeSupportQt::elementDoesAutoCompleteForElementWithId(
 }
 
 void DumpRenderTreeSupportQt::setWindowsBehaviorAsEditingBehavior(
-    QWebPage* page) {
-  Page* corePage = QWebPagePrivate::core(page);
+    QWebPageAdapter* adapter) {
+  Page* corePage = adapter->page;
   if (!corePage)
     return;
   corePage->settings()->setEditingBehaviorType(EditingWindowsBehavior);
@@ -682,11 +664,11 @@ void DumpRenderTreeSupportQt::dumpNotification(bool b) {
 #endif
 }
 
-QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
+QString DumpRenderTreeSupportQt::viewportAsText(QWebPageAdapter* adapter,
                                                 int deviceDPI,
                                                 const QSize& deviceSize,
                                                 const QSize& availableSize) {
-  WebCore::ViewportArguments args = page->d->viewportArguments();
+  WebCore::ViewportArguments args = adapter->viewportArguments();
 
   float devicePixelRatio =
       deviceDPI / WebCore::ViewportArguments::deprecatedTargetDPI;
@@ -710,15 +692,15 @@ QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
   return res;
 }
 
-void DumpRenderTreeSupportQt::scalePageBy(QWebFrame* frame,
+void DumpRenderTreeSupportQt::scalePageBy(QWebFrameAdapter* adapter,
                                           float scalefactor,
                                           const QPoint& origin) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+  WebCore::Frame* coreFrame = adapter->frame;
   if (Page* page = coreFrame->page())
     page->setPageScaleFactor(scalefactor, origin);
 }
 
-void DumpRenderTreeSupportQt::setMockDeviceOrientation(QWebPage* page,
+void DumpRenderTreeSupportQt::setMockDeviceOrientation(QWebPageAdapter* adapter,
                                                        bool canProvideAlpha,
                                                        double alpha,
                                                        bool canProvideBeta,
@@ -726,7 +708,7 @@ void DumpRenderTreeSupportQt::setMockDeviceOrientation(QWebPage* page,
                                                        bool canProvideGamma,
                                                        double gamma) {
 #if ENABLE(DEVICE_ORIENTATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   DeviceOrientationClientMock* mockClient = toDeviceOrientationClientMock(
       DeviceOrientationController::from(corePage)->deviceOrientationClient());
   mockClient->setOrientation(DeviceOrientationData::create(
@@ -734,31 +716,33 @@ void DumpRenderTreeSupportQt::setMockDeviceOrientation(QWebPage* page,
 #endif
 }
 
-void DumpRenderTreeSupportQt::resetGeolocationMock(QWebPage* page) {
+void DumpRenderTreeSupportQt::resetGeolocationMock(QWebPageAdapter* adapter) {
 #if ENABLE(GEOLOCATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   GeolocationClientMock* mockClient =
       toGeolocationClientMock(GeolocationController::from(corePage)->client());
   mockClient->reset();
 #endif
 }
 
-void DumpRenderTreeSupportQt::setMockGeolocationPermission(QWebPage* page,
-                                                           bool allowed) {
+void DumpRenderTreeSupportQt::setMockGeolocationPermission(
+    QWebPageAdapter* adapter,
+    bool allowed) {
 #if ENABLE(GEOLOCATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   GeolocationClientMock* mockClient =
       toGeolocationClientMock(GeolocationController::from(corePage)->client());
   mockClient->setPermission(allowed);
 #endif
 }
 
-void DumpRenderTreeSupportQt::setMockGeolocationPosition(QWebPage* page,
-                                                         double latitude,
-                                                         double longitude,
-                                                         double accuracy) {
+void DumpRenderTreeSupportQt::setMockGeolocationPosition(
+    QWebPageAdapter* adapter,
+    double latitude,
+    double longitude,
+    double accuracy) {
 #if ENABLE(GEOLOCATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   GeolocationClientMock* mockClient =
       toGeolocationClientMock(GeolocationController::from(corePage)->client());
   mockClient->setPosition(GeolocationPosition::create(currentTime(), latitude,
@@ -767,10 +751,10 @@ void DumpRenderTreeSupportQt::setMockGeolocationPosition(QWebPage* page,
 }
 
 void DumpRenderTreeSupportQt::setMockGeolocationPositionUnavailableError(
-    QWebPage* page,
+    QWebPageAdapter* adapter,
     const QString& message) {
 #if ENABLE(GEOLOCATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   GeolocationClientMock* mockClient = static_cast<GeolocationClientMock*>(
       GeolocationController::from(corePage)->client());
   mockClient->setPositionUnavailableError(message);
@@ -778,9 +762,9 @@ void DumpRenderTreeSupportQt::setMockGeolocationPositionUnavailableError(
 }
 
 int DumpRenderTreeSupportQt::numberOfPendingGeolocationPermissionRequests(
-    QWebPage* page) {
+    QWebPageAdapter* adapter) {
 #if ENABLE(GEOLOCATION)
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   GeolocationClientMock* mockClient =
       toGeolocationClientMock(GeolocationController::from(corePage)->client());
   return mockClient->numberOfPendingPermissionRequests();
@@ -817,8 +801,8 @@ QMap<QString, QWebHistoryItem> DumpRenderTreeSupportQt::getChildHistoryItems(
   return kids;
 }
 
-bool DumpRenderTreeSupportQt::shouldClose(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+bool DumpRenderTreeSupportQt::shouldClose(QWebFrameAdapter* adapter) {
+  WebCore::Frame* coreFrame = adapter->frame;
   return coreFrame->loader()->shouldClose();
 }
 
@@ -827,7 +811,7 @@ void DumpRenderTreeSupportQt::clearScriptWorlds() {
 }
 
 void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
-    QWebFrame* frame,
+    QWebFrameAdapter* adapter,
     int worldID,
     const QString& script) {
   QWebScriptWorld* scriptWorld;
@@ -839,7 +823,7 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
   } else
     scriptWorld = m_worldMap.value(worldID);
 
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+  WebCore::Frame* coreFrame = adapter->frame;
 
   ScriptController* proxy = coreFrame->script();
 
@@ -848,15 +832,15 @@ void DumpRenderTreeSupportQt::evaluateScriptInIsolatedWorld(
   proxy->executeScriptInWorld(scriptWorld->world(), script, true);
 }
 
-void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPage* page,
+void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPageAdapter* adapter,
                                                 const QString& sourceCode) {
-  page->handle()->page->group().addUserStyleSheetToWorld(
+  adapter->page->group().addUserStyleSheetToWorld(
       mainThreadNormalWorld(), sourceCode, QUrl(), Vector<String>(),
       Vector<String>(), WebCore::InjectInAllFrames);
 }
 
-void DumpRenderTreeSupportQt::removeUserStyleSheets(QWebPage* page) {
-  page->handle()->page->group().removeUserStyleSheetsFromWorld(
+void DumpRenderTreeSupportQt::removeUserStyleSheets(QWebPageAdapter* adapter) {
+  adapter->page->group().removeUserStyleSheetsFromWorld(
       mainThreadNormalWorld());
 }
 
@@ -868,27 +852,28 @@ void DumpRenderTreeSupportQt::simulateDesktopNotificationClick(
 #endif
 }
 
-void DumpRenderTreeSupportQt::setDefersLoading(QWebPage* page, bool flag) {
-  Page* corePage = QWebPagePrivate::core(page);
+void DumpRenderTreeSupportQt::setDefersLoading(QWebPageAdapter* adapter,
+                                               bool flag) {
+  Page* corePage = adapter->page;
   if (corePage)
     corePage->setDefersLoading(flag);
 }
 
-void DumpRenderTreeSupportQt::goBack(QWebPage* page) {
-  Page* corePage = QWebPagePrivate::core(page);
+void DumpRenderTreeSupportQt::goBack(QWebPageAdapter* adapter) {
+  Page* corePage = adapter->page;
   if (corePage)
     corePage->goBack();
 }
 
 // API Candidate?
-QString DumpRenderTreeSupportQt::responseMimeType(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+QString DumpRenderTreeSupportQt::responseMimeType(QWebFrameAdapter* adapter) {
+  WebCore::Frame* coreFrame = adapter->frame;
   WebCore::DocumentLoader* docLoader = coreFrame->loader()->documentLoader();
   return docLoader->responseMIMEType();
 }
 
-void DumpRenderTreeSupportQt::clearOpener(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+void DumpRenderTreeSupportQt::clearOpener(QWebFrameAdapter* adapter) {
+  WebCore::Frame* coreFrame = adapter->frame;
   coreFrame->loader()->setOpener(0);
 }
 
@@ -898,47 +883,24 @@ void DumpRenderTreeSupportQt::addURLToRedirect(const QString& origin,
 }
 
 void DumpRenderTreeSupportQt::setInteractiveFormValidationEnabled(
-    QWebPage* page,
+    QWebPageAdapter* adapter,
     bool enable) {
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   if (corePage)
     corePage->settings()->setInteractiveFormValidationEnabled(enable);
 }
 
-#ifndef QT_NO_MENU
-static QStringList iterateContextMenu(QMenu* menu) {
-  if (!menu)
-    return QStringList();
-
-  QStringList items;
-  QList<QAction*> actions = menu->actions();
-  for (int i = 0; i < actions.count(); ++i) {
-    if (actions.at(i)->isSeparator())
-      items << QLatin1String("<separator>");
-    else
-      items << actions.at(i)->text();
-    if (actions.at(i)->menu())
-      items << iterateContextMenu(actions.at(i)->menu());
-  }
-  return items;
-}
-#endif
-
-QStringList DumpRenderTreeSupportQt::contextMenu(QWebPage* page) {
-#ifndef QT_NO_CONTEXTMENU
-  return iterateContextMenu(page->d->currentContextMenu.data());
-#else
-  return QStringList();
-#endif
+QStringList DumpRenderTreeSupportQt::contextMenu(QWebPageAdapter* page) {
+  return page->menuActionsAsText();
 }
 
 double DumpRenderTreeSupportQt::defaultMinimumTimerInterval() {
   return Settings::defaultMinDOMTimerInterval();
 }
 
-void DumpRenderTreeSupportQt::setMinimumTimerInterval(QWebPage* page,
+void DumpRenderTreeSupportQt::setMinimumTimerInterval(QWebPageAdapter* adapter,
                                                       double interval) {
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   if (!corePage)
     return;
 
@@ -946,10 +908,10 @@ void DumpRenderTreeSupportQt::setMinimumTimerInterval(QWebPage* page,
 }
 
 bool DumpRenderTreeSupportQt::thirdPartyCookiePolicyAllows(
-    QWebPage* page,
+    QWebPageAdapter* adapter,
     const QUrl& url,
     const QUrl& firstPartyUrl) {
-  Page* corePage = QWebPagePrivate::core(page);
+  Page* corePage = adapter->page;
   return thirdPartyCookiePolicyPermits(
       corePage->mainFrame()->loader()->networkingContext(), url, firstPartyUrl);
 }
@@ -959,12 +921,12 @@ void DumpRenderTreeSupportQt::enableMockScrollbars() {
 }
 
 QUrl DumpRenderTreeSupportQt::mediaContentUrlByElementId(
-    QWebFrame* frame,
+    QWebFrameAdapter* adapter,
     const QString& elementId) {
   QUrl res;
 
 #if ENABLE(VIDEO) && USE(QT_MULTIMEDIA)
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+  Frame* coreFrame = adapter->frame;
   if (!coreFrame)
     return res;
 
@@ -991,12 +953,12 @@ QUrl DumpRenderTreeSupportQt::mediaContentUrlByElementId(
 }
 
 // API Candidate?
-void DumpRenderTreeSupportQt::setAlternateHtml(QWebFrame* frame,
+void DumpRenderTreeSupportQt::setAlternateHtml(QWebFrameAdapter* adapter,
                                                const QString& html,
                                                const QUrl& baseUrl,
                                                const QUrl& failingUrl) {
   KURL kurl(baseUrl);
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+  WebCore::Frame* coreFrame = adapter->frame;
   WebCore::ResourceRequest request(kurl);
   const QByteArray utf8 = html.toUtf8();
   WTF::RefPtr<WebCore::SharedBuffer> data =
@@ -1006,9 +968,9 @@ void DumpRenderTreeSupportQt::setAlternateHtml(QWebFrame* frame,
   coreFrame->loader()->load(request, substituteData, false);
 }
 
-void DumpRenderTreeSupportQt::confirmComposition(QWebPage* page,
+void DumpRenderTreeSupportQt::confirmComposition(QWebPageAdapter* adapter,
                                                  const char* text) {
-  Frame* frame = page->handle()->page->focusController()->focusedOrMainFrame();
+  Frame* frame = adapter->page->focusController()->focusedOrMainFrame();
   if (!frame)
     return;
 
@@ -1025,13 +987,8 @@ void DumpRenderTreeSupportQt::confirmComposition(QWebPage* page,
     editor->insertText(String::fromUTF8(text), 0);
 }
 
-QString DumpRenderTreeSupportQt::layerTreeAsText(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
-  return coreFrame->layerTreeAsText();
-}
-
-void DumpRenderTreeSupportQt::injectInternalsObject(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+void DumpRenderTreeSupportQt::injectInternalsObject(QWebFrameAdapter* adapter) {
+  WebCore::Frame* coreFrame = adapter->frame;
   JSDOMWindow* window = toJSDOMWindow(coreFrame, mainThreadNormalWorld());
   Q_ASSERT(window);
 
@@ -1047,8 +1004,8 @@ void DumpRenderTreeSupportQt::injectInternalsObject(JSContextRef context) {
   WebCoreTestSupport::injectInternalsObject(context);
 }
 
-void DumpRenderTreeSupportQt::resetInternalsObject(QWebFrame* frame) {
-  WebCore::Frame* coreFrame = QWebFramePrivate::core(frame);
+void DumpRenderTreeSupportQt::resetInternalsObject(QWebFrameAdapter* adapter) {
+  WebCore::Frame* coreFrame = adapter->frame;
   JSDOMWindow* window = toJSDOMWindow(coreFrame, mainThreadNormalWorld());
   Q_ASSERT(window);
 
@@ -1064,8 +1021,9 @@ void DumpRenderTreeSupportQt::resetInternalsObject(JSContextRef context) {
   WebCoreTestSupport::resetInternalsObject(context);
 }
 
-QImage DumpRenderTreeSupportQt::paintPagesWithBoundaries(QWebFrame* qframe) {
-  Frame* frame = QWebFramePrivate::core(qframe);
+QImage DumpRenderTreeSupportQt::paintPagesWithBoundaries(
+    QWebFrameAdapter* adapter) {
+  Frame* frame = adapter->frame;
   PrintContext printContext(frame);
 
   QRect rect = frame->view()->frameRect();
@@ -1108,117 +1066,20 @@ QImage DumpRenderTreeSupportQt::paintPagesWithBoundaries(QWebFrame* qframe) {
   return image;
 }
 
-void DumpRenderTreeSupportQt::setTrackRepaintRects(QWebFrame* frame,
+void DumpRenderTreeSupportQt::setTrackRepaintRects(QWebFrameAdapter* adapter,
                                                    bool enable) {
-  QWebFramePrivate::core(frame)->view()->setTracksRepaints(enable);
+  adapter->frame->view()->setTracksRepaints(enable);
 }
 
-bool DumpRenderTreeSupportQt::trackRepaintRects(QWebFrame* frame) {
-  return QWebFramePrivate::core(frame)->view()->isTrackingRepaints();
+bool DumpRenderTreeSupportQt::trackRepaintRects(QWebFrameAdapter* adapter) {
+  return adapter->frame->view()->isTrackingRepaints();
 }
 
-void DumpRenderTreeSupportQt::getTrackedRepaintRects(QWebFrame* frame,
+void DumpRenderTreeSupportQt::getTrackedRepaintRects(QWebFrameAdapter* adapter,
                                                      QVector<QRect>& result) {
-  Frame* coreFrame = QWebFramePrivate::core(frame);
+  Frame* coreFrame = adapter->frame;
   const Vector<IntRect>& rects = coreFrame->view()->trackedRepaintRects();
   result.resize(rects.size());
   for (size_t i = 0; i < rects.size(); ++i)
     result.append(rects[i]);
-}
-
-// Provide a backward compatibility with previously exported private symbols as
-// of QtWebKit 4.6 release
-
-void QWEBKIT_EXPORT qt_resumeActiveDOMObjects(QWebFrame* frame) {
-  DumpRenderTreeSupportQt::resumeActiveDOMObjects(frame);
-}
-
-void QWEBKIT_EXPORT qt_suspendActiveDOMObjects(QWebFrame* frame) {
-  DumpRenderTreeSupportQt::suspendActiveDOMObjects(frame);
-}
-
-void QWEBKIT_EXPORT qt_drt_clearFrameName(QWebFrame* frame) {
-  DumpRenderTreeSupportQt::clearFrameName(frame);
-}
-
-void QWEBKIT_EXPORT qt_drt_garbageCollector_collect() {
-  DumpRenderTreeSupportQt::garbageCollectorCollect();
-}
-
-void QWEBKIT_EXPORT
-qt_drt_garbageCollector_collectOnAlternateThread(bool waitUntilDone) {
-  DumpRenderTreeSupportQt::garbageCollectorCollectOnAlternateThread(
-      waitUntilDone);
-}
-
-int QWEBKIT_EXPORT qt_drt_javaScriptObjectsCount() {
-  return DumpRenderTreeSupportQt::javaScriptObjectsCount();
-}
-
-int QWEBKIT_EXPORT qt_drt_numberOfActiveAnimations(QWebFrame* frame) {
-  return DumpRenderTreeSupportQt::numberOfActiveAnimations(frame);
-}
-
-void QWEBKIT_EXPORT qt_drt_overwritePluginDirectories() {
-  DumpRenderTreeSupportQt::overwritePluginDirectories();
-}
-
-bool QWEBKIT_EXPORT qt_drt_pauseAnimation(QWebFrame* frame,
-                                          const QString& animationName,
-                                          double time,
-                                          const QString& elementId) {
-  return DumpRenderTreeSupportQt::pauseAnimation(frame, animationName, time,
-                                                 elementId);
-}
-
-bool QWEBKIT_EXPORT
-qt_drt_pauseTransitionOfProperty(QWebFrame* frame,
-                                 const QString& propertyName,
-                                 double time,
-                                 const QString& elementId) {
-  return DumpRenderTreeSupportQt::pauseTransitionOfProperty(frame, propertyName,
-                                                            time, elementId);
-}
-
-void QWEBKIT_EXPORT qt_drt_resetOriginAccessWhiteLists() {
-  DumpRenderTreeSupportQt::resetOriginAccessWhiteLists();
-}
-
-void QWEBKIT_EXPORT qt_drt_run(bool b) {
-  DumpRenderTreeSupportQt::setDumpRenderTreeModeEnabled(b);
-}
-
-void QWEBKIT_EXPORT
-qt_drt_whiteListAccessFromOrigin(const QString& sourceOrigin,
-                                 const QString& destinationProtocol,
-                                 const QString& destinationHost,
-                                 bool allowDestinationSubdomains) {
-  DumpRenderTreeSupportQt::whiteListAccessFromOrigin(
-      sourceOrigin, destinationProtocol, destinationHost,
-      allowDestinationSubdomains);
-}
-
-QString QWEBKIT_EXPORT qt_webpage_groupName(QWebPage* page) {
-  return DumpRenderTreeSupportQt::webPageGroupName(page);
-}
-
-void QWEBKIT_EXPORT qt_webpage_setGroupName(QWebPage* page,
-                                            const QString& groupName) {
-  DumpRenderTreeSupportQt::webPageSetGroupName(page, groupName);
-}
-
-void QWEBKIT_EXPORT qt_dump_frame_loader(bool b) {
-  DumpRenderTreeSupportQt::dumpFrameLoader(b);
-}
-
-void QWEBKIT_EXPORT qt_dump_resource_load_callbacks(bool b) {
-  DumpRenderTreeSupportQt::dumpResourceLoadCallbacks(b);
-}
-
-void QWEBKIT_EXPORT qt_dump_editing_callbacks(bool b) {
-  DumpRenderTreeSupportQt::dumpEditingCallbacks(b);
-}
-
-void QWEBKIT_EXPORT qt_dump_set_accepts_editing(bool b) {
-  DumpRenderTreeSupportQt::dumpSetAcceptsEditing(b);
 }

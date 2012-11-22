@@ -31,15 +31,14 @@
 #include "qwebframe_p.h"
 #include "qwebpage.h"
 #include "qwebpage_p.h"
+#include <Settings.h>
 #include <qgraphicsscene.h>
 #include <qgraphicsview.h>
 #include <qgraphicswidget.h>
+#include <qmetaobject.h>
 #include <qscrollbar.h>
 #include <qstyleoption.h>
 #include <qwidget.h>
-#include <QtCore/qmetaobject.h>
-
-#include <Settings.h>
 
 namespace WebCore {
 
@@ -76,18 +75,18 @@ class PageClientQWidget : public QWebPageClient {
 
   virtual void scroll(int dx, int dy, const QRect&);
   virtual void update(const QRect& dirtyRect);
-  virtual void setInputMethodEnabled(bool enable);
+  virtual void setInputMethodEnabled(bool);
   virtual bool inputMethodEnabled() const;
-  virtual void setInputMethodHints(Qt::InputMethodHints hints);
+  virtual void setInputMethodHints(Qt::InputMethodHints);
 
 #ifndef QT_NO_CURSOR
   virtual QCursor cursor() const;
-  virtual void updateCursor(const QCursor& cursor);
+  virtual void updateCursor(const QCursor&);
 #endif
 
   virtual QPalette palette() const;
   virtual int screenNumber() const;
-  virtual QWidget* ownerWidget() const;
+  virtual QObject* ownerWidget() const;
   virtual QRect geometryRelativeToOwnerWidget() const;
 
   virtual QObject* pluginParent() const;
@@ -184,18 +183,18 @@ class PageClientQGraphicsWidget : public QWebPageClient {
 
   virtual void scroll(int dx, int dy, const QRect&);
   virtual void update(const QRect& dirtyRect);
-  virtual void setInputMethodEnabled(bool enable);
+  virtual void setInputMethodEnabled(bool);
   virtual bool inputMethodEnabled() const;
-  virtual void setInputMethodHints(Qt::InputMethodHints hints);
+  virtual void setInputMethodHints(Qt::InputMethodHints);
 
 #ifndef QT_NO_CURSOR
   virtual QCursor cursor() const;
-  virtual void updateCursor(const QCursor& cursor);
+  virtual void updateCursor(const QCursor&);
 #endif
 
   virtual QPalette palette() const;
   virtual int screenNumber() const;
-  virtual QWidget* ownerWidget() const;
+  virtual QObject* ownerWidget() const;
   virtual QRect geometryRelativeToOwnerWidget() const;
 
   virtual QObject* pluginParent() const;

@@ -34,9 +34,9 @@
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "KURL.h"
-#include "WebCore/plugins/PluginView.h"
 #include "ResourceError.h"
 #include "ResourceResponse.h"
+#include "WebCore/plugins/PluginView.h"
 #include <QUrl>
 #include <qobject.h>
 #include <wtf/Forward.h>
@@ -48,6 +48,7 @@ class QNetworkReply;
 QT_END_NAMESPACE
 
 class QWebFrame;
+class QWebFrameAdapter;
 
 namespace WebCore {
 
@@ -64,8 +65,8 @@ struct LoadErrorResetToken;
 class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   Q_OBJECT
 
-  friend class ::QWebFrame;
-  void callPolicyFunction(FramePolicyFunction function, PolicyAction action);
+  friend class ::QWebFrameAdapter;
+  void callPolicyFunction(FramePolicyFunction, PolicyAction);
   bool callErrorPageExtension(const ResourceError&);
 
  Q_SIGNALS:
@@ -78,7 +79,7 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   ~FrameLoaderClientQt();
   virtual void frameLoaderDestroyed();
 
-  void setFrame(QWebFrame* webFrame, Frame* frame);
+  void setFrame(QWebFrameAdapter*, Frame*);
 
   virtual bool hasWebView() const;  // mainly for assertions
 
@@ -153,17 +154,17 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   virtual WebCore::Frame* dispatchCreatePage(const WebCore::NavigationAction&);
   virtual void dispatchShow();
 
-  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction function,
+  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction,
                                                const WebCore::ResourceResponse&,
                                                const WebCore::ResourceRequest&);
   virtual void dispatchDecidePolicyForNewWindowAction(
-      FramePolicyFunction function,
+      FramePolicyFunction,
       const WebCore::NavigationAction&,
       const WebCore::ResourceRequest&,
       PassRefPtr<FormState>,
       const WTF::String&);
   virtual void dispatchDecidePolicyForNavigationAction(
-      FramePolicyFunction function,
+      FramePolicyFunction,
       const WebCore::NavigationAction&,
       const WebCore::ResourceRequest&,
       PassRefPtr<FormState>);
@@ -246,9 +247,9 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
                         const WebCore::ResourceRequest&,
                         const WebCore::ResourceResponse&);
 
-  virtual PassRefPtr<Frame> createFrame(const KURL& url,
+  virtual PassRefPtr<Frame> createFrame(const KURL&,
                                         const String& name,
-                                        HTMLFrameOwnerElement* ownerElement,
+                                        HTMLFrameOwnerElement*,
                                         const String& referrer,
                                         bool allowsScrolling,
                                         int marginWidth,
@@ -288,6 +289,8 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
 
   const KURL& lastRequestedUrl() const { return m_lastRequestedUrl; }
 
+  QWebFrameAdapter* webFrame() const;
+
   static bool dumpFrameLoaderCallbacks;
   static bool dumpProgressFinishedCallback;
   static bool dumpUserGestureInFrameLoaderCallbacks;
@@ -312,7 +315,7 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   void emitLoadFinished(bool ok);
 
   Frame* m_frame;
-  QWebFrame* m_webFrame;
+  QWebFrameAdapter* m_webFrame;
   ResourceResponse m_response;
 
   // Plugin view to redirect data to

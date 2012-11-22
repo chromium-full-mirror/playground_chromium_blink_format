@@ -28,13 +28,13 @@
 
 #include "DragClient.h"
 
-class QWebPage;
-
 namespace WebCore {
+
+class ChromeClient;
 
 class DragClientQt : public DragClient {
  public:
-  DragClientQt(QWebPage* webPage) : m_webPage(webPage){};
+  DragClientQt(ChromeClient* chromeClient) : m_chromeClient(chromeClient){};
   virtual void willPerformDragDestinationAction(DragDestinationAction,
                                                 DragData*);
   virtual DragDestinationAction actionMaskForDrag(DragData*);
@@ -51,7 +51,7 @@ class DragClientQt : public DragClient {
                          bool linkDrag = false);
 
  private:
-  QWebPage* m_webPage;
+  ChromeClient* m_chromeClient;
 };
 }
 

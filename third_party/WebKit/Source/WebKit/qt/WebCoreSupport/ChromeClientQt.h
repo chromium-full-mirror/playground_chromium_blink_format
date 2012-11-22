@@ -42,6 +42,8 @@ class QEventLoop;
 QT_END_NAMESPACE
 
 class QWebPage;
+class QWebPageAdapter;
+class QWebFullScreenVideoHandler;
 
 namespace WebCore {
 
@@ -59,7 +61,7 @@ class FullScreenVideoQt;
 
 class ChromeClientQt : public ChromeClient {
  public:
-  ChromeClientQt(QWebPage*);
+  ChromeClientQt(QWebPageAdapter*);
   virtual ~ChromeClientQt();
   virtual void chromeDestroyed();
 
@@ -105,7 +107,7 @@ class ChromeClientQt : public ChromeClient {
                                    MessageType,
                                    MessageLevel,
                                    const String& message,
-                                   unsigned int lineNumber,
+                                   unsigned lineNumber,
                                    const String& sourceID);
 
   virtual bool canRunBeforeUnloadConfirmPanel();
@@ -219,7 +221,9 @@ class ChromeClientQt : public ChromeClient {
   }
   virtual void numWheelEventHandlersChanged(unsigned) {}
 
-  QWebPage* m_webPage;
+  QWebFullScreenVideoHandler* createFullScreenVideoHandler();
+
+  QWebPageAdapter* m_webPage;
   KURL lastHoverURL;
   String lastHoverTitle;
   String lastHoverContent;

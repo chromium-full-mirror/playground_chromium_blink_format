@@ -23,16 +23,15 @@
 #include "InspectorClientQt.h"
 #include "InspectorController.h"
 #include "Page.h"
+#include "QWebFrameAdapter.h"
+#include "QWebPageAdapter.h"
 #include "qhttpheader_p.h"
-#include "qwebpage.h"
-#include "qwebpage_p.h"
 #include <QFile>
 #include <QString>
 #include <QStringList>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrl>
-#include <QWidget>
 #include <qendian.h>
 #include <wtf/SHA1.h>
 #include <wtf/text/Base64.h>
@@ -230,10 +229,10 @@ void InspectorServerRequestHandlerQt::tcpReadyRead() {
                                 "href=\"/webkit/inspector/"
                                 "inspector.html?page=%1\">%2</li>\n")
                 .arg(it.key())
-                .arg(it.value()
-                         ->m_inspectedWebPage->mainFrame()
-                         ->url()
-                         .toString()));
+                .arg(
+                    QUrl(
+                        it.value()->m_inspectedWebPage->mainFrameAdapter()->url)
+                        .toString()));
       }
       indexHtml.append(QLatin1String("</ul></body></html>"));
       response = indexHtml.toLatin1();
@@ -362,7 +361,7 @@ void InspectorServerRequestHandlerQt::webSocketReadyRead() {
 #if ENABLE(INSPECTOR)
     if (m_inspectorClient) {
       InspectorController* inspectorController =
-          m_inspectorClient->m_inspectedWebPage->d->page->inspectorController();
+          m_inspectorClient->m_inspectedWebPage->page->inspectorController();
       inspectorController->dispatchMessageFromFrontend(
           QString::fromUtf8(payload));
     }

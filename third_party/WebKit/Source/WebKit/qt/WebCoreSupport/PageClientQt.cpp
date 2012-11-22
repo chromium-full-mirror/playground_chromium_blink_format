@@ -75,7 +75,7 @@ static void createPlatformGraphicsContext3DFromWidget(
 #endif
 
 QWindow* QWebPageClient::ownerWindow() const {
-  QWidget* widget = ownerWidget();
+  QWidget* widget = qobject_cast<QWidget*>(ownerWidget());
   if (!widget)
     return 0;
   if (QWindow* window = widget->windowHandle())
@@ -193,7 +193,7 @@ int PageClientQWidget::screenNumber() const {
   return 0;
 }
 
-QWidget* PageClientQWidget::ownerWidget() const {
+QObject* PageClientQWidget::ownerWidget() const {
   return view;
 }
 
@@ -344,7 +344,7 @@ int PageClientQGraphicsWidget::screenNumber() const {
   return 0;
 }
 
-QWidget* PageClientQGraphicsWidget::ownerWidget() const {
+QObject* PageClientQGraphicsWidget::ownerWidget() const {
   if (QGraphicsScene* scene = view->scene()) {
     const QList<QGraphicsView*> views = scene->views();
     return views.value(0);
@@ -408,8 +408,8 @@ void PageClientQGraphicsWidget::createPlatformGraphicsContext3D(
     PlatformGraphicsContext3D* context,
     PlatformGraphicsSurface3D* surface,
     QObject** surfaceOwner) {
-  createPlatformGraphicsContext3DFromWidget(ownerWidget(), context, surface,
-                                            surfaceOwner);
+  createPlatformGraphicsContext3DFromWidget(
+      qobject_cast<QWidget*>(ownerWidget()), context, surface, surfaceOwner);
 }
 #endif
 

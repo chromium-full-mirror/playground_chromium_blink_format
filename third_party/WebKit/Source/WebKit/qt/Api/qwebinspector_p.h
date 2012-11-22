@@ -31,7 +31,7 @@ class QWebInspectorPrivate {
  public:
   QWebInspectorPrivate(QWebInspector* qq) : q(qq), page(0), frontend(0) {}
 
-  void setFrontend(QWidget* newFrontend);
+  void setFrontend(QObject* newFrontend);
   void adjustFrontendSize(const QSize& size);
 
   QWebInspector* q;

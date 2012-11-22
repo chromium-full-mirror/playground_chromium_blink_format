@@ -33,11 +33,14 @@
 #include "InspectorClient.h"
 #include "InspectorFrontendChannel.h"
 #include "InspectorFrontendClientLocal.h"
-#include <QtCore/QString>
+
+#include <QObject>
+#include <QString>
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
+class QWebPageAdapter;
 class QWebPage;
 class QWebView;
 
@@ -49,7 +52,7 @@ class Page;
 class InspectorClientQt : public InspectorClient,
                           public InspectorFrontendChannel {
  public:
-  InspectorClientQt(QWebPage*);
+  InspectorClientQt(QWebPageAdapter*);
 
   virtual void inspectorDestroyed();
 
@@ -69,8 +72,8 @@ class InspectorClientQt : public InspectorClient,
   void detachRemoteFrontend();
 
  private:
-  QWebPage* m_inspectedWebPage;
-  QWebPage* m_frontendWebPage;
+  QWebPageAdapter* m_inspectedWebPage;
+  QWebPageAdapter* m_frontendWebPage;
   InspectorFrontendClientQt* m_frontendClient;
   bool m_remoteInspector;
   InspectorServerRequestHandlerQt* m_remoteFrontEndChannel;
@@ -80,9 +83,10 @@ class InspectorClientQt : public InspectorClient,
 
 class InspectorFrontendClientQt : public InspectorFrontendClientLocal {
  public:
-  InspectorFrontendClientQt(QWebPage* inspectedWebPage,
-                            PassOwnPtr<QWebView> inspectorView,
-                            InspectorClientQt* inspectorClient);
+  InspectorFrontendClientQt(QWebPageAdapter* inspectedWebPage,
+                            PassOwnPtr<QObject> inspectorView,
+                            WebCore::Page* inspectorPage,
+                            InspectorClientQt*);
   virtual ~InspectorFrontendClientQt();
 
   virtual void frontendLoaded();
@@ -97,7 +101,7 @@ class InspectorFrontendClientQt : public InspectorFrontendClientLocal {
   virtual void attachWindow();
   virtual void detachWindow();
 
-  virtual void setAttachedWindowHeight(unsigned height);
+  virtual void setAttachedWindowHeight(unsigned);
 
   virtual void inspectedURLChanged(const String& newURL);
 
@@ -106,8 +110,8 @@ class InspectorFrontendClientQt : public InspectorFrontendClientLocal {
  private:
   void updateWindowTitle();
   void destroyInspectorView(bool notifyInspectorController);
-  QWebPage* m_inspectedWebPage;
-  OwnPtr<QWebView> m_inspectorView;
+  QWebPageAdapter* m_inspectedWebPage;
+  OwnPtr<QObject> m_inspectorView;
   QString m_inspectedURL;
   bool m_destroyingInspectorView;
   InspectorClientQt* m_inspectorClient;
