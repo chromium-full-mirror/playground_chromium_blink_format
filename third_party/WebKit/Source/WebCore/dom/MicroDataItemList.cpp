@@ -53,8 +53,8 @@ MicroDataItemList::MicroDataItemList(PassRefPtr<Node> rootNode,
       m_originalTypeNames(typeNames) {}
 
 MicroDataItemList::~MicroDataItemList() {
-  ownerNode()->nodeLists()->removeCacheWithName(
-      this, DynamicNodeList::MicroDataItemListType, m_originalTypeNames);
+  ownerNode()->nodeLists()->removeCacheWithName(this, MicroDataItemListType,
+                                                m_originalTypeNames);
 }
 
 bool MicroDataItemList::nodeMatches(Element* testNode) const {

@@ -67,10 +67,11 @@ class DynamicNodeListCacheBase {
     ASSERT(m_rootType == static_cast<unsigned>(rootType));
     ASSERT(m_invalidationType == static_cast<unsigned>(invalidationType));
     ASSERT(m_collectionType == static_cast<unsigned>(collectionType));
-    ASSERT(!m_overridesItemAfter || m_collectionType != NodeListCollectionType);
+    ASSERT(!m_overridesItemAfter || !isNodeList(collectionType));
   }
 
  public:
+  ALWAYS_INLINE bool hasIdNameCache() const { return !isNodeList(type()); }
   ALWAYS_INLINE bool isRootedAtDocument() const {
     return m_rootType == NodeListIsRootedAtDocument ||
            m_rootType == NodeListIsRootedAtDocumentIfOwnerHasItemrefAttr;
@@ -86,9 +87,8 @@ class DynamicNodeListCacheBase {
     if (!attrName ||
         shouldInvalidateTypeOnAttributeChange(invalidationType(), *attrName))
       invalidateCache();
-    else if (type() != NodeListCollectionType &&
-             (*attrName == HTMLNames::idAttr ||
-              *attrName == HTMLNames::nameAttr))
+    else if (hasIdNameCache() && (*attrName == HTMLNames::idAttr ||
+                                  *attrName == HTMLNames::nameAttr))
       invalidateIdNameCacheMaps();
   }
   void invalidateCache() const;
@@ -219,26 +219,15 @@ ALWAYS_INLINE bool DynamicNodeListCacheBase::ownerNodeHasItemRefAttribute()
 
 class DynamicNodeList : public NodeList, public DynamicNodeListCacheBase {
  public:
-  enum NodeListType {
-    ChildNodeListType,
-    ClassNodeListType,
-    NameNodeListType,
-    TagNodeListType,
-    RadioNodeListType,
-    LabelsNodeListType,
-    MicroDataItemListType,
-    PropertyNodeListType,
-    PastLastNodeListType,
-  };
   DynamicNodeList(PassRefPtr<Node> ownerNode,
-                  NodeListType type,
+                  CollectionType collectionType,
                   NodeListRootType rootType,
                   NodeListInvalidationType invalidationType)
       : DynamicNodeListCacheBase(ownerNode.get(),
                                  rootType,
                                  invalidationType,
-                                 type == ChildNodeListType,
-                                 NodeListCollectionType,
+                                 collectionType == ChildNodeListType,
+                                 collectionType,
                                  DoesNotOverrideItemAfter) {}
   virtual ~DynamicNodeList() {}
 
@@ -262,7 +251,7 @@ class DynamicSubtreeNodeList : public DynamicNodeList {
 
  protected:
   DynamicSubtreeNodeList(PassRefPtr<Node> node,
-                         NodeListType type,
+                         CollectionType type,
                          NodeListInvalidationType invalidationType,
                          NodeListRootType rootType = NodeListIsRootedAtNode)
       : DynamicNodeList(node, type, rootType, invalidationType) {

@@ -76,10 +76,10 @@ class NodeListsNodeData {
 
   template <typename T>
   PassRefPtr<T> addCacheWithAtomicName(Node* node,
-                                       DynamicNodeList::NodeListType listType,
+                                       CollectionType collectionType,
                                        const AtomicString& name) {
     NodeListAtomicNameCacheMap::AddResult result =
-        m_atomicNameCaches.add(namedNodeListKey(listType, name), 0);
+        m_atomicNameCaches.add(namedNodeListKey(collectionType, name), 0);
     if (!result.isNewEntry)
       return static_cast<T*>(result.iterator->value);
 
@@ -91,10 +91,8 @@ class NodeListsNodeData {
   template <typename T>
   PassRefPtr<T> addCacheWithAtomicName(Element* node,
                                        CollectionType collectionType) {
-    unsigned char type = DynamicNodeList::PastLastNodeListType +
-                         collectionType - FirstNodeCollectionType;
     NodeListAtomicNameCacheMap::AddResult result =
-        m_atomicNameCaches.add(namedNodeListKey(type, starAtom), 0);
+        m_atomicNameCaches.add(namedNodeListKey(collectionType, starAtom), 0);
     if (!result.isNewEntry)
       return static_cast<T*>(result.iterator->value);
 
@@ -105,18 +103,16 @@ class NodeListsNodeData {
 
   template <typename T>
   T* cacheWithAtomicName(CollectionType collectionType) {
-    unsigned char type = DynamicNodeList::PastLastNodeListType +
-                         collectionType - FirstNodeCollectionType;
     return static_cast<T*>(
-        m_atomicNameCaches.get(namedNodeListKey(type, starAtom)));
+        m_atomicNameCaches.get(namedNodeListKey(collectionType, starAtom)));
   }
 
   template <typename T>
   PassRefPtr<T> addCacheWithName(Node* node,
-                                 DynamicNodeList::NodeListType listType,
+                                 CollectionType collectionType,
                                  const String& name) {
     NodeListNameCacheMap::AddResult result =
-        m_nameCaches.add(namedNodeListKey(listType, name), 0);
+        m_nameCaches.add(namedNodeListKey(collectionType, name), 0);
     if (!result.isNewEntry)
       return static_cast<T*>(result.iterator->value);
 
@@ -141,28 +137,20 @@ class NodeListsNodeData {
   }
 
   void removeCacheWithAtomicName(DynamicNodeListCacheBase* list,
-                                 DynamicNodeList::NodeListType listType,
-                                 const AtomicString& name) {
+                                 CollectionType collectionType,
+                                 const AtomicString& name = starAtom) {
     ASSERT_UNUSED(
-        list, list == m_atomicNameCaches.get(namedNodeListKey(listType, name)));
-    m_atomicNameCaches.remove(namedNodeListKey(listType, name));
-  }
-
-  void removeCacheWithAtomicName(DynamicNodeListCacheBase* list,
-                                 CollectionType collectionType) {
-    unsigned char type = DynamicNodeList::PastLastNodeListType +
-                         collectionType - FirstNodeCollectionType;
-    ASSERT_UNUSED(
-        list, list == m_atomicNameCaches.get(namedNodeListKey(type, starAtom)));
-    m_atomicNameCaches.remove(namedNodeListKey(type, starAtom));
+        list,
+        list == m_atomicNameCaches.get(namedNodeListKey(collectionType, name)));
+    m_atomicNameCaches.remove(namedNodeListKey(collectionType, name));
   }
 
   void removeCacheWithName(DynamicSubtreeNodeList* list,
-                           DynamicNodeList::NodeListType listType,
+                           CollectionType collectionType,
                            const String& name) {
-    ASSERT_UNUSED(list,
-                  list == m_nameCaches.get(namedNodeListKey(listType, name)));
-    m_nameCaches.remove(namedNodeListKey(listType, name));
+    ASSERT_UNUSED(
+        list, list == m_nameCaches.get(namedNodeListKey(collectionType, name)));
+    m_nameCaches.remove(namedNodeListKey(collectionType, name));
   }
 
   void removeCacheWithQualifiedName(DynamicSubtreeNodeList* list,
@@ -222,14 +210,18 @@ class NodeListsNodeData {
   NodeListsNodeData() {}
 
   std::pair<unsigned char, AtomicString> namedNodeListKey(
-      unsigned char listType,
+      CollectionType type,
       const AtomicString& name) {
-    return std::pair<unsigned char, AtomicString>(listType, name);
+    ASSERT(type >= FirstNodeCollectionType);
+    return std::pair<unsigned char, AtomicString>(
+        type - FirstNodeCollectionType, name);
   }
 
-  std::pair<unsigned char, String> namedNodeListKey(unsigned char listType,
+  std::pair<unsigned char, String> namedNodeListKey(CollectionType type,
                                                     const String& name) {
-    return std::pair<unsigned char, String>(listType, name);
+    ASSERT(type >= FirstNodeCollectionType);
+    return std::pair<unsigned char, String>(type - FirstNodeCollectionType,
+                                            name);
   }
 
   NodeListAtomicNameCacheMap m_atomicNameCaches;

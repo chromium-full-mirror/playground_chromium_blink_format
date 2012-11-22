@@ -49,8 +49,8 @@ RadioNodeList::RadioNodeList(Node* rootNode, const AtomicString& name)
       m_name(name) {}
 
 RadioNodeList::~RadioNodeList() {
-  ownerNode()->nodeLists()->removeCacheWithAtomicName(
-      this, DynamicNodeList::RadioNodeListType, m_name);
+  ownerNode()->nodeLists()->removeCacheWithAtomicName(this, RadioNodeListType,
+                                                      m_name);
 }
 
 static inline HTMLInputElement* toRadioButtonInputElement(Node* node) {

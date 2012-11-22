@@ -1548,12 +1548,11 @@ PassRefPtr<NodeList> Node::getElementsByTagName(const AtomicString& localName) {
   if (document()->isHTMLDocument())
     return ensureRareData()
         ->ensureNodeLists()
-        ->addCacheWithAtomicName<HTMLTagNodeList>(
-            this, DynamicNodeList::TagNodeListType, localName);
+        ->addCacheWithAtomicName<HTMLTagNodeList>(this, TagNodeListType,
+                                                  localName);
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithAtomicName<TagNodeList>(
-          this, DynamicNodeList::TagNodeListType, localName);
+      ->addCacheWithAtomicName<TagNodeList>(this, TagNodeListType, localName);
 }
 
 PassRefPtr<NodeList> Node::getElementsByTagNameNS(
@@ -1572,21 +1571,20 @@ PassRefPtr<NodeList> Node::getElementsByTagNameNS(
 PassRefPtr<NodeList> Node::getElementsByName(const String& elementName) {
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithAtomicName<NameNodeList>(
-          this, DynamicNodeList::NameNodeListType, elementName);
+      ->addCacheWithAtomicName<NameNodeList>(this, NameNodeListType,
+                                             elementName);
 }
 
 PassRefPtr<NodeList> Node::getElementsByClassName(const String& classNames) {
   return ensureRareData()->ensureNodeLists()->addCacheWithName<ClassNodeList>(
-      this, DynamicNodeList::ClassNodeListType, classNames);
+      this, ClassNodeListType, classNames);
 }
 
 PassRefPtr<RadioNodeList> Node::radioNodeList(const AtomicString& name) {
   ASSERT(hasTagName(formTag) || hasTagName(fieldsetTag));
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithAtomicName<RadioNodeList>(
-          this, DynamicNodeList::RadioNodeListType, name);
+      ->addCacheWithAtomicName<RadioNodeList>(this, RadioNodeListType, name);
 }
 
 PassRefPtr<Element> Node::querySelector(const AtomicString& selectors,
@@ -2876,8 +2874,7 @@ void Node::setItemType(const String& value) {
 PassRefPtr<PropertyNodeList> Node::propertyNodeList(const String& name) {
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithName<PropertyNodeList>(
-          this, DynamicNodeList::PropertyNodeListType, name);
+      ->addCacheWithName<PropertyNodeList>(this, PropertyNodeListType, name);
 }
 #endif
 

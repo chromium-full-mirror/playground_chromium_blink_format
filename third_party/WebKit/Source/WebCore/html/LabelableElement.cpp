@@ -45,8 +45,8 @@ PassRefPtr<NodeList> LabelableElement::labels() {
 
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithAtomicName<LabelsNodeList>(
-          this, DynamicNodeList::LabelsNodeListType, starAtom);
+      ->addCacheWithAtomicName<LabelsNodeList>(this, LabelsNodeListType,
+                                               starAtom);
 }
 
 }  // namespace Webcore

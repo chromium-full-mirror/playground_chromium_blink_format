@@ -3574,7 +3574,7 @@ void Document::setCSSTarget(Element* n) {
 }
 
 void Document::registerNodeListCache(DynamicNodeListCacheBase* list) {
-  if (list->type() != NodeListCollectionType)
+  if (list->hasIdNameCache())
     m_nodeListCounts[InvalidateOnIdNameAttrChange]++;
   m_nodeListCounts[list->invalidationType()]++;
   if (list->isRootedAtDocument())
@@ -3582,7 +3582,7 @@ void Document::registerNodeListCache(DynamicNodeListCacheBase* list) {
 }
 
 void Document::unregisterNodeListCache(DynamicNodeListCacheBase* list) {
-  if (list->type() != NodeListCollectionType)
+  if (list->hasIdNameCache())
     m_nodeListCounts[InvalidateOnIdNameAttrChange]--;
   m_nodeListCounts[list->invalidationType()]--;
   if (list->isRootedAtDocument()) {
@@ -5852,8 +5852,8 @@ PassRefPtr<NodeList> Document::getItems(const String& typeNames) {
 
   return ensureRareData()
       ->ensureNodeLists()
-      ->addCacheWithName<MicroDataItemList>(
-          this, DynamicNodeList::MicroDataItemListType, localTypeNames);
+      ->addCacheWithName<MicroDataItemList>(this, MicroDataItemListType,
+                                            localTypeNames);
 }
 #endif
 
