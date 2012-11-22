@@ -50,6 +50,8 @@ void TestController::notifyDone() {
 
 void TestController::platformInitialize() {}
 
+void TestController::platformDestroy() {}
+
 static gboolean timeoutCallback(gpointer) {
   fprintf(stderr, "FAIL: TestControllerRunLoop timed out.\n");
   gtk_main_quit();

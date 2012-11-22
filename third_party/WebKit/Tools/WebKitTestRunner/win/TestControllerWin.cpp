@@ -130,6 +130,8 @@ void TestController::platformInitialize() {
       ::CreateEventA(0, FALSE, FALSE, webProcessCrashingEventName);
 }
 
+void TestController::platformDestroy() {}
+
 void TestController::initializeInjectedBundlePath() {
   CFStringRef exeContainerPath = CFURLCopyFileSystemPath(
       CFURLCreateCopyDeletingLastPathComponent(

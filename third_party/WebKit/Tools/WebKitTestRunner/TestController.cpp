@@ -104,7 +104,9 @@ TestController::TestController(int argc, const char* argv[])
   controller = 0;
 }
 
-TestController::~TestController() {}
+TestController::~TestController() {
+  platformDestroy();
+}
 
 static WKRect getWindowFrame(WKPageRef page, const void* clientInfo) {
   PlatformWebView* view =

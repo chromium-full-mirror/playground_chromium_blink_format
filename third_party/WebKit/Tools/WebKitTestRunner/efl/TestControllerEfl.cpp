@@ -54,6 +54,8 @@ void TestController::platformInitialize() {
   }
 }
 
+void TestController::platformDestroy() {}
+
 void TestController::platformRunUntil(bool& condition, double timeout) {
   if (timeout == m_noTimeout) {
     // Never timeout if we are debugging or not meant to timeout.
