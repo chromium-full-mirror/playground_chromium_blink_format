@@ -40,8 +40,8 @@ static inline void debugFail(CodeBlock* codeBlock,
                              bool result) {
   ASSERT_UNUSED(result, !result);
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("Cannot handle code block %p because of opcode %s.\n", codeBlock,
-          opcodeNames[opcodeID]);
+  dataLogF("Cannot handle code block %p because of opcode %s.\n", codeBlock,
+           opcodeNames[opcodeID]);
 #else
   UNUSED_PARAM(codeBlock);
   UNUSED_PARAM(opcodeID);
@@ -55,11 +55,11 @@ static inline void debugFail(CodeBlock* codeBlock,
   ASSERT(result != CanCompile);
 #if DFG_ENABLE(DEBUG_VERBOSE)
   if (result == CannotCompile)
-    dataLog("Cannot handle code block %p because of opcode %s.\n", codeBlock,
-            opcodeNames[opcodeID]);
+    dataLogF("Cannot handle code block %p because of opcode %s.\n", codeBlock,
+             opcodeNames[opcodeID]);
   else {
     ASSERT(result == ShouldProfile);
-    dataLog(
+    dataLogF(
         "Cannot compile code block %p because of opcode %s, but inlining might "
         "be possible.\n",
         codeBlock, opcodeNames[opcodeID]);

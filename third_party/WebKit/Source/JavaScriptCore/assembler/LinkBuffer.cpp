@@ -44,14 +44,14 @@ LinkBuffer::CodeRef LinkBuffer::finalizeCodeWithDisassembly(const char* format,
 
   CodeRef result = finalizeCodeWithoutDisassembly();
 
-  dataLog("Generated JIT code for ");
+  dataLogF("Generated JIT code for ");
   va_list argList;
   va_start(argList, format);
-  WTF::dataLogV(format, argList);
+  WTF::dataLogFV(format, argList);
   va_end(argList);
-  dataLog(":\n");
+  dataLogF(":\n");
 
-  dataLog(
+  dataLogF(
       "    Code at [%p, %p):\n", result.code().executableAddress(),
       static_cast<char*>(result.code().executableAddress()) + result.size());
   disassemble(result.code(), m_size, "    ", WTF::dataFile());
@@ -177,13 +177,13 @@ void LinkBuffer::dumpLinkStatistics(void* code,
   linkCount++;
   totalInitialSize += initialSize;
   totalFinalSize += finalSize;
-  dataLog("link %p: orig %u, compact %u (delta %u, %.2f%%)\n", code,
-          static_cast<unsigned>(initialSize), static_cast<unsigned>(finalSize),
-          static_cast<unsigned>(initialSize - finalSize),
-          100.0 * (initialSize - finalSize) / initialSize);
-  dataLog("\ttotal %u: orig %u, compact %u (delta %u, %.2f%%)\n", linkCount,
-          totalInitialSize, totalFinalSize, totalInitialSize - totalFinalSize,
-          100.0 * (totalInitialSize - totalFinalSize) / totalInitialSize);
+  dataLogF("link %p: orig %u, compact %u (delta %u, %.2f%%)\n", code,
+           static_cast<unsigned>(initialSize), static_cast<unsigned>(finalSize),
+           static_cast<unsigned>(initialSize - finalSize),
+           100.0 * (initialSize - finalSize) / initialSize);
+  dataLogF("\ttotal %u: orig %u, compact %u (delta %u, %.2f%%)\n", linkCount,
+           totalInitialSize, totalFinalSize, totalInitialSize - totalFinalSize,
+           100.0 * (totalInitialSize - totalFinalSize) / totalInitialSize);
 }
 #endif
 
@@ -200,7 +200,7 @@ void LinkBuffer::dumpCode(void* code, size_t size) {
   size_t tsize = size / sizeof(short);
   char nameBuf[128];
   snprintf(nameBuf, sizeof(nameBuf), "_jsc_jit%u", codeCount++);
-  dataLog(
+  dataLogF(
       "\t.syntax unified\n"
       "\t.section\t__TEXT,__text,regular,pure_instructions\n"
       "\t.globl\t%s\n"
@@ -212,7 +212,7 @@ void LinkBuffer::dumpCode(void* code, size_t size) {
       nameBuf, nameBuf, code, nameBuf);
 
   for (unsigned i = 0; i < tsize; i++)
-    dataLog("\t.short\t0x%x\n", tcode[i]);
+    dataLogF("\t.short\t0x%x\n", tcode[i]);
 #elif CPU(ARM_TRADITIONAL)
   //   gcc -c jit.s
   //   objdump -D jit.o
@@ -221,7 +221,7 @@ void LinkBuffer::dumpCode(void* code, size_t size) {
   size_t tsize = size / sizeof(unsigned int);
   char nameBuf[128];
   snprintf(nameBuf, sizeof(nameBuf), "_jsc_jit%u", codeCount++);
-  dataLog(
+  dataLogF(
       "\t.globl\t%s\n"
       "\t.align 4\n"
       "\t.code 32\n"
@@ -231,7 +231,7 @@ void LinkBuffer::dumpCode(void* code, size_t size) {
       nameBuf, code, nameBuf);
 
   for (unsigned i = 0; i < tsize; i++)
-    dataLog("\t.long\t0x%x\n", tcode[i]);
+    dataLogF("\t.long\t0x%x\n", tcode[i]);
 #endif
 }
 #endif

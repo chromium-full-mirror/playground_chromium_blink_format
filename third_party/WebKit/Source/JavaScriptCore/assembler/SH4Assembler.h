@@ -1936,7 +1936,7 @@ class SH4Assembler {
 
   static void vprintfStdoutInstr(const char* format, va_list args) {
     if (getenv("JavaScriptCoreDumpJIT"))
-      WTF::dataLogV(format, args);
+      WTF::dataLogFV(format, args);
   }
 
   static void printBlockInstr(uint16_t* first,

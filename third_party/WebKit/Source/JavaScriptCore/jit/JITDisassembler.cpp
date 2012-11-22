@@ -41,9 +41,9 @@ JITDisassembler::JITDisassembler(CodeBlock* codeBlock)
 JITDisassembler::~JITDisassembler() {}
 
 void JITDisassembler::dump(LinkBuffer& linkBuffer) {
-  dataLog("Baseline JIT code for CodeBlock %p, instruction count = %u:\n",
-          m_codeBlock, m_codeBlock->instructionCount());
-  dataLog(
+  dataLogF("Baseline JIT code for CodeBlock %p, instruction count = %u:\n",
+           m_codeBlock, m_codeBlock->instructionCount());
+  dataLogF(
       "    Code at [%p, %p):\n", linkBuffer.debugAddress(),
       static_cast<char*>(linkBuffer.debugAddress()) + linkBuffer.debugSize());
   dumpDisassembly(linkBuffer, m_startOfCode,
@@ -59,10 +59,10 @@ void JITDisassembler::dump(LinkBuffer& linkBuffer) {
   dumpForInstructions(
       linkBuffer, "    ", m_labelForBytecodeIndexInMainPath,
       firstSlowLabel.isSet() ? firstSlowLabel : m_endOfSlowPath);
-  dataLog("    (End Of Main Path)\n");
+  dataLogF("    (End Of Main Path)\n");
   dumpForInstructions(linkBuffer, "    (S) ", m_labelForBytecodeIndexInSlowPath,
                       m_endOfSlowPath);
-  dataLog("    (End Of Slow Path)\n");
+  dataLogF("    (End Of Slow Path)\n");
 
   dumpDisassembly(linkBuffer, m_endOfSlowPath, m_endOfCode);
 }
@@ -76,7 +76,7 @@ void JITDisassembler::dumpForInstructions(LinkBuffer& linkBuffer,
       i++;
       continue;
     }
-    dataLog("%s", prefix);
+    dataLogF("%s", prefix);
     m_codeBlock->dump(i);
     for (unsigned nextIndex = i + 1;; nextIndex++) {
       if (nextIndex >= labels.size()) {

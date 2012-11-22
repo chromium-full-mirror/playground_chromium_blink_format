@@ -254,11 +254,11 @@ class LinkBuffer {
 #endif
 };
 
-#define FINALIZE_CODE_IF(condition, linkBufferReference,               \
-                         dataLogArgumentsForHeading)                   \
-  (UNLIKELY((condition))                                               \
-       ? ((linkBufferReference)                                        \
-              .finalizeCodeWithDisassembly dataLogArgumentsForHeading) \
+#define FINALIZE_CODE_IF(condition, linkBufferReference,                \
+                         dataLogFArgumentsForHeading)                   \
+  (UNLIKELY((condition))                                                \
+       ? ((linkBufferReference)                                         \
+              .finalizeCodeWithDisassembly dataLogFArgumentsForHeading) \
        : (linkBufferReference).finalizeCodeWithoutDisassembly())
 
 // Use this to finalize code, like so:
@@ -275,19 +275,19 @@ class LinkBuffer {
 //
 // ... and so on.
 //
-// Note that the dataLogArgumentsForHeading are only evaluated when
+// Note that the dataLogFArgumentsForHeading are only evaluated when
 // showDisassembly
 // is true, so you can hide expensive disassembly-only computations inside
 // there.
 
-#define FINALIZE_CODE(linkBufferReference, dataLogArgumentsForHeading) \
-  FINALIZE_CODE_IF(Options::showDisassembly(), linkBufferReference,    \
-                   dataLogArgumentsForHeading)
+#define FINALIZE_CODE(linkBufferReference, dataLogFArgumentsForHeading) \
+  FINALIZE_CODE_IF(Options::showDisassembly(), linkBufferReference,     \
+                   dataLogFArgumentsForHeading)
 
-#define FINALIZE_DFG_CODE(linkBufferReference, dataLogArgumentsForHeading) \
-  FINALIZE_CODE_IF(                                                        \
-      (Options::showDisassembly() || Options::showDFGDisassembly()),       \
-      linkBufferReference, dataLogArgumentsForHeading)
+#define FINALIZE_DFG_CODE(linkBufferReference, dataLogFArgumentsForHeading) \
+  FINALIZE_CODE_IF(                                                         \
+      (Options::showDisassembly() || Options::showDFGDisassembly()),        \
+      linkBufferReference, dataLogFArgumentsForHeading)
 
 }  // namespace JSC
 

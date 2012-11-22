@@ -533,14 +533,14 @@ void JSGlobalData::dumpRegExpTrace() {
   RTTraceList::iterator iter = ++m_rtTraceList->begin();
 
   if (iter != m_rtTraceList->end()) {
-    dataLog("\nRegExp Tracing\n");
-    dataLog(
+    dataLogF("\nRegExp Tracing\n");
+    dataLogF(
         "                                                            match()   "
         " matches\n");
-    dataLog(
+    dataLogF(
         "Regular Expression                          JIT Address      calls    "
         "  found\n");
-    dataLog(
+    dataLogF(
         "----------------------------------------+----------------+----------+-"
         "---------\n");
 
@@ -549,7 +549,7 @@ void JSGlobalData::dumpRegExpTrace() {
     for (; iter != m_rtTraceList->end(); ++iter, ++reCount)
       (*iter)->printTraceData();
 
-    dataLog("%d Regular Expressions\n", reCount);
+    dataLogF("%d Regular Expressions\n", reCount);
   }
 
   m_rtTraceList->clear();

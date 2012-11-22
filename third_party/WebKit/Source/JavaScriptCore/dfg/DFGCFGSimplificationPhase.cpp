@@ -65,8 +65,8 @@ class CFGSimplificationPhase : public Phase {
               ASSERT(m_graph.m_blocks[m_graph.successor(block, 0)]
                          ->m_predecessors[0] == blockIndex);
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-              dataLog("CFGSimplify: Jump merge on Block #%u to Block #%u.\n",
-                      blockIndex, m_graph.successor(block, 0));
+              dataLogF("CFGSimplify: Jump merge on Block #%u to Block #%u.\n",
+                       blockIndex, m_graph.successor(block, 0));
 #endif
               if (extremeLogging)
                 m_graph.dump();
@@ -75,7 +75,7 @@ class CFGSimplificationPhase : public Phase {
               break;
             } else {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-              dataLog(
+              dataLogF(
                   "Not jump merging on Block #%u to Block #%u because "
                   "predecessors = ",
                   blockIndex, m_graph.successor(block, 0));
@@ -84,11 +84,11 @@ class CFGSimplificationPhase : public Phase {
                            ->m_predecessors.size();
                    ++i) {
                 if (i)
-                  dataLog(", ");
-                dataLog("#%u", m_graph.m_blocks[m_graph.successor(block, 0)]
-                                   ->m_predecessors[i]);
+                  dataLogF(", ");
+                dataLogF("#%u", m_graph.m_blocks[m_graph.successor(block, 0)]
+                                    ->m_predecessors[i]);
               }
-              dataLog(".\n");
+              dataLogF(".\n");
 #endif
             }
 
@@ -115,7 +115,7 @@ class CFGSimplificationPhase : public Phase {
                       .get();
               if (targetBlock->m_predecessors.size() == 1) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-                dataLog(
+                dataLogF(
                     "CFGSimplify: Known condition (%s) branch merge on Block "
                     "#%u to Block #%u, jettisoning Block #%u.\n",
                     condition ? "true" : "false", blockIndex,
@@ -129,7 +129,7 @@ class CFGSimplificationPhase : public Phase {
                             m_graph.successorForCondition(block, !condition));
               } else {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-                dataLog(
+                dataLogF(
                     "CFGSimplify: Known condition (%s) branch->jump conversion "
                     "on Block #%u to Block #%u, jettisoning Block #%u.\n",
                     condition ? "true" : "false", blockIndex,
@@ -170,7 +170,7 @@ class CFGSimplificationPhase : public Phase {
               ASSERT(targetBlock->isReachable);
               if (targetBlock->m_predecessors.size() == 1) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-                dataLog(
+                dataLogF(
                     "CFGSimplify: Branch to same successor merge on Block #%u "
                     "to Block #%u.\n",
                     blockIndex, targetBlockIndex);
@@ -178,7 +178,7 @@ class CFGSimplificationPhase : public Phase {
                 mergeBlocks(blockIndex, targetBlockIndex, NoBlock);
               } else {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-                dataLog(
+                dataLogF(
                     "CFGSimplify: Branch->jump conversion to same successor on "
                     "Block #%u to Block #%u.\n",
                     blockIndex, targetBlockIndex);
@@ -201,7 +201,7 @@ class CFGSimplificationPhase : public Phase {
             }
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-            dataLog(
+            dataLogF(
                 "Not branch simplifying on Block #%u because the successors "
                 "differ and the condition is not known.\n",
                 blockIndex);
@@ -316,23 +316,23 @@ class CFGSimplificationPhase : public Phase {
     if (child.op() != GetLocal)
       return;
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog("    Considering GetLocal at @%u, local r%d.\n", edge.index(),
-            child.local());
+    dataLogF("    Considering GetLocal at @%u, local r%d.\n", edge.index(),
+             child.local());
 #endif
     if (child.variableAccessData()->isCaptured()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("        It's captured.\n");
+      dataLogF("        It's captured.\n");
 #endif
       return;
     }
     NodeIndex originalNodeIndex = block->variablesAtTail.operand(child.local());
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog("        Dealing with original @%u.\n", originalNodeIndex);
+    dataLogF("        Dealing with original @%u.\n", originalNodeIndex);
 #endif
     ASSERT(originalNodeIndex != NoNode);
     Node* originalNode = &m_graph[originalNodeIndex];
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog("        Original has local r%d.\n", originalNode->local());
+    dataLogF("        Original has local r%d.\n", originalNode->local());
 #endif
     ASSERT(child.local() == originalNode->local());
     if (changeRef)
@@ -364,14 +364,14 @@ class CFGSimplificationPhase : public Phase {
     switch (originalNode->op()) {
       case SetLocal: {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("        It's a SetLocal.\n");
+        dataLogF("        It's a SetLocal.\n");
 #endif
         m_graph.changeIndex(edge, originalNode->child1().index(), changeRef);
         break;
       }
       case GetLocal: {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("        It's a GetLocal.\n");
+        dataLogF("        It's a GetLocal.\n");
 #endif
         m_graph.changeIndex(edge, originalNodeIndex, changeRef);
         break;
@@ -379,7 +379,7 @@ class CFGSimplificationPhase : public Phase {
       case Phi:
       case SetArgument: {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("        It's Phi/SetArgument.\n");
+        dataLogF("        It's Phi/SetArgument.\n");
 #endif
         // Keep the GetLocal!
         break;
@@ -422,7 +422,7 @@ class CFGSimplificationPhase : public Phase {
       NodeIndex myNodeIndex =
           sourceBlock->variablesAtTail.operand(phiNode.local());
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog(
+      dataLogF(
           "Considering removing reference from phi @%u to @%u on local r%d:",
           phiNodeIndex, myNodeIndex, phiNode.local());
 #endif
@@ -439,7 +439,7 @@ class CFGSimplificationPhase : public Phase {
         removePotentiallyDeadPhiReference(myNodeIndex, phiNode, j,
                                           sourceBlock->isReachable);
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("\n");
+      dataLogF("\n");
 #endif
     }
   }
@@ -447,7 +447,7 @@ class CFGSimplificationPhase : public Phase {
   void fixJettisonedPredecessors(BlockIndex blockIndex,
                                  BlockIndex jettisonedBlockIndex) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog(
+    dataLogF(
         "Fixing predecessors and phis due to jettison of Block #%u from Block "
         "#%u.\n",
         jettisonedBlockIndex, blockIndex);
@@ -472,7 +472,7 @@ class CFGSimplificationPhase : public Phase {
     if (phiNode.children.child(edgeIndex).indexUnchecked() != myNodeIndex)
       return;
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog(" Removing reference at child %u.", edgeIndex);
+    dataLogF(" Removing reference at child %u.", edgeIndex);
 #endif
     if (changeRef && phiNode.shouldGenerate())
       m_graph.deref(myNodeIndex);
@@ -787,8 +787,8 @@ class CFGSimplificationPhase : public Phase {
         OperandSubstitution substitution =
             substitutions.operand(phiNode.local());
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("    Performing operand substitution @%u -> @%u.\n",
-                substitution.oldChild, substitution.newChild);
+        dataLogF("    Performing operand substitution @%u -> @%u.\n",
+                 substitution.oldChild, substitution.newChild);
 #endif
         if (!phiNode.child1())
           continue;

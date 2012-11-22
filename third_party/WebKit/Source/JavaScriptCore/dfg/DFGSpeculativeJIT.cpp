@@ -336,7 +336,7 @@ void SpeculativeJIT::terminateSpeculativeExecution(ExitKind kind,
                                                    NodeIndex nodeIndex) {
   ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("SpeculativeJIT was terminated.\n");
+  dataLogF("SpeculativeJIT was terminated.\n");
 #endif
   if (!m_compileOkay)
     return;
@@ -358,7 +358,7 @@ void SpeculativeJIT::terminateSpeculativeExecutionWithConditionalDirection(
     bool isForward) {
   ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("SpeculativeJIT was terminated.\n");
+  dataLogF("SpeculativeJIT was terminated.\n");
 #endif
   if (!m_compileOkay)
     return;
@@ -374,7 +374,7 @@ void SpeculativeJIT::addSlowPathGenerator(
 
 void SpeculativeJIT::runSlowPathGenerators() {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("Running %lu slow path generators.\n", m_slowPathGenerators.size());
+  dataLogF("Running %lu slow path generators.\n", m_slowPathGenerators.size());
 #endif
   for (unsigned i = 0; i < m_slowPathGenerators.size(); ++i)
     m_slowPathGenerators[i]->generate(this);
@@ -1096,34 +1096,34 @@ static const char* dataFormatString(DataFormat format) {
 
 void SpeculativeJIT::dump(const char* label) {
   if (label)
-    dataLog("<%s>\n", label);
+    dataLogF("<%s>\n", label);
 
-  dataLog("  gprs:\n");
+  dataLogF("  gprs:\n");
   m_gprs.dump();
-  dataLog("  fprs:\n");
+  dataLogF("  fprs:\n");
   m_fprs.dump();
-  dataLog("  VirtualRegisters:\n");
+  dataLogF("  VirtualRegisters:\n");
   for (unsigned i = 0; i < m_generationInfo.size(); ++i) {
     GenerationInfo& info = m_generationInfo[i];
     if (info.alive())
-      dataLog("    % 3d:%s%s", i, dataFormatString(info.registerFormat()),
-              dataFormatString(info.spillFormat()));
+      dataLogF("    % 3d:%s%s", i, dataFormatString(info.registerFormat()),
+               dataFormatString(info.spillFormat()));
     else
-      dataLog("    % 3d:[__][__]", i);
+      dataLogF("    % 3d:[__][__]", i);
     if (info.registerFormat() == DataFormatDouble)
-      dataLog(":fpr%d\n", info.fpr());
+      dataLogF(":fpr%d\n", info.fpr());
     else if (info.registerFormat() != DataFormatNone
 #if USE(JSVALUE32_64)
              && !(info.registerFormat() & DataFormatJS)
 #endif
                  ) {
       ASSERT(info.gpr() != InvalidGPRReg);
-      dataLog(":%s\n", GPRInfo::debugName(info.gpr()));
+      dataLogF(":%s\n", GPRInfo::debugName(info.gpr()));
     } else
-      dataLog("\n");
+      dataLogF("\n");
   }
   if (label)
-    dataLog("</%s>\n", label);
+    dataLogF("</%s>\n", label);
 }
 #endif
 
@@ -1133,15 +1133,15 @@ void SpeculativeJIT::checkConsistency() {
 
   for (gpr_iterator iter = m_gprs.begin(); iter != m_gprs.end(); ++iter) {
     if (iter.isLocked()) {
-      dataLog("DFG_CONSISTENCY_CHECK failed: gpr %s is locked.\n",
-              iter.debugName());
+      dataLogF("DFG_CONSISTENCY_CHECK failed: gpr %s is locked.\n",
+               iter.debugName());
       failed = true;
     }
   }
   for (fpr_iterator iter = m_fprs.begin(); iter != m_fprs.end(); ++iter) {
     if (iter.isLocked()) {
-      dataLog("DFG_CONSISTENCY_CHECK failed: fpr %s is locked.\n",
-              iter.debugName());
+      dataLogF("DFG_CONSISTENCY_CHECK failed: fpr %s is locked.\n",
+               iter.debugName());
       failed = true;
     }
   }
@@ -1169,7 +1169,7 @@ void SpeculativeJIT::checkConsistency() {
         GPRReg gpr = info.gpr();
         ASSERT(gpr != InvalidGPRReg);
         if (m_gprs.name(gpr) != virtualRegister) {
-          dataLog(
+          dataLogF(
               "DFG_CONSISTENCY_CHECK failed: name mismatch for virtual "
               "register %d (gpr %s).\n",
               virtualRegister, GPRInfo::debugName(gpr));
@@ -1181,7 +1181,7 @@ void SpeculativeJIT::checkConsistency() {
         FPRReg fpr = info.fpr();
         ASSERT(fpr != InvalidFPRReg);
         if (m_fprs.name(fpr) != virtualRegister) {
-          dataLog(
+          dataLogF(
               "DFG_CONSISTENCY_CHECK failed: name mismatch for virtual "
               "register %d (fpr %s).\n",
               virtualRegister, FPRInfo::debugName(fpr));
@@ -1200,7 +1200,7 @@ void SpeculativeJIT::checkConsistency() {
     GenerationInfo& info = m_generationInfo[virtualRegister];
 #if USE(JSVALUE64)
     if (iter.regID() != info.gpr()) {
-      dataLog(
+      dataLogF(
           "DFG_CONSISTENCY_CHECK failed: name mismatch for gpr %s (virtual "
           "register %d).\n",
           iter.debugName(), virtualRegister);
@@ -1209,7 +1209,7 @@ void SpeculativeJIT::checkConsistency() {
 #else
     if (!(info.registerFormat() & DataFormatJS)) {
       if (iter.regID() != info.gpr()) {
-        dataLog(
+        dataLogF(
             "DFG_CONSISTENCY_CHECK failed: name mismatch for gpr %s (virtual "
             "register %d).\n",
             iter.debugName(), virtualRegister);
@@ -1217,7 +1217,7 @@ void SpeculativeJIT::checkConsistency() {
       }
     } else {
       if (iter.regID() != info.tagGPR() && iter.regID() != info.payloadGPR()) {
-        dataLog(
+        dataLogF(
             "DFG_CONSISTENCY_CHECK failed: name mismatch for gpr %s (virtual "
             "register %d).\n",
             iter.debugName(), virtualRegister);
@@ -1234,7 +1234,7 @@ void SpeculativeJIT::checkConsistency() {
 
     GenerationInfo& info = m_generationInfo[virtualRegister];
     if (iter.regID() != info.fpr()) {
-      dataLog(
+      dataLogF(
           "DFG_CONSISTENCY_CHECK failed: name mismatch for fpr %s (virtual "
           "register %d).\n",
           iter.debugName(), virtualRegister);
@@ -1655,7 +1655,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 #endif
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("Setting up state for block #%u: ", m_block);
+  dataLogF("Setting up state for block #%u: ", m_block);
 #endif
 
   m_stream->appendAndLog(VariableEvent::reset());
@@ -1706,7 +1706,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
   }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("\n");
+  dataLogF("\n");
 #endif
 
   for (m_indexInBlock = 0; m_indexInBlock < block.size(); ++m_indexInBlock) {
@@ -1716,7 +1716,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
     m_codeOriginForOSR = node.codeOrigin;
     if (!node.shouldGenerate()) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog(
+      dataLogF(
           "SpeculativeJIT skipping Node @%d (bc#%u) at JIT offset 0x%x     ",
           (int)m_compileIndex, node.codeOrigin.bytecodeIndex,
           m_jit.debugOffset());
@@ -1767,7 +1767,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 // The exception is the this argument, which we don't really need to be
 // able to recover.
 #if DFG_ENABLE(DEBUG_VERBOSE)
-            dataLog("\nRecovery for argument %d: ", i);
+            dataLogF("\nRecovery for argument %d: ", i);
             recovery.dump(WTF::dataFile());
 #endif
             inlineCallFrame->arguments[i] = recovery;
@@ -1783,7 +1783,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
       }
     } else {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog(
+      dataLogF(
           "SpeculativeJIT generating Node @%d (bc#%u) at JIT offset 0x%x   ",
           (int)m_compileIndex, node.codeOrigin.bytecodeIndex,
           m_jit.debugOffset());
@@ -1811,27 +1811,27 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
       if (node.hasResult()) {
         GenerationInfo& info = m_generationInfo[node.virtualRegister()];
-        dataLog("-> %s, vr#%d", dataFormatToString(info.registerFormat()),
-                (int)node.virtualRegister());
+        dataLogF("-> %s, vr#%d", dataFormatToString(info.registerFormat()),
+                 (int)node.virtualRegister());
         if (info.registerFormat() != DataFormatNone) {
           if (info.registerFormat() == DataFormatDouble)
-            dataLog(", %s", FPRInfo::debugName(info.fpr()));
+            dataLogF(", %s", FPRInfo::debugName(info.fpr()));
 #if USE(JSVALUE32_64)
           else if (info.registerFormat() & DataFormatJS)
-            dataLog(", %s %s", GPRInfo::debugName(info.tagGPR()),
-                    GPRInfo::debugName(info.payloadGPR()));
+            dataLogF(", %s %s", GPRInfo::debugName(info.tagGPR()),
+                     GPRInfo::debugName(info.payloadGPR()));
 #endif
           else
-            dataLog(", %s", GPRInfo::debugName(info.gpr()));
+            dataLogF(", %s", GPRInfo::debugName(info.gpr()));
         }
-        dataLog("    ");
+        dataLogF("    ");
       } else
-        dataLog("    ");
+        dataLogF("    ");
 #endif
     }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("\n");
+    dataLogF("\n");
 #endif
 
     // Make sure that the abstract state is rematerialized for the next node.
@@ -2196,7 +2196,7 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
 GeneratedOperandType SpeculativeJIT::checkGeneratedTypeForToInt32(
     NodeIndex nodeIndex) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("checkGeneratedTypeForToInt32@%d   ", nodeIndex);
+  dataLogF("checkGeneratedTypeForToInt32@%d   ", nodeIndex);
 #endif
   Node& node = at(nodeIndex);
   VirtualRegister virtualRegister = node.virtualRegister();

@@ -281,8 +281,8 @@ class ByteCodeParser {
     SpeculatedType prediction = m_inlineStackTop->m_lazyOperands.prediction(
         LazyOperandValueProfileKey(m_currentIndex, node.local()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Lazy operand [@%u, bc#%u, r%d] prediction: %s\n", nodeIndex,
-            m_currentIndex, node.local(), speculationToString(prediction));
+    dataLogF("Lazy operand [@%u, bc#%u, r%d] prediction: %s\n", nodeIndex,
+             m_currentIndex, node.local(), speculationToString(prediction));
 #endif
     node.variableAccessData()->predict(prediction);
     return nodeIndex;
@@ -946,8 +946,8 @@ class ByteCodeParser {
         m_inlineStackTop->m_profiledBlock
             ->valueProfilePredictionForBytecodeOffset(bytecodeIndex);
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Dynamic [@%u, bc#%u] prediction: %s\n", nodeIndex, bytecodeIndex,
-            speculationToString(prediction));
+    dataLogF("Dynamic [@%u, bc#%u] prediction: %s\n", nodeIndex, bytecodeIndex,
+             speculationToString(prediction));
 #endif
 
     return prediction;
@@ -990,15 +990,15 @@ class ByteCodeParser {
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     if (m_inlineStackTop->m_profiledBlock->numberOfRareCaseProfiles())
-      dataLog("Slow case profile for bc#%u: %u\n", m_currentIndex,
-              m_inlineStackTop->m_profiledBlock
-                  ->rareCaseProfileForBytecodeOffset(m_currentIndex)
-                  ->m_counter);
-    dataLog("Array profile for bc#%u: %p%s%s, %u\n", m_currentIndex,
-            profile->expectedStructure(),
-            profile->structureIsPolymorphic() ? " (polymorphic)" : "",
-            profile->mayInterceptIndexedAccesses() ? " (may intercept)" : "",
-            profile->observedArrayModes());
+      dataLogF("Slow case profile for bc#%u: %u\n", m_currentIndex,
+               m_inlineStackTop->m_profiledBlock
+                   ->rareCaseProfileForBytecodeOffset(m_currentIndex)
+                   ->m_counter);
+    dataLogF("Array profile for bc#%u: %p%s%s, %u\n", m_currentIndex,
+             profile->expectedStructure(),
+             profile->structureIsPolymorphic() ? " (polymorphic)" : "",
+             profile->mayInterceptIndexedAccesses() ? " (may intercept)" : "",
+             profile->observedArrayModes());
 #endif
 
     bool makeSafe =
@@ -1051,7 +1051,7 @@ class ByteCodeParser {
             m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                         Overflow)) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLog("Making ArithMul @%u take deepest slow case.\n", nodeIndex);
+          dataLogF("Making ArithMul @%u take deepest slow case.\n", nodeIndex);
 #endif
           m_graph[nodeIndex].mergeFlags(NodeMayOverflow | NodeMayNegZero);
         } else if (m_inlineStackTop->m_profiledBlock->likelyToTakeSlowCase(
@@ -1059,7 +1059,7 @@ class ByteCodeParser {
                    m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                                NegativeZero)) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLog("Making ArithMul @%u take faster slow case.\n", nodeIndex);
+          dataLogF("Making ArithMul @%u take faster slow case.\n", nodeIndex);
 #endif
           m_graph[nodeIndex].mergeFlags(NodeMayNegZero);
         }
@@ -1091,7 +1091,7 @@ class ByteCodeParser {
       return nodeIndex;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog(
+    dataLogF(
         "Making %s @%u safe at bc#%u because special fast-case counter is at "
         "%u and exit profiles say %d, %d\n",
         Graph::opName(m_graph[nodeIndex].op()), nodeIndex, m_currentIndex,
@@ -1368,44 +1368,44 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
       m_inlineStackTop->m_profiledBlock, m_currentIndex);
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("For call at @%lu bc#%u: ", m_graph.size(), m_currentIndex);
+  dataLogF("For call at @%lu bc#%u: ", m_graph.size(), m_currentIndex);
   if (callLinkStatus.isSet()) {
     if (callLinkStatus.couldTakeSlowPath())
-      dataLog("could take slow path, ");
-    dataLog("target = %p\n", callLinkStatus.callTarget());
+      dataLogF("could take slow path, ");
+    dataLogF("target = %p\n", callLinkStatus.callTarget());
   } else
-    dataLog("not set.\n");
+    dataLogF("not set.\n");
 #endif
 
   if (m_graph.isFunctionConstant(callTarget)) {
     callType = ConstantFunction;
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Call at [@%lu, bc#%u] has a function constant: %p, exec %p.\n",
-            m_graph.size(), m_currentIndex,
-            m_graph.valueOfFunctionConstant(callTarget),
-            m_graph.valueOfFunctionConstant(callTarget)->executable());
+    dataLogF("Call at [@%lu, bc#%u] has a function constant: %p, exec %p.\n",
+             m_graph.size(), m_currentIndex,
+             m_graph.valueOfFunctionConstant(callTarget),
+             m_graph.valueOfFunctionConstant(callTarget)->executable());
 #endif
   } else if (m_graph.isInternalFunctionConstant(callTarget)) {
     callType = ConstantInternalFunction;
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Call at [@%lu, bc#%u] has an internal function constant: %p.\n",
-            m_graph.size(), m_currentIndex,
-            m_graph.valueOfInternalFunctionConstant(callTarget));
+    dataLogF("Call at [@%lu, bc#%u] has an internal function constant: %p.\n",
+             m_graph.size(), m_currentIndex,
+             m_graph.valueOfInternalFunctionConstant(callTarget));
 #endif
   } else if (callLinkStatus.isSet() && !callLinkStatus.couldTakeSlowPath() &&
              !m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                           BadCache)) {
     callType = LinkedFunction;
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Call at [@%lu, bc#%u] is linked to: %p, exec %p.\n",
-            m_graph.size(), m_currentIndex, callLinkStatus.callTarget(),
-            callLinkStatus.callTarget()->executable());
+    dataLogF("Call at [@%lu, bc#%u] is linked to: %p, exec %p.\n",
+             m_graph.size(), m_currentIndex, callLinkStatus.callTarget(),
+             callLinkStatus.callTarget()->executable());
 #endif
   } else {
     callType = UnknownFunction;
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Call at [@%lu, bc#%u] is has an unknown or ambiguous target.\n",
-            m_graph.size(), m_currentIndex);
+    dataLogF("Call at [@%lu, bc#%u] is has an unknown or ambiguous target.\n",
+             m_graph.size(), m_currentIndex);
 #endif
   }
   if (callType != UnknownFunction) {
@@ -1561,7 +1561,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   ASSERT(canInlineFunctionFor(codeBlock, kind));
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("Inlining executable %p.\n", executable);
+  dataLogF("Inlining executable %p.\n", executable);
 #endif
 
   // Now we know without a doubt that we are committed to inlining. So begin the
@@ -1663,7 +1663,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
     // caller. It doesn't need to be linked to, but it needs outgoing links.
     if (!inlineStackEntry.m_unlinkedBlocks.isEmpty()) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog(
+      dataLogF(
           "Reascribing bytecode index of block %p from bc#%u to bc#%u (inline "
           "return case).\n",
           lastBlock, lastBlock->bytecodeBegin, m_currentIndex);
@@ -1681,7 +1681,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
     m_currentBlock = m_graph.m_blocks.last().get();
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog(
+    dataLogF(
         "Done inlining executable %p, continuing code generation at "
         "epilogue.\n",
         executable);
@@ -1714,7 +1714,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   OwnPtr<BasicBlock> block =
       adoptPtr(new BasicBlock(nextOffset, m_numArguments, m_numLocals));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog(
+  dataLogF(
       "Creating inline epilogue basic block %p, #%zu for %p bc#%u at inline "
       "depth %u.\n",
       block.get(), m_graph.m_blocks.size(), m_inlineStackTop->executable(),
@@ -1736,7 +1736,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
 // At this point we return and continue to generate code for the caller, but
 // in the new basic block.
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog(
+  dataLogF(
       "Done inlining executable %p, continuing code generation in new block.\n",
       executable);
 #endif
@@ -2344,7 +2344,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         addToGraph(Jump, OpInfo(m_currentIndex));
       else {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-        dataLog(
+        dataLogF(
             "Refusing to plant jump at limit %u because block %p is empty.\n",
             limit, m_currentBlock);
 #endif
@@ -2375,10 +2375,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                   m_currentProfilingIndex);
           profile->computeUpdatedPrediction();
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLog("[@%lu bc#%u]: profile %p: ", m_graph.size(),
-                  m_currentProfilingIndex, profile);
+          dataLogF("[@%lu bc#%u]: profile %p: ", m_graph.size(),
+                   m_currentProfilingIndex, profile);
           profile->dump(WTF::dataFile());
-          dataLog("\n");
+          dataLogF("\n");
 #endif
           if (profile->m_singletonValueIsTop || !profile->m_singletonValue ||
               !profile->m_singletonValue.isCell() ||
@@ -3718,13 +3718,13 @@ void ByteCodeParser::processPhiStack() {
     VariableAccessData* dataForPhi = m_graph[entry.m_phi].variableAccessData();
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-    dataLog("   Handling phi entry for var %u, phi @%u.\n", entry.m_varNo,
-            entry.m_phi);
+    dataLogF("   Handling phi entry for var %u, phi @%u.\n", entry.m_varNo,
+             entry.m_phi);
 #endif
 
     for (size_t i = 0; i < predecessors.size(); ++i) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("     Dealing with predecessor block %u.\n", predecessors[i]);
+      dataLogF("     Dealing with predecessor block %u.\n", predecessors[i]);
 #endif
 
       BasicBlock* predecessorBlock = m_graph.m_blocks[predecessors[i]].get();
@@ -3736,7 +3736,7 @@ void ByteCodeParser::processPhiStack() {
       NodeIndex valueInPredecessor = var;
       if (valueInPredecessor == NoNode) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Did not find node, adding phi.\n");
+        dataLogF("      Did not find node, adding phi.\n");
 #endif
 
         valueInPredecessor = insertPhiNode(
@@ -3756,7 +3756,7 @@ void ByteCodeParser::processPhiStack() {
             PhiStackEntry(predecessorBlock, valueInPredecessor, varNo));
       } else if (m_graph[valueInPredecessor].op() == GetLocal) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Found GetLocal @%u.\n", valueInPredecessor);
+        dataLogF("      Found GetLocal @%u.\n", valueInPredecessor);
 #endif
 
         // We want to ensure that the VariableAccessDatas are identical between
@@ -3773,7 +3773,7 @@ void ByteCodeParser::processPhiStack() {
         valueInPredecessor = m_graph[valueInPredecessor].child1().index();
       } else {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Found @%u.\n", valueInPredecessor);
+        dataLogF("      Found @%u.\n", valueInPredecessor);
 #endif
       }
       ASSERT(m_graph[valueInPredecessor].op() == SetLocal ||
@@ -3789,52 +3789,52 @@ void ByteCodeParser::processPhiStack() {
 
       Node* phiNode = &m_graph[entry.m_phi];
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("      Ref count of @%u = %u.\n", entry.m_phi,
-              phiNode->refCount());
+      dataLogF("      Ref count of @%u = %u.\n", entry.m_phi,
+               phiNode->refCount());
 #endif
       if (phiNode->refCount()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Reffing @%u.\n", valueInPredecessor);
+        dataLogF("      Reffing @%u.\n", valueInPredecessor);
 #endif
         m_graph.ref(valueInPredecessor);
       }
 
       if (!phiNode->child1()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Setting @%u->child1 = @%u.\n", entry.m_phi,
-                valueInPredecessor);
+        dataLogF("      Setting @%u->child1 = @%u.\n", entry.m_phi,
+                 valueInPredecessor);
 #endif
         phiNode->children.setChild1(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", entry.m_phi);
         phiNode->dumpChildren(WTF::dataFile());
-        dataLog(".\n");
+        dataLogF(".\n");
 #endif
         continue;
       }
       if (!phiNode->child2()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Setting @%u->child2 = @%u.\n", entry.m_phi,
-                valueInPredecessor);
+        dataLogF("      Setting @%u->child2 = @%u.\n", entry.m_phi,
+                 valueInPredecessor);
 #endif
         phiNode->children.setChild2(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", entry.m_phi);
         phiNode->dumpChildren(WTF::dataFile());
-        dataLog(".\n");
+        dataLogF(".\n");
 #endif
         continue;
       }
       if (!phiNode->child3()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Setting @%u->child3 = @%u.\n", entry.m_phi,
-                valueInPredecessor);
+        dataLogF("      Setting @%u->child3 = @%u.\n", entry.m_phi,
+                 valueInPredecessor);
 #endif
         phiNode->children.setChild3(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLog("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", entry.m_phi);
         phiNode->dumpChildren(WTF::dataFile());
-        dataLog(".\n");
+        dataLogF(".\n");
 #endif
         continue;
       }
@@ -3842,7 +3842,7 @@ void ByteCodeParser::processPhiStack() {
       NodeIndex newPhi = insertPhiNode(OpInfo(dataForPhi), entry.m_block);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("      Splitting @%u, created @%u.\n", entry.m_phi, newPhi);
+      dataLogF("      Splitting @%u, created @%u.\n", entry.m_phi, newPhi);
 #endif
 
       phiNode = &m_graph[entry.m_phi];  // reload after vector resize
@@ -3853,17 +3853,17 @@ void ByteCodeParser::processPhiStack() {
       newPhiNode.children = phiNode->children;
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("      Children of @%u: ", newPhi);
+      dataLogF("      Children of @%u: ", newPhi);
       newPhiNode.dumpChildren(WTF::dataFile());
-      dataLog(".\n");
+      dataLogF(".\n");
 #endif
 
       phiNode->children.initialize(newPhi, valueInPredecessor, NoNode);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLog("      Children of @%u: ", entry.m_phi);
+      dataLogF("      Children of @%u: ", entry.m_phi);
       phiNode->dumpChildren(WTF::dataFile());
-      dataLog(".\n");
+      dataLogF(".\n");
 #endif
     }
   }
@@ -3891,9 +3891,9 @@ void ByteCodeParser::linkBlock(BasicBlock* block,
       node.setTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
           possibleTargets, node.takenBytecodeOffsetDuringParsing()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog("Linked basic block %p to %p, #%u.\n", block,
-              m_graph.m_blocks[node.takenBlockIndex()].get(),
-              node.takenBlockIndex());
+      dataLogF("Linked basic block %p to %p, #%u.\n", block,
+               m_graph.m_blocks[node.takenBlockIndex()].get(),
+               node.takenBlockIndex());
 #endif
       break;
 
@@ -3903,17 +3903,17 @@ void ByteCodeParser::linkBlock(BasicBlock* block,
       node.setNotTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
           possibleTargets, node.notTakenBytecodeOffsetDuringParsing()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog("Linked basic block %p to %p, #%u and %p, #%u.\n", block,
-              m_graph.m_blocks[node.takenBlockIndex()].get(),
-              node.takenBlockIndex(),
-              m_graph.m_blocks[node.notTakenBlockIndex()].get(),
-              node.notTakenBlockIndex());
+      dataLogF("Linked basic block %p to %p, #%u and %p, #%u.\n", block,
+               m_graph.m_blocks[node.takenBlockIndex()].get(),
+               node.takenBlockIndex(),
+               m_graph.m_blocks[node.notTakenBlockIndex()].get(),
+               node.notTakenBlockIndex());
 #endif
       break;
 
     default:
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      dataLog("Marking basic block %p as linked.\n", block);
+      dataLogF("Marking basic block %p as linked.\n", block);
 #endif
       break;
   }
@@ -4033,9 +4033,9 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
     }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Current captured variables: ");
+    dataLogF("Current captured variables: ");
     inlineCallFrame.capturedVars.dump(WTF::dataFile());
-    dataLog("\n");
+    dataLogF("\n");
 #endif
 
     byteCodeParser->m_codeBlock->inlineCallFrames().append(inlineCallFrame);
@@ -4155,7 +4155,7 @@ void ByteCodeParser::parseCodeBlock() {
   CodeBlock* codeBlock = m_inlineStackTop->m_codeBlock;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog(
+  dataLogF(
       "Parsing code block %p. codeType = %s, captureCount = %u, "
       "needsFullScopeChain = %s, needsActivation = %s, isStrictMode = %s\n",
       codeBlock, codeTypeToString(codeBlock->codeType()),
@@ -4174,10 +4174,10 @@ void ByteCodeParser::parseCodeBlock() {
                          ? codeBlock->jumpTarget(jumpTargetIndex)
                          : codeBlock->instructions().size();
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Parsing bytecode with limit %p bc#%u at inline depth %u.\n",
-            m_inlineStackTop->executable(), limit,
-            CodeOrigin::inlineDepthForCallFrame(
-                m_inlineStackTop->m_inlineCallFrame));
+    dataLogF("Parsing bytecode with limit %p bc#%u at inline depth %u.\n",
+             m_inlineStackTop->executable(), limit,
+             CodeOrigin::inlineDepthForCallFrame(
+                 m_inlineStackTop->m_inlineCallFrame));
 #endif
     ASSERT(m_currentIndex < limit);
 
@@ -4209,7 +4209,7 @@ void ByteCodeParser::parseCodeBlock() {
           // Change its bytecode begin and continue.
           m_currentBlock = m_graph.m_blocks.last().get();
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLog(
+          dataLogF(
               "Reascribing bytecode index of block %p from bc#%u to bc#%u "
               "(peephole case).\n",
               m_currentBlock, m_currentBlock->bytecodeBegin, m_currentIndex);
@@ -4219,7 +4219,7 @@ void ByteCodeParser::parseCodeBlock() {
           OwnPtr<BasicBlock> block = adoptPtr(
               new BasicBlock(m_currentIndex, m_numArguments, m_numLocals));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLog(
+          dataLogF(
               "Creating basic block %p, #%zu for %p bc#%u at inline depth "
               "%u.\n",
               block.get(), m_graph.m_blocks.size(),
@@ -4290,14 +4290,14 @@ bool ByteCodeParser::parse() {
              inlineStackEntry.m_blockLinkingTargets);
   m_graph.determineReachability();
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-  dataLog("Processing local variable phis.\n");
+  dataLogF("Processing local variable phis.\n");
 #endif
 
   m_currentProfilingIndex = m_currentIndex;
 
   processPhiStack<LocalPhiStack>();
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-  dataLog("Processing argument phis.\n");
+  dataLogF("Processing argument phis.\n");
 #endif
   processPhiStack<ArgumentPhiStack>();
 

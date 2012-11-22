@@ -1758,7 +1758,7 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState* exec,
       static_cast<SpeculationFailureDebugInfo*>(debugInfoRaw);
   CodeBlock* codeBlock = debugInfo->codeBlock;
   CodeBlock* alternative = codeBlock->alternative();
-  dataLog(
+  dataLogF(
       "Speculation failure in %p at @%u with executeCounter = %s, "
       "reoptimizationRetryCounter = %u, optimizationDelayCounter = %u, "
       "osrExitCounter = %u\n",
@@ -1772,7 +1772,7 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState* exec,
 
 extern "C" void DFG_OPERATION triggerReoptimizationNow(CodeBlock* codeBlock) {
 #if ENABLE(JIT_VERBOSE_OSR)
-  dataLog("%p: Entered reoptimize\n", codeBlock);
+  dataLogF("%p: Entered reoptimize\n", codeBlock);
 #endif
   // We must be called with the baseline code block.
   ASSERT(JITCode::isBaselineCode(codeBlock->getJITType()));
