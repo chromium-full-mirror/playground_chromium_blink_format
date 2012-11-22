@@ -255,7 +255,7 @@ bool ScriptDebugServer::setScriptSource(const String& sourceID,
   if (tryCatch.HasCaught()) {
     v8::Local<v8::Message> message = tryCatch.Message();
     if (!message.IsEmpty())
-      *error = toWebCoreStringWithNullOrUndefinedCheck(message->Get());
+      *error = toWebCoreStringWithUndefinedOrNullCheck(message->Get());
     else
       *error = "Unknown error.";
     return false;
@@ -401,15 +401,15 @@ void ScriptDebugServer::handleV8DebugEvent(
 
 void ScriptDebugServer::dispatchDidParseSource(ScriptDebugListener* listener,
                                                v8::Handle<v8::Object> object) {
-  String sourceID = toWebCoreStringWithNullOrUndefinedCheck(
+  String sourceID = toWebCoreStringWithUndefinedOrNullCheck(
       object->Get(v8::String::New("id")));
 
   ScriptDebugListener::Script script;
-  script.url = toWebCoreStringWithNullOrUndefinedCheck(
+  script.url = toWebCoreStringWithUndefinedOrNullCheck(
       object->Get(v8::String::New("name")));
-  script.source = toWebCoreStringWithNullOrUndefinedCheck(
+  script.source = toWebCoreStringWithUndefinedOrNullCheck(
       object->Get(v8::String::New("source")));
-  script.sourceMappingURL = toWebCoreStringWithNullOrUndefinedCheck(
+  script.sourceMappingURL = toWebCoreStringWithUndefinedOrNullCheck(
       object->Get(v8::String::New("sourceMappingURL")));
   script.startLine =
       object->Get(v8::String::New("startLine"))->ToInteger()->Value();
@@ -482,13 +482,13 @@ void ScriptDebugServer::compileScript(ScriptState* state,
     v8::Local<v8::Message> message = tryCatch.Message();
     if (!message.IsEmpty())
       *exceptionMessage =
-          toWebCoreStringWithNullOrUndefinedCheck(message->Get());
+          toWebCoreStringWithUndefinedOrNullCheck(message->Get());
     return;
   }
   if (script.IsEmpty())
     return;
 
-  *scriptId = toWebCoreStringWithNullOrUndefinedCheck(script->Id());
+  *scriptId = toWebCoreStringWithUndefinedOrNullCheck(script->Id());
   m_compiledScripts.set(*scriptId,
                         adoptPtr(new ScopedPersistent<v8::Script>(script)));
 }
@@ -531,7 +531,7 @@ void ScriptDebugServer::runScript(ScriptState* state,
     v8::Local<v8::Message> message = tryCatch.Message();
     if (!message.IsEmpty())
       *exceptionMessage =
-          toWebCoreStringWithNullOrUndefinedCheck(message->Get());
+          toWebCoreStringWithUndefinedOrNullCheck(message->Get());
   } else
     *result = ScriptValue(value);
 }

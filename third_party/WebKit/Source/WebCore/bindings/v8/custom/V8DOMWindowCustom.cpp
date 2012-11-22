@@ -450,10 +450,10 @@ v8::Handle<v8::Value> V8DOMWindow::showModalDialogCallback(
     return v8::Undefined();
 
   // FIXME: Handle exceptions properly.
-  String urlString = toWebCoreStringWithNullOrUndefinedCheck(args[0]);
+  String urlString = toWebCoreStringWithUndefinedOrNullCheck(args[0]);
   DialogHandler handler(args[1]);
   String dialogFeaturesString =
-      toWebCoreStringWithNullOrUndefinedCheck(args[2]);
+      toWebCoreStringWithUndefinedOrNullCheck(args[2]);
 
   impl->showModalDialog(urlString, dialogFeaturesString, activeDOMWindow(state),
                         firstDOMWindow(state), setUpDialog, &handler);
@@ -469,12 +469,12 @@ v8::Handle<v8::Value> V8DOMWindow::openCallback(const v8::Arguments& args) {
     return v8::Undefined();
 
   // FIXME: Handle exceptions properly.
-  String urlString = toWebCoreStringWithNullOrUndefinedCheck(args[0]);
+  String urlString = toWebCoreStringWithUndefinedOrNullCheck(args[0]);
   AtomicString frameName = (args[1]->IsUndefined() || args[1]->IsNull())
                                ? "_blank"
                                : AtomicString(toWebCoreString(args[1]));
   String windowFeaturesString =
-      toWebCoreStringWithNullOrUndefinedCheck(args[2]);
+      toWebCoreStringWithUndefinedOrNullCheck(args[2]);
 
   RefPtr<DOMWindow> openedWindow =
       impl->open(urlString, frameName, windowFeaturesString,

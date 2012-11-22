@@ -328,7 +328,7 @@ inline String toWebCoreStringWithNullCheck(v8::Handle<v8::Value> value) {
   return value->IsNull() ? String() : toWebCoreString(value);
 }
 
-inline String toWebCoreStringWithNullOrUndefinedCheck(
+inline String toWebCoreStringWithUndefinedOrNullCheck(
     v8::Handle<v8::Value> value) {
   return (value->IsNull() || value->IsUndefined()) ? String()
                                                    : toWebCoreString(value);
