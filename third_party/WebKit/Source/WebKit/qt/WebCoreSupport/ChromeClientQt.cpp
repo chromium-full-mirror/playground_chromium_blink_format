@@ -548,7 +548,7 @@ void ChromeClientQt::reachedApplicationCacheOriginQuota(
     WebCore::cacheStorage().storeUpdatedQuotaForOrigin(origin,
                                                        defaultOriginQuota);
 
-  emit m_webPage->applicationCacheQuotaExceeded(
+  m_webPage->applicationCacheQuotaExceeded(
       securityOrigin, defaultOriginQuota,
       static_cast<quint64>(totalSpaceNeeded));
 }
