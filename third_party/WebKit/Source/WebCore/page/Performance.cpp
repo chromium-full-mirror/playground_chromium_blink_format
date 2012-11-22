@@ -183,15 +183,18 @@ void Performance::webkitSetResourceTimingBufferSize(unsigned size) {
         eventNames().webkitresourcetimingbufferfullEvent, false, false));
 }
 
-void Performance::addResourceTiming(const ResourceRequest& request,
+void Performance::addResourceTiming(const String& initiatorName,
+                                    Document* initiatorDocument,
+                                    const ResourceRequest& request,
                                     const ResourceResponse& response,
-                                    double finishTime,
-                                    Document* requestingDocument) {
-  if (!response.resourceLoadTiming() || isResourceTimingBufferFull())
+                                    double initiationTime,
+                                    double finishTime) {
+  if (isResourceTimingBufferFull())
     return;
 
   RefPtr<PerformanceEntry> entry = PerformanceResourceTiming::create(
-      request, response, finishTime, requestingDocument);
+      initiatorName, request, response, initiationTime, finishTime,
+      initiatorDocument);
 
   m_resourceTimingBuffer.append(entry);
 

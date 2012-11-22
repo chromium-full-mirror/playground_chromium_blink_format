@@ -61,7 +61,7 @@ class PerformanceEntry : public RefCounted<PerformanceEntry> {
   PerformanceEntry(const String& name,
                    const String& entryType,
                    double startTime,
-                   double duration);
+                   double finishTime);
 
  private:
   const String m_name;

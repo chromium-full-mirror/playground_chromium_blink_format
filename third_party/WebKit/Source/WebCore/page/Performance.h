@@ -49,8 +49,6 @@
 namespace WebCore {
 
 class Document;
-class PerformanceEntry;
-class PerformanceEntryList;
 class ResourceRequest;
 class ResourceResponse;
 class UserTiming;
@@ -88,10 +86,12 @@ class Performance : public ScriptWrappable,
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitresourcetimingbufferfull);
 
-  void addResourceTiming(const ResourceRequest&,
+  void addResourceTiming(const String& initiatorName,
+                         Document*,
+                         const ResourceRequest&,
                          const ResourceResponse&,
-                         double finishTime,
-                         Document*);
+                         double initiationTime,
+                         double finishTime);
 #endif
 
   using RefCounted<Performance>::ref;
