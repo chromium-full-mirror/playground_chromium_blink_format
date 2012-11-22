@@ -147,6 +147,10 @@ void InjectedBundle::removeAllVisitedLinks() {
   PageGroup::removeAllVisitedLinks();
 }
 
+void InjectedBundle::setCacheModel(uint32_t cacheModel) {
+  WebProcess::shared().setCacheModel(cacheModel);
+}
+
 void InjectedBundle::overrideBoolPreferenceForTestRunner(
     WebPageGroupProxy* pageGroup,
     const String& preference,

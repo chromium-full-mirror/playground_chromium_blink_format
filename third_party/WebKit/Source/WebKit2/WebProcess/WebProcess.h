@@ -232,6 +232,8 @@ class WebProcess : public ChildProcess,
   }
 #endif
 
+  void setCacheModel(uint32_t);
+
  private:
   WebProcess();
 
@@ -260,7 +262,6 @@ class WebProcess : public ChildProcess,
   void visitedLinkStateChanged(const Vector<WebCore::LinkHash>& linkHashes);
   void allVisitedLinkStateChanged();
 
-  void setCacheModel(uint32_t);
   void platformSetCacheModel(CacheModel);
   static void calculateCacheSizes(CacheModel cacheModel,
                                   uint64_t memorySize,
