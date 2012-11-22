@@ -195,7 +195,7 @@ void CSSPreloadScanner::emitRule() {
     if (!value.isEmpty()) {
       CachedResourceRequest request(
           ResourceRequest(m_document->completeURL(value)));
-      request.setInitiator(cachedResourceRequestInitiators().css, m_document);
+      request.setInitiator(cachedResourceRequestInitiators().css);
       m_document->cachedResourceLoader()->preload(
           CachedResource::CSSStyleSheet, request, String(), m_scanningBody);
     }

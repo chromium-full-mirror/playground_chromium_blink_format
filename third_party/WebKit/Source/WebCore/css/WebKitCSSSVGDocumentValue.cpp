@@ -50,8 +50,7 @@ CachedSVGDocument* WebKitCSSSVGDocumentValue::load(
 
     CachedResourceRequest request(
         ResourceRequest(loader->document()->completeURL(m_url)));
-    request.setInitiator(cachedResourceRequestInitiators().css,
-                         loader->document());
+    request.setInitiator(cachedResourceRequestInitiators().css);
     m_document = loader->requestSVGDocument(request);
   }
 
