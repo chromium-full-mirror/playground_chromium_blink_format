@@ -125,10 +125,10 @@ GraphicsContext* FilterEffectRenderer::inputContext() {
 PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
     Document* document,
     PassRefPtr<FilterEffect> previousEffect,
-    ReferenceFilterOperation* op) {
+    ReferenceFilterOperation* filterOperation) {
 #if ENABLE(SVG)
   CachedSVGDocumentReference* cachedSVGDocumentReference =
-      static_cast<CachedSVGDocumentReference*>(op->data());
+      filterOperation->cachedSVGDocumentReference();
   CachedSVGDocument* cachedSVGDocument =
       cachedSVGDocumentReference ? cachedSVGDocumentReference->document() : 0;
 
@@ -140,7 +140,7 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
   if (!document)
     return 0;
 
-  Element* filter = document->getElementById(op->fragment());
+  Element* filter = document->getElementById(filterOperation->fragment());
   if (!filter)
     return 0;
 
@@ -177,7 +177,7 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
 #else
   UNUSED_PARAM(document);
   UNUSED_PARAM(previousEffect);
-  UNUSED_PARAM(op);
+  UNUSED_PARAM(filterOperation);
   return 0;
 #endif
 }

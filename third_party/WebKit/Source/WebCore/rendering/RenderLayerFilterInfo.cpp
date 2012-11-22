@@ -128,8 +128,7 @@ void RenderLayerFilterInfo::updateReferenceFilterClients(
     ReferenceFilterOperation* referenceFilterOperation =
         static_cast<ReferenceFilterOperation*>(filterOperation.get());
     CachedSVGDocumentReference* documentReference =
-        static_cast<CachedSVGDocumentReference*>(
-            referenceFilterOperation->data());
+        referenceFilterOperation->cachedSVGDocumentReference();
     CachedSVGDocument* cachedSVGDocument =
         documentReference ? documentReference->document() : 0;
 

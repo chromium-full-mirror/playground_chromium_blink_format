@@ -5287,7 +5287,7 @@ void StyleResolver::loadPendingSVGDocuments() {
         continue;
 
       // Stash the CachedSVGDocument on the reference filter.
-      referenceFilter->setData(
+      referenceFilter->setCachedSVGDocumentReference(
           adoptPtr(new CachedSVGDocumentReference(cachedDocument)));
     }
   }
@@ -5685,8 +5685,9 @@ bool StyleResolver::createFilterOperations(CSSValue* inValue,
         if (!svgDocumentValue->loadRequested())
           m_pendingSVGDocuments.set(operation.get(), svgDocumentValue);
         else if (svgDocumentValue->cachedSVGDocument())
-          operation->setData(adoptPtr(new CachedSVGDocumentReference(
-              svgDocumentValue->cachedSVGDocument())));
+          operation->setCachedSVGDocumentReference(
+              adoptPtr(new CachedSVGDocumentReference(
+                  svgDocumentValue->cachedSVGDocument())));
       }
       operations.operations().append(operation);
 #endif
