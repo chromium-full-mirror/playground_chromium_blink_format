@@ -227,7 +227,6 @@ class EwkViewImpl {
   Evas_GL_Surface* evasGLSurface() {
     return m_evasGLSurface ? m_evasGLSurface->surface() : 0;
   }
-  void clearEvasGLSurface() { m_evasGLSurface.clear(); }
 #endif
 
   // FIXME: needs refactoring (split callback invoke)
