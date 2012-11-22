@@ -402,7 +402,7 @@ void Interpreter::dumpCallFrame(CallFrame*) {}
 #else
 
 void Interpreter::dumpCallFrame(CallFrame* callFrame) {
-  callFrame->codeBlock()->dump(callFrame);
+  callFrame->codeBlock()->dump();
   dumpRegisters(callFrame);
 }
 
