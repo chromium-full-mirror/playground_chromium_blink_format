@@ -85,7 +85,8 @@ class PageWidgetDelegate {
                     PageOverlayList*,
                     WebCanvas*,
                     const WebRect&,
-                    CanvasBackground);
+                    CanvasBackground,
+                    bool applyDeviceScale);
   static bool handleInputEvent(WebCore::Page*,
                                PageWidgetEventHandler&,
                                const WebInputEvent&);

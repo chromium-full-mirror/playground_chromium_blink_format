@@ -254,7 +254,6 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setMediaPlaybackRequiresUserGesture(
       mediaPlaybackRequiresUserGesture);
   settings->setMockScrollbarsEnabled(mockScrollbarsEnabled);
-  settings->setApplyDeviceScaleFactorInCompositor(forceCompositingMode);
   settings->setShouldRespectImageOrientation(shouldRespectImageOrientation);
 
   // Fixed values.
@@ -274,4 +273,5 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setValidationMessageTimerMagnification(-1);
   settings->setVisualWordMovementEnabled(false);
   settings->setPasswordEchoEnabled(false);
+  settings->setApplyDeviceScaleFactorInCompositor(true);
 }

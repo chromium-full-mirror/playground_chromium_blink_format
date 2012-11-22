@@ -582,6 +582,8 @@ class WebViewImpl : public WebView,
   LinkHighlight* linkHighlight() { return m_linkHighlight.get(); }
 #endif
 
+  WebSettingsImpl* settingsImpl();
+
  private:
   bool computePageScaleFactorLimits();
   float clampPageScaleFactorToLimits(float scale);
@@ -658,8 +660,6 @@ class WebViewImpl : public WebView,
   virtual bool handleGestureEvent(const WebGestureEvent&) OVERRIDE;
   virtual bool handleKeyEvent(const WebKeyboardEvent&) OVERRIDE;
   virtual bool handleCharEvent(const WebKeyboardEvent&) OVERRIDE;
-
-  WebSettingsImpl* settingsImpl();
 
   WebViewClient* m_client;
   WebAutofillClient* m_autofillClient;

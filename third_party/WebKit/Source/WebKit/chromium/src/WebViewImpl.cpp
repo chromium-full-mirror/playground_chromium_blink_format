@@ -1897,9 +1897,11 @@ void WebViewImpl::paint(WebCanvas* canvas,
     }
 
     double paintStart = currentTime();
-    PageWidgetDelegate::paint(m_page.get(), pageOverlays(), canvas, rect,
-                              isTransparent() ? PageWidgetDelegate::Translucent
-                                              : PageWidgetDelegate::Opaque);
+    PageWidgetDelegate::paint(
+        m_page.get(), pageOverlays(), canvas, rect,
+        isTransparent() ? PageWidgetDelegate::Translucent
+                        : PageWidgetDelegate::Opaque,
+        m_webSettings->applyDeviceScaleFactorInCompositor());
     double paintEnd = currentTime();
     double pixelsPerSec = (rect.width * rect.height) / (paintEnd - paintStart);
     WebKit::Platform::current()->histogramCustomCounts(
