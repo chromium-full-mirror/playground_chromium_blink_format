@@ -38,6 +38,7 @@ class Text : public CharacterData {
       const String&,
       unsigned positionInString,
       unsigned lengthLimit = defaultLengthLimit);
+  static PassRefPtr<Text> createEditingText(Document*, const String&);
 
   PassRefPtr<Text> splitText(unsigned offset, ExceptionCode&);
 
@@ -53,8 +54,8 @@ class Text : public CharacterData {
   virtual bool canContainRangeEndPoint() const { return true; }
 
  protected:
-  Text(Document* document, const String& data)
-      : CharacterData(document, data, CreateText) {}
+  Text(Document* document, const String& data, ConstructionType type)
+      : CharacterData(document, data, type) {}
 
   virtual void willRecalcTextStyle(StyleChange);
 

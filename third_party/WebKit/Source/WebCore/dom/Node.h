@@ -356,7 +356,9 @@ class Node : public EventTarget,
       bool /* error loading subresource */) {}
   virtual void startLoadingDynamicSheet() { ASSERT_NOT_REACHED(); }
 
-  bool hasName() const { return getFlag(HasNameFlag); }
+  bool hasName() const {
+    return !isTextNode() && getFlag(HasNameOrIsEditingTextFlag);
+  }
   bool hasID() const;
   bool hasClass() const;
 
@@ -374,8 +376,14 @@ class Node : public EventTarget,
     return getFlag(ChildNeedsStyleRecalcFlag);
   }
   bool isLink() const { return getFlag(IsLinkFlag); }
+  bool isEditingText() const {
+    return isTextNode() && getFlag(HasNameOrIsEditingTextFlag);
+  }
 
-  void setHasName(bool f) { setFlag(f, HasNameFlag); }
+  void setHasName(bool f) {
+    ASSERT(!isTextNode());
+    setFlag(f, HasNameOrIsEditingTextFlag);
+  }
   void setChildNeedsStyleRecalc() { setFlag(ChildNeedsStyleRecalcFlag); }
   void clearChildNeedsStyleRecalc() { clearFlag(ChildNeedsStyleRecalcFlag); }
 
@@ -843,7 +851,7 @@ class Node : public EventTarget,
 
     SelfOrAncestorHasDirAutoFlag = 1 << 21,
 
-    HasNameFlag = 1 << 22,
+    HasNameOrIsEditingTextFlag = 1 << 22,
 
     InNamedFlowFlag = 1 << 23,
     HasSyntheticAttrChildNodesFlag = 1 << 24,
@@ -882,7 +890,8 @@ class Node : public EventTarget,
     CreateFrameOwnerElement = CreateHTMLElement | HasCustomCallbacksFlag,
     CreateSVGElement = CreateStyledElement | IsSVGFlag,
     CreateDocument = CreateContainer | InDocumentFlag,
-    CreateInsertionPoint = CreateHTMLElement | IsInsertionPointFlag
+    CreateInsertionPoint = CreateHTMLElement | IsInsertionPointFlag,
+    CreateEditingText = CreateText | HasNameOrIsEditingTextFlag,
   };
   Node(Document*, ConstructionType);
 

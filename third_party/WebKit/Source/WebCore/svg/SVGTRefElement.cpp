@@ -141,7 +141,8 @@ class SVGShadowText : public Text {
   }
 
  private:
-  SVGShadowText(Document* document, const String& data) : Text(document, data) {
+  SVGShadowText(Document* document, const String& data)
+      : Text(document, data, CreateText) {
     setHasCustomCallbacks();
   }
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);

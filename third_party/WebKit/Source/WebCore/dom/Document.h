@@ -83,7 +83,6 @@ class DocumentStyleSheetCollection;
 class DocumentType;
 class DocumentWeakReference;
 class DynamicNodeListCacheBase;
-class EditingText;
 class Element;
 class ElementAttributeData;
 class EntityReference;
@@ -583,7 +582,7 @@ class Document : public ContainerNode,
 
   // Special support for editing
   PassRefPtr<CSSStyleDeclaration> createCSSStyleDeclaration();
-  PassRefPtr<EditingText> createEditingTextNode(const String&);
+  PassRefPtr<Text> createEditingTextNode(const String&);
 
   void recalcStyle(StyleChange = NoChange);
   bool childNeedsAndNotInStyleRecalc();
