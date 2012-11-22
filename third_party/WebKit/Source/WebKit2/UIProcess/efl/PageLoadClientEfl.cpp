@@ -64,7 +64,7 @@ void PageLoadClientEfl::didReceiveIntentForFrame(WKPageRef,
                                                  WKTypeRef,
                                                  const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  RefPtr<Ewk_Intent> ewkIntent = EwkIntent::create(intent);
+  RefPtr<EwkIntent> ewkIntent = EwkIntent::create(intent);
   viewImpl->smartCallback<IntentRequest>().call(ewkIntent.get());
 }
 #endif
@@ -77,7 +77,7 @@ void PageLoadClientEfl::registerIntentServiceForFrame(
     WKTypeRef,
     const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  RefPtr<Ewk_Intent_Service> ewkIntentService =
+  RefPtr<EwkIntentService> ewkIntentService =
       EwkIntentService::create(serviceInfo);
   viewImpl->smartCallback<IntentServiceRegistration>().call(
       ewkIntentService.get());
@@ -111,7 +111,7 @@ void PageLoadClientEfl::didFailLoadWithErrorForFrame(WKPageRef,
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
+  OwnPtr<EwkError> ewkError = EwkError::create(error);
   viewImpl->smartCallback<LoadError>().call(ewkError.get());
   viewImpl->smartCallback<LoadFinished>().call();
 }
@@ -152,7 +152,7 @@ void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
     return;
 
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  OwnPtr<Ewk_Error> ewkError = Ewk_Error::create(error);
+  OwnPtr<EwkError> ewkError = EwkError::create(error);
   viewImpl->smartCallback<ProvisionalLoadFailed>().call(ewkError.get());
 }
 
@@ -205,7 +205,7 @@ void PageLoadClientEfl::didReceiveAuthenticationChallengeInFrame(
     const void* clientInfo) {
   EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
 
-  RefPtr<Ewk_Auth_Request> authenticationRequest =
+  RefPtr<EwkAuthRequest> authenticationRequest =
       EwkAuthRequest::create(toImpl(authenticationChallenge));
   viewImpl->smartCallback<AuthenticationRequest>().call(
       authenticationRequest.get());

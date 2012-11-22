@@ -78,7 +78,7 @@ class ResourceLoadClientEfl {
                                            void* clientInfo);
 
   EwkViewImpl* m_viewImpl;
-  HashMap<uint64_t, RefPtr<Ewk_Resource>> m_loadingResourcesMap;
+  HashMap<uint64_t, RefPtr<EwkResource>> m_loadingResourcesMap;
 };
 
 }  // namespace WebKit
