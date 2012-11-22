@@ -109,7 +109,7 @@ void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
   if (!m_image)
     return;
 
-  updateContents(textureMapper, m_image.get(),
+  updateContents(textureMapper, m_image.get(), m_image->size(), m_image->rect(),
                  BitmapTexture::UpdateCannotModifyOriginalImageData);
   m_image.clear();
 }
