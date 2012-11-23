@@ -50,13 +50,6 @@ VisiblePosition rightWordPosition(const VisiblePosition&,
 VisiblePosition leftWordPosition(const VisiblePosition&,
                                  bool skipsSpaceWhenMovingRight);
 bool isStartOfWord(const VisiblePosition&);
-// used by TextCheckerEnchant.cpp
-bool isLogicalStartOfWord(TextBreakIterator*,
-                          int position,
-                          bool hardLineBreak = false);
-bool islogicalEndOfWord(TextBreakIterator*,
-                        int position,
-                        bool hardLineBreak = false);
 
 // sentences
 VisiblePosition startOfSentence(const VisiblePosition&);

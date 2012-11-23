@@ -367,9 +367,9 @@ static TextBreakIterator* wordBreakIteratorForMaxOffsetBoundary(
   return wordBreakIterator(string.data(), len);
 }
 
-bool isLogicalStartOfWord(TextBreakIterator* iter,
-                          int position,
-                          bool hardLineBreak) {
+static bool isLogicalStartOfWord(TextBreakIterator* iter,
+                                 int position,
+                                 bool hardLineBreak) {
   bool boundary = hardLineBreak ? true : isTextBreak(iter, position);
   if (!boundary)
     return false;
@@ -380,9 +380,9 @@ bool isLogicalStartOfWord(TextBreakIterator* iter,
   return isWordTextBreak(iter);
 }
 
-bool islogicalEndOfWord(TextBreakIterator* iter,
-                        int position,
-                        bool hardLineBreak) {
+static bool islogicalEndOfWord(TextBreakIterator* iter,
+                               int position,
+                               bool hardLineBreak) {
   bool boundary = isTextBreak(iter, position);
   return (hardLineBreak || boundary) && isWordTextBreak(iter);
 }
