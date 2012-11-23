@@ -365,7 +365,7 @@ V8DOMWindowShell* ScriptController::existingWindowShell(
   IsolatedWorldMap::iterator iter = m_isolatedWorlds.find(world->worldId());
   if (iter == m_isolatedWorlds.end())
     return 0;
-  return iter->value->isContextInitialized() ? iter->value : 0;
+  return iter->value->isContextInitialized() ? iter->value.get() : 0;
 }
 
 V8DOMWindowShell* ScriptController::windowShell(DOMWrapperWorld* world) {
@@ -377,12 +377,12 @@ V8DOMWindowShell* ScriptController::windowShell(DOMWrapperWorld* world) {
   else {
     IsolatedWorldMap::iterator iter = m_isolatedWorlds.find(world->worldId());
     if (iter != m_isolatedWorlds.end())
-      shell = iter->value;
+      shell = iter->value.get();
     else {
       OwnPtr<V8DOMWindowShell> isolatedWorldShell =
           V8DOMWindowShell::create(m_frame, world);
       shell = isolatedWorldShell.get();
-      m_isolatedWorlds.set(world->worldId(), isolatedWorldShell.leakPtr());
+      m_isolatedWorlds.set(world->worldId(), isolatedWorldShell.release());
     }
   }
   if (!shell->isContextInitialized() && shell->initializeIfNeeded()) {
@@ -433,9 +433,8 @@ void ScriptController::evaluateInIsolatedWorld(
 
     // Mark temporary shell for weak destruction.
     if (worldID == DOMWrapperWorld::uninitializedWorldId) {
-      int actualWorldId = isolatedWorldShell->world()->worldId();
-      m_isolatedWorlds.remove(actualWorldId);
       isolatedWorldShell->destroyIsolatedShell();
+      m_isolatedWorlds.remove(world->worldId());
     }
 
     v8Results = evaluateHandleScope.Close(resultArray);
@@ -466,7 +465,7 @@ void ScriptController::finishedWithEvent(Event* event) {}
 v8::Local<v8::Context> ScriptController::currentWorldContext() {
   if (v8::Context::InContext()) {
     v8::Handle<v8::Context> context = v8::Context::GetEntered();
-    if (V8DOMWindowShell::isolated(context)) {
+    if (DOMWrapperWorld::isolated(context)) {
       if (m_frame == toFrameIfNotDetached(context))
         return v8::Local<v8::Context>::New(context);
       return v8::Local<v8::Context>();
@@ -695,7 +694,7 @@ void ScriptController::collectIsolatedContexts(
   v8::HandleScope handleScope;
   for (IsolatedWorldMap::iterator it = m_isolatedWorlds.begin();
        it != m_isolatedWorlds.end(); ++it) {
-    V8DOMWindowShell* isolatedWorldShell = it->value;
+    V8DOMWindowShell* isolatedWorldShell = it->value.get();
     SecurityOrigin* origin =
         isolatedWorldShell->world()->isolatedWorldSecurityOrigin();
     if (!origin)
