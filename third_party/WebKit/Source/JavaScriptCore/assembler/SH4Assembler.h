@@ -166,6 +166,7 @@ enum {
   FMOVS_WRITE_RN_DEC_OPCODE = 0xf00b,
   FMOVS_WRITE_R0RN_OPCODE = 0xf007,
   FCNVDS_DRM_FPUL_OPCODE = 0xf0bd,
+  FCNVSD_FPUL_DRN_OPCODE = 0xf0ad,
   LDS_RM_FPUL_OPCODE = 0x405a,
   FLDS_FRM_FPUL_OPCODE = 0xf01d,
   STS_FPUL_RN_OPCODE = 0x005a,
@@ -726,7 +727,7 @@ class SH4Assembler {
     oneShortOp(opc);
   }
 
-  void floatfpulfrn(RegisterID src) {
+  void floatfpulfrn(FPRegisterID src) {
     uint16_t opc = getOpcodeGroup2(FLOAT_OPCODE, src);
     oneShortOp(opc, true, false);
   }
@@ -771,12 +772,12 @@ class SH4Assembler {
     oneShortOp(opc, true, false);
   }
 
-  void fldsfpul(RegisterID src) {
+  void fldsfpul(FPRegisterID src) {
     uint16_t opc = getOpcodeGroup2(FLDS_FRM_FPUL_OPCODE, src);
     oneShortOp(opc);
   }
 
-  void fstsfpul(RegisterID src) {
+  void fstsfpul(FPRegisterID src) {
     uint16_t opc = getOpcodeGroup2(FSTS_FPUL_FRN_OPCODE, src);
     oneShortOp(opc);
   }
@@ -795,6 +796,11 @@ class SH4Assembler {
 
   void dcnvds(FPRegisterID src) {
     uint16_t opc = getOpcodeGroup7(FCNVDS_DRM_FPUL_OPCODE, src >> 1);
+    oneShortOp(opc);
+  }
+
+  void dcnvsd(FPRegisterID dst) {
+    uint16_t opc = getOpcodeGroup7(FCNVSD_FPUL_DRN_OPCODE, dst >> 1);
     oneShortOp(opc);
   }
 
@@ -961,6 +967,11 @@ class SH4Assembler {
 
   void movlMemRegCompact(int offset, RegisterID base, RegisterID dst) {
     oneShortOp(getOpcodeGroup4(MOVL_READ_OFFRM_OPCODE, dst, base, offset));
+  }
+
+  void movbRegMem(RegisterID src, RegisterID base) {
+    uint16_t opc = getOpcodeGroup1(MOVB_WRITE_RN_OPCODE, base, src);
+    oneShortOp(opc);
   }
 
   void movbMemReg(int offset, RegisterID base, RegisterID dst) {
@@ -1459,7 +1470,7 @@ class SH4Assembler {
 
 #ifdef SH4_ASSEMBLER_TRACING
   static void printInstr(uint16_t opc,
-                         unsigned int size,
+                         unsigned size,
                          bool isdoubleInst = true) {
     if (!getenv("JavaScriptCoreDumpJIT"))
       return;
@@ -1939,9 +1950,7 @@ class SH4Assembler {
       WTF::dataLogFV(format, args);
   }
 
-  static void printBlockInstr(uint16_t* first,
-                              unsigned int offset,
-                              int nbInstr) {
+  static void printBlockInstr(uint16_t* first, unsigned offset, int nbInstr) {
     printfStdoutInstr(">> repatch instructions after link\n");
     for (int i = 0; i <= nbInstr; i++)
       printInstr(*(first + i), offset + i);
@@ -1949,11 +1958,9 @@ class SH4Assembler {
   }
 #else
   static void printInstr(uint16_t opc,
-                         unsigned int size,
+                         unsigned size,
                          bool isdoubleInst = true){};
-  static void printBlockInstr(uint16_t* first,
-                              unsigned int offset,
-                              int nbInstr){};
+  static void printBlockInstr(uint16_t* first, unsigned offset, int nbInstr){};
 #endif
 
   static void replaceWithLoad(void* instructionStart) {
