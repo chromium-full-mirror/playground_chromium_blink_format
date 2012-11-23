@@ -1314,7 +1314,7 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
   // The scroll location we should go to given the zoom required, could be
   // adjusted later.
   WebCore::FloatPoint offset(
-      selectionFocusRect.location().y() - m_webPage->scrollPosition().x(),
+      selectionFocusRect.location().x() - m_webPage->scrollPosition().x(),
       selectionFocusRect.location().y() - m_webPage->scrollPosition().y());
   double inverseScale = zoomScaleRequired / m_webPage->currentScale();
   WebCore::IntPoint destinationScrollLocation = WebCore::IntPoint(
