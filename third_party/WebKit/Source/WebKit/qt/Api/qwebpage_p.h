@@ -92,6 +92,7 @@ class QWebPagePrivate : public QWebPageAdapter {
                                 const QString& msg,
                                 const QString& defaultValue,
                                 QString* result) OVERRIDE;
+  virtual bool shouldInterruptJavaScript() OVERRIDE;
   virtual void printRequested(QWebFrameAdapter*) OVERRIDE;
   virtual void databaseQuotaExceeded(QWebFrameAdapter*,
                                      const QString& databaseName) OVERRIDE;

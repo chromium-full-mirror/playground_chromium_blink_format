@@ -264,8 +264,8 @@ class JSTestPage : public QWebPage {
  public:
   JSTestPage(QObject* parent = 0) : QWebPage(parent) {}
 
+  virtual bool shouldInterruptJavaScript() { return true; }
  public Q_SLOTS:
-  bool shouldInterruptJavaScript() { return true; }
   void requestPermission(QWebFrame* frame, QWebPage::Feature feature) {
     if (m_allowGeolocation)
       setFeaturePermission(frame, feature, PermissionGrantedByUser);

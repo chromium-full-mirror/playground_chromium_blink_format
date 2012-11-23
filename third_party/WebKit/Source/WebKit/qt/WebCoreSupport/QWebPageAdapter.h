@@ -80,6 +80,7 @@ class QWebPageAdapter {
                                 const QString& msg,
                                 const QString& defaultValue,
                                 QString* result) = 0;
+  virtual bool shouldInterruptJavaScript() = 0;
   virtual void printRequested(QWebFrameAdapter*) = 0;
   virtual void databaseQuotaExceeded(QWebFrameAdapter*,
                                      const QString& databaseName) = 0;
