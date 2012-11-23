@@ -27,6 +27,7 @@
 #include <QLineEdit>
 #include <QMainWindow>
 #include <QMenu>
+#include <QMimeDatabase>
 #include <QPushButton>
 #include <QStateMachine>
 #include <QStyle>
@@ -3197,49 +3198,12 @@ void tst_QWebPage::findText() {
   }
 }
 
-struct ImageExtensionMap {
-  const char* extension;
-  const char* mimeType;
-};
-
-static const ImageExtensionMap extensionMap[] = {
-    {"bmp", "image/bmp"},
-    {"css", "text/css"},
-    {"gif", "image/gif"},
-    {"html", "text/html"},
-    {"htm", "text/html"},
-    {"ico", "image/x-icon"},
-    {"jpeg", "image/jpeg"},
-    {"jpg", "image/jpeg"},
-    {"js", "application/x-javascript"},
-    {"mng", "video/x-mng"},
-    {"pbm", "image/x-portable-bitmap"},
-    {"pgm", "image/x-portable-graymap"},
-    {"pdf", "application/pdf"},
-    {"png", "image/png"},
-    {"ppm", "image/x-portable-pixmap"},
-    {"rss", "application/rss+xml"},
-    {"svg", "image/svg+xml"},
-    {"text", "text/plain"},
-    {"tif", "image/tiff"},
-    {"tiff", "image/tiff"},
-    {"txt", "text/plain"},
-    {"xbm", "image/x-xbitmap"},
-    {"xml", "text/xml"},
-    {"xpm", "image/x-xpm"},
-    {"xsl", "text/xsl"},
-    {"xhtml", "application/xhtml+xml"},
-    {"wml", "text/vnd.wap.wml"},
-    {"wmlc", "application/vnd.wap.wmlc"},
-    {0, 0}};
-
 static QString getMimeTypeForExtension(const QString& ext) {
-  const ImageExtensionMap* e = extensionMap;
-  while (e->extension) {
-    if (ext.compare(QLatin1String(e->extension), Qt::CaseInsensitive) == 0)
-      return QLatin1String(e->mimeType);
-    ++e;
-  }
+  QMimeType mimeType = QMimeDatabase().mimeTypeForFile(
+      QStringLiteral("filename.") + ext.toLower(),
+      QMimeDatabase::MatchExtension);
+  if (mimeType.isValid() && !mimeType.isDefault())
+    return mimeType.name();
 
   return QString();
 }
@@ -3259,6 +3223,10 @@ void tst_QWebPage::supportedContentType() {
                << "application/rss+xml"
                << "application/atom+xml"
                << "application/json";
+
+#if ENABLE_MHTML
+  contentTypes << "application/x-mimearchive";
+#endif
 
   // Add supported image types...
   Q_FOREACH (const QByteArray& imageType,
