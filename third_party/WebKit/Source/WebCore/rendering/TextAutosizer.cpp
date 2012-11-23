@@ -260,8 +260,7 @@ bool TextAutosizer::isAutosizingCluster(const RenderBlock* renderer) {
          renderer->isOutOfFlowPositioned() || renderer->isTableCell() ||
          renderer->isTableCaption() ||
          renderer->isFlexibleBoxIncludingDeprecated() ||
-         renderer->hasColumns() || renderer->style()->overflowX() != OVISIBLE ||
-         renderer->style()->overflowY() != OVISIBLE ||
+         renderer->hasColumns() ||
          renderer->containingBlock()->isHorizontalWritingMode() !=
              renderer->isHorizontalWritingMode();
   // FIXME: Tables need special handling to multiply all their columns by
