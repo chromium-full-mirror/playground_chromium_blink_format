@@ -24,24 +24,15 @@
 
 #include "FilterOperations.h"
 #include "FloatRect.h"
-#include "GraphicsContext.h"
 #include "GraphicsLayer.h"
 #include "GraphicsLayerAnimation.h"
 #include "GraphicsLayerTransform.h"
-#include "Image.h"
-#include "IntPointHash.h"
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
-#include "Timer.h"
-#include "TransformOperations.h"
-#include <wtf/CurrentTime.h>
-#include <wtf/HashMap.h>
-#include <wtf/RefCounted.h>
 
 namespace WebCore {
 
 class TextureMapperPlatformLayer;
-class TextureMapperLayer;
 class GraphicsLayerTextureMapper;
 
 class TextureMapperPaintOptions {
@@ -103,12 +94,11 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
         m_contentsLayer(0),
         m_opacity(1),
         m_centerZ(0),
-        m_shouldUpdateBackingStoreFromLayer(true),
-        m_textureMapper(0),
-        m_debugBorderWidth(0) {}
+        m_textureMapper(0) {}
 
   virtual ~TextureMapperLayer();
 
+  TextureMapper* textureMapper() const;
   void flushCompositingState(GraphicsLayerTextureMapper*, int syncOptions = 0);
   void flushCompositingState(GraphicsLayerTextureMapper*,
                              TextureMapper*,
@@ -124,10 +114,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
 
   void paint();
 
-  void setShouldUpdateBackingStoreFromLayer(bool b) {
-    m_shouldUpdateBackingStoreFromLayer = b;
-  }
-  void setBackingStore(TextureMapperBackingStore* backingStore) {
+  void setBackingStore(PassRefPtr<TextureMapperBackingStore> backingStore) {
     m_backingStore = backingStore;
   }
   PassRefPtr<TextureMapperBackingStore> backingStore() {
@@ -137,11 +124,10 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
 
   void setScrollPositionDeltaIfNeeded(const FloatSize&);
 
-  void setDebugBorder(const Color&, float width);
   void applyAnimationsRecursively();
 
  private:
-  TextureMapperLayer* rootLayer();
+  const TextureMapperLayer* rootLayer() const;
   void computeTransformsRecursive();
   void computeOverlapsIfNeeded();
   void computeTiles();
@@ -171,9 +157,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   void paintSelf(const TextureMapperPaintOptions&);
   void paintSelfAndChildren(const TextureMapperPaintOptions&);
   void paintSelfAndChildrenWithReplica(const TextureMapperPaintOptions&);
-  void updateBackingStore(TextureMapper*, GraphicsLayerTextureMapper*);
-
-  void drawRepaintCounter(GraphicsContext*, GraphicsLayer*);
 
   // GraphicsLayerAnimation::Client
   void setAnimatedTransform(const TransformationMatrix& matrix) {
@@ -215,7 +198,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
 #endif
   float m_centerZ;
   String m_name;
-  bool m_shouldUpdateBackingStoreFromLayer;
 
   struct State {
     FloatPoint pos;
@@ -225,7 +207,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
     TransformationMatrix childrenTransform;
     float opacity;
     FloatRect contentsRect;
-    FloatRect needsDisplayRect;
     int descendantsWithContent;
     TextureMapperLayer* maskLayer;
     TextureMapperLayer* replicaLayer;
@@ -240,7 +221,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
     bool contentsOpaque : 1;
     bool backfaceVisibility : 1;
     bool visible : 1;
-    bool needsDisplay : 1;
     bool mightHaveOverlaps : 1;
     bool needsRepaint;
     State()
@@ -254,7 +234,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
           contentsOpaque(false),
           backfaceVisibility(false),
           visible(true),
-          needsDisplay(true),
           mightHaveOverlaps(false),
           needsRepaint(false) {}
   };
@@ -264,8 +243,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   GraphicsLayerAnimations m_animations;
   FloatSize m_scrollPositionDelta;
   bool m_fixedToViewport;
-  Color m_debugBorderColor;
-  float m_debugBorderWidth;
 };
 
 TextureMapperLayer* toTextureMapperLayer(GraphicsLayer*);
