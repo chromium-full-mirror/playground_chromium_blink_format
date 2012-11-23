@@ -837,7 +837,11 @@ bool CoordinatedGraphicsLayer::selfOrAncestorHaveNonAffineTransforms() {
   if (!m_layerTransform.combined().isAffine())
     return true;
 
-  return false;
+  if (!parent())
+    return false;
+
+  return toCoordinatedGraphicsLayer(parent())
+      ->selfOrAncestorHaveNonAffineTransforms();
 }
 
 bool CoordinatedGraphicsLayer::addAnimation(const KeyframeValueList& valueList,
