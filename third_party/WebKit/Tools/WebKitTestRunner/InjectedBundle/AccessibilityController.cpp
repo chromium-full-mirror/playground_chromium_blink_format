@@ -43,7 +43,7 @@ PassRefPtr<AccessibilityController> AccessibilityController::create() {
 }
 
 AccessibilityController::AccessibilityController()
-#if PLATFORM(GTK)
+#if PLATFORM(GTK) || PLATFORM(EFL)
     : m_stateChangeListenerId(0),
       m_focusEventListenerId(0),
       m_activeDescendantChangedListenerId(0),
@@ -114,7 +114,7 @@ AccessibilityController::accessibleElementById(JSStringRef attribute) {
 }
 #endif
 
-#if !PLATFORM(GTK)
+#if !PLATFORM(GTK) && !PLATFORM(EFL)
 void AccessibilityController::logAccessibilityEvents() {}
 void AccessibilityController::resetToConsistentState() {}
 #endif
