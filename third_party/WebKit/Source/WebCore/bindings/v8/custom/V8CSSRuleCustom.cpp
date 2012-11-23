@@ -41,6 +41,10 @@
 #include "V8WebKitCSSKeyframesRule.h"
 #include "V8WebKitCSSRegionRule.h"
 
+#if ENABLE(CSS_DEVICE_ADAPTATION)
+#include "V8WebKitCSSViewportRule.h"
+#endif
+
 namespace WebCore {
 
 v8::Handle<v8::Object> wrap(CSSRule* impl,
@@ -72,6 +76,11 @@ v8::Handle<v8::Object> wrap(CSSRule* impl,
     case CSSRule::WEBKIT_KEYFRAMES_RULE:
       return wrap(static_cast<WebKitCSSKeyframesRule*>(impl), creationContext,
                   isolate);
+#if ENABLE(CSS_DEVICE_ADAPTATION)
+    case CSSRule::WEBKIT_VIEWPORT_RULE:
+      return wrap(static_cast<WebKitCSSViewportRule*>(impl), creationContext,
+                  isolate);
+#endif
     case CSSRule::WEBKIT_REGION_RULE:
       return wrap(static_cast<WebKitCSSRegionRule*>(impl), creationContext,
                   isolate);
