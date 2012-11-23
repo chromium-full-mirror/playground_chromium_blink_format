@@ -1755,7 +1755,7 @@ class BorderEdge {
     return usedWidth() && !hasVisibleColorAndStyle();
   }
   bool obscuresBackgroundEdge(float scale) const {
-    if (!isPresent || isTransparent || width < (2 * scale) ||
+    if (!isPresent || isTransparent || (width * scale) < 2 ||
         color.hasAlpha() || style == BHIDDEN)
       return false;
 
