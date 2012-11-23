@@ -363,7 +363,7 @@ void GraphicsContext3DPrivate::blitMultisampleFramebufferAndRestoreContext()
     m_platformContext->makeCurrent(m_surface);
   }
   blitMultisampleFramebuffer();
-  if (currentContext)
+  if (currentContext && currentContext != m_platformContext)
     const_cast<QOpenGLContext*>(currentContext)->makeCurrent(currentSurface);
 }
 
