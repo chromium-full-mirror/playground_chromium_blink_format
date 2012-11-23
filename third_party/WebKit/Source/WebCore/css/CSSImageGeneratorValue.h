@@ -60,6 +60,7 @@ class CSSImageGeneratorValue : public CSSValue {
   IntSize fixedSize(const RenderObject*);
 
   bool isPending() const;
+  bool hasAlpha(const RenderObject*) const;
 
   void loadSubimages(CachedResourceLoader*);
 

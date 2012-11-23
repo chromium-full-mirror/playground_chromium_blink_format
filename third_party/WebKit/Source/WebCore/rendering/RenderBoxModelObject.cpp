@@ -1050,8 +1050,14 @@ void RenderBoxModelObject::paintFillLayerExtended(
     view()->frameView()->setContentIsOpaque(isOpaqueRoot);
   }
 
-  // Paint the color first underneath all images.
-  if (!bgLayer->next()) {
+  // Paint the color first underneath all images, culled if background image
+  // occludes it.
+  // FIXME: In the bgLayer->hasFiniteBounds() case, we could improve the culling
+  // test
+  // by verifying whether the background image covers the entire layout rect.
+  if (!bgLayer->next() &&
+      !(shouldPaintBackgroundImage && bgLayer->hasOpaqueImage(this) &&
+        bgLayer->hasRepeatXY())) {
     IntRect backgroundRect(pixelSnappedIntRect(scrolledPaintRect));
     bool boxShadowShouldBeAppliedToBackground =
         this->boxShadowShouldBeAppliedToBackground(bleedAvoidance, box);

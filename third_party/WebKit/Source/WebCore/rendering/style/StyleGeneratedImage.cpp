@@ -89,4 +89,8 @@ PassRefPtr<Image> StyleGeneratedImage::image(RenderObject* renderer,
                                              const IntSize& size) const {
   return m_imageGeneratorValue->image(renderer, size);
 }
+
+bool StyleGeneratedImage::hasAlpha(const RenderObject* renderer) const {
+  return m_imageGeneratorValue->hasAlpha(renderer);
+}
 }

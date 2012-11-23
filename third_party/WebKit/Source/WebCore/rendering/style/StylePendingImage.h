@@ -89,6 +89,7 @@ class StylePendingImage : public StyleImage {
     ASSERT_NOT_REACHED();
     return 0;
   }
+  virtual bool hasAlpha(const RenderObject*) const { return true; }
 
  private:
   StylePendingImage(CSSValue* value) : m_value(value) {
