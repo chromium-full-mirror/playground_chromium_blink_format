@@ -26,9 +26,8 @@
 #ifndef Disassembler_h
 #define Disassembler_h
 
-#include <stdio.h>
 #include <wtf/Platform.h>
-#include <wtf/StdLibExtras.h>
+#include <wtf/PrintStream.h>
 
 namespace JSC {
 
@@ -38,12 +37,12 @@ class MacroAssemblerCodePtr;
 bool tryToDisassemble(const MacroAssemblerCodePtr&,
                       size_t,
                       const char* prefix,
-                      FILE* out);
+                      PrintStream&);
 #else
 inline bool tryToDisassemble(const MacroAssemblerCodePtr&,
                              size_t,
                              const char*,
-                             FILE*) {
+                             PrintStream&) {
   return false;
 }
 #endif
@@ -54,7 +53,7 @@ inline bool tryToDisassemble(const MacroAssemblerCodePtr&,
 void disassemble(const MacroAssemblerCodePtr&,
                  size_t,
                  const char* prefix,
-                 FILE* out);
+                 PrintStream& out);
 
 }  // namespace JSC
 

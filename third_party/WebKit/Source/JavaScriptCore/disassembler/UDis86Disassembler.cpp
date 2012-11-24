@@ -36,7 +36,7 @@ namespace JSC {
 bool tryToDisassemble(const MacroAssemblerCodePtr& codePtr,
                       size_t size,
                       const char* prefix,
-                      FILE* out) {
+                      PrintStream& out) {
   ud_t disassembler;
   ud_init(&disassembler);
   ud_set_input_buffer(&disassembler,
@@ -56,7 +56,7 @@ bool tryToDisassemble(const MacroAssemblerCodePtr& codePtr,
     char pcString[20];
     snprintf(pcString, sizeof(pcString), "0x%lx",
              static_cast<unsigned long>(currentPC));
-    fprintf(out, "%s%16s: %s\n", prefix, pcString, ud_insn_asm(&disassembler));
+    out.printf("%s%16s: %s\n", prefix, pcString, ud_insn_asm(&disassembler));
     currentPC = disassembler.pc;
   }
 
