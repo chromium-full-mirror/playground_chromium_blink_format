@@ -100,6 +100,9 @@ void BitmapImage::drawFrameMatchingSourceSize(GraphicsContext* ctxt,
   size_t frames = frameCount();
   for (size_t i = 0; i < frames; ++i) {
     cairo_surface_t* image = frameAtIndex(i)->surface();
+    if (!image)
+      continue;
+
     if (cairo_image_surface_get_height(image) ==
             static_cast<size_t>(srcSize.height()) &&
         cairo_image_surface_get_width(image) ==
