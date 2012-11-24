@@ -38,7 +38,6 @@
 #endif
 
 #include "FloatPoint.h"
-#include "PlatformGestureCurveTarget.h"
 #include "ScrollAnimator.h"
 #include "Timer.h"
 #include <wtf/OwnPtr.h>
@@ -51,8 +50,7 @@ class IntPoint;
 class ActivePlatformGestureAnimation;
 struct ScrollAnimatorParameters;
 
-class ScrollAnimatorNone : public ScrollAnimator,
-                           public PlatformGestureCurveTarget {
+class ScrollAnimatorNone : public ScrollAnimator {
  public:
   explicit ScrollAnimatorNone(ScrollableArea*);
   virtual ~ScrollAnimatorNone();
@@ -181,7 +179,6 @@ class ScrollAnimatorNone : public ScrollAnimator,
   void stopAnimationTimerIfNeeded();
   bool animationTimerActive();
   void updateVisibleLengths();
-  virtual void fireUpAnAnimation(FloatPoint);
 
   PerAxisData m_horizontalData;
   PerAxisData m_verticalData;
@@ -191,14 +188,6 @@ class ScrollAnimatorNone : public ScrollAnimator,
   Timer<ScrollAnimatorNone> m_animationTimer;
 #else
   bool m_animationActive;
-#endif
-
-  float m_firstVelocity;
-  bool m_firstVelocitySet;
-  bool m_firstVelocityIsVertical;
-
-#if ENABLE(GESTURE_ANIMATION)
-  OwnPtr<ActivePlatformGestureAnimation> m_gestureAnimation;
 #endif
 };
 

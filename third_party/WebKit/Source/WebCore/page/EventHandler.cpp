@@ -2711,9 +2711,7 @@ void EventHandler::defaultWheelEventHandler(Node* startNode,
 
   Node* stopNode = m_previousWheelScrolledNode.get();
   ScrollGranularity granularity =
-      m_baseEventType == PlatformEvent::GestureScrollEnd
-          ? ScrollByPixelVelocity
-          : wheelGranularityToScrollGranularity(wheelEvent->granularity());
+      wheelGranularityToScrollGranularity(wheelEvent->granularity());
 
   // Break up into two scrolls if we need to.  Diagonal movement on
   // a MacBook pro is an example of a 2-dimensional mouse wheel event (where
@@ -2833,9 +2831,6 @@ bool EventHandler::handleGestureEvent(
     case PlatformEvent::GestureScrollBegin:
       return handleGestureScrollCore(gestureEvent, ScrollByPixelWheelEvent,
                                      false);
-    case PlatformEvent::GestureScrollEnd:
-      return handleGestureScrollCore(gestureEvent,
-                                     ScrollByPixelVelocityWheelEvent, true);
     case PlatformEvent::GestureScrollUpdate:
       return handleGestureScrollUpdate(gestureEvent);
     case PlatformEvent::GestureTap:
@@ -2846,6 +2841,7 @@ bool EventHandler::handleGestureEvent(
       return handleGestureLongPress(gestureEvent);
     case PlatformEvent::GestureTwoFingerTap:
       return handleGestureTwoFingerTap(gestureEvent);
+    case PlatformEvent::GestureScrollEnd:
     case PlatformEvent::GestureDoubleTap:
     case PlatformEvent::GesturePinchBegin:
     case PlatformEvent::GesturePinchEnd:
