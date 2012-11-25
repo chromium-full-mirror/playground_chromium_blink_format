@@ -147,6 +147,10 @@ class ContainerNode : public Node {
 
   void disconnectDescendantFrames();
 
+  virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const {
+    return true;
+  }
+
   // More efficient versions of these two functions for the case where we are
   // starting with a ContainerNode.
   Node* traverseNextNode() const;

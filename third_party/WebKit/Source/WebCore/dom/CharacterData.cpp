@@ -33,6 +33,7 @@
 #include "NodeRenderingContext.h"
 #include "RenderText.h"
 #include "StyleInheritedData.h"
+#include "Text.h"
 #include "TextBreakIterator.h"
 #include "WebCoreMemoryInstrumentation.h"
 
@@ -97,7 +98,10 @@ unsigned CharacterData::parserAppendData(const String& string,
   else
     m_data.append(string.characters16() + offset, characterLengthLimit);
 
-  updateRenderer(oldLength, 0);
+  ASSERT(!renderer() || isTextNode());
+  if (isTextNode())
+    toText(this)->updateTextRenderer(oldLength, 0);
+
   document()->incDOMTreeVersion();
   // We don't call dispatchModifiedEvent here because we don't want the
   // parser to dispatch DOM mutation events.
@@ -203,7 +207,9 @@ void CharacterData::setDataAndUpdate(const String& newData,
   String oldData = m_data;
   m_data = newData;
 
-  updateRenderer(offsetOfReplacedData, oldLength);
+  ASSERT(!renderer() || isTextNode());
+  if (isTextNode())
+    toText(this)->updateTextRenderer(offsetOfReplacedData, oldLength);
 
   if (document()->frame())
     document()->frame()->selection()->textWasReplaced(
@@ -211,18 +217,6 @@ void CharacterData::setDataAndUpdate(const String& newData,
 
   document()->incDOMTreeVersion();
   dispatchModifiedEvent(oldData);
-}
-
-void CharacterData::updateRenderer(unsigned offsetOfReplacedData,
-                                   unsigned lengthOfReplacedData) {
-  if ((!renderer() ||
-       !rendererIsNeeded(NodeRenderingContext(this, renderer()->style()))) &&
-      attached())
-    reattach();
-  else if (renderer())
-    toRenderText(renderer())
-        ->setTextWithOffset(m_data.impl(), offsetOfReplacedData,
-                            lengthOfReplacedData);
 }
 
 void CharacterData::dispatchModifiedEvent(const String& oldData) {
@@ -261,12 +255,6 @@ void CharacterData::checkCharDataOperation(unsigned offset, ExceptionCode& ec) {
 
 int CharacterData::maxCharacterOffset() const {
   return static_cast<int>(length());
-}
-
-bool CharacterData::rendererIsNeeded(const NodeRenderingContext& context) {
-  if (!m_data || !length())
-    return false;
-  return Node::rendererIsNeeded(context);
 }
 
 bool CharacterData::offsetInCharacters() const {

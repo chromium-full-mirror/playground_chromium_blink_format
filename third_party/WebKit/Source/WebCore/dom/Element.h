@@ -308,6 +308,7 @@ class Element : public ContainerNode {
   virtual void attach();
   virtual void detach();
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
+  virtual bool rendererIsNeeded(const NodeRenderingContext&);
   void recalcStyle(StyleChange = NoChange);
 
   ElementShadow* shadow() const;
@@ -598,12 +599,13 @@ class Element : public ContainerNode {
                                                         const QualifiedName&,
                                                         const AtomicString&);
 
- private:
   ElementRareData* elementRareData() const;
   ElementRareData* ensureElementRareData();
 
   void detachAllAttrNodesFromElement();
   void detachAttrNodeFromElementWithValue(Attr*, const AtomicString& value);
+
+  void createRendererIfNeeded();
 
   RefPtr<ElementAttributeData> m_attributeData;
 };

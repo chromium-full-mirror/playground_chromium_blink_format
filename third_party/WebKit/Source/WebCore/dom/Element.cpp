@@ -1122,6 +1122,11 @@ const QualifiedName& Element::imageSourceAttributeName() const {
   return srcAttr;
 }
 
+bool Element::rendererIsNeeded(const NodeRenderingContext& context) {
+  return (document()->documentElement() == this) ||
+         (context.style()->display() != NONE);
+}
+
 RenderObject* Element::createRenderer(RenderArena* arena, RenderStyle* style) {
   if (document()->documentElement() == this && style->display() == NONE) {
     // Ignore display: none on root elements.  Force a display of block in that
@@ -1206,11 +1211,16 @@ void Element::removedFrom(ContainerNode* insertionPoint) {
   ContainerNode::removedFrom(insertionPoint);
 }
 
+void Element::createRendererIfNeeded() {
+  NodeRenderingContext(this).createRendererForElementIfNeeded();
+}
+
 void Element::attach() {
   suspendPostAttachCallbacks();
   WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
 
   createRendererIfNeeded();
+
   StyleResolverParentPusher parentPusher(this);
 
   if (parentElement() && parentElement()->isInCanvasSubtree())
@@ -2233,7 +2243,7 @@ bool Element::childShouldCreateRenderer(
   if (childContext.node()->isSVGElement())
     return childContext.node()->hasTagName(SVGNames::svgTag) || isSVGElement();
 
-  return Node::childShouldCreateRenderer(childContext);
+  return ContainerNode::childShouldCreateRenderer(childContext);
 }
 #endif
 

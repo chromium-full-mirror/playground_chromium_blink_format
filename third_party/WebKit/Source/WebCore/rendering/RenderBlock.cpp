@@ -638,7 +638,7 @@ RenderBlock* RenderBlock::clone() const {
     cloneBlock->setChildrenInline(childrenInline());
   } else {
     RenderObject* cloneRenderer =
-        node()->createRenderer(renderArena(), style());
+        toElement(node())->createRenderer(renderArena(), style());
     cloneBlock = toRenderBlock(cloneRenderer);
     cloneBlock->setStyle(style());
 
