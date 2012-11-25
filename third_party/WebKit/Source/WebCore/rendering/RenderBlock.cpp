@@ -344,7 +344,7 @@ void RenderBlock::styleWillChange(StyleDifference diff,
       // descendants will be
       // inserted into our containing block's positioned objects list during
       // layout.
-      removePositionedObjects(0);
+      removePositionedObjects(0, NewContainingBlock);
     else if (oldStyle->position() == StaticPosition) {
       // Remove our absolutely positioned descendants from their current
       // containing block.
@@ -362,7 +362,7 @@ void RenderBlock::styleWillChange(StyleDifference diff,
       }
 
       if (cb->isRenderBlock())
-        toRenderBlock(cb)->removePositionedObjects(this);
+        toRenderBlock(cb)->removePositionedObjects(this, NewContainingBlock);
     }
 
     if (containsFloats() && !isFloating() && !isOutOfFlowPositioned() &&
@@ -4459,7 +4459,9 @@ void RenderBlock::removePositionedObject(RenderBox* o) {
                                 gPositionedContainerMap);
 }
 
-void RenderBlock::removePositionedObjects(RenderBlock* o) {
+void RenderBlock::removePositionedObjects(
+    RenderBlock* o,
+    ContainingBlockState containingBlockState) {
   TrackedRendererListHashSet* positionedDescendants = positionedObjects();
   if (!positionedDescendants)
     return;
@@ -4474,7 +4476,7 @@ void RenderBlock::removePositionedObjects(RenderBlock* o) {
        it != end; ++it) {
     r = *it;
     if (!o || r->isDescendantOf(o)) {
-      if (o)
+      if (containingBlockState == NewContainingBlock)
         r->setChildNeedsLayout(true, MarkOnlyThis);
 
       // It is parent blocks job to add positioned child to positioned objects
