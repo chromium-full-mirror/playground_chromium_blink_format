@@ -45,9 +45,9 @@ class StaticNodeList : public NodeList {
     return adoptRef(new StaticNodeList(nodes));
   }
 
-  virtual unsigned length() const;
-  virtual Node* item(unsigned index) const;
-  virtual Node* itemWithName(const AtomicString&) const;
+  virtual unsigned length() const OVERRIDE;
+  virtual Node* item(unsigned index) const OVERRIDE;
+  virtual Node* namedItem(const AtomicString&) const OVERRIDE;
 
  private:
   explicit StaticNodeList(Vector<RefPtr<Node>>& nodes) { m_nodes.swap(nodes); }

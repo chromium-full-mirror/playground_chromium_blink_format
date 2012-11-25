@@ -52,7 +52,7 @@ bool JSNodeListOwner::isReachableFromOpaqueRoots(
 bool JSNodeList::canGetItemsForName(ExecState*,
                                     NodeList* impl,
                                     PropertyName propertyName) {
-  return impl->itemWithName(propertyNameToAtomicString(propertyName));
+  return impl->namedItem(propertyNameToAtomicString(propertyName));
 }
 
 JSValue JSNodeList::nameGetter(ExecState* exec,
@@ -61,7 +61,7 @@ JSValue JSNodeList::nameGetter(ExecState* exec,
   JSNodeList* thisObj = jsCast<JSNodeList*>(asObject(slotBase));
   return toJS(
       exec, thisObj->globalObject(),
-      thisObj->impl()->itemWithName(propertyNameToAtomicString(propertyName)));
+      thisObj->impl()->namedItem(propertyNameToAtomicString(propertyName)));
 }
 
 }  // namespace WebCore
