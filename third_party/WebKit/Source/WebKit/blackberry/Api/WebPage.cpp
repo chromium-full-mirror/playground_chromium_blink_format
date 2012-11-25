@@ -1794,7 +1794,6 @@ void WebPagePrivate::zoomToInitialScaleOnLoad() {
           "WebPagePrivate::zoomToInitialScaleOnLoad content is empty!");
 #endif
     requestLayoutIfNeeded();
-    m_client->resetBitmapZoomScale(currentScale());
     notifyTransformedContentsSizeChanged();
     return;
   }
@@ -1827,7 +1826,6 @@ void WebPagePrivate::zoomToInitialScaleOnLoad() {
   if (!performedZoom) {
     // We only notify if we didn't perform zoom, because zoom will notify on
     // its own...
-    m_client->resetBitmapZoomScale(currentScale());
     notifyTransformedContentsSizeChanged();
   }
 }
@@ -3172,7 +3170,6 @@ void WebPagePrivate::zoomBlock() {
   TransformationMatrix zoom;
   zoom.scale(m_blockZoomFinalScale);
   *m_transformationMatrix = zoom;
-  m_client->resetBitmapZoomScale(m_blockZoomFinalScale);
   // FIXME: Do we really need to suspend/resume both backingstore and screen
   // here?
   m_backingStore->d->suspendBackingStoreUpdates();
