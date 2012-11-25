@@ -34,10 +34,10 @@ namespace WebCore {
 using namespace HTMLNames;
 
 LabelsNodeList::LabelsNodeList(Node* forNode)
-    : DynamicSubtreeNodeList(forNode,
-                             LabelsNodeListType,
-                             InvalidateOnForAttrChange,
-                             NodeListIsRootedAtDocument) {}
+    : LiveNodeList(forNode,
+                   LabelsNodeListType,
+                   InvalidateOnForAttrChange,
+                   NodeListIsRootedAtDocument) {}
 
 LabelsNodeList::~LabelsNodeList() {
   ownerNode()->nodeLists()->removeCacheWithAtomicName(this, LabelsNodeListType,

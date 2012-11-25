@@ -24,7 +24,7 @@
 
 #include "ChildNodeList.h"
 #include "DOMSettableTokenList.h"
-#include "DynamicNodeList.h"
+#include "LiveNodeList.h"
 #include "MutationObserver.h"
 #include "MutationObserverRegistration.h"
 #include "QualifiedName.h"
@@ -65,11 +65,11 @@ class NodeListsNodeData {
   };
 
   typedef HashMap<std::pair<unsigned char, AtomicString>,
-                  DynamicNodeListCacheBase*,
+                  LiveNodeListBase*,
                   NodeListCacheMapEntryHash<AtomicString>>
       NodeListAtomicNameCacheMap;
   typedef HashMap<std::pair<unsigned char, String>,
-                  DynamicSubtreeNodeList*,
+                  LiveNodeListBase*,
                   NodeListCacheMapEntryHash<String>>
       NodeListNameCacheMap;
   typedef HashMap<QualifiedName, TagNodeList*> TagNodeListCacheNS;
@@ -136,7 +136,7 @@ class NodeListsNodeData {
     return list.release();
   }
 
-  void removeCacheWithAtomicName(DynamicNodeListCacheBase* list,
+  void removeCacheWithAtomicName(LiveNodeListBase* list,
                                  CollectionType collectionType,
                                  const AtomicString& name = starAtom) {
     ASSERT_UNUSED(
@@ -145,7 +145,7 @@ class NodeListsNodeData {
     m_atomicNameCaches.remove(namedNodeListKey(collectionType, name));
   }
 
-  void removeCacheWithName(DynamicSubtreeNodeList* list,
+  void removeCacheWithName(LiveNodeListBase* list,
                            CollectionType collectionType,
                            const String& name) {
     ASSERT_UNUSED(
@@ -153,7 +153,7 @@ class NodeListsNodeData {
     m_nameCaches.remove(namedNodeListKey(collectionType, name));
   }
 
-  void removeCacheWithQualifiedName(DynamicSubtreeNodeList* list,
+  void removeCacheWithQualifiedName(LiveNodeList* list,
                                     const AtomicString& namespaceURI,
                                     const AtomicString& localName) {
     QualifiedName name(nullAtom, localName, namespaceURI);
@@ -180,7 +180,7 @@ class NodeListsNodeData {
       for (NodeListAtomicNameCacheMap::const_iterator it =
                m_atomicNameCaches.begin();
            it != atomicNameCacheEnd; ++it) {
-        DynamicNodeListCacheBase* list = it->value;
+        LiveNodeListBase* list = it->value;
         oldDocument->unregisterNodeListCache(list);
         newDocument->registerNodeListCache(list);
       }
@@ -188,7 +188,7 @@ class NodeListsNodeData {
       NodeListNameCacheMap::const_iterator nameCacheEnd = m_nameCaches.end();
       for (NodeListNameCacheMap::const_iterator it = m_nameCaches.begin();
            it != nameCacheEnd; ++it) {
-        DynamicNodeListCacheBase* list = it->value;
+        LiveNodeListBase* list = it->value;
         oldDocument->unregisterNodeListCache(list);
         newDocument->registerNodeListCache(list);
       }
@@ -196,7 +196,7 @@ class NodeListsNodeData {
       TagNodeListCacheNS::const_iterator tagEnd = m_tagNodeListCacheNS.end();
       for (TagNodeListCacheNS::const_iterator it = m_tagNodeListCacheNS.begin();
            it != tagEnd; ++it) {
-        DynamicNodeListCacheBase* list = it->value;
+        LiveNodeListBase* list = it->value;
         ASSERT(!list->isRootedAtDocument());
         oldDocument->unregisterNodeListCache(list);
         newDocument->registerNodeListCache(list);
