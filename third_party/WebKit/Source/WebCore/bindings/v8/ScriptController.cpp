@@ -110,8 +110,7 @@ ScriptController::ScriptController(Frame* frame)
 }
 
 ScriptController::~ScriptController() {
-  m_windowShell->destroyGlobal();
-  clearForClose();
+  clearForClose(true);
 }
 
 void ScriptController::clearScriptObjects() {
@@ -146,24 +145,21 @@ void ScriptController::clearScriptObjects() {
 #endif
 }
 
-void ScriptController::reset() {
-  for (IsolatedWorldMap::iterator iter = m_isolatedWorlds.begin();
-       iter != m_isolatedWorlds.end(); ++iter) {
-    iter->value->destroyIsolatedShell();
-  }
-  m_isolatedWorlds.clear();
-  V8GCController::hintForCollectGarbage();
+void ScriptController::clearForOutOfMemory() {
+  clearForClose(true);
 }
 
-void ScriptController::clearForOutOfMemory() {
-  clearForClose();
-  m_windowShell->destroyGlobal();
+void ScriptController::clearForClose(bool destroyGlobal) {
+  m_windowShell->clearForClose(destroyGlobal);
+  for (IsolatedWorldMap::iterator iter = m_isolatedWorlds.begin();
+       iter != m_isolatedWorlds.end(); ++iter)
+    iter->value->clearForClose(destroyGlobal);
+  V8GCController::hintForCollectGarbage();
 }
 
 void ScriptController::clearForClose() {
   double start = currentTime();
-  reset();
-  m_windowShell->clearForClose();
+  clearForClose(false);
   HistogramSupport::histogramCustomCounts(
       "WebCore.ScriptController.clearForClose", (currentTime() - start) * 1000,
       0, 10000, 50);
@@ -673,11 +669,14 @@ NPObject* ScriptController::createScriptObjectForPluginElement(
 
 void ScriptController::clearWindowShell(DOMWindow*, bool) {
   double start = currentTime();
-  reset();
   // V8 binding expects ScriptController::clearWindowShell only be called
   // when a frame is loading a new page. This creates a new context for the new
   // page.
   m_windowShell->clearForNavigation();
+  for (IsolatedWorldMap::iterator iter = m_isolatedWorlds.begin();
+       iter != m_isolatedWorlds.end(); ++iter)
+    iter->value->clearForNavigation();
+  V8GCController::hintForCollectGarbage();
   HistogramSupport::histogramCustomCounts(
       "WebCore.ScriptController.clearWindowShell",
       (currentTime() - start) * 1000, 0, 10000, 50);
