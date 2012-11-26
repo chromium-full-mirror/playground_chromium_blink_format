@@ -8670,9 +8670,18 @@ bool RenderBlock::lineWidthForPaginatedLineChanged(RootInlineBox* rootBox,
   if (!inRenderFlowThread())
     return false;
 
+  RenderRegion* currentRegion =
+      regionAtBlockOffset(rootBox->lineTopWithLeading() + lineDelta);
+  // Just bail if we still don't have a region.
+  if (!rootBox->hasContainingRegion() && !currentRegion)
+    return false;
+  // Just bail if the region didn't change.
+  if (rootBox->hasContainingRegion() &&
+      rootBox->containingRegion() == currentRegion)
+    return false;
   return rootBox->paginatedLineWidth() !=
-         availableLogicalWidthForContent(rootBox->lineTopWithLeading() +
-                                         lineDelta);
+         availableLogicalWidthForContent(currentRegion,
+                                         offsetFromLogicalTopOfFirstPage());
 }
 
 LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPage() const {
