@@ -97,7 +97,8 @@ void RadioInputType::handleKeydownEvent(KeyboardEvent* event) {
         inputElement->name() == element()->name() &&
         inputElement->isFocusable()) {
       document->setFocusedNode(inputElement);
-      inputElement->dispatchSimulatedClick(event, false, false);
+      inputElement->dispatchSimulatedClick(event, SendNoEvents,
+                                           DoNotShowPressedLook);
       event->setDefaultHandled();
       return;
     }

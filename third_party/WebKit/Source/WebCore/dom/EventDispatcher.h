@@ -28,6 +28,7 @@
 #ifndef EventDispatcher_h
 #define EventDispatcher_h
 
+#include "SimulatedClickOptions.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/Vector.h>
@@ -71,8 +72,8 @@ class EventDispatcher {
 
   static void dispatchSimulatedClick(Node*,
                                      Event* underlyingEvent,
-                                     bool sendMouseEvents,
-                                     bool showPressedLook);
+                                     SimulatedClickMouseEventOptions,
+                                     SimulatedClickVisualOptions);
 
   bool dispatchEvent(PassRefPtr<Event>);
   void adjustRelatedTarget(Event*, PassRefPtr<EventTarget> prpRelatedTarget);

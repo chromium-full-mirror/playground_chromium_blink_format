@@ -34,6 +34,7 @@
 #include "MutationObserver.h"
 #include "RenderStyleConstants.h"
 #include "ScriptWrappable.h"
+#include "SimulatedClickOptions.h"
 #include "TreeShared.h"
 #include <wtf/Forward.h>
 #include <wtf/ListHashSet.h>
@@ -760,8 +761,8 @@ class Node : public EventTarget,
   bool dispatchGestureEvent(const PlatformGestureEvent&);
 #endif
   void dispatchSimulatedClick(Event* underlyingEvent,
-                              bool sendMouseEvents = false,
-                              bool showPressedLook = true);
+                              SimulatedClickMouseEventOptions = SendNoEvents,
+                              SimulatedClickVisualOptions = ShowPressedLook);
   bool dispatchBeforeLoadEvent(const String& sourceURL);
 
   virtual void dispatchFocusEvent(PassRefPtr<Node> oldFocusedNode);
