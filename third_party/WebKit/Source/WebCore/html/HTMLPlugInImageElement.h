@@ -30,6 +30,7 @@ namespace WebCore {
 
 class HTMLImageLoader;
 class FrameLoader;
+class MouseEvent;
 
 enum PluginCreationOption {
   CreateAnyWidgetType,
@@ -63,6 +64,8 @@ class HTMLPlugInImageElement
   void setNeedsWidgetUpdate(bool needsWidgetUpdate) {
     m_needsWidgetUpdate = needsWidgetUpdate;
   }
+
+  void setPendingClickEvent(PassRefPtr<MouseEvent>);
 
  protected:
   HTMLPlugInImageElement(const QualifiedName& tagName,
@@ -100,11 +103,16 @@ class HTMLPlugInImageElement
   virtual bool useFallbackContent() const { return false; }
 
   virtual void updateSnapshot(PassRefPtr<Image>) OVERRIDE;
+  virtual void dispatchPendingMouseClick() OVERRIDE;
+  void simulatedMouseClickTimerFired(
+      DeferrableOneShotTimer<HTMLPlugInImageElement>*);
 
   bool m_needsWidgetUpdate;
   bool m_shouldPreferPlugInsForImages;
   bool m_needsDocumentActivationCallbacks;
   RefPtr<RenderStyle> m_customStyleForPageCache;
+  RefPtr<MouseEvent> m_pendingClickEventFromSnapshot;
+  DeferrableOneShotTimer<HTMLPlugInImageElement> m_simulatedMouseClickTimer;
 };
 
 }  // namespace WebCore
