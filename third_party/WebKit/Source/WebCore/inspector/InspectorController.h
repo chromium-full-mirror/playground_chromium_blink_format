@@ -31,6 +31,7 @@
 #ifndef InspectorController_h
 #define InspectorController_h
 
+#include "InspectorBaseAgent.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
@@ -145,8 +146,7 @@ class InspectorController {
   OwnPtr<InspectorFrontend> m_inspectorFrontend;
   Page* m_page;
   InspectorClient* m_inspectorClient;
-  typedef Vector<OwnPtr<InspectorBaseAgentInterface>> Agents;
-  Agents m_agents;
+  InspectorAgentRegistry m_agents;
 };
 }
 

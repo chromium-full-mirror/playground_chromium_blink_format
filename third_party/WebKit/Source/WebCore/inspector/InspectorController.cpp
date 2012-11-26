@@ -203,9 +203,7 @@ InspectorController::InspectorController(Page* page,
 }
 
 InspectorController::~InspectorController() {
-  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
-    (*it)->discardAgent();
-
+  m_agents.discardAgents();
   ASSERT(!m_inspectorClient);
 }
 
@@ -254,9 +252,7 @@ void InspectorController::connectFrontend(
   // We can reconnect to existing front-end -> unmute state.
   m_state->unmute();
 
-  InspectorFrontend* frontend = m_inspectorFrontend.get();
-  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
-    (*it)->setFrontend(frontend);
+  m_agents.setFrontend(m_inspectorFrontend.get());
 
   InspectorInstrumentation::frontendCreated();
 
@@ -264,9 +260,7 @@ void InspectorController::connectFrontend(
   m_inspectorBackendDispatcher =
       InspectorBackendDispatcher::create(frontendChannel);
 
-  InspectorBackendDispatcher* dispatcher = m_inspectorBackendDispatcher.get();
-  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
-    (*it)->registerInDispatcher(dispatcher);
+  m_agents.registerInDispatcher(m_inspectorBackendDispatcher.get());
 }
 
 void InspectorController::disconnectFrontend() {
@@ -279,8 +273,7 @@ void InspectorController::disconnectFrontend() {
   // Pre-disconnect state will be used to restore inspector agents.
   m_state->mute();
 
-  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
-    (*it)->clearFrontend();
+  m_agents.clearFrontend();
 
   m_inspectorFrontend.clear();
 
@@ -314,9 +307,7 @@ void InspectorController::reconnectFrontend(
   ASSERT(!m_inspectorFrontend);
   connectFrontend(frontendChannel);
   m_state->loadFromCookie(inspectorStateCookie);
-
-  for (Agents::iterator it = m_agents.begin(); it != m_agents.end(); ++it)
-    (*it)->restore();
+  m_agents.restore();
 }
 
 void InspectorController::setProcessId(long processId) {
