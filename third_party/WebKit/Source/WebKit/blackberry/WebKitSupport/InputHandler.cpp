@@ -825,6 +825,10 @@ void InputHandler::requestSpellingCheckingOptions(
       VisibleSelection::CaretSelection)
     return;
 
+  if (!m_currentFocusElement || !m_currentFocusElement->document() ||
+      !m_currentFocusElement->document()->frame())
+    return;
+
   // imf_sp_text_t should be generated in pixel viewport coordinates.
   WebCore::IntRect caretRect = m_webPage->focusedOrMainFrame()
                                    ->selection()
