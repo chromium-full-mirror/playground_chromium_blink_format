@@ -662,9 +662,7 @@ PlatformPageClient ChromeClientBlackBerry::platformPageClient() const {
 }
 
 #if ENABLE(TOUCH_EVENTS)
-void ChromeClientBlackBerry::needTouchEvents(bool value) {
-  m_webPagePrivate->setNeedTouchEvents(value);
-}
+void ChromeClientBlackBerry::needTouchEvents(bool value) {}
 #endif
 
 void ChromeClientBlackBerry::reachedMaxAppCacheSize(int64_t spaceNeeded) {
