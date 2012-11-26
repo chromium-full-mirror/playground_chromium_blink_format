@@ -2201,7 +2201,7 @@ RootInlineBox* RenderBlock::determineStartPosition(
       if (RootInlineBox* prevRootBox = curr->prevRootBox()) {
         // We have a previous line.
         if (!dirtiedByFloat &&
-            (!prevRootBox->endsWithBreak() ||
+            (!prevRootBox->endsWithBreak() || !prevRootBox->lineBreakObj() ||
              (prevRootBox->lineBreakObj()->isText() &&
               prevRootBox->lineBreakPos() >=
                   toRenderText(prevRootBox->lineBreakObj())->textLength())))
