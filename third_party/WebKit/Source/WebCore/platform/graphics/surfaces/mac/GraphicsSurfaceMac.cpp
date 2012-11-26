@@ -74,8 +74,9 @@ static uint32_t createTexture(IOSurfaceRef handle) {
 
 struct GraphicsSurfacePrivate {
  public:
-  GraphicsSurfacePrivate(const GraphicsSurfaceToken& token)
+  GraphicsSurfacePrivate(const GraphicsSurfaceToken& token, const IntSize& size)
       : m_context(0),
+        m_size(size),
         m_token(token),
         m_frontBufferTexture(0),
         m_backBufferTexture(0),
@@ -89,6 +90,7 @@ struct GraphicsSurfacePrivate {
                          const IntSize& size,
                          GraphicsSurface::Flags flags)
       : m_context(0),
+        m_size(size),
         m_frontBufferTexture(0),
         m_backBufferTexture(0),
         m_readFbo(0),
@@ -112,8 +114,8 @@ struct GraphicsSurfacePrivate {
 
     unsigned pixelFormat = 'BGRA';
     unsigned bytesPerElement = 4;
-    int width = size.width();
-    int height = size.height();
+    int width = m_size.width();
+    int height = m_size.height();
 
     unsigned long bytesPerRow =
         IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, width * bytesPerElement);
@@ -272,8 +274,11 @@ struct GraphicsSurfacePrivate {
 
   PlatformGraphicsSurface backBuffer() const { return m_backBuffer; }
 
+  IntSize size() const { return m_size; }
+
  private:
   CGLContextObj m_context;
+  IntSize m_size;
   CGLContextObj m_detachedContext;
   PlatformGraphicsSurface m_frontBuffer;
   PlatformGraphicsSurface m_backBuffer;
@@ -338,10 +343,11 @@ void GraphicsSurface::platformPaintToTextureMapper(
     BitmapTexture* mask) {
   TransformationMatrix adjustedTransform = transform;
   adjustedTransform.multiply(TransformationMatrix::rectToRect(
-      FloatRect(FloatPoint::zero(), m_size), targetRect));
+      FloatRect(FloatPoint::zero(), m_private->size()), targetRect));
   static_cast<TextureMapperGL*>(textureMapper)
-      ->drawTextureRectangleARB(m_private->frontBufferTextureID(), 0, m_size,
-                                targetRect, adjustedTransform, opacity, mask);
+      ->drawTextureRectangleARB(m_private->frontBufferTextureID(), 0,
+                                m_private->size(), targetRect,
+                                adjustedTransform, opacity, mask);
 }
 
 uint32_t GraphicsSurface::platformFrontBuffer() const {
@@ -350,6 +356,10 @@ uint32_t GraphicsSurface::platformFrontBuffer() const {
 
 uint32_t GraphicsSurface::platformSwapBuffers() {
   return m_private->swapBuffers();
+}
+
+IntSize GraphicsSurface::platformSize() const {
+  return m_private->size();
 }
 
 PassRefPtr<GraphicsSurface> GraphicsSurface::platformCreate(
@@ -388,7 +398,7 @@ PassRefPtr<GraphicsSurface> GraphicsSurface::platformImport(
     return PassRefPtr<GraphicsSurface>();
 
   RefPtr<GraphicsSurface> surface = adoptRef(new GraphicsSurface(size, flags));
-  surface->m_private = new GraphicsSurfacePrivate(token);
+  surface->m_private = new GraphicsSurfacePrivate(token, size);
 
   if (!surface->m_private->frontBuffer() || !surface->m_private->backBuffer())
     return PassRefPtr<GraphicsSurface>();

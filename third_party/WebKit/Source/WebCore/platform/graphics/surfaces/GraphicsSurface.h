@@ -71,7 +71,7 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
 
   Flags flags() const { return m_flags; }
   PlatformGraphicsSurface platformSurface() const { return m_platformSurface; }
-  IntSize size() const { return m_size; }
+  IntSize size() const;
 
   static PassRefPtr<GraphicsSurface> create(
       const IntSize&,
@@ -121,6 +121,7 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
                                     BitmapTexture* mask);
   uint32_t platformFrontBuffer() const;
   uint32_t platformSwapBuffers();
+  IntSize platformSize() const;
 
   PassOwnPtr<GraphicsContext> platformBeginPaint(const IntSize&,
                                                  char* bits,
@@ -138,7 +139,6 @@ class GraphicsSurface : public RefCounted<GraphicsSurface> {
 #endif
 
  private:
-  IntSize m_size;
   PlatformGraphicsSurface m_platformSurface;
   uint32_t m_texture;
   uint32_t m_fbo;
