@@ -344,6 +344,13 @@ WK_EXPORT void WKPreferencesSetEncodingDetectorEnabled(
 WK_EXPORT bool WKPreferencesGetEncodingDetectorEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetTextAutosizingEnabled(
+    WKPreferencesRef preferences,
+    bool textAutosizingEnabled);
+WK_EXPORT bool WKPreferencesGetTextAutosizingEnabled(
+    WKPreferencesRef preferences);
+
 #ifdef __cplusplus
 }
 #endif

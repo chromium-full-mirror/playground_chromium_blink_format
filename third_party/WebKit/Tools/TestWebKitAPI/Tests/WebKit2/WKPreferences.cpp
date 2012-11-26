@@ -111,6 +111,7 @@ TEST(WebKit2, WKPreferencesDefaults) {
   EXPECT_FALSE(WKPreferencesGetNeedsSiteSpecificQuirks(preference));
   EXPECT_EQ(kWKAllowAllStorage,
             WKPreferencesGetStorageBlockingPolicy(preference));
+  EXPECT_FALSE(WKPreferencesGetTextAutosizingEnabled(preference));
 
   WKRelease(preference);
 }
