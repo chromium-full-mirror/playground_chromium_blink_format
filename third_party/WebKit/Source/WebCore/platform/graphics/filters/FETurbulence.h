@@ -62,6 +62,9 @@ class FETurbulence : public FilterEffect {
   static void fillRegionWorker(void*);
 
   virtual void platformApplySoftware();
+#if ENABLE(OPENCL)
+  virtual bool platformApplyOpenCL();
+#endif
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {
