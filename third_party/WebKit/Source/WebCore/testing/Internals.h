@@ -135,6 +135,7 @@ class Internals : public RefCounted<Internals>,
       ExceptionCode&);
   void setFormControlStateOfPreviousHistoryItem(PassRefPtr<DOMStringList>,
                                                 ExceptionCode&);
+  void setEnableMockPagePopup(bool, ExceptionCode&);
 #if ENABLE(PAGE_POPUP)
   PassRefPtr<PagePopupController> pagePopupController();
 #endif
