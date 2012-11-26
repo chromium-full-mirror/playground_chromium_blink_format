@@ -186,7 +186,6 @@ class InputType {
   virtual bool canSetStringValue() const;
   virtual String localizeValue(const String&) const;
   virtual String visibleValue() const;
-  virtual String convertFromVisibleValue(const String&) const;
   // Returing the null string means "use the default value."
   // This function must be called only by HTMLInputElement::sanitizeValue().
   virtual String sanitizeValue(const String&) const;

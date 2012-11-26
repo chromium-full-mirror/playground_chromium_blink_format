@@ -593,10 +593,6 @@ String InputType::visibleValue() const {
   return element()->value();
 }
 
-String InputType::convertFromVisibleValue(const String& visibleValue) const {
-  return visibleValue;
-}
-
 String InputType::sanitizeValue(const String& proposedValue) const {
   return proposedValue;
 }
@@ -750,7 +746,9 @@ void InputType::disabledAttributeChanged() {}
 
 void InputType::readonlyAttributeChanged() {}
 
-void InputType::subtreeHasChanged() {}
+void InputType::subtreeHasChanged() {
+  ASSERT_NOT_REACHED();
+}
 
 #if ENABLE(TOUCH_EVENTS)
 bool InputType::hasTouchEventHandler() const {
