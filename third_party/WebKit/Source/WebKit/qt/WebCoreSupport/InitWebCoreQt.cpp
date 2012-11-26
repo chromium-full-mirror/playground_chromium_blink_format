@@ -61,8 +61,6 @@ Q_DECL_EXPORT void initializeWebKitQt() {
     WebCore::RenderThemeQt::setCustomTheme(WebCore::RenderThemeQStyle::create,
                                            new WebCore::ScrollbarThemeQStyle);
   }
-
-  WebCore::initializeWebCoreQt();
 }
 
 Q_DECL_EXPORT void setImagePlatformResource(const char* name,
@@ -73,7 +71,7 @@ Q_DECL_EXPORT void setImagePlatformResource(const char* name,
 
 namespace WebCore {
 
-void initializeWebCoreQt() {
+Q_DECL_EXPORT void initializeWebCoreQt() {
   static bool initialized = false;
   if (initialized)
     return;
