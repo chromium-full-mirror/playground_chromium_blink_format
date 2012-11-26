@@ -855,7 +855,8 @@ void FrameLoaderClientBlackBerry::dispatchWillSendSubmitEvent(
 #if ENABLE(BLACKBERRY_CREDENTIAL_PERSIST)
     if (m_webPagePrivate->m_webSettings->isCredentialAutofillEnabled())
       credentialManager().saveCredentialIfConfirmed(
-          m_webPagePrivate, CredentialTransformData(prpFormState->form()));
+          m_webPagePrivate,
+          CredentialTransformData(prpFormState->form(), true));
 #endif
   }
 }

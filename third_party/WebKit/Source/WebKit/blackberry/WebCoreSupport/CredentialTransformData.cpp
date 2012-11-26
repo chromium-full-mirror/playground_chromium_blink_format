@@ -64,8 +64,10 @@ KURL stripURL(const KURL& url) {
 // Helper method to determine which password is the main one, and which is
 // an old password (e.g on a "make new password" form), if any.
 bool locateSpecificPasswords(Vector<HTMLInputElement*>& passwords,
-                             HTMLInputElement** password) {
+                             HTMLInputElement** password,
+                             HTMLInputElement** oldPassword) {
   ASSERT(password);
+  ASSERT(oldPassword);
 
   switch (passwords.size()) {
     case 1:
@@ -78,6 +80,7 @@ bool locateSpecificPasswords(Vector<HTMLInputElement*>& passwords,
         *password = passwords[0];
       else {
         // Assume first is old password, second is new (no choice but to guess).
+        *oldPassword = passwords[0];
         *password = passwords[1];
       }
       break;
@@ -88,10 +91,12 @@ bool locateSpecificPasswords(Vector<HTMLInputElement*>& passwords,
         *password = passwords[0];
       } else if (passwords[0]->value() == passwords[1]->value()) {
         // Two the same and one different -> old password is duplicated one.
+        *oldPassword = passwords[0];
         *password = passwords[2];
-      } else if (passwords[1]->value() == passwords[2]->value())
+      } else if (passwords[1]->value() == passwords[2]->value()) {
+        *oldPassword = passwords[0];
         *password = passwords[1];
-      else {
+      } else {
         // Three different passwords, or first and last match with middle
         // different. No idea which is which, so no luck.
         return false;
@@ -105,8 +110,12 @@ bool locateSpecificPasswords(Vector<HTMLInputElement*>& passwords,
 
 }  // namespace
 
-CredentialTransformData::CredentialTransformData(HTMLFormElement* form)
-    : m_userNameElement(0), m_passwordElement(0), m_isValid(false) {
+CredentialTransformData::CredentialTransformData(HTMLFormElement* form,
+                                                 bool isForSaving)
+    : m_userNameElement(0),
+      m_passwordElement(0),
+      m_oldPasswordElement(0),
+      m_isValid(false) {
   ASSERT(form);
 
   // Get the document URL
@@ -121,6 +130,10 @@ CredentialTransformData::CredentialTransformData(HTMLFormElement* form)
     return;
 
   if (!findPasswordFormFields(form))
+    return;
+
+  // Won't restore password if there're two password inputs on the page.
+  if (!isForSaving && m_oldPasswordElement)
     return;
 
   m_url = stripURL(fullOrigin);
@@ -144,6 +157,7 @@ CredentialTransformData::CredentialTransformData(
       m_credential(credential),
       m_userNameElement(0),
       m_passwordElement(0),
+      m_oldPasswordElement(0),
       m_isValid(true) {}
 
 KURL CredentialTransformData::url() const {
@@ -228,7 +242,8 @@ bool CredentialTransformData::findPasswordFormFields(HTMLFormElement* form) {
   if (!m_userNameElement)
     return false;
 
-  if (!locateSpecificPasswords(passwords, &(m_passwordElement)))
+  if (!locateSpecificPasswords(passwords, &m_passwordElement,
+                               &m_oldPasswordElement))
     return false;
   return true;
 }
