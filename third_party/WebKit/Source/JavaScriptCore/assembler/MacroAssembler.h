@@ -712,25 +712,26 @@ class MacroAssembler : public MacroAssemblerBase {
   using MacroAssemblerBase::and64;
   using MacroAssemblerBase::convertInt32ToDouble;
   using MacroAssemblerBase::store64;
-
+  static const unsigned BlindingModulus = 64;
+  bool shouldConsiderBlinding() { return !(random() & (BlindingModulus - 1)); }
   bool shouldBlindDouble(double value) {
     // Don't trust NaN or +/-Infinity
     if (!isfinite(value))
-      return true;
+      return shouldConsiderBlinding();
 
     // Try to force normalisation, and check that there's no change
     // in the bit pattern
     if (bitwise_cast<uint64_t>(value * 1.0) != bitwise_cast<uint64_t>(value))
-      return true;
+      return shouldConsiderBlinding();
 
     value = abs(value);
     // Only allow a limited set of fractional components
     double scaledValue = value * 8;
     if (scaledValue / 8 != value)
-      return true;
+      return shouldConsiderBlinding();
     double frac = scaledValue - floor(scaledValue);
     if (frac != 0.0)
-      return true;
+      return shouldConsiderBlinding();
 
     return value > 0xff;
   }
@@ -758,8 +759,14 @@ class MacroAssembler : public MacroAssemblerBase {
       default: {
         if (value <= 0xff)
           return false;
+        if (~value <= 0xff)
+          return false;
       }
     }
+
+    if (!shouldConsiderBlinding())
+      return false;
+
     return shouldBlindForSpecificArch(value);
   }
 
@@ -804,6 +811,9 @@ class MacroAssembler : public MacroAssemblerBase {
       default: {
         if (value <= 0xff)
           return false;
+        if (~value <= 0xff)
+          return false;
+
         JSValue jsValue = JSValue::decode(value);
         if (jsValue.isInt32())
           return shouldBlind(Imm32(jsValue.asInt32()));
@@ -814,6 +824,10 @@ class MacroAssembler : public MacroAssemblerBase {
           return false;
       }
     }
+
+    if (!shouldConsiderBlinding())
+      return false;
+
     return shouldBlindForSpecificArch(value);
   }
 
@@ -919,7 +933,13 @@ class MacroAssembler : public MacroAssemblerBase {
       default:
         if (value <= 0xff)
           return false;
+        if (~value <= 0xff)
+          return false;
     }
+
+    if (!shouldConsiderBlinding())
+      return false;
+
     return shouldBlindForSpecificArch(value);
 #endif
   }
