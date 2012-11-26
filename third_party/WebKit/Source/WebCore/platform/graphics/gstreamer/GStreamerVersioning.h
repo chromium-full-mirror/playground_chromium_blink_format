@@ -29,6 +29,9 @@ class IntSize;
 };
 
 void webkitGstObjectRefSink(GstObject*);
+GstPad* webkitGstGhostPadFromStaticTemplate(GstStaticPadTemplate*,
+                                            const gchar* name,
+                                            GstPad* target);
 GRefPtr<GstCaps> webkitGstGetPadCaps(GstPad*);
 bool getVideoSizeAndFormatFromCaps(GstCaps*,
                                    WebCore::IntSize&,
