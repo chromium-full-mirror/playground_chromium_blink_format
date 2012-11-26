@@ -805,7 +805,7 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
   // 16) Load the result of the last bytecode operation into regT0.
 
   if (exit.m_lastSetOperand != std::numeric_limits<int>::max())
-    m_jit.loadPtr(
+    m_jit.load64(
         AssemblyHelpers::addressFor((VirtualRegister)exit.m_lastSetOperand),
         GPRInfo::cachedResultRegister);
 
