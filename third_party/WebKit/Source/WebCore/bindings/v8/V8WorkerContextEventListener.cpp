@@ -41,16 +41,9 @@
 #include "V8GCController.h"
 #include "V8RecursionScope.h"
 #include "WorkerContext.h"
-#include "WorkerContextExecutionProxy.h"
+#include "WorkerScriptController.h"
 
 namespace WebCore {
-
-static WorkerContextExecutionProxy* workerProxy(
-    ScriptExecutionContext* context) {
-  ASSERT(context->isWorkerContext());
-  WorkerContext* workerContext = static_cast<WorkerContext*>(context);
-  return workerContext->script()->proxy();
-}
 
 V8WorkerContextEventListener::V8WorkerContextEventListener(
     v8::Local<v8::Object> listener,
@@ -70,11 +63,13 @@ void V8WorkerContextEventListener::handleEvent(ScriptExecutionContext* context,
 
   v8::HandleScope handleScope;
 
-  WorkerContextExecutionProxy* proxy = workerProxy(context);
-  if (!proxy)
+  ASSERT(context->isWorkerContext());
+  WorkerScriptController* script =
+      static_cast<WorkerContext*>(context)->script();
+  if (!script)
     return;
 
-  v8::Handle<v8::Context> v8Context = proxy->context();
+  v8::Handle<v8::Context> v8Context = script->context();
   if (v8Context.IsEmpty())
     return;
 
