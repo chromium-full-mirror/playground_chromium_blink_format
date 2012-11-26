@@ -249,6 +249,8 @@ struct GraphicsSurfacePrivate {
     m_eglFrontBufferSurface = 0;
   }
 
+  IntSize size() const { return m_size; }
+
  protected:
   void initializeShaderProgram() {
     if (m_shaderProgram)
@@ -414,9 +416,9 @@ void GraphicsSurface::platformPaintToTextureMapper(
 
   TransformationMatrix adjustedTransform = transform;
   adjustedTransform.multiply(TransformationMatrix::rectToRect(
-      FloatRect(FloatPoint::zero(), m_size), targetRect));
+      FloatRect(FloatPoint::zero(), m_private->size()), targetRect));
   static_cast<TextureMapperGL*>(textureMapper)
-      ->drawTexture(frontBufferTexture, 0, m_size, targetRect,
+      ->drawTexture(frontBufferTexture, 0, m_private->size(), targetRect,
                     adjustedTransform, opacity, mask);
 }
 
@@ -433,6 +435,10 @@ uint32_t GraphicsSurface::platformFrontBuffer() const {
 uint32_t GraphicsSurface::platformSwapBuffers() {
   m_private->swapBuffers();
   return platformFrontBuffer();
+}
+
+IntSize GraphicsSurface::platformSize() const {
+  return m_private->size();
 }
 
 PassRefPtr<GraphicsSurface> GraphicsSurface::platformCreate(
