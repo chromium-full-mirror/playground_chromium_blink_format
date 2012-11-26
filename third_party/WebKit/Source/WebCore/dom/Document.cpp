@@ -697,9 +697,6 @@ Document::~Document() {
 
   m_weakReference->clear();
 
-  if (m_mediaQueryMatcher)
-    m_mediaQueryMatcher->documentDestroyed();
-
   clearStyleResolver();  // We need to destory CSSFontSelector before destroying
                          // m_cachedResourceLoader.
 
@@ -2228,6 +2225,9 @@ void Document::detach() {
   // callers of Document::detach().
   m_frame = 0;
   m_renderArena.clear();
+
+  if (m_mediaQueryMatcher)
+    m_mediaQueryMatcher->documentDestroyed();
 }
 
 void Document::prepareForDestruction() {
