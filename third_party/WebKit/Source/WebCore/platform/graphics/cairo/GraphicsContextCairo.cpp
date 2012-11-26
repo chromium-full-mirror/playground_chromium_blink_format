@@ -71,7 +71,7 @@ namespace WebCore {
 static inline void fillRectWithColor(cairo_t* cr,
                                      const FloatRect& rect,
                                      const Color& color) {
-  if (!color.alpha())
+  if (!color.alpha() && cairo_get_operator(cr) == CAIRO_OPERATOR_OVER)
     return;
   setSourceRGBAFromColor(cr, color);
   cairo_rectangle(cr, rect.x(), rect.y(), rect.width(), rect.height());
