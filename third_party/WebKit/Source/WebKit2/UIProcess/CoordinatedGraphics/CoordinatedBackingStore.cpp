@@ -160,6 +160,10 @@ void CoordinatedBackingStore::paintToTextureMapper(
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {
+  if (m_tiles.isEmpty())
+    return;
+  ASSERT(!m_size.isZero());
+
   Vector<TextureMapperTile*> tilesToPaint;
   Vector<TextureMapperTile*> previousTilesToPaint;
 
@@ -188,7 +192,6 @@ void CoordinatedBackingStore::paintToTextureMapper(
     previousTilesToPaint.append(&tile);
   }
 
-  ASSERT(!m_size.isZero());
   FloatRect rectOnContents(FloatPoint::zero(), m_size);
   TransformationMatrix adjustedTransform = transform;
   // targetRect is on the contents coordinate system, so we must compare two
