@@ -56,14 +56,14 @@ class ConsoleMessage {
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
-                 const String& m,
-                 const String& u,
-                 unsigned li,
+                 const String& message,
+                 const String& url,
+                 unsigned line,
                  unsigned long requestIdentifier = 0);
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
-                 const String& m,
+                 const String& message,
                  PassRefPtr<ScriptArguments>,
                  PassRefPtr<ScriptCallStack>,
                  unsigned long requestIdentifier = 0);
