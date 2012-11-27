@@ -147,6 +147,14 @@ void InspectorClientImpl::autoZoomPageToFitWidth() {
     agent->autoZoomPageToFitWidth();
 }
 
+bool InspectorClientImpl::overridesShowPaintRects() {
+  return m_inspectedWebView->isAcceleratedCompositingActive();
+}
+
+void InspectorClientImpl::setShowPaintRects(bool show) {
+  m_inspectedWebView->setShowPaintRects(show);
+}
+
 bool InspectorClientImpl::canShowFPSCounter() {
   return true;
 }

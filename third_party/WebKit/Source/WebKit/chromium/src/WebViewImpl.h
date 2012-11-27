@@ -311,6 +311,7 @@ class WebViewImpl : public WebView,
   virtual void transferActiveWheelFlingAnimation(
       const WebActiveWheelFlingParameters&);
   virtual WebViewBenchmarkSupport* benchmarkSupport();
+  virtual void setShowPaintRects(bool);
   virtual void setShowFPSCounter(bool);
 
   // WebLayerTreeViewClient

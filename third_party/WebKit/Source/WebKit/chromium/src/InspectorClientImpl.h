@@ -78,6 +78,9 @@ class InspectorClientImpl : public WebCore::InspectorClient,
   virtual void overrideDeviceMetrics(int, int, float, bool);
   virtual void autoZoomPageToFitWidth();
 
+  virtual bool overridesShowPaintRects();
+  virtual void setShowPaintRects(bool);
+
   virtual bool canShowFPSCounter();
   virtual void setShowFPSCounter(bool);
 

@@ -76,6 +76,9 @@ class InspectorClient : public InspectorStateClient {
     // https://bugs.webkit.org/show_bug.cgi?id=82886).
   }
 
+  virtual bool overridesShowPaintRects() { return false; }
+  virtual void setShowPaintRects(bool) {}
+
   virtual bool canShowFPSCounter() { return false; }
   virtual void setShowFPSCounter(bool) {}
 
