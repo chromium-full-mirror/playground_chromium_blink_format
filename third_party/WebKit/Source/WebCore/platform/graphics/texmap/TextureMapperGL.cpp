@@ -812,6 +812,7 @@ void BitmapTextureGL::updateContentsNoSwizzle(const void* srcData,
                                               int bytesPerLine,
                                               unsigned bytesPerPixel,
                                               Platform3DObject glFormat) {
+  m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D, m_id);
 #if !defined(TEXMAP_OPENGL_ES_2)
   if (driverSupportsSubImage()) {  // For ES drivers that don't support
                                    // sub-images.
