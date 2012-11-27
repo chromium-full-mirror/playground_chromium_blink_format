@@ -714,9 +714,7 @@ String HTMLMediaElement::canPlayType(const String& mimeType,
   return canPlay;
 }
 
-void HTMLMediaElement::load(ExceptionCode& ec) {
-  UNUSED_PARAM(ec);
-
+void HTMLMediaElement::load() {
   RefPtr<HTMLMediaElement> protect(this);  // loadInternal may result in a
                                            // 'beforeload' event, which can make
                                            // arbitrary DOM mutations.
@@ -4047,8 +4045,7 @@ void HTMLMediaElement::resume() {
     //  MEDIA_ERR_ABORTED while the abortEvent is being sent, but cleared
     //  immediately afterwards).
     // This behavior is not specified but it seems like a sensible thing to do.
-    ExceptionCode ec;
-    load(ec);
+    load();
   }
 
   if (renderer())
