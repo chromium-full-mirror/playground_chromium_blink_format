@@ -40,14 +40,15 @@ const char labelLazyDecoded[] = "lazy";
 
 }  // namespace
 
-bool DeferredImageDecoder::s_enabled = false;
-
 DeferredImageDecoder::DeferredImageDecoder(ImageDecoder* actualDecoder)
     : m_allDataReceived(false),
       m_actualDecoder(adoptPtr(actualDecoder)),
       m_orientation(DefaultImageOrientation) {}
 
-DeferredImageDecoder::~DeferredImageDecoder() {}
+DeferredImageDecoder::~DeferredImageDecoder() {
+  // FIXME: Remove the corresponding entry in ImageDecodingStore if image
+  // is defer-decoded.
+}
 
 DeferredImageDecoder* DeferredImageDecoder::create(
     const SharedBuffer& data,
@@ -83,10 +84,6 @@ SkBitmap DeferredImageDecoder::createResizedLazyDecodingBitmap(
   SkBitmap resizedBitmap;
   resizedBitmap.setConfig(SkBitmap::kARGB_8888_Config, scaledSubset.width(),
                           scaledSubset.height(), rowBytes);
-
-  // FIXME: This code has the potential problem that multiple
-  // LazyDecodingPixelRefs are created even though they share the same
-  // scaled size and ImageFrameGenerator.
   resizedBitmap
       .setPixelRef(new LazyDecodingPixelRef(pixelRef->frameGenerator(),
                                             scaledSize, scaledSubset))
@@ -95,10 +92,6 @@ SkBitmap DeferredImageDecoder::createResizedLazyDecodingBitmap(
   // See comments in createLazyDecodingBitmap().
   resizedBitmap.setImmutable();
   return resizedBitmap;
-}
-
-void DeferredImageDecoder::setEnabled(bool enabled) {
-  s_enabled = enabled;
 }
 
 String DeferredImageDecoder::filenameExtension() const {
@@ -111,7 +104,7 @@ ImageFrame* DeferredImageDecoder::frameBufferAtIndex(size_t index) {
   // because a multiframe is usually animated GIF. Animation is handled by
   // BitmapImage which uses some metadata functions that do synchronous image
   // decoding.
-  if (s_enabled && m_actualDecoder &&
+  if (ImageDecodingStore::instanceOnMainThread() && m_actualDecoder &&
       m_actualDecoder->repetitionCount() == cAnimationNone &&
       m_actualDecoder->isSizeAvailable()) {
     m_size = m_actualDecoder->size();
@@ -204,8 +197,8 @@ SkBitmap DeferredImageDecoder::createLazyDecodingBitmap() {
   bitmap.setConfig(SkBitmap::kARGB_8888_Config, fullSize.width(),
                    fullSize.height());
 
-  m_frameGenerator = ImageFrameGenerator::create(fullSize, m_data.release(),
-                                                 m_allDataReceived);
+  m_frameGenerator =
+      ImageFrameGenerator::create(m_data.release(), m_allDataReceived);
   m_actualDecoder.clear();
 
   bitmap

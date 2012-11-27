@@ -38,7 +38,6 @@
 namespace WebCore {
 
 class ImageFrameGenerator;
-class ScaledImageFragment;
 
 class LazyDecodingPixelRef : public SkPixelRef {
  public:
@@ -66,7 +65,7 @@ class LazyDecodingPixelRef : public SkPixelRef {
   SkISize m_scaledSize;
   SkIRect m_scaledSubset;
 
-  const ScaledImageFragment* m_lockedCachedImage;
+  SkBitmap m_lockedBitmap;
   Mutex m_mutex;
 };
 
