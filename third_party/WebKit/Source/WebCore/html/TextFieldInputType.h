@@ -65,6 +65,7 @@ class TextFieldInputType : public InputType,
   virtual void destroyShadowSubtree() OVERRIDE;
   virtual void disabledAttributeChanged() OVERRIDE;
   virtual void readonlyAttributeChanged() OVERRIDE;
+  virtual bool supportsReadOnly() const OVERRIDE;
   virtual void handleBlurEvent() OVERRIDE;
   virtual void setValue(const String&,
                         bool valueChanged,

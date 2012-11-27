@@ -176,5 +176,9 @@ String BaseDateAndTimeInputType::sanitizeValue(
   return typeMismatchFor(proposedValue) ? String() : proposedValue;
 }
 
+bool BaseDateAndTimeInputType::supportsReadOnly() const {
+  return true;
+}
+
 }  // namespace WebCore
 #endif

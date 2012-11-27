@@ -312,6 +312,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   static Vector<FileChooserFileInfo> filesFromFileInputFormControlState(
       const FormControlState&);
 
+  virtual bool shouldMatchReadOnlySelector() const OVERRIDE;
+  virtual bool shouldMatchReadWriteSelector() const OVERRIDE;
   virtual void setRangeText(const String& replacement, ExceptionCode&) OVERRIDE;
   virtual void setRangeText(const String& replacement,
                             unsigned start,
