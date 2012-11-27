@@ -474,7 +474,7 @@ void TextFieldInputType::subtreeHasChanged() {
   element()->setValueFromRenderer(
       sanitizeValue(convertFromVisibleValue(element()->innerTextValue())));
   element()->updatePlaceholderVisibility(false);
-  // Recalc for :invalid and hasUnacceptableValue() change.
+  // Recalc for :invalid change.
   element()->setNeedsStyleRecalc();
 
   didSetValueByUserEdit(wasChanged ? ValueChangeStateChanged

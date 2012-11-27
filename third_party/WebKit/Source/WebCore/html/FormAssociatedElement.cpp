@@ -177,6 +177,10 @@ bool FormAssociatedElement::customError() const {
   return element->willValidate() && !m_customValidationMessage.isEmpty();
 }
 
+bool FormAssociatedElement::hasBadInput() const {
+  return false;
+}
+
 bool FormAssociatedElement::patternMismatch() const {
   return false;
 }
@@ -204,7 +208,7 @@ bool FormAssociatedElement::typeMismatch() const {
 bool FormAssociatedElement::valid() const {
   bool someError = typeMismatch() || stepMismatch() || rangeUnderflow() ||
                    rangeOverflow() || tooLong() || patternMismatch() ||
-                   valueMissing() || customError();
+                   valueMissing() || hasBadInput() || customError();
   return !someError;
 }
 

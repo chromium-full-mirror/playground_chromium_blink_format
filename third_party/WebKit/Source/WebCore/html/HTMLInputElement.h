@@ -59,6 +59,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual bool shouldAutocomplete() const;
 
   // For ValidityState
+  virtual bool hasBadInput() const OVERRIDE;
   virtual bool patternMismatch() const OVERRIDE;
   virtual bool rangeUnderflow() const OVERRIDE;
   virtual bool rangeOverflow() const;
@@ -389,8 +390,6 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual void postDispatchEventHandler(Event*, void* dataFromPreDispatch);
 
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
-
-  virtual bool hasUnacceptableValue() const;
 
   virtual bool isInRange() const;
   virtual bool isOutOfRange() const;

@@ -41,6 +41,7 @@
 #include "HTMLInputElement.h"
 #include "HTMLOptionElement.h"
 #include "KeyboardEvent.h"
+#include "LocalizedStrings.h"
 #include "Page.h"
 #include "PickerIndicatorElement.h"
 #include "PlatformLocale.h"
@@ -162,6 +163,10 @@ BaseMultipleFieldsDateAndTimeInputType::
     m_pickerIndicatorElement->removePickerIndicatorOwner();
 }
 
+String BaseMultipleFieldsDateAndTimeInputType::badInputText() const {
+  return validationMessageBadInputForDateTimeText();
+}
+
 void BaseMultipleFieldsDateAndTimeInputType::blur() {
   if (m_dateTimeEditElement)
     m_dateTimeEditElement->blurByOwner();
@@ -271,6 +276,11 @@ void BaseMultipleFieldsDateAndTimeInputType::handleKeydownEvent(
     forwardEvent(event);
 }
 
+bool BaseMultipleFieldsDateAndTimeInputType::hasBadInput() const {
+  return element()->value().isEmpty() && m_dateTimeEditElement &&
+         m_dateTimeEditElement->anyEditableFieldsHaveValues();
+}
+
 bool BaseMultipleFieldsDateAndTimeInputType::isKeyboardFocusable(
     KeyboardEvent*) const {
   return false;
@@ -324,8 +334,10 @@ void BaseMultipleFieldsDateAndTimeInputType::setValue(
     TextFieldEventBehavior eventBehavior) {
   InputType::setValue(sanitizedValue, valueChanged, eventBehavior);
   if (valueChanged || (sanitizedValue.isEmpty() && m_dateTimeEditElement &&
-                       m_dateTimeEditElement->anyEditableFieldsHaveValues()))
+                       m_dateTimeEditElement->anyEditableFieldsHaveValues())) {
     updateInnerTextValue();
+    element()->setNeedsValidityCheck();
+  }
 }
 
 bool BaseMultipleFieldsDateAndTimeInputType::shouldUseInputMethod() const {

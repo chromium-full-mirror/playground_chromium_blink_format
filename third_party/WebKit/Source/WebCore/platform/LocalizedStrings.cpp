@@ -1118,4 +1118,9 @@ String validationMessageStepMismatchText(const String&, const String&) {
                        "not respecting the step attribute");
 }
 
+String validationMessageBadInputForNumberText() {
+  notImplemented();
+  return validationMessageTypeMismatchText();
+}
+
 }  // namespace WebCore

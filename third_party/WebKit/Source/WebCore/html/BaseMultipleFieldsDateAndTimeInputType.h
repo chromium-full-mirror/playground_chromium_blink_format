@@ -78,6 +78,7 @@ class BaseMultipleFieldsDateAndTimeInputType
       DateTimeChooserParameters&) OVERRIDE FINAL;
 
   // InputType functions
+  virtual String badInputText() const OVERRIDE;
   virtual void blur() OVERRIDE FINAL;
   virtual RenderObject* createRenderer(RenderArena*,
                                        RenderStyle*) const OVERRIDE FINAL;
@@ -87,6 +88,7 @@ class BaseMultipleFieldsDateAndTimeInputType
   virtual void focus(bool restorePreviousSelection) OVERRIDE FINAL;
   virtual void forwardEvent(Event*) OVERRIDE FINAL;
   virtual void handleKeydownEvent(KeyboardEvent*) OVERRIDE FINAL;
+  virtual bool hasBadInput() const OVERRIDE;
   virtual bool hasCustomFocusLogic() const OVERRIDE FINAL;
   virtual bool isKeyboardFocusable(KeyboardEvent*) const OVERRIDE FINAL;
   virtual bool isMouseFocusable() const OVERRIDE FINAL;
