@@ -48,8 +48,7 @@ v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
   if (args.Length() == 1) {
     // Use the dictionary constructor. This block will return if the
     // argument isn't a valid Dictionary.
-    EXCEPTION_BLOCK(Dictionary, options,
-                    Dictionary(args[0], args.GetIsolate()));
+    TRYCATCH(Dictionary, options, Dictionary(args[0], args.GetIsolate()));
     ExceptionCode ec = 0;
     RefPtr<Intent> impl = Intent::create(ScriptState::current(), options, ec);
     if (ec)
@@ -61,10 +60,10 @@ v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
   }
 
   ExceptionCode ec = 0;
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+  TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, action,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+  TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, type,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   MessagePortArray messagePortArrayTransferList;

@@ -113,7 +113,7 @@ v8::Handle<v8::Value> V8HTMLOptionsCollection::addCallback(
     imp->add(option, ec);
   else {
     bool ok;
-    EXCEPTION_BLOCK(int, index, toInt32(args[1], ok));
+    TRYCATCH(int, index, toInt32(args[1], ok));
     if (!ok)
       ec = TYPE_MISMATCH_ERR;
     else

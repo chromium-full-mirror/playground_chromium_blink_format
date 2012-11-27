@@ -68,9 +68,9 @@ v8::Handle<v8::Value> V8History::pushStateCallback(const v8::Arguments& args) {
   if (didThrow)
     return v8::Undefined();
 
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8StringResource<WithUndefinedOrNullCheck>, title, args[1]);
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+  TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<WithUndefinedOrNullCheck>,
+                                title, args[1]);
+  TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<WithUndefinedOrNullCheck>, url,
       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsNullString));
 
@@ -90,9 +90,9 @@ v8::Handle<v8::Value> V8History::replaceStateCallback(
   if (didThrow)
     return v8::Undefined();
 
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8StringResource<WithUndefinedOrNullCheck>, title, args[1]);
-  STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
+  TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<WithUndefinedOrNullCheck>,
+                                title, args[1]);
+  TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<WithUndefinedOrNullCheck>, url,
       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsNullString));
 
