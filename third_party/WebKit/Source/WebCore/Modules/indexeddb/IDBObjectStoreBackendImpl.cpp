@@ -333,7 +333,6 @@ void IDBObjectStoreBackendImpl::setIndexesReadyInternal(
   OwnPtr<Vector<int64_t>> indexIds = popIndexIds;
   for (size_t i = 0; i < indexIds->size(); ++i)
     transaction->didCompletePreemptiveEvent();
-  transaction->didCompleteTaskEvents();
 }
 
 void IDBObjectStoreBackendImpl::putInternal(
@@ -538,8 +537,6 @@ void IDBObjectStoreBackendImpl::createIndexInternal(
     transaction->abort();
     return;
   }
-
-  transaction->didCompleteTaskEvents();
 }
 
 PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::index(
@@ -580,7 +577,6 @@ void IDBObjectStoreBackendImpl::deleteIndexInternal(
   objectStore->backingStore()->deleteIndex(
       transaction->backingStoreTransaction(), objectStore->databaseId(),
       objectStore->id(), index->id());
-  transaction->didCompleteTaskEvents();
 }
 
 void IDBObjectStoreBackendImpl::openCursor(

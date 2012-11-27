@@ -216,8 +216,6 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
     transaction->abort();
     return;
   }
-
-  transaction->didCompleteTaskEvents();
 }
 
 PassRefPtr<IDBObjectStoreBackendImpl> IDBDatabaseBackendImpl::objectStore(
@@ -256,7 +254,6 @@ void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
   database->m_backingStore->deleteObjectStore(
       transaction->backingStoreTransaction(), database->id(),
       objectStore->id());
-  transaction->didCompleteTaskEvents();
 }
 
 void IDBDatabaseBackendImpl::setIntVersionInternal(

@@ -58,7 +58,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   virtual PassRefPtr<IDBObjectStoreBackendInterface> objectStore(
       int64_t,
       ExceptionCode&);
-  virtual void didCompleteTaskEvents();
   virtual void abort();
   virtual void setCallbacks(IDBTransactionCallbacks* callbacks) {
     m_callbacks = callbacks;
@@ -78,7 +77,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
       PassOwnPtr<ScriptExecutionContext::Task> abortTask = nullptr);
   void registerOpenCursor(IDBCursorBackendImpl*);
   void unregisterOpenCursor(IDBCursorBackendImpl*);
-  void addPendingEvents(int);
   void addPreemptiveEvent() { m_pendingPreemptiveEvents++; }
   void didCompletePreemptiveEvent() {
     m_pendingPreemptiveEvents--;
@@ -110,7 +108,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   bool hasPendingTasks() const;
 
   void taskTimerFired(Timer<IDBTransactionBackendImpl>*);
-  void taskEventTimerFired(Timer<IDBTransactionBackendImpl>*);
   void closeOpenCursors();
 
   const int64_t m_id;
@@ -118,6 +115,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   const unsigned short m_mode;
 
   State m_state;
+  bool m_commitPending;
   RefPtr<IDBTransactionCallbacks> m_callbacks;
   RefPtr<IDBDatabaseBackendImpl> m_database;
 
@@ -130,9 +128,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
   // FIXME: delete the timer once we have threads instead.
   Timer<IDBTransactionBackendImpl> m_taskTimer;
-  Timer<IDBTransactionBackendImpl> m_taskEventTimer;
   int m_pendingPreemptiveEvents;
-  int m_pendingEvents;
 
   HashSet<IDBCursorBackendImpl*> m_openCursors;
 };

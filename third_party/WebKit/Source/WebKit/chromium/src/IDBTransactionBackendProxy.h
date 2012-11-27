@@ -48,7 +48,6 @@ class IDBTransactionBackendProxy
       WebCore::ExceptionCode&);
   virtual void commit();
   virtual void abort();
-  virtual void didCompleteTaskEvents();
   virtual void setCallbacks(WebCore::IDBTransactionCallbacks*);
 
   WebIDBTransaction* getWebIDBTransaction() const {
