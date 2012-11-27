@@ -58,7 +58,6 @@
 #include "EditorClientBlackBerry.h"
 #include "FocusController.h"
 #include "Frame.h"
-#include "FrameLoadRequest.h"
 #include "FrameLoaderClientBlackBerry.h"
 #if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
 #include "GeolocationClientMock.h"
@@ -755,10 +754,7 @@ void WebPagePrivate::load(
 
   request.setSuggestedSaveName(suggestedSaveName);
 
-  FrameLoadRequest frameRequest(m_mainFrame, request);
-  frameRequest.setFrameName("");
-  frameRequest.setShouldCheckNewWindowPolicy(true);
-  m_mainFrame->loader()->load(frameRequest);
+  m_mainFrame->loader()->load(request, "" /* name */, false);
 }
 
 void WebPage::load(const BlackBerry::Platform::String& url,
@@ -823,8 +819,7 @@ void WebPagePrivate::loadString(
       buffer, extractMIMETypeFromMediaType(contentType),
       extractCharsetFromMediaType(contentType),
       !failingURL.empty() ? parseUrl(failingURL) : KURL());
-  m_mainFrame->loader()->load(
-      FrameLoadRequest(m_mainFrame, request, substituteData));
+  m_mainFrame->loader()->load(request, substituteData, false);
 }
 
 void WebPage::loadString(const BlackBerry::Platform::String& string,

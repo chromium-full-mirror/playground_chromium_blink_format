@@ -42,7 +42,6 @@
 #include "EventHandler.h"
 #include "FloatRect.h"
 #include "Frame.h"
-#include "FrameLoadRequest.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "FrameView.h"
@@ -255,8 +254,7 @@ bool DragController::performDrag(DragData* dragData) {
   m_client->willPerformDragDestinationAction(DragDestinationActionLoad,
                                              dragData);
   m_page->mainFrame()->loader()->load(
-      FrameLoadRequest(m_page->mainFrame(),
-                       ResourceRequest(dragData->asURL(m_page->mainFrame()))));
+      ResourceRequest(dragData->asURL(m_page->mainFrame())), false);
   return true;
 }
 
