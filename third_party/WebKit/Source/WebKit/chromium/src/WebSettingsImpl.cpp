@@ -310,6 +310,10 @@ void WebSettingsImpl::setTextDirectionSubmenuInclusionBehaviorNeverIncluded() {
       WebCore::TextDirectionSubmenuNeverIncluded);
 }
 
+void WebSettingsImpl::setTouchDragDropEnabled(bool enabled) {
+  m_settings->setTouchDragDropEnabled(enabled);
+}
+
 void WebSettingsImpl::setOfflineWebApplicationCacheEnabled(bool enabled) {
   m_settings->setOfflineWebApplicationCacheEnabled(enabled);
 }
