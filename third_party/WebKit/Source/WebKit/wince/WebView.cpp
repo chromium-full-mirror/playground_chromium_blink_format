@@ -32,6 +32,7 @@
 #include "EditorClientWinCE.h"
 #include "FocusController.h"
 #include "Frame.h"
+#include "FrameLoadRequest.h"
 #include "FrameLoader.h"
 #include "FrameLoaderClientWinCE.h"
 #include "FrameView.h"
@@ -215,7 +216,7 @@ void WebView::load(const String& url) {
 }
 
 void WebView::load(const WebCore::ResourceRequest& request) {
-  frame()->loader()->load(request, false);
+  frame()->loader()->load(FrameLoadRequest(frame(), request));
 }
 
 void WebView::reload() {

@@ -869,7 +869,8 @@ void WebPage::loadURLRequest(
 
   m_sandboxExtensionTracker.beginLoad(m_mainFrame.get(),
                                       sandboxExtensionHandle);
-  m_mainFrame->coreFrame()->loader()->load(request, false);
+  m_mainFrame->coreFrame()->loader()->load(
+      FrameLoadRequest(m_mainFrame->coreFrame(), request));
 }
 
 void WebPage::loadData(PassRefPtr<SharedBuffer> sharedBuffer,
@@ -882,7 +883,8 @@ void WebPage::loadData(PassRefPtr<SharedBuffer> sharedBuffer,
   ResourceRequest request(baseURL);
   SubstituteData substituteData(sharedBuffer, MIMEType, encodingName,
                                 unreachableURL);
-  m_mainFrame->coreFrame()->loader()->load(request, substituteData, false);
+  m_mainFrame->coreFrame()->loader()->load(
+      FrameLoadRequest(m_mainFrame->coreFrame(), request, substituteData));
 }
 
 void WebPage::loadHTMLString(const String& htmlString,
@@ -936,9 +938,8 @@ void WebPage::linkClicked(const String& url, const WebMouseEvent& event) {
                                    platform(event), 0, 0);
 
   frame->loader()->loadFrameRequest(
-      FrameLoadRequest(frame->document()->securityOrigin(),
-                       ResourceRequest(url)),
-      false, false, coreEvent.get(), 0, MaybeSendReferrer);
+      FrameLoadRequest(frame, ResourceRequest(url)), false, false,
+      coreEvent.get(), 0, MaybeSendReferrer);
 }
 
 void WebPage::stopLoadingFrame(uint64_t frameID) {

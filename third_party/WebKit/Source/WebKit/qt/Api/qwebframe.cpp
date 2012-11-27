@@ -30,6 +30,7 @@
 #include "Element.h"
 #include "FocusController.h"
 #include "Frame.h"
+#include "FrameLoadRequest.h"
 #include "FrameLoaderClientQt.h"
 #include "FrameSelection.h"
 #include "FrameTree.h"
@@ -826,7 +827,8 @@ void QWebFrame::setHtml(const QString& html, const QUrl& baseUrl) {
       WebCore::SharedBuffer::create(utf8.constData(), utf8.length());
   WebCore::SubstituteData substituteData(data, WTF::String("text/html"),
                                          WTF::String("utf-8"), KURL());
-  d->frame->loader()->load(request, substituteData, false);
+  d->frame->loader()->load(
+      WebCore::FrameLoadRequest(d->frame, request, substituteData));
 }
 
 /*!
@@ -861,7 +863,8 @@ void QWebFrame::setContent(const QByteArray& data,
   }
   WebCore::SubstituteData substituteData(buffer, WTF::String(actualMimeType),
                                          encoding, KURL());
-  d->frame->loader()->load(request, substituteData, false);
+  d->frame->loader()->load(
+      WebCore::FrameLoadRequest(d->frame, request, substituteData));
 }
 
 /*!
