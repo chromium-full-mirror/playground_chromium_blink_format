@@ -40,7 +40,9 @@ class TagNodeList : public LiveNodeList {
   }
 
   static PassRefPtr<TagNodeList> create(PassRefPtr<Node> rootNode,
+                                        CollectionType type,
                                         const AtomicString& localName) {
+    ASSERT_UNUSED(type, type == TagNodeListType);
     return adoptRef(new TagNodeList(rootNode, starAtom, localName));
   }
 
@@ -60,7 +62,9 @@ class TagNodeList : public LiveNodeList {
 class HTMLTagNodeList : public TagNodeList {
  public:
   static PassRefPtr<HTMLTagNodeList> create(PassRefPtr<Node> rootNode,
+                                            CollectionType type,
                                             const AtomicString& localName) {
+    ASSERT_UNUSED(type, type == TagNodeListType);
     return adoptRef(new HTMLTagNodeList(rootNode, localName));
   }
 

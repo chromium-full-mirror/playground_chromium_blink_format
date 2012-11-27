@@ -34,7 +34,9 @@ namespace WebCore {
 class NameNodeList : public LiveNodeList {
  public:
   static PassRefPtr<NameNodeList> create(PassRefPtr<Node> rootNode,
+                                         CollectionType type,
                                          const AtomicString& name) {
+    ASSERT_UNUSED(type, type == NameNodeListType);
     return adoptRef(new NameNodeList(rootNode, name));
   }
 
