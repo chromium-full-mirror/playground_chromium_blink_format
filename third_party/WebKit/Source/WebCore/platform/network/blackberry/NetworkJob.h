@@ -77,7 +77,7 @@ class NetworkJob : public AuthenticationChallengeClient,
       const BlackBerry::Platform::String& message);
   void handleNotifyStatusReceived(int status, const String& message);
   virtual void notifyHeadersReceived(
-      BlackBerry::Platform::NetworkRequest::HeaderList& headers);
+      const BlackBerry::Platform::NetworkRequest::HeaderList& headers);
   virtual void notifyMultipartHeaderReceived(const char* key,
                                              const char* value);
   virtual void notifyAuthReceived(

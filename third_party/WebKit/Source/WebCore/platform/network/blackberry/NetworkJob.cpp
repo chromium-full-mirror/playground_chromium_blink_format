@@ -220,7 +220,7 @@ void NetworkJob::handleNotifyStatusReceived(int status, const String& message) {
 }
 
 void NetworkJob::notifyHeadersReceived(
-    BlackBerry::Platform::NetworkRequest::HeaderList& headers) {
+    const BlackBerry::Platform::NetworkRequest::HeaderList& headers) {
   BlackBerry::Platform::NetworkRequest::HeaderList::const_iterator endIt =
       headers.end();
   for (BlackBerry::Platform::NetworkRequest::HeaderList::const_iterator it =

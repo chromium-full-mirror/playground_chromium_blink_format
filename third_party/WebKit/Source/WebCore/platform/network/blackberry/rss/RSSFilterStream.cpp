@@ -471,7 +471,7 @@ void RSSFilterStream::notifyStatusReceived(int status, const char* message) {
 }
 
 void RSSFilterStream::notifyHeadersReceived(
-    NetworkRequest::HeaderList& headers) {
+    const NetworkRequest::HeaderList& headers) {
   if (!isRSSContent(m_resourceType)) {
     NetworkRequest::HeaderList::const_iterator end = headers.end();
     NetworkRequest::HeaderList::const_iterator iter = headers.begin();
