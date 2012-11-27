@@ -1298,8 +1298,6 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
 
   int fontHeight = selectionFocusRect.height();
 
-  m_webPage->suspendBackingStore();
-
   // If the text is too small, zoom in to make it a minimum size.
   // The minimum size being defined as 3 mm is a good value based on my
   // observations.
@@ -1446,7 +1444,6 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
     m_webPage->client()->animateBlockZoom(zoomScaleRequired,
                                           m_webPage->m_finalBlockPoint);
   }
-  m_webPage->resumeBackingStore();
 }
 
 void InputHandler::ensureFocusPluginElementVisible() {
