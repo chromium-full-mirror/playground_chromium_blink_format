@@ -318,8 +318,6 @@ class WebViewImpl : public WebView,
   virtual void didBeginFrame();
   virtual void updateAnimations(double monotonicFrameBeginTime);
   virtual void applyScrollAndScale(const WebSize&, float);
-  virtual WebGraphicsContext3D* createContext3D() OVERRIDE;
-  virtual void didRebindGraphicsContext(bool success) OVERRIDE;
   virtual WebCompositorOutputSurface* createOutputSurface() OVERRIDE;
   virtual void didRecreateOutputSurface(bool success) OVERRIDE;
   virtual WebInputHandler* createInputHandler() OVERRIDE;
