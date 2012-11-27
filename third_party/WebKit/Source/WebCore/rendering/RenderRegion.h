@@ -131,14 +131,6 @@ class RenderRegion : public RenderReplaced {
   // or columns added together.
   virtual LayoutUnit logicalHeightOfAllFlowThreadContent() const;
 
-  bool shouldHaveAutoLogicalHeight() const {
-    bool hasSpecifiedEndpointsForHeight =
-        style()->logicalTop().isSpecified() &&
-        style()->logicalBottom().isSpecified();
-    bool hasAnchoredEndpointsForHeight =
-        isOutOfFlowPositioned() && hasSpecifiedEndpointsForHeight;
-    return style()->logicalHeight().isAuto() && !hasAnchoredEndpointsForHeight;
-  }
   bool hasAutoLogicalHeight() const { return m_hasAutoLogicalHeight; }
 
   bool needsOverrideLogicalContentHeightComputation() const;
@@ -183,10 +175,20 @@ class RenderRegion : public RenderReplaced {
   // https://bugs.webkit.org/show_bug.cgi?id=74132 )
   // When width is auto, use normal block/box sizing code except when inline.
   virtual bool isInlineBlockOrInlineTable() const OVERRIDE {
-    return isInline() && style()->logicalWidth().isAuto();
+    return isInline() && !shouldComputeSizeAsReplaced();
   }
   virtual bool shouldComputeSizeAsReplaced() const OVERRIDE {
-    return !style()->logicalWidth().isAuto();
+    return !style()->logicalWidth().isAuto() &&
+           !style()->logicalHeight().isAuto();
+  }
+
+  bool shouldHaveAutoLogicalHeight() const {
+    bool hasSpecifiedEndpointsForHeight =
+        style()->logicalTop().isSpecified() &&
+        style()->logicalBottom().isSpecified();
+    bool hasAnchoredEndpointsForHeight =
+        isOutOfFlowPositioned() && hasSpecifiedEndpointsForHeight;
+    return style()->logicalHeight().isAuto() && !hasAnchoredEndpointsForHeight;
   }
 
   virtual void insertedIntoTree() OVERRIDE;
