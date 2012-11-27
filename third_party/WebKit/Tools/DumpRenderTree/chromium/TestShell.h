@@ -121,6 +121,10 @@ class TestShell {
     return (m_testIsPreparing || m_testIsPending) &&
            testRunner()->shouldDumpFrameLoadCallbacks();
   }
+  bool shouldDumpResourceRequestCallbacks() const {
+    return (m_testIsPreparing || m_testIsPending) &&
+           testRunner()->shouldDumpResourceRequestCallbacks();
+  }
   bool shouldDumpUserGestureInFrameLoadCallbacks() const {
     return (m_testIsPreparing || m_testIsPending) &&
            testRunner()->shouldDumpUserGestureInFrameLoadCallbacks();

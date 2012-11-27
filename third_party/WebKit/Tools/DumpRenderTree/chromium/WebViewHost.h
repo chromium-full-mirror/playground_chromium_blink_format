@@ -339,6 +339,8 @@ class WebViewHost : public WebKit::WebViewClient,
                                          unsigned identifier,
                                          const WebKit::WebURLRequest&);
   virtual void removeIdentifierForRequest(unsigned identifier);
+  virtual void willRequestResource(WebKit::WebFrame*,
+                                   const WebKit::WebCachedURLRequest&);
   virtual void willSendRequest(WebKit::WebFrame*,
                                unsigned identifier,
                                WebKit::WebURLRequest&,

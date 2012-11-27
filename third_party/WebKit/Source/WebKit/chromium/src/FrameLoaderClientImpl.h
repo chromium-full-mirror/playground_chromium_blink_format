@@ -161,6 +161,7 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
       PassRefPtr<WebCore::FormState> form_state);
   virtual void cancelPolicyCheck();
   virtual void dispatchUnableToImplementPolicy(const WebCore::ResourceError&);
+  virtual void dispatchWillRequestResource(WebCore::CachedResourceRequest*);
   virtual void dispatchWillSendSubmitEvent(PassRefPtr<WebCore::FormState>);
   virtual void dispatchWillSubmitForm(WebCore::FramePolicyFunction,
                                       PassRefPtr<WebCore::FormState>);
