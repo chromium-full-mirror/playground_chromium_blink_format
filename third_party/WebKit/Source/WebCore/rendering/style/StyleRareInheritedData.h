@@ -41,6 +41,7 @@ namespace WebCore {
 class CursorList;
 class QuotesData;
 class ShadowData;
+class StyleImage;
 
 // This struct is for rarely used inherited CSS3, CSS2, and WebKit-specific
 // properties.
@@ -64,6 +65,8 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   bool shadowDataEquivalent(const StyleRareInheritedData&) const;
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
+
+  RefPtr<StyleImage> listStyleImage;
 
   Color textStrokeColor;
   float textStrokeWidth;

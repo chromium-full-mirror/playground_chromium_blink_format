@@ -539,7 +539,10 @@ StyleDifference RenderStyle::diff(
 #endif
         ||
         rareInheritedData->m_lineSnap != other->rareInheritedData->m_lineSnap ||
-        rareInheritedData->m_lineAlign != other->rareInheritedData->m_lineAlign)
+        rareInheritedData->m_lineAlign !=
+            other->rareInheritedData->m_lineAlign ||
+        rareInheritedData->listStyleImage !=
+            other->rareInheritedData->listStyleImage)
       return StyleDifferenceLayout;
 
     if (!rareInheritedData->shadowDataEquivalent(
@@ -557,7 +560,6 @@ StyleDifference RenderStyle::diff(
 #endif
 
   if (inherited->line_height != other->inherited->line_height ||
-      inherited->list_style_image != other->inherited->list_style_image ||
       inherited->font != other->inherited->font ||
       inherited->horizontal_border_spacing !=
           other->inherited->horizontal_border_spacing ||
@@ -1104,11 +1106,11 @@ static float calcConstraintScaleFor(const IntRect& rect,
 }
 
 StyleImage* RenderStyle::listStyleImage() const {
-  return inherited->list_style_image.get();
+  return rareInheritedData->listStyleImage.get();
 }
 void RenderStyle::setListStyleImage(PassRefPtr<StyleImage> v) {
-  if (inherited->list_style_image != v)
-    inherited.access()->list_style_image = v;
+  if (rareInheritedData->listStyleImage != v)
+    rareInheritedData.access()->listStyleImage = v;
 }
 
 Color RenderStyle::color() const {
