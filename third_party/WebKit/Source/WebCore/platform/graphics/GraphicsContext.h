@@ -30,6 +30,7 @@
 #include "ColorSpace.h"
 #include "DashArray.h"
 #include "FloatRect.h"
+#include "Font.h"
 #include "Gradient.h"
 #include "Image.h"
 #include "ImageOrientation.h"
@@ -114,7 +115,6 @@ const int cMisspellingLinePatternGapWidth = 1;
 
 class AffineTransform;
 class DrawingBuffer;
-class Font;
 class Generator;
 #if !USE(SKIA)
 class GraphicsContextPlatformPrivate;
@@ -447,7 +447,11 @@ class GraphicsContext {
                          const FloatPoint&,
                          int from = 0,
                          int to = -1);
-  void drawBidiText(const Font&, const TextRun&, const FloatPoint&);
+  void drawBidiText(
+      const Font&,
+      const TextRun&,
+      const FloatPoint&,
+      Font::CustomFontNotReadyAction = Font::DoNotPaintIfFontNotReady);
   void drawHighlightForText(const Font&,
                             const TextRun&,
                             const FloatPoint&,

@@ -42,6 +42,12 @@ class QTextLayout;
 QT_END_NAMESPACE
 #endif
 
+// "X11/X.h" defines Complex to 0 and conflicts
+// with Complex value in CodePath enum.
+#ifdef Complex
+#undef Complex
+#endif
+
 namespace WebCore {
 
 class FloatPoint;
@@ -93,11 +99,16 @@ class Font {
 
   void update(PassRefPtr<FontSelector>) const;
 
+  enum CustomFontNotReadyAction {
+    DoNotPaintIfFontNotReady,
+    UseFallbackIfFontNotReady
+  };
   void drawText(GraphicsContext*,
                 const TextRun&,
                 const FloatPoint&,
                 int from = 0,
-                int to = -1) const;
+                int to = -1,
+                CustomFontNotReadyAction = DoNotPaintIfFontNotReady) const;
   void drawEmphasisMarks(GraphicsContext*,
                          const TextRun&,
                          const AtomicString& mark,
