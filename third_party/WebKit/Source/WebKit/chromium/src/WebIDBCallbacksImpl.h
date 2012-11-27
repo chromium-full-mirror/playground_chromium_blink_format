@@ -51,7 +51,6 @@ class WebIDBCallbacksImpl : public WebIDBCallbacks {
                          const WebSerializedScriptValue&);
   virtual void onSuccess(WebIDBDatabase*);
   virtual void onSuccess(const WebIDBKey&);
-  virtual void onSuccess(WebIDBTransaction*);
   virtual void onSuccess(const WebSerializedScriptValue&);
   virtual void onSuccess(const WebSerializedScriptValue&,
                          const WebIDBKey&,

@@ -64,9 +64,6 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
   virtual void deleteObjectStore(long long objectStoreId,
                                  const WebIDBTransaction&,
                                  WebExceptionCode&);
-  virtual void setVersion(const WebString& version,
-                          WebIDBCallbacks*,
-                          WebExceptionCode&);
   // FIXME: Remove this as part of
   // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual WebIDBTransaction* transaction(const WebVector<long long>& names,

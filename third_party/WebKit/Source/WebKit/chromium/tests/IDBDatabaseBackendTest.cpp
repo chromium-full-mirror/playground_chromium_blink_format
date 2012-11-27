@@ -94,7 +94,6 @@ class MockIDBCallbacks : public IDBCallbacks {
     m_wasSuccessDBCalled = true;
   }
   virtual void onSuccess(PassRefPtr<IDBKey>) OVERRIDE {}
-  virtual void onSuccess(PassRefPtr<IDBTransactionBackendInterface>) OVERRIDE {}
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>) OVERRIDE {}
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>,
                          PassRefPtr<IDBKey>,
@@ -184,10 +183,6 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) {}
-  virtual void setVersion(const String& version,
-                          PassRefPtr<IDBCallbacks>,
-                          PassRefPtr<IDBDatabaseCallbacks>,
-                          ExceptionCode&) {}
   // FIXME: Remove this as part of
   // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(

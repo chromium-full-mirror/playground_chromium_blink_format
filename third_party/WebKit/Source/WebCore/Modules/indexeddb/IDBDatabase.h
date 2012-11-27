@@ -86,9 +86,6 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
                                          const String& mode,
                                          ExceptionCode&);
   void deleteObjectStore(const String& name, ExceptionCode&);
-  PassRefPtr<IDBVersionChangeRequest> setVersion(ScriptExecutionContext*,
-                                                 const String& version,
-                                                 ExceptionCode&);
   void close();
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(abort);
@@ -151,8 +148,6 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   Vector<RefPtr<Event>> m_enqueuedEvents;
 
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
-
-  bool m_didSpamConsole;
 };
 
 }  // namespace WebCore

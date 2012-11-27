@@ -93,7 +93,6 @@ TEST_F(IDBRequestTest, EventsAfterStopping) {
                      IDBKey::createInvalid(), IDBKey::createInvalid(),
                      SerializedScriptValue::nullValue());
   request->onSuccess(IDBKey::createInvalid());
-  request->onSuccess(PassRefPtr<IDBTransactionBackendInterface>());
   request->onSuccess(SerializedScriptValue::nullValue());
   request->onSuccess(SerializedScriptValue::nullValue(),
                      IDBKey::createInvalid(), IDBKeyPath());

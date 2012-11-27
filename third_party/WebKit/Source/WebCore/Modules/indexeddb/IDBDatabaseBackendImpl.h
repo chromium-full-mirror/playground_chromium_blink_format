@@ -78,10 +78,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&);
-  virtual void setVersion(const String& version,
-                          PassRefPtr<IDBCallbacks>,
-                          PassRefPtr<IDBDatabaseCallbacks>,
-                          ExceptionCode&);
   // FIXME: Remove this as part of
   // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
@@ -125,11 +121,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                         PassRefPtr<IDBDatabaseBackendImpl>,
                                         PassRefPtr<IDBObjectStoreBackendImpl>,
                                         PassRefPtr<IDBTransactionBackendImpl>);
-  static void setVersionInternal(ScriptExecutionContext*,
-                                 PassRefPtr<IDBDatabaseBackendImpl>,
-                                 const String& version,
-                                 PassRefPtr<IDBCallbacks>,
-                                 PassRefPtr<IDBTransactionBackendImpl>);
   static void setIntVersionInternal(ScriptExecutionContext*,
                                     PassRefPtr<IDBDatabaseBackendImpl>,
                                     int64_t version,
@@ -165,9 +156,6 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   typedef HashSet<IDBTransactionBackendImpl*> TransactionSet;
   TransactionSet m_transactions;
-
-  class PendingSetVersionCall;
-  Deque<OwnPtr<PendingSetVersionCall>> m_pendingSetVersionCalls;
 
   class PendingOpenCall;
   Deque<OwnPtr<PendingOpenCall>> m_pendingOpenCalls;

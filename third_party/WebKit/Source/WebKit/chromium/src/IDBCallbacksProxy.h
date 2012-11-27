@@ -54,7 +54,6 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
                          PassRefPtr<WebCore::SerializedScriptValue>);
   virtual void onSuccess(PassRefPtr<WebCore::IDBDatabaseBackendInterface>);
   virtual void onSuccess(PassRefPtr<WebCore::IDBKey>);
-  virtual void onSuccess(PassRefPtr<WebCore::IDBTransactionBackendInterface>);
   virtual void onSuccess(PassRefPtr<WebCore::SerializedScriptValue>);
   virtual void onSuccess(PassRefPtr<WebCore::SerializedScriptValue>,
                          PassRefPtr<WebCore::IDBKey>,

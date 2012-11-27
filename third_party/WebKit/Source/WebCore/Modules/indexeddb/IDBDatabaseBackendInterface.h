@@ -66,10 +66,6 @@ class IDBDatabaseBackendInterface
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) = 0;
-  virtual void setVersion(const String& version,
-                          PassRefPtr<IDBCallbacks>,
-                          PassRefPtr<IDBDatabaseCallbacks>,
-                          ExceptionCode&) = 0;
   // FIXME: Remove this as part of
   // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
