@@ -63,6 +63,12 @@ static size_t sizeForImmutableStylePropertySetWithPropertyCount(
          sizeof(CSSValue*) * count + sizeof(StylePropertyMetadata) * count;
 }
 
+static bool isInitialOrInherit(const String& value) {
+  DEFINE_STATIC_LOCAL(String, initial, ("initial"));
+  DEFINE_STATIC_LOCAL(String, inherit, ("inherit"));
+  return value.length() == 7 && (value == initial || value == inherit);
+}
+
 PassRefPtr<StylePropertySet> StylePropertySet::createImmutable(
     const CSSProperty* properties,
     unsigned count,
@@ -232,14 +238,17 @@ String StylePropertySet::borderSpacingValue(
 
 bool StylePropertySet::appendFontLonghandValueIfExplicit(
     CSSPropertyID propertyID,
-    StringBuilder& result) const {
+    StringBuilder& result,
+    String& commonValue) const {
   int foundPropertyIndex = findPropertyIndex(propertyID);
   if (foundPropertyIndex == -1)
     return false;  // All longhands must have at least implicit values if "font"
                    // is specified.
 
-  if (propertyAt(foundPropertyIndex).isImplicit())
+  if (propertyAt(foundPropertyIndex).isImplicit()) {
+    commonValue = String();
     return true;
+  }
 
   char prefix = '\0';
   switch (propertyID) {
@@ -259,7 +268,10 @@ bool StylePropertySet::appendFontLonghandValueIfExplicit(
 
   if (prefix && !result.isEmpty())
     result.append(prefix);
-  result.append(propertyAt(foundPropertyIndex).value()->cssText());
+  String value = propertyAt(foundPropertyIndex).value()->cssText();
+  result.append(value);
+  if (!commonValue.isNull() && commonValue != value)
+    commonValue = String();
 
   return true;
 }
@@ -273,16 +285,22 @@ String StylePropertySet::fontValue() const {
   if (fontSizeProperty.isImplicit())
     return emptyString();
 
+  String commonValue = fontSizeProperty.value()->cssText();
   StringBuilder result;
   bool success = true;
-  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontStyle, result);
-  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontVariant, result);
-  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontWeight, result);
+  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontStyle, result,
+                                               commonValue);
+  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontVariant, result,
+                                               commonValue);
+  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontWeight, result,
+                                               commonValue);
   if (!result.isEmpty())
     result.append(' ');
   result.append(fontSizeProperty.value()->cssText());
-  success &= appendFontLonghandValueIfExplicit(CSSPropertyLineHeight, result);
-  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontFamily, result);
+  success &= appendFontLonghandValueIfExplicit(CSSPropertyLineHeight, result,
+                                               commonValue);
+  success &= appendFontLonghandValueIfExplicit(CSSPropertyFontFamily, result,
+                                               commonValue);
   if (!success) {
     // An invalid "font" value has been built (should never happen, as at least
     // implicit values
@@ -291,6 +309,8 @@ String StylePropertySet::fontValue() const {
     ASSERT_NOT_REACHED();
     return emptyString();
   }
+  if (isInitialOrInherit(commonValue))
+    return commonValue;
   return result.toString();
 }
 
@@ -314,9 +334,21 @@ String StylePropertySet::get4Values(
   // All 4 properties must be specified.
   if (!top.value() || !right.value() || !bottom.value() || !left.value())
     return String();
+
+  if (top.isInherited() && right.isInherited() && bottom.isInherited() &&
+      left.isInherited())
+    return getValueName(CSSValueInherit);
+
   if (top.value()->isInitialValue() || right.value()->isInitialValue() ||
-      bottom.value()->isInitialValue() || left.value()->isInitialValue())
+      bottom.value()->isInitialValue() || left.value()->isInitialValue()) {
+    if (top.value()->isInitialValue() && right.value()->isInitialValue() &&
+        bottom.value()->isInitialValue() && left.value()->isInitialValue() &&
+        !top.isImplicit()) {
+      // All components are "initial" and "top" is not implicit.
+      return getValueName(CSSValueInitial);
+    }
     return String();
+  }
   if (top.isImportant() != right.isImportant() ||
       right.isImportant() != bottom.isImportant() ||
       bottom.isImportant() != left.isImportant())
@@ -364,6 +396,9 @@ String StylePropertySet::getLayeredShorthandValue(
         numLayers = max<size_t>(1U, numLayers);
     }
   }
+
+  String commonValue;
+  bool commonValueInitialized = false;
 
   // Now stitch the properties together.  Implicit initial values are flagged as
   // such and
@@ -429,6 +464,7 @@ String StylePropertySet::getLayeredShorthandValue(
         }
       }
 
+      String valueText;
       if (value && !value->isImplicitInitialValue()) {
         if (!layerResult.isEmpty())
           layerResult.append(' ');
@@ -445,15 +481,30 @@ String StylePropertySet::getLayeredShorthandValue(
         } else if (useRepeatYShorthand) {
           useRepeatYShorthand = false;
           layerResult.append(getValueName(CSSValueRepeatY));
-        } else if (useSingleWordShorthand) {
-          useSingleWordShorthand = false;
-          layerResult.append(value->cssText());
-        } else
-          layerResult.append(value->cssText());
+        } else {
+          if (useSingleWordShorthand)
+            useSingleWordShorthand = false;
+          valueText = value->cssText();
+          layerResult.append(valueText);
+        }
 
-        if (shorthand.properties()[j] == CSSPropertyBackgroundPositionY)
+        if (shorthand.properties()[j] == CSSPropertyBackgroundPositionY) {
           foundBackgroundPositionYCSSProperty = true;
+
+          // background-position is a special case: if only the first offset is
+          // specified,
+          // the second one defaults to "center", not the same value.
+          if (commonValueInitialized && commonValue != "initial" &&
+              commonValue != "inherit")
+            commonValue = String();
+        }
       }
+
+      if (!commonValueInitialized) {
+        commonValue = valueText;
+        commonValueInitialized = true;
+      } else if (!commonValue.isNull() && commonValue != valueText)
+        commonValue = String();
     }
 
     if (!layerResult.isEmpty()) {
@@ -462,6 +513,10 @@ String StylePropertySet::getLayeredShorthandValue(
       result.append(layerResult);
     }
   }
+
+  if (isInitialOrInherit(commonValue))
+    return commonValue;
+
   if (result.isEmpty())
     return String();
   return result.toString();
@@ -469,19 +524,28 @@ String StylePropertySet::getLayeredShorthandValue(
 
 String StylePropertySet::getShorthandValue(
     const StylePropertyShorthand& shorthand) const {
+  String commonValue;
   StringBuilder result;
   for (unsigned i = 0; i < shorthand.length(); ++i) {
     if (!isPropertyImplicit(shorthand.properties()[i])) {
       RefPtr<CSSValue> value = getPropertyCSSValue(shorthand.properties()[i]);
       if (!value)
         return String();
+      String valueText = value->cssText();
+      if (!i)
+        commonValue = valueText;
+      else if (!commonValue.isNull() && commonValue != valueText)
+        commonValue = String();
       if (value->isInitialValue())
         continue;
       if (!result.isEmpty())
         result.append(' ');
-      result.append(value->cssText());
-    }
+      result.append(valueText);
+    } else
+      commonValue = String();
   }
+  if (isInitialOrInherit(commonValue))
+    return commonValue;
   if (result.isEmpty())
     return String();
   return result.toString();
@@ -517,6 +581,7 @@ String StylePropertySet::getCommonValue(
 String StylePropertySet::borderPropertyValue(CommonValueMode valueMode) const {
   const StylePropertyShorthand properties[3] = {
       borderWidthShorthand(), borderStyleShorthand(), borderColorShorthand()};
+  String commonValue;
   StringBuilder result;
   for (size_t i = 0; i < WTF_ARRAY_LENGTH(properties); ++i) {
     String value = getCommonValue(properties[i]);
@@ -526,12 +591,18 @@ String StylePropertySet::borderPropertyValue(CommonValueMode valueMode) const {
       ASSERT(valueMode == OmitUncommonValues);
       continue;
     }
+    if (!i)
+      commonValue = value;
+    else if (!commonValue.isNull() && commonValue != value)
+      commonValue = String();
     if (value == "initial")
       continue;
     if (!result.isEmpty())
       result.append(' ');
     result.append(value);
   }
+  if (isInitialOrInherit(commonValue))
+    return commonValue;
   return result.isEmpty() ? String() : result.toString();
 }
 

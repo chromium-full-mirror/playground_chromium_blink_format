@@ -212,7 +212,8 @@ class StylePropertySet : public RefCounted<StylePropertySet> {
   String borderSpacingValue(const StylePropertyShorthand&) const;
   String fontValue() const;
   bool appendFontLonghandValueIfExplicit(CSSPropertyID,
-                                         StringBuilder& result) const;
+                                         StringBuilder& result,
+                                         String& value) const;
 
   bool removeShorthandProperty(CSSPropertyID);
   bool propertyMatches(const PropertyReference&) const;
