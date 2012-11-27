@@ -135,6 +135,7 @@ class ShadowRoot : public DocumentFragment,
                                Node* beforeChange,
                                Node* afterChange,
                                int childCountDelta) OVERRIDE;
+  virtual bool documentFragmentIsShadowRoot() const OVERRIDE { return true; }
 
   void setType(ShadowRootType type) {
     m_isAuthorShadowRoot = type == AuthorShadowRoot;
