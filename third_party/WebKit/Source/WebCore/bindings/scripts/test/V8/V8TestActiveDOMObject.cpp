@@ -64,7 +64,7 @@ static v8::Handle<v8::Value> excitingFunctionCallback(
   if (!BindingSecurity::shouldAllowAccessToFrame(BindingState::instance(),
                                                  imp->frame()))
     return v8Undefined();
-  TRYCATCH(
+  V8TRYCATCH(
       Node*, nextChild,
       V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8Node::toNative(v8::Handle<v8::Object>::Cast(
@@ -79,7 +79,7 @@ static v8::Handle<v8::Value> postMessageCallback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, message,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->postMessage(message);

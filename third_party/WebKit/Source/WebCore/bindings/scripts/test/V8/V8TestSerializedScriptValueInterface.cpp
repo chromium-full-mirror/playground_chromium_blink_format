@@ -282,7 +282,7 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
     return args.Holder();
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, hello,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   MessagePortArray messagePortArrayTransferList;

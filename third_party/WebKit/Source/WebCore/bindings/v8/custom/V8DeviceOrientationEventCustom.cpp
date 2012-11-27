@@ -84,7 +84,7 @@ V8DeviceOrientationEvent::initDeviceOrientationEventCallback(
     const v8::Arguments& args) {
   DeviceOrientationEvent* imp =
       V8DeviceOrientationEvent::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<>, type, args[0]);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<>, type, args[0]);
   bool bubbles = args[1]->BooleanValue();
   bool cancelable = args[2]->BooleanValue();
   // If alpha, beta, gamma or absolute are null or undefined, mark them as not

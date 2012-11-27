@@ -41,23 +41,23 @@ namespace WebCore {
 
 enum ParameterDefaultPolicy { DefaultIsUndefined, DefaultIsNullString };
 
-#define TRYCATCH(type, var, value) \
-  type var;                        \
-  {                                \
-    v8::TryCatch block;            \
-    var = (value);                 \
-    if (block.HasCaught())         \
-      return block.ReThrow();      \
+#define V8TRYCATCH(type, var, value) \
+  type var;                          \
+  {                                  \
+    v8::TryCatch block;              \
+    var = (value);                   \
+    if (block.HasCaught())           \
+      return block.ReThrow();        \
   }
 
-#define TRYCATCH_FOR_V8STRINGRESOURCE(type, var, value) \
-  type var(value);                                      \
-  if (!var.prepare())                                   \
+#define V8TRYCATCH_FOR_V8STRINGRESOURCE(type, var, value) \
+  type var(value);                                        \
+  if (!var.prepare())                                     \
     return v8::Undefined();
 
-#define TRYCATCH_FOR_V8STRINGRESOURCE_VOID(type, var, value) \
-  type var(value);                                           \
-  if (!var.prepare())                                        \
+#define V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(type, var, value) \
+  type var(value);                                             \
+  if (!var.prepare())                                          \
     return;
 
 #define MAYBE_MISSING_PARAMETER(args, index, policy)               \

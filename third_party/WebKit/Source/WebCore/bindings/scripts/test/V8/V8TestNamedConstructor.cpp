@@ -79,13 +79,13 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
     return throwNotEnoughArgumentsError(args.GetIsolate());
 
   ExceptionCode ec = 0;
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str1,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str2,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str3,
       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsNullString));
 

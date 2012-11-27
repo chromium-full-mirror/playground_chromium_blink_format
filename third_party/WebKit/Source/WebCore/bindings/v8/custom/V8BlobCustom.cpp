@@ -76,9 +76,9 @@ v8::Handle<v8::Value> V8Blob::constructorCallbackCustom(
           "Second argument of the constructor is not of type Object",
           args.GetIsolate());
 
-    TRYCATCH(Dictionary, dictionary, Dictionary(args[1], args.GetIsolate()));
+    V8TRYCATCH(Dictionary, dictionary, Dictionary(args[1], args.GetIsolate()));
 
-    TRYCATCH(bool, containsEndings, dictionary.get("endings", endings));
+    V8TRYCATCH(bool, containsEndings, dictionary.get("endings", endings));
     if (containsEndings) {
       if (endings != "transparent" && endings != "native")
         return throwTypeError(
@@ -86,7 +86,7 @@ v8::Handle<v8::Value> V8Blob::constructorCallbackCustom(
             args.GetIsolate());
     }
 
-    TRYCATCH(bool, containsType, dictionary.get("type", type));
+    V8TRYCATCH(bool, containsType, dictionary.get("type", type));
     UNUSED_PARAM(containsType);
     if (!type.containsOnlyASCII())
       return throwError(v8SyntaxError, "type must consist of ASCII characters",
@@ -98,8 +98,8 @@ v8::Handle<v8::Value> V8Blob::constructorCallbackCustom(
 
   BlobBuilder blobBuilder;
 
-  TRYCATCH(v8::Local<v8::Array>, blobParts,
-           v8::Local<v8::Array>::Cast(firstArg));
+  V8TRYCATCH(v8::Local<v8::Array>, blobParts,
+             v8::Local<v8::Array>::Cast(firstArg));
   uint32_t length = blobParts->Length();
 
   for (uint32_t i = 0; i < length; ++i) {
@@ -123,7 +123,7 @@ v8::Handle<v8::Value> V8Blob::constructorCallbackCustom(
       ASSERT(blob);
       blobBuilder.append(blob);
     } else {
-      TRYCATCH(String, stringValue, toWebCoreString(item));
+      V8TRYCATCH(String, stringValue, toWebCoreString(item));
       blobBuilder.append(stringValue, endings);
     }
   }

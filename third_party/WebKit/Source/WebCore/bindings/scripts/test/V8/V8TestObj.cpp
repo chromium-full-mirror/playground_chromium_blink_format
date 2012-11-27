@@ -143,7 +143,7 @@ static void staticStringAttrAttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.staticStringAttr._set");
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   TestObj::setStaticStringAttr(v);
   return;
 }
@@ -249,7 +249,7 @@ static void stringAttrAttrSetter(v8::Local<v8::String> name,
                                  const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.stringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   imp->setStringAttr(v);
   return;
 }
@@ -330,7 +330,8 @@ static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
                                           const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.reflectedStringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
+                                       value);
   imp->setAttribute(WebCore::HTMLNames::reflectedstringattrAttr, v);
   return;
 }
@@ -413,7 +414,8 @@ static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
                                        const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.reflectedURLAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
+                                       value);
   imp->setAttribute(WebCore::HTMLNames::reflectedurlattrAttr, v);
   return;
 }
@@ -433,7 +435,8 @@ static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
                                           const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.reflectedStringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
+                                       value);
   imp->setAttribute(WebCore::HTMLNames::customContentStringAttrAttr, v);
   return;
 }
@@ -495,7 +498,8 @@ static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
                                              const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.reflectedCustomURLAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
+                                       value);
   imp->setAttribute(WebCore::HTMLNames::customContentURLAttrAttr, v);
   return;
 }
@@ -582,7 +586,7 @@ static void stringAttrWithGetterExceptionAttrSetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.stringAttrWithGetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   imp->setStringAttrWithGetterException(v);
   return;
 }
@@ -601,7 +605,7 @@ static void stringAttrWithSetterExceptionAttrSetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestObj.stringAttrWithSetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   ExceptionCode ec = 0;
   imp->setStringAttrWithSetterException(v, ec);
   if (UNLIKELY(ec))
@@ -1264,17 +1268,17 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
-               : 0);
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
+                 : 0);
   imp->voidMethodWithArgs(longArg, strArg, objArg);
   return v8Undefined();
 }
@@ -1291,17 +1295,17 @@ static v8::Handle<v8::Value> longMethodWithArgsCallback(
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
-               : 0);
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
+                 : 0);
   return v8Integer(imp->longMethodWithArgs(longArg, strArg, objArg),
                    args.GetIsolate());
 }
@@ -1320,17 +1324,17 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
-               : 0);
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
+                 : 0);
   return toV8(imp->objMethodWithArgs(longArg, strArg, objArg), args.Holder(),
               args.GetIsolate());
 }
@@ -1341,9 +1345,9 @@ static v8::Handle<v8::Value> methodWithSequenceArgCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(Vector<ScriptProfile>, sequenceArg,
-           toNativeArray<ScriptProfile>(
-               MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(Vector<ScriptProfile>, sequenceArg,
+             toNativeArray<ScriptProfile>(
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->methodWithSequenceArg(sequenceArg);
   return v8Undefined();
 }
@@ -1354,8 +1358,8 @@ static v8::Handle<v8::Value> methodReturningSequenceCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   return v8Array(imp->methodReturningSequence(longArg), args.GetIsolate());
 }
 
@@ -1367,15 +1371,15 @@ static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
-    TRYCATCH_FOR_V8STRINGRESOURCE(
+    V8TRYCATCH_FOR_V8STRINGRESOURCE(
         V8StringResource<>, strArg,
         MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-    TRYCATCH(TestObj*, objArg,
-             V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined))
-                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
-                 : 0);
+    V8TRYCATCH(TestObj*, objArg,
+               V8TestObj::HasInstance(
+                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined))
+                   ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                         MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
+                   : 0);
     RefPtr<TestObj> result =
         imp->methodThatRequiresAllArgsAndThrows(strArg, objArg, ec);
     if (UNLIKELY(ec))
@@ -1406,8 +1410,8 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(RefPtr<IDBKey>, key, createIDBKeyFromValue(MAYBE_MISSING_PARAMETER(
-                                    args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(RefPtr<IDBKey>, key, createIDBKeyFromValue(MAYBE_MISSING_PARAMETER(
+                                      args, 0, DefaultIsUndefined)));
   imp->idbKey(key.get());
   return v8Undefined();
 }
@@ -1417,14 +1421,14 @@ static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(Dictionary, oo,
-           Dictionary(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
-                      args.GetIsolate()));
+  V8TRYCATCH(Dictionary, oo,
+             Dictionary(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                        args.GetIsolate()));
   if (!oo.isUndefinedOrNull() && !oo.isObject())
     return throwTypeError("Not an object.", args.GetIsolate());
-  TRYCATCH(Dictionary, ooo,
-           Dictionary(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined),
-                      args.GetIsolate()));
+  V8TRYCATCH(Dictionary, ooo,
+             Dictionary(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined),
+                        args.GetIsolate()));
   if (!ooo.isUndefinedOrNull() && !ooo.isObject())
     return throwTypeError("Not an object.", args.GetIsolate());
   imp->optionsObject(oo, ooo);
@@ -1651,8 +1655,8 @@ static v8::Handle<v8::Value> methodWithOptionalArgCallback(
     imp->methodWithOptionalArg();
     return v8Undefined();
   }
-  TRYCATCH(int, opt,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, opt,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->methodWithOptionalArg(opt);
   return v8Undefined();
 }
@@ -1663,14 +1667,14 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, nonOpt,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, nonOpt,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndOptionalArg(nonOpt);
     return v8Undefined();
   }
-  TRYCATCH(int, opt,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
+  V8TRYCATCH(int, opt,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
   imp->methodWithNonOptionalArgAndOptionalArg(nonOpt, opt);
   return v8Undefined();
 }
@@ -1681,20 +1685,20 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, nonOpt,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, nonOpt,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt);
     return v8Undefined();
   }
-  TRYCATCH(int, opt1,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
+  V8TRYCATCH(int, opt1,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
   if (args.Length() <= 2) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1);
     return v8Undefined();
   }
-  TRYCATCH(int, opt2,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)));
+  V8TRYCATCH(int, opt2,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)));
   imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt, opt1, opt2);
   return v8Undefined();
 }
@@ -1707,7 +1711,7 @@ static v8::Handle<v8::Value> methodWithOptionalStringCallback(
     imp->methodWithOptionalString();
     return v8Undefined();
   }
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->methodWithOptionalString(str);
@@ -1718,7 +1722,7 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsUndefinedCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithOptionalStringIsUndefined");
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->methodWithOptionalStringIsUndefined(str);
@@ -1729,7 +1733,7 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsNullStringCallback(
     const v8::Arguments& args) {
   INC_STATS("DOM.TestObj.methodWithOptionalStringIsNullString");
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsNullString));
   imp->methodWithOptionalStringIsNullString(str);
@@ -1756,8 +1760,8 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, nonCallback,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, nonCallback,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   if (args.Length() <= 1 || !args[1]->IsFunction())
     return throwTypeError(0, args.GetIsolate());
   RefPtr<TestCallback> callback =
@@ -1821,13 +1825,13 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
-               : 0);
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
+                 : 0);
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   imp->overloadedMethod(objArg, strArg);
@@ -1840,18 +1844,18 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
-               : 0);
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
+                 : 0);
   if (args.Length() <= 1) {
     imp->overloadedMethod(objArg);
     return v8Undefined();
   }
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)));
   imp->overloadedMethod(objArg, longArg);
   return v8Undefined();
 }
@@ -1862,7 +1866,7 @@ static v8::Handle<v8::Value> overloadedMethod3Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->overloadedMethod(strArg);
@@ -1875,8 +1879,8 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(longArg);
   return v8Undefined();
 }
@@ -1901,7 +1905,7 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       RefPtr<DOMStringList>, listArg,
       toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(listArg);
@@ -1914,7 +1918,7 @@ static v8::Handle<v8::Value> overloadedMethod7Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       RefPtr<DOMStringList>, arrayArg,
       toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
@@ -1927,12 +1931,12 @@ static v8::Handle<v8::Value> overloadedMethod8Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(TestObj*, objArg,
-           V8TestObj::HasInstance(
-               MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
-               ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
-                     MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
-               : 0);
+  V8TRYCATCH(TestObj*, objArg,
+             V8TestObj::HasInstance(
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
+                       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
+                 : 0);
   imp->overloadedMethod(objArg);
   return v8Undefined();
 }
@@ -1943,7 +1947,7 @@ static v8::Handle<v8::Value> overloadedMethod9Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       RefPtr<DOMStringList>, arrayArg,
       toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
@@ -1956,9 +1960,9 @@ static v8::Handle<v8::Value> overloadedMethod10Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(Vector<unsigned long>, arrayArg,
-           toNativeArray<unsigned long>(
-               MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(Vector<unsigned long>, arrayArg,
+             toNativeArray<unsigned long>(
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->overloadedMethod(arrayArg);
   return v8Undefined();
 }
@@ -1969,7 +1973,7 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, strArg,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   imp->overloadedMethod(strArg);
@@ -2026,8 +2030,8 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
   if (args.Length() <= 0) {
     return v8Integer(TestObj::classMethodWithOptional(), args.GetIsolate());
   }
-  TRYCATCH(int, arg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, arg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   return v8Integer(TestObj::classMethodWithOptional(arg), args.GetIsolate());
 }
 
@@ -2038,8 +2042,8 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
   INC_STATS("DOM.TestObj.overloadedMethod11");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
-  TRYCATCH(int, arg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, arg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   TestObj::overloadedMethod1(arg);
   return v8Undefined();
 }
@@ -2053,7 +2057,7 @@ static v8::Handle<v8::Value> overloadedMethod12Callback(
   INC_STATS("DOM.TestObj.overloadedMethod12");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, type,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   TestObj::overloadedMethod1(type);
@@ -2086,11 +2090,11 @@ static v8::Handle<v8::Value> classMethodWithClampCallback(
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
   unsigned short objArgsShort = 0;
-  TRYCATCH(double, objArgsShortNativeValue, args[0]->NumberValue());
+  V8TRYCATCH(double, objArgsShortNativeValue, args[0]->NumberValue());
   if (!isnan(objArgsShortNativeValue))
     objArgsShort = clampTo<unsigned short>(objArgsShortNativeValue);
   unsigned long objArgsLong = 0;
-  TRYCATCH(double, objArgsLongNativeValue, args[1]->NumberValue());
+  V8TRYCATCH(double, objArgsLongNativeValue, args[1]->NumberValue());
   if (!isnan(objArgsLongNativeValue))
     objArgsLong = clampTo<unsigned long>(objArgsLongNativeValue);
   imp->classMethodWithClamp(objArgsShort, objArgsLong);
@@ -2103,8 +2107,8 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->enabledAtRuntimeMethod1(longArg);
   return v8Undefined();
 }
@@ -2115,8 +2119,8 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->enabledAtRuntimeMethod2(longArg);
   return v8Undefined();
 }
@@ -2127,8 +2131,8 @@ static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->enabledPerContextMethod1(longArg);
   return v8Undefined();
 }
@@ -2139,8 +2143,8 @@ static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(int, longArg,
-           toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
+  V8TRYCATCH(int, longArg,
+             toInt32(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
   imp->enabledPerContextMethod2(longArg);
   return v8Undefined();
 }
@@ -2153,7 +2157,7 @@ static v8::Handle<v8::Value> stringArrayFunctionCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
-    TRYCATCH(
+    V8TRYCATCH(
         RefPtr<DOMStringList>, values,
         toDOMStringList(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)));
     RefPtr<DOMStringList> result = imp->stringArrayFunction(values, ec);
@@ -2187,7 +2191,7 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       a*, value,
       V8a::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8a::toNative(v8::Handle<v8::Object>::Cast(
@@ -2202,7 +2206,7 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       b*, value,
       V8b::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8b::toNative(v8::Handle<v8::Object>::Cast(
@@ -2217,7 +2221,7 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       d*, value,
       V8d::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8d::toNative(v8::Handle<v8::Object>::Cast(
@@ -2232,7 +2236,7 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       e*, value,
       V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8e::toNative(v8::Handle<v8::Object>::Cast(
@@ -2274,14 +2278,14 @@ static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
-    TRYCATCH_FOR_V8STRINGRESOURCE(
+    V8TRYCATCH_FOR_V8STRINGRESOURCE(
         V8StringResource<>, str,
         MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-    TRYCATCH(float, a, static_cast<float>(
-                           MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)
-                               ->NumberValue()));
-    TRYCATCH(int, b,
-             toInt32(MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)));
+    V8TRYCATCH(float, a, static_cast<float>(MAYBE_MISSING_PARAMETER(
+                                                args, 1, DefaultIsUndefined)
+                                                ->NumberValue()));
+    V8TRYCATCH(int, b,
+               toInt32(MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)));
     RefPtr<bool> result = imp->strictFunction(str, a, b, ec);
     if (UNLIKELY(ec))
       goto fail;
@@ -2297,10 +2301,10 @@ static v8::Handle<v8::Value> variadicStringMethodCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH_FOR_V8STRINGRESOURCE(
+  V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, head,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
-  TRYCATCH(Vector<String>, tail, toNativeArguments<String>(args, 1));
+  V8TRYCATCH(Vector<String>, tail, toNativeArguments<String>(args, 1));
   imp->variadicStringMethod(head, tail);
   return v8Undefined();
 }
@@ -2311,11 +2315,11 @@ static v8::Handle<v8::Value> variadicDoubleMethodCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       double, head,
       static_cast<double>(
           MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)->NumberValue()));
-  TRYCATCH(Vector<double>, tail, toNativeArguments<double>(args, 1));
+  V8TRYCATCH(Vector<double>, tail, toNativeArguments<double>(args, 1));
   imp->variadicDoubleMethod(head, tail);
   return v8Undefined();
 }
@@ -2326,7 +2330,7 @@ static v8::Handle<v8::Value> variadicNodeMethodCallback(
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
-  TRYCATCH(
+  V8TRYCATCH(
       Node*, head,
       V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
           ? V8Node::toNative(v8::Handle<v8::Object>::Cast(
