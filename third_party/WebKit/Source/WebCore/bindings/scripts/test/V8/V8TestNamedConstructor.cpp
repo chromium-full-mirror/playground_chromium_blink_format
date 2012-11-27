@@ -80,13 +80,13 @@ static v8::Handle<v8::Value> V8TestNamedConstructorConstructorCallback(
 
   ExceptionCode ec = 0;
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8Parameter<>, str1,
+      V8StringResource<>, str1,
       MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8Parameter<>, str2,
+      V8StringResource<>, str2,
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   STRING_TO_V8PARAMETER_EXCEPTION_BLOCK(
-      V8Parameter<>, str3,
+      V8StringResource<>, str3,
       MAYBE_MISSING_PARAMETER(args, 2, DefaultIsNullString));
 
   RefPtr<TestNamedConstructor> impl =
