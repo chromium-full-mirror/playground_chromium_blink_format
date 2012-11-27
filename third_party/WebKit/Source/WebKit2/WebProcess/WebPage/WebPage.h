@@ -660,7 +660,6 @@ class WebPage : public APIObject,
 #endif
 
   void setMediaVolume(float);
-  void setMayStartMediaWhenInWindow(bool);
 
   bool mainFrameHasCustomRepresentation() const;
 
@@ -1067,7 +1066,6 @@ class WebPage : public APIObject,
 #endif
 
   WebCore::RunLoop::Timer<WebPage> m_setCanStartMediaTimer;
-  bool m_mayStartMediaWhenInWindow;
 
   HashMap<uint64_t, RefPtr<WebUndoStep>> m_undoStepMap;
 
