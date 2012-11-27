@@ -191,8 +191,6 @@ class V8StringResource {
     return true;
   }
 
-  v8::Local<v8::Value> object() { return m_v8Object; }
-
   void setString(const String& string) {
     m_string = string;
     m_v8Object.Clear();  // To signal that String is ready.
@@ -219,7 +217,7 @@ inline bool V8StringResource<DefaultMode>::prepare() {
 
 template <>
 inline bool V8StringResource<WithNullCheck>::prepare() {
-  if (object().IsEmpty() || object()->IsNull()) {
+  if (m_v8Object.IsEmpty() || m_v8Object->IsNull()) {
     setString(String());
     return true;
   }
@@ -228,7 +226,8 @@ inline bool V8StringResource<WithNullCheck>::prepare() {
 
 template <>
 inline bool V8StringResource<WithUndefinedOrNullCheck>::prepare() {
-  if (object().IsEmpty() || object()->IsNull() || object()->IsUndefined()) {
+  if (m_v8Object.IsEmpty() || m_v8Object->IsNull() ||
+      m_v8Object->IsUndefined()) {
     setString(String());
     return true;
   }
