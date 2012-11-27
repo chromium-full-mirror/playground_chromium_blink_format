@@ -160,7 +160,8 @@ PassRefPtr<MediaControlsApple> MediaControlsApple::createControls(
         MediaControlClosedCaptionsContainerElement::create(document);
 
     RefPtr<MediaControlClosedCaptionsTrackListElement> closedCaptionsTrackList =
-        MediaControlClosedCaptionsTrackListElement::create(document);
+        MediaControlClosedCaptionsTrackListElement::create(document,
+                                                           controls.get());
     controls->m_closedCaptionsTrackList = closedCaptionsTrackList.get();
     closedCaptionsContainer->appendChild(closedCaptionsTrackList.release(), ec,
                                          true);
@@ -316,6 +317,12 @@ void MediaControlsApple::makeTransparent() {
     m_closedCaptionsContainer->hide();
 }
 
+void MediaControlsApple::changedClosedCaptionsVisibility() {
+  MediaControls::changedClosedCaptionsVisibility();
+  if (m_closedCaptionsTrackList)
+    m_closedCaptionsTrackList->updateDisplay();
+}
+
 void MediaControlsApple::reset() {
   Page* page = document()->page();
   if (!page)
@@ -351,7 +358,7 @@ void MediaControlsApple::reset() {
     if (m_mediaController->hasClosedCaptions()) {
       m_toggleClosedCaptionsButton->show();
       if (m_closedCaptionsTrackList)
-        m_closedCaptionsTrackList->updateDisplay();
+        m_closedCaptionsTrackList->resetTrackListMenu();
     } else
       m_toggleClosedCaptionsButton->hide();
   }
