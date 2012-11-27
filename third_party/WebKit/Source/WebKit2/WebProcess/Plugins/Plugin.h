@@ -50,6 +50,7 @@ class ArgumentDecoder;
 namespace WebCore {
 class AffineTransform;
 class GraphicsContext;
+class IntPoint;
 class IntRect;
 class IntSize;
 class Scrollbar;
