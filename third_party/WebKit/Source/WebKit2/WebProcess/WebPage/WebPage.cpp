@@ -2415,6 +2415,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::regionBasedColumnsEnabledKey()));
   settings->setWebGLEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
+  settings->setAccelerated2dCanvasEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::accelerated2dCanvasEnabledKey()));
   settings->setMediaPlaybackRequiresUserGesture(store.getBoolValueForKey(
       WebPreferencesKey::mediaPlaybackRequiresUserGestureKey()));
   settings->setMediaPlaybackAllowsInline(store.getBoolValueForKey(
