@@ -40,18 +40,21 @@
 namespace WebCore {
 
 PassRefPtr<IDBTransactionBackendImpl> IDBTransactionBackendImpl::create(
+    int64_t id,
     const Vector<int64_t>& objectStoreIds,
     unsigned short mode,
     IDBDatabaseBackendImpl* database) {
   return adoptRef(
-      new IDBTransactionBackendImpl(objectStoreIds, mode, database));
+      new IDBTransactionBackendImpl(id, objectStoreIds, mode, database));
 }
 
 IDBTransactionBackendImpl::IDBTransactionBackendImpl(
+    int64_t id,
     const Vector<int64_t>& objectStoreIds,
     unsigned short mode,
     IDBDatabaseBackendImpl* database)
-    : m_objectStoreIds(objectStoreIds),
+    : m_id(id),
+      m_objectStoreIds(objectStoreIds),
       m_mode(mode),
       m_state(Unused),
       m_database(database),

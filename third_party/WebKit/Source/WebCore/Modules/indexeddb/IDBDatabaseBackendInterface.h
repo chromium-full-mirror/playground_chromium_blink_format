@@ -70,7 +70,13 @@ class IDBDatabaseBackendInterface
                           PassRefPtr<IDBCallbacks>,
                           PassRefPtr<IDBDatabaseCallbacks>,
                           ExceptionCode&) = 0;
+  // FIXME: Remove this as part of
+  // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
+      const Vector<int64_t>& objectStoreIds,
+      unsigned short mode) = 0;
+  virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(
+      int64_t transactionId,
       const Vector<int64_t>& objectStoreIds,
       unsigned short mode) = 0;
   virtual void close(PassRefPtr<IDBDatabaseCallbacks>) = 0;

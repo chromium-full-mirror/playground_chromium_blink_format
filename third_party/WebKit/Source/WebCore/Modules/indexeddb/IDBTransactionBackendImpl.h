@@ -44,7 +44,8 @@ class IDBDatabaseBackendImpl;
 
 class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
  public:
-  static PassRefPtr<IDBTransactionBackendImpl> create(const Vector<int64_t>&,
+  static PassRefPtr<IDBTransactionBackendImpl> create(int64_t transactionId,
+                                                      const Vector<int64_t>&,
                                                       unsigned short mode,
                                                       IDBDatabaseBackendImpl*);
   static IDBTransactionBackendImpl* from(
@@ -86,9 +87,11 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   IDBBackingStore::Transaction* backingStoreTransaction() {
     return &m_transaction;
   }
+  int64_t id() const { return m_id; }
 
  private:
-  IDBTransactionBackendImpl(const Vector<int64_t>& objectStoreIds,
+  IDBTransactionBackendImpl(int64_t id,
+                            const Vector<int64_t>& objectStoreIds,
                             unsigned short mode,
                             IDBDatabaseBackendImpl*);
 
@@ -110,6 +113,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   void taskEventTimerFired(Timer<IDBTransactionBackendImpl>*);
   void closeOpenCursors();
 
+  const int64_t m_id;
   const Vector<int64_t> m_objectStoreIds;
   const unsigned short m_mode;
 

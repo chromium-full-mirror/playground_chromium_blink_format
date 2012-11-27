@@ -67,8 +67,13 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
   virtual void setVersion(const WebString& version,
                           WebIDBCallbacks*,
                           WebExceptionCode&);
+  // FIXME: Remove this as part of
+  // https://bugs.webkit.org/show_bug.cgi?id=102733.
   virtual WebIDBTransaction* transaction(const WebVector<long long>& names,
                                          unsigned short mode);
+  virtual WebIDBTransaction* createTransaction(long long id,
+                                               const WebVector<long long>&,
+                                               unsigned short mode);
   virtual void forceClose();
   virtual void close();
 
