@@ -41,6 +41,7 @@
 namespace WebCore {
 class CustomFilterProgram;
 class CustomFilterProgramInfo;
+class TextureMapperLayer;
 }
 
 namespace WebKit {
@@ -161,12 +162,12 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void removeReleasedImageBackingsIfNeeded();
   void ensureRootLayer();
   void ensureLayer(WebLayerID);
-  void commitTileOperations();
+  void commitPendingBackingStoreOperations();
 
   CoordinatedBackingStore* getBackingStore(WebCore::GraphicsLayer*);
   void prepareContentBackingStore(WebCore::GraphicsLayer*);
   void createBackingStoreIfNeeded(WebCore::GraphicsLayer*);
-  void removeBackingStore(WebCore::GraphicsLayer*);
+  void removeBackingStoreIfNeeded(WebCore::GraphicsLayer*);
   void resetBackingStoreSizeToLayerSize(WebCore::GraphicsLayer*);
 
   typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
@@ -184,6 +185,10 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
       ImageBackingMap;
   ImageBackingMap m_imageBackings;
   Vector<RefPtr<CoordinatedBackingStore>> m_releasedImageBackings;
+
+  typedef HashMap<WebCore::TextureMapperLayer*, RefPtr<CoordinatedBackingStore>>
+      BackingStoreMap;
+  BackingStoreMap m_pedningSyncBackingStores;
 
   HashSet<RefPtr<CoordinatedBackingStore>> m_backingStoresWithPendingBuffers;
 
