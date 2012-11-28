@@ -66,7 +66,6 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
                   const WebCore::IntRect&,
                   PassRefPtr<ShareableSurface>,
                   const WebCore::IntPoint&);
-  bool isEmpty() const;
   static PassRefPtr<CoordinatedBackingStore> create() {
     return adoptRef(new CoordinatedBackingStore);
   }
