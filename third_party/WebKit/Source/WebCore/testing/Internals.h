@@ -333,6 +333,8 @@ class Internals : public RefCounted<Internals>,
                                     int,
                                     ExceptionCode& = ASSERT_NO_EXCEPTION) const;
 
+  void setPageScaleFactor(float scaleFactor, int x, int y, ExceptionCode&);
+
 #if ENABLE(FULLSCREEN_API)
   void webkitWillEnterFullScreenForElement(Document*, Element*);
   void webkitDidEnterFullScreenForElement(Document*, Element*);
