@@ -57,12 +57,14 @@ class IDBTransaction : public ScriptWrappable,
 
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
+      int64_t,
       PassRefPtr<IDBTransactionBackendInterface>,
       const Vector<String>& objectStoreNames,
       Mode,
       IDBDatabase*);
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
+      int64_t,
       PassRefPtr<IDBTransactionBackendInterface>,
       const Vector<String>& objectStoreNames,
       Mode,
@@ -82,6 +84,7 @@ class IDBTransaction : public ScriptWrappable,
   static const AtomicString& modeToString(Mode, ExceptionCode&);
 
   IDBTransactionBackendInterface* backend() const;
+  int64_t id() const { return m_id; }
   bool isActive() const { return m_state == Active; }
   bool isFinished() const { return m_state == Finished; }
   bool isReadOnly() const { return m_mode == READ_ONLY; }
@@ -138,6 +141,7 @@ class IDBTransaction : public ScriptWrappable,
 
  private:
   IDBTransaction(ScriptExecutionContext*,
+                 int64_t,
                  PassRefPtr<IDBTransactionBackendInterface>,
                  const Vector<String>&,
                  Mode,
@@ -163,7 +167,10 @@ class IDBTransaction : public ScriptWrappable,
     Finished,   // No more events will fire and no new requests may be filed.
   };
 
+  // FIXME: Remove references to the backend when the backend is fully
+  // flattened: https://bugs.webkit.org/show_bug.cgi?id=99774
   RefPtr<IDBTransactionBackendInterface> m_backend;
+  int64_t m_id;
   RefPtr<IDBDatabase> m_database;
   const Vector<String> m_objectStoreNames;
   IDBOpenDBRequest* m_openDBRequest;
