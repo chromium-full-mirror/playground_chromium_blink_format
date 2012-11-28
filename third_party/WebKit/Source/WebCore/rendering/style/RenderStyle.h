@@ -2604,7 +2604,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Order initialRTLOrdering() { return LogicalOrder; }
   static float initialTextStrokeWidth() { return 0; }
   static unsigned short initialColumnCount() { return 1; }
-  static ColumnSpan initialColumnSpan() { return ColumnSpanOne; }
+  static ColumnSpan initialColumnSpan() { return ColumnSpanNone; }
   static const TransformOperations& initialTransform() {
     DEFINE_STATIC_LOCAL(TransformOperations, ops, ());
     return ops;

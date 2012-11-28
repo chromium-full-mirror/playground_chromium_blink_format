@@ -2808,8 +2808,9 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
       if (id == CSSValueNormal || id == CSSValueReverse)
         validPrimitive = true;
       break;
-    case CSSPropertyWebkitColumnSpan:  // all | 1
-      if (id == CSSValueAll)
+    case CSSPropertyWebkitColumnSpan:  // none | all | 1 (will be dropped in the
+                                       // unprefixed property)
+      if (id == CSSValueAll || id == CSSValueNone)
         validPrimitive = true;
       else
         validPrimitive =
