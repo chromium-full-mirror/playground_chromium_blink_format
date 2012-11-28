@@ -439,6 +439,14 @@ class RenderBox : public RenderBoxModelObject {
   void clearOverrideLogicalContentHeight();
   void clearOverrideLogicalContentWidth();
 
+  LayoutUnit overrideContainingBlockContentLogicalWidth() const;
+  LayoutUnit overrideContainingBlockContentLogicalHeight() const;
+  bool hasOverrideContainingBlockLogicalWidth() const;
+  bool hasOverrideContainingBlockLogicalHeight() const;
+  void setOverrideContainingBlockContentLogicalWidth(LayoutUnit);
+  void setOverrideContainingBlockContentLogicalHeight(LayoutUnit);
+  void clearContainingBlockOverrideSize();
+
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&,
                                          bool* offsetDependsOnPoint = 0) const;
@@ -516,6 +524,8 @@ class RenderBox : public RenderBoxModelObject {
   virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 
   virtual LayoutUnit containingBlockLogicalWidthForContent() const;
+  LayoutUnit containingBlockLogicalHeightForContent() const;
+
   LayoutUnit containingBlockLogicalWidthForContentInRegion(
       RenderRegion*,
       LayoutUnit offsetFromLogicalTopOfFirstPage) const;
