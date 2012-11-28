@@ -584,12 +584,9 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       return checkSelector(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::DirectAdjacent:
-      if (m_mode == ResolvingStyle && context.element->parentElement()) {
-        RenderStyle* parentStyle =
-            context.elementStyle ? context.elementParentStyle
-                                 : context.element->parentNode()->renderStyle();
-        if (parentStyle)
-          parentStyle->setChildrenAffectedByDirectAdjacentRules();
+      if (m_mode == ResolvingStyle) {
+        if (Element* parentElement = context.element->parentElement())
+          parentElement->setChildrenAffectedByDirectAdjacentRules();
       }
       nextContext.element = context.element->previousElementSibling();
       if (!nextContext.element)
@@ -600,12 +597,9 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       return checkSelector(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::IndirectAdjacent:
-      if (m_mode == ResolvingStyle && context.element->parentElement()) {
-        RenderStyle* parentStyle =
-            context.elementStyle ? context.elementParentStyle
-                                 : context.element->parentNode()->renderStyle();
-        if (parentStyle)
-          parentStyle->setChildrenAffectedByForwardPositionalRules();
+      if (m_mode == ResolvingStyle) {
+        if (Element* parentElement = context.element->parentElement())
+          parentElement->setChildrenAffectedByForwardPositionalRules();
       }
       nextContext.element = context.element->previousElementSibling();
       nextContext.isSubSelector = false;
@@ -913,6 +907,7 @@ bool SelectorChecker::checkOneSelector(
           }
         }
         if (m_mode == ResolvingStyle) {
+          element->setStyleAffectedByEmpty();
           if (context.elementStyle)
             context.elementStyle->setEmptyState(result);
           else if (element->renderStyle() && (element->document()
@@ -925,17 +920,13 @@ bool SelectorChecker::checkOneSelector(
       }
       case CSSSelector::PseudoFirstChild:
         // first-child matches the first child that is an element
-        if (element->parentElement()) {
+        if (Element* parentElement = element->parentElement()) {
           bool result = siblingTraversalStrategy.isFirstChild(element);
           if (m_mode == ResolvingStyle) {
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
-            RenderStyle* parentStyle =
-                context.elementStyle ? context.elementParentStyle
-                                     : element->parentNode()->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByFirstChildRules();
+            parentElement->setChildrenAffectedByFirstChildRules();
             if (result && childStyle)
               childStyle->setFirstChildState();
           }
@@ -944,16 +935,11 @@ bool SelectorChecker::checkOneSelector(
         break;
       case CSSSelector::PseudoFirstOfType:
         // first-of-type matches the first element of its type
-        if (element->parentElement()) {
+        if (Element* parentElement = element->parentElement()) {
           bool result = siblingTraversalStrategy.isFirstOfType(
               element, element->tagQName());
-          if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle =
-                context.elementStyle ? context.elementParentStyle
-                                     : element->parentNode()->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByForwardPositionalRules();
-          }
+          if (m_mode == ResolvingStyle)
+            parentElement->setChildrenAffectedByForwardPositionalRules();
           return result;
         }
         break;
@@ -966,11 +952,7 @@ bool SelectorChecker::checkOneSelector(
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByLastChildRules();
+            parentElement->setChildrenAffectedByLastChildRules();
             if (result && childStyle)
               childStyle->setLastChildState();
           }
@@ -980,13 +962,8 @@ bool SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoLastOfType:
         // last-of-type matches the last element of its type
         if (Element* parentElement = element->parentElement()) {
-          if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByBackwardPositionalRules();
-          }
+          if (m_mode == ResolvingStyle)
+            parentElement->setChildrenAffectedByBackwardPositionalRules();
           if (!parentElement->isFinishedParsingChildren())
             return false;
           return siblingTraversalStrategy.isLastOfType(element,
@@ -1003,13 +980,8 @@ bool SelectorChecker::checkOneSelector(
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle) {
-              parentStyle->setChildrenAffectedByFirstChildRules();
-              parentStyle->setChildrenAffectedByLastChildRules();
-            }
+            parentElement->setChildrenAffectedByFirstChildRules();
+            parentElement->setChildrenAffectedByLastChildRules();
             if (firstChild && childStyle)
               childStyle->setFirstChildState();
             if (onlyChild && childStyle)
@@ -1022,13 +994,8 @@ bool SelectorChecker::checkOneSelector(
         // FIXME: This selector is very slow.
         if (Element* parentElement = element->parentElement()) {
           if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle) {
-              parentStyle->setChildrenAffectedByForwardPositionalRules();
-              parentStyle->setChildrenAffectedByBackwardPositionalRules();
-            }
+            parentElement->setChildrenAffectedByForwardPositionalRules();
+            parentElement->setChildrenAffectedByBackwardPositionalRules();
           }
           if (!parentElement->isFinishedParsingChildren())
             return false;
@@ -1047,13 +1014,10 @@ bool SelectorChecker::checkOneSelector(
             RenderStyle* childStyle = context.elementStyle
                                           ? context.elementStyle
                                           : element->renderStyle();
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
+            element->setChildIndex(count);
             if (childStyle)
-              childStyle->setChildIndex(count);
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByForwardPositionalRules();
+              childStyle->setUnique();
+            parentElement->setChildrenAffectedByForwardPositionalRules();
           }
 
           if (selector->matchNth(count))
@@ -1067,13 +1031,8 @@ bool SelectorChecker::checkOneSelector(
           int count = 1 +
                       siblingTraversalStrategy.countElementsOfTypeBefore(
                           element, element->tagQName());
-          if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByForwardPositionalRules();
-          }
+          if (m_mode == ResolvingStyle)
+            parentElement->setChildrenAffectedByForwardPositionalRules();
 
           if (selector->matchNth(count))
             return true;
@@ -1083,13 +1042,8 @@ bool SelectorChecker::checkOneSelector(
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByBackwardPositionalRules();
-          }
+          if (m_mode == ResolvingStyle)
+            parentElement->setChildrenAffectedByBackwardPositionalRules();
           if (!parentElement->isFinishedParsingChildren())
             return false;
           int count = 1 + siblingTraversalStrategy.countElementsAfter(element);
@@ -1101,13 +1055,8 @@ bool SelectorChecker::checkOneSelector(
         if (!selector->parseNth())
           break;
         if (Element* parentElement = element->parentElement()) {
-          if (m_mode == ResolvingStyle) {
-            RenderStyle* parentStyle = context.elementStyle
-                                           ? context.elementParentStyle
-                                           : parentElement->renderStyle();
-            if (parentStyle)
-              parentStyle->setChildrenAffectedByBackwardPositionalRules();
-          }
+          if (m_mode == ResolvingStyle)
+            parentElement->setChildrenAffectedByBackwardPositionalRules();
           if (!parentElement->isFinishedParsingChildren())
             return false;
 
@@ -1150,10 +1099,12 @@ bool SelectorChecker::checkOneSelector(
         return element->isLink() &&
                context.visitedMatchType == VisitedMatchEnabled;
       case CSSSelector::PseudoDrag:
-        if (context.elementStyle)
-          context.elementStyle->setAffectedByDragRules(true);
-        else if (element->renderStyle())
-          element->renderStyle()->setAffectedByDragRules(true);
+        if (m_mode == ResolvingStyle) {
+          if (context.elementStyle)
+            context.elementStyle->setAffectedByDrag();
+          else
+            element->setChildrenAffectedByDrag(true);
+        }
         if (element->renderer() && element->renderer()->isDragging())
           return true;
         break;
@@ -1167,10 +1118,12 @@ bool SelectorChecker::checkOneSelector(
         if (m_strictParsing || context.isSubSelector ||
             (selector->hasTag() && !element->hasTagName(aTag)) ||
             element->isLink()) {
-          if (context.elementStyle)
-            context.elementStyle->setAffectedByHoverRules(true);
-          else if (element->renderStyle())
-            element->renderStyle()->setAffectedByHoverRules(true);
+          if (m_mode == ResolvingStyle) {
+            if (context.elementStyle)
+              context.elementStyle->setAffectedByHover();
+            else
+              element->setChildrenAffectedByHover(true);
+          }
           if (element->hovered() || InspectorInstrumentation::forcePseudoState(
                                         element, CSSSelector::PseudoHover))
             return true;
@@ -1183,10 +1136,12 @@ bool SelectorChecker::checkOneSelector(
         if (m_strictParsing || context.isSubSelector ||
             (selector->hasTag() && !element->hasTagName(aTag)) ||
             element->isLink()) {
-          if (context.elementStyle)
-            context.elementStyle->setAffectedByActiveRules(true);
-          else if (element->renderStyle())
-            element->renderStyle()->setAffectedByActiveRules(true);
+          if (m_mode == ResolvingStyle) {
+            if (context.elementStyle)
+              context.elementStyle->setAffectedByActive();
+            else
+              element->setChildrenAffectedByActive(true);
+          }
           if (element->active() || InspectorInstrumentation::forcePseudoState(
                                        element, CSSSelector::PseudoActive))
             return true;

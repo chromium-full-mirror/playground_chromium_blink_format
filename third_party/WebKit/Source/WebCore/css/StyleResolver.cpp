@@ -782,7 +782,7 @@ void StyleResolver::sortAndTransferMatchedRules(MatchResult& result) {
       m_element, CSSSelector::PseudoVisited);
   for (unsigned i = 0; i < m_matchedRules.size(); i++) {
     if (m_style && m_matchedRules[i]->containsUncommonAttributeSelector())
-      m_style->setAffectedByUncommonAttributeSelectors();
+      m_style->setUnique();
     unsigned linkMatchType = m_matchedRules[i]->linkMatchType();
     if (swapVisitedUnvisited && linkMatchType &&
         linkMatchType != SelectorChecker::MatchAll)
@@ -1299,8 +1299,6 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
 #endif
   if (element->isLink() != m_element->isLink())
     return false;
-  if (style->affectedByUncommonAttributeSelectors())
-    return false;
   if (element->hovered() != m_element->hovered())
     return false;
   if (element->active() != m_element->active())
@@ -1380,11 +1378,13 @@ inline StyledElement* StyleResolver::findSiblingForStyleSharing(
   return static_cast<StyledElement*>(node);
 }
 
-static inline bool parentStylePreventsSharing(const RenderStyle* parentStyle) {
-  return parentStyle->childrenAffectedByPositionalRules() ||
-         parentStyle->childrenAffectedByFirstChildRules() ||
-         parentStyle->childrenAffectedByLastChildRules() ||
-         parentStyle->childrenAffectedByDirectAdjacentRules();
+static inline bool parentElementPreventsSharing(const Element* parentElement) {
+  if (!parentElement)
+    return false;
+  return parentElement->childrenAffectedByPositionalRules() ||
+         parentElement->childrenAffectedByFirstChildRules() ||
+         parentElement->childrenAffectedByLastChildRules() ||
+         parentElement->childrenAffectedByDirectAdjacentRules();
 }
 
 RenderStyle* StyleResolver::locateSharedStyle() {
@@ -1403,7 +1403,7 @@ RenderStyle* StyleResolver::locateSharedStyle() {
       m_features.idsInRules.contains(
           m_styledElement->idForStyleResolution().impl()))
     return 0;
-  if (parentStylePreventsSharing(m_parentStyle))
+  if (parentElementPreventsSharing(m_element->parentElement()))
     return 0;
   if (m_styledElement->hasScopedHTMLStyleChild())
     return 0;
@@ -1441,7 +1441,7 @@ RenderStyle* StyleResolver::locateSharedStyle() {
     return 0;
   // Tracking child index requires unique style for each node. This may get set
   // by the sibling rule match above.
-  if (parentStylePreventsSharing(m_parentStyle))
+  if (parentElementPreventsSharing(m_element->parentElement()))
     return 0;
   return shareElement->renderStyle();
 }

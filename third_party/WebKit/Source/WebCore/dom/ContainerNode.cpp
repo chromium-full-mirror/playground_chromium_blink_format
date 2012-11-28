@@ -915,10 +915,12 @@ void ContainerNode::setActive(bool down, bool pause) {
   // note that we need to recalc the style
   // FIXME: Move to Element
   if (renderer()) {
-    bool reactsToPress = renderer()->style()->affectedByActiveRules();
+    bool reactsToPress =
+        renderStyle()->affectedByActive() ||
+        (isElementNode() && toElement(this)->childrenAffectedByActive());
     if (reactsToPress)
       setNeedsStyleRecalc();
-    if (renderer() && renderer()->style()->hasAppearance()) {
+    if (renderStyle()->hasAppearance()) {
       if (renderer()->theme()->stateChanged(renderer(), PressedState))
         reactsToPress = true;
     }
@@ -964,7 +966,8 @@ void ContainerNode::setHovered(bool over) {
   // note that we need to recalc the style
   // FIXME: Move to Element
   if (renderer()) {
-    if (renderer()->style()->affectedByHoverRules())
+    if (renderStyle()->affectedByHover() ||
+        (isElementNode() && toElement(this)->childrenAffectedByHover()))
       setNeedsStyleRecalc();
     if (renderer() && renderer()->style()->hasAppearance())
       renderer()->theme()->stateChanged(renderer(), HoverState);

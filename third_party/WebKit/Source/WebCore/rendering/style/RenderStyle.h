@@ -147,101 +147,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   friend class StyleBuilder;   // Sets members directly.
   friend class StyleResolver;  // Sets members directly.
  protected:
-  class RenderStyleBitfields {
-   public:
-    RenderStyleBitfields()
-        : m_affectedByUncommonAttributeSelectors(false),
-          m_unique(false),
-          m_affectedByEmpty(false),
-          m_emptyState(false),
-          m_childrenAffectedByFirstChildRules(false),
-          m_childrenAffectedByLastChildRules(false),
-          m_childrenAffectedByDirectAdjacentRules(false),
-          m_childrenAffectedByForwardPositionalRules(false),
-          m_childrenAffectedByBackwardPositionalRules(false),
-          m_firstChildState(false),
-          m_lastChildState(false),
-          m_explicitInheritance(false),
-          m_childIndex(0) {}
-
-    bool affectedByUncommonAttributeSelectors() const {
-      return m_affectedByUncommonAttributeSelectors;
-    }
-    void setAffectedByUncommonAttributeSelectors(bool value) {
-      m_affectedByUncommonAttributeSelectors = value;
-    }
-    bool unique() const { return m_unique; }
-    void setUnique(bool value) { m_unique = value; }
-    bool affectedByEmpty() const { return m_affectedByEmpty; }
-    void setAffectedByEmpty(bool value) { m_affectedByEmpty = value; }
-    bool emptyState() const { return m_emptyState; }
-    void setEmptyState(bool value) { m_emptyState = value; }
-    bool childrenAffectedByFirstChildRules() const {
-      return m_childrenAffectedByFirstChildRules;
-    }
-    void setChildrenAffectedByFirstChildRules(bool value) {
-      m_childrenAffectedByFirstChildRules = value;
-    }
-    bool childrenAffectedByLastChildRules() const {
-      return m_childrenAffectedByLastChildRules;
-    }
-    void setChildrenAffectedByLastChildRules(bool value) {
-      m_childrenAffectedByLastChildRules = value;
-    }
-    bool childrenAffectedByDirectAdjacentRules() const {
-      return m_childrenAffectedByDirectAdjacentRules;
-    }
-    void setChildrenAffectedByDirectAdjacentRules(bool value) {
-      m_childrenAffectedByDirectAdjacentRules = value;
-    }
-    bool childrenAffectedByForwardPositionalRules() const {
-      return m_childrenAffectedByForwardPositionalRules;
-    }
-    void setChildrenAffectedByForwardPositionalRules(bool value) {
-      m_childrenAffectedByForwardPositionalRules = value;
-    }
-    bool childrenAffectedByBackwardPositionalRules() const {
-      return m_childrenAffectedByBackwardPositionalRules;
-    }
-    void setChildrenAffectedByBackwardPositionalRules(bool value) {
-      m_childrenAffectedByBackwardPositionalRules = value;
-    }
-    bool firstChildState() const { return m_firstChildState; }
-    void setFirstChildState(bool value) { m_firstChildState = value; }
-    bool lastChildState() const { return m_lastChildState; }
-    void setLastChildState(bool value) { m_lastChildState = value; }
-    bool explicitInheritance() const { return m_explicitInheritance; }
-    void setExplicitInheritance(bool value) { m_explicitInheritance = value; }
-
-    unsigned childIndex() const { return m_childIndex; }
-    void setChildIndex(unsigned index) { m_childIndex = index; }
-
-   private:
-    // The following bitfield is 32-bits long, which optimizes padding with the
-    // int refCount in the base class. Beware when adding more bits.
-    unsigned m_affectedByUncommonAttributeSelectors : 1;
-    unsigned m_unique : 1;
-
-    // Bits for dynamic child matching.
-    unsigned m_affectedByEmpty : 1;
-    unsigned m_emptyState : 1;
-
-    // We optimize for :first-child and :last-child. The other positional child
-    // selectors like nth-child or
-    // *-child-of-type, we will just give up and re-evaluate whenever children
-    // change at all.
-    unsigned m_childrenAffectedByFirstChildRules : 1;
-    unsigned m_childrenAffectedByLastChildRules : 1;
-    unsigned m_childrenAffectedByDirectAdjacentRules : 1;
-    unsigned m_childrenAffectedByForwardPositionalRules : 1;
-    unsigned m_childrenAffectedByBackwardPositionalRules : 1;
-    unsigned m_firstChildState : 1;
-    unsigned m_lastChildState : 1;
-    unsigned m_explicitInheritance : 1;
-    unsigned m_childIndex : 20;  // Plenty of bits to cache an index.
-  };
-  RenderStyleBitfields m_bitfields;
-
   // non-inherited attributes
   DataRef<StyleBoxData> m_box;
   DataRef<StyleVisualData> visual;
@@ -336,7 +241,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
              _affectedByActive == other._affectedByActive &&
              _affectedByDrag == other._affectedByDrag &&
              _pseudoBits == other._pseudoBits &&
-             _unicodeBidi == other._unicodeBidi && _isLink == other._isLink;
+             _unicodeBidi == other._unicodeBidi &&
+             explicitInheritance == other.explicitInheritance &&
+             unique == other.unique && emptyState == other.emptyState &&
+             firstChildState == other.firstChildState &&
+             lastChildState == other.lastChildState && _isLink == other._isLink;
     }
 
     bool operator!=(const NonInheritedFlags& other) const {
@@ -353,14 +262,20 @@ class RenderStyle : public RefCounted<RenderStyle> {
     unsigned _floating : 2;          // EFloat
     unsigned _table_layout : 1;      // ETableLayout
 
-    unsigned _unicodeBidi : 3;        // EUnicodeBidi
+    unsigned _unicodeBidi : 3;  // EUnicodeBidi
+    // 31 bits
     unsigned _page_break_before : 2;  // EPageBreak
-    // 32 bits
     unsigned _page_break_after : 2;   // EPageBreak
     unsigned _page_break_inside : 2;  // EPageBreak
 
     unsigned _styleType : 6;  // PseudoId
     unsigned _pseudoBits : 7;
+    unsigned explicitInheritance : 1;  // Explicitly inherits a non-inherited
+                                       // property
+    unsigned unique : 1;               // Style can not be shared.
+    unsigned emptyState : 1;
+    unsigned firstChildState : 1;
+    unsigned lastChildState : 1;
 
     bool affectedByHover() const { return _affectedByHover; }
     void setAffectedByHover(bool value) { _affectedByHover = value; }
@@ -378,7 +293,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     unsigned _isLink : 1;
     // If you add more style bits here, you will also need to update
     // RenderStyle::copyNonInheritedFrom()
-    // 54 bits
+    // 59 bits
   } noninherited_flags;
 
   // !END SYNC!
@@ -419,6 +334,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
     noninherited_flags._page_break_inside = initialPageBreak();
     noninherited_flags._styleType = NOPSEUDO;
     noninherited_flags._pseudoBits = 0;
+    noninherited_flags.explicitInheritance = false;
+    noninherited_flags.unique = false;
+    noninherited_flags.emptyState = false;
+    noninherited_flags.firstChildState = false;
+    noninherited_flags.lastChildState = false;
     noninherited_flags.setAffectedByHover(false);
     noninherited_flags.setAffectedByActive(false);
     noninherited_flags.setAffectedByDrag(false);
@@ -472,25 +392,15 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 #endif
 
-  bool affectedByHoverRules() const {
-    return noninherited_flags.affectedByHover();
-  }
-  bool affectedByActiveRules() const {
+  bool affectedByHover() const { return noninherited_flags.affectedByHover(); }
+  bool affectedByActive() const {
     return noninherited_flags.affectedByActive();
   }
-  bool affectedByDragRules() const {
-    return noninherited_flags.affectedByDrag();
-  }
+  bool affectedByDrag() const { return noninherited_flags.affectedByDrag(); }
 
-  void setAffectedByHoverRules(bool b) {
-    noninherited_flags.setAffectedByHover(b);
-  }
-  void setAffectedByActiveRules(bool b) {
-    noninherited_flags.setAffectedByActive(b);
-  }
-  void setAffectedByDragRules(bool b) {
-    noninherited_flags.setAffectedByDrag(b);
-  }
+  void setAffectedByHover() { noninherited_flags.setAffectedByHover(true); }
+  void setAffectedByActive() { noninherited_flags.setAffectedByActive(true); }
+  void setAffectedByDrag() { noninherited_flags.setAffectedByDrag(true); }
 
   bool operator==(const RenderStyle& other) const;
   bool operator!=(const RenderStyle& other) const { return !(*this == other); }
@@ -2543,84 +2453,34 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   void setWritingMode(WritingMode v) { inherited_flags.m_writingMode = v; }
 
-  // To tell if this style matched attribute selectors. This makes it impossible
+  // A unique style is one that has matches something that makes it impossible
   // to share.
-  bool affectedByUncommonAttributeSelectors() const {
-    return m_bitfields.affectedByUncommonAttributeSelectors();
-  }
-  void setAffectedByUncommonAttributeSelectors() {
-    m_bitfields.setAffectedByUncommonAttributeSelectors(true);
-  }
+  bool unique() const { return noninherited_flags.unique; }
+  void setUnique() { noninherited_flags.unique = true; }
 
-  bool unique() const { return m_bitfields.unique(); }
-  void setUnique() { m_bitfields.setUnique(true); }
-
-  // Methods for indicating the style is affected by dynamic updates (e.g.,
-  // children changing, our position changing in our sibling list, etc.)
-  bool affectedByEmpty() const { return m_bitfields.affectedByEmpty(); }
-  bool emptyState() const { return m_bitfields.emptyState(); }
+  bool emptyState() const { return noninherited_flags.emptyState; }
   void setEmptyState(bool b) {
-    m_bitfields.setAffectedByEmpty(true);
-    m_bitfields.setUnique(true);
-    m_bitfields.setEmptyState(b);
+    setUnique();
+    noninherited_flags.emptyState = b;
   }
-  bool childrenAffectedByPositionalRules() const {
-    return childrenAffectedByForwardPositionalRules() ||
-           childrenAffectedByBackwardPositionalRules();
-  }
-  bool childrenAffectedByFirstChildRules() const {
-    return m_bitfields.childrenAffectedByFirstChildRules();
-  }
-  void setChildrenAffectedByFirstChildRules() {
-    m_bitfields.setChildrenAffectedByFirstChildRules(true);
-  }
-  bool childrenAffectedByLastChildRules() const {
-    return m_bitfields.childrenAffectedByLastChildRules();
-  }
-  void setChildrenAffectedByLastChildRules() {
-    m_bitfields.setChildrenAffectedByLastChildRules(true);
-  }
-  bool childrenAffectedByDirectAdjacentRules() const {
-    return m_bitfields.childrenAffectedByDirectAdjacentRules();
-  }
-  void setChildrenAffectedByDirectAdjacentRules() {
-    m_bitfields.setChildrenAffectedByDirectAdjacentRules(true);
-  }
-  bool childrenAffectedByForwardPositionalRules() const {
-    return m_bitfields.childrenAffectedByForwardPositionalRules();
-  }
-  void setChildrenAffectedByForwardPositionalRules() {
-    m_bitfields.setChildrenAffectedByForwardPositionalRules(true);
-  }
-  bool childrenAffectedByBackwardPositionalRules() const {
-    return m_bitfields.childrenAffectedByBackwardPositionalRules();
-  }
-  void setChildrenAffectedByBackwardPositionalRules() {
-    m_bitfields.setChildrenAffectedByBackwardPositionalRules(true);
-  }
-  bool firstChildState() const { return m_bitfields.firstChildState(); }
+  bool firstChildState() const { return noninherited_flags.firstChildState; }
   void setFirstChildState() {
-    m_bitfields.setUnique(true);
-    m_bitfields.setFirstChildState(true);
+    setUnique();
+    noninherited_flags.firstChildState = true;
   }
-  bool lastChildState() const { return m_bitfields.lastChildState(); }
+  bool lastChildState() const { return noninherited_flags.lastChildState; }
   void setLastChildState() {
-    m_bitfields.setUnique(true);
-    m_bitfields.setLastChildState(true);
-  }
-  unsigned childIndex() const { return m_bitfields.childIndex(); }
-  void setChildIndex(unsigned index) {
-    m_bitfields.setUnique(true);
-    m_bitfields.setChildIndex(index);
+    setUnique();
+    noninherited_flags.lastChildState = true;
   }
 
   Color visitedDependentColor(int colorProperty) const;
 
   void setHasExplicitlyInheritedProperties() {
-    m_bitfields.setExplicitInheritance(true);
+    noninherited_flags.explicitInheritance = true;
   }
   bool hasExplicitlyInheritedProperties() const {
-    return m_bitfields.explicitInheritance();
+    return noninherited_flags.explicitInheritance;
   }
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
