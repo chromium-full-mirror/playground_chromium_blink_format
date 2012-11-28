@@ -236,6 +236,13 @@ void NodeRenderingContext::createRendererForElementIfNeeded() {
     newRenderer->destroy();
     return;
   }
+
+  // Make sure the RenderObject already knows it is going to be added to a
+  // RenderFlowThread before we set the style
+  // for the first time. Otherwise code using inRenderFlowThread() in the
+  // styleWillChange and styleDidChange will fail.
+  newRenderer->setInRenderFlowThread(parentRenderer->inRenderFlowThread());
+
   element->setRenderer(newRenderer);
   newRenderer->setAnimatableStyle(m_style.release());  // setAnimatableStyle()
                                                        // can depend on
@@ -278,6 +285,13 @@ void NodeRenderingContext::createRendererForTextIfNeeded() {
     newRenderer->destroy();
     return;
   }
+
+  // Make sure the RenderObject already knows it is going to be added to a
+  // RenderFlowThread before we set the style
+  // for the first time. Otherwise code using inRenderFlowThread() in the
+  // styleWillChange and styleDidChange will fail.
+  newRenderer->setInRenderFlowThread(parentRenderer->inRenderFlowThread());
+
   RenderObject* nextRenderer = this->nextRenderer();
   textNode->setRenderer(newRenderer);
   // Parent takes care of the animations, no need to call setAnimatableStyle.
