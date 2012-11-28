@@ -536,9 +536,8 @@ static inline Evas_Object* createEwkView(
   }
 
   ASSERT(!smartData->priv);
-  RefPtr<WebPageGroup> pageGroup =
-      pageGroupRef ? toImpl(pageGroupRef) : WebPageGroup::create();
-  smartData->priv = new EwkViewImpl(ewkView, context, pageGroup, behavior);
+  smartData->priv =
+      new EwkViewImpl(ewkView, context, toImpl(pageGroupRef), behavior);
   return ewkView;
 }
 
