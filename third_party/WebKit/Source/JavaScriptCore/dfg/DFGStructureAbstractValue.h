@@ -258,14 +258,14 @@ class StructureAbstractValue {
 
   void dump(PrintStream& out) const {
     if (isTop()) {
-      out.printf("TOP");
+      out.print("TOP");
       return;
     }
 
-    out.printf("[");
+    out.print("[");
     if (m_structure)
-      out.printf("%p", m_structure);
-    out.printf("]");
+      out.print(RawPointer(m_structure));
+    out.print("]");
   }
 
  private:
@@ -276,6 +276,15 @@ class StructureAbstractValue {
 };
 }
 }  // namespace JSC::DFG
+
+namespace WTF {
+
+inline void printInternal(PrintStream& out,
+                          const JSC::DFG::StructureAbstractValue& value) {
+  value.dump(out);
+}
+
+}  // namespace WTF
 
 #endif  // ENABLE(DFG_JIT)
 
