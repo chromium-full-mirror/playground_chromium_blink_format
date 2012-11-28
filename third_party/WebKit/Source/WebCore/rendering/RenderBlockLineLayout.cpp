@@ -3206,7 +3206,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
           wordMeasurement.startOffset = lastSpace;
 
           float additionalTmpW;
-          if (wordTrailingSpaceWidth && currentCharacterIsSpace)
+          if (wordTrailingSpaceWidth && c == ' ')
             additionalTmpW =
                 textWidth(t, lastSpace, current.m_pos + 1 - lastSpace, f,
                           width.currentWidth(), isFixedPitch,
