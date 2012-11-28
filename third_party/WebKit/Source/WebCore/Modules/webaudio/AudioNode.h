@@ -72,6 +72,7 @@ class AudioNode {
     NodeTypeOscillator,
     NodeTypeAudioBufferSource,
     NodeTypeMediaElementAudioSource,
+    NodeTypeMediaStreamAudioDestination,
     NodeTypeMediaStreamAudioSource,
     NodeTypeJavaScript,
     NodeTypeBiquadFilter,

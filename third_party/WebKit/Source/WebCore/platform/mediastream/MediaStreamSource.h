@@ -34,6 +34,7 @@
 
 #if ENABLE(MEDIA_STREAM)
 
+#include "AudioDestinationConsumer.h"
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
@@ -64,7 +65,8 @@ class MediaStreamSource : public RefCounted<MediaStreamSource> {
   static PassRefPtr<MediaStreamSource> create(const String& id,
                                               Type,
                                               const String& name,
-                                              ReadyState = ReadyStateLive);
+                                              ReadyState = ReadyStateLive,
+                                              bool requiresConsumer = false);
 
   const String& id() const { return m_id; }
   Type type() const { return m_type; }
@@ -81,14 +83,30 @@ class MediaStreamSource : public RefCounted<MediaStreamSource> {
     m_extraData = extraData;
   }
 
+  void consumeAudio(AudioBus*, size_t numberOfFrames);
+
+  bool requiresAudioConsumer() const { return m_requiresConsumer; }
+  void addAudioConsumer(PassRefPtr<AudioDestinationConsumer>);
+  bool removeAudioConsumer(AudioDestinationConsumer*);
+  const Vector<RefPtr<AudioDestinationConsumer>>& audioConsumers() {
+    return m_audioConsumers;
+  }
+
  private:
-  MediaStreamSource(const String& id, Type, const String& name, ReadyState);
+  MediaStreamSource(const String& id,
+                    Type,
+                    const String& name,
+                    ReadyState,
+                    bool requiresConsumer);
 
   String m_id;
   Type m_type;
   String m_name;
   ReadyState m_readyState;
+  bool m_requiresConsumer;
   Vector<Observer*> m_observers;
+  Mutex m_audioConsumersLock;
+  Vector<RefPtr<AudioDestinationConsumer>> m_audioConsumers;
   RefPtr<ExtraData> m_extraData;
 };
 
