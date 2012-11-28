@@ -103,6 +103,7 @@ void TextureMapperLayerClientQt::setTextureMapper(
   m_frame->d->textureMapper = textureMapper;
   m_frame->d->rootTextureMapperLayer->setTextureMapper(
       m_frame->d->textureMapper.get());
+  syncRootLayer();
 }
 
 TextureMapperLayerClientQt::~TextureMapperLayerClientQt() {
@@ -122,7 +123,6 @@ void PageClientQWidget::setRootGraphicsLayer(GraphicsLayer* layer) {
     TextureMapperLayerClient =
         adoptPtr(new TextureMapperLayerClientQt(page->mainFrame(), layer));
     TextureMapperLayerClient->setTextureMapper(TextureMapper::create());
-    TextureMapperLayerClient->syncRootLayer();
     return;
   }
   TextureMapperLayerClient.clear();
