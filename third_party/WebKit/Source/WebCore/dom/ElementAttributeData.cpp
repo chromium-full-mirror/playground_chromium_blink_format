@@ -38,7 +38,8 @@ struct SameSizeAsElementAttributeData
   void* refPtrs[3];
 };
 
-COMPILE_ASSERT(sizeof(ElementAttributeData) == sizeof(ElementAttributeData),
+COMPILE_ASSERT(sizeof(ElementAttributeData) ==
+                   sizeof(SameSizeAsElementAttributeData),
                element_attribute_data_should_stay_small);
 
 static size_t sizeForImmutableElementAttributeDataWithAttributeCount(
