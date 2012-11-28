@@ -60,13 +60,16 @@ class JITDisassembler {
   void setEndOfCode(MacroAssembler::Label label) { m_endOfCode = label; }
 
   void dump(LinkBuffer&);
+  void dump(PrintStream&, LinkBuffer&);
 
  private:
-  void dumpForInstructions(LinkBuffer&,
+  void dumpForInstructions(PrintStream&,
+                           LinkBuffer&,
                            const char* prefix,
                            Vector<MacroAssembler::Label>& labels,
                            MacroAssembler::Label endLabel);
-  void dumpDisassembly(LinkBuffer&,
+  void dumpDisassembly(PrintStream&,
+                       LinkBuffer&,
                        MacroAssembler::Label from,
                        MacroAssembler::Label to);
 

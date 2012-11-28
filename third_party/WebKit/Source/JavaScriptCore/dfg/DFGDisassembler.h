@@ -58,10 +58,12 @@ class Disassembler {
   }
   void setEndOfCode(MacroAssembler::Label label) { m_endOfCode = label; }
 
+  void dump(PrintStream&, LinkBuffer&);
   void dump(LinkBuffer&);
 
  private:
-  void dumpDisassembly(const char* prefix,
+  void dumpDisassembly(PrintStream&,
+                       const char* prefix,
                        LinkBuffer&,
                        MacroAssembler::Label& previousLabel,
                        MacroAssembler::Label currentLabel,
