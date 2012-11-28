@@ -108,7 +108,7 @@ TestInvocation::TestInvocation(const std::string& pathOrURL)
       m_gotFinalMessage(false),
       m_gotRepaint(false),
       m_error(false),
-      m_webProcessIsUnrensponsive(false) {}
+      m_webProcessIsUnresponsive(false) {}
 
 TestInvocation::~TestInvocation() {}
 
@@ -231,7 +231,7 @@ void TestInvocation::invoke() {
   if (!m_gotInitialResponse) {
     m_errorMessage =
         "Timed out waiting for initial response from web process\n";
-    m_webProcessIsUnrensponsive = true;
+    m_webProcessIsUnresponsive = true;
     goto end;
   }
   if (m_error)
@@ -251,7 +251,7 @@ void TestInvocation::invoke() {
                              : TestController::NoTimeout);
   if (!m_gotFinalMessage) {
     m_errorMessage = "Timed out waiting for final message from web process\n";
-    m_webProcessIsUnrensponsive = true;
+    m_webProcessIsUnresponsive = true;
     goto end;
   }
   if (m_error)
@@ -266,7 +266,7 @@ end:
         WKPageGetInspector(TestController::shared().mainWebView()->page()));
 #endif  // ENABLE(INSPECTOR)
 
-  if (m_webProcessIsUnrensponsive)
+  if (m_webProcessIsUnresponsive)
     dumpWebProcessUnresponsiveness();
   else if (!TestController::shared().resetStateToConsistentValues()) {
     m_errorMessage = "Timed out loading about:blank before the next test";
