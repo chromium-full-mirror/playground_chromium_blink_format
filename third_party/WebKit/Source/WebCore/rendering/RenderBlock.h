@@ -139,6 +139,8 @@ class RenderBlock : public RenderBox {
   void removePositionedObjects(RenderBlock*,
                                ContainingBlockState = SameContainingBlock);
 
+  void removeFloatingObjects();
+
   TrackedRendererListHashSet* positionedObjects() const;
   bool hasPositionedObjects() const {
     TrackedRendererListHashSet* objects = positionedObjects();

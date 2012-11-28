@@ -504,6 +504,7 @@ void RenderInline::splitFlow(RenderObject* beforeChild,
     // continuation.
     pre = block;
     pre->removePositionedObjects(0);
+    pre->removeFloatingObjects();
     block = block->containingBlock();
   } else {
     // No anonymous block available for use.  Make one.
