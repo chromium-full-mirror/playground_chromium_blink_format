@@ -36,8 +36,12 @@ class SourceProviderCacheItem {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  SourceProviderCacheItem(int closeBraceLine, int closeBracePos)
-      : closeBraceLine(closeBraceLine), closeBracePos(closeBracePos) {}
+  SourceProviderCacheItem(unsigned functionStart,
+                          unsigned closeBraceLine,
+                          unsigned closeBracePos)
+      : functionStart(functionStart),
+        closeBraceLine(closeBraceLine),
+        closeBracePos(closeBracePos) {}
   unsigned approximateByteSize() const {
     // The identifiers are uniqued strings so most likely there are few names
     // that actually use any additional memory.
@@ -58,11 +62,15 @@ class SourceProviderCacheItem {
     return token;
   }
 
-  int closeBraceLine;
-  int closeBracePos;
-  bool usesEval;
-  bool strictMode;
-  bool needsFullActivation;
+  unsigned functionStart : 31;
+  bool needsFullActivation : 1;
+
+  unsigned closeBraceLine : 31;
+  bool usesEval : 1;
+
+  unsigned closeBracePos : 31;
+  bool strictMode : 1;
+
   Vector<RefPtr<StringImpl>> usedVariables;
   Vector<RefPtr<StringImpl>> writtenVariables;
 };
