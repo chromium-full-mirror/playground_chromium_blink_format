@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <wtf/Assertions.h>
+#include <wtf/PrintStream.h>
 #include <wtf/StdLibExtras.h>
 
 namespace WTF {
@@ -153,7 +154,7 @@ class BitVector {
       clear(bit);
   }
 
-  void dump(FILE* out);
+  void dump(PrintStream& out);
 
  private:
   static unsigned bitsInPointer() { return sizeof(void*) << 3; }
