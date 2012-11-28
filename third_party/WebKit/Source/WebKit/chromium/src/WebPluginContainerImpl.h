@@ -157,7 +157,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   void didFinishLoading();
   void didFailLoading(const WebCore::ResourceError&);
 
-  NPObject* scriptableObject();
+  virtual NPObject* scriptableObject() OVERRIDE;
 
   void willDestroyPluginLoadObserver(WebPluginLoadObserver*);
 
