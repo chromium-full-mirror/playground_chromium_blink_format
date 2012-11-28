@@ -211,7 +211,9 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   }
 
   String serverRedirectSourceForHistory() const {
-    return urlForHistory() == url() ? String() : urlForHistory().string();
+    return (urlForHistory() == url() || url() == blankURL())
+               ? String()
+               : urlForHistory().string();
   }  // null if no server redirect occurred.
   String serverRedirectDestinationForHistory() const { return url(); }
 
@@ -301,6 +303,8 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   void clearArchiveResources();
 #endif
 
+  bool maybeLoadEmpty();
+
   bool isMultipartReplacingLoad() const;
 
   void deliverSubstituteResourcesAfterDelay();
@@ -343,6 +347,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   bool m_isStopping;
   bool m_gotFirstByte;
   bool m_isClientRedirect;
+  bool m_loadingEmptyDocument;
 
   // FIXME: Document::m_processingLoadEvent and
   // DocumentLoader::m_wasOnloadHandled are roughly the same
