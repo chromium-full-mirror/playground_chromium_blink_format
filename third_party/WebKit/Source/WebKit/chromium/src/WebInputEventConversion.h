@@ -107,6 +107,9 @@ class WebMouseEventBuilder : public WebMouseEvent {
   WebMouseEventBuilder(const WebCore::Widget*,
                        const WebCore::RenderObject*,
                        const WebCore::MouseEvent&);
+  WebMouseEventBuilder(const WebCore::Widget*,
+                       const WebCore::RenderObject*,
+                       const WebCore::TouchEvent&);
 };
 
 // Converts a WebCore::WheelEvent to a corresponding WebMouseWheelEvent.
