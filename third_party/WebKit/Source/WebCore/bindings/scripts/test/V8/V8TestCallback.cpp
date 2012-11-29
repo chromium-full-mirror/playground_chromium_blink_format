@@ -43,18 +43,15 @@ V8TestCallback::V8TestCallback(v8::Handle<v8::Object> callback,
                                ScriptExecutionContext* context,
                                v8::Handle<v8::Object> owner)
     : ActiveDOMCallback(context),
-      m_callback(v8::Persistent<v8::Object>::New(callback)),
+      m_callback(callback),
       m_worldContext(UseCurrentWorld) {
-  if (!owner.IsEmpty()) {
-    owner->SetHiddenValue(V8HiddenPropertyName::callback(), callback);
-    m_callback.MakeWeak(this, &V8TestCallback::weakCallback);
-  }
+  if (owner.IsEmpty())
+    return;
+  owner->SetHiddenValue(V8HiddenPropertyName::callback(), callback);
+  m_callback.get().MakeWeak(this, &V8TestCallback::weakCallback);
 }
 
-V8TestCallback::~V8TestCallback() {
-  if (!m_callback.IsEmpty())
-    m_callback.Dispose();
-}
+V8TestCallback::~V8TestCallback() {}
 
 // Functions
 
@@ -74,7 +71,7 @@ bool V8TestCallback::callbackWithNoParam() {
   v8::Handle<v8::Value>* argv = 0;
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback, 0, argv, callbackReturnValue,
+  return !invokeCallback(m_callback.get(), 0, argv, callbackReturnValue,
                          scriptExecutionContext());
 }
 
@@ -101,7 +98,7 @@ bool V8TestCallback::callbackWithClass1Param(Class1* class1Param) {
   v8::Handle<v8::Value> argv[] = {class1ParamHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback, 1, argv, callbackReturnValue,
+  return !invokeCallback(m_callback.get(), 1, argv, callbackReturnValue,
                          scriptExecutionContext());
 }
 
@@ -135,7 +132,7 @@ bool V8TestCallback::callbackWithClass2Param(Class2* class2Param,
   v8::Handle<v8::Value> argv[] = {class2ParamHandle, strArgHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback, 2, argv, callbackReturnValue,
+  return !invokeCallback(m_callback.get(), 2, argv, callbackReturnValue,
                          scriptExecutionContext());
 }
 
@@ -162,7 +159,7 @@ bool V8TestCallback::callbackWithStringList(RefPtr<DOMStringList> listParam) {
   v8::Handle<v8::Value> argv[] = {listParamHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback, 1, argv, callbackReturnValue,
+  return !invokeCallback(m_callback.get(), 1, argv, callbackReturnValue,
                          scriptExecutionContext());
 }
 
@@ -189,7 +186,7 @@ bool V8TestCallback::callbackWithBoolean(bool boolParam) {
   v8::Handle<v8::Value> argv[] = {boolParamHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback, 1, argv, callbackReturnValue,
+  return !invokeCallback(m_callback.get(), 1, argv, callbackReturnValue,
                          scriptExecutionContext());
 }
 
@@ -225,7 +222,7 @@ bool V8TestCallback::callbackRequiresThisToPass(Class8* class8Param,
   v8::Handle<v8::Value> argv[] = {class8ParamHandle, thisClassParamHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback,
+  return !invokeCallback(m_callback.get(),
                          v8::Handle<v8::Object>::Cast(thisClassParamHandle), 2,
                          argv, callbackReturnValue, scriptExecutionContext());
 }

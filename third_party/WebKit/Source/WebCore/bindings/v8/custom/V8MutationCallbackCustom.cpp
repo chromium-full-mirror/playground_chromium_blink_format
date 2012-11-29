@@ -81,7 +81,7 @@ bool V8MutationCallback::handleEvent(MutationRecordArray* mutations,
   v8::Handle<v8::Value> argv[] = {mutationsArray, observerHandle};
 
   bool callbackReturnValue = false;
-  return !invokeCallback(m_callback,
+  return !invokeCallback(m_callback.get(),
                          v8::Handle<v8::Object>::Cast(observerHandle), 2, argv,
                          callbackReturnValue, scriptExecutionContext());
 }
