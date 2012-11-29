@@ -84,10 +84,12 @@ class ShadowRootContentDistributionData {
 
   void incrementNumberOfShadowElementChildren() {
     ++m_numberOfShadowElementChildren;
+    invalidateInsertionPointList();
   }
   void decrementNumberOfShadowElementChildren() {
     ASSERT(m_numberOfShadowElementChildren > 0);
     --m_numberOfShadowElementChildren;
+    invalidateInsertionPointList();
   }
   bool hasShadowElementChildren() const {
     return m_numberOfShadowElementChildren > 0;
@@ -95,10 +97,12 @@ class ShadowRootContentDistributionData {
 
   void incrementNumberOfContentElementChildren() {
     ++m_numberOfContentElementChildren;
+    invalidateInsertionPointList();
   }
   void decrementNumberOfContentElementChildren() {
     ASSERT(m_numberOfContentElementChildren > 0);
     --m_numberOfContentElementChildren;
+    invalidateInsertionPointList();
   }
   bool hasContentElementChildren() const {
     return m_numberOfContentElementChildren > 0;
@@ -118,11 +122,16 @@ class ShadowRootContentDistributionData {
     return m_numberOfElementShadowChildren > 0;
   }
 
+  void invalidateInsertionPointList();
+  const Vector<InsertionPoint*>& ensureInsertionPointList(ShadowRoot*);
+
  private:
   InsertionPoint* m_insertionPointAssignedTo;
   unsigned m_numberOfShadowElementChildren;
   unsigned m_numberOfContentElementChildren;
   unsigned m_numberOfElementShadowChildren;
+  bool m_insertionPointListIsValid;
+  Vector<InsertionPoint*> m_insertionPointList;
 };
 
 class ContentDistributor {

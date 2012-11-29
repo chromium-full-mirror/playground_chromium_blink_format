@@ -108,6 +108,8 @@ class ShadowRoot : public DocumentFragment,
   bool hasElementShadow() const;
   unsigned countElementShadow() const;
 
+  const Vector<InsertionPoint*>& insertionPointList();
+
   virtual void registerScopedHTMLStyleChild() OVERRIDE;
   virtual void unregisterScopedHTMLStyleChild() OVERRIDE;
 
