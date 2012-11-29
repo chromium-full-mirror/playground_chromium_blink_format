@@ -161,7 +161,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
                                  CoordinatedImageBackingID);
   void removeReleasedImageBackingsIfNeeded();
   void ensureRootLayer();
-  void ensureLayer(WebLayerID);
+  WebCore::GraphicsLayer* ensureLayer(WebLayerID);
   void commitPendingBackingStoreOperations();
 
   CoordinatedBackingStore* getBackingStore(WebCore::GraphicsLayer*);
