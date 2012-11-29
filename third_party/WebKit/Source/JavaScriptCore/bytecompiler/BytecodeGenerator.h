@@ -200,9 +200,6 @@ class BytecodeGenerator {
   typedef DeclarationStacks::VarStack VarStack;
   typedef DeclarationStacks::FunctionStack FunctionStack;
 
-  JS_EXPORT_PRIVATE static void setDumpsGeneratedCode(bool dumpsGeneratedCode);
-  static bool dumpsGeneratedCode();
-
   BytecodeGenerator(JSGlobalData&,
                     ProgramNode*,
                     UnlinkedProgramCodeBlock*,

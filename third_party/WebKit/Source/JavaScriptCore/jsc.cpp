@@ -573,7 +573,7 @@ static bool runWithScripts(GlobalObject* globalObject,
   Vector<char> scriptBuffer;
 
   if (dump)
-    BytecodeGenerator::setDumpsGeneratedCode(true);
+    JSC::Options::dumpGeneratedBytecodes() = true;
 
   JSGlobalData& globalData = globalObject->globalData();
 

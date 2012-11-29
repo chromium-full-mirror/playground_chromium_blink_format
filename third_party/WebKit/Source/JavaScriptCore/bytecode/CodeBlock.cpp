@@ -2130,7 +2130,7 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
   }
   m_instructions = WTF::RefCountedArray<Instruction>(instructions);
 
-  if (BytecodeGenerator::dumpsGeneratedCode())
+  if (Options::dumpGeneratedBytecodes())
     dump();
   m_globalData->finishedCompiling(this);
 }
