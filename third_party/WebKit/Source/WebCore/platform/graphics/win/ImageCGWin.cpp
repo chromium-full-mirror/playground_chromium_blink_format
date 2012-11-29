@@ -103,7 +103,8 @@ void BitmapImage::drawFrameMatchingSourceSize(GraphicsContext* ctxt,
   size_t frames = frameCount();
   for (size_t i = 0; i < frames; ++i) {
     CGImageRef image = frameAtIndex(i);
-    if (CGImageGetHeight(image) == static_cast<size_t>(srcSize.height()) &&
+    if (image &&
+        CGImageGetHeight(image) == static_cast<size_t>(srcSize.height()) &&
         CGImageGetWidth(image) == static_cast<size_t>(srcSize.width())) {
       size_t currentFrame = m_currentFrame;
       m_currentFrame = i;

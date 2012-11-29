@@ -72,10 +72,16 @@ bool FEBlend::platformApplySkia() {
   RefPtr<Image> background =
       in2->asImageBuffer()->copyImage(DontCopyBackingStore);
 
-  SkBitmap foregroundBitmap =
-      foreground->nativeImageForCurrentFrame()->bitmap();
-  SkBitmap backgroundBitmap =
-      background->nativeImageForCurrentFrame()->bitmap();
+  NativeImageSkia* foregroundNativeImage =
+      foreground->nativeImageForCurrentFrame();
+  NativeImageSkia* backgroundNativeImage =
+      background->nativeImageForCurrentFrame();
+
+  if (!foregroundNativeImage || !backgroundNativeImage)
+    return false;
+
+  SkBitmap foregroundBitmap = foregroundNativeImage->bitmap();
+  SkBitmap backgroundBitmap = backgroundNativeImage->bitmap();
 
   SkAutoTUnref<SkImageFilter> backgroundSource(
       new SkBitmapSource(backgroundBitmap));
