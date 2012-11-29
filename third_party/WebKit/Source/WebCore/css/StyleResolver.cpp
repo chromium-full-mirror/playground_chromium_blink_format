@@ -4498,7 +4498,8 @@ void StyleResolver::checkForGenericFamilyChange(RenderStyle* style,
   else {
     Settings* settings = documentSettings();
     float fixedScaleFactor =
-        settings
+        (settings && settings->defaultFixedFontSize() &&
+         settings->defaultFontSize())
             ? static_cast<float>(settings->defaultFixedFontSize()) /
                   settings->defaultFontSize()
             : 1;
