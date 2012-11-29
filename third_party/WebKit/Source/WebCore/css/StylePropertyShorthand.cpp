@@ -383,10 +383,11 @@ const StylePropertyShorthand& webkitMarqueeShorthand() {
 
 const StylePropertyShorthand& webkitMaskShorthand() {
   static const CSSPropertyID maskProperties[] = {
-      CSSPropertyWebkitMaskImage,     CSSPropertyWebkitMaskRepeatX,
-      CSSPropertyWebkitMaskRepeatY,   CSSPropertyWebkitMaskAttachment,
-      CSSPropertyWebkitMaskPositionX, CSSPropertyWebkitMaskPositionY,
-      CSSPropertyWebkitMaskOrigin,    CSSPropertyWebkitMaskClip};
+      CSSPropertyWebkitMaskImage,      CSSPropertyWebkitMaskPositionX,
+      CSSPropertyWebkitMaskPositionY,  CSSPropertyWebkitMaskSize,
+      CSSPropertyWebkitMaskRepeatX,    CSSPropertyWebkitMaskRepeatY,
+      CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskOrigin,
+      CSSPropertyWebkitMaskClip};
   DEFINE_STATIC_LOCAL(StylePropertyShorthand, webkitMaskLonghands,
                       (maskProperties, WTF_ARRAY_LENGTH(maskProperties)));
   return webkitMaskLonghands;
