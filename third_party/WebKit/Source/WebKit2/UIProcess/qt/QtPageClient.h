@@ -136,6 +136,7 @@ class QtPageClient : public PageClient {
   virtual void didFindZoomableArea(const WebCore::IntPoint&,
                                    const WebCore::IntRect&);
   virtual void updateTextInputState();
+  virtual void handleWillSetInputMethodState();
   virtual void doneWithGestureEvent(const WebGestureEvent&,
                                     bool wasEventHandled);
 #if ENABLE(TOUCH_EVENTS)

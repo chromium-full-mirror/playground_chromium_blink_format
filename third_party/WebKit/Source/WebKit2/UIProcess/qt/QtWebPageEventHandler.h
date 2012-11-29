@@ -90,6 +90,7 @@ class QtWebPageEventHandler : public QObject {
   void doneWithTouchEvent(const NativeWebTouchEvent&, bool wasEventHandled);
 #endif
   void handleInputEvent(const QInputEvent*);
+  void handleWillSetInputMethodState();
   void resetGestureRecognizers();
 
   PageViewportControllerClientQt* viewportController() {
