@@ -187,7 +187,6 @@ class Geolocation : public ScriptWrappable,
 
   enum { Unknown, InProgress, Yes, No } m_allowGeolocation;
 
-  RefPtr<Geoposition> m_cachedPosition;
   GeoNotifierSet m_requestsAwaitingCachedPosition;
 };
 
