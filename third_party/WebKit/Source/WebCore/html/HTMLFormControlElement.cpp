@@ -176,7 +176,7 @@ static bool shouldAutofocus(HTMLFormControlElement* element) {
     element->document()->addConsoleMessage(
         HTMLMessageSource, LogMessageType, ErrorMessageLevel,
         "Blocked autofocusing on a form control because the form's frame is "
-        "sandboxed and the 'allow-script' permission is not set.");
+        "sandboxed and the 'allow-scripts' permission is not set.");
     return false;
   }
   if (element->hasAutofocused())
