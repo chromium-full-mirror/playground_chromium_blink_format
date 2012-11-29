@@ -337,6 +337,7 @@ void QQuickWebViewPrivate::initialize(WKContextRef contextRef,
 
   q_ptr->setAcceptedMouseButtons(Qt::MouseButtonMask);
   q_ptr->setAcceptHoverEvents(true);
+  q_ptr->setFlags(QQuickItem::ItemAcceptsDrops);
 }
 
 void QQuickWebViewPrivate::loadDidStop() {
