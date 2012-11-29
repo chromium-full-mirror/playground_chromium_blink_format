@@ -99,13 +99,14 @@ inline v8::Handle<v8::Value> toV8Fast(TestNode* impl,
   // in an isolated world. The fastest way we know how to do that is to check
   // whether the holder's inline wrapper is the same wrapper we see in the
   // v8::AccessorInfo.
+  v8::Handle<v8::Object> holderWrapper = info.Holder();
   v8::Handle<v8::Object> wrapper =
-      (holder->wrapper() == info.Holder())
+      (holder->wrapper() == holderWrapper)
           ? impl->wrapper()
           : DOMDataStore::getNode(impl, info.GetIsolate());
   if (!wrapper.IsEmpty())
     return wrapper;
-  return wrap(impl, info.Holder(), info.GetIsolate());
+  return wrap(impl, holderWrapper, info.GetIsolate());
 }
 
 inline v8::Handle<v8::Value> toV8(
