@@ -789,7 +789,8 @@ void InlineFlowBox::placeBoxesInBlockDirection(
         // Really this is a workaround hack for the fact that ruby should have
         // been done as line layout and not done using
         // inline-block.
-        if (!renderer()->style()->isFlippedLinesWritingMode())
+        if (renderer()->style()->isFlippedLinesWritingMode() ==
+            (curr->renderer()->style()->rubyPosition() == RubyPositionAfter))
           hasAnnotationsBefore = true;
         else
           hasAnnotationsAfter = true;
@@ -1839,7 +1840,8 @@ LayoutUnit InlineFlowBox::computeOverAnnotationAdjustment(
           max(result, toInlineFlowBox(curr)->computeOverAnnotationAdjustment(
                           allowedPosition));
 
-    if (curr->renderer()->isReplaced() && curr->renderer()->isRubyRun()) {
+    if (curr->renderer()->isReplaced() && curr->renderer()->isRubyRun() &&
+        curr->renderer()->style()->rubyPosition() == RubyPositionBefore) {
       RenderRubyRun* rubyRun = toRenderRubyRun(curr->renderer());
       RenderRubyText* rubyText = rubyRun->rubyText();
       if (!rubyText)
@@ -1901,6 +1903,34 @@ LayoutUnit InlineFlowBox::computeUnderAnnotationAdjustment(
       result =
           max(result, toInlineFlowBox(curr)->computeUnderAnnotationAdjustment(
                           allowedPosition));
+
+    if (curr->renderer()->isReplaced() && curr->renderer()->isRubyRun() &&
+        curr->renderer()->style()->rubyPosition() == RubyPositionAfter) {
+      RenderRubyRun* rubyRun = toRenderRubyRun(curr->renderer());
+      RenderRubyText* rubyText = rubyRun->rubyText();
+      if (!rubyText)
+        continue;
+
+      if (rubyRun->style()->isFlippedLinesWritingMode()) {
+        LayoutUnit topOfFirstRubyTextLine =
+            rubyText->logicalTop() + (rubyText->firstRootBox()
+                                          ? rubyText->firstRootBox()->lineTop()
+                                          : LayoutUnit());
+        if (topOfFirstRubyTextLine >= 0)
+          continue;
+        topOfFirstRubyTextLine += curr->logicalTop();
+        result = max(result, allowedPosition - topOfFirstRubyTextLine);
+      } else {
+        LayoutUnit bottomOfLastRubyTextLine =
+            rubyText->logicalTop() +
+            (rubyText->lastRootBox() ? rubyText->lastRootBox()->lineBottom()
+                                     : rubyText->logicalHeight());
+        if (bottomOfLastRubyTextLine <= curr->logicalHeight())
+          continue;
+        bottomOfLastRubyTextLine += curr->logicalTop();
+        result = max(result, bottomOfLastRubyTextLine - allowedPosition);
+      }
+    }
 
     if (curr->isInlineTextBox()) {
       RenderStyle* style = curr->renderer()->style(isFirstLineStyle());
