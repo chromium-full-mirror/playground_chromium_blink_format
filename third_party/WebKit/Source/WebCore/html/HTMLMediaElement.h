@@ -254,7 +254,7 @@ class HTMLMediaElement : public HTMLElement,
   CueList currentlyActiveCues() const { return m_currentlyActiveCues; }
 
   virtual void didAddTrack(HTMLTrackElement*);
-  virtual void willRemoveTrack(HTMLTrackElement*);
+  virtual void didRemoveTrack(HTMLTrackElement*);
 
   struct TrackGroup {
     enum GroupKind {
