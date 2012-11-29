@@ -258,8 +258,7 @@ class PageClient {
       uint64_t pluginComplexTextInputIdentifier,
       PluginComplexTextInputState) = 0;
   virtual CGContextRef containingWindowGraphicsContext() = 0;
-  virtual void didPerformDictionaryLookup(const String&,
-                                          double scaleFactor,
+  virtual void didPerformDictionaryLookup(const AttributedString&,
                                           const DictionaryPopupInfo&) = 0;
   virtual void dismissDictionaryLookupPanel() = 0;
   virtual void showCorrectionPanel(
