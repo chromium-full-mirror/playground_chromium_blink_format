@@ -27,7 +27,7 @@
 #include "DFGGraph.h"
 
 #include "CodeBlock.h"
-#include <wtf/BoundsCheckedPointer.h>
+#include "DFGVariableAccessDataDump.h"
 
 #if ENABLE(DFG_JIT)
 
@@ -57,45 +57,6 @@ Graph::Graph(JSGlobalData& globalData,
 
 const char* Graph::opName(NodeType op) {
   return dfgOpNames[op];
-}
-
-const char* Graph::nameOfVariableAccessData(
-    VariableAccessData* variableAccessData) {
-  // Variables are already numbered. For readability of IR dumps, this returns
-  // an alphabetic name for the variable access data, so that you don't have to
-  // reason about two numbers (variable number and live range number), but
-  // instead
-  // a number and a letter.
-
-  unsigned index = std::numeric_limits<unsigned>::max();
-  for (unsigned i = 0; i < m_variableAccessData.size(); ++i) {
-    if (&m_variableAccessData[i] == variableAccessData) {
-      index = i;
-      break;
-    }
-  }
-
-  ASSERT(index != std::numeric_limits<unsigned>::max());
-
-  if (!index)
-    return "A";
-
-  static char buf[100];
-  BoundsCheckedPointer<char> ptr(buf, sizeof(buf));
-
-  while (index) {
-    *ptr++ = 'A' + (index % 26);
-    index /= 26;
-  }
-
-  if (variableAccessData->isCaptured())
-    *ptr++ = '*';
-
-  ptr.strcat(speculationToAbbreviatedString(variableAccessData->prediction()));
-
-  *ptr++ = 0;
-
-  return buf;
 }
 
 static void printWhiteSpace(PrintStream& out, unsigned amount) {
@@ -161,7 +122,7 @@ void Graph::printNodeWhiteSpace(PrintStream& out, Node& node) {
 
 void Graph::dump(PrintStream& out, Edge edge) {
   out.print(useKindToString(edge.useKind()), "@", edge.index(),
-            speculationToAbbreviatedString(at(edge).prediction()));
+            AbbreviatedSpeculationDump(at(edge).prediction()));
 }
 
 void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
@@ -297,7 +258,7 @@ void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
         hasPrinted ? ", " : "", "id", storageAccessData.identifierNumber, "{",
         m_codeBlock->identifier(storageAccessData.identifierNumber).string(),
         "}");
-    out.print(", ", storageAccessData.offset);
+    out.print(", ", static_cast<ptrdiff_t>(storageAccessData.offset));
     hasPrinted = true;
   }
   ASSERT(node.hasVariableAccessData() == node.hasLocal());
@@ -306,10 +267,10 @@ void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
     int operand = variableAccessData->operand();
     if (operandIsArgument(operand))
       out.print(hasPrinted ? ", " : "", "arg", operandToArgument(operand), "(",
-                nameOfVariableAccessData(variableAccessData), ")");
+                VariableAccessDataDump(*this, variableAccessData), ")");
     else
       out.print(hasPrinted ? ", " : "", "r", operand, "(",
-                nameOfVariableAccessData(variableAccessData), ")");
+                VariableAccessDataDump(*this, variableAccessData), ")");
     hasPrinted = true;
   }
   if (node.hasConstantBuffer()) {
@@ -358,12 +319,12 @@ void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
   if (!skipped) {
     if (node.hasVariableAccessData())
       out.print("  predicting ",
-                speculationToString(node.variableAccessData()->prediction()),
+                SpeculationDump(node.variableAccessData()->prediction()),
                 node.variableAccessData()->shouldUseDoubleFormat()
                     ? ", forcing double"
                     : "");
     else if (node.hasHeapPrediction())
-      out.print("  predicting ", speculationToString(node.getHeapPrediction()));
+      out.print("  predicting ", SpeculationDump(node.getHeapPrediction()));
   }
 
   out.print("\n");
@@ -502,9 +463,10 @@ void Graph::predictArgumentTypes() {
         ->predict(profile->computeUpdatedPrediction());
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLogF("Argument [%zu] prediction: %s\n", arg,
-             speculationToString(
-                 at(m_arguments[arg]).variableAccessData()->prediction()));
+    dataLog("Argument [", arg, "] prediction: ",
+            SpeculationDump(
+                at(m_arguments[arg]).variableAccessData()->prediction()),
+            "\n");
 #endif
   }
 }

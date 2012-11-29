@@ -304,9 +304,6 @@ class Graph : public Vector<Node, 64> {
 
   static const char* opName(NodeType);
 
-  // This is O(n), and should only be used for verbose dumps.
-  const char* nameOfVariableAccessData(VariableAccessData*);
-
   void predictArgumentTypes();
 
   StructureSet* addStructureSet(const StructureSet& structureSet) {
