@@ -266,7 +266,8 @@ Page* ChromeClientBlackBerry::createWindow(Frame* frame,
     flags |= WebPageClient::FlagWindowIsDialog;
 
   WebPage* webPage = m_webPagePrivate->m_client->createWindow(
-      x, y, width, height, flags, url.string(), request.frameName());
+      x, y, width, height, flags, BlackBerry::Platform::String::emptyString(),
+      request.frameName());
   if (!webPage)
     return 0;
 
