@@ -33,6 +33,7 @@ class EWK2UnitTestEnvironment : public ::testing::Environment {
   const char* injectedBundleSample() const;
   CString urlForResource(const char* resource);
   CString pathForResource(const char* resource);
+  CString pathForTheme(const char* theme);
 
   virtual unsigned int defaultWidth() const { return m_defaultWidth; }
   virtual unsigned int defaultHeight() const { return m_defaultHeight; }
