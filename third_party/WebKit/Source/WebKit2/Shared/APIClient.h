@@ -55,6 +55,8 @@ class APIClient {
                  ClientInterface>::interfaceSizesByVersion[client->version]);
   }
 
+  const ClientInterface& client() const { return m_client; }
+
  protected:
   ClientInterface m_client;
 };

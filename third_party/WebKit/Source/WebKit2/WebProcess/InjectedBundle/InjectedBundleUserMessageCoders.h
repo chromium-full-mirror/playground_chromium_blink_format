@@ -33,6 +33,10 @@
 #include "WebPageGroupProxy.h"
 #include "WebProcess.h"
 
+#if PLATFORM(MAC)
+#include "ObjCObjectGraphCoders.h"
+#endif
+
 namespace WebKit {
 
 // Adds
@@ -68,6 +72,13 @@ class InjectedBundleUserMessageEncoder
         encoder << pageGroup->pageGroupID();
         break;
       }
+#if PLATFORM(MAC)
+      case APIObject::TypeObjCObjectGraph: {
+        ObjCObjectGraph* objectGraph = static_cast<ObjCObjectGraph*>(m_root);
+        encoder << InjectedBundleObjCObjectGraphEncoder(objectGraph);
+        break;
+      }
+#endif
       default:
         ASSERT_NOT_REACHED();
         break;
@@ -122,6 +133,17 @@ class InjectedBundleUserMessageDecoder
         coder.m_root = WebProcess::shared().webPageGroup(pageGroupData);
         break;
       }
+#if PLATFORM(MAC)
+      case APIObject::TypeObjCObjectGraph: {
+        RefPtr<ObjCObjectGraph> objectGraph;
+        InjectedBundleObjCObjectGraphDecoder objectGraphDecoder(
+            objectGraph, &WebProcess::shared());
+        if (!decoder->decode(objectGraphDecoder))
+          return false;
+        coder.m_root = objectGraph.get();
+        break;
+      }
+#endif
       default:
         return false;
     }

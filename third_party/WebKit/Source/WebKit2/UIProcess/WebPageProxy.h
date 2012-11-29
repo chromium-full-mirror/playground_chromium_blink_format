@@ -901,6 +901,8 @@ class WebPageProxy : public APIObject
   void endColorChooser();
 #endif
 
+  const WebLoaderClient& loaderClient() { return m_loaderClient; }
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,

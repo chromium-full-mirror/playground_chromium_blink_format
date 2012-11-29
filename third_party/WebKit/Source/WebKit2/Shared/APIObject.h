@@ -130,6 +130,7 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
 
     // Platform specific
     TypeEditCommandProxy,
+    TypeObjCObjectGraph,
     TypeView,
 #if USE(SOUP)
     TypeSoupRequestManager,
