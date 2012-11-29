@@ -413,9 +413,9 @@ Color colorFromPremultipliedARGB(unsigned pixelColor) {
 
   if (unsigned alpha = (pixelColor & 0xFF000000) >> 24) {
     color =
-        Color::createUnCheked(((pixelColor & 0x00FF0000) >> 16) * 255 / alpha,
-                              ((pixelColor & 0x0000FF00) >> 8) * 255 / alpha,
-                              (pixelColor & 0x000000FF) * 255 / alpha, alpha);
+        Color::createUnchecked(((pixelColor & 0x00FF0000) >> 16) * 255 / alpha,
+                               ((pixelColor & 0x0000FF00) >> 8) * 255 / alpha,
+                               (pixelColor & 0x000000FF) * 255 / alpha, alpha);
   } else
     color = Color(pixelColor);
 
