@@ -205,7 +205,7 @@ ALWAYS_INLINE void JSObject::visitButterfly(SlotVisitor& visitor,
 
   // Mark the properties.
   visitor.appendValues(butterfly->propertyStorage() - storageSize, storageSize);
-  visitor.copyLater(butterfly->base(preCapacity, propertyCapacity),
+  visitor.copyLater(this, butterfly->base(preCapacity, propertyCapacity),
                     capacityInBytes);
 
   // Mark the array if appropriate.

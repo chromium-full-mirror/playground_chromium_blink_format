@@ -31,6 +31,7 @@
 namespace JSC {
 
 class GCThreadSharedData;
+class JSCell;
 
 class CopyVisitor {
  public:
@@ -53,6 +54,7 @@ class CopyVisitor {
 
  private:
   void* allocateNewSpaceSlow(size_t);
+  void visitCell(JSCell*);
 
   GCThreadSharedData& m_shared;
   CopiedAllocator m_copiedAllocator;
