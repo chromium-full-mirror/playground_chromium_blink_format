@@ -237,7 +237,7 @@ class RenderObject : public CachedImageClient {
   // one.
   RenderFlowThread* enclosingRenderFlowThread() const;
 
-  RenderNamedFlowThread* enclosingRenderNamedFlowThread() const;
+  RenderNamedFlowThread* renderNamedFlowThreadWrapper() const;
 
   virtual bool isEmpty() const { return firstChild() == 0; }
 

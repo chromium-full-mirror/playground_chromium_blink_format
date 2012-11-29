@@ -613,7 +613,7 @@ RenderFlowThread* RenderObject::enclosingRenderFlowThread() const {
   return 0;
 }
 
-RenderNamedFlowThread* RenderObject::enclosingRenderNamedFlowThread() const {
+RenderNamedFlowThread* RenderObject::renderNamedFlowThreadWrapper() const {
   RenderObject* object = const_cast<RenderObject*>(this);
   while (object && object->isAnonymousBlock() &&
          !object->isRenderNamedFlowThread())
@@ -2701,7 +2701,7 @@ void RenderObject::insertedIntoTree() {
     parent()->dirtyLinesFromChangedChild(this);
 
   if (RenderNamedFlowThread* containerFlowThread =
-          parent()->enclosingRenderNamedFlowThread())
+          parent()->renderNamedFlowThreadWrapper())
     containerFlowThread->addFlowChild(this);
 }
 
@@ -2732,7 +2732,7 @@ void RenderObject::willBeRemovedFromTree() {
     removeFromRenderFlowThread();
 
   if (RenderNamedFlowThread* containerFlowThread =
-          parent()->enclosingRenderNamedFlowThread())
+          parent()->renderNamedFlowThreadWrapper())
     containerFlowThread->removeFlowChild(this);
 
 #if ENABLE(SVG)
