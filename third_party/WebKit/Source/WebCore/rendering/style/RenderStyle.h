@@ -1054,10 +1054,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EJustifyContent>(rareNonInheritedData->m_justifyContent);
   }
 
-  const Vector<Length>& gridColumns() const {
+  const Vector<GridTrackSize>& gridColumns() const {
     return rareNonInheritedData->m_grid->m_gridColumns;
   }
-  const Vector<Length>& gridRows() const {
+  const Vector<GridTrackSize>& gridRows() const {
     return rareNonInheritedData->m_grid->m_gridRows;
   }
 
@@ -2014,10 +2014,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setJustifyContent(EJustifyContent p) {
     SET_VAR(rareNonInheritedData, m_justifyContent, p);
   }
-  void setGridColumns(const Vector<Length>& lengths) {
+  void setGridColumns(const Vector<GridTrackSize>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridColumns, lengths);
   }
-  void setGridRows(const Vector<Length>& lengths) {
+  void setGridRows(const Vector<GridTrackSize>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridRows, lengths);
   }
   void setGridItemColumn(const GridPosition& columnPosition) {
@@ -2662,15 +2662,12 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   // The initial value is 'none' for grid tracks.
-  static Vector<Length> initialGridTrackValue() {
-    DEFINE_STATIC_LOCAL(Vector<Length>, defaultLength, ());
-    // We need to manually add the Length here as the Length(0) is 'auto'.
-    if (!defaultLength.size())
-      defaultLength.append(Length(Undefined));
-    return defaultLength;
+  static Vector<GridTrackSize> initialGridColumns() {
+    return Vector<GridTrackSize>();
   }
-  static Vector<Length> initialGridColumns() { return initialGridTrackValue(); }
-  static Vector<Length> initialGridRows() { return initialGridTrackValue(); }
+  static Vector<GridTrackSize> initialGridRows() {
+    return Vector<GridTrackSize>();
+  }
 
   // 'auto' is the default.
   static GridPosition initialGridItemColumn() { return GridPosition(); }
