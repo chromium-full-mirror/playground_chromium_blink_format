@@ -94,7 +94,8 @@ void WebInspectorProxy::createInspectorWindow() {
   gtk_window_set_default_size(GTK_WINDOW(m_inspectorWindow), initialWindowWidth,
                               initialWindowHeight);
 
-  gtk_container_add(GTK_CONTAINER(m_inspectorWindow), m_inspectorView);
+  webkitWebViewBaseAddWebInspector(WEBKIT_WEB_VIEW_BASE(m_inspectorWindow),
+                                   m_inspectorView);
   gtk_widget_show(m_inspectorView);
 
   g_object_add_weak_pointer(G_OBJECT(m_inspectorWindow),
