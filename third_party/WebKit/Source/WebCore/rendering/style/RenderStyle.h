@@ -816,10 +816,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<CompositeOperator>(
         rareNonInheritedData->m_mask.composite());
   }
-  EFillAttachment maskAttachment() const {
-    return static_cast<EFillAttachment>(
-        rareNonInheritedData->m_mask.attachment());
-  }
   EFillBox maskClip() const {
     return static_cast<EFillBox>(rareNonInheritedData->m_mask.clip());
   }

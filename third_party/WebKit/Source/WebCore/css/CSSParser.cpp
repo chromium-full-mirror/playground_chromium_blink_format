@@ -2222,7 +2222,6 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
     case CSSPropertyBackgroundRepeat:
     case CSSPropertyBackgroundRepeatX:
     case CSSPropertyBackgroundRepeatY:
-    case CSSPropertyWebkitMaskAttachment:
     case CSSPropertyWebkitMaskClip:
     case CSSPropertyWebkitMaskComposite:
     case CSSPropertyWebkitMaskImage:
@@ -2928,10 +2927,9 @@ bool CSSParser::parseValue(CSSPropertyID propId, bool important) {
     }
     case CSSPropertyWebkitMask: {
       const CSSPropertyID properties[] = {
-          CSSPropertyWebkitMaskImage,      CSSPropertyWebkitMaskRepeat,
-          CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskPosition,
-          CSSPropertyWebkitMaskOrigin,     CSSPropertyWebkitMaskClip,
-          CSSPropertyWebkitMaskSize};
+          CSSPropertyWebkitMaskImage,    CSSPropertyWebkitMaskRepeat,
+          CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskOrigin,
+          CSSPropertyWebkitMaskClip,     CSSPropertyWebkitMaskSize};
       return parseFillShorthand(propId, properties,
                                 WTF_ARRAY_LENGTH(properties), important);
     }
@@ -4562,7 +4560,6 @@ bool CSSParser::parseFillProperty(CSSPropertyID propId,
             m_valueList->next();
           break;
         case CSSPropertyBackgroundAttachment:
-        case CSSPropertyWebkitMaskAttachment:
           if (val->id == CSSValueScroll || val->id == CSSValueFixed ||
               val->id == CSSValueLocal) {
             currValue = cssValuePool().createIdentifierValue(val->id);

@@ -3308,15 +3308,6 @@ StyleBuilder::StyleBuilder() {
           &RenderStyle::setMarqueeBehavior, EMarqueeBehavior,
           &RenderStyle::initialMarqueeBehavior>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitMaskAttachment,
-      ApplyPropertyFillLayer<
-          EFillAttachment, CSSPropertyWebkitMaskAttachment, MaskFillLayer,
-          &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
-          &FillLayer::isAttachmentSet, &FillLayer::attachment,
-          &FillLayer::setAttachment, &FillLayer::clearAttachment,
-          &FillLayer::initialFillAttachment,
-          &CSSToStyleMap::mapFillAttachment>::createHandler());
-  setPropertyHandler(
       CSSPropertyWebkitMaskBoxImage,
       ApplyPropertyBorderImage<BorderMask, CSSPropertyWebkitMaskBoxImage,
                                &RenderStyle::maskBoxImage,
