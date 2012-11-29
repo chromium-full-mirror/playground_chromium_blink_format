@@ -59,8 +59,6 @@ class InspectorClient : public InspectorStateClient {
   virtual bool canClearBrowserCookies() { return false; }
   virtual void clearBrowserCookies() {}
   virtual bool canMonitorMainThread() { return false; }
-  virtual void startMainThreadMonitoring() {}
-  virtual void stopMainThreadMonitoring() {}
 
   virtual bool canOverrideDeviceMetrics() { return false; }
 
