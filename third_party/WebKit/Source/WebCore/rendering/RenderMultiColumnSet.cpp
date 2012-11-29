@@ -41,7 +41,11 @@ RenderMultiColumnSet::RenderMultiColumnSet(Node* node,
     : RenderRegionSet(node, flowThread),
       m_computedColumnCount(1),
       m_computedColumnWidth(0),
-      m_computedColumnHeight(0) {}
+      m_computedColumnHeight(0),
+      m_minimumColumnHeight(0),
+      m_forcedBreaksCount(0),
+      m_maximumDistanceBetweenForcedBreaks(0),
+      m_forcedBreakOffset(0) {}
 
 LayoutUnit RenderMultiColumnSet::pageLogicalTopForOffset(
     LayoutUnit offset) const {
