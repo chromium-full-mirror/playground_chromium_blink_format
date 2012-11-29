@@ -59,6 +59,8 @@ class OpaqueRegionSkia {
 
   void setImageMask(const SkRect& imageOpaqueRect);
 
+  enum DrawType { FillOnly, FillOrStroke };
+
   void didDrawRect(const PlatformContextSkia*,
                    const SkRect&,
                    const SkPaint&,
@@ -72,8 +74,7 @@ class OpaqueRegionSkia {
   void didDrawBounded(const PlatformContextSkia*,
                       const SkRect&,
                       const SkPaint&);
-
-  enum DrawType { FillOnly, FillOrStroke };
+  void didDrawUnbounded(const PlatformContextSkia*, const SkPaint&, DrawType);
 
   struct CanvasLayerState {
     CanvasLayerState() : hasImageMask(false), opaqueRect(SkRect::MakeEmpty()) {}
@@ -95,7 +96,6 @@ class OpaqueRegionSkia {
                const SkBitmap* sourceBitmap,
                bool fillsBounds,
                DrawType);
-  void didDrawUnbounded(const PlatformContextSkia*, const SkPaint&, DrawType);
   void applyOpaqueRegionFromLayer(const PlatformContextSkia*,
                                   const SkRect& layerOpaqueRect,
                                   const SkPaint&);

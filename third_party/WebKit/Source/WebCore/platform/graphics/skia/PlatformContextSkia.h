@@ -323,6 +323,14 @@ inline void PlatformContextSkia::writePixels(const SkBitmap& bitmap,
                                              int y,
                                              SkCanvas::Config8888 config8888) {
   m_canvas->writePixels(bitmap, x, y, config8888);
+
+  if (m_trackOpaqueRegion) {
+    SkRect rect = SkRect::MakeXYWH(x, y, bitmap.width(), bitmap.height());
+    SkPaint paint;
+
+    paint.setXfermodeMode(SkXfermode::kSrc_Mode);
+    m_opaqueRegion.didDrawRect(this, rect, paint, &bitmap);
+  }
 }
 
 inline bool PlatformContextSkia::isDrawingToLayer() const {
@@ -379,6 +387,11 @@ inline void PlatformContextSkia::drawBitmap(const SkBitmap& bitmap,
                                             SkScalar top,
                                             const SkPaint* paint) {
   m_canvas->drawBitmap(bitmap, left, top, paint);
+
+  if (m_trackOpaqueRegion) {
+    SkRect rect = SkRect::MakeXYWH(left, top, bitmap.width(), bitmap.height());
+    m_opaqueRegion.didDrawRect(this, rect, *paint, &bitmap);
+  }
 }
 
 inline void PlatformContextSkia::drawBitmapRect(const SkBitmap& bitmap,
@@ -386,6 +399,9 @@ inline void PlatformContextSkia::drawBitmapRect(const SkBitmap& bitmap,
                                                 const SkRect& dst,
                                                 const SkPaint* paint) {
   m_canvas->drawBitmapRect(bitmap, isrc, dst, paint);
+
+  if (m_trackOpaqueRegion)
+    m_opaqueRegion.didDrawRect(this, dst, *paint, &bitmap);
 }
 
 inline void PlatformContextSkia::drawOval(const SkRect& oval,
@@ -425,6 +441,11 @@ inline void PlatformContextSkia::drawRect(const SkRect& rect,
 inline void PlatformContextSkia::drawIRect(const SkIRect& rect,
                                            const SkPaint& paint) {
   m_canvas->drawIRect(rect, paint);
+
+  if (m_trackOpaqueRegion) {
+    SkRect r = SkRect::MakeFromIRect(rect);
+    m_opaqueRegion.didDrawRect(this, r, paint, 0);
+  }
 }
 
 inline void PlatformContextSkia::drawPosText(const void* text,
@@ -432,6 +453,11 @@ inline void PlatformContextSkia::drawPosText(const void* text,
                                              const SkPoint pos[],
                                              const SkPaint& paint) {
   m_canvas->drawPosText(text, byteLength, pos, paint);
+
+  // FIXME: compute bounds for positioned text.
+  if (m_trackOpaqueRegion)
+    m_opaqueRegion.didDrawUnbounded(this, paint,
+                                    OpaqueRegionSkia::FillOrStroke);
 }
 
 inline void PlatformContextSkia::drawPosTextH(const void* text,
@@ -440,6 +466,11 @@ inline void PlatformContextSkia::drawPosTextH(const void* text,
                                               SkScalar constY,
                                               const SkPaint& paint) {
   m_canvas->drawPosTextH(text, byteLength, xpos, constY, paint);
+
+  // FIXME: compute bounds for positioned text.
+  if (m_trackOpaqueRegion)
+    m_opaqueRegion.didDrawUnbounded(this, paint,
+                                    OpaqueRegionSkia::FillOrStroke);
 }
 
 inline void PlatformContextSkia::drawTextOnPath(const void* text,
@@ -448,6 +479,11 @@ inline void PlatformContextSkia::drawTextOnPath(const void* text,
                                                 const SkMatrix* matrix,
                                                 const SkPaint& paint) {
   m_canvas->drawTextOnPath(text, byteLength, path, matrix, paint);
+
+  // FIXME: compute bounds for positioned text.
+  if (m_trackOpaqueRegion)
+    m_opaqueRegion.didDrawUnbounded(this, paint,
+                                    OpaqueRegionSkia::FillOrStroke);
 }
 }
 #endif  // PlatformContextSkia_h
