@@ -66,6 +66,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   void abort(PassRefPtr<IDBDatabaseError>);
   void run();
   unsigned short mode() const { return m_mode; }
+  bool isFinished() const { return m_state == Finished; }
   bool scheduleTask(
       PassOwnPtr<ScriptExecutionContext::Task> task,
       PassOwnPtr<ScriptExecutionContext::Task> abortTask = nullptr) {
