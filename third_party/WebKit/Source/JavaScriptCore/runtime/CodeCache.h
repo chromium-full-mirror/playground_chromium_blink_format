@@ -40,6 +40,7 @@
 namespace JSC {
 
 class EvalExecutable;
+class FunctionBodyNode;
 class Identifier;
 class ProgramExecutable;
 class UnlinkedCodeBlock;
@@ -120,7 +121,12 @@ class CodeCache {
   void usedFunctionCode(JSGlobalData&, UnlinkedFunctionCodeBlock*);
   ~CodeCache();
 
-  enum CodeType { EvalType, ProgramType, FunctionType };
+  enum CodeType {
+    EvalType,
+    ProgramType,
+    FunctionCallType,
+    FunctionConstructType
+  };
   typedef std::pair<String, unsigned> CodeBlockKey;
   typedef std::pair<String, String> GlobalFunctionKey;
 
@@ -157,14 +163,18 @@ class CodeCache {
 
   CacheMap<CodeBlockKey, Strong<UnlinkedCodeBlock>, kMaxCodeBlockEntries>
       m_cachedCodeBlocks;
+  CacheMap<CodeBlockKey,
+           Strong<UnlinkedFunctionCodeBlock>,
+           kMaxFunctionCodeBlocks>
+      m_cachedFunctionExecutables;
   CacheMap<GlobalFunctionKey,
            Strong<UnlinkedFunctionExecutable>,
-           kMaxGlobalFunctionEntries>
+           kMaxFunctionCodeBlocks>
       m_cachedGlobalFunctions;
   CacheMap<UnlinkedFunctionCodeBlock*,
            Strong<UnlinkedFunctionCodeBlock>,
            kMaxFunctionCodeBlocks>
-      m_cachedFunctionCode;
+      m_recentlyUsedFunctionCode;
 };
 }
 
