@@ -81,6 +81,10 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
   void didEndSpeech();
   void didEndSound();
   void didEndAudio();
+  void didReceiveResults(
+      const Vector<RefPtr<SpeechRecognitionResult>>& newFinalResults,
+      const Vector<RefPtr<SpeechRecognitionResult>>& currentInterimResults);
+  // FIXME: Remove this once we start using didReceiveResults.
   void didReceiveResult(PassRefPtr<SpeechRecognitionResult>,
                         unsigned long resultIndex,
                         PassRefPtr<SpeechRecognitionResultList> resultHistory);
@@ -137,6 +141,7 @@ class SpeechRecognition : public RefCounted<SpeechRecognition>,
   SpeechRecognitionController* m_controller;
   bool m_stoppedByActiveDOMObject;
   bool m_started;
+  Vector<RefPtr<SpeechRecognitionResult>> m_finalResults;
 };
 
 }  // namespace WebCore
