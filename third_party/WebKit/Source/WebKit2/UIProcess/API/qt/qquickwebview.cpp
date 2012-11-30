@@ -330,6 +330,7 @@ void QQuickWebViewPrivate::initialize(WKContextRef contextRef,
       true);
   webPageProxy->pageGroup()->preferences()->setForceCompositingMode(true);
   webPageProxy->pageGroup()->preferences()->setFrameFlatteningEnabled(true);
+  webPageProxy->pageGroup()->preferences()->setWebGLEnabled(true);
 
   pageClient.initialize(q_ptr, pageViewPrivate->eventHandler.data(),
                         &undoController);
