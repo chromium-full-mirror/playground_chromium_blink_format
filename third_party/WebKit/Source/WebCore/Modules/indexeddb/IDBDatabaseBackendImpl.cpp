@@ -33,10 +33,114 @@
 #include "IDBDatabaseException.h"
 #include "IDBFactoryBackendImpl.h"
 #include "IDBObjectStoreBackendImpl.h"
+#include "IDBTracing.h"
 #include "IDBTransactionBackendImpl.h"
 #include "IDBTransactionCoordinator.h"
 
 namespace WebCore {
+
+class IDBDatabaseBackendImpl::CreateObjectStoreOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
+      PassRefPtr<IDBTransactionBackendImpl> transaction) {
+    return createCallbackTask(&CreateObjectStoreOperation::perform, database,
+                              objectStore, transaction);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      PassRefPtr<IDBObjectStoreBackendImpl>,
+                      PassRefPtr<IDBTransactionBackendImpl>);
+};
+
+class IDBDatabaseBackendImpl::DeleteObjectStoreOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
+      PassRefPtr<IDBTransactionBackendImpl> transaction) {
+    return createCallbackTask(&DeleteObjectStoreOperation::perform, database,
+                              objectStore, transaction);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      PassRefPtr<IDBObjectStoreBackendImpl>,
+                      PassRefPtr<IDBTransactionBackendImpl>);
+};
+
+class IDBDatabaseBackendImpl::VersionChangeOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      int64_t version,
+      PassRefPtr<IDBCallbacks> callbacks,
+      PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+      PassRefPtr<IDBTransactionBackendImpl> transaction) {
+    return createCallbackTask(&VersionChangeOperation::perform, database,
+                              version, callbacks, databaseCallbacks,
+                              transaction);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      int64_t version,
+                      PassRefPtr<IDBCallbacks>,
+                      PassRefPtr<IDBDatabaseCallbacks>,
+                      PassRefPtr<IDBTransactionBackendImpl>);
+};
+
+class IDBDatabaseBackendImpl::CreateObjectStoreAbortOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
+    return createCallbackTask(&CreateObjectStoreAbortOperation::perform,
+                              database, objectStore);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      PassRefPtr<IDBObjectStoreBackendImpl>);
+};
+
+class IDBDatabaseBackendImpl::DeleteObjectStoreAbortOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
+    return createCallbackTask(&DeleteObjectStoreAbortOperation::perform,
+                              database, objectStore);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      PassRefPtr<IDBObjectStoreBackendImpl>);
+};
+
+class IDBDatabaseBackendImpl::VersionChangeAbortOperation {
+ public:
+  static PassOwnPtr<ScriptExecutionContext::Task> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      const String& previousVersion,
+      int64_t previousIntVersion) {
+    return createCallbackTask(&VersionChangeAbortOperation::perform, database,
+                              previousVersion, previousIntVersion);
+  }
+
+ private:
+  static void perform(ScriptExecutionContext*,
+                      PassRefPtr<IDBDatabaseBackendImpl>,
+                      const String& previousVersion,
+                      int64_t previousIntVersion);
+};
 
 class IDBDatabaseBackendImpl::PendingOpenCall {
  public:
@@ -190,12 +294,9 @@ IDBDatabaseBackendImpl::createObjectStore(
   ASSERT(id > m_metadata.maxObjectStoreId);
   m_metadata.maxObjectStoreId = id;
 
-  RefPtr<IDBDatabaseBackendImpl> database = this;
   if (!transaction->scheduleTask(
-          createCallbackTask(&IDBDatabaseBackendImpl::createObjectStoreInternal,
-                             database, objectStore, transaction),
-          createCallbackTask(&IDBDatabaseBackendImpl::removeObjectStoreFromMap,
-                             database, objectStore))) {
+          CreateObjectStoreOperation::create(this, objectStore, transaction),
+          CreateObjectStoreAbortOperation::create(this, objectStore))) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return 0;
   }
@@ -204,11 +305,12 @@ IDBDatabaseBackendImpl::createObjectStore(
   return objectStore.release();
 }
 
-void IDBDatabaseBackendImpl::createObjectStoreInternal(
+void IDBDatabaseBackendImpl::CreateObjectStoreOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
+  IDB_TRACE("CreateObjectStoreOperation");
   if (!database->m_backingStore->createObjectStore(
           transaction->backingStoreTransaction(), database->id(),
           objectStore->id(), objectStore->name(), objectStore->keyPath(),
@@ -229,40 +331,39 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
     ExceptionCode& ec) {
   ASSERT(m_objectStores.contains(id));
 
-  RefPtr<IDBDatabaseBackendImpl> database = this;
   RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(id);
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
   ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
   if (!transaction->scheduleTask(
-          createCallbackTask(&IDBDatabaseBackendImpl::deleteObjectStoreInternal,
-                             database, objectStore, transaction),
-          createCallbackTask(&IDBDatabaseBackendImpl::addObjectStoreToMap,
-                             database, objectStore))) {
+          DeleteObjectStoreOperation::create(this, objectStore, transaction),
+          DeleteObjectStoreAbortOperation::create(this, objectStore))) {
     ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
     return;
   }
   m_objectStores.remove(id);
 }
 
-void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
+void IDBDatabaseBackendImpl::DeleteObjectStoreOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
+  IDB_TRACE("DeleteObjectStoreOperation");
   database->m_backingStore->deleteObjectStore(
       transaction->backingStoreTransaction(), database->id(),
       objectStore->id());
 }
 
-void IDBDatabaseBackendImpl::setIntVersionInternal(
+void IDBDatabaseBackendImpl::VersionChangeOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     int64_t version,
     PassRefPtr<IDBCallbacks> prpCallbacks,
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
     PassRefPtr<IDBTransactionBackendImpl> transaction) {
+  IDB_TRACE("VersionChangeOperation");
   RefPtr<IDBCallbacks> callbacks(prpCallbacks);
   int64_t databaseId = database->id();
   int64_t oldVersion = database->m_metadata.intVersion;
@@ -467,15 +568,11 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionInterface.get());
 
-  RefPtr<IDBDatabaseBackendImpl> database = this;
-  OwnPtr<ScriptExecutionContext::Task> intVersionTask = createCallbackTask(
-      &IDBDatabaseBackendImpl::setIntVersionInternal, database,
-      requestedVersion, callbacks, databaseCallbacks, transaction);
-  OwnPtr<ScriptExecutionContext::Task> resetVersionOnAbortTask =
-      createCallbackTask(&IDBDatabaseBackendImpl::resetVersion, database,
-                         m_metadata.version, m_metadata.intVersion);
-  if (!transaction->scheduleTask(intVersionTask.release(),
-                                 resetVersionOnAbortTask.release())) {
+  if (!transaction->scheduleTask(
+          VersionChangeOperation::create(this, requestedVersion, callbacks,
+                                         databaseCallbacks, transaction),
+          VersionChangeAbortOperation::create(this, m_metadata.version,
+                                              m_metadata.intVersion))) {
     ASSERT_NOT_REACHED();
   }
   ASSERT(!m_pendingSecondHalfOpenWithVersion);
@@ -614,25 +711,24 @@ void IDBDatabaseBackendImpl::loadObjectStores() {
                                                this, objectStores[i]));
 }
 
-void IDBDatabaseBackendImpl::removeObjectStoreFromMap(
+void IDBDatabaseBackendImpl::CreateObjectStoreAbortOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
-    PassRefPtr<IDBObjectStoreBackendImpl> prpObjectStore) {
-  RefPtr<IDBObjectStoreBackendImpl> objectStore = prpObjectStore;
+    PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
   ASSERT(database->m_objectStores.contains(objectStore->id()));
   database->m_objectStores.remove(objectStore->id());
 }
 
-void IDBDatabaseBackendImpl::addObjectStoreToMap(
+void IDBDatabaseBackendImpl::DeleteObjectStoreAbortOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
-    PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
-  RefPtr<IDBObjectStoreBackendImpl> objectStorePtr = objectStore;
-  ASSERT(!database->m_objectStores.contains(objectStorePtr->id()));
-  database->m_objectStores.set(objectStorePtr->id(), objectStorePtr);
+    PassRefPtr<IDBObjectStoreBackendImpl> prpObjectStore) {
+  RefPtr<IDBObjectStoreBackendImpl> objectStore = prpObjectStore;
+  ASSERT(!database->m_objectStores.contains(objectStore->id()));
+  database->m_objectStores.set(objectStore->id(), objectStore);
 }
 
-void IDBDatabaseBackendImpl::resetVersion(
+void IDBDatabaseBackendImpl::VersionChangeAbortOperation::perform(
     ScriptExecutionContext*,
     PassRefPtr<IDBDatabaseBackendImpl> database,
     const String& previousVersion,
