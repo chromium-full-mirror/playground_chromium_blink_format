@@ -36,7 +36,7 @@ static const int gHideMouseCursorDelay = 3000;
 #endif
 
 FullScreenVideoWindow::FullScreenVideoWindow() : m_mediaElement(0) {
-  setModality(Qt::ApplicationModal);
+  setWindowModality(Qt::ApplicationModal);
 
 #ifndef QT_NO_CURSOR
   m_cursorTimer.setSingleShot(true);
@@ -105,7 +105,7 @@ void FullScreenVideoWindow::showCursor() {
 PlatformVideoWindow::PlatformVideoWindow() {
   QWindow* win = new FullScreenVideoWindow();
   m_window = win;
-  win->setFlags(win->flags() | Qt::FramelessWindowHint);
+  win->setWindowFlags(win->windowFlags() | Qt::FramelessWindowHint);
   // FIXME: Port to Qt 5.
   win->showFullScreen();
   m_videoWindowId = win->winId();
