@@ -201,7 +201,9 @@ QWebPagePrivate::QWebPagePrivate(QWebPage* qq)
       inspector(0),
       inspectorIsInternalOnly(false),
       m_lastDropAction(Qt::IgnoreAction) {
-  WebKit::initializeWebKitWidgets();
+  >>>>> DELIBERATELY BREAKING THE BUILD TO TRIP A CLEAN BUILD ON THE SZEGED
+      "Qt Linux Release" BOT < < < < < <
+      WebKit::initializeWebKitWidgets();
   memset(actions, 0, sizeof(actions));
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
