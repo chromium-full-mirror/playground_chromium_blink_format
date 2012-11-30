@@ -29,6 +29,7 @@
 #include "qwebscriptworld.h"
 #include "qwebscriptworld_p.h"
 #include "qwebsecurityorigin.h"
+#include "qwebsettings.h"
 #include <QMultiMap>
 #include <qdebug.h>
 #include <qevent.h>
@@ -658,6 +659,7 @@ void QWebFrame::render(QPainter* painter, const QRegion& clip) {
     the \a factor specified.
 */
 void QWebFrame::setTextSizeMultiplier(qreal factor) {
+  page()->settings()->setAttribute(QWebSettings::ZoomTextOnly, true);
   d->setZoomFactor(factor);
 }
 
