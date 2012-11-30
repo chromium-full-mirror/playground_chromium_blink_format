@@ -229,6 +229,8 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
                                   const JSValueRef arguments[],
                                   JSValueRef* exception);
 
+  void convertPostScriptDataIfNeeded();
+
   WebCore::IntSize m_size;
 
   WebCore::KURL m_sourceURL;
@@ -244,6 +246,8 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
   RefPtr<WebCore::Scrollbar> m_verticalScrollbar;
 
   WebFrame* m_frame;
+
+  bool m_isPostScript;
 };
 
 }  // namespace WebKit
