@@ -30,6 +30,7 @@
 
 #include "Connection.h"
 #include "PluginModuleInfo.h"
+#include "PluginProcess.h"
 #include "ProcessLauncher.h"
 #include "WebProcessProxyMessages.h"
 #include <wtf/Deque.h>
@@ -65,7 +66,8 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
                            ProcessLauncher::Client {
  public:
   static PassRefPtr<PluginProcessProxy> create(PluginProcessManager*,
-                                               const PluginModuleInfo&);
+                                               const PluginModuleInfo&,
+                                               PluginProcess::Type);
   ~PluginProcessProxy();
 
   const PluginModuleInfo& pluginInfo() const { return m_pluginInfo; }
@@ -94,6 +96,8 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
 
   bool isValid() const { return m_connection; }
 
+  PluginProcess::Type processType() const { return m_processType; }
+
 #if PLATFORM(MAC)
   void setApplicationIsOccluded(bool);
 
@@ -110,7 +114,9 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
 #endif
 
  private:
-  PluginProcessProxy(PluginProcessManager*, const PluginModuleInfo&);
+  PluginProcessProxy(PluginProcessManager*,
+                     const PluginModuleInfo&,
+                     PluginProcess::Type);
 
   void pluginProcessCrashedOrFailedToLaunch();
 
@@ -201,6 +207,8 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
   bool m_fullscreenWindowIsShowing;
   unsigned m_preFullscreenAppPresentationOptions;
 #endif
+
+  PluginProcess::Type m_processType;
 };
 
 }  // namespace WebKit

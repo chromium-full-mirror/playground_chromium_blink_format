@@ -188,6 +188,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 #if ENABLE(PLUGIN_PROCESS)
   void getPluginProcessConnection(
       const String& pluginPath,
+      uint32_t processType,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
 #elif ENABLE(NETSCAPE_PLUGIN_API)

@@ -47,16 +47,21 @@ PluginProcessConnectionManager::~PluginProcessConnectionManager() {}
 
 PluginProcessConnection*
 PluginProcessConnectionManager::getPluginProcessConnection(
-    const String& pluginPath) {
+    const String& pluginPath,
+    PluginProcess::Type processType) {
   for (size_t i = 0; i < m_pluginProcessConnections.size(); ++i) {
-    if (m_pluginProcessConnections[i]->pluginPath() == pluginPath)
-      return m_pluginProcessConnections[i].get();
+    RefPtr<PluginProcessConnection>& pluginProcessConnection =
+        m_pluginProcessConnections[i];
+    if (pluginProcessConnection->pluginPath() == pluginPath &&
+        pluginProcessConnection->processType() == processType)
+      return pluginProcessConnection.get();
   }
 
   CoreIPC::Attachment encodedConnectionIdentifier;
   bool supportsAsynchronousInitialization;
   if (!WebProcess::shared().connection()->sendSync(
-          Messages::WebProcessProxy::GetPluginProcessConnection(pluginPath),
+          Messages::WebProcessProxy::GetPluginProcessConnection(pluginPath,
+                                                                processType),
           Messages::WebProcessProxy::GetPluginProcessConnection::Reply(
               encodedConnectionIdentifier, supportsAsynchronousInitialization),
           0))
@@ -75,16 +80,17 @@ PluginProcessConnectionManager::getPluginProcessConnection(
 #endif
 
   RefPtr<PluginProcessConnection> pluginProcessConnection =
-      PluginProcessConnection::create(this, pluginPath, connectionIdentifier,
+      PluginProcessConnection::create(this, pluginPath, processType,
+                                      connectionIdentifier,
                                       supportsAsynchronousInitialization);
   m_pluginProcessConnections.append(pluginProcessConnection);
 
   {
     MutexLocker locker(m_pathsAndConnectionsMutex);
-    ASSERT(
-        !m_pathsAndConnections.contains(pluginProcessConnection->pluginPath()));
+    ASSERT(!m_pathsAndConnections.contains(
+        std::make_pair(pluginProcessConnection->pluginPath(), processType)));
 
-    m_pathsAndConnections.set(pluginPath,
+    m_pathsAndConnections.set(std::make_pair(pluginPath, processType),
                               pluginProcessConnection->connection());
   }
 
@@ -98,19 +104,24 @@ void PluginProcessConnectionManager::removePluginProcessConnection(
 
   {
     MutexLocker locker(m_pathsAndConnectionsMutex);
-    ASSERT(
-        m_pathsAndConnections.contains(pluginProcessConnection->pluginPath()));
+    ASSERT(m_pathsAndConnections.contains(
+        std::make_pair(pluginProcessConnection->pluginPath(),
+                       pluginProcessConnection->processType())));
 
-    m_pathsAndConnections.remove(pluginProcessConnection->pluginPath());
+    m_pathsAndConnections.remove(
+        std::make_pair(pluginProcessConnection->pluginPath(),
+                       pluginProcessConnection->processType()));
   }
 
   m_pluginProcessConnections.remove(vectorIndex);
 }
 
 void PluginProcessConnectionManager::pluginProcessCrashed(
-    const String& pluginPath) {
+    const String& pluginPath,
+    PluginProcess::Type processType) {
   MutexLocker locker(m_pathsAndConnectionsMutex);
-  CoreIPC::Connection* connection = m_pathsAndConnections.get(pluginPath).get();
+  CoreIPC::Connection* connection =
+      m_pathsAndConnections.get(std::make_pair(pluginPath, processType)).get();
 
   // It's OK for connection to be null here; it will happen if this web process
   // doesn't know

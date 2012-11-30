@@ -29,6 +29,7 @@
 #if ENABLE(PLUGIN_PROCESS)
 
 #include "PluginModuleInfo.h"
+#include "PluginProcess.h"
 #include "WebProcessProxyMessages.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
@@ -54,6 +55,7 @@ class PluginProcessManager {
   void getPluginProcessConnection(
       const PluginInfoStore&,
       const String& pluginPath,
+      PluginProcess::Type,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
   void removePluginProcessProxy(PluginProcessProxy*);
@@ -75,8 +77,10 @@ class PluginProcessManager {
  private:
   PluginProcessManager();
 
-  PluginProcessProxy* getOrCreatePluginProcess(const PluginModuleInfo&);
-  PluginProcessProxy* pluginProcessWithPath(const String& pluginPath);
+  PluginProcessProxy* getOrCreatePluginProcess(const PluginModuleInfo&,
+                                               PluginProcess::Type);
+  PluginProcessProxy* pluginProcessWithPath(const String& pluginPath,
+                                            PluginProcess::Type);
 
   Vector<RefPtr<PluginProcessProxy>> m_pluginProcesses;
 };

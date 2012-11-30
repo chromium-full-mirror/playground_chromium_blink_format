@@ -52,13 +52,16 @@ static const double shutdownTimeout = 10 * 60;
 
 PassRefPtr<PluginProcessProxy> PluginProcessProxy::create(
     PluginProcessManager* PluginProcessManager,
-    const PluginModuleInfo& pluginInfo) {
-  return adoptRef(new PluginProcessProxy(PluginProcessManager, pluginInfo));
+    const PluginModuleInfo& pluginInfo,
+    PluginProcess::Type processType) {
+  return adoptRef(
+      new PluginProcessProxy(PluginProcessManager, pluginInfo, processType));
 }
 
 PluginProcessProxy::PluginProcessProxy(
     PluginProcessManager* PluginProcessManager,
-    const PluginModuleInfo& pluginInfo)
+    const PluginModuleInfo& pluginInfo,
+    PluginProcess::Type processType)
     : m_pluginProcessManager(PluginProcessManager),
       m_pluginInfo(pluginInfo),
       m_numPendingConnectionRequests(0)
@@ -68,7 +71,8 @@ PluginProcessProxy::PluginProcessProxy(
       m_fullscreenWindowIsShowing(false),
       m_preFullscreenAppPresentationOptions(0)
 #endif
-{
+      ,
+      m_processType(processType) {
   ProcessLauncher::LaunchOptions launchOptions;
   launchOptions.processType = ProcessLauncher::PluginProcess;
 
@@ -191,8 +195,8 @@ void PluginProcessProxy::didClose(CoreIPC::Connection*) {
 
   const Vector<WebContext*>& contexts = WebContext::allContexts();
   for (size_t i = 0; i < contexts.size(); ++i)
-    contexts[i]->sendToAllProcesses(
-        Messages::WebProcess::PluginProcessCrashed(m_pluginInfo.path));
+    contexts[i]->sendToAllProcesses(Messages::WebProcess::PluginProcessCrashed(
+        m_pluginInfo.path, m_processType));
 
   // This will cause us to be deleted.
   pluginProcessCrashedOrFailedToLaunch();
@@ -226,6 +230,7 @@ void PluginProcessProxy::didFinishLaunching(
   PluginProcessCreationParameters parameters;
 
   parameters.pluginPath = m_pluginInfo.path;
+  parameters.processType = m_processType;
 
   parameters.minimumLifetime = minimumLifetime;
   parameters.terminationTimeout = shutdownTimeout;

@@ -30,6 +30,7 @@
 
 #include "Connection.h"
 #include "Plugin.h"
+#include "PluginProcess.h"
 #include <WebCore/AffineTransform.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/SecurityOrigin.h>
@@ -54,7 +55,8 @@ struct PluginCreationParameters;
 
 class PluginProxy : public Plugin {
  public:
-  static PassRefPtr<PluginProxy> create(const String& pluginPath);
+  static PassRefPtr<PluginProxy> create(const String& pluginPath,
+                                        PluginProcess::Type);
   ~PluginProxy();
 
   uint64_t pluginInstanceID() const { return m_pluginInstanceID; }
@@ -73,7 +75,7 @@ class PluginProxy : public Plugin {
   }
 
  private:
-  explicit PluginProxy(const String& pluginPath);
+  explicit PluginProxy(const String& pluginPath, PluginProcess::Type);
 
   // Plugin
   virtual bool initialize(const Parameters&);
@@ -255,6 +257,8 @@ class PluginProxy : public Plugin {
 #if PLATFORM(MAC)
   RetainPtr<CALayer> m_pluginLayer;
 #endif
+
+  PluginProcess::Type m_processType;
 };
 
 }  // namespace WebKit

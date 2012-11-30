@@ -574,7 +574,11 @@ PassRefPtr<Plugin> WebPage::createPlugin(WebFrame* frame,
   }
 
 #if ENABLE(PLUGIN_PROCESS)
-  return PluginProxy::create(pluginPath);
+  PluginProcess::Type processType =
+      (pluginElement->displayState() == HTMLPlugInElement::WaitingForSnapshot
+           ? PluginProcess::TypeSnapshotProcess
+           : PluginProcess::TypeRegularProcess);
+  return PluginProxy::create(pluginPath, processType);
 #else
   NetscapePlugin::setSetExceptionFunction(
       NPRuntimeObjectMap::setGlobalException);

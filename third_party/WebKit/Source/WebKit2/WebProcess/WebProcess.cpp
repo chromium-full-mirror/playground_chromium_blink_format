@@ -1168,8 +1168,10 @@ void WebProcess::networkProcessCrashed(CoreIPC::Connection*) {
 
 #if ENABLE(PLUGIN_PROCESS)
 void WebProcess::pluginProcessCrashed(CoreIPC::Connection*,
-                                      const String& pluginPath) {
-  m_pluginProcessConnectionManager.pluginProcessCrashed(pluginPath);
+                                      const String& pluginPath,
+                                      uint32_t processType) {
+  m_pluginProcessConnectionManager.pluginProcessCrashed(
+      pluginPath, static_cast<PluginProcess::Type>(processType));
 }
 #endif
 

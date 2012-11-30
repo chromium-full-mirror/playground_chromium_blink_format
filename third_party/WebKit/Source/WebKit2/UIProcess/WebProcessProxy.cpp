@@ -441,11 +441,13 @@ void WebProcessProxy::getPluginPath(const String& mimeType,
 
 void WebProcessProxy::getPluginProcessConnection(
     const String& pluginPath,
+    uint32_t processType,
     PassRefPtr<
         Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>
         reply) {
   PluginProcessManager::shared().getPluginProcessConnection(
-      m_context->pluginInfoStore(), pluginPath, reply);
+      m_context->pluginInfoStore(), pluginPath,
+      static_cast<PluginProcess::Type>(processType), reply);
 }
 
 #elif ENABLE(NETSCAPE_PLUGIN_API)

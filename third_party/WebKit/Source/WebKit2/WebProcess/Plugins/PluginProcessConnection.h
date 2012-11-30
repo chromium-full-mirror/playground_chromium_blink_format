@@ -30,6 +30,7 @@
 
 #include "Connection.h"
 #include "Plugin.h"
+#include "PluginProcess.h"
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 
@@ -47,11 +48,12 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   static PassRefPtr<PluginProcessConnection> create(
       PluginProcessConnectionManager* pluginProcessConnectionManager,
       const String& pluginPath,
+      PluginProcess::Type processType,
       CoreIPC::Connection::Identifier connectionIdentifier,
       bool supportsAsynchronousPluginInitialization) {
     return adoptRef(new PluginProcessConnection(
-        pluginProcessConnectionManager, pluginPath, connectionIdentifier,
-        supportsAsynchronousPluginInitialization));
+        pluginProcessConnectionManager, pluginPath, processType,
+        connectionIdentifier, supportsAsynchronousPluginInitialization));
   }
   ~PluginProcessConnection();
 
@@ -70,9 +72,12 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
     return m_supportsAsynchronousPluginInitialization;
   }
 
+  PluginProcess::Type processType() const { return m_processType; }
+
  private:
   PluginProcessConnection(PluginProcessConnectionManager*,
                           const String& pluginPath,
+                          PluginProcess::Type,
                           CoreIPC::Connection::Identifier connectionIdentifier,
                           bool supportsAsynchronousInitialization);
 
@@ -111,6 +116,8 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   RefPtr<NPRemoteObjectMap> m_npRemoteObjectMap;
 
   bool m_supportsAsynchronousPluginInitialization;
+
+  PluginProcess::Type m_processType;
 };
 
 }  // namespace WebKit
