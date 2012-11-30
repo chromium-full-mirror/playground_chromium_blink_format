@@ -3053,8 +3053,8 @@ bool StyleResolver::useSVGZoomRules() {
 
 static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
                                    StyleResolver* selector,
-                                   GridTrackSize& trackSize) {
-  Length workingLength =
+                                   Length& workingLength) {
+  workingLength =
       primitiveValue
           ->convertToLength<FixedIntegerConversion | PercentConversion |
                             ViewportPercentageConversion | AutoConversion>(
@@ -3066,7 +3066,38 @@ static bool createGridTrackBreadth(CSSPrimitiveValue* primitiveValue,
   if (primitiveValue->isLength())
     workingLength.setQuirk(primitiveValue->isQuirkValue());
 
+  return true;
+}
+
+static bool createGridTrackMinMax(CSSPrimitiveValue* primitiveValue,
+                                  StyleResolver* selector,
+                                  GridTrackSize& trackSize) {
+  Length workingLength;
+  if (!createGridTrackBreadth(primitiveValue, selector, workingLength))
+    return false;
+
   trackSize.setLength(workingLength);
+  return true;
+}
+
+static bool createGridTrackGroup(CSSValue* value,
+                                 StyleResolver* selector,
+                                 Vector<GridTrackSize>& trackSizes) {
+  if (!value->isValueList())
+    return false;
+
+  for (CSSValueListIterator i = value; i.hasMore(); i.advance()) {
+    CSSValue* currValue = i.value();
+    if (!currValue->isPrimitiveValue())
+      return false;
+
+    GridTrackSize trackSize;
+    if (!createGridTrackMinMax(static_cast<CSSPrimitiveValue*>(currValue),
+                               selector, trackSize))
+      return false;
+
+    trackSizes.append(trackSize);
+  }
   return true;
 }
 
@@ -3079,23 +3110,7 @@ static bool createGridTrackList(CSSValue* value,
     return primitiveValue->getIdent() == CSSValueNone;
   }
 
-  if (value->isValueList()) {
-    for (CSSValueListIterator i = value; i.hasMore(); i.advance()) {
-      CSSValue* currValue = i.value();
-      if (!currValue->isPrimitiveValue())
-        return false;
-
-      GridTrackSize trackSize;
-      if (!createGridTrackBreadth(static_cast<CSSPrimitiveValue*>(currValue),
-                                  selector, trackSize))
-        return false;
-
-      trackSizes.append(trackSize);
-    }
-    return true;
-  }
-
-  return false;
+  return createGridTrackGroup(value, selector, trackSizes);
 }
 
 static bool createGridPosition(CSSValue* value, GridPosition& position) {
