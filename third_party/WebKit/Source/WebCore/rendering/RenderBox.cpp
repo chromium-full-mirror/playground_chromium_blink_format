@@ -284,6 +284,7 @@ void RenderBox::styleDidChange(StyleDifference diff,
       viewStyle->setWritingMode(newStyle->writingMode());
       viewRenderer->setHorizontalWritingMode(
           newStyle->isHorizontalWritingMode());
+      viewRenderer->markAllDescendantsWithFloatsForLayout();
       if (isBodyRenderer) {
         document()->documentElement()->renderer()->style()->setWritingMode(
             newStyle->writingMode());
