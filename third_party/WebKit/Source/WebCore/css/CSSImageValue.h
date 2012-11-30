@@ -43,8 +43,7 @@ class CSSImageValue : public CSSValue {
   }
   ~CSSImageValue();
 
-  StyleCachedImage* cachedImage(CachedResourceLoader*,
-                                Element* initiatorElement = 0);
+  StyleCachedImage* cachedImage(CachedResourceLoader*);
   // Returns a StyleCachedImage if the image is cached already, otherwise a
   // StylePendingImage.
   StyleImage* cachedOrPendingImage();
@@ -61,12 +60,12 @@ class CSSImageValue : public CSSValue {
 
   bool hasAlpha(const RenderObject*) const;
 
+  void setInitiator(const AtomicString& name) { m_initiatorName = name; }
+
  protected:
   CSSImageValue(ClassType, const String& url);
 
-  StyleCachedImage* cachedImage(CachedResourceLoader*,
-                                const String& url,
-                                Element* initiatorElement = 0);
+  StyleCachedImage* cachedImage(CachedResourceLoader*, const String& url);
   String cachedImageURL();
   void clearCachedImage();
 
@@ -77,6 +76,7 @@ class CSSImageValue : public CSSValue {
   String m_url;
   RefPtr<StyleImage> m_image;
   bool m_accessedImage;
+  AtomicString m_initiatorName;
 };
 
 }  // namespace WebCore
