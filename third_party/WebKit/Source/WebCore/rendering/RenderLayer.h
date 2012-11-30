@@ -413,9 +413,6 @@ class RenderLayer : public ScrollableArea {
 
   bool canRender3DTransforms() const;
 
-  // Returns true if the position changed.
-  bool updateLayerPosition();
-
   enum UpdateLayerPositionsFlag {
     CheckForRepaint = 1,
     IsCompositingUpdateRoot = 1 << 1,
@@ -854,6 +851,9 @@ class RenderLayer : public ScrollableArea {
 
   void updateScrollbarsAfterStyleChange(const RenderStyle* oldStyle);
   void updateScrollbarsAfterLayout();
+
+  // Returns true if the position changed.
+  bool updateLayerPosition();
 
   void updateLayerPositions(RenderGeometryMap* = 0,
                             UpdateLayerPositionsFlags = defaultFlags);
