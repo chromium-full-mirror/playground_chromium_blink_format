@@ -178,8 +178,8 @@ class RenderLayerCompositor : public GraphicsLayerClient,
       const RenderLayer* layer) const;
 
   // Repaint parts of all composited layers that intersect the given absolute
-  // rectangle.
-  void repaintCompositedLayersAbsoluteRect(const IntRect&);
+  // rectangle (or the entire layer if the pointer is null).
+  void repaintCompositedLayers(const IntRect* = 0);
 
   // Returns true if the given layer needs it own backing store.
   bool requiresOwnBackingStore(
@@ -312,7 +312,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   // Repaint the given rect (which is layer's coords), and regions of child
   // layers that intersect that rect.
-  void recursiveRepaintLayerRect(RenderLayer*, const IntRect&);
+  void recursiveRepaintLayer(RenderLayer*, const IntRect* = 0);
 
   void addToOverlapMap(OverlapMap&,
                        RenderLayer*,

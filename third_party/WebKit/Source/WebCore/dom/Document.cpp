@@ -3275,7 +3275,7 @@ void Document::styleResolverChanged(StyleResolverUpdateFlag updateFlag) {
       !m_styleSheetCollection->hasPendingSheets()) {
     m_pendingSheetLayout = IgnoreLayoutWithPendingSheets;
     if (renderer())
-      renderer()->repaint();
+      renderView()->repaintViewAndCompositedLayers();
   }
 
   if (!stylesheetChangeRequiresStyleRecalc)
