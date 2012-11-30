@@ -104,6 +104,7 @@ class HTMLCanvasElement : public HTMLElement {
 
   // Used for rendering
   void didDraw(const FloatRect&);
+  void notifyObserversCanvasChanged(const FloatRect&);
 
   void paint(GraphicsContext*,
              const LayoutRect&,
