@@ -493,8 +493,7 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
       memoryCache()->remove(resource.get());
     // Fall through
     case Load:
-      resource = loadResource(type, request.mutableResourceRequest(),
-                              request.charset());
+      resource = loadResource(type, request, request.charset());
       break;
     case Revalidate:
       resource = revalidateResource(resource.get());
@@ -554,15 +553,15 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::revalidateResource(
 
 CachedResourceHandle<CachedResource> CachedResourceLoader::loadResource(
     CachedResource::Type type,
-    ResourceRequest& request,
+    CachedResourceRequest& request,
     const String& charset) {
-  ASSERT(!memoryCache()->resourceForURL(request.url()));
+  ASSERT(!memoryCache()->resourceForURL(request.resourceRequest().url()));
 
   LOG(ResourceLoading, "Loading CachedResource for '%s'.",
-      request.url().string().latin1().data());
+      request.resourceRequest().url().string().latin1().data());
 
   CachedResourceHandle<CachedResource> resource =
-      createResource(type, request, charset);
+      createResource(type, request.mutableResourceRequest(), charset);
 
   if (!memoryCache()->add(resource.get()))
     resource->setOwningCachedResourceLoader(this);
@@ -873,13 +872,12 @@ void CachedResourceLoader::preload(CachedResource::Type type,
       // something to draw.
       // This helps prevent preloads from delaying first display when bandwidth
       // is limited.
-      PendingPreload pendingPreload = {type, request.resourceRequest(),
-                                       charset};
+      PendingPreload pendingPreload = {type, request, charset};
       m_pendingPreloads.append(pendingPreload);
       return;
     }
   }
-  requestPreload(type, request.mutableResourceRequest(), charset);
+  requestPreload(type, request, charset);
 }
 
 void CachedResourceLoader::checkForPendingPreloads() {
@@ -891,24 +889,24 @@ void CachedResourceLoader::checkForPendingPreloads() {
     // Don't request preload if the resource already loaded normally (this will
     // result in double load if the page is being reloaded with cached results
     // ignored).
-    if (!cachedResource(preload.m_request.url()))
+    if (!cachedResource(preload.m_request.resourceRequest().url()))
       requestPreload(preload.m_type, preload.m_request, preload.m_charset);
   }
   m_pendingPreloads.clear();
 }
 
 void CachedResourceLoader::requestPreload(CachedResource::Type type,
-                                          ResourceRequest& request,
+                                          CachedResourceRequest& request,
                                           const String& charset) {
   String encoding;
   if (type == CachedResource::Script || type == CachedResource::CSSStyleSheet)
     encoding = charset.isEmpty() ? m_document->charset() : charset;
 
-  CachedResourceRequest cachedResourceRequest(request, encoding);
-  cachedResourceRequest.setForPreload(true);
+  request.setCharset(encoding);
+  request.setForPreload(true);
 
   CachedResourceHandle<CachedResource> resource =
-      requestResource(type, cachedResourceRequest);
+      requestResource(type, request);
   if (!resource || (m_preloads && m_preloads->contains(resource.get())))
     return;
   resource->increasePreloadCount();
@@ -939,7 +937,7 @@ bool CachedResourceLoader::isPreloaded(const String& urlString) const {
   for (Deque<PendingPreload>::const_iterator it = m_pendingPreloads.begin();
        it != dequeEnd; ++it) {
     PendingPreload pendingPreload = *it;
-    if (pendingPreload.m_request.url() == url)
+    if (pendingPreload.m_request.resourceRequest().url() == url)
       return true;
   }
   return false;
