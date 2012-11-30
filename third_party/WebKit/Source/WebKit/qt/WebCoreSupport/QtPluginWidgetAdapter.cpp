@@ -1,8 +1,5 @@
 /*
- * This file is part of the theme implementation for form controls in WebCore.
- *
  * Copyright (C) 2012 Digia Plc and/or its subsidiary(-ies).
- * Copyright (C) 2011-2012 Nokia Corporation and/or its subsidiary(-ies).
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -22,23 +19,6 @@
  */
 
 #include "config.h"
-#include "QStyleFacade.h"
+#include "QtPluginWidgetAdapter.h"
 
-#include "QWebPageClient.h"
-#include <Chrome.h>
-#include <ChromeClient.h>
-#include <Page.h>
-
-namespace WebCore {
-
-QStyle* QStyleFacade::styleForPage(Page* page) {
-  if (!page)
-    return 0;
-  QWebPageClient* pageClient = page->chrome()->client()->platformPageClient();
-
-  if (!pageClient)
-    return 0;
-
-  return pageClient->style();
-}
-}
+QtPluginWidgetAdapter::QtPluginWidgetAdapter() {}

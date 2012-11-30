@@ -22,21 +22,19 @@
 #include "config.h"
 #include "qwebview.h"
 
-#include "Page.h"
 #include "QWebPageClient.h"
-#include "Settings.h"
 #include "qwebframe.h"
 #include "qwebpage_p.h"
-#include "qbitmap.h"
-#include "qevent.h"
-#include "qpainter.h"
-#if HAVE(QTPRINTSUPPORT)
-#include "qprinter.h"
-#endif
-#include "qdir.h"
-#include "qfile.h"
 #ifndef QT_NO_ACCESSIBILITY
 #include "qwebviewaccessible_p.h"
+#endif
+#include <qbitmap.h>
+#include <qdir.h>
+#include <qevent.h>
+#include <qfile.h>
+#include <qpainter.h>
+#if HAVE(QTPRINTSUPPORT)
+#include <qprinter.h>
 #endif
 
 class QWebViewPrivate {

@@ -60,6 +60,7 @@
 #include "ScrollbarTheme.h"
 #include "SearchPopupMenuQt.h"
 #include "SecurityOrigin.h"
+#include "TextureMapperLayerClientQt.h"
 #include "TiledBackingStore.h"
 #include "ViewportArguments.h"
 #include "WindowFeatures.h"
@@ -165,7 +166,11 @@ FloatRect ChromeClientQt::windowRect() {
 bool ChromeClientQt::allowsAcceleratedCompositing() const {
   if (!platformPageClient())
     return false;
-  return platformPageClient()->allowsAcceleratedCompositing();
+#if USE(ACCELERATED_COMPOSITING)
+  return true;
+#else
+  return false;
+#endif
 }
 
 FloatRect ChromeClientQt::pageRect() {
@@ -440,7 +445,8 @@ void ChromeClientQt::scroll(const IntSize& delta,
 
 #if USE(TILED_BACKING_STORE)
 void ChromeClientQt::delegatedScrollRequested(const IntPoint& point) {
-  IntSize currentPosition = m_webPage->mainFrameAdapter()->scrollPosition();
+  const QPoint ofs = m_webPage->mainFrameAdapter()->scrollPosition();
+  IntSize currentPosition(ofs.x(), ofs.y());
   int x = point.x() - currentPosition.width();
   int y = point.y() - currentPosition.height();
   const QRect rect(QPoint(0, 0), m_webPage->viewportSize());
@@ -616,26 +622,27 @@ void ChromeClientQt::serviceScriptedAnimations() {
 #if USE(ACCELERATED_COMPOSITING)
 void ChromeClientQt::attachRootGraphicsLayer(Frame* frame,
                                              GraphicsLayer* graphicsLayer) {
-  if (platformPageClient())
-    platformPageClient()->setRootGraphicsLayer(graphicsLayer);
+  if (!m_textureMapperLayerClient)
+    m_textureMapperLayerClient =
+        adoptPtr(new TextureMapperLayerClientQt(m_webPage->mainFrameAdapter()));
+  m_textureMapperLayerClient->setRootGraphicsLayer(graphicsLayer);
 }
 
 void ChromeClientQt::setNeedsOneShotDrawingSynchronization() {
   // we want the layers to synchronize next time we update the screen anyway
-  if (platformPageClient())
-    platformPageClient()->markForSync(false);
+  if (m_textureMapperLayerClient)
+    m_textureMapperLayerClient->markForSync(false);
 }
 
 void ChromeClientQt::scheduleCompositingLayerFlush() {
   // we want the layers to synchronize ASAP
-  if (platformPageClient())
-    platformPageClient()->markForSync(true);
+  if (m_textureMapperLayerClient)
+    m_textureMapperLayerClient->markForSync(true);
 }
 
 ChromeClient::CompositingTriggerFlags
 ChromeClientQt::allowedCompositingTriggers() const {
-  if (platformPageClient() &&
-      platformPageClient()->allowsAcceleratedCompositing())
+  if (allowsAcceleratedCompositing())
     return ThreeDTransformTrigger | VideoTrigger | CanvasTrigger |
            AnimationTrigger;
 
@@ -650,7 +657,8 @@ IntRect ChromeClientQt::visibleRectForTiledBackingStore() const {
     return IntRect();
 
   if (!platformPageClient()->viewResizesToContentsEnabled()) {
-    IntSize offset = m_webPage->mainFrameAdapter()->scrollPosition();
+    const QPoint ofs = m_webPage->mainFrameAdapter()->scrollPosition();
+    IntSize offset(ofs.x(), ofs.y());
     return QRect(QPoint(offset.width(), offset.height()),
                  m_webPage->mainFrameAdapter()->frameRect().size());
   }

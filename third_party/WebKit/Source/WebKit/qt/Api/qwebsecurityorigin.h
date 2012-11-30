@@ -60,7 +60,7 @@ class QWEBKIT_EXPORT QWebSecurityOrigin {
 
  private:
   friend class QWebDatabase;
-  friend class QWebFrame;
+  friend class QWebFrameAdapter;
   friend class WebCore::ChromeClientQt;
   QWebSecurityOrigin(QWebSecurityOriginPrivate* priv);
 

@@ -26,7 +26,7 @@
 #include <QtCore/qvariant.h>
 #include <QtGui/qicon.h>
 #include <QtNetwork/qnetworkaccessmanager.h>
-#include "qwebkitglobal.h"
+#include <QtWebKit/qwebkitglobal.h>
 
 QT_BEGIN_NAMESPACE
 class QRect;
@@ -142,7 +142,6 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
                                    ValueOwnership ownership = QtOwnership);
   QString toHtml() const;
   QString toPlainText() const;
-  QString renderTreeDump() const;
 
   QString title() const;
   void setUrl(const QUrl& url);
@@ -180,10 +179,10 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
 
     AllLayers = 0xff
   };
+  Q_DECLARE_FLAGS(RenderLayers, RenderLayer)
 
-  void render(QPainter*);
-  void render(QPainter*, const QRegion& clip);
-  void render(QPainter*, RenderLayer layer, const QRegion& clip = QRegion());
+  void render(QPainter*, const QRegion& clip = QRegion());
+  void render(QPainter*, RenderLayers layer, const QRegion& clip = QRegion());
 
   void setTextSizeMultiplier(qreal factor);
   qreal textSizeMultiplier() const;
@@ -246,5 +245,7 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
   QWebFramePrivate* d;
   Q_PRIVATE_SLOT(d, void _q_orientationChanged())
 };
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(QWebFrame::RenderLayers)
 
 #endif

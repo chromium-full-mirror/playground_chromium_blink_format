@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2009 Robert Hogan <robert@roberthogan.net>
+    Copyright (C) 2008, 2009 Nokia Corporation and/or its subsidiary(-ies)
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -17,16 +17,26 @@
     Boston, MA 02110-1301, USA.
 */
 
-#include <QtCore/qstring.h>
+#ifndef qwebinspector_p_h
+#define qwebinspector_p_h
 
-#ifndef qwebkitversion_h
-#define qwebkitversion_h
+QT_BEGIN_NAMESPACE
+class QSize;
+class QWidget;
+QT_END_NAMESPACE
+class QWebInspector;
+class QWebPage;
 
-#include <QtCore/qstring.h>
-#include "qwebkitglobal.h"
+class QWebInspectorPrivate {
+ public:
+  QWebInspectorPrivate(QWebInspector* qq) : q(qq), page(0), frontend(0) {}
 
-QWEBKIT_EXPORT QString qWebKitVersion();
-QWEBKIT_EXPORT int qWebKitMajorVersion();
-QWEBKIT_EXPORT int qWebKitMinorVersion();
+  void setFrontend(QObject* newFrontend);
+  void adjustFrontendSize(const QSize&);
 
-#endif  // qwebkitversion_h
+  QWebInspector* q;
+  QWebPage* page;
+  QWidget* frontend;
+};
+
+#endif

@@ -23,32 +23,25 @@
 
 #if !defined(QT_NO_GRAPHICSVIEW)
 
+#include "PageClientQt.h"
 #include "qwebframe.h"
 #include "qwebframe_p.h"
 #include "qwebpage.h"
 #include "qwebpage_p.h"
-#include "Page.h"
-#include "PageClientQt.h"
-#include "Frame.h"
-#include "FrameView.h"
-#include "GraphicsContext.h"
-#include "IntRect.h"
-#include "TiledBackingStore.h"
 #include <qapplication.h>
 #include <qgraphicsscene.h>
 #include <qgraphicssceneevent.h>
 #include <qgraphicsview.h>
+#include <qmetaobject.h>
+#include <qpixmapcache.h>
 #include <qscrollbar.h>
+#include <qsharedpointer.h>
 #include <qstyleoption.h>
-#include <QtCore/qmetaobject.h>
-#include <QtCore/qsharedpointer.h>
-#include <QtCore/qtimer.h>
-#include <QtGui/qpixmapcache.h>
+#include <qtimer.h>
 
 #if defined(Q_WS_X11)
 #include <QX11Info>
 #endif
-#include <Settings.h>
 
 using namespace WebCore;
 
@@ -62,8 +55,6 @@ class QGraphicsWebViewPrivate {
                     QPainter::SmoothPixmapTransform) {}
 
   virtual ~QGraphicsWebViewPrivate();
-
-  void syncLayers();
 
   void updateResizesToContentsForPage();
 
@@ -96,12 +87,6 @@ QGraphicsWebViewPrivate::~QGraphicsWebViewPrivate() {
   detachCurrentPage();
 }
 
-void QGraphicsWebViewPrivate::syncLayers() {
-#if USE(ACCELERATED_COMPOSITING)
-  pageClient()->syncLayers();
-#endif
-}
-
 void QGraphicsWebViewPrivate::_q_doLoadFinished(bool success) {
   // If the page had no title, still make sure it gets the signal
   if (q->title().isEmpty())
@@ -130,9 +115,8 @@ void QGraphicsWebViewPrivate::updateResizesToContentsForPage() {
     QObject::disconnect(page->mainFrame(), SIGNAL(contentsSizeChanged(QSize)),
                         q, SLOT(_q_contentsSizeChanged(const QSize&)));
   }
-  page->d->page->mainFrame()->view()->setPaintsEntireContents(
-      resizesToContents);
-  page->d->page->mainFrame()->view()->setDelegatesScrolling(resizesToContents);
+  page->d->mainFrameAdapter()->setPaintsEntireContents(resizesToContents);
+  page->d->mainFrameAdapter()->setDelegatesScrolling(resizesToContents);
 }
 
 void QGraphicsWebViewPrivate::_q_contentsSizeChanged(const QSize& size) {
@@ -145,7 +129,7 @@ void QGraphicsWebViewPrivate::_q_scaleChanged() {
 #if USE(TILED_BACKING_STORE)
   if (!page)
     return;
-  pageClient()->updateTiledBackingStoreScale();
+  page->d->mainFrameAdapter()->setTiledBackingStoreContentsScale(q->scale());
 #endif
 }
 
@@ -289,15 +273,10 @@ void QGraphicsWebView::paint(QPainter* painter,
   QPainter::RenderHints oldHints = painter->renderHints();
   painter->setRenderHints(oldHints | d->renderHints);
 #if USE(TILED_BACKING_STORE)
-  if (WebCore::TiledBackingStore* backingStore =
-          QWebFramePrivate::core(page()->mainFrame())->tiledBackingStore()) {
-    // FIXME: We should set the backing store viewport earlier than in paint
-    backingStore->coverWithTilesIfNeeded();
-    // QWebFrame::render is a public API, bypass it for tiled rendering so
-    // behavior does not need to change.
-    WebCore::GraphicsContext context(painter);
-    page()->mainFrame()->d->renderFromTiledBackingStore(
-        &context, option->exposedRect.toAlignedRect());
+  // QWebFrame::render is a public API, bypass it for tiled rendering so
+  // behavior does not need to change.
+  if (page()->mainFrame()->d->renderFromTiledBackingStore(
+          painter, option->exposedRect.toAlignedRect())) {
     painter->setRenderHints(oldHints);
     return;
   }
@@ -911,11 +890,7 @@ bool QGraphicsWebView::resizesToContents() const {
 */
 bool QGraphicsWebView::isTiledBackingStoreFrozen() const {
 #if USE(TILED_BACKING_STORE)
-  WebCore::TiledBackingStore* backingStore =
-      QWebFramePrivate::core(page()->mainFrame())->tiledBackingStore();
-  if (!backingStore)
-    return false;
-  return backingStore->contentsFrozen();
+  return page()->d->mainFrameAdapter()->tiledBackingStoreFrozen();
 #else
   return false;
 #endif
@@ -923,11 +898,7 @@ bool QGraphicsWebView::isTiledBackingStoreFrozen() const {
 
 void QGraphicsWebView::setTiledBackingStoreFrozen(bool frozen) {
 #if USE(TILED_BACKING_STORE)
-  WebCore::TiledBackingStore* backingStore =
-      QWebFramePrivate::core(page()->mainFrame())->tiledBackingStore();
-  if (!backingStore)
-    return;
-  backingStore->setContentsFrozen(frozen);
+  page()->d->mainFrameAdapter()->setTiledBackingStoreFrozen(frozen);
 #else
   UNUSED_PARAM(frozen);
 #endif
