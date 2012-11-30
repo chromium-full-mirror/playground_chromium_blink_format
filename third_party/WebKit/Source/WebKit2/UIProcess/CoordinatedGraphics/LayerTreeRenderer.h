@@ -170,7 +170,6 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void removeBackingStoreIfNeeded(WebCore::GraphicsLayer*);
   void resetBackingStoreSizeToLayerSize(WebCore::GraphicsLayer*);
 
-  typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerMap;
   WebCore::FloatSize m_contentsSize;
   WebCore::FloatRect m_visibleContentsRect;
 
@@ -205,8 +204,10 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
 
+  typedef HashMap<WebLayerID, OwnPtr<WebCore::GraphicsLayer>> LayerMap;
   LayerMap m_layers;
-  LayerMap m_fixedLayers;
+  typedef HashMap<WebLayerID, WebCore::GraphicsLayer*> LayerRawPtrMap;
+  LayerRawPtrMap m_fixedLayers;
   WebLayerID m_rootLayerID;
   WebCore::IntPoint m_renderedContentsScrollPosition;
   WebCore::IntPoint m_pendingRenderedContentsScrollPosition;
