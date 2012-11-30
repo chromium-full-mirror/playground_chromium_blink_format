@@ -135,8 +135,6 @@ void PluginDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
           ->setShouldBufferData(DoNotBufferData);
     }
   }
-
-  finish();
 }
 
 PluginDocument::PluginDocument(Frame* frame, const KURL& url)
