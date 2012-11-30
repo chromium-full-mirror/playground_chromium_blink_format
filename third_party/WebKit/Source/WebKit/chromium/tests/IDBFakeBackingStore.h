@@ -92,24 +92,27 @@ class IDBFakeBackingStore : public IDBBackingStore {
                             int64_t databaseId,
                             int64_t objectStoreId,
                             const RecordIdentifier&) OVERRIDE {}
-  virtual int64_t getKeyGeneratorCurrentNumber(Transaction*,
-                                               int64_t databaseId,
-                                               int64_t objectStoreId) OVERRIDE {
-    return 0;
+  virtual bool getKeyGeneratorCurrentNumber(Transaction*,
+                                            int64_t databaseId,
+                                            int64_t objectStoreId,
+                                            int64_t& currentNumber) OVERRIDE {
+    return true;
   }
-  virtual void maybeUpdateKeyGeneratorCurrentNumber(
+  virtual bool maybeUpdateKeyGeneratorCurrentNumber(
       Transaction*,
       int64_t databaseId,
       int64_t objectStoreId,
       int64_t newNumber,
-      bool checkCurrent) OVERRIDE {}
-  virtual bool keyExistsInObjectStore(
-      Transaction*,
-      int64_t databaseId,
-      int64_t objectStoreId,
-      const IDBKey&,
-      RecordIdentifier* foundRecordIdentifier) OVERRIDE {
-    return false;
+      bool checkCurrent) OVERRIDE {
+    return true;
+  }
+  virtual bool keyExistsInObjectStore(Transaction*,
+                                      int64_t databaseId,
+                                      int64_t objectStoreId,
+                                      const IDBKey&,
+                                      RecordIdentifier* foundRecordIdentifier,
+                                      bool& found) OVERRIDE {
+    return true;
   }
 
   virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,

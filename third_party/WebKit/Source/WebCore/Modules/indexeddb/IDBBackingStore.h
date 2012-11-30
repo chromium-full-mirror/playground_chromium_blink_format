@@ -119,20 +119,23 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                             int64_t databaseId,
                             int64_t objectStoreId,
                             const RecordIdentifier&);
-  virtual int64_t getKeyGeneratorCurrentNumber(IDBBackingStore::Transaction*,
-                                               int64_t databaseId,
-                                               int64_t objectStoreId);
-  virtual void maybeUpdateKeyGeneratorCurrentNumber(
+  virtual bool getKeyGeneratorCurrentNumber(IDBBackingStore::Transaction*,
+                                            int64_t databaseId,
+                                            int64_t objectStoreId,
+                                            int64_t& currentNumber)
+      WARN_UNUSED_RETURN;
+  virtual bool maybeUpdateKeyGeneratorCurrentNumber(
       IDBBackingStore::Transaction*,
       int64_t databaseId,
       int64_t objectStoreId,
       int64_t newState,
-      bool checkCurrent);
+      bool checkCurrent) WARN_UNUSED_RETURN;
   virtual bool keyExistsInObjectStore(IDBBackingStore::Transaction*,
                                       int64_t databaseId,
                                       int64_t objectStoreId,
                                       const IDBKey&,
-                                      RecordIdentifier* foundRecordIdentifier);
+                                      RecordIdentifier* foundRecordIdentifier,
+                                      bool& found) WARN_UNUSED_RETURN;
 
   virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
                                               int64_t objectStoreId);

@@ -137,7 +137,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   void loadIndexes();
   PassRefPtr<IDBKey> generateKey(PassRefPtr<IDBTransactionBackendImpl>);
-  void updateKeyGenerator(PassRefPtr<IDBTransactionBackendImpl>,
+  bool updateKeyGenerator(PassRefPtr<IDBTransactionBackendImpl>,
                           const IDBKey*,
                           bool checkCurrent);
 

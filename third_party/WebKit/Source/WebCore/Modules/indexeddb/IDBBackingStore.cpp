@@ -99,7 +99,11 @@ static bool getInt(DBOrTransaction* db,
                    const LevelDBSlice& key,
                    int64_t& foundInt) {
   Vector<char> result;
-  if (!db->get(key, result))
+  bool found = false;
+  bool ok = db->safeGet(key, result, found);
+  // FIXME: Notify the caller if !ok.
+  ASSERT_UNUSED(ok, ok);
+  if (!found)
     return false;
 
   foundInt = decodeInt(result.begin(), result.end());
@@ -118,7 +122,11 @@ static bool getVarInt(DBOrTransaction* db,
                       const LevelDBSlice& key,
                       int64_t& foundInt) {
   Vector<char> result;
-  if (!db->get(key, result))
+  bool found = false;
+  bool ok = db->safeGet(key, result, found);
+  // FIXME: Notify the caller if !ok.
+  ASSERT_UNUSED(ok, ok);
+  if (!found)
     return false;
 
   return decodeVarInt(result.begin(), result.end(), foundInt) == result.end();
@@ -135,7 +143,11 @@ static bool getString(DBOrTransaction* db,
                       const LevelDBSlice& key,
                       String& foundString) {
   Vector<char> result;
-  if (!db->get(key, result))
+  bool found = false;
+  bool ok = db->safeGet(key, result, found);
+  // FIXME: Notify the caller if !ok.
+  ASSERT_UNUSED(ok, ok);
+  if (!found)
     return false;
 
   foundString = decodeString(result.begin(), result.end());
@@ -845,10 +857,11 @@ void IDBBackingStore::deleteRecord(IDBBackingStore::Transaction* transaction,
   levelDBTransaction->remove(existsEntryKey);
 }
 
-int64_t IDBBackingStore::getKeyGeneratorCurrentNumber(
+bool IDBBackingStore::getKeyGeneratorCurrentNumber(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
-    int64_t objectStoreId) {
+    int64_t objectStoreId,
+    int64_t& keyGeneratorCurrentNumber) {
   LevelDBTransaction* levelDBTransaction =
       IDBBackingStore::Transaction::levelDBTransactionFrom(transaction);
 
@@ -857,10 +870,17 @@ int64_t IDBBackingStore::getKeyGeneratorCurrentNumber(
           databaseId, objectStoreId,
           ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
 
-  int64_t keyGeneratorCurrentNumber = -1;
+  keyGeneratorCurrentNumber = -1;
   Vector<char> data;
 
-  if (levelDBTransaction->get(keyGeneratorCurrentNumberKey, data))
+  bool found = false;
+  bool ok =
+      levelDBTransaction->safeGet(keyGeneratorCurrentNumberKey, data, found);
+  if (!ok) {
+    InternalError(IDBLevelDBBackingStoreReadError);
+    return false;
+  }
+  if (found)
     keyGeneratorCurrentNumber = decodeInt(data.begin(), data.end());
   else {
     // Previously, the key generator state was not stored explicitly but derived
@@ -898,7 +918,7 @@ int64_t IDBBackingStore::getKeyGeneratorCurrentNumber(
   return keyGeneratorCurrentNumber;
 }
 
-void IDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
+bool IDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId,
@@ -908,10 +928,13 @@ void IDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
       IDBBackingStore::Transaction::levelDBTransactionFrom(transaction);
 
   if (checkCurrent) {
-    int64_t currentNumber =
-        getKeyGeneratorCurrentNumber(transaction, databaseId, objectStoreId);
+    int64_t currentNumber;
+    bool ok = getKeyGeneratorCurrentNumber(transaction, databaseId,
+                                           objectStoreId, currentNumber);
+    if (!ok)
+      return false;
     if (newNumber <= currentNumber)
-      return;
+      return true;
   }
 
   const Vector<char> keyGeneratorCurrentNumberKey =
@@ -919,6 +942,7 @@ void IDBBackingStore::maybeUpdateKeyGeneratorCurrentNumber(
           databaseId, objectStoreId,
           ObjectStoreMetaDataKey::KeyGeneratorCurrentNumber);
   putInt(levelDBTransaction, keyGeneratorCurrentNumberKey, newNumber);
+  return true;
 }
 
 bool IDBBackingStore::keyExistsInObjectStore(
@@ -926,16 +950,23 @@ bool IDBBackingStore::keyExistsInObjectStore(
     int64_t databaseId,
     int64_t objectStoreId,
     const IDBKey& key,
-    RecordIdentifier* foundRecordIdentifier) {
+    RecordIdentifier* foundRecordIdentifier,
+    bool& found) {
   IDB_TRACE("IDBBackingStore::keyExistsInObjectStore");
+  found = false;
   LevelDBTransaction* levelDBTransaction =
       IDBBackingStore::Transaction::levelDBTransactionFrom(transaction);
   const Vector<char> leveldbKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, key);
   Vector<char> data;
 
-  if (!levelDBTransaction->get(leveldbKey, data))
+  bool ok = levelDBTransaction->safeGet(leveldbKey, data, found);
+  if (!ok) {
+    InternalError(IDBLevelDBBackingStoreReadError);
     return false;
+  }
+  if (!found)
+    return true;
 
   int64_t version;
   if (!decodeVarInt(data.begin(), data.end(), version))
