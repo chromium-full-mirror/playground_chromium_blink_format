@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -37,6 +37,7 @@
 #include "Operations.h"
 #include "PolymorphicPutByIdList.h"
 #include "RepatchBuffer.h"
+#include <wtf/StringPrintStream.h>
 
 namespace JSC {
 namespace DFG {
@@ -324,8 +325,8 @@ static void generateProtoChainAccessStub(ExecState* exec,
 
   stubRoutine = FINALIZE_CODE_FOR_DFG_STUB(
       patchBuffer,
-      ("DFG prototype chain access stub for CodeBlock %p, return point %p",
-       exec->codeBlock(), successLabel.executableAddress()));
+      ("DFG prototype chain access stub for %s, return point %p",
+       toCString(*exec->codeBlock()).data(), successLabel.executableAddress()));
 }
 
 static bool tryCacheGetByID(ExecState* exec,
@@ -404,12 +405,11 @@ static bool tryCacheGetByID(ExecState* exec,
                        fail, failureCases);
 
     stubInfo.stubRoutine = FINALIZE_CODE_FOR_DFG_STUB(
-        patchBuffer,
-        ("DFG GetById array length stub for CodeBlock %p, return point %p",
-         exec->codeBlock(),
-         stubInfo.callReturnLocation
-             .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
-             .executableAddress()));
+        patchBuffer, ("DFG GetById array length stub for %s, return point %p",
+                      toCString(*exec->codeBlock()).data(),
+                      stubInfo.callReturnLocation
+                          .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                          .executableAddress()));
 
     RepatchBuffer repatchBuffer(codeBlock);
     replaceWithJump(repatchBuffer, stubInfo,
@@ -726,12 +726,12 @@ static bool tryBuildGetByIDList(ExecState* exec,
 
     RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
         FINALIZE_DFG_CODE(
-            patchBuffer, ("DFG GetById polymorphic list access for CodeBlock "
-                          "%p, return point %p",
-                          exec->codeBlock(),
-                          stubInfo.callReturnLocation
-                              .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
-                              .executableAddress())),
+            patchBuffer,
+            ("DFG GetById polymorphic list access for %s, return point %p",
+             toCString(*exec->codeBlock()).data(),
+             stubInfo.callReturnLocation
+                 .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                 .executableAddress())),
         *globalData, codeBlock->ownerExecutable(),
         slot.cachedPropertyType() == PropertySlot::Getter ||
             slot.cachedPropertyType() == PropertySlot::Custom);
@@ -1004,11 +1004,11 @@ static void emitPutReplaceStub(ExecState* exec,
   patchBuffer.link(failure, failureLabel);
 
   stubRoutine = FINALIZE_CODE_FOR_DFG_STUB(
-      patchBuffer,
-      ("DFG PutById replace stub for CodeBlock %p, return point %p",
-       exec->codeBlock(), stubInfo.callReturnLocation
-                              .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
-                              .executableAddress()));
+      patchBuffer, ("DFG PutById replace stub for %s, return point %p",
+                    toCString(*exec->codeBlock()).data(),
+                    stubInfo.callReturnLocation
+                        .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
+                        .executableAddress()));
 }
 
 static void emitPutTransitionStub(ExecState* exec,
@@ -1273,12 +1273,11 @@ static void emitPutTransitionStub(ExecState* exec,
   stubRoutine = createJITStubRoutine(
       FINALIZE_DFG_CODE(
           patchBuffer,
-          ("DFG PutById %stransition stub (%p -> %p) for CodeBlock %p, return "
-           "point %p",
+          ("DFG PutById %stransition stub (%p -> %p) for %s, return point %p",
            structure->outOfLineCapacity() != oldStructure->outOfLineCapacity()
                ? "reallocating "
                : "",
-           oldStructure, structure, exec->codeBlock(),
+           oldStructure, structure, toCString(*exec->codeBlock()).data(),
            stubInfo.callReturnLocation
                .labelAtOffset(stubInfo.patch.dfg.deltaCallToDone)
                .executableAddress())),
@@ -1627,11 +1626,12 @@ void dfgLinkClosureCall(ExecState* exec,
       adoptRef(new ClosureCallStubRoutine(
           FINALIZE_DFG_CODE(
               patchBuffer,
-              ("DFG closure call stub for CodeBlock %p, return point %p, "
-               "target %p (CodeBlock %p)",
-               callerCodeBlock, callLinkInfo.callReturnLocation.labelAtOffset(0)
-                                    .executableAddress(),
-               codePtr.executableAddress(), calleeCodeBlock)),
+              ("DFG closure call stub for %s, return point %p, target %p (%s)",
+               toCString(*callerCodeBlock).data(),
+               callLinkInfo.callReturnLocation.labelAtOffset(0)
+                   .executableAddress(),
+               codePtr.executableAddress(),
+               toCString(*calleeCodeBlock).data())),
           *globalData, callerCodeBlock->ownerExecutable(), structure,
           executable, callLinkInfo.codeOrigin));
 

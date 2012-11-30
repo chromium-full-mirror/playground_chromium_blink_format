@@ -42,6 +42,7 @@
 #include "RepatchBuffer.h"
 #include "ResultType.h"
 #include "SamplingTool.h"
+#include <wtf/StringPrintStream.h>
 
 #ifndef NDEBUG
 #include <stdio.h>
@@ -848,9 +849,10 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
   }
 
   stubInfo->stubRoutine = createJITStubRoutine(
-      FINALIZE_CODE(patchBuffer, ("Baseline put_by_id transition stub for "
-                                  "CodeBlock %p, return point %p",
-                                  m_codeBlock, returnAddress.value())),
+      FINALIZE_CODE(
+          patchBuffer,
+          ("Baseline put_by_id transition stub for %s, return point %p",
+           toCString(*m_codeBlock).data(), returnAddress.value())),
       *m_globalData, m_codeBlock->ownerExecutable(), willNeedStorageRealloc,
       newStructure);
   RepatchBuffer repatchBuffer(m_codeBlock);
@@ -966,10 +968,11 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
   // Track the stub we have created so that it will be deleted later.
   stubInfo->stubRoutine = FINALIZE_CODE_FOR_STUB(
       patchBuffer,
-      ("Baseline get_by_id array length stub for CodeBlock %p, return point %p",
-       m_codeBlock, stubInfo->hotPathBegin
-                        .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
-                        .executableAddress()));
+      ("Baseline get_by_id array length stub for %s, return point %p",
+       toCString(*m_codeBlock).data(),
+       stubInfo->hotPathBegin
+           .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
+           .executableAddress()));
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -1060,8 +1063,8 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   stubInfo->stubRoutine = createJITStubRoutine(
       FINALIZE_CODE(
           patchBuffer,
-          ("Baseline get_by_id proto stub for CodeBlock %p, return point %p",
-           m_codeBlock,
+          ("Baseline get_by_id proto stub for %s, return point %p",
+           toCString(*m_codeBlock).data(),
            stubInfo->hotPathBegin
                .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
                .executableAddress())),
@@ -1146,9 +1149,8 @@ void JIT::privateCompileGetByIdSelfList(
   RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
       FINALIZE_CODE(
           patchBuffer,
-          ("Baseline get_by_id self list stub for CodeBlock %p, return point "
-           "%p",
-           m_codeBlock,
+          ("Baseline get_by_id self list stub for %s, return point %p",
+           toCString(*m_codeBlock).data(),
            stubInfo->hotPathBegin
                .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
                .executableAddress())),
@@ -1245,9 +1247,8 @@ void JIT::privateCompileGetByIdProtoList(
   RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
       FINALIZE_CODE(
           patchBuffer,
-          ("Baseline get_by_id proto list stub for CodeBlock %p, return point "
-           "%p",
-           m_codeBlock,
+          ("Baseline get_by_id proto list stub for %s, return point %p",
+           toCString(*m_codeBlock).data(),
            stubInfo->hotPathBegin
                .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
                .executableAddress())),
@@ -1347,9 +1348,8 @@ void JIT::privateCompileGetByIdChainList(
   RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
       FINALIZE_CODE(
           patchBuffer,
-          ("Baseline get_by_id chain list stub for CodeBlock %p, return point "
-           "%p",
-           m_codeBlock,
+          ("Baseline get_by_id chain list stub for %s, return point %p",
+           toCString(*m_codeBlock).data(),
            stubInfo->hotPathBegin
                .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
                .executableAddress())),
@@ -1443,8 +1443,8 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   RefPtr<JITStubRoutine> stubRoutine = createJITStubRoutine(
       FINALIZE_CODE(
           patchBuffer,
-          ("Baseline get_by_id chain stub for CodeBlock %p, return point %p",
-           m_codeBlock,
+          ("Baseline get_by_id chain stub for %s, return point %p",
+           toCString(*m_codeBlock).data(),
            stubInfo->hotPathBegin
                .labelAtOffset(stubInfo->patch.baseline.u.get.putResult)
                .executableAddress())),

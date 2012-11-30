@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -128,7 +128,7 @@ class JITCode {
     return m_ref.executableMemory();
   }
 
-  JITType jitType() { return m_jitType; }
+  JITType jitType() const { return m_jitType; }
 
   // Host functions are a bit special; they have a m_code pointer but they
   // do not individully ref the executable pool containing the trampoline.
@@ -149,6 +149,14 @@ class JITCode {
   JITType m_jitType;
 #endif  // ENABLE(JIT) || ENABLE(LLINT)
 };
-};
+
+}  // namespace JSC
+
+namespace WTF {
+
+class PrintStream;
+void printInternal(PrintStream&, JSC::JITCode::JITType);
+
+}  // namespace WTF
 
 #endif

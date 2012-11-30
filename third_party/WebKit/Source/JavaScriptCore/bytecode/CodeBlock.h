@@ -35,6 +35,7 @@
 #include "BytecodeConventions.h"
 #include "CallLinkInfo.h"
 #include "CallReturnOffsetToBytecodeOffset.h"
+#include "CodeBlockHash.h"
 #include "CodeOrigin.h"
 #include "CodeType.h"
 #include "Comment.h"
@@ -140,6 +141,10 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
  public:
   JS_EXPORT_PRIVATE virtual ~CodeBlock();
 
+  CodeBlockHash hash() const;
+  void dumpAssumingJITType(PrintStream&, JITCode::JITType) const;
+  void dump(PrintStream&) const;
+
   int numParameters() const { return m_numParameters; }
   void setNumParameters(int newValue);
 
@@ -154,10 +159,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     m_alternative = alternative;
   }
 
-  CodeSpecializationKind specializationKind() {
-    if (m_isConstructor)
-      return CodeForConstruct;
-    return CodeForCall;
+  CodeSpecializationKind specializationKind() const {
+    return specializationFromIsConstruct(m_isConstructor);
   }
 
 #if ENABLE(JIT)
@@ -178,8 +181,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 
   static void dumpStatistics();
 
-  void dump();
-  void dump(unsigned bytecodeOffset);
+  void dumpBytecode();
+  void dumpBytecode(unsigned bytecodeOffset);
   void printStructures(const Instruction*);
   void printStructure(const char* name, const Instruction*, int operand);
 
@@ -478,7 +481,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   MacroAssemblerCodePtr getJITCodeWithArityCheck() {
     return m_jitCodeWithArityCheck;
   }
-  JITCode::JITType getJITType() { return m_jitCode.jitType(); }
+  JITCode::JITType getJITType() const { return m_jitCode.jitType(); }
   ExecutableMemoryHandle* executableMemory() {
     return getJITCode().getExecutableMemory();
   }
@@ -1289,7 +1292,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                                  constants[i].get());
   }
 
-  void dump(ExecState*, const Instruction* begin, const Instruction*&);
+  void dumpBytecode(ExecState*, const Instruction* begin, const Instruction*&);
 
   CString registerName(ExecState*, int r) const;
   void printUnaryOp(ExecState*,
