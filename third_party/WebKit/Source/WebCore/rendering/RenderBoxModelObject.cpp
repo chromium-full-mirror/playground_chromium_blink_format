@@ -3337,7 +3337,9 @@ LayoutRect RenderBoxModelObject::localCaretRectForEmptyElement(
 
   LayoutUnit y = paddingTop() + borderTop();
 
-  return LayoutRect(x, y, caretWidth, height);
+  return currentStyle->isHorizontalWritingMode()
+             ? LayoutRect(x, y, caretWidth, height)
+             : LayoutRect(y, x, height, caretWidth);
 }
 
 bool RenderBoxModelObject::shouldAntialiasLines(GraphicsContext* context) {
