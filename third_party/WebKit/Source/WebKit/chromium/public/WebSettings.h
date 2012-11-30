@@ -105,7 +105,6 @@ class WebSettings {
   virtual void setExperimentalCSSCustomFilterEnabled(bool) = 0;
   virtual void setExperimentalCSSGridLayoutEnabled(bool) = 0;
   virtual void setCSSStickyPositionEnabled(bool) = 0;
-  virtual void setExperimentalCSSRegionsEnabled(bool) = 0;
   virtual void setExperimentalCSSVariablesEnabled(bool) = 0;
   virtual void setExperimentalWebGLEnabled(bool) = 0;
   virtual void setFantasyFontFamily(const WebString&,
@@ -186,6 +185,9 @@ class WebSettings {
   void setApplyDefaultDeviceScaleFactorInCompositor(bool enabled) {
     setApplyDeviceScaleFactorInCompositor(enabled);
   }
+
+  // DEPRECATED
+  void setExperimentalCSSRegionsEnabled(bool) {}
 
  protected:
   ~WebSettings() {}

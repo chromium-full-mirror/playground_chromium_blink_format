@@ -738,7 +738,7 @@ void DumpRenderTreeSupportGtk::setCSSGridLayoutEnabled(WebKitWebView* webView,
 
 void DumpRenderTreeSupportGtk::setCSSRegionsEnabled(WebKitWebView* webView,
                                                     bool enabled) {
-  core(webView)->settings()->setCSSRegionsEnabled(enabled);
+  RuntimeEnabledFeatures::setCSSRegionsEnabled(enabled);
 }
 
 void DumpRenderTreeSupportGtk::setCSSCustomFilterEnabled(WebKitWebView* webView,

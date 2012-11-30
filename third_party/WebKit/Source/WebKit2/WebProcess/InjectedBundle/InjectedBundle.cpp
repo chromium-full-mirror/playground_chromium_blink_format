@@ -71,7 +71,7 @@
 #include <wtf/OwnArrayPtr.h>
 #include <wtf/PassOwnArrayPtr.h>
 
-#if ENABLE(SHADOW_DOM)
+#if ENABLE(SHADOW_DOM) || ENABLE(CSS_REGIONS)
 #include <WebCore/RuntimeEnabledFeatures.h>
 #endif
 
@@ -211,6 +211,11 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
     }
   }
 
+#if ENABLE(CSS_REGIONS)
+  if (preference == "WebKitCSSRegionsEnabled")
+    RuntimeEnabledFeatures::setCSSRegionsEnabled(enabled);
+#endif
+
 // Map the names used in LayoutTests with the names used in WebCore::Settings
 // and WebPreferencesStore.
 #define FOR_EACH_OVERRIDE_BOOL_PREFERENCE(macro)                                \
@@ -218,10 +223,8 @@ void InjectedBundle::overrideBoolPreferenceForTestRunner(
         acceleratedCompositingEnabled) macro(WebKitCSSCustomFilterEnabled,      \
                                              CSSCustomFilterEnabled,            \
                                              cssCustomFilterEnabled)            \
-      macro(WebKitCSSRegionsEnabled, CSSRegionsEnabled,                         \
-            cssRegionsEnabled) macro(WebKitCSSGridLayoutEnabled,                \
-                                     CSSGridLayoutEnabled,                      \
-                                     cssGridLayoutEnabled)                      \
+      macro(WebKitCSSGridLayoutEnabled, CSSGridLayoutEnabled,                   \
+            cssGridLayoutEnabled)                                               \
           macro(WebKitJavaEnabled, JavaEnabled, javaEnabled) macro(             \
               WebKitJavaScriptEnabled, ScriptEnabled, javaScriptEnabled)        \
               macro(WebKitLoadSiteIconsKey,                                     \
@@ -784,6 +787,14 @@ void InjectedBundle::setSerialLoadingEnabled(bool enabled) {
 void InjectedBundle::setShadowDOMEnabled(bool enabled) {
 #if ENABLE(SHADOW_DOM)
   RuntimeEnabledFeatures::setShadowDOMEnabled(enabled);
+#else
+  UNUSED_PARAM(enabled);
+#endif
+}
+
+void InjectedBundle::setCSSRegionsEnabled(bool enabled) {
+#if ENABLE(CSS_REGIONS)
+  RuntimeEnabledFeatures::setCSSRegionsEnabled(enabled);
 #else
   UNUSED_PARAM(enabled);
 #endif
