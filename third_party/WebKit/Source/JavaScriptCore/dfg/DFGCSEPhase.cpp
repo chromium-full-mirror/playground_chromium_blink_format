@@ -203,8 +203,7 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex scopedVarLoadElimination(unsigned scopeChainDepth,
-                                     unsigned varNumber) {
+  NodeIndex scopedVarLoadElimination(NodeIndex registers, unsigned varNumber) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
@@ -212,17 +211,12 @@ class CSEPhase : public Phase {
         continue;
       switch (node.op()) {
         case GetScopedVar: {
-          Node& getScopeRegisters = m_graph[node.child1()];
-          Node& getScope = m_graph[getScopeRegisters.child1()];
-          if (getScope.scopeChainDepth() == scopeChainDepth &&
-              node.varNumber() == varNumber)
+          if (node.child1() == registers && node.varNumber() == varNumber)
             return index;
           break;
         }
         case PutScopedVar: {
-          Node& getScope = m_graph[node.child1()];
-          if (getScope.scopeChainDepth() == scopeChainDepth &&
-              node.varNumber() == varNumber)
+          if (node.child2() == registers && node.varNumber() == varNumber)
             return node.child3().index();
           break;
         }
@@ -286,7 +280,8 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex scopedVarStoreElimination(unsigned scopeChainDepth,
+  NodeIndex scopedVarStoreElimination(NodeIndex scope,
+                                      NodeIndex registers,
                                       unsigned varNumber) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
@@ -295,18 +290,15 @@ class CSEPhase : public Phase {
         continue;
       switch (node.op()) {
         case PutScopedVar: {
-          Node& getScope = m_graph[node.child1()];
-          if (getScope.scopeChainDepth() == scopeChainDepth &&
+          if (node.child1() == scope && node.child2() == registers &&
               node.varNumber() == varNumber)
             return index;
           break;
         }
 
         case GetScopedVar: {
-          Node& getScopeRegisters = m_graph[node.child1()];
-          Node& getScope = m_graph[getScopeRegisters.child1()];
-          if (getScope.scopeChainDepth() == scopeChainDepth &&
-              node.varNumber() == varNumber)
+          // Let's be conservative.
+          if (node.varNumber() == varNumber)
             return NoNode;
           break;
         }
@@ -781,27 +773,21 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex getScopeLoadElimination(unsigned depth) {
-    for (unsigned i = endIndexForPureCSE(); i--;) {
+  NodeIndex getMyScopeLoadElimination() {
+    for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
       if (!node.shouldGenerate())
         continue;
-      if (node.op() == GetScope && node.scopeChainDepth() == depth)
-        return index;
-    }
-    return NoNode;
-  }
-
-  NodeIndex getScopeRegistersLoadElimination(unsigned depth) {
-    for (unsigned i = endIndexForPureCSE(); i--;) {
-      NodeIndex index = m_currentBlock->at(i);
-      Node& node = m_graph[index];
-      if (!node.shouldGenerate())
-        continue;
-      if (node.op() == GetScopeRegisters &&
-          m_graph[node.scope()].scopeChainDepth() == depth)
-        return index;
+      switch (node.op()) {
+        case CreateActivation:
+          // This may cause us to return a different scope.
+          return NoNode;
+        case GetMyScope:
+          return index;
+        default:
+          break;
+      }
     }
     return NoNode;
   }
@@ -886,7 +872,8 @@ class CSEPhase : public Phase {
           return result;
         }
 
-        case GetScope:
+        case GetMyScope:
+        case SkipTopScope:
         case GetScopeRegisters:
           if (m_graph.uncheckedActivationRegisterFor(node.codeOrigin) == local)
             result.mayBeAccessed = true;
@@ -1080,6 +1067,9 @@ class CSEPhase : public Phase {
       case IsFunction:
       case DoubleAsInt32:
       case LogicalNot:
+      case SkipTopScope:
+      case SkipScope:
+      case GetScopeRegisters:
         setReplacement(pureCSE(node));
         break;
 
@@ -1204,13 +1194,8 @@ class CSEPhase : public Phase {
         setReplacement(getArrayLengthElimination(node.child1().index()));
         break;
 
-      case GetScope:
-        setReplacement(getScopeLoadElimination(node.scopeChainDepth()));
-        break;
-
-      case GetScopeRegisters:
-        setReplacement(getScopeRegistersLoadElimination(
-            m_graph[node.scope()].scopeChainDepth()));
+      case GetMyScope:
+        setReplacement(getMyScopeLoadElimination());
         break;
 
       // Handle nodes that are conditionally pure: these are pure, and can
@@ -1238,10 +1223,8 @@ class CSEPhase : public Phase {
         break;
 
       case GetScopedVar: {
-        Node& getScopeRegisters = m_graph[node.child1()];
-        Node& getScope = m_graph[getScopeRegisters.child1()];
-        setReplacement(scopedVarLoadElimination(getScope.scopeChainDepth(),
-                                                node.varNumber()));
+        setReplacement(
+            scopedVarLoadElimination(node.child1().index(), node.varNumber()));
         break;
       }
 
@@ -1260,9 +1243,8 @@ class CSEPhase : public Phase {
       case PutScopedVar: {
         if (m_graph.m_fixpointState == FixpointNotConverged)
           break;
-        Node& getScope = m_graph[node.child1()];
-        eliminate(scopedVarStoreElimination(getScope.scopeChainDepth(),
-                                            node.varNumber()));
+        eliminate(scopedVarStoreElimination(
+            node.child1().index(), node.child2().index(), node.varNumber()));
         break;
       }
 

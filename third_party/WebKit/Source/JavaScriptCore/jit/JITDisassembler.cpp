@@ -42,7 +42,7 @@ JITDisassembler::JITDisassembler(CodeBlock* codeBlock)
 JITDisassembler::~JITDisassembler() {}
 
 void JITDisassembler::dump(PrintStream& out, LinkBuffer& linkBuffer) {
-  out.print("Baseline JIT code for ",
+  out.print("Generated Baseline JIT code for ",
             CodeBlockWithJITType(m_codeBlock, JITCode::BaselineJIT),
             ", instruction count = ", m_codeBlock->instructionCount(), "\n");
   out.print("   Code at [", RawPointer(linkBuffer.debugAddress()), ", ",

@@ -42,7 +42,7 @@ Disassembler::Disassembler(Graph& graph) : m_graph(graph) {
 void Disassembler::dump(PrintStream& out, LinkBuffer& linkBuffer) {
   m_graph.m_dominators.computeIfNecessary(m_graph);
 
-  out.print("Generated JIT code for ",
+  out.print("Generated DFG JIT code for ",
             CodeBlockWithJITType(m_graph.m_codeBlock, JITCode::DFGJIT),
             ", instruction count = ", m_graph.m_codeBlock->instructionCount(),
             ":\n");

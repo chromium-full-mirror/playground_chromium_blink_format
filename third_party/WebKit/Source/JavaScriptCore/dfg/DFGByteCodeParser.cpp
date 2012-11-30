@@ -204,6 +204,8 @@ class ByteCodeParser {
                      unsigned identifierNumber,
                      const GetByIdStatus&);
 
+  NodeIndex getScope(bool skipTop, unsigned skipCount);
+
   // Convert a set of ResolveOperations into graph nodes
   bool parseResolveOperations(SpeculatedType,
                               unsigned identifierNumber,
@@ -2107,6 +2109,15 @@ void ByteCodeParser::prepareToParseBlock() {
   m_cellConstantNodes.clear();
 }
 
+NodeIndex ByteCodeParser::getScope(bool skipTop, unsigned skipCount) {
+  NodeIndex localBase = addToGraph(GetMyScope);
+  if (skipTop)
+    localBase = addToGraph(SkipTopScope, localBase);
+  for (unsigned n = skipCount; n--;)
+    localBase = addToGraph(SkipScope, localBase);
+  return localBase;
+}
+
 bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
                                             unsigned identifier,
                                             unsigned operations,
@@ -2121,6 +2132,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
   }
   JSGlobalObject* globalObject = m_inlineStackTop->m_codeBlock->globalObject();
   int skipCount = 0;
+  bool skipTop = false;
   bool skippedScopes = false;
   bool setBase = false;
   ResolveOperation* pc = resolveOperations->data();
@@ -2148,7 +2160,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
         break;
 
       case ResolveOperation::SetBaseToScope:
-        localBase = addToGraph(GetScope, OpInfo(skipCount));
+        localBase = getScope(skipTop, skipCount);
         *base = localBase;
         setBase = true;
 
@@ -2159,21 +2171,19 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
         ++pc;
         break;
       case ResolveOperation::ReturnScopeAsBase:
-        *base = addToGraph(GetScope, OpInfo(skipCount));
+        *base = getScope(skipTop, skipCount);
         ASSERT(!value);
         return true;
 
       case ResolveOperation::SkipTopScopeNode:
-        if (m_inlineStackTop->m_inlineCallFrame)
-          return false;
-        skipCount = 1;
+        ASSERT(!m_inlineStackTop->m_inlineCallFrame);
+        skipTop = true;
         skippedScopes = true;
         ++pc;
         break;
 
       case ResolveOperation::SkipScopes:
-        if (m_inlineStackTop->m_inlineCallFrame)
-          return false;
+        ASSERT(!m_inlineStackTop->m_inlineCallFrame);
         skipCount += pc->m_scopesToSkip;
         skippedScopes = true;
         ++pc;
@@ -2190,7 +2200,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
     }
   }
   if (skippedScopes)
-    localBase = addToGraph(GetScope, OpInfo(skipCount));
+    localBase = getScope(skipTop, skipCount);
 
   if (base && !setBase)
     *base = localBase;
@@ -3450,13 +3460,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                        get(value));
             break;
           case PutToBaseOperation::VariablePut: {
-            addToGraph(Phantom, get(base));
-            NodeIndex getScope =
-                addToGraph(GetScope, OpInfo(putToBase->m_scopeDepth));
-            NodeIndex getScopeRegisters =
-                addToGraph(GetScopeRegisters, getScope);
-            addToGraph(PutScopedVar, OpInfo(putToBase->m_offset), getScope,
-                       getScopeRegisters, get(value));
+            NodeIndex scope = get(base);
+            NodeIndex scopeRegisters = addToGraph(GetScopeRegisters, scope);
+            addToGraph(PutScopedVar, OpInfo(putToBase->m_offset), scope,
+                       scopeRegisters, get(value));
             break;
           }
           case PutToBaseOperation::GlobalPropertyPut: {
