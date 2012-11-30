@@ -215,6 +215,7 @@ class WEBKIT_EXPORTDATA QWebFrameAdapter {
   QSize contentsSize() const;
 
   void setZoomFactor(qreal);
+  void setTextSizeMultiplier(qreal);
   qreal zoomFactor() const;
 
   void updateBackgroundRecursively(const QColor&);
