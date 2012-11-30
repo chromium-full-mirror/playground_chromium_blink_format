@@ -232,7 +232,7 @@ void PageViewportController::didChangeContentsVisibility(
 
 void PageViewportController::syncVisibleContents(
     const FloatPoint& trajectoryVector) {
-  DrawingAreaProxy* const drawingArea = m_webPageProxy->drawingArea();
+  DrawingAreaProxy* drawingArea = m_webPageProxy->drawingArea();
   if (!drawingArea || m_viewportSize.isEmpty() || m_contentsSize.isEmpty())
     return;
 
@@ -261,8 +261,6 @@ void PageViewportController::didChangeViewportAttributes(
 
   if (updateMinimumScaleToFit(true))
     m_client->didChangeViewportAttributes();
-
-  syncVisibleContents();
 }
 
 WebCore::FloatSize PageViewportController::viewportSizeInContentsCoordinates()
