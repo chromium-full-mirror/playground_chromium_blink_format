@@ -82,6 +82,8 @@ class RenderSVGResourcePattern : public RenderSVGResourceContainer {
       const AffineTransform& tileImageTransform,
       FloatRect& clampedAbsoluteTileBoundaries) const;
 
+  PatternData* buildPattern(RenderObject*, unsigned short resourceMode);
+
   bool m_shouldCollectPatternAttributes : 1;
   PatternAttributes m_attributes;
   HashMap<RenderObject*, OwnPtr<PatternData>> m_patternMap;
