@@ -48,6 +48,7 @@ class TiledCoreAnimationDrawingAreaProxy : public DrawingAreaProxy {
   virtual void sizeDidChange() OVERRIDE;
   virtual void waitForPossibleGeometryUpdate() OVERRIDE;
   virtual void colorSpaceDidChange() OVERRIDE;
+  virtual void minimumLayoutWidthDidChange() OVERRIDE;
 
   virtual void enterAcceleratedCompositingMode(
       uint64_t backingStoreStateID,
@@ -59,7 +60,10 @@ class TiledCoreAnimationDrawingAreaProxy : public DrawingAreaProxy {
       const LayerTreeContext&) OVERRIDE;
 
   // Message handlers.
-  virtual void didUpdateGeometry() OVERRIDE;
+  virtual void didUpdateGeometry(
+      const WebCore::IntSize& newIntrinsicContentSize) OVERRIDE;
+  virtual void intrinsicContentSizeDidChange(
+      const WebCore::IntSize& newIntrinsicContentSize) OVERRIDE;
 
   void sendUpdateGeometry();
 
@@ -68,6 +72,9 @@ class TiledCoreAnimationDrawingAreaProxy : public DrawingAreaProxy {
 
   // The last size we sent to the web process.
   WebCore::IntSize m_lastSentSize;
+
+  // The last minimum layout width we sent to the web process.
+  double m_lastSentMinimumLayoutWidth;
 };
 
 }  // namespace WebKit

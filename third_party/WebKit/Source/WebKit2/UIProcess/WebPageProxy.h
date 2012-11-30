@@ -456,6 +456,8 @@ class WebPageProxy : public APIObject
 
 #if USE(APPKIT)
   WKView* wkView() const;
+  void intrinsicContentSizeDidChange(
+      const WebCore::IntSize& intrinsicContentSize);
 #endif
 #endif
 #if PLATFORM(WIN)
@@ -902,6 +904,9 @@ class WebPageProxy : public APIObject
 #endif
 
   const WebLoaderClient& loaderClient() { return m_loaderClient; }
+
+  double minimumLayoutWidth() const { return m_minimumLayoutWidth; }
+  void setMinimumLayoutWidth(double);
 
  private:
   WebPageProxy(PageClient*,
@@ -1569,6 +1574,7 @@ class WebPageProxy : public APIObject
   bool m_shouldSendEventsSynchronously;
 
   bool m_suppressVisibilityUpdates;
+  float m_minimumLayoutWidth;
 
   float m_mediaVolume;
   bool m_mayStartMediaWhenInWindow;

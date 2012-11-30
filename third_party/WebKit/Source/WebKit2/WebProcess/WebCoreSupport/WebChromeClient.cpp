@@ -477,7 +477,7 @@ PlatformPageClient WebChromeClient::platformPageClient() const {
 }
 
 void WebChromeClient::contentsSizeChanged(Frame* frame,
-                                          const IntSize& /*size*/) const {
+                                          const IntSize& size) const {
   if (!m_page->corePage()->settings()->frameFlatteningEnabled()) {
     WebFrame* largestFrame = findLargestFrameInFrameSet(m_page);
     if (largestFrame != m_cachedFrameSetLargestFrame.get()) {
@@ -500,6 +500,8 @@ void WebChromeClient::contentsSizeChanged(Frame* frame,
   m_page->send(Messages::WebPageProxy::DidChangeContentsSize(m_page->size()));
 
 #endif
+
+  m_page->drawingArea()->mainFrameContentSizeChanged(size);
 
   FrameView* frameView = frame->view();
   if (frameView && !frameView->delegatesScrolling()) {
