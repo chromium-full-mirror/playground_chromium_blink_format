@@ -1236,11 +1236,18 @@ RegisterID* BinaryOpNode::emitBytecode(BytecodeGenerator& generator,
     }
   }
 
+  ExpressionNode* left = m_expr1;
+  ExpressionNode* right = m_expr2;
+  if (opcodeID == op_neq || opcodeID == op_nstricteq) {
+    if (left->isString())
+      std::swap(left, right);
+  }
+
   RefPtr<RegisterID> src1 = generator.emitNodeForLeftHandSide(
-      m_expr1, m_rightHasAssignments, m_expr2->isPure(generator));
-  RegisterID* src2 = generator.emitNode(m_expr2);
-  if (generator.m_lastOpcodeID == op_typeof &&
-      (opcodeID == op_neq || opcodeID == op_nstricteq)) {
+      left, m_rightHasAssignments, right->isPure(generator));
+  bool wasTypeof = generator.m_lastOpcodeID == op_typeof;
+  RegisterID* src2 = generator.emitNode(right);
+  if (wasTypeof && (opcodeID == op_neq || opcodeID == op_nstricteq)) {
     RefPtr<RegisterID> tmp = generator.tempDestination(dst);
     if (opcodeID == op_neq)
       generator.emitEqualityOp(
@@ -1257,7 +1264,7 @@ RegisterID* BinaryOpNode::emitBytecode(BytecodeGenerator& generator,
   }
   return generator.emitBinaryOp(
       opcodeID, generator.finalDestination(dst, src1.get()), src1.get(), src2,
-      OperandTypes(m_expr1->resultDescriptor(), m_expr2->resultDescriptor()));
+      OperandTypes(left->resultDescriptor(), right->resultDescriptor()));
 }
 
 RegisterID* EqualNode::emitBytecode(BytecodeGenerator& generator,
@@ -1269,18 +1276,28 @@ RegisterID* EqualNode::emitBytecode(BytecodeGenerator& generator,
         op_eq_null, generator.finalDestination(dst, src.get()), src.get());
   }
 
+  ExpressionNode* left = m_expr1;
+  ExpressionNode* right = m_expr2;
+  if (left->isString())
+    std::swap(left, right);
+
   RefPtr<RegisterID> src1 = generator.emitNodeForLeftHandSide(
-      m_expr1, m_rightHasAssignments, m_expr2->isPure(generator));
-  RegisterID* src2 = generator.emitNode(m_expr2);
+      left, m_rightHasAssignments, m_expr2->isPure(generator));
+  RegisterID* src2 = generator.emitNode(right);
   return generator.emitEqualityOp(
       op_eq, generator.finalDestination(dst, src1.get()), src1.get(), src2);
 }
 
 RegisterID* StrictEqualNode::emitBytecode(BytecodeGenerator& generator,
                                           RegisterID* dst) {
+  ExpressionNode* left = m_expr1;
+  ExpressionNode* right = m_expr2;
+  if (left->isString())
+    std::swap(left, right);
+
   RefPtr<RegisterID> src1 = generator.emitNodeForLeftHandSide(
-      m_expr1, m_rightHasAssignments, m_expr2->isPure(generator));
-  RegisterID* src2 = generator.emitNode(m_expr2);
+      left, m_rightHasAssignments, m_expr2->isPure(generator));
+  RegisterID* src2 = generator.emitNode(right);
   return generator.emitEqualityOp(op_stricteq,
                                   generator.finalDestination(dst, src1.get()),
                                   src1.get(), src2);
