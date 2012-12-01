@@ -385,6 +385,10 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
 
   setMediaVolume(parameters.mediaVolume);
 
+  // We use the DidFirstLayout milestone to determine when to unfreeze the layer
+  // tree.
+  m_page->addLayoutMilestones(DidFirstLayout);
+
   WebProcess::shared().addMessageReceiver(
       Messages::WebPage::messageReceiverName(), m_pageID, this);
 
