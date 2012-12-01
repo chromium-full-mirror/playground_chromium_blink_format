@@ -148,6 +148,8 @@ class ContentSecurityPolicy {
   void enforceSandboxFlags(SandboxFlags) const;
   String evalDisabledErrorMessage() const;
 
+  bool experimentalFeaturesEnabled() const;
+
  private:
   explicit ContentSecurityPolicy(ScriptExecutionContext*);
 

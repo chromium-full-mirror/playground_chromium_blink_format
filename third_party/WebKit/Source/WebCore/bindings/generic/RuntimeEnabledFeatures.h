@@ -355,6 +355,16 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(CSP_NEXT)
+  static bool experimentalContentSecurityPolicyFeaturesEnabled() {
+    return areExperimentalContentSecurityPolicyFeaturesEnabled;
+  }
+  static void setExperimentalContentSecurityPolicyFeaturesEnabled(
+      bool isEnabled) {
+    areExperimentalContentSecurityPolicyFeaturesEnabled = isEnabled;
+  }
+#endif
+
   static bool langAttributeAwareFormControlUIEnabled() {
     return isLangAttributeAwareFormControlUIEnabled;
   }
@@ -472,6 +482,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(REQUEST_AUTOCOMPLETE)
   static bool isRequestAutocompleteEnabled;
+#endif
+
+#if ENABLE(CSP_NEXT)
+  static bool areExperimentalContentSecurityPolicyFeaturesEnabled;
 #endif
 };
 
