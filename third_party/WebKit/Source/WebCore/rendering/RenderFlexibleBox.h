@@ -166,6 +166,8 @@ class RenderFlexibleBox : public RenderBlock {
                         double& totalWeightedFlexShrink,
                         InflexibleFlexItemSize&);
 
+  void resetAutoMarginsAndLogicalTopInCrossAxis(RenderBox*);
+  bool needToStretchChild(RenderBox*);
   void setLogicalOverrideSize(RenderBox* child, LayoutUnit childPreferredSize);
   void prepareChildForPositionedLayout(RenderBox* child,
                                        LayoutUnit mainAxisOffset,
