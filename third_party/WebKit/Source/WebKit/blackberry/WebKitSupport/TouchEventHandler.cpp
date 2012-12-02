@@ -92,11 +92,8 @@ void TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point) {
     case Platform::TouchPoint::TouchPressed: {
       doFatFingers(point);
 
-      // FIXME Draw tap highlight as soon as possible if we can
       Element* elementUnderFatFinger =
           m_lastFatFingersResult.nodeAsElementIfApplicable();
-      if (elementUnderFatFinger)
-        drawTapHighlight();
 
       // Check for text selection
       if (m_lastFatFingersResult.isTextInput()) {
