@@ -192,7 +192,8 @@ void RenderView::layout() {
   m_layoutPhase = RenderViewNormalLayout;
   bool needsTwoPassLayoutForAutoLogicalHeightRegions =
       hasRenderNamedFlowThreads() &&
-      flowThreadController()->hasAutoLogicalHeightRegions();
+      flowThreadController()->hasAutoLogicalHeightRegions() &&
+      flowThreadController()->hasRenderNamedFlowThreadsNeedingLayout();
 
   if (needsTwoPassLayoutForAutoLogicalHeightRegions)
     flowThreadController()->resetRegionsOverrideLogicalContentHeight();

@@ -89,6 +89,8 @@ class FlowThreadController {
     --m_autoLogicalHeightRegionsCount;
   }
 
+  bool hasRenderNamedFlowThreadsNeedingLayout() const;
+
 #ifndef NDEBUG
   bool isAutoLogicalHeightRegionsFlagConsistent() const;
 #endif
