@@ -148,6 +148,7 @@ class DumpRenderTreeSupportGtk {
   static void setCSSGridLayoutEnabled(WebKitWebView*, bool enabled);
   static void setCSSRegionsEnabled(WebKitWebView*, bool enabled);
   static void setCSSCustomFilterEnabled(WebKitWebView*, bool enabled);
+  static void setExperimentalContentSecurityPolicyFeaturesEnabled(bool);
   static void setShadowDOMEnabled(bool);
   static void setStyleScopedEnabled(bool);
 
