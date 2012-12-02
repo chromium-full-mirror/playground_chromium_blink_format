@@ -113,6 +113,7 @@ class PDFPlugin : public SimplePDFPlugin {
   WebCore::IntPoint convertFromRootViewToPlugin(const WebCore::IntPoint&) const;
 
   bool supportsForms();
+  bool isFullFramePlugin();
 
   void updatePageAndDeviceScaleFactors();
 
