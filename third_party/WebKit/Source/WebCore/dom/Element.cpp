@@ -38,6 +38,7 @@
 #include "DatasetDOMStringMap.h"
 #include "Document.h"
 #include "DocumentFragment.h"
+#include "DocumentSharedObjectPool.h"
 #include "ElementRareData.h"
 #include "ExceptionCode.h"
 #include "FlowThreadController.h"
@@ -996,14 +997,12 @@ void Element::parserSetAttributes(
     }
   }
 
-  // When the document is in parsing state, we cache immutable
-  // ElementAttributeData objects with the
-  // input attribute vector as key. (This cache is held by Document.)
-  if (!document() || !document()->parsing())
-    m_attributeData = ElementAttributeData::createImmutable(filteredAttributes);
-  else
+  if (document() && document()->sharedObjectPool())
     m_attributeData =
-        document()->cachedImmutableAttributeData(filteredAttributes);
+        document()->sharedObjectPool()->cachedImmutableElementAttributeData(
+            filteredAttributes);
+  else
+    m_attributeData = ElementAttributeData::createImmutable(filteredAttributes);
 
   // Iterate over the set of attributes we already have on the stack in case
   // attributeChanged mutates m_attributeData.
