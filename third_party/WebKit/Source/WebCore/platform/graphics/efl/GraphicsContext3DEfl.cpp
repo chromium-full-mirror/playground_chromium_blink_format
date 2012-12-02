@@ -268,8 +268,8 @@ void GraphicsContext3D::createGraphicsSurfaces(const IntSize& size) {
 GraphicsContext3D::ImageExtractor::~ImageExtractor() {}
 
 bool GraphicsContext3D::ImageExtractor::extractImage(
-    bool premultiplyAlpha,
-    bool ignoreGammaAndColorProfile) {
+    bool /*premultiplyAlpha*/,
+    bool /*ignoreGammaAndColorProfile*/) {
   notImplemented();
   return false;
 }
