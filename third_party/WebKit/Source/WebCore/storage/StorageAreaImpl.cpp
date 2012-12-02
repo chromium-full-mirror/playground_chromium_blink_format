@@ -360,4 +360,13 @@ void StorageAreaImpl::closeDatabaseTimerFired(Timer<StorageAreaImpl>*) {
   if (m_storageAreaSync)
     m_storageAreaSync->scheduleCloseDatabase();
 }
+
+void StorageAreaImpl::closeDatabaseIfIdle() {
+  if (m_closeDatabaseTimer.isActive()) {
+    ASSERT(!m_accessCount);
+    m_closeDatabaseTimer.stop();
+
+    closeDatabaseTimerFired(&m_closeDatabaseTimer);
+  }
+}
 }

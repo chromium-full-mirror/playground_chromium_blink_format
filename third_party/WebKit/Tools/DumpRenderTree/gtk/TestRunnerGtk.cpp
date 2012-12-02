@@ -966,3 +966,5 @@ void TestRunner::deliverWebIntent(JSStringRef, JSStringRef, JSStringRef) {
 void TestRunner::setStorageDatabaseIdleInterval(double) {
   // FIXME: Implement this.
 }
+
+void TestRunner::closeIdleLocalStorageDatabases() {}

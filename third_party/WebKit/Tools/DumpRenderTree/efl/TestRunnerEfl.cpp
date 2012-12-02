@@ -912,3 +912,7 @@ void TestRunner::deliverWebIntent(JSStringRef action,
 void TestRunner::setStorageDatabaseIdleInterval(double) {
   notImplemented();
 }
+
+void TestRunner::closeIdleLocalStorageDatabases() {
+  notImplemented();
+}

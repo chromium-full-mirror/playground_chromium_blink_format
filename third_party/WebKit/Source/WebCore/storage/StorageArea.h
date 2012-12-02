@@ -73,6 +73,7 @@ class StorageArea : public RefCounted<StorageArea> {
 
   virtual void incrementAccessCount() {}
   virtual void decrementAccessCount() {}
+  virtual void closeDatabaseIfIdle() {}
 };
 
 }  // namespace WebCore

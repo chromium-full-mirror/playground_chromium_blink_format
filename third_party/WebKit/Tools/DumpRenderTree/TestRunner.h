@@ -530,6 +530,7 @@ class TestRunner : public RefCounted<TestRunner> {
   }
 
   void setStorageDatabaseIdleInterval(double);
+  void closeIdleLocalStorageDatabases();
 
   bool hasPendingWebNotificationClick() const {
     return m_hasPendingWebNotificationClick;
