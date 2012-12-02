@@ -346,6 +346,7 @@ class WebGestureEvent : public WebInputEvent {
   int y;
   int globalX;
   int globalY;
+  SourceDevice sourceDevice;
 
   union {
     struct {
@@ -379,6 +380,7 @@ class WebGestureEvent : public WebInputEvent {
     struct {
       float velocityX;
       float velocityY;
+      // FIXME: Remove this when Chromium uses the top-level field.
       SourceDevice sourceDevice;
     } flingStart;
 
