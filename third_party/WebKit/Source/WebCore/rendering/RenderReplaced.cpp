@@ -425,8 +425,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
       if (intrinsicRatio &&
           ((heightIsAuto && !hasIntrinsicWidth && hasIntrinsicHeight) ||
            !heightIsAuto)) {
-        LayoutUnit logicalHeight = computeReplacedLogicalHeightUsing(
-            MainOrPreferredSize, style()->logicalHeight());
+        LayoutUnit logicalHeight = computeReplacedLogicalHeight();
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
             roundToInt(round(logicalHeight * intrinsicRatio)));
       }
