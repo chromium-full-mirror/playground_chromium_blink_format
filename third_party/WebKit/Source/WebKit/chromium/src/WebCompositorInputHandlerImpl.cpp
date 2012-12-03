@@ -115,6 +115,8 @@ void WebCompositorInputHandlerImpl::handleInputEvent(
       m_client->didNotHandleInputEvent(false /* sendToWidget */);
       break;
   }
+  if (event.modifiers & WebInputEvent::IsLastInputEventForCurrentVSync)
+    m_inputHandlerClient->didReceiveLastInputEventForVSync();
 }
 
 WebCompositorInputHandlerImpl::EventDisposition
