@@ -191,6 +191,11 @@ class WorkerContext : public RefCounted<WorkerContext>,
                           unsigned lineNumber,
                           PassRefPtr<ScriptCallStack>,
                           unsigned long requestIdentifier = 0);
+  virtual void addConsoleMessage(MessageSource,
+                                 MessageType,
+                                 MessageLevel,
+                                 const String& message,
+                                 unsigned long requestIdentifier = 0);
 
   virtual EventTarget* errorEventTarget();
 

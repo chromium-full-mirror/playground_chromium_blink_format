@@ -424,9 +424,9 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
       String message = "Refused to display '" + r.url().string() +
                        "' in a frame because it set 'X-Frame-Options' to '" +
                        content + "'.";
-      m_frame->document()->addConsoleMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel, message,
-          r.url().string(), 0, 0, identifier());
+      m_frame->document()->addConsoleMessage(JSMessageSource, LogMessageType,
+                                             ErrorMessageLevel, message,
+                                             identifier());
 
       cancel();
       return;

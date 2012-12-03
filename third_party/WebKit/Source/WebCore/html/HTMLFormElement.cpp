@@ -270,8 +270,7 @@ bool HTMLFormElement::validateInteractively(Event* event) {
           "An invalid form control with name='%name' is not focusable.");
       message.replace("%name", unhandledAssociatedElement->name());
       document()->addConsoleMessage(HTMLMessageSource, LogMessageType,
-                                    ErrorMessageLevel, message,
-                                    document()->url().string());
+                                    ErrorMessageLevel, message);
     }
   }
   return false;

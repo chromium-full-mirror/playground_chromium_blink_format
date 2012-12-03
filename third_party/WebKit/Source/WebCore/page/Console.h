@@ -41,6 +41,7 @@
 
 namespace WebCore {
 
+class Document;
 class Frame;
 class MemoryInfo;
 class Page;
@@ -64,8 +65,8 @@ class Console : public ScriptWrappable,
                   MessageType,
                   MessageLevel,
                   const String& message,
-                  const String& sourceURL = String(),
-                  unsigned lineNumber = 0,
+                  const String& sourceURL,
+                  unsigned lineNumber,
                   PassRefPtr<ScriptCallStack> = 0,
                   unsigned long requestIdentifier = 0);
   void addMessage(MessageSource,
@@ -73,6 +74,12 @@ class Console : public ScriptWrappable,
                   MessageLevel,
                   const String& message,
                   PassRefPtr<ScriptCallStack>);
+  void addMessage(MessageSource,
+                  MessageType,
+                  MessageLevel,
+                  const String& message,
+                  unsigned long requestIdentifier = 0,
+                  Document* = 0);
 
   void debug(ScriptState*, PassRefPtr<ScriptArguments>);
   void error(ScriptState*, PassRefPtr<ScriptArguments>);

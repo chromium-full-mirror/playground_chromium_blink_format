@@ -45,6 +45,7 @@
 #include "NotImplemented.h"
 #include "ScheduledAction.h"
 #include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "ScriptSourceCode.h"
 #include "ScriptValue.h"
 #include "SecurityOrigin.h"
@@ -279,6 +280,24 @@ void WorkerContext::logExceptionToConsole(const String& errorMessage,
                                           PassRefPtr<ScriptCallStack>) {
   thread()->workerReportingProxy().postExceptionToWorkerObject(
       errorMessage, lineNumber, sourceURL);
+}
+
+void WorkerContext::addConsoleMessage(MessageSource source,
+                                      MessageType type,
+                                      MessageLevel level,
+                                      const String& message,
+                                      unsigned long requestIdentifier) {
+  if (!isContextThread()) {
+    postTask(AddConsoleMessageTask::create(source, type, level, message));
+    return;
+  }
+  thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
+      source, type, level, message, 0, String());
+
+  RefPtr<ScriptCallStack> stack =
+      createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
+  addMessageToWorkerConsole(source, type, level, message, String(), 0, stack,
+                            requestIdentifier);
 }
 
 void WorkerContext::addMessage(MessageSource source,

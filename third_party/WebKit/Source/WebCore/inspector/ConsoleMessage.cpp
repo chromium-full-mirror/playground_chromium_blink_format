@@ -43,9 +43,26 @@
 #include "ScriptArguments.h"
 #include "ScriptCallFrame.h"
 #include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "ScriptValue.h"
 
 namespace WebCore {
+
+ConsoleMessage::ConsoleMessage(MessageSource source,
+                               MessageType type,
+                               MessageLevel level,
+                               const String& message,
+                               unsigned long requestIdentifier)
+    : m_source(source),
+      m_type(type),
+      m_level(level),
+      m_message(message),
+      m_url(),
+      m_line(0),
+      m_repeatCount(1),
+      m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {
+  autogenerateMetadata();
+}
 
 ConsoleMessage::ConsoleMessage(MessageSource source,
                                MessageType type,
@@ -61,20 +78,21 @@ ConsoleMessage::ConsoleMessage(MessageSource source,
       m_url(url),
       m_line(line),
       m_repeatCount(1),
-      m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {}
+      m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {
+  autogenerateMetadata();
+}
 
 ConsoleMessage::ConsoleMessage(MessageSource source,
                                MessageType type,
                                MessageLevel level,
                                const String& message,
-                               PassRefPtr<ScriptArguments> arguments,
                                PassRefPtr<ScriptCallStack> callStack,
                                unsigned long requestIdentifier)
     : m_source(source),
       m_type(type),
       m_level(level),
       m_message(message),
-      m_arguments(arguments),
+      m_arguments(0),
       m_line(0),
       m_repeatCount(1),
       m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {
@@ -86,7 +104,44 @@ ConsoleMessage::ConsoleMessage(MessageSource source,
   m_callStack = callStack;
 }
 
+ConsoleMessage::ConsoleMessage(MessageSource source,
+                               MessageType type,
+                               MessageLevel level,
+                               const String& message,
+                               PassRefPtr<ScriptArguments> arguments,
+                               ScriptState* state,
+                               unsigned long requestIdentifier)
+    : m_source(source),
+      m_type(type),
+      m_level(level),
+      m_message(message),
+      m_arguments(arguments),
+      m_url(),
+      m_line(0),
+      m_repeatCount(1),
+      m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {
+  autogenerateMetadata(state);
+}
+
 ConsoleMessage::~ConsoleMessage() {}
+
+void ConsoleMessage::autogenerateMetadata(ScriptState* state) {
+  if (m_type == EndGroupMessageType)
+    return;
+
+  m_callStack = state ? createScriptCallStackForConsole(state)
+                      : createScriptCallStack(
+                            ScriptCallStack::maxCallStackSizeToCapture, true);
+
+  if (m_callStack && m_callStack->size()) {
+    const ScriptCallFrame& frame = m_callStack->at(0);
+    m_url = frame.sourceURL();
+    m_line = frame.lineNumber();
+    return;
+  }
+
+  m_callStack.clear();
+}
 
 // Keep in sync with inspector/front-end/ConsoleView.js
 static TypeBuilder::Console::ConsoleMessage::Source::Enum messageSourceValue(
