@@ -65,7 +65,7 @@ class QNetworkReplyHandler;
 struct FrameLoadRequest;
 }
 
-class QWEBKIT_EXPORT QWebPage : public QObject {
+class QWEBKITWIDGETS_EXPORT QWebPage : public QObject {
   Q_OBJECT
 
   Q_PROPERTY(bool modified READ isModified)
@@ -211,7 +211,7 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
 
   enum Feature { Notifications, Geolocation };
 
-  class QWEBKIT_EXPORT ViewportAttributes {
+  class QWEBKITWIDGETS_EXPORT ViewportAttributes {
    public:
     ViewportAttributes();
     ViewportAttributes(const QWebPage::ViewportAttributes& other);

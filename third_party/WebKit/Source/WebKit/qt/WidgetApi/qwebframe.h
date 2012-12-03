@@ -63,7 +63,7 @@ class QWebFrameData;
 class QWebHitTestResultPrivate;
 class QWebFrame;
 
-class QWEBKIT_EXPORT QWebHitTestResult {
+class QWEBKITWIDGETS_EXPORT QWebHitTestResult {
  public:
   QWebHitTestResult();
   QWebHitTestResult(const QWebHitTestResult& other);
@@ -104,7 +104,7 @@ class QWEBKIT_EXPORT QWebHitTestResult {
   friend class QWebPage;
 };
 
-class QWEBKIT_EXPORT QWebFrame : public QObject {
+class QWEBKITWIDGETS_EXPORT QWebFrame : public QObject {
   Q_OBJECT
   Q_PROPERTY(qreal textSizeMultiplier READ textSizeMultiplier WRITE
                  setTextSizeMultiplier DESIGNABLE false)
