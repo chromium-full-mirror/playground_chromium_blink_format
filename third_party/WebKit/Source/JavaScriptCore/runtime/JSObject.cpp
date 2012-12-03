@@ -907,7 +907,8 @@ ArrayStorage* JSObject::convertInt32ToArrayStorage(JSGlobalData& globalData) {
       globalData, structure()->suggestedArrayStorageTransition());
 }
 
-WriteBarrier<Unknown>* JSObject::convertDoubleToContiguous(
+template <JSObject::DoubleToContiguousMode mode>
+WriteBarrier<Unknown>* JSObject::genericConvertDoubleToContiguous(
     JSGlobalData& globalData) {
   ASSERT(hasDouble(structure()->indexingType()));
 
@@ -920,13 +921,32 @@ WriteBarrier<Unknown>* JSObject::convertDoubleToContiguous(
       currentAsValue->clear();
       continue;
     }
-    currentAsValue->setWithoutWriteBarrier(
-        JSValue(JSValue::EncodeAsDouble, value));
+    JSValue v;
+    switch (mode) {
+      case EncodeValueAsDouble:
+        v = JSValue(JSValue::EncodeAsDouble, value);
+        break;
+      case RageConvertDoubleToValue:
+        v = jsNumber(value);
+        break;
+    }
+    ASSERT(v.isNumber());
+    currentAsValue->setWithoutWriteBarrier(v);
   }
 
   setStructure(globalData, Structure::nonPropertyTransition(
                                globalData, structure(), AllocateContiguous));
   return m_butterfly->contiguous();
+}
+
+WriteBarrier<Unknown>* JSObject::convertDoubleToContiguous(
+    JSGlobalData& globalData) {
+  return genericConvertDoubleToContiguous<EncodeValueAsDouble>(globalData);
+}
+
+WriteBarrier<Unknown>* JSObject::rageConvertDoubleToContiguous(
+    JSGlobalData& globalData) {
+  return genericConvertDoubleToContiguous<RageConvertDoubleToValue>(globalData);
 }
 
 ArrayStorage* JSObject::convertDoubleToArrayStorage(
@@ -1101,7 +1121,8 @@ double* JSObject::ensureDoubleSlow(JSGlobalData& globalData) {
 }
 
 WriteBarrier<Unknown>* JSObject::ensureContiguousSlow(
-    JSGlobalData& globalData) {
+    JSGlobalData& globalData,
+    DoubleToContiguousMode mode) {
   switch (structure()->indexingType()) {
     case ALL_BLANK_INDEXING_TYPES:
       if (UNLIKELY(indexingShouldBeSparse() ||
@@ -1116,6 +1137,8 @@ WriteBarrier<Unknown>* JSObject::ensureContiguousSlow(
       return convertInt32ToContiguous(globalData);
 
     case ALL_DOUBLE_INDEXING_TYPES:
+      if (mode == RageConvertDoubleToValue)
+        return rageConvertDoubleToContiguous(globalData);
       return convertDoubleToContiguous(globalData);
 
     case ALL_ARRAY_STORAGE_INDEXING_TYPES:
@@ -1125,6 +1148,16 @@ WriteBarrier<Unknown>* JSObject::ensureContiguousSlow(
       CRASH();
       return 0;
   }
+}
+
+WriteBarrier<Unknown>* JSObject::ensureContiguousSlow(
+    JSGlobalData& globalData) {
+  return ensureContiguousSlow(globalData, EncodeValueAsDouble);
+}
+
+WriteBarrier<Unknown>* JSObject::rageEnsureContiguousSlow(
+    JSGlobalData& globalData) {
+  return ensureContiguousSlow(globalData, RageConvertDoubleToValue);
 }
 
 ArrayStorage* JSObject::ensureArrayStorageSlow(JSGlobalData& globalData) {

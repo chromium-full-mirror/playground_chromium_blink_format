@@ -56,8 +56,8 @@ namespace DFG {
 #define NodeMayOverflow 0x100
 #define NodeMayNegZero 0x200
 
-#define NodeBackPropMask 0x3C00
-#define NodeUseBottom 0x000
+#define NodeBackPropMask 0x7C00
+#define NodeUseBottom 0x0000
 #define NodeUsedAsNumber \
   0x400  // The result of this computation may be used in a context that
          // observes fractional results.
@@ -71,9 +71,11 @@ namespace DFG {
 #define NodeUsedAsInt \
   0x2000  // The result of this computation is known to be used in a context
           // that prefers, but does not require, integer values.
+#define NodeUsedAsIntLocally \
+  0x4000  // Same as NodeUsedAsInt, but within the same basic block.
 
 #define NodeDoesNotExit \
-  0x4000  // This flag is negated to make it natural for the default to be that
+  0x8000  // This flag is negated to make it natural for the default to be that
           // a node does exit.
 
 typedef uint16_t NodeFlags;

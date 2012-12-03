@@ -31,6 +31,7 @@
 #if ENABLE(DFG_JIT)
 
 #include "ArrayProfile.h"
+#include "DFGNodeFlags.h"
 #include "SpeculatedType.h"
 
 namespace JSC {
@@ -98,7 +99,7 @@ enum Speculation {
   ToHole,      // Potentially storing to a hole.
   OutOfBounds  // Out-of-bounds access and anything can happen.
 };
-enum Conversion { AsIs, Convert };
+enum Conversion { AsIs, Convert, RageConvert };
 }  // namespace Array
 
 const char* arrayTypeToString(Array::Type);
@@ -188,6 +189,10 @@ class ArrayMode {
     return ArrayMode(type, arrayClass(), speculation(), conversion());
   }
 
+  ArrayMode withConversion(Array::Conversion conversion) const {
+    return ArrayMode(type(), arrayClass(), speculation(), conversion);
+  }
+
   ArrayMode withTypeAndConversion(Array::Type type,
                                   Array::Conversion conversion) const {
     return ArrayMode(type, arrayClass(), speculation(), conversion);
@@ -195,11 +200,12 @@ class ArrayMode {
 
   ArrayMode refine(SpeculatedType base,
                    SpeculatedType index,
-                   SpeculatedType value = SpecNone) const;
+                   SpeculatedType value = SpecNone,
+                   NodeFlags = 0) const;
 
   bool alreadyChecked(Graph&, Node&, AbstractValue&) const;
 
-  const char* toString() const;
+  void dump(PrintStream&) const;
 
   bool usesButterfly() const {
     switch (type()) {
@@ -333,7 +339,7 @@ class ArrayMode {
     }
   }
 
-  bool doesConversion() const { return conversion() == Array::Convert; }
+  bool doesConversion() const { return conversion() != Array::AsIs; }
 
   ArrayModes arrayModesThatPassFiltering() const {
     switch (type()) {
@@ -402,6 +408,16 @@ static inline bool lengthNeedsStorage(const ArrayMode& arrayMode) {
 }
 }
 }  // namespace JSC::DFG
+
+namespace WTF {
+
+class PrintStream;
+void printInternal(PrintStream&, JSC::DFG::Array::Type);
+void printInternal(PrintStream&, JSC::DFG::Array::Class);
+void printInternal(PrintStream&, JSC::DFG::Array::Speculation);
+void printInternal(PrintStream&, JSC::DFG::Array::Conversion);
+
+}  // namespace WTF
 
 #endif  // ENABLE(DFG_JIT)
 
