@@ -38,8 +38,9 @@ class RegularExpression::Private
     : public RefCounted<RegularExpression::Private> {
  public:
   static PassRefPtr<Private> create(const String& pattern,
-                                    TextCaseSensitivity caseSensitivity) {
-    return adoptRef(new Private(pattern, caseSensitivity));
+                                    TextCaseSensitivity caseSensitivity,
+                                    MultilineMode multilineMode) {
+    return adoptRef(new Private(pattern, caseSensitivity, multilineMode));
   }
 
   int lastMatchLength;
@@ -48,17 +49,20 @@ class RegularExpression::Private
   OwnPtr<JSC::Yarr::BytecodePattern> m_regExpByteCode;
 
  private:
-  Private(const String& pattern, TextCaseSensitivity caseSensitivity)
+  Private(const String& pattern,
+          TextCaseSensitivity caseSensitivity,
+          MultilineMode multilineMode)
       : lastMatchLength(-1),
-        m_regExpByteCode(compile(pattern, caseSensitivity)),
+        m_regExpByteCode(compile(pattern, caseSensitivity, multilineMode)),
         m_constructionError(0) {}
 
   PassOwnPtr<JSC::Yarr::BytecodePattern> compile(
       const String& patternString,
-      TextCaseSensitivity caseSensitivity) {
-    JSC::Yarr::YarrPattern pattern(patternString,
-                                   (caseSensitivity == TextCaseInsensitive),
-                                   false, &m_constructionError);
+      TextCaseSensitivity caseSensitivity,
+      MultilineMode multilineMode) {
+    JSC::Yarr::YarrPattern pattern(
+        patternString, (caseSensitivity == TextCaseInsensitive),
+        (multilineMode == MultilineEnabled), &m_constructionError);
     if (m_constructionError) {
       LOG_ERROR("RegularExpression: YARR compile failed with '%s'",
                 m_constructionError);
@@ -75,8 +79,9 @@ class RegularExpression::Private
 };
 
 RegularExpression::RegularExpression(const String& pattern,
-                                     TextCaseSensitivity caseSensitivity)
-    : d(Private::create(pattern, caseSensitivity)) {}
+                                     TextCaseSensitivity caseSensitivity,
+                                     MultilineMode multilineMode)
+    : d(Private::create(pattern, caseSensitivity, multilineMode)) {}
 
 RegularExpression::RegularExpression(const RegularExpression& re) : d(re.d) {}
 
