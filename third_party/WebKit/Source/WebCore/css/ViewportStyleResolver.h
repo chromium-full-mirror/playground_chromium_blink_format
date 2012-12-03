@@ -62,8 +62,6 @@ class ViewportStyleResolver : public RefCounted<ViewportStyleResolver> {
 
   Document* m_document;
   RefPtr<StylePropertySet> m_propertySet;
-
-  FloatSize m_initialViewportSize;
 };
 
 }  // namespace WebCore

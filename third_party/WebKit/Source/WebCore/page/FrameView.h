@@ -449,6 +449,12 @@ class FrameView : public ScrollView {
   }
   bool hasSoftwareFilters() const { return m_hasSoftwareFilters; }
 #endif
+#if ENABLE(CSS_DEVICE_ADAPTATION)
+  IntSize initialViewportSize() const { return m_initialViewportSize; }
+  void setInitialViewportSize(const IntSize& size) {
+    m_initialViewportSize = size;
+  }
+#endif
 
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
@@ -654,6 +660,11 @@ class FrameView : public ScrollView {
 
 #if ENABLE(CSS_FILTERS)
   bool m_hasSoftwareFilters;
+#endif
+#if ENABLE(CSS_DEVICE_ADAPTATION)
+  // Size of viewport before any UA or author styles have overridden
+  // the viewport given by the window or viewing area of the UA.
+  IntSize m_initialViewportSize;
 #endif
 };
 
