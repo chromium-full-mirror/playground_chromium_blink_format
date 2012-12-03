@@ -568,6 +568,10 @@ void InspectorOverlay::reportMemoryUsage(
   info.addMember(m_size);
 }
 
+void InspectorOverlay::freePage() {
+  m_overlayPage.clear();
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(INSPECTOR)
