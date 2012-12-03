@@ -183,13 +183,6 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) {}
-  // FIXME: Remove this as part of
-  // https://bugs.webkit.org/show_bug.cgi?id=102733.
-  virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
-      const Vector<int64_t>&,
-      unsigned short mode) {
-    return 0;
-  }
   virtual PassRefPtr<IDBTransactionBackendInterface>
   createTransaction(int64_t, const Vector<int64_t>&, unsigned short mode) {
     return 0;
