@@ -4168,7 +4168,7 @@ void ByteCodeParser::parseCodeBlock() {
                          : codeBlock->instructions().size();
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLog("Parsing bytecode with limit ",
-            m_inlineStackTop->m_inlineCallFrame->hash(), " bc#", limit,
+            pointerDump(m_inlineStackTop->m_inlineCallFrame), " bc#", limit,
             " at inline depth ", CodeOrigin::inlineDepthForCallFrame(
                                      m_inlineStackTop->m_inlineCallFrame),
             ".\n");
