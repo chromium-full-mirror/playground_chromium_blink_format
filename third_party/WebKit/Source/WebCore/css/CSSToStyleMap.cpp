@@ -224,7 +224,7 @@ void CSSToStyleMap::mapFillSize(CSSPropertyID,
   layer->setSizeLength(b);
 }
 
-void CSSToStyleMap::mapFillXPosition(CSSPropertyID,
+void CSSToStyleMap::mapFillXPosition(CSSPropertyID propertyID,
                                      FillLayer* layer,
                                      CSSValue* value) {
   if (value->isInitialValue()) {
@@ -238,6 +238,15 @@ void CSSToStyleMap::mapFillXPosition(CSSPropertyID,
   float zoomFactor = style()->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
+#if ENABLE(CSS3_BACKGROUND)
+  Pair* pair = primitiveValue->getPairValue();
+  if (pair) {
+    ASSERT(propertyID == CSSPropertyBackgroundPositionX);
+    primitiveValue = pair->second();
+  }
+#else
+  UNUSED_PARAM(propertyID);
+#endif
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
@@ -252,9 +261,13 @@ void CSSToStyleMap::mapFillXPosition(CSSPropertyID,
   else
     return;
   layer->setXPosition(length);
+#if ENABLE(CSS3_BACKGROUND)
+  if (pair)
+    layer->setBackgroundXOrigin(*(pair->first()));
+#endif
 }
 
-void CSSToStyleMap::mapFillYPosition(CSSPropertyID,
+void CSSToStyleMap::mapFillYPosition(CSSPropertyID propertyID,
                                      FillLayer* layer,
                                      CSSValue* value) {
   if (value->isInitialValue()) {
@@ -268,6 +281,15 @@ void CSSToStyleMap::mapFillYPosition(CSSPropertyID,
   float zoomFactor = style()->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
+#if ENABLE(CSS3_BACKGROUND)
+  Pair* pair = primitiveValue->getPairValue();
+  if (pair) {
+    ASSERT(propertyID == CSSPropertyBackgroundPositionY);
+    primitiveValue = pair->second();
+  }
+#else
+  UNUSED_PARAM(propertyID);
+#endif
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
@@ -282,6 +304,10 @@ void CSSToStyleMap::mapFillYPosition(CSSPropertyID,
   else
     return;
   layer->setYPosition(length);
+#if ENABLE(CSS3_BACKGROUND)
+  if (pair)
+    layer->setBackgroundYOrigin(*(pair->first()));
+#endif
 }
 
 void CSSToStyleMap::mapAnimationDelay(Animation* animation, CSSValue* value) {
