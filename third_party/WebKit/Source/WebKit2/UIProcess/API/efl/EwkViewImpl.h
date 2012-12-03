@@ -201,7 +201,6 @@ class EwkViewImpl {
 #if USE(TILED_BACKING_STORE)
   void informLoadCommitted();
 #endif
-  void informContentsSizeChange(const WebCore::IntSize& size);
   unsigned long long informDatabaseQuotaReached(
       const String& databaseName,
       const String& displayName,
