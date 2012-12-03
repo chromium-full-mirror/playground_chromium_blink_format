@@ -160,7 +160,7 @@ void IDBTransaction::setError(PassRefPtr<DOMError> error) {
 PassRefPtr<IDBObjectStore> IDBTransaction::objectStore(const String& name,
                                                        ExceptionCode& ec) {
   if (m_state == Finished) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
 
@@ -169,14 +169,14 @@ PassRefPtr<IDBObjectStore> IDBTransaction::objectStore(const String& name,
     return it->value;
 
   if (!isVersionChange() && !m_objectStoreNames.contains(name)) {
-    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
+    ec = IDBDatabaseException::NotFoundError;
     return 0;
   }
 
   int64_t objectStoreId = m_database->findObjectStoreId(name);
   if (objectStoreId == IDBObjectStoreMetadata::InvalidId) {
     ASSERT(isVersionChange());
-    ec = IDBDatabaseException::IDB_NOT_FOUND_ERR;
+    ec = IDBDatabaseException::NotFoundError;
     return 0;
   }
 
@@ -230,7 +230,7 @@ void IDBTransaction::setActive(bool active) {
 
 void IDBTransaction::abort(ExceptionCode& ec) {
   if (m_state == Finishing || m_state == Finished) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return;
   }
 

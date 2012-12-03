@@ -65,11 +65,11 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
                                             ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openCursor");
   if (m_deleted) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   IDBCursor::Direction direction =
@@ -102,11 +102,11 @@ PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
                                        ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::count");
   if (m_deleted) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   RefPtr<IDBRequest> request =
@@ -132,11 +132,11 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
                                                ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openKeyCursor");
   if (m_deleted) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   IDBCursor::Direction direction =
@@ -180,15 +180,15 @@ PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
                                      ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::get");
   if (m_deleted) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   if (!keyRange) {
-    ec = IDBDatabaseException::DATA_ERR;
+    ec = IDBDatabaseException::DataError;
     return 0;
   }
 
@@ -215,15 +215,15 @@ PassRefPtr<IDBRequest> IDBIndex::getKey(ScriptExecutionContext* context,
                                         ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::getKey");
   if (m_deleted) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   if (!keyRange) {
-    ec = IDBDatabaseException::DATA_ERR;
+    ec = IDBDatabaseException::DataError;
     return 0;
   }
 

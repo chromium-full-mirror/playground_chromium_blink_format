@@ -83,7 +83,7 @@ void IDBFactoryBackendImpl::getDatabaseNames(
       openBackingStore(securityOrigin, dataDirectory);
   if (!backingStore) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+        IDBDatabaseException::UnknownError, "Internal error."));
     return;
   }
 
@@ -120,7 +120,7 @@ void IDBFactoryBackendImpl::deleteDatabase(
       openBackingStore(securityOrigin, dataDirectory);
   if (!backingStore) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+        IDBDatabaseException::UnknownError, "Internal error."));
     return;
   }
 
@@ -133,7 +133,7 @@ void IDBFactoryBackendImpl::deleteDatabase(
     m_databaseBackendMap.remove(uniqueIdentifier);
   } else
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+        IDBDatabaseException::UnknownError, "Internal error."));
 }
 
 PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
@@ -176,7 +176,7 @@ void IDBFactoryBackendImpl::open(
         openBackingStore(securityOrigin, dataDirectory);
     if (!backingStore) {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+          IDBDatabaseException::UnknownError, "Internal error."));
       return;
     }
 
@@ -186,7 +186,7 @@ void IDBFactoryBackendImpl::open(
       m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
     else {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+          IDBDatabaseException::UnknownError, "Internal error."));
       return;
     }
   } else

@@ -127,7 +127,7 @@ void IDBCursorBackendImpl::continueFunction(
   if (!m_transaction->scheduleTask(
           m_taskType, CursorIterationOperation::create(this, key, callbacks)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBCursorBackendImpl::advance(unsigned long count,
@@ -139,7 +139,7 @@ void IDBCursorBackendImpl::advance(unsigned long count,
   if (!m_transaction->scheduleTask(
           CursorAdvanceOperation::create(this, count, callbacks)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBCursorBackendImpl::CursorAdvanceOperation::perform(
@@ -197,7 +197,7 @@ void IDBCursorBackendImpl::prefetchContinue(
                                    CursorPrefetchIterationOperation::create(
                                        this, numberToFetch, callbacks)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBCursorBackendImpl::CursorPrefetchIterationOperation::perform(

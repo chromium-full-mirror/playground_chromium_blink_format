@@ -86,7 +86,7 @@ TEST_F(IDBRequestTest, EventsAfterStopping) {
   request->stop();
 
   // Ensure none of the following raise assertions in stopped state:
-  request->onError(IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
+  request->onError(IDBDatabaseError::create(IDBDatabaseException::AbortError,
                                             "Description goes here."));
   request->onSuccess(DOMStringList::create());
   request->onSuccess(PassRefPtr<IDBCursorBackendInterface>(),
@@ -116,7 +116,7 @@ TEST_F(IDBRequestTest, AbortErrorAfterAbort) {
   // Now simulate the back end having fired an abort error at the request to
   // clear up any intermediaries.
   // Ensure an assertion is not raised.
-  request->onError(IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
+  request->onError(IDBDatabaseError::create(IDBDatabaseException::AbortError,
                                             "Description goes here."));
 }
 

@@ -297,7 +297,7 @@ IDBDatabaseBackendImpl::createObjectStore(
   if (!transaction->scheduleTask(
           CreateObjectStoreOperation::create(this, objectStore, transaction),
           CreateObjectStoreAbortOperation::create(this, objectStore))) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
 
@@ -339,7 +339,7 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
   if (!transaction->scheduleTask(
           DeleteObjectStoreOperation::create(this, objectStore, transaction),
           DeleteObjectStoreAbortOperation::create(this, objectStore))) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return;
   }
   m_objectStores.remove(id);
@@ -373,7 +373,7 @@ void IDBDatabaseBackendImpl::VersionChangeOperation::perform(
           transaction->backingStoreTransaction(), databaseId,
           database->m_metadata.intVersion)) {
     RefPtr<IDBDatabaseError> error =
-        IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
                                  "Error writing data to stable storage.");
     callbacks->onError(error);
     transaction->abort(error);
@@ -414,7 +414,7 @@ void IDBDatabaseBackendImpl::transactionFinishedAndAbortFired(
     // FIXME: When we no longer support setVersion, assert such a thing.
     if (m_pendingSecondHalfOpenWithVersion) {
       m_pendingSecondHalfOpenWithVersion->callbacks()->onError(
-          IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::AbortError,
                                    "Version change transaction was aborted in "
                                    "upgradeneeded event handler."));
       m_pendingSecondHalfOpenWithVersion.release();
@@ -517,7 +517,7 @@ void IDBDatabaseBackendImpl::openConnection(
   }
   if (m_metadata.id == InvalidId && !openInternal()) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+        IDBDatabaseException::UnknownError, "Internal error."));
     return;
   }
   if (m_metadata.version == NoStringVersion &&
@@ -595,7 +595,7 @@ void IDBDatabaseBackendImpl::openConnectionWithVersion(
       ASSERT(m_metadata.intVersion == IDBDatabaseMetadata::NoIntVersion);
     else {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+          IDBDatabaseException::UnknownError, "Internal error."));
       return;
     }
   }
@@ -605,7 +605,7 @@ void IDBDatabaseBackendImpl::openConnectionWithVersion(
   }
   if (version < m_metadata.intVersion) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::VER_ERR,
+        IDBDatabaseException::VersionError,
         String::format("The requested version (%lld) is less than the existing "
                        "version (%lld).",
                        static_cast<long long>(version),
@@ -641,7 +641,7 @@ void IDBDatabaseBackendImpl::deleteDatabase(
   ASSERT(m_backingStore);
   if (!m_backingStore->deleteDatabase(m_metadata.name)) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UNKNOWN_ERR, "Internal error."));
+        IDBDatabaseException::UnknownError, "Internal error."));
     return;
   }
   m_metadata.version = NoStringVersion;
@@ -660,7 +660,7 @@ void IDBDatabaseBackendImpl::close(
   if (m_pendingSecondHalfOpenWithVersion &&
       m_pendingSecondHalfOpenWithVersion->databaseCallbacks() == callbacks) {
     m_pendingSecondHalfOpenWithVersion->callbacks()->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR,
+        IDBDatabaseError::create(IDBDatabaseException::AbortError,
                                  "The connection was closed."));
     m_pendingSecondHalfOpenWithVersion.release();
   }

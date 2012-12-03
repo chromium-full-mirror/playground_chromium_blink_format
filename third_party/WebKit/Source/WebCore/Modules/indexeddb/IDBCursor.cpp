@@ -131,15 +131,15 @@ PassRefPtr<IDBRequest> IDBCursor::update(ScriptState* state,
   IDB_TRACE("IDBCursor::update");
 
   if (!m_gotValue || isKeyCursor()) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   if (m_transaction->isReadOnly()) {
-    ec = IDBDatabaseException::READ_ONLY_ERR;
+    ec = IDBDatabaseException::ReadOnlyError;
     return 0;
   }
 
@@ -150,7 +150,7 @@ PassRefPtr<IDBRequest> IDBCursor::update(ScriptState* state,
     RefPtr<IDBKey> keyPathKey = createIDBKeyFromScriptValueAndKeyPath(
         m_request->requestState(), value, keyPath);
     if (!keyPathKey || !keyPathKey->isEqual(m_currentPrimaryKey.get())) {
-      ec = IDBDatabaseException::DATA_ERR;
+      ec = IDBDatabaseException::DataError;
       return 0;
     }
   }
@@ -163,12 +163,12 @@ PassRefPtr<IDBRequest> IDBCursor::update(ScriptState* state,
 void IDBCursor::advance(long long count, ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::advance");
   if (!m_gotValue) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return;
   }
 
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return;
   }
 
@@ -187,17 +187,17 @@ void IDBCursor::advance(long long count, ExceptionCode& ec) {
 void IDBCursor::continueFunction(PassRefPtr<IDBKey> key, ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::continue");
   if (key && !key->isValid()) {
-    ec = IDBDatabaseException::DATA_ERR;
+    ec = IDBDatabaseException::DataError;
     return;
   }
 
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return;
   }
 
   if (!m_gotValue) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return;
   }
 
@@ -206,12 +206,12 @@ void IDBCursor::continueFunction(PassRefPtr<IDBKey> key, ExceptionCode& ec) {
     if (m_direction == IDBCursor::NEXT ||
         m_direction == IDBCursor::NEXT_NO_DUPLICATE) {
       if (!m_currentKey->isLessThan(key.get())) {
-        ec = IDBDatabaseException::DATA_ERR;
+        ec = IDBDatabaseException::DataError;
         return;
       }
     } else {
       if (!key->isLessThan(m_currentKey.get())) {
-        ec = IDBDatabaseException::DATA_ERR;
+        ec = IDBDatabaseException::DataError;
         return;
       }
     }
@@ -232,16 +232,16 @@ PassRefPtr<IDBRequest> IDBCursor::deleteFunction(
     ExceptionCode& ec) {
   IDB_TRACE("IDBCursor::delete");
   if (!m_transaction->isActive()) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
   if (m_transaction->isReadOnly()) {
-    ec = IDBDatabaseException::READ_ONLY_ERR;
+    ec = IDBDatabaseException::ReadOnlyError;
     return 0;
   }
 
   if (!m_gotValue || isKeyCursor()) {
-    ec = IDBDatabaseException::IDB_INVALID_STATE_ERR;
+    ec = IDBDatabaseException::InvalidStateError;
     return 0;
   }
   RefPtr<IDBRequest> request =

@@ -193,7 +193,7 @@ void IDBIndexBackendImpl::openCursor(
           this, keyRange, direction, IDBCursorBackendInterface::IndexCursor,
           callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBIndexBackendImpl::openKeyCursor(
@@ -210,7 +210,7 @@ void IDBIndexBackendImpl::openKeyCursor(
           this, keyRange, direction, IDBCursorBackendInterface::IndexKeyCursor,
           callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBIndexBackendImpl::IndexCountOperation::perform(
@@ -250,7 +250,7 @@ void IDBIndexBackendImpl::count(PassRefPtr<IDBKeyRange> range,
   if (!transaction->scheduleTask(
           IndexCountOperation::create(this, range, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBIndexBackendImpl::IndexReferencedValueRetrievalOperation::perform(
@@ -341,7 +341,7 @@ void IDBIndexBackendImpl::get(PassRefPtr<IDBKeyRange> keyRange,
   if (!transaction->scheduleTask(IndexReferencedValueRetrievalOperation::create(
           this, keyRange, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> keyRange,
@@ -355,7 +355,7 @@ void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> keyRange,
   if (!transaction->scheduleTask(IndexValueRetrievalOperation::create(
           this, keyRange, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 }  // namespace WebCore

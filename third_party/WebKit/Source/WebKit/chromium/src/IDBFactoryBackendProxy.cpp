@@ -185,7 +185,7 @@ bool IDBFactoryBackendProxy::allowIndexedDB(
 
   if (!allowed)
     callbacks->onError(WebIDBDatabaseError(
-        IDBDatabaseException::UNKNOWN_ERR,
+        IDBDatabaseException::UnknownError,
         "The user denied permission to access the database."));
 
   return allowed;

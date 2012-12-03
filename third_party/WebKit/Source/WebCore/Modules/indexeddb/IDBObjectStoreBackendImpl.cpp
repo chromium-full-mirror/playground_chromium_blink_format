@@ -281,7 +281,7 @@ void IDBObjectStoreBackendImpl::get(
   if (!transaction->scheduleTask(ObjectStoreRetrievalOperation::create(
           this, keyRange, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreRetrievalOperation::perform(
@@ -347,7 +347,7 @@ void IDBObjectStoreBackendImpl::put(
           this, value, key, putMode, callbacks, transaction,
           newIndexIds.release(), newIndexKeys.release())))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 namespace {
@@ -488,7 +488,7 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
   if (!ok) {
     LOG_ERROR("keyExistsInObjectStore reported an error");
     transaction->abort(
-        IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
                                  "Internal error setting index keys."));
     return;
   }
@@ -504,7 +504,7 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
     // FIXME: Need to deal with errorMessage here. makeIndexWriters only fails
     // on uniqueness constraint errors.
     transaction->abort(IDBDatabaseError::create(
-        IDBDatabaseException::CONSTRAINT_ERR,
+        IDBDatabaseException::ConstraintError,
         "Duplicate index keys exist in the object store."));
     return;
   }
@@ -571,7 +571,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
     keyWasGenerated = true;
     if (!autoIncKey->isValid()) {
       callbacks->onError(
-          IDBDatabaseError::create(IDBDatabaseException::CONSTRAINT_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::ConstraintError,
                                    "Maximum key generator value reached."));
       return;
     }
@@ -588,13 +588,13 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
         objectStore->id(), *key, &recordIdentifier, found);
     if (!ok) {
       callbacks->onError(
-          IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::UnknownError,
                                    "Internal error checking key existence."));
       return;
     }
     if (found) {
       callbacks->onError(
-          IDBDatabaseError::create(IDBDatabaseException::CONSTRAINT_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::ConstraintError,
                                    "Key already exists in the object store."));
       return;
     }
@@ -605,7 +605,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
   if (!makeIndexWriters(transaction, objectStore.get(), key, keyWasGenerated,
                         *indexIds, *indexKeys, &indexWriters, &errorMessage)) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::CONSTRAINT_ERR, errorMessage));
+        IDBDatabaseException::ConstraintError, errorMessage));
     return;
   }
 
@@ -630,7 +630,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
                                               !keyWasGenerated);
     if (!ok) {
       callbacks->onError(
-          IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
+          IDBDatabaseError::create(IDBDatabaseException::UnknownError,
                                    "Internal error updating key generator."));
       return;
     }
@@ -654,7 +654,7 @@ void IDBObjectStoreBackendImpl::deleteFunction(
   if (!transaction->scheduleTask(ObjectStoreDeletionOperation::create(
           this, keyRange, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreDeletionOperation::perform(
@@ -695,7 +695,7 @@ void IDBObjectStoreBackendImpl::clear(
   if (!transaction->scheduleTask(
           ObjectStoreClearOperation::create(this, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreClearOperation::perform(
@@ -735,7 +735,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
   if (!transaction->scheduleTask(
           CreateIndexOperation::create(this, index, transaction),
           CreateIndexAbortOperation::create(this, index))) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return 0;
   }
 
@@ -779,7 +779,7 @@ void IDBObjectStoreBackendImpl::deleteIndex(
   if (!transaction->scheduleTask(
           DeleteIndexOperation::create(this, index, transaction),
           DeleteIndexAbortOperation::create(this, index))) {
-    ec = IDBDatabaseException::TRANSACTION_INACTIVE_ERR;
+    ec = IDBDatabaseException::TransactionInactiveError;
     return;
   }
   m_indexes.remove(indexId);
@@ -810,7 +810,7 @@ void IDBObjectStoreBackendImpl::openCursor(
   if (!transaction->scheduleTask(OpenObjectStoreCursorOperation::create(
           this, range, direction, callbacks, taskType, transaction))) {
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
   }
 }
 
@@ -859,7 +859,7 @@ void IDBObjectStoreBackendImpl::count(
   if (!transaction->scheduleTask(ObjectStoreCountOperation::create(
           this, range, callbacks, transaction)))
     callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::IDB_ABORT_ERR));
+        IDBDatabaseError::create(IDBDatabaseException::AbortError));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreCountOperation::perform(
