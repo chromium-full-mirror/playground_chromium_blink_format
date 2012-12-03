@@ -140,6 +140,9 @@ void RenderMathMLSubSup::layout() {
   LayoutUnit axis = style()->fontMetrics().xHeight() / 2;
   int fontSize = style()->fontSize();
 
+  ASSERT(baseWrapper->style()->hasOneRef());
+  bool needsSecondLayout = false;
+
   if (RenderBox* superscript = m_kind == Sub ? 0 : m_scripts->lastChildBox()) {
     LayoutUnit superscriptHeight = superscript->logicalHeight();
     LayoutUnit superscriptBaseline = superscript->firstLineBoxBaseline();
@@ -147,8 +150,13 @@ void RenderMathMLSubSup::layout() {
       superscriptBaseline = superscriptHeight;
     LayoutUnit minBaseline = max<LayoutUnit>(
         fontSize / 3 + 1 + superscriptBaseline, superscriptHeight + axis);
-    baseWrapper->style()->setPaddingTop(
-        Length(max<LayoutUnit>(minBaseline - baseBaseline, 0), Fixed));
+
+    Length newPadding =
+        Length(max<LayoutUnit>(minBaseline - baseBaseline, 0), Fixed);
+    if (newPadding != baseWrapper->style()->paddingTop()) {
+      baseWrapper->style()->setPaddingTop(newPadding);
+      needsSecondLayout = true;
+    }
   }
 
   if (RenderBox* subscript = m_kind == Super ? 0 : m_scripts->firstChildBox()) {
@@ -160,13 +168,21 @@ void RenderMathMLSubSup::layout() {
     LayoutUnit subscriptUnderItsBaseline = subscriptHeight - subscriptBaseline;
     LayoutUnit minExtendUnderBaseline = max<LayoutUnit>(
         fontSize / 5 + 1 + subscriptUnderItsBaseline, subscriptHeight - axis);
-    baseWrapper->style()->setPaddingBottom(Length(
+
+    Length newPadding = Length(
         max<LayoutUnit>(minExtendUnderBaseline - baseExtendUnderBaseline, 0),
-        Fixed));
+        Fixed);
+    if (newPadding != baseWrapper->style()->paddingBottom()) {
+      baseWrapper->style()->setPaddingBottom(newPadding);
+      needsSecondLayout = true;
+    }
   }
 
-  setChildNeedsLayout(true, MarkOnlyThis);
-  baseWrapper->setNeedsLayout(true, MarkOnlyThis);
+  if (!needsSecondLayout)
+    return;
+
+  setNeedsLayout(true, MarkOnlyThis);
+  baseWrapper->setChildNeedsLayout(true, MarkOnlyThis);
 
   RenderMathMLBlock::layout();
 }
