@@ -2700,8 +2700,8 @@ void Document::logExceptionToConsole(const String& errorMessage,
                                      const String& sourceURL,
                                      int lineNumber,
                                      PassRefPtr<ScriptCallStack> callStack) {
-  addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel, errorMessage,
-             sourceURL, lineNumber, callStack);
+  addConsoleMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
+                    errorMessage, sourceURL, lineNumber, callStack);
 }
 
 void Document::setURL(const KURL& url) {
@@ -2979,7 +2979,7 @@ void Document::processHttpEquiv(const String& equiv, const String& content) {
         frame->navigationScheduler()->scheduleLocationChange(
             securityOrigin(), blankURL(), String());
         addConsoleMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                          message, requestIdentifier);
+                          message, url().string(), 0, 0, requestIdentifier);
       }
     }
   } else if (equalIgnoringCase(equiv, "content-security-policy"))
@@ -4863,23 +4863,6 @@ void Document::parseDNSPrefetchControlHeader(const String& dnsPrefetchControl) {
 
   m_isDNSPrefetchEnabled = false;
   m_haveExplicitlyDisabledDNSPrefetch = true;
-}
-
-void Document::addConsoleMessage(MessageSource source,
-                                 MessageType type,
-                                 MessageLevel level,
-                                 const String& message,
-                                 unsigned long requestIdentifier) {
-  if (!isContextThread()) {
-    postTask(AddConsoleMessageTask::create(source, type, level, message));
-    return;
-  }
-
-  if (DOMWindow* window = domWindow()) {
-    if (Console* console = window->console())
-      console->addMessage(source, type, level, message, requestIdentifier,
-                          this);
-  }
 }
 
 void Document::addMessage(MessageSource source,

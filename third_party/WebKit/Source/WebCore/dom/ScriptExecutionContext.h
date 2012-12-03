@@ -96,8 +96,8 @@ class ScriptExecutionContext : public SecurityContext,
                          MessageType,
                          MessageLevel,
                          const String& message,
-                         const String& sourceURL,
-                         unsigned lineNumber,
+                         const String& sourceURL = String(),
+                         unsigned lineNumber = 0,
                          PassRefPtr<ScriptCallStack> = 0,
                          unsigned long requestIdentifier = 0);
   void addConsoleMessage(MessageSource,
@@ -106,11 +106,6 @@ class ScriptExecutionContext : public SecurityContext,
                          const String& message,
                          PassRefPtr<ScriptCallStack>,
                          unsigned long requestIdentifier = 0);
-  virtual void addConsoleMessage(MessageSource,
-                                 MessageType,
-                                 MessageLevel,
-                                 const String& message,
-                                 unsigned long requestIdentifier = 0) = 0;
 
 #if ENABLE(BLOB)
   PublicURLManager& publicURLManager();

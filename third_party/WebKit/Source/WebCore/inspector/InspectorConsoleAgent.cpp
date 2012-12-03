@@ -101,7 +101,8 @@ void InspectorConsoleAgent::enable(ErrorString*) {
     ConsoleMessage expiredMessage(
         OtherMessageSource, LogMessageType, WarningMessageLevel,
         String::format("%d console messages are not shown.",
-                       m_expiredConsoleMessageCount));
+                       m_expiredConsoleMessageCount),
+        "", 0, 0);
     expiredMessage.addToFrontend(m_frontend, m_injectedScriptManager, false);
   }
 
@@ -169,7 +170,7 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  addConsoleMessage(adoptPtr(new ConsoleMessage(source, type, level, message,
+  addConsoleMessage(adoptPtr(new ConsoleMessage(source, type, level, message, 0,
                                                 callStack, requestIdentifier)));
 }
 
@@ -189,8 +190,10 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  addConsoleMessage(adoptPtr(new ConsoleMessage(
-      source, type, level, message, arguments, state, requestIdentifier)));
+  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(state));
+  addConsoleMessage(
+      adoptPtr(new ConsoleMessage(source, type, level, message, arguments,
+                                  callStack.release(), requestIdentifier)));
 }
 
 void InspectorConsoleAgent::addMessageToConsole(
@@ -274,7 +277,7 @@ void InspectorConsoleAgent::count(ScriptState* state,
 
   String message = title + ": " + String::number(count);
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      callStack);
+                      lastCaller.sourceURL(), lastCaller.lineNumber());
 }
 
 void InspectorConsoleAgent::frameWindowDiscarded(DOMWindow* window) {

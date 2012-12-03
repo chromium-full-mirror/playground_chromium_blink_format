@@ -57,26 +57,15 @@ class ConsoleMessage {
                  MessageType,
                  MessageLevel,
                  const String& message,
-                 unsigned long requestIdentifier = 0);
-  ConsoleMessage(MessageSource,
-                 MessageType,
-                 MessageLevel,
-                 const String& message,
-                 const String& u,
-                 unsigned li,
-                 unsigned long requestIdentifier = 0);
-  ConsoleMessage(MessageSource,
-                 MessageType,
-                 MessageLevel,
-                 const String& message,
-                 PassRefPtr<ScriptCallStack>,
+                 const String& url,
+                 unsigned line,
                  unsigned long requestIdentifier = 0);
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& message,
                  PassRefPtr<ScriptArguments>,
-                 ScriptState*,
+                 PassRefPtr<ScriptCallStack>,
                  unsigned long requestIdentifier = 0);
   ~ConsoleMessage();
 
@@ -96,8 +85,6 @@ class ConsoleMessage {
   unsigned argumentCount();
 
  private:
-  void autogenerateMetadata(ScriptState* = 0);
-
   MessageSource m_source;
   MessageType m_type;
   MessageLevel m_level;

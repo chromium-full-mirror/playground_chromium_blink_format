@@ -217,7 +217,8 @@ void WebSocket::connect(const String& url,
   if (!m_url.isValid()) {
     scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "Invalid url for WebSocket " + m_url.string());
+        "Invalid url for WebSocket " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -226,7 +227,8 @@ void WebSocket::connect(const String& url,
   if (!m_url.protocolIs("ws") && !m_url.protocolIs("wss")) {
     scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "Wrong url scheme for WebSocket " + m_url.string());
+        "Wrong url scheme for WebSocket " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -234,7 +236,8 @@ void WebSocket::connect(const String& url,
   if (m_url.hasFragmentIdentifier()) {
     scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "URL has fragment component " + m_url.string());
+        "URL has fragment component " + m_url.string(),
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -242,7 +245,8 @@ void WebSocket::connect(const String& url,
   if (!portAllowed(m_url)) {
     scriptExecutionContext()->addConsoleMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        "WebSocket port " + String::number(m_url.port()) + " blocked");
+        "WebSocket port " + String::number(m_url.port()) + " blocked",
+        scriptExecutionContext()->securityOrigin()->toString());
     m_state = CLOSED;
     ec = SECURITY_ERR;
     return;
@@ -277,7 +281,8 @@ void WebSocket::connect(const String& url,
       scriptExecutionContext()->addConsoleMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel,
           "Wrong protocol for WebSocket '" +
-              encodeProtocolString(protocols[i]) + "'");
+              encodeProtocolString(protocols[i]) + "'",
+          scriptExecutionContext()->securityOrigin()->toString());
       m_state = CLOSED;
       ec = SYNTAX_ERR;
       return;
@@ -289,7 +294,8 @@ void WebSocket::connect(const String& url,
       scriptExecutionContext()->addConsoleMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel,
           "WebSocket protocols contain duplicates: '" +
-              encodeProtocolString(protocols[i]) + "'");
+              encodeProtocolString(protocols[i]) + "'",
+          scriptExecutionContext()->securityOrigin()->toString());
       m_state = CLOSED;
       ec = SYNTAX_ERR;
       return;

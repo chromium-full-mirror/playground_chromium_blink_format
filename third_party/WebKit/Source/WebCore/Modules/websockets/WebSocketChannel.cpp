@@ -348,10 +348,12 @@ void WebSocketChannel::didFailSocketStream(SocketStreamHandle* handle,
                 String::number(error.errorCode());
     else
       message = "WebSocket network error: " + error.localizedDescription();
-    InspectorInstrumentation::didReceiveWebSocketFrameError(
-        m_document, m_identifier, message);
+    String failingURL = error.failingURL();
+    ASSERT(failingURL.isNull() || m_handshake->url().string() == failingURL);
+    if (failingURL.isNull())
+      failingURL = m_handshake->url().string();
     m_document->addConsoleMessage(NetworkMessageSource, LogMessageType,
-                                  ErrorMessageLevel, message);
+                                  ErrorMessageLevel, message, failingURL);
   }
   m_shouldDiscardReceivedData = true;
   handle->disconnect();

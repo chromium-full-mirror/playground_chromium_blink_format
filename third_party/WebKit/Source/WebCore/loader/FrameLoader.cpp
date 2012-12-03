@@ -3245,9 +3245,9 @@ bool FrameLoader::shouldInterruptLoadForXFrameOptions(
         "Invalid 'X-Frame-Options' header encountered when loading '" +
         url.string() + "': '" + content +
         "' is not a recognized directive. The header will be ignored.";
-    m_frame->document()->addConsoleMessage(JSMessageSource, LogMessageType,
-                                           ErrorMessageLevel, message,
-                                           requestIdentifier);
+    m_frame->document()->addConsoleMessage(
+        JSMessageSource, LogMessageType, ErrorMessageLevel, message,
+        url.string(), 0, 0, requestIdentifier);
   }
 
   return false;
