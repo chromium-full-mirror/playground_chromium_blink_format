@@ -129,6 +129,8 @@ static TypeBuilder::Console::ConsoleMessage::Type::Enum messageTypeValue(
       return TypeBuilder::Console::ConsoleMessage::Type::EndGroup;
     case AssertMessageType:
       return TypeBuilder::Console::ConsoleMessage::Type::Assert;
+    case TimingMessageType:
+      return TypeBuilder::Console::ConsoleMessage::Type::Timing;
   }
   return TypeBuilder::Console::ConsoleMessage::Type::Log;
 }
