@@ -782,7 +782,6 @@ inline CSSPrimitiveValue::operator EBoxDecorationBreak() const {
 }
 #endif
 
-#if ENABLE(CSS3_BACKGROUND)
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(BackgroundEdgeOrigin e)
     : CSSValue(PrimitiveClass) {
@@ -819,7 +818,6 @@ inline CSSPrimitiveValue::operator BackgroundEdgeOrigin() const {
   ASSERT_NOT_REACHED();
   return TopEdge;
 }
-#endif
 
 template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EBoxSizing e)
