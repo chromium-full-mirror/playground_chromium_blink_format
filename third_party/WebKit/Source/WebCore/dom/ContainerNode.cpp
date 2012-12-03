@@ -181,6 +181,20 @@ static inline ExceptionCode checkAcceptChild(ContainerNode* newParent,
   return 0;
 }
 
+static inline bool checkAcceptChildGuaranteedNodeTypes(ContainerNode* newParent,
+                                                       Node* newChild,
+                                                       ExceptionCode& ec) {
+  ASSERT(!newParent->isReadOnlyNode());
+  ASSERT(!newParent->isDocumentTypeNode());
+  ASSERT(isChildTypeAllowed(newParent, newChild));
+  if (newChild->contains(newParent)) {
+    ec = HIERARCHY_REQUEST_ERR;
+    return false;
+  }
+
+  return true;
+}
+
 static inline bool checkAddChild(ContainerNode* newParent,
                                  Node* newChild,
                                  ExceptionCode& ec) {
@@ -242,6 +256,11 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
     return false;
   if (targets.isEmpty())
     return true;
+
+  // We need this extra check because collectChildrenAndRemoveFromOldParent()
+  // can fire mutation events.
+  if (!checkAcceptChildGuaranteedNodeTypes(this, newChild.get(), ec))
+    return false;
 
   InspectorInstrumentation::willInsertDOMNode(document(), this);
 
@@ -661,6 +680,11 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
 
   if (targets.isEmpty())
     return true;
+
+  // We need this extra check because collectChildrenAndRemoveFromOldParent()
+  // can fire mutation events.
+  if (!checkAcceptChildGuaranteedNodeTypes(this, newChild.get(), ec))
+    return false;
 
   InspectorInstrumentation::willInsertDOMNode(document(), this);
 
