@@ -91,6 +91,12 @@ void JSDictionary::convertValue(ExecState* exec,
 
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
+                                unsigned long& result) {
+  result = static_cast<unsigned long>(value.toUInt32(exec));
+}
+
+void JSDictionary::convertValue(ExecState* exec,
+                                JSValue value,
                                 unsigned long long& result) {
   double d = value.toNumber(exec);
   doubleToInteger(d, result);

@@ -51,6 +51,13 @@ PassRefPtr<SpeechRecognitionEvent> SpeechRecognitionEvent::createResult(
                                              resultIndex, resultHistory));
 }
 
+PassRefPtr<SpeechRecognitionEvent> SpeechRecognitionEvent::createResult(
+    unsigned long resultIndex,
+    const Vector<RefPtr<SpeechRecognitionResult>>& results) {
+  return adoptRef(new SpeechRecognitionEvent(eventNames().resultEvent,
+                                             resultIndex, results));
+}
+
 PassRefPtr<SpeechRecognitionEvent> SpeechRecognitionEvent::createNoMatch(
     PassRefPtr<SpeechRecognitionResult> result) {
   return adoptRef(
@@ -67,8 +74,8 @@ SpeechRecognitionEvent::SpeechRecognitionEvent(
     const AtomicString& eventName,
     const SpeechRecognitionEventInit& initializer)
     : Event(eventName, initializer),
-      m_result(initializer.result),
       m_resultIndex(initializer.resultIndex),
+      m_result(initializer.result),
       m_resultHistory(initializer.resultHistory) {}
 
 SpeechRecognitionEvent::SpeechRecognitionEvent(
@@ -77,9 +84,19 @@ SpeechRecognitionEvent::SpeechRecognitionEvent(
     short resultIndex,
     PassRefPtr<SpeechRecognitionResultList> resultHistory)
     : Event(eventName, /*canBubble=*/false, /*cancelable=*/false),
-      m_result(result),
       m_resultIndex(resultIndex),
+      m_result(result),
       m_resultHistory(resultHistory) {}
+
+SpeechRecognitionEvent::SpeechRecognitionEvent(
+    const AtomicString& eventName,
+    unsigned long resultIndex,
+    const Vector<RefPtr<SpeechRecognitionResult>>& results)
+    : Event(eventName, /*canBubble=*/false, /*cancelable=*/false),
+      m_resultIndex(resultIndex),
+      m_results(SpeechRecognitionResultList::create(results)) {}
+
+SpeechRecognitionEvent::~SpeechRecognitionEvent() {}
 
 }  // namespace WebCore
 
