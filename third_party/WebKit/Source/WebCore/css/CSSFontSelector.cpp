@@ -678,7 +678,7 @@ void CSSFontSelector::beginLoadTimerFired(Timer<WebCore::CSSFontSelector>*) {
   }
   // Ensure that if the request count reaches zero, the frame loader will know
   // about it.
-  cachedResourceLoader->loadDone();
+  cachedResourceLoader->loadDone(0);
   // New font loads may be triggered by layout after the document load is
   // complete but before we have dispatched
   // didFinishLoading for the frame. Make sure the delegate is always dispatched
