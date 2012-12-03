@@ -40,21 +40,9 @@
 #include "config.h"
 #include "JPEGImageDecoder.h"
 #include "PlatformInstrumentation.h"
-#include <stdio.h>  // Needed by jpeglib.h for FILE.
 #include <wtf/PassOwnPtr.h>
 
-#if OS(WINCE)
-// Remove warning: 'FAR' macro redefinition
-#undef FAR
-
-// jmorecfg.h in libjpeg checks for XMD_H with the comment: "X11/xmd.h correctly
-// defines INT32"
-// fix INT32 redefinition error by pretending we are X11/xmd.h
-#define XMD_H
-#endif
-
 extern "C" {
-#include "jpeglib.h"
 #if USE(ICCJPEG)
 #include "iccjpeg.h"
 #endif
@@ -661,16 +649,14 @@ bool JPEGImageDecoder::setFailed() {
   return ImageDecoder::setFailed();
 }
 
-template <int colorSpace>
+template <J_COLOR_SPACE colorSpace>
 void setPixel(ImageFrame& buffer,
               ImageFrame::PixelData* currentAddress,
               JSAMPARRAY samples,
               int column) {
-  JSAMPLE* jsample =
-      *samples +
-      column * (static_cast<J_COLOR_SPACE>(colorSpace) == JCS_RGB ? 3 : 4);
+  JSAMPLE* jsample = *samples + column * (colorSpace == JCS_RGB ? 3 : 4);
 
-  switch (static_cast<J_COLOR_SPACE>(colorSpace)) {
+  switch (colorSpace) {
 #if defined(TURBO_JPEG_RGB_SWIZZLE)
     case JCS_EXT_BGRA:
       buffer.setRGBA(currentAddress, jsample[2], jsample[1], jsample[0], 0xFF);
@@ -697,7 +683,7 @@ void setPixel(ImageFrame& buffer,
   }
 }
 
-template <int colorSpace, bool isScaled>
+template <J_COLOR_SPACE colorSpace, bool isScaled>
 bool JPEGImageDecoder::outputScanlines(ImageFrame& buffer) {
   JSAMPARRAY samples = m_reader->samples();
   jpeg_decompress_struct* info = m_reader->info();
@@ -733,7 +719,7 @@ bool JPEGImageDecoder::outputScanlines(ImageFrame& buffer) {
   return true;
 }
 
-template <int colorSpace>
+template <J_COLOR_SPACE colorSpace>
 bool JPEGImageDecoder::outputScanlines(ImageFrame& buffer) {
   return m_scaled ? outputScanlines<colorSpace, true>(buffer)
                   : outputScanlines<colorSpace, false>(buffer);
