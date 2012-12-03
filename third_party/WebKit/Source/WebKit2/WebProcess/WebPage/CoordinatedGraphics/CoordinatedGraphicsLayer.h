@@ -224,6 +224,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   void destroyCanvasIfNeeded();
   void createCanvasIfNeeded();
 
+  bool shouldHaveBackingStore() const;
   bool selfOrAncestorHasActiveTransformAnimation() const;
   bool selfOrAncestorHaveNonAffineTransforms();
   void adjustContentsScale();
