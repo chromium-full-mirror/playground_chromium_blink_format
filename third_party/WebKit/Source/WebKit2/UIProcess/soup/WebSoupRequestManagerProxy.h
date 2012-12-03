@@ -57,6 +57,10 @@ class WebSoupRequestManagerProxy : public APIObject,
                             WebPageProxy*,
                             uint64_t requestID);
 
+  const Vector<String>& registeredURISchemes() const {
+    return m_registeredURISchemes;
+  }
+
  private:
   WebSoupRequestManagerProxy(WebContext*);
 
@@ -73,6 +77,8 @@ class WebSoupRequestManagerProxy : public APIObject,
   WebContext* m_webContext;
   WebSoupRequestManagerClient m_client;
   bool m_loadFailed;
+
+  Vector<String> m_registeredURISchemes;
 };
 
 }  // namespace WebKit

@@ -79,6 +79,9 @@ void WebProcessCreationParameters::encode(
 #if ENABLE(CUSTOM_PROTOCOLS)
   encoder << urlSchemesRegisteredForCustomProtocols;
 #endif
+#if USE(SOUP)
+  encoder << urlSchemesRegistered;
+#endif
   encoder.encodeEnum(cacheModel);
   encoder << shouldTrackVisitedLinks;
   encoder << shouldAlwaysUseComplexTextCodePath;
@@ -168,6 +171,10 @@ bool WebProcessCreationParameters::decode(
     return false;
 #if ENABLE(CUSTOM_PROTOCOLS)
   if (!decoder->decode(parameters.urlSchemesRegisteredForCustomProtocols))
+    return false;
+#endif
+#if USE(SOUP)
+  if (!decoder->decode(parameters.urlSchemesRegistered))
     return false;
 #endif
   if (!decoder->decodeEnum(parameters.cacheModel))

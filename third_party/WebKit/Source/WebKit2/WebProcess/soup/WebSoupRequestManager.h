@@ -46,6 +46,8 @@ class WebSoupRequestManager : private CoreIPC::MessageReceiver {
   void send(GSimpleAsyncResult*, GCancellable*);
   GInputStream* finish(GSimpleAsyncResult*);
 
+  void registerURIScheme(const String& scheme);
+
  private:
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
@@ -57,7 +59,6 @@ class WebSoupRequestManager : private CoreIPC::MessageReceiver {
                                               CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&);
 
-  void registerURIScheme(const String& scheme);
   void didHandleURIRequest(const CoreIPC::DataReference&,
                            uint64_t contentLength,
                            const String& mimeType,
