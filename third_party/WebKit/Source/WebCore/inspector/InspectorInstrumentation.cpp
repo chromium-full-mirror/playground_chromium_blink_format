@@ -782,6 +782,13 @@ bool InspectorInstrumentation::shouldApplyScreenHeightOverrideImpl(
   return false;
 }
 
+void InspectorInstrumentation::applyEmulatedMediaImpl(
+    InstrumentingAgents* instrumentingAgents,
+    String* media) {
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
+    pageAgent->applyEmulatedMedia(media);
+}
+
 void InspectorInstrumentation::willSendRequestImpl(
     InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,

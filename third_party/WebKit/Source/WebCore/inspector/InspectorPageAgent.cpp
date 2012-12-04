@@ -102,6 +102,7 @@ static const char pageAgentShowPaintRects[] = "pageAgentShowPaintRects";
 #if ENABLE(TOUCH_EVENTS)
 static const char touchEventEmulationEnabled[] = "touchEventEmulationEnabled";
 #endif
+static const char pageAgentEmulatedMedia[] = "pageAgentEmulatedMedia";
 }
 
 static bool decodeBuffer(const char* buffer,
@@ -415,6 +416,9 @@ void InspectorPageAgent::restore() {
     bool showFPSCounter =
         m_state->getBoolean(PageAgentState::pageAgentShowFPSCounter);
     setShowFPSCounter(0, showFPSCounter);
+    String emulatedMedia =
+        m_state->getString(PageAgentState::pageAgentEmulatedMedia);
+    setEmulatedMedia(0, emulatedMedia);
 
     int currentWidth = static_cast<int>(
         m_state->getLong(PageAgentState::pageAgentScreenWidthOverride));
@@ -453,6 +457,7 @@ void InspectorPageAgent::disable(ErrorString*) {
   setScriptExecutionDisabled(0, false);
   setShowPaintRects(0, false);
   setShowFPSCounter(0, false);
+  setEmulatedMedia(0, "");
 
   // When disabling the agent, reset the override values.
   m_state->setLong(PageAgentState::pageAgentScreenWidthOverride, 0);
@@ -1282,6 +1287,29 @@ void InspectorPageAgent::setTouchEmulationEnabled(ErrorString* error,
   *error = "Touch events emulation not supported";
   UNUSED_PARAM(enabled);
 #endif
+}
+
+void InspectorPageAgent::setEmulatedMedia(ErrorString*, const String& media) {
+  String currentMedia =
+      m_state->getString(PageAgentState::pageAgentEmulatedMedia);
+  if (media == currentMedia)
+    return;
+
+  m_state->setString(PageAgentState::pageAgentEmulatedMedia, media);
+  Document* document = 0;
+  if (m_page->mainFrame())
+    document = m_page->mainFrame()->document();
+  if (document) {
+    document->styleResolverChanged(RecalcStyleImmediately);
+    document->updateLayout();
+  }
+}
+
+void InspectorPageAgent::applyEmulatedMedia(String* media) {
+  String emulatedMedia =
+      m_state->getString(PageAgentState::pageAgentEmulatedMedia);
+  if (!emulatedMedia.isEmpty())
+    *media = emulatedMedia;
 }
 
 void InspectorPageAgent::getCompositingBordersVisible(ErrorString* error,
