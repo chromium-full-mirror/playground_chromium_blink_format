@@ -97,18 +97,6 @@ static void webkit_dom_test_event_constructor_finalize(GObject* object) {
       ->finalize(object);
 }
 
-static void webkit_dom_test_event_constructor_set_property(GObject* object,
-                                                           guint propertyId,
-                                                           const GValue* value,
-                                                           GParamSpec* pspec) {
-  WebCore::JSMainThreadNullState state;
-  switch (propertyId) {
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID(object, propertyId, pspec);
-      break;
-  }
-}
-
 static void webkit_dom_test_event_constructor_get_property(GObject* object,
                                                            guint propertyId,
                                                            GValue* value,
@@ -134,20 +122,11 @@ static void webkit_dom_test_event_constructor_get_property(GObject* object,
   }
 }
 
-static void webkit_dom_test_event_constructor_constructed(GObject* object) {
-  if (G_OBJECT_CLASS(webkit_dom_test_event_constructor_parent_class)
-          ->constructed)
-    G_OBJECT_CLASS(webkit_dom_test_event_constructor_parent_class)
-        ->constructed(object);
-}
-
 static void webkit_dom_test_event_constructor_class_init(
     WebKitDOMTestEventConstructorClass* requestClass) {
   GObjectClass* gobjectClass = G_OBJECT_CLASS(requestClass);
   gobjectClass->finalize = webkit_dom_test_event_constructor_finalize;
-  gobjectClass->set_property = webkit_dom_test_event_constructor_set_property;
   gobjectClass->get_property = webkit_dom_test_event_constructor_get_property;
-  gobjectClass->constructed = webkit_dom_test_event_constructor_constructed;
 
   g_object_class_install_property(
       gobjectClass, PROP_ATTR1, g_param_spec_string("attr1", /* name */
