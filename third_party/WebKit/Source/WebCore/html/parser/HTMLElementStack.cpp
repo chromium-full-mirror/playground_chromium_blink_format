@@ -38,11 +38,11 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static inline bool isRootNode(HTMLStackItem* item) {
+namespace {
+
+inline bool isRootNode(HTMLStackItem* item) {
   return item->isDocumentFragmentNode() || item->hasTagName(htmlTag);
 }
-
-namespace {
 
 inline bool isScopeMarker(HTMLStackItem* item) {
   return item->hasTagName(appletTag) || item->hasTagName(captionTag) ||
@@ -56,7 +56,11 @@ inline bool isScopeMarker(HTMLStackItem* item) {
          item->hasTagName(MathMLNames::annotation_xmlTag) ||
          item->hasTagName(SVGNames::foreignObjectTag) ||
          item->hasTagName(SVGNames::descTag) ||
-         item->hasTagName(SVGNames::titleTag) || isRootNode(item);
+         item->hasTagName(SVGNames::titleTag)
+#if ENABLE(TEMPLATE_ELEMENT)
+         || item->hasTagName(templateTag)
+#endif
+         || isRootNode(item);
 }
 
 inline bool isListItemScopeMarker(HTMLStackItem* item) {
@@ -65,16 +69,28 @@ inline bool isListItemScopeMarker(HTMLStackItem* item) {
 }
 
 inline bool isTableScopeMarker(HTMLStackItem* item) {
-  return item->hasTagName(tableTag) || isRootNode(item);
+  return item->hasTagName(tableTag)
+#if ENABLE(TEMPLATE_ELEMENT)
+         || item->hasTagName(templateTag)
+#endif
+         || isRootNode(item);
 }
 
 inline bool isTableBodyScopeMarker(HTMLStackItem* item) {
   return item->hasTagName(tbodyTag) || item->hasTagName(tfootTag) ||
-         item->hasTagName(theadTag) || isRootNode(item);
+         item->hasTagName(theadTag)
+#if ENABLE(TEMPLATE_ELEMENT)
+         || item->hasTagName(templateTag)
+#endif
+         || isRootNode(item);
 }
 
 inline bool isTableRowScopeMarker(HTMLStackItem* item) {
-  return item->hasTagName(trTag) || isRootNode(item);
+  return item->hasTagName(trTag)
+#if ENABLE(TEMPLATE_ELEMENT)
+         || item->hasTagName(templateTag)
+#endif
+         || isRootNode(item);
 }
 
 inline bool isForeignContentScopeMarker(HTMLStackItem* item) {
@@ -454,6 +470,12 @@ bool HTMLElementStack::inSelectScope(const QualifiedName& tagName) const {
   // FIXME: Is localName() right for non-html elements?
   return inSelectScope(tagName.localName());
 }
+
+#if ENABLE(TEMPLATE_ELEMENT)
+bool HTMLElementStack::hasTemplateInHTMLScope() const {
+  return inScopeCommon<isRootNode>(m_top.get(), templateTag.localName());
+}
+#endif
 
 Element* HTMLElementStack::htmlElement() const {
   ASSERT(m_rootNode);

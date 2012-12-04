@@ -35,6 +35,7 @@
 #include "Editor.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
+#include "HTMLTemplateElement.h"
 #include "KURL.h"
 #include "ProcessingInstruction.h"
 #include "XLinkNames.h"
@@ -160,8 +161,15 @@ void MarkupAccumulator::serializeNodesWithNamespaces(
 
   if (!(targetNode->document()->isHTMLDocument() &&
         elementCannotHaveEndTag(targetNode))) {
-    for (Node* current = targetNode->firstChild(); current;
-         current = current->nextSibling())
+#if ENABLE(TEMPLATE_ELEMENT)
+    Node* current =
+        targetNode->hasTagName(templateTag)
+            ? toHTMLTemplateElement(targetNode)->content()->firstChild()
+            : targetNode->firstChild();
+#else
+    Node* current = targetNode->firstChild();
+#endif
+    for (; current; current = current->nextSibling())
       serializeNodesWithNamespaces(current, nodeToSkip, IncludeNode,
                                    &namespaceHash, tagNamesToSkip);
   }

@@ -1324,6 +1324,10 @@ class Document : public ContainerNode,
   }
 #endif
 
+#if ENABLE(TEMPLATE_ELEMENT)
+  Document* templateContentsOwnerDocument();
+#endif
+
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
@@ -1706,6 +1710,10 @@ class Document : public ContainerNode,
 
   typedef HashMap<AtomicString, OwnPtr<Locale>> LocaleIdentifierToLocaleMap;
   LocaleIdentifierToLocaleMap m_localeCache;
+
+#if ENABLE(TEMPLATE_ELEMENT)
+  RefPtr<Document> m_templateContentsOwnerDocument;
+#endif
 };
 
 inline void Document::notifyRemovePendingSheetIfNeeded() {

@@ -41,6 +41,7 @@
 #include "HTMLParserIdioms.h"
 #include "HTMLScriptElement.h"
 #include "HTMLStackItem.h"
+#include "HTMLTemplateElement.h"
 #include "HTMLToken.h"
 #include "HTMLTokenizer.h"
 #include "LocalizedStrings.h"
@@ -316,7 +317,7 @@ void HTMLTreeBuilder::constructTreeFromToken(HTMLToken& rawToken) {
   // synchronously re-enters the parser. We don't clear the token immedately
   // for Character tokens because the AtomicHTMLToken avoids copying the
   // characters by keeping a pointer to the underlying buffer in the
-  // HTMLToken. Fortuantely, Character tokens can't cause use to re-enter
+  // HTMLToken. Fortunately, Character tokens can't cause use to re-enter
   // the parser.
   //
   // FIXME: Stop clearing the rawToken once we start running the parser off
@@ -620,9 +621,15 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomicHTMLToken* token) {
   }
   if (token->name() == bodyTag) {
     parseError(token);
-    if (!m_tree.openElements()->secondElementIsHTMLBodyElement() ||
-        m_tree.openElements()->hasOnlyOneElement()) {
-      ASSERT(isParsingFragment());
+    bool fragmentOrTemplateCase =
+        !m_tree.openElements()->secondElementIsHTMLBodyElement() ||
+        m_tree.openElements()->hasOnlyOneElement();
+#if ENABLE(TEMPLATE_ELEMENT)
+    fragmentOrTemplateCase = fragmentOrTemplateCase ||
+                             m_tree.openElements()->hasTemplateInHTMLScope();
+#endif
+    if (fragmentOrTemplateCase) {
+      ASSERT(isParsingFragmentOrTemplateContents());
       return;
     }
     m_framesetOk = false;
@@ -633,7 +640,7 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomicHTMLToken* token) {
     parseError(token);
     if (!m_tree.openElements()->secondElementIsHTMLBodyElement() ||
         m_tree.openElements()->hasOnlyOneElement()) {
-      ASSERT(isParsingFragment());
+      ASSERT(isParsingFragmentOrTemplateContents());
       return;
     }
     if (!m_framesetOk)
@@ -878,12 +885,40 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomicHTMLToken* token) {
     parseError(token);
     return;
   }
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (token->name() == templateTag) {
+    processTemplateStartTag(token);
+    return;
+  }
+#endif
   m_tree.reconstructTheActiveFormattingElements();
   m_tree.insertHTMLElement(token);
 }
 
+#if ENABLE(TEMPLATE_ELEMENT)
+
+void HTMLTreeBuilder::processTemplateStartTag(AtomicHTMLToken* token) {
+  m_tree.activeFormattingElements()->appendMarker();
+  m_tree.insertHTMLElement(token);
+  setInsertionMode(TemplateContentsMode);
+}
+
+void HTMLTreeBuilder::processTemplateEndTag(AtomicHTMLToken* token) {
+  if (!m_tree.openElements()->inScope(token->name())) {
+    parseError(token);
+    return;
+  }
+  m_tree.generateImpliedEndTags();
+  if (!m_tree.currentStackItem()->hasLocalName(token->name()))
+    parseError(token);
+  m_tree.openElements()->popUntilPopped(token->name());
+  m_tree.activeFormattingElements()->clearToLastMarker();
+  resetInsertionModeAppropriately();
+}
+#endif
+
 bool HTMLTreeBuilder::processColgroupEndTagForInColumnGroup() {
-  if (m_tree.currentNode() == m_tree.openElements()->rootNode()) {
+  if (m_tree.currentIsRootNode()) {
     ASSERT(isParsingFragment());
     // FIXME: parse error
     return false;
@@ -942,7 +977,7 @@ void HTMLTreeBuilder::processStartTagForInTable(AtomicHTMLToken* token) {
   if (token->name() == tableTag) {
     parseError(token);
     if (!processTableEndTagForInTable()) {
-      ASSERT(isParsingFragment());
+      ASSERT(isParsingFragmentOrTemplateContents());
       return;
     }
     processStartTag(token);
@@ -969,6 +1004,12 @@ void HTMLTreeBuilder::processStartTagForInTable(AtomicHTMLToken* token) {
     m_tree.openElements()->pop();
     return;
   }
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (token->name() == templateTag) {
+    processTemplateStartTag(token);
+    return;
+  }
+#endif
   parseError(token);
   HTMLConstructionSite::RedirectToFosterParentGuard redirecter(m_tree);
   processStartTagForInBody(token);
@@ -1077,6 +1118,12 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
         m_tree.insertSelfClosingHTMLElement(token);
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateStartTag(token);
+        return;
+      }
+#endif
       if (!processColgroupEndTagForInColumnGroup()) {
         ASSERT(isParsingFragment());
         return;
@@ -1106,7 +1153,7 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
         if (!m_tree.openElements()->inTableScope(tbodyTag.localName()) &&
             !m_tree.openElements()->inTableScope(theadTag.localName()) &&
             !m_tree.openElements()->inTableScope(tfootTag.localName())) {
-          ASSERT(isParsingFragment());
+          ASSERT(isParsingFragmentOrTemplateContents());
           parseError(token);
           return;
         }
@@ -1130,7 +1177,7 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
       if (token->name() == trTag || isCaptionColOrColgroupTag(token->name()) ||
           isTableBodyContextTag(token->name())) {
         if (!processTrEndTagForInRow()) {
-          ASSERT(isParsingFragment());
+          ASSERT(isParsingFragmentOrTemplateContents());
           return;
         }
         ASSERT(insertionMode() == InTableBodyMode);
@@ -1206,6 +1253,12 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
         processStartTagForInHead(token);
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateStartTag(token);
+        return;
+      }
+#endif
       parseError(token);
       break;
     case AfterFramesetMode:
@@ -1290,6 +1343,12 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
         ASSERT_UNUSED(didProcess, didProcess);
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateStartTag(token);
+        return;
+      }
+#endif
       break;
     case InTableTextMode:
       defaultForInTableText();
@@ -1298,11 +1357,49 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken* token) {
     case TextMode:
       ASSERT_NOT_REACHED();
       break;
+    case TemplateContentsMode:
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateStartTag(token);
+        return;
+      }
+
+      if (token->name() == linkTag || token->name() == scriptTag ||
+          token->name() == styleTag || token->name() == metaTag) {
+        processStartTagForInHead(token);
+        return;
+      }
+
+      if (token->name() == frameTag)
+        setInsertionMode(InFramesetMode);
+      else if (token->name() == colTag)
+        setInsertionMode(InColumnGroupMode);
+      else if (isCaptionColOrColgroupTag(token->name()) ||
+               isTableBodyContextTag(token->name()))
+        setInsertionMode(InTableMode);
+      else if (token->name() == trTag)
+        setInsertionMode(InTableBodyMode);
+      else if (isTableCellContextTag(token->name()))
+        setInsertionMode(InRowMode);
+      else
+        setInsertionMode(InBodyMode);
+
+      processStartTag(token);
+#else
+      ASSERT_NOT_REACHED();
+#endif
+      break;
   }
 }
 
 void HTMLTreeBuilder::processHtmlStartTagForInBody(AtomicHTMLToken* token) {
   parseError(token);
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (m_tree.openElements()->hasTemplateInHTMLScope()) {
+    ASSERT(isParsingTemplateContents());
+    return;
+  }
+#endif
   m_tree.insertHTMLHtmlStartTagInBody(token);
 }
 
@@ -1489,8 +1586,13 @@ void HTMLTreeBuilder::resetInsertionModeAppropriately() {
       item = HTMLStackItem::create(m_fragmentContext.contextElement(),
                                    HTMLStackItem::ItemForContextElement);
     }
+#if ENABLE(TEMPLATE_ELEMENT)
+    // FIXME: https://www.w3.org/Bugs/Public/show_bug.cgi?id=20130 (should
+    // <template> clear the "implied context element".
+    if (item->hasTagName(templateTag))
+      return setInsertionMode(TemplateContentsMode);
+#endif
     if (item->hasTagName(selectTag)) {
-      ASSERT(isParsingFragment());
       return setInsertionMode(InSelectMode);
     }
     if (item->hasTagName(tdTag) || item->hasTagName(thTag))
@@ -1503,19 +1605,21 @@ void HTMLTreeBuilder::resetInsertionModeAppropriately() {
     if (item->hasTagName(captionTag))
       return setInsertionMode(InCaptionMode);
     if (item->hasTagName(colgroupTag)) {
-      ASSERT(isParsingFragment());
       return setInsertionMode(InColumnGroupMode);
     }
     if (item->hasTagName(tableTag))
       return setInsertionMode(InTableMode);
     if (item->hasTagName(headTag)) {
-      ASSERT(isParsingFragment());
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (!m_fragmentContext.fragment() ||
+          m_fragmentContext.contextElement() != item->node())
+        return setInsertionMode(InHeadMode);
+#endif
       return setInsertionMode(InBodyMode);
     }
     if (item->hasTagName(bodyTag))
       return setInsertionMode(InBodyMode);
     if (item->hasTagName(framesetTag)) {
-      ASSERT(isParsingFragment());
       return setInsertionMode(InFramesetMode);
     }
     if (item->hasTagName(htmlTag)) {
@@ -1547,7 +1651,7 @@ void HTMLTreeBuilder::processEndTagForInTableBody(AtomicHTMLToken* token) {
     if (!m_tree.openElements()->inTableScope(tbodyTag.localName()) &&
         !m_tree.openElements()->inTableScope(theadTag.localName()) &&
         !m_tree.openElements()->inTableScope(tfootTag.localName())) {
-      ASSERT(isParsingFragment());
+      ASSERT(isParsingFragmentOrTemplateContents());
       parseError(token);
       return;
     }
@@ -1574,7 +1678,7 @@ void HTMLTreeBuilder::processEndTagForInRow(AtomicHTMLToken* token) {
   }
   if (token->name() == tableTag) {
     if (!processTrEndTagForInRow()) {
-      ASSERT(isParsingFragment());
+      ASSERT(isParsingFragmentOrTemplateContents());
       return;
     }
     ASSERT(insertionMode() == InTableBodyMode);
@@ -1622,7 +1726,13 @@ void HTMLTreeBuilder::processEndTagForInCell(AtomicHTMLToken* token) {
   if (token->name() == tableTag || token->name() == trTag ||
       isTableBodyContextTag(token->name())) {
     if (!m_tree.openElements()->inTableScope(token->name())) {
+#if ENABLE(TEMPLATE_ELEMENT)
+      ASSERT(isTableBodyContextTag(token->name()) ||
+             m_tree.openElements()->inTableScope(templateTag) ||
+             isParsingFragment());
+#else
       ASSERT(isTableBodyContextTag(token->name()) || isParsingFragment());
+#endif
       parseError(token);
       return;
     }
@@ -1748,6 +1858,12 @@ void HTMLTreeBuilder::processEndTagForInBody(AtomicHTMLToken* token) {
     processFakeStartTag(brTag);
     return;
   }
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (token->name() == templateTag) {
+    processTemplateEndTag(token);
+    return;
+  }
+#endif
   processAnyOtherEndTagForInBody(token);
 }
 
@@ -1767,7 +1883,7 @@ bool HTMLTreeBuilder::processCaptionEndTagForInCaption() {
 
 bool HTMLTreeBuilder::processTrEndTagForInRow() {
   if (!m_tree.openElements()->inTableScope(trTag.localName())) {
-    ASSERT(isParsingFragment());
+    ASSERT(isParsingFragmentOrTemplateContents());
     // FIXME: parse error
     return false;
   }
@@ -1780,7 +1896,7 @@ bool HTMLTreeBuilder::processTrEndTagForInRow() {
 
 bool HTMLTreeBuilder::processTableEndTagForInTable() {
   if (!m_tree.openElements()->inTableScope(tableTag)) {
-    ASSERT(isParsingFragment());
+    ASSERT(isParsingFragmentOrTemplateContents());
     // FIXME: parse error.
     return false;
   }
@@ -1834,6 +1950,17 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
     // Fall through.
     case InHeadMode:
       ASSERT(insertionMode() == InHeadMode);
+// FIXME: This case should be broken out into processEndTagForInHead,
+// because other end tag cases now refer to it ("process the token for using the
+// rules of the "in head" insertion mode").
+// but because the logic falls through to AfterHeadMode, that gets a little
+// messy.
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateEndTag(token);
+        return;
+      }
+#endif
       if (token->name() == headTag) {
         m_tree.openElements()->popHTMLHeadElement();
         setInsertionMode(AfterHeadMode);
@@ -1897,6 +2024,12 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
         parseError(token);
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateEndTag(token);
+        return;
+      }
+#endif
       if (!processColgroupEndTagForInColumnGroup()) {
         ASSERT(isParsingFragment());
         return;
@@ -1977,7 +2110,14 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
     case InFramesetMode:
       ASSERT(insertionMode() == InFramesetMode);
       if (token->name() == framesetTag) {
-        if (m_tree.currentNode() == m_tree.openElements()->rootNode()) {
+        bool ignoreFramesetForFragmentParsing = m_tree.currentIsRootNode();
+#if ENABLE(TEMPLATE_ELEMENT)
+        ignoreFramesetForFragmentParsing =
+            ignoreFramesetForFragmentParsing ||
+            m_tree.openElements()->hasTemplateInHTMLScope();
+#endif
+        if (ignoreFramesetForFragmentParsing) {
+          ASSERT(isParsingFragmentOrTemplateContents());
           parseError(token);
           return;
         }
@@ -1987,6 +2127,12 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
           setInsertionMode(AfterFramesetMode);
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateEndTag(token);
+        return;
+      }
+#endif
       break;
     case AfterFramesetMode:
       ASSERT(insertionMode() == AfterFramesetMode);
@@ -2048,10 +2194,31 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
         resetInsertionModeAppropriately();
         return;
       }
+#if ENABLE(TEMPLATE_ELEMENT)
+      if (token->name() == templateTag) {
+        processTemplateEndTag(token);
+        return;
+      }
+#endif
       break;
     case InTableTextMode:
       defaultForInTableText();
       processEndTag(token);
+      break;
+    case TemplateContentsMode:
+#if ENABLE(TEMPLATE_ELEMENT)
+      // FIXME: https://www.w3.org/Bugs/Public/show_bug.cgi?id=19966
+      if (token->name() == templateTag) {
+        ASSERT(m_tree.currentStackItem()->hasTagName(templateTag));
+        m_tree.openElements()->pop();
+        resetInsertionModeAppropriately();
+        return;
+      }
+      setInsertionMode(InBodyMode);
+      processEndTag(token);
+#else
+      ASSERT_NOT_REACHED();
+#endif
       break;
   }
 }
@@ -2150,9 +2317,18 @@ ReprocessBuffer:
     }
     case InBodyMode:
     case InCaptionMode:
+    case TemplateContentsMode:
     case InCellMode: {
+#if ENABLE(TEMPLATE_ELEMENT)
+      ASSERT(insertionMode() == InBodyMode ||
+             insertionMode() == InCaptionMode ||
+             insertionMode() == InCellMode ||
+             insertionMode() == TemplateContentsMode);
+#else
+      ASSERT(insertionMode() != TemplateContentsMode);
       ASSERT(insertionMode() == InBodyMode ||
              insertionMode() == InCaptionMode || insertionMode() == InCellMode);
+#endif
       processCharacterBufferForInBody(buffer);
       break;
     }
@@ -2292,8 +2468,15 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
     case InCellMode:
     case InCaptionMode:
     case InRowMode:
+#if ENABLE(TEMPLATE_ELEMENT)
+      ASSERT(insertionMode() == InBodyMode || insertionMode() == InCellMode ||
+             insertionMode() == InCaptionMode || insertionMode() == InRowMode ||
+             insertionMode() == TemplateContentsMode);
+#else
+      ASSERT(insertionMode() != TemplateContentsMode);
       ASSERT(insertionMode() == InBodyMode || insertionMode() == InCellMode ||
              insertionMode() == InCaptionMode || insertionMode() == InRowMode);
+#endif
       notImplemented();  // Emit parse error based on what elements are still
                          // open.
       break;
@@ -2326,7 +2509,7 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
         parseError(token);
       break;
     case InColumnGroupMode:
-      if (m_tree.currentNode() == m_tree.openElements()->rootNode()) {
+      if (m_tree.currentIsRootNode()) {
         ASSERT(isParsingFragment());
         return;  // FIXME: Should we break here instead of returning?
       }
@@ -2347,6 +2530,16 @@ void HTMLTreeBuilder::processEndOfFile(AtomicHTMLToken* token) {
       m_tree.openElements()->pop();
       ASSERT(m_originalInsertionMode != TextMode);
       setInsertionMode(m_originalInsertionMode);
+      processEndOfFile(token);
+      return;
+    case TemplateContentsMode:
+      if (m_tree.currentIsRootNode()) {
+        ASSERT(isParsingFragment());
+        break;
+      }
+      parseError(token);
+      m_tree.openElements()->pop();
+      resetInsertionModeAppropriately();
       processEndOfFile(token);
       return;
   }
@@ -2447,6 +2640,12 @@ bool HTMLTreeBuilder::processStartTagForInHead(AtomicHTMLToken* token) {
       processFakeEndTag(scriptTag);
     return true;
   }
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (token->name() == templateTag) {
+    processTemplateStartTag(token);
+    return true;
+  }
+#endif
   if (token->name() == headTag) {
     parseError(token);
     return true;
