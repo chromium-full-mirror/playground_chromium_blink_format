@@ -46,8 +46,13 @@ G_BEGIN_DECLS
       (obj), WEBKIT_TYPE_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE,     \
       WebKitDOMTestSerializedScriptValueInterfaceClass))
 
+typedef struct _WebKitDOMTestSerializedScriptValueInterfacePrivate
+    WebKitDOMTestSerializedScriptValueInterfacePrivate;
+
 struct _WebKitDOMTestSerializedScriptValueInterface {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestSerializedScriptValueInterfacePrivate* priv;
 };
 
 struct _WebKitDOMTestSerializedScriptValueInterfaceClass {

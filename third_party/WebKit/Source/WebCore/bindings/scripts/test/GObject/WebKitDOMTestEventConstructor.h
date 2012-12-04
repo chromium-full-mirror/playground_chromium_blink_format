@@ -42,8 +42,13 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_EVENT_CONSTRUCTOR, \
                              WebKitDOMTestEventConstructorClass))
 
+typedef struct _WebKitDOMTestEventConstructorPrivate
+    WebKitDOMTestEventConstructorPrivate;
+
 struct _WebKitDOMTestEventConstructor {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestEventConstructorPrivate* priv;
 };
 
 struct _WebKitDOMTestEventConstructorClass {

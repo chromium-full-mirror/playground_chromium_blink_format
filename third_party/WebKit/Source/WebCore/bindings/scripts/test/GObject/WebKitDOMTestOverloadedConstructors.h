@@ -46,8 +46,13 @@ G_BEGIN_DECLS
                              WEBKIT_TYPE_DOM_TEST_OVERLOADED_CONSTRUCTORS, \
                              WebKitDOMTestOverloadedConstructorsClass))
 
+typedef struct _WebKitDOMTestOverloadedConstructorsPrivate
+    WebKitDOMTestOverloadedConstructorsPrivate;
+
 struct _WebKitDOMTestOverloadedConstructors {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestOverloadedConstructorsPrivate* priv;
 };
 
 struct _WebKitDOMTestOverloadedConstructorsClass {

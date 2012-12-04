@@ -41,8 +41,12 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_INTERFACE, \
                              WebKitDOMTestInterfaceClass))
 
+typedef struct _WebKitDOMTestInterfacePrivate WebKitDOMTestInterfacePrivate;
+
 struct _WebKitDOMTestInterface {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestInterfacePrivate* priv;
 };
 
 struct _WebKitDOMTestInterfaceClass {

@@ -41,8 +41,12 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_EXCEPTION, \
                              WebKitDOMTestExceptionClass))
 
+typedef struct _WebKitDOMTestExceptionPrivate WebKitDOMTestExceptionPrivate;
+
 struct _WebKitDOMTestException {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestExceptionPrivate* priv;
 };
 
 struct _WebKitDOMTestExceptionClass {

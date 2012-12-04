@@ -42,8 +42,13 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_CUSTOM_NAMED_GETTER, \
                              WebKitDOMTestCustomNamedGetterClass))
 
+typedef struct _WebKitDOMTestCustomNamedGetterPrivate
+    WebKitDOMTestCustomNamedGetterPrivate;
+
 struct _WebKitDOMTestCustomNamedGetter {
   WebKitDOMObject parent_instance;
+
+  WebKitDOMTestCustomNamedGetterPrivate* priv;
 };
 
 struct _WebKitDOMTestCustomNamedGetterClass {
