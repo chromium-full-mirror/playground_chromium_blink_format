@@ -1670,13 +1670,17 @@ static gboolean webkit_web_view_drag_motion(GtkWidget* widget,
                                             gint y,
                                             guint time) {
   WebKitWebView* webView = WEBKIT_WEB_VIEW(widget);
-  OwnPtr<DragData> dragData(webView->priv->dragAndDropHelper.handleDragMotion(
-      context, IntPoint(x, y), time));
-  if (!dragData)
+  IntPoint position(x, y);
+  DataObjectGtk* dataObject = webView->priv->dragAndDropHelper.handleDragMotion(
+      context, position, time);
+  if (!dataObject)
     return TRUE;
 
+  DragData dragData(
+      dataObject, position, convertWidgetPointToScreenPoint(widget, position),
+      gdkDragActionToDragOperation(gdk_drag_context_get_actions(context)));
   DragOperation operation =
-      core(webView)->dragController()->dragUpdated(dragData.get()).operation;
+      core(webView)->dragController()->dragUpdated(&dragData).operation;
   gdk_drag_status(context, dragOperationToSingleGdkDragAction(operation), time);
   return TRUE;
 }
@@ -1689,14 +1693,18 @@ static void webkit_web_view_drag_data_received(GtkWidget* widget,
                                                guint info,
                                                guint time) {
   WebKitWebView* webView = WEBKIT_WEB_VIEW(widget);
-  OwnPtr<DragData> dragData(
+  IntPoint position;
+  DataObjectGtk* dataObject =
       webView->priv->dragAndDropHelper.handleDragDataReceived(
-          context, selectionData, info));
-  if (!dragData)
+          context, selectionData, info, position);
+  if (!dataObject)
     return;
 
+  DragData dragData(
+      dataObject, position, convertWidgetPointToScreenPoint(widget, position),
+      gdkDragActionToDragOperation(gdk_drag_context_get_actions(context)));
   DragOperation operation =
-      core(webView)->dragController()->dragEntered(dragData.get()).operation;
+      core(webView)->dragController()->dragEntered(&dragData).operation;
   gdk_drag_status(context, dragOperationToSingleGdkDragAction(operation), time);
 }
 
@@ -1706,12 +1714,16 @@ static gboolean webkit_web_view_drag_drop(GtkWidget* widget,
                                           gint y,
                                           guint time) {
   WebKitWebView* webView = WEBKIT_WEB_VIEW(widget);
-  OwnPtr<DragData> dragData(
-      webView->priv->dragAndDropHelper.handleDragDrop(context, IntPoint(x, y)));
-  if (!dragData)
+  DataObjectGtk* dataObject =
+      webView->priv->dragAndDropHelper.handleDragDrop(context);
+  if (!dataObject)
     return FALSE;
 
-  core(webView)->dragController()->performDrag(dragData.get());
+  IntPoint position(x, y);
+  DragData dragData(
+      dataObject, position, convertWidgetPointToScreenPoint(widget, position),
+      gdkDragActionToDragOperation(gdk_drag_context_get_actions(context)));
+  core(webView)->dragController()->performDrag(&dragData);
   gtk_drag_finish(context, TRUE, FALSE, time);
   return TRUE;
 }
