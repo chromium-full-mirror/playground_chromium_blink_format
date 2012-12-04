@@ -96,7 +96,6 @@ void WebProcessCreationParameters::encode(
   encoder << uiProcessBundleIdentifier;
 #endif
 #if PLATFORM(MAC)
-  encoder << parentProcessName;
   encoder << presenterApplicationPid;
   encoder << nsURLCacheMemoryCapacity;
   encoder << nsURLCacheDiskCapacity;
@@ -203,8 +202,6 @@ bool WebProcessCreationParameters::decode(
 #endif
 
 #if PLATFORM(MAC)
-  if (!decoder->decode(parameters.parentProcessName))
-    return false;
   if (!decoder->decode(parameters.presenterApplicationPid))
     return false;
   if (!decoder->decode(parameters.nsURLCacheMemoryCapacity))

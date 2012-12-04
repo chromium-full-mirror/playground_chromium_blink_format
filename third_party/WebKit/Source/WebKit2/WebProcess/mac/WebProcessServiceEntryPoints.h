@@ -44,7 +44,8 @@ WK_EXPORT int webProcessServiceMain(int argc, char** argv);
 WK_EXPORT void initializeWebProcessForWebProcessServiceForWebKitDevelopment(
     const char* clientIdentifier,
     xpc_connection_t,
-    mach_port_t serverPort);
+    mach_port_t serverPort,
+    const char* uiProcessName);
 
 #ifdef __cplusplus
 };  // extern "C"
