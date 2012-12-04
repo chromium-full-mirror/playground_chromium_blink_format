@@ -53,7 +53,7 @@ void HTMLDialogElement::close(ExceptionCode& ec) {
     return;
   }
   setBooleanAttribute(openAttr, false);
-  setIsInTopLayer(false);
+  document()->removeFromTopLayer(this);
 }
 
 void HTMLDialogElement::show() {
@@ -68,7 +68,7 @@ void HTMLDialogElement::showModal(ExceptionCode& ec) {
     return;
   }
   setBooleanAttribute(openAttr, true);
-  setIsInTopLayer(true);
+  document()->addToTopLayer(this);
 }
 
 bool HTMLDialogElement::isPresentationAttribute(
