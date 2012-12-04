@@ -629,7 +629,7 @@ class Element : public ContainerNode {
   virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren();
 
   QualifiedName m_tagName;
-  virtual OwnPtr<NodeRareData> createRareData();
+  virtual PassOwnPtr<NodeRareData> createRareData();
   bool rareDataStyleAffectedByEmpty() const;
   bool rareDataChildrenAffectedByHover() const;
   bool rareDataChildrenAffectedByActive() const;
