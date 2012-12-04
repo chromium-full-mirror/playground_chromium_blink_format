@@ -242,9 +242,8 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
                               bool flush);
   void blitOnIdle();
 
-  typedef std::pair<TileIndex, Platform::IntRect> TileRect;
   Platform::IntRect blitTileRect(TileBuffer*,
-                                 const TileRect&,
+                                 const Platform::IntRect&,
                                  const Platform::IntPoint&,
                                  const WebCore::TransformationMatrix&,
                                  BackingStoreGeometry*);
@@ -278,11 +277,11 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   void blitVerticalScrollbar();
 
   // Returns whether the tile index is currently visible or not.
-  bool isTileVisible(const TileIndex&) const;
+  bool isTileVisible(const TileIndex&, BackingStoreGeometry*) const;
   bool isTileVisible(const Platform::IntPoint&) const;
 
   // Returns a rect that is the union of all tiles that are visible.
-  Platform::IntRect visibleTilesRect() const;
+  Platform::IntRect visibleTilesRect(BackingStoreGeometry*) const;
 
   // Used to clip to the visible content for instance.
   Platform::IntRect tileVisibleContentsRect(const TileIndex&,
@@ -311,18 +310,10 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   // Update an individual tile.
   void updateTile(const Platform::IntPoint& tileOrigin, bool immediate);
 
-  Platform::IntRect mapFromTilesToTransformedContents(const TileRect&) const;
-  Platform::IntRect mapFromTilesToTransformedContents(
-      const TileRect&,
-      BackingStoreGeometry*) const;
-
+  typedef std::pair<TileIndex, Platform::IntRect> TileRect;
   typedef WTF::Vector<TileRect> TileRectList;
-  TileRectList mapFromTransformedContentsToAbsoluteTileBoundaries(
-      const Platform::IntRect&) const;
-  TileRectList mapFromTransformedContentsToTiles(
-      const Platform::IntRect&) const;
-  TileRectList mapFromTransformedContentsToTiles(const Platform::IntRect&,
-                                                 BackingStoreGeometry*) const;
+  TileRectList mapFromPixelContentsToTiles(const Platform::IntRect&,
+                                           BackingStoreGeometry*) const;
 
   void setTileMatrixNeedsUpdate() { m_tileMatrixNeedsUpdate = true; }
   void updateTileMatrixIfNeeded();
@@ -358,7 +349,6 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   static int tileWidth();
   static int tileHeight();
   static Platform::IntSize tileSize();
-  static Platform::IntRect tileRect();
 
   // This takes transformed contents coordinates.
   void renderContents(BlackBerry::Platform::Graphics::Buffer*,
@@ -371,7 +361,7 @@ class BackingStorePrivate : public BlackBerry::Platform::GuardedPointerBase {
   void blitToWindow(const Platform::IntRect& dstRect,
                     const BlackBerry::Platform::Graphics::Buffer* srcBuffer,
                     const Platform::IntRect& srcRect,
-                    bool blend,
+                    BlackBerry::Platform::Graphics::BlendMode,
                     unsigned char globalAlpha);
   void fillWindow(Platform::Graphics::FillPattern,
                   const Platform::IntRect& dstRect,
