@@ -104,7 +104,6 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation,
-    TextOrientation,
     FontWidthVariant,
     FontRenderingMode renderingMode) {
   ASSERT(m_fontReference);

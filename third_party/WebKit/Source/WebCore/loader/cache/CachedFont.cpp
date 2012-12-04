@@ -113,7 +113,6 @@ FontPlatformData CachedFont::platformDataFromCustomData(
     bool bold,
     bool italic,
     FontOrientation orientation,
-    TextOrientation textOrientation,
     FontWidthVariant widthVariant,
     FontRenderingMode renderingMode) {
 #if ENABLE(SVG_FONTS)
@@ -123,8 +122,7 @@ FontPlatformData CachedFont::platformDataFromCustomData(
 #ifdef STORE_FONT_CUSTOM_PLATFORM_DATA
   ASSERT(m_fontData);
   return m_fontData->fontPlatformData(static_cast<int>(size), bold, italic,
-                                      orientation, textOrientation,
-                                      widthVariant, renderingMode);
+                                      orientation, widthVariant, renderingMode);
 #else
   return FontPlatformData();
 #endif

@@ -33,7 +33,6 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(int size,
                                                           bool bold,
                                                           bool italic,
                                                           FontOrientation,
-                                                          TextOrientation,
                                                           FontWidthVariant,
                                                           FontRenderingMode) {
   Q_ASSERT(m_rawFont.isValid());

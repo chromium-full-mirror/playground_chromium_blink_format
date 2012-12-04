@@ -90,8 +90,7 @@ FontPlatformData::FontPlatformData(WTF::HashTableDeletedValueType)
       m_emSizeInFontUnits(0),
       m_fakeBold(false),
       m_fakeItalic(false),
-      m_orientation(Horizontal),
-      m_textOrientation(TextOrientationVerticalRight) {}
+      m_orientation(Horizontal) {}
 
 FontPlatformData::FontPlatformData()
     : m_typeface(0),
@@ -99,8 +98,7 @@ FontPlatformData::FontPlatformData()
       m_emSizeInFontUnits(0),
       m_fakeBold(false),
       m_fakeItalic(false),
-      m_orientation(Horizontal),
-      m_textOrientation(TextOrientationVerticalRight) {}
+      m_orientation(Horizontal) {}
 
 FontPlatformData::FontPlatformData(float textSize,
                                    bool fakeBold,
@@ -110,8 +108,7 @@ FontPlatformData::FontPlatformData(float textSize,
       m_emSizeInFontUnits(0),
       m_fakeBold(fakeBold),
       m_fakeItalic(fakeItalic),
-      m_orientation(Horizontal),
-      m_textOrientation(TextOrientationVerticalRight) {}
+      m_orientation(Horizontal) {}
 
 FontPlatformData::FontPlatformData(const FontPlatformData& src)
     : m_typeface(src.m_typeface),
@@ -121,7 +118,6 @@ FontPlatformData::FontPlatformData(const FontPlatformData& src)
       m_fakeBold(src.m_fakeBold),
       m_fakeItalic(src.m_fakeItalic),
       m_orientation(src.m_orientation),
-      m_textOrientation(src.m_textOrientation),
       m_style(src.m_style),
       m_harfbuzzFace(src.m_harfbuzzFace) {
   SkSafeRef(m_typeface);
@@ -132,16 +128,14 @@ FontPlatformData::FontPlatformData(SkTypeface* tf,
                                    float textSize,
                                    bool fakeBold,
                                    bool fakeItalic,
-                                   FontOrientation orientation,
-                                   TextOrientation textOrientation)
+                                   FontOrientation orientation)
     : m_typeface(tf),
       m_family(family),
       m_textSize(textSize),
       m_emSizeInFontUnits(0),
       m_fakeBold(fakeBold),
       m_fakeItalic(fakeItalic),
-      m_orientation(orientation),
-      m_textOrientation(textOrientation) {
+      m_orientation(orientation) {
   SkSafeRef(m_typeface);
   querySystemForRenderStyle();
 }
@@ -154,7 +148,6 @@ FontPlatformData::FontPlatformData(const FontPlatformData& src, float textSize)
       m_fakeBold(src.m_fakeBold),
       m_fakeItalic(src.m_fakeItalic),
       m_orientation(src.m_orientation),
-      m_textOrientation(src.m_textOrientation),
       m_harfbuzzFace(src.m_harfbuzzFace) {
   SkSafeRef(m_typeface);
   querySystemForRenderStyle();
@@ -193,7 +186,6 @@ FontPlatformData& FontPlatformData::operator=(const FontPlatformData& src) {
   m_fakeItalic = src.m_fakeItalic;
   m_harfbuzzFace = src.m_harfbuzzFace;
   m_orientation = src.m_orientation;
-  m_textOrientation = src.m_textOrientation;
   m_style = src.m_style;
   m_emSizeInFontUnits = src.m_emSizeInFontUnits;
 
@@ -240,14 +232,12 @@ bool FontPlatformData::operator==(const FontPlatformData& a) const {
 
   return typefacesEqual && m_textSize == a.m_textSize &&
          m_fakeBold == a.m_fakeBold && m_fakeItalic == a.m_fakeItalic &&
-         m_orientation == a.m_orientation &&
-         m_textOrientation == a.m_textOrientation && m_style == a.m_style;
+         m_orientation == a.m_orientation && m_style == a.m_style;
 }
 
 unsigned FontPlatformData::hash() const {
   unsigned h = SkTypeface::UniqueID(m_typeface);
-  h ^= 0x01010101 * ((static_cast<int>(m_textOrientation) << 3) |
-                     (static_cast<int>(m_orientation) << 2) |
+  h ^= 0x01010101 * ((static_cast<int>(m_orientation) << 2) |
                      (static_cast<int>(m_fakeBold) << 1) |
                      static_cast<int>(m_fakeItalic));
 

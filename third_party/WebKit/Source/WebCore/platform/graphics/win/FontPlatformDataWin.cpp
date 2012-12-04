@@ -46,7 +46,6 @@ FontPlatformData::FontPlatformData(HFONT font,
     : m_font(RefCountedGDIHandle<HFONT>::create(font)),
       m_size(size),
       m_orientation(Horizontal),
-      m_textOrientation(TextOrientationVerticalRight),
       m_widthVariant(RegularWidth)
 #if USE(CG)
       ,

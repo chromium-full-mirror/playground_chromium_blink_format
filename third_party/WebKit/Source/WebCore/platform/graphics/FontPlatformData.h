@@ -42,7 +42,6 @@
 
 #include "FontOrientation.h"
 #include "FontWidthVariant.h"
-#include "TextOrientation.h"
 
 #if PLATFORM(WIN)
 #include "RefCountedGDIHandle.h"
@@ -112,7 +111,6 @@ class FontPlatformData {
                    bool syntheticBold,
                    bool syntheticOblique,
                    FontOrientation = Horizontal,
-                   TextOrientation = TextOrientationVerticalRight,
                    FontWidthVariant = RegularWidth);
 
 #if OS(DARWIN)
@@ -122,7 +120,6 @@ class FontPlatformData {
                    bool syntheticBold = false,
                    bool syntheticOblique = false,
                    FontOrientation = Horizontal,
-                   TextOrientation = TextOrientationVerticalRight,
                    FontWidthVariant = RegularWidth);
 #if USE(CG) || USE(SKIA_ON_MAC_CHROMIUM)
   FontPlatformData(CGFontRef,
@@ -130,7 +127,6 @@ class FontPlatformData {
                    bool syntheticBold,
                    bool syntheticOblique,
                    FontOrientation,
-                   TextOrientation,
                    FontWidthVariant);
 #endif
 #endif
@@ -186,7 +182,6 @@ class FontPlatformData {
   bool isPrinterFont() const { return m_isPrinterFont; }
 #endif
   FontOrientation orientation() const { return m_orientation; }
-  TextOrientation textOrientation() const { return m_textOrientation; }
   FontWidthVariant widthVariant() const { return m_widthVariant; }
 
   void setOrientation(FontOrientation orientation) {
@@ -210,9 +205,8 @@ class FontPlatformData {
 #endif
     uintptr_t hashCodes[3] = {
         (uintptr_t)m_font, m_widthVariant,
-        static_cast<uintptr_t>(m_isPrinterFont << 4 | m_textOrientation << 3 |
-                               m_orientation << 2 | m_syntheticBold << 1 |
-                               m_syntheticOblique)};
+        static_cast<uintptr_t>(m_isPrinterFont << 3 | m_orientation << 2 |
+                               m_syntheticBold << 1 | m_syntheticOblique)};
     return StringHasher::hashMemory<sizeof(hashCodes)>(hashCodes);
 #elif USE(CAIRO)
     return PtrHash<cairo_scaled_font_t*>::hash(m_scaledFont);
@@ -231,7 +225,6 @@ class FontPlatformData {
            && m_isPrinterFont == other.m_isPrinterFont
 #endif
            && m_orientation == other.m_orientation &&
-           m_textOrientation == other.m_textOrientation &&
            m_widthVariant == other.m_widthVariant;
   }
 
@@ -288,7 +281,6 @@ class FontPlatformData {
   bool m_syntheticBold;
   bool m_syntheticOblique;
   FontOrientation m_orientation;
-  TextOrientation m_textOrientation;
   float m_size;
   FontWidthVariant m_widthVariant;
 

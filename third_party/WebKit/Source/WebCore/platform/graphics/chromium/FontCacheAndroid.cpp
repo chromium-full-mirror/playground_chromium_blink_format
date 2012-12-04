@@ -187,7 +187,7 @@ FontPlatformData* FontCache::createFontPlatformData(
           typeface, name, fontDescription.computedSize(),
           (style & SkTypeface::kBold) && !typeface->isBold(),
           (style & SkTypeface::kItalic) && !typeface->isItalic(),
-          fontDescription.orientation(), fontDescription.textOrientation());
+          fontDescription.orientation());
   } else {
     typeface = SkTypeface::CreateFromName(name, SkTypeface::kNormal);
 
@@ -213,7 +213,7 @@ FontPlatformData* FontCache::createFontPlatformData(
           typeface, name, fontDescription.computedSize(),
           (style & SkTypeface::kBold) && !typeface->isBold(),
           (style & SkTypeface::kItalic) && !typeface->isItalic(),
-          fontDescription.orientation(), fontDescription.textOrientation());
+          fontDescription.orientation());
     }
   }
 

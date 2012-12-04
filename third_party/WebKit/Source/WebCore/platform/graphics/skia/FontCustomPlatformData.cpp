@@ -69,7 +69,6 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation orientation,
-    TextOrientation textOrientation,
     FontWidthVariant,
     FontRenderingMode mode) {
 #if OS(WINDOWS)
@@ -107,9 +106,9 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
   return FontPlatformData(hfont, size, orientation);
 #elif OS(UNIX)
   ASSERT(m_fontReference);
-  return FontPlatformData(
-      m_fontReference, "", size, bold && !m_fontReference->isBold(),
-      italic && !m_fontReference->isItalic(), orientation, textOrientation);
+  return FontPlatformData(m_fontReference, "", size,
+                          bold && !m_fontReference->isBold(),
+                          italic && !m_fontReference->isItalic(), orientation);
 #else
   notImplemented();
   return FontPlatformData();

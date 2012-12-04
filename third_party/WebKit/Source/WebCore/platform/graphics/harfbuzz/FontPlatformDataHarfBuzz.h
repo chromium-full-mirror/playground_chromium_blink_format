@@ -36,7 +36,6 @@
 #include "OpenTypeVerticalData.h"
 #include "SharedBuffer.h"
 #include "SkPaint.h"
-#include "TextOrientation.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/CString.h>
@@ -76,8 +75,7 @@ class FontPlatformData {
                    float textSize,
                    bool fakeBold,
                    bool fakeItalic,
-                   FontOrientation = Horizontal,
-                   TextOrientation = TextOrientationVerticalRight);
+                   FontOrientation = Horizontal);
   FontPlatformData(const FontPlatformData& src, float textSize);
   ~FontPlatformData();
 
@@ -155,7 +153,6 @@ class FontPlatformData {
   bool m_fakeBold;
   bool m_fakeItalic;
   FontOrientation m_orientation;
-  TextOrientation m_textOrientation;
   FontRenderStyle m_style;
 #if USE(HARFBUZZ_NG)
   mutable RefPtr<HarfBuzzNGFace> m_harfbuzzFace;

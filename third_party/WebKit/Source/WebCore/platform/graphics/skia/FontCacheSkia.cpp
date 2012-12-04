@@ -181,11 +181,11 @@ FontPlatformData* FontCache::createFontPlatformData(
   if (!tf)
     return 0;
 
-  FontPlatformData* result = new FontPlatformData(
-      tf, name, fontDescription.computedSize(),
-      (style & SkTypeface::kBold) && !tf->isBold(),
-      (style & SkTypeface::kItalic) && !tf->isItalic(),
-      fontDescription.orientation(), fontDescription.textOrientation());
+  FontPlatformData* result =
+      new FontPlatformData(tf, name, fontDescription.computedSize(),
+                           (style & SkTypeface::kBold) && !tf->isBold(),
+                           (style & SkTypeface::kItalic) && !tf->isItalic(),
+                           fontDescription.orientation());
   tf->unref();
   return result;
 }
