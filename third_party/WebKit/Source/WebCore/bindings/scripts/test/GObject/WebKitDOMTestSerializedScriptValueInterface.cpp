@@ -34,12 +34,6 @@
 #include <wtf/GetPtr.h>
 #include <wtf/RefPtr.h>
 
-struct _WebKitDOMTestSerializedScriptValueInterfacePrivate {
-#if ENABLE(Condition1) || ENABLE(Condition2)
-  RefPtr<WebCore::TestSerializedScriptValueInterface> coreObject;
-#endif  // ENABLE(Condition1) || ENABLE(Condition2)
-};
-
 #if ENABLE(Condition1) || ENABLE(Condition2)
 
 namespace WebKit {
@@ -59,13 +53,26 @@ WebKitDOMTestSerializedScriptValueInterface* kit(
 WebCore::TestSerializedScriptValueInterface* core(
     WebKitDOMTestSerializedScriptValueInterface* request) {
   g_return_val_if_fail(request, 0);
-  return request->priv->coreObject.get();
+
+  WebCore::TestSerializedScriptValueInterface* coreObject =
+      static_cast<WebCore::TestSerializedScriptValueInterface*>(
+          WEBKIT_DOM_OBJECT(request)->coreObject);
+  g_return_val_if_fail(coreObject, 0);
+
+  return coreObject;
 }
 
 WebKitDOMTestSerializedScriptValueInterface*
 wrapTestSerializedScriptValueInterface(
     WebCore::TestSerializedScriptValueInterface* coreObject) {
   g_return_val_if_fail(coreObject, 0);
+
+  // We call ref() rather than using a C++ smart pointer because we can't store
+  // a C++ object
+  // in a C-allocated GObject structure. See the finalize() code for the
+  // matching deref().
+  coreObject->ref();
+
   return WEBKIT_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE(
       g_object_new(WEBKIT_TYPE_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE,
                    "core-object", coreObject, NULL));
@@ -90,12 +97,21 @@ enum {
 
 static void webkit_dom_test_serialized_script_value_interface_finalize(
     GObject* object) {
-  WebKitDOMTestSerializedScriptValueInterfacePrivate* priv =
-      WEBKIT_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE(object)->priv;
 #if ENABLE(Condition1) || ENABLE(Condition2)
-  WebKit::DOMObjectCache::forget(priv->coreObject.get());
+  WebKitDOMObject* domObject = WEBKIT_DOM_OBJECT(object);
+
+  if (domObject->coreObject) {
+    WebCore::TestSerializedScriptValueInterface* coreObject =
+        static_cast<WebCore::TestSerializedScriptValueInterface*>(
+            domObject->coreObject);
+
+    WebKit::DOMObjectCache::forget(coreObject);
+    coreObject->deref();
+
+    domObject->coreObject = 0;
+  }
 #endif  // ENABLE(Condition1) || ENABLE(Condition2)
-  priv->~WebKitDOMTestSerializedScriptValueInterfacePrivate();
+
   G_OBJECT_CLASS(webkit_dom_test_serialized_script_value_interface_parent_class)
       ->finalize(object);
 }
@@ -169,32 +185,11 @@ static void webkit_dom_test_serialized_script_value_interface_get_property(
   }
 }
 
-static GObject* webkit_dom_test_serialized_script_value_interface_constructor(
-    GType type,
-    guint constructPropertiesCount,
-    GObjectConstructParam* constructProperties) {
-  GObject* object =
-      G_OBJECT_CLASS(
-          webkit_dom_test_serialized_script_value_interface_parent_class)
-          ->constructor(type, constructPropertiesCount, constructProperties);
-#if ENABLE(Condition1) || ENABLE(Condition2)
-  WebKitDOMTestSerializedScriptValueInterfacePrivate* priv =
-      WEBKIT_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE(object)->priv;
-  priv->coreObject = static_cast<WebCore::TestSerializedScriptValueInterface*>(
-      WEBKIT_DOM_OBJECT(object)->coreObject);
-#endif  // ENABLE(Condition1) || ENABLE(Condition2)
-  return object;
-}
-
 static void webkit_dom_test_serialized_script_value_interface_class_init(
     WebKitDOMTestSerializedScriptValueInterfaceClass* requestClass) {
   GObjectClass* gobjectClass = G_OBJECT_CLASS(requestClass);
-  gobjectClass->constructor =
-      webkit_dom_test_serialized_script_value_interface_constructor;
   gobjectClass->finalize =
       webkit_dom_test_serialized_script_value_interface_finalize;
-  g_type_class_add_private(
-      gobjectClass, sizeof(WebKitDOMTestSerializedScriptValueInterfacePrivate));
   gobjectClass->get_property =
       webkit_dom_test_serialized_script_value_interface_get_property;
 
@@ -265,14 +260,7 @@ static void webkit_dom_test_serialized_script_value_interface_class_init(
 }
 
 static void webkit_dom_test_serialized_script_value_interface_init(
-    WebKitDOMTestSerializedScriptValueInterface* self) {
-  WebKitDOMTestSerializedScriptValueInterfacePrivate* priv =
-      G_TYPE_INSTANCE_GET_PRIVATE(
-          self, WEBKIT_TYPE_DOM_TEST_SERIALIZED_SCRIPT_VALUE_INTERFACE,
-          WebKitDOMTestSerializedScriptValueInterfacePrivate);
-  self->priv = priv;
-  new (priv) WebKitDOMTestSerializedScriptValueInterfacePrivate();
-}
+    WebKitDOMTestSerializedScriptValueInterface* request) {}
 
 void webkit_dom_test_serialized_script_value_interface_accept_transfer_list(
     WebKitDOMTestSerializedScriptValueInterface* self,

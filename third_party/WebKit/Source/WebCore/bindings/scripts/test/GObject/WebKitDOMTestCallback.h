@@ -41,12 +41,8 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_CALLBACK, \
                              WebKitDOMTestCallbackClass))
 
-typedef struct _WebKitDOMTestCallbackPrivate WebKitDOMTestCallbackPrivate;
-
 struct _WebKitDOMTestCallback {
   WebKitDOMObject parent_instance;
-
-  WebKitDOMTestCallbackPrivate* priv;
 };
 
 struct _WebKitDOMTestCallbackClass {

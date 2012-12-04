@@ -46,13 +46,8 @@ G_BEGIN_DECLS
                              WEBKIT_TYPE_DOM_TEST_MEDIA_QUERY_LIST_LISTENER, \
                              WebKitDOMTestMediaQueryListListenerClass))
 
-typedef struct _WebKitDOMTestMediaQueryListListenerPrivate
-    WebKitDOMTestMediaQueryListListenerPrivate;
-
 struct _WebKitDOMTestMediaQueryListListener {
   WebKitDOMObject parent_instance;
-
-  WebKitDOMTestMediaQueryListListenerPrivate* priv;
 };
 
 struct _WebKitDOMTestMediaQueryListListenerClass {

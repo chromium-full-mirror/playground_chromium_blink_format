@@ -42,12 +42,8 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_TEST_EVENT_TARGET, \
                              WebKitDOMTestEventTargetClass))
 
-typedef struct _WebKitDOMTestEventTargetPrivate WebKitDOMTestEventTargetPrivate;
-
 struct _WebKitDOMTestEventTarget {
   WebKitDOMObject parent_instance;
-
-  WebKitDOMTestEventTargetPrivate* priv;
 };
 
 struct _WebKitDOMTestEventTargetClass {

@@ -41,12 +41,8 @@ G_BEGIN_DECLS
   (G_TYPE_INSTANCE_GET_CLASS((obj), WEBKIT_TYPE_DOM_FLOAT64ARRAY, \
                              WebKitDOMFloat64ArrayClass))
 
-typedef struct _WebKitDOMFloat64ArrayPrivate WebKitDOMFloat64ArrayPrivate;
-
 struct _WebKitDOMFloat64Array {
   WebKitDOMArrayBufferView parent_instance;
-
-  WebKitDOMFloat64ArrayPrivate* priv;
 };
 
 struct _WebKitDOMFloat64ArrayClass {

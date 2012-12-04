@@ -33,10 +33,6 @@
 #include <wtf/GetPtr.h>
 #include <wtf/RefPtr.h>
 
-struct _WebKitDOMFloat64ArrayPrivate {
-  RefPtr<WebCore::Float64Array> coreObject;
-};
-
 namespace WebKit {
 
 WebKitDOMFloat64Array* kit(WebCore::Float64Array* obj) {
@@ -51,11 +47,23 @@ WebKitDOMFloat64Array* kit(WebCore::Float64Array* obj) {
 
 WebCore::Float64Array* core(WebKitDOMFloat64Array* request) {
   g_return_val_if_fail(request, 0);
-  return request->priv->coreObject.get();
+
+  WebCore::Float64Array* coreObject = static_cast<WebCore::Float64Array*>(
+      WEBKIT_DOM_OBJECT(request)->coreObject);
+  g_return_val_if_fail(coreObject, 0);
+
+  return coreObject;
 }
 
 WebKitDOMFloat64Array* wrapFloat64Array(WebCore::Float64Array* coreObject) {
   g_return_val_if_fail(coreObject, 0);
+
+  // We call ref() rather than using a C++ smart pointer because we can't store
+  // a C++ object
+  // in a C-allocated GObject structure. See the finalize() code for the
+  // matching deref().
+  coreObject->ref();
+
   return WEBKIT_DOM_FLOAT64ARRAY(g_object_new(WEBKIT_TYPE_DOM_FLOAT64ARRAY,
                                               "core-object", coreObject, NULL));
 }
@@ -67,43 +75,28 @@ G_DEFINE_TYPE(WebKitDOMFloat64Array,
               WEBKIT_TYPE_DOM_ARRAY_BUFFER_VIEW)
 
 static void webkit_dom_float64array_finalize(GObject* object) {
-  WebKitDOMFloat64ArrayPrivate* priv = WEBKIT_DOM_FLOAT64ARRAY(object)->priv;
+  WebKitDOMObject* domObject = WEBKIT_DOM_OBJECT(object);
 
-  WebKit::DOMObjectCache::forget(priv->coreObject.get());
+  if (domObject->coreObject) {
+    WebCore::Float64Array* coreObject =
+        static_cast<WebCore::Float64Array*>(domObject->coreObject);
 
-  priv->~WebKitDOMFloat64ArrayPrivate();
+    WebKit::DOMObjectCache::forget(coreObject);
+    coreObject->deref();
+
+    domObject->coreObject = 0;
+  }
+
   G_OBJECT_CLASS(webkit_dom_float64array_parent_class)->finalize(object);
-}
-
-static GObject* webkit_dom_float64array_constructor(
-    GType type,
-    guint constructPropertiesCount,
-    GObjectConstructParam* constructProperties) {
-  GObject* object =
-      G_OBJECT_CLASS(webkit_dom_float64array_parent_class)
-          ->constructor(type, constructPropertiesCount, constructProperties);
-
-  WebKitDOMFloat64ArrayPrivate* priv = WEBKIT_DOM_FLOAT64ARRAY(object)->priv;
-  priv->coreObject = static_cast<WebCore::Float64Array*>(
-      WEBKIT_DOM_OBJECT(object)->coreObject);
-
-  return object;
 }
 
 static void webkit_dom_float64array_class_init(
     WebKitDOMFloat64ArrayClass* requestClass) {
   GObjectClass* gobjectClass = G_OBJECT_CLASS(requestClass);
-  gobjectClass->constructor = webkit_dom_float64array_constructor;
   gobjectClass->finalize = webkit_dom_float64array_finalize;
-  g_type_class_add_private(gobjectClass, sizeof(WebKitDOMFloat64ArrayPrivate));
 }
 
-static void webkit_dom_float64array_init(WebKitDOMFloat64Array* self) {
-  WebKitDOMFloat64ArrayPrivate* priv = G_TYPE_INSTANCE_GET_PRIVATE(
-      self, WEBKIT_TYPE_DOM_FLOAT64ARRAY, WebKitDOMFloat64ArrayPrivate);
-  self->priv = priv;
-  new (priv) WebKitDOMFloat64ArrayPrivate();
-}
+static void webkit_dom_float64array_init(WebKitDOMFloat64Array* request) {}
 
 WebKitDOMInt32Array* webkit_dom_float64array_foo(WebKitDOMFloat64Array* self,
                                                  WebKitDOMFloat32Array* array) {
