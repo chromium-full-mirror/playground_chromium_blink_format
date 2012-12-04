@@ -62,6 +62,7 @@ bool GLXSurface::isXRenderExtensionSupported() {
   return m_sharedResources->isXRenderExtensionSupported();
 }
 
+#if USE(GRAPHICS_SURFACE)
 GLXTransportSurface::GLXTransportSurface() : GLXSurface() {
   initialize();
 }
@@ -139,6 +140,7 @@ void GLXTransportSurface::freeResources() {
   XDestroyWindow(display, m_drawable);
   m_drawable = 0;
 }
+#endif
 
 GLXPBuffer::GLXPBuffer() : GLXSurface() {
   initialize();
