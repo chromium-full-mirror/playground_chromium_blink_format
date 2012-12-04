@@ -52,6 +52,7 @@ class UserTiming : public RefCounted<UserTiming> {
   static PassRefPtr<UserTiming> create(Performance* performance) {
     return adoptRef(new UserTiming(performance));
   }
+
   void mark(const String& markName, ExceptionCode&);
   void clearMarks(const String& markName);
 
@@ -69,7 +70,6 @@ class UserTiming : public RefCounted<UserTiming> {
 
  private:
   explicit UserTiming(Performance*);
-  static HashMap<String, NavigationTimingFunction> m_restrictedKeyMap;
 
   double findExistingMarkStartTime(const String& markName, ExceptionCode&);
   Performance* m_performance;
