@@ -472,8 +472,8 @@ void setViewportFeature(const String& keyString,
 static const char* viewportErrorMessageTemplate(ViewportErrorCode errorCode) {
   static const char* const errors[] = {
       "Viewport argument key \"%replacement1\" not recognized and ignored.",
-      "Viewport argument value \"%replacement1\" for key \"%replacement2\" not "
-      "recognized. Content ignored.",
+      "Viewport argument value \"%replacement1\" for key \"%replacement2\" is "
+      "invalid, and has been ignored.",
       "Viewport argument value \"%replacement1\" for key \"%replacement2\" was "
       "truncated to its numeric prefix.",
       "Viewport maximum-scale cannot be larger than 10.0. The maximum-scale "
@@ -488,7 +488,7 @@ static MessageLevel viewportErrorMessageLevel(ViewportErrorCode errorCode) {
   switch (errorCode) {
     case TruncatedViewportArgumentValueError:
     case TargetDensityDpiUnsupported:
-      return TipMessageLevel;
+      return WarningMessageLevel;
     case UnrecognizedViewportArgumentKeyError:
     case UnrecognizedViewportArgumentValueError:
     case MaximumScaleTooLargeError:
@@ -530,7 +530,8 @@ void reportViewportWarning(Document* document,
     message.append(
         " Note that ';' is not a separator in viewport values. The list should "
         "be comma-separated.");
-
+  // FIXME: This message should be moved off the console once a solution to
+  // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
   document->domWindow()->console()->addMessage(
       HTMLMessageSource, LogMessageType, viewportErrorMessageLevel(errorCode),
       message, document->url().string(), parserLineNumber(document));
