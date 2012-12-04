@@ -293,6 +293,7 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
         Messages::LayerTreeCoordinatorProxy::SetRootCompositingLayer(
             toCoordinatedGraphicsLayer(m_rootLayer.get())->id()));
     m_shouldSyncRootLayer = false;
+    m_shouldSyncFrame = true;
   }
 
   for (size_t i = 0; i < m_detachedLayers.size(); ++i)
