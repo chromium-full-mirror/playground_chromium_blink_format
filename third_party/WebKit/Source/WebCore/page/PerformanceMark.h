@@ -43,7 +43,7 @@ class PerformanceMark : public PerformanceEntry {
 
  private:
   PerformanceMark(const String& name, double startTime)
-      : PerformanceEntry(name, "mark", startTime, 0.0) {}
+      : PerformanceEntry(name, "mark", startTime, startTime) {}
   ~PerformanceMark() {}
 };
 }
