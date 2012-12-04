@@ -52,20 +52,23 @@ PassRefPtr<IDBTransaction> IDBTransaction::create(
     IDBTransaction::Mode mode,
     IDBDatabase* db) {
   IDBOpenDBRequest* openDBRequest = 0;
-  return create(context, id, backend, objectStoreNames, mode, db,
-                openDBRequest);
+  RefPtr<IDBTransaction> transaction(
+      adoptRef(new IDBTransaction(context, id, backend, objectStoreNames, mode,
+                                  db, openDBRequest, IDBDatabaseMetadata())));
+  transaction->suspendIfNeeded();
+  return transaction.release();
 }
 
 PassRefPtr<IDBTransaction> IDBTransaction::create(
     ScriptExecutionContext* context,
     int64_t id,
     PassRefPtr<IDBTransactionBackendInterface> backend,
-    const Vector<String>& objectStoreNames,
-    IDBTransaction::Mode mode,
     IDBDatabase* db,
-    IDBOpenDBRequest* openDBRequest) {
-  RefPtr<IDBTransaction> transaction(adoptRef(new IDBTransaction(
-      context, id, backend, objectStoreNames, mode, db, openDBRequest)));
+    IDBOpenDBRequest* openDBRequest,
+    const IDBDatabaseMetadata& previousMetadata) {
+  RefPtr<IDBTransaction> transaction(adoptRef(
+      new IDBTransaction(context, id, backend, Vector<String>(), VERSION_CHANGE,
+                         db, openDBRequest, previousMetadata)));
   transaction->suspendIfNeeded();
   return transaction.release();
 }
@@ -107,7 +110,8 @@ IDBTransaction::IDBTransaction(
     const Vector<String>& objectStoreNames,
     IDBTransaction::Mode mode,
     IDBDatabase* db,
-    IDBOpenDBRequest* openDBRequest)
+    IDBOpenDBRequest* openDBRequest,
+    const IDBDatabaseMetadata& previousMetadata)
     : ActiveDOMObject(context, this),
       m_backend(backend),
       m_id(id),
@@ -117,7 +121,8 @@ IDBTransaction::IDBTransaction(
       m_mode(mode),
       m_state(Active),
       m_hasPendingActivity(true),
-      m_contextStopped(false) {
+      m_contextStopped(false),
+      m_previousMetadata(previousMetadata) {
   ASSERT(m_backend);
 
   if (mode == VERSION_CHANGE) {
@@ -318,6 +323,7 @@ void IDBTransaction::onAbort(PassRefPtr<IDBDatabaseError> error) {
              m_objectStoreCleanupMap.begin();
          it != m_objectStoreCleanupMap.end(); ++it)
       it->key->setMetadata(it->value);
+    m_database->setMetadata(m_previousMetadata);
   }
   m_objectStoreCleanupMap.clear();
   closeOpenCursors();

@@ -34,6 +34,7 @@
 #include "EventListener.h"
 #include "EventNames.h"
 #include "EventTarget.h"
+#include "IDBMetadata.h"
 #include "IDBTransactionCallbacks.h"
 #include "ScriptWrappable.h"
 #include <wtf/HashSet.h>
@@ -66,10 +67,9 @@ class IDBTransaction : public ScriptWrappable,
       ScriptExecutionContext*,
       int64_t,
       PassRefPtr<IDBTransactionBackendInterface>,
-      const Vector<String>& objectStoreNames,
-      Mode,
       IDBDatabase*,
-      IDBOpenDBRequest*);
+      IDBOpenDBRequest*,
+      const IDBDatabaseMetadata& previousMetadata);
   virtual ~IDBTransaction();
 
   static const AtomicString& modeReadOnly();
@@ -146,7 +146,8 @@ class IDBTransaction : public ScriptWrappable,
                  const Vector<String>&,
                  Mode,
                  IDBDatabase*,
-                 IDBOpenDBRequest*);
+                 IDBOpenDBRequest*,
+                 const IDBDatabaseMetadata&);
 
   void enqueueEvent(PassRefPtr<Event>);
   void closeOpenCursors();
@@ -191,6 +192,7 @@ class IDBTransaction : public ScriptWrappable,
   typedef HashMap<RefPtr<IDBObjectStore>, IDBObjectStoreMetadata>
       IDBObjectStoreMetadataMap;
   IDBObjectStoreMetadataMap m_objectStoreCleanupMap;
+  IDBDatabaseMetadata m_previousMetadata;
 
   HashSet<IDBCursor*> m_openCursors;
 

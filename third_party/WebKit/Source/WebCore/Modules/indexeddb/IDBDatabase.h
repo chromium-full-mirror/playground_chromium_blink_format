@@ -60,6 +60,9 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
                                         PassRefPtr<IDBDatabaseCallbacks>);
   ~IDBDatabase();
 
+  void setMetadata(const IDBDatabaseMetadata& metadata) {
+    m_metadata = metadata;
+  }
   void transactionCreated(IDBTransaction*);
   void transactionFinished(IDBTransaction*);
 

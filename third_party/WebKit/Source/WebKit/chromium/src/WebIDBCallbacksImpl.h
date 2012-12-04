@@ -33,8 +33,11 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
 class IDBCallbacks;
-}
+class IDBDatabaseBackendInterface;
+
+}  // namespace WebCore
 
 namespace WebKit {
 
@@ -68,7 +71,7 @@ class WebIDBCallbacksImpl : public WebIDBCallbacks {
 
  private:
   RefPtr<WebCore::IDBCallbacks> m_callbacks;
-  bool m_didCreateDatabaseProxy;
+  RefPtr<WebCore::IDBDatabaseBackendInterface> m_databaseProxy;
 };
 
 }  // namespace WebKit
