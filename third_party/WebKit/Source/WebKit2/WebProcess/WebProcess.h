@@ -234,6 +234,9 @@ class WebProcess : public ChildProcess,
 
   void setCacheModel(uint32_t);
 
+  void ensurePrivateBrowsingSession();
+  void destroyPrivateBrowsingSession();
+
  private:
   WebProcess();
 
