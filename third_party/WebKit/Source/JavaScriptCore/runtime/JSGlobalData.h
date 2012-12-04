@@ -72,9 +72,9 @@ class JSGlobalObject;
 class JSObject;
 class Keywords;
 class LLIntOffsetsExtractor;
+class LegacyProfiler;
 class NativeExecutable;
 class ParserArena;
-class Profiler;
 class RegExpCache;
 class Stringifier;
 class Structure;
@@ -263,7 +263,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
 
   bool isInDefineOwnProperty() { return m_inDefineOwnProperty; }
 
-  Profiler* enabledProfiler() { return m_enabledProfiler; }
+  LegacyProfiler* enabledProfiler() { return m_enabledProfiler; }
 
 #if ENABLE(JIT) && ENABLE(LLINT)
   bool canUseJIT() { return m_canUseJIT; }
@@ -346,7 +346,7 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   String cachedDateString;
   double cachedDateStringValue;
 
-  Profiler* m_enabledProfiler;
+  LegacyProfiler* m_enabledProfiler;
   RegExpCache* m_regExpCache;
   BumpPointerAllocator m_regExpAllocator;
 
