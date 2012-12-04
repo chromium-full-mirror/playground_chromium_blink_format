@@ -266,7 +266,7 @@ class JSValue {
 
   JSValue structureOrUndefined() const;
 
-  JS_EXPORT_PRIVATE char* description() const;
+  JS_EXPORT_PRIVATE void dump(PrintStream&) const;
 
   JS_EXPORT_PRIVATE JSObject* synthesizePrototype(ExecState*) const;
 

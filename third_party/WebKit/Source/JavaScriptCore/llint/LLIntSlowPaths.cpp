@@ -48,6 +48,7 @@
 #include "LLIntExceptions.h"
 #include "LowLevelInterpreter.h"
 #include "Operations.h"
+#include <wtf/StringPrintStream.h>
 
 namespace JSC {
 namespace LLInt {
@@ -209,7 +210,7 @@ extern "C" SlowPathReturnType llint_trace_value(ExecState* exec,
       static_cast<intptr_t>(pc - exec->codeBlock()->instructions().begin()),
       exec->globalData().interpreter->getOpcodeID(pc[0].u.opcode), fromWhere,
       operand, pc[operand].u.operand, u.bits.tag, u.bits.payload,
-      value.description());
+      toCString(value).data());
   LLINT_END_IMPL();
 }
 

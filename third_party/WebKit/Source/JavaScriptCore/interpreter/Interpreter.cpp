@@ -67,6 +67,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <wtf/StackStats.h>
+#include <wtf/StringPrintStream.h>
 #include <wtf/Threading.h>
 #include <wtf/WTFThreadData.h>
 #include <wtf/text/StringBuilder.h>
@@ -430,7 +431,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     int registerNumber = it - callFrame->registers();
     String name = codeBlock->nameForRegister(registerNumber);
     dataLogF("[r% 3d %14s]      | %10p | %-16s 0x%lld \n", registerNumber,
-             name.ascii().data(), it, v.description(),
+             name.ascii().data(), it, toCString(v).data(),
              (long long)JSValue::encode(v));
     it++;
   }
@@ -477,7 +478,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
       int registerNumber = it - callFrame->registers();
       String name = codeBlock->nameForRegister(registerNumber);
       dataLogF("[r% 3d %14s]      | %10p | %-16s 0x%lld \n", registerNumber,
-               name.ascii().data(), it, v.description(),
+               name.ascii().data(), it, toCString(v).data(),
                (long long)JSValue::encode(v));
       ++it;
       ++registerCount;
@@ -492,7 +493,7 @@ void Interpreter::dumpRegisters(CallFrame* callFrame) {
     do {
       JSValue v = (*it).jsValue();
       dataLogF("[r% 3d]                     | %10p | %-16s 0x%lld \n",
-               registerCount, it, v.description(),
+               registerCount, it, toCString(v).data(),
                (long long)JSValue::encode(v));
       ++it;
       ++registerCount;

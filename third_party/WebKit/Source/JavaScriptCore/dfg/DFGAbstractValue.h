@@ -357,7 +357,7 @@ struct AbstractValue {
               arrayModesToString(m_arrayModes), ", ", m_currentKnownStructure,
               ", ", m_futurePossibleStructure);
     if (!!m_value)
-      out.print(", ", m_value.description());
+      out.print(", ", m_value);
     out.print(")");
   }
 
