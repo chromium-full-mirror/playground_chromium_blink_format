@@ -137,13 +137,13 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
 #endif
       ,
       m_backForwardList(
-          Ewk_Back_Forward_List::create(toAPI(m_pageProxy->backForwardList())))
+          EwkBackForwardList::create(toAPI(m_pageProxy->backForwardList())))
 #if USE(TILED_BACKING_STORE)
       ,
       m_scaleFactor(1)
 #endif
       ,
-      m_settings(Ewk_Settings::create(this)),
+      m_settings(EwkSettings::create(this)),
       m_cursorIdentifier(0),
       m_mouseEventsEnabled(false)
 #if ENABLE(TOUCH_EVENTS)
@@ -185,7 +185,7 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
   setMouseEventsEnabled(true);
 
   // Listen for favicon changes.
-  Ewk_Favicon_Database* iconDatabase = m_context->faviconDatabase();
+  EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
 
   iconDatabase->watchChanges(
@@ -198,7 +198,7 @@ EwkViewImpl::~EwkViewImpl() {
   m_pageProxy->close();
 
   // Unregister icon change callback.
-  Ewk_Favicon_Database* iconDatabase = m_context->faviconDatabase();
+  EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
 
   iconDatabase->unwatchChanges(EwkViewImpl::onFaviconChanged);
@@ -640,7 +640,7 @@ void EwkViewImpl::setTouchEventsEnabled(bool enabled) {
  * the current page URL has changed.
  */
 void EwkViewImpl::informIconChange() {
-  Ewk_Favicon_Database* iconDatabase = m_context->faviconDatabase();
+  EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
 
   m_faviconURL = ewk_favicon_database_icon_url_get(iconDatabase, m_url);
@@ -737,7 +737,7 @@ void EwkViewImpl::requestColorPicker(WKColorPickerResultListenerRef listener,
   if (m_colorPicker)
     dismissColorPicker();
 
-  m_colorPicker = Ewk_Color_Picker::create(listener, color);
+  m_colorPicker = EwkColorPicker::create(listener, color);
 
   sd->api->input_picker_color_request(sd, m_colorPicker.get());
 }
@@ -814,7 +814,7 @@ void EwkViewImpl::requestPopupMenu(WebPopupMenuProxyEfl* popupMenuProxy,
     closePopupMenu();
 
   m_popupMenu =
-      Ewk_Popup_Menu::create(this, popupMenuProxy, items, selectedIndex);
+      EwkPopupMenu::create(this, popupMenuProxy, items, selectedIndex);
 
   sd->api->popup_menu_show(sd, rect,
                            static_cast<Ewk_Text_Direction>(textDirection),

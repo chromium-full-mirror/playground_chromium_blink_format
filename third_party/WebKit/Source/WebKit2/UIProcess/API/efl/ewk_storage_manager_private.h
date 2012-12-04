@@ -53,7 +53,7 @@ class EwkStorageManager {
       WebKeyValueStorageManagerProxy* storageManagerProxy);
 
   RefPtr<WebKeyValueStorageManagerProxy> m_storageManager;
-  mutable HashMap<WKSecurityOriginRef, RefPtr<Ewk_Security_Origin>>
+  mutable HashMap<WKSecurityOriginRef, RefPtr<EwkSecurityOrigin>>
       m_wrapperCache;
 };
 
