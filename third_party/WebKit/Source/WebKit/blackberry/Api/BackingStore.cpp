@@ -128,7 +128,8 @@ static Divisor bestDivisor(Platform::IntSize size,
   ASSERT(!surfacePool->isEmpty());
 
   // Store a static list of possible divisors.
-  static DivisorList divisorList = divisors(surfacePool->size());
+  static DivisorList divisorList =
+      divisors(surfacePool->numberOfBackingStoreFrontBuffers());
 
   // The ratio we're looking to best imitate.
   float ratio =
@@ -2350,20 +2351,17 @@ Platform::IntSize BackingStorePrivate::expandedContentsSize() const {
 }
 
 int BackingStorePrivate::tileWidth() {
-  static int tileWidth =
-      BlackBerry::Platform::Graphics::Screen::primaryScreen()->landscapeWidth();
-  return tileWidth;
+  return tileSize().width();
 }
 
 int BackingStorePrivate::tileHeight() {
-  static int tileHeight =
-      BlackBerry::Platform::Graphics::Screen::primaryScreen()
-          ->landscapeHeight();
-  return tileHeight;
+  return tileSize().height();
 }
 
 Platform::IntSize BackingStorePrivate::tileSize() {
-  return Platform::IntSize(tileWidth(), tileHeight());
+  static Platform::IntSize tileSize =
+      BlackBerry::Platform::Settings::instance()->tileSize();
+  return tileSize;
 }
 
 Platform::IntRect BackingStorePrivate::tileRect() {

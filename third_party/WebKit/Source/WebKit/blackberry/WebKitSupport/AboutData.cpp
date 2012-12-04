@@ -165,91 +165,93 @@ static String configPage() {
                          settings->maxPixelsPerDecodedImage());
   page += numberToHTMLTr("shouldReportLowMemoryToUser",
                          settings->shouldReportLowMemoryToUser());
-  page += numberToHTMLTr("numberOfBackingStoreTiles",
-                         settings->numberOfBackingStoreTiles());
-  page += numberToHTMLTr(
-      "maximumNumberOfBacking...AcrossProcesses",
-      settings->maximumNumberOfBackingStoreTilesAcrossProcesses());
-  page += numberToHTMLTr("tabsSupportedByClient",
-                         settings->tabsSupportedByClient());
-  page += numberToHTMLTr("contextMenuEnabled", settings->contextMenuEnabled());
-  page += numberToHTMLTr("selectionEnabled", settings->selectionEnabled());
-  page += numberToHTMLTr("fineCursorControlEnabled",
-                         settings->fineCursorControlEnabled());
-  page += numberToHTMLTr("alwaysShowKeyboardOnFocus",
-                         settings->alwaysShowKeyboardOnFocus());
-  page += numberToHTMLTr("allowedScrollAdjustmentForInputFields",
-                         settings->allowedScrollAdjustmentForInputFields());
-  page += numberToHTMLTr("unrestrictedResizeEvents",
-                         settings->unrestrictedResizeEvents());
-  page += numberToHTMLTr("isBridgeBrowser", settings->isBridgeBrowser());
-  page += numberToHTMLTr("showImageLocationOptionsInGCM",
-                         settings->showImageLocationOptionsInGCM());
-  page += numberToHTMLTr("forceGLES2WindowUsage",
-                         settings->forceGLES2WindowUsage());
-  page += numberToHTMLTr("maxClickableSpeed", settings->maxClickableSpeed());
-  page +=
-      numberToHTMLTr("maxJitterRadiusClick", settings->maxJitterRadiusClick());
-  page += numberToHTMLTr("maxJitterRadiusTap", settings->maxJitterRadiusTap());
-  page += numberToHTMLTr("maxJitterRadiusSingleTouchMove",
-                         settings->maxJitterRadiusSingleTouchMove());
-  page += numberToHTMLTr("maxJitterRadiusTouchHold",
-                         settings->maxJitterRadiusTouchHold());
-  page += numberToHTMLTr("maxJitterRadiusHandleDrag",
-                         settings->maxJitterRadiusHandleDrag());
-  page += numberToHTMLTr("maxJitterRadiusTapHighlight",
-                         settings->maxJitterRadiusTapHighlight());
-  page += numberToHTMLTr("maxJitterDistanceClick",
-                         settings->maxJitterDistanceClick());
-  page +=
-      numberToHTMLTr("maxJitterDistanceTap", settings->maxJitterDistanceTap());
-  page += numberToHTMLTr("maxJitterDistanceSingleTouchMove",
-                         settings->maxJitterDistanceSingleTouchMove());
-  page += numberToHTMLTr("maxJitterDistanceTouchHold",
-                         settings->maxJitterDistanceTouchHold());
-  page += numberToHTMLTr("maxJitterDistanceTapHighlight",
-                         settings->maxJitterDistanceTapHighlight());
-  page += numberToHTMLTr("maxJitterDistanceHandleDrag",
-                         settings->maxJitterDistanceHandleDrag());
-  page +=
-      numberToHTMLTr("topFatFingerPadding", settings->topFatFingerPadding());
-  page += numberToHTMLTr("rightFatFingerPadding",
-                         settings->rightFatFingerPadding());
-  page += numberToHTMLTr("bottomFatFingerPadding",
-                         settings->bottomFatFingerPadding());
-  page += numberToHTMLTr("maxSelectionNeckHeight",
-                         settings->maxSelectionNeckHeight());
-  page +=
-      numberToHTMLTr("leftFatFingerPadding", settings->leftFatFingerPadding());
+    page += numberToHTMLTr("numberOfBackingStoreFrontBuffers", settings->numberOfBackingStoreFrontBuffers()));
+    page += numberToHTMLTr("numberOfBackingStoreBackBuffers", settings->numberOfBackingStoreBackBuffers()));
+    page += numberToHTMLTr(
+        "maximumNumberOfBacking...AcrossProcesses",
+        settings->maximumNumberOfBackingStoreTilesAcrossProcesses());
+    page += numberToHTMLTr("tabsSupportedByClient",
+                           settings->tabsSupportedByClient());
+    page +=
+        numberToHTMLTr("contextMenuEnabled", settings->contextMenuEnabled());
+    page += numberToHTMLTr("selectionEnabled", settings->selectionEnabled());
+    page += numberToHTMLTr("fineCursorControlEnabled",
+                           settings->fineCursorControlEnabled());
+    page += numberToHTMLTr("alwaysShowKeyboardOnFocus",
+                           settings->alwaysShowKeyboardOnFocus());
+    page += numberToHTMLTr("allowedScrollAdjustmentForInputFields",
+                           settings->allowedScrollAdjustmentForInputFields());
+    page += numberToHTMLTr("unrestrictedResizeEvents",
+                           settings->unrestrictedResizeEvents());
+    page += numberToHTMLTr("isBridgeBrowser", settings->isBridgeBrowser());
+    page += numberToHTMLTr("showImageLocationOptionsInGCM",
+                           settings->showImageLocationOptionsInGCM());
+    page += numberToHTMLTr("forceGLES2WindowUsage",
+                           settings->forceGLES2WindowUsage());
+    page += numberToHTMLTr("maxClickableSpeed", settings->maxClickableSpeed());
+    page += numberToHTMLTr("maxJitterRadiusClick",
+                           settings->maxJitterRadiusClick());
+    page +=
+        numberToHTMLTr("maxJitterRadiusTap", settings->maxJitterRadiusTap());
+    page += numberToHTMLTr("maxJitterRadiusSingleTouchMove",
+                           settings->maxJitterRadiusSingleTouchMove());
+    page += numberToHTMLTr("maxJitterRadiusTouchHold",
+                           settings->maxJitterRadiusTouchHold());
+    page += numberToHTMLTr("maxJitterRadiusHandleDrag",
+                           settings->maxJitterRadiusHandleDrag());
+    page += numberToHTMLTr("maxJitterRadiusTapHighlight",
+                           settings->maxJitterRadiusTapHighlight());
+    page += numberToHTMLTr("maxJitterDistanceClick",
+                           settings->maxJitterDistanceClick());
+    page += numberToHTMLTr("maxJitterDistanceTap",
+                           settings->maxJitterDistanceTap());
+    page += numberToHTMLTr("maxJitterDistanceSingleTouchMove",
+                           settings->maxJitterDistanceSingleTouchMove());
+    page += numberToHTMLTr("maxJitterDistanceTouchHold",
+                           settings->maxJitterDistanceTouchHold());
+    page += numberToHTMLTr("maxJitterDistanceTapHighlight",
+                           settings->maxJitterDistanceTapHighlight());
+    page += numberToHTMLTr("maxJitterDistanceHandleDrag",
+                           settings->maxJitterDistanceHandleDrag());
+    page +=
+        numberToHTMLTr("topFatFingerPadding", settings->topFatFingerPadding());
+    page += numberToHTMLTr("rightFatFingerPadding",
+                           settings->rightFatFingerPadding());
+    page += numberToHTMLTr("bottomFatFingerPadding",
+                           settings->bottomFatFingerPadding());
+    page += numberToHTMLTr("maxSelectionNeckHeight",
+                           settings->maxSelectionNeckHeight());
+    page += numberToHTMLTr("leftFatFingerPadding",
+                           settings->leftFatFingerPadding());
 
-  Vector<String> trueList, falseList;
+    Vector<String> trueList, falseList;
 #include "AboutDataEnableFeatures.cpp"
-  page += String(
-      "</table></div><br><div class='box'><div class='box-title'>WebKit "
-      "Features (ENABLE_)</div><table class='fixed-table'>");
+    page += String(
+        "</table></div><br><div class='box'><div class='box-title'>WebKit "
+        "Features (ENABLE_)</div><table class='fixed-table'>");
 
-  page += writeFeatures(trueList, falseList);
+    page += writeFeatures(trueList, falseList);
 
-  trueList.clear();
-  falseList.clear();
+    trueList.clear();
+    falseList.clear();
 #include "AboutDataHaveFeatures.cpp"
-  page += String(
-      "</table></div><br><div class='box'><div class='box-title'>WebKit "
-      "Features (HAVE_)</div><table class='fixed-table'>");
+    page += String(
+        "</table></div><br><div class='box'><div class='box-title'>WebKit "
+        "Features (HAVE_)</div><table class='fixed-table'>");
 
-  page += writeFeatures(trueList, falseList);
+    page += writeFeatures(trueList, falseList);
 
-  trueList.clear();
-  falseList.clear();
+    trueList.clear();
+    falseList.clear();
 #include "AboutDataUseFeatures.cpp"
-  page += String(
-      "</table></div><br><div class='box'><div class='box-title'>WebKit "
-      "Features (USE_)</div><table class='fixed-table'>");
-  page += writeFeatures(trueList, falseList);
-  page += String("</table></div></body></html>");
+    page += String(
+        "</table></div><br><div class='box'><div class='box-title'>WebKit "
+        "Features (USE_)</div><table class='fixed-table'>");
+    page += writeFeatures(trueList, falseList);
+    page += String("</table></div></body></html>");
 #endif
 
-  return page;
+    return page;
 }
 
 static String cacheTypeStatisticToHTMLTr(
