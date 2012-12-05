@@ -193,6 +193,12 @@ class StyleResolver {
   void setTextSizeAdjust(bool b) {
     m_fontDirty |= style()->setTextSizeAdjust(b);
   }
+  void setWritingMode(WritingMode writingMode) {
+    m_fontDirty |= style()->setWritingMode(writingMode);
+  }
+  void setTextOrientation(TextOrientation textOrientation) {
+    m_fontDirty |= style()->setTextOrientation(textOrientation);
+  }
   bool hasParentNode() const { return m_parentNode; }
 
   void resetAuthorStyle();

@@ -3496,11 +3496,6 @@ StyleBuilder::StyleBuilder() {
                          &RenderStyle::setVisitedLinkTextFillColor,
                          &RenderStyle::color>::createHandler());
   setPropertyHandler(
-      CSSPropertyWebkitTextOrientation,
-      ApplyPropertyFont<TextOrientation, &FontDescription::textOrientation,
-                        &FontDescription::setTextOrientation,
-                        TextOrientationVerticalRight>::createHandler());
-  setPropertyHandler(
       CSSPropertyWebkitTextSecurity,
       ApplyPropertyDefault<ETextSecurity, &RenderStyle::textSecurity,
                            ETextSecurity, &RenderStyle::setTextSecurity,

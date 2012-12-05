@@ -574,6 +574,13 @@ enum TextEmphasisPosition {
   TextEmphasisPositionUnder
 };
 
+enum TextOrientation {
+  TextOrientationVerticalRight,
+  TextOrientationUpright,
+  TextOrientationSideways,
+  TextOrientationSidewaysRight
+};
+
 enum TextOverflow { TextOverflowClip = 0, TextOverflowEllipsis };
 
 enum EImageRendering {

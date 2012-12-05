@@ -65,7 +65,6 @@
 #include "StyleTransformData.h"
 #include "StyleVisualData.h"
 #include "TextDirection.h"
-#include "TextOrientation.h"
 #include "ThemeTypes.h"
 #include "TransformOperations.h"
 #include "UnicodeBidi.h"
@@ -1270,6 +1269,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   const AtomicString& textEmphasisMarkString() const;
 
+  TextOrientation textOrientation() const {
+    return static_cast<TextOrientation>(rareInheritedData->m_textOrientation);
+  }
+
   // Return true if any transform related property (currently transform,
   // transformStyle3D or perspective)
   // indicates that we are transforming
@@ -2188,6 +2191,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextEmphasisPosition(TextEmphasisPosition position) {
     SET_VAR(rareInheritedData, textEmphasisPosition, position);
   }
+  bool setTextOrientation(TextOrientation);
 
 #if ENABLE(CSS_FILTERS)
   void setFilter(const FilterOperations& ops) {
@@ -2447,7 +2451,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
            display() == LIST_ITEM;
   }
 
-  void setWritingMode(WritingMode v) { inherited_flags.m_writingMode = v; }
+  bool setWritingMode(WritingMode v) {
+    if (v == writingMode())
+      return false;
+
+    inherited_flags.m_writingMode = v;
+    return true;
+  }
 
   // A unique style is one that has matches something that makes it impossible
   // to share.
@@ -2877,6 +2887,14 @@ inline bool RenderStyle::setTextSizeAdjust(bool b) {
   if (compareEqual(rareInheritedData->textSizeAdjust, b))
     return false;
   rareInheritedData.access()->textSizeAdjust = b;
+  return true;
+}
+
+inline bool RenderStyle::setTextOrientation(TextOrientation textOrientation) {
+  if (compareEqual(rareInheritedData->m_textOrientation, textOrientation))
+    return false;
+
+  rareInheritedData.access()->m_textOrientation = textOrientation;
   return true;
 }
 

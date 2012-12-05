@@ -43,12 +43,13 @@ using namespace std;
 namespace WebCore {
 
 static inline std::pair<GlyphData, GlyphPage*>
-glyphDataAndPageForCharacterWithTextOrientation(UChar32 character,
-                                                TextOrientation orientation,
-                                                GlyphData& data,
-                                                GlyphPage* page,
-                                                unsigned pageNumber) {
-  if (orientation == TextOrientationVerticalRight) {
+glyphDataAndPageForNonCJKCharacterWithGlyphOrientation(
+    UChar32 character,
+    NonCJKGlyphOrientation orientation,
+    GlyphData& data,
+    GlyphPage* page,
+    unsigned pageNumber) {
+  if (orientation == NonCJKGlyphOrientationVerticalRight) {
     RefPtr<SimpleFontData> verticalRightFontData =
         data.fontData->verticalRightOrientationFontData();
     GlyphPageTreeNode* verticalRightNode = GlyphPageTreeNode::getRootChild(
@@ -67,7 +68,7 @@ glyphDataAndPageForCharacterWithTextOrientation(UChar32 character,
       if (verticalRightData.fontData)
         return make_pair(verticalRightData, verticalRightPage);
     }
-  } else if (orientation == TextOrientationUpright) {
+  } else if (orientation == NonCJKGlyphOrientationUpright) {
     RefPtr<SimpleFontData> uprightFontData =
         data.fontData->uprightOrientationFontData();
     GlyphPageTreeNode* uprightNode =
@@ -147,8 +148,9 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
               break;
             }
           } else
-            return glyphDataAndPageForCharacterWithTextOrientation(
-                c, m_fontDescription.textOrientation(), data, page, pageNumber);
+            return glyphDataAndPageForNonCJKCharacterWithGlyphOrientation(
+                c, m_fontDescription.nonCJKGlyphOrientation(), data, page,
+                pageNumber);
 
           return make_pair(data, page);
         }
@@ -263,8 +265,8 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       if (!isCJKIdeographOrSymbol(c) &&
           data.fontData->platformData().orientation() != Horizontal &&
           !data.fontData->isTextOrientationFallback())
-        return glyphDataAndPageForCharacterWithTextOrientation(
-            c, m_fontDescription.textOrientation(), data, fallbackPage,
+        return glyphDataAndPageForNonCJKCharacterWithGlyphOrientation(
+            c, m_fontDescription.nonCJKGlyphOrientation(), data, fallbackPage,
             pageNumber);
 #endif
     }

@@ -47,7 +47,6 @@
 #include "RenderStyleConstants.h"
 #include "SVGRenderStyleDefs.h"
 #include "TextDirection.h"
-#include "TextOrientation.h"
 #include "TextRenderingMode.h"
 #include "ThemeTypes.h"
 #include "UnicodeBidi.h"
@@ -2985,6 +2984,12 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(TextOrientation e)
     : CSSValue(PrimitiveClass) {
   m_primitiveUnitType = CSS_IDENT;
   switch (e) {
+    case TextOrientationSideways:
+      m_value.ident = CSSValueSideways;
+      break;
+    case TextOrientationSidewaysRight:
+      m_value.ident = CSSValueSidewaysRight;
+      break;
     case TextOrientationVerticalRight:
       m_value.ident = CSSValueVerticalRight;
       break;
@@ -2997,6 +3002,10 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(TextOrientation e)
 template <>
 inline CSSPrimitiveValue::operator TextOrientation() const {
   switch (m_value.ident) {
+    case CSSValueSideways:
+      return TextOrientationSideways;
+    case CSSValueSidewaysRight:
+      return TextOrientationSidewaysRight;
     case CSSValueVerticalRight:
       return TextOrientationVerticalRight;
     case CSSValueUpright:

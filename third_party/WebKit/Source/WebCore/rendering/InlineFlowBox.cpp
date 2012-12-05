@@ -486,7 +486,7 @@ bool InlineFlowBox::requiresIdeographicBaseline(
   if (renderer()
               ->style(isFirstLineStyle())
               ->fontDescription()
-              .textOrientation() == TextOrientationUpright ||
+              .nonCJKGlyphOrientation() == NonCJKGlyphOrientationUpright ||
       renderer()
           ->style(isFirstLineStyle())
           ->font()
