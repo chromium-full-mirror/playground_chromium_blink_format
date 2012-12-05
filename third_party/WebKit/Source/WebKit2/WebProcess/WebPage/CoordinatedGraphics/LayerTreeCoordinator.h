@@ -89,14 +89,14 @@ class LayerTreeCoordinator : public LayerTreeHost,
       WebCore::Image*) OVERRIDE;
 
   virtual void createTile(WebLayerID,
-                          int tileID,
+                          uint32_t tileID,
                           const SurfaceUpdateInfo&,
                           const WebCore::IntRect&);
   virtual void updateTile(WebLayerID,
-                          int tileID,
+                          uint32_t tileID,
                           const SurfaceUpdateInfo&,
                           const WebCore::IntRect&);
-  virtual void removeTile(WebLayerID, int tileID);
+  virtual void removeTile(WebLayerID, uint32_t tileID);
   virtual WebCore::IntRect visibleContentsRect() const;
   virtual void renderNextFrame();
   virtual void purgeBackingStores();

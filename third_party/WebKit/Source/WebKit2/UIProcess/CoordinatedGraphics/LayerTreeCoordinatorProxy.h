@@ -71,15 +71,15 @@ class LayerTreeCoordinatorProxy {
                               const WebCore::FloatPoint& trajectoryVector);
   void didRenderFrame(const WebCore::IntSize& contentsSize,
                       const WebCore::IntRect& coveredRect);
-  void createTileForLayer(int layerID,
-                          int tileID,
+  void createTileForLayer(WebLayerID,
+                          uint32_t tileID,
                           const WebCore::IntRect&,
                           const SurfaceUpdateInfo&);
-  void updateTileForLayer(int layerID,
-                          int tileID,
+  void updateTileForLayer(WebLayerID,
+                          uint32_t tileID,
                           const WebCore::IntRect&,
                           const SurfaceUpdateInfo&);
-  void removeTileForLayer(int layerID, int tileID);
+  void removeTileForLayer(WebLayerID, uint32_t tileID);
   void createUpdateAtlas(int atlasID, const ShareableSurface::Handle&);
   void removeUpdateAtlas(int atlasID);
   void createImageBacking(CoordinatedImageBackingID);

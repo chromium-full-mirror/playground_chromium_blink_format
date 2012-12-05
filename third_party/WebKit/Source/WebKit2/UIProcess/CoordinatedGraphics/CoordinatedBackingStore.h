@@ -58,10 +58,10 @@ class CoordinatedBackingStoreTile : public WebCore::TextureMapperTile {
 
 class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
  public:
-  void createTile(int, float);
-  void removeTile(int);
+  void createTile(uint32_t tileID, float);
+  void removeTile(uint32_t tileID);
   void removeAllTiles();
-  void updateTile(int,
+  void updateTile(uint32_t tileID,
                   const WebCore::IntRect&,
                   const WebCore::IntRect&,
                   PassRefPtr<ShareableSurface>,
@@ -87,8 +87,8 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
                                  WebCore::BitmapTexture*,
                                  const WebCore::FloatRect&);
 
-  HashMap<int, CoordinatedBackingStoreTile> m_tiles;
-  HashSet<int> m_tilesToRemove;
+  HashMap<uint32_t, CoordinatedBackingStoreTile> m_tiles;
+  HashSet<uint32_t> m_tilesToRemove;
   WebCore::FloatSize m_size;
   float m_scale;
 };

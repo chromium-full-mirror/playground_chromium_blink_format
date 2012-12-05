@@ -53,14 +53,14 @@ class CoordinatedGraphicsLayerClient {
  public:
   // CoordinatedTileClient
   virtual void createTile(WebLayerID,
-                          int tileID,
+                          uint32_t tileID,
                           const SurfaceUpdateInfo&,
                           const WebCore::IntRect&) = 0;
   virtual void updateTile(WebLayerID,
-                          int tileID,
+                          uint32_t tileID,
                           const SurfaceUpdateInfo&,
                           const WebCore::IntRect&) = 0;
-  virtual void removeTile(WebLayerID, int tileID) = 0;
+  virtual void removeTile(WebLayerID, uint32_t tileID) = 0;
 
   virtual WebCore::IntRect visibleContentsRect() const = 0;
   virtual bool layerTreeTileUpdatesAllowed() const = 0;
@@ -175,13 +175,13 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   virtual Color tiledBackingStoreBackgroundColor() const OVERRIDE;
 
   // CoordinatedTileClient
-  virtual void createTile(int tileID,
+  virtual void createTile(uint32_t tileID,
                           const WebKit::SurfaceUpdateInfo&,
                           const IntRect&) OVERRIDE;
-  virtual void updateTile(int tileID,
+  virtual void updateTile(uint32_t tileID,
                           const WebKit::SurfaceUpdateInfo&,
                           const IntRect&) OVERRIDE;
-  virtual void removeTile(int tileID) OVERRIDE;
+  virtual void removeTile(uint32_t tileID) OVERRIDE;
   virtual PassOwnPtr<GraphicsContext> beginContentUpdate(const IntSize&,
                                                          int& atlasID,
                                                          IntPoint&) OVERRIDE;

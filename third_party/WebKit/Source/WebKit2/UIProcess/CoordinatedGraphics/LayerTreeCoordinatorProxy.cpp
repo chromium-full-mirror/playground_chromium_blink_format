@@ -59,8 +59,8 @@ void LayerTreeCoordinatorProxy::dispatchUpdate(
 }
 
 void LayerTreeCoordinatorProxy::createTileForLayer(
-    int layerID,
-    int tileID,
+    WebLayerID layerID,
+    uint32_t tileID,
     const WebCore::IntRect& tileRect,
     const WebKit::SurfaceUpdateInfo& updateInfo) {
   dispatchUpdate(bind(&LayerTreeRenderer::createTile, m_renderer.get(), layerID,
@@ -69,8 +69,8 @@ void LayerTreeCoordinatorProxy::createTileForLayer(
 }
 
 void LayerTreeCoordinatorProxy::updateTileForLayer(
-    int layerID,
-    int tileID,
+    WebLayerID layerID,
+    uint32_t tileID,
     const IntRect& tileRect,
     const WebKit::SurfaceUpdateInfo& updateInfo) {
   SurfaceMap::iterator it = m_surfaces.find(updateInfo.atlasID);
@@ -81,7 +81,8 @@ void LayerTreeCoordinatorProxy::updateTileForLayer(
                                          it->value, updateInfo.surfaceOffset)));
 }
 
-void LayerTreeCoordinatorProxy::removeTileForLayer(int layerID, int tileID) {
+void LayerTreeCoordinatorProxy::removeTileForLayer(WebLayerID layerID,
+                                                   uint32_t tileID) {
   dispatchUpdate(
       bind(&LayerTreeRenderer::removeTile, m_renderer.get(), layerID, tileID));
 }

@@ -499,7 +499,7 @@ void LayerTreeRenderer::resetBackingStoreSizeToLayerSize(
 }
 
 void LayerTreeRenderer::createTile(WebLayerID layerID,
-                                   int tileID,
+                                   uint32_t tileID,
                                    float scale) {
   GraphicsLayer* layer = layerByID(layerID);
   ASSERT(layer);
@@ -509,7 +509,7 @@ void LayerTreeRenderer::createTile(WebLayerID layerID,
   resetBackingStoreSizeToLayerSize(layer);
 }
 
-void LayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {
+void LayerTreeRenderer::removeTile(WebLayerID layerID, uint32_t tileID) {
   GraphicsLayer* layer = layerByID(layerID);
   ASSERT(layer);
   CoordinatedBackingStore* backingStore = getBackingStore(layer);
@@ -522,7 +522,7 @@ void LayerTreeRenderer::removeTile(WebLayerID layerID, int tileID) {
 }
 
 void LayerTreeRenderer::updateTile(WebLayerID layerID,
-                                   int tileID,
+                                   uint32_t tileID,
                                    const TileUpdate& update) {
   GraphicsLayer* layer = layerByID(layerID);
   ASSERT(layer);

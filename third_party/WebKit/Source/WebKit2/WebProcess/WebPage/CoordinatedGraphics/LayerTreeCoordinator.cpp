@@ -695,7 +695,7 @@ bool LayerTreeHost::supportsAcceleratedCompositing() {
 }
 
 void LayerTreeCoordinator::createTile(WebLayerID layerID,
-                                      int tileID,
+                                      uint32_t tileID,
                                       const SurfaceUpdateInfo& updateInfo,
                                       const WebCore::IntRect& tileRect) {
   m_shouldSyncFrame = true;
@@ -704,7 +704,7 @@ void LayerTreeCoordinator::createTile(WebLayerID layerID,
 }
 
 void LayerTreeCoordinator::updateTile(WebLayerID layerID,
-                                      int tileID,
+                                      uint32_t tileID,
                                       const SurfaceUpdateInfo& updateInfo,
                                       const WebCore::IntRect& tileRect) {
   m_shouldSyncFrame = true;
@@ -712,7 +712,7 @@ void LayerTreeCoordinator::updateTile(WebLayerID layerID,
       layerID, tileID, tileRect, updateInfo));
 }
 
-void LayerTreeCoordinator::removeTile(WebLayerID layerID, int tileID) {
+void LayerTreeCoordinator::removeTile(WebLayerID layerID, uint32_t tileID) {
   if (m_isPurging)
     return;
   m_shouldSyncFrame = true;
