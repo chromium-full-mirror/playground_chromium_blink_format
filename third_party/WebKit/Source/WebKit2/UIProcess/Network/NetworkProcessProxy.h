@@ -28,6 +28,7 @@
 
 #if ENABLE(NETWORK_PROCESS)
 
+#include "ChildProcessProxy.h"
 #include "Connection.h"
 #include "ProcessLauncher.h"
 #include "WebProcessProxyMessages.h"
@@ -39,8 +40,7 @@ class NetworkProcessManager;
 struct NetworkProcessCreationParameters;
 
 class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
-                            CoreIPC::Connection::Client,
-                            ProcessLauncher::Client {
+                            public ChildProcessProxy {
  public:
   static PassRefPtr<NetworkProcessProxy> create(NetworkProcessManager*);
   ~NetworkProcessProxy();
@@ -49,8 +49,6 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
       PassRefPtr<Messages::WebProcessProxy::GetNetworkProcessConnection::
                      DelayedReply>);
 
-  bool isValid() const { return m_connection; }
-
 #if PLATFORM(MAC)
   void setApplicationIsOccluded(bool);
 #endif
@@ -58,6 +56,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
  private:
   NetworkProcessProxy(NetworkProcessManager*);
 
+  virtual void getLaunchOptions(ProcessLauncher::LaunchOptions&) OVERRIDE;
   void platformInitializeNetworkProcess(NetworkProcessCreationParameters&);
 
   void networkProcessCrashedOrFailedToLaunch();
@@ -65,13 +64,12 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::MessageDecoder&);
-  virtual void didClose(CoreIPC::Connection*);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+  virtual void didClose(CoreIPC::Connection*) OVERRIDE;
   virtual void didReceiveInvalidMessage(
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
-      CoreIPC::StringReference messageName);
-  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
+      CoreIPC::StringReference messageName) OVERRIDE;
 
   // Message handlers
   void didReceiveNetworkProcessProxyMessage(CoreIPC::Connection*,
@@ -82,12 +80,6 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   // ProcessLauncher::Client
   virtual void didFinishLaunching(ProcessLauncher*,
                                   CoreIPC::Connection::Identifier);
-
-  // The connection to the network process.
-  RefPtr<CoreIPC::Connection> m_connection;
-
-  // The process launcher for the network process.
-  RefPtr<ProcessLauncher> m_processLauncher;
 
   NetworkProcessManager* m_networkProcessManager;
 

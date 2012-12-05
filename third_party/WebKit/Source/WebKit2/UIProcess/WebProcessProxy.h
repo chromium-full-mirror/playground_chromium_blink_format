@@ -26,6 +26,7 @@
 #ifndef WebProcessProxy_h
 #define WebProcessProxy_h
 
+#include "ChildProcessProxy.h"
 #include "MessageReceiverMap.h"
 #include "PlatformProcessIdentifier.h"
 #include "PluginInfoStore.h"
@@ -61,9 +62,8 @@ class WebPageGroup;
 struct WebNavigationDataStore;
 
 class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
-                        CoreIPC::Connection::Client,
+                        public ChildProcessProxy,
                         ResponsivenessTimer::Client,
-                        ProcessLauncher::Client,
                         CoreIPC::Connection::QueueClient {
  public:
   typedef HashMap<uint64_t, RefPtr<WebFrameProxy>> WebFrameProxyMap;
@@ -73,23 +73,9 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   static PassRefPtr<WebProcessProxy> create(PassRefPtr<WebContext>);
   ~WebProcessProxy();
 
-  static WebProcessProxy* fromConnection(CoreIPC::Connection*);
-
-  void terminate();
-
-  template <typename T>
-  bool send(const T& message,
-            uint64_t destinationID,
-            unsigned messageSendFlags = 0);
-  template <typename U>
-  bool sendSync(const U& message,
-                const typename U::Reply& reply,
-                uint64_t destinationID,
-                double timeout = 1);
-
-  CoreIPC::Connection* connection() const {
-    ASSERT(m_connection);
-    return m_connection.get();
+  static WebProcessProxy* fromConnection(CoreIPC::Connection* connection) {
+    return static_cast<WebProcessProxy*>(
+        ChildProcessProxy::fromConnection(connection));
   }
 
   void addMessageReceiver(CoreIPC::StringReference messageReceiverName,
@@ -103,10 +89,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   WebConnection* webConnection() const { return m_webConnection.get(); }
 
   WebContext* context() const { return m_context.get(); }
-
-  PlatformProcessIdentifier processIdentifier() const {
-    return m_processLauncher->processIdentifier();
-  }
 
   WebPageProxy* webPage(uint64_t pageID) const;
   PassRefPtr<WebPageProxy> createWebPage(PageClient*,
@@ -123,10 +105,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   WebBackForwardListItem* webBackForwardItem(uint64_t itemID) const;
 
   ResponsivenessTimer* responsivenessTimer() { return &m_responsivenessTimer; }
-
-  bool isValid() const { return m_connection; }
-  bool isLaunching() const;
-  bool canSendMessage() const { return isValid() || isLaunching(); }
 
   WebFrameProxy* webFrame(uint64_t) const;
   bool canCreateFrame(uint64_t frameID) const;
@@ -151,18 +129,13 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
  private:
   explicit WebProcessProxy(PassRefPtr<WebContext>);
 
-  // Initializes the process launcher which will begin launching the process.
-  void connect();
-  void platformConnect(ProcessLauncher::LaunchOptions&);
+  void getLaunchOptions(ProcessLauncher::LaunchOptions&);
+  void platformGetLaunchOptions(ProcessLauncher::LaunchOptions&);
 
   // Called when the web process has crashed or we know that it will terminate
   // soon.
   // Will potentially cause the WebProcessProxy object to be freed.
   void disconnect();
-
-  bool sendMessage(CoreIPC::MessageID,
-                   PassOwnPtr<CoreIPC::MessageEncoder>,
-                   unsigned messageSendFlags);
 
   // CoreIPC message handlers.
   void addBackForwardItem(uint64_t itemID,
@@ -219,18 +192,19 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   friend class WebConnectionToWebProcess;
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
-                                 CoreIPC::MessageDecoder&);
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&,
-                                     OwnPtr<CoreIPC::MessageEncoder>&);
-  virtual void didClose(CoreIPC::Connection*);
+                                     OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
+  virtual void didClose(CoreIPC::Connection*) OVERRIDE;
   virtual void didReceiveInvalidMessage(
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
-      CoreIPC::StringReference messageName);
+      CoreIPC::StringReference messageName) OVERRIDE;
 #if PLATFORM(WIN)
-  virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
+  virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply()
+      OVERRIDE;
 #endif
 
   // CoreIPC::Connection::QueueClient
@@ -247,9 +221,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   // ProcessLauncher::Client
   virtual void didFinishLaunching(ProcessLauncher*,
-                                  CoreIPC::Connection::Identifier);
-
-  void didFinishLaunching(CoreIPC::Connection::Identifier);
+                                  CoreIPC::Connection::Identifier) OVERRIDE;
 
   // History client
   void didNavigateWithNavigationData(uint64_t pageID,
@@ -284,13 +256,8 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   ResponsivenessTimer m_responsivenessTimer;
 
-  RefPtr<CoreIPC::Connection> m_connection;
   RefPtr<WebConnectionToWebProcess> m_webConnection;
   CoreIPC::MessageReceiverMap m_messageReceiverMap;
-
-  Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
-      m_pendingMessages;
-  RefPtr<ProcessLauncher> m_processLauncher;
 
   RefPtr<WebContext> m_context;
 
@@ -308,33 +275,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   CustomProtocolManagerProxy m_customProtocolManagerProxy;
 #endif
 };
-
-template <typename T>
-bool WebProcessProxy::send(const T& message,
-                           uint64_t destinationID,
-                           unsigned messageSendFlags) {
-  COMPILE_ASSERT(!T::isSync, AsyncMessageExpected);
-
-  OwnPtr<CoreIPC::MessageEncoder> encoder = CoreIPC::MessageEncoder::create(
-      T::receiverName(), T::name(), destinationID);
-  encoder->encode(message);
-
-  return sendMessage(CoreIPC::MessageID(T::messageID), encoder.release(),
-                     messageSendFlags);
-}
-
-template <typename U>
-bool WebProcessProxy::sendSync(const U& message,
-                               const typename U::Reply& reply,
-                               uint64_t destinationID,
-                               double timeout) {
-  COMPILE_ASSERT(U::isSync, SyncMessageExpected);
-
-  if (!m_connection)
-    return false;
-
-  return connection()->sendSync(message, reply, destinationID, timeout);
-}
 
 }  // namespace WebKit
 
