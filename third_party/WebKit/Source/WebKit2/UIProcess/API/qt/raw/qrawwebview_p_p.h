@@ -47,7 +47,6 @@ class QRawWebViewPrivate : public WebKit::PageClient {
       const CoreIPC::DataReference&) {}
   virtual double customRepresentationZoomFactor() { return 1; }
   virtual void setCustomRepresentationZoomFactor(double) {}
-  virtual void didChangeScrollbarsForMainFrame() const {}
   virtual void findStringInCustomRepresentation(const String&,
                                                 WebKit::FindOptions,
                                                 unsigned maxMatchCount) {}

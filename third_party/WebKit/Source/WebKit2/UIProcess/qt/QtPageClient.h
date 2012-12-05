@@ -122,7 +122,6 @@ class QtPageClient : public PageClient {
       const CoreIPC::DataReference&) {}
   virtual double customRepresentationZoomFactor() { return 1; }
   virtual void setCustomRepresentationZoomFactor(double) {}
-  virtual void didChangeScrollbarsForMainFrame() const {}
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
   virtual void findStringInCustomRepresentation(const String&,
