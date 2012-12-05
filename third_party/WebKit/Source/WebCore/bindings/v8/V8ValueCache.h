@@ -69,12 +69,10 @@ const int numberOfCachedSmallIntegers = 64;
 
 class IntegerCache {
  public:
-  IntegerCache() : m_initialized(false){};
+  IntegerCache();
   ~IntegerCache();
 
   v8::Handle<v8::Integer> v8Integer(int value, v8::Isolate* isolate) {
-    if (!m_initialized)
-      createSmallIntegers(isolate);
     if (0 <= value && value < numberOfCachedSmallIntegers)
       return m_smallIntegers[value];
     return v8::Integer::New(value, isolate);
@@ -82,18 +80,13 @@ class IntegerCache {
 
   v8::Handle<v8::Integer> v8UnsignedInteger(unsigned value,
                                             v8::Isolate* isolate) {
-    if (!m_initialized)
-      createSmallIntegers(isolate);
     if (value < static_cast<unsigned>(numberOfCachedSmallIntegers))
       return m_smallIntegers[value];
     return v8::Integer::NewFromUnsigned(value, isolate);
   }
 
  private:
-  void createSmallIntegers(v8::Isolate*);
-
   v8::Persistent<v8::Integer> m_smallIntegers[numberOfCachedSmallIntegers];
-  bool m_initialized;
 };
 
 }  // namespace WebCore
