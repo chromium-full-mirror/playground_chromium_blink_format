@@ -4298,9 +4298,8 @@ void CSSParser::parse3ValuesBackgroundPosition(
 #endif
 }
 
-inline bool CSSParser::isPositionValue(CSSParserValue* value) {
-  return isBackgroundPositionKeyword(value->id) ||
-         validUnit(value, FPercent | FLength);
+inline bool CSSParser::isPotentialPositionValue(CSSParserValue* value) {
+  return !value->id || isBackgroundPositionKeyword(value->id);
 }
 
 void CSSParser::parseFillBackgroundPosition(CSSParserValueList* valueList,
@@ -4312,7 +4311,7 @@ void CSSParser::parseFillBackgroundPosition(CSSParserValueList* valueList,
     CSSParserValue* current = valueList->valueAt(i);
     if (isComma(current) || !current ||
         (current->unit == CSSParserValue::Operator && current->iValue == '/') ||
-        !isPositionValue(current))
+        !isPotentialPositionValue(current))
       break;
   }
 

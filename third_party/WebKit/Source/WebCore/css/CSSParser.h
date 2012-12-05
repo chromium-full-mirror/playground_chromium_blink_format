@@ -163,7 +163,7 @@ class CSSParser {
                          RefPtr<CSSValue>&,
                          RefPtr<CSSValue>&);
 #if ENABLE(CSS3_BACKGROUND)
-  bool isPositionValue(CSSParserValue*);
+  bool isPotentialPositionValue(CSSParserValue*);
   void parseFillBackgroundPosition(CSSParserValueList*,
                                    RefPtr<CSSValue>&,
                                    RefPtr<CSSValue>&);
