@@ -76,17 +76,17 @@ class ExclusionShape {
 
  protected:
   float minYForLogicalLine(float logicalTop, float logicalHeight) const {
-    return (m_writingMode == RightToLeftWritingMode)
+    return isFlippedBlocksWritingMode(m_writingMode)
                ? m_logicalBoxHeight - logicalTop - logicalHeight
                : logicalTop;
   }
   float maxYForLogicalLine(float logicalTop, float logicalHeight) const {
-    return (m_writingMode == RightToLeftWritingMode)
+    return isFlippedBlocksWritingMode(m_writingMode)
                ? m_logicalBoxHeight - logicalTop
                : logicalTop + logicalHeight;
   }
-  FloatRect internalToLogicalBoundingBox(FloatRect r) const {
-    return (m_writingMode == RightToLeftWritingMode)
+  FloatRect internalToLogicalBoundingBox(const FloatRect& r) const {
+    return isFlippedBlocksWritingMode(m_writingMode)
                ? FloatRect(r.x(), m_logicalBoxHeight - r.maxY(), r.width(),
                            r.height())
                : r;
