@@ -53,7 +53,7 @@ v8::Handle<v8::Value> V8MessageEvent::dataAccessorGetter(
     case MessageEvent::DataTypeScriptValue: {
       ScriptValue scriptValue = event->dataAsScriptValue();
       if (scriptValue.hasNoValue())
-        result = v8::Null(info.GetIsolate());
+        result = v8Null(info.GetIsolate());
       else
         result = v8::Local<v8::Value>::New(scriptValue.v8Value());
       break;
@@ -65,7 +65,7 @@ v8::Handle<v8::Value> V8MessageEvent::dataAccessorGetter(
         result =
             serializedValue->deserialize(event->ports(), info.GetIsolate());
       else
-        result = v8::Null(info.GetIsolate());
+        result = v8Null(info.GetIsolate());
       break;
 
     case MessageEvent::DataTypeString: {

@@ -154,7 +154,7 @@ inline v8::Handle<v8::String> v8String(const String& string,
 
 inline v8::Handle<v8::Value> v8StringOrNull(const String& str,
                                             v8::Isolate* isolate = 0) {
-  return str.isNull() ? v8::Handle<v8::Value>(v8::Null())
+  return str.isNull() ? v8::Handle<v8::Value>(v8NullWithCheck(isolate))
                       : v8::Handle<v8::Value>(v8String(str, isolate));
 }
 
