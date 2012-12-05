@@ -102,10 +102,11 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     int64_t m_version;
   };
 
-  virtual String getRecord(IDBBackingStore::Transaction*,
-                           int64_t databaseId,
-                           int64_t objectStoreId,
-                           const IDBKey&);
+  virtual bool getRecord(IDBBackingStore::Transaction*,
+                         int64_t databaseId,
+                         int64_t objectStoreId,
+                         const IDBKey&,
+                         String& record) WARN_UNUSED_RETURN;
   virtual void putRecord(IDBBackingStore::Transaction*,
                          int64_t databaseId,
                          int64_t objectStoreId,
@@ -157,18 +158,20 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                      int64_t indexId,
                                      const IDBKey&,
                                      const RecordIdentifier&);
-  virtual PassRefPtr<IDBKey> getPrimaryKeyViaIndex(
-      IDBBackingStore::Transaction*,
-      int64_t databaseId,
-      int64_t objectStoreId,
-      int64_t indexId,
-      const IDBKey&);
+  virtual bool getPrimaryKeyViaIndex(IDBBackingStore::Transaction*,
+                                     int64_t databaseId,
+                                     int64_t objectStoreId,
+                                     int64_t indexId,
+                                     const IDBKey&,
+                                     RefPtr<IDBKey>& primaryKey)
+      WARN_UNUSED_RETURN;
   virtual bool keyExistsInIndex(IDBBackingStore::Transaction*,
                                 int64_t databaseId,
                                 int64_t objectStoreId,
                                 int64_t indexId,
                                 const IDBKey& indexKey,
-                                RefPtr<IDBKey>& foundPrimaryKey);
+                                RefPtr<IDBKey>& foundPrimaryKey,
+                                bool& exists) WARN_UNUSED_RETURN;
 
   class Cursor : public RefCounted<Cursor> {
    public:
@@ -272,7 +275,8 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                       int64_t objectStoreId,
                       int64_t indexId,
                       const IDBKey&,
-                      Vector<char>& foundEncodedPrimaryKey);
+                      Vector<char>& foundEncodedPrimaryKey,
+                      bool& found);
 
   String m_identifier;
   RefPtr<IDBFactoryBackendImpl> m_factory;

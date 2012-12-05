@@ -279,13 +279,26 @@ void IDBIndexBackendImpl::IndexReferencedValueRetrievalOperation::perform(
     key = backingStoreCursor->key();
   }
 
-  RefPtr<IDBKey> primaryKey = index->backingStore()->getPrimaryKeyViaIndex(
+  RefPtr<IDBKey> primaryKey;
+  bool ok = index->backingStore()->getPrimaryKeyViaIndex(
       transaction->backingStoreTransaction(), index->databaseId(),
-      index->m_objectStoreBackend->id(), index->id(), *key);
+      index->m_objectStoreBackend->id(), index->id(), *key, primaryKey);
+  if (!ok) {
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
+                                 "Internal error in getPrimaryKeyViaIndex."));
+    return;
+  }
 
-  String value = index->backingStore()->getRecord(
+  String value;
+  ok = index->backingStore()->getRecord(
       transaction->backingStoreTransaction(), index->databaseId(),
-      index->m_objectStoreBackend->id(), *primaryKey);
+      index->m_objectStoreBackend->id(), *primaryKey, value);
+  if (!ok) {
+    callbacks->onError(IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError, "Internal error in getRecord."));
+    return;
+  }
 
   if (value.isNull()) {
     callbacks->onSuccess();
@@ -319,10 +332,17 @@ void IDBIndexBackendImpl::IndexValueRetrievalOperation::perform(
     return;
   }
 
-  RefPtr<IDBKey> keyResult = index->backingStore()->getPrimaryKeyViaIndex(
+  RefPtr<IDBKey> keyResult;
+  bool ok = index->backingStore()->getPrimaryKeyViaIndex(
       transaction->backingStoreTransaction(), index->databaseId(),
       index->m_objectStoreBackend->id(), index->id(),
-      *backingStoreCursor->key());
+      *backingStoreCursor->key(), keyResult);
+  if (!ok) {
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
+                                 "Internal error in getPrimaryKeyViaIndex."));
+    return;
+  }
   if (!keyResult) {
     callbacks->onSuccess(static_cast<IDBKey*>(0));
     return;
