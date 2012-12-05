@@ -359,7 +359,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
 
   RenderBlock::startDelayUpdateScrollInfo();
 
-  WTF::Vector<LineContext> lineContexts;
+  Vector<LineContext> lineContexts;
   OrderHashSet orderValues;
   computeMainAxisPreferredSizes(relayoutChildren, orderValues);
   m_orderIterator = adoptPtr(new OrderIterator(this, orderValues));
@@ -450,7 +450,7 @@ void RenderFlexibleBox::paintChildren(PaintInfo& paintInfo,
 
 void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
     OrderIterator& iterator,
-    WTF::Vector<LineContext>& lineContexts,
+    Vector<LineContext>& lineContexts,
     LayoutUnit& oldClientAfterEdge) {
   LayoutUnit crossAxisStartEdge =
       lineContexts.isEmpty() ? LayoutUnit() : lineContexts[0].crossAxisOffset;
@@ -768,9 +768,8 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
                                      child, MainOrPreferredSize, flexBasis));
 }
 
-void RenderFlexibleBox::layoutFlexItems(
-    OrderIterator& iterator,
-    WTF::Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::layoutFlexItems(OrderIterator& iterator,
+                                        Vector<LineContext>& lineContexts) {
   OrderedFlexItemList orderedChildren;
   LayoutUnit preferredMainAxisExtent;
   double totalFlexGrow;
@@ -791,7 +790,7 @@ void RenderFlexibleBox::layoutFlexItems(
                             ? PositiveFlexibility
                             : NegativeFlexibility;
     InflexibleFlexItemSize inflexibleItems;
-    WTF::Vector<LayoutUnit> childSizes;
+    Vector<LayoutUnit> childSizes;
     while (!resolveFlexibleLengths(
         flexSign, orderedChildren, availableFreeSpace, totalFlexGrow,
         totalWeightedFlexShrink, inflexibleItems, childSizes)) {
@@ -1046,7 +1045,7 @@ bool RenderFlexibleBox::computeNextFlexLine(
 }
 
 void RenderFlexibleBox::freezeViolations(
-    const WTF::Vector<Violation>& violations,
+    const Vector<Violation>& violations,
     LayoutUnit& availableFreeSpace,
     double& totalFlexGrow,
     double& totalWeightedFlexShrink,
@@ -1072,12 +1071,12 @@ bool RenderFlexibleBox::resolveFlexibleLengths(
     double& totalFlexGrow,
     double& totalWeightedFlexShrink,
     InflexibleFlexItemSize& inflexibleItems,
-    WTF::Vector<LayoutUnit>& childSizes) {
+    Vector<LayoutUnit>& childSizes) {
   childSizes.clear();
   LayoutUnit totalViolation = 0;
   LayoutUnit usedFreeSpace = 0;
-  WTF::Vector<Violation> minViolations;
-  WTF::Vector<Violation> maxViolations;
+  Vector<Violation> minViolations;
+  Vector<Violation> maxViolations;
   for (size_t i = 0; i < children.size(); ++i) {
     RenderBox* child = children[i];
     if (child->isOutOfFlowPositioned()) {
@@ -1237,9 +1236,9 @@ void RenderFlexibleBox::resetAutoMarginsAndLogicalTopInCrossAxis(
 void RenderFlexibleBox::layoutAndPlaceChildren(
     LayoutUnit& crossAxisOffset,
     const OrderedFlexItemList& children,
-    const WTF::Vector<LayoutUnit>& childSizes,
+    const Vector<LayoutUnit>& childSizes,
     LayoutUnit availableFreeSpace,
-    WTF::Vector<LineContext>& lineContexts) {
+    Vector<LineContext>& lineContexts) {
   ASSERT(childSizes.size() == children.size());
 
   size_t numberOfChildrenForJustifyContent =
@@ -1419,7 +1418,7 @@ static LayoutUnit alignContentSpaceBetweenChildren(
 }
 
 void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
-                                       WTF::Vector<LineContext>& lineContexts) {
+                                       Vector<LineContext>& lineContexts) {
   if (!isMultiline() || style()->alignContent() == AlignContentFlexStart)
     return;
 
@@ -1467,12 +1466,11 @@ void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
       child, flowAwareLocationForChild(child) + LayoutSize(0, delta));
 }
 
-void RenderFlexibleBox::alignChildren(
-    OrderIterator& iterator,
-    const WTF::Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::alignChildren(OrderIterator& iterator,
+                                      const Vector<LineContext>& lineContexts) {
   // Keep track of the space between the baseline edge and the after edge of the
   // box for each line.
-  WTF::Vector<LayoutUnit> minMarginAfterBaselines;
+  Vector<LayoutUnit> minMarginAfterBaselines;
 
   RenderBox* child = iterator.first();
   for (size_t lineNumber = 0; lineNumber < lineContexts.size(); ++lineNumber) {
@@ -1619,7 +1617,7 @@ void RenderFlexibleBox::flipForRightToLeftColumn(OrderIterator& iterator) {
 
 void RenderFlexibleBox::flipForWrapReverse(
     OrderIterator& iterator,
-    const WTF::Vector<LineContext>& lineContexts,
+    const Vector<LineContext>& lineContexts,
     LayoutUnit crossAxisStartEdge) {
   LayoutUnit contentExtent = crossAxisContentExtent();
   RenderBox* child = iterator.first();

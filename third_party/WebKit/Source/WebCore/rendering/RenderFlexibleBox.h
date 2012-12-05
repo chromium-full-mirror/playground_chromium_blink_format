@@ -80,8 +80,8 @@ class RenderFlexibleBox : public RenderBlock {
   typedef HashSet<int, DefaultHash<int>::Hash, OrderHashTraits> OrderHashSet;
 
   class OrderIterator;
-  typedef WTF::HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
-  typedef WTF::Vector<RenderBox*> OrderedFlexItemList;
+  typedef HashMap<const RenderBox*, LayoutUnit> InflexibleFlexItemSize;
+  typedef Vector<RenderBox*> OrderedFlexItemList;
 
   struct LineContext;
   struct Violation;
@@ -129,7 +129,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child);
 
-  void layoutFlexItems(OrderIterator&, WTF::Vector<LineContext>&);
+  void layoutFlexItems(OrderIterator&, Vector<LineContext>&);
   LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,
                                         LayoutUnit& availableFreeSpace);
   void updateAutoMarginsInMainAxis(RenderBox* child,
@@ -139,7 +139,7 @@ class RenderFlexibleBox : public RenderBlock {
                                     LayoutUnit availableAlignmentSpace);
   void repositionLogicalHeightDependentFlexItems(
       OrderIterator&,
-      WTF::Vector<LineContext>&,
+      Vector<LineContext>&,
       LayoutUnit& oldClientAfterEdge);
   void clearChildOverrideSizes();
   void appendChildFrameRects(ChildFrameRects&);
@@ -165,8 +165,8 @@ class RenderFlexibleBox : public RenderBlock {
                               double& totalFlexGrow,
                               double& totalWeightedFlexShrink,
                               InflexibleFlexItemSize&,
-                              WTF::Vector<LayoutUnit>& childSizes);
-  void freezeViolations(const WTF::Vector<Violation>&,
+                              Vector<LayoutUnit>& childSizes);
+  void freezeViolations(const Vector<Violation>&,
                         LayoutUnit& availableFreeSpace,
                         double& totalFlexGrow,
                         double& totalWeightedFlexShrink,
@@ -182,18 +182,18 @@ class RenderFlexibleBox : public RenderBlock {
   size_t numberOfInFlowPositionedChildren(const OrderedFlexItemList&) const;
   void layoutAndPlaceChildren(LayoutUnit& crossAxisOffset,
                               const OrderedFlexItemList&,
-                              const WTF::Vector<LayoutUnit>& childSizes,
+                              const Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
-                              WTF::Vector<LineContext>&);
+                              Vector<LineContext>&);
   void layoutColumnReverse(const OrderedFlexItemList&,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
-  void alignFlexLines(OrderIterator&, WTF::Vector<LineContext>&);
-  void alignChildren(OrderIterator&, const WTF::Vector<LineContext>&);
+  void alignFlexLines(OrderIterator&, Vector<LineContext>&);
+  void alignChildren(OrderIterator&, const Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
   void flipForRightToLeftColumn(OrderIterator&);
   void flipForWrapReverse(OrderIterator&,
-                          const WTF::Vector<LineContext>&,
+                          const Vector<LineContext>&,
                           LayoutUnit crossAxisStartEdge);
 
   OwnPtr<OrderIterator> m_orderIterator;
