@@ -3771,13 +3771,6 @@ void WebPagePrivate::resumeBackingStore() {
   bool directRendering = m_backingStore->d->shouldDirectRenderingToWindow();
   if (!m_backingStore->d->isActive() || shouldResetTilesWhenShown() ||
       directRendering) {
-    // Let the previously active backingstore release its tile buffers so
-    // the new WebPage instance (e.g. another tab) can render its contents.
-    WebPage* currentOwner = BackingStorePrivate::currentBackingStoreOwner();
-    if (currentOwner && currentOwner != m_webPage)
-      BackingStorePrivate::currentBackingStoreOwner()
-          ->d->m_backingStore->d->resetTiles();
-
     BackingStorePrivate::setCurrentBackingStoreOwner(m_webPage);
 
     // If we're OpenGL compositing, switching to accel comp drawing of the root
