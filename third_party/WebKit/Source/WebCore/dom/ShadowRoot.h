@@ -62,7 +62,7 @@ class ShadowRoot : public DocumentFragment,
                                        ShadowRootType,
                                        ExceptionCode& = ASSERT_NO_EXCEPTION);
 
-  void recalcShadowTreeStyle(StyleChange);
+  void recalcStyle(StyleChange);
 
   virtual bool applyAuthorStyles() const OVERRIDE;
   void setApplyAuthorStyles(bool);
