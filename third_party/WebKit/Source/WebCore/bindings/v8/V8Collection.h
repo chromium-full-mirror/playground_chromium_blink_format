@@ -73,7 +73,7 @@ static v8::Handle<v8::Value> getNamedPropertyOfCollection(
     v8::Isolate* isolate) {
   // FIXME: assert object is a collection type
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
-  ASSERT(V8DOMWrapper::domWrapperType(object) != &V8Node::info);
+  ASSERT(toWrapperTypeInfo(object) != &V8Node::info);
   Collection* collection = toNativeCollection<Collection>(object);
   AtomicString propertyName = toWebCoreAtomicStringWithNullCheck(name);
   return getV8Object<ItemType>(collection->namedItem(propertyName),
@@ -103,7 +103,7 @@ static v8::Handle<v8::Value> getIndexedPropertyOfCollection(
     v8::Isolate* isolate) {
   // FIXME: Assert that object must be a collection type.
   ASSERT(V8DOMWrapper::maybeDOMWrapper(object));
-  ASSERT(V8DOMWrapper::domWrapperType(object) != &V8Node::info);
+  ASSERT(toWrapperTypeInfo(object) != &V8Node::info);
   Collection* collection = toNativeCollection<Collection>(object);
   return getV8Object<ItemType>(collection->item(index), creationContext,
                                isolate);
