@@ -2172,6 +2172,9 @@ CodeBlock::CodeBlock(ScriptExecutable* ownerExecutable,
 }
 
 CodeBlock::~CodeBlock() {
+  if (m_globalData->m_perBytecodeProfiler)
+    m_globalData->m_perBytecodeProfiler->notifyDestruction(this);
+
 #if ENABLE(DFG_JIT)
   // Remove myself from the set of DFG code blocks. Note that I may not be in
   // this set

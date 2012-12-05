@@ -608,6 +608,7 @@ class String {
   static String fromUTF8(const char* s) {
     return fromUTF8(reinterpret_cast<const LChar*>(s));
   };
+  static String fromUTF8(const CString&);
 
   // Tries to convert the passed in string to UTF-8, but will fall back to
   // Latin-1 if the string is not valid UTF-8.

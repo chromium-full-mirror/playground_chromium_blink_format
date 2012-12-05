@@ -33,6 +33,7 @@
 #include "DFGCommon.h"
 #include "LinkBuffer.h"
 #include "MacroAssembler.h"
+#include <wtf/StringPrintStream.h>
 #include <wtf/Vector.h>
 
 namespace JSC {
@@ -60,8 +61,21 @@ class Disassembler {
 
   void dump(PrintStream&, LinkBuffer&);
   void dump(LinkBuffer&);
+  void reportToProfiler(Profiler::Compilation*, LinkBuffer&);
 
  private:
+  void dumpHeader(PrintStream&, LinkBuffer&);
+
+  struct DumpedOp {
+    DumpedOp(CodeOrigin codeOrigin, CString text)
+        : codeOrigin(codeOrigin), text(text) {}
+
+    CodeOrigin codeOrigin;
+    CString text;
+  };
+  void append(Vector<DumpedOp>&, StringPrintStream&, CodeOrigin&);
+  Vector<DumpedOp> createDumpList(LinkBuffer&);
+
   void dumpDisassembly(PrintStream&,
                        const char* prefix,
                        LinkBuffer&,

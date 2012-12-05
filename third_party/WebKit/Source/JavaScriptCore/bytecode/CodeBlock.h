@@ -177,6 +177,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     ASSERT(JITCode::isBaselineCode(result->getJITType()));
     return result;
   }
+#else
+  CodeBlock* baselineVersion() { return this; }
 #endif
 
   void visitAggregate(SlotVisitor&);

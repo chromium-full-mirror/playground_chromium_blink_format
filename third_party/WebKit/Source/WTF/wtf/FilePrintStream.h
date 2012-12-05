@@ -27,6 +27,7 @@
 #define FilePrintStream_h
 
 #include <stdio.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/PrintStream.h>
 
 namespace WTF {
@@ -37,6 +38,9 @@ class FilePrintStream : public PrintStream {
 
   FilePrintStream(FILE*, AdoptionMode = Adopt);
   virtual ~FilePrintStream();
+
+  static PassOwnPtr<FilePrintStream> open(const char* filename,
+                                          const char* mode);
 
   FILE* file() { return m_file; }
 

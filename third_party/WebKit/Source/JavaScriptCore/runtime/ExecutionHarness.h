@@ -46,6 +46,9 @@ inline bool prepareForExecution(ExecState* exec,
     // Start off in the low level interpreter.
     LLInt::getEntrypoint(exec->globalData(), codeBlock.get(), jitCode);
     codeBlock->setJITCode(jitCode, MacroAssemblerCodePtr());
+    if (exec->globalData().m_perBytecodeProfiler)
+      exec->globalData().m_perBytecodeProfiler->ensureBytecodesFor(
+          codeBlock.get());
     return true;
   }
 #endif  // ENABLE(LLINT)
@@ -69,6 +72,9 @@ inline bool prepareFunctionForExecution(
     LLInt::getFunctionEntrypoint(exec->globalData(), kind, jitCode,
                                  jitCodeWithArityCheck);
     codeBlock->setJITCode(jitCode, jitCodeWithArityCheck);
+    if (exec->globalData().m_perBytecodeProfiler)
+      exec->globalData().m_perBytecodeProfiler->ensureBytecodesFor(
+          codeBlock.get());
     return true;
   }
 #else

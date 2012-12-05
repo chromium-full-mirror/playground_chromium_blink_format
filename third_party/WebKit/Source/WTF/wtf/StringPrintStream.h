@@ -41,6 +41,7 @@ class StringPrintStream : public PrintStream {
 
   WTF_EXPORT_PRIVATE CString toCString();
   WTF_EXPORT_PRIVATE String toString();
+  void reset();
 
  private:
   void increaseSize(size_t);

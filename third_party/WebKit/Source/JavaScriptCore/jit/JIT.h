@@ -1275,6 +1275,7 @@ class JIT : private JSInterfaceJIT {
 #endif
 #endif
   OwnPtr<JITDisassembler> m_disassembler;
+  Profiler::Compilation* m_compilation;
   WeakRandom m_randomGenerator;
   static CodeRef stringGetByValStubGenerator(JSGlobalData*);
 

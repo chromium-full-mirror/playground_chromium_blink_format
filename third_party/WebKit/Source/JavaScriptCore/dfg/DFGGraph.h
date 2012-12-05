@@ -195,8 +195,8 @@ class Graph : public Vector<Node, 64> {
 
   // Dump the code origin of the given node as a diff from the code origin of
   // the
-  // preceding node.
-  void dumpCodeOrigin(PrintStream&, const char* prefix, NodeIndex, NodeIndex);
+  // preceding node. Returns true if anything was printed.
+  bool dumpCodeOrigin(PrintStream&, const char* prefix, NodeIndex, NodeIndex);
 
   BlockIndex blockIndexForBytecodeOffset(Vector<BlockIndex>& blocks,
                                          unsigned bytecodeBegin);
@@ -642,6 +642,7 @@ class Graph : public Vector<Node, 64> {
 
   JSGlobalData& m_globalData;
   CodeBlock* m_codeBlock;
+  Profiler::Compilation* m_compilation;
   CodeBlock* m_profiledBlock;
 
   Vector<OwnPtr<BasicBlock>, 8> m_blocks;
