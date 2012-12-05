@@ -633,7 +633,6 @@ class WebViewImpl : public WebView,
 
 #if USE(ACCELERATED_COMPOSITING)
   void setIsAcceleratedCompositingActive(bool);
-  void loadFontAtlasIfNecessary();
   void doComposite();
   void doPixelReadbackToCanvas(WebCanvas*, const WebCore::IntRect&);
   void reallocateRenderer();
@@ -830,7 +829,6 @@ class WebViewImpl : public WebView,
   bool m_compositorSurfaceReady;
   float m_deviceScaleInCompositor;
   int m_inputHandlerIdentifier;
-  bool m_isFontAtlasLoaded;
 #endif
   static const WebInputEvent* m_currentInputEvent;
 
