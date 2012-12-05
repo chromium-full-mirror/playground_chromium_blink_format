@@ -294,8 +294,8 @@ void Connection::markCurrentlyDispatchedMessageAsInvalid() {
 }
 
 PassOwnPtr<MessageEncoder> Connection::createSyncMessageEncoder(
-    const StringReference messageReceiverName,
-    const StringReference messageName,
+    StringReference messageReceiverName,
+    StringReference messageName,
     uint64_t destinationID,
     uint64_t& syncRequestID) {
   OwnPtr<MessageEncoder> encoder =
@@ -336,9 +336,11 @@ bool Connection::sendSyncReply(PassOwnPtr<MessageEncoder> encoder) {
   return sendMessage(MessageID(CoreIPCMessage::SyncMessageReply), encoder);
 }
 
-PassOwnPtr<MessageDecoder> Connection::waitForMessage(MessageID messageID,
-                                                      uint64_t destinationID,
-                                                      double timeout) {
+PassOwnPtr<MessageDecoder> Connection::waitForMessage(
+    StringReference messageReceiverName,
+    StringReference messageName,
+    uint64_t destinationID,
+    double timeout) {
   // First, check if this message is already in the incoming messages queue.
   {
     MutexLocker locker(m_incomingMessagesLock);
@@ -348,7 +350,8 @@ PassOwnPtr<MessageDecoder> Connection::waitForMessage(MessageID messageID,
          it != end; ++it) {
       IncomingMessage& message = *it;
 
-      if (message.messageID() == messageID &&
+      if (message.arguments()->messageReceiverName() == messageReceiverName &&
+          message.arguments()->messageName() == messageName &&
           message.arguments()->destinationID() == destinationID) {
         OwnPtr<MessageDecoder> decoder = message.releaseArguments();
 
@@ -360,8 +363,9 @@ PassOwnPtr<MessageDecoder> Connection::waitForMessage(MessageID messageID,
 
   double absoluteTime = currentTime() + timeout;
 
-  std::pair<unsigned, uint64_t> messageAndDestination(
-      std::make_pair(messageID.toInt(), destinationID));
+  std::pair<std::pair<StringReference, StringReference>, uint64_t>
+      messageAndDestination(std::make_pair(
+          std::make_pair(messageReceiverName, messageName), destinationID));
 
   {
     MutexLocker locker(m_waitForMessageMutex);
@@ -370,19 +374,18 @@ PassOwnPtr<MessageDecoder> Connection::waitForMessage(MessageID messageID,
     ASSERT(!m_waitForMessageMap.contains(messageAndDestination));
 
     // Insert our pending wait.
-    m_waitForMessageMap.set(messageAndDestination, 0);
+    m_waitForMessageMap.set(messageAndDestination, nullptr);
   }
 
   // Now wait for it to be set.
   while (true) {
     MutexLocker locker(m_waitForMessageMutex);
 
-    HashMap<std::pair<unsigned, uint64_t>, MessageDecoder*>::iterator it =
+    HashMap<std::pair<std::pair<StringReference, StringReference>, uint64_t>,
+            OwnPtr<MessageDecoder>>::iterator it =
         m_waitForMessageMap.find(messageAndDestination);
     if (it->value) {
-      // FIXME: m_waitForMessageMap should really hold OwnPtrs to
-      // ArgumentDecoders, but HashMap doesn't currently support OwnPtrs.
-      OwnPtr<MessageDecoder> decoder = adoptPtr(it->value);
+      OwnPtr<MessageDecoder> decoder = it->value.release();
       m_waitForMessageMap.remove(it);
 
       return decoder.release();
@@ -569,11 +572,14 @@ void Connection::processIncomingMessage(MessageID messageID,
   {
     MutexLocker locker(m_waitForMessageMutex);
 
-    HashMap<std::pair<unsigned, uint64_t>, MessageDecoder*>::iterator it =
-        m_waitForMessageMap.find(
-            std::make_pair(messageID.toInt(), incomingMessage.destinationID()));
+    HashMap<std::pair<std::pair<StringReference, StringReference>, uint64_t>,
+            OwnPtr<MessageDecoder>>::iterator it =
+        m_waitForMessageMap.find(std::make_pair(
+            std::make_pair(incomingMessage.arguments()->messageReceiverName(),
+                           incomingMessage.arguments()->messageName()),
+            incomingMessage.destinationID()));
     if (it != m_waitForMessageMap.end()) {
-      it->value = incomingMessage.releaseArguments().leakPtr();
+      it->value = incomingMessage.releaseArguments();
       ASSERT(it->value);
 
       m_waitForMessageCondition.signal();
