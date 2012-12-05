@@ -93,6 +93,7 @@ class WebPagePopupImpl : public WebPagePopup,
 
   explicit WebPagePopupImpl(WebWidgetClient*);
   bool initPage();
+  void destoryPage();
 
   WebWidgetClient* m_widgetClient;
   WebRect m_windowRectInScreen;
