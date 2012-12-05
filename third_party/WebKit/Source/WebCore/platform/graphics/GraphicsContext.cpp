@@ -820,7 +820,8 @@ static bool scalesMatch(AffineTransform a, AffineTransform b) {
 }
 
 PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
-    const IntSize& size) const {
+    const IntSize& size,
+    bool hasAlpha) const {
   // Make the buffer larger if the context's transform is scaling it so we need
   // a higher
   // resolution than one pixel per unit. Also set up a corresponding scale
@@ -832,9 +833,8 @@ PassOwnPtr<ImageBuffer> GraphicsContext::createCompatibleBuffer(
       static_cast<int>(ceil(size.width() * transform.xScale())),
       static_cast<int>(ceil(size.height() * transform.yScale())));
 
-  OwnPtr<ImageBuffer> buffer =
-      ImageBuffer::create(scaledSize, 1, ColorSpaceDeviceRGB,
-                          isAcceleratedContext() ? Accelerated : Unaccelerated);
+  OwnPtr<ImageBuffer> buffer = ImageBuffer::createCompatibleBuffer(
+      scaledSize, 1, ColorSpaceDeviceRGB, this, hasAlpha);
   if (!buffer)
     return nullptr;
 

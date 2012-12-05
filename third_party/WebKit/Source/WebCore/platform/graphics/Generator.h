@@ -41,6 +41,7 @@ class Generator : public RefCounted<Generator> {
   virtual void adjustParametersForTiledDrawing(IntSize& /* size */,
                                                FloatRect& /* srcRect */) {}
   virtual unsigned hash() const = 0;
+  virtual bool hasAlpha() const = 0;
 };
 
 }  // namespace

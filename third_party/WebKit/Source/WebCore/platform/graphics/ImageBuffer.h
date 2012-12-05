@@ -93,6 +93,12 @@ class ImageBuffer {
     return buf.release();
   }
 
+  static PassOwnPtr<ImageBuffer> createCompatibleBuffer(const IntSize&,
+                                                        float resolutionScale,
+                                                        ColorSpace,
+                                                        const GraphicsContext*,
+                                                        bool hasAlpha);
+
   ~ImageBuffer();
 
   // The actual resolution of the backing store
@@ -194,6 +200,14 @@ class ImageBuffer {
               RenderingMode,
               DeferralMode,
               bool& success);
+#if USE(SKIA)
+  ImageBuffer(const IntSize&,
+              float resolutionScale,
+              ColorSpace,
+              const GraphicsContext*,
+              bool hasAlpha,
+              bool& success);
+#endif
 };
 
 #if USE(CG) || USE(SKIA)
