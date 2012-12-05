@@ -223,7 +223,8 @@ class BLACKBERRY_EXPORT WebPageClient {
       bool userTouchTriggered,
       bool isSingleLineInput = false,
       const Platform::IntRect& singleLineDocumentBoundingBox =
-          Platform::IntRect()) = 0;
+          Platform::IntRect(),
+      bool textFieldIsEmpty = false) = 0;
 
   virtual void cursorChanged(Platform::CursorType,
                              const char* url,
