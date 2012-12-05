@@ -56,7 +56,7 @@ View::~View() {
 View::View(const QString& url) : m_url(url), m_active(false) {
   setSurfaceType(OpenGLSurface);
   setGeometry(50, 50, 980, 600);
-  setWindowFlags(Qt::Window | Qt::WindowTitleHint);
+  setFlags(Qt::Window | Qt::WindowTitleHint);
   create();
 
   m_context = new QOpenGLContext;
