@@ -119,7 +119,7 @@ void MemoryClassInfo::init(const void* pointer,
   m_objectType = m_memoryObjectInfo->objectType();
 }
 
-void MemoryClassInfo::addRawBuffer(const void* const& buffer,
+void MemoryClassInfo::addRawBuffer(const void* buffer,
                                    size_t size,
                                    const char* nodeName,
                                    const char* edgeName) {
