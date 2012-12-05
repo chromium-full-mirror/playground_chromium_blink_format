@@ -20,6 +20,7 @@
 #ifndef RSSParserBase_h
 #define RSSParserBase_h
 
+#include <BlackBerryPlatformMisc.h>
 #include <libxml/tree.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
@@ -86,6 +87,9 @@ class RSSItem : public RSSItemBase {
   String m_comments;
   Vector<String> m_categories;
   RSSEnclosure* m_enclosure;
+
+ private:
+  DISABLE_COPY(RSSItem)
 };
 
 class RSSParserBase {
@@ -99,6 +103,9 @@ class RSSParserBase {
                            const char* encoding) = 0;
 
   RSSFeed* m_root;
+
+ private:
+  DISABLE_COPY(RSSParserBase)
 };
 
 String textFromXMLAttr(xmlAttr*);
