@@ -23,7 +23,9 @@
 #include <BlackBerryPlatformGeoTracker.h>
 #include <BlackBerryPlatformGeoTrackerListener.h>
 #include <GeolocationClient.h>
+#include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace BlackBerry {
 namespace WebKit {
@@ -61,12 +63,13 @@ class GeolocationClientBlackBerry
                                 double heading,
                                 bool headingValid);
   virtual void onLocationError(const char* error);
-  virtual void onPermission(bool isAllowed);
+  virtual void onPermission(const BlackBerry::Platform::String& origin,
+                            bool isAllowed);
 
  private:
   BlackBerry::WebKit::WebPagePrivate* m_webPagePrivate;
-  RefPtr<Geolocation> m_pendingPermissionGeolocation;
   RefPtr<GeolocationPosition> m_lastPosition;
+  HashMap<String, Vector<RefPtr<Geolocation>>> m_geolocationRequestMap;
   bool m_accuracy;
   bool m_isActive;
 };
