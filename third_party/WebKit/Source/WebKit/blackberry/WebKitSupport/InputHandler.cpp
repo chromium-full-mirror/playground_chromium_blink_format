@@ -1340,6 +1340,7 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
     }
   }
 
+  bool shouldConstrainScrollingToContentEdge = true;
   Position start = elementFrame->selection()->start();
   if (start.anchorNode() && start.anchorNode()->renderer()) {
     if (RenderLayer* layer = start.anchorNode()->renderer()->enclosingLayer()) {
@@ -1407,7 +1408,9 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
           actualScreenRect, selectionFocusRect, horizontalScrollAlignment,
           verticalScrollAlignment));
 
-      mainFrameView->setConstrainsScrollingToContentEdge(false);
+      // Don't constrain scroll position when animation finishes.
+      shouldConstrainScrollingToContentEdge = false;
+
       // In order to adjust the scroll position to ensure the focused input
       // field is visible,
       // we allow overscrolling. However this overscroll has to be strictly
@@ -1426,8 +1429,6 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
 
   if (destinationScrollLocation != mainFrameView->scrollPosition() ||
       zoomScaleRequired != m_webPage->currentScale()) {
-    mainFrameView->setConstrainsScrollingToContentEdge(true);
-
     InputLog(LogLevelInfo,
              "InputHandler::ensureFocusTextElementVisible zooming in to %f and "
              "scrolling to point %d, %d",
@@ -1441,6 +1442,8 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
     m_webPage->m_shouldReflowBlock = false;
     m_webPage->m_userPerformedManualZoom = true;
     m_webPage->m_userPerformedManualScroll = true;
+    m_webPage->m_shouldConstrainScrollingToContentEdge =
+        shouldConstrainScrollingToContentEdge;
     m_webPage->client()->animateBlockZoom(zoomScaleRequired,
                                           m_webPage->m_finalBlockPoint);
   }
@@ -2669,10 +2672,6 @@ bool InputHandler::setSpannableTextAndRelativeCursor(
     m_composingTextStart = insertionPoint;
     m_composingTextEnd = insertionPoint + spannableString->length;
   }
-
-  // Scroll the field if necessary. The automatic update is suppressed
-  // by the processing change guard.
-  ensureFocusTextElementVisible(EdgeIfNeeded);
 
   return true;
 }
