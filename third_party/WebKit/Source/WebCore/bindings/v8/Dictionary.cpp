@@ -231,7 +231,7 @@ bool Dictionary::get(const String& key, RefPtr<DOMWindow>& value) const {
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
     v8::Handle<v8::Object> window =
-        V8DOMWrapper::lookupDOMWrapper(V8DOMWindow::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(V8DOMWindow::GetTemplate());
     if (!window.IsEmpty())
       source = V8DOMWindow::toNative(window);
   }
@@ -248,7 +248,7 @@ bool Dictionary::get(const String& key, RefPtr<Storage>& value) const {
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
     v8::Handle<v8::Object> storage =
-        V8DOMWrapper::lookupDOMWrapper(V8Storage::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(V8Storage::GetTemplate());
     if (!storage.IsEmpty())
       source = V8Storage::toNative(storage);
   }
@@ -309,9 +309,8 @@ bool Dictionary::get(const String& key, RefPtr<Uint8Array>& value) const {
   Uint8Array* source = 0;
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
-
     v8::Handle<v8::Object> array =
-        V8DOMWrapper::lookupDOMWrapper(V8Uint8Array::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(V8Uint8Array::GetTemplate());
     if (!array.IsEmpty())
       source = V8Uint8Array::toNative(array);
   }
@@ -328,9 +327,8 @@ bool Dictionary::get(const String& key, RefPtr<MediaKeyError>& value) const {
   MediaKeyError* source = 0;
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
-
     v8::Handle<v8::Object> error =
-        V8DOMWrapper::lookupDOMWrapper(V8MediaKeyError::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(V8MediaKeyError::GetTemplate());
     if (!error.IsEmpty())
       source = V8MediaKeyError::toNative(error);
   }
@@ -353,7 +351,7 @@ bool Dictionary::get(const String& key, RefPtr<TrackBase>& value) const {
     // or a VideoTrack once
     // we add them.
     v8::Handle<v8::Object> track =
-        V8DOMWrapper::lookupDOMWrapper(V8TextTrack::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(V8TextTrack::GetTemplate());
     if (!track.IsEmpty())
       source = V8TextTrack::toNative(track);
   }
@@ -373,8 +371,8 @@ bool Dictionary::get(const String& key,
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
     v8::Handle<v8::Object> speechRecognitionError =
-        V8DOMWrapper::lookupDOMWrapper(V8SpeechRecognitionError::GetTemplate(),
-                                       wrapper);
+        wrapper->FindInstanceInPrototypeChain(
+            V8SpeechRecognitionError::GetTemplate());
     if (!speechRecognitionError.IsEmpty())
       source = V8SpeechRecognitionError::toNative(speechRecognitionError);
   }
@@ -392,8 +390,8 @@ bool Dictionary::get(const String& key,
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
     v8::Handle<v8::Object> speechRecognitionResult =
-        V8DOMWrapper::lookupDOMWrapper(V8SpeechRecognitionResult::GetTemplate(),
-                                       wrapper);
+        wrapper->FindInstanceInPrototypeChain(
+            V8SpeechRecognitionResult::GetTemplate());
     if (!speechRecognitionResult.IsEmpty())
       source = V8SpeechRecognitionResult::toNative(speechRecognitionResult);
   }
@@ -411,8 +409,8 @@ bool Dictionary::get(const String& key,
   if (v8Value->IsObject()) {
     v8::Handle<v8::Object> wrapper = v8::Handle<v8::Object>::Cast(v8Value);
     v8::Handle<v8::Object> speechRecognitionResultList =
-        V8DOMWrapper::lookupDOMWrapper(
-            V8SpeechRecognitionResultList::GetTemplate(), wrapper);
+        wrapper->FindInstanceInPrototypeChain(
+            V8SpeechRecognitionResultList::GetTemplate());
     if (!speechRecognitionResultList.IsEmpty())
       source =
           V8SpeechRecognitionResultList::toNative(speechRecognitionResultList);

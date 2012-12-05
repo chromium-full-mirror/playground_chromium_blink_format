@@ -273,7 +273,7 @@ v8::Handle<v8::Object> toInnerGlobalObject(v8::Handle<v8::Context> context) {
 DOMWindow* toDOMWindow(v8::Handle<v8::Context> context) {
   v8::Handle<v8::Object> global = context->Global();
   ASSERT(!global.IsEmpty());
-  global = V8DOMWrapper::lookupDOMWrapper(V8DOMWindow::GetTemplate(), global);
+  global = global->FindInstanceInPrototypeChain(V8DOMWindow::GetTemplate());
   ASSERT(!global.IsEmpty());
   return V8DOMWindow::toNative(global);
 }
@@ -282,12 +282,12 @@ ScriptExecutionContext* toScriptExecutionContext(
     v8::Handle<v8::Context> context) {
   v8::Handle<v8::Object> global = context->Global();
   v8::Handle<v8::Object> windowWrapper =
-      V8DOMWrapper::lookupDOMWrapper(V8DOMWindow::GetTemplate(), global);
+      global->FindInstanceInPrototypeChain(V8DOMWindow::GetTemplate());
   if (!windowWrapper.IsEmpty())
     return V8DOMWindow::toNative(windowWrapper)->scriptExecutionContext();
 #if ENABLE(WORKERS)
   v8::Handle<v8::Object> workerWrapper =
-      V8DOMWrapper::lookupDOMWrapper(V8WorkerContext::GetTemplate(), global);
+      global->FindInstanceInPrototypeChain(V8WorkerContext::GetTemplate());
   if (!workerWrapper.IsEmpty())
     return V8WorkerContext::toNative(workerWrapper)->scriptExecutionContext();
 #endif

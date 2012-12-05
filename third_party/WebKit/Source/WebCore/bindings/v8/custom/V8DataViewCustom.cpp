@@ -40,7 +40,8 @@ v8::Handle<v8::Value> V8DataView::constructorCallbackCustom(
     // object.
     RefPtr<DataView> dataView = DataView::create(0);
     v8::Handle<v8::Object> wrapper = args.Holder();
-    V8DOMWrapper::createDOMWrapper(dataView.release(), &info, wrapper);
+    V8DOMWrapper::associateObjectWithWrapper(dataView.release(), &info,
+                                             wrapper);
     return wrapper;
   }
   if (args[0]->IsNull() || !V8ArrayBuffer::HasInstance(args[0]))

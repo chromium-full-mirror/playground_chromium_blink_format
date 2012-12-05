@@ -105,7 +105,7 @@ void V8DOMWrapper::setNamedHiddenReference(v8::Handle<v8::Object> parent,
       V8HiddenPropertyName::hiddenReferenceName(name, strlen(name)), child);
 }
 
-v8::Local<v8::Object> V8DOMWrapper::instantiateDOMWrapper(
+v8::Local<v8::Object> V8DOMWrapper::createWrapper(
     v8::Handle<v8::Object> creationContext,
     WrapperTypeInfo* type,
     void* impl) {

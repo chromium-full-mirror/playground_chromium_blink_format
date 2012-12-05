@@ -59,7 +59,7 @@ v8::Handle<v8::Value> V8MessageChannel::constructorCallbackCustom(
   V8DOMWrapper::setNamedHiddenReference(
       wrapper, "port2", toV8(obj->port2(), args.Holder(), args.GetIsolate()));
 
-  V8DOMWrapper::createDOMWrapper(obj.release(), &info, wrapper);
+  V8DOMWrapper::associateObjectWithWrapper(obj.release(), &info, wrapper);
   return wrapper;
 }
 

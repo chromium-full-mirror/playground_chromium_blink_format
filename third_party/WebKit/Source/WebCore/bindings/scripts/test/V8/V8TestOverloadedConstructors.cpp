@@ -68,8 +68,8 @@ v8::Handle<v8::Value> V8TestOverloadedConstructors::constructor1Callback(
       TestOverloadedConstructors::create(arrayBuffer);
   v8::Handle<v8::Object> wrapper = args.Holder();
 
-  V8DOMWrapper::createDOMWrapper(impl.release(), &info, wrapper,
-                                 args.GetIsolate());
+  V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
+                                           args.GetIsolate());
   return wrapper;
 }
 
@@ -88,8 +88,8 @@ v8::Handle<v8::Value> V8TestOverloadedConstructors::constructor2Callback(
       TestOverloadedConstructors::create(arrayBufferView);
   v8::Handle<v8::Object> wrapper = args.Holder();
 
-  V8DOMWrapper::createDOMWrapper(impl.release(), &info, wrapper,
-                                 args.GetIsolate());
+  V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
+                                           args.GetIsolate());
   return wrapper;
 }
 
@@ -108,8 +108,8 @@ v8::Handle<v8::Value> V8TestOverloadedConstructors::constructor3Callback(
       TestOverloadedConstructors::create(blob);
   v8::Handle<v8::Object> wrapper = args.Holder();
 
-  V8DOMWrapper::createDOMWrapper(impl.release(), &info, wrapper,
-                                 args.GetIsolate());
+  V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
+                                           args.GetIsolate());
   return wrapper;
 }
 
@@ -125,8 +125,8 @@ v8::Handle<v8::Value> V8TestOverloadedConstructors::constructor4Callback(
       TestOverloadedConstructors::create(string);
   v8::Handle<v8::Object> wrapper = args.Holder();
 
-  V8DOMWrapper::createDOMWrapper(impl.release(), &info, wrapper,
-                                 args.GetIsolate());
+  V8DOMWrapper::associateObjectWithWrapper(impl.release(), &info, wrapper,
+                                           args.GetIsolate());
   return wrapper;
 }
 
@@ -212,13 +212,13 @@ v8::Handle<v8::Object> V8TestOverloadedConstructors::createWrapper(
   ASSERT(DOMDataStore::current(isolate)->get(impl.get()).IsEmpty());
 
   v8::Handle<v8::Object> wrapper =
-      V8DOMWrapper::instantiateV8Object(creationContext, &info, impl.get());
+      V8DOMWrapper::createWrapper(creationContext, &info, impl.get());
   if (UNLIKELY(wrapper.IsEmpty()))
     return wrapper;
 
   installPerContextProperties(wrapper, impl.get());
   v8::Persistent<v8::Object> wrapperHandle =
-      V8DOMWrapper::createDOMWrapper(impl, &info, wrapper, isolate);
+      V8DOMWrapper::associateObjectWithWrapper(impl, &info, wrapper, isolate);
   if (!hasDependentLifetime)
     wrapperHandle.MarkIndependent();
   return wrapper;
