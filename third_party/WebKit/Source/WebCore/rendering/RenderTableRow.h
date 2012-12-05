@@ -97,7 +97,8 @@ class RenderTableRow : public RenderBox {
   }
 
   virtual const char* renderName() const {
-    return isAnonymous() ? "RenderTableRow (anonymous)" : "RenderTableRow";
+    return (isAnonymous() || isPseudoElement()) ? "RenderTableRow (anonymous)"
+                                                : "RenderTableRow";
   }
 
   virtual bool isTableRow() const { return true; }

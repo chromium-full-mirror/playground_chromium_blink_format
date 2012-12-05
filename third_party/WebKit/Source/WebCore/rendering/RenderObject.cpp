@@ -143,7 +143,7 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
   // Otherwise acts as if we didn't support this feature.
   const ContentData* contentData = style->contentData();
   if (contentData && !contentData->next() && contentData->isImage() &&
-      doc != node) {
+      doc != node && !node->isPseudoElement()) {
     RenderImage* image = new (arena) RenderImage(node);
     // RenderImageResourceStyleImage requires a style being present on the image
     // but we don't want to
@@ -1936,6 +1936,25 @@ StyleDifference RenderObject::adjustStyleDifference(
   return diff;
 }
 
+void RenderObject::setPseudoStyle(PassRefPtr<RenderStyle> pseudoStyle) {
+  ASSERT(pseudoStyle->styleType() == BEFORE ||
+         pseudoStyle->styleType() == AFTER);
+
+  // Images are special and must inherit the pseudoStyle so the width and height
+  // of
+  // the pseudo element doesn't change the size of the image. In all other cases
+  // we
+  // can just share the style.
+  if (isImage()) {
+    RefPtr<RenderStyle> style = RenderStyle::create();
+    style->inheritFrom(pseudoStyle.get());
+    setStyle(style.release());
+    return;
+  }
+
+  setStyle(pseudoStyle);
+}
+
 void RenderObject::setStyle(PassRefPtr<RenderStyle> style) {
   if (m_style == style) {
 #if USE(ACCELERATED_COMPOSITING)
@@ -3292,7 +3311,8 @@ RenderBoxModelObject* RenderObject::offsetParent() const {
 VisiblePosition RenderObject::createVisiblePosition(int offset,
                                                     EAffinity affinity) {
   // If this is a non-anonymous renderer in an editable area, then it's simple.
-  if (Node* node = this->node()) {
+  if (node() && !isPseudoElement()) {
+    Node* node = this->node();
     if (!node->rendererIsEditable()) {
       // If it can be found, we prefer a visually equivalent position that is
       // editable.
@@ -3319,8 +3339,9 @@ VisiblePosition RenderObject::createVisiblePosition(int offset,
     // Find non-anonymous content after.
     RenderObject* renderer = child;
     while ((renderer = renderer->nextInPreOrder(parent))) {
-      if (Node* node = renderer->node())
-        return VisiblePosition(firstPositionInOrBeforeNode(node), DOWNSTREAM);
+      if (renderer->node() && !renderer->isPseudoElement())
+        return VisiblePosition(firstPositionInOrBeforeNode(renderer->node()),
+                               DOWNSTREAM);
     }
 
     // Find non-anonymous content before.
@@ -3328,13 +3349,15 @@ VisiblePosition RenderObject::createVisiblePosition(int offset,
     while ((renderer = renderer->previousInPreOrder())) {
       if (renderer == parent)
         break;
-      if (Node* node = renderer->node())
-        return VisiblePosition(lastPositionInOrAfterNode(node), DOWNSTREAM);
+      if (renderer->node() && !renderer->isPseudoElement())
+        return VisiblePosition(lastPositionInOrAfterNode(renderer->node()),
+                               DOWNSTREAM);
     }
 
     // Use the parent itself unless it too is anonymous.
-    if (Node* node = parent->node())
-      return VisiblePosition(firstPositionInOrBeforeNode(node), DOWNSTREAM);
+    if (parent->node() && !isPseudoElement())
+      return VisiblePosition(firstPositionInOrBeforeNode(parent->node()),
+                             DOWNSTREAM);
 
     // Repeat at the next level up.
     child = parent;
