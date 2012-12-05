@@ -35,7 +35,6 @@
 #include "IDBObjectStoreBackendImpl.h"
 #include "IDBTracing.h"
 #include "IDBTransactionCoordinator.h"
-#include "ScriptExecutionContext.h"
 
 namespace WebCore {
 
@@ -62,6 +61,9 @@ IDBTransactionBackendImpl::IDBTransactionBackendImpl(
       m_transaction(database->backingStore().get()),
       m_taskTimer(this, &IDBTransactionBackendImpl::taskTimerFired),
       m_pendingPreemptiveEvents(0) {
+  // We pass a reference of this object before it can be adopted.
+  relaxAdoptionRequirement();
+
   m_database->transactionCoordinator()->didCreateTransaction(this);
 }
 
@@ -83,10 +85,9 @@ IDBTransactionBackendImpl::objectStore(int64_t id, ExceptionCode& ec) {
   return objectStore.release();
 }
 
-bool IDBTransactionBackendImpl::scheduleTask(
-    TaskType type,
-    PassOwnPtr<ScriptExecutionContext::Task> task,
-    PassOwnPtr<ScriptExecutionContext::Task> abortTask) {
+bool IDBTransactionBackendImpl::scheduleTask(TaskType type,
+                                             PassOwnPtr<Operation> task,
+                                             PassOwnPtr<Operation> abortTask) {
   if (m_state == Finished)
     return false;
 
@@ -131,8 +132,8 @@ void IDBTransactionBackendImpl::abort(PassRefPtr<IDBDatabaseError> error) {
 
   // Run the abort tasks, if any.
   while (!m_abortTaskQueue.isEmpty()) {
-    OwnPtr<ScriptExecutionContext::Task> task(m_abortTaskQueue.takeFirst());
-    task->performTask(0);
+    OwnPtr<Operation> task(m_abortTaskQueue.takeFirst());
+    task->perform(0);
   }
 
   // Backing store resources (held via cursors) must be released before script
@@ -268,8 +269,8 @@ void IDBTransactionBackendImpl::taskTimerFired(
       m_pendingPreemptiveEvents ? &m_preemptiveTaskQueue : &m_taskQueue;
   while (!taskQueue->isEmpty() && m_state != Finished) {
     ASSERT(m_state == Running);
-    OwnPtr<ScriptExecutionContext::Task> task(taskQueue->takeFirst());
-    task->performTask(0);
+    OwnPtr<Operation> task(taskQueue->takeFirst());
+    task->perform(this);
 
     // Event itself may change which queue should be processed next.
     taskQueue =

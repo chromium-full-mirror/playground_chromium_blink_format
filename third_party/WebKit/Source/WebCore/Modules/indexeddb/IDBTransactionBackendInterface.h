@@ -27,7 +27,8 @@
 #define IDBTransactionBackendInterface_h
 
 #include "IDBCallbacks.h"
-#include <wtf/Threading.h>
+#include <wtf/PassRefPtr.h>
+#include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(INDEXED_DATABASE)
@@ -47,7 +48,7 @@ typedef int ExceptionCode;
 // non-blocking and
 // trigger work on a background thread if necessary.
 class IDBTransactionBackendInterface
-    : public ThreadSafeRefCounted<IDBTransactionBackendInterface> {
+    : public RefCounted<IDBTransactionBackendInterface> {
  public:
   virtual ~IDBTransactionBackendInterface() {}
 

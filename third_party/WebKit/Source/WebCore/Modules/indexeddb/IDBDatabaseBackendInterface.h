@@ -27,7 +27,7 @@
 #define IDBDatabaseBackendInterface_h
 
 #include <wtf/PassRefPtr.h>
-#include <wtf/Threading.h>
+#include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(INDEXED_DATABASE)
@@ -50,7 +50,7 @@ typedef int ExceptionCode;
 // non-blocking and
 // trigger work on a background thread if necessary.
 class IDBDatabaseBackendInterface
-    : public ThreadSafeRefCounted<IDBDatabaseBackendInterface> {
+    : public RefCounted<IDBDatabaseBackendInterface> {
  public:
   virtual ~IDBDatabaseBackendInterface() {}
 
