@@ -106,7 +106,6 @@ class NetworkProcessConnection;
 
 #if USE(SECURITY_FRAMEWORK)
 class SecItemResponseData;
-class SecKeychainItemResponseData;
 #endif
 
 class WebProcess : public ChildProcess,
@@ -325,9 +324,6 @@ class WebProcess : public ChildProcess,
   void secItemResponse(CoreIPC::Connection*,
                        uint64_t requestID,
                        const SecItemResponseData&);
-  void secKeychainItemResponse(CoreIPC::Connection*,
-                               uint64_t requestID,
-                               const SecKeychainItemResponseData&);
 #endif
 
   // ChildProcess

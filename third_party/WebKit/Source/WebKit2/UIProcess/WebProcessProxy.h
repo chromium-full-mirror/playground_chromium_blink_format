@@ -213,9 +213,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   void secItemRequest(CoreIPC::Connection*,
                       uint64_t requestID,
                       const SecItemRequestData&);
-  void secKeychainItemRequest(CoreIPC::Connection*,
-                              uint64_t requestID,
-                              const SecKeychainItemRequestData&);
 #endif
 
   // CoreIPC::Connection::Client
