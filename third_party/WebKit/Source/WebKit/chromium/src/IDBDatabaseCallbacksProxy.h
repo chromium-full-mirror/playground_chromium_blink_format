@@ -45,6 +45,10 @@ class IDBDatabaseCallbacksProxy : public WebCore::IDBDatabaseCallbacks {
   virtual void onVersionChange(const String& requestedVersion);
   virtual void onVersionChange(int64_t oldVersion, int64_t newVersion);
 
+  virtual void onAbort(int64_t transactionId,
+                       PassRefPtr<WebCore::IDBDatabaseError>);
+  virtual void onComplete(int64_t transactionId);
+
  private:
   IDBDatabaseCallbacksProxy(PassOwnPtr<WebIDBDatabaseCallbacks>);
 

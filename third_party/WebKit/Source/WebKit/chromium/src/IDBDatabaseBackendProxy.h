@@ -55,9 +55,18 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
   virtual void deleteObjectStore(int64_t,
                                  WebCore::IDBTransactionBackendInterface*,
                                  WebCore::ExceptionCode&);
+  // FIXME: Remove this method in
+  // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<WebCore::IDBTransactionBackendInterface>
   createTransaction(int64_t, const Vector<int64_t>&, unsigned short mode);
+  virtual void createTransaction(int64_t,
+                                 PassRefPtr<WebCore::IDBDatabaseCallbacks>,
+                                 const Vector<int64_t>&,
+                                 unsigned short mode);
   virtual void close(PassRefPtr<WebCore::IDBDatabaseCallbacks>);
+
+  virtual void commit(int64_t);
+  virtual void abort(int64_t);
 
  private:
   IDBDatabaseBackendProxy(PassOwnPtr<WebIDBDatabase>);

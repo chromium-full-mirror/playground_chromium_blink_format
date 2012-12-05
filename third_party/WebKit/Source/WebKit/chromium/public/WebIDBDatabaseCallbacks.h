@@ -26,6 +26,7 @@
 #ifndef WebIDBDatabaseCallbacks_h
 #define WebIDBDatabaseCallbacks_h
 
+#include "WebIDBDatabaseError.h"
 #include "platform/WebCommon.h"
 #include "platform/WebString.h"
 
@@ -40,6 +41,13 @@ class WebIDBDatabaseCallbacks {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onVersionChange(const WebString& requestedVersion) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+
+  virtual void onAbort(long long transactionId, const WebIDBDatabaseError&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void onComplete(long long transactionId) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 };

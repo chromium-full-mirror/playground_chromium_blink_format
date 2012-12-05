@@ -48,6 +48,8 @@ class WebIDBDatabaseCallbacksImpl : public WebIDBDatabaseCallbacks {
   virtual void onForcedClose();
   virtual void onVersionChange(long long oldVersion, long long newVersion);
   virtual void onVersionChange(const WebString& version);
+  virtual void onAbort(long long transactionId, const WebIDBDatabaseError&);
+  virtual void onComplete(long long transactionId);
 
  private:
   RefPtr<WebCore::IDBDatabaseCallbacks> m_callbacks;

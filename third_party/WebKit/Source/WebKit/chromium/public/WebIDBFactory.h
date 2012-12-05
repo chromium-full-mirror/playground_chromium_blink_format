@@ -62,8 +62,20 @@ class WebIDBFactory {
   }
 
   // The WebKit implementation of open ignores the WebFrame* parameter.
+  // FIXME: Remove this method in
+  // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual void open(const WebString& name,
                     long long version,
+                    WebIDBCallbacks* callbacks,
+                    WebIDBDatabaseCallbacks* databaseCallbacks,
+                    const WebSecurityOrigin& origin,
+                    WebFrame* frame,
+                    const WebString& dataDir) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void open(const WebString& name,
+                    long long version,
+                    long long transactionId,
                     WebIDBCallbacks* callbacks,
                     WebIDBDatabaseCallbacks* databaseCallbacks,
                     const WebSecurityOrigin& origin,

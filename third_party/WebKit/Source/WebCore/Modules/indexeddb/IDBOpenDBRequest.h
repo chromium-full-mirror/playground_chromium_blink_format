@@ -40,6 +40,7 @@ class IDBOpenDBRequest : public IDBRequest {
       ScriptExecutionContext*,
       PassRefPtr<IDBAny> source,
       PassRefPtr<IDBDatabaseCallbacksImpl>,
+      int64_t transactionId,
       int64_t version);
   virtual ~IDBOpenDBRequest();
 
@@ -66,9 +67,11 @@ class IDBOpenDBRequest : public IDBRequest {
   IDBOpenDBRequest(ScriptExecutionContext*,
                    PassRefPtr<IDBAny> source,
                    PassRefPtr<IDBDatabaseCallbacksImpl>,
+                   int64_t transactionId,
                    int64_t version);
 
   RefPtr<IDBDatabaseCallbacksImpl> m_databaseCallbacks;
+  const int64_t m_transactionId;
   int64_t m_version;
 };
 
