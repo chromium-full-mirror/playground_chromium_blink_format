@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights reserved.
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -185,7 +185,7 @@ PassRefPtr<MediaControlsApple> MediaControlsApple::createControls(
 
   // FIXME: Only create when needed <http://webkit.org/b/57163>
   RefPtr<MediaControlFullscreenButtonElement> fullScreenButton =
-      MediaControlFullscreenButtonElement::create(document, controls.get());
+      MediaControlFullscreenButtonElement::create(document);
   controls->m_fullScreenButton = fullScreenButton.get();
   panel->appendChild(fullScreenButton.release(), ec, true);
 
@@ -197,8 +197,8 @@ PassRefPtr<MediaControlsApple> MediaControlsApple::createControls(
     RefPtr<MediaControlVolumeSliderContainerElement> volumeSliderContainer =
         MediaControlVolumeSliderContainerElement::create(document);
 
-    RefPtr<MediaControlVolumeSliderElement> slider =
-        MediaControlVolumeSliderElement::create(document);
+    RefPtr<MediaControlPanelVolumeSliderElement> slider =
+        MediaControlPanelVolumeSliderElement::create(document);
     controls->m_volumeSlider = slider.get();
     volumeSliderContainer->appendChild(slider.release(), ec, true);
     if (ec)
