@@ -2386,7 +2386,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                                                 // thread it through calls.
     OpcodeID opcodeID = interpreter->getOpcodeID(currentInstruction->u.opcode);
 
-    if (m_graph.m_compilation) {
+    if (m_graph.m_compilation && opcodeID != op_call_put_result) {
       addToGraph(CountExecution,
                  OpInfo(m_graph.m_compilation->executionCounterFor(
                      Profiler::OriginStack(*m_globalData->m_perBytecodeProfiler,
@@ -4237,6 +4237,16 @@ void ByteCodeParser::parseCodeBlock() {
                   m_inlineStackTop->m_inlineCallFrame));
 #endif
           m_currentBlock = block.get();
+          // This assertion checks two things:
+          // 1) If the bytecodeBegin is greater than currentIndex, then
+          // something has gone
+          //    horribly wrong. So, we're probably generating incorrect code.
+          // 2) If the bytecodeBegin is equal to the currentIndex, then we
+          // failed to do
+          //    a peephole coalescing of this block in the if statement above.
+          //    So, we're
+          //    generating suboptimal code and leaving more work for the CFG
+          //    simplifier.
           ASSERT(m_inlineStackTop->m_unlinkedBlocks.isEmpty() ||
                  m_graph.m_blocks[m_inlineStackTop->m_unlinkedBlocks.last()
                                       .m_blockIndex]

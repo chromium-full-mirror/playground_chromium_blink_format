@@ -78,7 +78,10 @@ Bytecodes* Database::ensureBytecodesFor(CodeBlock* codeBlock) {
        bytecodeIndex < codeBlock->instructions().size();) {
     out.reset();
     codeBlock->dumpBytecode(out, bytecodeIndex);
-    result->append(Bytecode(bytecodeIndex, out.toCString()));
+    result->append(Bytecode(
+        bytecodeIndex, m_globalData.interpreter->getOpcodeID(
+                           codeBlock->instructions()[bytecodeIndex].u.opcode),
+        out.toCString()));
 
     bytecodeIndex += opcodeLength(m_globalData.interpreter->getOpcodeID(
         codeBlock->instructions()[bytecodeIndex].u.opcode));
