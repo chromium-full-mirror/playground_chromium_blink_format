@@ -110,7 +110,7 @@ V8HTMLImageElementConstructor::GetTemplate() {
 
   v8::Local<v8::ObjectTemplate> instance = result->InstanceTemplate();
   instance->SetInternalFieldCount(V8HTMLImageElement::internalFieldCount);
-  result->SetClassName(v8::String::New("HTMLImageElement"));
+  result->SetClassName(v8::String::NewSymbol("HTMLImageElement"));
   result->Inherit(V8HTMLImageElement::GetTemplate());
 
   cachedTemplate = v8::Persistent<v8::FunctionTemplate>::New(result);

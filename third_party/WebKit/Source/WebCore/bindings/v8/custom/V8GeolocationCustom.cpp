@@ -63,7 +63,7 @@ static PassRefPtr<PositionOptions> createPositionOptions(
   //   quit so as not to risk overwriting the exception.
   // - If the value is absent or undefined, we don't override the default.
   v8::Local<v8::Value> enableHighAccuracyValue =
-      object->Get(v8::String::New("enableHighAccuracy"));
+      object->Get(v8::String::NewSymbol("enableHighAccuracy"));
   if (enableHighAccuracyValue.IsEmpty()) {
     succeeded = false;
     return 0;
@@ -78,7 +78,8 @@ static PassRefPtr<PositionOptions> createPositionOptions(
     options->setEnableHighAccuracy(enableHighAccuracyBoolean->Value());
   }
 
-  v8::Local<v8::Value> timeoutValue = object->Get(v8::String::New("timeout"));
+  v8::Local<v8::Value> timeoutValue =
+      object->Get(v8::String::NewSymbol("timeout"));
   if (timeoutValue.IsEmpty()) {
     succeeded = false;
     return 0;
@@ -104,7 +105,7 @@ static PassRefPtr<PositionOptions> createPositionOptions(
   }
 
   v8::Local<v8::Value> maximumAgeValue =
-      object->Get(v8::String::New("maximumAge"));
+      object->Get(v8::String::NewSymbol("maximumAge"));
   if (maximumAgeValue.IsEmpty()) {
     succeeded = false;
     return 0;
