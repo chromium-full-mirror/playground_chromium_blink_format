@@ -151,8 +151,6 @@ void ScrollingTree::commitNewTreeState(
 
   removeDestroyedNodes(scrollingStateTree.get());
   updateTreeFromStateNode(scrollingStateTree->rootStateNode());
-
-  updateDebugRootLayer();
 }
 
 void ScrollingTree::updateTreeFromStateNode(ScrollingStateNode* stateNode) {

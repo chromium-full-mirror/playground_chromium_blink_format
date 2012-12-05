@@ -96,6 +96,11 @@ WK_EXPORT void WKPreferencesSetCompositingRepaintCountersVisible(
 WK_EXPORT bool WKPreferencesGetCompositingRepaintCountersVisible(
     WKPreferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetTiledScrollingIndicatorVisible(WKPreferencesRef,
+                                                              bool);
+WK_EXPORT bool WKPreferencesGetTiledScrollingIndicatorVisible(WKPreferencesRef);
+
 // Defaults to true.
 WK_EXPORT void WKPreferencesSetCSSCustomFilterEnabled(WKPreferencesRef,
                                                       bool flag);

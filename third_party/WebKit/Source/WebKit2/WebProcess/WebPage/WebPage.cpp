@@ -2456,6 +2456,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::compositingBordersVisibleKey()));
   settings->setShowRepaintCounter(store.getBoolValueForKey(
       WebPreferencesKey::compositingRepaintCountersVisibleKey()));
+  settings->setShowTiledScrollingIndicator(store.getBoolValueForKey(
+      WebPreferencesKey::tiledScrollingIndicatorVisibleKey()));
   settings->setCSSCustomFilterEnabled(
       store.getBoolValueForKey(WebPreferencesKey::cssCustomFilterEnabledKey()));
   RuntimeEnabledFeatures::setCSSRegionsEnabled(
