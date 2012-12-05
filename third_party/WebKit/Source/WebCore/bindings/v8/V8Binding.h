@@ -324,7 +324,7 @@ inline v8::Handle<v8::Value> toV8Sequence(v8::Handle<v8::Value> value,
   v8::Local<v8::Object> object = v8::Local<v8::Object>::Cast(v8Value);
 
   V8TRYCATCH(v8::Local<v8::Value>, lengthValue,
-             object->Get(v8::String::New("length")));
+             object->Get(v8::String::NewSymbol("length")));
 
   if (lengthValue->IsUndefined() || lengthValue->IsNull()) {
     throwTypeError();
