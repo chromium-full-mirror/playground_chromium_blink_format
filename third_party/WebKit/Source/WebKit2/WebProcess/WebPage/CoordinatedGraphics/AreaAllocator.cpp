@@ -19,6 +19,8 @@
 
 #include "config.h"
 
+#if USE(COORDINATED_GRAPHICS)
+
 #include "AreaAllocator.h"
 
 namespace WebKit {
@@ -318,3 +320,5 @@ int GeneralAreaAllocator::overhead() const {
 }
 
 }  // namespace
+
+#endif  // USE(COORDINATED_GRAPHICS)

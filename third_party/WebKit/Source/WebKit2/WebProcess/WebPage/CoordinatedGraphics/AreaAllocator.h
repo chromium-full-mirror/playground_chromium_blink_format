@@ -24,6 +24,8 @@
 #include <IntRect.h>
 #include <IntSize.h>
 
+#if USE(COORDINATED_GRAPHICS)
+
 namespace WebCore {
 inline int nextPowerOfTwo(int number) {
   // This is a fast trick to get nextPowerOfTwo for an integer.
@@ -105,4 +107,6 @@ class GeneralAreaAllocator : public AreaAllocator {
 
 }  // namespace WebKit
 
-#endif
+#endif  // USE(COORDINATED_GRAPHICS)
+
+#endif  // AreaAllocator_h
