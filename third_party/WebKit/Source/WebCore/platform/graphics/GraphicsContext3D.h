@@ -26,9 +26,10 @@
 #ifndef GraphicsContext3D_h
 #define GraphicsContext3D_h
 
+#include "GraphicsTypes3D.h"
 #include "Image.h"
 #include "IntRect.h"
-#include "GraphicsTypes3D.h"
+#include "KURL.h"
 #include "PlatformLayer.h"
 #include <wtf/HashMap.h>
 #include <wtf/ListHashSet.h>
@@ -460,6 +461,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
     bool noExtensions;
     bool shareResources;
     bool preferDiscreteGPU;
+    KURL topDocumentURL;
   };
 
   enum RenderStyle {

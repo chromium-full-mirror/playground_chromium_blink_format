@@ -36,6 +36,7 @@
 #include "WebGraphicsMemoryStats.h"
 #include "WebNonCopyable.h"
 #include "WebString.h"
+#include "WebURL.h"
 
 #define USE_WGC3D_TYPES
 
@@ -107,6 +108,7 @@ class WebGraphicsContext3D : public WebNonCopyable {
     bool shareResources;
     bool preferDiscreteGPU;
     bool noAutomaticFlushes;
+    WebURL topDocumentURL;
   };
 
   class WebGraphicsContextLostCallback {
