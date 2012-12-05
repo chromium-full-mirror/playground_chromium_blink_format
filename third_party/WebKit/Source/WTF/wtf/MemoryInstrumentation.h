@@ -48,7 +48,7 @@ typedef const char* MemoryObjectType;
 enum MemoryOwningType { byPointer, byReference };
 
 template <typename T>
-void reportMemoryUsage(const T*, MemoryObjectInfo*);
+void reportMemoryUsage(const T* const&, MemoryObjectInfo*);
 
 class MemoryInstrumentationClient {
  public:
@@ -121,10 +121,10 @@ class MemoryInstrumentation {
 
   friend class MemoryClassInfo;
   template <typename T>
-  friend void reportMemoryUsage(const T*, MemoryObjectInfo*);
+  friend void reportMemoryUsage(const T* const&, MemoryObjectInfo*);
 
   template <typename T>
-  static void selectInstrumentationMethod(const T* object,
+  static void selectInstrumentationMethod(const T* const& object,
                                           MemoryObjectInfo* memoryObjectInfo) {
     // If there is reportMemoryUsage method on the object, call it.
     // Otherwise count only object's self size.
@@ -136,14 +136,14 @@ class MemoryInstrumentation {
   struct MemberHelperStruct;
   template <typename T, typename Type>
   static void reportObjectMemoryUsage(
-      const T* object,
+      const T* const& object,
       MemoryObjectInfo* memoryObjectInfo,
       MemberHelperStruct<Type, &T::reportMemoryUsage>*) {
     object->reportMemoryUsage(memoryObjectInfo);
   }
 
   template <typename T, typename Type>
-  static void reportObjectMemoryUsage(const T* object,
+  static void reportObjectMemoryUsage(const T* const& object,
                                       MemoryObjectInfo* memoryObjectInfo,
                                       ...) {
     callReportObjectInfo(memoryObjectInfo, object, 0, sizeof(T));
@@ -212,17 +212,17 @@ class MemoryInstrumentation {
   };
 
   template <typename T>
-  void addObjectImpl(const T*,
+  void addObjectImpl(const T* const&,
                      MemoryObjectInfo*,
                      MemoryOwningType,
                      const char* edgeName);
   template <typename T>
-  void addObjectImpl(const OwnPtr<T>*,
+  void addObjectImpl(const OwnPtr<T>* const&,
                      MemoryObjectInfo*,
                      MemoryOwningType,
                      const char* edgeName);
   template <typename T>
-  void addObjectImpl(const RefPtr<T>*,
+  void addObjectImpl(const RefPtr<T>* const&,
                      MemoryObjectInfo*,
                      MemoryOwningType,
                      const char* edgeName);
@@ -248,7 +248,7 @@ class MemoryClassInfo {
   void addMember(const M& member, const char* edgeName = 0) {
     m_memoryInstrumentation->addObject(member, m_memoryObjectInfo, edgeName);
   }
-  WTF_EXPORT_PRIVATE void addRawBuffer(const void* buffer,
+  WTF_EXPORT_PRIVATE void addRawBuffer(const void* const& buffer,
                                        size_t,
                                        const char* nodeName = 0,
                                        const char* edgeName = 0);
@@ -270,13 +270,14 @@ class MemoryClassInfo {
 };
 
 template <typename T>
-void reportMemoryUsage(const T* object, MemoryObjectInfo* memoryObjectInfo) {
+void reportMemoryUsage(const T* const& object,
+                       MemoryObjectInfo* memoryObjectInfo) {
   MemoryInstrumentation::selectInstrumentationMethod<T>(object,
                                                         memoryObjectInfo);
 }
 
 template <typename T>
-void MemoryInstrumentation::addObjectImpl(const T* object,
+void MemoryInstrumentation::addObjectImpl(const T* const& object,
                                           MemoryObjectInfo* ownerObjectInfo,
                                           MemoryOwningType owningType,
                                           const char* edgeName) {
@@ -292,7 +293,7 @@ void MemoryInstrumentation::addObjectImpl(const T* object,
 }
 
 template <typename T>
-void MemoryInstrumentation::addObjectImpl(const OwnPtr<T>* object,
+void MemoryInstrumentation::addObjectImpl(const OwnPtr<T>* const& object,
                                           MemoryObjectInfo* ownerObjectInfo,
                                           MemoryOwningType owningType,
                                           const char* edgeName) {
@@ -302,7 +303,7 @@ void MemoryInstrumentation::addObjectImpl(const OwnPtr<T>* object,
 }
 
 template <typename T>
-void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* object,
+void MemoryInstrumentation::addObjectImpl(const RefPtr<T>* const& object,
                                           MemoryObjectInfo* ownerObjectInfo,
                                           MemoryOwningType owningType,
                                           const char* edgeName) {
@@ -328,7 +329,8 @@ const void* MemoryInstrumentation::InstrumentedPointer<
 template <typename T, size_t inlineCapacity>
 class Vector;
 template <typename T, size_t inlineCapacity>
-void reportMemoryUsage(const Vector<T, inlineCapacity>*, MemoryObjectInfo*);
+void reportMemoryUsage(const Vector<T, inlineCapacity>* const&,
+                       MemoryObjectInfo*);
 
 template <typename KeyArg,
           typename MappedArg,
@@ -341,42 +343,47 @@ template <typename KeyArg,
           typename HashArg,
           typename KeyTraitsArg,
           typename MappedTraitsArg>
-void reportMemoryUsage(
-    const HashMap<KeyArg, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg>*,
-    MemoryObjectInfo*);
+void reportMemoryUsage(const HashMap<KeyArg,
+                                     MappedArg,
+                                     HashArg,
+                                     KeyTraitsArg,
+                                     MappedTraitsArg>* const&,
+                       MemoryObjectInfo*);
 
 template <typename ValueArg, typename HashArg, typename TraitsArg>
 class HashCountedSet;
 template <typename ValueArg, typename HashArg, typename TraitsArg>
-void reportMemoryUsage(const HashCountedSet<ValueArg, HashArg, TraitsArg>*,
-                       MemoryObjectInfo*);
+void reportMemoryUsage(
+    const HashCountedSet<ValueArg, HashArg, TraitsArg>* const&,
+    MemoryObjectInfo*);
 
 template <typename ValueArg, size_t inlineCapacity, typename HashArg>
 class ListHashSet;
 template <typename ValueArg, size_t inlineCapacity, typename HashArg>
-void reportMemoryUsage(const ListHashSet<ValueArg, inlineCapacity, HashArg>*,
-                       MemoryObjectInfo*);
+void reportMemoryUsage(
+    const ListHashSet<ValueArg, inlineCapacity, HashArg>* const&,
+    MemoryObjectInfo*);
 
 class String;
-void reportMemoryUsage(const String*, MemoryObjectInfo*);
+void reportMemoryUsage(const String* const&, MemoryObjectInfo*);
 
 class StringImpl;
-void reportMemoryUsage(const StringImpl*, MemoryObjectInfo*);
+void reportMemoryUsage(const StringImpl* const&, MemoryObjectInfo*);
 
 class AtomicString;
-void reportMemoryUsage(const AtomicString*, MemoryObjectInfo*);
+void reportMemoryUsage(const AtomicString* const&, MemoryObjectInfo*);
 
 class CString;
-void reportMemoryUsage(const CString*, MemoryObjectInfo*);
+void reportMemoryUsage(const CString* const&, MemoryObjectInfo*);
 
 class CStringBuffer;
-void reportMemoryUsage(const CStringBuffer*, MemoryObjectInfo*);
+void reportMemoryUsage(const CStringBuffer* const&, MemoryObjectInfo*);
 
 class ParsedURL;
-void reportMemoryUsage(const ParsedURL*, MemoryObjectInfo*);
+void reportMemoryUsage(const ParsedURL* const&, MemoryObjectInfo*);
 
 class URLString;
-void reportMemoryUsage(const URLString*, MemoryObjectInfo*);
+void reportMemoryUsage(const URLString* const&, MemoryObjectInfo*);
 
 }  // namespace WTF
 

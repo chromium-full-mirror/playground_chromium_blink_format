@@ -38,7 +38,7 @@ namespace WTF {
 
 template <typename ValueArg, typename HashArg, typename TraitsArg>
 void reportMemoryUsage(
-    const HashCountedSet<ValueArg, HashArg, TraitsArg>* hashSet,
+    const HashCountedSet<ValueArg, HashArg, TraitsArg>* const& hashSet,
     MemoryObjectInfo* memoryObjectInfo) {
   MemoryClassInfo info(memoryObjectInfo, hashSet);
 
