@@ -34,11 +34,9 @@
 #include "LayoutTestSupport.h"
 #include "PlatformContextSkia.h"
 #include "PlatformMouseEvent.h"
+#include "PlatformSupport.h"
 #include "Scrollbar.h"
 #include "SystemInfo.h"
-#include <public/Platform.h>
-#include <public/WebRect.h>
-#include <public/win/WebThemeEngine.h>
 
 namespace WebCore {
 
@@ -108,12 +106,10 @@ void ScrollbarThemeChromiumWin::paintTrackPiece(GraphicsContext* gc,
 
   IntRect alignRect = trackRect(scrollbar, false);
 
-  WebKit::WebCanvas* canvas = gc->platformContext()->canvas();
   // Draw the track area before/after the thumb on the scroll bar.
-  WebKit::Platform::current()->themeEngine()->paintScrollbarTrack(
-      canvas, partId, getThemeState(scrollbar, partType),
-      getClassicThemeState(scrollbar, partType), WebKit::WebRect(rect),
-      WebKit::WebRect(alignRect));
+  PlatformSupport::paintScrollbarTrack(
+      gc, partId, getThemeState(scrollbar, partType),
+      getClassicThemeState(scrollbar, partType), rect, alignRect);
 }
 
 void ScrollbarThemeChromiumWin::paintButton(GraphicsContext* gc,
@@ -128,9 +124,10 @@ void ScrollbarThemeChromiumWin::paintButton(GraphicsContext* gc,
   else
     partId = horz ? DFCS_SCROLLRIGHT : DFCS_SCROLLDOWN;
 
-  WebKit::WebCanvas* canvas = gc->platformContext()->canvas();
   // Draw the thumb (the box you drag in the scroll bar to scroll).
-    WebKit::Platform::current()->themeEngine()->paintScrollbarArrow(canvas, getThemeArrowState(scrollbar, part), partId | getClassicThemeState(scrollbar, part), WebKit::WebRect(rect);
+  PlatformSupport::paintScrollbarArrow(
+      gc, getThemeArrowState(scrollbar, part),
+      partId | getClassicThemeState(scrollbar, part), rect);
 }
 
 void ScrollbarThemeChromiumWin::paintThumb(GraphicsContext* gc,
@@ -138,18 +135,17 @@ void ScrollbarThemeChromiumWin::paintThumb(GraphicsContext* gc,
                                            const IntRect& rect) {
   bool horz = scrollbar->orientation() == HorizontalScrollbar;
 
-  WebKit::WebCanvas* canvas = gc->platformContext()->canvas();
   // Draw the thumb (the box you drag in the scroll bar to scroll).
-  WebKit::Platform::current()->themeEngine()->paintScrollbarThumb(
-      canvas, horz ? SBP_THUMBBTNHORZ : SBP_THUMBBTNVERT,
+  PlatformSupport::paintScrollbarThumb(
+      gc, horz ? SBP_THUMBBTNHORZ : SBP_THUMBBTNVERT,
       getThemeState(scrollbar, ThumbPart),
-      getClassicThemeState(scrollbar, ThumbPart), WebKit::WebRect(rect));
+      getClassicThemeState(scrollbar, ThumbPart), rect);
 
   // Draw the gripper (the three little lines on the thumb).
-  WebKit::Platform::current()->themeEngine()->paintScrollbarThumb(
-      canvas, horz ? SBP_GRIPPERHORZ : SBP_GRIPPERVERT,
+  PlatformSupport::paintScrollbarThumb(
+      gc, horz ? SBP_GRIPPERHORZ : SBP_GRIPPERVERT,
       getThemeState(scrollbar, ThumbPart),
-      getClassicThemeState(scrollbar, ThumbPart), WebKit::WebRect(rect));
+      getClassicThemeState(scrollbar, ThumbPart), rect);
 }
 
 int ScrollbarThemeChromiumWin::getThemeState(ScrollbarThemeClient* scrollbar,
