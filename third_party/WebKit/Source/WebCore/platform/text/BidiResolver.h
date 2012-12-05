@@ -161,6 +161,9 @@ struct BidiCharacterRun {
   bool m_hasHyphen : 1;  // Used by BidiRun subclass which is a layering
                          // violation but enables us to save 8 bytes per object
                          // on 64-bit.
+#if ENABLE(CSS_EXCLUSIONS)
+  bool m_startsSegment : 1;  // Same comment as m_hasHyphen.
+#endif
   unsigned char m_level;
   BidiCharacterRun* m_next;
   int m_start;

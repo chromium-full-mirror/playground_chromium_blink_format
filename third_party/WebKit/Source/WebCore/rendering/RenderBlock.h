@@ -36,7 +36,6 @@
 #include <wtf/ListHashSet.h>
 
 #if ENABLE(CSS_EXCLUSIONS)
-#include "ExclusionShapeInsideInfo.h"
 #include "ExclusionShapeValue.h"
 #endif
 
@@ -54,6 +53,10 @@ struct BidiRun;
 struct PaintInfo;
 class LineInfo;
 class RenderRubyRun;
+#if ENABLE(CSS_EXCLUSIONS)
+class BasicShape;
+class ExclusionShapeInsideInfo;
+#endif
 class TextLayout;
 class WordMeasurement;
 
@@ -679,14 +682,7 @@ class RenderBlock : public RenderBox {
 #endif
 
 #if ENABLE(CSS_EXCLUSIONS)
-  ExclusionShapeInsideInfo* exclusionShapeInsideInfo() const {
-    return style()->shapeInside() &&
-                   ExclusionShapeInsideInfo::
-                       isExclusionShapeInsideInfoEnabledForRenderBlock(this)
-               ? ExclusionShapeInsideInfo::
-                     exclusionShapeInsideInfoForRenderBlock(this)
-               : 0;
-  }
+  ExclusionShapeInsideInfo* exclusionShapeInsideInfo() const;
 #endif
 
  protected:
@@ -1156,6 +1152,12 @@ class RenderBlock : public RenderBox {
    private:
     void reset();
 
+    InlineIterator nextSegmentBreak(InlineBidiResolver&,
+                                    LineInfo&,
+                                    RenderTextInfo&,
+                                    FloatingObject* lastFloatFromPreviousLine,
+                                    unsigned consecutiveHyphenatedLines,
+                                    WordMeasurements&);
     void skipTrailingWhitespace(InlineIterator&, const LineInfo&);
     void skipLeadingWhitespace(InlineBidiResolver&,
                                LineInfo&,
@@ -1187,13 +1189,25 @@ class RenderBlock : public RenderBox {
   RootInlineBox* constructLine(BidiRunList<BidiRun>&, const LineInfo&);
   InlineFlowBox* createLineBoxes(RenderObject*,
                                  const LineInfo&,
-                                 InlineBox* childBox);
+                                 InlineBox* childBox,
+                                 bool startsNewSegment);
 
   void setMarginsForRubyRun(BidiRun*,
                             RenderRubyRun*,
                             RenderObject*,
                             const LineInfo&);
 
+  BidiRun* computeInlineDirectionPositionsForSegment(
+      RootInlineBox*,
+      const LineInfo&,
+      ETextAlign,
+      float& logicalLeft,
+      float& availableLogicalWidth,
+      BidiRun* firstRun,
+      BidiRun* trailingSpaceRun,
+      GlyphOverflowAndFallbackFontsMap& textBoxDataMap,
+      VerticalPositionCache&,
+      WordMeasurements&);
   void computeInlineDirectionPositionsForLine(RootInlineBox*,
                                               const LineInfo&,
                                               BidiRun* firstRun,

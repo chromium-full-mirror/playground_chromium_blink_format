@@ -224,6 +224,26 @@ class InlineFlowBox : public InlineBox {
   float placeBoxesInInlineDirection(float logicalLeft,
                                     bool& needsWordSpacing,
                                     GlyphOverflowAndFallbackFontsMap&);
+  float placeBoxRangeInInlineDirection(InlineBox* firstChild,
+                                       InlineBox* lastChild,
+                                       float& logicalLeft,
+                                       float& minLogicalLeft,
+                                       float& maxLogicalRight,
+                                       bool& needsWordSpacing,
+                                       GlyphOverflowAndFallbackFontsMap&);
+  void beginPlacingBoxRangesInInlineDirection(float logicalLeft) {
+    setLogicalLeft(logicalLeft);
+  }
+  void endPlacingBoxRangesInInlineDirection(float logicalLeft,
+                                            float logicalRight,
+                                            float minLogicalLeft,
+                                            float maxLogicalRight) {
+    setLogicalWidth(logicalRight - logicalLeft);
+    if (knownToHaveNoOverflow() &&
+        (minLogicalLeft < logicalLeft || maxLogicalRight > logicalRight))
+      clearKnownToHaveNoOverflow();
+  }
+
   void computeLogicalBoxHeights(RootInlineBox*,
                                 LayoutUnit& maxPositionTop,
                                 LayoutUnit& maxPositionBottom,

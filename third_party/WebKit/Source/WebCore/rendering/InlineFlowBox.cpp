@@ -398,7 +398,7 @@ float InlineFlowBox::placeBoxesInInlineDirection(
     bool& needsWordSpacing,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap) {
   // Set our x position.
-  setLogicalLeft(logicalLeft);
+  beginPlacingBoxRangesInInlineDirection(logicalLeft);
 
   float startLogicalLeft = logicalLeft;
   logicalLeft += borderLogicalLeft() + paddingLogicalLeft();
@@ -406,7 +406,26 @@ float InlineFlowBox::placeBoxesInInlineDirection(
   float minLogicalLeft = startLogicalLeft;
   float maxLogicalRight = logicalLeft;
 
-  for (InlineBox* curr = firstChild(); curr; curr = curr->nextOnLine()) {
+  placeBoxRangeInInlineDirection(firstChild(), 0, logicalLeft, minLogicalLeft,
+                                 maxLogicalRight, needsWordSpacing,
+                                 textBoxDataMap);
+
+  logicalLeft += borderLogicalRight() + paddingLogicalRight();
+  endPlacingBoxRangesInInlineDirection(startLogicalLeft, logicalLeft,
+                                       minLogicalLeft, maxLogicalRight);
+  return logicalLeft;
+}
+
+float InlineFlowBox::placeBoxRangeInInlineDirection(
+    InlineBox* firstChild,
+    InlineBox* lastChild,
+    float& logicalLeft,
+    float& minLogicalLeft,
+    float& maxLogicalRight,
+    bool& needsWordSpacing,
+    GlyphOverflowAndFallbackFontsMap& textBoxDataMap) {
+  for (InlineBox* curr = firstChild; curr && curr != lastChild;
+       curr = curr->nextOnLine()) {
     if (curr->renderer()->isText()) {
       InlineTextBox* text = toInlineTextBox(curr);
       RenderText* rt = toRenderText(text->renderer());
@@ -469,12 +488,6 @@ float InlineFlowBox::placeBoxesInInlineDirection(
       }
     }
   }
-
-  logicalLeft += borderLogicalRight() + paddingLogicalRight();
-  setLogicalWidth(logicalLeft - startLogicalLeft);
-  if (knownToHaveNoOverflow() &&
-      (minLogicalLeft < startLogicalLeft || maxLogicalRight > logicalLeft))
-    clearKnownToHaveNoOverflow();
   return logicalLeft;
 }
 
