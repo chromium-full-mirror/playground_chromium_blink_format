@@ -281,6 +281,22 @@ void WorkerContext::logExceptionToConsole(const String& errorMessage,
       errorMessage, lineNumber, sourceURL);
 }
 
+void WorkerContext::addConsoleMessage(MessageSource source,
+                                      MessageType type,
+                                      MessageLevel level,
+                                      const String& message,
+                                      unsigned long requestIdentifier) {
+  if (!isContextThread()) {
+    postTask(AddConsoleMessageTask::create(source, type, level, message));
+    return;
+  }
+  thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
+      source, type, level, message, 0, String());
+
+  addMessageToWorkerConsole(source, type, level, message, String(), 0, 0,
+                            requestIdentifier);
+}
+
 void WorkerContext::addMessage(MessageSource source,
                                MessageType type,
                                MessageLevel level,

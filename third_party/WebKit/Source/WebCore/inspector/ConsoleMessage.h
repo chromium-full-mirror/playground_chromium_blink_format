@@ -53,19 +53,34 @@ class ConsoleMessage {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  ConsoleMessage(MessageSource,
+  ConsoleMessage(bool canGenerateCallStack,
+                 MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& message,
-                 const String& url,
-                 unsigned line,
                  unsigned long requestIdentifier = 0);
-  ConsoleMessage(MessageSource,
+  ConsoleMessage(bool canGenerateCallStack,
+                 MessageSource,
+                 MessageType,
+                 MessageLevel,
+                 const String& message,
+                 const String& u,
+                 unsigned li,
+                 unsigned long requestIdentifier = 0);
+  ConsoleMessage(bool canGenerateCallStack,
+                 MessageSource,
+                 MessageType,
+                 MessageLevel,
+                 const String& message,
+                 PassRefPtr<ScriptCallStack>,
+                 unsigned long requestIdentifier = 0);
+  ConsoleMessage(bool canGenerateCallStack,
+                 MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& message,
                  PassRefPtr<ScriptArguments>,
-                 PassRefPtr<ScriptCallStack>,
+                 ScriptState*,
                  unsigned long requestIdentifier = 0);
   ~ConsoleMessage();
 
@@ -85,6 +100,8 @@ class ConsoleMessage {
   unsigned argumentCount();
 
  private:
+  void autogenerateMetadata(bool canGenerateCallStack, ScriptState* = 0);
+
   MessageSource m_source;
   MessageType m_type;
   MessageLevel m_level;

@@ -99,10 +99,10 @@ void InspectorConsoleAgent::enable(ErrorString*) {
 
   if (m_expiredConsoleMessageCount) {
     ConsoleMessage expiredMessage(
-        OtherMessageSource, LogMessageType, WarningMessageLevel,
+        !isWorkerAgent(), OtherMessageSource, LogMessageType,
+        WarningMessageLevel,
         String::format("%d console messages are not shown.",
-                       m_expiredConsoleMessageCount),
-        "", 0, 0);
+                       m_expiredConsoleMessageCount));
     expiredMessage.addToFrontend(m_frontend, m_injectedScriptManager, false);
   }
 
@@ -170,8 +170,9 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  addConsoleMessage(adoptPtr(new ConsoleMessage(source, type, level, message, 0,
-                                                callStack, requestIdentifier)));
+  addConsoleMessage(
+      adoptPtr(new ConsoleMessage(!isWorkerAgent(), source, type, level,
+                                  message, callStack, requestIdentifier)));
 }
 
 void InspectorConsoleAgent::addMessageToConsole(
@@ -190,10 +191,9 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  RefPtr<ScriptCallStack> callStack(createScriptCallStackForConsole(state));
-  addConsoleMessage(
-      adoptPtr(new ConsoleMessage(source, type, level, message, arguments,
-                                  callStack.release(), requestIdentifier)));
+  addConsoleMessage(adoptPtr(new ConsoleMessage(!isWorkerAgent(), source, type,
+                                                level, message, arguments,
+                                                state, requestIdentifier)));
 }
 
 void InspectorConsoleAgent::addMessageToConsole(
@@ -212,8 +212,9 @@ void InspectorConsoleAgent::addMessageToConsole(
     clearMessages(&error);
   }
 
-  addConsoleMessage(adoptPtr(new ConsoleMessage(
-      source, type, level, message, scriptId, lineNumber, requestIdentifier)));
+  addConsoleMessage(adoptPtr(
+      new ConsoleMessage(!isWorkerAgent(), source, type, level, message,
+                         scriptId, lineNumber, requestIdentifier)));
 }
 
 Vector<unsigned> InspectorConsoleAgent::consoleMessageArgumentCounts() {
@@ -277,7 +278,7 @@ void InspectorConsoleAgent::count(ScriptState* state,
 
   String message = title + ": " + String::number(count);
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      lastCaller.sourceURL(), lastCaller.lineNumber());
+                      callStack);
 }
 
 void InspectorConsoleAgent::frameWindowDiscarded(DOMWindow* window) {

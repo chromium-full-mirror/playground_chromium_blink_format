@@ -56,6 +56,8 @@ class PageConsoleAgent : public InspectorConsoleAgent {
   }
   virtual ~PageConsoleAgent();
 
+  virtual bool isWorkerAgent() OVERRIDE { return false; }
+
  private:
   PageConsoleAgent(InstrumentingAgents*,
                    InspectorAgent*,

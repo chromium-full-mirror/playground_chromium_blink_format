@@ -321,14 +321,8 @@ static void addResolutionWarningMessageToConsole(
 
   message.append(serializedExpression);
 
-  int lineNumber = 1;
-  ScriptableDocumentParser* parser = document->scriptableDocumentParser();
-  if (parser)
-    lineNumber = parser->lineNumber().oneBasedInt();
-
-  document->domWindow()->console()->addMessage(
-      HTMLMessageSource, LogMessageType, TipMessageLevel, message,
-      document->url().string(), lineNumber);
+  document->addConsoleMessage(HTMLMessageSource, LogMessageType,
+                              TipMessageLevel, message);
 }
 
 void reportMediaQueryWarningIfNeeded(Document* document,

@@ -5999,8 +5999,7 @@ void WebGLRenderingContext::printWarningToConsole(const String& message) {
   if (!document)
     return;
   document->addConsoleMessage(HTMLMessageSource, LogMessageType,
-                              WarningMessageLevel, message,
-                              document->url().string());
+                              WarningMessageLevel, message);
 }
 
 bool WebGLRenderingContext::validateFramebufferFuncParameters(

@@ -427,7 +427,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
                        content + "'.";
       m_documentLoader->frame()->document()->addConsoleMessage(
           JSMessageSource, LogMessageType, ErrorMessageLevel, message,
-          r.url().string(), 0, 0, identifier());
+          identifier());
 
       cancel();
       return;
