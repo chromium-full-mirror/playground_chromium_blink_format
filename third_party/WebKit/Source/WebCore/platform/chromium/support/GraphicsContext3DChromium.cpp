@@ -77,7 +77,6 @@ PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
   webAttributes.noExtensions = attrs.noExtensions;
   webAttributes.shareResources = attrs.shareResources;
   webAttributes.preferDiscreteGPU = attrs.preferDiscreteGPU;
-  webAttributes.topDocumentURL = attrs.topDocumentURL;
 
   OwnPtr<WebKit::WebGraphicsContext3D> webContext =
       adoptPtr(WebKit::Platform::current()->createOffscreenGraphicsContext3D(
