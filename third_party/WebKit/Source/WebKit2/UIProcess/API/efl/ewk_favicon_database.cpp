@@ -51,7 +51,9 @@ EwkFaviconDatabase::EwkFaviconDatabase(WebIconDatabase* iconDatabase)
                                       &iconDatabaseClient);
 }
 
-EwkFaviconDatabase::~EwkFaviconDatabase() {}
+EwkFaviconDatabase::~EwkFaviconDatabase() {
+  WKIconDatabaseSetIconDatabaseClient(toAPI(m_iconDatabase.get()), 0);
+}
 
 String EwkFaviconDatabase::iconURLForPageURL(const String& pageURL) const {
   String iconURL;
