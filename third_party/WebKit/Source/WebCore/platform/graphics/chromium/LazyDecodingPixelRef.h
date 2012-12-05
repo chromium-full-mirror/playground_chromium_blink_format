@@ -26,21 +26,24 @@
 #ifndef LazyDecodingPixelRef_h
 #define LazyDecodingPixelRef_h
 
-#include "SkTypes.h"
 #include "SkFlattenableBuffers.h"
 #include "SkPixelRef.h"
 #include "SkRect.h"
 #include "SkSize.h"
+#include "SkTypes.h"
+#include "skia/ext/lazy_pixel_ref.h"
 
 #include <wtf/RefPtr.h>
 #include <wtf/ThreadingPrimitives.h>
+
+using skia::LazyPixelRef;
 
 namespace WebCore {
 
 class ImageFrameGenerator;
 class ScaledImageFragment;
 
-class LazyDecodingPixelRef : public SkPixelRef {
+class LazyDecodingPixelRef : public LazyPixelRef {
  public:
   LazyDecodingPixelRef(PassRefPtr<ImageFrameGenerator>,
                        const SkISize& scaledSize,
@@ -54,6 +57,9 @@ class LazyDecodingPixelRef : public SkPixelRef {
   }
   bool isScaled(const SkISize& fullSize) const;
   bool isClipped() const;
+
+  virtual bool PrepareToDecode(const LazyPixelRef::PrepareParams&);
+  virtual void Decode();
 
  protected:
   // SkPixelRef implementation.
