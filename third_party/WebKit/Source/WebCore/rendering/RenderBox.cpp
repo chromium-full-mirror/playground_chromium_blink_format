@@ -1134,13 +1134,16 @@ void RenderBox::paintFillLayers(const PaintInfo& paintInfo,
     // rect.
     // Testing that here would imply duplicating a lot of calculations that are
     // currently done in
-    // RenderBoxModelOBject::paintFillLayerExtended. A more efficient solution
+    // RenderBoxModelObject::paintFillLayerExtended. A more efficient solution
     // might be to move
     // the layer recursion into paintFillLayerExtended, or to compute the layer
     // geometry here
     // and pass it down.
-    if (curLayer->hasOpaqueImage(this) &&
-        curLayer->clipOccludesNextLayers(curLayer == fillLayer) &&
+
+    // The clipOccludesNextLayers condition must be evaluated first to avoid
+    // short-circuiting.
+    if (curLayer->clipOccludesNextLayers(curLayer == fillLayer) &&
+        curLayer->hasOpaqueImage(this) &&
         curLayer->image()->canRender(this, style()->effectiveZoom()) &&
         curLayer->hasRepeatXY())
       break;
