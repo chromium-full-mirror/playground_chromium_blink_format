@@ -604,6 +604,10 @@ class StyleResolver {
   // the last reference to a style declaration are garbage collected.
   void sweepMatchedPropertiesCache(Timer<StyleResolver>*);
 
+  bool classNamesAffectedByRules(const SpaceSplitString&) const;
+  bool sharingCandidateHasIdenticalStyleAffectingAttributes(
+      StyledElement*) const;
+
   unsigned m_matchedPropertiesCacheAdditionsSinceLastSweep;
 
   typedef HashMap<unsigned, MatchedPropertiesCacheItem> MatchedPropertiesCache;
@@ -636,6 +640,7 @@ class StyleResolver {
   StyledElement* m_styledElement;
   RenderRegion* m_regionForStyling;
   EInsideLink m_elementLinkState;
+  bool m_elementAffectedByClassRules;
   ContainerNode* m_parentNode;
   CSSValue* m_lineHeightValue;
   bool m_fontDirty;
