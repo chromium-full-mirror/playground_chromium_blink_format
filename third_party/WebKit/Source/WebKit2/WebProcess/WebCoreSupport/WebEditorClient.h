@@ -159,7 +159,7 @@ class WebEditorClient : public WebCore::EditorClient,
                                     Vector<WebCore::GrammarDetail>&,
                                     int* badGrammarLocation,
                                     int* badGrammarLength) OVERRIDE;
-#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060
+#if PLATFORM(MAC)
   virtual void checkTextOfParagraph(
       const UChar* text,
       int length,
