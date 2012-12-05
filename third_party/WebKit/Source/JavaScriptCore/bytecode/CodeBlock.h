@@ -143,6 +143,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
  public:
   JS_EXPORT_PRIVATE virtual ~CodeBlock();
 
+  UnlinkedCodeBlock* unlinkedCodeBlock() const { return m_unlinkedCode.get(); }
+
   CodeBlockHash hash() const;
   void dumpAssumingJITType(PrintStream&, JITCode::JITType) const;
   void dump(PrintStream&) const;
@@ -1264,8 +1266,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
   virtual void visitWeakReferences(SlotVisitor&);
   virtual void finalizeUnconditionally();
-
-  UnlinkedCodeBlock* unlinkedCodeBlock() const { return m_unlinkedCode.get(); }
 
  private:
   friend class DFGCodeBlocks;

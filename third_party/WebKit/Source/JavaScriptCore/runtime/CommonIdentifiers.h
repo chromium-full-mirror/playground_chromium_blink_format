@@ -39,11 +39,12 @@
                   macro(input) macro(isArray) macro(isPrototypeOf) macro(      \
                       lastIndex) macro(length) macro(message) macro(multiline) \
                       macro(name) macro(now) macro(Object) macro(origin)       \
-                          macro(parse) macro(propertyIsEnumerable) macro(      \
-                              prototype) macro(set) macro(source) macro(stack) \
-                              macro(test) macro(toExponential) macro(toFixed)  \
-                                  macro(toISOString) macro(toJSON)             \
-                                      macro(toLocaleString) macro(toPrecision) \
+                          macro(parse) macro(propertyIsEnumerable)             \
+                              macro(prototype) macro(set) macro(source) macro( \
+                                  sourceCode) macro(stack) macro(test)         \
+                                  macro(toExponential) macro(toFixed)          \
+                                      macro(toISOString) macro(toJSON) macro(  \
+                                          toLocaleString) macro(toPrecision)   \
                                           macro(toString) macro(UTC)           \
                                               macro(value) macro(valueOf)      \
                                                   macro(writable)              \
