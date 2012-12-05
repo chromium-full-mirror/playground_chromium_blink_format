@@ -3961,7 +3961,7 @@ void WebGLRenderingContext::texImage2DBase(GC3Denum target,
                                            GC3Dint border,
                                            GC3Denum format,
                                            GC3Denum type,
-                                           void* pixels,
+                                           const void* pixels,
                                            ExceptionCode& ec) {
   // FIXME: For now we ignore any errors returned
   ec = 0;
@@ -4028,21 +4028,34 @@ void WebGLRenderingContext::texImage2DImpl(GC3Denum target,
                       "bad image data");
     return;
   }
+  GraphicsContext3D::SourceDataFormat sourceDataFormat =
+      imageExtractor.imageSourceFormat();
+  GraphicsContext3D::AlphaOp alphaOp = imageExtractor.imageAlphaOp();
+  const void* imagePixelData = imageExtractor.imagePixelData();
 
-  if (!m_context->packImageData(
-          image, imageExtractor.imagePixelData(), format, type, flipY,
-          imageExtractor.imageAlphaOp(), imageExtractor.imageSourceFormat(),
-          imageExtractor.imageWidth(), imageExtractor.imageHeight(),
-          imageExtractor.imageSourceUnpackAlignment(), data)) {
-    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
-                      "packImageData error");
-    return;
+  bool needConversion = true;
+  if (type == GraphicsContext3D::UNSIGNED_BYTE &&
+      sourceDataFormat == GraphicsContext3D::SourceFormatRGBA8 &&
+      format == GraphicsContext3D::RGBA &&
+      alphaOp == GraphicsContext3D::AlphaDoNothing && !flipY)
+    needConversion = false;
+  else {
+    if (!m_context->packImageData(
+            image, imagePixelData, format, type, flipY, alphaOp,
+            sourceDataFormat, imageExtractor.imageWidth(),
+            imageExtractor.imageHeight(),
+            imageExtractor.imageSourceUnpackAlignment(), data)) {
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                        "packImage error");
+      return;
+    }
   }
 
   if (m_unpackAlignment != 1)
     m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT, 1);
   texImage2DBase(target, level, internalformat, image->width(), image->height(),
-                 0, format, type, data.data(), ec);
+                 0, format, type, needConversion ? data.data() : imagePixelData,
+                 ec);
   if (m_unpackAlignment != 1)
     m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT,
                            m_unpackAlignment);
@@ -4297,7 +4310,7 @@ void WebGLRenderingContext::texSubImage2DBase(GC3Denum target,
                                               GC3Dsizei height,
                                               GC3Denum format,
                                               GC3Denum type,
-                                              void* pixels,
+                                              const void* pixels,
                                               ExceptionCode& ec) {
   // FIXME: For now we ignore any errors returned
   ec = 0;
@@ -4352,21 +4365,34 @@ void WebGLRenderingContext::texSubImage2DImpl(GC3Denum target,
                       "bad image");
     return;
   }
+  GraphicsContext3D::SourceDataFormat sourceDataFormat =
+      imageExtractor.imageSourceFormat();
+  GraphicsContext3D::AlphaOp alphaOp = imageExtractor.imageAlphaOp();
+  const void* imagePixelData = imageExtractor.imagePixelData();
 
-  if (!m_context->packImageData(
-          image, imageExtractor.imagePixelData(), format, type, flipY,
-          imageExtractor.imageAlphaOp(), imageExtractor.imageSourceFormat(),
-          imageExtractor.imageWidth(), imageExtractor.imageHeight(),
-          imageExtractor.imageSourceUnpackAlignment(), data)) {
-    synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
-                      "packImageData error");
-    return;
+  bool needConversion = true;
+  if (type == GraphicsContext3D::UNSIGNED_BYTE &&
+      sourceDataFormat == GraphicsContext3D::SourceFormatRGBA8 &&
+      format == GraphicsContext3D::RGBA &&
+      alphaOp == GraphicsContext3D::AlphaDoNothing && !flipY)
+    needConversion = false;
+  else {
+    if (!m_context->packImageData(
+            image, imagePixelData, format, type, flipY, alphaOp,
+            sourceDataFormat, imageExtractor.imageWidth(),
+            imageExtractor.imageHeight(),
+            imageExtractor.imageSourceUnpackAlignment(), data)) {
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
+                        "bad image data");
+      return;
+    }
   }
 
   if (m_unpackAlignment != 1)
     m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT, 1);
   texSubImage2DBase(target, level, xoffset, yoffset, image->width(),
-                    image->height(), format, type, data.data(), ec);
+                    image->height(), format, type,
+                    needConversion ? data.data() : imagePixelData, ec);
   if (m_unpackAlignment != 1)
     m_context->pixelStorei(GraphicsContext3D::UNPACK_ALIGNMENT,
                            m_unpackAlignment);

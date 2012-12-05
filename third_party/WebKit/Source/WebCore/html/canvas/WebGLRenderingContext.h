@@ -818,7 +818,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                       GC3Dint border,
                       GC3Denum format,
                       GC3Denum type,
-                      void* pixels,
+                      const void* pixels,
                       ExceptionCode&);
   void texImage2DImpl(GC3Denum target,
                       GC3Dint level,
@@ -837,7 +837,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                          GC3Dsizei height,
                          GC3Denum format,
                          GC3Denum type,
-                         void* pixels,
+                         const void* pixels,
                          ExceptionCode&);
   void texSubImage2DImpl(GC3Denum target,
                          GC3Dint level,

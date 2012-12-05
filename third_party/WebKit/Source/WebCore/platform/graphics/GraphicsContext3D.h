@@ -1042,8 +1042,8 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 
   // Packs the contents of the given Image which is passed in |pixels| into the
   // passed Vector
-  // according to the given format and type, and obeying the flipY and
-  // premultiplyAlpha flags.
+  // according to the given format and type, and obeying the flipY and AlphaOp
+  // flags.
   // Returns true upon success.
   static bool packImageData(Image*,
                             const void* pixels,
@@ -1081,9 +1081,9 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
    private:
     // Each platform must provide an implementation of this method.
     // Extracts the image and keeps track of its status, such as width, height,
-    // Source Alignment, format and AlphaOp etc
-    // needs to lock the resources or relevant data if needed
-    // Return true upon success
+    // Source Alignment, format and AlphaOp etc,
+    // needs to lock the resources or relevant data if needed and returns true
+    // upon success
     bool extractImage(bool premultiplyAlpha, bool ignoreGammaAndColorProfile);
 
 #if USE(SKIA)
