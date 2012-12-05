@@ -36,6 +36,9 @@ GeolocationClientBlackBerry::GeolocationClientBlackBerry(
     : m_webPagePrivate(webPagePrivate), m_accuracy(false), m_isActive(false) {}
 
 void GeolocationClientBlackBerry::geolocationDestroyed() {
+  BlackBerry::Platform::GeolocationHandler::instance()
+      ->unregisterFromPermissionTracking(this);
+
   delete this;
 }
 
@@ -88,6 +91,11 @@ void GeolocationClientBlackBerry::requestPermission(Geolocation* location) {
     return;
   }
 
+  // Register the listener with the GeolocationHandler to receive permissions.
+  if (m_geolocationRequestMap.isEmpty())
+    BlackBerry::Platform::GeolocationHandler::instance()
+        ->registerPermissionTracking(this);
+
   // Add this geolocation permission request to our request map.
   Vector<RefPtr<Geolocation>> geoRequestsForOrigin;
   HashMap<String, Vector<RefPtr<Geolocation>>>::AddResult result =
@@ -129,6 +137,10 @@ void GeolocationClientBlackBerry::cancelPermissionRequest(
       break;
     }
   }
+
+  if (m_geolocationRequestMap.isEmpty())
+    BlackBerry::Platform::GeolocationHandler::instance()
+        ->unregisterFromPermissionTracking(this);
 
   m_webPagePrivate->m_client->cancelGeolocationPermission();
 }
@@ -173,6 +185,10 @@ void GeolocationClientBlackBerry::onPermission(
   for (size_t i = 0; i < numberOfGeolocations; ++i)
     pendingPermissionGeolocation[i]->setIsAllowed(isAllowed);
   m_geolocationRequestMap.remove(origin);
+
+  if (m_geolocationRequestMap.isEmpty())
+    BlackBerry::Platform::GeolocationHandler::instance()
+        ->unregisterFromPermissionTracking(this);
 }
 
 void GeolocationClientBlackBerry::setEnableHighAccuracy(bool newAccuracy) {
