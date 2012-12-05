@@ -839,6 +839,8 @@ LayoutUnit RenderFlexibleBox::autoMarginOffsetInMainAxis(
 void RenderFlexibleBox::updateAutoMarginsInMainAxis(
     RenderBox* child,
     LayoutUnit autoMarginOffset) {
+  ASSERT(autoMarginOffset >= 0);
+
   if (isHorizontalFlow()) {
     if (child->style()->marginLeft().isAuto())
       child->setMarginLeft(autoMarginOffset);
@@ -873,6 +875,7 @@ bool RenderFlexibleBox::updateAutoMarginsInCrossAxis(
     RenderBox* child,
     LayoutUnit availableAlignmentSpace) {
   ASSERT(!child->isOutOfFlowPositioned());
+  ASSERT(availableAlignmentSpace >= 0);
 
   bool isHorizontal = isHorizontalFlow();
   Length start =
@@ -1487,8 +1490,9 @@ void RenderFlexibleBox::alignChildren(
         continue;
       }
 
-      if (updateAutoMarginsInCrossAxis(child, availableAlignmentSpaceForChild(
-                                                  lineCrossAxisExtent, child)))
+      if (updateAutoMarginsInCrossAxis(
+              child, std::max(LayoutUnit(0), availableAlignmentSpaceForChild(
+                                                 lineCrossAxisExtent, child))))
         continue;
 
       switch (alignmentForChild(child)) {
