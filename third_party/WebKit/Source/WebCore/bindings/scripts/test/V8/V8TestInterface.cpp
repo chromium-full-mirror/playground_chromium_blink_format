@@ -136,8 +136,7 @@ static v8::Handle<v8::Value> supplementalNodeAttrGetter(
     const v8::AccessorInfo& info) {
   INC_STATS("DOM.TestInterface.supplementalNode._get");
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  return toV8(TestSupplemental::supplementalNode(imp), info.Holder(),
-              info.GetIsolate());
+  return toV8Fast(TestSupplemental::supplementalNode(imp), info, imp);
 }
 
 #endif  // ENABLE(Condition11) || ENABLE(Condition12)
@@ -417,7 +416,7 @@ v8::Handle<v8::Object> V8TestInterface::createWrapper(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   ASSERT(impl.get());
-  ASSERT(DOMDataStore::current(isolate)->get(impl.get()).IsEmpty());
+  ASSERT(DOMDataStore::getWrapper(impl.get(), isolate).IsEmpty());
 
   v8::Handle<v8::Object> wrapper =
       V8DOMWrapper::createWrapper(creationContext, &info, impl.get());

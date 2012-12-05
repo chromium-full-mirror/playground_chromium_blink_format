@@ -120,7 +120,7 @@ v8::Handle<v8::Object> V8TestNode::createWrapper(
     v8::Handle<v8::Object> creationContext,
     v8::Isolate* isolate) {
   ASSERT(impl.get());
-  ASSERT(DOMDataStore::getNode(impl.get(), isolate).IsEmpty());
+  ASSERT(DOMDataStore::getWrapper(impl.get(), isolate).IsEmpty());
   ASSERT(static_cast<void*>(static_cast<Node*>(impl.get())) ==
          static_cast<void*>(impl.get()));
 
