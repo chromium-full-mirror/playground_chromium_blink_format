@@ -316,6 +316,7 @@ class InspectorInstrumentation {
                                   const String& message,
                                   const String&,
                                   unsigned lineNumber,
+                                  ScriptState* = 0,
                                   unsigned long requestIdentifier = 0);
 #if ENABLE(WORKERS)
   // FIXME: Convert to ScriptArguments to match non-worker context.
@@ -333,6 +334,7 @@ class InspectorInstrumentation {
                                   const String& message,
                                   const String&,
                                   unsigned lineNumber,
+                                  ScriptState* = 0,
                                   unsigned long requestIdentifier = 0);
 #endif
   static void consoleCount(Page*, ScriptState*, PassRefPtr<ScriptArguments>);
@@ -733,6 +735,7 @@ class InspectorInstrumentation {
                                       const String& message,
                                       const String& scriptId,
                                       unsigned lineNumber,
+                                      ScriptState*,
                                       unsigned long requestIdentifier);
 
   // FIXME: Remove once we no longer generate stacks outside of Inspector.

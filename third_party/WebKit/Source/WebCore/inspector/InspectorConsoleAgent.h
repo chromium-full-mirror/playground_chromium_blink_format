@@ -90,6 +90,7 @@ class InspectorConsoleAgent
                            const String& message,
                            const String& scriptId,
                            unsigned lineNumber,
+                           ScriptState* = 0,
                            unsigned long requestIdentifier = 0);
 
   // FIXME: Remove once we no longer generate stacks outside of Inspector.

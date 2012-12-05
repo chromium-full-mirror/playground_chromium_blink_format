@@ -1266,11 +1266,12 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     const String& message,
     const String& scriptId,
     unsigned lineNumber,
+    ScriptState* state,
     unsigned long requestIdentifier) {
   if (InspectorConsoleAgent* consoleAgent =
           instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, scriptId,
-                                      lineNumber, requestIdentifier);
+                                      lineNumber, state, requestIdentifier);
 }
 
 void InspectorInstrumentation::consoleCountImpl(

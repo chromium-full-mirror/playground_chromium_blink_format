@@ -80,12 +80,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     const String& message,
     const String& scriptId,
     unsigned lineNumber,
+    ScriptState* state,
     unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            scriptId, lineNumber, requestIdentifier);
+                            scriptId, lineNumber, state, requestIdentifier);
 #endif
 }
 
@@ -114,12 +115,13 @@ inline void InspectorInstrumentation::addMessageToConsole(
     const String& message,
     const String& scriptId,
     unsigned lineNumber,
+    ScriptState* state,
     unsigned long requestIdentifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForWorkerContext(workerContext))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            scriptId, lineNumber, requestIdentifier);
+                            scriptId, lineNumber, state, requestIdentifier);
 #endif
 }
 #endif

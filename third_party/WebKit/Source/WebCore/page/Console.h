@@ -68,6 +68,7 @@ class Console : public ScriptWrappable,
                   const String& sourceURL,
                   unsigned lineNumber,
                   PassRefPtr<ScriptCallStack> = 0,
+                  ScriptState* = 0,
                   unsigned long requestIdentifier = 0);
   void addMessage(MessageSource,
                   MessageType,

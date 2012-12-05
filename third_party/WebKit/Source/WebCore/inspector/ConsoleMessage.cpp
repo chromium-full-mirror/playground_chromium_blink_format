@@ -73,6 +73,7 @@ ConsoleMessage::ConsoleMessage(bool canGenerateCallStack,
                                const String& message,
                                const String& url,
                                unsigned line,
+                               ScriptState* state,
                                unsigned long requestIdentifier)
     : m_source(source),
       m_type(type),
@@ -82,7 +83,7 @@ ConsoleMessage::ConsoleMessage(bool canGenerateCallStack,
       m_line(line),
       m_repeatCount(1),
       m_requestId(IdentifiersFactory::requestId(requestIdentifier)) {
-  autogenerateMetadata(canGenerateCallStack);
+  autogenerateMetadata(canGenerateCallStack, state);
 }
 
 ConsoleMessage::ConsoleMessage(bool,

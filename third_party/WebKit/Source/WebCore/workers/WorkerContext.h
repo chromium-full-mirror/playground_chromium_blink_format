@@ -169,6 +169,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
                                  const String& sourceURL,
                                  unsigned lineNumber,
                                  PassRefPtr<ScriptCallStack>,
+                                 ScriptState* = 0,
                                  unsigned long requestIdentifier = 0);
 
  private:
@@ -190,6 +191,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
                           const String& sourceURL,
                           unsigned lineNumber,
                           PassRefPtr<ScriptCallStack>,
+                          ScriptState* = 0,
                           unsigned long requestIdentifier = 0);
   virtual void addConsoleMessage(MessageSource,
                                  MessageType,

@@ -32,6 +32,7 @@
 #include "ConsoleTypes.h"
 #include "KURL.h"
 #include "ScriptCallStack.h"
+#include "ScriptState.h"
 #include "SecurityContext.h"
 #include "Supplementable.h"
 #include <wtf/Forward.h>
@@ -92,19 +93,14 @@ class ScriptExecutionContext : public SecurityContext,
                        const String& sourceURL,
                        PassRefPtr<ScriptCallStack>,
                        CachedScript* = 0);
+
   void addConsoleMessage(MessageSource,
                          MessageType,
                          MessageLevel,
                          const String& message,
                          const String& sourceURL,
                          unsigned lineNumber,
-                         PassRefPtr<ScriptCallStack> = 0,
-                         unsigned long requestIdentifier = 0);
-  void addConsoleMessage(MessageSource,
-                         MessageType,
-                         MessageLevel,
-                         const String& message,
-                         PassRefPtr<ScriptCallStack>,
+                         ScriptState* = 0,
                          unsigned long requestIdentifier = 0);
   virtual void addConsoleMessage(MessageSource,
                                  MessageType,
@@ -245,6 +241,7 @@ class ScriptExecutionContext : public SecurityContext,
                           const String& sourceURL,
                           unsigned lineNumber,
                           PassRefPtr<ScriptCallStack>,
+                          ScriptState* = 0,
                           unsigned long requestIdentifier = 0) = 0;
   virtual EventTarget* errorEventTarget() = 0;
   virtual void logExceptionToConsole(const String& errorMessage,

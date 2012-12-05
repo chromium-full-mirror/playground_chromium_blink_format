@@ -146,7 +146,7 @@ void Console::addMessage(MessageSource source,
     if (!parser->isWaitingForScripts() && !parser->isExecutingScript())
       line = parser->lineNumber().oneBasedInt();
   }
-  addMessage(source, type, level, message, url, line, 0, requestIdentifier);
+  addMessage(source, type, level, message, url, line, 0, 0, requestIdentifier);
 }
 
 void Console::addMessage(MessageSource source,
@@ -164,6 +164,7 @@ void Console::addMessage(MessageSource source,
                          const String& url,
                          unsigned lineNumber,
                          PassRefPtr<ScriptCallStack> callStack,
+                         ScriptState* state,
                          unsigned long requestIdentifier) {
   if (muteCount && source != ConsoleAPIMessageSource)
     return;
@@ -179,8 +180,9 @@ void Console::addMessage(MessageSource source,
     InspectorInstrumentation::addMessageToConsole(
         page, source, type, level, message, callStack, requestIdentifier);
   else
-    InspectorInstrumentation::addMessageToConsole(
-        page, source, type, level, message, url, lineNumber, requestIdentifier);
+    InspectorInstrumentation::addMessageToConsole(page, source, type, level,
+                                                  message, url, lineNumber,
+                                                  state, requestIdentifier);
 
   if (!Console::shouldPrintExceptions())
     return;

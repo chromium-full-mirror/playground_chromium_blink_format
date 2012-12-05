@@ -293,7 +293,7 @@ void WorkerContext::addConsoleMessage(MessageSource source,
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
       source, type, level, message, 0, String());
 
-  addMessageToWorkerConsole(source, type, level, message, String(), 0, 0,
+  addMessageToWorkerConsole(source, type, level, message, String(), 0, 0, 0,
                             requestIdentifier);
 }
 
@@ -304,6 +304,7 @@ void WorkerContext::addMessage(MessageSource source,
                                const String& sourceURL,
                                unsigned lineNumber,
                                PassRefPtr<ScriptCallStack> callStack,
+                               ScriptState* state,
                                unsigned long requestIdentifier) {
   if (!isContextThread()) {
     postTask(AddConsoleMessageTask::create(source, type, level, message));
@@ -312,7 +313,7 @@ void WorkerContext::addMessage(MessageSource source,
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
       source, type, level, message, lineNumber, sourceURL);
   addMessageToWorkerConsole(source, type, level, message, sourceURL, lineNumber,
-                            callStack, requestIdentifier);
+                            callStack, state, requestIdentifier);
 }
 
 void WorkerContext::addMessageToWorkerConsole(
@@ -323,6 +324,7 @@ void WorkerContext::addMessageToWorkerConsole(
     const String& sourceURL,
     unsigned lineNumber,
     PassRefPtr<ScriptCallStack> callStack,
+    ScriptState* state,
     unsigned long requestIdentifier) {
   ASSERT(isContextThread());
   if (callStack)
@@ -330,7 +332,7 @@ void WorkerContext::addMessageToWorkerConsole(
         this, source, type, level, message, callStack, requestIdentifier);
   else
     InspectorInstrumentation::addMessageToConsole(
-        this, source, type, level, message, sourceURL, lineNumber,
+        this, source, type, level, message, sourceURL, lineNumber, state,
         requestIdentifier);
 }
 

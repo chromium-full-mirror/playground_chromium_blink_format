@@ -203,6 +203,7 @@ void InspectorConsoleAgent::addMessageToConsole(
     const String& message,
     const String& scriptId,
     unsigned lineNumber,
+    ScriptState* state,
     unsigned long requestIdentifier) {
   if (!developerExtrasEnabled())
     return;
@@ -214,7 +215,7 @@ void InspectorConsoleAgent::addMessageToConsole(
 
   addConsoleMessage(adoptPtr(
       new ConsoleMessage(!isWorkerAgent(), source, type, level, message,
-                         scriptId, lineNumber, requestIdentifier)));
+                         scriptId, lineNumber, state, requestIdentifier)));
 }
 
 Vector<unsigned> InspectorConsoleAgent::consoleMessageArgumentCounts() {
@@ -297,7 +298,7 @@ void InspectorConsoleAgent::didFinishXHRLoading(unsigned long requestIdentifier,
   if (m_frontend && m_state->getBoolean(ConsoleAgentState::monitoringXHR)) {
     String message = "XHR finished loading: \"" + url + "\".";
     addMessageToConsole(NetworkMessageSource, LogMessageType, LogMessageLevel,
-                        message, sendURL, sendLineNumber, requestIdentifier);
+                        message, sendURL, sendLineNumber, 0, requestIdentifier);
   }
 }
 
@@ -313,7 +314,8 @@ void InspectorConsoleAgent::didReceiveResponse(
         String::number(response.httpStatusCode()) + " (" +
         response.httpStatusText() + ')';
     addMessageToConsole(NetworkMessageSource, LogMessageType, ErrorMessageLevel,
-                        message, response.url().string(), 0, requestIdentifier);
+                        message, response.url().string(), 0, 0,
+                        requestIdentifier);
   }
 }
 
@@ -330,7 +332,7 @@ void InspectorConsoleAgent::didFailLoading(unsigned long requestIdentifier,
     message.append(error.localizedDescription());
   }
   addMessageToConsole(NetworkMessageSource, LogMessageType, ErrorMessageLevel,
-                      message.toString(), error.failingURL(), 0,
+                      message.toString(), error.failingURL(), 0, 0,
                       requestIdentifier);
 }
 
