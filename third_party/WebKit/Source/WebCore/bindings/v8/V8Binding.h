@@ -187,9 +187,8 @@ inline v8::Handle<v8::Integer> deprecatedV8Integer(int value) {
 }
 
 inline v8::Handle<v8::Integer> v8UnsignedInteger(unsigned value,
-                                                 v8::Isolate* isolate = 0) {
-  if (UNLIKELY(!isolate))
-    isolate = v8::Isolate::GetCurrent();
+                                                 v8::Isolate* isolate) {
+  ASSERT(isolate);
   return V8PerIsolateData::from(isolate)->integerCache()->v8UnsignedInteger(
       value, isolate);
 }
