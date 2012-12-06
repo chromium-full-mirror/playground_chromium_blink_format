@@ -507,7 +507,7 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
     // trigger commit).
     if (event->type() == eventNames().errorEvent && dontPreventDefault &&
         !m_requestAborted) {
-      m_transaction->setError(m_error);
+      m_transaction->setError(m_error, m_errorMessage);
       ExceptionCode unused;
       m_transaction->abort(unused);
     }
@@ -530,8 +530,9 @@ bool IDBRequest::dispatchEvent(PassRefPtr<Event> event) {
 
 void IDBRequest::uncaughtExceptionInEventHandler() {
   if (m_transaction && !m_requestAborted) {
-    m_transaction->setError(DOMError::create(
-        IDBDatabaseException::getErrorName(IDBDatabaseException::AbortError)));
+    m_transaction->setError(DOMError::create(IDBDatabaseException::getErrorName(
+                                IDBDatabaseException::AbortError)),
+                            "Uncaught exception in event handler.");
     ExceptionCode unused;
     m_transaction->abort(unused);
   }
