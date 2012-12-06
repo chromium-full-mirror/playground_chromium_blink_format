@@ -66,6 +66,8 @@ class CSSValuePool {
     return CSSPrimitiveValue::create(value);
   }
 
+  void drain();
+
  private:
   CSSValuePool();
 
