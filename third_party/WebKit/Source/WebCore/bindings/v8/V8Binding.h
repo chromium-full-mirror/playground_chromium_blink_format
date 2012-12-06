@@ -152,9 +152,8 @@ inline v8::Handle<v8::String> v8String(const String& string,
 }
 
 inline v8::Handle<v8::Value> v8StringOrNull(const String& string,
-                                            v8::Isolate* isolate = 0) {
-  if (UNLIKELY(!isolate))
-    isolate = v8::Isolate::GetCurrent();
+                                            v8::Isolate* isolate) {
+  ASSERT(isolate);
   if (string.isNull())
     return v8Null(isolate);
   return V8PerIsolateData::from(isolate)->stringCache()->v8ExternalString(
@@ -162,9 +161,8 @@ inline v8::Handle<v8::Value> v8StringOrNull(const String& string,
 }
 
 inline v8::Handle<v8::Value> v8StringOrUndefined(const String& string,
-                                                 v8::Isolate* isolate = 0) {
-  if (UNLIKELY(!isolate))
-    isolate = v8::Isolate::GetCurrent();
+                                                 v8::Isolate* isolate) {
+  ASSERT(isolate);
   if (string.isNull())
     return v8::Undefined(isolate);
   return V8PerIsolateData::from(isolate)->stringCache()->v8ExternalString(
