@@ -68,6 +68,7 @@ enum IDBLevelDBBackingStoreInternalErrorType {
   IDBLevelDBBackingStoreReadErrorGetPrimaryKeyViaIndex,
   IDBLevelDBBackingStoreReadErrorKeyExistsInIndex,
   IDBLevelDBBackingStoreReadErrorVersionExists,
+  IDBLevelDBBackingStoreReadErrorDeleteObjectStore,
   IDBLevelDBBackingStoreInternalErrorMax,
 };
 static inline void recordInternalError(
@@ -130,18 +131,19 @@ static void putInt(LevelDBTransaction* transaction,
 }
 
 template <typename DBOrTransaction>
-static bool getVarInt(DBOrTransaction* db,
-                      const LevelDBSlice& key,
-                      int64_t& foundInt) {
+WARN_UNUSED_RETURN static bool getVarInt(DBOrTransaction* db,
+                                         const LevelDBSlice& key,
+                                         int64_t& foundInt,
+                                         bool& found) {
   Vector<char> result;
-  bool found = false;
   bool ok = db->safeGet(key, result, found);
-  // FIXME: Notify the caller if !ok.
-  ASSERT_UNUSED(ok, ok);
-  if (!found)
+  if (!ok)
     return false;
+  if (!found)
+    return true;
 
-  return decodeVarInt(result.begin(), result.end(), foundInt) == result.end();
+  found = decodeVarInt(result.begin(), result.end(), foundInt) == result.end();
+  return true;
 }
 
 static void putVarInt(LevelDBTransaction* transaction,
@@ -151,16 +153,17 @@ static void putVarInt(LevelDBTransaction* transaction,
 }
 
 template <typename DBOrTransaction>
-static bool getString(DBOrTransaction* db,
-                      const LevelDBSlice& key,
-                      String& foundString) {
+WARN_UNUSED_RETURN static bool getString(DBOrTransaction* db,
+                                         const LevelDBSlice& key,
+                                         String& foundString,
+                                         bool& found) {
   Vector<char> result;
-  bool found = false;
+  found = false;
   bool ok = db->safeGet(key, result, found);
-  // FIXME: Notify the caller if !ok.
-  ASSERT_UNUSED(ok, ok);
-  if (!found)
+  if (!ok)
     return false;
+  if (!found)
+    return true;
 
   foundString = decodeString(result.begin(), result.end());
   return true;
@@ -407,30 +410,41 @@ Vector<String> IDBBackingStore::getDatabaseNames() {
 }
 
 bool IDBBackingStore::getIDBDatabaseMetaData(const String& name,
-                                             IDBDatabaseMetadata* metadata) {
+                                             IDBDatabaseMetadata* metadata,
+                                             bool& found) {
   const Vector<char> key = DatabaseNameKey::encode(m_identifier, name);
+  found = false;
 
-  bool ok = getInt(m_db.get(), key, metadata->id);
-  if (!ok)
-    return false;
+  found = getInt(m_db.get(), key, metadata->id);
+  if (!found)
+    return true;
 
-  ok =
+  bool ok =
       getString(m_db.get(), DatabaseMetaDataKey::encode(
                                 metadata->id, DatabaseMetaDataKey::UserVersion),
-                metadata->version);
+                metadata->version, found);
   if (!ok) {
     InternalError(IDBLevelDBBackingStoreReadErrorGetIDBDatabaseMetaData);
+    return false;
+  }
+  if (!found) {
+    InternalError(IDBLevelDBBackingStoreConsistencyError);
     return false;
   }
 
   ok = getVarInt(m_db.get(),
                  DatabaseMetaDataKey::encode(
                      metadata->id, DatabaseMetaDataKey::UserIntVersion),
-                 metadata->intVersion);
+                 metadata->intVersion, found);
   if (!ok) {
     InternalError(IDBLevelDBBackingStoreReadErrorGetIDBDatabaseMetaData);
     return false;
   }
+  if (!found) {
+    InternalError(IDBLevelDBBackingStoreConsistencyError);
+    return false;
+  }
+
   if (metadata->intVersion == IDBDatabaseMetadata::DefaultIntVersion)
     metadata->intVersion = IDBDatabaseMetadata::NoIntVersion;
 
@@ -525,7 +539,11 @@ bool IDBBackingStore::deleteDatabase(const String& name) {
       LevelDBWriteOnlyTransaction::create(m_db.get());
 
   IDBDatabaseMetadata metadata;
-  if (!getIDBDatabaseMetaData(name, &metadata))
+  bool success = false;
+  bool ok = getIDBDatabaseMetaData(name, &metadata, success);
+  if (!ok)
+    return false;
+  if (!success)
     return true;
 
   const Vector<char> startKey =
@@ -731,7 +749,7 @@ bool IDBBackingStore::createObjectStore(
   return true;
 }
 
-void IDBBackingStore::deleteObjectStore(
+bool IDBBackingStore::deleteObjectStore(
     IDBBackingStore::Transaction* transaction,
     int64_t databaseId,
     int64_t objectStoreId) {
@@ -740,10 +758,19 @@ void IDBBackingStore::deleteObjectStore(
       IDBBackingStore::Transaction::levelDBTransactionFrom(transaction);
 
   String objectStoreName;
-  getString(levelDBTransaction,
-            ObjectStoreMetaDataKey::encode(databaseId, objectStoreId,
-                                           ObjectStoreMetaDataKey::Name),
-            objectStoreName);
+  bool found = false;
+  bool ok = getString(levelDBTransaction, ObjectStoreMetaDataKey::encode(
+                                              databaseId, objectStoreId,
+                                              ObjectStoreMetaDataKey::Name),
+                      objectStoreName, found);
+  if (!ok) {
+    InternalError(IDBLevelDBBackingStoreReadErrorDeleteObjectStore);
+    return false;
+  }
+  if (!found) {
+    InternalError(IDBLevelDBBackingStoreConsistencyError);
+    return false;
+  }
 
   deleteRange(levelDBTransaction,
               ObjectStoreMetaDataKey::encode(databaseId, objectStoreId, 0),
@@ -760,6 +787,7 @@ void IDBBackingStore::deleteObjectStore(
               IndexMetaDataKey::encodeMaxKey(databaseId, objectStoreId));
 
   clearObjectStore(transaction, databaseId, objectStoreId);
+  return true;
 }
 
 bool IDBBackingStore::getRecord(IDBBackingStore::Transaction* transaction,

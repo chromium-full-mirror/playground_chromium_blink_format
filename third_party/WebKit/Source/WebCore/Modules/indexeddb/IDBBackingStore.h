@@ -55,7 +55,9 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                           IDBFactoryBackendImpl*);
 
   virtual Vector<String> getDatabaseNames();
-  virtual bool getIDBDatabaseMetaData(const String& name, IDBDatabaseMetadata*);
+  virtual bool getIDBDatabaseMetaData(const String& name,
+                                      IDBDatabaseMetadata*,
+                                      bool& success) WARN_UNUSED_RETURN;
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& version,
                                          int64_t intVersion,
@@ -75,9 +77,9 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                  const String& name,
                                  const IDBKeyPath&,
                                  bool autoIncrement);
-  virtual void deleteObjectStore(IDBBackingStore::Transaction*,
+  virtual bool deleteObjectStore(IDBBackingStore::Transaction*,
                                  int64_t databaseId,
-                                 int64_t objectStoreId);
+                                 int64_t objectStoreId) WARN_UNUSED_RETURN;
 
   class RecordIdentifier {
     WTF_MAKE_NONCOPYABLE(RecordIdentifier);

@@ -36,8 +36,9 @@ class IDBFakeBackingStore : public IDBBackingStore {
     return Vector<String>();
   }
   virtual bool getIDBDatabaseMetaData(const String& name,
-                                      IDBDatabaseMetadata*) OVERRIDE {
-    return false;
+                                      IDBDatabaseMetadata*,
+                                      bool& found) OVERRIDE {
+    return true;
   }
   virtual bool createIDBDatabaseMetaData(const String& name,
                                          const String& version,
@@ -69,9 +70,6 @@ class IDBFakeBackingStore : public IDBBackingStore {
                                  bool autoIncrement) OVERRIDE {
     return false;
   };
-  virtual void deleteObjectStore(Transaction*,
-                                 int64_t databaseId,
-                                 int64_t objectStoreId) OVERRIDE {}
 
   virtual void putRecord(Transaction*,
                          int64_t databaseId,
