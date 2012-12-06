@@ -50,7 +50,7 @@ static JSValue getNamedItems(ExecState* exec,
 
   ASSERT(collection->impl()->type() == FormControls);
   return toJS(exec, collection->globalObject(),
-              collection->impl()->base()->radioNodeList(name).get());
+              collection->impl()->ownerNode()->radioNodeList(name).get());
 }
 
 bool JSHTMLFormControlsCollection::canGetItemsForName(

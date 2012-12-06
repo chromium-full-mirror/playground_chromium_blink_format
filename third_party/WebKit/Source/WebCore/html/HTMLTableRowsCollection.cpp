@@ -180,7 +180,7 @@ Element* HTMLTableRowsCollection::virtualItemAfter(unsigned& offsetInArray,
   ASSERT_UNUSED(offsetInArray, !offsetInArray);
   ASSERT(!previous || (previous->isHTMLElement() &&
                        toHTMLElement(previous)->hasLocalName(trTag)));
-  return rowAfter(static_cast<HTMLTableElement*>(base()),
+  return rowAfter(static_cast<HTMLTableElement*>(ownerNode()),
                   static_cast<HTMLTableRowElement*>(previous));
 }
 }

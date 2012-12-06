@@ -71,7 +71,7 @@ class WebKitNamedFlow : public RefCounted<WebKitNamedFlow>, public EventTarget {
   // NamedFlow object is reachable or not.
   // If the object has listeners, the object should only be discarded if the
   // parent Document is not reachable.
-  Node* base() const;
+  Node* ownerNode() const;
 
   void setRenderer(RenderNamedFlowThread* parentFlowThread);
 
