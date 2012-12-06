@@ -383,10 +383,6 @@ class ASTBuilder {
     return FunctionBodyNode::create(m_globalData, location, inStrictContext);
   }
 
-  void setFunctionStart(FunctionBodyNode* body, int functionStart) {
-    body->setFunctionStart(functionStart);
-  }
-
   template <bool>
   PropertyNode* createGetterOrSetterProperty(const JSTokenLocation& location,
                                              PropertyNode::Type type,

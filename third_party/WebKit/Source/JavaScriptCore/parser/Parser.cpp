@@ -1023,7 +1023,6 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
     failIfFalse(popScope(functionScope, TreeBuilder::NeedsFreeVariableInfo));
 
     closeBracePos = cachedInfo->closeBracePos;
-    context.setFunctionStart(body, functionStart);
     m_token = cachedInfo->closeBraceToken();
     m_lexer->setOffset(m_token.m_location.endOffset);
     m_lexer->setLineNumber(m_token.m_location.line);
@@ -1058,7 +1057,6 @@ bool Parser<LexerType>::parseFunctionInfo(TreeBuilder& context,
         functionStart, m_token.m_location.line, closeBracePos));
     functionScope->saveFunctionInfo(newInfo.get());
   }
-  context.setFunctionStart(body, functionStart);
 
   failIfFalse(popScope(functionScope, TreeBuilder::NeedsFreeVariableInfo));
   matchOrFail(CLOSEBRACE);

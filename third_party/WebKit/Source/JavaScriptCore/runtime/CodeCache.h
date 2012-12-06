@@ -131,7 +131,6 @@ class CodeCache {
 
   void clear() {
     m_cachedCodeBlocks.clear();
-    m_cachedFunctionExecutables.clear();
     m_cachedGlobalFunctions.clear();
     m_recentlyUsedFunctionCode.clear();
   }
@@ -178,10 +177,6 @@ class CodeCache {
 
   CacheMap<CodeBlockKey, Strong<UnlinkedCodeBlock>, kMaxCodeBlockEntries>
       m_cachedCodeBlocks;
-  CacheMap<CodeBlockKey,
-           Strong<UnlinkedFunctionCodeBlock>,
-           kMaxFunctionCodeBlocks>
-      m_cachedFunctionExecutables;
   CacheMap<GlobalFunctionKey,
            Strong<UnlinkedFunctionExecutable>,
            kMaxFunctionCodeBlocks>
