@@ -258,15 +258,13 @@ SimulatedMouseEvent::SimulatedMouseEvent(const AtomicString& eventType,
 }
 
 PassRefPtr<MouseEventDispatchMediator> MouseEventDispatchMediator::create(
-    PassRefPtr<MouseEvent> mouseEvent,
-    MouseEventType mouseEventType) {
-  return adoptRef(new MouseEventDispatchMediator(mouseEvent, mouseEventType));
+    PassRefPtr<MouseEvent> mouseEvent) {
+  return adoptRef(new MouseEventDispatchMediator(mouseEvent));
 }
 
 MouseEventDispatchMediator::MouseEventDispatchMediator(
-    PassRefPtr<MouseEvent> mouseEvent,
-    MouseEventType mouseEventType)
-    : EventDispatchMediator(mouseEvent), m_mouseEventType(mouseEventType) {}
+    PassRefPtr<MouseEvent> mouseEvent)
+    : EventDispatchMediator(mouseEvent) {}
 
 MouseEvent* MouseEventDispatchMediator::event() const {
   return static_cast<MouseEvent*>(EventDispatchMediator::event());
@@ -281,19 +279,14 @@ bool MouseEventDispatchMediator::dispatchEvent(
   if (event()->type().isEmpty())
     return true;  // Shouldn't happen.
 
-  ASSERT(isSyntheticMouseEvent() || !event()->target() ||
-         event()->target() != event()->relatedTarget());
-
   EventTarget* relatedTarget = event()->relatedTarget();
   dispatcher->adjustRelatedTarget(event(), relatedTarget);
 
   dispatcher->dispatchEvent(event());
   bool swallowEvent = event()->defaultHandled() || event()->defaultPrevented();
 
-  if (isSyntheticMouseEvent() || event()->type() != eventNames().clickEvent ||
-      event()->detail() != 2)
+  if (event()->type() != eventNames().clickEvent || event()->detail() != 2)
     return !swallowEvent;
-
   // Special case: If it's a double click event, we also send the dblclick
   // event. This is not part
   // of the DOM specs, but is used for compatibility with the ondblclick=""
