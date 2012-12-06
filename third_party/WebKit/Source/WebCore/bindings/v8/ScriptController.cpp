@@ -277,7 +277,7 @@ v8::Local<v8::Value> ScriptController::compileAndRunScript(
     tryCatch.SetVerbose(true);
 
     // Compile the script.
-    v8::Handle<v8::String> code = v8String(source.source());
+    v8::Handle<v8::String> code = deprecatedV8String(source.source());
 #if PLATFORM(CHROMIUM)
     TRACE_EVENT_BEGIN0("v8", "v8.compile");
 #endif
@@ -515,7 +515,7 @@ void ScriptController::bindToWindowObject(Frame* frame,
 
   // Attach to the global object.
   v8::Handle<v8::Object> global = v8Context->Global();
-  global->Set(v8String(key), value);
+  global->Set(deprecatedV8String(key), value);
 }
 
 bool ScriptController::haveInterpreter() const {
@@ -536,7 +536,7 @@ void ScriptController::disableEval(const String& errorMessage) {
   v8::Handle<v8::Context> v8Context = m_windowShell->context();
   v8Context->AllowCodeGenerationFromStrings(false);
   v8Context->SetErrorMessageForCodeGenerationFromStrings(
-      v8String(errorMessage));
+      deprecatedV8String(errorMessage));
 }
 
 PassScriptInstance ScriptController::createScriptInstanceForWidget(

@@ -151,6 +151,11 @@ inline v8::Handle<v8::String> v8String(const String& string,
       string.impl(), isolate);
 }
 
+// FIXME: All call sites of this method should use v8UnsignedInteger().
+inline v8::Handle<v8::String> deprecatedV8String(const String& string) {
+  return v8String(string, v8::Isolate::GetCurrent());
+}
+
 inline v8::Handle<v8::Value> v8StringOrNull(const String& string,
                                             v8::Isolate* isolate) {
   ASSERT(isolate);

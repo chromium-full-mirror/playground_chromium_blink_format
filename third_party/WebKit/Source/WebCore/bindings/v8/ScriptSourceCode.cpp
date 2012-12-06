@@ -66,7 +66,7 @@ v8::Handle<v8::Script> ScriptSourceCode::compileScript(
     const String& fileName,
     const TextPosition& scriptStartPosition,
     v8::ScriptData* scriptData) {
-  v8::Handle<v8::String> name = v8String(fileName);
+  v8::Handle<v8::String> name = deprecatedV8String(fileName);
   v8::Handle<v8::Integer> line =
       deprecatedV8Integer(scriptStartPosition.m_line.zeroBasedInt());
   v8::Handle<v8::Integer> column =

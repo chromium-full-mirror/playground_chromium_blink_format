@@ -80,7 +80,7 @@ String V8CustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
   tryCatch.SetVerbose(true);  // Print exceptions to console.
 
   const int argc = 1;
-  v8::Handle<v8::Value> argv[argc] = {v8String(prefix)};
+  v8::Handle<v8::Value> argv[argc] = {deprecatedV8String(prefix)};
   v8::Handle<v8::Function> function =
       lookupNamespaceURIFunc.IsEmpty()
           ? v8::Handle<v8::Function>::Cast(m_resolver)

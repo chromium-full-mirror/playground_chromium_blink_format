@@ -282,7 +282,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::getEventListenersCallback(
     if (!listeners->Length())
       continue;
     AtomicString eventType = listenersArray[i].eventType;
-    result->Set(v8String(eventType), listeners);
+    result->Set(v8String(eventType, args.GetIsolate()), listeners);
   }
 
   return result;
