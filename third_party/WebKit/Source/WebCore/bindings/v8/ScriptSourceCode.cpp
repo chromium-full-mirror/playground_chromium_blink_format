@@ -68,9 +68,9 @@ v8::Handle<v8::Script> ScriptSourceCode::compileScript(
     v8::ScriptData* scriptData) {
   v8::Handle<v8::String> name = v8String(fileName);
   v8::Handle<v8::Integer> line =
-      v8Integer(scriptStartPosition.m_line.zeroBasedInt());
+      deprecatedV8Integer(scriptStartPosition.m_line.zeroBasedInt());
   v8::Handle<v8::Integer> column =
-      v8Integer(scriptStartPosition.m_column.zeroBasedInt());
+      deprecatedV8Integer(scriptStartPosition.m_column.zeroBasedInt());
   v8::ScriptOrigin origin(name, line, column);
   v8::Handle<v8::Script> script =
       v8::Script::Compile(code, &origin, scriptData);

@@ -50,9 +50,9 @@ void V8DOMConfiguration::batchConfigureConstants(
   for (size_t i = 0; i < constantCount; ++i) {
     const BatchedConstant* constant = &constants[i];
     functionDescriptor->Set(v8::String::NewSymbol(constant->name),
-                            v8Integer(constant->value), v8::ReadOnly);
+                            deprecatedV8Integer(constant->value), v8::ReadOnly);
     prototype->Set(v8::String::NewSymbol(constant->name),
-                   v8Integer(constant->value), v8::ReadOnly);
+                   deprecatedV8Integer(constant->value), v8::ReadOnly);
   }
 }
 

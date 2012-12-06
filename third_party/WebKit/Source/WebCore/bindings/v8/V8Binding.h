@@ -178,6 +178,11 @@ inline v8::Handle<v8::Integer> v8Integer(int value, v8::Isolate* isolate = 0) {
                                                                     isolate);
 }
 
+// FIXME: All call sites of this method should use v8Integer().
+inline v8::Handle<v8::Integer> deprecatedV8Integer(int value) {
+  return v8Integer(value, v8::Isolate::GetCurrent());
+}
+
 inline v8::Handle<v8::Integer> v8UnsignedInteger(unsigned value,
                                                  v8::Isolate* isolate = 0) {
   if (UNLIKELY(!isolate))
