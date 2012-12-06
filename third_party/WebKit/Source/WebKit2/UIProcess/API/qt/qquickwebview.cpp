@@ -285,6 +285,8 @@ QQuickWebViewPrivate::QQuickWebViewPrivate(QQuickWebView* viewport)
                    SLOT(_q_onVisibleChanged()));
   QObject::connect(viewport, SIGNAL(urlChanged()), viewport,
                    SLOT(_q_onUrlChanged()));
+  QObject::connect(experimental, SIGNAL(devicePixelRatioChanged()),
+                   experimental->test(), SIGNAL(devicePixelRatioChanged()));
   pageView.reset(new QQuickWebPage(viewport));
 }
 
