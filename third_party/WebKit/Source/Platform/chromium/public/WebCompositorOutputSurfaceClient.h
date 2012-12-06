@@ -30,6 +30,7 @@ namespace WebKit {
 
 struct WebCompositorFrameAck;
 
+#ifndef USE_CC_OUTPUT_SURFACE
 class WebCompositorOutputSurfaceClient {
  public:
   virtual void onVSyncParametersChanged(double monotonicTimebase,
@@ -39,6 +40,7 @@ class WebCompositorOutputSurfaceClient {
  protected:
   ~WebCompositorOutputSurfaceClient() {}
 };
+#endif
 }
 
 #endif
