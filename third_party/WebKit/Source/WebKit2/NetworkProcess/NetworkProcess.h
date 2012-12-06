@@ -80,6 +80,8 @@ class NetworkProcess : ChildProcess {
                                        CoreIPC::MessageDecoder&);
   void initializeNetworkProcess(const NetworkProcessCreationParameters&);
   void createNetworkConnectionToWebProcess();
+  void ensurePrivateBrowsingSession();
+  void destroyPrivateBrowsingSession();
 
   // The connection to the UI process.
   RefPtr<CoreIPC::Connection> m_uiConnection;

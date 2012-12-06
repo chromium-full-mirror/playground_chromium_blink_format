@@ -31,7 +31,9 @@
 #include "ArgumentCoders.h"
 #include "Attachment.h"
 #include "NetworkConnectionToWebProcess.h"
+#include "NetworkProcessCreationParameters.h"
 #include "NetworkProcessProxyMessages.h"
+#include "RemoteNetworkingContext.h"
 #include <WebCore/ResourceRequest.h>
 #include <WebCore/RunLoop.h>
 #include <wtf/text/CString.h>
@@ -93,6 +95,11 @@ void NetworkProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 void NetworkProcess::initializeNetworkProcess(
     const NetworkProcessCreationParameters& parameters) {
   platformInitialize(parameters);
+
+#if PLATFORM(MAC) || USE(CFNETWORK)
+  RemoteNetworkingContext::setPrivateBrowsingStorageSessionIdentifierBase(
+      parameters.uiProcessBundleIdentifier);
+#endif
 }
 
 void NetworkProcess::createNetworkConnectionToWebProcess() {
@@ -115,6 +122,14 @@ void NetworkProcess::createNetworkConnectionToWebProcess() {
 #else
   notImplemented();
 #endif
+}
+
+void NetworkProcess::ensurePrivateBrowsingSession() {
+  RemoteNetworkingContext::ensurePrivateBrowsingSession();
+}
+
+void NetworkProcess::destroyPrivateBrowsingSession() {
+  RemoteNetworkingContext::destroyPrivateBrowsingSession();
 }
 
 }  // namespace WebKit

@@ -38,6 +38,7 @@ void NetworkProcessCreationParameters::encode(
     CoreIPC::ArgumentEncoder& encoder) const {
 #if PLATFORM(MAC)
   encoder << parentProcessName;
+  encoder << uiProcessBundleIdentifier;
 #endif
 }
 
@@ -46,6 +47,8 @@ bool NetworkProcessCreationParameters::decode(
     NetworkProcessCreationParameters& result) {
 #if PLATFORM(MAC)
   if (!decoder->decode(result.parentProcessName))
+    return false;
+  if (!decoder->decode(result.uiProcessBundleIdentifier))
     return false;
 #endif
 
