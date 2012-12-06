@@ -46,6 +46,8 @@ class RenderMultiColumnBlock : public RenderBlock {
 
   RenderMultiColumnFlowThread* flowThread() const { return m_flowThread; }
 
+  bool requiresBalancing() const { return m_requiresBalancing; }
+
  private:
   virtual bool isRenderMultiColumnBlock() const { return true; }
 
@@ -76,6 +78,9 @@ class RenderMultiColumnBlock : public RenderBlock {
                              // different column counts and widths in each.
   // These values will be cached (eventually) for multi-column blocks.
   LayoutUnit m_columnHeight;  // The current column height.
+  bool m_requiresBalancing;   // Whether or not the block specified any kind of
+                             // logical height. We have to balance by default if
+                             // it didn't.
 };
 
 inline RenderMultiColumnBlock* toRenderMultiColumnBlock(RenderObject* object) {
