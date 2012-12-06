@@ -839,24 +839,25 @@ COMPILE_ASSERT_MATCHING_ENUM(WebRTCDataChannel::ReadyStateClosed,
 
 #if ENABLE(SCRIPTED_SPEECH)
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::OtherError,
-                             SpeechRecognitionError::OTHER);
+                             SpeechRecognitionError::ErrorCodeOther);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::NoSpeechError,
-                             SpeechRecognitionError::NO_SPEECH);
+                             SpeechRecognitionError::ErrorCodeNoSpeech);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::AbortedError,
-                             SpeechRecognitionError::ABORTED);
+                             SpeechRecognitionError::ErrorCodeAborted);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::AudioCaptureError,
-                             SpeechRecognitionError::AUDIO_CAPTURE);
+                             SpeechRecognitionError::ErrorCodeAudioCapture);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::NetworkError,
-                             SpeechRecognitionError::NETWORK);
+                             SpeechRecognitionError::ErrorCodeNetwork);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::NotAllowedError,
-                             SpeechRecognitionError::NOT_ALLOWED);
-COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::ServiceNotAllowedError,
-                             SpeechRecognitionError::SERVICE_NOT_ALLOWED);
+                             SpeechRecognitionError::ErrorCodeNotAllowed);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebSpeechRecognizerClient::ServiceNotAllowedError,
+    SpeechRecognitionError::ErrorCodeServiceNotAllowed);
 COMPILE_ASSERT_MATCHING_ENUM(WebSpeechRecognizerClient::BadGrammarError,
-                             SpeechRecognitionError::BAD_GRAMMAR);
+                             SpeechRecognitionError::ErrorCodeBadGrammar);
 COMPILE_ASSERT_MATCHING_ENUM(
     WebSpeechRecognizerClient::LanguageNotSupportedError,
-    SpeechRecognitionError::LANGUAGE_NOT_SUPPORTED);
+    SpeechRecognitionError::ErrorCodeLanguageNotSupported);
 #endif
 
 COMPILE_ASSERT_MATCHING_ENUM(WebReferrerPolicyAlways, ReferrerPolicyAlways);

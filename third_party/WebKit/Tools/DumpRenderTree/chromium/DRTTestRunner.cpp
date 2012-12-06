@@ -1099,13 +1099,13 @@ void DRTTestRunner::setMockSpeechRecognitionError(
     const CppArgumentList& arguments,
     CppVariant* result) {
   result->setNull();
-  if (arguments.size() < 2 || !arguments[0].isNumber() ||
+  if (arguments.size() != 2 || !arguments[0].isString() ||
       !arguments[1].isString())
     return;
 
   if (MockWebSpeechRecognizer* recognizer =
           m_shell->webViewHost()->mockSpeechRecognizer())
-    recognizer->setError(arguments[0].toInt32(),
+    recognizer->setError(cppVariantToWebString(arguments[0]),
                          cppVariantToWebString(arguments[1]));
 }
 
