@@ -354,6 +354,7 @@ void LayerTreeRenderer::setLayerState(WebLayerID id,
   layer->setBackfaceVisibility(layerInfo.backfaceVisible);
   layer->setContentsOpaque(layerInfo.contentsOpaque);
   layer->setContentsRect(layerInfo.contentsRect);
+  layer->setContentsToBackgroundColor(layerInfo.backgroundColor);
   layer->setDrawsContent(layerInfo.drawsContent);
   layer->setContentsVisible(layerInfo.contentsVisible);
   toGraphicsLayerTextureMapper(layer)->setFixedToViewport(

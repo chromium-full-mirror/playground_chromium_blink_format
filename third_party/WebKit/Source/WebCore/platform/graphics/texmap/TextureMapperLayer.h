@@ -210,6 +210,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
     int descendantsWithContent;
     TextureMapperLayer* maskLayer;
     TextureMapperLayer* replicaLayer;
+    Color backgroundColor;
 #if ENABLE(CSS_FILTERS)
     FilterOperations filters;
 #endif
