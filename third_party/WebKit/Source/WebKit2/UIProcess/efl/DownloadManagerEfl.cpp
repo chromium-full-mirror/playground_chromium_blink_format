@@ -163,6 +163,10 @@ DownloadManagerEfl::DownloadManagerEfl(EwkContext* context)
                              &wkDownloadClient);
 }
 
+DownloadManagerEfl::~DownloadManagerEfl() {
+  WKContextSetDownloadClient(toAPI(m_context->webContext().get()), 0);
+}
+
 void DownloadManagerEfl::registerDownload(DownloadProxy* download,
                                           EwkViewImpl* viewImpl) {
   uint64_t downloadId = download->downloadID();

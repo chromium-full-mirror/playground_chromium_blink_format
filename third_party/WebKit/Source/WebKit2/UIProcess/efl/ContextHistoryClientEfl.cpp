@@ -136,13 +136,14 @@ void ContextHistoryClientEfl::populateVisitedLinks(WKContextRef,
 }
 
 ContextHistoryClientEfl::ContextHistoryClientEfl(PassRefPtr<WebContext> context)
-    : m_userData(0),
+    : m_context(context),
+      m_userData(0),
       m_navigate(0),
       m_clientRedirect(0),
       m_serverRedirect(0),
       m_titleUpdated(0),
       m_populateVisitedLinks(0) {
-  ASSERT(context);
+  ASSERT(m_context);
 
   WKContextHistoryClient wkHistoryClient;
   memset(&wkHistoryClient, 0, sizeof(WKContextHistoryClient));
@@ -156,7 +157,11 @@ ContextHistoryClientEfl::ContextHistoryClientEfl(PassRefPtr<WebContext> context)
   wkHistoryClient.didUpdateHistoryTitle = didUpdateHistoryTitle;
   wkHistoryClient.populateVisitedLinks = populateVisitedLinks;
 
-  context->initializeHistoryClient(&wkHistoryClient);
+  m_context->initializeHistoryClient(&wkHistoryClient);
+}
+
+ContextHistoryClientEfl::~ContextHistoryClientEfl() {
+  m_context->initializeHistoryClient(0);
 }
 
 void ContextHistoryClientEfl::setCallbacks(

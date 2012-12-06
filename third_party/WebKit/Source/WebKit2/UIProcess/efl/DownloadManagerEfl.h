@@ -42,6 +42,8 @@ class DownloadManagerEfl {
     return adoptPtr(new DownloadManagerEfl(context));
   }
 
+  ~DownloadManagerEfl();
+
   void registerDownload(DownloadProxy*, EwkViewImpl*);
 
  private:
