@@ -423,6 +423,11 @@ void WebSettingsImpl::setAcceleratedCompositingForAnimationEnabled(
   m_settings->setAcceleratedCompositingForAnimationEnabled(enabled);
 }
 
+void WebSettingsImpl::setAcceleratedCompositingForScrollableFramesEnabled(
+    bool enabled) {
+  m_settings->setAcceleratedCompositingForScrollableFramesEnabled(enabled);
+}
+
 void WebSettingsImpl::setAcceleratedFiltersEnabled(bool enabled) {
   m_settings->setAcceleratedFiltersEnabled(enabled);
 }
