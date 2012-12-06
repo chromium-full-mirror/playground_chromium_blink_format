@@ -425,7 +425,7 @@ inline v8::Handle<v8::Value> v8DateOrNull(double value,
 
 v8::Persistent<v8::FunctionTemplate> createRawTemplate();
 
-PassRefPtr<DOMStringList> toDOMStringList(v8::Handle<v8::Value>);
+PassRefPtr<DOMStringList> toDOMStringList(v8::Handle<v8::Value>, v8::Isolate*);
 PassRefPtr<XPathNSResolver> toXPathNSResolver(v8::Handle<v8::Value>);
 
 v8::Handle<v8::Object> toInnerGlobalObject(v8::Handle<v8::Context>);
