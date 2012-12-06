@@ -278,6 +278,7 @@ class SyntaxChecker {
     return FunctionExpr;
   }
   int createFunctionBody(const JSTokenLocation&, bool) { return 1; }
+  void setFunctionStart(int, int) {}
   int createArguments() { return 1; }
   int createArguments(int) { return 1; }
   int createArgumentsList(const JSTokenLocation&, int) { return 1; }

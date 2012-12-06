@@ -1768,6 +1768,9 @@ class FunctionBodyNode : public ScopeNode {
     return m_functionNameIsInScopeToggle;
   }
 
+  void setFunctionStart(int functionStart) { m_functionStart = functionStart; }
+  int functionStart() const { return m_functionStart; }
+
   static const bool scopeIsFunction = true;
 
  private:
@@ -1786,6 +1789,7 @@ class FunctionBodyNode : public ScopeNode {
   Identifier m_inferredName;
   FunctionNameIsInScopeToggle m_functionNameIsInScopeToggle;
   RefPtr<FunctionParameters> m_parameters;
+  int m_functionStart;
 };
 
 class FuncExprNode : public ExpressionNode {
