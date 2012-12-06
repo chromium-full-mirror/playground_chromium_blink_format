@@ -1538,6 +1538,12 @@ class RenderBlock : public RenderBox {
                                   const InlineIterator& cleanLineStart,
                                   const BidiStatus& cleanLineBidiStatus,
                                   unsigned consecutiveHyphenatedLines);
+  const InlineIterator& restartLayoutRunsAndFloatsInRange(
+      LayoutUnit oldLogicalHeight,
+      LayoutUnit newLogicalHeight,
+      FloatingObject* lastFloatFromPreviousLine,
+      InlineBidiResolver&,
+      const InlineIterator&);
   void linkToEndLineIfNeeded(LineLayoutState&);
   static void repaintDirtyFloats(Vector<FloatWithRect>& floats);
 

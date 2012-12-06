@@ -31,6 +31,7 @@
 #define ExclusionRectangle_h
 
 #include "ExclusionShape.h"
+#include "FloatPoint.h"
 #include "FloatSize.h"
 #include <wtf/Assertions.h>
 #include <wtf/Vector.h>
@@ -60,8 +61,14 @@ class ExclusionRectangle : public ExclusionShape {
   virtual void getIncludedIntervals(float logicalTop,
                                     float logicalHeight,
                                     SegmentList&) const OVERRIDE;
+  virtual bool firstIncludedIntervalLogicalTop(
+      float minLogicalIntervalTop,
+      const FloatSize& minLogicalIntervalSize,
+      float&) const OVERRIDE;
 
  private:
+  FloatPoint cornerInterceptForWidth(float width) const;
+
   float m_x;
   float m_y;
   float m_width;

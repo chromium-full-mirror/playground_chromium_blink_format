@@ -73,6 +73,10 @@ class ExclusionShape {
   virtual void getExcludedIntervals(float logicalTop,
                                     float logicalHeight,
                                     SegmentList&) const = 0;
+  virtual bool firstIncludedIntervalLogicalTop(
+      float minLogicalIntervalTop,
+      const FloatSize& minLogicalIntervalSize,
+      float& result) const = 0;
 
  protected:
   float minYForLogicalLine(float logicalTop, float logicalHeight) const {
@@ -90,6 +94,11 @@ class ExclusionShape {
                ? FloatRect(r.x(), m_logicalBoxHeight - r.maxY(), r.width(),
                            r.height())
                : r;
+  }
+  float logicalTopForMinY(float minY, float logicalHeight) const {
+    return isFlippedBlocksWritingMode(m_writingMode)
+               ? m_logicalBoxHeight - minY - logicalHeight
+               : minY;
   }
 
  private:

@@ -78,6 +78,10 @@ class ExclusionPolygon : public ExclusionShape {
   virtual void getIncludedIntervals(float logicalTop,
                                     float logicalHeight,
                                     SegmentList&) const OVERRIDE;
+  virtual bool firstIncludedIntervalLogicalTop(
+      float minLogicalIntervalTop,
+      const FloatSize& minLogicalIntervalSize,
+      float&) const OVERRIDE;
 
  private:
   void computeXIntersections(float y,
