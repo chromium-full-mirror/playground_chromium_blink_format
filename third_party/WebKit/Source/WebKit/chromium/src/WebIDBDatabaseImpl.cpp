@@ -91,7 +91,8 @@ WebIDBTransaction* WebIDBDatabaseImpl::createTransaction(
   for (size_t i = 0; i < objectStoreIds.size(); ++i)
     objectStoreIdList[i] = objectStoreIds[i];
   RefPtr<IDBTransactionBackendInterface> transaction =
-      m_databaseBackend->createTransaction(id, objectStoreIdList, mode);
+      m_databaseBackend->createTransaction(
+          id, objectStoreIdList, static_cast<IDBTransaction::Mode>(mode));
   if (!transaction)
     return 0;
   return new WebIDBTransactionImpl(transaction);

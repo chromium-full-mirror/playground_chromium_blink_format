@@ -83,7 +83,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(
       int64_t transactionId,
       const Vector<int64_t>& objectStoreIds,
-      unsigned short mode);
+      IDBTransaction::Mode);
   virtual void createTransaction(int64_t transactionId,
                                  PassRefPtr<IDBDatabaseCallbacks>,
                                  const Vector<int64_t>& objectStoreIds,

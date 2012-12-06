@@ -101,7 +101,7 @@ PassRefPtr<IDBTransactionBackendInterface>
 IDBDatabaseBackendProxy::createTransaction(
     int64_t id,
     const Vector<int64_t>& objectStoreIds,
-    unsigned short mode) {
+    IDBTransaction::Mode mode) {
   OwnPtr<WebIDBTransaction> transaction =
       adoptPtr(m_webIDBDatabase->createTransaction(id, objectStoreIds, mode));
   if (!transaction)

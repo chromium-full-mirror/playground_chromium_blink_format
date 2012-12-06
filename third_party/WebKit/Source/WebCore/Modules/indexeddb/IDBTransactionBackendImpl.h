@@ -30,6 +30,7 @@
 
 #include "IDBBackingStore.h"
 #include "IDBDatabaseError.h"
+#include "IDBTransaction.h"
 #include "IDBTransactionBackendInterface.h"
 #include "IDBTransactionCallbacks.h"
 #include "Timer.h"
@@ -45,7 +46,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
  public:
   static PassRefPtr<IDBTransactionBackendImpl> create(int64_t transactionId,
                                                       const Vector<int64_t>&,
-                                                      unsigned short mode,
+                                                      IDBTransaction::Mode,
                                                       IDBDatabaseBackendImpl*);
   static IDBTransactionBackendImpl* from(
       IDBTransactionBackendInterface* interface) {
@@ -70,7 +71,8 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
   void abort(PassRefPtr<IDBDatabaseError>);
   void run();
-  unsigned short mode() const { return m_mode; }
+  IDBTransaction::Mode mode() const { return m_mode; }
+  const HashSet<int64_t>& scope() const { return m_objectStoreIds; }
   bool isFinished() const { return m_state == Finished; }
   bool scheduleTask(PassOwnPtr<Operation> task,
                     PassOwnPtr<Operation> abortTask = nullptr) {
@@ -93,8 +95,8 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
  private:
   IDBTransactionBackendImpl(int64_t id,
-                            const Vector<int64_t>& objectStoreIds,
-                            unsigned short mode,
+                            const HashSet<int64_t>& objectStoreIds,
+                            IDBTransaction::Mode,
                             IDBDatabaseBackendImpl*);
 
   enum State {
@@ -115,8 +117,8 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   void closeOpenCursors();
 
   const int64_t m_id;
-  const Vector<int64_t> m_objectStoreIds;
-  const unsigned short m_mode;
+  const HashSet<int64_t> m_objectStoreIds;
+  const IDBTransaction::Mode m_mode;
 
   State m_state;
   bool m_commitPending;

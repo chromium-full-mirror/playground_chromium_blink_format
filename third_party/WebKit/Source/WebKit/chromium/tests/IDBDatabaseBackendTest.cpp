@@ -189,7 +189,7 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<IDBTransactionBackendInterface>
-  createTransaction(int64_t, const Vector<int64_t>&, unsigned short mode) {
+  createTransaction(int64_t, const Vector<int64_t>&, IDBTransaction::Mode) {
     return 0;
   }
   void createTransaction(int64_t,

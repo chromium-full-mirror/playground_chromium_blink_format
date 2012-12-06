@@ -26,6 +26,7 @@
 #ifndef IDBDatabaseBackendInterface_h
 #define IDBDatabaseBackendInterface_h
 
+#include "IDBTransaction.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
@@ -71,7 +72,7 @@ class IDBDatabaseBackendInterface
   virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(
       int64_t transactionId,
       const Vector<int64_t>& objectStoreIds,
-      unsigned short mode) = 0;
+      IDBTransaction::Mode) = 0;
   virtual void createTransaction(int64_t transactionId,
                                  PassRefPtr<IDBDatabaseCallbacks>,
                                  const Vector<int64_t>& objectStoreIds,

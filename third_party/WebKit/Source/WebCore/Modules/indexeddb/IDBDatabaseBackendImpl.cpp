@@ -509,7 +509,7 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
 PassRefPtr<IDBTransactionBackendInterface>
 IDBDatabaseBackendImpl::createTransaction(int64_t transactionId,
                                           const Vector<int64_t>& objectStoreIds,
-                                          unsigned short mode) {
+                                          IDBTransaction::Mode mode) {
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::create(transactionId, objectStoreIds, mode,
                                         this);
