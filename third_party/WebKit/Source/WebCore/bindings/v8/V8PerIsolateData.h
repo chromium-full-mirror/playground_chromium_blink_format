@@ -105,8 +105,6 @@ class V8PerIsolateData {
   int incrementRecursionLevel() { return ++m_recursionLevel; }
   int decrementRecursionLevel() { return --m_recursionLevel; }
 
-  int nextDependentRetainedId() { return m_nextDependentRetainedId++; }
-
 #ifndef NDEBUG
   int internalScriptRecursionLevel() const {
     return m_internalScriptRecursionLevel;
@@ -155,7 +153,6 @@ class V8PerIsolateData {
   friend class ConstructorMode;
 
   int m_recursionLevel;
-  int m_nextDependentRetainedId;
 
 #ifndef NDEBUG
   int m_internalScriptRecursionLevel;
