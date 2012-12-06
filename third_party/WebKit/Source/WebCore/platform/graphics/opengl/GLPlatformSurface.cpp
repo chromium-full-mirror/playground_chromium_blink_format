@@ -118,9 +118,10 @@ void GLPlatformSurface::copyTexture(uint32_t texture,
   glPopAttrib();
 }
 
-void GLPlatformSurface::updateContents(uint32_t texture,
+void GLPlatformSurface::updateContents(const uint32_t texture,
                                        const IntRect& sourceRect,
-                                       const GLuint bindFboId) {
+                                       const GLuint bindFboId,
+                                       const uint32_t bindTexture) {
   m_restoreNeeded = false;
 
   if (!m_fboId)
@@ -141,7 +142,7 @@ void GLPlatformSurface::updateContents(uint32_t texture,
   swapBuffers();
   glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                          GL_TEXTURE_2D, 0, 0);
-  glBindTexture(GL_TEXTURE_2D, 0);
+  glBindTexture(GL_TEXTURE_2D, bindTexture);
   glBindFramebuffer(GL_FRAMEBUFFER, bindFboId);
 }
 
