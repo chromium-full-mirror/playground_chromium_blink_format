@@ -71,7 +71,7 @@ void PageViewportControllerClientEfl::didChangeContentsSize(
 
 void PageViewportControllerClientEfl::setViewportPosition(
     const WebCore::FloatPoint& contentsPoint) {
-  m_contentPosition = roundedIntPoint(contentsPoint);
+  m_contentPosition = contentsPoint;
 
   FloatPoint pos(contentsPoint);
   pos.scale(scaleFactor(), scaleFactor());

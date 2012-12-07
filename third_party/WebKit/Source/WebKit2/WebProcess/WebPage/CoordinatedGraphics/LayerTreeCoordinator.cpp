@@ -735,7 +735,7 @@ void LayerTreeCoordinator::removeUpdateAtlas(int atlasID) {
       Messages::LayerTreeCoordinatorProxy::RemoveUpdateAtlas(atlasID));
 }
 
-WebCore::IntRect LayerTreeCoordinator::visibleContentsRect() const {
+WebCore::FloatRect LayerTreeCoordinator::visibleContentsRect() const {
   return m_visibleContentsRect;
 }
 
@@ -762,7 +762,7 @@ void LayerTreeCoordinator::setLayerAnimations(
 }
 
 void LayerTreeCoordinator::setVisibleContentsRect(
-    const IntRect& rect,
+    const FloatRect& rect,
     float scale,
     const FloatPoint& trajectoryVector) {
   bool contentsRectDidChange = rect != m_visibleContentsRect;
@@ -790,8 +790,12 @@ void LayerTreeCoordinator::setVisibleContentsRect(
   }
 
   scheduleLayerFlush();
-  if (m_webPage->useFixedLayout())
-    m_webPage->setFixedVisibleContentRect(rect);
+  if (m_webPage->useFixedLayout()) {
+    // Round the rect instead of enclosing it to make sure that its size stays
+    // the same while panning. This can have nasty effects on layout.
+    m_webPage->setFixedVisibleContentRect(roundedIntRect(rect));
+  }
+
   if (contentsRectDidChange)
     m_shouldSendScrollPositionUpdate = true;
 }

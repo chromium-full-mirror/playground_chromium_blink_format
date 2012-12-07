@@ -221,7 +221,8 @@ void PageViewportControllerClientQt::focusEditableArea(
       QPointF(x, /* FIXME: visibleCenter */ viewportRect.center().y());
 
   QPointF endPosition = hotspot - viewportHotspot / targetScale;
-  endPosition = m_controller->clampViewportToContents(endPosition, targetScale);
+  endPosition =
+      m_controller->boundContentsPositionAtScale(endPosition, targetScale);
   QRectF endVisibleContentRect(endPosition, viewportRect.size() / targetScale);
 
   animateContentRectVisible(endVisibleContentRect);
@@ -262,7 +263,8 @@ void PageViewportControllerClientQt::zoomToAreaGestureEnded(
   const QPointF viewportHotspot = viewportRect.center();
 
   QPointF endPosition = hotspot - viewportHotspot / targetScale;
-  endPosition = m_controller->clampViewportToContents(endPosition, targetScale);
+  endPosition =
+      m_controller->boundContentsPositionAtScale(endPosition, targetScale);
   QRectF endVisibleContentRect(endPosition, viewportRect.size() / targetScale);
 
   enum { ZoomIn, ZoomBack, ZoomOut, NoZoom } zoomAction = ZoomIn;
@@ -310,7 +312,7 @@ void PageViewportControllerClientQt::zoomToAreaGestureEnded(
         endPosition.setX(lastScale.xPosition);
       }
       endPosition =
-          m_controller->clampViewportToContents(endPosition, targetScale);
+          m_controller->boundContentsPositionAtScale(endPosition, targetScale);
       endVisibleContentRect =
           QRectF(endPosition, viewportRect.size() / targetScale);
       break;
@@ -346,7 +348,8 @@ QRectF PageViewportControllerClientQt::nearestValidVisibleContentsRect() const {
   QPointF endPosition = m_viewportItem->mapToWebContent(viewportHotspot) -
                         viewportHotspot / targetScale;
 
-  endPosition = m_controller->clampViewportToContents(endPosition, targetScale);
+  endPosition =
+      m_controller->boundContentsPositionAtScale(endPosition, targetScale);
   return QRectF(endPosition, viewportRect.size() / targetScale);
 }
 
