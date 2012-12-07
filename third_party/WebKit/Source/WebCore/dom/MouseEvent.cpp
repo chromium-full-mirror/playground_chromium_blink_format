@@ -258,13 +258,15 @@ SimulatedMouseEvent::SimulatedMouseEvent(const AtomicString& eventType,
 }
 
 PassRefPtr<MouseEventDispatchMediator> MouseEventDispatchMediator::create(
-    PassRefPtr<MouseEvent> mouseEvent) {
-  return adoptRef(new MouseEventDispatchMediator(mouseEvent));
+    PassRefPtr<MouseEvent> mouseEvent,
+    MouseEventType mouseEventType) {
+  return adoptRef(new MouseEventDispatchMediator(mouseEvent, mouseEventType));
 }
 
 MouseEventDispatchMediator::MouseEventDispatchMediator(
-    PassRefPtr<MouseEvent> mouseEvent)
-    : EventDispatchMediator(mouseEvent) {}
+    PassRefPtr<MouseEvent> mouseEvent,
+    MouseEventType mouseEventType)
+    : EventDispatchMediator(mouseEvent), m_mouseEventType(mouseEventType) {}
 
 MouseEvent* MouseEventDispatchMediator::event() const {
   return static_cast<MouseEvent*>(EventDispatchMediator::event());
@@ -272,12 +274,19 @@ MouseEvent* MouseEventDispatchMediator::event() const {
 
 bool MouseEventDispatchMediator::dispatchEvent(
     EventDispatcher* dispatcher) const {
+  if (isSyntheticMouseEvent()) {
+    dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
+    return dispatcher->dispatchEvent(event());
+  }
+
   if (dispatcher->node()
           ->disabled())  // Don't even send DOM events for disabled controls..
     return false;
 
   if (event()->type().isEmpty())
     return true;  // Shouldn't happen.
+
+  ASSERT(!event()->target() || event()->target() != event()->relatedTarget());
 
   EventTarget* relatedTarget = event()->relatedTarget();
   dispatcher->adjustRelatedTarget(event(), relatedTarget);
@@ -287,6 +296,7 @@ bool MouseEventDispatchMediator::dispatchEvent(
 
   if (event()->type() != eventNames().clickEvent || event()->detail() != 2)
     return !swallowEvent;
+
   // Special case: If it's a double click event, we also send the dblclick
   // event. This is not part
   // of the DOM specs, but is used for compatibility with the ondblclick=""
