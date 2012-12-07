@@ -1580,6 +1580,11 @@ static void getFontAndGlyphOrientation(
       fontOrientation = Horizontal;
       glyphOrientation = NonCJKGlyphOrientationVerticalRight;
       return;
+    default:
+      ASSERT_NOT_REACHED();
+      fontOrientation = Horizontal;
+      glyphOrientation = NonCJKGlyphOrientationVerticalRight;
+      return;
   }
 }
 
