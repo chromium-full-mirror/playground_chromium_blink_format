@@ -118,6 +118,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setLayoutFallbackWidth(int);
   virtual void setLoadsImagesAutomatically(bool);
   virtual void setLocalStorageEnabled(bool);
+  virtual void setLowLatencyRenderingEnabled(bool);
   virtual void setMaxUntiledLayerSize(WebSize);
   virtual void setMediaPlaybackRequiresUserGesture(bool);
   virtual void setMemoryInfoEnabled(bool);
@@ -177,6 +178,9 @@ class WebSettingsImpl : public WebSettings {
   bool showPlatformLayerTree() const { return m_showPlatformLayerTree; }
   bool showPaintRects() const { return m_showPaintRects; }
   bool renderVSyncEnabled() const { return m_renderVSyncEnabled; }
+  bool lowLatencyRenderingEnabled() const {
+    return m_lowLatencyRenderingEnabled;
+  }
   bool applyDeviceScaleFactorInCompositor() const {
     return m_applyDeviceScaleFactorInCompositor;
   }
@@ -201,6 +205,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_showPlatformLayerTree;
   bool m_showPaintRects;
   bool m_renderVSyncEnabled;
+  bool m_lowLatencyRenderingEnabled;
   bool m_viewportEnabled;
   bool m_applyDeviceScaleFactorInCompositor;
   bool m_gestureTapHighlightEnabled;
