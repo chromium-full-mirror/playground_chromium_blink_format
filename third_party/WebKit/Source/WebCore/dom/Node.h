@@ -292,7 +292,7 @@ class Node : public EventTarget,
   // returns this.
   // Deprecated. Should use shadowHost() and check the return value.
   Node* shadowAncestorNode() const;
-  ShadowRoot* shadowRoot() const;
+  ShadowRoot* containingShadowRoot() const;
   ShadowRoot* youngestShadowRoot() const;
 
   // Returns 0, a child of ShadowRoot, or a legacy shadow root.
