@@ -284,6 +284,7 @@ class PluginView : public WebCore::PluginViewBase,
   // This timer is used when plugin snapshotting is enabled, to capture a plugin
   // placeholder.
   WebCore::DeferrableOneShotTimer<PluginView> m_pluginSnapshotTimer;
+  unsigned m_countSnapshotRetries;
 
   double m_pageScaleFactor;
 };
