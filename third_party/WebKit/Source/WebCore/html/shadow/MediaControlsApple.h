@@ -59,7 +59,8 @@ class MediaControlsApple : public MediaControls {
   virtual void updateStatusDisplay() OVERRIDE;
 
   virtual void changedClosedCaptionsVisibility() OVERRIDE;
-  void toggleClosedCaptionTrackList();
+  virtual void toggleClosedCaptionTrackList() OVERRIDE;
+  virtual void closedCaptionTracksChanged() OVERRIDE;
 
  private:
   MediaControlsApple(Document*);
