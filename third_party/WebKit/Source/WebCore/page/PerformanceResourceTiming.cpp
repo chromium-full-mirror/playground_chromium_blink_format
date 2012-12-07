@@ -59,6 +59,12 @@ static bool passesTimingAllowCheck(const ResourceResponse& response,
       AtomicString&,
       timingAllowOrigin = *new AtomicString("timing-allow-origin"));
 
+  RefPtr<SecurityOrigin> resourceOrigin =
+      SecurityOrigin::create(response.url());
+  if (resourceOrigin->isSameSchemeHostPort(
+          requestingDocument->securityOrigin()))
+    return true;
+
   const String& timingAllowOriginString =
       response.httpHeaderField(timingAllowOrigin);
   if (timingAllowOriginString.isEmpty() ||
