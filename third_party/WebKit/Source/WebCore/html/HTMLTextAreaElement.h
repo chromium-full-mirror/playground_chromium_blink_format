@@ -84,7 +84,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   virtual bool isOptionalFormControl() const {
     return !isRequiredFormControl();
   }
-  virtual bool isRequiredFormControl() const { return required(); }
+  virtual bool isRequiredFormControl() const { return isRequired(); }
 
   virtual void defaultEventHandler(Event*);
 

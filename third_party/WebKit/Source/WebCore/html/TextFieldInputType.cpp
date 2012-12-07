@@ -78,7 +78,7 @@ bool TextFieldInputType::isTextField() const {
 }
 
 bool TextFieldInputType::valueMissing(const String& value) const {
-  return element()->required() && value.isEmpty();
+  return element()->isRequired() && value.isEmpty();
 }
 
 bool TextFieldInputType::canSetSuggestedValue() {

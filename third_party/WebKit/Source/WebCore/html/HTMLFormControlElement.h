@@ -82,7 +82,7 @@ class HTMLFormControlElement : public LabelableElement,
   // Determines whether or not a control will be automatically focused.
   virtual bool autofocus() const;
 
-  bool required() const;
+  bool isRequired() const;
 
   const AtomicString& type() const { return formControlType(); }
 
@@ -166,7 +166,7 @@ class HTMLFormControlElement : public LabelableElement,
   OwnPtr<ValidationMessage> m_validationMessage;
   bool m_disabled : 1;
   bool m_readOnly : 1;
-  bool m_required : 1;
+  bool m_isRequired : 1;
   bool m_valueMatchesRenderer : 1;
 
   enum AncestorDisabledState {
