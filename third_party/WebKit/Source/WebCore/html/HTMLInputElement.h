@@ -193,9 +193,6 @@ class HTMLInputElement : public HTMLTextFormControlElement,
                         ExceptionCode&,
                         TextFieldEventBehavior = DispatchNoEvent);
 
-  virtual String placeholder() const;
-  virtual void setPlaceholder(const String&);
-
   String valueWithDefault() const;
 
   void setValueFromRenderer(const String&);
