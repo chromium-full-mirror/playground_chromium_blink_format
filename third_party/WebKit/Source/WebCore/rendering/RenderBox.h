@@ -667,12 +667,6 @@ class RenderBox : public RenderBoxModelObject {
     return hasOverflowClip() &&
            (style()->overflowY() == OSCROLL || hasAutoVerticalScrollbar());
   }
-  bool hasScrollableOverflowX() const {
-    return scrollsOverflowX() && scrollWidth() != clientWidth();
-  }
-  bool hasScrollableOverflowY() const {
-    return scrollsOverflowY() && scrollHeight() != clientHeight();
-  }
   bool usesCompositedScrolling() const;
 
   bool hasUnsplittableScrollingOverflow() const;
