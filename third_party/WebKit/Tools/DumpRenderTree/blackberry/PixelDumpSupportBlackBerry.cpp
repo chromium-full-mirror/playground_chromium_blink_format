@@ -101,7 +101,7 @@ PassRefPtr<BitmapContext> createBitmapContextFromWebView(
 #else
   BlackBerry::Platform::Graphics::Buffer* buffer =
       BlackBerry::Platform::Graphics::createBuffer(
-          windowSize, BlackBerry::Platform::Graphics::TemporaryBuffer);
+          windowSize, BlackBerry::Platform::Graphics::AlwaysBacked);
   BlackBerry::Platform::Graphics::Drawable* drawable =
       BlackBerry::Platform::Graphics::lockBufferDrawable(buffer);
   if (drawable) {

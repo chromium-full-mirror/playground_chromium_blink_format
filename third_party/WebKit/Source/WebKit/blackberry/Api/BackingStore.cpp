@@ -1205,6 +1205,9 @@ bool BackingStorePrivate::render(const Platform::IntRect& rect) {
 
     BlackBerry::Platform::Graphics::Buffer* nativeBuffer =
         backBuffer->nativeBuffer();
+    BlackBerry::Platform::Graphics::setBufferOpaqueHint(
+        nativeBuffer,
+        !Color(m_webPage->settings()->backgroundColor()).hasAlpha());
 
     // TODO: This code is only needed for EGLImage code path, but preferrably
     // BackingStore
