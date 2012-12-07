@@ -1971,4 +1971,8 @@ bool SerializedScriptValue::serializationDidCompleteSuccessfully(
     SerializationReturnCode code) {
   return (code == SuccessfullyCompleted);
 }
+
+uint32_t SerializedScriptValue::wireFormatVersion() {
+  return CurrentVersion;
+}
 }
