@@ -647,6 +647,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual void autoscroll();
   virtual void stopAutoscroll() {}
   virtual void panScroll(const IntPoint&);
+
   bool hasAutoVerticalScrollbar() const {
     return hasOverflowClip() &&
            (style()->overflowY() == OAUTO || style()->overflowY() == OOVERLAY);
@@ -665,6 +666,12 @@ class RenderBox : public RenderBoxModelObject {
   bool scrollsOverflowY() const {
     return hasOverflowClip() &&
            (style()->overflowY() == OSCROLL || hasAutoVerticalScrollbar());
+  }
+  bool hasScrollableOverflowX() const {
+    return scrollsOverflowX() && scrollWidth() != clientWidth();
+  }
+  bool hasScrollableOverflowY() const {
+    return scrollsOverflowY() && scrollHeight() != clientHeight();
   }
   bool usesCompositedScrolling() const;
 
