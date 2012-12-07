@@ -1,28 +1,28 @@
 /*
-* Copyright (C) 2011 Apple Inc. All rights reserved.
-* Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies).
-*
-* Redistribution and use in source and binary forms, with or without
-* modification, are permitted provided that the following conditions
-* are met:
-* 1. Redistributions of source code must retain the above copyright
-*    notice, this list of conditions and the following disclaimer.
-* 2. Redistributions in binary form must reproduce the above copyright
-*    notice, this list of conditions and the following disclaimer in the
-*    documentation and/or other materials provided with the distribution.
-*
-* THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
-* AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
-* THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
-* PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
-* BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-* CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-* SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-* INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-* CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-* ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
-* THE POSSIBILITY OF SUCH DAMAGE.
-*/
+ * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies).
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+ * THE POSSIBILITY OF SUCH DAMAGE.
+ */
 
 #include "config.h"
 
@@ -103,16 +103,16 @@ LayerTreeCoordinator::LayerTreeCoordinator(WebPage* webPage)
       m_animationsLocked(false) {
   // Create a root layer.
   m_rootLayer = GraphicsLayer::create(this, this);
-  CoordinatedGraphicsLayer* webRootLayer =
+  CoordinatedGraphicsLayer* coordinatedRootLayer =
       toCoordinatedGraphicsLayer(m_rootLayer.get());
-  webRootLayer->setRootLayer(true);
+  coordinatedRootLayer->setRootLayer(true);
 #ifndef NDEBUG
   m_rootLayer->setName("LayerTreeCoordinator root layer");
 #endif
   m_rootLayer->setDrawsContent(false);
   m_rootLayer->setSize(m_webPage->size());
-  m_layerTreeContext.webLayerID =
-      toCoordinatedGraphicsLayer(webRootLayer)->id();
+  m_layerTreeContext.coordinatedLayerID =
+      toCoordinatedGraphicsLayer(coordinatedRootLayer)->id();
 
   m_nonCompositedContentLayer = GraphicsLayer::create(this, this);
 #ifndef NDEBUG
@@ -324,8 +324,8 @@ bool LayerTreeCoordinator::flushPendingLayerChanges() {
   return didSync;
 }
 
-void LayerTreeCoordinator::syncLayerState(WebLayerID id,
-                                          const WebLayerInfo& info) {
+void LayerTreeCoordinator::syncLayerState(CoordinatedLayerID id,
+                                          const CoordinatedLayerInfo& info) {
   if (m_shouldSendScrollPositionUpdate) {
     m_webPage->send(
         Messages::LayerTreeCoordinatorProxy::DidChangeScrollPosition(
@@ -339,8 +339,8 @@ void LayerTreeCoordinator::syncLayerState(WebLayerID id,
 }
 
 void LayerTreeCoordinator::syncLayerChildren(
-    WebLayerID id,
-    const Vector<WebLayerID>& children) {
+    CoordinatedLayerID id,
+    const Vector<CoordinatedLayerID>& children) {
   m_shouldSyncFrame = true;
   m_webPage->send(
       Messages::LayerTreeCoordinatorProxy::SetCompositingLayerChildren(
@@ -348,7 +348,7 @@ void LayerTreeCoordinator::syncLayerChildren(
 }
 
 #if USE(GRAPHICS_SURFACE)
-void LayerTreeCoordinator::createCanvas(WebLayerID id,
+void LayerTreeCoordinator::createCanvas(CoordinatedLayerID id,
                                         PlatformLayer* canvasPlatformLayer) {
   m_shouldSyncFrame = true;
   GraphicsSurfaceToken token = canvasPlatformLayer->graphicsSurfaceToken();
@@ -357,7 +357,7 @@ void LayerTreeCoordinator::createCanvas(WebLayerID id,
       Messages::LayerTreeCoordinatorProxy::CreateCanvas(id, canvasSize, token));
 }
 
-void LayerTreeCoordinator::syncCanvas(WebLayerID id,
+void LayerTreeCoordinator::syncCanvas(CoordinatedLayerID id,
                                       PlatformLayer* canvasPlatformLayer) {
   m_shouldSyncFrame = true;
   uint32_t frontBuffer = canvasPlatformLayer->copyToGraphicsSurface();
@@ -365,7 +365,7 @@ void LayerTreeCoordinator::syncCanvas(WebLayerID id,
       Messages::LayerTreeCoordinatorProxy::SyncCanvas(id, frontBuffer));
 }
 
-void LayerTreeCoordinator::destroyCanvas(WebLayerID id) {
+void LayerTreeCoordinator::destroyCanvas(CoordinatedLayerID id) {
   if (m_isPurging)
     return;
 
@@ -375,7 +375,7 @@ void LayerTreeCoordinator::destroyCanvas(WebLayerID id) {
 #endif
 
 #if ENABLE(CSS_FILTERS)
-void LayerTreeCoordinator::syncLayerFilters(WebLayerID id,
+void LayerTreeCoordinator::syncLayerFilters(CoordinatedLayerID id,
                                             const FilterOperations& filters) {
   m_shouldSyncFrame = true;
 #if ENABLE(CSS_SHADERS)
@@ -694,7 +694,7 @@ bool LayerTreeHost::supportsAcceleratedCompositing() {
   return true;
 }
 
-void LayerTreeCoordinator::createTile(WebLayerID layerID,
+void LayerTreeCoordinator::createTile(CoordinatedLayerID layerID,
                                       uint32_t tileID,
                                       const SurfaceUpdateInfo& updateInfo,
                                       const WebCore::IntRect& tileRect) {
@@ -703,7 +703,7 @@ void LayerTreeCoordinator::createTile(WebLayerID layerID,
       layerID, tileID, tileRect, updateInfo));
 }
 
-void LayerTreeCoordinator::updateTile(WebLayerID layerID,
+void LayerTreeCoordinator::updateTile(CoordinatedLayerID layerID,
                                       uint32_t tileID,
                                       const SurfaceUpdateInfo& updateInfo,
                                       const WebCore::IntRect& tileRect) {
@@ -712,7 +712,8 @@ void LayerTreeCoordinator::updateTile(WebLayerID layerID,
       layerID, tileID, tileRect, updateInfo));
 }
 
-void LayerTreeCoordinator::removeTile(WebLayerID layerID, uint32_t tileID) {
+void LayerTreeCoordinator::removeTile(CoordinatedLayerID layerID,
+                                      uint32_t tileID) {
   if (m_isPurging)
     return;
   m_shouldSyncFrame = true;
@@ -739,7 +740,7 @@ WebCore::IntRect LayerTreeCoordinator::visibleContentsRect() const {
 }
 
 void LayerTreeCoordinator::setLayerAnimations(
-    WebLayerID layerID,
+    CoordinatedLayerID layerID,
     const GraphicsLayerAnimations& animations) {
   m_shouldSyncFrame = true;
   GraphicsLayerAnimations activeAnimations = animations.getActiveAnimations();
