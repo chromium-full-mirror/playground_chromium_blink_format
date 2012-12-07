@@ -171,6 +171,12 @@ class Cursor {
 #if !PLATFORM(IOS)
   Cursor(Image*, const IntPoint& hotSpot);
   Cursor(const Cursor&);
+
+#if ENABLE(MOUSE_CURSOR_SCALE)
+  // Hot spot is in image pixels.
+  Cursor(Image*, const IntPoint& hotSpot, float imageScaleFactor);
+#endif
+
   ~Cursor();
   Cursor& operator=(const Cursor&);
 
@@ -182,6 +188,10 @@ class Cursor {
   }
   Image* image() const { return m_image.get(); }
   const IntPoint& hotSpot() const { return m_hotSpot; }
+#if ENABLE(MOUSE_CURSOR_SCALE)
+  // Image scale in image pixels per logical (UI) pixel.
+  float imageScaleFactor() const { return m_imageScaleFactor; }
+#endif
   PlatformCursor platformCursor() const;
 #else
   explicit Cursor(PlatformCursor);
@@ -195,6 +205,9 @@ class Cursor {
   Type m_type;
   RefPtr<Image> m_image;
   IntPoint m_hotSpot;
+#if ENABLE(MOUSE_CURSOR_SCALE)
+  float m_imageScaleFactor;
+#endif
 #endif
 
 #if !PLATFORM(MAC)

@@ -1348,7 +1348,7 @@ class ApplyPropertyCursor {
                                               // not allowed to share style.
             styleResolver->style()->setUnique();
           styleResolver->style()->addCursor(
-              styleResolver->cachedOrPendingFromValue(CSSPropertyCursor, image),
+              styleResolver->styleImage(CSSPropertyCursor, image),
               image->hotSpot());
         } else if (item->isPrimitiveValue()) {
           CSSPrimitiveValue* primitiveValue =

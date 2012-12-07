@@ -60,8 +60,6 @@ class StyleCachedImageSet : public StyleImage, private CachedImageClient {
   // meaningful enough or not.
   virtual WrappedImagePtr data() const { return m_bestFitImage.get(); }
 
-  CachedImage* cachedImage() const { return m_bestFitImage.get(); }
-
   void clearImageSetValue() { m_imageSetValue = 0; }
 
   virtual bool canRender(const RenderObject*, float multiplier) const;
@@ -83,6 +81,9 @@ class StyleCachedImageSet : public StyleImage, private CachedImageClient {
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const;
   virtual float imageScaleFactor() const { return m_imageScaleFactor; }
   virtual bool hasAlpha(const RenderObject*) const OVERRIDE;
+  virtual CachedImage* cachedImage() const OVERRIDE {
+    return m_bestFitImage.get();
+  }
 
  private:
   StyleCachedImageSet(CachedImage*, float imageScaleFactor, CSSImageSetValue*);

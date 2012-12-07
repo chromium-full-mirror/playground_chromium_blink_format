@@ -26,6 +26,7 @@
 #ifndef StylePendingImage_h
 #define StylePendingImage_h
 
+#include "CSSCursorImageValue.h"
 #include "CSSImageGeneratorValue.h"
 #if ENABLE(CSS_IMAGE_SET)
 #include "CSSImageSetValue.h"
@@ -60,6 +61,11 @@ class StylePendingImage : public StyleImage {
   CSSImageGeneratorValue* cssImageGeneratorValue() const {
     return m_value->isImageGeneratorValue()
                ? static_cast<CSSImageGeneratorValue*>(m_value)
+               : 0;
+  }
+  CSSCursorImageValue* cssCursorImageValue() const {
+    return m_value->isCursorImageValue()
+               ? static_cast<CSSCursorImageValue*>(m_value)
                : 0;
   }
 #if ENABLE(CSS_IMAGE_SET)
