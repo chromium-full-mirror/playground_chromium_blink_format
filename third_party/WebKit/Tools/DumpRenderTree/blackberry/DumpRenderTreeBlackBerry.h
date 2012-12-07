@@ -75,7 +75,9 @@ class DumpRenderTree : public BlackBerry::WebKit::DumpRenderTreeClient,
                                    JSObjectRef windowObject);
   void didReceiveTitleForFrame(const String& title, WebCore::Frame*);
   void didDecidePolicyForNavigationAction(const WebCore::NavigationAction&,
-                                          const WebCore::ResourceRequest&);
+                                          const WebCore::ResourceRequest&,
+                                          WebCore::Frame*);
+  void didDecidePolicyForResponse(const WebCore::ResourceResponse&);
   void didDispatchWillPerformClientRedirect();
   void didHandleOnloadEventsForFrame(WebCore::Frame*);
   void didReceiveResponseForFrame(WebCore::Frame*,
@@ -124,6 +126,7 @@ class DumpRenderTree : public BlackBerry::WebKit::DumpRenderTreeClient,
 
   // BlackBerry::Platform::BlackBerryPlatformLayoutTestClient method
   virtual void addTest(const char* testFile);
+  void setCustomPolicyDelegate(bool setDelegate, bool permissive);
 
  private:
   void runTest(const String& url, const String& imageHash);
@@ -166,6 +169,7 @@ class DumpRenderTree : public BlackBerry::WebKit::DumpRenderTreeClient,
   bool m_acceptsEditing;
   bool m_loadFinished;
   static bool s_selectTrailingWhitespaceEnabled;
+  bool m_policyDelegateEnabled;
 };
 }
 }

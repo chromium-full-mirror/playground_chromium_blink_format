@@ -200,6 +200,9 @@ void FrameLoaderClientBlackBerry::dispatchDecidePolicyForResponse(
            m_webPagePrivate->m_client->downloadAllowed(request.url().string()))
     policy = PolicyDownload;
 
+  if (m_webPagePrivate->m_dumpRenderTree)
+    m_webPagePrivate->m_dumpRenderTree->didDecidePolicyForResponse(response);
+
   (m_frame->loader()->policyChecker()->*function)(policy);
 }
 
@@ -258,11 +261,11 @@ void FrameLoaderClientBlackBerry::dispatchDecidePolicyForNavigationAction(
   if (decision == PolicyIgnore)
     dispatchDidCancelClientRedirect();
 
-  (m_frame->loader()->policyChecker()->*function)(decision);
-
   if (m_webPagePrivate->m_dumpRenderTree)
     m_webPagePrivate->m_dumpRenderTree->didDecidePolicyForNavigationAction(
-        action, request);
+        action, request, m_frame);
+
+  (m_frame->loader()->policyChecker()->*function)(decision);
 }
 
 void FrameLoaderClientBlackBerry::delayPolicyCheckUntilFragmentExists(
@@ -663,7 +666,7 @@ void FrameLoaderClientBlackBerry::dispatchDidFinishLoad() {
   // Process document metadata.
   RefPtr<NodeList> nodeList =
       headElement->getElementsByTagName(HTMLNames::metaTag.localName());
-  unsigned int size = nodeList->length();
+  unsigned size = nodeList->length();
   ScopeArray<BlackBerry::Platform::String> headers;
 
   // This may allocate more space than needed since not all meta elements will
@@ -1096,7 +1099,7 @@ void FrameLoaderClientBlackBerry::detachedFromParent2() {
 
 void FrameLoaderClientBlackBerry::dispatchWillSendRequest(
     DocumentLoader* docLoader,
-    long unsigned int,
+    long unsigned,
     ResourceRequest& request,
     const ResourceResponse&) {
   // If the request is being loaded by the provisional document loader, then

@@ -38,9 +38,13 @@
 #include "FrameLoaderTypes.h"
 #include "FrameTree.h"
 #include "FrameView.h"
+#include "HTTPParsers.h"
 #include "HistoryItem.h"
+#include "HitTestResult.h"
 #include "IntSize.h"
 #include "JSDOMBinding.h"
+#include "MouseEvent.h"
+#include "Node.h"
 #include "NotImplemented.h"
 #include "Page.h"
 #include "PageGroup.h"
@@ -159,7 +163,8 @@ DumpRenderTree::DumpRenderTree(BlackBerry::WebKit::WebPage* page)
       m_waitToDumpWatchdogTimer(this,
                                 &DumpRenderTree::waitToDumpWatchdogTimerFired),
       m_workTimer(this, &DumpRenderTree::processWork),
-      m_acceptsEditing(true) {
+      m_acceptsEditing(true),
+      m_policyDelegateEnabled(false) {
   const char* workerNumber =
       getenv("WORKER_NUMBER") ? getenv("WORKER_NUMBER") : "0";
   String sdcardPath = SDCARD_PATH;
@@ -267,7 +272,8 @@ void DumpRenderTree::resetToConsistentStateBeforeTesting(
   topLoadingFrame = 0;
   m_loadFinished = false;
   s_selectTrailingWhitespaceEnabled = false;
-
+  m_policyDelegateEnabled = false;
+  waitForPolicy = false;
   testDone = false;
   WorkQueue::shared()->clear();
   WorkQueue::shared()->setFrozen(false);
@@ -533,9 +539,6 @@ void DumpRenderTree::dump() {
   dumpToFile(result);
 
   if (!runFromCommandLine) {
-    // signal end of text block
-    fputs("#EOF\n", stdout);
-
     // There are two scenarios for dumping pixels:
     // 1. When the test case explicitly asks for it by calling dumpAsText(true)
     // with that extra true passed as a parameter value, from JavaScript
@@ -549,9 +552,12 @@ void DumpRenderTree::dump() {
     // pixel tests at all.
     bool generatePixelResults =
         m_enablePixelTests && (explicitPixelResults || implicitPixelResults);
-    if (generatePixelResults)
+    if (generatePixelResults) {
+      // signal end of text block
+      fputs("#EOF\n", stdout);
       dumpWebViewAsPixelsAndCompareWithExpected(
           gTestRunner->expectedPixelHash());
+    }
 
     String crashFile = dumpFile + ".crash";
     unlink(crashFile.utf8().data());
@@ -647,9 +653,10 @@ void DumpRenderTree::didFinishLoadForFrame(WebCore::Frame* frame) {
     printf("%s - didFinishLoadForFrame\n",
            drtFrameDescription(frame).utf8().data());
 
-  if (frame == topLoadingFrame)
+  if (frame == topLoadingFrame) {
     m_loadFinished = true;
-  locationChangeForFrame(frame);
+    locationChangeForFrame(frame);
+  }
 }
 
 void DumpRenderTree::didFinishDocumentLoadForFrame(WebCore::Frame* frame) {
@@ -882,8 +889,9 @@ bool DumpRenderTree::shouldInsertText(const String& text,
 
 void DumpRenderTree::didDecidePolicyForNavigationAction(
     const WebCore::NavigationAction& action,
-    const WebCore::ResourceRequest& request) {
-  if (!waitForPolicy)
+    const WebCore::ResourceRequest& request,
+    WebCore::Frame* frame) {
+  if (testDone || !m_policyDelegateEnabled)
     return;
 
   const char* typeDescription;
@@ -910,11 +918,43 @@ void DumpRenderTree::didDecidePolicyForNavigationAction(
       typeDescription = "illegal value";
   }
 
-  printf("Policy delegate: attempt to load %s with navigation type '%s'\n",
+  bool shouldWaitForResponse = !request.url().string().startsWith("mailto:");
+  printf("Policy delegate: attempt to load %s with navigation type '%s'",
          request.url().string().utf8().data(), typeDescription);
-  // FIXME: do originating part.
+  // Originating part, borrowed from Chromium.
+  RefPtr<WebCore::Node> node;
+  for (const WebCore::Event* event = action.event(); event;
+       event = event->underlyingEvent()) {
+    if (event->isMouseEvent()) {
+      const WebCore::MouseEvent* mouseEvent =
+          static_cast<const WebCore::MouseEvent*>(event);
+      node = frame->eventHandler()
+                 ->hitTestResultAtPoint(mouseEvent->absoluteLocation(), false)
+                 .innerNonSharedNode();
+      break;
+    }
+  }
+  if (node.get())
+    printf(" originating from %s\n", drtDumpPath(node.get()).utf8().data());
+  else
+    printf("\n");
 
-  gTestRunner->notifyDone();
+  if (waitForPolicy && !shouldWaitForResponse)
+    gTestRunner->notifyDone();
+}
+
+void DumpRenderTree::didDecidePolicyForResponse(
+    const WebCore::ResourceResponse& response) {
+  if (!testDone && m_policyDelegateEnabled) {
+    if (WebCore::contentDispositionType(response.httpHeaderField(
+            "Content-Disposition")) == WebCore::ContentDispositionAttachment)
+      printf(
+          "Policy delegate: resource is an attachment, suggested file name "
+          "'%s'\n",
+          response.suggestedFilename().utf8().data());
+    if (waitForPolicy)
+      gTestRunner->notifyDone();
+  }
 }
 
 void DumpRenderTree::didDispatchWillPerformClientRedirect() {
@@ -956,6 +996,12 @@ bool DumpRenderTree::didReceiveAuthenticationChallenge(
   printf("%s - didReceiveAuthenticationChallenge - Responding with %s:%s\n",
          drtCredentialDescription(credential).utf8().data(), user, password);
   return true;
+}
+
+void DumpRenderTree::setCustomPolicyDelegate(bool setDelegate,
+                                             bool permissive) {
+  m_policyDelegateEnabled = setDelegate;
+  UNUSED_PARAM(permissive);
 }
 }
 }
