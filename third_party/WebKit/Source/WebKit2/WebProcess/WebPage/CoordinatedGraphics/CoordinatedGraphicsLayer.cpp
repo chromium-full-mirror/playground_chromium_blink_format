@@ -386,9 +386,9 @@ void CoordinatedGraphicsLayer::setMaskLayer(GraphicsLayer* layer) {
 
   layer->setSize(size());
   layer->setContentsVisible(contentsAreVisible());
-  CoordinatedGraphicsLayer* CoordinatedGraphicsLayer =
+  CoordinatedGraphicsLayer* coordinatedLayer =
       toCoordinatedGraphicsLayer(layer);
-  CoordinatedGraphicsLayer->didChangeLayerState();
+  coordinatedLayer->didChangeLayerState();
   didChangeLayerState();
 }
 
