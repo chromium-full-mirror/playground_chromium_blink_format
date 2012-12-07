@@ -936,7 +936,7 @@ void StyleResolver::collectMatchingRulesForList(const Vector<RuleData>* rules,
 
     StyleRule* rule = ruleData.rule();
     InspectorInstrumentationCookie cookie =
-        InspectorInstrumentation::willMatchRule(document(), rule);
+        InspectorInstrumentation::willMatchRule(document(), rule, this);
     if (checkSelector(ruleData, options.scope)) {
       // If the rule has no properties to apply, then ignore it in the non-debug
       // mode.
@@ -2570,7 +2570,7 @@ void StyleResolver::applyProperties(const StylePropertySet* properties,
                                     bool filterRegionProperties) {
   ASSERT(!filterRegionProperties || m_regionForStyling);
   InspectorInstrumentationCookie cookie =
-      InspectorInstrumentation::willProcessRule(document(), rule);
+      InspectorInstrumentation::willProcessRule(document(), rule, this);
 
   unsigned propertyCount = properties->propertyCount();
   for (unsigned i = 0; i < propertyCount; ++i) {

@@ -71,6 +71,7 @@ class ScriptProfile;
 class SecurityOrigin;
 class ShadowRoot;
 class StorageArea;
+class StyleResolver;
 class StyleRule;
 class ThreadableLoaderClient;
 class WorkerContext;
@@ -185,10 +186,12 @@ class InspectorInstrumentation {
   static void didRecalculateStyle(const InspectorInstrumentationCookie&);
   static void didScheduleStyleRecalculation(Document*);
   static InspectorInstrumentationCookie willMatchRule(Document*,
-                                                      const StyleRule*);
+                                                      StyleRule*,
+                                                      StyleResolver*);
   static void didMatchRule(const InspectorInstrumentationCookie&, bool matched);
   static InspectorInstrumentationCookie willProcessRule(Document*,
-                                                        const StyleRule*);
+                                                        StyleRule*,
+                                                        StyleResolver*);
   static void didProcessRule(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverride(Frame*, String*);
@@ -596,12 +599,12 @@ class InspectorInstrumentation {
   static void didScheduleStyleRecalculationImpl(InstrumentingAgents*,
                                                 Document*);
   static InspectorInstrumentationCookie willMatchRuleImpl(InstrumentingAgents*,
-                                                          const StyleRule*);
+                                                          StyleRule*,
+                                                          StyleResolver*);
   static void didMatchRuleImpl(const InspectorInstrumentationCookie&,
                                bool matched);
-  static InspectorInstrumentationCookie willProcessRuleImpl(
-      InstrumentingAgents*,
-      const StyleRule*);
+  static InspectorInstrumentationCookie
+  willProcessRuleImpl(InstrumentingAgents*, StyleRule*, StyleResolver*);
   static void didProcessRuleImpl(const InspectorInstrumentationCookie&);
 
   static void applyUserAgentOverrideImpl(InstrumentingAgents*, String*);
@@ -1492,12 +1495,13 @@ inline void InspectorInstrumentation::didScheduleStyleRecalculation(
 
 inline InspectorInstrumentationCookie InspectorInstrumentation::willMatchRule(
     Document* document,
-    const StyleRule* rule) {
+    StyleRule* rule,
+    StyleResolver* styleResolver) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    return willMatchRuleImpl(instrumentingAgents, rule);
+    return willMatchRuleImpl(instrumentingAgents, rule, styleResolver);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1514,14 +1518,15 @@ inline void InspectorInstrumentation::didMatchRule(
 
 inline InspectorInstrumentationCookie InspectorInstrumentation::willProcessRule(
     Document* document,
-    const StyleRule* rule) {
+    StyleRule* rule,
+    StyleResolver* styleResolver) {
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(InspectorInstrumentationCookie());
   if (!rule)
     return InspectorInstrumentationCookie();
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
-    return willProcessRuleImpl(instrumentingAgents, rule);
+    return willProcessRuleImpl(instrumentingAgents, rule, styleResolver);
 #endif
   return InspectorInstrumentationCookie();
 }
