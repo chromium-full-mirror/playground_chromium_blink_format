@@ -83,15 +83,7 @@ class RootInlineBox : public InlineFlowBox {
     ensureLineFragmentationData()->m_paginatedLineWidth = width;
   }
 
-  RenderRegion* containingRegion() const {
-    return m_fragmentationData
-               ? m_fragmentationData->sanitize(block())->m_containingRegion
-               : 0;
-  }
-  bool hasContainingRegion() const {
-    return m_fragmentationData ? m_fragmentationData->m_hasContainingRegion
-                               : false;
-  }
+  RenderRegion* containingRegion() const;
   void setContainingRegion(RenderRegion*);
 
   LayoutUnit selectionTop() const;
@@ -304,22 +296,14 @@ class RootInlineBox : public InlineFlowBox {
         : m_containingRegion(0),
           m_paginationStrut(0),
           m_paginatedLineWidth(0),
-          m_isFirstAfterPageBreak(false),
-          m_hasContainingRegion(false) {}
-
-    LineFragmentationData* sanitize(const RenderBlock*);
+          m_isFirstAfterPageBreak(false) {}
 
     // It should not be assumed the |containingRegion| is always valid.
-    // It can also be 0 if the flow has no region chain or an invalid pointer if
-    // the region is no longer in the chain.
-    // Use |sanitize| to filter an invalid region.
+    // It can also be 0 if the flow has no region chain.
     RenderRegion* m_containingRegion;
     LayoutUnit m_paginationStrut;
     LayoutUnit m_paginatedLineWidth;
-    unsigned m_isFirstAfterPageBreak : 1;
-    unsigned m_hasContainingRegion : 1;  // We need to keep this to
-                                         // differentiate between the case of a
-                                         // void region and an invalid region.
+    bool m_isFirstAfterPageBreak;
   };
 
   OwnPtr<LineFragmentationData> m_fragmentationData;
