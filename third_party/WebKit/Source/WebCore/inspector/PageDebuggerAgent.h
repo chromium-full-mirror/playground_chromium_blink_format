@@ -38,6 +38,7 @@
 namespace WebCore {
 
 class InspectorOverlay;
+class InspectorPageAgent;
 class Page;
 class PageScriptDebugServer;
 
@@ -48,10 +49,15 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
  public:
   static PassOwnPtr<PageDebuggerAgent> create(InstrumentingAgents*,
                                               InspectorState*,
-                                              Page*,
+                                              InspectorPageAgent*,
                                               InjectedScriptManager*,
                                               InspectorOverlay*);
   virtual ~PageDebuggerAgent();
+
+  virtual void enable(ErrorString*);
+  virtual void disable(ErrorString*);
+
+  void didClearMainFrameWindowObject();
 
  private:
   virtual void startListeningScriptDebugServer();
@@ -66,10 +72,10 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
 
   PageDebuggerAgent(InstrumentingAgents*,
                     InspectorState*,
-                    Page*,
+                    InspectorPageAgent*,
                     InjectedScriptManager*,
                     InspectorOverlay*);
-  Page* const m_inspectedPage;
+  InspectorPageAgent* m_pageAgent;
   InspectorOverlay* m_overlay;
 };
 

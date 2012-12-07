@@ -83,7 +83,6 @@ class InspectorDebuggerAgent
   virtual void clearFrontend();
   virtual void restore();
 
-  void didClearMainFrameWindowObject();
   bool isPaused();
   void addMessageToConsole(MessageSource, MessageType);
 
@@ -209,6 +208,7 @@ class InspectorDebuggerAgent
                         const ScriptValue& callFrames,
                         const ScriptValue& exception);
   virtual void didContinue();
+  void reset();
 
  private:
   void enable();
