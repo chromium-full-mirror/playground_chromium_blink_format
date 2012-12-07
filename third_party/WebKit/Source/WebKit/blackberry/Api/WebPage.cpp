@@ -1311,10 +1311,8 @@ bool WebPagePrivate::shouldZoomAboutPoint(double scale,
   ASSERT(clampedScale);
   *clampedScale = scale;
 
-  if (currentScale() == scale) {
-    m_client->scaleChanged();
+  if (currentScale() == scale)
     return false;
-  }
 
   return true;
 }
