@@ -47,7 +47,7 @@ static inline void addCaseFoldedCharacters(StringHasher& hasher,
 
 unsigned PlugInOriginHash::hash(HTMLPlugInImageElement* plugInElement,
                                 const KURL& plugInURL) {
-  ASSERT(document()->page());
+  ASSERT(plugInElement->document()->page());
 
   // We want to avoid concatenating the strings and then taking the hash, since
   // that could lead to an expensive conversion.
