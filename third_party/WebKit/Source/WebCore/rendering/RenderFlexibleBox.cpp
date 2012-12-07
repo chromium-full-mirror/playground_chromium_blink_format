@@ -366,12 +366,11 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
 
   ChildFrameRects oldChildRects;
   appendChildFrameRects(oldChildRects);
-  layoutFlexItems(*m_orderIterator, lineContexts);
+  layoutFlexItems(lineContexts);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
   updateLogicalHeight();
-  repositionLogicalHeightDependentFlexItems(*m_orderIterator, lineContexts,
-                                            oldClientAfterEdge);
+  repositionLogicalHeightDependentFlexItems(lineContexts, oldClientAfterEdge);
 
   RenderBlock::finishDelayUpdateScrollInfo();
 
@@ -449,12 +448,11 @@ void RenderFlexibleBox::paintChildren(PaintInfo& paintInfo,
 }
 
 void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
-    OrderIterator& iterator,
     Vector<LineContext>& lineContexts,
     LayoutUnit& oldClientAfterEdge) {
   LayoutUnit crossAxisStartEdge =
       lineContexts.isEmpty() ? LayoutUnit() : lineContexts[0].crossAxisOffset;
-  alignFlexLines(iterator, lineContexts);
+  alignFlexLines(lineContexts);
 
   // If we have a single line flexbox, the line height is all the available
   // space.
@@ -462,17 +460,17 @@ void RenderFlexibleBox::repositionLogicalHeightDependentFlexItems(
   // this after calling updateLogicalHeight.
   if (!isMultiline() && lineContexts.size() == 1)
     lineContexts[0].crossAxisExtent = crossAxisContentExtent();
-  alignChildren(iterator, lineContexts);
+  alignChildren(lineContexts);
 
   if (style()->flexWrap() == FlexWrapReverse) {
     if (isHorizontalFlow())
       oldClientAfterEdge = clientLogicalBottom();
-    flipForWrapReverse(iterator, lineContexts, crossAxisStartEdge);
+    flipForWrapReverse(lineContexts, crossAxisStartEdge);
   }
 
   // direction:rtl + flex-direction:column means the cross-axis direction is
   // flipped.
-  flipForRightToLeftColumn(iterator);
+  flipForRightToLeftColumn();
 }
 
 void RenderFlexibleBox::clearChildOverrideSizes() {
@@ -768,18 +766,19 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
                                      child, MainOrPreferredSize, flexBasis));
 }
 
-void RenderFlexibleBox::layoutFlexItems(OrderIterator& iterator,
-                                        Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::layoutFlexItems(Vector<LineContext>& lineContexts) {
+  ASSERT(m_orderIterator);
+
   OrderedFlexItemList orderedChildren;
   LayoutUnit preferredMainAxisExtent;
   double totalFlexGrow;
   double totalWeightedFlexShrink;
   LayoutUnit minMaxAppliedMainAxisExtent;
 
-  iterator.first();
+  m_orderIterator->first();
   LayoutUnit crossAxisOffset =
       flowAwareBorderBefore() + flowAwarePaddingBefore();
-  while (computeNextFlexLine(iterator, orderedChildren, preferredMainAxisExtent,
+  while (computeNextFlexLine(orderedChildren, preferredMainAxisExtent,
                              totalFlexGrow, totalWeightedFlexShrink,
                              minMaxAppliedMainAxisExtent)) {
     LayoutUnit availableFreeSpace =
@@ -992,25 +991,26 @@ LayoutUnit RenderFlexibleBox::adjustChildSizeForMinAndMax(
 }
 
 bool RenderFlexibleBox::computeNextFlexLine(
-    OrderIterator& iterator,
     OrderedFlexItemList& orderedChildren,
     LayoutUnit& preferredMainAxisExtent,
     double& totalFlexGrow,
     double& totalWeightedFlexShrink,
     LayoutUnit& minMaxAppliedMainAxisExtent) {
+  ASSERT(m_orderIterator);
+
   orderedChildren.clear();
   preferredMainAxisExtent = 0;
   totalFlexGrow = totalWeightedFlexShrink = 0;
   minMaxAppliedMainAxisExtent = 0;
 
-  if (!iterator.currentChild())
+  if (!m_orderIterator->currentChild())
     return false;
 
   LayoutUnit lineBreakLength = mainAxisContentExtent(LayoutUnit::max());
   bool lineHasInFlowItem = false;
 
-  for (RenderBox* child = iterator.currentChild(); child;
-       child = iterator.next()) {
+  for (RenderBox* child = m_orderIterator->currentChild(); child;
+       child = m_orderIterator->next()) {
     if (child->isOutOfFlowPositioned()) {
       orderedChildren.append(child);
       continue;
@@ -1417,8 +1417,9 @@ static LayoutUnit alignContentSpaceBetweenChildren(
   return 0;
 }
 
-void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
-                                       Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::alignFlexLines(Vector<LineContext>& lineContexts) {
+  ASSERT(m_orderIterator);
+
   if (!isMultiline() || style()->alignContent() == AlignContentFlexStart)
     return;
 
@@ -1426,7 +1427,7 @@ void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
   for (size_t i = 0; i < lineContexts.size(); ++i)
     availableCrossAxisSpace -= lineContexts[i].crossAxisExtent;
 
-  RenderBox* child = iterator.first();
+  RenderBox* child = m_orderIterator->first();
   LayoutUnit lineOffset = initialAlignContentOffset(
       availableCrossAxisSpace, style()->alignContent(), lineContexts.size());
   for (unsigned lineNumber = 0; lineNumber < lineContexts.size();
@@ -1434,7 +1435,7 @@ void RenderFlexibleBox::alignFlexLines(OrderIterator& iterator,
     lineContexts[lineNumber].crossAxisOffset += lineOffset;
     for (size_t childNumber = 0;
          childNumber < lineContexts[lineNumber].numberOfChildren;
-         ++childNumber, child = iterator.next())
+         ++childNumber, child = m_orderIterator->next())
       adjustAlignmentForChild(child, lineOffset);
 
     if (style()->alignContent() == AlignContentStretch &&
@@ -1466,13 +1467,14 @@ void RenderFlexibleBox::adjustAlignmentForChild(RenderBox* child,
       child, flowAwareLocationForChild(child) + LayoutSize(0, delta));
 }
 
-void RenderFlexibleBox::alignChildren(OrderIterator& iterator,
-                                      const Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::alignChildren(const Vector<LineContext>& lineContexts) {
+  ASSERT(m_orderIterator);
+
   // Keep track of the space between the baseline edge and the after edge of the
   // box for each line.
   Vector<LayoutUnit> minMarginAfterBaselines;
 
-  RenderBox* child = iterator.first();
+  RenderBox* child = m_orderIterator->first();
   for (size_t lineNumber = 0; lineNumber < lineContexts.size(); ++lineNumber) {
     LayoutUnit minMarginAfterBaseline = LayoutUnit::max();
     LayoutUnit lineCrossAxisExtent = lineContexts[lineNumber].crossAxisExtent;
@@ -1480,7 +1482,7 @@ void RenderFlexibleBox::alignChildren(OrderIterator& iterator,
 
     for (size_t childNumber = 0;
          childNumber < lineContexts[lineNumber].numberOfChildren;
-         ++childNumber, child = iterator.next()) {
+         ++childNumber, child = m_orderIterator->next()) {
       ASSERT(child);
       if (child->isOutOfFlowPositioned()) {
         if (style()->flexWrap() == FlexWrapReverse)
@@ -1545,12 +1547,12 @@ void RenderFlexibleBox::alignChildren(OrderIterator& iterator,
   // this means we
   // need to align the after edge of baseline elements with the after edge of
   // the flex line.
-  child = iterator.first();
+  child = m_orderIterator->first();
   for (size_t lineNumber = 0; lineNumber < lineContexts.size(); ++lineNumber) {
     LayoutUnit minMarginAfterBaseline = minMarginAfterBaselines[lineNumber];
     for (size_t childNumber = 0;
          childNumber < lineContexts[lineNumber].numberOfChildren;
-         ++childNumber, child = iterator.next()) {
+         ++childNumber, child = m_orderIterator->next()) {
       ASSERT(child);
       if (alignmentForChild(child) == AlignBaseline &&
           !hasAutoMarginsInCrossAxis(child) && minMarginAfterBaseline)
@@ -1601,12 +1603,15 @@ void RenderFlexibleBox::applyStretchAlignmentToChild(
   }
 }
 
-void RenderFlexibleBox::flipForRightToLeftColumn(OrderIterator& iterator) {
+void RenderFlexibleBox::flipForRightToLeftColumn() {
+  ASSERT(m_orderIterator);
+
   if (style()->isLeftToRightDirection() || !isColumnFlow())
     return;
 
   LayoutUnit crossExtent = crossAxisExtent();
-  for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
+  for (RenderBox* child = m_orderIterator->first(); child;
+       child = m_orderIterator->next()) {
     if (child->isOutOfFlowPositioned())
       continue;
     LayoutPoint location = flowAwareLocationForChild(child);
@@ -1616,15 +1621,16 @@ void RenderFlexibleBox::flipForRightToLeftColumn(OrderIterator& iterator) {
 }
 
 void RenderFlexibleBox::flipForWrapReverse(
-    OrderIterator& iterator,
     const Vector<LineContext>& lineContexts,
     LayoutUnit crossAxisStartEdge) {
+  ASSERT(m_orderIterator);
+
   LayoutUnit contentExtent = crossAxisContentExtent();
-  RenderBox* child = iterator.first();
+  RenderBox* child = m_orderIterator->first();
   for (size_t lineNumber = 0; lineNumber < lineContexts.size(); ++lineNumber) {
     for (size_t childNumber = 0;
          childNumber < lineContexts[lineNumber].numberOfChildren;
-         ++childNumber, child = iterator.next()) {
+         ++childNumber, child = m_orderIterator->next()) {
       ASSERT(child);
       LayoutUnit lineCrossAxisExtent = lineContexts[lineNumber].crossAxisExtent;
       LayoutUnit originalOffset =

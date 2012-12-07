@@ -129,7 +129,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child);
 
-  void layoutFlexItems(OrderIterator&, Vector<LineContext>&);
+  void layoutFlexItems(Vector<LineContext>&);
   LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,
                                         LayoutUnit& availableFreeSpace);
   void updateAutoMarginsInMainAxis(RenderBox* child,
@@ -138,7 +138,6 @@ class RenderFlexibleBox : public RenderBlock {
   bool updateAutoMarginsInCrossAxis(RenderBox* child,
                                     LayoutUnit availableAlignmentSpace);
   void repositionLogicalHeightDependentFlexItems(
-      OrderIterator&,
       Vector<LineContext>&,
       LayoutUnit& oldClientAfterEdge);
   void clearChildOverrideSizes();
@@ -152,8 +151,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit computeChildMarginValue(Length margin, RenderView*);
   void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
   LayoutUnit adjustChildSizeForMinAndMax(RenderBox*, LayoutUnit childSize);
-  bool computeNextFlexLine(OrderIterator&,
-                           OrderedFlexItemList& orderedChildren,
+  bool computeNextFlexLine(OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
                            double& totalFlexGrow,
                            double& totalWeightedFlexShrink,
@@ -188,12 +186,11 @@ class RenderFlexibleBox : public RenderBlock {
   void layoutColumnReverse(const OrderedFlexItemList&,
                            LayoutUnit crossAxisOffset,
                            LayoutUnit availableFreeSpace);
-  void alignFlexLines(OrderIterator&, Vector<LineContext>&);
-  void alignChildren(OrderIterator&, const Vector<LineContext>&);
+  void alignFlexLines(Vector<LineContext>&);
+  void alignChildren(const Vector<LineContext>&);
   void applyStretchAlignmentToChild(RenderBox*, LayoutUnit lineCrossAxisExtent);
-  void flipForRightToLeftColumn(OrderIterator&);
-  void flipForWrapReverse(OrderIterator&,
-                          const Vector<LineContext>&,
+  void flipForRightToLeftColumn();
+  void flipForWrapReverse(const Vector<LineContext>&,
                           LayoutUnit crossAxisStartEdge);
 
   OwnPtr<OrderIterator> m_orderIterator;
