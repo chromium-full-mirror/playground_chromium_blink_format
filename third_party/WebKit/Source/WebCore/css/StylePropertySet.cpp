@@ -1278,7 +1278,7 @@ CSSStyleDeclaration* StylePropertySet::ensureInlineCSSStyleDeclaration(
 unsigned StylePropertySet::averageSizeInBytes() {
   // Please update this if the storage scheme changes so that this longer
   // reflects the actual size.
-  return sizeForImmutableStylePropertySetWithPropertyCount(2);
+  return sizeForImmutableStylePropertySetWithPropertyCount(4);
 }
 
 void StylePropertySet::reportMemoryUsage(
