@@ -21,7 +21,9 @@
 #include "SVGResourcesCache.h"
 
 #if ENABLE(SVG)
+#include "Element.h"
 #include "HTMLNames.h"
+#include "Node.h"
 #include "RenderSVGResourceContainer.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGResources.h"
@@ -55,6 +57,7 @@ void SVGResourcesCache::addResourcesFromRenderObject(RenderObject* object,
   // Put object in cache.
   m_cache.set(object, resources);
 
+  ASSERT(object->node());
   // Run cycle-detection _afterwards_, so self-references can be caught as well.
   SVGResourcesCycleSolver solver(object, resources);
   solver.resolveCycles();
@@ -148,6 +151,10 @@ void SVGResourcesCache::clientStyleChanged(RenderObject* renderer,
 
   RenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer,
                                                                 false);
+
+  ASSERT(renderer->node());
+  if (!renderer->node()->isSVGElement())
+    renderer->node()->setNeedsStyleRecalc(SyntheticStyleChange);
 }
 
 static inline bool rendererCanHaveResources(RenderObject* renderer) {
@@ -211,7 +218,7 @@ void SVGResourcesCache::resourceDestroyed(
     // Mark users of destroyed resources as pending resolution based on the id
     // of the old resource.
     Element* resourceElement = toElement(resource->node());
-    SVGStyledElement* clientElement = toSVGStyledElement(it->key->node());
+    Element* clientElement = toElement(it->key->node());
     SVGDocumentExtensions* extensions =
         clientElement->document()->accessSVGExtensions();
 

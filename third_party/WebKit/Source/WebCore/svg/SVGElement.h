@@ -70,11 +70,6 @@ class SVGElement : public StyledElement {
 
   virtual void svgAttributeChanged(const QualifiedName&) {}
 
-  bool hasPendingResources() const;
-  void setHasPendingResources();
-  void clearHasPendingResourcesIfPossible();
-  virtual void buildPendingResource() {}
-
   virtual void animatedPropertyTypeForAttribute(const QualifiedName&,
                                                 Vector<AnimatedPropertyType>&);
 

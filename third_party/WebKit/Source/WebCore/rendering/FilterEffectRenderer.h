@@ -102,9 +102,9 @@ class FilterEffectRenderer : public Filter {
   GraphicsContext* inputContext();
   ImageBuffer* output() const { return lastEffect()->asImageBuffer(); }
 
-  bool build(Document*, const FilterOperations&);
+  bool build(RenderObject* renderer, const FilterOperations&);
   PassRefPtr<FilterEffect> buildReferenceFilter(
-      Document*,
+      RenderObject* renderer,
       PassRefPtr<FilterEffect> previousEffect,
       ReferenceFilterOperation*);
   bool updateBackingStoreRect(const FloatRect& filterRect);

@@ -170,8 +170,9 @@ PassRefPtr<BitmapTexture> BitmapTextureImageBuffer::applyFilters(
   renderer->setSourceImageRect(
       FloatRect(FloatPoint::zero(), contentTexture.size()));
 
-  // The document parameter is only needed for CSS shaders.
-  renderer->build(0 /*document */, filters);
+  // The renderer parameter is only needed for CSS shaders and reference
+  // filters.
+  renderer->build(0 /*renderer */, filters);
   renderer->allocateBackingStoreIfNeeded();
   GraphicsContext* context = renderer->inputContext();
   context->drawImageBuffer(
