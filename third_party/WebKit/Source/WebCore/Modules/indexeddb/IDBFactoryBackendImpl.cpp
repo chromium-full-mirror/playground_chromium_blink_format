@@ -193,10 +193,11 @@ void IDBFactoryBackendImpl::open(
     databaseBackend = it->value;
 
   if (version == IDBDatabaseMetadata::NoIntVersion)
-    databaseBackend->openConnection(callbacks, databaseCallbacks);
+    databaseBackend->openConnection(callbacks, databaseCallbacks,
+                                    transactionId);
   else
     databaseBackend->openConnectionWithVersion(callbacks, databaseCallbacks,
-                                               version);
+                                               transactionId, version);
 }
 
 }  // namespace WebCore

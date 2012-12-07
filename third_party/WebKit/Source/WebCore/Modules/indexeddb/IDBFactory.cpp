@@ -133,9 +133,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
   int64_t transactionId = IDBDatabase::nextTransactionId();
   RefPtr<IDBOpenDBRequest> request = IDBOpenDBRequest::create(
       context, IDBAny::createNull(), databaseCallbacks, transactionId, version);
-  // FIXME: pass the transactionId in here in
-  // https://bugs.webkit.org/show_bug.cgi?id=103922
-  m_backend->open(name, version, request, databaseCallbacks,
+  m_backend->open(name, version, transactionId, request, databaseCallbacks,
                   context->securityOrigin(), context,
                   getIndexedDBDatabasePath(context));
   return request;

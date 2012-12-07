@@ -59,6 +59,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
       int64_t,
       ExceptionCode&);
   virtual void abort();
+  void commit();
   virtual void setCallbacks(IDBTransactionCallbacks* callbacks) {
     m_callbacks = callbacks;
   }
@@ -108,7 +109,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   };
 
   void start();
-  void commit();
 
   bool isTaskQueueEmpty() const;
   bool hasPendingTasks() const;

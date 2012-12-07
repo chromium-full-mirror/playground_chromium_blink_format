@@ -60,9 +60,11 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   int64_t id() const { return m_metadata.id; }
 
   void openConnection(PassRefPtr<IDBCallbacks>,
-                      PassRefPtr<IDBDatabaseCallbacks>);
+                      PassRefPtr<IDBDatabaseCallbacks>,
+                      int64_t transactionId);
   void openConnectionWithVersion(PassRefPtr<IDBCallbacks>,
                                  PassRefPtr<IDBDatabaseCallbacks>,
+                                 int64_t transactionId,
                                  int64_t version);
   void deleteDatabase(PassRefPtr<IDBCallbacks>);
 
@@ -90,8 +92,8 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                  unsigned short mode);
   virtual void close(PassRefPtr<IDBDatabaseCallbacks>);
 
-  virtual void commit(int64_t transactionId) { ASSERT_NOT_REACHED(); }
-  virtual void abort(int64_t transactionId) { ASSERT_NOT_REACHED(); }
+  virtual void commit(int64_t transactionId);
+  virtual void abort(int64_t transactionId);
 
   PassRefPtr<IDBObjectStoreBackendImpl> objectStore(int64_t id);
   IDBTransactionCoordinator* transactionCoordinator() const {
@@ -110,9 +112,10 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                          const String& uniqueIdentifier);
 
   bool openInternal();
-  void runIntVersionChangeTransaction(int64_t requestedVersion,
-                                      PassRefPtr<IDBCallbacks>,
-                                      PassRefPtr<IDBDatabaseCallbacks>);
+  void runIntVersionChangeTransaction(PassRefPtr<IDBCallbacks>,
+                                      PassRefPtr<IDBDatabaseCallbacks>,
+                                      int64_t transactionId,
+                                      int64_t requestedVersion);
   void loadObjectStores();
   size_t connectionCount();
   void processPendingCalls();
@@ -141,8 +144,8 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
   OwnPtr<IDBTransactionCoordinator> m_transactionCoordinator;
   RefPtr<IDBTransactionBackendImpl> m_runningVersionChangeTransaction;
 
-  typedef HashSet<IDBTransactionBackendImpl*> TransactionSet;
-  TransactionSet m_transactions;
+  typedef HashMap<int64_t, IDBTransactionBackendImpl*> TransactionMap;
+  TransactionMap m_transactions;
 
   class PendingOpenCall;
   Deque<OwnPtr<PendingOpenCall>> m_pendingOpenCalls;

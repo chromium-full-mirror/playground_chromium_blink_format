@@ -81,25 +81,29 @@ class IDBDatabaseBackendImpl::VersionChangeOperation
  public:
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
       PassRefPtr<IDBDatabaseBackendImpl> database,
+      int64_t transactionId,
       int64_t version,
       PassRefPtr<IDBCallbacks> callbacks,
       PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
-    return adoptPtr(new VersionChangeOperation(database, version, callbacks,
-                                               databaseCallbacks));
+    return adoptPtr(new VersionChangeOperation(database, transactionId, version,
+                                               callbacks, databaseCallbacks));
   }
   virtual void perform(IDBTransactionBackendImpl*);
 
  private:
   VersionChangeOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
+                         int64_t transactionId,
                          int64_t version,
                          PassRefPtr<IDBCallbacks> callbacks,
                          PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks)
       : m_database(database),
+        m_transactionId(transactionId),
         m_version(version),
         m_callbacks(callbacks),
         m_databaseCallbacks(databaseCallbacks) {}
 
   RefPtr<IDBDatabaseBackendImpl> m_database;
+  int64_t m_transactionId;
   int64_t m_version;
   RefPtr<IDBCallbacks> m_callbacks;
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
@@ -174,21 +178,28 @@ class IDBDatabaseBackendImpl::PendingOpenCall {
  public:
   static PassOwnPtr<PendingOpenCall> create(
       PassRefPtr<IDBCallbacks> callbacks,
-      PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
-    return adoptPtr(new PendingOpenCall(callbacks, databaseCallbacks));
+      PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+      int64_t transactionId) {
+    return adoptPtr(
+        new PendingOpenCall(callbacks, databaseCallbacks, transactionId));
   }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
   PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks() {
     return m_databaseCallbacks;
   }
+  int64_t transactionId() const { return m_transactionId; }
 
  private:
   PendingOpenCall(PassRefPtr<IDBCallbacks> callbacks,
-                  PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks)
-      : m_callbacks(callbacks), m_databaseCallbacks(databaseCallbacks) {}
+                  PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+                  int64_t transactionId)
+      : m_callbacks(callbacks),
+        m_databaseCallbacks(databaseCallbacks),
+        m_transactionId(transactionId) {}
 
   RefPtr<IDBCallbacks> m_callbacks;
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
+  const int64_t m_transactionId;
 };
 
 class IDBDatabaseBackendImpl::PendingOpenWithVersionCall {
@@ -196,26 +207,31 @@ class IDBDatabaseBackendImpl::PendingOpenWithVersionCall {
   static PassOwnPtr<PendingOpenWithVersionCall> create(
       PassRefPtr<IDBCallbacks> callbacks,
       PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+      int64_t transactionId,
       int64_t version) {
-    return adoptPtr(
-        new PendingOpenWithVersionCall(callbacks, databaseCallbacks, version));
+    return adoptPtr(new PendingOpenWithVersionCall(callbacks, databaseCallbacks,
+                                                   transactionId, version));
   }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
   PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks() {
     return m_databaseCallbacks;
   }
   int64_t version() { return m_version; }
+  int64_t transactionId() const { return m_transactionId; }
 
  private:
   PendingOpenWithVersionCall(PassRefPtr<IDBCallbacks> callbacks,
                              PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+                             int64_t transactionId,
                              int64_t version)
       : m_callbacks(callbacks),
         m_databaseCallbacks(databaseCallbacks),
-        m_version(version) {}
+        m_version(version),
+        m_transactionId(transactionId) {}
   RefPtr<IDBCallbacks> m_callbacks;
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
   int64_t m_version;
+  const int64_t m_transactionId;
 };
 
 class IDBDatabaseBackendImpl::PendingDeleteCall {
@@ -373,6 +389,16 @@ void IDBDatabaseBackendImpl::deleteObjectStore(
   m_objectStores.remove(id);
 }
 
+void IDBDatabaseBackendImpl::commit(int64_t transactionId) {
+  ASSERT(m_transactions.contains(transactionId));
+  m_transactions.get(transactionId)->commit();
+}
+
+void IDBDatabaseBackendImpl::abort(int64_t transactionId) {
+  ASSERT(m_transactions.contains(transactionId));
+  m_transactions.get(transactionId)->abort();
+}
+
 void IDBDatabaseBackendImpl::DeleteObjectStoreOperation::perform(
     IDBTransactionBackendImpl* transaction) {
   IDB_TRACE("DeleteObjectStoreOperation");
@@ -407,7 +433,7 @@ void IDBDatabaseBackendImpl::VersionChangeOperation::perform(
   ASSERT(!m_database->m_pendingSecondHalfOpenWithVersion);
   m_database->m_pendingSecondHalfOpenWithVersion =
       PendingOpenWithVersionCall::create(m_callbacks, m_databaseCallbacks,
-                                         m_version);
+                                         m_transactionId, m_version);
   m_callbacks->onUpgradeNeeded(oldVersion, transaction, m_database);
 }
 
@@ -423,8 +449,9 @@ void IDBDatabaseBackendImpl::transactionStarted(
 void IDBDatabaseBackendImpl::transactionFinished(
     PassRefPtr<IDBTransactionBackendImpl> prpTransaction) {
   RefPtr<IDBTransactionBackendImpl> transaction = prpTransaction;
-  ASSERT(m_transactions.contains(transaction.get()));
-  m_transactions.remove(transaction.get());
+  ASSERT(m_transactions.contains(transaction->id()));
+  ASSERT(m_transactions.get(transaction->id()) == transaction.get());
+  m_transactions.remove(transaction->id());
   if (transaction->mode() == IDBTransaction::VERSION_CHANGE) {
     ASSERT(transaction.get() == m_runningVersionChangeTransaction.get());
     m_runningVersionChangeTransaction.clear();
@@ -500,6 +527,7 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
         pendingOpenWithVersionCalls.takeFirst();
     openConnectionWithVersion(pendingOpenWithVersionCall->callbacks(),
                               pendingOpenWithVersionCall->databaseCallbacks(),
+                              pendingOpenWithVersionCall->transactionId(),
                               pendingOpenWithVersionCall->version());
   }
 
@@ -510,7 +538,8 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
   while (!pendingOpenCalls.isEmpty()) {
     OwnPtr<PendingOpenCall> pendingOpenCall = pendingOpenCalls.takeFirst();
     openConnection(pendingOpenCall->callbacks(),
-                   pendingOpenCall->databaseCallbacks());
+                   pendingOpenCall->databaseCallbacks(),
+                   pendingOpenCall->transactionId());
   }
 }
 
@@ -522,7 +551,8 @@ IDBDatabaseBackendImpl::createTransaction(int64_t transactionId,
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::create(transactionId, objectStoreIds, mode,
                                         this);
-  m_transactions.add(transaction.get());
+  ASSERT(!m_transactions.contains(transactionId));
+  m_transactions.add(transactionId, transaction.get());
   return transaction.release();
 }
 
@@ -536,11 +566,12 @@ void IDBDatabaseBackendImpl::createTransaction(
 
 void IDBDatabaseBackendImpl::openConnection(
     PassRefPtr<IDBCallbacks> callbacks,
-    PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
+    PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
+    int64_t transactionId) {
   ASSERT(m_backingStore.get());
   if (!m_pendingDeleteCalls.isEmpty() || m_runningVersionChangeTransaction) {
     m_pendingOpenCalls.append(
-        PendingOpenCall::create(callbacks, databaseCallbacks));
+        PendingOpenCall::create(callbacks, databaseCallbacks, transactionId));
     return;
   }
   if (m_metadata.id == InvalidId && !openInternal()) {
@@ -553,7 +584,7 @@ void IDBDatabaseBackendImpl::openConnection(
     // Spec says: If no version is specified and no database exists, set
     // database version to 1. We infer that the database didn't exist from
     // its lack of either type of version.
-    openConnectionWithVersion(callbacks, databaseCallbacks, 1);
+    openConnectionWithVersion(callbacks, databaseCallbacks, transactionId, 1);
     return;
   }
   m_databaseCallbacksSet.add(RefPtr<IDBDatabaseCallbacks>(databaseCallbacks));
@@ -561,9 +592,10 @@ void IDBDatabaseBackendImpl::openConnection(
 }
 
 void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
-    int64_t requestedVersion,
     PassRefPtr<IDBCallbacks> prpCallbacks,
-    PassRefPtr<IDBDatabaseCallbacks> prpDatabaseCallbacks) {
+    PassRefPtr<IDBDatabaseCallbacks> prpDatabaseCallbacks,
+    int64_t transactionId,
+    int64_t requestedVersion) {
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBDatabaseCallbacks> databaseCallbacks = prpDatabaseCallbacks;
   ASSERT(callbacks);
@@ -586,21 +618,20 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
   // FIXME: Add test for m_runningVersionChangeTransaction.
   if (m_runningVersionChangeTransaction || connectionCount()) {
     m_pendingOpenWithVersionCalls.append(PendingOpenWithVersionCall::create(
-        callbacks, databaseCallbacks, requestedVersion));
+        callbacks, databaseCallbacks, transactionId, requestedVersion));
     return;
   }
 
   Vector<int64_t> objectStoreIds;
-  // FIXME: The transactionId needs to be piped in through
-  // IDBDatabaseBackendInterface::open().
   RefPtr<IDBTransactionBackendInterface> transactionInterface =
-      createTransaction(0, objectStoreIds, IDBTransaction::VERSION_CHANGE);
+      createTransaction(transactionId, objectStoreIds,
+                        IDBTransaction::VERSION_CHANGE);
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionInterface.get());
 
   if (!transaction->scheduleTask(
-          VersionChangeOperation::create(this, requestedVersion, callbacks,
-                                         databaseCallbacks),
+          VersionChangeOperation::create(this, transactionId, requestedVersion,
+                                         callbacks, databaseCallbacks),
           VersionChangeAbortOperation::create(this, m_metadata.version,
                                               m_metadata.intVersion))) {
     ASSERT_NOT_REACHED();
@@ -612,12 +643,13 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
 void IDBDatabaseBackendImpl::openConnectionWithVersion(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     PassRefPtr<IDBDatabaseCallbacks> prpDatabaseCallbacks,
+    int64_t transactionId,
     int64_t version) {
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBDatabaseCallbacks> databaseCallbacks = prpDatabaseCallbacks;
   if (!m_pendingDeleteCalls.isEmpty() || m_runningVersionChangeTransaction) {
     m_pendingOpenWithVersionCalls.append(PendingOpenWithVersionCall::create(
-        callbacks, databaseCallbacks, version));
+        callbacks, databaseCallbacks, transactionId, version));
     return;
   }
   if (m_metadata.id == InvalidId) {
@@ -630,7 +662,8 @@ void IDBDatabaseBackendImpl::openConnectionWithVersion(
     }
   }
   if (version > m_metadata.intVersion) {
-    runIntVersionChangeTransaction(version, callbacks, databaseCallbacks);
+    runIntVersionChangeTransaction(callbacks, databaseCallbacks, transactionId,
+                                   version);
     return;
   }
   if (version < m_metadata.intVersion) {
@@ -712,9 +745,11 @@ void IDBDatabaseBackendImpl::close(
   // m_pendingOpenWithVersionCalls cases below.
   if (!connectionCount() && !m_pendingOpenCalls.size() &&
       !m_pendingOpenWithVersionCalls.size() && !m_pendingDeleteCalls.size()) {
-    TransactionSet transactions(m_transactions);
-    for (TransactionSet::const_iterator it = transactions.begin();
-         it != transactions.end(); ++it)
+    TransactionMap transactions(m_transactions);
+    for (TransactionMap::const_iterator::Values
+             it = transactions.values().begin(),
+             end = transactions.values().end();
+         it != end; ++it)
       (*it)->abort();
 
     ASSERT(m_transactions.isEmpty());
