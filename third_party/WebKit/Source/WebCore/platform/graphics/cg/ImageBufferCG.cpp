@@ -290,6 +290,7 @@ void ImageBuffer::draw(GraphicsContext* destContext,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator op,
+                       BlendMode blendMode,
                        bool useLowQualityScale) {
   UNUSED_PARAM(useLowQualityScale);
   ColorSpace colorSpace =
@@ -305,7 +306,7 @@ void ImageBuffer::draw(GraphicsContext* destContext,
   FloatRect adjustedSrcRect = srcRect;
   adjustedSrcRect.scale(m_resolutionScale, m_resolutionScale);
   destContext->drawNativeImage(image.get(), internalSize(), colorSpace,
-                               destRect, adjustedSrcRect, op);
+                               destRect, adjustedSrcRect, op, blendMode);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* destContext,

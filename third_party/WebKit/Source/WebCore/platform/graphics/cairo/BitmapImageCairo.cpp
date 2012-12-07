@@ -74,8 +74,10 @@ void BitmapImage::draw(GraphicsContext* context,
                        const FloatRect& dst,
                        const FloatRect& src,
                        ColorSpace styleColorSpace,
-                       CompositeOperator op) {
-  draw(context, dst, src, styleColorSpace, op, DoNotRespectImageOrientation);
+                       CompositeOperator op,
+                       BlendMode blendMode) {
+  draw(context, dst, src, styleColorSpace, op, blendMode,
+       DoNotRespectImageOrientation);
 }
 
 void BitmapImage::draw(
@@ -84,6 +86,7 @@ void BitmapImage::draw(
     const FloatRect& src,
     ColorSpace styleColorSpace,
     CompositeOperator op,
+    BlendMode,
     RespectImageOrientationEnum shouldRespectImageOrientation) {
   if (!dst.width() || !dst.height() || !src.width() || !src.height())
     return;

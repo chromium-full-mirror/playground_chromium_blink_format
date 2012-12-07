@@ -57,7 +57,8 @@ class StillImage : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator);
+                    CompositeOperator,
+                    BlendMode);
 
  private:
   StillImage(const QPixmap&);

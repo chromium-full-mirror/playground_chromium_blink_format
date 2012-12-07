@@ -75,7 +75,8 @@ class BitmapImageSingleFrameSkia : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator);
+                    CompositeOperator,
+                    BlendMode);
 
  private:
   NativeImageSkia m_nativeImage;

@@ -373,7 +373,7 @@ void HTMLCanvasElement::paint(GraphicsContext* context,
       else
         context->drawImageBuffer(imageBuffer, ColorSpaceDeviceRGB,
                                  pixelSnappedIntRect(r), CompositeSourceOver,
-                                 useLowQualityScale);
+                                 BlendModeNormal, useLowQualityScale);
     }
   }
 

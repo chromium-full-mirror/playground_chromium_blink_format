@@ -72,7 +72,8 @@ class TestImage : public Image {
                     const WebCore::FloatRect&,
                     const WebCore::FloatRect&,
                     WebCore::ColorSpace,
-                    WebCore::CompositeOperator) {}
+                    WebCore::CompositeOperator,
+                    WebCore::BlendMode) {}
 
  private:
   IntSize m_size;

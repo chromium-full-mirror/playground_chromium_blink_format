@@ -243,7 +243,8 @@ void BitmapImage::draw(GraphicsContext* ctxt,
                        const FloatRect& dst,
                        const FloatRect& src,
                        ColorSpace styleColorSpace,
-                       CompositeOperator op) {
+                       CompositeOperator op,
+                       BlendMode) {
   QRectF normalizedDst = dst.normalized();
   QRectF normalizedSrc = src.normalized();
 
