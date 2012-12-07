@@ -130,7 +130,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
 
   RefPtr<IDBDatabaseCallbacksImpl> databaseCallbacks =
       IDBDatabaseCallbacksImpl::create();
-  int64 transactionId = IDBDatabase::nextTransactionId();
+  int64_t transactionId = IDBDatabase::nextTransactionId();
   RefPtr<IDBOpenDBRequest> request = IDBOpenDBRequest::create(
       context, IDBAny::createNull(), databaseCallbacks, transactionId, version);
   // FIXME: pass the transactionId in here in
