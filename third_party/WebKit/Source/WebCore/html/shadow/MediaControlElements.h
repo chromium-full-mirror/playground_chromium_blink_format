@@ -462,6 +462,7 @@ class MediaControlTextTrackContainerElement : public MediaControlDivElement {
 
   void updateDisplay();
   void updateSizes();
+  void createSubtrees(Document*);
 
  private:
   explicit MediaControlTextTrackContainerElement(Document*);
@@ -471,6 +472,7 @@ class MediaControlTextTrackContainerElement : public MediaControlDivElement {
 
   IntRect m_videoDisplaySize;
   float m_fontSize;
+  RefPtr<HTMLElement> m_cueContainer;
 };
 
 #endif
