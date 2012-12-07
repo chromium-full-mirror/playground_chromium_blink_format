@@ -87,7 +87,6 @@ SVGElement::~SVGElement() {
     rareDataMap.remove(it);
   }
   ASSERT(document());
-  document()->accessSVGExtensions()->removeAllAnimationElementsFromTarget(this);
   document()->accessSVGExtensions()->removeAllElementReferencesForTarget(this);
 }
 
@@ -188,8 +187,6 @@ void SVGElement::removedFrom(ContainerNode* rootParent) {
   StyledElement::removedFrom(rootParent);
 
   if (wasInDocument) {
-    document()->accessSVGExtensions()->removeAllAnimationElementsFromTarget(
-        this);
     document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
         this);
     document()->accessSVGExtensions()->removeElementFromPendingResources(this);
@@ -579,12 +576,9 @@ void SVGElement::attributeChanged(const QualifiedName& name,
                                   const AtomicString& newValue) {
   StyledElement::attributeChanged(name, newValue);
 
-  if (isIdAttributeName(name)) {
-    document()->accessSVGExtensions()->removeAllAnimationElementsFromTarget(
-        this);
+  if (isIdAttributeName(name))
     document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
         this);
-  }
 
   // Changes to the style attribute are processed lazily (see
   // Element::getAttribute() and related methods),

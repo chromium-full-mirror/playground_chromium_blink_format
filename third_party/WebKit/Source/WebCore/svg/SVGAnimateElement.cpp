@@ -450,17 +450,25 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
   return ensureAnimator()->calculateDistance(fromString, toString);
 }
 
-void SVGAnimateElement::targetElementWillChange(SVGElement* currentTarget,
-                                                SVGElement* newTarget) {
-  SVGAnimationElement::targetElementWillChange(currentTarget, newTarget);
+void SVGAnimateElement::setTargetElement(SVGElement* target) {
+  SVGAnimationElement::setTargetElement(target);
+  resetAnimatedPropertyType();
+}
 
+void SVGAnimateElement::setAttributeName(const QualifiedName& attributeName) {
+  SVGAnimationElement::setAttributeName(attributeName);
+  resetAnimatedPropertyType();
+}
+
+void SVGAnimateElement::resetAnimatedPropertyType() {
   ASSERT(!m_animatedType);
   m_fromType.clear();
   m_toType.clear();
   m_toAtEndOfDurationType.clear();
   m_animator.clear();
-  m_animatedPropertyType =
-      newTarget ? determineAnimatedPropertyType(newTarget) : AnimatedString;
+  m_animatedPropertyType = targetElement()
+                               ? determineAnimatedPropertyType(targetElement())
+                               : AnimatedString;
 }
 
 SVGAnimatedTypeAnimator* SVGAnimateElement::ensureAnimator() {

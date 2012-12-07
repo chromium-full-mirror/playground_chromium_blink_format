@@ -45,6 +45,7 @@ class SVGAnimateElement : public SVGAnimationElement {
 
   virtual void resetAnimatedType();
   virtual void clearAnimatedType(SVGElement* targetElement);
+
   virtual bool calculateToAtEndOfDurationValue(
       const String& toAtEndOfDurationString);
   virtual bool calculateFromAndToValues(const String& fromString,
@@ -59,12 +60,13 @@ class SVGAnimateElement : public SVGAnimationElement {
                                   const String& toString);
   virtual bool isAdditive() const OVERRIDE;
 
-  virtual void targetElementWillChange(SVGElement* currentTarget,
-                                       SVGElement* oldTarget) OVERRIDE;
+  virtual void setTargetElement(SVGElement*) OVERRIDE;
+  virtual void setAttributeName(const QualifiedName&) OVERRIDE;
 
   AnimatedPropertyType m_animatedPropertyType;
 
  private:
+  void resetAnimatedPropertyType();
   SVGAnimatedTypeAnimator* ensureAnimator();
 
   virtual bool hasValidAttributeType();
