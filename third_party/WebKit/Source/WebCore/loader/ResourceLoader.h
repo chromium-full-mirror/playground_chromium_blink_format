@@ -156,7 +156,6 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
                                     const AuthenticationChallenge& challenge) {
     receivedCancellation(challenge);
   }
-  virtual void willCacheResponse(ResourceHandle*, CacheStoragePolicy&);
 #if PLATFORM(MAC)
 #if USE(CFNETWORK)
   virtual CFCachedURLResponseRef willCacheResponse(ResourceHandle*,

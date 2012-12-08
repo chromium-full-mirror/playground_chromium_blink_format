@@ -89,8 +89,6 @@ class ResourceHandleClient {
   virtual void didReceiveDataArray(ResourceHandle*, CFArrayRef) {}
 #endif
 
-  virtual void willCacheResponse(ResourceHandle*, CacheStoragePolicy&) {}
-
   virtual bool shouldUseCredentialStorage(ResourceHandle*) { return false; }
   virtual void didReceiveAuthenticationChallenge(
       ResourceHandle*,

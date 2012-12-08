@@ -105,8 +105,6 @@ class NetworkResourceLoader
                        const WebCore::ResourceError&) OVERRIDE;
   virtual void wasBlocked(WebCore::ResourceHandle*) OVERRIDE;
   virtual void cannotShowURL(WebCore::ResourceHandle*) OVERRIDE;
-  virtual void willCacheResponse(WebCore::ResourceHandle*,
-                                 WebCore::CacheStoragePolicy&) OVERRIDE;
   virtual bool shouldUseCredentialStorage(WebCore::ResourceHandle*) OVERRIDE;
   virtual void didReceiveAuthenticationChallenge(
       WebCore::ResourceHandle*,
