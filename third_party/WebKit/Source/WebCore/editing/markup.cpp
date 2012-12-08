@@ -1150,6 +1150,10 @@ PassRefPtr<DocumentFragment> createFragmentForInnerOuterHTML(
     FragmentScriptingPermission scriptingPermission,
     ExceptionCode& ec) {
   Document* document = contextElement->document();
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (contextElement->hasTagName(templateTag))
+    document = document->templateContentsOwnerDocument();
+#endif
   RefPtr<DocumentFragment> fragment = DocumentFragment::create(document);
 
   if (document->isHTMLDocument()) {
