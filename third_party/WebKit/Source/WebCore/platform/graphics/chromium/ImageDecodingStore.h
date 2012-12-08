@@ -26,6 +26,7 @@
 #ifndef ImageDecodingStore_h
 #define ImageDecodingStore_h
 
+#include "ImageDecoder.h"
 #include "ScaledImageFragment.h"
 #include "SkTypes.h"
 #include "SkSize.h"
@@ -40,12 +41,13 @@
 
 namespace WebCore {
 
-class ImageDecoder;
 class ImageFrameGenerator;
 class SharedBuffer;
 
 class ImageDecodingStore {
  public:
+  enum CacheCondition { CacheMustBeComplete, CacheCanBeIncomplete };
+
   static PassOwnPtr<ImageDecodingStore> create() {
     return adoptPtr(new ImageDecodingStore);
   }
@@ -55,13 +57,24 @@ class ImageDecodingStore {
   static void initializeOnce();
   static void shutdown();
 
-  const ScaledImageFragment* lockCompleteCache(const ImageFrameGenerator*,
-                                               const SkISize& scaledSize);
-  const ScaledImageFragment* lockIncompleteCache(const ImageFrameGenerator*,
-                                                 const SkISize& scaledSize);
+  // If cacheMustBeComplete is true then only return a complete cache.
+  bool lockCache(const ImageFrameGenerator*,
+                 const SkISize& scaledSize,
+                 CacheCondition,
+                 const ScaledImageFragment**,
+                 ImageDecoder** = 0);
   void unlockCache(const ImageFrameGenerator*, const ScaledImageFragment*);
   const ScaledImageFragment* insertAndLockCache(
       const ImageFrameGenerator*,
+      PassOwnPtr<ScaledImageFragment>,
+      PassOwnPtr<ImageDecoder> = nullptr);
+
+  // Overwrite an existing cached image. It is unlocked and then replaced with
+  // the new image.
+  // The existing cached image must be already locked and incomplete.
+  const ScaledImageFragment* overwriteAndLockCache(
+      const ImageFrameGenerator*,
+      const ScaledImageFragment*,
       PassOwnPtr<ScaledImageFragment>);
 
   // Remove all cache entries indexed by ImageFrameGenerator.
@@ -80,17 +93,20 @@ class ImageDecodingStore {
    public:
     static PassOwnPtr<CacheEntry> createAndUse(
         const ImageFrameGenerator* generator,
-        PassOwnPtr<ScaledImageFragment> image) {
-      return adoptPtr(new CacheEntry(generator, image, 1));
+        PassOwnPtr<ScaledImageFragment> image,
+        PassOwnPtr<ImageDecoder> decoder = nullptr) {
+      return adoptPtr(new CacheEntry(generator, image, decoder, 1));
     }
 
     CacheEntry(const ImageFrameGenerator* generator,
                PassOwnPtr<ScaledImageFragment> image,
+               PassOwnPtr<ImageDecoder> decoder,
                int count)
         : m_prev(0),
           m_next(0),
           m_generator(generator),
           m_cachedImage(image),
+          m_cachedDecoder(decoder),
           m_useCount(count) {}
 
     ~CacheEntry() { ASSERT(!m_useCount); }
@@ -100,6 +116,15 @@ class ImageDecodingStore {
     }
     const ScaledImageFragment* cachedImage() const {
       return m_cachedImage.get();
+    }
+    ScaledImageFragment* cachedImage() { return m_cachedImage.get(); }
+    ImageDecoder* cachedDecoder() const { return m_cachedDecoder.get(); }
+    PassOwnPtr<ImageDecoder> overwriteCachedImage(
+        PassOwnPtr<ScaledImageFragment> image) {
+      m_cachedImage = image;
+      if (m_cachedImage->isComplete())
+        return m_cachedDecoder.release();
+      return nullptr;
     }
     int useCount() const { return m_useCount; }
     void incrementUseCount() { ++m_useCount; }
@@ -120,6 +145,7 @@ class ImageDecodingStore {
     CacheEntry* m_next;
     const ImageFrameGenerator* m_generator;
     OwnPtr<ScaledImageFragment> m_cachedImage;
+    OwnPtr<ImageDecoder> m_cachedDecoder;
     int m_useCount;
   };
 

@@ -38,6 +38,10 @@ class MockImageDecoderClient {
 
 class MockImageDecoder : public ImageDecoder {
  public:
+  static PassOwnPtr<MockImageDecoder> create(MockImageDecoderClient* client) {
+    return adoptPtr(new MockImageDecoder(client));
+  }
+
   MockImageDecoder(MockImageDecoderClient* client)
       : ImageDecoder(ImageSource::AlphaPremultiplied,
                      ImageSource::GammaAndColorProfileApplied),
@@ -46,14 +50,19 @@ class MockImageDecoder : public ImageDecoder {
 
   ~MockImageDecoder() { m_client->decoderBeingDestroyed(); }
 
+  virtual bool setSize(unsigned width, unsigned height) {
+    ImageDecoder::setSize(width, height);
+    m_frameBufferCache.resize(1);
+    m_frameBufferCache[0].setSize(width, height);
+    return true;
+  }
+
   virtual String filenameExtension() const { return "mock"; }
 
   virtual ImageFrame* frameBufferAtIndex(size_t) {
     ++m_frameBufferRequestCount;
     m_client->frameBufferRequested();
 
-    m_frameBufferCache.resize(1);
-    m_frameBufferCache[0].setSize(size().width(), size().height());
     m_frameBufferCache[0].setStatus(m_client->frameStatus());
     return &m_frameBufferCache[0];
   }
