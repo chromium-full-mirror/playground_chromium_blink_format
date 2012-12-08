@@ -95,7 +95,8 @@ class SharedBitmap : public RefCounted<SharedBitmap> {
             const IntRect& dstRect,
             const IntRect& srcRect,
             ColorSpace styleColorSpace,
-            CompositeOperator compositeOp);
+            CompositeOperator compositeOp,
+            BlendMode blendMode);
   void drawPattern(GraphicsContext* ctxt,
                    const FloatRect& tileRectIn,
                    const AffineTransform& patternTransform,
@@ -107,7 +108,8 @@ class SharedBitmap : public RefCounted<SharedBitmap> {
   void draw(HDC,
             const IntRect& dstRect,
             const IntRect& srcRect,
-            CompositeOperator compositeOp);
+            CompositeOperator compositeOp,
+            BlendMode blendMode);
   void drawPattern(HDC,
                    const AffineTransform&,
                    const FloatRect& tileRectIn,

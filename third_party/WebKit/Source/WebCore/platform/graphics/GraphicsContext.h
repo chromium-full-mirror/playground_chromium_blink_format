@@ -606,7 +606,8 @@ class GraphicsContext {
                   const IntRect& dstRect,
                   const IntRect& srcRect,
                   ColorSpace styleColorSpace,
-                  CompositeOperator compositeOp);
+                  CompositeOperator compositeOp,
+                  BlendMode blendMode);
   void drawBitmapPattern(SharedBitmap*,
                          const FloatRect& tileRectIn,
                          const AffineTransform& patternTransform,

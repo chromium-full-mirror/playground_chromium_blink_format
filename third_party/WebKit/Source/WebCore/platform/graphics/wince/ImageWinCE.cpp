@@ -81,7 +81,7 @@ bool BitmapImage::getHBITMAPOfSize(HBITMAP bmp, LPSIZE size) {
     else
       draw(&gc, FloatRect(0, 0, bmpInfo.bmWidth, bmpInfo.bmHeight),
            FloatRect(0, 0, imageSize.width(), imageSize.height()),
-           ColorSpaceDeviceRGB, CompositeCopy);
+           ColorSpaceDeviceRGB, CompositeCopy, BlendModeNormal);
   }
 
   SelectObject(hdc.get(), hOldBmp);
@@ -104,7 +104,7 @@ void BitmapImage::drawFrameMatchingSourceSize(GraphicsContext* ctxt,
     size_t currentFrame = m_currentFrame;
     m_currentFrame = i;
     draw(ctxt, dstRect, FloatRect(0, 0, srcSize.width(), srcSize.height()),
-         styleColorSpace, compositeOp);
+         styleColorSpace, compositeOp, BlendModeNormal);
     m_currentFrame = currentFrame;
     return;
   }
@@ -113,14 +113,15 @@ void BitmapImage::drawFrameMatchingSourceSize(GraphicsContext* ctxt,
   // frame
   IntSize imageSize = BitmapImage::size();
   draw(ctxt, dstRect, FloatRect(0, 0, imageSize.width(), imageSize.height()),
-       styleColorSpace, compositeOp);
+       styleColorSpace, compositeOp, BlendModeNormal);
 }
 
 void BitmapImage::draw(GraphicsContext* ctxt,
                        const FloatRect& dstRect,
                        const FloatRect& srcRectIn,
                        ColorSpace styleColorSpace,
-                       CompositeOperator compositeOp) {
+                       CompositeOperator compositeOp,
+                       BlendMode blendMode) {
   if (!m_source.initialized())
     return;
 
@@ -141,7 +142,7 @@ void BitmapImage::draw(GraphicsContext* ctxt,
         intSrcRect.setHeight(stableRound(srcRectIn.height() * scaleFactor));
       }
       bmp->draw(ctxt, enclosingIntRect(dstRect), intSrcRect, styleColorSpace,
-                compositeOp);
+                compositeOp, blendMode);
     }
   }
 

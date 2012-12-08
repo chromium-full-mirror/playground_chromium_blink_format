@@ -43,7 +43,8 @@ class BufferedImage : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator);
+                    CompositeOperator,
+                    BlendMode);
   virtual void drawPattern(GraphicsContext*,
                            const FloatRect& srcRect,
                            const AffineTransform& patternTransform,
@@ -59,11 +60,12 @@ void BufferedImage::draw(GraphicsContext* ctxt,
                          const FloatRect& dstRect,
                          const FloatRect& srcRect,
                          ColorSpace styleColorSpace,
-                         CompositeOperator compositeOp) {
+                         CompositeOperator compositeOp,
+                         BlendMode blendMode) {
   IntRect intDstRect = enclosingIntRect(dstRect);
   IntRect intSrcRect(srcRect);
   m_data->m_bitmap->draw(ctxt, intDstRect, intSrcRect, styleColorSpace,
-                         compositeOp);
+                         compositeOp, blendMode);
 }
 
 void BufferedImage::drawPattern(GraphicsContext* ctxt,
@@ -123,10 +125,12 @@ void ImageBuffer::draw(GraphicsContext* context,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator op,
+                       BlendMode blendMode,
                        bool useLowQualityScale) {
   RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
   context->drawImage(imageCopy.get(), styleColorSpace, destRect, srcRect, op,
-                     DoNotRespectImageOrientation, useLowQualityScale);
+                     blendMode, DoNotRespectImageOrientation,
+                     useLowQualityScale);
 }
 
 void ImageBuffer::drawPattern(GraphicsContext* context,
