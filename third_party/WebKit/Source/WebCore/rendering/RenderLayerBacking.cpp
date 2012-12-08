@@ -527,19 +527,6 @@ bool RenderLayerBacking::updateGraphicsLayerConfiguration() {
     layerConfigChanged = true;
   }
 #endif
-#if ENABLE(FULLSCREEN_API)
-  else if (renderer->isRenderFullScreen()) {
-    // RenderFullScreen renderers have no content, and only a solid
-    // background color.  They also can be large enough to trigger the
-    // creation of a tiled-layer, which can cause flashing problems
-    // during repainting.  Special case the RenderFullScreen case because
-    // we know its style does not come from CSS and it is therefore will
-    // not contain paintable content (e.g. background images, gradients,
-    // etc), so safe to set the layer's background color to the renderer's
-    // style's background color.
-    updateBackgroundColor();
-  }
-#endif
   if (renderer->isRenderPart())
     layerConfigChanged =
         RenderLayerCompositor::parentFrameContentLayers(toRenderPart(renderer));
@@ -584,6 +571,10 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
 #if ENABLE(CSS_COMPOSITING)
   updateLayerBlendMode(renderer()->style());
 #endif
+
+  bool isSimpleContainer = isSimpleContainerCompositingLayer();
+
+  updateBackgroundColor(isSimpleContainer);
 
   m_owningLayer->updateDescendantDependentFlags();
 
@@ -857,14 +848,13 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
         scrollingContentsOffset, GraphicsLayer::DontSetNeedsDisplay);
   }
 
-  m_graphicsLayer->setContentsRect(contentsBox());
-
   // If this layer was created just for clipping or to apply perspective, it
   // doesn't need its own backing store.
   setRequiresOwnBackingStore(
       compositor()->requiresOwnBackingStore(m_owningLayer, compAncestor));
 
-  updateDrawsContent();
+  updateContentsRect(isSimpleContainer);
+  updateDrawsContent(isSimpleContainer);
   updateAfterWidgetResize();
 }
 
@@ -909,7 +899,21 @@ void RenderLayerBacking::updateInternalHierarchy() {
   }
 }
 
+void RenderLayerBacking::updateContentsRect(bool isSimpleContainer) {
+  IntRect contentsRect;
+  if (isSimpleContainer && renderer()->hasBackground())
+    contentsRect = backgroundBox();
+  else
+    contentsRect = contentsBox();
+
+  m_graphicsLayer->setContentsRect(contentsRect);
+}
+
 void RenderLayerBacking::updateDrawsContent() {
+  updateDrawsContent(isSimpleContainerCompositingLayer());
+}
+
+void RenderLayerBacking::updateDrawsContent(bool isSimpleContainer) {
   if (m_scrollingLayer) {
     // We don't have to consider overflow controls, because we know that the
     // scrollbars are drawn elsewhere.
@@ -930,7 +934,7 @@ void RenderLayerBacking::updateDrawsContent() {
     return;
   }
 
-  bool hasPaintedContent = containsPaintedContent();
+  bool hasPaintedContent = !isSimpleContainer && containsPaintedContent();
 
   // FIXME: we could refine this to only allocate backing for one of these
   // layers if possible.
@@ -1251,15 +1255,42 @@ Color RenderLayerBacking::rendererBackgroundColor() const {
       CSSPropertyBackgroundColor);
 }
 
-void RenderLayerBacking::updateBackgroundColor() {
-  m_graphicsLayer->setContentsToBackgroundColor(rendererBackgroundColor());
+void RenderLayerBacking::updateBackgroundColor(bool isSimpleContainer) {
+  Color backgroundColor = Color::transparent;
+  if (isSimpleContainer)
+    backgroundColor = rendererBackgroundColor();
+  m_graphicsLayer->setContentsToBackgroundColor(backgroundColor);
+  if (backgroundColor == Color::transparent)
+    m_graphicsLayer->clearBackgroundColor();
+}
+
+static bool supportsDirectBoxDecorationsComposition(
+    const RenderObject* renderer) {
+  if (!GraphicsLayer::supportsBackgroundColorContent())
+    return false;
+
+  if (hasBoxDecorationsOrBackgroundImage(renderer->style()))
+    return false;
+
+  // FIXME: we should be able to allow backgroundComposite; However since this
+  // is not a common use case it has been deferred for now.
+  if (renderer->style()->backgroundComposite() != CompositeSourceOver)
+    return false;
+
+  if (renderer->style()->backgroundClip() == TextFillBox)
+    return false;
+
+  return true;
 }
 
 bool RenderLayerBacking::paintsBoxDecorations() const {
   if (!m_owningLayer->hasVisibleContent())
     return false;
 
-  if (hasBoxDecorationsOrBackground(renderer()))
+  if (!hasBoxDecorationsOrBackground(renderer()))
+    return false;
+
+  if (!supportsDirectBoxDecorationsComposition(renderer()))
     return true;
 
   if (m_owningLayer->hasOverflowControls())
@@ -1488,7 +1519,8 @@ void RenderLayerBacking::updateImageContents() {
 
   // This is a no-op if the layer doesn't have an inner layer for the image.
   m_graphicsLayer->setContentsToImage(image);
-  updateDrawsContent();
+  bool isSimpleContainer = false;
+  updateDrawsContent(isSimpleContainer);
 
   // Image animation is "lazy", in that it automatically stops unless someone is
   // drawing
@@ -1546,9 +1578,35 @@ IntRect RenderLayerBacking::contentsBox() const {
     contentsRect =
         pixelSnappedIntRect(toRenderBox(renderer())->contentBoxRect());
 
-  IntSize contentOffset = contentOffsetInCompostingLayer();
-  contentsRect.move(contentOffset);
+  contentsRect.move(contentOffsetInCompostingLayer());
   return contentsRect;
+}
+
+static LayoutRect backgroundRectForBox(const RenderBox* box) {
+  EFillBox clip = box->style()->backgroundClip();
+  switch (clip) {
+    case BorderFillBox:
+      return box->borderBoxRect();
+    case PaddingFillBox:
+      return box->paddingBoxRect();
+    case ContentFillBox:
+      return box->contentBoxRect();
+    case TextFillBox:
+      break;
+  }
+
+  ASSERT_NOT_REACHED();
+  return LayoutRect();
+}
+
+IntRect RenderLayerBacking::backgroundBox() const {
+  if (!renderer()->isBox())
+    return IntRect();
+
+  IntRect pixelSnappedBackgroundBox =
+      pixelSnappedIntRect(backgroundRectForBox(toRenderBox(renderer())));
+  pixelSnappedBackgroundBox.move(contentOffsetInCompostingLayer());
+  return pixelSnappedBackgroundBox;
 }
 
 GraphicsLayer* RenderLayerBacking::parentForSublayers() const {
