@@ -96,7 +96,7 @@ String standardUserAgent(const String& applicationName,
   DEFINE_STATIC_LOCAL(
       const String, staticUA,
       (String::format("Mozilla/5.0 (%s; %s) AppleWebKit/%s (KHTML, like Gecko) "
-                      "Chromium/18.0.1025.168 Chrome/18.0.1025.168 Safari/%s",
+                      "Chromium/25.0.1349.2 Chrome/25.0.1349.2 Safari/%s",
                       platformForUAString(),
                       platformVersionForUAString().utf8().data(),
                       uaVersion.data(), uaVersion.data())));
