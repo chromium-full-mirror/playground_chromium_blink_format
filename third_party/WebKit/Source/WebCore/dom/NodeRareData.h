@@ -51,6 +51,24 @@ class NodeListsNodeData {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+  void clearChildNodeListCache() {
+    if (m_childNodeList)
+      m_childNodeList->invalidateCache();
+  }
+
+  PassRefPtr<ChildNodeList> ensureChildNodeList(Node* node) {
+    if (m_childNodeList)
+      return m_childNodeList;
+    RefPtr<ChildNodeList> list = ChildNodeList::create(node);
+    m_childNodeList = list.get();
+    return list.release();
+  }
+
+  void removeChildNodeList(ChildNodeList* list) {
+    ASSERT_UNUSED(list, m_childNodeList = list);
+    m_childNodeList = 0;
+  }
+
   template <typename StringType>
   struct NodeListCacheMapEntryHash {
     static unsigned hash(const std::pair<unsigned char, StringType>& entry) {
@@ -88,6 +106,8 @@ class NodeListsNodeData {
     return list.release();
   }
 
+  // FIXME: This function should be renamed since it doesn't have an atomic
+  // name.
   template <typename T>
   PassRefPtr<T> addCacheWithAtomicName(Node* node,
                                        CollectionType collectionType) {
@@ -207,7 +227,7 @@ class NodeListsNodeData {
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
-  NodeListsNodeData() {}
+  NodeListsNodeData() : m_childNodeList(0) {}
 
   std::pair<unsigned char, AtomicString> namedNodeListKey(
       CollectionType type,
@@ -220,6 +240,11 @@ class NodeListsNodeData {
     return std::pair<unsigned char, String>(type, name);
   }
 
+  // FIXME: m_childNodeList should be merged into m_atomicNameCaches or at least
+  // be shared with HTMLCollection returned by Element::children
+  // but it's tricky because invalidateCaches shouldn't invalidate this cache
+  // and adoptTreeScope shouldn't call registerNodeList or unregisterNodeList.
+  ChildNodeList* m_childNodeList;
   NodeListAtomicNameCacheMap m_atomicNameCaches;
   NodeListNameCacheMap m_nameCaches;
   TagNodeListCacheNS m_tagNodeListCacheNS;
@@ -229,10 +254,28 @@ class NodeRareData : public NodeRareDataBase {
   WTF_MAKE_NONCOPYABLE(NodeRareData);
   WTF_MAKE_FAST_ALLOCATED;
 
+  struct NodeMutationObserverData {
+    Vector<OwnPtr<MutationObserverRegistration>> m_registry;
+    HashSet<MutationObserverRegistration*> m_transientRegistry;
+
+    static PassOwnPtr<NodeMutationObserverData> create() {
+      return adoptPtr(new NodeMutationObserverData);
+    }
+  };
+
+  struct NodeMicroDataTokenLists {
+    RefPtr<DOMSettableTokenList> m_itemProp;
+    RefPtr<DOMSettableTokenList> m_itemRef;
+    RefPtr<DOMSettableTokenList> m_itemType;
+
+    static PassOwnPtr<NodeMicroDataTokenLists> create() {
+      return adoptPtr(new NodeMicroDataTokenLists);
+    }
+  };
+
  public:
   NodeRareData(Document* document)
       : NodeRareDataBase(document),
-        m_childNodeList(0),
         m_tabIndex(0),
         m_childIndex(0),
         m_tabIndexWasSetExplicitly(false),
@@ -262,22 +305,12 @@ class NodeRareData : public NodeRareDataBase {
   virtual ~NodeRareData() {}
 
   void clearNodeLists() { m_nodeLists.clear(); }
-  void setNodeLists(PassOwnPtr<NodeListsNodeData> lists) {
-    m_nodeLists = lists;
-  }
   NodeListsNodeData* nodeLists() const { return m_nodeLists.get(); }
   NodeListsNodeData* ensureNodeLists() {
     if (!m_nodeLists)
-      setNodeLists(NodeListsNodeData::create());
+      m_nodeLists = NodeListsNodeData::create();
     return m_nodeLists.get();
   }
-  void clearChildNodeListCache() {
-    if (m_childNodeList)
-      m_childNodeList->invalidateCache();
-  }
-
-  ChildNodeList* childNodeList() const { return m_childNodeList; }
-  void setChildNodeList(ChildNodeList* list) { m_childNodeList = list; }
 
   short tabIndex() const { return m_tabIndex; }
   void setTabIndexExplicitly(short index) {
@@ -292,69 +325,74 @@ class NodeRareData : public NodeRareDataBase {
 
 #if ENABLE(MUTATION_OBSERVERS)
   Vector<OwnPtr<MutationObserverRegistration>>* mutationObserverRegistry() {
-    return m_mutationObserverRegistry.get();
+    return m_mutationObserverData ? &m_mutationObserverData->m_registry : 0;
   }
   Vector<OwnPtr<MutationObserverRegistration>>*
   ensureMutationObserverRegistry() {
-    if (!m_mutationObserverRegistry)
-      m_mutationObserverRegistry =
-          adoptPtr(new Vector<OwnPtr<MutationObserverRegistration>>);
-    return m_mutationObserverRegistry.get();
+    if (!m_mutationObserverData)
+      m_mutationObserverData = NodeMutationObserverData::create();
+    return &m_mutationObserverData->m_registry;
   }
 
   HashSet<MutationObserverRegistration*>* transientMutationObserverRegistry() {
-    return m_transientMutationObserverRegistry.get();
+    return m_mutationObserverData ? &m_mutationObserverData->m_transientRegistry
+                                  : 0;
   }
   HashSet<MutationObserverRegistration*>*
   ensureTransientMutationObserverRegistry() {
-    if (!m_transientMutationObserverRegistry)
-      m_transientMutationObserverRegistry =
-          adoptPtr(new HashSet<MutationObserverRegistration*>);
-    return m_transientMutationObserverRegistry.get();
+    if (!m_mutationObserverData)
+      m_mutationObserverData = NodeMutationObserverData::create();
+    return &m_mutationObserverData->m_transientRegistry;
   }
 #endif
 
 #if ENABLE(MICRODATA)
-  DOMSettableTokenList* itemProp() const {
-    if (!m_itemProp)
-      m_itemProp = DOMSettableTokenList::create();
+  NodeMicroDataTokenLists* ensureMicroDataTokenLists() const {
+    if (!m_microDataTokenLists)
+      m_microDataTokenLists = NodeMicroDataTokenLists::create();
+    return m_microDataTokenLists.get();
+  }
 
-    return m_itemProp.get();
+  DOMSettableTokenList* itemProp() const {
+    if (!ensureMicroDataTokenLists()->m_itemProp)
+      m_microDataTokenLists->m_itemProp = DOMSettableTokenList::create();
+
+    return m_microDataTokenLists->m_itemProp.get();
   }
 
   void setItemProp(const String& value) {
-    if (!m_itemProp)
-      m_itemProp = DOMSettableTokenList::create();
+    if (!ensureMicroDataTokenLists()->m_itemProp)
+      m_microDataTokenLists->m_itemProp = DOMSettableTokenList::create();
 
-    m_itemProp->setValue(value);
+    m_microDataTokenLists->m_itemProp->setValue(value);
   }
 
   DOMSettableTokenList* itemRef() const {
-    if (!m_itemRef)
-      m_itemRef = DOMSettableTokenList::create();
+    if (!ensureMicroDataTokenLists()->m_itemRef)
+      m_microDataTokenLists->m_itemRef = DOMSettableTokenList::create();
 
-    return m_itemRef.get();
+    return m_microDataTokenLists->m_itemRef.get();
   }
 
   void setItemRef(const String& value) {
-    if (!m_itemRef)
-      m_itemRef = DOMSettableTokenList::create();
+    if (!ensureMicroDataTokenLists()->m_itemRef)
+      m_microDataTokenLists->m_itemRef = DOMSettableTokenList::create();
 
-    m_itemRef->setValue(value);
+    m_microDataTokenLists->m_itemRef->setValue(value);
   }
 
   DOMSettableTokenList* itemType() const {
-    if (!m_itemType)
-      m_itemType = DOMSettableTokenList::create();
+    if (!ensureMicroDataTokenLists()->m_itemType)
+      m_microDataTokenLists->m_itemType = DOMSettableTokenList::create();
 
-    return m_itemType.get();
+    return m_microDataTokenLists->m_itemType.get();
   }
 
   void setItemType(const String& value) {
-    if (!m_itemType)
-      m_itemType = DOMSettableTokenList::create();
+    if (!ensureMicroDataTokenLists()->m_itemType)
+      m_microDataTokenLists->m_itemType = DOMSettableTokenList::create();
 
-    m_itemType->setValue(value);
+    m_microDataTokenLists->m_itemType->setValue(value);
   }
 #endif
 
@@ -364,8 +402,6 @@ class NodeRareData : public NodeRareDataBase {
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
-  OwnPtr<NodeListsNodeData> m_nodeLists;
-  ChildNodeList* m_childNodeList;
   short m_tabIndex;
   unsigned short m_childIndex;
   bool m_tabIndexWasSetExplicitly : 1;
@@ -393,17 +429,15 @@ class NodeRareData : public NodeRareDataBase {
   bool m_childrenAffectedByForwardPositionalRules : 1;
   bool m_childrenAffectedByBackwardPositionalRules : 1;
 
+ private:
+  OwnPtr<NodeListsNodeData> m_nodeLists;
+
 #if ENABLE(MUTATION_OBSERVERS)
-  OwnPtr<Vector<OwnPtr<MutationObserverRegistration>>>
-      m_mutationObserverRegistry;
-  OwnPtr<HashSet<MutationObserverRegistration*>>
-      m_transientMutationObserverRegistry;
+  OwnPtr<NodeMutationObserverData> m_mutationObserverData;
 #endif
 
 #if ENABLE(MICRODATA)
-  mutable RefPtr<DOMSettableTokenList> m_itemProp;
-  mutable RefPtr<DOMSettableTokenList> m_itemRef;
-  mutable RefPtr<DOMSettableTokenList> m_itemType;
+  mutable OwnPtr<NodeMicroDataTokenLists> m_microDataTokenLists;
 #endif
 };
 
