@@ -68,7 +68,8 @@ class PDFDocumentImage : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator);
+                    CompositeOperator,
+                    BlendMode);
 
   void setCurrentPage(int);
   int pageCount() const;

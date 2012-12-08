@@ -218,13 +218,15 @@ class BitmapImage : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator);
+                    CompositeOperator,
+                    BlendMode);
 #if USE(CG) || PLATFORM(CHROMIUM) || USE(CAIRO)
   virtual void draw(GraphicsContext*,
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
                     CompositeOperator,
+                    BlendMode,
                     RespectImageOrientationEnum) OVERRIDE;
 #endif
 

@@ -623,8 +623,9 @@ void BitmapImage::draw(GraphicsContext* ctxt,
                        const FloatRect& dstRect,
                        const FloatRect& srcRect,
                        ColorSpace colorSpace,
-                       CompositeOperator compositeOp) {
-  draw(ctxt, dstRect, srcRect, colorSpace, compositeOp,
+                       CompositeOperator compositeOp,
+                       BlendMode blendMode) {
+  draw(ctxt, dstRect, srcRect, colorSpace, compositeOp, blendMode,
        DoNotRespectImageOrientation);
 }
 
@@ -634,6 +635,7 @@ void BitmapImage::draw(
     const FloatRect& srcRect,
     ColorSpace colorSpace,
     CompositeOperator compositeOp,
+    BlendMode,
     RespectImageOrientationEnum shouldRespectImageOrientation) {
   if (!m_source.initialized())
     return;
@@ -692,7 +694,8 @@ void BitmapImageSingleFrameSkia::draw(GraphicsContext* ctxt,
                                       const FloatRect& dstRect,
                                       const FloatRect& srcRect,
                                       ColorSpace styleColorSpace,
-                                      CompositeOperator compositeOp) {
+                                      CompositeOperator compositeOp,
+                                      BlendMode) {
   FloatRect normDstRect = normalizeRect(dstRect);
   FloatRect normSrcRect = normalizeRect(srcRect);
   normSrcRect.intersect(FloatRect(0, 0, m_nativeImage.bitmap().width(),

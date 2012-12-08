@@ -177,7 +177,8 @@ void PDFDocumentImage::draw(GraphicsContext* context,
                             const FloatRect& dstRect,
                             const FloatRect& srcRect,
                             ColorSpace,
-                            CompositeOperator op) {
+                            CompositeOperator op,
+                            BlendMode) {
   if (!m_document || m_currentPage == -1)
     return;
 
