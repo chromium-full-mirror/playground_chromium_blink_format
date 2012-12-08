@@ -40,6 +40,7 @@ void NetworkProcessCreationParameters::encode(
   encoder << parentProcessName;
   encoder << uiProcessBundleIdentifier;
 #endif
+  encoder << privateBrowsingEnabled;
 }
 
 bool NetworkProcessCreationParameters::decode(
@@ -51,6 +52,8 @@ bool NetworkProcessCreationParameters::decode(
   if (!decoder->decode(result.uiProcessBundleIdentifier))
     return false;
 #endif
+  if (!decoder->decode(result.privateBrowsingEnabled))
+    return false;
 
   return true;
 }

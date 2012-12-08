@@ -47,7 +47,8 @@ class NetworkResourceLoadParameters {
   NetworkResourceLoadParameters(const WebCore::ResourceRequest&,
                                 WebCore::ResourceLoadPriority,
                                 WebCore::ContentSniffingPolicy,
-                                WebCore::StoredCredentials);
+                                WebCore::StoredCredentials,
+                                bool inPrivateBrowsingMode);
 
   void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, NetworkResourceLoadParameters&);
@@ -60,12 +61,14 @@ class NetworkResourceLoadParameters {
   WebCore::StoredCredentials allowStoredCredentials() const {
     return m_allowStoredCredentials;
   }
+  bool inPrivateBrowsingMode() const { return m_inPrivateBrowsingMode; }
 
  private:
   WebCore::ResourceRequest m_request;
   WebCore::ResourceLoadPriority m_priority;
   WebCore::ContentSniffingPolicy m_contentSniffingPolicy;
   WebCore::StoredCredentials m_allowStoredCredentials;
+  bool m_inPrivateBrowsingMode;
 };
 
 }  // namespace WebKit

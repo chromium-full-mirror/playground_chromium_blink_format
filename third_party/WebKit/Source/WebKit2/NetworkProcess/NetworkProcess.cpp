@@ -100,6 +100,9 @@ void NetworkProcess::initializeNetworkProcess(
   RemoteNetworkingContext::setPrivateBrowsingStorageSessionIdentifierBase(
       parameters.uiProcessBundleIdentifier);
 #endif
+
+  if (parameters.privateBrowsingEnabled)
+    RemoteNetworkingContext::ensurePrivateBrowsingSession();
 }
 
 void NetworkProcess::createNetworkConnectionToWebProcess() {

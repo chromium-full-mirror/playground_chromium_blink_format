@@ -81,7 +81,8 @@ void NetworkResourceLoader::start() {
 
   // FIXME (NetworkProcess): Create RemoteNetworkingContext with actual
   // settings.
-  m_networkingContext = RemoteNetworkingContext::create(false, false);
+  m_networkingContext = RemoteNetworkingContext::create(
+      false, false, m_requestParameters.inPrivateBrowsingMode());
 
   // FIXME (NetworkProcess): Pass an actual value for defersLoading
   m_handle = ResourceHandle::create(
@@ -257,9 +258,13 @@ void NetworkResourceLoader::cannotShowURL(WebCore::ResourceHandle*) {
   notImplemented();
 }
 
-void NetworkResourceLoader::willCacheResponse(WebCore::ResourceHandle*,
-                                              WebCore::CacheStoragePolicy&) {
-  notImplemented();
+void NetworkResourceLoader::willCacheResponse(
+    WebCore::ResourceHandle*,
+    WebCore::CacheStoragePolicy& policy) {
+  // FIXME (12838543): Unsure if this is needed, private session is in-memory
+  // anyway.
+  if (policy == StorageAllowed && m_requestParameters.inPrivateBrowsingMode())
+    policy = StorageAllowedInMemoryOnly;
 }
 
 bool NetworkResourceLoader::shouldUseCredentialStorage(ResourceHandle*) {

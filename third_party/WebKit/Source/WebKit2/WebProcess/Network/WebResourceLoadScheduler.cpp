@@ -125,7 +125,10 @@ void WebResourceLoadScheduler::scheduleLoad(ResourceLoader* resourceLoader,
   NetworkResourceLoadParameters loadParameters(
       request, priority,
       resourceLoader->shouldSniffContent() ? SniffContent : DoNotSniffContent,
-      allowStoredCredentials);
+      allowStoredCredentials, resourceLoader->frameLoader()
+                                  ->frame()
+                                  ->settings()
+                                  ->privateBrowsingEnabled());
   if (!WebProcess::shared().networkConnection()->connection()->sendSync(
           Messages::NetworkConnectionToWebProcess::ScheduleResourceLoad(
               loadParameters),

@@ -304,6 +304,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void textCheckerStateChanged();
 
   void setUsesNetworkProcess(bool);
+  bool usesNetworkProcess() const;
 
 #if PLATFORM(MAC)
   static bool applicationIsOccluded() { return s_applicationIsOccluded; }

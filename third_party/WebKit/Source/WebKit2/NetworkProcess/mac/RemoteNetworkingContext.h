@@ -34,9 +34,11 @@ class RemoteNetworkingContext : public WebCore::NetworkingContext {
  public:
   static PassRefPtr<RemoteNetworkingContext> create(
       bool needsSiteSpecificQuirks,
-      bool localFileContentSniffingEnabled) {
-    return adoptRef(new RemoteNetworkingContext(
-        needsSiteSpecificQuirks, localFileContentSniffingEnabled));
+      bool localFileContentSniffingEnabled,
+      bool privateBrowsingEnabled) {
+    return adoptRef(new RemoteNetworkingContext(needsSiteSpecificQuirks,
+                                                localFileContentSniffingEnabled,
+                                                privateBrowsingEnabled));
   }
   virtual ~RemoteNetworkingContext();
 
@@ -46,7 +48,8 @@ class RemoteNetworkingContext : public WebCore::NetworkingContext {
 
  private:
   RemoteNetworkingContext(bool needsSiteSpecificQuirks,
-                          bool localFileContentSniffingEnabled);
+                          bool localFileContentSniffingEnabled,
+                          bool privateBrowsingEnabled);
 
   virtual bool isValid() const OVERRIDE;
 
@@ -59,6 +62,7 @@ class RemoteNetworkingContext : public WebCore::NetworkingContext {
 
   bool m_needsSiteSpecificQuirks;
   bool m_localFileContentSniffingEnabled;
+  bool m_privateBrowsingEnabled;
 };
 }
 

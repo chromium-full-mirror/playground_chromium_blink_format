@@ -183,7 +183,8 @@ void NetworkConnectionToWebProcess::cookiesForDOM(const KURL& firstParty,
                                                   String& result) {
   // FIXME (NetworkProcess): Use a correct storage session.
   result = WebCore::cookiesForDOM(
-      RemoteNetworkingContext::create(false, false).get(), firstParty, url);
+      RemoteNetworkingContext::create(false, false, false).get(), firstParty,
+      url);
 }
 
 void NetworkConnectionToWebProcess::setCookiesFromDOM(
@@ -192,8 +193,8 @@ void NetworkConnectionToWebProcess::setCookiesFromDOM(
     const String& cookieString) {
   // FIXME (NetworkProcess): Use a correct storage session.
   WebCore::setCookiesFromDOM(
-      RemoteNetworkingContext::create(false, false).get(), firstParty, url,
-      cookieString);
+      RemoteNetworkingContext::create(false, false, false).get(), firstParty,
+      url, cookieString);
 }
 
 void NetworkConnectionToWebProcess::cookiesEnabled(const KURL& firstParty,
@@ -201,7 +202,8 @@ void NetworkConnectionToWebProcess::cookiesEnabled(const KURL& firstParty,
                                                    bool& result) {
   // FIXME (NetworkProcess): Use a correct storage session.
   result = WebCore::cookiesEnabled(
-      RemoteNetworkingContext::create(false, false).get(), firstParty, url);
+      RemoteNetworkingContext::create(false, false, false).get(), firstParty,
+      url);
 }
 
 void NetworkConnectionToWebProcess::cookieRequestHeaderFieldValue(
@@ -216,15 +218,17 @@ void NetworkConnectionToWebProcess::getRawCookies(const KURL& firstParty,
                                                   const KURL& url,
                                                   Vector<Cookie>& result) {
   // FIXME (NetworkProcess): Use a correct storage session.
-  WebCore::getRawCookies(RemoteNetworkingContext::create(false, false).get(),
-                         firstParty, url, result);
+  WebCore::getRawCookies(
+      RemoteNetworkingContext::create(false, false, false).get(), firstParty,
+      url, result);
 }
 
 void NetworkConnectionToWebProcess::deleteCookie(const KURL& url,
                                                  const String& cookieName) {
   // FIXME (NetworkProcess): Use a correct storage session.
-  WebCore::deleteCookie(RemoteNetworkingContext::create(false, false).get(),
-                        url, cookieName);
+  WebCore::deleteCookie(
+      RemoteNetworkingContext::create(false, false, false).get(), url,
+      cookieName);
 }
 
 void NetworkConnectionToWebProcess::getHostnamesWithCookies(
@@ -232,7 +236,7 @@ void NetworkConnectionToWebProcess::getHostnamesWithCookies(
   // FIXME (NetworkProcess): Use a correct storage session.
   HashSet<String> hostnamesSet;
   WebCore::getHostnamesWithCookies(
-      RemoteNetworkingContext::create(false, false).get(), hostnamesSet);
+      RemoteNetworkingContext::create(false, false, false).get(), hostnamesSet);
   WTF::copyToVector(hostnamesSet, hostnames);
 }
 
@@ -240,13 +244,13 @@ void NetworkConnectionToWebProcess::deleteCookiesForHostname(
     const String& hostname) {
   // FIXME (NetworkProcess): Use a correct storage session.
   WebCore::deleteCookiesForHostname(
-      RemoteNetworkingContext::create(false, false).get(), hostname);
+      RemoteNetworkingContext::create(false, false, false).get(), hostname);
 }
 
 void NetworkConnectionToWebProcess::deleteAllCookies() {
   // FIXME (NetworkProcess): Use a correct storage session.
   WebCore::deleteAllCookies(
-      RemoteNetworkingContext::create(false, false).get());
+      RemoteNetworkingContext::create(false, false, false).get());
 }
 
 }  // namespace WebKit
