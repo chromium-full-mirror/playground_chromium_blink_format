@@ -169,7 +169,6 @@ class ImageBuffer {
             const FloatRect& destRect,
             const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
             CompositeOperator = CompositeSourceOver,
-            BlendMode = BlendModeNormal,
             bool useLowQualityScale = false);
   void drawPattern(GraphicsContext*,
                    const FloatRect& srcRect,

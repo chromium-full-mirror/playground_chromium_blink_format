@@ -59,8 +59,7 @@ class GeneratedImage : public Image {
                     const FloatRect& dstRect,
                     const FloatRect& srcRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator,
-                    BlendMode) = 0;
+                    CompositeOperator) = 0;
   virtual void drawPattern(GraphicsContext*,
                            const FloatRect& srcRect,
                            const AffineTransform& patternTransform,

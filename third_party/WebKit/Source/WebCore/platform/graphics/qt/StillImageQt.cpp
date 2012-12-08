@@ -63,8 +63,7 @@ void StillImage::draw(GraphicsContext* ctxt,
                       const FloatRect& dst,
                       const FloatRect& src,
                       ColorSpace,
-                      CompositeOperator op,
-                      BlendMode) {
+                      CompositeOperator op) {
   if (m_pixmap->isNull())
     return;
 

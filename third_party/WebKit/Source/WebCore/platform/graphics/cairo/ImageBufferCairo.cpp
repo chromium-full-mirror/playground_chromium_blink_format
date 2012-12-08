@@ -98,13 +98,12 @@ void ImageBuffer::draw(GraphicsContext* destinationContext,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator op,
-                       BlendMode blendMode,
                        bool useLowQualityScale) {
   BackingStoreCopy copyMode =
       destinationContext == context() ? CopyBackingStore : DontCopyBackingStore;
   RefPtr<Image> image = copyImage(copyMode);
   destinationContext->drawImage(image.get(), styleColorSpace, destRect, srcRect,
-                                op, blendMode, DoNotRespectImageOrientation,
+                                op, DoNotRespectImageOrientation,
                                 useLowQualityScale);
 }
 

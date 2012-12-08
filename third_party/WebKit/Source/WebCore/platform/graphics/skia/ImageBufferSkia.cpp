@@ -273,7 +273,6 @@ void ImageBuffer::draw(GraphicsContext* context,
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator op,
-                       BlendMode,
                        bool useLowQualityScale) {
   RefPtr<Image> image = BitmapImageSingleFrameSkia::create(
       *m_data.m_platformContext.bitmap(),

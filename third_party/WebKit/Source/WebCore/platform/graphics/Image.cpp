@@ -93,9 +93,8 @@ void Image::draw(GraphicsContext* ctx,
                  const FloatRect& srcRect,
                  ColorSpace styleColorSpace,
                  CompositeOperator op,
-                 BlendMode blendMode,
                  RespectImageOrientationEnum) {
-  draw(ctx, dstRect, srcRect, styleColorSpace, op, blendMode);
+  draw(ctx, dstRect, srcRect, styleColorSpace, op);
 }
 
 void Image::drawTiled(GraphicsContext* ctxt,
@@ -142,7 +141,7 @@ void Image::drawTiled(GraphicsContext* ctxt,
     visibleSrcRect.setY((destRect.y() - oneTileRect.y()) / scale.height());
     visibleSrcRect.setWidth(destRect.width() / scale.width());
     visibleSrcRect.setHeight(destRect.height() / scale.height());
-    draw(ctxt, destRect, visibleSrcRect, styleColorSpace, op, BlendModeNormal);
+    draw(ctxt, destRect, visibleSrcRect, styleColorSpace, op);
     return;
   }
 

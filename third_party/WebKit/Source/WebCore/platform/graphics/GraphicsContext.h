@@ -165,7 +165,6 @@ struct GraphicsContextState {
         fillColorSpace(ColorSpaceDeviceRGB),
         shadowColorSpace(ColorSpaceDeviceRGB),
         compositeOperator(CompositeSourceOver),
-        blendMode(BlendModeNormal),
         shouldAntialias(true),
         shouldSmoothFonts(true),
         shouldSubpixelQuantizeFonts(true),
@@ -207,7 +206,6 @@ struct GraphicsContextState {
   ColorSpace shadowColorSpace;
 
   CompositeOperator compositeOperator;
-  BlendMode blendMode;
 
   bool shouldAntialias : 1;
   bool shouldSmoothFonts : 1;
@@ -286,7 +284,6 @@ class GraphicsContext {
                        const FloatRect& destRect,
                        const FloatRect& srcRect,
                        CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal,
                        ImageOrientation = DefaultImageOrientation);
 
   // Allow font smoothing (LCD antialiasing). Not part of the graphics state.
@@ -375,15 +372,6 @@ class GraphicsContext {
                  CompositeOperator = CompositeSourceOver,
                  RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
-  void drawImage(Image*,
-                 ColorSpace styleColorSpace,
-                 const FloatRect& destRect,
-                 const FloatRect& srcRect,
-                 CompositeOperator,
-                 BlendMode,
-                 RespectImageOrientationEnum = DoNotRespectImageOrientation,
-                 bool useLowQualityScale = false);
-
   void drawTiledImage(Image*,
                       ColorSpace styleColorSpace,
                       const IntRect& destRect,
@@ -404,33 +392,28 @@ class GraphicsContext {
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
                        const IntPoint&,
-                       CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal);
+                       CompositeOperator = CompositeSourceOver);
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
                        const IntRect&,
                        CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal,
                        bool useLowQualityScale = false);
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
                        const IntPoint& destPoint,
                        const IntRect& srcRect,
-                       CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal);
+                       CompositeOperator = CompositeSourceOver);
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
                        const IntRect& destRect,
                        const IntRect& srcRect,
                        CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal,
                        bool useLowQualityScale = false);
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
                        const FloatRect& destRect,
                        const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
                        CompositeOperator = CompositeSourceOver,
-                       BlendMode = BlendModeNormal,
                        bool useLowQualityScale = false);
 
   void setImageInterpolationQuality(InterpolationQuality);
@@ -524,7 +507,7 @@ class GraphicsContext {
 
   void setAlpha(float);
 
-  void setCompositeOperation(CompositeOperator, BlendMode = BlendModeNormal);
+  void setCompositeOperation(CompositeOperator);
   CompositeOperator compositeOperation() const;
 
   void clip(const Path&);
@@ -725,8 +708,7 @@ class GraphicsContext {
                          ColorSpace);
   void clearPlatformShadow();
 
-  void setPlatformCompositeOperation(CompositeOperator,
-                                     BlendMode = BlendModeNormal);
+  void setPlatformCompositeOperation(CompositeOperator);
 
   void beginPlatformTransparencyLayer(float opacity);
   void endPlatformTransparencyLayer();

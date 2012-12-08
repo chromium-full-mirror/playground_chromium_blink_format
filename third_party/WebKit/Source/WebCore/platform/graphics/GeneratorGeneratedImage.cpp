@@ -37,8 +37,7 @@ void GeneratorGeneratedImage::draw(GraphicsContext* destContext,
                                    const FloatRect& destRect,
                                    const FloatRect& srcRect,
                                    ColorSpace,
-                                   CompositeOperator compositeOp,
-                                   BlendMode) {
+                                   CompositeOperator compositeOp) {
   GraphicsContextStateSaver stateSaver(*destContext);
   destContext->setCompositeOperation(compositeOp);
   destContext->clip(destRect);

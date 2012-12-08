@@ -89,8 +89,7 @@ class SVGImage : public Image {
                     const FloatRect& fromRect,
                     const FloatRect& toRect,
                     ColorSpace styleColorSpace,
-                    CompositeOperator,
-                    BlendMode);
+                    CompositeOperator);
 
   virtual NativeImagePtr nativeImageForCurrentFrame();
 

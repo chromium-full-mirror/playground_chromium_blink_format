@@ -90,8 +90,7 @@ void CrossfadeGeneratedImage::draw(GraphicsContext* context,
                                    const FloatRect& dstRect,
                                    const FloatRect& srcRect,
                                    ColorSpace,
-                                   CompositeOperator compositeOp,
-                                   BlendMode) {
+                                   CompositeOperator compositeOp) {
   GraphicsContextStateSaver stateSaver(*context);
   context->setCompositeOperation(compositeOp);
   context->clip(dstRect);

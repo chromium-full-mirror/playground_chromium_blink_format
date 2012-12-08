@@ -279,7 +279,6 @@ void GraphicsContext::drawNativeImage(NativeImagePtr imagePtr,
                                       const FloatRect& destRect,
                                       const FloatRect& srcRect,
                                       CompositeOperator op,
-                                      BlendMode blendMode,
                                       ImageOrientation orientation) {
   RetainPtr<CGImageRef> image(imagePtr);
 
@@ -353,7 +352,7 @@ void GraphicsContext::drawNativeImage(NativeImagePtr imagePtr,
     adjustedDestRect.setHeight(adjustedDestRect.height() * currHeight /
                                imageSize.height());
 
-  setPlatformCompositeOperation(op, blendMode);
+  setPlatformCompositeOperation(op);
 
   // ImageOrientation expects the origin to be at (0, 0)
   CGContextTranslateCTM(context, adjustedDestRect.x(), adjustedDestRect.y());
@@ -1829,8 +1828,7 @@ void GraphicsContext::setPlatformShouldSmoothFonts(bool enable) {
   CGContextSetShouldSmoothFonts(platformContext(), enable);
 }
 
-void GraphicsContext::setPlatformCompositeOperation(CompositeOperator mode,
-                                                    BlendMode) {
+void GraphicsContext::setPlatformCompositeOperation(CompositeOperator mode) {
   if (paintingDisabled())
     return;
 

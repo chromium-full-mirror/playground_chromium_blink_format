@@ -161,9 +161,8 @@ void BitmapImage::draw(GraphicsContext* ctx,
                        const FloatRect& dstRect,
                        const FloatRect& srcRect,
                        ColorSpace styleColorSpace,
-                       CompositeOperator op,
-                       BlendMode blendMode) {
-  draw(ctx, dstRect, srcRect, styleColorSpace, op, blendMode,
+                       CompositeOperator op) {
+  draw(ctx, dstRect, srcRect, styleColorSpace, op,
        DoNotRespectImageOrientation);
 }
 
@@ -173,7 +172,6 @@ void BitmapImage::draw(
     const FloatRect& srcRect,
     ColorSpace styleColorSpace,
     CompositeOperator compositeOp,
-    BlendMode blendMode,
     RespectImageOrientationEnum shouldRespectImageOrientation) {
   startAnimation();
 
@@ -194,7 +192,7 @@ void BitmapImage::draw(
     orientation = frameOrientationAtIndex(m_currentFrame);
 
   ctxt->drawNativeImage(image, selfSize, styleColorSpace, destRect, srcRect,
-                        compositeOp, blendMode, orientation);
+                        compositeOp, orientation);
 
   if (imageObserver())
     imageObserver()->didDraw(this);
