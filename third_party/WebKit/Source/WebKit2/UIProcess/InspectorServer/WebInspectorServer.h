@@ -73,7 +73,7 @@ class WebInspectorServer : public WebSocketServer,
   bool platformResourceForPath(const String& path,
                                Vector<char>& data,
                                String& contentType);
-#if PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(QT) || PLATFORM(GTK) || PLATFORM(EFL)
   void buildPageList(Vector<char>& data, String& contentType);
 #endif
 

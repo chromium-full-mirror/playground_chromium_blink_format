@@ -42,9 +42,9 @@ using namespace WebCore;
 
 namespace WebKit {
 
-static gboolean connectionCallback(GSocketService* service,
+static gboolean connectionCallback(GSocketService* /*service*/,
                                    GSocketConnection* connection,
-                                   GObject* sourceObject,
+                                   GObject* /*sourceObject*/,
                                    WebSocketServer* server) {
 #if !LOG_DISABLED
   GRefPtr<GSocketAddress> socketAddress =
