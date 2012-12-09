@@ -90,7 +90,7 @@ namespace JSC {
                                                                                                  \
               v(int32, thresholdForOptimizeAfterWarmUp, 1000) v(                                 \
                   int32, thresholdForOptimizeAfterLongWarmUp,                                    \
-                  5000) v(int32, thresholdForOptimizeSoon, 1000)                                 \
+                  1000) v(int32, thresholdForOptimizeSoon, 1000)                                 \
                                                                                                  \
                   v(int32, executionCounterIncrementForLoop, 1) v(                               \
                       int32, executionCounterIncrementForReturn, 15)                             \
