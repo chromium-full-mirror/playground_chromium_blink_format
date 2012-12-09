@@ -433,6 +433,12 @@ enum {
 };
 typedef uint32_t WKBundlePageUIElementVisibility;
 
+enum {
+  WKBundlePageLabelSizeSmall,
+  WKBundlePageLabelSizeLarge,
+};
+typedef uint32_t WKBundlePageLabelSize;
+
 // UI Client
 typedef void (*WKBundlePageWillAddMessageToConsoleCallback)(
     WKBundlePageRef page,
@@ -506,6 +512,9 @@ typedef uint64_t (*WKBundlePageExceededDatabaseQuotaCallback)(
     uint64_t currentDatabaseUsageBytes,
     uint64_t expectedUsageBytes,
     const void* clientInfo);
+typedef WKImageRef (*WKBundlePagePlugInStartLabelImageCallback)(
+    WKBundlePageLabelSize size,
+    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -531,6 +540,7 @@ struct WKBundlePageUIClient {
 
   // Version 2.
   WKBundlePageExceededDatabaseQuotaCallback didExceedDatabaseQuota;
+  WKBundlePagePlugInStartLabelImageCallback plugInStartLabelImage;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 

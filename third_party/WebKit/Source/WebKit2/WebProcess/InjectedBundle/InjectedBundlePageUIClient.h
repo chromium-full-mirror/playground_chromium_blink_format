@@ -29,6 +29,8 @@
 #include "APIClient.h"
 #include "WKBundlePage.h"
 #include "WebEvent.h"
+#include "WebImage.h"
+#include <WebCore/RenderSnapshottedPlugIn.h>
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -91,6 +93,9 @@ class InjectedBundlePageUIClient
                                   uint64_t currentOriginUsageBytes,
                                   uint64_t currentDatabaseUsageBytes,
                                   uint64_t expectedUsageBytes);
+
+  PassRefPtr<WebImage> plugInStartLabelImage(
+      WebCore::RenderSnapshottedPlugIn::LabelSize) const;
 };
 
 }  // namespace WebKit
