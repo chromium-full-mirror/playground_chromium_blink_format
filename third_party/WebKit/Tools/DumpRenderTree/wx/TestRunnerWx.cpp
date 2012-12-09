@@ -400,8 +400,6 @@ void TestRunner::evaluateScriptInIsolatedWorld(unsigned worldID,
                                                JSObjectRef globalObject,
                                                JSStringRef script) {}
 
-void TestRunner::disableImageLoading() {}
-
 void TestRunner::addOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,

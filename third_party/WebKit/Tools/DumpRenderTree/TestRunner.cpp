@@ -819,20 +819,6 @@ static JSValueRef decodeHostNameCallback(JSContextRef context,
   return JSValueMakeString(context, decodedHostName.get());
 }
 
-static JSValueRef disableImageLoadingCallback(JSContextRef context,
-                                              JSObjectRef function,
-                                              JSObjectRef thisObject,
-                                              size_t argumentCount,
-                                              const JSValueRef arguments[],
-                                              JSValueRef* exception) {
-  // Has mac implementation, needs windows implementation
-  TestRunner* controller =
-      static_cast<TestRunner*>(JSObjectGetPrivate(thisObject));
-  controller->disableImageLoading();
-
-  return JSValueMakeUndefined(context);
-}
-
 static JSValueRef dispatchPendingLoadRequestsCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -3292,8 +3278,6 @@ JSStaticFunction* TestRunner::staticFunctions() {
       {"decodeHostName", decodeHostNameCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"deliverWebIntent", deliverWebIntentCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"disableImageLoading", disableImageLoadingCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"disallowIncreaseForApplicationCacheQuota",
        disallowIncreaseForApplicationCacheQuotaCallback,

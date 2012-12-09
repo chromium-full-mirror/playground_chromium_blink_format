@@ -398,13 +398,6 @@ void TestRunner::removeAllVisitedLinks() {
   notImplemented();
 }
 
-void TestRunner::disableImageLoading() {
-  BlackBerry::WebKit::DumpRenderTree::currentInstance()
-      ->page()
-      ->settings()
-      ->setLoadsImagesAutomatically(false);
-}
-
 void TestRunner::overridePreference(JSStringRef key, JSStringRef value) {
   if (!mainFrame)
     return;
@@ -435,6 +428,11 @@ void TestRunner::overridePreference(JSStringRef key, JSStringRef value) {
         ->page()
         ->settings()
         ->setDefaultTextEncodingName(valueStr);
+  else if (keyStr == "WebKitDisplayImagesKey")
+    BlackBerry::WebKit::DumpRenderTree::currentInstance()
+        ->page()
+        ->settings()
+        ->setLoadsImagesAutomatically(valueStr == "true" || valueStr == "1");
 }
 
 void TestRunner::setAlwaysAcceptCookies(bool alwaysAcceptCookies) {

@@ -217,7 +217,6 @@ class TestRunner : public QObject {
                                         bool allowDestinationSubdomains);
 
   void dispatchPendingLoadRequests();
-  void disableImageLoading();
 
   void clearAllApplicationCaches();
   void clearApplicationCacheForOrigin(const QString& url);
