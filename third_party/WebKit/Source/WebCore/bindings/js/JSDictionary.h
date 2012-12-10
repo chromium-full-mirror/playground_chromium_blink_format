@@ -82,12 +82,7 @@ class JSDictionary {
     }
   };
 
-  enum GetPropertyResult {
-    ExceptionThrown,
-    NoPropertyFound,
-    PropertyFound,
-    ConversionFailed
-  };
+  enum GetPropertyResult { ExceptionThrown, NoPropertyFound, PropertyFound };
 
   template <typename T, typename Result>
   GetPropertyResult tryGetPropertyAndResult(
@@ -97,57 +92,57 @@ class JSDictionary {
   GetPropertyResult tryGetProperty(const char* propertyName,
                                    JSC::JSValue&) const;
 
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, bool& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, int& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, unsigned& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*, JSC::JSValue, bool& result);
+  static void convertValue(JSC::ExecState*, JSC::JSValue, int& result);
+  static void convertValue(JSC::ExecState*, JSC::JSValue, unsigned& result);
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            unsigned short& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            unsigned long& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            unsigned long long& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, double& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, Dictionary& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, String& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, ScriptValue& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*, JSC::JSValue, double& result);
+  static void convertValue(JSC::ExecState*, JSC::JSValue, Dictionary& result);
+  static void convertValue(JSC::ExecState*, JSC::JSValue, String& result);
+  static void convertValue(JSC::ExecState*, JSC::JSValue, ScriptValue& result);
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            Vector<String>& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<SerializedScriptValue>& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<DOMWindow>& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<EventTarget>& result);
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, RefPtr<Node>& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*, JSC::JSValue, RefPtr<Node>& result);
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<Storage>& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            MessagePortArray& result);
 #if ENABLE(VIDEO_TRACK)
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<TrackBase>& result);
 #endif
 #if ENABLE(MUTATION_OBSERVERS) || ENABLE(WEB_INTENTS)
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            HashSet<AtomicString>& result);
 #endif
-  static bool convertValue(JSC::ExecState*, JSC::JSValue, ArrayValue& result);
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*, JSC::JSValue, ArrayValue& result);
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<Uint8Array>& result);
 #if ENABLE(ENCRYPTED_MEDIA)
-  static bool convertValue(JSC::ExecState*,
+  static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<MediaKeyError>& result);
 #endif
@@ -192,19 +187,15 @@ JSDictionary::GetPropertyResult JSDictionary::tryGetPropertyAndResult(
       return getPropertyResult;
     case PropertyFound: {
       Result result;
-      if (!convertValue(m_exec, value, result)) {
-        if (m_exec->hadException())
-          return ExceptionThrown;
-        return ConversionFailed;
-      }
+      convertValue(m_exec, value, result);
+
+      if (m_exec->hadException())
+        return ExceptionThrown;
 
       setter(context, result);
       break;
     }
     case NoPropertyFound:
-      break;
-    case ConversionFailed:
-      ASSERT_NOT_REACHED();
       break;
   }
 
