@@ -162,7 +162,6 @@ class CSSParser {
   void parse2ValuesFillPosition(CSSParserValueList*,
                                 RefPtr<CSSValue>&,
                                 RefPtr<CSSValue>&);
-#if ENABLE(CSS3_BACKGROUND)
   bool isPotentialPositionValue(CSSParserValue*);
   void parseFillPosition(CSSParserValueList*,
                          RefPtr<CSSValue>&,
@@ -177,7 +176,6 @@ class CSSParser {
                                 RefPtr<CSSValue>&,
                                 PassRefPtr<CSSPrimitiveValue>,
                                 PassRefPtr<CSSPrimitiveValue>);
-#endif
 
   void parseFillRepeat(RefPtr<CSSValue>&, RefPtr<CSSValue>&);
   PassRefPtr<CSSValue> parseFillSize(CSSPropertyID, bool& allowComma);

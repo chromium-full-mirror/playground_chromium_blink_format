@@ -238,16 +238,13 @@ void CSSToStyleMap::mapFillXPosition(CSSPropertyID propertyID,
   float zoomFactor = style()->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-#if ENABLE(CSS3_BACKGROUND)
   Pair* pair = primitiveValue->getPairValue();
   if (pair) {
     ASSERT_UNUSED(propertyID, propertyID == CSSPropertyBackgroundPositionX ||
                                   propertyID == CSSPropertyWebkitMaskPositionX);
     primitiveValue = pair->second();
   }
-#else
-  UNUSED_PARAM(propertyID);
-#endif
+
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
@@ -261,11 +258,10 @@ void CSSToStyleMap::mapFillXPosition(CSSPropertyID propertyID,
     length = primitiveValue->viewportPercentageLength();
   else
     return;
+
   layer->setXPosition(length);
-#if ENABLE(CSS3_BACKGROUND)
   if (pair)
     layer->setBackgroundXOrigin(*(pair->first()));
-#endif
 }
 
 void CSSToStyleMap::mapFillYPosition(CSSPropertyID propertyID,
@@ -282,16 +278,13 @@ void CSSToStyleMap::mapFillYPosition(CSSPropertyID propertyID,
   float zoomFactor = style()->effectiveZoom();
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
-#if ENABLE(CSS3_BACKGROUND)
   Pair* pair = primitiveValue->getPairValue();
   if (pair) {
     ASSERT_UNUSED(propertyID, propertyID == CSSPropertyBackgroundPositionY ||
                                   propertyID == CSSPropertyWebkitMaskPositionY);
     primitiveValue = pair->second();
   }
-#else
-  UNUSED_PARAM(propertyID);
-#endif
+
   Length length;
   if (primitiveValue->isLength())
     length = primitiveValue->computeLength<Length>(style(), rootElementStyle(),
@@ -305,11 +298,10 @@ void CSSToStyleMap::mapFillYPosition(CSSPropertyID propertyID,
     length = primitiveValue->viewportPercentageLength();
   else
     return;
+
   layer->setYPosition(length);
-#if ENABLE(CSS3_BACKGROUND)
   if (pair)
     layer->setBackgroundYOrigin(*(pair->first()));
-#endif
 }
 
 void CSSToStyleMap::mapAnimationDelay(Animation* animation, CSSValue* value) {
