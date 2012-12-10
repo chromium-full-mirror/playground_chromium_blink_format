@@ -1398,6 +1398,8 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
 
   Platform::ViewportAccessor* viewportAccessor =
       m_webPage->client()->userInterfaceViewportAccessor();
+  if (!viewportAccessor)
+    return;
   const Platform::IntRect dstRect = viewportAccessor->destinationSurfaceRect();
 
   const Platform::IntRect pixelViewportRect =
@@ -2543,11 +2545,12 @@ void BackingStorePrivate::setWebPageBackgroundColor(
 void BackingStorePrivate::invalidateWindow() {
   // Grab a rect appropriate for the current thread.
   if (BlackBerry::Platform::userInterfaceThreadMessageClient()
-          ->isCurrentThread())
-    invalidateWindow(m_webPage->client()
-                         ->userInterfaceViewportAccessor()
-                         ->destinationSurfaceRect());
-  else
+          ->isCurrentThread()) {
+    if (m_webPage->client()->userInterfaceViewportAccessor())
+      invalidateWindow(m_webPage->client()
+                           ->userInterfaceViewportAccessor()
+                           ->destinationSurfaceRect());
+  } else
     invalidateWindow(Platform::IntRect(Platform::IntPoint(0, 0),
                                        m_client->transformedViewportSize()));
 }
