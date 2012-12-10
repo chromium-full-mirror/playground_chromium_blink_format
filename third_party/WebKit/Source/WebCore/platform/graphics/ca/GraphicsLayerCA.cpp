@@ -2890,6 +2890,11 @@ void GraphicsLayerCA::dumpAdditionalProperties(
   }
 
   if (tiledBacking() && (behavior & LayerTreeAsTextIncludeTileCaches)) {
+    if (behavior & LayerTreeAsTextDebug) {
+      writeIndent(textStream, indent + 1);
+      textStream << "(tiled backing " << tiledBacking() << ")\n";
+    }
+
     IntRect tileCoverageRect = tiledBacking()->tileCoverageRect();
     writeIndent(textStream, indent + 1);
     textStream << "(tile cache coverage " << tileCoverageRect.x() << ", "
@@ -2985,6 +2990,9 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
                           BackgroundColorChanged | ContentsScaleChanged |
                           AcceleratesDrawingChanged | FiltersChanged |
                           OpacityChanged | DebugIndicatorsChanged;
+
+  if (m_usingTiledLayer)
+    m_uncommittedChanges |= VisibleRectChanged;
 
 #ifndef NDEBUG
   String name = String::format("%sCALayer(%p) GraphicsLayer(%p) ",
