@@ -218,6 +218,10 @@ class Settings {
       double);  // Interval specified in seconds.
   static double defaultMinDOMTimerInterval();
 
+  static void setHiddenPageDOMTimerAlignmentInterval(
+      double);  // Interval specified in seconds.
+  static double hiddenPageDOMTimerAlignmentInterval();
+
   void setMinDOMTimerInterval(
       double);  // Per-page; initialized to default value.
   double minDOMTimerInterval();
@@ -435,6 +439,8 @@ class Settings {
 #if USE(JSC)
   static bool gShouldRespectPriorityInCSSAttributeSetters;
 #endif
+
+  static double gHiddenPageDOMTimerAlignmentInterval;
 };
 
 }  // namespace WebCore
