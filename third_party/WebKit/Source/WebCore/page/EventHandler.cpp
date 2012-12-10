@@ -144,19 +144,11 @@ using namespace SVGNames;
 const double autoscrollInterval = 0.05;
 
 // The amount of time to wait before sending a fake mouse event, triggered
-// during a scroll.
-const double fakeMouseMoveMinimumInterval = 0.1;
-// Amount to increase the fake mouse event throttling when the running average
-// exceeds the delay.
-// Picked fairly arbitrarily.
-const double fakeMouseMoveIntervalIncrease = 0.05;
-const double fakeMouseMoveRunningAverageCount = 10;
-// Decrease the fakeMouseMoveInterval when the current delay is >2x the running
-// average,
-// but only decrease to 3/4 the current delay to avoid too much thrashing.
-// Not sure this distinction really matters in practice.
-const double fakeMouseMoveIntervalReductionLimit = 0.5;
-const double fakeMouseMoveIntervalReductionFraction = 0.75;
+// during a scroll. The short interval is used if the content responds to the
+// mouse events quickly enough,
+// otherwise the long interval is used.
+const double fakeMouseMoveShortInterval = 0.1;
+const double fakeMouseMoveLongInterval = 0.250;
 
 const int maximumCursorSize = 128;
 #if ENABLE(MOUSE_CURSOR_SCALE)
@@ -187,26 +179,18 @@ class OptionalCursor {
   Cursor m_cursor;
 };
 
-class RunningAverageDurationTracker {
+class MaximumDurationTracker {
  public:
-  RunningAverageDurationTracker(double* average, unsigned numberOfRunsToTrack)
-      : m_average(average),
-        m_numberOfRunsToTrack(numberOfRunsToTrack),
-        m_start(monotonicallyIncreasingTime()) {}
+  explicit MaximumDurationTracker(double* maxDuration)
+      : m_maxDuration(maxDuration), m_start(monotonicallyIncreasingTime()) {}
 
-  ~RunningAverageDurationTracker() {
-    double duration = monotonicallyIncreasingTime() - m_start;
-    if (!*m_average) {
-      *m_average = duration;
-      return;
-    }
-    *m_average = (*m_average * (m_numberOfRunsToTrack - 1) + (duration)) /
-                 m_numberOfRunsToTrack;
+  ~MaximumDurationTracker() {
+    *m_maxDuration =
+        max(*m_maxDuration, monotonicallyIncreasingTime() - m_start);
   }
 
  private:
-  double* m_average;
-  unsigned m_numberOfRunsToTrack;
+  double* m_maxDuration;
   double m_start;
 };
 
@@ -372,8 +356,7 @@ EventHandler::EventHandler(Frame* frame)
       m_mouseDownMayStartAutoscroll(false),
       m_mouseDownWasInSubframe(false),
       m_fakeMouseMoveEventTimer(this,
-                                &EventHandler::fakeMouseMoveEventTimerFired,
-                                fakeMouseMoveMinimumInterval)
+                                &EventHandler::fakeMouseMoveEventTimerFired)
 #if ENABLE(SVG)
       ,
       m_svgPan(false)
@@ -395,7 +378,7 @@ EventHandler::EventHandler(Frame* frame)
       m_touchPressed(false)
 #endif
       ,
-      m_mouseMovedDurationRunningAverage(0),
+      m_maxMouseMovedDuration(0),
       m_baseEventType(PlatformEvent::NoType),
       m_didStartDrag(false),
       m_didLongPressInvokeContextMenu(false) {
@@ -446,7 +429,7 @@ void EventHandler::clear() {
   m_scrollGestureHandlingNode = 0;
   m_scrollbarHandlingScrollGesture = 0;
 #endif
-  m_mouseMovedDurationRunningAverage = 0;
+  m_maxMouseMovedDuration = 0;
   m_baseEventType = PlatformEvent::NoType;
   m_didStartDrag = false;
   m_didLongPressInvokeContextMenu = false;
@@ -1932,8 +1915,7 @@ static RenderLayer* layerForNode(Node* node) {
 
 bool EventHandler::mouseMoved(const PlatformMouseEvent& event) {
   RefPtr<FrameView> protector(m_frame->view());
-  RunningAverageDurationTracker durationTracker(
-      &m_mouseMovedDurationRunningAverage, fakeMouseMoveRunningAverageCount);
+  MaximumDurationTracker maxDurationTracker(&m_maxMouseMovedDuration);
 
 #if ENABLE(TOUCH_EVENTS)
   // FIXME: this should be moved elsewhere to also be able to dispatch
@@ -3320,23 +3302,18 @@ void EventHandler::dispatchFakeMouseMoveEventSoon() {
   if (settings && !settings->deviceSupportsMouse())
     return;
 
-  // Adjust the mouse move throttling so that it's roughly around our running
-  // average of the duration of mousemove events.
-  // This will cause the content to receive these moves only after the user is
-  // done scrolling, reducing pauses during the scroll.
-  // This will only measure the duration of the mousemove event though (not for
-  // example layouts),
-  // so maintain at least a minimum interval.
-  if (m_mouseMovedDurationRunningAverage > m_fakeMouseMoveEventTimer.delay())
-    m_fakeMouseMoveEventTimer.setDelay(m_mouseMovedDurationRunningAverage +
-                                       fakeMouseMoveIntervalIncrease);
-  else if (m_mouseMovedDurationRunningAverage <
-           fakeMouseMoveIntervalReductionLimit *
-               m_fakeMouseMoveEventTimer.delay())
-    m_fakeMouseMoveEventTimer.setDelay(max(
-        fakeMouseMoveMinimumInterval, fakeMouseMoveIntervalReductionFraction *
-                                          m_fakeMouseMoveEventTimer.delay()));
-  m_fakeMouseMoveEventTimer.restart();
+  // If the content has ever taken longer than fakeMouseMoveShortInterval we
+  // reschedule the timer and use a longer time. This will cause the content
+  // to receive these moves only after the user is done scrolling, reducing
+  // pauses during the scroll.
+  if (m_maxMouseMovedDuration > fakeMouseMoveShortInterval) {
+    if (m_fakeMouseMoveEventTimer.isActive())
+      m_fakeMouseMoveEventTimer.stop();
+    m_fakeMouseMoveEventTimer.startOneShot(fakeMouseMoveLongInterval);
+  } else {
+    if (!m_fakeMouseMoveEventTimer.isActive())
+      m_fakeMouseMoveEventTimer.startOneShot(fakeMouseMoveShortInterval);
+  }
 }
 
 void EventHandler::dispatchFakeMouseMoveEventSoonInQuad(const FloatQuad& quad) {
@@ -3354,8 +3331,7 @@ void EventHandler::cancelFakeMouseMoveEvent() {
   m_fakeMouseMoveEventTimer.stop();
 }
 
-void EventHandler::fakeMouseMoveEventTimerFired(
-    DeferrableOneShotTimer<EventHandler>* timer) {
+void EventHandler::fakeMouseMoveEventTimerFired(Timer<EventHandler>* timer) {
   ASSERT_UNUSED(timer, timer == &m_fakeMouseMoveEventTimer);
   ASSERT(!m_mousePressed);
 
