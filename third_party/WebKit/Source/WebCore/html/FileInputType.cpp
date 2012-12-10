@@ -312,7 +312,7 @@ void FileInputType::disabledAttributeChanged() {
   UploadButtonElement* button = static_cast<UploadButtonElement*>(
       element()->userAgentShadowRoot()->firstChild());
   if (button)
-    button->setDisabled(element()->disabled());
+    button->setBooleanAttribute(disabledAttr, element()->disabled());
 }
 
 void FileInputType::multipleAttributeChanged() {
