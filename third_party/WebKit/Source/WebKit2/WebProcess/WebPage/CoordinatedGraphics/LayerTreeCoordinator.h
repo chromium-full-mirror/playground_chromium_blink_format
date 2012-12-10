@@ -169,6 +169,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
       WebCore::GraphicsLayerClient*) OVERRIDE;
 
   // LayerTreeCoordinator
+  void initializeRootCompositingLayerIfNeeded();
   void createPageOverlayLayer();
   void destroyPageOverlayLayer();
   bool flushPendingLayerChanges();
@@ -229,7 +230,7 @@ class LayerTreeCoordinator : public LayerTreeHost,
 
   LayerTreeContext m_layerTreeContext;
   bool m_shouldSyncFrame;
-  bool m_shouldSyncRootLayer;
+  bool m_didInitializeRootCompositingLayer;
   WebCore::Timer<LayerTreeCoordinator> m_layerFlushTimer;
   WebCore::Timer<LayerTreeCoordinator> m_releaseInactiveAtlasesTimer;
   bool m_layerFlushSchedulingEnabled;
