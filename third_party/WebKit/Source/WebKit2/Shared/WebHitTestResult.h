@@ -52,6 +52,7 @@ class WebHitTestResult : public APIObject {
     String linkTitle;
     bool isContentEditable;
     WebCore::IntRect elementBoundingBox;
+    bool isScrollbar;
 
     Data() {}
 
@@ -81,7 +82,8 @@ class WebHitTestResult : public APIObject {
           linkTitle(hitTestResult.titleDisplayString()),
           isContentEditable(hitTestResult.isContentEditable()),
           elementBoundingBox(
-              elementBoundingBoxInWindowCoordinates(hitTestResult)) {}
+              elementBoundingBoxInWindowCoordinates(hitTestResult)),
+          isScrollbar(hitTestResult.scrollbar()) {}
 
     void encode(CoreIPC::ArgumentEncoder&) const;
     static bool decode(CoreIPC::ArgumentDecoder*, WebHitTestResult::Data&);
@@ -102,6 +104,8 @@ class WebHitTestResult : public APIObject {
   WebCore::IntRect elementBoundingBox() const {
     return m_data.elementBoundingBox;
   }
+
+  bool isScrollbar() const { return m_data.isScrollbar; }
 
  private:
   explicit WebHitTestResult(const WebHitTestResult::Data& hitTestResultData)
