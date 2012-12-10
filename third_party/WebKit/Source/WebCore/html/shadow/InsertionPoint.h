@@ -80,8 +80,10 @@ class InsertionPoint : public HTMLElement {
   Node* last() const {
     return m_distribution.isEmpty() ? 0 : m_distribution.last().get();
   }
-  Node* nextTo(const Node*) const;
-  Node* previousTo(const Node*) const;
+  Node* nextTo(const Node* node) const { return m_distribution.nextTo(node); }
+  Node* previousTo(const Node* node) const {
+    return m_distribution.previousTo(node);
+  }
 
  protected:
   InsertionPoint(const QualifiedName&, Document*);
