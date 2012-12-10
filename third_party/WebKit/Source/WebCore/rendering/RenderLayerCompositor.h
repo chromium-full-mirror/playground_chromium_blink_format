@@ -276,6 +276,8 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   void resetTrackedRepaintRects();
   void setTracksRepaints(bool);
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
  private:
   class OverlapMap;
 

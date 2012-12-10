@@ -49,6 +49,8 @@ class RenderLayerModelObject : public RenderObject {
 
   virtual bool requiresLayer() const = 0;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   void ensureLayer();
 

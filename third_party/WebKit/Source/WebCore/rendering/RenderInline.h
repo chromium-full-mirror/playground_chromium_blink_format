@@ -113,6 +113,8 @@ class RenderInline : public RenderBoxModelObject {
                            const HitTestLocation& locationInContainer,
                            const LayoutPoint& accumulatedOffset);
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   virtual void willBeDestroyed();
 
