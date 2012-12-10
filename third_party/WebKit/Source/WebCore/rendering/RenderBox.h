@@ -837,6 +837,8 @@ class RenderBox : public RenderBoxModelObject {
     return style()->direction() == object->style()->direction();
   }
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  protected:
   virtual void willBeDestroyed();
 
@@ -899,8 +901,6 @@ class RenderBox : public RenderBoxModelObject {
   void paintRootBoxFillLayers(const PaintInfo&);
 
   RenderObject* splitAnonymousBoxesAroundChild(RenderObject* beforeChild);
-
-  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
   bool fixedElementLaysOutRelativeToFrame(Frame*, FrameView*) const;
