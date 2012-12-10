@@ -82,7 +82,6 @@ class NodeFilter : public RefCounted<NodeFilter> {
     ASSERT(!m_condition);
     m_condition = condition;
   }
-  NodeFilterCondition* condition() const { return m_condition.get(); }
 
  private:
   explicit NodeFilter(PassRefPtr<NodeFilterCondition> condition)
