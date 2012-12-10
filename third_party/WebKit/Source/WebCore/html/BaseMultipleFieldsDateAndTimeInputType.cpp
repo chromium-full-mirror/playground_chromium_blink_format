@@ -98,7 +98,7 @@ void BaseMultipleFieldsDateAndTimeInputType::focusAndSelectSpinButtonOwner() {
 
 bool BaseMultipleFieldsDateAndTimeInputType::
     shouldSpinButtonRespondToMouseEvents() {
-  return !element()->disabled() && !element()->readOnly();
+  return !element()->isDisabledOrReadOnly();
 }
 
 bool BaseMultipleFieldsDateAndTimeInputType::
@@ -120,7 +120,7 @@ void BaseMultipleFieldsDateAndTimeInputType::spinButtonStepUp() {
 
 bool BaseMultipleFieldsDateAndTimeInputType::
     isPickerIndicatorOwnerDisabledOrReadOnly() const {
-  return element()->disabled() || element()->readOnly();
+  return element()->isDisabledOrReadOnly();
 }
 
 void BaseMultipleFieldsDateAndTimeInputType::pickerIndicatorChooseValue(

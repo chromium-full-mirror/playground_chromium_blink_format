@@ -125,7 +125,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   virtual bool shouldMatchReadWriteSelector() const OVERRIDE;
 
   bool valueMissing(const String& value) const {
-    return isRequiredFormControl() && !disabled() && !readOnly() &&
+    return isRequiredFormControl() && !isDisabledOrReadOnly() &&
            value.isEmpty();
   }
   bool tooLong(const String&, NeedsToCheckDirtyFlag) const;
