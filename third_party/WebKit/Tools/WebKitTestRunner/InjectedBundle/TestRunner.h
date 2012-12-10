@@ -310,6 +310,7 @@ class TestRunner : public JSWrappable {
   bool hasCustomFullScreenBehavior() const {
     return m_customFullScreenBehavior;
   }
+  void setViewModeMediaFeature(JSStringRef);
 
   // Web notifications.
   void grantWebNotificationPermission(JSStringRef origin);
