@@ -82,6 +82,8 @@ class RenderTableCol : public RenderBox {
   const BorderValue& borderAdjoiningCellBefore(const RenderTableCell*) const;
   const BorderValue& borderAdjoiningCellAfter(const RenderTableCell*) const;
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {

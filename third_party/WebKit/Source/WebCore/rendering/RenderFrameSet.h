@@ -84,6 +84,8 @@ class RenderFrameSet : public RenderBox {
 
   void notifyFrameEdgeInfoChanged();
 
+  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+
  private:
   static const int noSplit = -1;
 
@@ -93,6 +95,9 @@ class RenderFrameSet : public RenderBox {
    public:
     GridAxis();
     void resize(int);
+
+    void reportMemoryUsage(MemoryObjectInfo*) const;
+
     Vector<int> m_sizes;
     Vector<int> m_deltas;
     Vector<bool> m_preventResize;
