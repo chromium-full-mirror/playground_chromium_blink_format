@@ -642,7 +642,7 @@ class Graph : public Vector<Node, 64> {
 
   JSGlobalData& m_globalData;
   CodeBlock* m_codeBlock;
-  Profiler::Compilation* m_compilation;
+  RefPtr<Profiler::Compilation> m_compilation;
   CodeBlock* m_profiledBlock;
 
   Vector<OwnPtr<BasicBlock>, 8> m_blocks;

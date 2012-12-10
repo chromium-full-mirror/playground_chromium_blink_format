@@ -46,6 +46,12 @@ class JumpReplacementWatchpoint : public Watchpoint {
       : m_source(source.m_label.m_offset),
         m_destination(std::numeric_limits<uintptr_t>::max()) {}
 
+  MacroAssembler::Label sourceLabel() const {
+    MacroAssembler::Label label;
+    label.m_label.m_offset = m_source;
+    return label;
+  }
+
   void setDestination(MacroAssembler::Label destination) {
     m_destination = destination.m_label.m_offset;
   }

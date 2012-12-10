@@ -62,6 +62,7 @@
 #include "LazyOperandValueProfile.h"
 #include "LineInfo.h"
 #include "Nodes.h"
+#include "ProfilerCompilation.h"
 #include "RegExpObject.h"
 #include "ResolveOperation.h"
 #include "StructureStubInfo.h"
@@ -344,6 +345,17 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
       return;
 
     m_dfgData = adoptPtr(new DFGData);
+  }
+
+  void saveCompilation(PassRefPtr<Profiler::Compilation> compilation) {
+    createDFGDataIfNecessary();
+    m_dfgData->compilation = compilation;
+  }
+
+  Profiler::Compilation* compilation() {
+    if (!m_dfgData)
+      return 0;
+    return m_dfgData->compilation.get();
   }
 
   DFG::OSREntryData* appendDFGOSREntryData(unsigned bytecodeIndex,
@@ -1393,6 +1405,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     Vector<WriteBarrier<JSCell>> weakReferences;
     DFG::VariableEventStream variableEventStream;
     DFG::MinifiedGraph minifiedDFG;
+    RefPtr<Profiler::Compilation> compilation;
     bool mayBeExecuting;
     bool isJettisoned;
     bool livenessHasBeenProved;            // Initialized and used on every GC.

@@ -438,6 +438,12 @@ class AbstractMacroAssembler {
     Jump(AssemblerLabel jmp) : m_label(jmp) {}
 #endif
 
+    Label label() const {
+      Label result;
+      result.m_label = m_label;
+      return result;
+    }
+
     void link(AbstractMacroAssembler<AssemblerType>* masm) const {
 #if CPU(ARM_THUMB2)
       masm->m_assembler.linkJump(m_label, masm->m_assembler.label(), m_type,
