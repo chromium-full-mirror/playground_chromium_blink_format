@@ -1138,9 +1138,9 @@ void InspectorDOMAgent::highlightRect(
 
 void InspectorDOMAgent::highlightNode(
     ErrorString* errorString,
+    const RefPtr<InspectorObject>& highlightInspectorObject,
     const int* nodeId,
-    const String* objectId,
-    const RefPtr<InspectorObject>& highlightInspectorObject) {
+    const String* objectId) {
   Node* node = 0;
   if (nodeId) {
     node = assertNode(errorString, *nodeId);

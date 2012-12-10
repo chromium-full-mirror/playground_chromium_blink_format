@@ -191,9 +191,9 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                              const RefPtr<InspectorObject>* color,
                              const RefPtr<InspectorObject>* outlineColor);
   virtual void highlightNode(ErrorString*,
+                             const RefPtr<InspectorObject>& highlightConfig,
                              const int* nodeId,
-                             const String* objectId,
-                             const RefPtr<InspectorObject>& highlightConfig);
+                             const String* objectId);
   virtual void highlightFrame(ErrorString*,
                               const String& frameId,
                               const RefPtr<InspectorObject>* color,
