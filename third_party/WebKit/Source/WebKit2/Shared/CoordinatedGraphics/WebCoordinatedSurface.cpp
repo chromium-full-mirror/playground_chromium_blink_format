@@ -220,6 +220,7 @@ void WebCoordinatedSurface::copyToTexture(
         IntRect(sourceOffset, target.size()));
     texture->updateContents(image.get(), target, IntPoint::zero(),
                             BitmapTexture::UpdateCanModifyOriginalImageData);
+    return;
   }
 #endif
 
@@ -227,7 +228,6 @@ void WebCoordinatedSurface::copyToTexture(
   RefPtr<Image> image = m_bitmap->createImage();
   texture->updateContents(image.get(), target, sourceOffset,
                           BitmapTexture::UpdateCanModifyOriginalImageData);
-  return;
 }
 #endif  // USE(TEXTURE_MAPPER)
 
