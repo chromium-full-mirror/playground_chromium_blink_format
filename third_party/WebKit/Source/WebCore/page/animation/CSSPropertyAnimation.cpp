@@ -1397,6 +1397,10 @@ void CSSPropertyAnimation::ensurePropertyMap() {
                                  &RenderStyle::setVerticalBorderSpacing));
   gPropertyWrappers->append(new PropertyWrapper<int>(
       CSSPropertyZIndex, &RenderStyle::zIndex, &RenderStyle::setZIndex));
+  gPropertyWrappers->append(new PropertyWrapper<short>(
+      CSSPropertyOrphans, &RenderStyle::orphans, &RenderStyle::setOrphans));
+  gPropertyWrappers->append(new PropertyWrapper<short>(
+      CSSPropertyWidows, &RenderStyle::widows, &RenderStyle::setWidows));
   gPropertyWrappers->append(new PropertyWrapper<Length>(
       CSSPropertyLineHeight, &RenderStyle::specifiedLineHeight,
       &RenderStyle::setLineHeight));

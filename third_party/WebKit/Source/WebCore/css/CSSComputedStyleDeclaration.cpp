@@ -2192,6 +2192,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createValue(style->opacity(),
                                         CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyOrphans:
+      if (style->hasAutoOrphans())
+        return cssValuePool().createIdentifierValue(CSSValueAuto);
       return cssValuePool().createValue(style->orphans(),
                                         CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyOutlineColor:
@@ -2359,6 +2361,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWhiteSpace:
       return cssValuePool().createValue(style->whiteSpace());
     case CSSPropertyWidows:
+      if (style->hasAutoWidows())
+        return cssValuePool().createIdentifierValue(CSSValueAuto);
       return cssValuePool().createValue(style->widows(),
                                         CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWidth:

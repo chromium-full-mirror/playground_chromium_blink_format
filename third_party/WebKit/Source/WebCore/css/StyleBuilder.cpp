@@ -2688,9 +2688,9 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::initialOpacity>::createHandler());
   setPropertyHandler(
       CSSPropertyOrphans,
-      ApplyPropertyDefault<short, &RenderStyle::orphans, short,
-                           &RenderStyle::setOrphans, short,
-                           &RenderStyle::initialOrphans>::createHandler());
+      ApplyPropertyAuto<short, &RenderStyle::orphans, &RenderStyle::setOrphans,
+                        &RenderStyle::hasAutoOrphans,
+                        &RenderStyle::setHasAutoOrphans>::createHandler());
   setPropertyHandler(
       CSSPropertyOutline,
       ApplyPropertyExpanding<SuppressValue, CSSPropertyOutlineWidth,
@@ -3632,9 +3632,9 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::initialWhiteSpace>::createHandler());
   setPropertyHandler(
       CSSPropertyWidows,
-      ApplyPropertyDefault<short, &RenderStyle::widows, short,
-                           &RenderStyle::setWidows, short,
-                           &RenderStyle::initialWidows>::createHandler());
+      ApplyPropertyAuto<short, &RenderStyle::widows, &RenderStyle::setWidows,
+                        &RenderStyle::hasAutoWidows,
+                        &RenderStyle::setHasAutoWidows>::createHandler());
   setPropertyHandler(
       CSSPropertyWidth,
       ApplyPropertyLength<&RenderStyle::width, &RenderStyle::setWidth,
