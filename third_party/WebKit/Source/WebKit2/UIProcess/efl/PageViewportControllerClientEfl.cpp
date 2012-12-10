@@ -80,12 +80,7 @@ void PageViewportControllerClientEfl::setViewportPosition(
   m_controller->didChangeContentsVisibility(m_contentPosition, scaleFactor());
 }
 
-void PageViewportControllerClientEfl::setContentsScale(
-    float newScale,
-    bool treatAsInitialValue) {
-  if (treatAsInitialValue)
-    setViewportPosition(FloatPoint(0, 0));
-
+void PageViewportControllerClientEfl::setContentsScale(float newScale) {
   m_viewImpl->setScaleFactor(newScale);
 }
 

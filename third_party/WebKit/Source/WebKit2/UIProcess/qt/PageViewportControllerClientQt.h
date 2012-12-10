@@ -49,7 +49,7 @@ class PageViewportControllerClientQt : public QObject,
   ~PageViewportControllerClientQt();
 
   virtual void setViewportPosition(const WebCore::FloatPoint& contentsPoint);
-  virtual void setContentsScale(float scale, bool treatAsInitialValue);
+  virtual void setContentsScale(float);
 
   virtual void didResumeContent();
   virtual void didChangeContentsSize(const WebCore::IntSize&);

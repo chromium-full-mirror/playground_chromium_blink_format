@@ -361,14 +361,8 @@ void PageViewportControllerClientQt::setViewportPosition(
   updateViewportController();
 }
 
-void PageViewportControllerClientQt::setContentsScale(
-    float localScale,
-    bool treatAsInitialValue) {
-  if (treatAsInitialValue) {
-    clearRelativeZoomState();
-    setContentRectVisiblePositionAtScale(QPointF(), localScale);
-  } else
-    scaleContent(localScale);
+void PageViewportControllerClientQt::setContentsScale(float localScale) {
+  scaleContent(localScale);
 }
 
 void PageViewportControllerClientQt::setContentsRectToNearestValidBounds() {
