@@ -60,8 +60,8 @@ static void printAccessibilityEvent(AtkObject* accessible,
   GOwnPtr<gchar> accessibilityEventString(g_strdup_printf(
       "Accessibility object emitted \"%s\" / Name: \"%s\" / Role: %d\n",
       signalNameAndValue.get(), objectName, objectRole));
-  InjectedBundle::shared().stringBuilder()->append(
-      accessibilityEventString.get());
+  InjectedBundle::shared().outputText(
+      String::fromUTF8(accessibilityEventString.get()));
 }
 
 static gboolean axObjectEventListener(GSignalInvocationHint* signalHint,
