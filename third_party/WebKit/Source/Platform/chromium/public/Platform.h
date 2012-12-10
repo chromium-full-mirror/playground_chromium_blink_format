@@ -60,6 +60,7 @@ class WebMediaStreamCenter;
 class WebMediaStreamCenterClient;
 class WebMessagePortChannel;
 class WebMimeRegistry;
+class WebPluginListBuilder;
 class WebRTCPeerConnectionHandler;
 class WebRTCPeerConnectionHandlerClient;
 class WebSandboxSupport;
@@ -262,6 +263,12 @@ class Platform {
                              double responseTime,
                              const char* data,
                              size_t dataSize) {}
+
+  // Plugins -------------------------------------------------------------
+
+  // If refresh is true, then cached information should not be used to
+  // satisfy this call.
+  virtual void getPluginList(bool refresh, WebPluginListBuilder*) {}
 
   // Resources -----------------------------------------------------------
 

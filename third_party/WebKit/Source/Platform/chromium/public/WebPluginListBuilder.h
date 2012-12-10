@@ -28,31 +28,25 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebPluginListBuilderImpl_h
-#define WebPluginListBuilderImpl_h
-
-#include "WebPluginListBuilder.h"
-
-#include "PluginData.h"
-#include <wtf/Vector.h>
+#ifndef WebPluginListBuilder_h
+#define WebPluginListBuilder_h
 
 namespace WebKit {
 
-class WebPluginListBuilderImpl : public WebPluginListBuilder {
- public:
-  WebPluginListBuilderImpl(Vector<WebCore::PluginInfo>* results)
-      : m_results(results) {}
+class WebString;
 
-  // WebPluginListBuilder methods:
+// An interface for building a list of known plugins.
+class WebPluginListBuilder {
+ public:
   virtual void addPlugin(const WebString& name,
                          const WebString& description,
-                         const WebString& fileName);
-  virtual void addMediaTypeToLastPlugin(const WebString& name,
-                                        const WebString& description);
-  virtual void addFileExtensionToLastMediaType(const WebString& extension);
+                         const WebString& fileName) = 0;
 
- private:
-  Vector<WebCore::PluginInfo>* m_results;
+  virtual void addMediaTypeToLastPlugin(const WebString& name,
+                                        const WebString& description) = 0;
+
+  virtual void addFileExtensionToLastMediaType(
+      const WebString& fileExtension) = 0;
 };
 
 }  // namespace WebKit
