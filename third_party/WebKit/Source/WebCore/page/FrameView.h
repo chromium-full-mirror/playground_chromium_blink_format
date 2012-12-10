@@ -165,6 +165,7 @@ class FrameView : public ScrollView {
 
   void resetScrollbars();
   void resetScrollbarsAndClearContentsSize();
+  void prepareForDetach();
   void detachCustomScrollbars();
   virtual void recalculateScrollbarOverlayStyle();
 
@@ -553,6 +554,7 @@ class FrameView : public ScrollView {
 
   virtual AXObjectCache* axObjectCache() const;
   void notifyWidgetsInAllFrames(WidgetNotification);
+  void removeFromAXObjectCache();
 
   static double sCurrentPaintTimeStamp;  // used for detecting decoded resource
                                          // thrash in the cache

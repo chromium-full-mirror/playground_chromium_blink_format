@@ -257,7 +257,7 @@ void Frame::setView(PassRefPtr<FrameView> view) {
   // from messing with the view such that its scroll bars won't be torn down.
   // FIXME: We should revisit this.
   if (m_view)
-    m_view->detachCustomScrollbars();
+    m_view->prepareForDetach();
 
   // Prepare for destruction now, so any unload event handlers get run and the
   // DOMWindow is
