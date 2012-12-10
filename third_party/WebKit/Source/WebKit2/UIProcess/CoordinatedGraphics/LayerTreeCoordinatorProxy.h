@@ -27,8 +27,8 @@
 #include "CoordinatedLayerInfo.h"
 #include "DrawingAreaProxy.h"
 #include "Region.h"
-#include "ShareableSurface.h"
 #include "SurfaceUpdateInfo.h"
+#include "WebCoordinatedSurface.h"
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/GraphicsLayer.h>
 #include <WebCore/GraphicsLayerAnimation.h>
@@ -83,11 +83,11 @@ class LayerTreeCoordinatorProxy {
                           const WebCore::IntRect&,
                           const SurfaceUpdateInfo&);
   void removeTileForLayer(CoordinatedLayerID, uint32_t tileID);
-  void createUpdateAtlas(int atlasID, const ShareableSurface::Handle&);
+  void createUpdateAtlas(int atlasID, const WebCoordinatedSurface::Handle&);
   void removeUpdateAtlas(int atlasID);
   void createImageBacking(CoordinatedImageBackingID);
   void updateImageBacking(CoordinatedImageBackingID,
-                          const ShareableSurface::Handle&);
+                          const WebCoordinatedSurface::Handle&);
   void clearImageBackingContents(CoordinatedImageBackingID);
   void removeImageBacking(CoordinatedImageBackingID);
   void didReceiveLayerTreeCoordinatorProxyMessage(CoreIPC::Connection*,
@@ -122,7 +122,7 @@ class LayerTreeCoordinatorProxy {
   WebCore::FloatRect m_lastSentVisibleRect;
   float m_lastSentScale;
   WebCore::FloatPoint m_lastSentTrajectoryVector;
-  typedef HashMap<int /* atlasID */, RefPtr<ShareableSurface>> SurfaceMap;
+  typedef HashMap<int /* atlasID */, RefPtr<CoordinatedSurface>> SurfaceMap;
   SurfaceMap m_surfaces;
 };
 }

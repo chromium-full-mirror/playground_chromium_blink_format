@@ -28,6 +28,7 @@
 #include "LayerTreeHost.h"
 #include "Timer.h"
 #include "UpdateAtlas.h"
+#include "WebCoordinatedSurface.h"
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/GraphicsLayerFactory.h>
 #include <wtf/OwnPtr.h>
@@ -129,12 +130,13 @@ class LayerTreeCoordinator : public LayerTreeHost,
 
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
-      ShareableBitmap::Flags,
+      CoordinatedSurface::Flags,
       int& atlasID,
       WebCore::IntPoint&);
 
   // UpdateAtlasClient
-  virtual void createUpdateAtlas(int atlasID, const ShareableSurface::Handle&);
+  virtual void createUpdateAtlas(int atlasID,
+                                 const WebCoordinatedSurface::Handle&);
   virtual void removeUpdateAtlas(int atlasID);
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
@@ -157,8 +159,9 @@ class LayerTreeCoordinator : public LayerTreeHost,
 
   // CoordinatedImageBacking::Coordinator
   virtual void createImageBacking(CoordinatedImageBackingID) OVERRIDE;
-  virtual void updateImageBacking(CoordinatedImageBackingID,
-                                  const ShareableSurface::Handle&) OVERRIDE;
+  virtual void updateImageBacking(
+      CoordinatedImageBackingID,
+      const WebCoordinatedSurface::Handle&) OVERRIDE;
   virtual void clearImageBackingContents(CoordinatedImageBackingID) OVERRIDE;
   virtual void removeImageBacking(CoordinatedImageBackingID) OVERRIDE;
 

@@ -25,7 +25,6 @@
 #include "CoordinatedLayerInfo.h"
 #include "LayerTreeCoordinatorMessages.h"
 #include "LayerTreeRenderer.h"
-#include "UpdateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxy.h"
@@ -89,9 +88,9 @@ void LayerTreeCoordinatorProxy::removeTileForLayer(CoordinatedLayerID layerID,
 
 void LayerTreeCoordinatorProxy::createUpdateAtlas(
     int atlasID,
-    const ShareableSurface::Handle& handle) {
+    const WebCoordinatedSurface::Handle& handle) {
   ASSERT(!m_surfaces.contains(atlasID));
-  m_surfaces.add(atlasID, ShareableSurface::create(handle));
+  m_surfaces.add(atlasID, WebCoordinatedSurface::create(handle));
 }
 
 void LayerTreeCoordinatorProxy::removeUpdateAtlas(int atlasID) {
@@ -165,9 +164,9 @@ void LayerTreeCoordinatorProxy::createImageBacking(
 
 void LayerTreeCoordinatorProxy::updateImageBacking(
     CoordinatedImageBackingID imageID,
-    const ShareableSurface::Handle& handle) {
+    const WebCoordinatedSurface::Handle& handle) {
   dispatchUpdate(bind(&LayerTreeRenderer::updateImageBacking, m_renderer.get(),
-                      imageID, ShareableSurface::create(handle)));
+                      imageID, WebCoordinatedSurface::create(handle)));
 }
 
 void LayerTreeCoordinatorProxy::clearImageBackingContents(

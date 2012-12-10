@@ -29,7 +29,6 @@
 #include "GraphicsLayerTransform.h"
 #include "Image.h"
 #include "IntSize.h"
-#include "ShareableBitmap.h"
 #include "TiledBackingStore.h"
 #include "TiledBackingStoreClient.h"
 #include "TransformationMatrix.h"
@@ -87,7 +86,7 @@ class CoordinatedGraphicsLayerClient {
   virtual void syncFixedLayers() = 0;
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
-      ShareableBitmap::Flags,
+      CoordinatedSurface::Flags,
       int& atlasID,
       WebCore::IntPoint&) = 0;
 };

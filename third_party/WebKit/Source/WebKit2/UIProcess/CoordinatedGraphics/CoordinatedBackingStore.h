@@ -29,7 +29,7 @@
 
 namespace WebKit {
 
-class ShareableSurface;
+class CoordinatedSurface;
 
 class CoordinatedBackingStoreTile : public WebCore::TextureMapperTile {
  public:
@@ -44,11 +44,11 @@ class CoordinatedBackingStoreTile : public WebCore::TextureMapperTile {
   void swapBuffers(WebCore::TextureMapper*);
   void setBackBuffer(const WebCore::IntRect&,
                      const WebCore::IntRect&,
-                     PassRefPtr<ShareableSurface> buffer,
+                     PassRefPtr<CoordinatedSurface> buffer,
                      const WebCore::IntPoint&);
 
  private:
-  RefPtr<ShareableSurface> m_surface;
+  RefPtr<CoordinatedSurface> m_surface;
   WebCore::IntRect m_sourceRect;
   WebCore::IntRect m_tileRect;
   WebCore::IntPoint m_surfaceOffset;
@@ -64,7 +64,7 @@ class CoordinatedBackingStore : public WebCore::TextureMapperBackingStore {
   void updateTile(uint32_t tileID,
                   const WebCore::IntRect&,
                   const WebCore::IntRect&,
-                  PassRefPtr<ShareableSurface>,
+                  PassRefPtr<CoordinatedSurface>,
                   const WebCore::IntPoint&);
   static PassRefPtr<CoordinatedBackingStore> create() {
     return adoptRef(new CoordinatedBackingStore);

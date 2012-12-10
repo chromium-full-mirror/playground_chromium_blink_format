@@ -545,7 +545,7 @@ void LayerTreeRenderer::createImageBacking(CoordinatedImageBackingID imageID) {
 
 void LayerTreeRenderer::updateImageBacking(
     CoordinatedImageBackingID imageID,
-    PassRefPtr<ShareableSurface> surface) {
+    PassRefPtr<CoordinatedSurface> surface) {
   ASSERT(m_imageBackings.contains(imageID));
   ImageBackingMap::iterator it = m_imageBackings.find(imageID);
   RefPtr<CoordinatedBackingStore> backingStore = it->value;

@@ -23,7 +23,7 @@
 #if USE(COORDINATED_GRAPHICS)
 #include "BackingStore.h"
 #include "CoordinatedLayerInfo.h"
-#include "ShareableSurface.h"
+#include "CoordinatedSurface.h"
 #include "TextureMapper.h"
 #include "TextureMapperBackingStore.h"
 #include <WebCore/GraphicsContext.h>
@@ -57,11 +57,11 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   struct TileUpdate {
     WebCore::IntRect sourceRect;
     WebCore::IntRect tileRect;
-    RefPtr<ShareableSurface> surface;
+    RefPtr<CoordinatedSurface> surface;
     WebCore::IntPoint offset;
     TileUpdate(const WebCore::IntRect& source,
                const WebCore::IntRect& tile,
-               PassRefPtr<ShareableSurface> newSurface,
+               PassRefPtr<CoordinatedSurface> newSurface,
                const WebCore::IntPoint& newOffset)
         : sourceRect(source),
           tileRect(tile),
@@ -118,7 +118,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
   void flushLayerChanges();
   void createImageBacking(CoordinatedImageBackingID);
   void updateImageBacking(CoordinatedImageBackingID,
-                          PassRefPtr<ShareableSurface>);
+                          PassRefPtr<CoordinatedSurface>);
   void clearImageBackingContents(CoordinatedImageBackingID);
   void removeImageBacking(CoordinatedImageBackingID);
   void setLayerAnimations(CoordinatedLayerID,

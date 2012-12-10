@@ -714,8 +714,9 @@ PassOwnPtr<GraphicsContext> CoordinatedGraphicsLayer::beginContentUpdate(
     return PassOwnPtr<WebCore::GraphicsContext>();
 
   return m_coordinator->beginContentUpdate(
-      size, contentsOpaque() ? 0 : ShareableBitmap::SupportsAlpha, atlas,
-      offset);
+      size, contentsOpaque() ? CoordinatedSurface::NoFlags
+                             : CoordinatedSurface::SupportsAlpha,
+      atlas, offset);
 }
 
 void CoordinatedGraphicsLayer::createTile(uint32_t tileID,
