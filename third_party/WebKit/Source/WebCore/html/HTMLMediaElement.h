@@ -248,13 +248,16 @@ class HTMLMediaElement : public HTMLElement,
     return addTextTrack(kind, emptyString(), emptyString(), ec);
   }
 
-  void processInbandTextTracks();
-
   TextTrackList* textTracks();
   CueList currentlyActiveCues() const { return m_currentlyActiveCues; }
 
   virtual void didAddTrack(HTMLTrackElement*);
   virtual void didRemoveTrack(HTMLTrackElement*);
+
+  virtual void mediaPlayerDidAddTrack(
+      PassRefPtr<InbandTextTrackPrivate>) OVERRIDE;
+  virtual void mediaPlayerDidRemoveTrack(
+      PassRefPtr<InbandTextTrackPrivate>) OVERRIDE;
 
   struct TrackGroup {
     enum GroupKind {

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -35,6 +35,7 @@
 OBJC_CLASS AVURLAsset;
 OBJC_CLASS AVPlayer;
 OBJC_CLASS AVPlayerItem;
+OBJC_CLASS AVPlayerItemLegibleOutput;
 OBJC_CLASS AVPlayerItemVideoOutput;
 OBJC_CLASS AVPlayerLayer;
 OBJC_CLASS AVAssetImageGenerator;
@@ -45,16 +46,13 @@ OBJC_CLASS WebCoreAVFLoaderDelegate;
 OBJC_CLASS AVAssetResourceLoadingRequest;
 #endif
 
-#ifndef __OBJC__
-typedef struct objc_object* id;
-#endif
-
 typedef struct CGImage* CGImageRef;
 typedef struct __CVBuffer* CVPixelBufferRef;
 
 namespace WebCore {
 
 class WebCoreAVFResourceLoader;
+class InbandTextTrackPrivateAVFObjC;
 
 class MediaPlayerPrivateAVFoundationObjC
     : public MediaPlayerPrivateAVFoundation {
@@ -65,6 +63,11 @@ class MediaPlayerPrivateAVFoundationObjC
 
   void setAsset(id);
   virtual void tracksChanged();
+
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  RetainPtr<AVPlayerItem> playerItem() const { return m_avPlayerItem; }
+  void processCue(NSArray*, double);
+#endif
 
 #if __MAC_OS_X_VERSION_MIN_REQUIRED >= 1090
   bool shouldWaitForLoadingOfResource(AVAssetResourceLoadingRequest*);
@@ -161,6 +164,12 @@ class MediaPlayerPrivateAVFoundationObjC
                                                           const String&);
 #endif
 
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  virtual void setCurrentTrack(InbandTextTrackPrivateAVF*) OVERRIDE;
+  virtual InbandTextTrackPrivateAVF* currentTrack() OVERRIDE;
+  void processTextTracks();
+#endif
+
   RetainPtr<AVURLAsset> m_avAsset;
   RetainPtr<AVPlayer> m_avPlayer;
   RetainPtr<AVPlayerItem> m_avPlayerItem;
@@ -188,6 +197,11 @@ class MediaPlayerPrivateAVFoundationObjC
 #if __MAC_OS_X_VERSION_MIN_REQUIRED >= 1090
   friend class WebCoreAVFResourceLoader;
   OwnPtr<WebCoreAVFResourceLoader> m_resourceLoader;
+#endif
+
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  RetainPtr<AVPlayerItemLegibleOutput> m_legibleOutput;
+  InbandTextTrackPrivateAVFObjC* m_currentTrack;
 #endif
 };
 }

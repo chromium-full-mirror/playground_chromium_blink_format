@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -35,6 +35,8 @@
 
 namespace WebCore {
 
+class InbandTextTrackPrivateAVF;
+
 class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
  public:
   virtual void repaint();
@@ -47,6 +49,11 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   virtual void seekCompleted(bool);
   virtual void didEnd();
   virtual void contentsNeedsDisplay() {}
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  virtual void configureInbandTracks();
+  virtual void setCurrentTrack(InbandTextTrackPrivateAVF*) {}
+  virtual InbandTextTrackPrivateAVF* currentTrack() { return 0; }
+#endif
 
   class Notification {
    public:
@@ -68,6 +75,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
       SeekCompleted,
       DurationChanged,
       ContentsNeedsDisplay,
+      InbandTracksNeedConfiguration
     };
 
     Notification() : m_type(None), m_time(0), m_finished(false) {}
@@ -94,6 +102,11 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   void scheduleMainThreadNotification(Notification::Type, bool completed);
   void dispatchNotification();
   void clearMainThreadPendingFlag();
+
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  void flushCurrentCue(InbandTextTrackPrivateAVF*);
+  void trackModeChanged();
+#endif
 
  protected:
   MediaPlayerPrivateAVFoundation(MediaPlayer*);
@@ -241,6 +254,10 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
 
   virtual String engineDescription() const { return "AVFoundation"; }
 
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+  Vector<RefPtr<InbandTextTrackPrivateAVF>> m_textTracks;
+#endif
+
  private:
   MediaPlayer* m_player;
 
@@ -275,6 +292,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   bool m_ignoreLoadStateChanges;
   bool m_haveReportedFirstVideoFrame;
   bool m_playWhenFramesAvailable;
+  bool m_inbandTrackConfigurationPending;
 };
 
 }  // namespace WebCore

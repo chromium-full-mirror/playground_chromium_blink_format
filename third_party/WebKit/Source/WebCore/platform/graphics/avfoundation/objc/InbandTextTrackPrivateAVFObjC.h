@@ -23,55 +23,50 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef InbandTextTrackPrivate_h
-#define InbandTextTrackPrivate_h
+#ifndef InbandTextTrackPrivateAVFObjC_h
+#define InbandTextTrackPrivateAVFObjC_h
 
-#include <wtf/Forward.h>
-#include <wtf/Noncopyable.h>
-#include <wtf/RefCounted.h>
-#include <wtf/text/AtomicString.h>
+#if ENABLE(VIDEO) && USE(AVFOUNDATION) && HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
 
-#if ENABLE(VIDEO_TRACK)
+#include "InbandTextTrackPrivateAVF.h"
+#include <wtf/RetainPtr.h>
+
+OBJC_CLASS AVPlayerItem;
+OBJC_CLASS AVMediaSelectionOption;
 
 namespace WebCore {
 
-class InbandTextTrackClient;
+class MediaPlayerPrivateAVFoundationObjC;
 
-class InbandTextTrackPrivate : public RefCounted<InbandTextTrackPrivate> {
-  WTF_MAKE_NONCOPYABLE(InbandTextTrackPrivate);
-  WTF_MAKE_FAST_ALLOCATED;
-
+class InbandTextTrackPrivateAVFObjC : public InbandTextTrackPrivateAVF {
  public:
-  static PassRefPtr<InbandTextTrackPrivate> create() {
-    return adoptRef(new InbandTextTrackPrivate());
+  static PassRefPtr<InbandTextTrackPrivateAVFObjC> create(
+      MediaPlayerPrivateAVFoundationObjC* player,
+      AVMediaSelectionOption* selection) {
+    return adoptRef(new InbandTextTrackPrivateAVFObjC(player, selection));
   }
-  virtual ~InbandTextTrackPrivate() {}
 
-  void setClient(InbandTextTrackClient* client) { m_client = client; }
-  InbandTextTrackClient* client() { return m_client; }
+  ~InbandTextTrackPrivateAVFObjC() {}
 
-  enum Mode { disabled, hidden, showing };
-  virtual void setMode(Mode mode) { m_mode = mode; };
-  virtual InbandTextTrackPrivate::Mode mode() const { return m_mode; }
+  virtual InbandTextTrackPrivate::Kind kind() const OVERRIDE;
+  virtual AtomicString label() const OVERRIDE;
+  virtual AtomicString language() const OVERRIDE;
+  virtual bool isDefault() const OVERRIDE;
 
-  enum Kind { subtitles, captions, descriptions, chapters, metadata, none };
-  virtual Kind kind() const { return subtitles; }
+  virtual void disconnect() OVERRIDE;
 
-  virtual AtomicString label() const { return emptyString(); }
-  virtual AtomicString language() const { return emptyString(); }
-  virtual bool isDefault() const { return false; }
-
-  virtual int textTrackIndex() const { return 0; }
+  AVMediaSelectionOption* mediaSelectionOption() const {
+    return m_mediaSelectionOption.get();
+  }
 
  protected:
-  InbandTextTrackPrivate() : m_client(0), m_mode(disabled) {}
+  InbandTextTrackPrivateAVFObjC(MediaPlayerPrivateAVFoundationObjC*,
+                                AVMediaSelectionOption*);
 
- private:
-  InbandTextTrackClient* m_client;
-  Mode m_mode;
+  RetainPtr<AVPlayerItem> m_avPlayerItem;
+  RetainPtr<AVMediaSelectionOption> m_mediaSelectionOption;
 };
-
-}  // namespace WebCore
+}
 
 #endif
 #endif
