@@ -79,7 +79,9 @@ void WebContext::platformInitializeWebProcess(
 }
 
 void WebContext::platformInvalidateContext() {
+#if HAVE(QTQUICK)
   QtWebContext::invalidateContext(this);
+#endif
 }
 
 String WebContext::platformDefaultDatabaseDirectory() const {
