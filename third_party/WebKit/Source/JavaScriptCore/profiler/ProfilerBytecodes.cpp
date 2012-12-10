@@ -32,8 +32,14 @@
 namespace JSC {
 namespace Profiler {
 
-Bytecodes::Bytecodes(size_t id, const String& sourceCode, CodeBlockHash hash)
-    : m_id(id), m_sourceCode(sourceCode), m_hash(hash) {}
+Bytecodes::Bytecodes(size_t id,
+                     const String& inferredName,
+                     const String& sourceCode,
+                     CodeBlockHash hash)
+    : m_id(id),
+      m_inferredName(inferredName),
+      m_sourceCode(sourceCode),
+      m_hash(hash) {}
 
 Bytecodes::~Bytecodes() {}
 
@@ -57,6 +63,8 @@ JSValue Bytecodes::toJS(ExecState* exec) const {
 
   result->putDirect(exec->globalData(), exec->propertyNames().bytecodesID,
                     jsNumber(m_id));
+  result->putDirect(exec->globalData(), exec->propertyNames().inferredName,
+                    jsString(exec, m_inferredName));
   result->putDirect(exec->globalData(), exec->propertyNames().sourceCode,
                     jsString(exec, m_sourceCode));
   result->putDirect(exec->globalData(), exec->propertyNames().hash,

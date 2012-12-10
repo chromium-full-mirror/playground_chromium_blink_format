@@ -75,7 +75,9 @@ class Database {
   JS_EXPORT_PRIVATE bool save(const char* filename) const;
 
  private:
-  Bytecodes* addBytecodes(CodeBlockHash, const String& sourceCode);
+  Bytecodes* addBytecodes(CodeBlockHash,
+                          const String& inferredName,
+                          const String& sourceCode);
 
   JSGlobalData& m_globalData;
   SegmentedVector<Bytecodes> m_bytecodes;
