@@ -2257,6 +2257,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyRight:
       return getPositionOffsetValue(style.get(), CSSPropertyRight,
                                     m_node->document()->renderView());
+    case CSSPropertyWebkitRubyPosition:
+      return cssValuePool().createValue(style->rubyPosition());
     case CSSPropertyTableLayout:
       return cssValuePool().createValue(style->tableLayout());
     case CSSPropertyTextAlign:

@@ -1271,6 +1271,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   const AtomicString& textEmphasisMarkString() const;
 
+  RubyPosition rubyPosition() const {
+    return static_cast<RubyPosition>(rareInheritedData->m_rubyPosition);
+  }
+
   TextOrientation textOrientation() const {
     return static_cast<TextOrientation>(rareInheritedData->m_textOrientation);
   }
@@ -2211,6 +2215,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   bool setTextOrientation(TextOrientation);
 
+  void setRubyPosition(RubyPosition position) {
+    SET_VAR(rareInheritedData, m_rubyPosition, position);
+  }
+
 #if ENABLE(CSS_FILTERS)
   void setFilter(const FilterOperations& ops) {
     SET_VAR(rareNonInheritedData.access()->m_filter, m_operations, ops);
@@ -2660,6 +2668,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static TextEmphasisPosition initialTextEmphasisPosition() {
     return TextEmphasisPositionOver;
   }
+  static RubyPosition initialRubyPosition() { return RubyPositionBefore; }
   static LineBoxContain initialLineBoxContain() {
     return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
   }

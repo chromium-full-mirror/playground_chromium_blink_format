@@ -3470,6 +3470,12 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::setRTLOrdering, Order,
                            &RenderStyle::initialRTLOrdering>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitRubyPosition,
+      ApplyPropertyDefault<RubyPosition, &RenderStyle::rubyPosition,
+                           RubyPosition, &RenderStyle::setRubyPosition,
+                           RubyPosition,
+                           &RenderStyle::initialRubyPosition>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitTextCombine,
       ApplyPropertyDefault<TextCombine, &RenderStyle::textCombine, TextCombine,
                            &RenderStyle::setTextCombine, TextCombine,

@@ -518,6 +518,8 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->hyphenationString !=
             other->rareInheritedData->hyphenationString ||
         rareInheritedData->locale != other->rareInheritedData->locale ||
+        rareInheritedData->m_rubyPosition !=
+            other->rareInheritedData->m_rubyPosition ||
         rareInheritedData->textEmphasisMark !=
             other->rareInheritedData->textEmphasisMark ||
         rareInheritedData->textEmphasisPosition !=
