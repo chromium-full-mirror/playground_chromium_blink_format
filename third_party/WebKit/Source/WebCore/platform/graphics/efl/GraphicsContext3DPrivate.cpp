@@ -161,7 +161,8 @@ uint32_t GraphicsContext3DPrivate::copyToGraphicsSurface() {
                       GraphicsContext3D::NEAREST);
   }
 
-  m_platformSurface->updateContents(m_context->m_boundFBO);
+  m_platformSurface->updateContents(m_context->m_texture, m_context->m_boundFBO,
+                                    m_context->m_boundTexture0);
 
   if (enableScissorTest)
     m_context->enable(GraphicsContext3D::SCISSOR_TEST);
