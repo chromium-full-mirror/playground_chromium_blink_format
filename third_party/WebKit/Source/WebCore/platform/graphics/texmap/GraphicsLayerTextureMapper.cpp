@@ -388,6 +388,9 @@ void GraphicsLayerTextureMapper::flushCompositingStateForThisLayerOnly() {
 /* \reimp (GraphicsLayer.h)
 */
 void GraphicsLayerTextureMapper::flushCompositingState(const FloatRect&) {
+  if (!m_layer->textureMapper())
+    return;
+
   m_layer->flushCompositingState(this, TextureMapperLayer::TraverseDescendants);
   didFlushCompositingStateRecursive();
 }
