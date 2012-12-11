@@ -69,13 +69,12 @@ void WebIDBCallbacksImpl::onSuccess(WebIDBCursor* cursor,
 }
 
 void WebIDBCallbacksImpl::onSuccess(WebIDBDatabase* webKitInstance) {
-  OwnPtr<WebIDBDatabase> webDatabase = adoptPtr(webKitInstance);
   if (m_databaseProxy) {
     m_callbacks->onSuccess(m_databaseProxy.release());
     return;
   }
   m_callbacks->onSuccess(
-      IDBDatabaseBackendProxy::create(webDatabase.release()));
+      IDBDatabaseBackendProxy::create(adoptPtr(webKitInstance)));
 }
 
 void WebIDBCallbacksImpl::onSuccess(const WebIDBKey& key) {
