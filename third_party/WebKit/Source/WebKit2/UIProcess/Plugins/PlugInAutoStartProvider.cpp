@@ -51,4 +51,10 @@ void PlugInAutoStartProvider::addAutoStartOrigin(const String& pageOrigin,
       Messages::WebProcess::DidAddPlugInAutoStartOrigin(plugInOriginHash));
 }
 
+Vector<unsigned> PlugInAutoStartProvider::autoStartOriginsCopy() const {
+  Vector<unsigned> copyVector;
+  copyToVector(m_autoStartHashes, copyVector);
+  return copyVector;
+}
+
 }  // namespace WebKit
