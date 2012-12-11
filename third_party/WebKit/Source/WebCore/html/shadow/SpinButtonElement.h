@@ -75,8 +75,8 @@ class SpinButtonElement : public HTMLDivElement, public PopupOpeningObserver {
   virtual bool isEnabledFormControl() const {
     return shadowHost()->isEnabledFormControl();
   }
-  virtual bool shouldMatchReadOnlySelector() const OVERRIDE;
-  virtual bool shouldMatchReadWriteSelector() const OVERRIDE;
+  virtual bool matchesReadOnlyPseudoClass() const OVERRIDE;
+  virtual bool matchesReadWritePseudoClass() const OVERRIDE;
   virtual void defaultEventHandler(Event*);
   virtual void willOpenPopup() OVERRIDE;
   void doStepAction(int);

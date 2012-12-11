@@ -231,12 +231,12 @@ bool SliderThumbElement::isEnabledFormControl() const {
   return hostInput()->isEnabledFormControl();
 }
 
-bool SliderThumbElement::shouldMatchReadOnlySelector() const {
-  return hostInput()->shouldMatchReadOnlySelector();
+bool SliderThumbElement::matchesReadOnlyPseudoClass() const {
+  return hostInput()->matchesReadOnlyPseudoClass();
 }
 
-bool SliderThumbElement::shouldMatchReadWriteSelector() const {
-  return hostInput()->shouldMatchReadWriteSelector();
+bool SliderThumbElement::matchesReadWritePseudoClass() const {
+  return hostInput()->matchesReadWritePseudoClass();
 }
 
 Node* SliderThumbElement::focusDelegate() {

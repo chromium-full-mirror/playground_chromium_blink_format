@@ -1337,7 +1337,7 @@ void Element::recalcStyle(StyleChange change) {
         document()->documentElement() == this && ch != NoChange &&
         currentStyle && newStyle &&
         currentStyle->fontSize() != newStyle->fontSize()) {
-      // Cached RenderStyles may depend on the rem units.
+      // Cached RenderStyles may depend on the re units.
       document()->styleResolver()->invalidateMatchedPropertiesCache();
       change = Force;
     }
@@ -2227,11 +2227,11 @@ unsigned Element::childElementCount() const {
   return count;
 }
 
-bool Element::shouldMatchReadOnlySelector() const {
+bool Element::matchesReadOnlyPseudoClass() const {
   return false;
 }
 
-bool Element::shouldMatchReadWriteSelector() const {
+bool Element::matchesReadWritePseudoClass() const {
   return false;
 }
 

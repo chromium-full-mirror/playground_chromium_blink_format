@@ -203,12 +203,12 @@ void SpinButtonElement::releaseCapture() {
   }
 }
 
-bool SpinButtonElement::shouldMatchReadOnlySelector() const {
-  return shadowHost()->shouldMatchReadOnlySelector();
+bool SpinButtonElement::matchesReadOnlyPseudoClass() const {
+  return shadowHost()->matchesReadOnlyPseudoClass();
 }
 
-bool SpinButtonElement::shouldMatchReadWriteSelector() const {
-  return shadowHost()->shouldMatchReadWriteSelector();
+bool SpinButtonElement::matchesReadWritePseudoClass() const {
+  return shadowHost()->matchesReadWritePseudoClass();
 }
 
 void SpinButtonElement::startRepeatingTimer() {
