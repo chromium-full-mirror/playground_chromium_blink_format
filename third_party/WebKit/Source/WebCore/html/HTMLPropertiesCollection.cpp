@@ -82,8 +82,8 @@ static Node* nextNodeWithProperty(Node* rootNode,
   return previous == ownerNode ||
                  (previous->isHTMLElement() &&
                   !toHTMLElement(previous)->fastHasAttribute(itemscopeAttr))
-             ? previous->NodeTraversal::next(rootNode)
-             : previous->NodeTraversal::nextSkippingChildren(rootNode);
+             ? NodeTraversal::next(previous, rootNode)
+             : NodeTraversal::nextSkippingChildren(previous, rootNode);
 }
 
 Element* HTMLPropertiesCollection::virtualItemAfter(
