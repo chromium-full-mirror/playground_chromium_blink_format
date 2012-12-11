@@ -75,6 +75,14 @@ class InspectorInputAgent
                                 const bool* autoRepeat,
                                 const bool* isKeypad,
                                 const bool* isSystemKey);
+  virtual void dispatchMouseEvent(ErrorString*,
+                                  const String& type,
+                                  const int* modifiers,
+                                  const double* timestamp,
+                                  const String* button,
+                                  const int* clickCount,
+                                  int x,
+                                  int y);
 
  private:
   InspectorInputAgent(InstrumentingAgents*, InspectorState*, Page*);
