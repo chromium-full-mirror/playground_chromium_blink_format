@@ -99,7 +99,7 @@ void HTMLIFrameElement::parseAttribute(const QualifiedName& name,
                                          value, invalidTokens));
     if (!invalidTokens.isNull())
       document()->addConsoleMessage(
-          HTMLMessageSource, LogMessageType, ErrorMessageLevel,
+          HTMLMessageSource, ErrorMessageLevel,
           "Error while parsing the 'sandbox' attribute: " + invalidTokens);
   } else if (name == seamlessAttr) {
     // If we're adding or removing the seamless attribute, we need to force the

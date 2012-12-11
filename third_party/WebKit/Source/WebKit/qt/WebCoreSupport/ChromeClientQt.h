@@ -105,7 +105,6 @@ class ChromeClientQt : public ChromeClient {
   virtual void setResizable(bool);
 
   virtual void addMessageToConsole(MessageSource,
-                                   MessageType,
                                    MessageLevel,
                                    const String& message,
                                    unsigned lineNumber,

@@ -48,7 +48,6 @@ class WorkerReportingProxy {
                                            const String& sourceURL) = 0;
 
   virtual void postConsoleMessageToWorkerObject(MessageSource,
-                                                MessageType,
                                                 MessageLevel,
                                                 const String& message,
                                                 int lineNumber,

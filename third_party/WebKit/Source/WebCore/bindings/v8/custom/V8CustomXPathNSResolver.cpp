@@ -70,7 +70,7 @@ String V8CustomXPathNSResolver::lookupNamespaceURI(const String& prefix) {
     activeDOMWindow(BindingState::instance())
         ->console()
         ->addMessage(
-            JSMessageSource, LogMessageType, ErrorMessageLevel,
+            JSMessageSource, ErrorMessageLevel,
             "XPathNSResolver does not have a lookupNamespaceURI method.");
     return String();
   }

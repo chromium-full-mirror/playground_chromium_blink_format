@@ -92,8 +92,8 @@ void BlobBuilder::append(ScriptExecutionContext* context,
   String consoleMessage(
       "ArrayBuffer values are deprecated in Blob Constructor. Use "
       "ArrayBufferView instead.");
-  context->addConsoleMessage(JSMessageSource, LogMessageType,
-                             WarningMessageLevel, consoleMessage);
+  context->addConsoleMessage(JSMessageSource, WarningMessageLevel,
+                             consoleMessage);
 
   HistogramSupport::histogramEnumeration(
       "WebCore.Blob.constructor.ArrayBufferOrView", BlobConstructorArrayBuffer,

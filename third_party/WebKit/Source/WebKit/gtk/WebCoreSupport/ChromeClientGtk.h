@@ -85,11 +85,10 @@ class ChromeClient : public WebCore::ChromeClient {
 
   virtual void setResizable(bool);
 
-  virtual void addMessageToConsole(MessageSource source,
-                                   MessageType type,
-                                   MessageLevel level,
+  virtual void addMessageToConsole(MessageSource,
+                                   MessageLevel,
                                    const WTF::String& message,
-                                   unsigned int lineNumber,
+                                   unsigned lineNumber,
                                    const WTF::String& sourceID);
 
   virtual bool canRunBeforeUnloadConfirmPanel();

@@ -163,7 +163,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
                                      int lineNumber,
                                      PassRefPtr<ScriptCallStack>);
   void addMessageToWorkerConsole(MessageSource,
-                                 MessageType,
                                  MessageLevel,
                                  const String& message,
                                  const String& sourceURL,
@@ -185,7 +184,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
   virtual KURL virtualCompleteURL(const String&) const;
 
   virtual void addMessage(MessageSource,
-                          MessageType,
                           MessageLevel,
                           const String& message,
                           const String& sourceURL,
@@ -194,7 +192,6 @@ class WorkerContext : public RefCounted<WorkerContext>,
                           ScriptState* = 0,
                           unsigned long requestIdentifier = 0);
   virtual void addConsoleMessage(MessageSource,
-                                 MessageType,
                                  MessageLevel,
                                  const String& message,
                                  unsigned long requestIdentifier = 0);

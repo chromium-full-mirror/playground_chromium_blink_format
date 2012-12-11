@@ -44,7 +44,7 @@ bool ScriptController::canExecuteScripts(
     // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
     if (reason == AboutToExecuteScript)
       m_frame->document()->addConsoleMessage(
-          HTMLMessageSource, LogMessageType, ErrorMessageLevel,
+          HTMLMessageSource, ErrorMessageLevel,
           "Blocked script execution in '" +
               m_frame->document()->url().string() +
               "' because the document's frame is sandboxed and the "

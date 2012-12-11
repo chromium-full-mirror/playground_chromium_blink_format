@@ -66,10 +66,9 @@ class ChromeClientBlackBerry : public ChromeClient {
   virtual bool menubarVisible();
   virtual void setResizable(bool);
   virtual void addMessageToConsole(MessageSource,
-                                   MessageType,
                                    MessageLevel,
                                    const String& message,
-                                   unsigned int lineNumber,
+                                   unsigned lineNumber,
                                    const String& sourceID);
   virtual bool canRunBeforeUnloadConfirmPanel();
   virtual bool runBeforeUnloadConfirmPanel(const String&, Frame*);

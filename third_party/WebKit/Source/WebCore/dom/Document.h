@@ -1336,7 +1336,6 @@ class Document : public ContainerNode,
 #endif
 
   virtual void addConsoleMessage(MessageSource,
-                                 MessageType,
                                  MessageLevel,
                                  const String& message,
                                  unsigned long requestIdentifier = 0);
@@ -1385,7 +1384,6 @@ class Document : public ContainerNode,
       const;  // Same as completeURL() for the same reason as above.
 
   virtual void addMessage(MessageSource,
-                          MessageType,
                           MessageLevel,
                           const String& message,
                           const String& sourceURL,

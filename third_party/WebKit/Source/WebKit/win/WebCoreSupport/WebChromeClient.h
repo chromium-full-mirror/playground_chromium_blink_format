@@ -81,9 +81,8 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual void setResizable(bool);
 
-  virtual void addMessageToConsole(WebCore::MessageSource source,
-                                   WebCore::MessageType type,
-                                   WebCore::MessageLevel level,
+  virtual void addMessageToConsole(WebCore::MessageSource,
+                                   WebCore::MessageLevel,
                                    const WTF::String& message,
                                    unsigned line,
                                    const WTF::String& url);

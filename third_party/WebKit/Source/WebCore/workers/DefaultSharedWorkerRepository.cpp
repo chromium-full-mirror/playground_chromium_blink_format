@@ -95,7 +95,6 @@ class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
                                            int lineNumber,
                                            const String& sourceURL);
   virtual void postConsoleMessageToWorkerObject(MessageSource,
-                                                MessageType,
                                                 MessageLevel,
                                                 const String& message,
                                                 int lineNumber,
@@ -230,18 +229,15 @@ void SharedWorkerProxy::postExceptionToWorkerObject(const String& errorMessage,
 
 static void postConsoleMessageTask(ScriptExecutionContext* document,
                                    MessageSource source,
-                                   MessageType type,
                                    MessageLevel level,
                                    const String& message,
                                    const String& sourceURL,
                                    unsigned lineNumber) {
-  document->addConsoleMessage(source, type, level, message, sourceURL,
-                              lineNumber);
+  document->addConsoleMessage(source, level, message, sourceURL, lineNumber);
 }
 
 void SharedWorkerProxy::postConsoleMessageToWorkerObject(
     MessageSource source,
-    MessageType type,
     MessageLevel level,
     const String& message,
     int lineNumber,
@@ -249,9 +245,8 @@ void SharedWorkerProxy::postConsoleMessageToWorkerObject(
   MutexLocker lock(m_workerDocumentsLock);
   for (HashSet<Document*>::iterator iter = m_workerDocuments.begin();
        iter != m_workerDocuments.end(); ++iter)
-    (*iter)->postTask(createCallbackTask(&postConsoleMessageTask, source, type,
-                                         level, message, sourceURL,
-                                         lineNumber));
+    (*iter)->postTask(createCallbackTask(&postConsoleMessageTask, source, level,
+                                         message, sourceURL, lineNumber));
 }
 
 #if ENABLE(INSPECTOR)

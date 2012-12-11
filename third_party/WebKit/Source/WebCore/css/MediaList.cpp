@@ -321,8 +321,7 @@ static void addResolutionWarningMessageToConsole(
 
   message.append(serializedExpression);
 
-  document->addConsoleMessage(HTMLMessageSource, LogMessageType,
-                              TipMessageLevel, message);
+  document->addConsoleMessage(HTMLMessageSource, TipMessageLevel, message);
 }
 
 void reportMediaQueryWarningIfNeeded(Document* document,

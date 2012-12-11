@@ -80,7 +80,6 @@ class WorkerMessagingProxy : public WorkerContextProxy,
                                            int lineNumber,
                                            const String& sourceURL);
   virtual void postConsoleMessageToWorkerObject(MessageSource,
-                                                MessageType,
                                                 MessageLevel,
                                                 const String& message,
                                                 int lineNumber,

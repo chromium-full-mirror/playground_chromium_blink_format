@@ -719,8 +719,8 @@ void CachedResourceLoader::printAccessDeniedMessage(const KURL& url) const {
               " from frame with URL " + m_document->url().string() +
               ". Domains, protocols and ports must match.\n";
 
-  frame()->document()->addConsoleMessage(OtherMessageSource, LogMessageType,
-                                         ErrorMessageLevel, message);
+  frame()->document()->addConsoleMessage(OtherMessageSource, ErrorMessageLevel,
+                                         message);
 }
 
 void CachedResourceLoader::setAutoLoadImages(bool enable) {

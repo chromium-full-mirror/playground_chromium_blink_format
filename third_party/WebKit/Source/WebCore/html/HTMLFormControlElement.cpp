@@ -174,7 +174,7 @@ static bool shouldAutofocus(HTMLFormControlElement* element) {
     // FIXME: This message should be moved off the console once a solution to
     // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
     element->document()->addConsoleMessage(
-        HTMLMessageSource, LogMessageType, ErrorMessageLevel,
+        HTMLMessageSource, ErrorMessageLevel,
         "Blocked autofocusing on a form control because the form's frame is "
         "sandboxed and the 'allow-scripts' permission is not set.");
     return false;

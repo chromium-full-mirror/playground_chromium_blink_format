@@ -104,7 +104,6 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
 
   virtual void postConsoleMessageToWorkerObject(
       WebCore::MessageSource,
-      WebCore::MessageType,
       WebCore::MessageLevel,
       const String& message,
       int lineNumber,

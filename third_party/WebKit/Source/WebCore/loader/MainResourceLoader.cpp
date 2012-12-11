@@ -426,8 +426,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
                        "' in a frame because it set 'X-Frame-Options' to '" +
                        content + "'.";
       m_documentLoader->frame()->document()->addConsoleMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel, message,
-          identifier());
+          JSMessageSource, ErrorMessageLevel, message, identifier());
 
       cancel();
       return;

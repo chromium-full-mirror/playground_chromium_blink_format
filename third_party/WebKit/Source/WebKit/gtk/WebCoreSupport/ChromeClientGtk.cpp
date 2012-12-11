@@ -317,10 +317,9 @@ bool ChromeClient::runBeforeUnloadConfirmPanel(const WTF::String& message,
 }
 
 void ChromeClient::addMessageToConsole(WebCore::MessageSource source,
-                                       WebCore::MessageType type,
                                        WebCore::MessageLevel level,
                                        const WTF::String& message,
-                                       unsigned int lineNumber,
+                                       unsigned lineNumber,
                                        const WTF::String& sourceId) {
   gboolean retval;
   g_signal_emit_by_name(m_webView, "console-message", message.utf8().data(),

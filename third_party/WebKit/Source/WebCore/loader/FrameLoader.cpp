@@ -362,7 +362,7 @@ void FrameLoader::submitForm(PassRefPtr<FormSubmission> submission) {
     // FIXME: This message should be moved off the console once a solution to
     // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
     m_frame->document()->addConsoleMessage(
-        HTMLMessageSource, LogMessageType, ErrorMessageLevel,
+        HTMLMessageSource, ErrorMessageLevel,
         "Blocked form submission to '" + submission->action().string() +
             "' because the form's frame is sandboxed and the 'allow-forms' "
             "permission is not set.");
@@ -1562,7 +1562,7 @@ void FrameLoader::reportLocalLoadFailed(Frame* frame, const String& url) {
     return;
 
   frame->document()->addConsoleMessage(
-      JSMessageSource, LogMessageType, ErrorMessageLevel,
+      JSMessageSource, ErrorMessageLevel,
       "Not allowed to load local resource: " + url);
 }
 
@@ -3265,9 +3265,8 @@ bool FrameLoader::shouldInterruptLoadForXFrameOptions(
         "Invalid 'X-Frame-Options' header encountered when loading '" +
         url.string() + "': '" + content +
         "' is not a recognized directive. The header will be ignored.";
-    m_frame->document()->addConsoleMessage(JSMessageSource, LogMessageType,
-                                           ErrorMessageLevel, message,
-                                           requestIdentifier);
+    m_frame->document()->addConsoleMessage(JSMessageSource, ErrorMessageLevel,
+                                           message, requestIdentifier);
   }
 
   return false;
@@ -3659,7 +3658,7 @@ Frame* createWindow(Frame* openerFrame,
     // FIXME: This message should be moved off the console once a solution to
     // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
     openerFrame->document()->addConsoleMessage(
-        HTMLMessageSource, LogMessageType, ErrorMessageLevel,
+        HTMLMessageSource, ErrorMessageLevel,
         "Blocked opening '" + request.resourceRequest().url().string() +
             "' in a new window because the request was made in a sandboxed "
             "frame whose 'allow-popups' permission is not set.");

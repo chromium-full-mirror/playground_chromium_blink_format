@@ -95,7 +95,6 @@ class ScriptExecutionContext : public SecurityContext,
                        CachedScript* = 0);
 
   void addConsoleMessage(MessageSource,
-                         MessageType,
                          MessageLevel,
                          const String& message,
                          const String& sourceURL,
@@ -103,7 +102,6 @@ class ScriptExecutionContext : public SecurityContext,
                          ScriptState* = 0,
                          unsigned long requestIdentifier = 0);
   virtual void addConsoleMessage(MessageSource,
-                                 MessageType,
                                  MessageLevel,
                                  const String& message,
                                  unsigned long requestIdentifier = 0) = 0;
@@ -208,24 +206,18 @@ class ScriptExecutionContext : public SecurityContext,
   class AddConsoleMessageTask : public Task {
    public:
     static PassOwnPtr<AddConsoleMessageTask> create(MessageSource source,
-                                                    MessageType type,
                                                     MessageLevel level,
                                                     const String& message) {
-      return adoptPtr(new AddConsoleMessageTask(source, type, level, message));
+      return adoptPtr(new AddConsoleMessageTask(source, level, message));
     }
     virtual void performTask(ScriptExecutionContext*);
 
    private:
     AddConsoleMessageTask(MessageSource source,
-                          MessageType type,
                           MessageLevel level,
                           const String& message)
-        : m_source(source),
-          m_type(type),
-          m_level(level),
-          m_message(message.isolatedCopy()) {}
+        : m_source(source), m_level(level), m_message(message.isolatedCopy()) {}
     MessageSource m_source;
-    MessageType m_type;
     MessageLevel m_level;
     String m_message;
   };
@@ -235,7 +227,6 @@ class ScriptExecutionContext : public SecurityContext,
   virtual KURL virtualCompleteURL(const String&) const = 0;
 
   virtual void addMessage(MessageSource,
-                          MessageType,
                           MessageLevel,
                           const String& message,
                           const String& sourceURL,

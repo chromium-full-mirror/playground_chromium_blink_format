@@ -95,7 +95,7 @@ class ScriptExecutionContext::PendingException {
 
 void ScriptExecutionContext::AddConsoleMessageTask::performTask(
     ScriptExecutionContext* context) {
-  context->addConsoleMessage(m_source, m_type, m_level, m_message);
+  context->addConsoleMessage(m_source, m_level, m_message);
 }
 
 ScriptExecutionContext::ScriptExecutionContext()
@@ -353,14 +353,13 @@ void ScriptExecutionContext::reportException(
 
 void ScriptExecutionContext::addConsoleMessage(
     MessageSource source,
-    MessageType type,
     MessageLevel level,
     const String& message,
     const String& sourceURL,
     unsigned lineNumber,
     ScriptState* state,
     unsigned long requestIdentifier) {
-  addMessage(source, type, level, message, sourceURL, lineNumber, 0, state,
+  addMessage(source, level, message, sourceURL, lineNumber, 0, state,
              requestIdentifier);
 }
 

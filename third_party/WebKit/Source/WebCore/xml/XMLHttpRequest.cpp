@@ -168,8 +168,7 @@ static void logConsoleError(ScriptExecutionContext* context,
   // line it came from.
   // We should pass additional parameters so we can tell the console where the
   // mistake occurred.
-  context->addConsoleMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                             message);
+  context->addConsoleMessage(JSMessageSource, ErrorMessageLevel, message);
 }
 
 PassRefPtr<XMLHttpRequest> XMLHttpRequest::create(
@@ -762,7 +761,7 @@ void XMLHttpRequest::send(ArrayBuffer* body, ExceptionCode& ec) {
       "ArrayBuffer is deprecated in XMLHttpRequest.send(). Use ArrayBufferView "
       "instead.");
   scriptExecutionContext()->addConsoleMessage(
-      JSMessageSource, LogMessageType, WarningMessageLevel, consoleMessage);
+      JSMessageSource, WarningMessageLevel, consoleMessage);
 
   HistogramSupport::histogramEnumeration(
       "WebCore.XHR.send.ArrayBufferOrView", XMLHttpRequestSendArrayBuffer,

@@ -100,7 +100,6 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium,
   virtual bool menubarVisible();
   virtual void setResizable(bool);
   virtual void addMessageToConsole(WebCore::MessageSource,
-                                   WebCore::MessageType,
                                    WebCore::MessageLevel,
                                    const WTF::String& message,
                                    unsigned lineNumber,

@@ -810,7 +810,7 @@ void WebFrameImpl::addMessageToConsole(const WebConsoleMessage& message) {
       return;
   }
 
-  frame()->document()->addConsoleMessage(OtherMessageSource, LogMessageType,
+  frame()->document()->addConsoleMessage(OtherMessageSource,
                                          webCoreMessageLevel, message.text);
 }
 

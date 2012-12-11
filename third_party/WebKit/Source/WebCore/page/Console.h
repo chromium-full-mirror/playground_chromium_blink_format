@@ -29,6 +29,7 @@
 #ifndef Console_h
 #define Console_h
 
+#include "ConsoleAPITypes.h"
 #include "ConsoleTypes.h"
 #include "DOMWindowProperty.h"
 #include "ScriptCallStack.h"
@@ -62,7 +63,6 @@ class Console : public ScriptWrappable,
   virtual ~Console();
 
   void addMessage(MessageSource,
-                  MessageType,
                   MessageLevel,
                   const String& message,
                   const String& sourceURL,
@@ -71,12 +71,10 @@ class Console : public ScriptWrappable,
                   ScriptState* = 0,
                   unsigned long requestIdentifier = 0);
   void addMessage(MessageSource,
-                  MessageType,
                   MessageLevel,
                   const String& message,
                   PassRefPtr<ScriptCallStack>);
   void addMessage(MessageSource,
-                  MessageType,
                   MessageLevel,
                   const String& message,
                   unsigned long requestIdentifier = 0,
@@ -118,12 +116,6 @@ class Console : public ScriptWrappable,
 
  private:
   inline Page* page() const;
-  void addMessage(MessageType,
-                  MessageLevel,
-                  ScriptState*,
-                  PassRefPtr<ScriptArguments>,
-                  bool acceptNoArguments = false,
-                  bool printTrace = false);
 
   explicit Console(Frame*);
 

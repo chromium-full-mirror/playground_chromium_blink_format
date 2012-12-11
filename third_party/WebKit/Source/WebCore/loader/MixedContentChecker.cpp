@@ -106,8 +106,8 @@ void MixedContentChecker::logWarning(bool allowed,
       "%sThe page at %s %s insecure content from %s.\n",
       (allowed ? "" : "[blocked] "), asUTF8(m_frame->document()->url()).data(),
       action.utf8().data(), asUTF8(target).data());
-  m_frame->document()->addConsoleMessage(HTMLMessageSource, LogMessageType,
-                                         WarningMessageLevel, message);
+  m_frame->document()->addConsoleMessage(HTMLMessageSource, WarningMessageLevel,
+                                         message);
 }
 
 }  // namespace WebCore

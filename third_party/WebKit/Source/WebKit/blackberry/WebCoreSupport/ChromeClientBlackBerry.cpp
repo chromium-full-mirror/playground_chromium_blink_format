@@ -88,10 +88,9 @@ ChromeClientBlackBerry::ChromeClientBlackBerry(WebPagePrivate* pagePrivate)
     : m_webPagePrivate(pagePrivate) {}
 
 void ChromeClientBlackBerry::addMessageToConsole(MessageSource,
-                                                 MessageType,
                                                  MessageLevel,
                                                  const String& message,
-                                                 unsigned int lineNumber,
+                                                 unsigned lineNumber,
                                                  const String& sourceID) {
 #if !defined(PUBLIC_BUILD) || !PUBLIC_BUILD
   if (m_webPagePrivate->m_dumpRenderTree) {

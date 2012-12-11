@@ -884,8 +884,8 @@ void DOMWindow::dispatchMessageEventWithOriginCheck(
                        intendedTargetOrigin->toString() +
                        ". Recipient has origin " +
                        document()->securityOrigin()->toString() + ".\n";
-      console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                            message, stackTrace);
+      console()->addMessage(JSMessageSource, ErrorMessageLevel, message,
+                            stackTrace);
       return;
     }
   }
@@ -1759,8 +1759,7 @@ void DOMWindow::printErrorMessage(const String& message) {
   if (message.isEmpty())
     return;
 
-  console()->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                        message);
+  console()->addMessage(JSMessageSource, ErrorMessageLevel, message);
 }
 
 String DOMWindow::crossDomainAccessErrorMessage(DOMWindow* activeWindow) {

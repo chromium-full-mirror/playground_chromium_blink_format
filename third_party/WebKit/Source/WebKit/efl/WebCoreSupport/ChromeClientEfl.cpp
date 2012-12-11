@@ -249,7 +249,6 @@ bool ChromeClientEfl::runBeforeUnloadConfirmPanel(const String& message,
 }
 
 void ChromeClientEfl::addMessageToConsole(MessageSource,
-                                          MessageType,
                                           MessageLevel,
                                           const String& message,
                                           unsigned int lineNumber,

@@ -281,10 +281,9 @@ void WebChromeClient::setResizable(bool resizable) {
 }
 
 void WebChromeClient::addMessageToConsole(MessageSource,
-                                          MessageType,
                                           MessageLevel,
                                           const String& message,
-                                          unsigned int lineNumber,
+                                          unsigned lineNumber,
                                           const String& /*sourceID*/) {
   // Notify the bundle client.
   m_page->injectedBundleUIClient().willAddMessageToConsole(m_page, message,

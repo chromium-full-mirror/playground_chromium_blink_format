@@ -522,7 +522,7 @@ void ApplicationCacheGroup::abort(Frame* frame) {
     return;
 
   frame->document()->addConsoleMessage(
-      OtherMessageSource, LogMessageType, TipMessageLevel,
+      OtherMessageSource, TipMessageLevel,
       "Application Cache download process was aborted.");
   cacheUpdateFailed();
 }
@@ -637,7 +637,7 @@ void ApplicationCacheGroup::didReceiveResponse(
     if ((type & ApplicationCacheResource::Explicit) ||
         (type & ApplicationCacheResource::Fallback)) {
       m_frame->document()->addConsoleMessage(
-          OtherMessageSource, LogMessageType, ErrorMessageLevel,
+          OtherMessageSource, ErrorMessageLevel,
           "Application Cache update failed, because " +
               m_currentHandle->firstRequest().url().string() +
               ((response.httpStatusCode() / 100 != 2) ? " could not be fetched."
@@ -731,7 +731,7 @@ void ApplicationCacheGroup::didFinishLoading(ResourceHandle* handle,
       m_availableSpaceInQuota < m_cacheBeingUpdated->estimatedSizeInStorage()) {
     m_currentResource = 0;
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache update failed, because size quota was exceeded.");
     cacheUpdateFailed();
     return;
@@ -772,7 +772,7 @@ void ApplicationCacheGroup::didFail(ResourceHandle* handle,
   if ((type & ApplicationCacheResource::Explicit) ||
       (type & ApplicationCacheResource::Fallback)) {
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache update failed, because " + url.string() +
             " could not be fetched.");
     // Note that cacheUpdateFailed() can cause the cache group to be deleted.
@@ -809,7 +809,7 @@ void ApplicationCacheGroup::didReceiveManifestResponse(
 
   if (response.httpStatusCode() / 100 != 2) {
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache manifest could not be fetched.");
     cacheUpdateFailed();
     return;
@@ -817,7 +817,7 @@ void ApplicationCacheGroup::didReceiveManifestResponse(
 
   if (response.url() != m_manifestHandle->firstRequest().url()) {
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache manifest could not be fetched, because a "
         "redirection was attempted.");
     cacheUpdateFailed();
@@ -842,7 +842,7 @@ void ApplicationCacheGroup::didFinishLoadingManifest() {
     // The server returned 304 Not Modified even though we didn't send a
     // conditional request.
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache manifest could not be fetched because of an "
         "unexpected 304 Not Modified server response.");
     cacheUpdateFailed();
@@ -877,7 +877,7 @@ void ApplicationCacheGroup::didFinishLoadingManifest() {
     // At the time of this writing, lack of "CACHE MANIFEST" signature is the
     // only reason for parseManifest to fail.
     m_frame->document()->addConsoleMessage(
-        OtherMessageSource, LogMessageType, ErrorMessageLevel,
+        OtherMessageSource, ErrorMessageLevel,
         "Application Cache manifest could not be parsed. Does it start with "
         "CACHE MANIFEST?");
     cacheUpdateFailed();
@@ -1102,7 +1102,7 @@ void ApplicationCacheGroup::checkIfLoadIsComplete() {
           // after recording this state.
           m_originQuotaExceededPreviously = true;
           m_frame->document()->addConsoleMessage(
-              OtherMessageSource, LogMessageType, ErrorMessageLevel,
+              OtherMessageSource, ErrorMessageLevel,
               "Application Cache update failed, because size quota was "
               "exceeded.");
         }

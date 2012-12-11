@@ -83,10 +83,9 @@ class PagePopupChromeClient : public EmptyChromeClient,
   }
 
   virtual void addMessageToConsole(MessageSource,
-                                   MessageType,
                                    MessageLevel,
                                    const String& message,
-                                   unsigned int lineNumber,
+                                   unsigned lineNumber,
                                    const String&) OVERRIDE {
 #ifndef NDEBUG
     fprintf(stderr, "CONSOLE MESSSAGE:%u: %s\n", lineNumber,

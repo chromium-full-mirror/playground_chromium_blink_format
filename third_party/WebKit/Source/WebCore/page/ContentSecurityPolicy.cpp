@@ -1991,7 +1991,7 @@ void ContentSecurityPolicy::logToConsole(const String& message,
                                          const WTF::OrdinalNumber& contextLine,
                                          ScriptState* state) const {
   m_scriptExecutionContext->addConsoleMessage(
-      JSMessageSource, LogMessageType, ErrorMessageLevel, message, contextURL,
+      JSMessageSource, ErrorMessageLevel, message, contextURL,
       contextLine.oneBasedInt(), state);
 }
 

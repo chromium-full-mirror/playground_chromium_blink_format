@@ -282,23 +282,21 @@ void WorkerContext::logExceptionToConsole(const String& errorMessage,
 }
 
 void WorkerContext::addConsoleMessage(MessageSource source,
-                                      MessageType type,
                                       MessageLevel level,
                                       const String& message,
                                       unsigned long requestIdentifier) {
   if (!isContextThread()) {
-    postTask(AddConsoleMessageTask::create(source, type, level, message));
+    postTask(AddConsoleMessageTask::create(source, level, message));
     return;
   }
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
-      source, type, level, message, 0, String());
+      source, level, message, 0, String());
 
-  addMessageToWorkerConsole(source, type, level, message, String(), 0, 0, 0,
+  addMessageToWorkerConsole(source, level, message, String(), 0, 0, 0,
                             requestIdentifier);
 }
 
 void WorkerContext::addMessage(MessageSource source,
-                               MessageType type,
                                MessageLevel level,
                                const String& message,
                                const String& sourceURL,
@@ -307,18 +305,17 @@ void WorkerContext::addMessage(MessageSource source,
                                ScriptState* state,
                                unsigned long requestIdentifier) {
   if (!isContextThread()) {
-    postTask(AddConsoleMessageTask::create(source, type, level, message));
+    postTask(AddConsoleMessageTask::create(source, level, message));
     return;
   }
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
-      source, type, level, message, lineNumber, sourceURL);
-  addMessageToWorkerConsole(source, type, level, message, sourceURL, lineNumber,
+      source, level, message, lineNumber, sourceURL);
+  addMessageToWorkerConsole(source, level, message, sourceURL, lineNumber,
                             callStack, state, requestIdentifier);
 }
 
 void WorkerContext::addMessageToWorkerConsole(
     MessageSource source,
-    MessageType type,
     MessageLevel level,
     const String& message,
     const String& sourceURL,
@@ -328,12 +325,13 @@ void WorkerContext::addMessageToWorkerConsole(
     unsigned long requestIdentifier) {
   ASSERT(isContextThread());
   if (callStack)
-    InspectorInstrumentation::addMessageToConsole(
-        this, source, type, level, message, callStack, requestIdentifier);
+    InspectorInstrumentation::addMessageToConsole(this, source, LogMessageType,
+                                                  level, message, callStack,
+                                                  requestIdentifier);
   else
     InspectorInstrumentation::addMessageToConsole(
-        this, source, type, level, message, sourceURL, lineNumber, state,
-        requestIdentifier);
+        this, source, LogMessageType, level, message, sourceURL, lineNumber,
+        state, requestIdentifier);
 }
 
 bool WorkerContext::isContextThread() const {

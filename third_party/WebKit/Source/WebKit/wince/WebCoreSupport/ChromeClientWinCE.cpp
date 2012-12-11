@@ -160,10 +160,9 @@ bool ChromeClientWinCE::runBeforeUnloadConfirmPanel(const String& message,
 }
 
 void ChromeClientWinCE::addMessageToConsole(MessageSource,
-                                            MessageType,
                                             MessageLevel,
                                             const String&,
-                                            unsigned int,
+                                            unsigned,
                                             const String&) {
   notImplemented();
 }

@@ -216,7 +216,7 @@ void WebSocket::connect(const String& url,
 
   if (!m_url.isValid()) {
     scriptExecutionContext()->addConsoleMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        JSMessageSource, ErrorMessageLevel,
         "Invalid url for WebSocket " + m_url.string());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
@@ -225,7 +225,7 @@ void WebSocket::connect(const String& url,
 
   if (!m_url.protocolIs("ws") && !m_url.protocolIs("wss")) {
     scriptExecutionContext()->addConsoleMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        JSMessageSource, ErrorMessageLevel,
         "Wrong url scheme for WebSocket " + m_url.string());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
@@ -233,7 +233,7 @@ void WebSocket::connect(const String& url,
   }
   if (m_url.hasFragmentIdentifier()) {
     scriptExecutionContext()->addConsoleMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        JSMessageSource, ErrorMessageLevel,
         "URL has fragment component " + m_url.string());
     m_state = CLOSED;
     ec = SYNTAX_ERR;
@@ -241,7 +241,7 @@ void WebSocket::connect(const String& url,
   }
   if (!portAllowed(m_url)) {
     scriptExecutionContext()->addConsoleMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        JSMessageSource, ErrorMessageLevel,
         "WebSocket port " + String::number(m_url.port()) + " blocked");
     m_state = CLOSED;
     ec = SECURITY_ERR;
@@ -275,7 +275,7 @@ void WebSocket::connect(const String& url,
   for (size_t i = 0; i < protocols.size(); ++i) {
     if (!isValidProtocolString(protocols[i])) {
       scriptExecutionContext()->addConsoleMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel,
+          JSMessageSource, ErrorMessageLevel,
           "Wrong protocol for WebSocket '" +
               encodeProtocolString(protocols[i]) + "'");
       m_state = CLOSED;
@@ -287,7 +287,7 @@ void WebSocket::connect(const String& url,
   for (size_t i = 0; i < protocols.size(); ++i) {
     if (visited.contains(protocols[i])) {
       scriptExecutionContext()->addConsoleMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel,
+          JSMessageSource, ErrorMessageLevel,
           "WebSocket protocols contain duplicates: '" +
               encodeProtocolString(protocols[i]) + "'");
       m_state = CLOSED;
@@ -325,7 +325,7 @@ bool WebSocket::send(const String& message, ExceptionCode& ec) {
   ThreadableWebSocketChannel::SendResult result = m_channel->send(message);
   if (result == ThreadableWebSocketChannel::InvalidMessage) {
     scriptExecutionContext()->addConsoleMessage(
-        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        JSMessageSource, ErrorMessageLevel,
         "Websocket message contains invalid character(s).");
     ec = SYNTAX_ERR;
     return false;
@@ -412,7 +412,7 @@ void WebSocket::close(int code, const String& reason, ExceptionCode& ec) {
         String::StrictConversionReplacingUnpairedSurrogatesWithFFFD);
     if (utf8.length() > maxReasonSizeInBytes) {
       scriptExecutionContext()->addConsoleMessage(
-          JSMessageSource, LogMessageType, ErrorMessageLevel,
+          JSMessageSource, ErrorMessageLevel,
           "WebSocket close message is too long.");
       ec = SYNTAX_ERR;
       return;
@@ -473,10 +473,10 @@ void WebSocket::setBinaryType(const String& binaryType) {
     return;
   }
   scriptExecutionContext()->addConsoleMessage(
-      JSMessageSource, LogMessageType, ErrorMessageLevel,
-      "'" + binaryType +
-          "' is not a valid value for binaryType; binaryType remains "
-          "unchanged.");
+      JSMessageSource, ErrorMessageLevel, "'" + binaryType +
+                                              "' is not a valid value for "
+                                              "binaryType; binaryType remains "
+                                              "unchanged.");
 }
 
 const AtomicString& WebSocket::interfaceName() const {

@@ -222,8 +222,8 @@ bool HTMLTrackElement::canLoadUrl(const KURL& url) {
     DEFINE_STATIC_LOCAL(
         String, consoleMessage,
         (ASCIILiteral("Text track load denied by Content Security Policy.")));
-    document()->addConsoleMessage(JSMessageSource, LogMessageType,
-                                  ErrorMessageLevel, consoleMessage);
+    document()->addConsoleMessage(JSMessageSource, ErrorMessageLevel,
+                                  consoleMessage);
     LOG(Media,
         "HTMLTrackElement::canLoadUrl(%s) -> rejected by Content Security "
         "Policy",

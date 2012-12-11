@@ -522,7 +522,7 @@ void reportViewportWarning(Document* document,
 
   // FIXME: This message should be moved off the console once a solution to
   // https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
-  document->addConsoleMessage(HTMLMessageSource, LogMessageType,
+  document->addConsoleMessage(HTMLMessageSource,
                               viewportErrorMessageLevel(errorCode), message);
 }
 
