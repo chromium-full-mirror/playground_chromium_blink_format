@@ -58,6 +58,7 @@ class Node;
 class NodeList;
 class SelectorProfile;
 class StyleResolver;
+class StyleRule;
 class UpdateRegionLayoutTask;
 
 #if ENABLE(INSPECTOR)
@@ -180,9 +181,9 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   PassRefPtr<TypeBuilder::CSS::SelectorProfile> stopSelectorProfilerImpl(
       ErrorString*,
       bool needProfile);
-  void willMatchRule(const CSSStyleRule*);
+  void willMatchRule(StyleRule*, StyleResolver*);
   void didMatchRule(bool);
-  void willProcessRule(const CSSStyleRule*);
+  void willProcessRule(StyleRule*, StyleResolver*);
   void didProcessRule();
 
  private:

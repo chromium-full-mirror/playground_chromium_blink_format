@@ -706,9 +706,7 @@ InspectorInstrumentationCookie InspectorInstrumentation::willMatchRuleImpl(
     StyleResolver* styleResolver) {
   InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent();
   if (cssAgent) {
-    CSSStyleRule* cssRule =
-        styleResolver->ensureFullCSSOMWrapperForInspector(rule);
-    cssAgent->willMatchRule(cssRule);
+    cssAgent->willMatchRule(rule, styleResolver);
     return InspectorInstrumentationCookie(instrumentingAgents, 1);
   }
 
@@ -729,9 +727,7 @@ InspectorInstrumentationCookie InspectorInstrumentation::willProcessRuleImpl(
     StyleResolver* styleResolver) {
   InspectorCSSAgent* cssAgent = instrumentingAgents->inspectorCSSAgent();
   if (cssAgent) {
-    CSSStyleRule* cssRule =
-        styleResolver->ensureFullCSSOMWrapperForInspector(rule);
-    cssAgent->willProcessRule(cssRule);
+    cssAgent->willProcessRule(rule, styleResolver);
     return InspectorInstrumentationCookie(instrumentingAgents, 1);
   }
 
