@@ -360,6 +360,10 @@ class ArrayMode {
     }
   }
 
+  bool getIndexedPropertyStorageMayTriggerGC() const {
+    return type() == Array::String;
+  }
+
   bool operator==(const ArrayMode& other) const {
     return type() == other.type() && arrayClass() == other.arrayClass() &&
            speculation() == other.speculation() &&
