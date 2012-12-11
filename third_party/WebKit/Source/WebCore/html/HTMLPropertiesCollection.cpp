@@ -42,6 +42,7 @@
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "Node.h"
+#include "NodeTraversal.h"
 #include "PropertyNodeList.h"
 
 namespace WebCore {
@@ -82,7 +83,7 @@ static Node* nextNodeWithProperty(Node* rootNode,
                  (previous->isHTMLElement() &&
                   !toHTMLElement(previous)->fastHasAttribute(itemscopeAttr))
              ? previous->NodeTraversal::next(rootNode)
-             : previous->NodeTraversal::nextSibling(rootNode);
+             : previous->NodeTraversal::nextSkippingChildren(rootNode);
 }
 
 Element* HTMLPropertiesCollection::virtualItemAfter(
