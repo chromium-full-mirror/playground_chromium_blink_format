@@ -87,13 +87,13 @@ void LayerTreeCoordinatorProxy::removeTileForLayer(CoordinatedLayerID layerID,
 }
 
 void LayerTreeCoordinatorProxy::createUpdateAtlas(
-    int atlasID,
+    uint32_t atlasID,
     const WebCoordinatedSurface::Handle& handle) {
   ASSERT(!m_surfaces.contains(atlasID));
   m_surfaces.add(atlasID, WebCoordinatedSurface::create(handle));
 }
 
-void LayerTreeCoordinatorProxy::removeUpdateAtlas(int atlasID) {
+void LayerTreeCoordinatorProxy::removeUpdateAtlas(uint32_t atlasID) {
   ASSERT(m_surfaces.contains(atlasID));
   m_surfaces.remove(atlasID);
 }

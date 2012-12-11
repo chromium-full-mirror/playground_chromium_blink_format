@@ -708,7 +708,7 @@ Color CoordinatedGraphicsLayer::tiledBackingStoreBackgroundColor() const {
 
 PassOwnPtr<GraphicsContext> CoordinatedGraphicsLayer::beginContentUpdate(
     const IntSize& size,
-    int& atlas,
+    uint32_t& atlas,
     IntPoint& offset) {
   if (!m_coordinator)
     return PassOwnPtr<WebCore::GraphicsContext>();

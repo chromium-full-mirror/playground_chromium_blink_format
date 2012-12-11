@@ -87,7 +87,7 @@ class CoordinatedGraphicsLayerClient {
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
       CoordinatedSurface::Flags,
-      int& atlasID,
+      uint32_t& atlasID,
       WebCore::IntPoint&) = 0;
 };
 }
@@ -191,7 +191,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                           const IntRect&) OVERRIDE;
   virtual void removeTile(uint32_t tileID) OVERRIDE;
   virtual PassOwnPtr<GraphicsContext> beginContentUpdate(const IntSize&,
-                                                         int& atlasID,
+                                                         uint32_t& atlasID,
                                                          IntPoint&) OVERRIDE;
 
   void setCoordinator(WebKit::CoordinatedGraphicsLayerClient*);

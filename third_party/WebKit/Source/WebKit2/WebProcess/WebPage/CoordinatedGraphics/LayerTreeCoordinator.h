@@ -131,13 +131,13 @@ class LayerTreeCoordinator : public LayerTreeHost,
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
       CoordinatedSurface::Flags,
-      int& atlasID,
+      uint32_t& atlasID,
       WebCore::IntPoint&);
 
   // UpdateAtlasClient
-  virtual void createUpdateAtlas(int atlasID,
+  virtual void createUpdateAtlas(uint32_t atlasID,
                                  const WebCoordinatedSurface::Handle&);
-  virtual void removeUpdateAtlas(int atlasID);
+  virtual void removeUpdateAtlas(uint32_t atlasID);
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   virtual void scheduleAnimation() OVERRIDE;

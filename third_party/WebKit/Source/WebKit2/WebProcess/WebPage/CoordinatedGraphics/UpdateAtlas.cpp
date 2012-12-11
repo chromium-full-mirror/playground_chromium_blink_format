@@ -37,22 +37,22 @@ UpdateAtlas::UpdateAtlas(UpdateAtlasClient* client,
     : m_client(client),
       m_flags(flags),
       m_inactivityInSeconds(0),
-      m_isVaild(true) {
-  static int nextID = 0;
+      m_isValid(true) {
+  static uint32_t nextID = 0;
   m_ID = ++nextID;
   IntSize size = nextPowerOfTwo(IntSize(dimension, dimension));
   m_surface = CoordinatedSurface::create(size, flags);
 
   if (!static_cast<WebCoordinatedSurface*>(m_surface.get())
            ->createHandle(m_handle)) {
-    m_isVaild = false;
+    m_isValid = false;
     return;
   }
   m_client->createUpdateAtlas(m_ID, m_handle);
 }
 
 UpdateAtlas::~UpdateAtlas() {
-  if (m_isVaild)
+  if (m_isValid)
     m_client->removeUpdateAtlas(m_ID);
 }
 
@@ -68,7 +68,7 @@ void UpdateAtlas::didSwapBuffers() {
 }
 
 PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
-    int& atlasID,
+    uint32_t& atlasID,
     const WebCore::IntSize& size,
     IntPoint& offset) {
   m_inactivityInSeconds = 0;
@@ -79,7 +79,7 @@ PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
   if (rect.isEmpty())
     return PassOwnPtr<GraphicsContext>();
 
-  if (!m_isVaild)
+  if (!m_isValid)
     return PassOwnPtr<GraphicsContext>();
 
   atlasID = m_ID;

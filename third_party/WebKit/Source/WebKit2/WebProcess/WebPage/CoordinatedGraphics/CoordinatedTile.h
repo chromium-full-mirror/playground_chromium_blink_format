@@ -91,7 +91,7 @@ class CoordinatedTileClient {
   virtual void removeTile(uint32_t tileID) = 0;
   virtual PassOwnPtr<WebCore::GraphicsContext> beginContentUpdate(
       const WebCore::IntSize&,
-      int& atlasID,
+      uint32_t& atlasID,
       WebCore::IntPoint&) = 0;
 };
 

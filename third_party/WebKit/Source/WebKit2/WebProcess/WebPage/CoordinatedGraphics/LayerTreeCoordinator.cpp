@@ -727,13 +727,13 @@ void LayerTreeCoordinator::removeTile(CoordinatedLayerID layerID,
 }
 
 void LayerTreeCoordinator::createUpdateAtlas(
-    int atlasID,
+    uint32_t atlasID,
     const WebCoordinatedSurface::Handle& handle) {
   m_webPage->send(
       Messages::LayerTreeCoordinatorProxy::CreateUpdateAtlas(atlasID, handle));
 }
 
-void LayerTreeCoordinator::removeUpdateAtlas(int atlasID) {
+void LayerTreeCoordinator::removeUpdateAtlas(uint32_t atlasID) {
   if (m_isPurging)
     return;
   m_webPage->send(
@@ -847,7 +847,7 @@ void LayerTreeCoordinator::purgeBackingStores() {
 PassOwnPtr<GraphicsContext> LayerTreeCoordinator::beginContentUpdate(
     const IntSize& size,
     CoordinatedSurface::Flags flags,
-    int& atlasID,
+    uint32_t& atlasID,
     IntPoint& offset) {
   OwnPtr<GraphicsContext> graphicsContext;
   for (unsigned i = 0; i < m_updateAtlases.size(); ++i) {
