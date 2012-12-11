@@ -109,12 +109,12 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                          int64_t objectStoreId,
                          const IDBKey&,
                          String& record) WARN_UNUSED_RETURN;
-  virtual void putRecord(IDBBackingStore::Transaction*,
+  virtual bool putRecord(IDBBackingStore::Transaction*,
                          int64_t databaseId,
                          int64_t objectStoreId,
                          const IDBKey&,
                          const String& value,
-                         RecordIdentifier*);
+                         RecordIdentifier*) WARN_UNUSED_RETURN;
   virtual void clearObjectStore(IDBBackingStore::Transaction*,
                                 int64_t databaseId,
                                 int64_t objectStoreId);

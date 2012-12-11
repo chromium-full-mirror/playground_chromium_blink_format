@@ -71,12 +71,6 @@ class IDBFakeBackingStore : public IDBBackingStore {
     return false;
   };
 
-  virtual void putRecord(Transaction*,
-                         int64_t databaseId,
-                         int64_t objectStoreId,
-                         const IDBKey&,
-                         const String& value,
-                         RecordIdentifier*) OVERRIDE {}
   virtual void clearObjectStore(Transaction*,
                                 int64_t databaseId,
                                 int64_t objectStoreId) OVERRIDE {}
