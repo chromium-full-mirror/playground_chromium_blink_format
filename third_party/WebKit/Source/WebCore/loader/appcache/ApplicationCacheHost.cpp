@@ -111,7 +111,7 @@ bool ApplicationCacheHost::maybeLoadFallbackForMainResponse(
                                                              documentLoader());
 
       if (scheduleLoadFallbackResourceFromApplicationCache(
-              documentLoader()->mainResourceLoader(),
+              documentLoader()->mainResourceLoader()->loader(),
               m_mainResourceApplicationCache.get()))
         return true;
     }
@@ -130,7 +130,7 @@ bool ApplicationCacheHost::maybeLoadFallbackForMainError(
                                                              m_documentLoader);
 
       if (scheduleLoadFallbackResourceFromApplicationCache(
-              documentLoader()->mainResourceLoader(),
+              documentLoader()->mainResourceLoader()->loader(),
               m_mainResourceApplicationCache.get()))
         return true;
     }
