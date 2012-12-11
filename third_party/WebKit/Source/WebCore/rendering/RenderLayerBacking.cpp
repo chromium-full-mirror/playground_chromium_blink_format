@@ -1274,6 +1274,9 @@ static bool supportsDirectBoxDecorationsComposition(
   if (!GraphicsLayer::supportsBackgroundColorContent())
     return false;
 
+  if (renderer->hasClip())
+    return false;
+
   if (hasBoxDecorationsOrBackgroundImage(renderer->style()))
     return false;
 
