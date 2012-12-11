@@ -45,6 +45,7 @@
 #include "InsertParagraphSeparatorCommand.h"
 #include "InsertTextCommand.h"
 #include "MergeIdenticalElementsCommand.h"
+#include "NodeTraversal.h"
 #include "Range.h"
 #include "RemoveCSSPropertyCommand.h"
 #include "RemoveNodeCommand.h"
@@ -886,7 +887,7 @@ void CompositeEditCommand::deleteInsignificantText(const Position& start,
 
   Vector<RefPtr<Text>> nodes;
   for (Node* node = start.deprecatedNode(); node;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     if (node->isTextNode())
       nodes.append(toText(node));
     if (node == end.deprecatedNode())
@@ -1131,10 +1132,12 @@ void CompositeEditCommand::cloneParagraphUnderNewElement(
     }
 
     Node* startNode = start.deprecatedNode();
-    for (Node* node = startNode->traverseNextSibling(outerNode.get()); node;
-         node = node->traverseNextSibling(outerNode.get())) {
+    for (Node* node =
+             NodeTraversal::nextSkippingChildren(startNode, outerNode.get());
+         node;
+         node = NodeTraversal::nextSkippingChildren(node, outerNode.get())) {
       // Move lastNode up in the tree as much as node was moved up in the
-      // tree by traverseNextSibling, so that the relative depth between
+      // tree by NodeTraversal::nextSibling, so that the relative depth between
       // node and the original start node is maintained in the clone.
       while (startNode->parentNode() != node->parentNode()) {
         startNode = startNode->parentNode();

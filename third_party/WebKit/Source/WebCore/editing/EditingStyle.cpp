@@ -40,6 +40,7 @@
 #include "HTMLInterchange.h"
 #include "HTMLNames.h"
 #include "Node.h"
+#include "NodeTraversal.h"
 #include "Position.h"
 #include "QualifiedName.h"
 #include "RenderStyle.h"
@@ -722,7 +723,7 @@ TriState EditingStyle::triStateOfStyle(
 
   TriState state = FalseTriState;
   for (Node* node = selection.start().deprecatedNode(); node;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     RefPtr<CSSComputedStyleDeclaration> nodeStyle =
         CSSComputedStyleDeclaration::create(node);
     if (nodeStyle) {
@@ -1446,7 +1447,7 @@ WritingDirection EditingStyle::textDirectionForSelection(
         Range::create(end.document(), position.parentAnchoredEquivalent(),
                       end.parentAnchoredEquivalent())
             ->pastLastNode();
-    for (Node* n = node; n && n != pastLast; n = n->traverseNextNode()) {
+    for (Node* n = node; n && n != pastLast; n = NodeTraversal::next(n)) {
       if (!n->isStyledElement())
         continue;
 

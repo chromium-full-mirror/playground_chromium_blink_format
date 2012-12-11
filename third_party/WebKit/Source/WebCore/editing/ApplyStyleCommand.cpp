@@ -39,6 +39,7 @@
 #include "HTMLInterchange.h"
 #include "HTMLNames.h"
 #include "NodeList.h"
+#include "NodeTraversal.h"
 #include "Range.h"
 #include "RenderObject.h"
 #include "RenderText.h"
@@ -371,9 +372,9 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
   // the end node
   Node* beyondEnd;
   if (start.deprecatedNode()->isDescendantOf(end.deprecatedNode()))
-    beyondEnd = end.deprecatedNode()->traverseNextSibling();
+    beyondEnd = NodeTraversal::nextSkippingChildren(end.deprecatedNode());
   else
-    beyondEnd = end.deprecatedNode()->traverseNextNode();
+    beyondEnd = NodeTraversal::next(end.deprecatedNode());
 
   start = start.upstream();  // Move upstream to ensure we do not add redundant
                              // spans.
@@ -382,13 +383,13 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
       start.deprecatedEditingOffset() >=
           caretMaxOffset(startNode))  // Move out of text node if range does not
                                       // include its characters.
-    startNode = startNode->traverseNextNode();
+    startNode = NodeTraversal::next(startNode);
 
   // Store away font size before making any changes to the document.
   // This ensures that changes to one node won't effect another.
   HashMap<Node*, float> startingFontSizes;
   for (Node* node = startNode; node != beyondEnd;
-       node = node->traverseNextNode())
+       node = NodeTraversal::next(node))
     startingFontSizes.set(node, computedFontSize(node));
 
   // These spans were added by us. If empty after font size changes, they can be
@@ -397,7 +398,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
 
   Node* lastStyledNode = 0;
   for (Node* node = startNode; node != beyondEnd;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     RefPtr<HTMLElement> element;
     if (node->isHTMLElement()) {
       // Only work on fully selected nodes.
@@ -747,7 +748,7 @@ void ApplyStyleCommand::fixRangeAndApplyInlineStyle(EditingStyle* style,
 
   if (start.deprecatedEditingOffset() >=
       caretMaxOffset(start.deprecatedNode())) {
-    startNode = startNode->traverseNextNode();
+    startNode = NodeTraversal::next(startNode);
     if (!startNode ||
         comparePositions(end, firstPositionInOrBeforeNode(startNode)) < 0)
       return;
@@ -755,13 +756,13 @@ void ApplyStyleCommand::fixRangeAndApplyInlineStyle(EditingStyle* style,
 
   Node* pastEndNode = end.deprecatedNode();
   if (end.deprecatedEditingOffset() >= caretMaxOffset(end.deprecatedNode()))
-    pastEndNode = end.deprecatedNode()->traverseNextSibling();
+    pastEndNode = NodeTraversal::nextSkippingChildren(end.deprecatedNode());
 
   // FIXME: Callers should perform this operation on a Range that includes the
   // br
   // if they want style applied to the empty line.
   if (start == end && start.deprecatedNode()->hasTagName(brTag))
-    pastEndNode = start.deprecatedNode()->traverseNextNode();
+    pastEndNode = NodeTraversal::next(start.deprecatedNode());
 
   // Start from the highest fully selected ancestor so that we can modify the
   // fully selected node.
@@ -784,10 +785,10 @@ static bool containsNonEditableRegion(Node* node) {
   if (!node->rendererIsEditable())
     return true;
 
-  Node* sibling = node->traverseNextSibling();
+  Node* sibling = NodeTraversal::nextSkippingChildren(node);
   for (Node* descendent = node->firstChild();
        descendent && descendent != sibling;
-       descendent = descendent->traverseNextNode()) {
+       descendent = NodeTraversal::next(descendent)) {
     if (!descendent->rendererIsEditable())
       return true;
   }
@@ -804,7 +805,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
 
   RefPtr<Node> node = startNode;
   for (RefPtr<Node> next; node && node != pastEndNode; node = next) {
-    next = node->traverseNextNode();
+    next = NodeTraversal::next(node.get());
 
     if (!node->renderer() || !node->rendererIsEditable())
       continue;
@@ -822,7 +823,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
           element->ensureMutableInlineStyle()->copy();
       inlineStyle->mergeAndOverrideOnConflict(style->style());
       setNodeAttribute(element, styleAttr, inlineStyle->asText());
-      next = node->traverseNextSibling();
+      next = NodeTraversal::nextSkippingChildren(node.get());
       continue;
     }
 
@@ -835,7 +836,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
           !node->parentNode()->rendererIsEditable())
         continue;
       if (editingIgnoresContent(node.get())) {
-        next = node->traverseNextSibling();
+        next = NodeTraversal::nextSkippingChildren(node.get());
         continue;
       }
     }
@@ -850,7 +851,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
       runEnd = sibling;
       sibling = runEnd->nextSibling();
     }
-    next = runEnd->traverseNextSibling();
+    next = NodeTraversal::nextSkippingChildren(runEnd.get());
 
     if (!removeStyleFromRunBeforeApplyingStyle(style, runStart, runEnd))
       continue;
@@ -871,10 +872,10 @@ bool ApplyStyleCommand::removeStyleFromRunBeforeApplyingStyle(
     RefPtr<Node>& runStart,
     RefPtr<Node>& runEnd) {
   ASSERT(runStart && runEnd && runStart->parentNode() == runEnd->parentNode());
-  RefPtr<Node> pastEndNode = runEnd->traverseNextSibling();
+  RefPtr<Node> pastEndNode = NodeTraversal::nextSkippingChildren(runEnd.get());
   bool needToApplyStyle = false;
   for (Node* node = runStart.get(); node && node != pastEndNode.get();
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     if (node->childNodeCount())
       continue;
     // We don't consider m_isInlineElementToRemoveFunction here because we never
@@ -895,9 +896,9 @@ bool ApplyStyleCommand::removeStyleFromRunBeforeApplyingStyle(
        node && node->inDocument() && node != pastEndNode; node = next) {
     if (editingIgnoresContent(node.get())) {
       ASSERT(!node->contains(pastEndNode.get()));
-      next = node->traverseNextSibling();
+      next = NodeTraversal::nextSkippingChildren(node.get());
     } else
-      next = node->traverseNextNode();
+      next = NodeTraversal::next(node.get());
     if (!node->isHTMLElement())
       continue;
 
@@ -1212,13 +1213,13 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle* style,
     if (editingIgnoresContent(node)) {
       ASSERT(node == end.deprecatedNode() ||
              !node->contains(end.deprecatedNode()));
-      next = node->traverseNextSibling();
+      next = NodeTraversal::nextSkippingChildren(node);
     } else
-      next = node->traverseNextNode();
+      next = NodeTraversal::next(node);
     if (node->isHTMLElement() && nodeFullySelected(node, start, end)) {
       RefPtr<HTMLElement> elem = toHTMLElement(node);
-      RefPtr<Node> prev = elem->traversePreviousNodePostOrder();
-      RefPtr<Node> next = elem->traverseNextNode();
+      RefPtr<Node> prev = NodeTraversal::previousPostOrder(elem.get());
+      RefPtr<Node> next = NodeTraversal::next(elem.get());
       RefPtr<EditingStyle> styleToPushDown;
       RefPtr<Node> childNode;
       if (isStyledInlineElementToRemove(elem.get())) {

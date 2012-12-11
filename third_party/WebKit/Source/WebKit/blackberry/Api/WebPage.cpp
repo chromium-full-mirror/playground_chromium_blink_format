@@ -92,6 +92,7 @@
 #endif
 #include "NetworkManager.h"
 #include "NodeRenderStyle.h"
+#include "NodeTraversal.h"
 #if ENABLE(NAVIGATOR_CONTENT_UTILS)
 #include "NavigatorContentUtilsClientBlackBerry.h"
 #endif
@@ -6010,7 +6011,7 @@ void WebPagePrivate::exitFullscreenForNode(Node* node) {
 // elements.
 static bool containsVideoTags(Element* element) {
   for (Node* node = element->firstChild(); node;
-       node = node->traverseNextNode(element)) {
+       node = NodeTraversal::next(node, element)) {
     if (node->hasTagName(HTMLNames::videoTag))
       return true;
   }

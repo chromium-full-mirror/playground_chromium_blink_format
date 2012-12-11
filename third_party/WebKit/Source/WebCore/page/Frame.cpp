@@ -64,6 +64,7 @@
 #include "MediaFeatureNames.h"
 #include "Navigator.h"
 #include "NodeList.h"
+#include "NodeTraversal.h"
 #include "Page.h"
 #include "PageCache.h"
 #include "PageGroup.h"
@@ -384,7 +385,7 @@ String Frame::searchForLabelsAboveCell(RegularExpression* regExp,
     // search within the above cell we found for a match
     size_t lengthSearched = 0;
     for (Node* n = aboveCell->firstChild(); n;
-         n = n->traverseNextNode(aboveCell)) {
+         n = NodeTraversal::next(n, aboveCell)) {
       if (n->isTextNode() && n->renderer() &&
           n->renderer()->style()->visibility() == VISIBLE) {
         // For each text chunk, run the regexp
@@ -430,9 +431,9 @@ String Frame::searchForLabelsBeforeElement(const Vector<String>& labels,
   // tree
   int unsigned lengthSearched = 0;
   Node* n;
-  for (n = element->traversePreviousNode();
+  for (n = NodeTraversal::previous(element);
        n && lengthSearched < charsSearchedThreshold;
-       n = n->traversePreviousNode()) {
+       n = NodeTraversal::previous(n)) {
     if (n->hasTagName(formTag) ||
         (n->isHTMLElement() &&
          static_cast<Element*>(n)->isFormControlElement())) {

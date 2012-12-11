@@ -29,6 +29,7 @@
 #include "FlowThreadController.h"
 #include "InlineTextBox.h"
 #include "InspectorInstrumentation.h"
+#include "NodeTraversal.h"
 #include "Position.h"
 #include "RenderInline.h"
 #include "RenderRegion.h"
@@ -505,7 +506,7 @@ void RenderNamedFlowThread::getRanges(Vector<RefPtr<Range>>& rangeObjects,
     Node* lastEndNode = 0;
 
     for (Node* node = contentNode; node;
-         node = node->traverseNextNode(contentNode)) {
+         node = NodeTraversal::next(node, contentNode)) {
       RenderObject* renderer = node->renderer();
       if (!renderer)
         continue;

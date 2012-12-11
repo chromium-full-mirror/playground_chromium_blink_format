@@ -26,6 +26,7 @@
 #include "Frame.h"
 #include "HTMLFrameOwnerElement.h"
 #include "InspectorInstrumentation.h"
+#include "NodeTraversal.h"
 #include <wtf/Assertions.h>
 
 namespace WebCore {
@@ -314,7 +315,7 @@ inline void ChildFrameDisconnector::collectDescendant(
     ShouldIncludeRoot shouldIncludeRoot) {
   for (Node* node = shouldIncludeRoot == IncludeRoot ? root
                                                      : root->firstChild();
-       node; node = node->traverseNextNode(root)) {
+       node; node = NodeTraversal::next(node, root)) {
     if (!node->isElementNode())
       continue;
     Element* element = toElement(node);

@@ -31,6 +31,7 @@
 #include "ElementShadow.h"
 #include "HTMLContentElement.h"
 #include "HTMLShadowElement.h"
+#include "NodeTraversal.h"
 #include "ShadowRoot.h"
 
 namespace WebCore {
@@ -93,7 +94,7 @@ ShadowRootContentDistributionData::ensureInsertionPointList(
     return m_insertionPointList;
 
   for (Node* node = shadowRoot; node;
-       node = node->traverseNextNode(shadowRoot)) {
+       node = NodeTraversal::next(node, shadowRoot)) {
     if (node->isInsertionPoint())
       m_insertionPointList.append(toInsertionPoint(node));
   }

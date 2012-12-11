@@ -52,6 +52,7 @@
 #include "HTMLTextFormControlElement.h"
 #include "KURL.h"
 #include "MarkupAccumulator.h"
+#include "NodeTraversal.h"
 #include "Range.h"
 #include "RenderObject.h"
 #include "StylePropertySet.h"
@@ -95,8 +96,8 @@ static void completeURLs(Node* node, const String& baseURL) {
 
   KURL parsedBaseURL(ParsedURLString, baseURL);
 
-  Node* end = node->traverseNextSibling();
-  for (Node* n = node; n != end; n = n->traverseNextNode()) {
+  Node* end = NodeTraversal::nextSkippingChildren(node);
+  for (Node* n = node; n != end; n = NodeTraversal::next(n)) {
     if (n->isElementNode()) {
       Element* e = static_cast<Element*>(n);
       if (!e->hasAttributes())
@@ -411,7 +412,7 @@ Node* StyledMarkupAccumulator::traverseNodesForSerialization(
     if (!n)
       break;
 
-    next = n->traverseNextNode();
+    next = NodeTraversal::next(n);
     bool openedTag = false;
 
     if (isBlock(n) && canHaveChildrenForEditing(n) && next == pastEnd)
@@ -420,7 +421,7 @@ Node* StyledMarkupAccumulator::traverseNodesForSerialization(
 
     if (!n->renderer() &&
         !enclosingNodeWithTag(firstPositionInOrBeforeNode(n), selectTag)) {
-      next = n->traverseNextSibling();
+      next = NodeTraversal::nextSkippingChildren(n);
       // Don't skip over pastEnd.
       if (pastEnd && pastEnd->isDescendantOf(n))
         next = pastEnd;
@@ -802,7 +803,7 @@ static bool findNodesSurroundingContext(Document* document,
                                         RefPtr<Node>& nodeBeforeContext,
                                         RefPtr<Node>& nodeAfterContext) {
   for (Node* node = document->firstChild(); node;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     if (node->nodeType() == Node::COMMENT_NODE &&
         static_cast<CharacterData*>(node)->data() == fragmentMarkerTag) {
       if (!nodeBeforeContext)
@@ -823,10 +824,10 @@ static void trimFragment(DocumentFragment* fragment,
   RefPtr<Node> next;
   for (RefPtr<Node> node = fragment->firstChild(); node; node = next) {
     if (nodeBeforeContext->isDescendantOf(node.get())) {
-      next = node->traverseNextNode();
+      next = NodeTraversal::next(node.get());
       continue;
     }
-    next = node->traverseNextSibling();
+    next = NodeTraversal::nextSkippingChildren(node.get());
     ASSERT(!node->contains(nodeAfterContext));
     node->parentNode()->removeChild(node.get(), ec);
     if (nodeBeforeContext == node)
@@ -835,7 +836,7 @@ static void trimFragment(DocumentFragment* fragment,
 
   ASSERT(nodeAfterContext->parentNode());
   for (RefPtr<Node> node = nodeAfterContext; node; node = next) {
-    next = node->traverseNextSibling();
+    next = NodeTraversal::nextSkippingChildren(node.get());
     node->parentNode()->removeChild(node.get(), ec);
     ASSERT(!ec);
   }

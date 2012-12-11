@@ -35,6 +35,7 @@
 #include "HTMLContentElement.h"
 #include "HTMLShadowElement.h"
 #include "InspectorInstrumentation.h"
+#include "NodeTraversal.h"
 #include "ShadowRoot.h"
 #include "StyleResolver.h"
 
@@ -214,7 +215,7 @@ void ElementShadow::ensureSelectFeatureSetCollected() {
 void ElementShadow::collectSelectFeatureSetFrom(ShadowRoot* root) {
   if (root->hasElementShadow()) {
     for (Node* node = root->firstChild(); node;
-         node = node->traverseNextNode()) {
+         node = NodeTraversal::next(node)) {
       if (ElementShadow* elementShadow =
               node->isElementNode() ? toElement(node)->shadow() : 0) {
         elementShadow->ensureSelectFeatureSetCollected();
@@ -225,7 +226,7 @@ void ElementShadow::collectSelectFeatureSetFrom(ShadowRoot* root) {
 
   if (root->hasContentElement()) {
     for (Node* node = root->firstChild(); node;
-         node = node->traverseNextNode()) {
+         node = NodeTraversal::next(node)) {
       if (isHTMLContentElement(node)) {
         const CSSSelectorList& list =
             toHTMLContentElement(node)->selectorList();

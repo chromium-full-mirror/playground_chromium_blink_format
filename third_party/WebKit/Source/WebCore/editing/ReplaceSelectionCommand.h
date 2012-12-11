@@ -27,6 +27,7 @@
 #define ReplaceSelectionCommand_h
 
 #include "CompositeEditCommand.h"
+#include "NodeTraversal.h"
 
 namespace WebCore {
 
@@ -75,7 +76,7 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
       return m_lastNodeInserted->lastDescendant();
     }
     Node* pastLastLeaf() const {
-      return m_lastNodeInserted ? lastLeafInserted()->traverseNextNode() : 0;
+      return m_lastNodeInserted ? NodeTraversal::next(lastLeafInserted()) : 0;
     }
 
    private:

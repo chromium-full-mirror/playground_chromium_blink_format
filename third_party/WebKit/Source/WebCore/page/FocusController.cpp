@@ -48,6 +48,7 @@
 #include "HTMLNames.h"
 #include "HitTestResult.h"
 #include "KeyboardEvent.h"
+#include "NodeTraversal.h"
 #include "Page.h"
 #include "Range.h"
 #include "RenderObject.h"
@@ -890,8 +891,8 @@ void FocusController::findFocusCandidateInContainer(
 
   for (; node; node = (node->isFrameOwnerElement() ||
                        canScrollInDirection(node, direction))
-                          ? node->traverseNextSibling(container)
-                          : node->traverseNextNode(container)) {
+                          ? NodeTraversal::nextSkippingChildren(node, container)
+                          : NodeTraversal::next(node, container)) {
     if (node == focusedNode)
       continue;
 

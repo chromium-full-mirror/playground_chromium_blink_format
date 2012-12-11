@@ -31,6 +31,7 @@
 #include "HTMLOptionElement.h"
 #include "NodeList.h"
 #include "NodeRareData.h"
+#include "NodeTraversal.h"
 
 #if ENABLE(MICRODATA)
 #include "HTMLPropertiesCollection.h"
@@ -267,10 +268,10 @@ static Node* nextNode(Node* base,
                       bool onlyIncludeDirectChildren) {
   if (forward)
     return onlyIncludeDirectChildren ? previous->nextSibling()
-                                     : previous->traverseNextNode(base);
+                                     : NodeTraversal::next(previous, base);
   else
     return onlyIncludeDirectChildren ? previous->previousSibling()
-                                     : previous->traversePreviousNode(base);
+                                     : NodeTraversal::previous(previous, base);
 }
 
 static inline Node* lastDescendent(Node* node) {

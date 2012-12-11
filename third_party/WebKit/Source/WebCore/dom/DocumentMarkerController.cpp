@@ -30,6 +30,7 @@
 #include "DocumentMarkerController.h"
 
 #include "Node.h"
+#include "NodeTraversal.h"
 #include "Range.h"
 #include "RenderObject.h"
 #include "RenderedDocumentMarker.h"
@@ -414,7 +415,7 @@ Vector<DocumentMarker*> DocumentMarkerController::markersInRange(
 
   Node* pastLastNode = range->pastLastNode();
   for (Node* node = range->firstNode(); node != pastLastNode;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     Vector<DocumentMarker*> markers = markersFor(node);
     Vector<DocumentMarker*>::const_iterator end = markers.end();
     for (Vector<DocumentMarker*>::const_iterator it = markers.begin();
@@ -623,7 +624,7 @@ void DocumentMarkerController::setMarkersActive(Range* range, bool active) {
 
   Node* pastLastNode = range->pastLastNode();
   for (Node* node = range->firstNode(); node != pastLastNode;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     int startOffset = node == startContainer ? range->startOffset(ec) : 0;
     int endOffset = node == endContainer ? range->endOffset(ec) : INT_MAX;
     setMarkersActive(node, startOffset, endOffset, active);
@@ -675,7 +676,7 @@ bool DocumentMarkerController::hasMarkers(
 
   Node* pastLastNode = range->pastLastNode();
   for (Node* node = range->firstNode(); node != pastLastNode;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     Vector<DocumentMarker*> markers = markersFor(node);
     Vector<DocumentMarker*>::const_iterator end = markers.end();
     for (Vector<DocumentMarker*>::const_iterator it = markers.begin();
@@ -707,7 +708,7 @@ void DocumentMarkerController::clearDescriptionOnMarkersIntersectingRange(
 
   Node* pastLastNode = range->pastLastNode();
   for (Node* node = range->firstNode(); node != pastLastNode;
-       node = node->traverseNextNode()) {
+       node = NodeTraversal::next(node)) {
     unsigned startOffset = node == startContainer ? range->startOffset() : 0;
     unsigned endOffset = node == endContainer
                              ? static_cast<unsigned>(range->endOffset())
