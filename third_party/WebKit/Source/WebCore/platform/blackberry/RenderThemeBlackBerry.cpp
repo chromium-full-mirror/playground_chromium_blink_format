@@ -174,7 +174,6 @@ static float determineFullScreenMultiplier(Element* element) {
                             ->hostWindow()
                             ->platformPageClient()
                             ->currentZoomFactor();
-    static ViewportArguments defaultViewportArguments;
     float scaleFactorFudge =
         1 / element->document()->page()->deviceScaleFactor();
     fullScreenMultiplier /= scaleFactor * scaleFactorFudge;
