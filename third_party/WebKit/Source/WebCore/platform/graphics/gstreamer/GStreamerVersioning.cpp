@@ -21,6 +21,7 @@
 
 #include "GStreamerVersioning.h"
 
+#if USE(GSTREAMER)
 #include "IntSize.h"
 #include <wtf/UnusedParam.h>
 
@@ -64,6 +65,7 @@ GRefPtr<GstCaps> webkitGstGetPadCaps(GstPad* pad) {
 #endif
 }
 
+#if ENABLE(VIDEO)
 bool getVideoSizeAndFormatFromCaps(GstCaps* caps,
                                    WebCore::IntSize& size,
                                    GstVideoFormat& format,
@@ -95,6 +97,7 @@ bool getVideoSizeAndFormatFromCaps(GstCaps* caps,
 
   return true;
 }
+#endif
 
 GstBuffer* createGstBuffer(GstBuffer* buffer) {
 #ifndef GST_API_VERSION_1
@@ -148,3 +151,4 @@ void notifyGstTagsOnPad(GstElement* element, GstPad* pad, GstTagList* tags) {
   gst_element_found_tags_for_pad(element, pad, tags);
 #endif
 }
+#endif  // USE(GSTREAMER)
