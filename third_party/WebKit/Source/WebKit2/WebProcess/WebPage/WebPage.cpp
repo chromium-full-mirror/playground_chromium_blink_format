@@ -183,7 +183,7 @@
 #endif
 
 #if USE(COORDINATED_GRAPHICS)
-#include "LayerTreeCoordinatorMessages.h"
+#include "CoordinatedLayerTreeHostMessages.h"
 #endif
 
 using namespace JSC;
@@ -399,7 +399,8 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       Messages::DrawingArea::messageReceiverName(), m_pageID, this);
 #if USE(COORDINATED_GRAPHICS)
   WebProcess::shared().addMessageReceiver(
-      Messages::LayerTreeCoordinator::messageReceiverName(), m_pageID, this);
+      Messages::CoordinatedLayerTreeHost::messageReceiverName(), m_pageID,
+      this);
 #endif
 #if ENABLE(INSPECTOR)
   WebProcess::shared().addMessageReceiver(
@@ -437,7 +438,7 @@ WebPage::~WebPage() {
       Messages::DrawingArea::messageReceiverName(), m_pageID);
 #if USE(COORDINATED_GRAPHICS)
   WebProcess::shared().removeMessageReceiver(
-      Messages::LayerTreeCoordinator::messageReceiverName(), m_pageID);
+      Messages::CoordinatedLayerTreeHost::messageReceiverName(), m_pageID);
 #endif
 #if ENABLE(INSPECTOR)
   WebProcess::shared().removeMessageReceiver(
@@ -3156,10 +3157,10 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   }
 
 #if USE(TILED_BACKING_STORE) && USE(ACCELERATED_COMPOSITING)
-  if (messageID.is<CoreIPC::MessageClassLayerTreeCoordinator>()) {
+  if (messageID.is<CoreIPC::MessageClassCoordinatedLayerTreeHost>()) {
     if (m_drawingArea)
-      m_drawingArea->didReceiveLayerTreeCoordinatorMessage(connection,
-                                                           messageID, decoder);
+      m_drawingArea->didReceiveCoordinatedLayerTreeHostMessage(
+          connection, messageID, decoder);
     return;
   }
 #endif

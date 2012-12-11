@@ -96,7 +96,7 @@
 #endif
 
 #if USE(COORDINATED_GRAPHICS)
-#include "LayerTreeCoordinatorProxyMessages.h"
+#include "CoordinatedLayerTreeHostProxyMessages.h"
 #endif
 
 #if PLATFORM(QT)
@@ -1989,8 +1989,8 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
   }
 
 #if USE(COORDINATED_GRAPHICS)
-  if (messageID.is<CoreIPC::MessageClassLayerTreeCoordinatorProxy>()) {
-    m_drawingArea->didReceiveLayerTreeCoordinatorProxyMessage(
+  if (messageID.is<CoreIPC::MessageClassCoordinatedLayerTreeHostProxy>()) {
+    m_drawingArea->didReceiveCoordinatedLayerTreeHostProxyMessage(
         connection, messageID, decoder);
     return;
   }

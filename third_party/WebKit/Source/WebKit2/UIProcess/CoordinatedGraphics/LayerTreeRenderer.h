@@ -47,7 +47,7 @@ class TextureMapperLayer;
 namespace WebKit {
 
 class CoordinatedBackingStore;
-class LayerTreeCoordinatorProxy;
+class CoordinatedLayerTreeHostProxy;
 class CoordinatedLayerInfo;
 class CoordinatedLayerUpdateInfo;
 
@@ -68,7 +68,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
           surface(newSurface),
           offset(newOffset) {}
   };
-  explicit LayerTreeRenderer(LayerTreeCoordinatorProxy*);
+  explicit LayerTreeRenderer(CoordinatedLayerTreeHostProxy*);
   virtual ~LayerTreeRenderer();
   void paintToCurrentGLContext(const WebCore::TransformationMatrix&,
                                float,
@@ -91,7 +91,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   // The painting thread must lock the main thread to use below two methods,
   // because two methods access members that the main thread manages. See
-  // m_layerTreeCoordinatorProxy.
+  // m_coordinatedLayerTreeHostProxy.
   // Currently, QQuickWebPage::updatePaintNode() locks the main thread before
   // calling both methods.
   void purgeGLResources();
@@ -201,7 +201,7 @@ class LayerTreeRenderer : public ThreadSafeRefCounted<LayerTreeRenderer>,
 
   // Below two members are accessed by only the main thread. The painting thread
   // must lock the main thread to access both members.
-  LayerTreeCoordinatorProxy* m_layerTreeCoordinatorProxy;
+  CoordinatedLayerTreeHostProxy* m_coordinatedLayerTreeHostProxy;
   bool m_isActive;
 
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;

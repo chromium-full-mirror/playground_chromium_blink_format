@@ -100,7 +100,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
                                       const WebCore::FloatPoint&) {}
   virtual void renderNextFrame() {}
   virtual void purgeBackingStores() {}
-  virtual void didReceiveLayerTreeCoordinatorMessage(
+  virtual void didReceiveCoordinatedLayerTreeHostMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
       CoreIPC::MessageDecoder&) = 0;

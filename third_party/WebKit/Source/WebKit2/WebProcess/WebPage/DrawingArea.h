@@ -100,7 +100,7 @@ class DrawingArea {
 #endif
 
 #if USE(COORDINATED_GRAPHICS)
-  virtual void didReceiveLayerTreeCoordinatorMessage(
+  virtual void didReceiveCoordinatedLayerTreeHostMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
       CoreIPC::MessageDecoder&) = 0;

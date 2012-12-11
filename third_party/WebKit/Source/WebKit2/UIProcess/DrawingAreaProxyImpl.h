@@ -39,7 +39,7 @@ class Region;
 
 namespace WebKit {
 
-class LayerTreeCoordinatorProxy;
+class CoordinatedLayerTreeHostProxy;
 
 class DrawingAreaProxyImpl : public DrawingAreaProxy {
  public:
@@ -96,9 +96,9 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
       const WebCore::FloatRect& visibleContentsRect,
       float scale,
       const WebCore::FloatPoint& trajectory);
-  void didReceiveLayerTreeCoordinatorProxyMessage(CoreIPC::Connection*,
-                                                  CoreIPC::MessageID,
-                                                  CoreIPC::MessageDecoder&);
+  void didReceiveCoordinatedLayerTreeHostProxyMessage(CoreIPC::Connection*,
+                                                      CoreIPC::MessageID,
+                                                      CoreIPC::MessageDecoder&);
 #endif
 #else
   bool isInAcceleratedCompositingMode() const { return false; }
