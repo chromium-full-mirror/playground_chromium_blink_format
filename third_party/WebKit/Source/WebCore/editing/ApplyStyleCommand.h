@@ -96,9 +96,13 @@ class ApplyStyleCommand : public CompositeEditCommand {
 
   // style-removal helpers
   bool isStyledInlineElementToRemove(Element*) const;
-  bool removeStyleFromRunBeforeApplyingStyle(EditingStyle*,
-                                             RefPtr<Node>& runStart,
-                                             RefPtr<Node>& runEnd);
+  bool shouldApplyInlineStyleToRun(EditingStyle*,
+                                   Node* runStart,
+                                   Node* pastEndNode);
+  void removeConflictingInlineStyleFromRun(EditingStyle*,
+                                           RefPtr<Node>& runStart,
+                                           RefPtr<Node>& runEnd,
+                                           PassRefPtr<Node> pastEndNode);
   bool removeInlineStyleFromElement(EditingStyle*,
                                     PassRefPtr<HTMLElement>,
                                     InlineStyleRemovalMode = RemoveIfNeeded,
@@ -144,6 +148,12 @@ class ApplyStyleCommand : public CompositeEditCommand {
                               PassRefPtr<Node> start,
                               PassRefPtr<Node> end,
                               EAddStyledElement = AddStyledElement);
+  Position positionToComputeInlineStyleChange(PassRefPtr<Node>,
+                                              RefPtr<Node>& dummyElement);
+  void applyInlineStyleChange(PassRefPtr<Node> startNode,
+                              PassRefPtr<Node> endNode,
+                              StyleChange&,
+                              EAddStyledElement);
   void splitTextAtStart(const Position& start, const Position& end);
   void splitTextAtEnd(const Position& start, const Position& end);
   void splitTextElementAtStart(const Position& start, const Position& end);
