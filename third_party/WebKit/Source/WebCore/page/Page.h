@@ -77,6 +77,7 @@ class InspectorController;
 class MediaCanStartListener;
 class Node;
 class PageGroup;
+class PlugInClient;
 class PluginData;
 class PluginViewBase;
 class PointerLockController;
@@ -129,6 +130,7 @@ class Page : public Supplementable<Page> {
     EditorClient* editorClient;
     DragClient* dragClient;
     InspectorClient* inspectorClient;
+    PlugInClient* plugInClient;
     RefPtr<BackForwardList> backForwardClient;
     ValidationMessageClient* validationMessageClient;
   };
@@ -151,6 +153,7 @@ class Page : public Supplementable<Page> {
   bool canStartMedia() const { return m_canStartMedia; }
 
   EditorClient* editorClient() const { return m_editorClient; }
+  PlugInClient* plugInClient() const { return m_plugInClient; }
 
   void setMainFrame(PassRefPtr<Frame>);
   Frame* mainFrame() const { return m_mainFrame.get(); }
@@ -469,6 +472,7 @@ class Page : public Supplementable<Page> {
   RefPtr<RenderTheme> m_theme;
 
   EditorClient* m_editorClient;
+  PlugInClient* m_plugInClient;
   ValidationMessageClient* m_validationMessageClient;
 
   FeatureObserver m_featureObserver;

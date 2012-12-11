@@ -30,6 +30,7 @@
 #include "GenericCallback.h"
 #include "MessageReceiver.h"
 #include "MessageReceiverMap.h"
+#include "PlugInAutoStartProvider.h"
 #include "PluginInfoStore.h"
 #include "ProcessModel.h"
 #include "VisitedLinkProvider.h"
@@ -407,6 +408,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   static void registerOcclusionNotificationHandlers();
 #endif
 
+  void addPlugInAutoStartOriginHash(const String& pageOrigin,
+                                    unsigned plugInOriginHash);
+
   ProcessModel m_processModel;
 
   Vector<RefPtr<WebProcessProxy>> m_processes;
@@ -426,6 +430,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   PluginInfoStore m_pluginInfoStore;
 #endif
   VisitedLinkProvider m_visitedLinkProvider;
+  PlugInAutoStartProvider m_plugInAutoStartProvider;
 
   HashSet<String> m_schemesToRegisterAsEmptyDocument;
   HashSet<String> m_schemesToRegisterAsSecure;
