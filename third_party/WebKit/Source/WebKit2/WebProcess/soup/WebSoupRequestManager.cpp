@@ -209,12 +209,12 @@ void WebSoupRequestManager::send(GSimpleAsyncResult* result,
   m_requestMap.set(requestID, adoptPtr(new WebSoupRequestAsyncData(
                                   result, request.get(), cancellable)));
 
-  uint64_t initiaingPageID =
-      WebCore::ResourceHandle::getSoupRequestInitiaingPageID(soupRequest);
+  uint64_t initiatingPageID =
+      WebCore::ResourceHandle::getSoupRequestInitiatingPageID(soupRequest);
   m_process->connection()->send(
       Messages::WebPageProxy::DidReceiveURIRequest(
           String::fromUTF8(uriString.get()), requestID),
-      initiaingPageID);
+      initiatingPageID);
 }
 
 GInputStream* WebSoupRequestManager::finish(GSimpleAsyncResult* result) {
