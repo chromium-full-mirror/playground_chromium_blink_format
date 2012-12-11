@@ -280,7 +280,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   }
 
   WebProcessProxy* ensureSharedWebProcess();
-  PassRefPtr<WebProcessProxy> createNewWebProcess();
+  WebProcessProxy*
+  createNewWebProcessRespectingProcessCountLimit();  // Will return an existing
+                                                     // one if limit is met.
   void warmInitialProcess();
 
   bool shouldTerminate(WebProcessProxy*);
@@ -316,11 +318,14 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
+  void platformInitialize();
 
   virtual Type type() const { return APIType; }
 
   void platformInitializeWebProcess(WebProcessCreationParameters&);
   void platformInvalidateContext();
+
+  WebProcessProxy* createNewWebProcess();
 
 #if PLATFORM(MAC)
   void getPasteboardTypes(const String& pasteboardName,
@@ -412,6 +417,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
                                     unsigned plugInOriginHash);
 
   ProcessModel m_processModel;
+  unsigned m_webProcessCountLimit;  // The limit has no effect when process
+                                    // model is
+                                    // ProcessModelSharedSecondaryProcess.
 
   Vector<RefPtr<WebProcessProxy>> m_processes;
   bool m_haveInitialEmptyProcess;
