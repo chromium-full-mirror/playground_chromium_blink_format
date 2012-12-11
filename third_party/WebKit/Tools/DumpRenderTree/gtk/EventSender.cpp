@@ -563,8 +563,7 @@ static JSValueRef continuousMouseScrollByCallback(JSContextRef context,
                        JSValueMakeUndefined(context));
 
   // We do not yet support continuous scrolling by page.
-  if (argumentCount >= 3 && JSValueToBoolean(context, arguments[2]),
-      JSValueMakeUndefined(context))
+  if (argumentCount >= 3 && JSValueToBoolean(context, arguments[2]))
     return JSValueMakeUndefined(context);
 
   GdkEvent* event = gdk_event_new(GDK_SCROLL);
