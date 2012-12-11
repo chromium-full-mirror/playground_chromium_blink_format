@@ -41,7 +41,6 @@ class AnimationControllerPrivate;
 class AnimationController;
 class RenderObject;
 class RenderStyle;
-class WebKitAnimationList;
 
 // A CompositeAnimation represents a collection of animations that are running
 // on a single RenderObject, such as a number of properties transitioning at
@@ -89,8 +88,6 @@ class CompositeAnimation : public RefCounted<CompositeAnimation> {
   bool pauseAnimationAtTime(const AtomicString& name, double t);
   bool pauseTransitionAtTime(CSSPropertyID, double);
   unsigned numberOfActiveAnimations() const;
-
-  PassRefPtr<WebKitAnimationList> animations() const;
 
  private:
   CompositeAnimation(AnimationControllerPrivate* animationController)

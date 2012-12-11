@@ -39,7 +39,6 @@
 #include "FrameView.h"
 #include "RenderView.h"
 #include "WebKitAnimationEvent.h"
-#include "WebKitAnimationList.h"
 #include "WebKitTransitionEvent.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/UnusedParam.h>
@@ -521,17 +520,6 @@ void AnimationControllerPrivate::animationWillBeRemoved(
   removeFromAnimationsWaitingForStartTimeResponse(animation);
 }
 
-PassRefPtr<WebKitAnimationList>
-AnimationControllerPrivate::animationsForRenderer(
-    RenderObject* renderer) const {
-  RefPtr<CompositeAnimation> animation = m_compositeAnimations.get(renderer);
-
-  if (!animation)
-    return 0;
-
-  return animation->animations();
-}
-
 AnimationController::AnimationController(Frame* frame)
     : m_data(adoptPtr(new AnimationControllerPrivate(frame))),
       m_beginAnimationUpdateCount(0) {}
@@ -694,11 +682,6 @@ bool AnimationController::supportsAcceleratedAnimationOfProperty(
   UNUSED_PARAM(property);
   return false;
 #endif
-}
-
-PassRefPtr<WebKitAnimationList> AnimationController::animationsForRenderer(
-    RenderObject* renderer) const {
-  return m_data->animationsForRenderer(renderer);
 }
 
 }  // namespace WebCore

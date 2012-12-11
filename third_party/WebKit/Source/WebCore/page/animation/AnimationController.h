@@ -43,7 +43,6 @@ class Frame;
 class Node;
 class RenderObject;
 class RenderStyle;
-class WebKitAnimationList;
 
 class AnimationController {
  public:
@@ -88,8 +87,6 @@ class AnimationController {
   void endAnimationUpdate();
 
   static bool supportsAcceleratedAnimationOfProperty(CSSPropertyID);
-
-  PassRefPtr<WebKitAnimationList> animationsForRenderer(RenderObject*) const;
 
  private:
   OwnPtr<AnimationControllerPrivate> m_data;
