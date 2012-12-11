@@ -31,6 +31,7 @@
 #ifndef MemoryObjectInfo_h
 #define MemoryObjectInfo_h
 
+#include <wtf/MemoryInstrumentation.h>
 #include <wtf/text/WTFString.h>
 
 namespace WTF {
@@ -43,20 +44,25 @@ typedef const char* MemoryObjectType;
 class MemoryObjectInfo {
  public:
   MemoryObjectInfo(MemoryInstrumentation* memoryInstrumentation,
-                   MemoryObjectType ownerObjectType)
+                   MemoryObjectType ownerObjectType,
+                   const void* pointer)
       : m_memoryInstrumentation(memoryInstrumentation),
         m_objectType(ownerObjectType),
         m_objectSize(0),
-        m_pointer(0) {}
+        m_pointer(pointer),
+        m_firstVisit(true) {}
 
   typedef MemoryClassInfo ClassInfo;
 
   MemoryObjectType objectType() const { return m_objectType; }
   size_t objectSize() const { return m_objectSize; }
   const void* reportedPointer() const { return m_pointer; }
+  bool firstVisit() const { return m_firstVisit; }
 
   void setClassName(const String& className) { m_className = className; }
+  const String& className() const { return m_className; }
   void setName(const String& name) { m_name = name; }
+  const String& name() const { return m_name; }
 
   MemoryInstrumentation* memoryInstrumentation() {
     return m_memoryInstrumentation;
@@ -70,6 +76,9 @@ class MemoryObjectInfo {
                         MemoryObjectType objectType,
                         size_t objectSize) {
     if (!m_objectSize) {
+      if (m_pointer != pointer && m_pointer &&
+          m_memoryInstrumentation->visited(pointer))
+        m_firstVisit = false;
       m_pointer = pointer;
       m_objectSize = objectSize;
       if (objectType)
@@ -81,6 +90,7 @@ class MemoryObjectInfo {
   MemoryObjectType m_objectType;
   size_t m_objectSize;
   const void* m_pointer;
+  bool m_firstVisit;
   String m_className;
   String m_name;
 };
