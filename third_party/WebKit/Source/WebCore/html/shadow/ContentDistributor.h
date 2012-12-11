@@ -84,27 +84,10 @@ class ShadowRootContentDistributionData {
     m_insertionPointAssignedTo = insertionPoint;
   }
 
-  void incrementNumberOfShadowElementChildren() {
-    ++m_numberOfShadowElementChildren;
-    invalidateInsertionPointList();
-  }
-  void decrementNumberOfShadowElementChildren() {
-    ASSERT(m_numberOfShadowElementChildren > 0);
-    --m_numberOfShadowElementChildren;
-    invalidateInsertionPointList();
-  }
+  void regiterInsertionPoint(ShadowRoot*, InsertionPoint*);
+  void unregisterInsertionPoint(ShadowRoot*, InsertionPoint*);
   bool hasShadowElementChildren() const {
     return m_numberOfShadowElementChildren > 0;
-  }
-
-  void incrementNumberOfContentElementChildren() {
-    ++m_numberOfContentElementChildren;
-    invalidateInsertionPointList();
-  }
-  void decrementNumberOfContentElementChildren() {
-    ASSERT(m_numberOfContentElementChildren > 0);
-    --m_numberOfContentElementChildren;
-    invalidateInsertionPointList();
   }
   bool hasContentElementChildren() const {
     return m_numberOfContentElementChildren > 0;

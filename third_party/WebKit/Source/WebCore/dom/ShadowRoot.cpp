@@ -350,12 +350,12 @@ inline ShadowRootContentDistributionData* ShadowRoot::ensureDistributionData() {
   return m_distributionData.get();
 }
 
-void ShadowRoot::registerShadowElement() {
-  ensureDistributionData()->incrementNumberOfShadowElementChildren();
+void ShadowRoot::registerInsertionPoint(InsertionPoint* point) {
+  ensureDistributionData()->regiterInsertionPoint(this, point);
 }
 
-void ShadowRoot::unregisterShadowElement() {
-  distributionData()->decrementNumberOfShadowElementChildren();
+void ShadowRoot::unregisterInsertionPoint(InsertionPoint* point) {
+  ensureDistributionData()->unregisterInsertionPoint(this, point);
 }
 
 bool ShadowRoot::hasShadowInsertionPoint() const {
@@ -363,14 +363,6 @@ bool ShadowRoot::hasShadowInsertionPoint() const {
     return false;
 
   return distributionData()->hasShadowElementChildren();
-}
-
-void ShadowRoot::registerContentElement() {
-  ensureDistributionData()->incrementNumberOfContentElementChildren();
-}
-
-void ShadowRoot::unregisterContentElement() {
-  distributionData()->decrementNumberOfContentElementChildren();
 }
 
 bool ShadowRoot::hasContentElement() const {
