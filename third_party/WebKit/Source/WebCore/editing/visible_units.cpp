@@ -239,8 +239,9 @@ static const InlineTextBox* logicallyPreviousBox(
     return previousBox;
 
   while (1) {
-    Node* startNode = startBox->renderer() ? startBox->renderer()->node() : 0;
-    if (!startNode || startNode->isPseudoElement())
+    Node* startNode =
+        startBox->renderer() ? startBox->renderer()->nonPseudoNode() : 0;
+    if (!startNode)
       break;
 
     Position position = previousRootInlineBoxCandidatePosition(
@@ -283,8 +284,9 @@ static const InlineTextBox* logicallyNextBox(
     return nextBox;
 
   while (1) {
-    Node* startNode = startBox->renderer() ? startBox->renderer()->node() : 0;
-    if (!startNode || startNode->isPseudoElement())
+    Node* startNode =
+        startBox->renderer() ? startBox->renderer()->nonPseudoNode() : 0;
+    if (!startNode)
       break;
 
     Position position = nextRootInlineBoxCandidatePosition(
@@ -874,8 +876,8 @@ static VisiblePosition startPositionForLine(const VisiblePosition& c,
       if (!startRenderer)
         return VisiblePosition();
 
-      startNode = startRenderer->node();
-      if (startNode && !startNode->isPseudoElement())
+      startNode = startRenderer->nonPseudoNode();
+      if (startNode)
         break;
 
       startBox = startBox->nextLeafChild();
@@ -949,8 +951,8 @@ static VisiblePosition endPositionForLine(const VisiblePosition& c,
       if (!endRenderer)
         return VisiblePosition();
 
-      endNode = endRenderer->node();
-      if (endNode && !endNode->isPseudoElement())
+      endNode = endRenderer->nonPseudoNode();
+      if (endNode)
         break;
 
       endBox = endBox->prevLeafChild();

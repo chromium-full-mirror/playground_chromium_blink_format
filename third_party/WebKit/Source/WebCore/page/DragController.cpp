@@ -703,7 +703,7 @@ Node* DragController::draggableNode(const Frame* src,
 
   for (const RenderObject* renderer = startNode->renderer(); renderer;
        renderer = renderer->parent()) {
-    Node* node = renderer->node();
+    Node* node = renderer->nonPseudoNode();
     if (!node)
       // Anonymous render blocks don't correspond to actual DOM nodes, so we
       // skip over them

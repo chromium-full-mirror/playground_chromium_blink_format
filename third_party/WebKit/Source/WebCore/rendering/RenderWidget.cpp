@@ -119,7 +119,7 @@ void RenderWidget::destroy() {
   // Clear the node before deref-ing, as this may be deleted when deref is
   // called.
   RenderArena* arena = renderArena();
-  setNode(0);
+  clearNode();
   deref(arena);
 }
 
