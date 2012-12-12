@@ -238,6 +238,10 @@ class Platform {
     return false;
   }
 
+  // Reports number of bytes used by memory allocator for internal needs.
+  // Returns true if the size has been reported, or false otherwise.
+  virtual bool memoryAllocatorWasteInBytes(size_t*) { return false; }
+
   // Message Ports -------------------------------------------------------
 
   // Creates a Message Port Channel. This can be called on any thread.
