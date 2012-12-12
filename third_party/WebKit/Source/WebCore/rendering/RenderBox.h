@@ -871,7 +871,7 @@ class RenderBox : public RenderBoxModelObject {
 
   BackgroundBleedAvoidance determineBackgroundBleedAvoidance(
       GraphicsContext*) const;
-  bool backgroundIsSingleOpaqueLayer() const;
+  bool backgroundHasOpaqueTopLayer() const;
 
 #if PLATFORM(MAC)
   void paintCustomHighlight(const LayoutPoint&,
