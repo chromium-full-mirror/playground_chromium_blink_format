@@ -56,6 +56,11 @@ class WebCookieManager {
 
   void setHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
 
+#if USE(SOUP)
+  void setCookiePersistentStorage(const String& storagePath,
+                                  uint32_t storageType);
+#endif
+
  private:
   WebCookieManager();
 
@@ -69,11 +74,6 @@ class WebCookieManager {
 
   void startObservingCookieChanges();
   void stopObservingCookieChanges();
-
-#if USE(SOUP)
-  void setCookiePersistentStorage(const String& storagePath,
-                                  uint32_t storageType);
-#endif
 
   void didReceiveWebCookieManagerMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageID,

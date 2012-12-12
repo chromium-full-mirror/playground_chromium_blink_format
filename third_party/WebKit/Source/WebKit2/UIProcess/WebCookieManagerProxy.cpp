@@ -40,7 +40,12 @@ PassRefPtr<WebCookieManagerProxy> WebCookieManagerProxy::create(
 }
 
 WebCookieManagerProxy::WebCookieManagerProxy(WebContext* context)
-    : m_webContext(context) {
+    : m_webContext(context)
+#if USE(SOUP)
+      ,
+      m_cookiePersistentStorageType(SoupCookiePersistentStorageSQLite)
+#endif
+{
   m_webContext->addMessageReceiver(
       Messages::WebCookieManagerProxy::messageReceiverName(), this);
 }
@@ -135,6 +140,9 @@ void WebCookieManagerProxy::setHTTPCookieAcceptPolicy(
   ASSERT(m_webContext);
 #if PLATFORM(MAC)
   persistHTTPCookieAcceptPolicy(policy);
+#endif
+#if USE(SOUP)
+  m_webContext->setInitialHTTPCookieAcceptPolicy(policy);
 #endif
 
   m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(

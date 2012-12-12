@@ -196,12 +196,12 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
 #if PLATFORM(WIN)
   void setShouldPaintNativeControls(bool);
-
+#endif
+#if PLATFORM(WIN) || USE(SOUP)
   void setInitialHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy policy) {
     m_initialHTTPCookieAcceptPolicy = policy;
   }
 #endif
-
   void setEnhancedAccessibility(bool);
 
   // Downloads.
@@ -500,6 +500,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
 #if PLATFORM(WIN)
   bool m_shouldPaintNativeControls;
+#endif
+#if PLATFORM(WIN) || USE(SOUP)
   HTTPCookieAcceptPolicy m_initialHTTPCookieAcceptPolicy;
 #endif
 

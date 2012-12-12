@@ -81,6 +81,9 @@ void WebProcessCreationParameters::encode(
 #endif
 #if USE(SOUP)
   encoder << urlSchemesRegistered;
+  encoder << cookiePersistentStoragePath;
+  encoder << cookiePersistentStorageType;
+  encoder.encodeEnum(cookieAcceptPolicy);
 #endif
   encoder.encodeEnum(cacheModel);
   encoder << shouldTrackVisitedLinks;
@@ -176,6 +179,12 @@ bool WebProcessCreationParameters::decode(
 #endif
 #if USE(SOUP)
   if (!decoder->decode(parameters.urlSchemesRegistered))
+    return false;
+  if (!decoder->decode(parameters.cookiePersistentStoragePath))
+    return false;
+  if (!decoder->decode(parameters.cookiePersistentStorageType))
+    return false;
+  if (!decoder->decode(parameters.cookieAcceptPolicy))
     return false;
 #endif
   if (!decoder->decodeEnum(parameters.cacheModel))
