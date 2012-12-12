@@ -522,6 +522,7 @@ class RenderObject : public CachedImageClient {
   // inheritance for instance)
   virtual void setNeedsTransformUpdate() {}
   virtual void setNeedsBoundariesUpdate();
+  virtual bool needsBoundariesUpdate() { return false; }
 
   // Per SVG 1.1 objectBoundingBox ignores clipping, masking, filter effects,
   // opacity and stroke-width.
