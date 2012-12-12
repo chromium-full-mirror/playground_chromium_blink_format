@@ -461,6 +461,7 @@ void RenderLayerCompositor::updateCompositingLayers(
     CompositingState compState(updateRoot, m_compositingConsultsOverlap);
     bool layersChanged = false;
     bool saw3DTransform = false;
+    m_fixedPositionLayerNotCompositedReasonMap.clear();
     if (m_compositingConsultsOverlap) {
       OverlapMap overlapTestRequestMap;
       computeCompositingRequirements(0, updateRoot, &overlapTestRequestMap,
@@ -926,7 +927,10 @@ void RenderLayerCompositor::computeCompositingRequirements(
   CompositingState childState(compositingState);
   childState.m_subtreeIsCompositing = false;
 
-  bool willBeComposited = needsToBeComposited(layer);
+  FixedPositionLayerNotCompositedReason fixedPositionLayerNotCompositedReason =
+      NoReason;
+  bool willBeComposited =
+      needsToBeComposited(layer, &fixedPositionLayerNotCompositedReason);
   if (willBeComposited) {
     // Tell the parent it has compositing descendants.
     compositingState.m_subtreeIsCompositing = true;
@@ -935,7 +939,9 @@ void RenderLayerCompositor::computeCompositingRequirements(
 
     if (overlapMap)
       overlapMap->pushCompositingContainer();
-  }
+  } else if (fixedPositionLayerNotCompositedReason != NoReason)
+    m_fixedPositionLayerNotCompositedReasonMap.set(
+        layer, fixedPositionLayerNotCompositedReason);
 
 #if !ASSERT_DISABLED
   LayerListMutationDetector mutationChecker(layer);
@@ -1696,11 +1702,14 @@ bool RenderLayerCompositor::shouldPropagateCompositingToEnclosingFrame() const {
 }
 
 bool RenderLayerCompositor::needsToBeComposited(
-    const RenderLayer* layer) const {
+    const RenderLayer* layer,
+    FixedPositionLayerNotCompositedReason*
+        fixedPositionLayerNotCompositedReason) const {
   if (!canBeComposited(layer))
     return false;
 
-  return requiresCompositingLayer(layer) ||
+  return requiresCompositingLayer(layer,
+                                  fixedPositionLayerNotCompositedReason) ||
          layer->mustCompositeForIndirectReasons() ||
          (inCompositingMode() && layer->isRootLayer());
 }
@@ -1711,7 +1720,9 @@ bool RenderLayerCompositor::needsToBeComposited(
 // layer.
 // static
 bool RenderLayerCompositor::requiresCompositingLayer(
-    const RenderLayer* layer) const {
+    const RenderLayer* layer,
+    FixedPositionLayerNotCompositedReason*
+        fixedPositionLayerNotCompositedReason) const {
   RenderObject* renderer = layer->renderer();
   // The compositing state of a reflection should match that of its reflected
   // layer.
@@ -1732,7 +1743,8 @@ bool RenderLayerCompositor::requiresCompositingLayer(
          clipsCompositingDescendants(layer) ||
          requiresCompositingForAnimation(renderer) ||
          requiresCompositingForFilters(renderer) ||
-         requiresCompositingForPosition(renderer, layer) ||
+         requiresCompositingForPosition(
+             renderer, layer, fixedPositionLayerNotCompositedReason) ||
          requiresCompositingForOverflowScrolling(layer) ||
          requiresCompositingForBlending(renderer);
 }
@@ -2169,7 +2181,9 @@ bool RenderLayerCompositor::requiresCompositingForBlending(
 
 bool RenderLayerCompositor::requiresCompositingForPosition(
     RenderObject* renderer,
-    const RenderLayer* layer) const {
+    const RenderLayer* layer,
+    FixedPositionLayerNotCompositedReason*
+        fixedPositionLayerNotCompositedReason) const {
   // position:fixed elements that create their own stacking context (e.g. have
   // an explicit z-index,
   // opacity, transform) can get their own composited layer. A stacking context
@@ -2195,8 +2209,11 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
   // elements.
   // They will stay fixed wrt the transformed element rather than the enclosing
   // frame.
-  if (container != m_renderView)
+  if (container != m_renderView) {
+    if (fixedPositionLayerNotCompositedReason)
+      *fixedPositionLayerNotCompositedReason = DescendantOfTransformedElement;
     return false;
+  }
 
   // Fixed position elements that are invisible in the current view don't get
   // their own layer.
@@ -2205,8 +2222,11 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
     LayoutRect layerBounds =
         calculateCompositedBounds(layer, rootRenderLayer());
     layerBounds.scale(pageScaleFactor());
-    if (!viewBounds.intersects(enclosingIntRect(layerBounds)))
+    if (!viewBounds.intersects(enclosingIntRect(layerBounds))) {
+      if (fixedPositionLayerNotCompositedReason)
+        *fixedPositionLayerNotCompositedReason = LayerBoundsOutOfView;
       return false;
+    }
   }
 
   return true;
