@@ -184,9 +184,11 @@ GC3Denum GraphicsContext3D::computeImageSizeInBytes(
 
 GraphicsContext3D::ImageExtractor::ImageExtractor(
     Image* image,
+    ImageHtmlDomSource imageHtmlDomSource,
     bool premultiplyAlpha,
     bool ignoreGammaAndColorProfile) {
   m_image = image;
+  m_imageHtmlDomSource = imageHtmlDomSource;
   m_extractSucceeded =
       extractImage(premultiplyAlpha, ignoreGammaAndColorProfile);
 }

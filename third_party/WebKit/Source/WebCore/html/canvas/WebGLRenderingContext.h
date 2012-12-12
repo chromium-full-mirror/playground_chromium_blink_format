@@ -29,6 +29,7 @@
 #include "CanvasRenderingContext.h"
 #include "DrawingBuffer.h"
 #include "GraphicsContext3D.h"
+#include "ImageBuffer.h"
 #include "Timer.h"
 #include "WebGLGetInfo.h"
 
@@ -650,7 +651,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   void addCompressedTextureFormat(GC3Denum);
 
 #if ENABLE(VIDEO)
-  PassRefPtr<Image> videoFrameToImage(HTMLVideoElement*, ExceptionCode&);
+  PassRefPtr<Image> videoFrameToImage(HTMLVideoElement*,
+                                      BackingStoreCopy,
+                                      ExceptionCode&);
 #endif
 
   RefPtr<GraphicsContext3D> m_context;
@@ -826,6 +829,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                       GC3Denum format,
                       GC3Denum type,
                       Image*,
+                      GraphicsContext3D::ImageHtmlDomSource,
                       bool flipY,
                       bool premultiplyAlpha,
                       ExceptionCode&);
@@ -845,7 +849,8 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                          GC3Dint yoffset,
                          GC3Denum format,
                          GC3Denum type,
-                         Image* image,
+                         Image*,
+                         GraphicsContext3D::ImageHtmlDomSource,
                          bool flipY,
                          bool premultiplyAlpha,
                          ExceptionCode&);

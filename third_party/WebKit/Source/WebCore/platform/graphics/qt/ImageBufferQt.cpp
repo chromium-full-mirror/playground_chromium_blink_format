@@ -123,6 +123,10 @@ PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior,
   return StillImage::createForRendering(&m_data.m_pixmap);
 }
 
+BackingStoreCopy ImageBuffer::fastCopyImageMode() {
+  return DontCopyBackingStore;
+}
+
 void ImageBuffer::draw(GraphicsContext* destContext,
                        ColorSpace styleColorSpace,
                        const FloatRect& destRect,

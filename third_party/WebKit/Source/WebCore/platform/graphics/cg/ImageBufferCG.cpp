@@ -253,6 +253,10 @@ PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior,
   return BitmapImage::create(image.get());
 }
 
+BackingStoreCopy ImageBuffer::fastCopyImageMode() {
+  return DontCopyBackingStore;
+}
+
 NativeImagePtr ImageBuffer::copyNativeImage(
     BackingStoreCopy copyBehavior) const {
   CGImageRef image = 0;

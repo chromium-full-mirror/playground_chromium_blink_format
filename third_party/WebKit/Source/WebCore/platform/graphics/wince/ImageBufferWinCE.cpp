@@ -116,6 +116,10 @@ PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior,
   return adoptRef(new BufferedImage(&m_data));
 }
 
+BackingStoreCopy ImageBuffer::fastCopyImageMode() {
+  return CopyBackingStore;
+}
+
 void ImageBuffer::clip(GraphicsContext*, const FloatRect&) const {
   notImplemented();
 }

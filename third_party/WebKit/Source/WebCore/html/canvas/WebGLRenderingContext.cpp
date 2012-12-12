@@ -4008,21 +4008,23 @@ void WebGLRenderingContext::texImage2DBase(GC3Denum target,
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::texImage2DImpl(GC3Denum target,
-                                           GC3Dint level,
-                                           GC3Denum internalformat,
-                                           GC3Denum format,
-                                           GC3Denum type,
-                                           Image* image,
-                                           bool flipY,
-                                           bool premultiplyAlpha,
-                                           ExceptionCode& ec) {
+void WebGLRenderingContext::texImage2DImpl(
+    GC3Denum target,
+    GC3Dint level,
+    GC3Denum internalformat,
+    GC3Denum format,
+    GC3Denum type,
+    Image* image,
+    GraphicsContext3D::ImageHtmlDomSource domSource,
+    bool flipY,
+    bool premultiplyAlpha,
+    ExceptionCode& ec) {
   ec = 0;
   if (!validateSettableTexFormat("texImage2D", internalformat))
     return;
   Vector<uint8_t> data;
   GraphicsContext3D::ImageExtractor imageExtractor(
-      image, premultiplyAlpha,
+      image, domSource, premultiplyAlpha,
       m_unpackColorspaceConversion == GraphicsContext3D::NONE);
   if (!imageExtractor.extractSucceeded()) {
     synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
@@ -4141,7 +4143,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
 
   texImage2DImpl(target, level, internalformat, format, type,
                  image->cachedImage()->imageForRenderer(image->renderer()),
-                 m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
+                 GraphicsContext3D::HtmlDomImage, m_unpackFlipY,
+                 m_unpackPremultiplyAlpha, ec);
 }
 
 void WebGLRenderingContext::texImage2D(GC3Denum target,
@@ -4192,13 +4195,14 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
                ec);
   else
     texImage2DImpl(target, level, internalformat, format, type,
-                   canvas->copiedImage(), m_unpackFlipY,
-                   m_unpackPremultiplyAlpha, ec);
+                   canvas->copiedImage(), GraphicsContext3D::HtmlDomCanvas,
+                   m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
 
 #if ENABLE(VIDEO)
 PassRefPtr<Image> WebGLRenderingContext::videoFrameToImage(
     HTMLVideoElement* video,
+    BackingStoreCopy backingStoreCopy,
     ExceptionCode& ec) {
   if (!video || !video->videoWidth() || !video->videoHeight()) {
     synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texImage2D",
@@ -4219,7 +4223,7 @@ PassRefPtr<Image> WebGLRenderingContext::videoFrameToImage(
   IntRect destRect(0, 0, size.width(), size.height());
   // FIXME: Turn this into a GPU-GPU texture copy instead of CPU readback.
   video->paintCurrentFrameInContext(buf->context(), destRect);
-  return buf->copyImage(CopyBackingStore);
+  return buf->copyImage(backingStoreCopy);
 }
 
 void WebGLRenderingContext::texImage2D(GC3Denum target,
@@ -4232,11 +4236,13 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  RefPtr<Image> image = videoFrameToImage(video, ec);
+  RefPtr<Image> image =
+      videoFrameToImage(video, ImageBuffer::fastCopyImageMode(), ec);
   if (!image)
     return;
   texImage2DImpl(target, level, internalformat, format, type, image.get(),
-                 m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
+                 GraphicsContext3D::HtmlDomVideo, m_unpackFlipY,
+                 m_unpackPremultiplyAlpha, ec);
 }
 #endif
 
@@ -4344,22 +4350,24 @@ void WebGLRenderingContext::texSubImage2DBase(GC3Denum target,
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::texSubImage2DImpl(GC3Denum target,
-                                              GC3Dint level,
-                                              GC3Dint xoffset,
-                                              GC3Dint yoffset,
-                                              GC3Denum format,
-                                              GC3Denum type,
-                                              Image* image,
-                                              bool flipY,
-                                              bool premultiplyAlpha,
-                                              ExceptionCode& ec) {
+void WebGLRenderingContext::texSubImage2DImpl(
+    GC3Denum target,
+    GC3Dint level,
+    GC3Dint xoffset,
+    GC3Dint yoffset,
+    GC3Denum format,
+    GC3Denum type,
+    Image* image,
+    GraphicsContext3D::ImageHtmlDomSource domSource,
+    bool flipY,
+    bool premultiplyAlpha,
+    ExceptionCode& ec) {
   ec = 0;
   if (isContextLost())
     return;
   Vector<uint8_t> data;
   GraphicsContext3D::ImageExtractor imageExtractor(
-      image, premultiplyAlpha,
+      image, domSource, premultiplyAlpha,
       m_unpackColorspaceConversion == GraphicsContext3D::NONE);
   if (!imageExtractor.extractSucceeded()) {
     synthesizeGLError(GraphicsContext3D::INVALID_VALUE, "texSubImage2D",
@@ -4479,7 +4487,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   }
   texSubImage2DImpl(target, level, xoffset, yoffset, format, type,
                     image->cachedImage()->imageForRenderer(image->renderer()),
-                    m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
+                    GraphicsContext3D::HtmlDomImage, m_unpackFlipY,
+                    m_unpackPremultiplyAlpha, ec);
 }
 
 void WebGLRenderingContext::texSubImage2D(GC3Denum target,
@@ -4508,8 +4517,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                   imageData.get(), ec);
   else
     texSubImage2DImpl(target, level, xoffset, yoffset, format, type,
-                      canvas->copiedImage(), m_unpackFlipY,
-                      m_unpackPremultiplyAlpha, ec);
+                      canvas->copiedImage(), GraphicsContext3D::HtmlDomCanvas,
+                      m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
 
 #if ENABLE(VIDEO)
@@ -4524,11 +4533,13 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  RefPtr<Image> image = videoFrameToImage(video, ec);
+  RefPtr<Image> image =
+      videoFrameToImage(video, ImageBuffer::fastCopyImageMode(), ec);
   if (!image)
     return;
   texSubImage2DImpl(target, level, xoffset, yoffset, format, type, image.get(),
-                    m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
+                    GraphicsContext3D::HtmlDomVideo, m_unpackFlipY,
+                    m_unpackPremultiplyAlpha, ec);
 }
 #endif
 
