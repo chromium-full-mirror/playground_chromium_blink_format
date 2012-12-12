@@ -214,10 +214,9 @@ void ElementShadow::ensureSelectFeatureSetCollected() {
 
 void ElementShadow::collectSelectFeatureSetFrom(ShadowRoot* root) {
   if (root->hasElementShadow()) {
-    for (Node* node = root->firstChild(); node;
-         node = NodeTraversal::next(node)) {
-      if (ElementShadow* elementShadow =
-              node->isElementNode() ? toElement(node)->shadow() : 0) {
+    for (Element* element = ElementTraversal::firstWithin(root); element;
+         element = ElementTraversal::next(element)) {
+      if (ElementShadow* elementShadow = element->shadow()) {
         elementShadow->ensureSelectFeatureSetCollected();
         m_selectFeatures.add(elementShadow->m_selectFeatures);
       }
@@ -225,11 +224,11 @@ void ElementShadow::collectSelectFeatureSetFrom(ShadowRoot* root) {
   }
 
   if (root->hasContentElement()) {
-    for (Node* node = root->firstChild(); node;
-         node = NodeTraversal::next(node)) {
-      if (isHTMLContentElement(node)) {
+    for (Element* element = ElementTraversal::firstWithin(root); element;
+         element = ElementTraversal::next(element)) {
+      if (isHTMLContentElement(element)) {
         const CSSSelectorList& list =
-            toHTMLContentElement(node)->selectorList();
+            toHTMLContentElement(element)->selectorList();
         for (CSSSelector* selector = list.first(); selector;
              selector = list.next(selector))
           m_selectFeatures.collectFeaturesFromSelector(selector);

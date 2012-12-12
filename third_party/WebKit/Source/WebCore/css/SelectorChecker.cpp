@@ -219,17 +219,13 @@ void SelectorChecker::collectIdentifierHashes(const CSSSelector* selector,
   *hash = 0;
 }
 
-static inline const AtomicString* linkAttribute(Node* node) {
-  if (!node->isLink())
+static inline const AtomicString* linkAttribute(Element* element) {
+  if (!element->isLink())
     return 0;
-
-  ASSERT(node->isElementNode());
-  Element* element = static_cast<Element*>(node);
   if (element->isHTMLElement())
     return &element->fastGetAttribute(hrefAttr);
   if (element->isSVGElement())
     return &element->getAttribute(XLinkNames::hrefAttr);
-
   return 0;
 }
 
@@ -1380,23 +1376,25 @@ bool SelectorChecker::checkScrollbarPseudoClass(CSSSelector* sel) const {
 void SelectorChecker::allVisitedStateChanged() {
   if (m_linksCheckedForVisitedState.isEmpty())
     return;
-  for (Node* node = m_document; node; node = NodeTraversal::next(node)) {
-    if (node->isLink())
-      node->setNeedsStyleRecalc();
+  for (Element* element = ElementTraversal::firstWithin(m_document); element;
+       element = ElementTraversal::next(element)) {
+    if (element->isLink())
+      element->setNeedsStyleRecalc();
   }
 }
 
 void SelectorChecker::visitedStateChanged(LinkHash visitedHash) {
   if (!m_linksCheckedForVisitedState.contains(visitedHash))
     return;
-  for (Node* node = m_document; node; node = NodeTraversal::next(node)) {
+  for (Element* element = ElementTraversal::firstWithin(m_document); element;
+       element = ElementTraversal::next(element)) {
     LinkHash hash = 0;
-    if (node->hasTagName(aTag))
-      hash = static_cast<HTMLAnchorElement*>(node)->visitedLinkHash();
-    else if (const AtomicString* attr = linkAttribute(node))
+    if (element->hasTagName(aTag))
+      hash = static_cast<HTMLAnchorElement*>(element)->visitedLinkHash();
+    else if (const AtomicString* attr = linkAttribute(element))
       hash = visitedLinkHash(m_document->baseURL(), *attr);
     if (hash == visitedHash)
-      node->setNeedsStyleRecalc();
+      element->setNeedsStyleRecalc();
   }
 }
 
