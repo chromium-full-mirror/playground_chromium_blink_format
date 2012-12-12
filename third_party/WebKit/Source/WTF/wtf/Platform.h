@@ -881,7 +881,7 @@
 #if !defined(ENABLE_JIT) &&                                            \
     (CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(MIPS)) &&              \
     (OS(DARWIN) || !COMPILER(GCC) || GCC_VERSION_AT_LEAST(4, 1, 0)) && \
-    !OS(WINCE) && !OS(QNX)
+    !OS(WINCE) && !(OS(QNX) && !PLATFORM(QT)) /* We use JIT in QNX Qt */
 #define ENABLE_JIT 1
 #endif
 
@@ -996,7 +996,7 @@
 
 /* Yet Another Regex Runtime - turned on by default for JIT enabled ports. */
 #if !defined(ENABLE_YARR_JIT) && (ENABLE(JIT) || ENABLE(LLINT_C_LOOP)) && \
-    !PLATFORM(CHROMIUM)
+    !PLATFORM(CHROMIUM) && !(OS(QNX) && PLATFORM(QT))
 #define ENABLE_YARR_JIT 1
 
 /* Setting this flag compares JIT results with interpreter results. */
