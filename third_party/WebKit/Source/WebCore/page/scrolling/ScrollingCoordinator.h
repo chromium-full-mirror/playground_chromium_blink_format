@@ -181,6 +181,9 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   }
   virtual void setLayerIsFixedToContainerLayer(GraphicsLayer*, bool) {}
 
+  static String mainThreadScrollingReasonsAsText(MainThreadScrollingReasons);
+  String mainThreadScrollingReasonsAsText() const;
+
  protected:
   explicit ScrollingCoordinator(Page*);
 

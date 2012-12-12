@@ -221,6 +221,7 @@ class Page : public Supplementable<Page> {
   ScrollingCoordinator* scrollingCoordinator();
 
   String scrollingStateTreeAsText();
+  String mainThreadScrollingReasonsAsText();
 
   Settings* settings() const { return m_settings.get(); }
   ProgressTracker* progress() const { return m_progress.get(); }
