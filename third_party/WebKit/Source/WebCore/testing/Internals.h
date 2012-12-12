@@ -81,6 +81,8 @@ class Internals : public RefCounted<Internals>,
 #endif
   ShadowRootIfShadowDOMEnabledOrNode* ensureShadowRoot(Element* host,
                                                        ExceptionCode&);
+  ShadowRootIfShadowDOMEnabledOrNode* createShadowRoot(Element* host,
+                                                       ExceptionCode&);
   ShadowRootIfShadowDOMEnabledOrNode* shadowRoot(Element* host, ExceptionCode&);
   ShadowRootIfShadowDOMEnabledOrNode* youngestShadowRoot(Element* host,
                                                          ExceptionCode&);
