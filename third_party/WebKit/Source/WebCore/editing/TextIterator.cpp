@@ -809,7 +809,8 @@ static bool shouldEmitNewlinesBeforeAndAfterNode(Node* node) {
   }
 
   return !r->isInline() && r->isRenderBlock() &&
-         !r->isFloatingOrOutOfFlowPositioned() && !r->isBody();
+         !r->isFloatingOrOutOfFlowPositioned() && !r->isBody() &&
+         !r->isRubyText();
 }
 
 static bool shouldEmitNewlineAfterNode(Node* node) {
