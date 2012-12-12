@@ -49,6 +49,8 @@ class HTMLShadowElement : public InsertionPoint {
     return ShadowInsertionPoint;
   }
 
+  ShadowRoot* olderShadowRoot();
+
  private:
   HTMLShadowElement(const QualifiedName&, Document*);
 
