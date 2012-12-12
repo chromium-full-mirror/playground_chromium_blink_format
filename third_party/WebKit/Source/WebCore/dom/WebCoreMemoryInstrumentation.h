@@ -45,6 +45,7 @@ class WebCoreMemoryTypes : public PlatformMemoryTypes {
   static MemoryObjectType DOM;
   static MemoryObjectType CSS;
   static MemoryObjectType Binding;
+  static MemoryObjectType RenderingStructures;
 
   static MemoryObjectType MemoryCacheStructures;
   static MemoryObjectType CachedResource;
@@ -79,6 +80,11 @@ class WebCoreMemoryTypes : public PlatformMemoryTypes {
   static MemoryObjectType RenderTreeUnused;
 
   static MemoryObjectType ProcessPrivateMemory;
+};
+
+class WebCoreMemoryInstrumentation {
+ public:
+  static void reportStaticMembersMemoryUsage(WTF::MemoryInstrumentation*);
 };
 
 }  // namespace WebCore
