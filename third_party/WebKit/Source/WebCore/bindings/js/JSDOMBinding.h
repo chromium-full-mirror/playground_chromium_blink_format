@@ -467,10 +467,10 @@ struct NativeValueTraits<String> {
 };
 
 template <>
-struct NativeValueTraits<unsigned long> {
+struct NativeValueTraits<unsigned> {
   static inline bool nativeValue(JSC::ExecState* exec,
                                  JSC::JSValue jsValue,
-                                 unsigned long& indexedValue) {
+                                 unsigned& indexedValue) {
     if (!jsValue.isNumber())
       return false;
 

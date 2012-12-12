@@ -34,7 +34,7 @@ extern "C" {
 
 // Provider.
 typedef void (*WKVibrationProviderVibrateCallback)(WKVibrationRef vibrationRef,
-                                                   uint64_t vibrationTime,
+                                                   uint32_t vibrationTime,
                                                    const void* clientInfo);
 typedef void (*WKVibrationProviderCancelVibrationCallback)(
     WKVibrationRef vibrationRef,

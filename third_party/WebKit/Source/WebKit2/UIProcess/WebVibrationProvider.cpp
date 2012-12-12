@@ -34,7 +34,7 @@
 namespace WebKit {
 
 void WebVibrationProvider::vibrate(WebVibrationProxy* vibration,
-                                   uint64_t vibrationTime) {
+                                   uint32_t vibrationTime) {
   if (!m_client.vibrate)
     return;
 

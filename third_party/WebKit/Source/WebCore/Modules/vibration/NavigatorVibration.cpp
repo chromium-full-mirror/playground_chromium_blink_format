@@ -36,7 +36,7 @@ NavigatorVibration::NavigatorVibration() {}
 NavigatorVibration::~NavigatorVibration() {}
 
 void NavigatorVibration::vibrate(Navigator* navigator,
-                                 unsigned long time,
+                                 unsigned time,
                                  ExceptionCode& ec) {
   if (!navigator->frame()->page())
     return;
