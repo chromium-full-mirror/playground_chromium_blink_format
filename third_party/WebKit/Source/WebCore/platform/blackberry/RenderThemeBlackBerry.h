@@ -33,8 +33,10 @@ class RenderThemeBlackBerry : public RenderTheme {
 
 #if ENABLE(VIDEO)
   virtual String extraMediaControlsStyleSheet();
-  virtual String formatMediaControlsRemainingTime(float currentTime,
-                                                  float duration) const;
+  virtual bool usesVerticalVolumeSlider() const { return false; }
+#endif
+#if ENABLE(FULLSCREEN_API)
+  virtual String extraFullScreenStyleSheet();
 #endif
   virtual bool supportsHover(const RenderStyle*) const { return true; }
 
@@ -126,6 +128,9 @@ class RenderThemeBlackBerry : public RenderTheme {
   virtual bool paintMediaMuteButton(RenderObject*,
                                     const PaintInfo&,
                                     const IntRect&);
+  virtual bool paintMediaRewindButton(RenderObject*,
+                                      const PaintInfo&,
+                                      const IntRect&);
   virtual bool paintProgressBar(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
@@ -152,12 +157,22 @@ class RenderThemeBlackBerry : public RenderTheme {
   bool paintTextFieldOrTextAreaOrSearchField(RenderObject*,
                                              const PaintInfo&,
                                              const IntRect&);
+
   bool paintSliderTrackRect(RenderObject*, const PaintInfo&, const IntRect&);
 
   bool paintSliderTrackRect(RenderObject*,
                             const PaintInfo&,
                             const IntRect&,
+                            RGBA32,
+                            RGBA32,
+                            RGBA32,
+                            RGBA32);
+
+  bool paintSliderTrackRect(RenderObject*,
+                            const PaintInfo&,
+                            const IntRect&,
                             Image*);
+
   IntRect convertToPaintingRect(RenderObject* inputRenderer,
                                 const RenderObject* partRenderer,
                                 LayoutRect partRect,
