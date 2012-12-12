@@ -51,10 +51,9 @@ void reportMemoryUsage(
   info.addPrivateBuffer(sizeof(typename HashMapType::ValueType) *
                         hashMap->capacity());
 
-  reportSequenceMemoryUsage<KeyArg, typename HashMapType::const_iterator::Keys>(
+  SequenceMemoryInstrumentationTraits<KeyArg>::reportMemoryUsage(
       hashMap->begin().keys(), hashMap->end().keys(), info);
-  reportSequenceMemoryUsage<MappedArg,
-                            typename HashMapType::const_iterator::Values>(
+  SequenceMemoryInstrumentationTraits<MappedArg>::reportMemoryUsage(
       hashMap->begin().values(), hashMap->end().values(), info);
 }
 }

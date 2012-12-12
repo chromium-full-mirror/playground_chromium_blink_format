@@ -45,8 +45,7 @@ void reportMemoryUsage(
   typedef HashMap<ValueArg, unsigned, HashArg, TraitsArg> HashMapType;
   info.addPrivateBuffer(sizeof(typename HashMapType::ValueType) *
                         hashSet->capacity());
-  reportSequenceMemoryUsage<ValueArg,
-                            typename HashMapType::const_iterator::Keys>(
+  SequenceMemoryInstrumentationTraits<ValueArg>::reportMemoryUsage(
       hashSet->begin().keys(), hashSet->end().keys(), info);
 }
 }

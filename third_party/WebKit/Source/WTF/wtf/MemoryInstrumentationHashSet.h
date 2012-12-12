@@ -44,8 +44,7 @@ void reportMemoryUsage(const HashSet<ValueArg, HashArg, TraitsArg>* hashSet,
       sizeof(typename HashTable<ValueArg, ValueArg, IdentityExtractor, HashArg,
                                 TraitsArg, TraitsArg>::ValueType) *
       hashSet->capacity());
-  reportSequenceMemoryUsage<
-      ValueArg, typename HashSet<ValueArg, HashArg, TraitsArg>::const_iterator>(
+  SequenceMemoryInstrumentationTraits<ValueArg>::reportMemoryUsage(
       hashSet->begin(), hashSet->end(), info);
 }
 }
