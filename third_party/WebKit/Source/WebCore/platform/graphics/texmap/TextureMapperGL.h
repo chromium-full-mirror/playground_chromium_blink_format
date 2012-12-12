@@ -44,11 +44,7 @@ class TextureMapperGL : public TextureMapper {
   }
   virtual ~TextureMapperGL();
 
-  enum Flag {
-    ShouldBlend = 0x01,
-    ShouldFlipTexture = 0x02,
-    ShouldUseARBTextureRect = 0x04
-  };
+  enum Flag { SupportsBlending = 0x01, ShouldFlipTexture = 0x02 };
 
   typedef int Flags;
 
@@ -69,7 +65,7 @@ class TextureMapperGL : public TextureMapper {
                            float opacity,
                            const BitmapTexture* maskTexture,
                            unsigned exposedEdges) OVERRIDE;
-  virtual void drawTexture(Platform3DObject texture,
+  virtual void drawTexture(uint32_t texture,
                            Flags,
                            const IntSize& textureSize,
                            const FloatRect& targetRect,
@@ -80,6 +76,17 @@ class TextureMapperGL : public TextureMapper {
   virtual void drawSolidColor(const FloatRect&,
                               const TransformationMatrix&,
                               const Color&) OVERRIDE;
+
+#if !USE(TEXMAP_OPENGL_ES_2)
+  virtual void drawTextureRectangleARB(
+      uint32_t texture,
+      Flags,
+      const IntSize& textureSize,
+      const FloatRect& targetRect,
+      const TransformationMatrix& modelViewMatrix,
+      float opacity,
+      const BitmapTexture* maskTexture);
+#endif
 
   virtual void bindSurface(BitmapTexture* surface) OVERRIDE;
   virtual void beginClip(const TransformationMatrix&,
@@ -152,7 +159,6 @@ class TextureMapperGL : public TextureMapper {
 
   bool drawTextureWithAntialiasing(uint32_t texture,
                                    Flags,
-                                   const IntSize&,
                                    const FloatRect& originalTargetRect,
                                    const TransformationMatrix& modelViewMatrix,
                                    float opacity,
@@ -161,7 +167,6 @@ class TextureMapperGL : public TextureMapper {
   void drawTexturedQuadWithProgram(TextureMapperShaderProgram*,
                                    uint32_t texture,
                                    Flags,
-                                   const IntSize&,
                                    const DrawQuad&,
                                    const TransformationMatrix& modelViewMatrix,
                                    float opacity,
@@ -170,7 +175,7 @@ class TextureMapperGL : public TextureMapper {
                 const TransformationMatrix& modelViewMatrix,
                 TextureMapperShaderProgram*,
                 GC3Denum drawingMode,
-                Flags);
+                bool needsBlending);
 
   bool beginScissorClip(const TransformationMatrix&, const FloatRect&);
   void bindDefaultSurface();
