@@ -71,8 +71,9 @@ class SVGDocumentExtensions {
       SVGElement* referencedElement) const;
   void addElementReferencingTarget(SVGElement* referencingElement,
                                    SVGElement* referencedElement);
-  void removeAllTargetReferencesForElement(SVGElement* referencingElement);
-  void removeAllElementReferencesForTarget(SVGElement* referencedElement);
+  void removeAllTargetReferencesForElement(SVGElement*);
+  void rebuildAllElementReferencesForTarget(SVGElement*);
+  void removeAllElementReferencesForTarget(SVGElement*);
 
 #if ENABLE(SVG_FONTS)
   const HashSet<SVGFontFaceElement*>& svgFontFaceElements() const {

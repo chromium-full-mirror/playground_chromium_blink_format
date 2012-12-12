@@ -87,6 +87,7 @@ SVGElement::~SVGElement() {
     rareDataMap.remove(it);
   }
   ASSERT(document());
+  document()->accessSVGExtensions()->rebuildAllElementReferencesForTarget(this);
   document()->accessSVGExtensions()->removeAllElementReferencesForTarget(this);
 }
 
@@ -187,6 +188,8 @@ void SVGElement::removedFrom(ContainerNode* rootParent) {
   StyledElement::removedFrom(rootParent);
 
   if (wasInDocument) {
+    document()->accessSVGExtensions()->rebuildAllElementReferencesForTarget(
+        this);
     document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
         this);
     document()->accessSVGExtensions()->removeElementFromPendingResources(this);
@@ -577,7 +580,7 @@ void SVGElement::attributeChanged(const QualifiedName& name,
   StyledElement::attributeChanged(name, newValue);
 
   if (isIdAttributeName(name))
-    document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
+    document()->accessSVGExtensions()->rebuildAllElementReferencesForTarget(
         this);
 
   // Changes to the style attribute are processed lazily (see
