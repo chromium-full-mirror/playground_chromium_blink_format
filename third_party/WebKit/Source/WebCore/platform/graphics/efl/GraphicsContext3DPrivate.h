@@ -64,7 +64,7 @@ class GraphicsContext3DPrivate
   virtual IntSize platformLayerSize() const;
   virtual uint32_t copyToGraphicsSurface();
   virtual GraphicsSurfaceToken graphicsSurfaceToken() const;
-  void didResizeCanvas();
+  void didResizeCanvas(const IntSize&);
 #endif
   bool makeContextCurrent();
   void releaseResources();
@@ -79,6 +79,7 @@ class GraphicsContext3DPrivate
   OwnPtr<GraphicsContext3D::ContextLostCallback> m_contextLostCallback;
   ListHashSet<GC3Denum> m_syntheticErrors;
   bool m_pendingSurfaceResize;
+  IntSize m_size;
 };
 
 }  // namespace WebCore

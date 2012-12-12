@@ -256,8 +256,8 @@ void GraphicsContext3D::paintToCanvas(const unsigned char* imagePixels,
 }
 
 #if USE(GRAPHICS_SURFACE)
-void GraphicsContext3D::createGraphicsSurfaces(const IntSize&) {
-  m_private->didResizeCanvas();
+void GraphicsContext3D::createGraphicsSurfaces(const IntSize& size) {
+  m_private->didResizeCanvas(size);
 }
 #endif
 
