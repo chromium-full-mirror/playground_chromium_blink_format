@@ -101,7 +101,6 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   virtual WebCore::FloatRect visibleContentsRect() const;
   virtual void renderNextFrame();
   virtual void purgeBackingStores();
-  virtual bool layerTreeTileUpdatesAllowed() const;
   virtual void setVisibleContentsRect(const WebCore::FloatRect&,
                                       float scale,
                                       const WebCore::FloatPoint&);
