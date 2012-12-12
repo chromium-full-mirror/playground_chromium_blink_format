@@ -61,7 +61,9 @@ class DatabaseTracker {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
+#if !PLATFORM(CHROMIUM)
   static void initializeTracker(const String& databasePath);
+#endif
   static DatabaseTracker& tracker();
   // This singleton will potentially be used from multiple worker threads and
   // the page's context thread simultaneously.  To keep this safe, it's
