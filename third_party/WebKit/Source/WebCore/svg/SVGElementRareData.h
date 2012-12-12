@@ -43,6 +43,7 @@ class SVGElementRareData {
         m_cursorImageValue(0),
         m_correspondingElement(0),
         m_instancesUpdatesBlocked(false),
+        m_hasPendingResources(false),
         m_useOverrideComputedStyle(false),
         m_needsOverrideComputedStyleUpdate(false) {}
 
@@ -68,6 +69,9 @@ class SVGElementRareData {
   void setInstanceUpdatesBlocked(bool value) {
     m_instancesUpdatesBlocked = value;
   }
+
+  bool hasPendingResources() const { return m_hasPendingResources; }
+  void setHasPendingResources(bool value) { m_hasPendingResources = value; }
 
   SVGCursorElement* cursorElement() const { return m_cursorElement; }
   void setCursorElement(SVGCursorElement* cursorElement) {
@@ -131,6 +135,7 @@ class SVGElementRareData {
   CSSCursorImageValue* m_cursorImageValue;
   SVGElement* m_correspondingElement;
   bool m_instancesUpdatesBlocked : 1;
+  bool m_hasPendingResources : 1;
   bool m_useOverrideComputedStyle : 1;
   bool m_needsOverrideComputedStyleUpdate : 1;
   RefPtr<StylePropertySet> m_animatedSMILStyleProperties;

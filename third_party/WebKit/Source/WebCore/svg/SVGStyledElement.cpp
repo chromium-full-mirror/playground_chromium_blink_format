@@ -392,12 +392,12 @@ void SVGStyledElement::buildPendingResourcesIfNeeded() {
   // Rebuild pending resources for each client of a pending resource that is
   // being removed.
   while (
-      Element* clientElement =
+      SVGElement* clientElement =
           extensions->removeElementFromPendingResourcesForRemoval(resourceId)) {
     ASSERT(clientElement->hasPendingResources());
     if (clientElement->hasPendingResources()) {
       clientElement->buildPendingResource();
-      extensions->clearHasPendingResourcesIfPossible(clientElement);
+      clientElement->clearHasPendingResourcesIfPossible();
     }
   }
 }

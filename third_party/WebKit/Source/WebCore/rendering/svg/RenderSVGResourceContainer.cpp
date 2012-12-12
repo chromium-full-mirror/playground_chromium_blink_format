@@ -181,7 +181,7 @@ void RenderSVGResourceContainer::registerResource() {
            clients->begin();
        it != end; ++it) {
     ASSERT((*it)->hasPendingResources());
-    extensions->clearHasPendingResourcesIfPossible(*it);
+    (*it)->clearHasPendingResourcesIfPossible();
     RenderObject* renderer = (*it)->renderer();
     if (!renderer)
       continue;

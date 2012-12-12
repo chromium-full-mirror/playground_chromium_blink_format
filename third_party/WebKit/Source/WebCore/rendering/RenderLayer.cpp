@@ -6138,7 +6138,7 @@ void RenderLayer::updateOrRemoveFilterEffectRenderer() {
   // attempt to
   // go through regular processing (e.g. compositing), but never apply anything.
   if (!filterInfo->renderer()->build(
-          renderer(), computeFilterOperations(renderer()->style())))
+          renderer()->document(), computeFilterOperations(renderer()->style())))
     filterInfo->setRenderer(0);
 }
 

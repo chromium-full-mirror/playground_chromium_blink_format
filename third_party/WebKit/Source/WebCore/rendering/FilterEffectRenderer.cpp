@@ -87,9 +87,6 @@ static PassRefPtr<FECustomFilter> createCustomFilterEffect(
     Filter* filter,
     Document* document,
     ValidatedCustomFilterOperation* operation) {
-  if (!document)
-    return 0;
-
   CustomFilterGlobalContext* globalContext =
       document->renderView()->customFilterGlobalContext();
   globalContext->prepareContextIfNeeded(document->view()->hostWindow());
@@ -126,16 +123,10 @@ GraphicsContext* FilterEffectRenderer::inputContext() {
 }
 
 PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
-    RenderObject* renderer,
+    Document* document,
     PassRefPtr<FilterEffect> previousEffect,
     ReferenceFilterOperation* filterOperation) {
 #if ENABLE(SVG)
-  if (!renderer)
-    return 0;
-
-  Document* document = renderer->document();
-  ASSERT(document);
-
   CachedSVGDocumentReference* cachedSVGDocumentReference =
       filterOperation->cachedSVGDocumentReference();
   CachedSVGDocument* cachedSVGDocument =
@@ -150,13 +141,8 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
     return 0;
 
   Element* filter = document->getElementById(filterOperation->fragment());
-  if (!filter) {
-    // Although we did not find the referenced filter, it might exist later
-    // in the document
-    document->accessSVGExtensions()->addPendingResource(
-        filterOperation->fragment(), toElement(renderer->node()));
+  if (!filter)
     return 0;
-  }
 
   RefPtr<FilterEffect> effect;
 
@@ -195,8 +181,12 @@ PassRefPtr<FilterEffect> FilterEffectRenderer::buildReferenceFilter(
 #endif
 }
 
-bool FilterEffectRenderer::build(RenderObject* renderer,
+bool FilterEffectRenderer::build(Document* document,
                                  const FilterOperations& operations) {
+#if !ENABLE(CSS_SHADERS) || !USE(3D_GRAPHICS)
+  UNUSED_PARAM(document);
+#endif
+
 #if ENABLE(CSS_SHADERS)
   m_hasCustomShaderFilter = false;
 #endif
@@ -219,7 +209,7 @@ bool FilterEffectRenderer::build(RenderObject* renderer,
         ReferenceFilterOperation* referenceOperation =
             static_cast<ReferenceFilterOperation*>(filterOperation);
         effect =
-            buildReferenceFilter(renderer, previousEffect, referenceOperation);
+            buildReferenceFilter(document, previousEffect, referenceOperation);
         referenceOperation->setFilterEffect(effect);
         break;
       }
@@ -421,7 +411,6 @@ bool FilterEffectRenderer::build(RenderObject* renderer,
       case FilterOperation::VALIDATED_CUSTOM: {
         ValidatedCustomFilterOperation* customFilterOperation =
             static_cast<ValidatedCustomFilterOperation*>(filterOperation);
-        Document* document = renderer ? renderer->document() : 0;
         effect =
             createCustomFilterEffect(this, document, customFilterOperation);
         if (effect)
