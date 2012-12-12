@@ -1305,6 +1305,9 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
                       int location,
                       const Instruction*&,
                       const char* op);
+  void dumpValueProfiling(PrintStream&, const Instruction*&);
+  void dumpArrayProfiling(PrintStream&, const Instruction*&);
+
   void visitStructures(SlotVisitor&, Instruction* vPC);
 
 #if ENABLE(DFG_JIT)

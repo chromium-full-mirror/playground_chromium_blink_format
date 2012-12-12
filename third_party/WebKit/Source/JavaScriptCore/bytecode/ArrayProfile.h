@@ -62,7 +62,8 @@ inline ArrayModes arrayModeFromStructure(Structure* structure) {
   return asArrayModes(structure->indexingType());
 }
 
-const char* arrayModesToString(ArrayModes);
+void dumpArrayModes(PrintStream&, ArrayModes);
+MAKE_PRINT_ADAPTOR(ArrayModesDump, ArrayModes, dumpArrayModes);
 
 inline bool mergeArrayModes(ArrayModes& left, ArrayModes right) {
   ArrayModes newModes = left | right;
@@ -153,6 +154,8 @@ class ArrayProfile {
   bool usesOriginalArrayStructures() const {
     return m_usesOriginalArrayStructures;
   }
+
+  CString briefDescription(CodeBlock*);
 
  private:
   friend class LLIntOffsetsExtractor;

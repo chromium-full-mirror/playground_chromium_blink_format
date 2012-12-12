@@ -34,6 +34,7 @@
 #include "ProfilerOSRExit.h"
 #include "ProfilerOSRExitSite.h"
 #include "ProfilerOriginStack.h"
+#include "ProfilerProfiledBytecodes.h"
 #include <wtf/RefCounted.h>
 #include <wtf/SegmentedVector.h>
 
@@ -41,6 +42,7 @@ namespace JSC {
 namespace Profiler {
 
 class Bytecodes;
+class Database;
 
 // Represents the act of executing some bytecodes in some engine, and does
 // all of the counting for those executions.
@@ -49,6 +51,12 @@ class Compilation : public RefCounted<Compilation> {
  public:
   Compilation(Bytecodes*, CompilationKind);
   ~Compilation();
+
+  void addProfiledBytecodes(Database&, CodeBlock*);
+  unsigned profiledBytecodesSize() const { return m_profiledBytecodes.size(); }
+  const ProfiledBytecodes& profiledBytecodesAt(unsigned i) const {
+    return m_profiledBytecodes[i];
+  }
 
   Bytecodes* bytecodes() const { return m_bytecodes; }
   CompilationKind kind() const { return m_kind; }
@@ -66,6 +74,7 @@ class Compilation : public RefCounted<Compilation> {
  private:
   Bytecodes* m_bytecodes;
   CompilationKind m_kind;
+  Vector<ProfiledBytecodes> m_profiledBytecodes;
   Vector<CompiledBytecode> m_descriptions;
   HashMap<OriginStack, OwnPtr<ExecutionCounter>> m_counters;
   Vector<OSRExitSite> m_osrExitSites;
