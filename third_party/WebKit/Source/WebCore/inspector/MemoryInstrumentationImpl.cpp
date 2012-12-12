@@ -104,25 +104,23 @@ void MemoryInstrumentationClientImpl::reportMemoryUsage(
   info.addMember(m_countedObjects);
 }
 
-void MemoryInstrumentationImpl::processDeferredInstrumentedPointers() {
-  while (!m_deferredInstrumentedPointers.isEmpty()) {
-    OwnPtr<InstrumentedPointerBase> pointer =
-        m_deferredInstrumentedPointers.last().release();
-    m_deferredInstrumentedPointers.removeLast();
+void MemoryInstrumentationImpl::processDeferredObjects() {
+  while (!m_deferredObjects.isEmpty()) {
+    OwnPtr<WrapperBase> pointer = m_deferredObjects.last().release();
+    m_deferredObjects.removeLast();
     pointer->process(this);
   }
 }
 
-void MemoryInstrumentationImpl::deferInstrumentedPointer(
-    PassOwnPtr<InstrumentedPointerBase> pointer) {
-  m_deferredInstrumentedPointers.append(pointer);
+void MemoryInstrumentationImpl::deferObject(PassOwnPtr<WrapperBase> pointer) {
+  m_deferredObjects.append(pointer);
 }
 
 void MemoryInstrumentationImpl::reportMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this,
                        WebCoreMemoryTypes::InspectorMemoryAgent);
-  info.addMember(m_deferredInstrumentedPointers);
+  info.addMember(m_deferredObjects);
 }
 
 }  // namespace WebCore

@@ -133,8 +133,8 @@ class InstrumentationTestImpl : public WTF::MemoryInstrumentation {
   explicit InstrumentationTestImpl(MemoryInstrumentationTestClient* client)
       : MemoryInstrumentation(client), m_client(client) {}
 
-  virtual void processDeferredInstrumentedPointers();
-  virtual void deferInstrumentedPointer(PassOwnPtr<InstrumentedPointerBase>);
+  virtual void processDeferredObjects();
+  virtual void deferObject(PassOwnPtr<WrapperBase>);
 
   size_t visitedObjects() const { return m_client->visitedObjects(); }
   size_t reportedSizeForAllTypes() const {
@@ -146,7 +146,7 @@ class InstrumentationTestImpl : public WTF::MemoryInstrumentation {
 
  private:
   MemoryInstrumentationTestClient* m_client;
-  Vector<OwnPtr<InstrumentedPointerBase>> m_deferredInstrumentedPointers;
+  Vector<OwnPtr<WrapperBase>> m_deferredObjects;
 };
 
 class InstrumentationTestHelper : public InstrumentationTestImpl {
@@ -157,18 +157,16 @@ class InstrumentationTestHelper : public InstrumentationTestImpl {
   MemoryInstrumentationTestClient m_client;
 };
 
-void InstrumentationTestImpl::processDeferredInstrumentedPointers() {
-  while (!m_deferredInstrumentedPointers.isEmpty()) {
-    OwnPtr<InstrumentedPointerBase> pointer =
-        m_deferredInstrumentedPointers.last().release();
-    m_deferredInstrumentedPointers.removeLast();
+void InstrumentationTestImpl::processDeferredObjects() {
+  while (!m_deferredObjects.isEmpty()) {
+    OwnPtr<WrapperBase> pointer = m_deferredObjects.last().release();
+    m_deferredObjects.removeLast();
     pointer->process(this);
   }
 }
 
-void InstrumentationTestImpl::deferInstrumentedPointer(
-    PassOwnPtr<InstrumentedPointerBase> pointer) {
-  m_deferredInstrumentedPointers.append(pointer);
+void InstrumentationTestImpl::deferObject(PassOwnPtr<WrapperBase> pointer) {
+  m_deferredObjects.append(pointer);
 }
 
 class NotInstrumented {
@@ -230,40 +228,6 @@ TEST(MemoryInstrumentationTest, ptrVsRef) {
   }
 }
 
-TEST(MemoryInstrumentationTest, ownPtr) {
-  InstrumentationTestHelper helper;
-  OwnPtr<Instrumented> instrumented(adoptPtr(new Instrumented));
-  helper.addRootObject(instrumented);
-  EXPECT_EQ(sizeof(Instrumented) + sizeof(NotInstrumented),
-            helper.reportedSizeForAllTypes());
-  EXPECT_EQ(2u, helper.visitedObjects());
-}
-
-class InstrumentedRefPtr : public RefCounted<InstrumentedRefPtr> {
- public:
-  InstrumentedRefPtr() : m_notInstrumented(new NotInstrumented) {}
-  virtual ~InstrumentedRefPtr() { delete m_notInstrumented; }
-  static PassRefPtr<InstrumentedRefPtr> create() {
-    return adoptRef(new InstrumentedRefPtr());
-  }
-
-  virtual void reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
-    MemoryClassInfo info(memoryObjectInfo, this, TestType);
-    info.addMember(m_notInstrumented);
-  }
-  NotInstrumented* m_notInstrumented;
-};
-
-TEST(MemoryInstrumentationTest, refPtr) {
-  InstrumentationTestHelper helper;
-  RefPtr<InstrumentedRefPtr> instrumentedRefPtr(
-      adoptRef(new InstrumentedRefPtr));
-  helper.addRootObject(instrumentedRefPtr);
-  EXPECT_EQ(sizeof(InstrumentedRefPtr) + sizeof(NotInstrumented),
-            helper.reportedSizeForAllTypes());
-  EXPECT_EQ(2u, helper.visitedObjects());
-}
-
 class InstrumentedWithOwnPtr : public Instrumented {
  public:
   InstrumentedWithOwnPtr()
@@ -310,7 +274,7 @@ class InstrumentedDOM {
 TEST(MemoryInstrumentationTest, ownerTypePropagation) {
   InstrumentationTestHelper helper;
   OwnPtr<InstrumentedDOM> instrumentedDOM(adoptPtr(new InstrumentedDOM));
-  helper.addRootObject(instrumentedDOM);
+  helper.addRootObject(instrumentedDOM.get());
   EXPECT_EQ(sizeof(InstrumentedDOM) + sizeof(InstrumentedUndefined),
             helper.reportedSizeForAllTypes());
   EXPECT_EQ(sizeof(InstrumentedDOM) + sizeof(InstrumentedUndefined),
@@ -954,7 +918,7 @@ TEST(MemoryInstrumentationTest, doNotReportEdgeTwice) {
 
   CountLinksFromInstrumentedObject client;
   InstrumentationTestImpl instrumentation(&client);
-  instrumentation.addRootObject(instance);
+  instrumentation.addRootObject(instance.get());
   EXPECT_EQ(1, client.linkCount());
 }
 }  // namespace
