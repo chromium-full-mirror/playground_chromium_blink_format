@@ -51,6 +51,7 @@ namespace WebCore {
 
 class BitmapTexturePool;
 class CustomFilterProgram;
+class GraphicsLayer;
 class TextureMapper;
 
 // A 2D texture that can be the target of software or GL rendering.
@@ -75,6 +76,11 @@ class BitmapTexture : public RefCounted<BitmapTexture> {
                               const IntRect&,
                               const IntPoint& offset,
                               UpdateContentsFlag) = 0;
+  virtual void updateContents(TextureMapper*,
+                              GraphicsLayer*,
+                              const IntRect& target,
+                              const IntPoint& offset,
+                              UpdateContentsFlag);
   virtual void updateContents(const void*,
                               const IntRect& target,
                               const IntPoint& offset,
@@ -191,7 +197,7 @@ class TextureMapper {
   virtual void beginPainting(PaintFlags = 0) {}
   virtual void endPainting() {}
 
-  virtual IntSize maxTextureSize() const { return IntSize(INT_MAX, INT_MAX); }
+  virtual IntSize maxTextureSize() const = 0;
 
   virtual PassRefPtr<BitmapTexture> acquireTextureFromPool(const IntSize&);
 

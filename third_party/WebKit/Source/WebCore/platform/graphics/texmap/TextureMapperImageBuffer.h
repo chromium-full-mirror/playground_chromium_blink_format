@@ -43,6 +43,11 @@ class BitmapTextureImageBuffer : public BitmapTexture {
                               const IntRect&,
                               const IntPoint&,
                               UpdateContentsFlag);
+  virtual void updateContents(TextureMapper*,
+                              GraphicsLayer*,
+                              const IntRect& target,
+                              const IntPoint& offset,
+                              UpdateContentsFlag);
   virtual void updateContents(const void*,
                               const IntRect& target,
                               const IntPoint& sourceOffset,
@@ -97,6 +102,7 @@ class TextureMapperImageBuffer : public TextureMapper {
     m_currentSurface = surface;
   }
   virtual void endClip() OVERRIDE { graphicsContext()->restore(); }
+  virtual IntSize maxTextureSize() const;
   virtual PassRefPtr<BitmapTexture> createTexture() OVERRIDE {
     return BitmapTextureImageBuffer::create();
   }

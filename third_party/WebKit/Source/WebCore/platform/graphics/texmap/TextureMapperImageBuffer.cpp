@@ -21,12 +21,15 @@
 #include "TextureMapperImageBuffer.h"
 
 #include "FilterEffectRenderer.h"
+#include "GraphicsLayer.h"
 #if PLATFORM(QT)
 #include "NativeImageQt.h"
 #endif
 
 #if USE(TEXTURE_MAPPER)
 namespace WebCore {
+
+static const int s_maximumAllowedImageBufferDimension = 4096;
 
 void BitmapTextureImageBuffer::updateContents(const void* data,
                                               const IntRect& targetRect,
@@ -60,6 +63,24 @@ void BitmapTextureImageBuffer::updateContents(const void* data,
 #endif
 }
 
+void BitmapTextureImageBuffer::updateContents(TextureMapper* textureMapper,
+                                              GraphicsLayer* sourceLayer,
+                                              const IntRect& targetRect,
+                                              const IntPoint& sourceOffset,
+                                              UpdateContentsFlag) {
+  GraphicsContext* context = m_image->context();
+
+  context->clearRect(targetRect);
+
+  IntRect sourceRect(targetRect);
+  sourceRect.setLocation(sourceOffset);
+  context->save();
+  context->translate(targetRect.x() - sourceOffset.x(),
+                     targetRect.y() - sourceOffset.y());
+  sourceLayer->paintGraphicsLayerContents(*context, sourceRect);
+  context->restore();
+}
+
 void BitmapTextureImageBuffer::didReset() {
   m_image = ImageBuffer::create(contentSize());
 }
@@ -71,6 +92,11 @@ void BitmapTextureImageBuffer::updateContents(Image* image,
   m_image->context()->drawImage(image, ColorSpaceDeviceRGB, targetRect,
                                 IntRect(offset, targetRect.size()),
                                 CompositeCopy);
+}
+
+IntSize TextureMapperImageBuffer::maxTextureSize() const {
+  return IntSize(s_maximumAllowedImageBufferDimension,
+                 s_maximumAllowedImageBufferDimension);
 }
 
 void TextureMapperImageBuffer::beginClip(const TransformationMatrix& matrix,
