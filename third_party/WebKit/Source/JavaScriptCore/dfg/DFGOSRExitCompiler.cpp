@@ -179,22 +179,23 @@ void OSRExitCompiler::handleExitCounts(const OSRExit& exit) {
 
   // Adjust the execution counter such that the target is to only optimize after
   // a while.
+  int32_t activeThreshold =
+      m_jit.baselineCodeBlock()->counterValueForOptimizeAfterLongWarmUp();
   int32_t targetValue =
       ExecutionCounter::applyMemoryUsageHeuristicsAndConvertToInt(
-          m_jit.baselineCodeBlock()->counterValueForOptimizeAfterLongWarmUp(),
-          m_jit.baselineCodeBlock());
-  m_jit.store32(AssemblyHelpers::TrustedImm32(-targetValue),
+          activeThreshold, m_jit.baselineCodeBlock());
+  int32_t clippedValue = ExecutionCounter::clippedThreshold(
+      m_jit.codeBlock()->globalObject(), targetValue);
+  m_jit.store32(AssemblyHelpers::TrustedImm32(-clippedValue),
                 AssemblyHelpers::Address(
                     GPRInfo::regT0, CodeBlock::offsetOfJITExecuteCounter()));
-  targetValue = ExecutionCounter::clippedThreshold(
-      m_jit.codeBlock()->globalObject(), targetValue);
   m_jit.store32(
-      AssemblyHelpers::TrustedImm32(targetValue),
+      AssemblyHelpers::TrustedImm32(activeThreshold),
       AssemblyHelpers::Address(
           GPRInfo::regT0, CodeBlock::offsetOfJITExecutionActiveThreshold()));
   m_jit.store32(
       AssemblyHelpers::TrustedImm32(
-          ExecutionCounter::formattedTotalCount(targetValue)),
+          ExecutionCounter::formattedTotalCount(clippedValue)),
       AssemblyHelpers::Address(GPRInfo::regT0,
                                CodeBlock::offsetOfJITExecutionTotalCount()));
 
