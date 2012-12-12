@@ -535,9 +535,12 @@ static inline Evas_Object* createEwkView(
   }
 
   ASSERT(!smartData->priv);
-  RefPtr<WebPageGroup> pageGroup =
-      pageGroupRef ? toImpl(pageGroupRef) : WebPageGroup::create();
-  smartData->priv = new EwkViewImpl(ewkView, context, pageGroup, behavior);
+
+  // Default WebPageGroup is created in WebContext constructor if the
+  // pageGroupRef is 0,
+  // so we do not need to create it here.
+  smartData->priv =
+      new EwkViewImpl(ewkView, context, toImpl(pageGroupRef), behavior);
   return ewkView;
 }
 
