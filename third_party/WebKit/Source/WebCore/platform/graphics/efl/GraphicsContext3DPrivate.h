@@ -61,6 +61,7 @@ class GraphicsContext3DPrivate
                                     BitmapTexture* mask);
 #endif
 #if USE(GRAPHICS_SURFACE)
+  virtual IntSize platformLayerSize() const;
   virtual uint32_t copyToGraphicsSurface();
   virtual GraphicsSurfaceToken graphicsSurfaceToken() const;
   void didResizeCanvas();
