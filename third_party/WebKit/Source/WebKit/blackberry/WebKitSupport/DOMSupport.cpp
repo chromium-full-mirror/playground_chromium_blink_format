@@ -484,8 +484,7 @@ VisibleSelection visibleSelectionForClosestActualWordStart(
   // the selection to
   // the start of the leftmost word if the character after the selection point
   // is whitespace.
-  if (selection.selectionType() != VisibleSelection::RangeSelection &&
-      isWhitespace(selection.visibleStart().characterAfter())) {
+  if (selection.selectionType() != VisibleSelection::RangeSelection) {
     VisibleSelection leftSelection(previousWordPosition(selection.start()));
     bool leftSelectionIsOnWord =
         !isWhitespace(leftSelection.visibleStart().characterAfter());
@@ -495,8 +494,8 @@ VisibleSelection visibleSelectionForClosestActualWordStart(
     int leftDistance =
         TextIterator::rangeLength(rangeSelection.toNormalizedRange().get());
 
-    VisibleSelection rightSelection(nextWordPosition(selection.start()));
-    rightSelection = previousWordPosition(rightSelection.start());
+    VisibleSelection rightSelection =
+        previousWordPosition(nextWordPosition(selection.start()));
     bool rightSelectionIsOnWord =
         !isWhitespace(rightSelection.visibleStart().characterAfter());
 
