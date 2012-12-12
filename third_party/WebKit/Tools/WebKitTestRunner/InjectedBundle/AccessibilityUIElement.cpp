@@ -128,7 +128,13 @@ bool AccessibilityUIElement::isAttributeSupported(JSStringRef) {
 bool AccessibilityUIElement::isAttributeSettable(JSStringRef) {
   return false;
 }
-bool AccessibilityUIElement::isActionSupported(JSStringRef) {
+bool AccessibilityUIElement::isPressActionSupported() {
+  return false;
+}
+bool AccessibilityUIElement::isIncrementActionSupported() {
+  return false;
+}
+bool AccessibilityUIElement::isDecrementActionSupported() {
   return false;
 }
 JSRetainPtr<JSStringRef> AccessibilityUIElement::role() {
