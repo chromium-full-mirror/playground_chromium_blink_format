@@ -199,8 +199,20 @@ void FrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
     unsigned long identifier,
     const AuthenticationChallenge& challenge) {
   if (DumpRenderTreeSupportGtk::dumpRenderTreeModeEnabled()) {
-    challenge.authenticationClient()
-        ->receivedRequestToContinueWithoutCredential(challenge);
+    CString username;
+    CString password;
+    if (!DumpRenderTreeSupportGtk::s_authenticationCallback ||
+        !DumpRenderTreeSupportGtk::s_authenticationCallback(username,
+                                                            password)) {
+      challenge.authenticationClient()
+          ->receivedRequestToContinueWithoutCredential(challenge);
+      return;
+    }
+
+    challenge.authenticationClient()->receivedCredential(
+        challenge, Credential(String::fromUTF8(username.data()),
+                              String::fromUTF8(password.data()),
+                              CredentialPersistenceForSession));
     return;
   }
 
