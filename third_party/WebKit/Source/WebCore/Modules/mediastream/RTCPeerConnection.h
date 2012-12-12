@@ -143,7 +143,7 @@ class RTCPeerConnection : public RefCounted<RTCPeerConnection>,
   virtual void didAddRemoteStream(PassRefPtr<MediaStreamDescriptor>) OVERRIDE;
   virtual void didRemoveRemoteStream(MediaStreamDescriptor*) OVERRIDE;
   virtual void didAddRemoteDataChannel(
-      PassRefPtr<RTCDataChannelDescriptor>) OVERRIDE;
+      PassOwnPtr<RTCDataChannelHandler>) OVERRIDE;
 
   // EventTarget
   virtual const AtomicString& interfaceName() const OVERRIDE;

@@ -25,58 +25,32 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
+#ifndef RTCDataChannelHandlerClient_h
+#define RTCDataChannelHandlerClient_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "RTCDataChannelDescriptor.h"
-
 namespace WebCore {
 
-PassRefPtr<RTCDataChannelDescriptor> RTCDataChannelDescriptor::create(
-    const String& label,
-    bool reliable) {
-  return adoptRef(new RTCDataChannelDescriptor(label, reliable));
-}
+class RTCDataChannelHandlerClient {
+ public:
+  enum ReadyState {
+    ReadyStateConnecting = 0,
+    ReadyStateOpen = 1,
+    ReadyStateClosing = 2,
+    ReadyStateClosed = 3,
+  };
 
-RTCDataChannelDescriptor::RTCDataChannelDescriptor(const String& label,
-                                                   bool reliable)
-    : m_client(0),
-      m_label(label),
-      m_reliable(reliable),
-      m_readyState(ReadyStateConnecting),
-      m_bufferedAmount(0) {}
+  virtual ~RTCDataChannelHandlerClient() {}
 
-RTCDataChannelDescriptor::~RTCDataChannelDescriptor() {}
-
-void RTCDataChannelDescriptor::readyStateChanged(ReadyState readyState) {
-  ASSERT(m_readyState != ReadyStateClosed);
-  if (m_readyState != readyState) {
-    m_readyState = readyState;
-    if (m_client)
-      m_client->readyStateChanged();
-  }
-}
-
-void RTCDataChannelDescriptor::dataArrived(const String& data) {
-  ASSERT(m_readyState != ReadyStateClosed);
-  if (m_client)
-    m_client->dataArrived(data);
-}
-
-void RTCDataChannelDescriptor::dataArrived(const char* data,
-                                           size_t dataLength) {
-  ASSERT(m_readyState != ReadyStateClosed);
-  if (m_client)
-    m_client->dataArrived(data, dataLength);
-}
-
-void RTCDataChannelDescriptor::error() {
-  ASSERT(m_readyState != ReadyStateClosed);
-  if (m_client)
-    m_client->error();
-}
+  virtual void didChangeReadyState(ReadyState) = 0;
+  virtual void didReceiveStringData(const String&) = 0;
+  virtual void didReceiveRawData(const char*, size_t) = 0;
+  virtual void didDetectError() = 0;
+};
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
+
+#endif  // RTCDataChannelHandlerClient_h

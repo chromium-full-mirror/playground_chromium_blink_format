@@ -42,11 +42,12 @@
 
 namespace WebKit {
 class WebMediaStreamDescriptor;
-class WebRTCDataChannel;
 class WebRTCICECandidate;
 }
 
 namespace WebCore {
+
+class RTCDataChannelHandler;
 
 class RTCPeerConnectionHandlerChromium
     : public RTCPeerConnectionHandler,
@@ -81,15 +82,10 @@ class RTCPeerConnectionHandlerChromium
                          PassRefPtr<MediaConstraints>) OVERRIDE;
   virtual void removeStream(PassRefPtr<MediaStreamDescriptor>) OVERRIDE;
   virtual void getStats(PassRefPtr<RTCStatsRequest>) OVERRIDE;
+  virtual PassOwnPtr<RTCDataChannelHandler> createDataChannel(
+      const String& label,
+      bool reliable) OVERRIDE;
   virtual void stop() OVERRIDE;
-
-  virtual bool openDataChannel(PassRefPtr<RTCDataChannelDescriptor>) OVERRIDE;
-  virtual bool sendStringData(PassRefPtr<RTCDataChannelDescriptor>,
-                              const String&) OVERRIDE;
-  virtual bool sendRawData(PassRefPtr<RTCDataChannelDescriptor>,
-                           const char*,
-                           size_t) OVERRIDE;
-  virtual void closeDataChannel(PassRefPtr<RTCDataChannelDescriptor>) OVERRIDE;
 
   // WebKit::WebRTCPeerConnectionHandlerClient implementation.
   virtual void negotiationNeeded() OVERRIDE;
@@ -106,7 +102,7 @@ class RTCPeerConnectionHandlerChromium
   virtual void didRemoveRemoteStream(
       const WebKit::WebMediaStreamDescriptor&) OVERRIDE;
   virtual void didAddRemoteDataChannel(
-      const WebKit::WebRTCDataChannel&) OVERRIDE;
+      WebKit::WebRTCDataChannelHandler*) OVERRIDE;
 
   static WebKit::WebRTCPeerConnectionHandler* toWebRTCPeerConnectionHandler(
       RTCPeerConnectionHandler*);
