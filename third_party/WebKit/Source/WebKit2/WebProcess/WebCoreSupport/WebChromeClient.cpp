@@ -49,7 +49,7 @@
 #include "WebSecurityOrigin.h"
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/ColorChooser.h>
-#include <WebCore/DatabaseTracker.h>
+#include <WebCore/DatabaseManager.h>
 #include <WebCore/FileChooser.h>
 #include <WebCore/FileIconLoader.h>
 #include <WebCore/Frame.h>
@@ -610,11 +610,11 @@ void WebChromeClient::exceededDatabaseQuota(Frame* frame,
       static_cast<WebFrameLoaderClient*>(frame->loader()->client())->webFrame();
   SecurityOrigin* origin = frame->document()->securityOrigin();
 
+  DatabaseManager& dbManager = DatabaseManager::manager();
   DatabaseDetails details =
-      DatabaseTracker::tracker().detailsForNameAndOrigin(databaseName, origin);
-  uint64_t currentQuota = DatabaseTracker::tracker().quotaForOrigin(origin);
-  uint64_t currentOriginUsage =
-      DatabaseTracker::tracker().usageForOrigin(origin);
+      dbManager.detailsForNameAndOrigin(databaseName, origin);
+  uint64_t currentQuota = dbManager.quotaForOrigin(origin);
+  uint64_t currentOriginUsage = dbManager.usageForOrigin(origin);
   uint64_t newQuota = 0;
   RefPtr<WebSecurityOrigin> webSecurityOrigin =
       WebSecurityOrigin::createFromDatabaseIdentifier(
@@ -634,7 +634,7 @@ void WebChromeClient::exceededDatabaseQuota(Frame* frame,
         m_page->pageID());
   }
 
-  DatabaseTracker::tracker().setQuota(origin, newQuota);
+  dbManager.setQuota(origin, newQuota);
 }
 #endif
 

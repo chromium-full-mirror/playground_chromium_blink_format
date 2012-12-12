@@ -24,7 +24,7 @@
 #include "qwebsecurityorigin.h"
 #include "qwebsecurityorigin_p.h"
 #include "DatabaseDetails.h"
-#include "DatabaseTracker.h"
+#include "DatabaseManager.h"
 
 using namespace WebCore;
 
@@ -93,7 +93,7 @@ QString QWebDatabase::name() const {
 */
 QString QWebDatabase::displayName() const {
 #if ENABLE(SQL_DATABASE)
-  DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
+  DatabaseDetails details = DatabaseManager::manager().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.displayName();
 #else
@@ -107,7 +107,7 @@ QString QWebDatabase::displayName() const {
 */
 qint64 QWebDatabase::expectedSize() const {
 #if ENABLE(SQL_DATABASE)
-  DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
+  DatabaseDetails details = DatabaseManager::manager().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.expectedUsage();
 #else
@@ -120,7 +120,7 @@ qint64 QWebDatabase::expectedSize() const {
 */
 qint64 QWebDatabase::size() const {
 #if ENABLE(SQL_DATABASE)
-  DatabaseDetails details = DatabaseTracker::tracker().detailsForNameAndOrigin(
+  DatabaseDetails details = DatabaseManager::manager().detailsForNameAndOrigin(
       d->name, d->origin.get());
   return details.currentUsage();
 #else
@@ -155,7 +155,7 @@ QWebDatabase::QWebDatabase(QWebDatabasePrivate* priv) {
 */
 QString QWebDatabase::fileName() const {
 #if ENABLE(SQL_DATABASE)
-  return DatabaseTracker::tracker().fullPathForDatabase(d->origin.get(),
+  return DatabaseManager::manager().fullPathForDatabase(d->origin.get(),
                                                         d->name, false);
 #else
   return QString();
@@ -178,7 +178,7 @@ QWebSecurityOrigin QWebDatabase::origin() const {
 */
 void QWebDatabase::removeDatabase(const QWebDatabase& db) {
 #if ENABLE(SQL_DATABASE)
-  DatabaseTracker::tracker().deleteDatabase(db.d->origin.get(), db.d->name);
+  DatabaseManager::manager().deleteDatabase(db.d->origin.get(), db.d->name);
 #endif
 }
 
@@ -191,7 +191,7 @@ void QWebDatabase::removeDatabase(const QWebDatabase& db) {
 */
 void QWebDatabase::removeAllDatabases() {
 #if ENABLE(SQL_DATABASE)
-  DatabaseTracker::tracker().deleteAllDatabases();
+  DatabaseManager::manager().deleteAllDatabases();
 #endif
 }
 

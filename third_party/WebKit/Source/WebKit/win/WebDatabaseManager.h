@@ -32,10 +32,10 @@
 #if ENABLE(SQL_DATABASE)
 
 #include "WebKit.h"
-#include <WebCore/DatabaseTrackerClient.h>
+#include <WebCore/DatabaseManagerClient.h>
 
 class WebDatabaseManager : public IWebDatabaseManager,
-                           private WebCore::DatabaseTrackerClient {
+                           private WebCore::DatabaseManagerClient {
  public:
   static WebDatabaseManager* createInstance();
 
@@ -77,7 +77,7 @@ class WebDatabaseManager : public IWebDatabaseManager,
       /* [in] */ BSTR origin,
       /* [in] */ unsigned long long quota);
 
-  // DatabaseTrackerClient
+  // DatabaseManagerClient
   virtual void dispatchDidModifyOrigin(WebCore::SecurityOrigin*);
   virtual void dispatchDidModifyDatabase(WebCore::SecurityOrigin*,
                                          const WTF::String& databaseName);
