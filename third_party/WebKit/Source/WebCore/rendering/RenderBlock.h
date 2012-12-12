@@ -678,7 +678,7 @@ class RenderBlock : public RenderBox {
       RenderRegion* = 0,
       LayoutUnit offsetFromLogicalTopOfFirstPage = 0);
 
-  void placeRunInIfNeeded(RenderObject* newChild, PlaceGeneratedRunInFlag);
+  void placeRunInIfNeeded(RenderObject* newChild);
   bool runInIsPlacedIntoSiblingBlock(RenderObject* runIn);
 
 #ifndef NDEBUG
