@@ -127,7 +127,7 @@ using namespace std;
 namespace WebCore {
 
 #if !LOG_DISABLED
-static String urlForLogging(const KURL& url) {
+static String urlForLoggingMedia(const KURL& url) {
   static const unsigned maximumURLLengthForLogging = 128;
 
   if (url.string().length() < maximumURLLengthForLogging)
@@ -1006,8 +1006,8 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   ASSERT(isSafeToLoadURL(initialURL, Complain));
 
   LOG(Media, "HTMLMediaElement::loadResource(%s, %s, %s)",
-      urlForLogging(initialURL).utf8().data(), contentType.raw().utf8().data(),
-      keySystem.utf8().data());
+      urlForLoggingMedia(initialURL).utf8().data(),
+      contentType.raw().utf8().data(), keySystem.utf8().data());
 
   Frame* frame = document()->frame();
   if (!frame) {
@@ -1069,12 +1069,12 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
     url = createFileURLForApplicationCacheResource(resource->path());
     LOG(Media,
         "HTMLMediaElement::loadResource - will load from app cache -> %s",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
   }
 #endif
 
   LOG(Media, "HTMLMediaElement::loadResource - m_currentSrc -> %s",
-      urlForLogging(m_currentSrc).utf8().data());
+      urlForLoggingMedia(m_currentSrc).utf8().data());
 
   if (m_sendProgressEvents)
     startProgressEventTimer();
@@ -1491,7 +1491,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
   if (!url.isValid()) {
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE because url is invalid",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
     return false;
   }
 
@@ -1502,7 +1502,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE rejected by "
         "SecurityOrigin",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
     return false;
   }
 
@@ -1510,7 +1510,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> rejected by Content Security "
         "Policy",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
     return false;
   }
 
@@ -3055,7 +3055,7 @@ void HTMLMediaElement::didRemoveTrack(HTMLTrackElement* trackElement) {
   if (trackElement->hasTagName(trackTag)) {
     KURL url = trackElement->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::didRemoveTrack - 'src' is %s",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
   }
 #endif
 
@@ -3372,7 +3372,7 @@ KURL HTMLMediaElement::selectNextSourceChild(ContentType* contentType,
 #if !LOG_DISABLED
     if (shouldLog)
       LOG(Media, "HTMLMediaElement::selectNextSourceChild - 'src' is %s",
-          urlForLogging(mediaURL).utf8().data());
+          urlForLoggingMedia(mediaURL).utf8().data());
 #endif
     if (mediaURL.isEmpty())
       goto check_again;
@@ -3449,7 +3449,7 @@ KURL HTMLMediaElement::selectNextSourceChild(ContentType* contentType,
   if (shouldLog)
     LOG(Media, "HTMLMediaElement::selectNextSourceChild -> %p, %s",
         m_currentSourceNode.get(),
-        canUseSourceElement ? urlForLogging(mediaURL).utf8().data() : "");
+        canUseSourceElement ? urlForLoggingMedia(mediaURL).utf8().data() : "");
 #endif
   return canUseSourceElement ? mediaURL : KURL();
 }
@@ -3461,7 +3461,7 @@ void HTMLMediaElement::sourceWasAdded(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWasAdded - 'src' is %s",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
   }
 #endif
 
@@ -3516,7 +3516,7 @@ void HTMLMediaElement::sourceWasRemoved(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWasRemoved - 'src' is %s",
-        urlForLogging(url).utf8().data());
+        urlForLoggingMedia(url).utf8().data());
   }
 #endif
 

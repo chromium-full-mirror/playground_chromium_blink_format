@@ -36,7 +36,6 @@
 #include "RuntimeEnabledFeatures.h"
 #include "ScriptCallStack.h"
 #include "ScriptEventListener.h"
-
 using namespace std;
 
 namespace WebCore {
@@ -44,7 +43,7 @@ namespace WebCore {
 using namespace HTMLNames;
 
 #if !LOG_DISABLED
-static String urlForLogging(const KURL& url) {
+static String urlForLoggingTrack(const KURL& url) {
   static const unsigned maximumURLLengthForLogging = 128;
 
   if (url.string().length() < maximumURLLengthForLogging)
@@ -227,7 +226,7 @@ bool HTMLTrackElement::canLoadUrl(const KURL& url) {
     LOG(Media,
         "HTMLTrackElement::canLoadUrl(%s) -> rejected by Content Security "
         "Policy",
-        urlForLogging(url).utf8().data());
+        urlForLoggingTrack(url).utf8().data());
     return false;
   }
 
