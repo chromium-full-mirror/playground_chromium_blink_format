@@ -167,7 +167,10 @@ class InputHandler {
                                                  const WebCore::Element*,
                                                  imf_sp_text_t&);
   void requestSpellingCheckingOptions(imf_sp_text_t&,
-                                      const WebCore::IntSize& screenOffset);
+                                      WebCore::IntSize& screenOffset,
+                                      const bool shouldMoveDialog = false);
+  void clearDidSpellCheckState() { m_didSpellCheckWord = false; }
+  void redrawSpellCheckDialogIfRequired(const bool shouldMoveDialog = true);
 
  private:
   enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };
@@ -248,6 +251,7 @@ class InputHandler {
       WebCore::VisiblePosition endPosition);
   WebCore::SpellChecker* getSpellChecker();
   bool shouldSpellCheckElement(const WebCore::Element*) const;
+  bool didSpellCheckWord() const { return m_didSpellCheckWord; }
 
   WebPagePrivate* m_webPage;
 
@@ -271,6 +275,10 @@ class InputHandler {
 
   bool m_receivedBackspaceKeyDown;
   unsigned short m_expectedKeyUpChar;
+
+  imf_sp_text_t m_spellCheckingOptionsRequest;
+  WebCore::IntSize m_screenOffset;
+  bool m_didSpellCheckWord;
 };
 }
 }
