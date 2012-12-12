@@ -50,15 +50,8 @@ class TiledBackingStore {
 
   TiledBackingStoreClient* client() { return m_client; }
 
-  // Used when class methods cannot be called asynchronously by client.
-  // Updates of tiles are committed as soon as all the events in event queue
-  // have been processed.
-  void setCommitTileUpdatesOnIdleEventLoop(bool enable) {
-    m_commitTileUpdatesOnIdleEventLoop = enable;
-  }
-
-  void setTrajectoryVector(const FloatPoint&);
-  void coverWithTilesIfNeeded();
+  void coverWithTilesIfNeeded(
+      const FloatPoint& panningTrajectoryVector = FloatPoint());
 
   float contentsScale() { return m_contentsScale; }
   void setContentsScale(float);
@@ -73,6 +66,9 @@ class TiledBackingStore {
 
   IntSize tileSize() { return m_tileSize; }
   void setTileSize(const IntSize&);
+
+  double tileCreationDelay() const { return m_tileCreationDelay; }
+  void setTileCreationDelay(double delay);
 
   IntRect mapToContents(const IntRect&) const;
   IntRect mapFromContents(const IntRect&) const;
@@ -90,7 +86,7 @@ class TiledBackingStore {
 
  private:
   void startTileBufferUpdateTimer();
-  void startBackingStoreUpdateTimer(double = 0);
+  void startBackingStoreUpdateTimer();
 
   void tileBufferUpdateTimerFired(Timer<TiledBackingStore>*);
   void backingStoreUpdateTimerFired(Timer<TiledBackingStore>*);
@@ -133,10 +129,10 @@ class TiledBackingStore {
   Timer<TiledBackingStore> m_backingStoreUpdateTimer;
 
   IntSize m_tileSize;
+  double m_tileCreationDelay;
   float m_coverAreaMultiplier;
 
   FloatPoint m_trajectoryVector;
-  FloatPoint m_pendingTrajectoryVector;
   IntRect m_visibleRect;
 
   IntRect m_coverRect;
@@ -146,10 +142,8 @@ class TiledBackingStore {
   float m_contentsScale;
   float m_pendingScale;
 
-  bool m_commitTileUpdatesOnIdleEventLoop;
   bool m_contentsFrozen;
   bool m_supportsAlpha;
-  bool m_pendingTileCreation;
 
   friend class Tile;
 };
