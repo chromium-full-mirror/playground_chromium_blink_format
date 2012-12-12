@@ -305,16 +305,12 @@ class AudioContext : public ActiveDOMObject,
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
- protected:
+ private:
   explicit AudioContext(Document*);
   AudioContext(Document*,
                unsigned numberOfChannels,
                size_t numberOfFrames,
                float sampleRate);
-
-  static bool isSampleRateRangeGood(float sampleRate);
-
- private:
   void constructCommon();
 
   void lazyInitialize();

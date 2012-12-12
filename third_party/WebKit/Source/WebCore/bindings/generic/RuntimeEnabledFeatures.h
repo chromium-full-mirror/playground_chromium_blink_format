@@ -159,7 +159,6 @@ class RuntimeEnabledFeatures {
     isWebAudioEnabled = isEnabled;
   }
   static bool webkitAudioContextEnabled() { return isWebAudioEnabled; }
-  static bool webkitOfflineAudioContextEnabled() { return isWebAudioEnabled; }
 #endif
 
 #if ENABLE(TOUCH_EVENTS)

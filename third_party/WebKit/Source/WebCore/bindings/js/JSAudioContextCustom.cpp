@@ -35,8 +35,6 @@
 #include "JSArrayBuffer.h"
 #include "JSAudioBuffer.h"
 #include "JSAudioContext.h"
-#include "JSOfflineAudioContext.h"
-#include "OfflineAudioContext.h"
 #include <runtime/Error.h>
 #include <wtf/ArrayBuffer.h>
 
@@ -96,15 +94,10 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
               exec,
               "audio resources unavailable for AudioContext construction"));
   } else {
-#if ENABLE(LEGACY_WEB_AUDIO)
     // Constructor for offline (render-target) AudioContext which renders into
     // an AudioBuffer.
     // new AudioContext(in unsigned long numberOfChannels, in unsigned long
     // numberOfFrames, in float sampleRate);
-    document->addConsoleMessage(
-        JSMessageSource, WarningMessageLevel,
-        "Deprecated AudioContext constructor: use OfflineAudioContext instead");
-
     if (exec->argumentCount() < 3)
       return throwVMError(exec, createNotEnoughArgumentsError(exec));
 
@@ -124,17 +117,13 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
       return throwVMError(exec, createSyntaxError(exec, "Invalid sample rate"));
 
     ExceptionCode ec = 0;
-    audioContext = OfflineAudioContext::create(document, numberOfChannels,
-                                               numberOfFrames, sampleRate, ec);
+    audioContext = AudioContext::createOfflineContext(
+        document, numberOfChannels, numberOfFrames, sampleRate, ec);
     if (ec) {
       setDOMException(exec, ec);
       return throwVMError(
           exec, createSyntaxError(exec, "Error creating OfflineAudioContext"));
     }
-#else
-    return throwVMError(
-        exec, createSyntaxError(exec, "Illegal AudioContext constructor"));
-#endif
   }
 
   if (!audioContext.get())
