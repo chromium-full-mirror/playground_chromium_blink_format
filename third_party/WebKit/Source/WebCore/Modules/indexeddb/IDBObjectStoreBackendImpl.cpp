@@ -573,8 +573,9 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
   if (!found) {
     RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
         IDBDatabaseException::UnknownError,
-        String::format("Internal error setting index keys for object store %s.",
-                       name().utf8().data()));
+        String::format(
+            "Internal error setting index keys for object store '%s'.",
+            name().utf8().data()));
     transaction->abort(error.release());
     return;
   }
@@ -592,11 +593,8 @@ void IDBObjectStoreBackendImpl::setIndexKeys(
     return;
   }
   if (!obeysConstraints) {
-    // FIXME: Need to deal with errorMessage here. makeIndexWriters only fails
-    // on uniqueness constraint errors.
     transaction->abort(IDBDatabaseError::create(
-        IDBDatabaseException::ConstraintError,
-        "Duplicate index keys exist in the object store."));
+        IDBDatabaseException::ConstraintError, errorMessage));
     return;
   }
 
@@ -801,7 +799,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
     bool multiEntry,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
-  ASSERT_WITH_MESSAGE(!m_indexes.contains(id), "Indexes already contain %s",
+  ASSERT_WITH_MESSAGE(!m_indexes.contains(id), "Indexes already contain '%s'",
                       name.utf8().data());
 
   RefPtr<IDBIndexBackendImpl> index = IDBIndexBackendImpl::create(
@@ -833,7 +831,10 @@ void IDBObjectStoreBackendImpl::CreateIndexOperation::perform(
           transaction->backingStoreTransaction(), m_objectStore->databaseId(),
           m_objectStore->id(), m_index->id(), m_index->name(),
           m_index->keyPath(), m_index->unique(), m_index->multiEntry())) {
-    transaction->abort();
+    transaction->abort(IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError,
+        String::format("Internal error when trying to create index '%s'.",
+                       m_index->name().utf8().data())));
     return;
   }
 }

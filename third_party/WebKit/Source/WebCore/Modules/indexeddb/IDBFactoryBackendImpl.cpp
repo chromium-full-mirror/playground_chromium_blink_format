@@ -81,8 +81,10 @@ void IDBFactoryBackendImpl::getDatabaseNames(
   RefPtr<IDBBackingStore> backingStore =
       openBackingStore(securityOrigin, dataDirectory);
   if (!backingStore) {
-    callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UnknownError, "Internal error."));
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
+                                 "Internal error opening backing store for "
+                                 "indexedDB.webkitGetDatabaseNames."));
     return;
   }
 
@@ -119,7 +121,8 @@ void IDBFactoryBackendImpl::deleteDatabase(
       openBackingStore(securityOrigin, dataDirectory);
   if (!backingStore) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UnknownError, "Internal error."));
+        IDBDatabaseException::UnknownError,
+        "Internal error opening backing store for indexedDB.deleteDatabase."));
     return;
   }
 
@@ -131,8 +134,10 @@ void IDBFactoryBackendImpl::deleteDatabase(
     databaseBackend->deleteDatabase(callbacks);
     m_databaseBackendMap.remove(uniqueIdentifier);
   } else
-    callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UnknownError, "Internal error."));
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
+                                 "Internal error creating database backend for "
+                                 "indexedDB.deleteDatabase."));
 }
 
 PassRefPtr<IDBBackingStore> IDBFactoryBackendImpl::openBackingStore(
@@ -176,7 +181,8 @@ void IDBFactoryBackendImpl::open(
         openBackingStore(securityOrigin, dataDirectory);
     if (!backingStore) {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UnknownError, "Internal error."));
+          IDBDatabaseException::UnknownError,
+          "Internal error opening backing store for indexedDB.open."));
       return;
     }
 
@@ -186,7 +192,8 @@ void IDBFactoryBackendImpl::open(
       m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
     else {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UnknownError, "Internal error."));
+          IDBDatabaseException::UnknownError,
+          "Internal error creating database backend for indexeddb.open."));
       return;
     }
   } else

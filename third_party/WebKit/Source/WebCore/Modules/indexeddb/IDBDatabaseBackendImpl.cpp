@@ -359,7 +359,11 @@ void IDBDatabaseBackendImpl::CreateObjectStoreOperation::perform(
           transaction->backingStoreTransaction(), m_database->id(),
           m_objectStore->id(), m_objectStore->name(), m_objectStore->keyPath(),
           m_objectStore->autoIncrement())) {
-    transaction->abort();
+    RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError,
+        String::format("Internal error creating object store '%s'.",
+                       m_objectStore->name().utf8().data()));
+    transaction->abort(error.release());
     return;
   }
 }
@@ -472,9 +476,10 @@ void IDBDatabaseBackendImpl::DeleteObjectStoreOperation::perform(
       transaction->backingStoreTransaction(), m_database->id(),
       m_objectStore->id());
   if (!ok) {
-    RefPtr<IDBDatabaseError> error =
-        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
-                                 "Internal error deleting object store.");
+    RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError,
+        String::format("Internal error deleting object store '%s'.",
+                       m_objectStore->name().utf8().data()));
     transaction->abort(error);
   }
 }
@@ -489,9 +494,9 @@ void IDBDatabaseBackendImpl::VersionChangeOperation::perform(
   if (!m_database->m_backingStore->updateIDBDatabaseIntVersion(
           transaction->backingStoreTransaction(), databaseId,
           m_database->m_metadata.intVersion)) {
-    RefPtr<IDBDatabaseError> error =
-        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
-                                 "Error writing data to stable storage.");
+    RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError,
+        "Error writing data to stable storage when updating version.");
     m_callbacks->onError(error);
     transaction->abort(error);
     return;
@@ -642,7 +647,8 @@ void IDBDatabaseBackendImpl::openConnection(
   }
   if (m_metadata.id == InvalidId && !openInternal()) {
     callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UnknownError, "Internal error."));
+        IDBDatabaseException::UnknownError,
+        "Internal error opening database with no version specified."));
     return;
   }
   if (m_metadata.version == NoStringVersion &&
@@ -723,7 +729,9 @@ void IDBDatabaseBackendImpl::openConnectionWithVersion(
       ASSERT(m_metadata.intVersion == IDBDatabaseMetadata::NoIntVersion);
     else {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UnknownError, "Internal error."));
+          IDBDatabaseException::UnknownError,
+          String::format("Internal error opening connection with version %lld",
+                         static_cast<long long>(version))));
       return;
     }
   }
@@ -769,8 +777,9 @@ void IDBDatabaseBackendImpl::deleteDatabase(
   }
   ASSERT(m_backingStore);
   if (!m_backingStore->deleteDatabase(m_metadata.name)) {
-    callbacks->onError(IDBDatabaseError::create(
-        IDBDatabaseException::UnknownError, "Internal error."));
+    callbacks->onError(
+        IDBDatabaseError::create(IDBDatabaseException::UnknownError,
+                                 "Internal error deleting database."));
     return;
   }
   m_metadata.version = NoStringVersion;
@@ -812,11 +821,13 @@ void IDBDatabaseBackendImpl::close(
   if (!connectionCount() && !m_pendingOpenCalls.size() &&
       !m_pendingOpenWithVersionCalls.size() && !m_pendingDeleteCalls.size()) {
     TransactionMap transactions(m_transactions);
+    RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError, "Connection is closing.");
     for (TransactionMap::const_iterator::Values
              it = transactions.values().begin(),
              end = transactions.values().end();
          it != end; ++it)
-      (*it)->abort();
+      (*it)->abort(error);
 
     ASSERT(m_transactions.isEmpty());
 
