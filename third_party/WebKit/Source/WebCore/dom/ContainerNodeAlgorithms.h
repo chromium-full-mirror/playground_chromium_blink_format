@@ -36,7 +36,6 @@ class ChildNodeInsertionNotifier {
   explicit ChildNodeInsertionNotifier(ContainerNode* insertionPoint)
       : m_insertionPoint(insertionPoint) {}
 
-  void notifyInsertedIntoDocument(Node*);
   void notify(Node*);
 
  private:
@@ -215,10 +214,6 @@ inline void ChildNodeInsertionNotifier::notifyNodeInsertedIntoTree(
       node->insertedInto(m_insertionPoint))
     m_postInsertionNotificationTargets.append(node);
   notifyDescendantInsertedIntoTree(node);
-}
-
-inline void ChildNodeInsertionNotifier::notifyInsertedIntoDocument(Node* node) {
-  notifyNodeInsertedIntoDocument(node);
 }
 
 inline void ChildNodeInsertionNotifier::notify(Node* node) {
