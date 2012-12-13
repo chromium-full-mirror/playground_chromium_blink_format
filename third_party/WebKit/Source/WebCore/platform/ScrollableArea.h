@@ -167,7 +167,7 @@ class ScrollableArea {
   virtual int visibleWidth() const = 0;
   virtual IntSize contentsSize() const = 0;
   virtual IntSize overhangAmount() const { return IntSize(); }
-  virtual IntPoint currentMousePosition() const { return IntPoint(); }
+  virtual IntPoint lastKnownMousePosition() const { return IntPoint(); }
 
   virtual bool shouldSuspendScrollAnimations() const { return true; }
   virtual void scrollbarStyleChanged(int /*newStyle*/, bool /*forceUpdate*/) {}

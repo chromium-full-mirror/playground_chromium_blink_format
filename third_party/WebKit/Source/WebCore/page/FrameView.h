@@ -385,7 +385,7 @@ class FrameView : public ScrollView {
   static void setRepaintThrottlingDeferredRepaintDelayIncrementDuringLoading(
       double p);
 
-  virtual IntPoint currentMousePosition() const;
+  virtual IntPoint lastKnownMousePosition() const;
 
   virtual bool scrollbarsCanBeActive() const OVERRIDE;
 

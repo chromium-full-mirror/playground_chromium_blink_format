@@ -1564,8 +1564,9 @@ bool FrameView::fixedElementsLayoutRelativeToFrame() const {
   return m_frame->settings()->fixedElementsLayoutRelativeToFrame();
 }
 
-IntPoint FrameView::currentMousePosition() const {
-  return m_frame ? m_frame->eventHandler()->currentMousePosition() : IntPoint();
+IntPoint FrameView::lastKnownMousePosition() const {
+  return m_frame ? m_frame->eventHandler()->lastKnownMousePosition()
+                 : IntPoint();
 }
 
 bool FrameView::scrollContentsFastPath(const IntSize& scrollDelta,

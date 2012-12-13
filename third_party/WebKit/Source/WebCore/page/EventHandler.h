@@ -153,7 +153,7 @@ class EventHandler {
 
   void resizeLayerDestroyed();
 
-  IntPoint currentMousePosition() const;
+  IntPoint lastKnownMousePosition() const;
   Cursor currentMouseCursor() const { return m_currentMouseCursor; }
 
   static Frame* subframeForTargetNode(Node*);
@@ -448,6 +448,8 @@ class EventHandler {
   bool handleGestureForTextSelectionOrContextMenu(const PlatformGestureEvent&);
 #endif
 
+  void setLastKnownMousePosition(const PlatformMouseEvent&);
+
   Frame* m_frame;
 
   bool m_mousePressed;
@@ -516,8 +518,9 @@ class EventHandler {
 
   LayoutSize m_offsetFromResizeCorner;  // In the coords of m_resizeLayer.
 
-  IntPoint m_currentMousePosition;
-  IntPoint m_currentMouseGlobalPosition;
+  bool m_mousePositionIsUnknown;
+  IntPoint m_lastKnownMousePosition;
+  IntPoint m_lastKnownMouseGlobalPosition;
   IntPoint m_mouseDownPos;  // In our view's coords.
   double m_mouseDownTimestamp;
   PlatformMouseEvent m_mouseDown;
