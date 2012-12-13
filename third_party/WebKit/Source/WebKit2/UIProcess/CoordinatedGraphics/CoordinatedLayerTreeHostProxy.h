@@ -70,7 +70,7 @@ class CoordinatedLayerTreeHostProxy {
   void setRootCompositingLayer(CoordinatedLayerID);
   void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&,
-                              float scale,
+                              float pageScaleFactor,
                               const WebCore::FloatPoint& trajectoryVector);
   void didRenderFrame(const WebCore::IntSize& contentsSize,
                       const WebCore::IntRect& coveredRect);
@@ -114,6 +114,8 @@ class CoordinatedLayerTreeHostProxy {
   void animationFrameReady();
 #endif
   void setBackgroundColor(const WebCore::Color&);
+
+  float deviceScaleFactor() const;
 
  protected:
   void dispatchUpdate(const Function<void()>&);

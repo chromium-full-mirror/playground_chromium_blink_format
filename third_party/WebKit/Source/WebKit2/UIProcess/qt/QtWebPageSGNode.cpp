@@ -23,7 +23,10 @@
 
 #include "LayerTreeRenderer.h"
 #include <QtGui/QPolygonF>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 #include <QtQuick/QSGSimpleRectNode>
+#include <WebCore/TransformationMatrix.h>
 #include <private/qsgrendernode_p.h>
 
 using namespace WebCore;
@@ -42,7 +45,13 @@ class ContentsSGNode : public QSGRenderNode {
   }
 
   virtual void render(const RenderState& state) {
-    QMatrix4x4 renderMatrix = matrix() ? *matrix() : QMatrix4x4();
+    TransformationMatrix renderMatrix;
+    if (pageNode()->devicePixelRatio() != 1.0) {
+      renderMatrix.scale(pageNode()->devicePixelRatio());
+      if (matrix())
+        renderMatrix.multiply(*matrix());
+    } else if (matrix())
+      renderMatrix = *matrix();
 
     // When rendering to an intermediate surface, Qt will
     // mirror the projection matrix to fit on the destination coordinate system.
@@ -60,6 +69,13 @@ class ContentsSGNode : public QSGRenderNode {
 
   ~ContentsSGNode() { layerTreeRenderer()->purgeGLResources(); }
 
+  const QtWebPageSGNode* pageNode() const {
+    const QtWebPageSGNode* parent =
+        static_cast<QtWebPageSGNode*>(this->parent());
+    ASSERT(parent);
+    return parent;
+  }
+
   LayerTreeRenderer* layerTreeRenderer() const { return m_renderer.get(); }
 
  private:
@@ -71,6 +87,8 @@ class ContentsSGNode : public QSGRenderNode {
       QMatrix4x4 clipMatrix;
       if (clip->matrix())
         clipMatrix = *clip->matrix();
+      clipMatrix.scale(pageNode()->devicePixelRatio());
+
       QRectF currentClip;
 
       if (clip->isRectangular())
@@ -108,8 +126,8 @@ class ContentsSGNode : public QSGRenderNode {
   RefPtr<LayerTreeRenderer> m_renderer;
 };
 
-QtWebPageSGNode::QtWebPageSGNode()
-    : m_contentsNode(0), m_backgroundNode(new QSGSimpleRectNode) {
+QtWebPageSGNode::QtWebPageSGNode(const QQuickItem* item)
+    : m_contentsNode(0), m_backgroundNode(new QSGSimpleRectNode), m_item(item) {
   appendChildNode(m_backgroundNode);
 }
 
@@ -124,12 +142,19 @@ void QtWebPageSGNode::setScale(float scale) {
   setMatrix(matrix);
 }
 
+qreal QtWebPageSGNode::devicePixelRatio() const {
+  if (const QWindow* window = m_item->window())
+    return window->devicePixelRatio();
+  return 1;
+}
+
 void QtWebPageSGNode::setRenderer(PassRefPtr<LayerTreeRenderer> renderer) {
   if (m_contentsNode && m_contentsNode->layerTreeRenderer() == renderer)
     return;
 
   delete m_contentsNode;
   m_contentsNode = new ContentsSGNode(renderer);
+  // This sets the parent node of the content to QtWebPageSGNode.
   appendChildNode(m_contentsNode);
 }
 
