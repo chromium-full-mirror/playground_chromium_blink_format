@@ -75,6 +75,9 @@ class ScrollingCoordinatorChromium : public ScrollingCoordinator {
   virtual void scrollableAreaScrollLayerDidChange(ScrollableArea*,
                                                   GraphicsLayer*);
 
+  // Should be called whenever touch handlers are registered, removed, or moved.
+  virtual void touchEventTargetRectsDidChange(const Document*) OVERRIDE;
+
  private:
   virtual void recomputeWheelEventHandlerCountForFrameView(FrameView*);
   virtual void setShouldUpdateScrollLayerPositionOnMainThread(
@@ -82,6 +85,7 @@ class ScrollingCoordinatorChromium : public ScrollingCoordinator {
 
   void setScrollLayer(GraphicsLayer*);
   void setNonFastScrollableRegion(const Region&);
+  void setTouchEventTargetRects(const Vector<IntRect>&);
   void setWheelEventHandlerCount(unsigned);
   PassOwnPtr<WebKit::WebScrollbarLayer> createScrollbarLayer(
       Scrollbar*,

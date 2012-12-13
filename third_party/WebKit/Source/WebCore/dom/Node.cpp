@@ -2157,8 +2157,8 @@ void Node::didMoveToNewDocument(Document* oldDocument) {
     const EventListenerVector& listeners =
         getEventListeners(touchEventNames[i]);
     for (size_t j = 0; j < listeners.size(); ++j) {
-      oldDocument->didRemoveTouchEventHandler();
-      document()->didAddTouchEventHandler();
+      oldDocument->didRemoveTouchEventHandler(this);
+      document()->didAddTouchEventHandler(this);
     }
   }
 
@@ -2194,7 +2194,7 @@ static inline bool tryAddEventListener(Node* targetNode,
     if (eventType == eventNames().mousewheelEvent)
       document->didAddWheelEventHandler();
     else if (eventNames().isTouchEventType(eventType))
-      document->didAddTouchEventHandler();
+      document->didAddTouchEventHandler(targetNode);
   }
 
   return true;
@@ -2222,7 +2222,7 @@ static inline bool tryRemoveEventListener(Node* targetNode,
     if (eventType == eventNames().mousewheelEvent)
       document->didRemoveWheelEventHandler();
     else if (eventNames().isTouchEventType(eventType))
-      document->didRemoveTouchEventHandler();
+      document->didRemoveTouchEventHandler(targetNode);
   }
 
   return true;
