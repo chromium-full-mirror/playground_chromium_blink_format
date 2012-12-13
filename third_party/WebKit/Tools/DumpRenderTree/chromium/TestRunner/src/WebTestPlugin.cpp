@@ -35,7 +35,12 @@
 #include "WebTouchPoint.h"
 #include "platform/WebGraphicsContext3D.h"
 #include "platform/WebKitPlatformSupport.h"
+#include "public/WebCompositorSupport.h"
+#include "public/WebExternalTextureLayer.h"
+#include "public/WebExternalTextureLayerClient.h"
 #include <wtf/Assertions.h>
+#include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/StringExtras.h>
 #include <wtf/text/CString.h>
 
@@ -147,7 +152,8 @@ WebPluginContainer::TouchEventRequestType parseTouchEventRequestType(
   return WebPluginContainer::TouchEventRequestTypeNone;
 }
 
-class WebTestPluginImpl : public WebTestPlugin {
+class WebTestPluginImpl : public WebTestPlugin,
+                          public WebExternalTextureLayerClient {
  public:
   WebTestPluginImpl(WebFrame*, const WebPluginParams&, WebTestDelegate*);
   virtual ~WebTestPluginImpl();
@@ -180,6 +186,10 @@ class WebTestPluginImpl : public WebTestPlugin {
                                           void* notifyData,
                                           const WebURLError&) {}
   virtual bool isPlaceholder() { return false; }
+
+  // WebExternalTextureLayerClient methods:
+  virtual unsigned prepareTexture(WebTextureUpdater&) { return m_colorTexture; }
+  virtual WebGraphicsContext3D* context() { return m_context; }
 
  private:
   enum Primitive { PrimitiveNone, PrimitiveTriangle };
@@ -234,6 +244,7 @@ class WebTestPluginImpl : public WebTestPlugin {
   unsigned m_colorTexture;
   unsigned m_framebuffer;
   Scene m_scene;
+  OwnPtr<WebExternalTextureLayer> m_layer;
 
   WebPluginContainer::TouchEventRequestType m_touchEventRequest;
   bool m_printEventDetails;
@@ -306,14 +317,18 @@ bool WebTestPluginImpl::initialize(WebPluginContainer* container) {
   if (!initScene())
     return false;
 
+  m_layer = adoptPtr(
+      webKitPlatformSupport()->compositorSupport()->createExternalTextureLayer(
+          this));
   m_container = container;
-  m_container->setBackingTextureId(m_colorTexture);
+  m_container->setWebLayer(m_layer->layer());
   m_container->requestTouchEventType(m_touchEventRequest);
   m_container->setWantsWheelEvents(true);
   return true;
 }
 
 void WebTestPluginImpl::destroy() {
+  m_layer.clear();
   destroyScene();
 
   delete m_context;
