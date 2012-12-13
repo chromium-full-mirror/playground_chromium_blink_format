@@ -103,10 +103,15 @@ class DateTimeMillisecondFieldElement : public DateTimeNumericFieldElement {
 
  public:
   static PassRefPtr<DateTimeMillisecondFieldElement> create(Document*,
-                                                            FieldOwner&);
+                                                            FieldOwner&,
+                                                            int step,
+                                                            int stepBase);
 
  private:
-  DateTimeMillisecondFieldElement(Document*, FieldOwner&);
+  DateTimeMillisecondFieldElement(Document*,
+                                  FieldOwner&,
+                                  int step,
+                                  int stepBase);
 
   // DateTimeFieldElement functions.
   virtual void populateDateTimeFieldsState(DateTimeFieldsState&) OVERRIDE FINAL;
