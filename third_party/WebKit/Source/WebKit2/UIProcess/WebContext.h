@@ -415,6 +415,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
                                         uint32_t);
   static void initializeProcessSuppressionSupport();
   static void registerOcclusionNotificationHandlers();
+  void registerNotificationObservers();
+  void unregisterNotificationObservers();
 #endif
 
   void addPlugInAutoStartOriginHash(const String& pageOrigin,
