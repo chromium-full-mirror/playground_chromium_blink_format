@@ -62,6 +62,7 @@ class ResourceResponse;
 namespace WebKit {
 
 class DownloadAuthenticationClient;
+class DownloadManager;
 class SandboxExtension;
 class WebPage;
 
@@ -73,7 +74,8 @@ class Download : public CoreIPC::MessageSender<Download> {
   WTF_MAKE_NONCOPYABLE(Download);
 
  public:
-  static PassOwnPtr<Download> create(uint64_t downloadID,
+  static PassOwnPtr<Download> create(DownloadManager&,
+                                     uint64_t downloadID,
                                      const WebCore::ResourceRequest&);
   ~Download();
 
@@ -126,13 +128,16 @@ class Download : public CoreIPC::MessageSender<Download> {
   void cancelAuthenticationChallenge(const WebCore::AuthenticationChallenge&);
 
  private:
-  Download(uint64_t downloadID, const WebCore::ResourceRequest&);
+  Download(DownloadManager&,
+           uint64_t downloadID,
+           const WebCore::ResourceRequest&);
 
   void platformInvalidate();
 
   String retrieveDestinationWithSuggestedFilename(const String& filename,
                                                   bool& allowOverwrite);
 
+  DownloadManager& m_downloadManager;
   uint64_t m_downloadID;
   WebCore::ResourceRequest m_request;
 
