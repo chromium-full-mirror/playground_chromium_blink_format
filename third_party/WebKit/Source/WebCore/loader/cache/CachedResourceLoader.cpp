@@ -486,9 +486,6 @@ CachedResourceHandle<CachedResource> CachedResourceLoader::requestResource(
   CachedResourceHandle<CachedResource> resource =
       memoryCache()->resourceForURL(url);
 
-  if (request.resourceRequest().url() != url)
-    request.mutableResourceRequest().setURL(url);
-
   const RevalidationPolicy policy = determineRevalidationPolicy(
       type, request.mutableResourceRequest(), request.forPreload(),
       resource.get(), request.defer());
