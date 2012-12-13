@@ -276,6 +276,7 @@ class MemoryClassInfo {
                                            MemoryObjectType ownerObjectType = 0,
                                            const char* nodeName = 0,
                                            const char* edgeName = 0);
+  WTF_EXPORT_PRIVATE void setCustomAllocation(bool);
 
   void addWeakPointer(void*) {}
 

@@ -103,7 +103,8 @@ void MemoryInstrumentation::WrapperBase::process(
                                          memoryObjectInfo.objectType(),
                                          memoryObjectInfo.objectSize());
   memoryInstrumentation->m_client->reportNode(memoryObjectInfo);
-  if (!memoryInstrumentation->checkCountedObject(realAddress)) {
+  if (!memoryObjectInfo.customAllocation() &&
+      !memoryInstrumentation->checkCountedObject(realAddress)) {
 #if DEBUG_POINTER_INSTRUMENTATION
     fputs("Unknown object counted:\n", stderr);
     WTFPrintBacktrace(m_callStack, m_callStackSize);
@@ -154,6 +155,10 @@ void MemoryClassInfo::addPrivateBuffer(size_t size,
   m_memoryInstrumentation->reportLinkToBuffer(
       m_memoryObjectInfo->reportedPointer(), 0, ownerObjectType, size, nodeName,
       edgeName);
+}
+
+void MemoryClassInfo::setCustomAllocation(bool customAllocation) {
+  m_memoryObjectInfo->setCustomAllocation(customAllocation);
 }
 
 }  // namespace WTF
