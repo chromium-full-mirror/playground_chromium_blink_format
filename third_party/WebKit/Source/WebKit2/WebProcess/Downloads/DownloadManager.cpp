@@ -34,12 +34,10 @@ using namespace WebCore;
 
 namespace WebKit {
 
-DownloadManager& DownloadManager::shared() {
-  DEFINE_STATIC_LOCAL(DownloadManager, downloadManager, ());
-  return downloadManager;
+DownloadManager::DownloadManager(Client* client) : m_client(client) {
+  // FIXME: Actually use the client for something.
+  (void)m_client;
 }
-
-DownloadManager::DownloadManager() {}
 
 void DownloadManager::startDownload(uint64_t downloadID,
                                     const ResourceRequest& request) {
