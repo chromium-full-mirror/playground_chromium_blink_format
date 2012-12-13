@@ -236,6 +236,14 @@ void WebProcess::removeMessageReceiver(
                                              destinationID);
 }
 
+void WebProcess::didCreateDownload() {
+  disableTermination();
+}
+
+void WebProcess::didDestroyDownload() {
+  enableTermination();
+}
+
 void WebProcess::initializeWebProcess(
     const WebProcessCreationParameters& parameters,
     CoreIPC::MessageDecoder& decoder) {
