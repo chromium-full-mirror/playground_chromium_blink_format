@@ -23,6 +23,7 @@
 #include "WebFrame.h"
 
 #include <WebCore/FrameNetworkingContext.h>
+#include <WebCore/NotImplemented.h>
 #include <WebCore/ResourceError.h>
 #include <WebCore/ResourceRequest.h>
 
@@ -42,6 +43,7 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
       const WebCore::ResourceRequest&) const;
 
 #if USE(CFNETWORK)
+  virtual bool inPrivateBrowsingMode() const;
   virtual CFURLStorageSessionRef storageSession() const;
 #endif
 

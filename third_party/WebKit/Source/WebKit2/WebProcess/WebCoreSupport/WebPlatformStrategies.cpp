@@ -114,8 +114,8 @@ String WebPlatformStrategies::cookiesForDOM(NetworkingContext* context,
   if (WebProcess::shared().usesNetworkProcess()) {
     String result;
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
-            Messages::NetworkConnectionToWebProcess::CookiesForDOM(firstParty,
-                                                                   url),
+            Messages::NetworkConnectionToWebProcess::CookiesForDOM(
+                context->inPrivateBrowsingMode(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::CookiesForDOM::Reply(
                 result),
             0))
@@ -135,7 +135,7 @@ void WebPlatformStrategies::setCookiesFromDOM(NetworkingContext* context,
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
         Messages::NetworkConnectionToWebProcess::SetCookiesFromDOM(
-            firstParty, url, cookieString),
+            context->inPrivateBrowsingMode(), firstParty, url, cookieString),
         0);
     return;
   }
@@ -151,8 +151,8 @@ bool WebPlatformStrategies::cookiesEnabled(NetworkingContext* context,
   if (WebProcess::shared().usesNetworkProcess()) {
     bool result;
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
-            Messages::NetworkConnectionToWebProcess::CookiesEnabled(firstParty,
-                                                                    url),
+            Messages::NetworkConnectionToWebProcess::CookiesEnabled(
+                context->inPrivateBrowsingMode(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::CookiesEnabled::Reply(
                 result),
             0))
@@ -173,7 +173,8 @@ String WebPlatformStrategies::cookieRequestHeaderFieldValue(
     String result;
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
             Messages::NetworkConnectionToWebProcess::
-                CookieRequestHeaderFieldValue(firstParty, url),
+                CookieRequestHeaderFieldValue(context->inPrivateBrowsingMode(),
+                                              firstParty, url),
             Messages::NetworkConnectionToWebProcess::
                 CookieRequestHeaderFieldValue::Reply(result),
             0))
@@ -192,8 +193,8 @@ bool WebPlatformStrategies::getRawCookies(NetworkingContext* context,
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
-            Messages::NetworkConnectionToWebProcess::GetRawCookies(firstParty,
-                                                                   url),
+            Messages::NetworkConnectionToWebProcess::GetRawCookies(
+                context->inPrivateBrowsingMode(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::GetRawCookies::Reply(
                 rawCookies),
             0))
@@ -211,7 +212,8 @@ void WebPlatformStrategies::deleteCookie(NetworkingContext* context,
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
-        Messages::NetworkConnectionToWebProcess::DeleteCookie(url, cookieName),
+        Messages::NetworkConnectionToWebProcess::DeleteCookie(
+            context->inPrivateBrowsingMode(), url, cookieName),
         0);
     return;
   }
@@ -227,7 +229,8 @@ void WebPlatformStrategies::getHostnamesWithCookies(
   if (WebProcess::shared().usesNetworkProcess()) {
     Vector<String> hostnamesVector;
     WebProcess::shared().networkConnection()->connection()->sendSync(
-        Messages::NetworkConnectionToWebProcess::GetHostnamesWithCookies(),
+        Messages::NetworkConnectionToWebProcess::GetHostnamesWithCookies(
+            context->inPrivateBrowsingMode()),
         Messages::NetworkConnectionToWebProcess::GetHostnamesWithCookies::Reply(
             hostnamesVector),
         0);
@@ -246,7 +249,7 @@ void WebPlatformStrategies::deleteCookiesForHostname(NetworkingContext* context,
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
         Messages::NetworkConnectionToWebProcess::DeleteCookiesForHostname(
-            hostname),
+            context->inPrivateBrowsingMode(), hostname),
         0);
     return;
   }
@@ -259,7 +262,9 @@ void WebPlatformStrategies::deleteAllCookies(NetworkingContext* context) {
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
-        Messages::NetworkConnectionToWebProcess::DeleteAllCookies(), 0);
+        Messages::NetworkConnectionToWebProcess::DeleteAllCookies(
+            context->inPrivateBrowsingMode()),
+        0);
     return;
   }
 #endif
