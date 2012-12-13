@@ -28,6 +28,7 @@
 #include "KURL.h"
 
 #include "DecodeEscapeSequences.h"
+#include "MIMETypeRegistry.h"
 #include "PlatformMemoryInstrumentation.h"
 #include "TextEncoding.h"
 #include <stdio.h>
@@ -2001,6 +2002,15 @@ String mimeTypeFromDataURL(const String& url) {
                           // text/plain.
   }
   return "";
+}
+
+String mimeTypeFromURL(const KURL& url) {
+  String decodedPath = decodeURLEscapeSequences(url.path());
+  String extension = decodedPath.substring(decodedPath.reverseFind('.') + 1);
+
+  // We don't use MIMETypeRegistry::getMIMETypeForPath() because it returns
+  // "application/octet-stream" upon failure
+  return MIMETypeRegistry::getMIMETypeForExtension(extension);
 }
 
 void KURL::reportMemoryUsage(MemoryObjectInfo* memoryObjectInfo) const {
