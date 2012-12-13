@@ -36,7 +36,14 @@ namespace WebCore {
 class FloatPoint;
 class Gradient;
 
-enum CSSGradientType { CSSLinearGradient, CSSRadialGradient };
+enum CSSGradientType {
+  CSSDeprecatedLinearGradient,
+  CSSDeprecatedRadialGradient,
+  CSSPrefixedLinearGradient,
+  CSSPrefixedRadialGradient,
+  CSSLinearGradient,
+  CSSRadialGradient
+};
 enum CSSGradientRepeat { NonRepeating, Repeating };
 
 struct CSSGradientColorStop {
@@ -68,9 +75,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
 
   bool isRepeating() const { return m_repeating; }
 
-  bool deprecatedType() const {
-    return m_deprecatedType;
-  }  // came from -webkit-gradient
+  CSSGradientType gradientType() const { return m_gradientType; }
 
   bool isFixedSize() const { return false; }
   IntSize fixedSize(const RenderObject*) const { return IntSize(); }
@@ -84,15 +89,15 @@ class CSSGradientValue : public CSSImageGeneratorValue {
  protected:
   CSSGradientValue(ClassType classType,
                    CSSGradientRepeat repeat,
-                   bool deprecatedType = false)
+                   CSSGradientType gradientType)
       : CSSImageGeneratorValue(classType),
         m_stopsSorted(false),
-        m_deprecatedType(deprecatedType),
+        m_gradientType(gradientType),
         m_repeating(repeat == Repeating) {}
 
   CSSGradientValue(const CSSGradientValue& other,
                    ClassType classType,
-                   bool deprecatedType = false)
+                   CSSGradientType gradientType)
       : CSSImageGeneratorValue(classType),
         m_firstX(other.m_firstX),
         m_firstY(other.m_firstY),
@@ -100,7 +105,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
         m_secondY(other.m_secondY),
         m_stops(other.m_stops),
         m_stopsSorted(other.m_stopsSorted),
-        m_deprecatedType(deprecatedType),
+        m_gradientType(gradientType),
         m_repeating(other.isRepeating() ? Repeating : NonRepeating) {}
 
   void addStops(Gradient*,
@@ -129,7 +134,7 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   // Stops
   Vector<CSSGradientColorStop, 2> m_stops;
   bool m_stopsSorted;
-  bool m_deprecatedType;  // -webkit-gradient()
+  CSSGradientType m_gradientType;
   bool m_repeating;
 };
 
@@ -137,8 +142,8 @@ class CSSLinearGradientValue : public CSSGradientValue {
  public:
   static PassRefPtr<CSSLinearGradientValue> create(
       CSSGradientRepeat repeat,
-      bool deprecatedType = false) {
-    return adoptRef(new CSSLinearGradientValue(repeat, deprecatedType));
+      CSSGradientType gradientType = CSSLinearGradient) {
+    return adoptRef(new CSSLinearGradientValue(repeat, gradientType));
   }
 
   void setAngle(PassRefPtr<CSSPrimitiveValue> val) { m_angle = val; }
@@ -155,11 +160,12 @@ class CSSLinearGradientValue : public CSSGradientValue {
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
-  CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
-      : CSSGradientValue(LinearGradientClass, repeat, deprecatedType) {}
+  CSSLinearGradientValue(CSSGradientRepeat repeat,
+                         CSSGradientType gradientType = CSSLinearGradient)
+      : CSSGradientValue(LinearGradientClass, repeat, gradientType) {}
 
   CSSLinearGradientValue(const CSSLinearGradientValue& other)
-      : CSSGradientValue(other, LinearGradientClass, other.deprecatedType()),
+      : CSSGradientValue(other, LinearGradientClass, other.gradientType()),
         m_angle(other.m_angle) {}
 
   RefPtr<CSSPrimitiveValue> m_angle;  // may be null.
@@ -169,8 +175,8 @@ class CSSRadialGradientValue : public CSSGradientValue {
  public:
   static PassRefPtr<CSSRadialGradientValue> create(
       CSSGradientRepeat repeat,
-      bool deprecatedType = false) {
-    return adoptRef(new CSSRadialGradientValue(repeat, deprecatedType));
+      CSSGradientType gradientType = CSSRadialGradient) {
+    return adoptRef(new CSSRadialGradientValue(repeat, gradientType));
   }
 
   PassRefPtr<CSSRadialGradientValue> clone() const {
@@ -204,11 +210,12 @@ class CSSRadialGradientValue : public CSSGradientValue {
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
-  CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
-      : CSSGradientValue(RadialGradientClass, repeat, deprecatedType) {}
+  CSSRadialGradientValue(CSSGradientRepeat repeat,
+                         CSSGradientType gradientType = CSSRadialGradient)
+      : CSSGradientValue(RadialGradientClass, repeat, gradientType) {}
 
   CSSRadialGradientValue(const CSSRadialGradientValue& other)
-      : CSSGradientValue(other, RadialGradientClass, other.deprecatedType()),
+      : CSSGradientValue(other, RadialGradientClass, other.gradientType()),
         m_firstRadius(other.m_firstRadius),
         m_secondRadius(other.m_secondRadius),
         m_shape(other.m_shape),
