@@ -41,6 +41,8 @@ class WebNetworkInfoClient : public WebCore::NetworkInfoClient {
   virtual ~WebNetworkInfoClient();
 
  private:
+  virtual void networkInfoControllerDestroyed() OVERRIDE;
+
   virtual double bandwidth() const OVERRIDE;
   virtual bool metered() const OVERRIDE;
 

@@ -41,6 +41,8 @@ class NetworkInfoClientEfl : public WebCore::NetworkInfoClient {
   NetworkInfoClientEfl();
   ~NetworkInfoClientEfl();
 
+  virtual void networkInfoControllerDestroyed();
+
   virtual void startUpdating();
   virtual void stopUpdating();
 

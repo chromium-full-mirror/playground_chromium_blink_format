@@ -40,7 +40,13 @@ NetworkInfoController::NetworkInfoController(Page* page,
                                              NetworkInfoClient* client)
     : m_page(page), m_client(client) {}
 
-NetworkInfoController::~NetworkInfoController() {}
+NetworkInfoController::~NetworkInfoController() {
+  for (NetworkInfoListenerList::iterator it = m_listeners.begin();
+       it != m_listeners.end(); ++it)
+    (*it)->networkInfoControllerDestroyed();
+
+  m_client->networkInfoControllerDestroyed();
+}
 
 PassOwnPtr<NetworkInfoController> NetworkInfoController::create(
     Page* page,

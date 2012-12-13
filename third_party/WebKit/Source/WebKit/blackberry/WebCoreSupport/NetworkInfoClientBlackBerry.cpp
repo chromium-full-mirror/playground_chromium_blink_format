@@ -40,6 +40,10 @@ NetworkInfoClientBlackBerry::NetworkInfoClientBlackBerry(
     BlackBerry::WebKit::WebPagePrivate* webPagePrivate)
     : m_webPagePrivate(webPagePrivate), m_controller(0), m_isActive(false) {}
 
+void NetworkInfoClientBlackBerry::networkInfoControllerDestroyed() {
+  delete this;
+}
+
 void NetworkInfoClientBlackBerry::startUpdating() {
   if (!m_isActive)
     // Add ourselves to listener so our values get updated whenever PPS calls.
