@@ -104,7 +104,7 @@ class PDFPlugin : public SimplePDFPlugin {
   virtual void invalidateScrollbarRect(WebCore::Scrollbar*,
                                        const WebCore::IntRect&) OVERRIDE;
   virtual void invalidateScrollCornerRect(const WebCore::IntRect&) OVERRIDE;
-  virtual WebCore::IntPoint currentMousePosition() const {
+  virtual WebCore::IntPoint lastKnownMousePosition() const OVERRIDE {
     return m_lastMousePositionInPluginCoordinates;
   }
 
