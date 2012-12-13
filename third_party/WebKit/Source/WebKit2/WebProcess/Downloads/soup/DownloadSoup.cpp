@@ -184,7 +184,7 @@ class DownloadClient : public ResourceHandleClient {
   unsigned m_handleResponseLaterID;
 };
 
-void Download::start(WebPage*) {
+void Download::start() {
   ASSERT(!m_downloadClient);
   ASSERT(!m_resourceHandle);
   m_downloadClient = adoptPtr(new DownloadClient(this));
@@ -193,8 +193,7 @@ void Download::start(WebPage*) {
   didStart();
 }
 
-void Download::startWithHandle(WebPage*,
-                               ResourceHandle* resourceHandle,
+void Download::startWithHandle(ResourceHandle* resourceHandle,
                                const ResourceResponse& response) {
   ASSERT(!m_downloadClient);
   ASSERT(!m_resourceHandle);

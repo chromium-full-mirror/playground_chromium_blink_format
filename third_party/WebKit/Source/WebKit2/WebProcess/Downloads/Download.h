@@ -81,9 +81,8 @@ class Download : public CoreIPC::MessageSender<Download> {
   CoreIPC::Connection* connection() const;
   uint64_t destinationID() const { return downloadID(); }
 
-  void start(WebPage* initiatingWebPage);
-  void startWithHandle(WebPage* initiatingPage,
-                       WebCore::ResourceHandle*,
+  void start();
+  void startWithHandle(WebCore::ResourceHandle*,
                        const WebCore::ResourceResponse&);
   void cancel();
 

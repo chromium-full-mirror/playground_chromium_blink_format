@@ -50,11 +50,8 @@ class DownloadManager {
  public:
   static DownloadManager& shared();
 
-  void startDownload(uint64_t downloadID,
-                     WebPage* initiatingPage,
-                     const WebCore::ResourceRequest&);
+  void startDownload(uint64_t downloadID, const WebCore::ResourceRequest&);
   void convertHandleToDownload(uint64_t downloadID,
-                               WebPage* initiatingPage,
                                WebCore::ResourceHandle*,
                                const WebCore::ResourceRequest&,
                                const WebCore::ResourceResponse&);

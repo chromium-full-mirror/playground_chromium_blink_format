@@ -39,7 +39,7 @@ using namespace WebCore;
 
 namespace WebKit {
 
-void Download::start(WebPage* initiatingWebPage) {
+void Download::start() {
   QNetworkAccessManager* manager = WebProcess::shared().networkAccessManager();
   ASSERT(manager);
   ASSERT(!m_qtDownloader);
@@ -49,8 +49,7 @@ void Download::start(WebPage* initiatingWebPage) {
   m_qtDownloader->init();
 }
 
-void Download::startWithHandle(WebPage* initiatingPage,
-                               ResourceHandle* handle,
+void Download::startWithHandle(ResourceHandle* handle,
                                const ResourceResponse& resp) {
   ASSERT(!m_qtDownloader);
   m_qtDownloader = new QtFileDownloader(

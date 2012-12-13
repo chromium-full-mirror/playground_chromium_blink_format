@@ -1238,8 +1238,7 @@ void WebProcess::downloadRequest(uint64_t downloadID,
     initiatingPage->mainFrame()->loader()->setOriginalURLForDownloadRequest(
         requestWithOriginalURL);
 
-  DownloadManager::shared().startDownload(downloadID, initiatingPage,
-                                          requestWithOriginalURL);
+  DownloadManager::shared().startDownload(downloadID, requestWithOriginalURL);
 }
 
 void WebProcess::cancelDownload(uint64_t downloadID) {
