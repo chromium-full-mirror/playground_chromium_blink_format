@@ -40,6 +40,7 @@
 #include "ScriptExecutionContext.h"
 #include "ScriptState.h"
 #include "StorageArea.h"
+#include <wtf/UnusedParam.h>
 
 namespace WebCore {
 
@@ -901,6 +902,9 @@ inline void InspectorInstrumentation::didClearWindowObjectInWorld(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didClearWindowObjectInWorldImpl(instrumentingAgents, frame, world);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(world);
 #endif
 }
 
@@ -910,6 +914,8 @@ inline bool InspectorInstrumentation::isDebuggerPaused(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return isDebuggerPausedImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(frame);
 #endif
   return false;
 }
@@ -921,6 +927,9 @@ inline void InspectorInstrumentation::willInsertDOMNode(Document* document,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     willInsertDOMNodeImpl(instrumentingAgents, parent);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(parent);
 #endif
 }
 
@@ -931,6 +940,9 @@ inline void InspectorInstrumentation::didInsertDOMNode(Document* document,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didInsertDOMNodeImpl(instrumentingAgents, node);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(node);
 #endif
 }
 
@@ -943,6 +955,9 @@ inline void InspectorInstrumentation::willRemoveDOMNode(Document* document,
     willRemoveDOMNodeImpl(instrumentingAgents, node);
     didRemoveDOMNodeImpl(instrumentingAgents, node);
   }
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(node);
 #endif
 }
 
@@ -956,6 +971,11 @@ inline void InspectorInstrumentation::willModifyDOMAttr(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     willModifyDOMAttrImpl(instrumentingAgents, element, oldValue, newValue);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(element);
+  UNUSED_PARAM(oldValue);
+  UNUSED_PARAM(newValue);
 #endif
 }
 
@@ -969,6 +989,11 @@ inline void InspectorInstrumentation::didModifyDOMAttr(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didModifyDOMAttrImpl(instrumentingAgents, element, name, value);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(element);
+  UNUSED_PARAM(name);
+  UNUSED_PARAM(value);
 #endif
 }
 
@@ -981,6 +1006,10 @@ inline void InspectorInstrumentation::didRemoveDOMAttr(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didRemoveDOMAttrImpl(instrumentingAgents, element, name);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(element);
+  UNUSED_PARAM(name);
 #endif
 }
 
@@ -991,6 +1020,9 @@ inline void InspectorInstrumentation::didInvalidateStyleAttr(Document* document,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didInvalidateStyleAttrImpl(instrumentingAgents, node);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(node);
 #endif
 }
 
@@ -1001,6 +1033,9 @@ inline void InspectorInstrumentation::frameWindowDiscarded(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameWindowDiscardedImpl(instrumentingAgents, domWindow);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(domWindow);
 #endif
 }
 
@@ -1011,6 +1046,8 @@ inline void InspectorInstrumentation::mediaQueryResultChanged(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     mediaQueryResultChangedImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(document);
 #endif
 }
 
@@ -1021,6 +1058,9 @@ inline void InspectorInstrumentation::didPushShadowRoot(Element* host,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(host->ownerDocument()))
     didPushShadowRootImpl(instrumentingAgents, host, root);
+#else
+  UNUSED_PARAM(host);
+  UNUSED_PARAM(root);
 #endif
 }
 
@@ -1031,6 +1071,9 @@ inline void InspectorInstrumentation::willPopShadowRoot(Element* host,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(host->ownerDocument()))
     willPopShadowRootImpl(instrumentingAgents, host, root);
+#else
+  UNUSED_PARAM(host);
+  UNUSED_PARAM(root);
 #endif
 }
 
@@ -1042,6 +1085,9 @@ inline void InspectorInstrumentation::didCreateNamedFlow(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didCreateNamedFlowImpl(instrumentingAgents, document, namedFlow);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(namedFlow);
 #endif
 }
 
@@ -1053,6 +1099,9 @@ inline void InspectorInstrumentation::willRemoveNamedFlow(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     willRemoveNamedFlowImpl(instrumentingAgents, document, namedFlow);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(namedFlow);
 #endif
 }
 
@@ -1064,6 +1113,9 @@ inline void InspectorInstrumentation::didUpdateRegionLayout(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didUpdateRegionLayoutImpl(instrumentingAgents, document, namedFlow);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(namedFlow);
 #endif
 }
 
@@ -1076,6 +1128,10 @@ inline void InspectorInstrumentation::mouseDidMoveOverElement(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     mouseDidMoveOverElementImpl(instrumentingAgents, result, modifierFlags);
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(result);
+  UNUSED_PARAM(modifierFlags);
 #endif
 }
 
@@ -1085,6 +1141,9 @@ inline bool InspectorInstrumentation::handleTouchEvent(Page* page, Node* node) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     return handleTouchEventImpl(instrumentingAgents, node);
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(node);
 #endif
   return false;
 }
@@ -1095,6 +1154,8 @@ inline bool InspectorInstrumentation::handleMousePress(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     return handleMousePressImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
   return false;
 }
@@ -1107,6 +1168,9 @@ inline bool InspectorInstrumentation::forcePseudoState(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(element->document()))
     return forcePseudoStateImpl(instrumentingAgents, element, pseudoState);
+#else
+  UNUSED_PARAM(element);
+  UNUSED_PARAM(pseudoState);
 #endif
   return false;
 }
@@ -1119,6 +1183,9 @@ inline void InspectorInstrumentation::characterDataModified(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     characterDataModifiedImpl(instrumentingAgents, characterData);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(characterData);
 #endif
 }
 
@@ -1130,6 +1197,9 @@ inline void InspectorInstrumentation::willSendXMLHttpRequest(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     willSendXMLHttpRequestImpl(instrumentingAgents, url);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(url);
 #endif
 }
 
@@ -1141,6 +1211,9 @@ inline void InspectorInstrumentation::didScheduleResourceRequest(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didScheduleResourceRequestImpl(instrumentingAgents, url, document->frame());
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(url);
 #endif
 }
 
@@ -1155,6 +1228,11 @@ inline void InspectorInstrumentation::didInstallTimer(
           instrumentingAgentsForContext(context))
     didInstallTimerImpl(instrumentingAgents, timerId, timeout, singleShot,
                         context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(timerId);
+  UNUSED_PARAM(timeout);
+  UNUSED_PARAM(singleShot);
 #endif
 }
 
@@ -1166,6 +1244,9 @@ inline void InspectorInstrumentation::didRemoveTimer(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didRemoveTimerImpl(instrumentingAgents, timerId, context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(timerId);
 #endif
 }
 
@@ -1179,6 +1260,10 @@ InspectorInstrumentation::willCallFunction(ScriptExecutionContext* context,
           instrumentingAgentsForContext(context))
     return willCallFunctionImpl(instrumentingAgents, scriptName, scriptLine,
                                 context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(scriptName);
+  UNUSED_PARAM(scriptLine);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1189,6 +1274,8 @@ inline void InspectorInstrumentation::didCallFunction(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didCallFunctionImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1202,6 +1289,9 @@ InspectorInstrumentation::willDispatchXHRReadyStateChangeEvent(
           instrumentingAgentsForContext(context))
     return willDispatchXHRReadyStateChangeEventImpl(instrumentingAgents,
                                                     request, context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(request);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1212,6 +1302,8 @@ inline void InspectorInstrumentation::didDispatchXHRReadyStateChangeEvent(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didDispatchXHRReadyStateChangeEventImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1228,6 +1320,12 @@ InspectorInstrumentation::willDispatchEvent(
           instrumentingAgentsForDocument(document))
     return willDispatchEventImpl(instrumentingAgents, event, window, node,
                                  ancestors, document);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(event);
+  UNUSED_PARAM(window);
+  UNUSED_PARAM(node);
+  UNUSED_PARAM(ancestors);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1238,6 +1336,8 @@ inline void InspectorInstrumentation::didDispatchEvent(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didDispatchEventImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1249,6 +1349,9 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willHandleEvent(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     return willHandleEventImpl(instrumentingAgents, event);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(event);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1259,6 +1362,8 @@ inline void InspectorInstrumentation::didHandleEvent(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didHandleEventImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1271,6 +1376,10 @@ InspectorInstrumentation::willDispatchEventOnWindow(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return willDispatchEventOnWindowImpl(instrumentingAgents, event, window);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(event);
+  UNUSED_PARAM(window);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1281,6 +1390,8 @@ inline void InspectorInstrumentation::didDispatchEventOnWindow(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didDispatchEventOnWindowImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1293,6 +1404,10 @@ InspectorInstrumentation::willEvaluateScript(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return willEvaluateScriptImpl(instrumentingAgents, url, lineNumber, frame);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(url);
+  UNUSED_PARAM(lineNumber);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1303,6 +1418,8 @@ inline void InspectorInstrumentation::didEvaluateScript(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didEvaluateScriptImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1316,6 +1433,10 @@ inline void InspectorInstrumentation::didCreateIsolatedContext(
           instrumentingAgentsForFrame(frame))
     return didCreateIsolatedContextImpl(instrumentingAgents, frame, scriptState,
                                         origin);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(scriptState);
+  UNUSED_PARAM(origin);
 #endif
 }
 
@@ -1327,6 +1448,9 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willFireTimer(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     return willFireTimerImpl(instrumentingAgents, timerId, context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(timerId);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1337,6 +1461,8 @@ inline void InspectorInstrumentation::didFireTimer(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didFireTimerImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1346,6 +1472,8 @@ inline void InspectorInstrumentation::didBeginFrame(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didBeginFrameImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -1355,6 +1483,8 @@ inline void InspectorInstrumentation::didCancelFrame(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didCancelFrameImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -1364,6 +1494,8 @@ inline void InspectorInstrumentation::didInvalidateLayout(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didInvalidateLayoutImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1374,6 +1506,8 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willLayout(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return willLayoutImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1385,6 +1519,9 @@ inline void InspectorInstrumentation::didLayout(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didLayoutImpl(cookie, root);
+#else
+  UNUSED_PARAM(cookie);
+  UNUSED_PARAM(root);
 #endif
 }
 
@@ -1394,6 +1531,8 @@ inline void InspectorInstrumentation::didScroll(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didScrollImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -1406,6 +1545,9 @@ InspectorInstrumentation::willDispatchXHRLoadEvent(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     return willDispatchXHRLoadEventImpl(instrumentingAgents, request, context);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(request);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1416,6 +1558,8 @@ inline void InspectorInstrumentation::didDispatchXHRLoadEvent(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didDispatchXHRLoadEventImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1426,6 +1570,8 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willPaint(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return willPaintImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1438,6 +1584,10 @@ inline void InspectorInstrumentation::didPaint(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didPaintImpl(cookie, context, rect);
+#else
+  UNUSED_PARAM(cookie);
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(rect);
 #endif
 }
 
@@ -1447,6 +1597,8 @@ inline void InspectorInstrumentation::willScrollLayer(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     willScrollLayerImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1456,6 +1608,8 @@ inline void InspectorInstrumentation::didScrollLayer(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didScrollLayerImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1465,6 +1619,8 @@ inline void InspectorInstrumentation::willComposite(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     willCompositeImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -1474,6 +1630,8 @@ inline void InspectorInstrumentation::didComposite(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didCompositeImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -1484,6 +1642,8 @@ InspectorInstrumentation::willRecalculateStyle(Document* document) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     return willRecalculateStyleImpl(instrumentingAgents, document->frame());
+#else
+  UNUSED_PARAM(document);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1494,6 +1654,8 @@ inline void InspectorInstrumentation::didRecalculateStyle(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didRecalculateStyleImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1504,6 +1666,8 @@ inline void InspectorInstrumentation::didScheduleStyleRecalculation(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didScheduleStyleRecalculationImpl(instrumentingAgents, document);
+#else
+  UNUSED_PARAM(document);
 #endif
 }
 
@@ -1516,6 +1680,10 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willMatchRule(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     return willMatchRuleImpl(instrumentingAgents, rule, styleResolver);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(rule);
+  UNUSED_PARAM(styleResolver);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1527,6 +1695,9 @@ inline void InspectorInstrumentation::didMatchRule(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didMatchRuleImpl(cookie, matched);
+#else
+  UNUSED_PARAM(cookie);
+  UNUSED_PARAM(matched);
 #endif
 }
 
@@ -1541,6 +1712,10 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willProcessRule(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     return willProcessRuleImpl(instrumentingAgents, rule, styleResolver);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(rule);
+  UNUSED_PARAM(styleResolver);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1551,6 +1726,8 @@ inline void InspectorInstrumentation::didProcessRule(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didProcessRuleImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1562,6 +1739,9 @@ inline void InspectorInstrumentation::applyUserAgentOverride(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     applyUserAgentOverrideImpl(instrumentingAgents, userAgent);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(userAgent);
 #endif
 }
 
@@ -1572,6 +1752,9 @@ inline void InspectorInstrumentation::applyScreenWidthOverride(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     applyScreenWidthOverrideImpl(instrumentingAgents, width);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(width);
 #endif
 }
 
@@ -1582,6 +1765,9 @@ inline void InspectorInstrumentation::applyScreenHeightOverride(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     applyScreenHeightOverrideImpl(instrumentingAgents, height);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(height);
 #endif
 }
 
@@ -1592,6 +1778,8 @@ inline bool InspectorInstrumentation::shouldApplyScreenWidthOverride(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return shouldApplyScreenWidthOverrideImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(frame);
 #endif
   return false;
 }
@@ -1603,6 +1791,9 @@ inline void InspectorInstrumentation::applyEmulatedMedia(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     applyEmulatedMediaImpl(instrumentingAgents, media);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(media);
 #endif
 }
 
@@ -1613,6 +1804,8 @@ inline bool InspectorInstrumentation::shouldApplyScreenHeightOverride(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     return shouldApplyScreenHeightOverrideImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(frame);
 #endif
   return false;
 }
@@ -1628,6 +1821,12 @@ inline void InspectorInstrumentation::willSendRequest(
           instrumentingAgentsForFrame(frame))
     willSendRequestImpl(instrumentingAgents, identifier, loader, request,
                         redirectResponse);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(request);
+  UNUSED_PARAM(redirectResponse);
 #endif
 }
 
@@ -1642,6 +1841,12 @@ inline void InspectorInstrumentation::continueAfterPingLoader(
           instrumentingAgentsForFrame(frame))
     InspectorInstrumentation::continueAfterPingLoaderImpl(
         instrumentingAgents, identifier, loader, request, response);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(request);
+  UNUSED_PARAM(response);
 #endif
 }
 
@@ -1652,6 +1857,9 @@ inline void InspectorInstrumentation::markResourceAsCached(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     markResourceAsCachedImpl(instrumentingAgents, identifier);
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(identifier);
 #endif
 }
 
@@ -1663,6 +1871,10 @@ inline void InspectorInstrumentation::didLoadResourceFromMemoryCache(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didLoadResourceFromMemoryCacheImpl(instrumentingAgents, loader, resource);
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(resource);
 #endif
 }
 
@@ -1676,6 +1888,10 @@ InspectorInstrumentation::willReceiveResourceData(Frame* frame,
           instrumentingAgentsForFrame(frame))
     return willReceiveResourceDataImpl(instrumentingAgents, identifier, frame,
                                        length);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(length);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1686,6 +1902,8 @@ inline void InspectorInstrumentation::didReceiveResourceData(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didReceiveResourceDataImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -1699,6 +1917,10 @@ InspectorInstrumentation::willReceiveResourceResponse(
           instrumentingAgentsForFrame(frame))
     return willReceiveResourceResponseImpl(instrumentingAgents, identifier,
                                            response, frame);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(response);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1714,6 +1936,12 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
   // front-end attached.
   didReceiveResourceResponseImpl(cookie, identifier, loader, response,
                                  resourceLoader);
+#else
+  UNUSED_PARAM(cookie);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(response);
+  UNUSED_PARAM(resourceLoader);
 #endif
 }
 
@@ -1726,6 +1954,11 @@ inline void InspectorInstrumentation::continueAfterXFrameOptionsDenied(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   InspectorInstrumentation::continueAfterXFrameOptionsDeniedImpl(frame, loader,
                                                                  identifier, r);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(r);
 #endif
 }
 
@@ -1738,6 +1971,11 @@ inline void InspectorInstrumentation::continueWithPolicyDownload(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   InspectorInstrumentation::continueWithPolicyDownloadImpl(frame, loader,
                                                            identifier, r);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(r);
 #endif
 }
 
@@ -1750,6 +1988,11 @@ inline void InspectorInstrumentation::continueWithPolicyIgnore(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   InspectorInstrumentation::continueWithPolicyIgnoreImpl(frame, loader,
                                                          identifier, r);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(r);
 #endif
 }
 
@@ -1763,6 +2006,12 @@ inline void InspectorInstrumentation::didReceiveData(Frame* frame,
           instrumentingAgentsForFrame(frame))
     didReceiveDataImpl(instrumentingAgents, identifier, data, dataLength,
                        encodedDataLength);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(data);
+  UNUSED_PARAM(dataLength);
+  UNUSED_PARAM(encodedDataLength);
 #endif
 }
 
@@ -1774,6 +2023,11 @@ inline void InspectorInstrumentation::didFinishLoading(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didFinishLoadingImpl(instrumentingAgents, identifier, loader, finishTime);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(finishTime);
 #endif
 }
 
@@ -1786,6 +2040,11 @@ inline void InspectorInstrumentation::didFailLoading(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     didFailLoadingImpl(instrumentingAgents, identifier, loader, error);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(error);
 #endif
 }
 
@@ -1799,6 +2058,10 @@ InspectorInstrumentation::documentThreadableLoaderStartedLoadingForClient(
           instrumentingAgentsForContext(context))
     documentThreadableLoaderStartedLoadingForClientImpl(instrumentingAgents,
                                                         identifier, client);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(client);
 #endif
 }
 
@@ -1816,6 +2079,15 @@ inline void InspectorInstrumentation::willLoadXHR(
           instrumentingAgentsForContext(context))
     willLoadXHRImpl(instrumentingAgents, client, method, url, async, formData,
                     headers, includeCredentials);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(client);
+  UNUSED_PARAM(method);
+  UNUSED_PARAM(url);
+  UNUSED_PARAM(async);
+  UNUSED_PARAM(formData);
+  UNUSED_PARAM(headers);
+  UNUSED_PARAM(includeCredentials);
 #endif
 }
 
@@ -1826,6 +2098,9 @@ inline void InspectorInstrumentation::didFailXHRLoading(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didFailXHRLoadingImpl(instrumentingAgents, client);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(client);
 #endif
 }
 
@@ -1842,6 +2117,14 @@ inline void InspectorInstrumentation::didFinishXHRLoading(
           instrumentingAgentsForContext(context))
     didFinishXHRLoadingImpl(instrumentingAgents, client, identifier,
                             sourceString, url, sendURL, sendLineNumber);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(client);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(sourceString);
+  UNUSED_PARAM(url);
+  UNUSED_PARAM(sendURL);
+  UNUSED_PARAM(sendLineNumber);
 #endif
 }
 
@@ -1852,6 +2135,9 @@ inline void InspectorInstrumentation::didReceiveXHRResponse(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didReceiveXHRResponseImpl(instrumentingAgents, identifier);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
 #endif
 }
 
@@ -1861,6 +2147,8 @@ inline void InspectorInstrumentation::willLoadXHRSynchronously(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     willLoadXHRSynchronouslyImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(context);
 #endif
 }
 
@@ -1870,6 +2158,8 @@ inline void InspectorInstrumentation::didLoadXHRSynchronously(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didLoadXHRSynchronouslyImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(context);
 #endif
 }
 
@@ -1881,6 +2171,10 @@ inline void InspectorInstrumentation::scriptImported(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     scriptImportedImpl(instrumentingAgents, identifier, sourceString);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(sourceString);
 #endif
 }
 
@@ -1891,6 +2185,9 @@ inline void InspectorInstrumentation::scriptExecutionBlockedByCSP(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     scriptExecutionBlockedByCSPImpl(instrumentingAgents, directiveText);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(directiveText);
 #endif
 }
 
@@ -1901,6 +2198,9 @@ inline void InspectorInstrumentation::didReceiveScriptResponse(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didReceiveScriptResponseImpl(instrumentingAgents, identifier);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
 #endif
 }
 
@@ -1909,6 +2209,8 @@ inline void InspectorInstrumentation::domContentLoadedEventFired(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     domContentLoadedEventFiredImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1917,6 +2219,8 @@ inline void InspectorInstrumentation::loadEventFired(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     loadEventFiredImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1925,6 +2229,8 @@ inline void InspectorInstrumentation::frameDetachedFromParent(Frame* frame) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     frameDetachedFromParentImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -1939,6 +2245,9 @@ inline void InspectorInstrumentation::didCommitLoad(Frame* frame,
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     didCommitLoadImpl(instrumentingAgents, page, loader);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
 #endif
 }
 
@@ -1949,6 +2258,9 @@ inline void InspectorInstrumentation::loaderDetachedFromFrame(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     loaderDetachedFromFrameImpl(instrumentingAgents, loader);
+#else
+  UNUSED_PARAM(frame);
+  UNUSED_PARAM(loader);
 #endif
 }
 
@@ -1957,6 +2269,8 @@ inline void InspectorInstrumentation::willDestroyCachedResource(
 #if ENABLE(INSPECTOR)
   FAST_RETURN_IF_NO_FRONTENDS(void());
   willDestroyCachedResourceImpl(cachedResource);
+#else
+  UNUSED_PARAM(cachedResource);
 #endif
 }
 
@@ -1970,6 +2284,10 @@ inline InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTML(
           instrumentingAgentsForDocument(document))
     return willWriteHTMLImpl(instrumentingAgents, length, startLine,
                              document->frame());
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(length);
+  UNUSED_PARAM(startLine);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -1981,6 +2299,9 @@ inline void InspectorInstrumentation::didWriteHTML(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didWriteHTMLImpl(cookie, endLine);
+#else
+  UNUSED_PARAM(cookie);
+  UNUSED_PARAM(endLine);
 #endif
 }
 
@@ -1993,6 +2314,11 @@ inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
           instrumentingAgentsForPage(page))
     didUseDOMStorageImpl(instrumentingAgents, storageArea, isLocalStorage,
                          frame);
+#else
+  UNUSED_PARAM(page);
+  UNUSED_PARAM(storageArea);
+  UNUSED_PARAM(isLocalStorage);
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -2009,6 +2335,13 @@ inline void InspectorInstrumentation::didDispatchDOMStorageEvent(
           instrumentingAgentsForPage(page))
     didDispatchDOMStorageEventImpl(instrumentingAgents, key, oldValue, newValue,
                                    storageType, securityOrigin, page);
+#else
+  UNUSED_PARAM(key);
+  UNUSED_PARAM(oldValue);
+  UNUSED_PARAM(newValue);
+  UNUSED_PARAM(storageType);
+  UNUSED_PARAM(securityOrigin);
+  UNUSED_PARAM(page);
 #endif  // ENABLE(INSPECTOR)
 }
 
@@ -2020,6 +2353,8 @@ inline bool InspectorInstrumentation::shouldPauseDedicatedWorkerOnStart(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     return shouldPauseDedicatedWorkerOnStartImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(context);
 #endif
   return false;
 }
@@ -2032,6 +2367,10 @@ inline void InspectorInstrumentation::didStartWorkerContext(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didStartWorkerContextImpl(instrumentingAgents, proxy, url);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(proxy);
+  UNUSED_PARAM(url);
 #endif
 }
 
@@ -2042,6 +2381,9 @@ inline void InspectorInstrumentation::workerContextTerminated(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     workerContextTerminatedImpl(instrumentingAgents, proxy);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(proxy);
 #endif
 }
 
@@ -2058,6 +2400,11 @@ inline void InspectorInstrumentation::didCreateWebSocket(
           instrumentingAgentsForContext(context))
     didCreateWebSocketImpl(instrumentingAgents, identifier, requestURL,
                            documentURL);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(requestURL);
+  UNUSED_PARAM(documentURL);
 #endif
 }
 
@@ -2070,6 +2417,10 @@ inline void InspectorInstrumentation::willSendWebSocketHandshakeRequest(
           instrumentingAgentsForContext(context))
     willSendWebSocketHandshakeRequestImpl(instrumentingAgents, identifier,
                                           request);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(request);
 #endif
 }
 
@@ -2082,6 +2433,10 @@ inline void InspectorInstrumentation::didReceiveWebSocketHandshakeResponse(
           instrumentingAgentsForContext(context))
     didReceiveWebSocketHandshakeResponseImpl(instrumentingAgents, identifier,
                                              response);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(response);
 #endif
 }
 
@@ -2092,6 +2447,9 @@ inline void InspectorInstrumentation::didCloseWebSocket(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     didCloseWebSocketImpl(instrumentingAgents, identifier);
+#else
+  UNUSED_PARAM(context);
+  UNUSED_PARAM(identifier);
 #endif
 }
 inline void InspectorInstrumentation::didReceiveWebSocketFrame(
@@ -2102,6 +2460,10 @@ inline void InspectorInstrumentation::didReceiveWebSocketFrame(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didReceiveWebSocketFrameImpl(instrumentingAgents, identifier, frame);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(frame);
 #endif
 }
 inline void InspectorInstrumentation::didReceiveWebSocketFrameError(
@@ -2113,6 +2475,10 @@ inline void InspectorInstrumentation::didReceiveWebSocketFrameError(
           instrumentingAgentsForDocument(document))
     didReceiveWebSocketFrameErrorImpl(instrumentingAgents, identifier,
                                       errorMessage);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(errorMessage);
 #endif
 }
 inline void InspectorInstrumentation::didSendWebSocketFrame(
@@ -2123,6 +2489,10 @@ inline void InspectorInstrumentation::didSendWebSocketFrame(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForDocument(document))
     didSendWebSocketFrameImpl(instrumentingAgents, identifier, frame);
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(identifier);
+  UNUSED_PARAM(frame);
 #endif
 }
 #endif
@@ -2133,6 +2503,8 @@ inline void InspectorInstrumentation::networkStateChanged(Page* page) {
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     networkStateChangedImpl(instrumentingAgents);
+#else
+  UNUSED_PARAM(page);
 #endif
 }
 
@@ -2143,6 +2515,8 @@ inline void InspectorInstrumentation::updateApplicationCacheStatus(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
     updateApplicationCacheStatusImpl(instrumentingAgents, frame);
+#else
+  UNUSED_PARAM(frame);
 #endif
 }
 
@@ -2154,6 +2528,9 @@ inline void InspectorInstrumentation::didRequestAnimationFrame(
           instrumentingAgentsForDocument(document))
     didRequestAnimationFrameImpl(instrumentingAgents, callbackId,
                                  document->frame());
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(callbackId);
 #endif
 }
 
@@ -2165,6 +2542,9 @@ inline void InspectorInstrumentation::didCancelAnimationFrame(
           instrumentingAgentsForDocument(document))
     didCancelAnimationFrameImpl(instrumentingAgents, callbackId,
                                 document->frame());
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(callbackId);
 #endif
 }
 
@@ -2176,6 +2556,9 @@ InspectorInstrumentation::willFireAnimationFrame(Document* document,
           instrumentingAgentsForDocument(document))
     return willFireAnimationFrameImpl(instrumentingAgents, callbackId,
                                       document->frame());
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(callbackId);
 #endif
   return InspectorInstrumentationCookie();
 }
@@ -2186,6 +2569,8 @@ inline void InspectorInstrumentation::didFireAnimationFrame(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didFireAnimationFrameImpl(cookie);
+#else
+  UNUSED_PARAM(cookie);
 #endif
 }
 
@@ -2199,6 +2584,8 @@ InspectorInstrumentation::overrideGeolocationPosition(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     return overrideGeolocationPositionImpl(instrumentingAgents, position);
+#else
+  UNUSED_PARAM(page);
 #endif
   return position;
 }
@@ -2214,6 +2601,8 @@ InspectorInstrumentation::overrideDeviceOrientation(
           instrumentingAgentsForPage(page))
     return overrideDeviceOrientationImpl(instrumentingAgents,
                                          deviceOrientation);
+#else
+  UNUSED_PARAM(page);
 #endif
   return deviceOrientation;
 }

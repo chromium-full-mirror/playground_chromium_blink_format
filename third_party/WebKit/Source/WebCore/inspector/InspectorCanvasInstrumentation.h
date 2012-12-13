@@ -35,6 +35,7 @@
 #include "InspectorInstrumentation.h"
 #include "InstrumentingAgents.h"
 #include "ScriptObject.h"
+#include <wtf/UnusedParam.h>
 
 namespace WebCore {
 
@@ -50,6 +51,9 @@ InspectorInstrumentation::wrapCanvas2DRenderingContextForInstrumentation(
       return canvasAgent->wrapCanvas2DRenderingContextForInstrumentation(
           context);
   }
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(context);
 #endif
   return ScriptObject();
 }
@@ -67,6 +71,9 @@ InspectorInstrumentation::wrapWebGLRenderingContextForInstrumentation(
       return canvasAgent->wrapWebGLRenderingContextForInstrumentation(
           glContext);
   }
+#else
+  UNUSED_PARAM(document);
+  UNUSED_PARAM(glContext);
 #endif
   return ScriptObject();
 }

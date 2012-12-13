@@ -32,6 +32,7 @@
 #define InspectorCounters_h
 
 #include <wtf/FastAllocBase.h>
+#include <wtf/UnusedParam.h>
 
 #if !ASSERT_DISABLED
 #include <wtf/MainThread.h>
@@ -52,6 +53,8 @@ class InspectorCounters {
 #if ENABLE(INSPECTOR)
     ASSERT(isMainThread());
     ++s_counters[type];
+#else
+    UNUSED_PARAM(type);
 #endif
   }
 
@@ -59,6 +62,8 @@ class InspectorCounters {
 #if ENABLE(INSPECTOR)
     ASSERT(isMainThread());
     --s_counters[type];
+#else
+    UNUSED_PARAM(type);
 #endif
   }
 
