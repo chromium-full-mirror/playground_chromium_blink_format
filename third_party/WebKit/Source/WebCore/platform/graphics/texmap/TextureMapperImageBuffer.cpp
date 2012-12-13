@@ -63,7 +63,7 @@ void BitmapTextureImageBuffer::updateContents(const void* data,
 #endif
 }
 
-void BitmapTextureImageBuffer::updateContents(TextureMapper* textureMapper,
+void BitmapTextureImageBuffer::updateContents(TextureMapper*,
                                               GraphicsLayer* sourceLayer,
                                               const IntRect& targetRect,
                                               const IntPoint& sourceOffset,
