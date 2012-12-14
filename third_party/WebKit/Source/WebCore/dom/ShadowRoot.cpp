@@ -323,8 +323,8 @@ void ShadowRoot::childrenChanged(bool changedByParser,
   owner()->invalidateDistribution();
 }
 
-const Vector<InsertionPoint*>& ShadowRoot::insertionPointList() {
-  typedef Vector<InsertionPoint*> InsertionPointVector;
+const Vector<RefPtr<InsertionPoint>>& ShadowRoot::insertionPointList() {
+  typedef Vector<RefPtr<InsertionPoint>> InsertionPointVector;
   DEFINE_STATIC_LOCAL(InsertionPointVector, emptyVector, ());
 
   return distributionData() ? distributionData()->ensureInsertionPointList(this)
