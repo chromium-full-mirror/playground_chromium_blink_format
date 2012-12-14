@@ -58,7 +58,7 @@ PassRefPtr<IDBCallbacksProxy> IDBCallbacksProxy::create(
 }
 
 IDBCallbacksProxy::IDBCallbacksProxy(PassOwnPtr<WebIDBCallbacks> callbacks)
-    : m_callbacks(callbacks) {}
+    : m_callbacks(callbacks), m_didCreateProxy(false) {}
 
 IDBCallbacksProxy::~IDBCallbacksProxy() {}
 
@@ -78,8 +78,10 @@ void IDBCallbacksProxy::onSuccess(
 void IDBCallbacksProxy::onSuccess(
     PassRefPtr<IDBDatabaseBackendInterface> backend) {
   ASSERT(m_databaseCallbacks.get());
-  m_callbacks->onSuccess(
-      new WebIDBDatabaseImpl(backend, m_databaseCallbacks.release()));
+  WebIDBDatabaseImpl* impl =
+      m_didCreateProxy ? 0 : new WebIDBDatabaseImpl(
+                                 backend, m_databaseCallbacks.release());
+  m_callbacks->onSuccess(impl);
 }
 
 void IDBCallbacksProxy::onSuccess(PassRefPtr<IDBKey> idbKey) {
@@ -148,6 +150,7 @@ void IDBCallbacksProxy::onUpgradeNeeded(
     PassRefPtr<IDBTransactionBackendInterface> transaction,
     PassRefPtr<IDBDatabaseBackendInterface> database) {
   ASSERT(m_databaseCallbacks);
+  m_didCreateProxy = true;
   m_callbacks->onUpgradeNeeded(
       oldVersion, new WebIDBTransactionImpl(transaction),
       new WebIDBDatabaseImpl(database, m_databaseCallbacks));
