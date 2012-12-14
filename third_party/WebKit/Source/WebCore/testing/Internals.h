@@ -243,10 +243,6 @@ class Internals : public RefCounted<Internals>,
 
   unsigned wheelEventHandlerCount(Document*, ExceptionCode&);
   unsigned touchEventHandlerCount(Document*, ExceptionCode&);
-#if ENABLE(TOUCH_EVENT_TRACKING)
-  PassRefPtr<ClientRectList> touchEventTargetClientRects(Document*,
-                                                         ExceptionCode&);
-#endif
 
   PassRefPtr<NodeList> nodesFromRect(Document*,
                                      int x,

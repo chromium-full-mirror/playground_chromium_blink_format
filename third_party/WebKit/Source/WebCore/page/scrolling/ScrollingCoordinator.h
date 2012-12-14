@@ -29,7 +29,6 @@
 #include "IntRect.h"
 #include "LayoutRect.h"
 #include "PlatformWheelEvent.h"
-#include "RenderObject.h"
 #include "ScrollTypes.h"
 #include "Timer.h"
 #include <wtf/Forward.h>
@@ -51,7 +50,6 @@ typedef uint64_t ScrollingNodeID;
 
 enum ScrollingNodeType { ScrollingNode, FixedNode };
 
-class Document;
 class Frame;
 class FrameView;
 class GraphicsLayer;
@@ -182,11 +180,6 @@ class ScrollingCoordinator : public ThreadSafeRefCounted<ScrollingCoordinator> {
   virtual void setLayerIsContainerForFixedPositionLayers(GraphicsLayer*, bool) {
   }
   virtual void setLayerIsFixedToContainerLayer(GraphicsLayer*, bool) {}
-  virtual void touchEventTargetRectsDidChange(const Document*) {}
-
-#if ENABLE(TOUCH_EVENT_TRACKING)
-  void computeAbsoluteTouchEventTargetRects(const Document*, Vector<IntRect>&);
-#endif
 
   static String mainThreadScrollingReasonsAsText(MainThreadScrollingReasons);
   String mainThreadScrollingReasonsAsText() const;
