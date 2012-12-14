@@ -35,7 +35,6 @@
 
 namespace WebCore {
 
-class AbstractDatabaseServer;
 class DatabaseManagerClient;
 class DatabaseTaskSynchronizer;
 class SecurityOrigin;
@@ -91,8 +90,6 @@ class DatabaseManager {
  private:
   DatabaseManager();
   ~DatabaseManager() {}
-
-  AbstractDatabaseServer* m_server;
 };
 
 }  // namespace WebCore
