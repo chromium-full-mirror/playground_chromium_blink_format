@@ -227,6 +227,11 @@ class MediaPlayerPrivateInterface {
     return MediaPlayer::KeySystemNotSupported;
   }
 #endif
+
+#if ENABLE(VIDEO_TRACK)
+  virtual bool requiresTextTrackRepresentation() const { return false; }
+  virtual void setTextTrackRepresentation(TextTrackRepresentation*) {}
+#endif
 };
 }
 
