@@ -55,9 +55,8 @@ NEVER_INLINE JSValue jsAddSlowCase(CallFrame* callFrame,
   return jsNumber(p1.toNumber(callFrame) + p2.toNumber(callFrame));
 }
 
-JSValue jsTypeStringForValue(JSGlobalData& globalData,
-                             JSGlobalObject* globalObject,
-                             JSValue v) {
+JSValue jsTypeStringForValue(CallFrame* callFrame, JSValue v) {
+  JSGlobalData& globalData = callFrame->globalData();
   if (v.isUndefined())
     return globalData.smallStrings.undefinedString(&globalData);
   if (v.isBoolean())
@@ -69,7 +68,8 @@ JSValue jsTypeStringForValue(JSGlobalData& globalData,
   if (v.isObject()) {
     // Return "undefined" for objects that should be treated
     // as null when doing comparisons.
-    if (asObject(v)->structure()->masqueradesAsUndefined(globalObject))
+    if (asObject(v)->structure()->masqueradesAsUndefined(
+            callFrame->lexicalGlobalObject()))
       return globalData.smallStrings.undefinedString(&globalData);
     CallData callData;
     JSObject* object = asObject(v);
@@ -77,11 +77,6 @@ JSValue jsTypeStringForValue(JSGlobalData& globalData,
       return globalData.smallStrings.functionString(&globalData);
   }
   return globalData.smallStrings.objectString(&globalData);
-}
-
-JSValue jsTypeStringForValue(CallFrame* callFrame, JSValue v) {
-  return jsTypeStringForValue(callFrame->globalData(),
-                              callFrame->lexicalGlobalObject(), v);
 }
 
 bool jsIsObjectType(CallFrame* callFrame, JSValue v) {
