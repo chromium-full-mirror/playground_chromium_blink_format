@@ -74,8 +74,12 @@ MediaPlayerPrivateAVFoundation::MediaPlayerPrivateAVFoundation(
       m_cachedHasCaptions(false),
       m_ignoreLoadStateChanges(false),
       m_haveReportedFirstVideoFrame(false),
-      m_playWhenFramesAvailable(false),
-      m_inbandTrackConfigurationPending(false) {
+      m_playWhenFramesAvailable(false)
+#if HAVE(AVFOUNDATION_TEXT_TRACK_SUPPORT)
+      ,
+      m_inbandTrackConfigurationPending(false)
+#endif
+{
   LOG(Media,
       "MediaPlayerPrivateAVFoundation::MediaPlayerPrivateAVFoundation(%p)",
       this);
