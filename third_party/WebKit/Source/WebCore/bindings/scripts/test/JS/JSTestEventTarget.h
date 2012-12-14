@@ -101,7 +101,7 @@ class JSTestEventTarget : public JSDOMWrapper {
       JSC::OverridesGetPropertyNames | JSC::OverridesGetOwnPropertySlot |
       JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
       JSC::OverridesVisitChildren | JSC::MasqueradesAsUndefined |
-      Base::StructureFlags;
+      JSC::HasImpureGetOwnPropertySlot | Base::StructureFlags;
   static JSC::JSValue indexGetter(JSC::ExecState*, JSC::JSValue, unsigned);
 
  private:

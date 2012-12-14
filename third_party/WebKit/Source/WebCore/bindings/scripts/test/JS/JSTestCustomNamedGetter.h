@@ -94,7 +94,7 @@ class JSTestCustomNamedGetter : public JSDOMWrapper {
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot |
       JSC::InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
-      Base::StructureFlags;
+      JSC::HasImpureGetOwnPropertySlot | Base::StructureFlags;
 
  private:
   static bool canGetItemsForName(JSC::ExecState*,
