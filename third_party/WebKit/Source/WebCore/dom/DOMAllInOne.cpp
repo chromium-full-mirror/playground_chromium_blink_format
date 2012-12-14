@@ -106,6 +106,7 @@
 #include "NodeFilterCondition.cpp"
 #include "NodeIterator.cpp"
 #include "NodeRenderingContext.cpp"
+#include "NodeRenderingTraversal.cpp"
 #include "Notation.cpp"
 #include "OverflowEvent.cpp"
 #include "PageTransitionEvent.cpp"

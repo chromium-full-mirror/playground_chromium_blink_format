@@ -2165,8 +2165,7 @@ void Element::normalizeAttributes() {
 }
 
 void Element::updatePseudoElement(PseudoId pseudoId, StyleChange change) {
-  PseudoElement* existing =
-      hasRareData() ? elementRareData()->pseudoElement(pseudoId) : 0;
+  PseudoElement* existing = pseudoElement(pseudoId);
   if (existing) {
     // PseudoElement styles hang off their parent element's style so if we
     // needed
@@ -2181,11 +2180,11 @@ void Element::updatePseudoElement(PseudoId pseudoId, StyleChange change) {
     if (!renderer() ||
         !pseudoElementRendererIsNeeded(
             renderer()->getCachedPseudoStyle(pseudoId)))
-      elementRareData()->setPseudoElement(pseudoId, 0);
+      setPseudoElement(pseudoId, 0);
   } else if (RefPtr<PseudoElement> element =
                  createPseudoElementIfNeeded(pseudoId)) {
     element->attach();
-    ensureElementRareData()->setPseudoElement(pseudoId, element.release());
+    setPseudoElement(pseudoId, element.release());
   }
 }
 
@@ -2207,12 +2206,18 @@ PassRefPtr<PseudoElement> Element::createPseudoElementIfNeeded(
   return PseudoElement::create(this, pseudoId);
 }
 
-PseudoElement* Element::beforePseudoElement() const {
-  return hasRareData() ? elementRareData()->pseudoElement(BEFORE) : 0;
+bool Element::hasPseudoElements() const {
+  return hasRareData() && elementRareData()->hasPseudoElements();
 }
 
-PseudoElement* Element::afterPseudoElement() const {
-  return hasRareData() ? elementRareData()->pseudoElement(AFTER) : 0;
+PseudoElement* Element::pseudoElement(PseudoId pseudoId) const {
+  return hasRareData() ? elementRareData()->pseudoElement(pseudoId) : 0;
+}
+
+void Element::setPseudoElement(PseudoId pseudoId,
+                               PassRefPtr<PseudoElement> element) {
+  ensureElementRareData()->setPseudoElement(pseudoId, element);
+  resetNeedsShadowTreeWalker();
 }
 
 // ElementTraversal API
