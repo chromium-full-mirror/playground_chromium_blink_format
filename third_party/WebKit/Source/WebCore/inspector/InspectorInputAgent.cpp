@@ -103,12 +103,12 @@ void InspectorInputAgent::dispatchKeyEvent(ErrorString* error,
 
 void InspectorInputAgent::dispatchMouseEvent(ErrorString* error,
                                              const String& type,
+                                             int x,
+                                             int y,
                                              const int* modifiers,
                                              const double* timestamp,
                                              const String* button,
-                                             const int* clickCount,
-                                             int x,
-                                             int y) {
+                                             const int* clickCount) {
   PlatformEvent::Type convertedType;
   if (type == "mousePressed")
     convertedType = PlatformEvent::MousePressed;
