@@ -753,9 +753,8 @@ SMILTime SVGSMILElement::findInstanceTime(BeginOrEnd beginOrEnd,
                                : SMILTime::indefinite();
 
   const SMILTimeWithOrigin* result =
-      binarySearch<const SMILTimeWithOrigin, SMILTime, extractTimeFromVector>(
-          list.begin(), sizeOfList, minimumTime,
-          WTF::KeyMustNotBePresentInArray);
+      approximateBinarySearch<const SMILTimeWithOrigin, SMILTime>(
+          list, sizeOfList, minimumTime, extractTimeFromVector);
   int indexOfResult = result - list.begin();
   ASSERT(indexOfResult < sizeOfList);
   const SMILTime& currentTime = list[indexOfResult].time();

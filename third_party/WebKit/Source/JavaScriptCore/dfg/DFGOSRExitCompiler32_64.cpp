@@ -850,9 +850,9 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
     unsigned returnBytecodeIndex =
         inlineCallFrame->caller.bytecodeIndex + OPCODE_LENGTH(op_call);
     BytecodeAndMachineOffset* mapping =
-        binarySearch<BytecodeAndMachineOffset, unsigned,
-                     BytecodeAndMachineOffset::getBytecodeIndex>(
-            decodedCodeMap.begin(), decodedCodeMap.size(), returnBytecodeIndex);
+        binarySearch<BytecodeAndMachineOffset, unsigned>(
+            decodedCodeMap, decodedCodeMap.size(), returnBytecodeIndex,
+            BytecodeAndMachineOffset::getBytecodeIndex);
 
     ASSERT(mapping);
     ASSERT(mapping->m_bytecodeIndex == returnBytecodeIndex);
@@ -994,10 +994,10 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
       m_jit.decodedCodeMapFor(baselineCodeBlock);
 
   BytecodeAndMachineOffset* mapping =
-      binarySearch<BytecodeAndMachineOffset, unsigned,
-                   BytecodeAndMachineOffset::getBytecodeIndex>(
-          decodedCodeMap.begin(), decodedCodeMap.size(),
-          exit.m_codeOrigin.bytecodeIndex);
+      binarySearch<BytecodeAndMachineOffset, unsigned>(
+          decodedCodeMap, decodedCodeMap.size(),
+          exit.m_codeOrigin.bytecodeIndex,
+          BytecodeAndMachineOffset::getBytecodeIndex);
 
   ASSERT(mapping);
   ASSERT(mapping->m_bytecodeIndex == exit.m_codeOrigin.bytecodeIndex);
