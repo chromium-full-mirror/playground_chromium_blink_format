@@ -49,6 +49,7 @@ Download::Download(DownloadManager& downloadManager,
                    uint64_t downloadID,
                    const ResourceRequest& request)
     : m_downloadManager(downloadManager),
+      m_downloadID(downloadID),
       m_request(request)
 #if USE(CFNETWORK)
       ,
