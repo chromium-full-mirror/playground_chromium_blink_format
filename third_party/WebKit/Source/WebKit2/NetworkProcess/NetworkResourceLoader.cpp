@@ -28,7 +28,6 @@
 
 #if ENABLE(NETWORK_PROCESS)
 
-#include "BlockingResponseMap.h"
 #include "DataReference.h"
 #include "Logging.h"
 #include "NetworkConnectionToWebProcess.h"
@@ -145,6 +144,8 @@ void NetworkResourceLoader::stop() {
 void NetworkResourceLoader::connectionToWebProcessDidClose(
     NetworkConnectionToWebProcess* connection) {
   ASSERT_ARG(connection, connection == m_connection.get());
+  // FIXME (NetworkProcess): Cancel the load. The request may be long-living, so
+  // we don't want it to linger around after all clients are gone.
 }
 
 void NetworkResourceLoader::didReceiveResponse(
@@ -189,13 +190,6 @@ void NetworkResourceLoader::didFail(ResourceHandle*,
   scheduleStopOnMainThread();
 }
 
-static BlockingResponseMap<ResourceRequest*>& willSendRequestResponseMap() {
-  AtomicallyInitializedStatic(
-      BlockingResponseMap<ResourceRequest*>&,
-      responseMap = *new BlockingResponseMap<ResourceRequest*>);
-  return responseMap;
-}
-
 static uint64_t generateWillSendRequestID() {
   static int64_t uniqueWillSendRequestID;
   return atomicIncrement(&uniqueWillSendRequestID);
@@ -206,17 +200,20 @@ void NetworkResourceLoader::willSendRequest(
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
   // We only expect to get the willSendRequest callback from ResourceHandle as
-  // the result of a redirect
+  // the result of a redirect.
   ASSERT(!redirectResponse.isNull());
 
   uint64_t requestID = generateWillSendRequestID();
 
-  send(Messages::WebResourceLoader::WillSendRequest(requestID, request,
-                                                    redirectResponse));
+  if (!send(Messages::WebResourceLoader::WillSendRequest(requestID, request,
+                                                         redirectResponse))) {
+    request = ResourceRequest();
+    return;
+  }
 
   OwnPtr<ResourceRequest> newRequest =
-      willSendRequestResponseMap().waitForResponse(requestID);
-  request = *newRequest;
+      m_connection->willSendRequestResponseMap().waitForResponse(requestID);
+  request = newRequest ? *newRequest : ResourceRequest();
 
   RunLoop::main()->dispatch(
       WTF::bind(&NetworkResourceLoadScheduler::receivedRedirect,
@@ -227,7 +224,7 @@ void NetworkResourceLoader::willSendRequest(
 void NetworkResourceLoader::willSendRequestHandled(
     uint64_t requestID,
     const WebCore::ResourceRequest& newRequest) {
-  willSendRequestResponseMap().didReceiveResponse(
+  m_connection->willSendRequestResponseMap().didReceiveResponse(
       requestID, adoptPtr(new ResourceRequest(newRequest)));
 }
 
@@ -338,13 +335,6 @@ void NetworkResourceLoader::receivedAuthenticationCancellation(
 }
 
 #if USE(PROTECTION_SPACE_AUTH_CALLBACK)
-static BlockingBoolResponseMap&
-canAuthenticateAgainstProtectionSpaceResponseMap() {
-  AtomicallyInitializedStatic(BlockingBoolResponseMap&,
-                              responseMap = *new BlockingBoolResponseMap);
-  return responseMap;
-}
-
 static uint64_t generateCanAuthenticateAgainstProtectionSpaceID() {
   static int64_t uniqueCanAuthenticateAgainstProtectionSpaceID;
   return atomicIncrement(&uniqueCanAuthenticateAgainstProtectionSpaceID);
@@ -355,18 +345,19 @@ bool NetworkResourceLoader::canAuthenticateAgainstProtectionSpace(
     const ProtectionSpace& protectionSpace) {
   uint64_t requestID = generateCanAuthenticateAgainstProtectionSpaceID();
 
-  send(Messages::WebResourceLoader::CanAuthenticateAgainstProtectionSpace(
-      requestID, protectionSpace));
+  if (!send(Messages::WebResourceLoader::CanAuthenticateAgainstProtectionSpace(
+          requestID, protectionSpace)))
+    return false;
 
-  return canAuthenticateAgainstProtectionSpaceResponseMap().waitForResponse(
-      requestID);
+  return m_connection->canAuthenticateAgainstProtectionSpaceResponseMap()
+      .waitForResponse(requestID);
 }
 
 void NetworkResourceLoader::canAuthenticateAgainstProtectionSpaceHandled(
     uint64_t requestID,
     bool canAuthenticate) {
-  canAuthenticateAgainstProtectionSpaceResponseMap().didReceiveResponse(
-      requestID, canAuthenticate);
+  m_connection->canAuthenticateAgainstProtectionSpaceResponseMap()
+      .didReceiveResponse(requestID, canAuthenticate);
 }
 #endif
 
