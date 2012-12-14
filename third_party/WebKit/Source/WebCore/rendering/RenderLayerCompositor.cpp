@@ -2225,7 +2225,7 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
                                   RenderLayer::ExcludeHiddenDescendants |
                                   RenderLayer::DontConstrainForMask |
                                   RenderLayer::IncludeCompositedDescendants);
-    layerBounds.scale(pageScaleFactor());
+    layerBounds.scale(frameView->frame()->frameScaleFactor());
     if (!viewBounds.intersects(enclosingIntRect(layerBounds))) {
       if (fixedPositionLayerNotCompositedReason)
         *fixedPositionLayerNotCompositedReason = LayerBoundsOutOfView;
