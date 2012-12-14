@@ -305,8 +305,10 @@ void MemoryInstrumentation::addObjectImpl(const T* object,
   if (owningType == byReference)
     reportMemoryUsage(object, ownerObjectInfo);
   else {
+    if (!object)
+      return;
     reportEdge(ownerObjectInfo, object, edgeName);
-    if (!object || visited(object))
+    if (visited(object))
       return;
     deferObject(
         adoptPtr(new Wrapper<T>(object, getObjectType(ownerObjectInfo))));
