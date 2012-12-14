@@ -266,10 +266,14 @@ inline unsigned WidthIterator::advanceInternal(TextIterator& textIterator,
                     : roundf(previousExpansion) - roundf(m_expansion);
             m_runWidthSoFar += expansionAtThisOpportunity;
             if (glyphBuffer) {
-              if (glyphBuffer->isEmpty())
-                glyphBuffer->add(fontData->spaceGlyph(), fontData,
-                                 expansionAtThisOpportunity);
-              else
+              if (glyphBuffer->isEmpty()) {
+                if (m_forTextEmphasis)
+                  glyphBuffer->add(fontData->zeroWidthSpaceGlyph(), fontData,
+                                   m_expansionPerOpportunity);
+                else
+                  glyphBuffer->add(fontData->spaceGlyph(), fontData,
+                                   expansionAtThisOpportunity);
+              } else
                 glyphBuffer->expandLastAdvance(expansionAtThisOpportunity);
             }
             previousExpansion = m_expansion;
