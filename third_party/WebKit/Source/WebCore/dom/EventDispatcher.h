@@ -28,6 +28,7 @@
 #ifndef EventDispatcher_h
 #define EventDispatcher_h
 
+#include "EventContext.h"
 #include "SimulatedClickOptions.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -36,7 +37,6 @@
 namespace WebCore {
 
 class Event;
-class EventContext;
 class EventDispatchMediator;
 class EventTarget;
 class FrameView;
@@ -54,7 +54,7 @@ enum EventDispatchContinuation { ContinueDispatching, DoneDispatching };
 class EventRelatedTargetAdjuster {
  public:
   EventRelatedTargetAdjuster(PassRefPtr<Node>, PassRefPtr<Node> relatedTarget);
-  void adjust(Vector<EventContext>&);
+  void adjust(Vector<EventContext, 32>&);
 
  private:
   typedef HashMap<TreeScope*, EventTarget*> RelatedTargetMap;
@@ -100,7 +100,7 @@ class EventDispatcher {
   void dispatchEventPostProcess(PassRefPtr<Event>,
                                 void* preDispatchEventHandlerResult);
 
-  Vector<EventContext> m_ancestors;
+  Vector<EventContext, 32> m_ancestors;
   RefPtr<Node> m_node;
   RefPtr<FrameView> m_view;
   bool m_ancestorsInitialized;
