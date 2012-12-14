@@ -49,6 +49,7 @@ static const unsigned
 static const unsigned OverridesVisitChildren = 1 << 7;
 static const unsigned OverridesGetPropertyNames = 1 << 8;
 static const unsigned ProhibitsPropertyCaching = 1 << 9;
+static const unsigned HasImpureGetOwnPropertySlot = 1 << 10;
 
 class TypeInfo {
  public:
@@ -103,6 +104,9 @@ class TypeInfo {
   }
   bool prohibitsPropertyCaching() const {
     return isSetOnFlags2(ProhibitsPropertyCaching);
+  }
+  bool hasImpureGetOwnPropertySlot() const {
+    return isSetOnFlags2(HasImpureGetOwnPropertySlot);
   }
 
   static ptrdiff_t flagsOffset() { return OBJECT_OFFSETOF(TypeInfo, m_flags); }

@@ -957,6 +957,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
 
   // Uncacheable: give up.
   if (!slot.isCacheable()) {
+    stubInfo->accessType = access_get_by_id_generic;
     ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                 FunctionPtr(cti_op_get_by_id_generic));
     return;
@@ -967,6 +968,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
 
   if (structure->isUncacheableDictionary() ||
       structure->typeInfo().prohibitsPropertyCaching()) {
+    stubInfo->accessType = access_get_by_id_generic;
     ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                 FunctionPtr(cti_op_get_by_id_generic));
     return;
@@ -990,6 +992,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
   }
 
   if (structure->isDictionary()) {
+    stubInfo->accessType = access_get_by_id_generic;
     ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                 FunctionPtr(cti_op_get_by_id_generic));
     return;
@@ -1000,6 +1003,13 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
 
     JSObject* slotBaseObject = asObject(slot.slotBase());
     size_t offset = slot.cachedOffset();
+
+    if (structure->typeInfo().hasImpureGetOwnPropertySlot()) {
+      stubInfo->accessType = access_get_by_id_generic;
+      ctiPatchCallByReturnAddress(codeBlock, returnAddress,
+                                  FunctionPtr(cti_op_get_by_id_generic));
+      return;
+    }
 
     // Since we're accessing a prototype in a loop, it's a good bet that it
     // should not be treated as a dictionary.
@@ -1024,10 +1034,12 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
   }
 
   PropertyOffset offset = slot.cachedOffset();
-  size_t count = normalizePrototypeChain(callFrame, baseValue, slot.slotBase(),
-                                         propertyName, offset);
+  size_t count = normalizePrototypeChainForChainAccess(
+      callFrame, baseValue, slot.slotBase(), propertyName, offset);
   if (count == InvalidPrototypeChain) {
     stubInfo->accessType = access_get_by_id_generic;
+    ctiPatchCallByReturnAddress(codeBlock, returnAddress,
+                                FunctionPtr(cti_op_get_by_id_generic));
     return;
   }
 
@@ -1803,6 +1815,16 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_proto_list) {
   else if (slot.slotBase() ==
            baseValue.asCell()->structure()->prototypeForLookup(callFrame)) {
     ASSERT(!baseValue.asCell()->structure()->isDictionary());
+
+    if (baseValue.asCell()
+            ->structure()
+            ->typeInfo()
+            .hasImpureGetOwnPropertySlot()) {
+      ctiPatchCallByReturnAddress(codeBlock, STUB_RETURN_ADDRESS,
+                                  FunctionPtr(cti_op_get_by_id_proto_fail));
+      return JSValue::encode(result);
+    }
+
     // Since we're accessing a prototype in a loop, it's a good bet that it
     // should not be treated as a dictionary.
     if (slotBaseObject->structure()->isDictionary()) {
@@ -1828,7 +1850,7 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_proto_list) {
             FunctionPtr(cti_op_get_by_id_proto_list_full));
     }
   } else {
-    size_t count = normalizePrototypeChain(
+    size_t count = normalizePrototypeChainForChainAccess(
         callFrame, baseValue, slot.slotBase(), propertyName, offset);
     if (count == InvalidPrototypeChain) {
       ctiPatchCallByReturnAddress(codeBlock, STUB_RETURN_ADDRESS,
