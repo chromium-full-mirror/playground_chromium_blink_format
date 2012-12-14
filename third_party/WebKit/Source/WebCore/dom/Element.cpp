@@ -1111,7 +1111,7 @@ Node::InsertionNotificationRequest Element::insertedInto(
     setContainsFullScreenElementOnAncestorsCrossingFrameBoundaries(true);
 #endif
 
-  if (!insertionPoint->inDocument())
+  if (!insertionPoint->isInTreeScope())
     return InsertionDone;
 
   const AtomicString& idValue = getIdAttribute();
