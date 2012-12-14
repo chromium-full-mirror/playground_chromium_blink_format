@@ -51,6 +51,8 @@ class NSResponder;
 namespace WebCore {
 
 class AccessibilityObject;
+class ColorChooser;
+class ColorChooserClient;
 class DateTimeChooser;
 class DateTimeChooserClient;
 class Element;
@@ -59,9 +61,11 @@ class FileIconLoader;
 class FloatRect;
 class Frame;
 class Geolocation;
+class GraphicsContext3D;
 class GraphicsLayer;
-class HTMLInputElement;
+class GraphicsLayerFactory;
 class HitTestResult;
+class HTMLInputElement;
 class IntRect;
 class NavigationAction;
 class Node;
@@ -71,27 +75,13 @@ class PagePopupClient;
 class PagePopupDriver;
 class PopupMenuClient;
 class SecurityOrigin;
-class GraphicsContext3D;
 class Widget;
 
 struct DateTimeChooserParameters;
 struct FrameLoadRequest;
+struct GraphicsDeviceAdapter;
 struct ViewportArguments;
 struct WindowFeatures;
-
-#if USE(ACCELERATED_COMPOSITING)
-class GraphicsLayer;
-class GraphicsLayerFactory;
-#endif
-
-#if ENABLE(INPUT_TYPE_COLOR)
-class ColorChooser;
-class ColorChooserClient;
-#endif
-
-#if PLATFORM(WIN) && USE(AVFOUNDATION)
-struct GraphicsDeviceAdapter;
-#endif
 
 class ChromeClient {
  public:
@@ -112,11 +102,11 @@ class ChromeClient {
   virtual void focusedFrameChanged(Frame*) = 0;
 
   // The Frame pointer provides the ChromeClient with context about which
-  // Frame wants to create the new Page.  Also, the newly created window
+  // Frame wants to create the new Page. Also, the newly created window
   // should not be shown to the user until the ChromeClient of the newly
   // created Page has its show method called.
   // The FrameLoadRequest parameter is only for ChromeClient to check if the
-  // request could be fulfilled.  The ChromeClient should not load the request.
+  // request could be fulfilled. The ChromeClient should not load the request.
   virtual Page* createWindow(Frame*,
                              const FrameLoadRequest&,
                              const WindowFeatures&,
@@ -156,8 +146,7 @@ class ChromeClient {
   }
 
   virtual bool canRunBeforeUnloadConfirmPanel() = 0;
-  virtual bool runBeforeUnloadConfirmPanel(const String& message,
-                                           Frame* frame) = 0;
+  virtual bool runBeforeUnloadConfirmPanel(const String& message, Frame*) = 0;
 
   virtual void closeWindowSoon() = 0;
 
@@ -390,9 +379,9 @@ class ChromeClient {
   virtual void setPagePopupDriver(PagePopupDriver*) = 0;
   virtual void resetPagePopupDriver() = 0;
 #endif
-  // This function is called whenever a text field <input> is
-  // created. The implementation should return true if it wants
-  // to do something in addTextFieldDecorationsTo().
+  // This function is called whenever a text field <input> is created. The
+  // implementation should return true if it wants to do something in
+  // addTextFieldDecorationsTo().
   // The argument is always non-0.
   virtual bool willAddTextFieldDecorationsTo(HTMLInputElement*) {
     return false;
