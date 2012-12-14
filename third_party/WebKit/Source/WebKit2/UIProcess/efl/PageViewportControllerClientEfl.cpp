@@ -57,12 +57,9 @@ void PageViewportControllerClientEfl::setRendererActive(bool active) {
       ->setActive(active);
 }
 
-void PageViewportControllerClientEfl::updateViewportSize(
-    const IntSize& viewportSize) {
-  m_viewportSize = viewportSize;
-
+void PageViewportControllerClientEfl::updateViewportSize() {
   ASSERT(m_controller);
-  m_controller->didChangeViewportSize(viewportSize);
+  m_controller->didChangeViewportSize(m_viewImpl->size());
 }
 
 void PageViewportControllerClientEfl::didChangeContentsSize(

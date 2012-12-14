@@ -42,7 +42,7 @@ class PageClientDefaultImpl : public PageClientBase {
   virtual ~PageClientDefaultImpl() {}
 
   virtual void didCommitLoad();
-  virtual void updateViewportSize(const WebCore::IntSize&);
+  virtual void updateViewportSize();
 
   virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
