@@ -1785,6 +1785,10 @@ void WebViewImpl::setCompositorSurfaceReady() {
     m_layerTreeView->setSurfaceReady();
 }
 
+WebLayerTreeView* WebViewImpl::webLayerTreeView() {
+  return m_layerTreeView.get();
+}
+
 void WebViewImpl::animate(double) {
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   double monotonicFrameBeginTime = monotonicallyIncreasingTime();
