@@ -153,8 +153,8 @@ static void sessionAuthenticate(SoupSession* session,
   // superclasses.
   client->derefWebKitSoupAuthDialogAuthenticationClient();
 
-  GtkAuthenticationDialog* authDialog =
-      new GtkAuthenticationDialog(toplevel, challenge);
+  GtkAuthenticationDialog* authDialog = new GtkAuthenticationDialog(
+      toplevel, challenge, GtkAuthenticationDialog::DisallowPersistentStorage);
   authDialog->show();
 }
 
