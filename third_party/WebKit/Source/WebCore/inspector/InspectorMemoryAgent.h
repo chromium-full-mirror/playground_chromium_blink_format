@@ -71,7 +71,9 @@ class InspectorMemoryAgent
       RefPtr<TypeBuilder::Memory::StringStatistics>& strings);
   virtual void getProcessMemoryDistribution(
       ErrorString*,
-      RefPtr<TypeBuilder::Memory::MemoryBlock>& processMemory);
+      const bool* reportGraph,
+      RefPtr<TypeBuilder::Memory::MemoryBlock>& processMemory,
+      RefPtr<InspectorObject>& graph);
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
