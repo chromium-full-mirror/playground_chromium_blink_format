@@ -98,7 +98,8 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual void keyMessage(const WebString& keySystem,
                           const WebString& sessionId,
                           const unsigned char* message,
-                          unsigned messageLength);
+                          unsigned messageLength,
+                          const WebURL& defaultURL);
   virtual void keyNeeded(const WebString& keySystem,
                          const WebString& sessionId,
                          const unsigned char* initData,

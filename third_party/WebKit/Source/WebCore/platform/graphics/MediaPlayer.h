@@ -207,23 +207,25 @@ class MediaPlayerClient {
     HardwareChangeError,
     DomainError
   };
-  virtual void mediaPlayerKeyAdded(MediaPlayer*, const String&, const String&) {
-  }
+  virtual void mediaPlayerKeyAdded(MediaPlayer*,
+                                   const String& keySystem,
+                                   const String& sessionId) {}
   virtual void mediaPlayerKeyError(MediaPlayer*,
-                                   const String&,
-                                   const String&,
+                                   const String& keySystem,
+                                   const String& sessionId,
                                    MediaKeyErrorCode,
-                                   unsigned short) {}
+                                   unsigned short systemCode) {}
   virtual void mediaPlayerKeyMessage(MediaPlayer*,
-                                     const String&,
-                                     const String&,
-                                     const unsigned char*,
-                                     unsigned) {}
+                                     const String& keySystem,
+                                     const String& sessionId,
+                                     const unsigned char* message,
+                                     unsigned messageLength,
+                                     const KURL& defaultURL) {}
   virtual bool mediaPlayerKeyNeeded(MediaPlayer*,
-                                    const String&,
-                                    const String&,
-                                    const unsigned char*,
-                                    unsigned) {
+                                    const String& keySystem,
+                                    const String& sessionId,
+                                    const unsigned char* initData,
+                                    unsigned initDataLength) {
     return false;
   }
 #endif
@@ -497,7 +499,8 @@ class MediaPlayer {
   void keyMessage(const String& keySystem,
                   const String& sessionId,
                   const unsigned char* message,
-                  unsigned messageLength);
+                  unsigned messageLength,
+                  const KURL& defaultURL);
   bool keyNeeded(const String& keySystem,
                  const String& sessionId,
                  const unsigned char* initData,

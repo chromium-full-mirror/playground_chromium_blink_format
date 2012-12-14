@@ -1065,10 +1065,11 @@ void MediaPlayer::keyError(const String& keySystem,
 void MediaPlayer::keyMessage(const String& keySystem,
                              const String& sessionId,
                              const unsigned char* message,
-                             unsigned messageLength) {
+                             unsigned messageLength,
+                             const KURL& defaultURL) {
   if (m_mediaPlayerClient)
-    m_mediaPlayerClient->mediaPlayerKeyMessage(this, keySystem, sessionId,
-                                               message, messageLength);
+    m_mediaPlayerClient->mediaPlayerKeyMessage(
+        this, keySystem, sessionId, message, messageLength, defaultURL);
 }
 
 bool MediaPlayer::keyNeeded(const String& keySystem,

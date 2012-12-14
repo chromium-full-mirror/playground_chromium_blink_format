@@ -496,7 +496,8 @@ class HTMLMediaElement : public HTMLElement,
                                      const String& keySystem,
                                      const String& sessionId,
                                      const unsigned char* message,
-                                     unsigned messageLength) OVERRIDE;
+                                     unsigned messageLength,
+                                     const KURL& defaultURL) OVERRIDE;
   virtual bool mediaPlayerKeyNeeded(MediaPlayer*,
                                     const String& keySystem,
                                     const String& sessionId,
