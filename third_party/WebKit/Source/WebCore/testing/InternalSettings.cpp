@@ -236,13 +236,6 @@ void InternalSettings::setEnableCompositingForScrollableFrames(
   settings()->setAcceleratedCompositingForScrollableFramesEnabled(enabled);
 }
 
-void InternalSettings::setEnableCompositingForOverflowScroll(
-    bool enabled,
-    ExceptionCode& ec) {
-  InternalSettingsGuardForSettings();
-  settings()->setAcceleratedCompositingForOverflowScrollEnabled(enabled);
-}
-
 void InternalSettings::setAcceleratedDrawingEnabled(bool enabled,
                                                     ExceptionCode& ec) {
   InternalSettingsGuardForSettings();

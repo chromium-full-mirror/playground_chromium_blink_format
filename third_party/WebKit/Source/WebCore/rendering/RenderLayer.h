@@ -429,10 +429,6 @@ class RenderLayer : public ScrollableArea {
   void updateLayerPositionsAfterOverflowScroll();
   void updateLayerPositionsAfterDocumentScroll();
 
-#if USE(ACCELERATED_COMPOSITING)
-  void positionOverflowControlsAfterPromotionToCompositedScrolling();
-#endif
-
   bool isPaginated() const { return m_isPaginated; }
 
   void updateTransform();
@@ -505,15 +501,6 @@ class RenderLayer : public ScrollableArea {
   // have some descendant flags dirty, missing some updates.
   bool hasSelfPaintingLayerDescendant() const {
     return m_hasSelfPaintingLayerDescendant;
-  }
-
-  // This returns true if we have an out of flow positioned descendant whose
-  // containing block is not a descendant of ours. If this is true, we cannot
-  // automatically opt into composited scrolling since this out of flow
-  // positioned descendant would become clipped by us, possibly altering the
-  // rendering of the page.
-  bool hasOutOfFlowPositionedDescendant() const {
-    return m_hasOutOfFlowPositionedDescendant;
   }
 
   // Gets the nearest enclosing positioned ancestor layer (also includes
@@ -763,7 +750,6 @@ class RenderLayer : public ScrollableArea {
   virtual GraphicsLayer* layerForVerticalScrollbar() const;
   virtual GraphicsLayer* layerForScrollCorner() const;
   virtual bool usesCompositedScrolling() const OVERRIDE;
-  bool needsCompositedScrolling() const;
 #else
   bool isComposited() const { return false; }
   bool hasCompositedMask() const { return false; }
@@ -848,15 +834,6 @@ class RenderLayer : public ScrollableArea {
   void setAncestorChainHasSelfPaintingLayerDescendant();
   void dirtyAncestorChainHasSelfPaintingLayerDescendantStatus();
 
-  bool acceleratedCompositingForOverflowScrollEnabled() const;
-  void updateDescendantsAreContiguousInStackingOrder();
-  void updateDescendantsAreContiguousInStackingOrderRecursive(
-      const HashMap<const RenderLayer*, int>&,
-      int& minIndex,
-      int& maxIndex,
-      int& count,
-      bool firstIteration);
-
   void computeRepaintRects(const RenderLayerModelObject* repaintContainer,
                            const RenderGeometryMap* = 0);
   void computeRepaintRectsIncludingDescendants();
@@ -878,13 +855,6 @@ class RenderLayer : public ScrollableArea {
 
   void updateScrollbarsAfterStyleChange(const RenderStyle* oldStyle);
   void updateScrollbarsAfterLayout();
-
-  void setAncestorChainHasOutOfFlowPositionedDescendant(
-      RenderObject* containingBlock);
-  void dirtyAncestorChainHasOutOfFlowPositionedDescendantStatus();
-  void updateOutOfFlowPositioned(const RenderStyle* oldStyle);
-
-  void updateNeedsCompositedScrolling();
 
   // Returns true if the position changed.
   bool updateLayerPosition();
@@ -1088,8 +1058,7 @@ class RenderLayer : public ScrollableArea {
   void dirtyAncestorChainVisibleDescendantStatus();
   void setAncestorChainHasVisibleDescendant();
 
-  void updateDescendantDependentFlags(
-      HashSet<const RenderObject*>* outOfFlowDescendantContainingBlocks = 0);
+  void updateDescendantDependentFlags();
 
   // This flag is computed by RenderLayerCompositor, which knows more about 3d
   // hierarchies than we do.
@@ -1157,10 +1126,6 @@ class RenderLayer : public ScrollableArea {
   bool mustCompositeForIndirectReasons() const {
     return m_indirectCompositingReason;
   }
-
-  // Returns true if z ordering would not change if this layer were to establish
-  // a stacking context.
-  bool canSafelyEstablishAStackingContext() const;
 #endif
 
   friend class RenderLayerBacking;
@@ -1204,19 +1169,6 @@ class RenderLayer : public ScrollableArea {
   // layers grouped together (e.g. table cells).
   bool m_hasSelfPaintingLayerDescendant : 1;
   bool m_hasSelfPaintingLayerDescendantDirty : 1;
-
-  // If we have no out of flow positioned descendants and no non-descendant
-  // appears between our descendants in stacking order, then we may become a
-  // stacking context.
-  bool m_hasOutOfFlowPositionedDescendant : 1;
-  bool m_hasOutOfFlowPositionedDescendantDirty : 1;
-
-  bool m_needsCompositedScrolling : 1;
-
-  // If this is true, then no non-descendant appears between any of our
-  // descendants in stacking order. This is one of the requirements of being
-  // able to safely become a stacking context.
-  bool m_descendantsAreContiguousInStackingOrder : 1;
 
   const bool m_isRootLayer : 1;
 

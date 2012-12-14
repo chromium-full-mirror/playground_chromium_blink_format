@@ -1107,9 +1107,6 @@ void RenderLayerCompositor::computeCompositingRequirements(
 
   if (overlapMap)
     overlapMap->geometryMap().popMappingsToAncestor(ancestorLayer);
-
-  if (layer->usesCompositedScrolling())
-    layer->positionOverflowControlsAfterPromotionToCompositedScrolling();
 }
 
 void RenderLayerCompositor::setCompositingParent(RenderLayer* childLayer,
@@ -2238,7 +2235,7 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
 
 bool RenderLayerCompositor::requiresCompositingForOverflowScrolling(
     const RenderLayer* layer) const {
-  return layer->needsCompositedScrolling();
+  return layer->usesCompositedScrolling();
 }
 
 bool RenderLayerCompositor::isRunningAcceleratedTransformAnimation(
