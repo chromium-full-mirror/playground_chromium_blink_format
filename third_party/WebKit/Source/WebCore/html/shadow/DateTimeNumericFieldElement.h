@@ -41,6 +41,14 @@ namespace WebCore {
 class DateTimeNumericFieldElement : public DateTimeFieldElement {
   WTF_MAKE_NONCOPYABLE(DateTimeNumericFieldElement);
 
+ public:
+  struct Parameters {
+    Parameters(int step = 1, int stepBase = 0)
+        : step(step), stepBase(stepBase) {}
+    int step;
+    int stepBase;
+  };
+
  protected:
   struct Range {
     Range(int minimum, int maximum);
@@ -56,8 +64,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
                               int minimum,
                               int maximum,
                               const String& placeholder,
-                              int step = 1,
-                              int stepBase = 0);
+                              const Parameters& = Parameters());
 
   int clampValue(int value) const { return m_range.clampValue(value); }
   virtual int clampValueForHardLimits(int) const;
