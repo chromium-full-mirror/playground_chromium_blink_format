@@ -26,6 +26,8 @@
  */
 
 #include "config.h"
+
+#if ENABLE(INSPECTOR_SERVER)
 #include "WebInspectorServer.h"
 
 #include "WebInspectorProxy.h"
@@ -111,3 +113,4 @@ void WebInspectorServer::buildPageList(Vector<char>& data,
       String("application/json; charset=utf-8", String::ConstructFromLiteral);
 }
 }
+#endif
