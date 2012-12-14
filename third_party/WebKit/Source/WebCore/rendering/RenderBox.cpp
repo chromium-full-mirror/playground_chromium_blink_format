@@ -4101,6 +4101,8 @@ void RenderBox::computePositionedLogicalWidthReplaced(
 
   const LayoutUnit containerLogicalWidth =
       containingBlockLogicalWidthForPositioned(containerBlock);
+  const LayoutUnit containerRelativeLogicalWidth =
+      containingBlockLogicalWidthForPositioned(containerBlock, 0, 0, false);
 
   // To match WinIE, in quirks mode use the parent's 'direction' property
   // instead of the the container block's.
@@ -4201,10 +4203,10 @@ void RenderBox::computePositionedLogicalWidthReplaced(
      *    that value.
     \*-----------------------------------------------------------------------*/
   } else if (logicalLeft.isAuto()) {
-    marginLogicalLeftAlias =
-        valueForLength(marginLogicalLeft, containerLogicalWidth, renderView);
-    marginLogicalRightAlias =
-        valueForLength(marginLogicalRight, containerLogicalWidth, renderView);
+    marginLogicalLeftAlias = valueForLength(
+        marginLogicalLeft, containerRelativeLogicalWidth, renderView);
+    marginLogicalRightAlias = valueForLength(
+        marginLogicalRight, containerRelativeLogicalWidth, renderView);
     logicalRightValue =
         valueForLength(logicalRight, containerLogicalWidth, renderView);
 
@@ -4213,10 +4215,10 @@ void RenderBox::computePositionedLogicalWidthReplaced(
         availableSpace -
         (logicalRightValue + marginLogicalLeftAlias + marginLogicalRightAlias);
   } else if (logicalRight.isAuto()) {
-    marginLogicalLeftAlias =
-        valueForLength(marginLogicalLeft, containerLogicalWidth, renderView);
-    marginLogicalRightAlias =
-        valueForLength(marginLogicalRight, containerLogicalWidth, renderView);
+    marginLogicalLeftAlias = valueForLength(
+        marginLogicalLeft, containerRelativeLogicalWidth, renderView);
+    marginLogicalRightAlias = valueForLength(
+        marginLogicalRight, containerRelativeLogicalWidth, renderView);
     logicalLeftValue =
         valueForLength(logicalLeft, containerLogicalWidth, renderView);
 
@@ -4225,8 +4227,8 @@ void RenderBox::computePositionedLogicalWidthReplaced(
         availableSpace -
         (logicalLeftValue + marginLogicalLeftAlias + marginLogicalRightAlias);
   } else if (marginLogicalLeft.isAuto()) {
-    marginLogicalRightAlias =
-        valueForLength(marginLogicalRight, containerLogicalWidth, renderView);
+    marginLogicalRightAlias = valueForLength(
+        marginLogicalRight, containerRelativeLogicalWidth, renderView);
     logicalLeftValue =
         valueForLength(logicalLeft, containerLogicalWidth, renderView);
     logicalRightValue =
@@ -4237,8 +4239,8 @@ void RenderBox::computePositionedLogicalWidthReplaced(
         availableSpace -
         (logicalLeftValue + logicalRightValue + marginLogicalRightAlias);
   } else if (marginLogicalRight.isAuto()) {
-    marginLogicalLeftAlias =
-        valueForLength(marginLogicalLeft, containerLogicalWidth, renderView);
+    marginLogicalLeftAlias = valueForLength(
+        marginLogicalLeft, containerRelativeLogicalWidth, renderView);
     logicalLeftValue =
         valueForLength(logicalLeft, containerLogicalWidth, renderView);
     logicalRightValue =
@@ -4250,10 +4252,10 @@ void RenderBox::computePositionedLogicalWidthReplaced(
         (logicalLeftValue + logicalRightValue + marginLogicalLeftAlias);
   } else {
     // Nothing is 'auto', just calculate the values.
-    marginLogicalLeftAlias =
-        valueForLength(marginLogicalLeft, containerLogicalWidth, renderView);
-    marginLogicalRightAlias =
-        valueForLength(marginLogicalRight, containerLogicalWidth, renderView);
+    marginLogicalLeftAlias = valueForLength(
+        marginLogicalLeft, containerRelativeLogicalWidth, renderView);
+    marginLogicalRightAlias = valueForLength(
+        marginLogicalRight, containerRelativeLogicalWidth, renderView);
     logicalRightValue =
         valueForLength(logicalRight, containerLogicalWidth, renderView);
     logicalLeftValue =
@@ -4326,6 +4328,8 @@ void RenderBox::computePositionedLogicalHeightReplaced(
 
   const LayoutUnit containerLogicalHeight =
       containingBlockLogicalHeightForPositioned(containerBlock);
+  const LayoutUnit containerRelativeLogicalWidth =
+      containingBlockLogicalWidthForPositioned(containerBlock, 0, 0, false);
 
   // Variables to solve.
   Length marginBefore = style()->marginBefore();
@@ -4400,9 +4404,9 @@ void RenderBox::computePositionedLogicalHeightReplaced(
     \*-----------------------------------------------------------------------*/
   } else if (logicalTop.isAuto()) {
     marginBeforeAlias =
-        valueForLength(marginBefore, containerLogicalHeight, renderView);
+        valueForLength(marginBefore, containerRelativeLogicalWidth, renderView);
     marginAfterAlias =
-        valueForLength(marginAfter, containerLogicalHeight, renderView);
+        valueForLength(marginAfter, containerRelativeLogicalWidth, renderView);
     logicalBottomValue =
         valueForLength(logicalBottom, containerLogicalHeight, renderView);
 
@@ -4411,9 +4415,9 @@ void RenderBox::computePositionedLogicalHeightReplaced(
                                         marginAfterAlias);
   } else if (logicalBottom.isAuto()) {
     marginBeforeAlias =
-        valueForLength(marginBefore, containerLogicalHeight, renderView);
+        valueForLength(marginBefore, containerRelativeLogicalWidth, renderView);
     marginAfterAlias =
-        valueForLength(marginAfter, containerLogicalHeight, renderView);
+        valueForLength(marginAfter, containerRelativeLogicalWidth, renderView);
     logicalTopValue =
         valueForLength(logicalTop, containerLogicalHeight, renderView);
 
@@ -4422,7 +4426,7 @@ void RenderBox::computePositionedLogicalHeightReplaced(
     // use the value.
   } else if (marginBefore.isAuto()) {
     marginAfterAlias =
-        valueForLength(marginAfter, containerLogicalHeight, renderView);
+        valueForLength(marginAfter, containerRelativeLogicalWidth, renderView);
     logicalTopValue =
         valueForLength(logicalTop, containerLogicalHeight, renderView);
     logicalBottomValue =
@@ -4433,7 +4437,7 @@ void RenderBox::computePositionedLogicalHeightReplaced(
                                           marginAfterAlias);
   } else if (marginAfter.isAuto()) {
     marginBeforeAlias =
-        valueForLength(marginBefore, containerLogicalHeight, renderView);
+        valueForLength(marginBefore, containerRelativeLogicalWidth, renderView);
     logicalTopValue =
         valueForLength(logicalTop, containerLogicalHeight, renderView);
     logicalBottomValue =
@@ -4445,9 +4449,9 @@ void RenderBox::computePositionedLogicalHeightReplaced(
   } else {
     // Nothing is 'auto', just calculate the values.
     marginBeforeAlias =
-        valueForLength(marginBefore, containerLogicalHeight, renderView);
+        valueForLength(marginBefore, containerRelativeLogicalWidth, renderView);
     marginAfterAlias =
-        valueForLength(marginAfter, containerLogicalHeight, renderView);
+        valueForLength(marginAfter, containerRelativeLogicalWidth, renderView);
     logicalTopValue =
         valueForLength(logicalTop, containerLogicalHeight, renderView);
     // NOTE: It is not necessary to solve for 'bottom' because we don't ever
