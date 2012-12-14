@@ -1085,7 +1085,7 @@ bool TextureMapperGL::drawUsingCustomFilter(BitmapTexture& target,
       renderer = CustomFilterRenderer::create(
           m_context3D, program->programType(), customFilter->parameters(),
           customFilter->meshRows(), customFilter->meshColumns(),
-          customFilter->meshBoxType(), customFilter->meshType());
+          customFilter->meshType());
       RefPtr<CustomFilterCompiledProgram> compiledProgram;
       CustomFilterProgramMap::iterator iter =
           m_customFilterPrograms.find(program.get());

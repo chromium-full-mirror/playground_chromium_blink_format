@@ -51,11 +51,9 @@ class WebCustomFilterOperation : public CustomFilterOperation {
       const CustomFilterParameterList& sortedParameters,
       unsigned meshRows,
       unsigned meshColumns,
-      CustomFilterMeshBoxType meshBoxType,
       CustomFilterMeshType meshType) {
     return adoptRef(new WebCustomFilterOperation(
-        program, programID, sortedParameters, meshRows, meshColumns,
-        meshBoxType, meshType));
+        program, programID, sortedParameters, meshRows, meshColumns, meshType));
   }
 
   int programID() const { return m_programID; }
@@ -66,13 +64,11 @@ class WebCustomFilterOperation : public CustomFilterOperation {
                            const CustomFilterParameterList& sortedParameters,
                            unsigned meshRows,
                            unsigned meshColumns,
-                           CustomFilterMeshBoxType meshBoxType,
                            CustomFilterMeshType meshType)
       : CustomFilterOperation(program,
                               sortedParameters,
                               meshRows,
                               meshColumns,
-                              meshBoxType,
                               meshType),
         m_programID(programID) {}
 

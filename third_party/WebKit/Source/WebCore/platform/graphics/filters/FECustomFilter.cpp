@@ -51,7 +51,6 @@ FECustomFilter::FECustomFilter(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType)
     : FilterEffect(filter),
       m_context(context),
@@ -68,7 +67,7 @@ FECustomFilter::FECustomFilter(
   // compile it when we actually need it in the first paint.
   m_customFilterRenderer = CustomFilterRenderer::create(
       m_context, m_validatedProgram->programInfo().programType(), parameters,
-      meshRows, meshColumns, meshBoxType, meshType);
+      meshRows, meshColumns, meshType);
 }
 
 PassRefPtr<FECustomFilter> FECustomFilter::create(
@@ -78,11 +77,10 @@ PassRefPtr<FECustomFilter> FECustomFilter::create(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType) {
   return adoptRef(new FECustomFilter(filter, context, validatedProgram,
                                      parameters, meshRows, meshColumns,
-                                     meshBoxType, meshType));
+                                     meshType));
 }
 
 FECustomFilter::~FECustomFilter() {

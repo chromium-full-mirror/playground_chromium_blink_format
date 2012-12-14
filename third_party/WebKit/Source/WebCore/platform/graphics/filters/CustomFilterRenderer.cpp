@@ -78,11 +78,9 @@ PassRefPtr<CustomFilterRenderer> CustomFilterRenderer::create(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterMeshBoxType meshBoxType,
     CustomFilterMeshType meshType) {
   return adoptRef(new CustomFilterRenderer(context, programType, parameters,
-                                           meshRows, meshColumns, meshBoxType,
-                                           meshType));
+                                           meshRows, meshColumns, meshType));
 }
 
 CustomFilterRenderer::CustomFilterRenderer(
@@ -91,7 +89,6 @@ CustomFilterRenderer::CustomFilterRenderer(
     const CustomFilterParameterList& parameters,
     unsigned meshRows,
     unsigned meshColumns,
-    CustomFilterMeshBoxType,
     CustomFilterMeshType meshType)
     : m_context(context),
       m_programType(programType),

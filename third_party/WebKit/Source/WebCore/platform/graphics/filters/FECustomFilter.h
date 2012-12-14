@@ -59,7 +59,6 @@ class FECustomFilter : public FilterEffect {
       const CustomFilterParameterList&,
       unsigned meshRows,
       unsigned meshColumns,
-      CustomFilterMeshBoxType,
       CustomFilterMeshType);
 
   virtual void platformApplySoftware();
@@ -74,7 +73,6 @@ class FECustomFilter : public FilterEffect {
                  const CustomFilterParameterList&,
                  unsigned meshRows,
                  unsigned meshColumns,
-                 CustomFilterMeshBoxType,
                  CustomFilterMeshType);
   ~FECustomFilter();
 

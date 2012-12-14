@@ -96,7 +96,7 @@ static PassRefPtr<FECustomFilter> createCustomFilterEffect(
   return FECustomFilter::create(
       filter, globalContext->context(), operation->validatedProgram(),
       operation->parameters(), operation->meshRows(), operation->meshColumns(),
-      operation->meshBoxType(), operation->meshType());
+      operation->meshType());
 }
 #endif
 

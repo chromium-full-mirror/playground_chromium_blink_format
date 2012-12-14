@@ -6075,7 +6075,7 @@ FilterOperations RenderLayer::computeFilterOperations(
           ValidatedCustomFilterOperation::create(
               validatedProgram.release(), customOperation->parameters(),
               customOperation->meshRows(), customOperation->meshColumns(),
-              customOperation->meshBoxType(), customOperation->meshType());
+              customOperation->meshType());
       outputFilters.operations().append(validatedOperation.release());
       continue;
     }

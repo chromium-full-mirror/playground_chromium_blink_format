@@ -58,7 +58,6 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
       const CustomFilterParameterList&,
       unsigned meshRows,
       unsigned meshColumns,
-      CustomFilterMeshBoxType,
       CustomFilterMeshType);
   ~CustomFilterRenderer();
 
@@ -80,7 +79,6 @@ class CustomFilterRenderer : public RefCounted<CustomFilterRenderer> {
                        const CustomFilterParameterList&,
                        unsigned meshRows,
                        unsigned meshColumns,
-                       CustomFilterMeshBoxType,
                        CustomFilterMeshType);
 
   void initializeCompiledProgramIfNeeded();
