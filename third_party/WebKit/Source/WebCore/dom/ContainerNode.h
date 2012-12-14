@@ -299,7 +299,7 @@ class ChildNodesLazySnapshot {
   // Returns 0 if there is no next Node.
   Node* nextNode() {
     if (LIKELY(!hasSnapshot())) {
-      Node* node = m_currentNode;
+      Node* node = m_currentNode.get();
       if (m_currentNode)
         m_currentNode = m_currentNode->nextSibling();
       return node;
@@ -314,7 +314,7 @@ class ChildNodesLazySnapshot {
     if (hasSnapshot())
       return;
     m_childNodes = adoptPtr(new Vector<RefPtr<Node>>());
-    Node* node = m_currentNode;
+    Node* node = m_currentNode.get();
     while (node) {
       m_childNodes->append(node);
       node = node->nextSibling();
@@ -335,7 +335,7 @@ class ChildNodesLazySnapshot {
  private:
   static ChildNodesLazySnapshot* latestSnapshot;
 
-  Node* m_currentNode;
+  RefPtr<Node> m_currentNode;
   unsigned m_currentIndex;
   OwnPtr<Vector<RefPtr<Node>>> m_childNodes;  // Lazily instantiated.
   ChildNodesLazySnapshot* m_nextSnapshot;
