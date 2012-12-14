@@ -463,6 +463,8 @@ class FrameLoaderClient {
     return false;
   }
 
+  virtual void didChangeName(const String&) {}
+
 #if ENABLE(WEB_INTENTS)
   virtual void dispatchIntent(PassRefPtr<IntentRequest>) = 0;
 #endif
