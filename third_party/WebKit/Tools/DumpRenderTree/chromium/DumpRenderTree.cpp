@@ -71,6 +71,8 @@ static const char optionEnableAcceleratedCompositingForVideo[] =
     "--enable-accelerated-video";
 static const char optionEnableAcceleratedFixedPosition[] =
     "--enable-accelerated-fixed-position";
+static const char optionEnableAcceleratedOverflowScroll[] =
+    "--enable-accelerated-overflow-scroll";
 static const char optionUseGraphicsContext3DImplementation[] =
     "--use-graphics-context-3d-implementation=";
 static const char optionEnablePerTilePainting[] = "--enable-per-tile-painting";
@@ -138,6 +140,7 @@ int main(int argc, char* argv[]) {
   bool startupDialog = false;
   bool acceleratedCompositingForVideoEnabled = false;
   bool acceleratedCompositingForFixedPositionEnabled = false;
+  bool acceleratedCompositingForOverflowScrollEnabled = false;
   bool softwareCompositingEnabled = false;
   bool threadedCompositingEnabled = false;
   bool forceCompositingMode = false;
@@ -178,6 +181,8 @@ int main(int argc, char* argv[]) {
       acceleratedCompositingForVideoEnabled = true;
     else if (argument == optionEnableAcceleratedFixedPosition)
       acceleratedCompositingForFixedPositionEnabled = true;
+    else if (argument == optionEnableAcceleratedOverflowScroll)
+      acceleratedCompositingForOverflowScrollEnabled = true;
     else if (argument == optionEnableSoftwareCompositing)
       softwareCompositingEnabled = true;
     else if (argument == optionEnableThreadedCompositing)
@@ -244,6 +249,8 @@ int main(int argc, char* argv[]) {
         acceleratedCompositingForVideoEnabled);
     shell.setAcceleratedCompositingForFixedPositionEnabled(
         acceleratedCompositingForFixedPositionEnabled);
+    shell.setAcceleratedCompositingForOverflowScrollEnabled(
+        acceleratedCompositingForOverflowScrollEnabled);
     shell.setSoftwareCompositingEnabled(softwareCompositingEnabled);
     shell.setThreadedCompositingEnabled(threadedCompositingEnabled);
     shell.setForceCompositingMode(forceCompositingMode);
