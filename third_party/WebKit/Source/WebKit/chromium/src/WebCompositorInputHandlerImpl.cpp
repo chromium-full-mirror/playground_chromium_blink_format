@@ -74,7 +74,8 @@ WebCompositorInputHandlerImpl::WebCompositorInputHandlerImpl()
 #endif
       ,
       m_gestureScrollOnImplThread(false),
-      m_gesturePinchOnImplThread(false) {
+      m_gesturePinchOnImplThread(false),
+      m_flingActiveOnMainThread(false) {
 }
 
 WebCompositorInputHandlerImpl::~WebCompositorInputHandlerImpl() {
@@ -225,6 +226,8 @@ WebCompositorInputHandlerImpl::handleInputEventInternal(
   } else if (event.type == WebInputEvent::GestureFlingCancel) {
     if (cancelCurrentFling())
       return DidHandle;
+    else if (!m_flingActiveOnMainThread)
+      return DropEvent;
 #if ENABLE(TOUCH_EVENT_TRACKING)
   } else if (event.type == WebInputEvent::TouchStart) {
     const WebTouchEvent& touchEvent =
@@ -276,6 +279,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
       TRACE_EVENT_INSTANT0("webkit",
                            "WebCompositorInputHandlerImpl::handleGestureFling::"
                            "scrollOnMainThread");
+      m_flingActiveOnMainThread = true;
       return DidNotHandle;
     }
     case WebInputHandlerClient::ScrollStatusIgnored: {
@@ -378,6 +382,7 @@ bool WebCompositorInputHandlerImpl::touchpadFlingScroll(
       // is flung "under" the
       // pointer.
       m_client->transferActiveWheelFlingAnimation(m_flingParameters);
+      m_flingActiveOnMainThread = true;
       cancelCurrentFling();
       break;
   }
@@ -408,5 +413,9 @@ void WebCompositorInputHandlerImpl::scrollBy(const WebPoint& increment) {
     m_flingParameters.cumulativeScroll.width += increment.x;
     m_flingParameters.cumulativeScroll.height += increment.y;
   }
+}
+
+void WebCompositorInputHandlerImpl::mainThreadHasStoppedFlinging() {
+  m_flingActiveOnMainThread = false;
 }
 }
