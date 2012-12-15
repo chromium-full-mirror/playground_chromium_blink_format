@@ -1263,6 +1263,19 @@ Color RenderLayerBacking::rendererBackgroundColor() const {
 
 void RenderLayerBacking::updateBackgroundColor(bool isSimpleContainer) {
   Color backgroundColor;
+
+  if (m_usingTiledCacheLayer) {
+    FrameView* frameView = toRenderView(renderer())->frameView();
+    if (!frameView->isTransparent()) {
+      backgroundColor = frameView->documentBackgroundColor();
+      if (!backgroundColor.isValid() || backgroundColor.hasAlpha())
+        backgroundColor = Color::white;
+    }
+
+    m_graphicsLayer->setBackgroundColor(backgroundColor);
+    return;
+  }
+
   if (isSimpleContainer)
     backgroundColor = rendererBackgroundColor();
 

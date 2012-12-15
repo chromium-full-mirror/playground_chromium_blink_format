@@ -269,8 +269,6 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   }
 #endif
 
-  void documentBackgroundColorDidChange();
-
   void updateViewportConstraintStatus(RenderLayer*);
   void removeViewportConstrainedLayer(RenderLayer*);
 
