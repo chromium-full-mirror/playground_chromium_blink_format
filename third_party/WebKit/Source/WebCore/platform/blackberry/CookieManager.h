@@ -112,6 +112,7 @@ class CookieManager : public BlackBerry::Platform::GuardedPointerBase {
 
  private:
   friend CookieManager& cookieManager();
+  friend class CookieDatabaseBackingStore;
 
   CookieManager();
   virtual ~CookieManager();
