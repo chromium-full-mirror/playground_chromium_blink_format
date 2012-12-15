@@ -294,9 +294,6 @@ class WebProcess : public ChildProcess,
                            uint64_t callbackID);
 #endif
 
-#if ENABLE(NETWORK_PROCESS)
-  void networkProcessCrashed(CoreIPC::Connection*);
-#endif
 #if ENABLE(PLUGIN_PROCESS)
   void pluginProcessCrashed(CoreIPC::Connection*,
                             const String& pluginPath,
