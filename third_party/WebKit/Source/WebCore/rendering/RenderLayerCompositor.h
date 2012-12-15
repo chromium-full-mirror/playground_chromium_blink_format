@@ -28,9 +28,9 @@
 
 #include "ChromeClient.h"
 #include "Frame.h"
+#include "GraphicsLayerClient.h"
 #include "GraphicsLayerUpdater.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
 #include <wtf/HashMap.h>
 
 namespace WebCore {
@@ -141,8 +141,8 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   // Update the geometry for compositing children of compositingAncestor.
   void updateCompositingDescendantGeometry(RenderLayer* compositingAncestor,
-                                           RenderLayer* layer,
-                                           RenderLayerBacking::UpdateDepth);
+                                           RenderLayer*,
+                                           bool compositedChildrenOnly);
 
   // Whether layer's backing needs a graphics layer to do clipping by an
   // ancestor (non-stacking-context parent with overflow).

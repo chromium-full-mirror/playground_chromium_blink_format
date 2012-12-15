@@ -1447,7 +1447,7 @@ void RenderLayerCompositor::updateLayerTreeGeometry(RenderLayer* layer,
 void RenderLayerCompositor::updateCompositingDescendantGeometry(
     RenderLayer* compositingAncestor,
     RenderLayer* layer,
-    RenderLayerBacking::UpdateDepth updateDepth) {
+    bool compositedChildrenOnly) {
   if (layer != compositingAncestor) {
     if (RenderLayerBacking* layerBacking = layer->backing()) {
       layerBacking->updateCompositedBounds();
@@ -1458,14 +1458,14 @@ void RenderLayerCompositor::updateCompositingDescendantGeometry(
       }
 
       layerBacking->updateGraphicsLayerGeometry();
-      if (updateDepth == RenderLayerBacking::CompositingChildren)
+      if (compositedChildrenOnly)
         return;
     }
   }
 
   if (layer->reflectionLayer())
-    updateCompositingDescendantGeometry(compositingAncestor,
-                                        layer->reflectionLayer(), updateDepth);
+    updateCompositingDescendantGeometry(
+        compositingAncestor, layer->reflectionLayer(), compositedChildrenOnly);
 
   if (!layer->hasCompositingDescendant())
     return;
@@ -1478,24 +1478,24 @@ void RenderLayerCompositor::updateCompositingDescendantGeometry(
     if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
       size_t listSize = negZOrderList->size();
       for (size_t i = 0; i < listSize; ++i)
-        updateCompositingDescendantGeometry(compositingAncestor,
-                                            negZOrderList->at(i), updateDepth);
+        updateCompositingDescendantGeometry(
+            compositingAncestor, negZOrderList->at(i), compositedChildrenOnly);
     }
   }
 
   if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
     size_t listSize = normalFlowList->size();
     for (size_t i = 0; i < listSize; ++i)
-      updateCompositingDescendantGeometry(compositingAncestor,
-                                          normalFlowList->at(i), updateDepth);
+      updateCompositingDescendantGeometry(
+          compositingAncestor, normalFlowList->at(i), compositedChildrenOnly);
   }
 
   if (layer->isStackingContext()) {
     if (Vector<RenderLayer*>* posZOrderList = layer->posZOrderList()) {
       size_t listSize = posZOrderList->size();
       for (size_t i = 0; i < listSize; ++i)
-        updateCompositingDescendantGeometry(compositingAncestor,
-                                            posZOrderList->at(i), updateDepth);
+        updateCompositingDescendantGeometry(
+            compositingAncestor, posZOrderList->at(i), compositedChildrenOnly);
     }
   }
 }

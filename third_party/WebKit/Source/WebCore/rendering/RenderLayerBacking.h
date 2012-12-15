@@ -67,8 +67,13 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   RenderLayer* owningLayer() const { return m_owningLayer; }
 
-  enum UpdateDepth { CompositingChildren, AllDescendants };
-  void updateAfterLayout(UpdateDepth, bool isUpdateRoot);
+  enum UpdateAfterLayoutFlag {
+    CompositingChildrenOnly = 1 << 0,
+    NeedsFullRepaint = 1 << 1,
+    IsUpdateRoot = 1 << 2
+  };
+  typedef unsigned UpdateAfterLayoutFlags;
+  void updateAfterLayout(UpdateAfterLayoutFlags);
 
   // Returns true if layer configuration changed.
   bool updateGraphicsLayerConfiguration();
