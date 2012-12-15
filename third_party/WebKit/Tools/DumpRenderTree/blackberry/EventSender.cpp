@@ -94,7 +94,7 @@ static JSValueRef mouseDownCallback(JSContextRef context,
       BlackBerry::WebKit::DumpRenderTree::currentInstance()->page();
   page->mouseEvent(BlackBerry::Platform::MouseEvent(
       BlackBerry::Platform::MouseEvent::ScreenLeftMouseButton, 0,
-      lastMousePosition, IntPoint::zero(), 0, 0));
+      lastMousePosition, IntPoint::zero(), 0, 0, 0));
   return JSValueMakeUndefined(context);
 }
 
@@ -108,7 +108,7 @@ static JSValueRef mouseUpCallback(JSContextRef context,
       BlackBerry::WebKit::DumpRenderTree::currentInstance()->page();
   page->mouseEvent(BlackBerry::Platform::MouseEvent(
       0, BlackBerry::Platform::MouseEvent::ScreenLeftMouseButton,
-      lastMousePosition, IntPoint::zero(), 0, 0));
+      lastMousePosition, IntPoint::zero(), 0, 0, 0));
   return JSValueMakeUndefined(context);
 }
 
@@ -132,7 +132,7 @@ static JSValueRef mouseMoveToCallback(JSContextRef context,
   page->mouseEvent(BlackBerry::Platform::MouseEvent(
       BlackBerry::Platform::MouseEvent::ScreenLeftMouseButton,
       BlackBerry::Platform::MouseEvent::ScreenLeftMouseButton,
-      lastMousePosition, IntPoint::zero(), 0, 0));
+      lastMousePosition, IntPoint::zero(), 0, 0, 0));
 
   return JSValueMakeUndefined(context);
 }

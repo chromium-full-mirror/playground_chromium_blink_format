@@ -54,9 +54,9 @@ static PlatformEvent::Type touchEventType(
 
 PlatformTouchEvent::PlatformTouchEvent(BlackBerry::Platform::TouchEvent* event)
     : PlatformEvent(touchEventType(event),
-                    false,
-                    event->m_altKey,
-                    event->m_shiftKey,
+                    event->shiftActive(),
+                    event->ctrlActive(),
+                    event->altActive(),
                     false,
                     currentTime()),
       m_rotation(0),

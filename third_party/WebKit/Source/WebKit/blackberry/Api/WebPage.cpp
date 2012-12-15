@@ -2431,8 +2431,8 @@ Platform::WebContext WebPagePrivate::webContext(
   // test. The onContextMenu event doesn't require
   // mouse positions so we just set the position at (0,0)
   PlatformMouseEvent mouseEvent(IntPoint(), IntPoint(),
-                                PlatformEvent::MouseMoved, 0, NoButton,
-                                TouchScreen);
+                                PlatformEvent::MouseMoved, 0, NoButton, false,
+                                false, false, TouchScreen);
   if (m_currentContextNode->dispatchMouseEvent(
           mouseEvent, eventNames().contextmenuEvent, 0)) {
     context.setFlag(Platform::WebContext::IsOnContextMenuPrevented);
@@ -2587,9 +2587,16 @@ void WebPagePrivate::updateCursor() {
   else if (m_lastMouseEvent.button() == RightButton)
     buttonMask = Platform::MouseEvent::ScreenRightMouseButton;
 
+  unsigned modifiers =
+      m_lastMouseEvent.shiftKey()
+          ? 0
+          : KEYMOD_SHIFT | m_lastMouseEvent.ctrlKey()
+                ? 0
+                : KEYMOD_CTRL | m_lastMouseEvent.altKey() ? 0 : KEYMOD_ALT;
+
   BlackBerry::Platform::MouseEvent event(
       buttonMask, buttonMask, mapToTransformed(m_lastMouseEvent.position()),
-      mapToTransformed(m_lastMouseEvent.globalPosition()), 0, 0);
+      mapToTransformed(m_lastMouseEvent.globalPosition()), 0, modifiers, 0);
   m_webPage->mouseEvent(event);
 }
 
@@ -4192,6 +4199,7 @@ bool WebPage::mouseEvent(const Platform::MouseEvent& mouseEvent,
   PlatformMouseEvent platformMouseEvent(
       d->mapFromTransformed(mouseEvent.position()), mouseEvent.screenPosition(),
       toWebCoreMouseEventType(mouseEvent.type()), clickCount, buttonType,
+      mouseEvent.shiftActive(), mouseEvent.ctrlActive(), mouseEvent.altActive(),
       PointingDevice);
   d->m_lastMouseEvent = platformMouseEvent;
   bool success = d->handleMouseEvent(platformMouseEvent);
@@ -4200,8 +4208,9 @@ bool WebPage::mouseEvent(const Platform::MouseEvent& mouseEvent,
     PlatformWheelEvent wheelEvent(
         d->mapFromTransformed(mouseEvent.position()),
         mouseEvent.screenPosition(), 0, -mouseEvent.wheelDelta(), 0,
-        -mouseEvent.wheelTicks(), ScrollByPixelWheelEvent, false /* shiftKey */,
-        false /* ctrlKey */, false /* altKey */, false /* metaKey */);
+        -mouseEvent.wheelTicks(), ScrollByPixelWheelEvent,
+        mouseEvent.shiftActive(), mouseEvent.ctrlActive(),
+        mouseEvent.altActive(), false /* metaKey */);
     if (wheelDeltaAccepted)
       *wheelDeltaAccepted = d->handleWheelEvent(wheelEvent);
   } else if (wheelDeltaAccepted)
@@ -4403,7 +4412,8 @@ void WebPage::setDocumentScrollOriginPoint(
   d->setScrollOriginPoint(documentScrollOrigin);
 }
 
-void WebPage::touchPointAsMouseEvent(const Platform::TouchPoint& point) {
+void WebPage::touchPointAsMouseEvent(const Platform::TouchPoint& point,
+                                     unsigned modifiers) {
   if (d->m_page->defersLoading())
     return;
 
@@ -4415,7 +4425,7 @@ void WebPage::touchPointAsMouseEvent(const Platform::TouchPoint& point) {
   Platform::TouchPoint tPoint = point;
   tPoint.m_pos = d->mapFromTransformed(tPoint.m_pos);
 
-  d->m_touchEventHandler->handleTouchPoint(tPoint);
+  d->m_touchEventHandler->handleTouchPoint(tPoint, modifiers);
 }
 
 void WebPage::playSoundIfAnchorIsTarget() const {
