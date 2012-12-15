@@ -30,12 +30,15 @@
 
 #include "ChildProcessProxy.h"
 #include "Connection.h"
+#include "MessageReceiverMap.h"
 #include "ProcessLauncher.h"
 #include "WebProcessProxyMessages.h"
 #include <wtf/Deque.h>
 
 namespace WebKit {
 
+class DownloadProxy;
+class DownloadProxyMap;
 class WebContext;
 struct NetworkProcessCreationParameters;
 
@@ -48,6 +51,8 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   void getNetworkProcessConnection(
       PassRefPtr<Messages::WebProcessProxy::GetNetworkProcessConnection::
                      DelayedReply>);
+
+  DownloadProxy* createDownloadProxy();
 
 #if PLATFORM(MAC)
   void setApplicationIsOccluded(bool);
@@ -87,6 +92,9 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   Deque<RefPtr<
       Messages::WebProcessProxy::GetNetworkProcessConnection::DelayedReply>>
       m_pendingConnectionReplies;
+
+  CoreIPC::MessageReceiverMap m_messageReceiverMap;
+  OwnPtr<DownloadProxyMap> m_downloadProxyMap;
 };
 
 }  // namespace WebKit
