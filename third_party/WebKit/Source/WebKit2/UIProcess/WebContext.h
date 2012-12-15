@@ -487,7 +487,6 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   CacheModel m_cacheModel;
 
   WebDownloadClient m_downloadClient;
-  DownloadProxyMap m_downloads;
 
   bool m_memorySamplerEnabled;
   double m_memorySamplerInterval;
