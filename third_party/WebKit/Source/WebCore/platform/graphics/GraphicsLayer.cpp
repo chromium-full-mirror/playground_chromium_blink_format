@@ -78,7 +78,6 @@ GraphicsLayer::GraphicsLayer(GraphicsLayerClient* client)
       m_anchorPoint(0.5f, 0.5f, 0),
       m_opacity(1),
       m_zPosition(0),
-      m_backgroundColorSet(false),
       m_contentsOpaque(false),
       m_preserves3D(false),
       m_backfaceVisibility(true),
@@ -299,12 +298,6 @@ void GraphicsLayer::setOffsetFromRenderer(
 
 void GraphicsLayer::setBackgroundColor(const Color& color) {
   m_backgroundColor = color;
-  m_backgroundColorSet = true;
-}
-
-void GraphicsLayer::clearBackgroundColor() {
-  m_backgroundColor = Color();
-  m_backgroundColorSet = false;
 }
 
 void GraphicsLayer::paintGraphicsLayerContents(GraphicsContext& context,
@@ -655,7 +648,7 @@ void GraphicsLayer::dumpProperties(TextStream& ts,
     ts << ")\n";
   }
 
-  if (m_backgroundColorSet) {
+  if (m_backgroundColor.isValid()) {
     writeIndent(ts, indent + 1);
     ts << "(backgroundColor " << m_backgroundColor.nameForRenderTreeAsText()
        << ")\n";
