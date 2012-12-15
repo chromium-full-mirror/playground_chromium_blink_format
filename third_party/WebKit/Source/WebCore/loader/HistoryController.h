@@ -54,6 +54,7 @@ class HistoryController {
   ~HistoryController();
 
   void saveScrollPositionAndViewStateToItem(HistoryItem*);
+  void clearScrollPositionAndViewState();
   void restoreScrollPositionAndViewState();
 
   void updateBackForwardListForFragmentScroll();
