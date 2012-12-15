@@ -174,7 +174,6 @@ void DownloadProxy::didFinish() {
 
   // This can cause the DownloadProxy object to be deleted.
   m_webContext->downloadFinished(this);
-  DownloadProxyMap::shared().downloadFinished(this);
 }
 
 static PassRefPtr<WebData> createWebData(const CoreIPC::DataReference& data) {
@@ -195,7 +194,6 @@ void DownloadProxy::didFail(const ResourceError& error,
 
   // This can cause the DownloadProxy object to be deleted.
   m_webContext->downloadFinished(this);
-  DownloadProxyMap::shared().downloadFinished(this);
 }
 
 void DownloadProxy::didCancel(const CoreIPC::DataReference& resumeData) {
@@ -205,7 +203,6 @@ void DownloadProxy::didCancel(const CoreIPC::DataReference& resumeData) {
 
   // This can cause the DownloadProxy object to be deleted.
   m_webContext->downloadFinished(this);
-  DownloadProxyMap::shared().downloadFinished(this);
 }
 
 #if PLATFORM(QT)
