@@ -36,13 +36,13 @@
 
 namespace WebKit {
 
-class NetworkProcessManager;
+class WebContext;
 struct NetworkProcessCreationParameters;
 
 class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
                             public ChildProcessProxy {
  public:
-  static PassRefPtr<NetworkProcessProxy> create(NetworkProcessManager*);
+  static PassRefPtr<NetworkProcessProxy> create(WebContext*);
   ~NetworkProcessProxy();
 
   void getNetworkProcessConnection(
@@ -54,7 +54,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
 #endif
 
  private:
-  NetworkProcessProxy(NetworkProcessManager*);
+  NetworkProcessProxy(WebContext*);
 
   virtual void getLaunchOptions(ProcessLauncher::LaunchOptions&) OVERRIDE;
   void platformInitializeNetworkProcess(NetworkProcessCreationParameters&);
@@ -81,7 +81,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   virtual void didFinishLaunching(ProcessLauncher*,
                                   CoreIPC::Connection::Identifier);
 
-  NetworkProcessManager* m_networkProcessManager;
+  WebContext* m_webContext;
 
   unsigned m_numPendingConnectionRequests;
   Deque<RefPtr<
