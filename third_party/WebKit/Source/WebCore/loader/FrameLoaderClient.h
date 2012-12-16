@@ -88,6 +88,7 @@ class IntSize;
 class IntentRequest;
 #endif
 class KURL;
+class MainResourceLoader;
 class MessageEvent;
 class NavigationAction;
 class Page;
@@ -319,9 +320,9 @@ class FrameLoaderClient {
       bool) = 0;  // Can change due to navigation or DOM modification.
 
   virtual bool canCachePage() const = 0;
-  virtual void download(ResourceHandle*,
-                        const ResourceRequest&,
-                        const ResourceResponse&) = 0;
+  virtual void convertMainResourceLoadToDownload(MainResourceLoader*,
+                                                 const ResourceRequest&,
+                                                 const ResourceResponse&) = 0;
 
   virtual PassRefPtr<Frame> createFrame(const KURL& url,
                                         const String& name,

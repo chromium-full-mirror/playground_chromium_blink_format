@@ -80,6 +80,7 @@
 #include <WebCore/HTMLPlugInElement.h>
 #include <WebCore/JSDOMWindow.h>
 #include <WebCore/KeyboardEvent.h>
+#include <WebCore/MainResourceLoader.h>
 #include <WebCore/MouseRelatedEvent.h>
 #include <WebCore/NotImplemented.h>
 #include <WebCore/Page.h>
@@ -1766,9 +1767,10 @@ void WebFrame::dispatchUnableToImplementPolicy(const ResourceError& error) {
                                                    this);
 }
 
-void WebFrame::download(ResourceHandle* handle,
-                        const ResourceRequest& request,
-                        const ResourceResponse& response) {
+void WebFrame::convertMainResourceLoadToDownload(
+    MainResourceLoader* mainResourceLoader,
+    const ResourceRequest& request,
+    const ResourceResponse& response) {
   COMPtr<IWebDownloadDelegate> downloadDelegate;
   COMPtr<IWebView> webView;
   if (SUCCEEDED(this->webView(&webView))) {
@@ -1786,8 +1788,9 @@ void WebFrame::download(ResourceHandle* handle,
   // it will be destroyed
   // when this method returns
   COMPtr<WebDownload> download;
-  download.adoptRef(WebDownload::createInstance(handle, request, response,
-                                                downloadDelegate.get()));
+  download.adoptRef(
+      WebDownload::createInstance(mainResourceLoader->loader()->handle(),
+                                  request, response, downloadDelegate.get()));
 }
 
 bool WebFrame::dispatchDidLoadResourceFromMemoryCache(DocumentLoader*,

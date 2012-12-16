@@ -72,9 +72,10 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void detachedFromParent2() OVERRIDE;
   virtual void detachedFromParent3() OVERRIDE;
 
-  virtual void download(WebCore::ResourceHandle*,
-                        const WebCore::ResourceRequest&,
-                        const WebCore::ResourceResponse&) OVERRIDE;
+  virtual void convertMainResourceLoadToDownload(
+      WebCore::MainResourceLoader*,
+      const WebCore::ResourceRequest&,
+      const WebCore::ResourceResponse&) OVERRIDE;
 
   virtual void assignIdentifierToInitialRequest(
       unsigned long identifier,

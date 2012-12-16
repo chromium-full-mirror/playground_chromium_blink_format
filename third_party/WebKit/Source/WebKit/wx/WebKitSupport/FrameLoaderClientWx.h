@@ -188,9 +188,9 @@ class FrameLoaderClientWx : public FrameLoaderClient {
   virtual WTF::PassRefPtr<DocumentLoader> createDocumentLoader(
       const ResourceRequest&,
       const SubstituteData&);
-  virtual void download(ResourceHandle*,
-                        const ResourceRequest&,
-                        const ResourceResponse&);
+  virtual void convertMainResourceLoadToDownload(MainResourceLoader*,
+                                                 const ResourceRequest&,
+                                                 const ResourceResponse&);
 
   virtual void assignIdentifierToInitialRequest(unsigned long identifier,
                                                 DocumentLoader*,

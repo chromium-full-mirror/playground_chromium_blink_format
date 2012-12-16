@@ -265,9 +265,10 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual void detachedFromParent2() {}
   virtual void detachedFromParent3() {}
 
-  virtual void download(ResourceHandle*,
-                        const ResourceRequest&,
-                        const ResourceResponse&) {}
+  virtual void convertMainResourceLoadToDownload(
+      MainResourceLoader*,
+      const ResourceRequest&,
+      const ResourceResponse&) OVERRIDE {}
 
   virtual void assignIdentifierToInitialRequest(unsigned long,
                                                 DocumentLoader*,

@@ -132,7 +132,7 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
                   const BlackBerry::Platform::String& failingURL =
                       BlackBerry::Platform::String::emptyString());
 
-  void download(const Platform::NetworkRequest&);
+  void convertMainResourceLoadToDownload(const Platform::NetworkRequest&);
 
   bool executeJavaScript(const BlackBerry::Platform::String& script,
                          JavaScriptDataType& returnType,
