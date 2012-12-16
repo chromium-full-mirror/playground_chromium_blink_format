@@ -120,6 +120,8 @@ void NetworkProcess::initializeNetworkProcess(
        i < parameters.urlSchemesRegisteredForCustomProtocols.size(); ++i)
     CustomProtocolManager::shared().registerScheme(
         parameters.urlSchemesRegisteredForCustomProtocols[i]);
+
+  CustomProtocolManager::registerCustomProtocolClass();
 #endif
 }
 
