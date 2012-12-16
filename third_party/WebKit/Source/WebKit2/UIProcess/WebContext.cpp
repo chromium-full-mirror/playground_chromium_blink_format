@@ -771,7 +771,7 @@ DownloadProxy* WebContext::download(WebPageProxy* initiatingPage,
 #if PLATFORM(QT)
   ASSERT(initiatingPage);  // Our design does not suppport downloads without a
                            // WebPage.
-  initiatingPage->handleDownloadRequest(download);
+  initiatingPage->handleDownloadRequest(downloadProxy);
 #endif
 
   m_processes[0]->send(
