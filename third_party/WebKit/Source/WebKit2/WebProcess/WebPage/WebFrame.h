@@ -88,9 +88,9 @@ class WebFrame : public APIObject {
                                 uint64_t downloadID);
 
   void startDownload(const WebCore::ResourceRequest&);
-  void convertHandleToDownload(WebCore::ResourceHandle*,
-                               const WebCore::ResourceRequest&,
-                               const WebCore::ResourceResponse&);
+  void convertMainResourceLoadToDownload(WebCore::MainResourceLoader*,
+                                         const WebCore::ResourceRequest&,
+                                         const WebCore::ResourceResponse&);
 
 #if ENABLE(WEB_INTENTS)
   void deliverIntent(const IntentData&);
