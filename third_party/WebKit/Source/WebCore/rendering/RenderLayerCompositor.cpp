@@ -1181,6 +1181,8 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
 #else
     UNUSED_PARAM(depth);
 #endif
+    if (layerBacking->hasUnpositionedOverflowControlsLayers())
+      layer->positionNewlyCreatedOverflowControls();
   }
 
   // If this layer has backing, then we are collecting its children, otherwise
@@ -2238,7 +2240,7 @@ bool RenderLayerCompositor::requiresCompositingForPosition(
 
 bool RenderLayerCompositor::requiresCompositingForOverflowScrolling(
     const RenderLayer* layer) const {
-  return layer->usesCompositedScrolling();
+  return layer->needsCompositedScrolling();
 }
 
 bool RenderLayerCompositor::isRunningAcceleratedTransformAnimation(
