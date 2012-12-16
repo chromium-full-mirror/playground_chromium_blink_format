@@ -45,7 +45,13 @@ PassRefPtr<NetworkProcessProxy> NetworkProcessProxy::create(
 }
 
 NetworkProcessProxy::NetworkProcessProxy(WebContext* webContext)
-    : m_webContext(webContext), m_numPendingConnectionRequests(0) {
+    : m_webContext(webContext),
+      m_numPendingConnectionRequests(0)
+#if ENABLE(CUSTOM_PROTOCOLS)
+      ,
+      m_customProtocolManagerProxy(this)
+#endif
+{
   connect();
 }
 
@@ -112,6 +118,14 @@ void NetworkProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                             CoreIPC::MessageDecoder& decoder) {
   if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
     return;
+
+#if ENABLE(CUSTOM_PROTOCOLS)
+  if (messageID.is<CoreIPC::MessageClassCustomProtocolManagerProxy>()) {
+    m_customProtocolManagerProxy.didReceiveMessage(connection, messageID,
+                                                   decoder);
+    return;
+  }
+#endif
 
   didReceiveNetworkProcessProxyMessage(connection, messageID, decoder);
 }
