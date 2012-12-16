@@ -257,10 +257,7 @@ MediaPlayerPrivateGStreamer::MediaPlayerPrivateGStreamer(MediaPlayer* player)
       m_videoTimerHandler(0),
       m_webkitAudioSink(0),
       m_totalBytes(-1),
-      m_originalPreloadWasAutoAndWasOverridden(false) {
-  if (initializeGStreamerAndRegisterWebKitElements())
-    createGSTPlayBin();
-}
+      m_originalPreloadWasAutoAndWasOverridden(false) {}
 
 MediaPlayerPrivateGStreamer::~MediaPlayerPrivateGStreamer() {
   if (m_fillTimer.isActive())
@@ -304,12 +301,22 @@ MediaPlayerPrivateGStreamer::~MediaPlayerPrivateGStreamer() {
 }
 
 void MediaPlayerPrivateGStreamer::load(const String& url) {
+  if (!initializeGStreamerAndRegisterWebKitElements())
+    return;
+
   KURL kurl(KURL(), url);
   String cleanUrl(url);
 
   // Clean out everything after file:// url path.
   if (kurl.isLocalFile())
     cleanUrl = cleanUrl.substring(0, kurl.pathEnd());
+
+  if (!m_playBin) {
+    createGSTPlayBin();
+    setDownloadBuffering();
+  }
+
+  ASSERT(m_playBin);
 
   m_url = KURL(KURL(), cleanUrl);
   g_object_set(m_playBin, "uri", cleanUrl.utf8().data(), NULL);
@@ -1751,13 +1758,9 @@ MediaPlayer::MovieLoadType MediaPlayerPrivateGStreamer::movieLoadType() const {
   return MediaPlayer::Download;
 }
 
-void MediaPlayerPrivateGStreamer::setPreload(MediaPlayer::Preload preload) {
-  m_originalPreloadWasAutoAndWasOverridden =
-      m_preload != preload && m_preload == MediaPlayer::Auto;
-
-  m_preload = preload;
-
-  ASSERT(m_playBin);
+void MediaPlayerPrivateGStreamer::setDownloadBuffering() {
+  if (!m_playBin)
+    return;
 
   GstPlayFlags flags;
   g_object_get(m_playBin, "flags", &flags, NULL);
@@ -1768,6 +1771,15 @@ void MediaPlayerPrivateGStreamer::setPreload(MediaPlayer::Preload preload) {
     LOG_MEDIA_MESSAGE("Disabling on-disk buffering");
     g_object_set(m_playBin, "flags", flags & ~GST_PLAY_FLAG_DOWNLOAD, NULL);
   }
+}
+
+void MediaPlayerPrivateGStreamer::setPreload(MediaPlayer::Preload preload) {
+  m_originalPreloadWasAutoAndWasOverridden =
+      m_preload != preload && m_preload == MediaPlayer::Auto;
+
+  m_preload = preload;
+
+  setDownloadBuffering();
 
   if (m_delayingLoad && m_preload != MediaPlayer::None) {
     m_delayingLoad = false;
