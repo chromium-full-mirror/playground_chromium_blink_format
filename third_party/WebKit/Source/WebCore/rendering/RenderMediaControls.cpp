@@ -275,7 +275,7 @@ IntPoint RenderMediaControls::volumeSliderOffsetFromMuteButton(
           size.height();
   FloatPoint absPoint = muteButtonBox->localToAbsolute(
       FloatPoint(muteButtonBox->pixelSnappedOffsetLeft(), y),
-      IsFixed | UseTransforms | SnapOffsetForTransforms);
+      IsFixed | UseTransforms);
   if (absPoint.y() < 0)
     y = muteButtonBox->pixelSnappedHeight();
   return IntPoint(xOffset * zoomLevel, y);

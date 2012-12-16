@@ -401,8 +401,8 @@ bool RenderEmbeddedObject::isInUnavailablePluginIndicator(
 
 bool RenderEmbeddedObject::isInUnavailablePluginIndicator(
     MouseEvent* event) const {
-  return isInUnavailablePluginIndicator(roundedLayoutPoint(absoluteToLocal(
-      event->absoluteLocation(), UseTransforms | SnapOffsetForTransforms)));
+  return isInUnavailablePluginIndicator(roundedLayoutPoint(
+      absoluteToLocal(event->absoluteLocation(), UseTransforms)));
 }
 
 static bool shouldUnavailablePluginMessageBeButton(

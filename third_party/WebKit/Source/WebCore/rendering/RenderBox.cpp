@@ -1645,8 +1645,6 @@ void RenderBox::mapLocalToContainer(
 
   LayoutSize containerOffset =
       offsetFromContainer(o, roundedLayoutPoint(transformState.mappedPoint()));
-  if (mode & SnapOffsetForTransforms)
-    containerOffset = roundedIntSize(containerOffset);
 
   bool preserve3D = mode & UseTransforms &&
                     (o->style()->preserves3D() || style()->preserves3D());
@@ -1712,8 +1710,6 @@ const RenderObject* RenderBox::pushMappingToContainer(
   bool offsetDependsOnPoint = false;
   LayoutSize containerOffset =
       offsetFromContainer(container, LayoutPoint(), &offsetDependsOnPoint);
-  if (geometryMap.mapCoordinatesFlags() & SnapOffsetForTransforms)
-    containerOffset = roundedIntSize(containerOffset);
 
   if (container->isRenderFlowThread())
     offsetDependsOnPoint = true;

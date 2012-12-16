@@ -557,7 +557,7 @@ IntPoint RenderTheme::volumeSliderOffsetFromMuteButton(
   int y = -size.height();
   FloatPoint absPoint = muteButtonBox->localToAbsolute(
       FloatPoint(muteButtonBox->pixelSnappedOffsetLeft(), y),
-      IsFixed | UseTransforms | SnapOffsetForTransforms);
+      IsFixed | UseTransforms);
   if (absPoint.y() < 0)
     y = muteButtonBox->height();
   return IntPoint(0, y);

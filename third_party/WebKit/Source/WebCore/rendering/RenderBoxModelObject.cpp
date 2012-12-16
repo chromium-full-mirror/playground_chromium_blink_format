@@ -515,9 +515,7 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
   containerContentRect.contract(minLeftMargin + minRightMargin,
                                 minTopMargin + minBottomMargin);
   constraints.setAbsoluteContainingBlockRect(
-      containingBlock
-          ->localToAbsoluteQuad(FloatRect(containerContentRect),
-                                SnapOffsetForTransforms)
+      containingBlock->localToAbsoluteQuad(FloatRect(containerContentRect))
           .boundingBox());
 
   LayoutRect stickyBoxRect = frameRectForStickyPositioning();
@@ -527,12 +525,10 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
 
   // FIXME: sucks to call localToAbsolute again, but we can't just offset from
   // the previously computed rect if there are transforms.
-  FloatRect absContainerFrame =
-      containingBlock
-          ->localToAbsoluteQuad(
-              FloatRect(FloatPoint(), containingBlock->size()),
-              SnapOffsetForTransforms)
-          .boundingBox();
+  FloatRect absContainerFrame = containingBlock
+                                    ->localToAbsoluteQuad(FloatRect(
+                                        FloatPoint(), containingBlock->size()))
+                                    .boundingBox();
   // We can't call localToAbsolute on |this| because that will recur. FIXME: For
   // now, assume that |this| is not transformed.
   FloatRect absoluteStickyBoxRect(absContainerFrame.location() + stickyLocation,

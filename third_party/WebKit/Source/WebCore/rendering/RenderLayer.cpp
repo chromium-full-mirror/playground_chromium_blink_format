@@ -1519,8 +1519,8 @@ RenderLayer* RenderLayer::clippingRootForPainting() const {
 LayoutPoint RenderLayer::absoluteToContents(
     const LayoutPoint& absolutePoint) const {
   // We don't use convertToLayerCoords because it doesn't know about transforms
-  return roundedLayoutPoint(renderer()->absoluteToLocal(
-      absolutePoint, UseTransforms | SnapOffsetForTransforms));
+  return roundedLayoutPoint(
+      renderer()->absoluteToLocal(absolutePoint, UseTransforms));
 }
 
 bool RenderLayer::cannotBlitToWindow() const {
@@ -2204,8 +2204,8 @@ void RenderLayer::scrollTo(int x, int y) {
 
     FloatQuad quadForFakeMouseMoveEvent = FloatQuad(m_repaintRect);
     if (repaintContainer)
-      quadForFakeMouseMoveEvent = repaintContainer->localToAbsoluteQuad(
-          quadForFakeMouseMoveEvent, SnapOffsetForTransforms);
+      quadForFakeMouseMoveEvent =
+          repaintContainer->localToAbsoluteQuad(quadForFakeMouseMoveEvent);
     frame->eventHandler()->dispatchFakeMouseMoveEventSoonInQuad(
         quadForFakeMouseMoveEvent);
   }
@@ -5299,8 +5299,7 @@ LayoutRect RenderLayer::childrenClipRect() const {
   calculateRects(clipRectsContext, renderView->unscaledDocumentRect(),
                  layerBounds, backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
-      ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()),
-                            SnapOffsetForTransforms)
+      ->localToAbsoluteQuad(FloatQuad(foregroundRect.rect()))
       .enclosingBoundingBox();
 }
 
@@ -5315,8 +5314,7 @@ LayoutRect RenderLayer::selfClipRect() const {
   calculateRects(clipRectsContext, renderView->documentRect(), layerBounds,
                  backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
-      ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()),
-                            SnapOffsetForTransforms)
+      ->localToAbsoluteQuad(FloatQuad(backgroundRect.rect()))
       .enclosingBoundingBox();
 }
 

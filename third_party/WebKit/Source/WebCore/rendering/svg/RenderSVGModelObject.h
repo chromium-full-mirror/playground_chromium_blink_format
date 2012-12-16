@@ -68,7 +68,7 @@ class RenderSVGModelObject : public RenderObject {
   virtual void mapLocalToContainer(
       const RenderLayerModelObject* repaintContainer,
       TransformState&,
-      MapCoordinatesFlags = ApplyContainerFlip | SnapOffsetForTransforms,
+      MapCoordinatesFlags = ApplyContainerFlip,
       bool* wasFixed = 0) const OVERRIDE;
   virtual const RenderObject* pushMappingToContainer(
       const RenderLayerModelObject* ancestorToStopAt,

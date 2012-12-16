@@ -98,7 +98,6 @@ void SVGRenderSupport::mapLocalToContainer(
     const RenderObject* object,
     const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
-    bool snapOffsetForTransforms,
     bool* wasFixed) {
   transformState.applyTransform(object->localToParentTransform());
 
@@ -113,8 +112,6 @@ void SVGRenderSupport::mapLocalToContainer(
         toRenderSVGRoot(parent)->localToBorderBoxTransform());
 
   MapCoordinatesFlags mode = UseTransforms;
-  if (snapOffsetForTransforms)
-    mode |= SnapOffsetForTransforms;
   parent->mapLocalToContainer(repaintContainer, transformState, mode, wasFixed);
 }
 

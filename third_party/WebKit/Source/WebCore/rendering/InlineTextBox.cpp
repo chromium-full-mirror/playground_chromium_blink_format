@@ -1351,8 +1351,7 @@ void InlineTextBox::paintDocumentMarker(GraphicsContext* pt,
     if (grammar || isDictationMarker) {
       markerRect.move(-boxOrigin.x(), -boxOrigin.y());
       markerRect = renderer()
-                       ->localToAbsoluteQuad(FloatRect(markerRect),
-                                             SnapOffsetForTransforms)
+                       ->localToAbsoluteQuad(FloatRect(markerRect))
                        .enclosingBoundingBox();
       toRenderedDocumentMarker(marker)->setRenderedRect(markerRect);
     }
@@ -1407,10 +1406,9 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
   // rect is in absolute coordinates.
   IntRect markerRect = enclosingIntRect(font.selectionRectForText(
       run, IntPoint(x(), selectionTop()), selHeight, sPos, ePos));
-  markerRect =
-      renderer()
-          ->localToAbsoluteQuad(FloatRect(markerRect), SnapOffsetForTransforms)
-          .enclosingBoundingBox();
+  markerRect = renderer()
+                   ->localToAbsoluteQuad(FloatRect(markerRect))
+                   .enclosingBoundingBox();
   toRenderedDocumentMarker(marker)->setRenderedRect(markerRect);
 
   // Optionally highlight the text
@@ -1446,10 +1444,9 @@ void InlineTextBox::computeRectForReplacementMarker(DocumentMarker* marker,
   // Compute and store the rect associated with this marker.
   IntRect markerRect = enclosingIntRect(
       font.selectionRectForText(run, startPoint, h, sPos, ePos));
-  markerRect =
-      renderer()
-          ->localToAbsoluteQuad(FloatRect(markerRect), SnapOffsetForTransforms)
-          .enclosingBoundingBox();
+  markerRect = renderer()
+                   ->localToAbsoluteQuad(FloatRect(markerRect))
+                   .enclosingBoundingBox();
   toRenderedDocumentMarker(marker)->setRenderedRect(markerRect);
 }
 

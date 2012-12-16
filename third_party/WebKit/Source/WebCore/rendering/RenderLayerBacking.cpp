@@ -2239,8 +2239,8 @@ bool RenderLayerBacking::contentsVisible(
     return false;
 
   IntRect visibleContentRect(view->visibleContentRect());
-  FloatQuad absoluteContentQuad = renderer()->localToAbsoluteQuad(
-      FloatRect(localContentRect), SnapOffsetForTransforms);
+  FloatQuad absoluteContentQuad =
+      renderer()->localToAbsoluteQuad(FloatRect(localContentRect));
   return absoluteContentQuad.enclosingBoundingBox().intersects(
       visibleContentRect);
 }

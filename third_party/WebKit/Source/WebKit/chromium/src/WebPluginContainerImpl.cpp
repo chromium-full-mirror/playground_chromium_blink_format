@@ -544,7 +544,7 @@ WebPoint WebPluginContainerImpl::windowToLocalPoint(const WebPoint& point) {
     return point;
   WebPoint windowPoint = view->windowToContents(point);
   return roundedIntPoint(m_element->renderer()->absoluteToLocal(
-      LayoutPoint(windowPoint), UseTransforms | SnapOffsetForTransforms));
+      LayoutPoint(windowPoint), UseTransforms));
 }
 
 void WebPluginContainerImpl::didReceiveResponse(
