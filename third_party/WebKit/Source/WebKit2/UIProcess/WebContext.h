@@ -433,6 +433,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void unregisterNotificationObservers();
 #endif
 
+#if ENABLE(CUSTOM_PROTOCOLS)
+  void registerSchemeForCustomProtocol(const String&);
+  void unregisterSchemeForCustomProtocol(const String&);
+#endif
+
   void addPlugInAutoStartOriginHash(const String& pageOrigin,
                                     unsigned plugInOriginHash);
 

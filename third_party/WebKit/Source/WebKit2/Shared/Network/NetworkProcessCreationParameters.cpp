@@ -41,6 +41,9 @@ void NetworkProcessCreationParameters::encode(
   encoder << uiProcessBundleIdentifier;
 #endif
   encoder << privateBrowsingEnabled;
+#if ENABLE(CUSTOM_PROTOCOLS)
+  encoder << urlSchemesRegisteredForCustomProtocols;
+#endif
 }
 
 bool NetworkProcessCreationParameters::decode(
@@ -54,6 +57,10 @@ bool NetworkProcessCreationParameters::decode(
 #endif
   if (!decoder->decode(result.privateBrowsingEnabled))
     return false;
+#if ENABLE(CUSTOM_PROTOCOLS)
+  if (!decoder->decode(result.urlSchemesRegisteredForCustomProtocols))
+    return false;
+#endif
 
   return true;
 }
