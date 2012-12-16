@@ -1197,8 +1197,8 @@ void WebContext::addPlugInAutoStartOriginHash(const String& pageOrigin,
 #if ENABLE(CUSTOM_PROTOCOLS)
 void WebContext::registerSchemeForCustomProtocol(const WTF::String& scheme) {
 #if ENABLE(NETWORK_PROCESS)
-  if (m_usesNetworkProcess && networkProcess()) {
-    networkProcess()->send(
+  if (m_usesNetworkProcess && m_networkProcess) {
+    m_networkProcess->send(
         Messages::NetworkProcess::RegisterSchemeForCustomProtocol(scheme), 0);
     return;
   }
@@ -1209,8 +1209,8 @@ void WebContext::registerSchemeForCustomProtocol(const WTF::String& scheme) {
 
 void WebContext::unregisterSchemeForCustomProtocol(const WTF::String& scheme) {
 #if ENABLE(NETWORK_PROCESS)
-  if (m_usesNetworkProcess && networkProcess()) {
-    networkProcess()->send(
+  if (m_usesNetworkProcess && m_networkProcess) {
+    m_networkProcess->send(
         Messages::NetworkProcess::UnregisterSchemeForCustomProtocol(scheme), 0);
     return;
   }
