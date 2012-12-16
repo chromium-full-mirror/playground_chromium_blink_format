@@ -55,6 +55,11 @@ NetworkProcess::NetworkProcess()
 
 NetworkProcess::~NetworkProcess() {}
 
+DownloadManager& NetworkProcess::downloadManager() {
+  DEFINE_STATIC_LOCAL(DownloadManager, downloadManager, (this));
+  return downloadManager;
+}
+
 void NetworkProcess::initialize(
     CoreIPC::Connection::Identifier serverIdentifier,
     WebCore::RunLoop* runLoop) {
@@ -94,6 +99,18 @@ void NetworkProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
                                               CoreIPC::StringReference,
                                               CoreIPC::StringReference) {
   RunLoop::current()->stop();
+}
+
+void NetworkProcess::didCreateDownload() {
+  disableTermination();
+}
+
+void NetworkProcess::didDestroyDownload() {
+  enableTermination();
+}
+
+CoreIPC::Connection* NetworkProcess::downloadProxyConnection() {
+  return m_uiConnection.get();
 }
 
 void NetworkProcess::initializeNetworkProcess(

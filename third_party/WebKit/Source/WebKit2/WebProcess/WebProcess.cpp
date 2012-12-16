@@ -244,6 +244,10 @@ void WebProcess::didDestroyDownload() {
   enableTermination();
 }
 
+CoreIPC::Connection* WebProcess::downloadProxyConnection() {
+  return m_connection.get();
+}
+
 void WebProcess::initializeWebProcess(
     const WebProcessCreationParameters& parameters,
     CoreIPC::MessageDecoder& decoder) {
@@ -1095,7 +1099,6 @@ void WebProcess::networkProcessConnectionClosed(
 
   m_networkProcessConnection = 0;
 }
-
 #endif
 
 #if ENABLE(PLUGIN_PROCESS)

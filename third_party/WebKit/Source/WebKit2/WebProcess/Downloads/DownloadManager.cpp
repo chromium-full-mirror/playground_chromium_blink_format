@@ -79,8 +79,8 @@ void DownloadManager::didDestroyDownload() {
   m_client->didDestroyDownload();
 }
 
-CoreIPC::Connection* DownloadManager::connection() {
-  return m_client->connection();
+CoreIPC::Connection* DownloadManager::downloadProxyConnection() {
+  return m_client->downloadProxyConnection();
 }
 
 #if PLATFORM(QT)

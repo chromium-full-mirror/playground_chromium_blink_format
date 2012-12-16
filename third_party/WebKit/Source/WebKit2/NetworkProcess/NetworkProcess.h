@@ -30,6 +30,7 @@
 
 #include "CacheModel.h"
 #include "ChildProcess.h"
+#include "DownloadManager.h"
 #include "NetworkResourceLoadScheduler.h"
 #include <wtf/Forward.h>
 
@@ -42,7 +43,7 @@ namespace WebKit {
 class NetworkConnectionToWebProcess;
 struct NetworkProcessCreationParameters;
 
-class NetworkProcess : ChildProcess {
+class NetworkProcess : ChildProcess, DownloadManager::Client {
   WTF_MAKE_NONCOPYABLE(NetworkProcess);
 
  public:
@@ -55,6 +56,8 @@ class NetworkProcess : ChildProcess {
   NetworkResourceLoadScheduler& networkResourceLoadScheduler() {
     return m_networkResourceLoadScheduler;
   }
+
+  DownloadManager& downloadManager();
 
  private:
   NetworkProcess();
@@ -74,6 +77,11 @@ class NetworkProcess : ChildProcess {
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
       CoreIPC::StringReference messageName) OVERRIDE;
+
+  // DownloadManager::Client
+  virtual void didCreateDownload() OVERRIDE;
+  virtual void didDestroyDownload() OVERRIDE;
+  virtual CoreIPC::Connection* downloadProxyConnection() OVERRIDE;
 
   // Message Handlers
   void didReceiveNetworkProcessMessage(CoreIPC::Connection*,
