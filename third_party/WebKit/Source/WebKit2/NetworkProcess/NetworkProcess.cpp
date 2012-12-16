@@ -50,7 +50,8 @@ NetworkProcess& NetworkProcess::shared() {
   return networkProcess;
 }
 
-NetworkProcess::NetworkProcess() {}
+NetworkProcess::NetworkProcess()
+    : m_hasSetCacheModel(false), m_cacheModel(CacheModelDocumentViewer) {}
 
 NetworkProcess::~NetworkProcess() {}
 
@@ -97,12 +98,14 @@ void NetworkProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 
 void NetworkProcess::initializeNetworkProcess(
     const NetworkProcessCreationParameters& parameters) {
-  platformInitialize(parameters);
-
 #if !LOG_DISABLED
   WebCore::initializeLoggingChannelsIfNecessary();
   WebKit::initializeLogChannelsIfNecessary();
 #endif  // !LOG_DISABLED
+
+  platformInitialize(parameters);
+
+  setCacheModel(static_cast<uint32_t>(parameters.cacheModel));
 
 #if PLATFORM(MAC) || USE(CFNETWORK)
   RemoteNetworkingContext::setPrivateBrowsingStorageSessionIdentifierBase(
@@ -159,6 +162,16 @@ void NetworkProcess::unregisterSchemeForCustomProtocol(const String& scheme) {
   CustomProtocolManager::shared().unregisterScheme(scheme);
 }
 #endif
+
+void NetworkProcess::setCacheModel(uint32_t cm) {
+  CacheModel cacheModel = static_cast<CacheModel>(cm);
+
+  if (!m_hasSetCacheModel || cacheModel != m_cacheModel) {
+    m_hasSetCacheModel = true;
+    m_cacheModel = cacheModel;
+    platformSetCacheModel(cacheModel);
+  }
+}
 
 }  // namespace WebKit
 
