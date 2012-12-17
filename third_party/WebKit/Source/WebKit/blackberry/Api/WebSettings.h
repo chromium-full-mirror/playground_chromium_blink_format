@@ -21,6 +21,7 @@
 #define WebSettings_h
 
 #include "BlackBerryGlobal.h"
+#include "BlackBerryPlatformMisc.h"
 
 namespace BlackBerry {
 namespace WebKit {
@@ -252,7 +253,7 @@ class BLACKBERRY_EXPORT WebSettings {
  private:
   WebSettingsPrivate* m_private;
   WebSettings();
-  WebSettings(const WebSettings&);
+  DISABLE_COPY(WebSettings);
 };
 
 /*!

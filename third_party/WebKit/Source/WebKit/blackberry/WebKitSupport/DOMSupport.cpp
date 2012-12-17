@@ -76,7 +76,7 @@ void visibleTextQuads(const Range& range,
     return;
 
   Node* stopNode = range.pastLastNode();
-  for (Node* node = range.firstNode(); node != stopNode;
+  for (Node* node = range.firstNode(); node && node != stopNode;
        node = node->traverseNextNode()) {
     RenderObject* r = node->renderer();
     if (!r || !r->isText())

@@ -21,6 +21,7 @@
 #define WebPageGroupLoadDeferrer_h
 
 #include "BlackBerryGlobal.h"
+#include "BlackBerryPlatformMisc.h"
 
 namespace WebCore {
 class PageGroupLoadDeferrer;
@@ -42,6 +43,7 @@ class BLACKBERRY_EXPORT WebPageGroupLoadDeferrer {
 
  private:
   WebCore::PageGroupLoadDeferrer* m_pageGroupLoadDeferrer;
+  DISABLE_COPY(WebPageGroupLoadDeferrer)
 };
 
 }  // namespace WebKit

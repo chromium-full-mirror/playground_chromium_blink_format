@@ -20,6 +20,7 @@
 #ifndef BackingStoreClient_h
 #define BackingStoreClient_h
 
+#include "BlackBerryPlatformMisc.h"
 #include "WebPage_p.h"
 #include <wtf/Vector.h>
 
@@ -116,6 +117,7 @@ class BackingStoreClient {
   BackingStore* m_backingStore;
   bool m_isClientGeneratedScroll;
   bool m_isScrollNotificationSuppressed;
+  DISABLE_COPY(BackingStoreClient)
 };
 }
 }

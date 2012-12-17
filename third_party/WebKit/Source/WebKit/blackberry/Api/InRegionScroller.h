@@ -21,6 +21,7 @@
 
 #include "BlackBerryGlobal.h"
 
+#include <BlackBerryPlatformMisc.h>
 #include <BlackBerryPlatformPrimitives.h>
 #include <interaction/ScrollViewBase.h>
 
@@ -49,6 +50,7 @@ class BLACKBERRY_EXPORT InRegionScroller {
   friend class WebPagePrivate;
   friend class TouchEventHandler;
   InRegionScrollerPrivate* d;
+  DISABLE_COPY(InRegionScroller)
 };
 }
 }
