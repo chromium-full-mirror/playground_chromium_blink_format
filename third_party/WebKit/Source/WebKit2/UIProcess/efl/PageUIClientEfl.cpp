@@ -49,13 +49,14 @@ void PageUIClientEfl::closePage(WKPageRef, const void* clientInfo) {
 }
 
 WKPageRef PageUIClientEfl::createNewPage(WKPageRef,
-                                         WKURLRequestRef,
+                                         WKURLRequestRef wkRequest,
                                          WKDictionaryRef wkWindowFeatures,
                                          WKEventModifiers,
                                          WKEventMouseButton,
                                          const void* clientInfo) {
+  RefPtr<EwkUrlRequest> request = EwkUrlRequest::create(wkRequest);
   return toPageUIClientEfl(clientInfo)
-      ->m_viewImpl->createNewPage(toImpl(wkWindowFeatures));
+      ->m_viewImpl->createNewPage(request, toImpl(wkWindowFeatures));
 }
 
 void PageUIClientEfl::runJavaScriptAlert(WKPageRef,
