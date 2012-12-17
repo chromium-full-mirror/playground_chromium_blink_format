@@ -109,8 +109,8 @@ class ArrayProfile {
       : m_bytecodeOffset(std::numeric_limits<unsigned>::max()),
         m_lastSeenStructure(0),
         m_expectedStructure(0),
-        m_structureIsPolymorphic(false),
         m_mayStoreToHole(false),
+        m_outOfBounds(false),
         m_mayInterceptIndexedAccesses(false),
         m_usesOriginalArrayStructures(true),
         m_observedArrayModes(0) {}
@@ -119,8 +119,8 @@ class ArrayProfile {
       : m_bytecodeOffset(bytecodeOffset),
         m_lastSeenStructure(0),
         m_expectedStructure(0),
-        m_structureIsPolymorphic(false),
         m_mayStoreToHole(false),
+        m_outOfBounds(false),
         m_mayInterceptIndexedAccesses(false),
         m_usesOriginalArrayStructures(true),
         m_observedArrayModes(0) {}
@@ -130,6 +130,7 @@ class ArrayProfile {
   Structure** addressOfLastSeenStructure() { return &m_lastSeenStructure; }
   ArrayModes* addressOfArrayModes() { return &m_observedArrayModes; }
   bool* addressOfMayStoreToHole() { return &m_mayStoreToHole; }
+  bool* addressOfOutOfBounds() { return &m_outOfBounds; }
 
   void observeStructure(Structure* structure) {
     m_lastSeenStructure = structure;
@@ -137,8 +138,14 @@ class ArrayProfile {
 
   void computeUpdatedPrediction(CodeBlock*, OperationInProgress = NoOperation);
 
-  Structure* expectedStructure() const { return m_expectedStructure; }
-  bool structureIsPolymorphic() const { return m_structureIsPolymorphic; }
+  Structure* expectedStructure() const {
+    if (structureIsPolymorphic())
+      return 0;
+    return m_expectedStructure;
+  }
+  bool structureIsPolymorphic() const {
+    return m_expectedStructure == polymorphicStructure();
+  }
   bool hasDefiniteStructure() const {
     return !structureIsPolymorphic() && m_expectedStructure;
   }
@@ -150,6 +157,7 @@ class ArrayProfile {
   }
 
   bool mayStoreToHole() const { return m_mayStoreToHole; }
+  bool outOfBounds() const { return m_outOfBounds; }
 
   bool usesOriginalArrayStructures() const {
     return m_usesOriginalArrayStructures;
@@ -160,16 +168,20 @@ class ArrayProfile {
  private:
   friend class LLIntOffsetsExtractor;
 
+  static Structure* polymorphicStructure() {
+    return static_cast<Structure*>(reinterpret_cast<void*>(1));
+  }
+
   unsigned m_bytecodeOffset;
   Structure* m_lastSeenStructure;
   Structure* m_expectedStructure;
-  bool m_structureIsPolymorphic;
   bool m_mayStoreToHole;  // This flag may become overloaded to indicate other
                           // special cases that were encountered during array
                           // access, as it depends on indexing type. Since we
                           // currently have basically just one indexing type
                           // (two variants of ArrayStorage), this flag for now
                           // just means exactly what its name implies.
+  bool m_outOfBounds;
   bool m_mayInterceptIndexedAccesses;
   bool m_usesOriginalArrayStructures;
   ArrayModes m_observedArrayModes;

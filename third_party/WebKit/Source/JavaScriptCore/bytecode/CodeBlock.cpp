@@ -346,7 +346,7 @@ static void dumpChain(PrintStream& out,
     if (first)
       first = false;
     else
-      dataLogF(", ");
+      out.printf(", ");
     dumpStructure(out, "struct", exec, currentStructure->get(), ident);
   }
   out.printf("]");

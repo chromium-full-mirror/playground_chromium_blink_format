@@ -645,6 +645,7 @@ class JIT : private JSInterfaceJIT {
       RegisterID scratch,
       unsigned bytecodeIndex);
   void emitArrayProfileStoreToHoleSpecialCase(ArrayProfile*);
+  void emitArrayProfileOutOfBoundsSpecialCase(ArrayProfile*);
 
   JITArrayMode chooseArrayMode(ArrayProfile*);
 

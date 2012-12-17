@@ -1013,10 +1013,9 @@ class ByteCodeParser {
              profile->observedArrayModes());
 #endif
 
-    bool makeSafe =
-        m_inlineStackTop->m_profiledBlock->couldTakeSlowCase(m_currentIndex) ||
-        m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
-                                                    OutOfBounds);
+    bool makeSafe = m_inlineStackTop->m_profiledBlock->likelyToTakeSlowCase(
+                        m_currentIndex) ||
+                    profile->outOfBounds();
 
     ArrayMode result = ArrayMode::fromObserved(profile, action, makeSafe);
 

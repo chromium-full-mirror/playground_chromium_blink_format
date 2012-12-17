@@ -2965,7 +2965,7 @@ void SpeculativeJIT::compile(Node& node) {
                                                    MacroAssembler::TimesEight),
                          result.gpr());
             speculationCheck(
-                OutOfBounds, JSValueRegs(), NoNode,
+                LoadFromHole, JSValueRegs(), NoNode,
                 m_jit.branchTest64(MacroAssembler::Zero, result.gpr()));
             jsValueResult(result.gpr(), m_compileIndex,
                           node.arrayMode().type() == Array::Int32
@@ -3045,7 +3045,7 @@ void SpeculativeJIT::compile(Node& node) {
                 result.fpr());
             if (!node.arrayMode().isSaneChain())
               speculationCheck(
-                  OutOfBounds, JSValueRegs(), NoNode,
+                  LoadFromHole, JSValueRegs(), NoNode,
                   m_jit.branchDouble(MacroAssembler::DoubleNotEqualOrUnordered,
                                      result.fpr(), result.fpr()));
             doubleResult(result.fpr(), m_compileIndex);
@@ -3117,7 +3117,7 @@ void SpeculativeJIT::compile(Node& node) {
                     OBJECT_OFFSETOF(ArrayStorage, m_vector[0])),
                 result.gpr());
             speculationCheck(
-                OutOfBounds, JSValueRegs(), NoNode,
+                LoadFromHole, JSValueRegs(), NoNode,
                 m_jit.branchTest64(MacroAssembler::Zero, result.gpr()));
 
             jsValueResult(result.gpr(), m_compileIndex);
@@ -3314,11 +3314,11 @@ void SpeculativeJIT::compile(Node& node) {
           GPRTemporary temporary;
           GPRReg temporaryReg = temporaryRegisterForPutByVal(temporary, node);
 
-          MacroAssembler::JumpList slowCases;
+          MacroAssembler::Jump slowCase;
 
           if (arrayMode.isInBounds()) {
             speculationCheck(
-                Uncountable, JSValueRegs(), NoNode,
+                StoreToHoleOrOutOfBounds, JSValueRegs(), NoNode,
                 m_jit.branch32(
                     MacroAssembler::AboveOrEqual, propertyReg,
                     MacroAssembler::Address(
@@ -3329,13 +3329,13 @@ void SpeculativeJIT::compile(Node& node) {
                 MacroAssembler::Address(storageReg,
                                         Butterfly::offsetOfPublicLength()));
 
-            slowCases.append(m_jit.branch32(
+            slowCase = m_jit.branch32(
                 MacroAssembler::AboveOrEqual, propertyReg,
                 MacroAssembler::Address(storageReg,
-                                        Butterfly::offsetOfVectorLength())));
+                                        Butterfly::offsetOfVectorLength()));
 
             if (!arrayMode.isOutOfBounds())
-              speculationCheck(Uncountable, JSValueRegs(), NoNode, slowCases);
+              speculationCheck(OutOfBounds, JSValueRegs(), NoNode, slowCase);
 
             m_jit.add32(TrustedImm32(1), propertyReg, temporaryReg);
             m_jit.store32(temporaryReg,
@@ -3356,7 +3356,7 @@ void SpeculativeJIT::compile(Node& node) {
 
           if (arrayMode.isOutOfBounds()) {
             addSlowPathGenerator(
-                slowPathCall(slowCases, this,
+                slowPathCall(slowCase, this,
                              m_jit.codeBlock()->isStrictMode()
                                  ? operationPutByValBeyondArrayBoundsStrict
                                  : operationPutByValBeyondArrayBoundsNonStrict,
@@ -3422,13 +3422,8 @@ void SpeculativeJIT::compile(Node& node) {
           // Check if we're writing to a hole; if so increment
           // m_numValuesInVector.
           if (arrayMode.isInBounds()) {
-            // This is uncountable because if we take this exit, then the
-            // baseline JIT
-            // will immediately count the hole store. So there is no need for
-            // exit
-            // profiling.
             speculationCheck(
-                Uncountable, JSValueRegs(), NoNode,
+                StoreToHole, JSValueRegs(), NoNode,
                 m_jit.branchTest64(
                     MacroAssembler::Zero,
                     MacroAssembler::BaseIndex(
