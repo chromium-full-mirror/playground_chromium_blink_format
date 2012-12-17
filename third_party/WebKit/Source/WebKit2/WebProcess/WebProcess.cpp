@@ -251,6 +251,10 @@ CoreIPC::Connection* WebProcess::downloadProxyConnection() {
   return m_connection.get();
 }
 
+AuthenticationManager& WebProcess::downloadsAuthenticationManager() {
+  return m_authenticationManager;
+}
+
 void WebProcess::initializeWebProcess(
     const WebProcessCreationParameters& parameters,
     CoreIPC::MessageDecoder& decoder) {
@@ -627,7 +631,6 @@ void WebProcess::didReceiveSyncMessage(
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   m_messageReceiverMap.dispatchSyncMessage(connection, messageID, decoder,
                                            replyEncoder);
-  return;
 }
 
 void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,

@@ -255,6 +255,7 @@ class WebProcess : public ChildProcess,
   virtual void didCreateDownload() OVERRIDE;
   virtual void didDestroyDownload() OVERRIDE;
   virtual CoreIPC::Connection* downloadProxyConnection() OVERRIDE;
+  virtual AuthenticationManager& downloadsAuthenticationManager() OVERRIDE;
 
   void initializeWebProcess(const WebProcessCreationParameters&,
                             CoreIPC::MessageDecoder&);

@@ -51,7 +51,9 @@ NetworkProcess& NetworkProcess::shared() {
 }
 
 NetworkProcess::NetworkProcess()
-    : m_hasSetCacheModel(false), m_cacheModel(CacheModelDocumentViewer) {}
+    : m_hasSetCacheModel(false),
+      m_cacheModel(CacheModelDocumentViewer),
+      m_downloadsAuthenticationManager(m_messageReceiverMap) {}
 
 NetworkProcess::~NetworkProcess() {}
 
@@ -70,6 +72,8 @@ void NetworkProcess::initialize(
   m_uiConnection->setDidCloseOnConnectionWorkQueueCallback(
       didCloseOnConnectionWorkQueue);
   m_uiConnection->open();
+
+  m_downloadsAuthenticationManager.setConnection(m_uiConnection.get());
 }
 
 void NetworkProcess::removeNetworkConnectionToWebProcess(
@@ -87,6 +91,9 @@ bool NetworkProcess::shouldTerminate() {
 void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageID messageID,
                                        CoreIPC::MessageDecoder& decoder) {
+  if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
+    return;
+
 #if ENABLE(CUSTOM_PROTOCOLS)
   if (messageID.is<CoreIPC::MessageClassCustomProtocolManager>()) {
     CustomProtocolManager::shared().didReceiveMessage(connection, messageID,
@@ -96,6 +103,15 @@ void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
 #endif
 
   didReceiveNetworkProcessMessage(connection, messageID, decoder);
+}
+
+void NetworkProcess::didReceiveSyncMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::MessageDecoder& decoder,
+    OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
+  m_messageReceiverMap.dispatchSyncMessage(connection, messageID, decoder,
+                                           replyEncoder);
 }
 
 void NetworkProcess::didClose(CoreIPC::Connection*) {
@@ -119,6 +135,10 @@ void NetworkProcess::didDestroyDownload() {
 
 CoreIPC::Connection* NetworkProcess::downloadProxyConnection() {
   return m_uiConnection.get();
+}
+
+AuthenticationManager& NetworkProcess::downloadsAuthenticationManager() {
+  return m_downloadsAuthenticationManager;
 }
 
 void NetworkProcess::initializeNetworkProcess(
