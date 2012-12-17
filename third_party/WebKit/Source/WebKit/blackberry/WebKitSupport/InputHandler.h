@@ -163,9 +163,10 @@ class InputHandler {
                                      spannable_string_t*);
   void spellCheckingRequestCancelled(int32_t transactionId);
 
-  bool shouldRequestSpellCheckingOptionsForPoint(Platform::IntPoint&,
-                                                 const WebCore::Element*,
-                                                 imf_sp_text_t&);
+  bool shouldRequestSpellCheckingOptionsForPoint(
+      const Platform::IntPoint& documentContentPosition,
+      const WebCore::Element*,
+      imf_sp_text_t&);
   void requestSpellingCheckingOptions(imf_sp_text_t&,
                                       WebCore::IntSize& screenOffset,
                                       const bool shouldMoveDialog = false);

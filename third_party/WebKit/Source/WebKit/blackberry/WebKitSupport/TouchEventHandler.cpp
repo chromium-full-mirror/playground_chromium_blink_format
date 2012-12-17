@@ -63,14 +63,14 @@ TouchEventHandler::TouchEventHandler(WebPagePrivate* webpage)
 
 TouchEventHandler::~TouchEventHandler() {}
 
-void TouchEventHandler::doFatFingers(Platform::TouchPoint& point) {
-  m_lastScreenPoint = point.m_screenPos;
+void TouchEventHandler::doFatFingers(const Platform::TouchPoint& point) {
+  m_lastScreenPoint = point.screenPosition();
   m_lastFatFingersResult.reset();  // Theoretically this shouldn't be required.
                                    // Keep it just in case states get mangled.
-  IntPoint contentPos(m_webPage->mapFromViewportToContents(point.m_pos));
   m_webPage->postponeDocumentStyleRecalc();
   m_lastFatFingersResult =
-      FatFingers(m_webPage, contentPos, FatFingers::ClickableElement)
+      FatFingers(m_webPage, point.documentContentPosition(),
+                 FatFingers::ClickableElement)
           .findBestPoint();
   m_webPage->resumeDocumentStyleRecalc();
 }
@@ -89,7 +89,7 @@ void TouchEventHandler::sendClickAtFatFingersPoint(unsigned modifiers) {
   m_webPage->handleMouseEvent(mouseRelease);
 }
 
-void TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
+void TouchEventHandler::handleTouchPoint(const Platform::TouchPoint& point,
                                          unsigned modifiers) {
   // Enable input mode on any touch event.
   m_webPage->m_inputHandler->setInputModeEnabled();
@@ -98,7 +98,7 @@ void TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
   bool altActive = modifiers & KEYMOD_ALT;
   bool ctrlActive = modifiers & KEYMOD_CTRL;
 
-  switch (point.m_state) {
+  switch (point.state()) {
     case Platform::TouchPoint::TouchPressed: {
       // Clear spellcheck state on any touch event
       m_webPage->m_inputHandler->clearDidSpellCheckState();
@@ -118,7 +118,7 @@ void TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
         m_shouldRequestSpellCheckOptions =
             m_webPage->m_inputHandler
                 ->shouldRequestSpellCheckingOptionsForPoint(
-                    point.m_pos, elementUnderFatFinger,
+                    point.documentContentPosition(), elementUnderFatFinger,
                     m_spellCheckOptionRequest);
       }
 
@@ -167,9 +167,10 @@ void TouchEventHandler::handleTouchPoint(Platform::TouchPoint& point,
 
       // You can still send mouse move events
       PlatformMouseEvent mouseEvent(
-          point.m_pos, m_lastScreenPoint, PlatformEvent::MouseMoved, 1,
-          LeftButton, shiftActive, ctrlActive, altActive, TouchScreen);
-      m_lastScreenPoint = point.m_screenPos;
+          point.documentViewportPosition(), m_lastScreenPoint,
+          PlatformEvent::MouseMoved, 1, LeftButton, shiftActive, ctrlActive,
+          altActive, TouchScreen);
+      m_lastScreenPoint = point.screenPosition();
       m_webPage->handleMouseEvent(mouseEvent);
       break;
     }

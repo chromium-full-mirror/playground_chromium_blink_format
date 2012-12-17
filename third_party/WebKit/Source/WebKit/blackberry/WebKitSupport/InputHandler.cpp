@@ -779,7 +779,7 @@ SpellChecker* InputHandler::getSpellChecker() {
 }
 
 bool InputHandler::shouldRequestSpellCheckingOptionsForPoint(
-    Platform::IntPoint& point,
+    const Platform::IntPoint& documentContentPosition,
     const Element* touchedElement,
     imf_sp_text_t& spellCheckingOptionRequest) {
   if (!isActiveTextEdit())
@@ -799,7 +799,7 @@ bool InputHandler::shouldRequestSpellCheckingOptionsForPoint(
   if (touchedElement != currentFocusElement)
     return false;
 
-  LayoutPoint contentPos(m_webPage->mapFromViewportToContents(point));
+  LayoutPoint contentPos(documentContentPosition);
   contentPos = DOMSupport::convertPointToFrame(m_webPage->mainFrame(),
                                                m_webPage->focusedOrMainFrame(),
                                                roundedIntPoint(contentPos));
