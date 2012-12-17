@@ -69,8 +69,15 @@ class ExclusionShapeInsideInfo {
   static bool isExclusionShapeInsideInfoEnabledForRenderBlock(
       const RenderBlock*);
 
-  LayoutUnit shapeLogicalTop() const { return shapeLogicalBoundsY(); }
-  LayoutUnit shapeLogicalBottom() const { return shapeLogicalBoundsMaxY(); }
+  LayoutUnit shapeLogicalTop() const {
+    ASSERT(m_shape);
+    return floatLogicalTopToLayoutUnit(m_shape->shapeLogicalBoundingBox().y());
+  }
+  LayoutUnit shapeLogicalBottom() const {
+    ASSERT(m_shape);
+    return floatLogicalBottomToLayoutUnit(
+        m_shape->shapeLogicalBoundingBox().maxY());
+  }
   bool lineOverlapsShapeBounds() const {
     return m_lineTop < shapeLogicalBottom() &&
            m_lineTop + m_lineHeight >= shapeLogicalTop();
@@ -101,19 +108,13 @@ class ExclusionShapeInsideInfo {
  private:
   ExclusionShapeInsideInfo(RenderBlock*);
 
-  inline LayoutUnit shapeLogicalBoundsY() const {
-    ASSERT(m_shape);
-    // Use fromFloatCeil() to ensure that the returned LayoutUnit value is
-    // within the shape's bounds.
-    return LayoutUnit::fromFloatCeil(m_shape->shapeLogicalBoundingBox().y());
+  // Use ceil and floor to ensure that the returned LayoutUnit value is within
+  // the shape's bounds.
+  LayoutUnit floatLogicalTopToLayoutUnit(float logicalTop) const {
+    return LayoutUnit::fromFloatCeil(logicalTop);
   }
-
-  inline LayoutUnit shapeLogicalBoundsMaxY() const {
-    ASSERT(m_shape);
-    // Use fromFloatFloor() to ensure that the returned LayoutUnit value is
-    // within the shape's bounds.
-    return LayoutUnit::fromFloatFloor(
-        m_shape->shapeLogicalBoundingBox().maxY());
+  LayoutUnit floatLogicalBottomToLayoutUnit(float logicalBottom) const {
+    return LayoutUnit::fromFloatFloor(logicalBottom);
   }
 
   RenderBlock* m_block;
