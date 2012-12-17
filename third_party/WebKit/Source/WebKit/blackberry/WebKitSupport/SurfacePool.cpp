@@ -80,7 +80,7 @@ void SurfacePool::initialize(const Platform::IntSize& tileSize) {
   if (m_numberOfFrontBuffers) {  // Only allocate if we actually use a
                                  // backingstore.
     Platform::IntSize screenSize =
-        Platform::Graphics::Screen::primaryScreen()->size();
+        BlackBerry::Platform::Settings::instance()->applicationSize();
     unsigned byteLimit =
         maxNumberOfTiles * tileSize.width() * tileSize.height() * 4;
     byteLimit += screenSize.width() * screenSize.height() *
