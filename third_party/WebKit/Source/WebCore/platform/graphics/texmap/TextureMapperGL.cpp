@@ -436,16 +436,16 @@ void TextureMapperGL::drawTexture(Platform3DObject texture,
                                   float opacity,
                                   const BitmapTexture* maskTexture,
                                   unsigned exposedEdges) {
+  bool useRect = flags & ShouldUseARBTextureRect;
+  bool masked = !!maskTexture;
   bool needsAntialiasing = m_enableEdgeDistanceAntialiasing &&
                            !modelViewMatrix.isIntegerTranslation();
-  if (needsAntialiasing &&
+
+  if (!useRect && needsAntialiasing &&
       drawTextureWithAntialiasing(texture, flags, textureSize, targetRect,
                                   modelViewMatrix, opacity, maskTexture,
                                   exposedEdges))
     return;
-
-  bool useRect = flags & ShouldUseARBTextureRect;
-  bool masked = !!maskTexture;
 
   TextureMapperShaderManager::ShaderKey key =
       TextureMapperShaderManager::Default;
