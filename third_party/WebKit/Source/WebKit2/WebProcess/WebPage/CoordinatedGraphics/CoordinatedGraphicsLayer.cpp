@@ -130,6 +130,7 @@ CoordinatedGraphicsLayer::~CoordinatedGraphicsLayer() {
     purgeBackingStores();
     m_coordinator->detachLayer(this);
   }
+  ASSERT(!m_coordinatedImageBacking && !m_mainBackingStore);
   willBeDestroyed();
 }
 
@@ -710,9 +711,7 @@ PassOwnPtr<GraphicsContext> CoordinatedGraphicsLayer::beginContentUpdate(
     const IntSize& size,
     uint32_t& atlas,
     IntPoint& offset) {
-  if (!m_coordinator)
-    return PassOwnPtr<WebCore::GraphicsContext>();
-
+  ASSERT(m_coordinator);
   return m_coordinator->beginContentUpdate(
       size, contentsOpaque() ? CoordinatedSurface::NoFlags
                              : CoordinatedSurface::SupportsAlpha,
@@ -722,20 +721,20 @@ PassOwnPtr<GraphicsContext> CoordinatedGraphicsLayer::beginContentUpdate(
 void CoordinatedGraphicsLayer::createTile(uint32_t tileID,
                                           const SurfaceUpdateInfo& updateInfo,
                                           const WebCore::IntRect& tileRect) {
-  if (m_coordinator)
-    m_coordinator->createTile(id(), tileID, updateInfo, tileRect);
+  ASSERT(m_coordinator);
+  m_coordinator->createTile(id(), tileID, updateInfo, tileRect);
 }
 
 void CoordinatedGraphicsLayer::updateTile(uint32_t tileID,
                                           const SurfaceUpdateInfo& updateInfo,
                                           const IntRect& tileRect) {
-  if (m_coordinator)
-    m_coordinator->updateTile(id(), tileID, updateInfo, tileRect);
+  ASSERT(m_coordinator);
+  m_coordinator->updateTile(id(), tileID, updateInfo, tileRect);
 }
 
 void CoordinatedGraphicsLayer::removeTile(uint32_t tileID) {
-  if (m_coordinator)
-    m_coordinator->removeTile(id(), tileID);
+  ASSERT(m_coordinator);
+  m_coordinator->removeTile(id(), tileID);
 }
 
 void CoordinatedGraphicsLayer::updateContentBuffers() {
