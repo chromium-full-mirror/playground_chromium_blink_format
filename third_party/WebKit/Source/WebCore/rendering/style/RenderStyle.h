@@ -94,11 +94,11 @@ inline bool compareEqual(const T& t, const U& u) {
 
 #define SET_VAR(group, variable, value)      \
   if (!compareEqual(group->variable, value)) \
-    group.access()->variable = value;
+  group.access()->variable = value
 
 #define SET_BORDERVALUE_COLOR(group, variable, value) \
   if (!compareEqual(group->variable.color(), value))  \
-    group.access()->variable.setColor(value);
+  group.access()->variable.setColor(value)
 
 namespace WebCore {
 
@@ -1501,18 +1501,18 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setPosition(EPosition v) { noninherited_flags._position = v; }
   void setFloating(EFloat v) { noninherited_flags._floating = v; }
 
-  void setLeft(Length v) { SET_VAR(surround, offset.m_left, v) }
-  void setRight(Length v) { SET_VAR(surround, offset.m_right, v) }
-  void setTop(Length v) { SET_VAR(surround, offset.m_top, v) }
-  void setBottom(Length v) { SET_VAR(surround, offset.m_bottom, v) }
+  void setLeft(Length v) { SET_VAR(surround, offset.m_left, v); }
+  void setRight(Length v) { SET_VAR(surround, offset.m_right, v); }
+  void setTop(Length v) { SET_VAR(surround, offset.m_top, v); }
+  void setBottom(Length v) { SET_VAR(surround, offset.m_bottom, v); }
 
-  void setWidth(Length v) { SET_VAR(m_box, m_width, v) }
-  void setHeight(Length v) { SET_VAR(m_box, m_height, v) }
+  void setWidth(Length v) { SET_VAR(m_box, m_width, v); }
+  void setHeight(Length v) { SET_VAR(m_box, m_height, v); }
 
-  void setMinWidth(Length v) { SET_VAR(m_box, m_minWidth, v) }
-  void setMaxWidth(Length v) { SET_VAR(m_box, m_maxWidth, v) }
-  void setMinHeight(Length v) { SET_VAR(m_box, m_minHeight, v) }
-  void setMaxHeight(Length v) { SET_VAR(m_box, m_maxHeight, v) }
+  void setMinWidth(Length v) { SET_VAR(m_box, m_minWidth, v); }
+  void setMaxWidth(Length v) { SET_VAR(m_box, m_maxWidth, v); }
+  void setMinHeight(Length v) { SET_VAR(m_box, m_minHeight, v); }
+  void setMaxHeight(Length v) { SET_VAR(m_box, m_maxHeight, v); }
 
 #if ENABLE(DASHBOARD_SUPPORT)
   Vector<StyleDashboardRegion> dashboardRegions() const {
@@ -1559,12 +1559,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
     resetBorderLeft();
     resetBorderRadius();
   }
-  void resetBorderTop() { SET_VAR(surround, border.m_top, BorderValue()) }
-  void resetBorderRight() { SET_VAR(surround, border.m_right, BorderValue()) }
-  void resetBorderBottom() { SET_VAR(surround, border.m_bottom, BorderValue()) }
-  void resetBorderLeft() { SET_VAR(surround, border.m_left, BorderValue()) }
+  void resetBorderTop() { SET_VAR(surround, border.m_top, BorderValue()); }
+  void resetBorderRight() { SET_VAR(surround, border.m_right, BorderValue()); }
+  void resetBorderBottom() {
+    SET_VAR(surround, border.m_bottom, BorderValue());
+  }
+  void resetBorderLeft() { SET_VAR(surround, border.m_left, BorderValue()); }
   void resetBorderImage() {
-    SET_VAR(surround, border.m_image, NinePieceImage())
+    SET_VAR(surround, border.m_image, NinePieceImage());
   }
   void resetBorderRadius() {
     resetBorderTopLeftRadius();
@@ -1573,35 +1575,35 @@ class RenderStyle : public RefCounted<RenderStyle> {
     resetBorderBottomRightRadius();
   }
   void resetBorderTopLeftRadius() {
-    SET_VAR(surround, border.m_topLeft, initialBorderRadius())
+    SET_VAR(surround, border.m_topLeft, initialBorderRadius());
   }
   void resetBorderTopRightRadius() {
-    SET_VAR(surround, border.m_topRight, initialBorderRadius())
+    SET_VAR(surround, border.m_topRight, initialBorderRadius());
   }
   void resetBorderBottomLeftRadius() {
-    SET_VAR(surround, border.m_bottomLeft, initialBorderRadius())
+    SET_VAR(surround, border.m_bottomLeft, initialBorderRadius());
   }
   void resetBorderBottomRightRadius() {
-    SET_VAR(surround, border.m_bottomRight, initialBorderRadius())
+    SET_VAR(surround, border.m_bottomRight, initialBorderRadius());
   }
 
-  void setBackgroundColor(const Color& v) { SET_VAR(m_background, m_color, v) }
+  void setBackgroundColor(const Color& v) { SET_VAR(m_background, m_color, v); }
 
-  void setBackgroundXPosition(Length l) {
-    SET_VAR(m_background, m_background.m_xPosition, l)
+  void setBackgroundXPosition(Length length) {
+    SET_VAR(m_background, m_background.m_xPosition, length);
   }
-  void setBackgroundYPosition(Length l) {
-    SET_VAR(m_background, m_background.m_yPosition, l)
+  void setBackgroundYPosition(Length length) {
+    SET_VAR(m_background, m_background.m_yPosition, length);
   }
   void setBackgroundSize(EFillSizeType b) {
-    SET_VAR(m_background, m_background.m_sizeType, b)
+    SET_VAR(m_background, m_background.m_sizeType, b);
   }
-  void setBackgroundSizeLength(LengthSize l) {
-    SET_VAR(m_background, m_background.m_sizeLength, l)
+  void setBackgroundSizeLength(LengthSize s) {
+    SET_VAR(m_background, m_background.m_sizeLength, s);
   }
 
   void setBorderImage(const NinePieceImage& b) {
-    SET_VAR(surround, border.m_image, b)
+    SET_VAR(surround, border.m_image, b);
   }
   void setBorderImageSource(PassRefPtr<StyleImage> v) {
     surround.access()->border.m_image.setImage(v);
@@ -1617,16 +1619,16 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   void setBorderTopLeftRadius(LengthSize s) {
-    SET_VAR(surround, border.m_topLeft, s)
+    SET_VAR(surround, border.m_topLeft, s);
   }
   void setBorderTopRightRadius(LengthSize s) {
-    SET_VAR(surround, border.m_topRight, s)
+    SET_VAR(surround, border.m_topRight, s);
   }
   void setBorderBottomLeftRadius(LengthSize s) {
-    SET_VAR(surround, border.m_bottomLeft, s)
+    SET_VAR(surround, border.m_bottomLeft, s);
   }
   void setBorderBottomRightRadius(LengthSize s) {
-    SET_VAR(surround, border.m_bottomRight, s)
+    SET_VAR(surround, border.m_bottomRight, s);
   }
 
   void setBorderRadius(LengthSize s) {
@@ -1658,53 +1660,53 @@ class RenderStyle : public RefCounted<RenderStyle> {
                                        bool includeLogicalRightEdge) const;
 
   void setBorderLeftWidth(unsigned v) {
-    SET_VAR(surround, border.m_left.m_width, v)
+    SET_VAR(surround, border.m_left.m_width, v);
   }
   void setBorderLeftStyle(EBorderStyle v) {
-    SET_VAR(surround, border.m_left.m_style, v)
+    SET_VAR(surround, border.m_left.m_style, v);
   }
   void setBorderLeftColor(const Color& v) {
-    SET_BORDERVALUE_COLOR(surround, border.m_left, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_left, v);
   }
   void setBorderRightWidth(unsigned v) {
-    SET_VAR(surround, border.m_right.m_width, v)
+    SET_VAR(surround, border.m_right.m_width, v);
   }
   void setBorderRightStyle(EBorderStyle v) {
-    SET_VAR(surround, border.m_right.m_style, v)
+    SET_VAR(surround, border.m_right.m_style, v);
   }
   void setBorderRightColor(const Color& v) {
-    SET_BORDERVALUE_COLOR(surround, border.m_right, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_right, v);
   }
   void setBorderTopWidth(unsigned v) {
-    SET_VAR(surround, border.m_top.m_width, v)
+    SET_VAR(surround, border.m_top.m_width, v);
   }
   void setBorderTopStyle(EBorderStyle v) {
-    SET_VAR(surround, border.m_top.m_style, v)
+    SET_VAR(surround, border.m_top.m_style, v);
   }
   void setBorderTopColor(const Color& v) {
-    SET_BORDERVALUE_COLOR(surround, border.m_top, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_top, v);
   }
   void setBorderBottomWidth(unsigned v) {
-    SET_VAR(surround, border.m_bottom.m_width, v)
+    SET_VAR(surround, border.m_bottom.m_width, v);
   }
   void setBorderBottomStyle(EBorderStyle v) {
-    SET_VAR(surround, border.m_bottom.m_style, v)
+    SET_VAR(surround, border.m_bottom.m_style, v);
   }
   void setBorderBottomColor(const Color& v) {
-    SET_BORDERVALUE_COLOR(surround, border.m_bottom, v)
+    SET_BORDERVALUE_COLOR(surround, border.m_bottom, v);
   }
 
   void setOutlineWidth(unsigned short v) {
-    SET_VAR(m_background, m_outline.m_width, v)
+    SET_VAR(m_background, m_outline.m_width, v);
   }
   void setOutlineStyleIsAuto(OutlineIsAuto isAuto) {
-    SET_VAR(m_background, m_outline.m_isAuto, isAuto)
+    SET_VAR(m_background, m_outline.m_isAuto, isAuto);
   }
   void setOutlineStyle(EBorderStyle v) {
-    SET_VAR(m_background, m_outline.m_style, v)
+    SET_VAR(m_background, m_outline.m_style, v);
   }
   void setOutlineColor(const Color& v) {
-    SET_BORDERVALUE_COLOR(m_background, m_outline, v)
+    SET_BORDERVALUE_COLOR(m_background, m_outline, v);
   }
 
   void setOverflowX(EOverflow v) { noninherited_flags._overflowX = v; }
@@ -1715,16 +1717,16 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setVerticalAlignLength(Length length) {
     setVerticalAlign(LENGTH);
-    SET_VAR(m_box, m_verticalAlign, length)
+    SET_VAR(m_box, m_verticalAlign, length);
   }
 
-  void setHasClip(bool b = true) { SET_VAR(visual, hasClip, b) }
-  void setClipLeft(Length v) { SET_VAR(visual, clip.m_left, v) }
-  void setClipRight(Length v) { SET_VAR(visual, clip.m_right, v) }
-  void setClipTop(Length v) { SET_VAR(visual, clip.m_top, v) }
-  void setClipBottom(Length v) { SET_VAR(visual, clip.m_bottom, v) }
+  void setHasClip(bool b = true) { SET_VAR(visual, hasClip, b); }
+  void setClipLeft(Length v) { SET_VAR(visual, clip.m_left, v); }
+  void setClipRight(Length v) { SET_VAR(visual, clip.m_right, v); }
+  void setClipTop(Length v) { SET_VAR(visual, clip.m_top, v); }
+  void setClipBottom(Length v) { SET_VAR(visual, clip.m_bottom, v); }
   void setClip(Length top, Length right, Length bottom, Length left);
-  void setClip(LengthBox box) { SET_VAR(visual, clip, box) }
+  void setClip(LengthBox box) { SET_VAR(visual, clip, box); }
 
   void setUnicodeBidi(EUnicodeBidi b) { noninherited_flags._unicodeBidi = b; }
 
@@ -1738,13 +1740,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
 #if ENABLE(TEXT_AUTOSIZING)
   void setTextAutosizingMultiplier(float v) {
-    SET_VAR(visual, m_textAutosizingMultiplier, v)
+    SET_VAR(visual, m_textAutosizingMultiplier, v);
     setFontSize(fontDescription().specifiedSize());
   }
 #endif
 
   void setColor(const Color&);
-  void setTextIndent(Length v) { SET_VAR(rareInheritedData, indent, v) }
+  void setTextIndent(Length v) { SET_VAR(rareInheritedData, indent, v); }
   void setTextAlign(ETextAlign v) { inherited_flags._text_align = v; }
   void setTextTransform(ETextTransform v) {
     inherited_flags._text_transform = v;
@@ -1763,7 +1765,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_textDecorationStyle, v);
   }
   void setTextAlignLast(ETextAlignLast v) {
-    SET_VAR(rareInheritedData, m_textAlignLast, v)
+    SET_VAR(rareInheritedData, m_textAlignLast, v);
   }
 #endif  // CSS3_TEXT
   void setDirection(TextDirection v) { inherited_flags._direction = v; }
@@ -1774,23 +1776,23 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
 #if ENABLE(CSS_IMAGE_ORIENTATION)
   void setImageOrientation(ImageOrientationEnum v) {
-    SET_VAR(rareInheritedData, m_imageOrientation, static_cast<int>(v))
+    SET_VAR(rareInheritedData, m_imageOrientation, static_cast<int>(v));
   }
 #endif
 
   void setImageRendering(EImageRendering v) {
-    SET_VAR(rareInheritedData, m_imageRendering, v)
+    SET_VAR(rareInheritedData, m_imageRendering, v);
   }
 
 #if ENABLE(CSS_IMAGE_RESOLUTION)
   void setImageResolutionSource(ImageResolutionSource v) {
-    SET_VAR(rareInheritedData, m_imageResolutionSource, v)
+    SET_VAR(rareInheritedData, m_imageResolutionSource, v);
   }
   void setImageResolutionSnap(ImageResolutionSnap v) {
-    SET_VAR(rareInheritedData, m_imageResolutionSnap, v)
+    SET_VAR(rareInheritedData, m_imageResolutionSnap, v);
   }
   void setImageResolution(float f) {
-    SET_VAR(rareInheritedData, m_imageResolution, f)
+    SET_VAR(rareInheritedData, m_imageResolution, f);
   }
 #endif
 
@@ -1832,19 +1834,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   void setMaskBoxImage(const NinePieceImage& b) {
-    SET_VAR(rareNonInheritedData, m_maskBoxImage, b)
+    SET_VAR(rareNonInheritedData, m_maskBoxImage, b);
   }
   void setMaskBoxImageSource(PassRefPtr<StyleImage> v) {
     rareNonInheritedData.access()->m_maskBoxImage.setImage(v);
   }
-  void setMaskXPosition(Length l) {
-    SET_VAR(rareNonInheritedData, m_mask.m_xPosition, l)
+  void setMaskXPosition(Length length) {
+    SET_VAR(rareNonInheritedData, m_mask.m_xPosition, length);
   }
-  void setMaskYPosition(Length l) {
-    SET_VAR(rareNonInheritedData, m_mask.m_yPosition, l)
+  void setMaskYPosition(Length length) {
+    SET_VAR(rareNonInheritedData, m_mask.m_yPosition, length);
   }
-  void setMaskSize(LengthSize l) {
-    SET_VAR(rareNonInheritedData, m_mask.m_sizeLength, l)
+  void setMaskSize(LengthSize s) {
+    SET_VAR(rareNonInheritedData, m_mask.m_sizeLength, s);
   }
 
   void setBorderCollapse(EBorderCollapse collapse) {
@@ -1873,20 +1875,20 @@ class RenderStyle : public RefCounted<RenderStyle> {
     inherited_flags._list_style_position = v;
   }
 
-  void resetMargin() { SET_VAR(surround, margin, LengthBox(Fixed)) }
-  void setMarginTop(Length v) { SET_VAR(surround, margin.m_top, v) }
-  void setMarginBottom(Length v) { SET_VAR(surround, margin.m_bottom, v) }
-  void setMarginLeft(Length v) { SET_VAR(surround, margin.m_left, v) }
-  void setMarginRight(Length v) { SET_VAR(surround, margin.m_right, v) }
+  void resetMargin() { SET_VAR(surround, margin, LengthBox(Fixed)); }
+  void setMarginTop(Length v) { SET_VAR(surround, margin.m_top, v); }
+  void setMarginBottom(Length v) { SET_VAR(surround, margin.m_bottom, v); }
+  void setMarginLeft(Length v) { SET_VAR(surround, margin.m_left, v); }
+  void setMarginRight(Length v) { SET_VAR(surround, margin.m_right, v); }
   void setMarginStart(Length);
   void setMarginEnd(Length);
 
-  void resetPadding() { SET_VAR(surround, padding, LengthBox(Auto)) }
-  void setPaddingBox(const LengthBox& b) { SET_VAR(surround, padding, b) }
-  void setPaddingTop(Length v) { SET_VAR(surround, padding.m_top, v) }
-  void setPaddingBottom(Length v) { SET_VAR(surround, padding.m_bottom, v) }
-  void setPaddingLeft(Length v) { SET_VAR(surround, padding.m_left, v) }
-  void setPaddingRight(Length v) { SET_VAR(surround, padding.m_right, v) }
+  void resetPadding() { SET_VAR(surround, padding, LengthBox(Auto)); }
+  void setPaddingBox(const LengthBox& b) { SET_VAR(surround, padding, b); }
+  void setPaddingTop(Length v) { SET_VAR(surround, padding.m_top, v); }
+  void setPaddingBottom(Length v) { SET_VAR(surround, padding.m_bottom, v); }
+  void setPaddingLeft(Length v) { SET_VAR(surround, padding.m_left, v); }
+  void setPaddingRight(Length v) { SET_VAR(surround, padding.m_right, v); }
 
   void setCursor(ECursor c) { inherited_flags._cursor_style = c; }
   void addCursor(PassRefPtr<StyleImage>, const IntPoint& hotSpot = IntPoint());
@@ -1908,17 +1910,17 @@ class RenderStyle : public RefCounted<RenderStyle> {
   bool hasAutoZIndex() const { return m_box->hasAutoZIndex(); }
   void setHasAutoZIndex() {
     SET_VAR(m_box, m_hasAutoZIndex, true);
-    SET_VAR(m_box, m_zIndex, 0)
+    SET_VAR(m_box, m_zIndex, 0);
   }
   int zIndex() const { return m_box->zIndex(); }
   void setZIndex(int v) {
     SET_VAR(m_box, m_hasAutoZIndex, false);
-    SET_VAR(m_box, m_zIndex, v)
+    SET_VAR(m_box, m_zIndex, v);
   }
 
   void setHasAutoWidows() {
     SET_VAR(rareInheritedData, m_hasAutoWidows, true);
-    SET_VAR(rareInheritedData, widows, initialWidows())
+    SET_VAR(rareInheritedData, widows, initialWidows());
   }
   void setWidows(short w) {
     SET_VAR(rareInheritedData, m_hasAutoWidows, false);
@@ -1927,7 +1929,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   void setHasAutoOrphans() {
     SET_VAR(rareInheritedData, m_hasAutoOrphans, true);
-    SET_VAR(rareInheritedData, orphans, initialOrphans())
+    SET_VAR(rareInheritedData, orphans, initialOrphans());
   }
   void setOrphans(short o) {
     SET_VAR(rareInheritedData, m_hasAutoOrphans, false);
@@ -1948,19 +1950,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   // CSS3 Setters
-  void setOutlineOffset(int v) { SET_VAR(m_background, m_outline.m_offset, v) }
+  void setOutlineOffset(int v) { SET_VAR(m_background, m_outline.m_offset, v); }
   void setTextShadow(PassOwnPtr<ShadowData>, bool add = false);
   void setTextStrokeColor(const Color& c) {
-    SET_VAR(rareInheritedData, textStrokeColor, c)
+    SET_VAR(rareInheritedData, textStrokeColor, c);
   }
   void setTextStrokeWidth(float w) {
-    SET_VAR(rareInheritedData, textStrokeWidth, w)
+    SET_VAR(rareInheritedData, textStrokeWidth, w);
   }
   void setTextFillColor(const Color& c) {
-    SET_VAR(rareInheritedData, textFillColor, c)
+    SET_VAR(rareInheritedData, textFillColor, c);
   }
   void setColorSpace(ColorSpace space) {
-    SET_VAR(rareInheritedData, colorSpace, space)
+    SET_VAR(rareInheritedData, colorSpace, space);
   }
   void setOpacity(float f) {
     float v = clampTo<float>(f, 0, 1);
@@ -2150,7 +2152,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule.m_width, w);
   }
   void resetColumnRule() {
-    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule, BorderValue())
+    SET_VAR(rareNonInheritedData.access()->m_multiCol, m_rule, BorderValue());
   }
   void setColumnSpan(ColumnSpan columnSpan) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_columnSpan,
@@ -2199,7 +2201,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_textCombine, v);
   }
   void setTextEmphasisColor(const Color& c) {
-    SET_VAR(rareInheritedData, textEmphasisColor, c)
+    SET_VAR(rareInheritedData, textEmphasisColor, c);
   }
   void setTextEmphasisFill(TextEmphasisFill fill) {
     SET_VAR(rareInheritedData, textEmphasisFill, fill);
@@ -2740,35 +2742,35 @@ class RenderStyle : public RefCounted<RenderStyle> {
  private:
   void setVisitedLinkColor(const Color&);
   void setVisitedLinkBackgroundColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBackgroundColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkBackgroundColor, v);
   }
   void setVisitedLinkBorderLeftColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderLeftColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkBorderLeftColor, v);
   }
   void setVisitedLinkBorderRightColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderRightColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkBorderRightColor, v);
   }
   void setVisitedLinkBorderBottomColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderBottomColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkBorderBottomColor, v);
   }
   void setVisitedLinkBorderTopColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkBorderTopColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkBorderTopColor, v);
   }
   void setVisitedLinkOutlineColor(const Color& v) {
-    SET_VAR(rareNonInheritedData, m_visitedLinkOutlineColor, v)
+    SET_VAR(rareNonInheritedData, m_visitedLinkOutlineColor, v);
   }
   void setVisitedLinkColumnRuleColor(const Color& v) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol,
-            m_visitedLinkColumnRuleColor, v)
+            m_visitedLinkColumnRuleColor, v);
   }
   void setVisitedLinkTextEmphasisColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextEmphasisColor, v)
+    SET_VAR(rareInheritedData, visitedLinkTextEmphasisColor, v);
   }
   void setVisitedLinkTextFillColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextFillColor, v)
+    SET_VAR(rareInheritedData, visitedLinkTextFillColor, v);
   }
   void setVisitedLinkTextStrokeColor(const Color& v) {
-    SET_VAR(rareInheritedData, visitedLinkTextStrokeColor, v)
+    SET_VAR(rareInheritedData, visitedLinkTextStrokeColor, v);
   }
 
   void inheritUnicodeBidiFrom(const RenderStyle* parent) {
