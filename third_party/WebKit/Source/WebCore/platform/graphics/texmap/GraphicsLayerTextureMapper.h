@@ -29,8 +29,6 @@
 
 namespace WebCore {
 
-class TextureMapper;
-
 class GraphicsLayerTextureMapper : public GraphicsLayer {
   friend class TextureMapperLayer;
 
@@ -109,7 +107,6 @@ class GraphicsLayerTextureMapper : public GraphicsLayer {
  private:
   virtual void willBeDestroyed();
   void didFlushCompositingState();
-  void didFlushCompositingStateRecursive();
   void updateBackingStore();
   void prepareBackingStore();
   bool shouldHaveBackingStore() const;

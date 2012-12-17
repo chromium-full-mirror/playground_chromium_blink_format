@@ -86,8 +86,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
     FilterChange = (1L << 23)
   };
 
-  enum SyncOptions { TraverseDescendants = 1, ComputationsOnly = 2 };
-
   TextureMapperLayer()
       : m_parent(0),
         m_effectTarget(0),
@@ -99,10 +97,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   virtual ~TextureMapperLayer();
 
   TextureMapper* textureMapper() const;
-  void flushCompositingState(GraphicsLayerTextureMapper*, int syncOptions = 0);
-  void flushCompositingState(GraphicsLayerTextureMapper*,
-                             TextureMapper*,
-                             int syncOptions = 0);
+  void flushCompositingStateForThisLayerOnly(GraphicsLayerTextureMapper*);
   IntSize size() const { return IntSize(m_size.width(), m_size.height()); }
   void setTransform(const TransformationMatrix&);
   void setOpacity(float value) { m_opacity = value; }
@@ -138,7 +133,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
                                   const FloatRect& tileRect) const;
   void invalidateViewport(const FloatRect&);
   void notifyChange(ChangeMask);
-  void flushCompositingStateSelf(GraphicsLayerTextureMapper*, TextureMapper*);
 
   static int compareGraphicsLayersZValue(const void* a, const void* b);
   static void sortByZOrder(Vector<TextureMapperLayer*>& array,
