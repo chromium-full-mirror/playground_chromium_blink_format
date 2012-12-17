@@ -30,11 +30,11 @@
 #include "Download.h"
 #include "DownloadProxyMessages.h"
 #include "MessageID.h"
+#include "MessageReceiverMap.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebFrame.h"
 #include "WebPage.h"
 #include "WebPageProxyMessages.h"
-#include "WebProcess.h"
 #include <WebCore/AuthenticationChallenge.h>
 #include <WebCore/AuthenticationClient.h>
 
@@ -47,14 +47,15 @@ static uint64_t generateAuthenticationChallengeID() {
   return uniqueAuthenticationChallengeID++;
 }
 
-AuthenticationManager& AuthenticationManager::shared() {
-  static AuthenticationManager& manager = *new AuthenticationManager;
-  return manager;
+AuthenticationManager::AuthenticationManager(
+    CoreIPC::MessageReceiverMap& messageReceiverMap) {
+  messageReceiverMap.addMessageReceiver(
+      Messages::AuthenticationManager::messageReceiverName(), this);
 }
 
-AuthenticationManager::AuthenticationManager() {
-  WebProcess::shared().addMessageReceiver(
-      Messages::AuthenticationManager::messageReceiverName(), this);
+void AuthenticationManager::setConnection(CoreIPC::Connection* connection) {
+  ASSERT(!m_connection);
+  m_connection = connection;
 }
 
 void AuthenticationManager::didReceiveMessage(
@@ -73,7 +74,7 @@ void AuthenticationManager::didReceiveAuthenticationChallenge(
   uint64_t challengeID = generateAuthenticationChallengeID();
   m_challenges.set(challengeID, authenticationChallenge);
 
-  WebProcess::shared().connection()->send(
+  m_connection->send(
       Messages::WebPageProxy::DidReceiveAuthenticationChallenge(
           frame->frameID(), authenticationChallenge, challengeID),
       frame->page()->pageID());

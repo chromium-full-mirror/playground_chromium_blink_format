@@ -26,6 +26,7 @@
 #ifndef WebProcess_h
 #define WebProcess_h
 
+#include "AuthenticationManager.h"
 #include "CacheModel.h"
 #include "ChildProcess.h"
 #include "DownloadManager.h"
@@ -243,6 +244,9 @@ class WebProcess : public ChildProcess,
   void destroyPrivateBrowsingSession();
 
   DownloadManager& downloadManager();
+  AuthenticationManager& authenticationManager() {
+    return m_authenticationManager;
+  }
 
  private:
   WebProcess();
@@ -454,6 +458,8 @@ class WebProcess : public ChildProcess,
 #if USE(SOUP)
   WebSoupRequestManager m_soupRequestManager;
 #endif
+
+  AuthenticationManager m_authenticationManager;
 };
 
 }  // namespace WebKit

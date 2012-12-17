@@ -183,7 +183,8 @@ WebProcess::WebProcess()
       ,
       m_soupRequestManager(this)
 #endif
-{
+      ,
+      m_authenticationManager(m_messageReceiverMap) {
 #if USE(PLATFORM_STRATEGIES)
   // Initialize our platform strategies.
   WebPlatformStrategies::initialize();
@@ -211,6 +212,8 @@ void WebProcess::initialize(CoreIPC::Connection::Identifier serverIdentifier,
   m_webConnection = WebConnectionToUIProcess::create(this);
 
   m_runLoop = runLoop;
+
+  m_authenticationManager.setConnection(m_connection.get());
 
   startRandomCrashThreadIfRequested();
 }

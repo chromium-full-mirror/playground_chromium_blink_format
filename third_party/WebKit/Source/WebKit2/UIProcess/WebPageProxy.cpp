@@ -4143,7 +4143,7 @@ void WebPageProxy::didReceiveAuthenticationChallenge(
 
   RefPtr<AuthenticationChallengeProxy> authenticationChallenge =
       AuthenticationChallengeProxy::create(coreChallenge, challengeID,
-                                           m_process.get());
+                                           m_process->connection());
 
   m_loaderClient.didReceiveAuthenticationChallengeInFrame(
       this, frame, authenticationChallenge.get());

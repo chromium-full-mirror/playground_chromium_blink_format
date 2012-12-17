@@ -33,6 +33,7 @@ namespace CoreIPC {
 class ArgumentDecoder;
 class Connection;
 class MessageID;
+class MessageReceiverMap;
 }
 
 namespace WebCore {
@@ -50,7 +51,11 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(AuthenticationManager);
 
  public:
-  static AuthenticationManager& shared();
+  // FIXME: ChildProcess should just have a MessageReceiverMap, and this should
+  // take a ChildProcess.
+  explicit AuthenticationManager(CoreIPC::MessageReceiverMap&);
+
+  void setConnection(CoreIPC::Connection*);
 
   void didReceiveAuthenticationChallenge(
       WebFrame*,
@@ -66,8 +71,6 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
   void cancelChallenge(uint64_t challengeID);
 
  private:
-  AuthenticationManager();
-
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
@@ -79,6 +82,8 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
   bool tryUsePlatformCertificateInfoForChallenge(
       const WebCore::AuthenticationChallenge&,
       const PlatformCertificateInfo&);
+
+  RefPtr<CoreIPC::Connection> m_connection;
 
   typedef HashMap<uint64_t, WebCore::AuthenticationChallenge>
       AuthenticationChallengeMap;
