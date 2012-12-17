@@ -54,14 +54,14 @@ using namespace WebCore;
 
 #if SHOWDEBUG_SELECTIONHANDLER
 #define SelectionLog(severity, format, ...) \
-  logAlways(severity, format, ##__VA_ARGS__)
+  Platform::logAlways(severity, format, ##__VA_ARGS__)
 #else
 #define SelectionLog(severity, format, ...)
 #endif  // SHOWDEBUG_SELECTIONHANDLER
 
 #if SHOWDEBUG_SELECTIONHANDLER_TIMING
 #define SelectionTimingLog(severity, format, ...) \
-  logAlways(severity, format, ##__VA_ARGS__)
+  Platform::logAlways(severity, format, ##__VA_ARGS__)
 #else
 #define SelectionTimingLog(severity, format, ...)
 #endif  // SHOWDEBUG_SELECTIONHANDLER_TIMING
@@ -85,7 +85,7 @@ void SelectionHandler::cancelSelection() {
   if (m_webPage->m_selectionOverlay)
     m_webPage->m_selectionOverlay->hide();
 
-  SelectionLog(LogLevelInfo, "SelectionHandler::cancelSelection");
+  SelectionLog(Platform::LogLevelInfo, "SelectionHandler::cancelSelection");
 
   if (m_webPage->m_inputHandler->isInputMode())
     m_webPage->m_inputHandler->cancelSelection();
@@ -236,7 +236,7 @@ bool SelectionHandler::shouldUpdateSelectionOrCaretForPoint(
   bool belowCaret = point.y() >= caretRect.maxY();
 
   SelectionLog(
-      LogLevelInfo,
+      Platform::LogLevelInfo,
       "SelectionHandler::shouldUpdateSelectionOrCaretForPoint multiline = %s "
       "above = %s below = %s first line = %s last line = %s start = %s",
       m_webPage->m_inputHandler->isMultilineInputMode() ? "true" : "false",
@@ -275,9 +275,9 @@ void SelectionHandler::setCaretPosition(const WebCore::IntPoint& position) {
 
   m_caretActive = true;
 
-  SelectionLog(LogLevelInfo,
-               "SelectionHandler::setCaretPosition requested point %d, %d",
-               position.x(), position.y());
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::setCaretPosition requested point %s",
+               Platform::IntPoint(position).toString().c_str());
 
   Frame* focusedFrame = m_webPage->focusedOrMainFrame();
   FrameSelection* controller = focusedFrame->selection();
@@ -322,7 +322,7 @@ void SelectionHandler::setCaretPosition(const WebCore::IntPoint& position) {
   controller->setSelection(newSelection);
 
   SelectionLog(
-      LogLevelInfo,
+      Platform::LogLevelInfo,
       "SelectionHandler::setCaretPosition point valid, cursor updated");
 }
 
@@ -551,7 +551,7 @@ bool SelectionHandler::updateOrHandleInputSelection(
   if (!character)
     return false;
 
-  SelectionLog(LogLevelInfo,
+  SelectionLog(Platform::LogLevelInfo,
                "SelectionHandler::updateOrHandleInputSelection making "
                "selection change attempt using key event %d",
                character);
@@ -582,9 +582,10 @@ void SelectionHandler::setSelection(const WebCore::IntPoint& start,
   m_timer.start();
 #endif
 
-  SelectionLog(LogLevelInfo,
-               "SelectionHandler::setSelection adjusted points %d, %d, %d, %d",
-               start.x(), start.y(), end.x(), end.y());
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::setSelection adjusted points %s, %s",
+               Platform::IntPoint(start).toString().c_str(),
+               Platform::IntPoint(end).toString().c_str());
 
   // Note that IntPoint(-1, -1) is being our sentinel so far for
   // clipped out selection starting or ending location.
@@ -668,7 +669,7 @@ void SelectionHandler::setSelection(const WebCore::IntPoint& start,
     // Requested selection results in an empty selection, skip this change.
     selectionPositionChanged(true /* forceUpdateWithoutChange */);
 
-    SelectionLog(LogLevelWarn,
+    SelectionLog(Platform::LogLevelWarn,
                  "SelectionHandler::setSelection selection points invalid, "
                  "selection not updated.");
     return;
@@ -679,7 +680,7 @@ void SelectionHandler::setSelection(const WebCore::IntPoint& start,
     m_webPage->m_client->notifySelectionHandlesReversed();
 
   controller->setSelection(newSelection);
-  SelectionLog(LogLevelInfo,
+  SelectionLog(Platform::LogLevelInfo,
                "SelectionHandler::setSelection selection points valid, "
                "selection updated.");
 }
@@ -773,9 +774,9 @@ void SelectionHandler::selectObject(const WebCore::IntPoint& location,
          m_webPage->focusedOrMainFrame()->selection());
   Frame* focusedFrame = m_webPage->focusedOrMainFrame();
 
-  SelectionLog(LogLevelInfo,
-               "SelectionHandler::selectObject adjusted points %d, %d",
-               location.x(), location.y());
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::selectObject adjusted points %s",
+               Platform::IntPoint(location).toString().c_str());
 
   WebCore::IntPoint relativePoint = DOMSupport::convertPointToFrame(
       m_webPage->mainFrame(), focusedFrame, location);
@@ -798,7 +799,7 @@ void SelectionHandler::selectObject(TextGranularity granularity) {
          m_webPage->focusedOrMainFrame()->selection());
   Frame* focusedFrame = m_webPage->focusedOrMainFrame();
 
-  SelectionLog(LogLevelInfo,
+  SelectionLog(Platform::LogLevelInfo,
                "SelectionHandler::selectObject using current selection");
 
   ASSERT(focusedFrame->selection()->selectionType() !=
@@ -829,7 +830,7 @@ void SelectionHandler::selectObject(Node* node) {
          m_webPage->focusedOrMainFrame()->selection());
   Frame* focusedFrame = m_webPage->focusedOrMainFrame();
 
-  SelectionLog(LogLevelInfo, "SelectionHandler::selectNode");
+  SelectionLog(Platform::LogLevelInfo, "SelectionHandler::selectNode");
 
   VisibleSelection selection =
       VisibleSelection::selectionFromContentsOfNode(node);
@@ -1058,7 +1059,7 @@ bool SelectionHandler::inputNodeOverridesTouch() const {
 // Note: This is the only function in SelectionHandler in which the coordinate
 // system is not entirely WebKit.
 void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
-  SelectionLog(LogLevelInfo,
+  SelectionLog(Platform::LogLevelInfo,
                "SelectionHandler::selectionPositionChanged "
                "forceUpdateWithoutChange = %s",
                forceUpdateWithoutChange ? "true" : "false");
@@ -1101,7 +1102,8 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
     return;
 
   SelectionTimingLog(
-      LogLevelInfo, "SelectionHandler::selectionPositionChanged starting at %f",
+      Platform::LogLevelInfo,
+      "SelectionHandler::selectionPositionChanged starting at %f",
       m_timer.elapsed());
 
   WebCore::IntRect startCaret(DOMSupport::InvalidPoint, WebCore::IntSize());
@@ -1146,19 +1148,15 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
 
 #if SHOWDEBUG_SELECTIONHANDLER  // Don't rely just on SelectionLog to avoid
                                 // loop.
-    for (unsigned int i = 0; i < unclippedRegion.numRects(); i++)
-      SelectionLog(
-          LogLevelInfo, "Rect list - Unmodified #%d, (%d, %d) (%d x %d)", i,
-          unclippedRegion.rects()[i].x(), unclippedRegion.rects()[i].y(),
-          unclippedRegion.rects()[i].width(),
-          unclippedRegion.rects()[i].height());
-    for (unsigned int i = 0; i < visibleSelectionRegion.numRects(); i++)
-      SelectionLog(LogLevelInfo,
-                   "Rect list  - Clipped to Visible #%d, (%d, %d) (%d x %d)", i,
-                   visibleSelectionRegion.rects()[i].x(),
-                   visibleSelectionRegion.rects()[i].y(),
-                   visibleSelectionRegion.rects()[i].width(),
-                   visibleSelectionRegion.rects()[i].height());
+    for (unsigned i = 0; i < unclippedRegion.numRects(); i++) {
+      SelectionLog(Platform::LogLevelInfo, "Rect list - Unmodified #%d, %s", i,
+                   unclippedRegion.rects()[i].toString().c_str());
+    }
+    for (unsigned i = 0; i < visibleSelectionRegion.numRects(); i++) {
+      SelectionLog(Platform::LogLevelInfo,
+                   "Rect list  - Clipped to Visible #%d, %s", i,
+                   visibleSelectionRegion.rects()[i].toString().c_str());
+    }
 #endif
 
     bool shouldCareAboutPossibleClippedOutSelection =
@@ -1185,12 +1183,11 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
     }
   }
 
-  SelectionLog(BlackBerry::Platform::LogLevelInfo,
-               "SelectionHandler::selectionPositionChanged Start Rect=(%d, %d) "
-               "(%d x %d) End Rect=(%d, %d) (%d x %d)",
-               startCaret.x(), startCaret.y(), startCaret.width(),
-               startCaret.height(), endCaret.x(), endCaret.y(),
-               endCaret.width(), endCaret.height());
+  SelectionLog(
+      Platform::LogLevelInfo,
+      "SelectionHandler::selectionPositionChanged Start Rect=%s End Rect=%s",
+      Platform::IntRect(startCaret).toString().c_str(),
+      Platform::IntRect(endCaret).toString().c_str());
 
   if (m_webPage->m_selectionOverlay)
     m_webPage->m_selectionOverlay->draw(visibleSelectionRegion);
@@ -1198,7 +1195,7 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
   m_webPage->m_client->notifySelectionDetailsChanged(
       startCaret, endCaret, visibleSelectionRegion, inputNodeOverridesTouch());
   SelectionTimingLog(
-      LogLevelInfo,
+      Platform::LogLevelInfo,
       "SelectionHandler::selectionPositionChanged completed at %f",
       m_timer.elapsed());
 }
@@ -1215,7 +1212,8 @@ void SelectionHandler::notifyCaretPositionChangedIfNeeded() {
 }
 
 void SelectionHandler::caretPositionChanged() {
-  SelectionLog(LogLevelInfo, "SelectionHandler::caretPositionChanged");
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::caretPositionChanged");
 
   WebCore::IntRect caretLocation;
   // If the input field is not active, we must be turning off the caret.
@@ -1252,11 +1250,9 @@ void SelectionHandler::caretPositionChanged() {
 
   m_caretActive = !caretLocation.isEmpty();
 
-  SelectionLog(
-      LogLevelInfo,
-      "SelectionHandler::caretPositionChanged caret Rect %d, %d, %dx%d",
-      caretLocation.x(), caretLocation.y(), caretLocation.width(),
-      caretLocation.height());
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::caretPositionChanged caret Rect %s",
+               Platform::IntRect(caretLocation).toString().c_str());
 
   bool isSingleLineInput = !m_webPage->m_inputHandler->isMultilineInputMode();
   WebCore::IntRect nodeBoundingBox =
@@ -1270,14 +1266,14 @@ void SelectionHandler::caretPositionChanged() {
     nodeBoundingBox.intersect(clippingRectForContent);
   }
 
-  SelectionLog(
-      LogLevelInfo,
-      "SelectionHandler::caretPositionChanged: %s line input, single line "
-      "bounding box (%d, %d) %dx%d%s",
-      isSingleLineInput ? "single" : "multi", nodeBoundingBox.x(),
-      nodeBoundingBox.y(), nodeBoundingBox.width(), nodeBoundingBox.height(),
-      m_webPage->m_inputHandler->elementText().isEmpty() ? ", empty text field"
-                                                         : "");
+  SelectionLog(Platform::LogLevelInfo,
+               "SelectionHandler::caretPositionChanged: %s line input, single "
+               "line bounding box %s%s",
+               isSingleLineInput ? "single" : "multi",
+               Platform::IntRect(nodeBoundingBox).toString().c_str(),
+               m_webPage->m_inputHandler->elementText().isEmpty()
+                   ? ", empty text field"
+                   : "");
 
   m_webPage->m_client->notifyCaretChanged(
       caretLocation, m_webPage->m_touchEventHandler->lastFatFingersResult()

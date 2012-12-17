@@ -89,9 +89,9 @@ void SurfacePool::initialize(const Platform::IntSize& tileSize) {
     bool success =
         Platform::Graphics::createPixmapGroup(SHARED_PIXMAP_GROUP, byteLimit);
     if (!success) {
-      BBLOG(Platform::LogLevelWarn,
-            "Shared buffer pool could not be set up, using regular memory "
-            "allocation instead.");
+      Platform::logAlways(Platform::LogLevelWarn,
+                          "Shared buffer pool could not be set up, using "
+                          "regular memory allocation instead.");
     }
   }
 
