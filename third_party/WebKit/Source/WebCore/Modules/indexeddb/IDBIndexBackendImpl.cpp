@@ -295,7 +295,7 @@ void IDBIndexBackendImpl::IndexReferencedValueRetrievalOperation::perform(
     return;
   }
 
-  String value;
+  Vector<uint8_t> value;
   ok = m_index->backingStore()->getRecord(
       transaction->backingStoreTransaction(), m_index->databaseId(),
       m_index->m_objectStoreBackend->id(), *primaryKey, value);
@@ -305,18 +305,18 @@ void IDBIndexBackendImpl::IndexReferencedValueRetrievalOperation::perform(
     return;
   }
 
-  if (value.isNull()) {
+  if (value.isEmpty()) {
     m_callbacks->onSuccess();
     return;
   }
   if (m_index->m_objectStoreBackend->autoIncrement() &&
       !m_index->m_objectStoreBackend->keyPath().isNull()) {
-    m_callbacks->onSuccess(SerializedScriptValue::createFromWire(value),
+    m_callbacks->onSuccess(SerializedScriptValue::createFromWireBytes(value),
                            primaryKey,
                            m_index->m_objectStoreBackend->keyPath());
     return;
   }
-  m_callbacks->onSuccess(SerializedScriptValue::createFromWire(value));
+  m_callbacks->onSuccess(SerializedScriptValue::createFromWireBytes(value));
 }
 
 void IDBIndexBackendImpl::IndexValueRetrievalOperation::perform(

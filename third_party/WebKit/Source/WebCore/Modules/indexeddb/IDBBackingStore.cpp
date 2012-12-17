@@ -909,7 +909,7 @@ bool IDBBackingStore::getRecord(IDBBackingStore::Transaction* transaction,
                                 int64_t databaseId,
                                 int64_t objectStoreId,
                                 const IDBKey& key,
-                                String& record) {
+                                Vector<uint8_t>& record) {
   IDB_TRACE("IDBBackingStore::getRecord");
   LevelDBTransaction* levelDBTransaction =
       IDBBackingStore::Transaction::levelDBTransactionFrom(transaction);
@@ -918,10 +918,11 @@ bool IDBBackingStore::getRecord(IDBBackingStore::Transaction* transaction,
       ObjectStoreDataKey::encode(databaseId, objectStoreId, key);
   Vector<char> data;
 
+  record.clear();
+
   bool found = false;
   bool ok = levelDBTransaction->safeGet(leveldbKey, data, found);
   if (!ok) {
-    record = String();
     InternalError(IDBLevelDBBackingStoreReadErrorGetRecord);
     return false;
   }
@@ -930,11 +931,10 @@ bool IDBBackingStore::getRecord(IDBBackingStore::Transaction* transaction,
   const char* p = decodeVarInt(data.begin(), data.end(), version);
   if (!p) {
     InternalError(IDBLevelDBBackingStoreReadErrorGetRecord);
-    record = String();
     return false;
   }
 
-  record = decodeString(p, data.end());
+  record.appendRange(p, static_cast<const char*>(data.end()));
   return true;
 }
 
@@ -973,7 +973,7 @@ bool IDBBackingStore::putRecord(IDBBackingStore::Transaction* transaction,
                                 int64_t databaseId,
                                 int64_t objectStoreId,
                                 const IDBKey& key,
-                                const String& value,
+                                const Vector<uint8_t>& value,
                                 RecordIdentifier* recordIdentifier) {
   IDB_TRACE("IDBBackingStore::putRecord");
   ASSERT(key.isValid());
@@ -990,7 +990,7 @@ bool IDBBackingStore::putRecord(IDBBackingStore::Transaction* transaction,
 
   Vector<char> v;
   v.append(encodeVarInt(version));
-  v.append(encodeString(value));
+  v.appendVector(value);
 
   levelDBTransaction->put(objectStoredataKey, v);
 
@@ -1648,9 +1648,9 @@ class ObjectStoreKeyCursorImpl : public IDBBackingStore::Cursor {
   }
 
   // IDBBackingStore::Cursor
-  virtual String value() const {
+  virtual const Vector<uint8_t>& value() const {
     ASSERT_NOT_REACHED();
-    return String();
+    return *new Vector<uint8_t>();
   }
   virtual bool loadCurrentRow();
 
@@ -1705,7 +1705,7 @@ class ObjectStoreCursorImpl : public IDBBackingStore::Cursor {
   }
 
   // IDBBackingStore::Cursor
-  virtual String value() const { return m_currentValue; }
+  virtual const Vector<uint8_t>& value() const { return m_currentValue; }
   virtual bool loadCurrentRow();
 
  private:
@@ -1717,7 +1717,7 @@ class ObjectStoreCursorImpl : public IDBBackingStore::Cursor {
   ObjectStoreCursorImpl(const ObjectStoreCursorImpl* other)
       : IDBBackingStore::Cursor(other), m_currentValue(other->m_currentValue) {}
 
-  String m_currentValue;
+  Vector<uint8_t> m_currentValue;
 };
 
 bool ObjectStoreCursorImpl::loadCurrentRow() {
@@ -1745,7 +1745,9 @@ bool ObjectStoreCursorImpl::loadCurrentRow() {
   // FIXME: This re-encodes what was just decoded; try and optimize.
   m_recordIdentifier.reset(encodeIDBKey(*m_currentKey), version);
 
-  m_currentValue = decodeString(valuePosition, m_iterator->value().end());
+  m_currentValue.clear();
+  m_currentValue.appendRange(
+      valuePosition, static_cast<const char*>(m_iterator->value().end()));
 
   return true;
 }
@@ -1763,9 +1765,9 @@ class IndexKeyCursorImpl : public IDBBackingStore::Cursor {
   }
 
   // IDBBackingStore::Cursor
-  virtual String value() const {
+  virtual const Vector<uint8_t>& value() const {
     ASSERT_NOT_REACHED();
-    return String();
+    return *new Vector<uint8_t>();
   }
   virtual PassRefPtr<IDBKey> primaryKey() const { return m_primaryKey; }
   virtual const IDBBackingStore::RecordIdentifier& recordIdentifier() const {
@@ -1848,7 +1850,7 @@ class IndexCursorImpl : public IDBBackingStore::Cursor {
   }
 
   // IDBBackingStore::Cursor
-  virtual String value() const { return m_value; }
+  virtual const Vector<uint8_t>& value() const { return m_currentValue; }
   virtual PassRefPtr<IDBKey> primaryKey() const { return m_primaryKey; }
   virtual const IDBBackingStore::RecordIdentifier& recordIdentifier() const {
     ASSERT_NOT_REACHED();
@@ -1864,11 +1866,11 @@ class IndexCursorImpl : public IDBBackingStore::Cursor {
   IndexCursorImpl(const IndexCursorImpl* other)
       : IDBBackingStore::Cursor(other),
         m_primaryKey(other->m_primaryKey),
-        m_value(other->m_value),
+        m_currentValue(other->m_currentValue),
         m_primaryLevelDBKey(other->m_primaryLevelDBKey) {}
 
   RefPtr<IDBKey> m_primaryKey;
-  String m_value;
+  Vector<uint8_t> m_currentValue;
   Vector<char> m_primaryLevelDBKey;
 };
 
@@ -1918,7 +1920,8 @@ bool IndexCursorImpl::loadCurrentRow() {
     return false;
   }
 
-  m_value = decodeString(t, result.end());
+  m_currentValue.clear();
+  m_currentValue.appendRange(t, static_cast<const char*>(result.end()));
   return true;
 }
 

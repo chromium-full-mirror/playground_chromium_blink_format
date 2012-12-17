@@ -108,12 +108,12 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                          int64_t databaseId,
                          int64_t objectStoreId,
                          const IDBKey&,
-                         String& record) WARN_UNUSED_RETURN;
+                         Vector<uint8_t>& record) WARN_UNUSED_RETURN;
   virtual bool putRecord(IDBBackingStore::Transaction*,
                          int64_t databaseId,
                          int64_t objectStoreId,
                          const IDBKey&,
-                         const String& value,
+                         const Vector<uint8_t>& value,
                          RecordIdentifier*) WARN_UNUSED_RETURN;
   virtual void clearObjectStore(IDBBackingStore::Transaction*,
                                 int64_t databaseId,
@@ -195,7 +195,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
 
     virtual PassRefPtr<Cursor> clone() = 0;
     virtual PassRefPtr<IDBKey> primaryKey() const { return m_currentKey; }
-    virtual String value() const = 0;
+    virtual const Vector<uint8_t>& value() const = 0;
     virtual const RecordIdentifier& recordIdentifier() const {
       return m_recordIdentifier;
     }

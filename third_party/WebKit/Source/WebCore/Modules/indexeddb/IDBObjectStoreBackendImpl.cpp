@@ -361,7 +361,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreRetrievalOperation::perform(
     key = backingStoreCursor->key();
   }
 
-  String wireData;
+  Vector<uint8_t> wireData;
   bool ok = m_objectStore->backingStore()->getRecord(
       transaction->backingStoreTransaction(), m_objectStore->databaseId(),
       m_objectStore->id(), *key, wireData);
@@ -370,17 +370,17 @@ void IDBObjectStoreBackendImpl::ObjectStoreRetrievalOperation::perform(
         IDBDatabaseException::UnknownError, "Internal error in getRecord."));
     return;
   }
-  if (wireData.isNull()) {
+  if (wireData.isEmpty()) {
     m_callbacks->onSuccess();
     return;
   }
 
   if (m_objectStore->autoIncrement() && !m_objectStore->keyPath().isNull()) {
-    m_callbacks->onSuccess(SerializedScriptValue::createFromWire(wireData), key,
-                           m_objectStore->keyPath());
+    m_callbacks->onSuccess(SerializedScriptValue::createFromWireBytes(wireData),
+                           key, m_objectStore->keyPath());
     return;
   }
-  m_callbacks->onSuccess(SerializedScriptValue::createFromWire(wireData));
+  m_callbacks->onSuccess(SerializedScriptValue::createFromWireBytes(wireData));
 }
 
 void IDBObjectStoreBackendImpl::put(
@@ -696,7 +696,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
 
   backingStoreSuccess = m_objectStore->backingStore()->putRecord(
       transaction->backingStoreTransaction(), m_objectStore->databaseId(),
-      m_objectStore->id(), *m_key, m_value->toWireString(), &recordIdentifier);
+      m_objectStore->id(), *m_key, m_value->toWireBytes(), &recordIdentifier);
   if (!backingStoreSuccess) {
     m_callbacks->onError(IDBDatabaseError::create(
         IDBDatabaseException::UnknownError,
