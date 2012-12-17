@@ -36,17 +36,15 @@ namespace WebCore {
 class EventTracer {
  public:
   static const unsigned char* getTraceCategoryEnabledFlag(const char*);
-  static int addTraceEvent(char phase,
-                           const unsigned char* categoryEnabledFlag,
-                           const char* name,
-                           unsigned long long id,
-                           int numArgs,
-                           const char** argNames,
-                           const unsigned char* argTypes,
-                           const unsigned long long* argValues,
-                           int thresholdBeginId,
-                           long long threshold,
-                           unsigned char flags);
+  static void addTraceEvent(char phase,
+                            const unsigned char* categoryEnabledFlag,
+                            const char* name,
+                            unsigned long long id,
+                            int numArgs,
+                            const char** argNames,
+                            const unsigned char* argTypes,
+                            const unsigned long long* argValues,
+                            unsigned char flags);
 };
 
 }  // namespace WebCore

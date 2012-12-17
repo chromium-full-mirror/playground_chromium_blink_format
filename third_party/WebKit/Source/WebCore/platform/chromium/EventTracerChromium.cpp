@@ -40,20 +40,18 @@ const unsigned char* EventTracer::getTraceCategoryEnabledFlag(
   return WebKit::Platform::current()->getTraceCategoryEnabledFlag(categoryName);
 }
 
-int EventTracer::addTraceEvent(char phase,
-                               const unsigned char* categoryEnabledFlag,
-                               const char* name,
-                               unsigned long long id,
-                               int numArgs,
-                               const char** argNames,
-                               const unsigned char* argTypes,
-                               const unsigned long long* argValues,
-                               int thresholdBeginId,
-                               long long threshold,
-                               unsigned char flags) {
-  return WebKit::Platform::current()->addTraceEvent(
-      phase, categoryEnabledFlag, name, id, numArgs, argNames, argTypes,
-      argValues, thresholdBeginId, threshold, flags);
+void EventTracer::addTraceEvent(char phase,
+                                const unsigned char* categoryEnabledFlag,
+                                const char* name,
+                                unsigned long long id,
+                                int numArgs,
+                                const char** argNames,
+                                const unsigned char* argTypes,
+                                const unsigned long long* argValues,
+                                unsigned char flags) {
+  return WebKit::Platform::current()->addTraceEvent(phase, categoryEnabledFlag,
+                                                    name, id, numArgs, argNames,
+                                                    argTypes, argValues, flags);
 }
 
 }  // namespace WebCore
