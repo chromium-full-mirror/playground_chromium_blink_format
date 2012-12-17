@@ -39,9 +39,6 @@ class Attribute {
   Attribute(const QualifiedName& name, const AtomicString& value)
       : m_name(name), m_value(value) {}
 
-  Attribute(const AtomicString& name, const AtomicString& value)
-      : m_name(nullAtom, name, nullAtom), m_value(value) {}
-
   // NOTE: The references returned by these functions are only valid for as long
   // as the Attribute stays in place. For example, calling a function that
   // mutates
@@ -53,7 +50,6 @@ class Attribute {
 
   const QualifiedName& name() const { return m_name; }
 
-  bool isNull() const { return m_value.isNull(); }
   bool isEmpty() const { return m_value.isEmpty(); }
 
   void setValue(const AtomicString& value) { m_value = value; }
