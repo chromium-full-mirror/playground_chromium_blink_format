@@ -34,10 +34,10 @@
 #include "WebTestDelegate.h"
 #include "WebTouchPoint.h"
 #include "platform/WebGraphicsContext3D.h"
-#include "platform/WebKitPlatformSupport.h"
 #include "public/WebCompositorSupport.h"
 #include "public/WebExternalTextureLayer.h"
 #include "public/WebExternalTextureLayerClient.h"
+#include <public/Platform.h>
 #include <wtf/Assertions.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -307,7 +307,7 @@ WebTestPluginImpl::~WebTestPluginImpl() {}
 
 bool WebTestPluginImpl::initialize(WebPluginContainer* container) {
   WebGraphicsContext3D::Attributes attrs;
-  m_context = webKitPlatformSupport()->createOffscreenGraphicsContext3D(attrs);
+  m_context = Platform::current()->createOffscreenGraphicsContext3D(attrs);
   if (!m_context)
     return false;
 
@@ -318,7 +318,7 @@ bool WebTestPluginImpl::initialize(WebPluginContainer* container) {
     return false;
 
   m_layer = adoptPtr(
-      webKitPlatformSupport()->compositorSupport()->createExternalTextureLayer(
+      Platform::current()->compositorSupport()->createExternalTextureLayer(
           this));
   m_container = container;
   m_container->setWebLayer(m_layer->layer());
