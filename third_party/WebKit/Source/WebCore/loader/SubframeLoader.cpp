@@ -174,7 +174,6 @@ bool SubframeLoader::requestPlugin(HTMLPlugInImageElement* ownerElement,
 
   ASSERT(ownerElement->hasTagName(objectTag) ||
          ownerElement->hasTagName(embedTag));
-  ownerElement->subframeLoaderWillLoadPlugIn(url);
   return loadPlugin(ownerElement, url, mimeType, paramNames, paramValues,
                     useFallback);
 }
@@ -538,6 +537,8 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
   if (!renderer || useFallback)
     return false;
 
+  pluginElement->subframeLoaderWillCreatePlugIn(url);
+
   IntSize contentSize = roundedIntSize(
       LayoutSize(renderer->contentWidth(), renderer->contentHeight()));
   bool loadManually = document()->isPluginDocument() && !m_containsPlugins &&
@@ -553,6 +554,7 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
     return false;
   }
 
+  pluginElement->subframeLoaderDidCreatePlugIn(widget.get());
   renderer->setWidget(widget);
   m_containsPlugins = true;
 

@@ -31,6 +31,7 @@ namespace WebCore {
 class HTMLImageLoader;
 class FrameLoader;
 class MouseEvent;
+class Widget;
 
 enum PluginCreationOption {
   CreateAnyWidgetType,
@@ -68,7 +69,8 @@ class HTMLPlugInImageElement
   void userDidClickSnapshot(PassRefPtr<MouseEvent>);
 
   // Plug-in URL might not be the same as url() with overriding parameters.
-  void subframeLoaderWillLoadPlugIn(const KURL& plugInURL);
+  void subframeLoaderWillCreatePlugIn(const KURL& plugInURL);
+  void subframeLoaderDidCreatePlugIn(const Widget*);
 
  protected:
   HTMLPlugInImageElement(const QualifiedName& tagName,

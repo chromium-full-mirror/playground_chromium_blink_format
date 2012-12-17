@@ -153,6 +153,7 @@ class PluginView : public WebCore::PluginViewBase,
   virtual WebCore::Scrollbar* horizontalScrollbar();
   virtual WebCore::Scrollbar* verticalScrollbar();
   virtual bool wantsWheelEvents();
+  virtual bool shouldAlwaysAutoStart() const OVERRIDE;
 
   // WebCore::Widget
   virtual void setFrameRect(const WebCore::IntRect&);
