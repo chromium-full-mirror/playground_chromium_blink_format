@@ -50,6 +50,27 @@ static const HashTableValue
 
 static const HashTable JSTestOverloadedConstructorsConstructorTable = {
     1, 0, JSTestOverloadedConstructorsConstructorTableValues, 0};
+EncodedJSValue JSC_HOST_CALL
+JSTestOverloadedConstructorsConstructor::constructJSTestOverloadedConstructors(
+    ExecState* exec) {
+  JSTestOverloadedConstructorsConstructor* castedThis =
+      jsCast<JSTestOverloadedConstructorsConstructor*>(exec->callee());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
+  const String& string(
+      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
+          ? String()
+          : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
+                .toString(exec)
+                ->value(exec));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+  RefPtr<TestOverloadedConstructors> object =
+      TestOverloadedConstructors::create(string);
+  return JSValue::encode(
+      asObject(toJS(exec, castedThis->globalObject(), object.get())));
+}
+
 const ClassInfo JSTestOverloadedConstructorsConstructor::s_info = {
     "TestOverloadedConstructorsConstructor", &Base::s_info,
     &JSTestOverloadedConstructorsConstructorTable, 0,
@@ -94,27 +115,6 @@ bool JSTestOverloadedConstructorsConstructor::getOwnPropertyDescriptor(
       exec, &JSTestOverloadedConstructorsConstructorTable,
       jsCast<JSTestOverloadedConstructorsConstructor*>(object), propertyName,
       descriptor);
-}
-
-EncodedJSValue JSC_HOST_CALL
-JSTestOverloadedConstructorsConstructor::constructJSTestOverloadedConstructors(
-    ExecState* exec) {
-  JSTestOverloadedConstructorsConstructor* castedThis =
-      jsCast<JSTestOverloadedConstructorsConstructor*>(exec->callee());
-  if (exec->argumentCount() < 1)
-    return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  const String& string(
-      MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined).isEmpty()
-          ? String()
-          : MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)
-                .toString(exec)
-                ->value(exec));
-  if (exec->hadException())
-    return JSValue::encode(jsUndefined());
-  RefPtr<TestOverloadedConstructors> object =
-      TestOverloadedConstructors::create(string);
-  return JSValue::encode(
-      asObject(toJS(exec, castedThis->globalObject(), object.get())));
 }
 
 ConstructType JSTestOverloadedConstructorsConstructor::getConstructData(

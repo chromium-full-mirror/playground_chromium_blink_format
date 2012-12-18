@@ -91,24 +91,6 @@ bool JSTestNamedConstructorConstructor::getOwnPropertyDescriptor(
       descriptor);
 }
 
-const ClassInfo JSTestNamedConstructorNamedConstructor::s_info = {
-    "AudioConstructor", &Base::s_info, 0, 0,
-    CREATE_METHOD_TABLE(JSTestNamedConstructorNamedConstructor)};
-
-JSTestNamedConstructorNamedConstructor::JSTestNamedConstructorNamedConstructor(
-    Structure* structure,
-    JSDOMGlobalObject* globalObject)
-    : DOMConstructorWithDocument(structure, globalObject) {}
-
-void JSTestNamedConstructorNamedConstructor::finishCreation(
-    ExecState* exec,
-    JSDOMGlobalObject* globalObject) {
-  Base::finishCreation(globalObject);
-  ASSERT(inherits(&s_info));
-  putDirect(exec->globalData(), exec->propertyNames().prototype,
-            JSTestNamedConstructorPrototype::self(exec, globalObject), None);
-}
-
 EncodedJSValue JSC_HOST_CALL
 JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
     ExecState* exec) {
@@ -150,6 +132,24 @@ JSTestNamedConstructorNamedConstructor::constructJSTestNamedConstructor(
   }
   return JSValue::encode(
       asObject(toJS(exec, castedThis->globalObject(), object.get())));
+}
+
+const ClassInfo JSTestNamedConstructorNamedConstructor::s_info = {
+    "AudioConstructor", &Base::s_info, 0, 0,
+    CREATE_METHOD_TABLE(JSTestNamedConstructorNamedConstructor)};
+
+JSTestNamedConstructorNamedConstructor::JSTestNamedConstructorNamedConstructor(
+    Structure* structure,
+    JSDOMGlobalObject* globalObject)
+    : DOMConstructorWithDocument(structure, globalObject) {}
+
+void JSTestNamedConstructorNamedConstructor::finishCreation(
+    ExecState* exec,
+    JSDOMGlobalObject* globalObject) {
+  Base::finishCreation(globalObject);
+  ASSERT(inherits(&s_info));
+  putDirect(exec->globalData(), exec->propertyNames().prototype,
+            JSTestNamedConstructorPrototype::self(exec, globalObject), None);
 }
 
 ConstructType JSTestNamedConstructorNamedConstructor::getConstructData(

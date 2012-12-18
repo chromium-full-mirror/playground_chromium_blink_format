@@ -416,6 +416,21 @@ COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
 COMPILE_ASSERT(15 == TestObj::CONST_IMPL,
                TestObjEnumCONST_IMPLIsWrongUseDoNotCheckConstants);
 
+EncodedJSValue JSC_HOST_CALL
+JSTestObjConstructor::constructJSTestObj(ExecState* exec) {
+  JSTestObjConstructor* castedThis =
+      jsCast<JSTestObjConstructor*>(exec->callee());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
+  if (exec->argumentCount() <= 0 || !exec->argument(0).isFunction())
+    return throwVMTypeError(exec);
+  RefPtr<TestCallback> testCallback = JSTestCallback::create(
+      asObject(exec->argument(0)), castedThis->globalObject());
+  RefPtr<TestObj> object = TestObj::create(testCallback);
+  return JSValue::encode(
+      asObject(toJS(exec, castedThis->globalObject(), object.get())));
+}
+
 const ClassInfo JSTestObjConstructor::s_info = {
     "TestObjectConstructor", &Base::s_info, &JSTestObjConstructorTable, 0,
     CREATE_METHOD_TABLE(JSTestObjConstructor)};
@@ -452,21 +467,6 @@ bool JSTestObjConstructor::getOwnPropertyDescriptor(
   return getStaticPropertyDescriptor<JSTestObjConstructor, JSDOMWrapper>(
       exec, &JSTestObjConstructorTable, jsCast<JSTestObjConstructor*>(object),
       propertyName, descriptor);
-}
-
-EncodedJSValue JSC_HOST_CALL
-JSTestObjConstructor::constructJSTestObj(ExecState* exec) {
-  JSTestObjConstructor* castedThis =
-      jsCast<JSTestObjConstructor*>(exec->callee());
-  if (exec->argumentCount() < 1)
-    return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  if (exec->argumentCount() <= 0 || !exec->argument(0).isFunction())
-    return throwVMTypeError(exec);
-  RefPtr<TestCallback> testCallback = JSTestCallback::create(
-      asObject(exec->argument(0)), castedThis->globalObject());
-  RefPtr<TestObj> object = TestObj::create(testCallback);
-  return JSValue::encode(
-      asObject(toJS(exec, castedThis->globalObject(), object.get())));
 }
 
 ConstructType JSTestObjConstructor::getConstructData(

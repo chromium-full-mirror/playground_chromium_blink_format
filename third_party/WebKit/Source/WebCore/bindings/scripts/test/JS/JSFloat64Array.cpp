@@ -54,6 +54,31 @@ static const HashTableValue JSFloat64ArrayConstructorTableValues[] = {
 
 static const HashTable JSFloat64ArrayConstructorTable = {
     1, 0, JSFloat64ArrayConstructorTableValues, 0};
+EncodedJSValue JSC_HOST_CALL
+JSFloat64ArrayConstructor::constructJSFloat64Array(ExecState* exec) {
+  JSFloat64ArrayConstructor* jsConstructor =
+      jsCast<JSFloat64ArrayConstructor*>(exec->callee());
+  RefPtr<Float64Array> array =
+      constructArrayBufferView<Float64Array, double>(exec);
+  if (!array.get())
+    // Exception has already been thrown.
+    return JSValue::encode(JSValue());
+  return JSValue::encode(
+      asObject(toJS(exec, jsConstructor->globalObject(), array.get())));
+}
+
+JSC::JSValue toJS(JSC::ExecState* exec,
+                  JSDOMGlobalObject* globalObject,
+                  Float64Array* object) {
+  return toJSArrayBufferView<JSFloat64Array>(exec, globalObject, object);
+}
+
+void JSFloat64Array::indexSetter(JSC::ExecState* exec,
+                                 unsigned index,
+                                 JSC::JSValue value) {
+  impl()->set(index, value.toNumber(exec));
+}
+
 static const HashTable* getJSFloat64ArrayConstructorTable(ExecState* exec) {
   return getHashTableForGlobalData(exec->globalData(),
                                    &JSFloat64ArrayConstructorTable);
@@ -98,31 +123,6 @@ bool JSFloat64ArrayConstructor::getOwnPropertyDescriptor(
   return getStaticValueDescriptor<JSFloat64ArrayConstructor, JSDOMWrapper>(
       exec, getJSFloat64ArrayConstructorTable(exec),
       jsCast<JSFloat64ArrayConstructor*>(object), propertyName, descriptor);
-}
-
-EncodedJSValue JSC_HOST_CALL
-JSFloat64ArrayConstructor::constructJSFloat64Array(ExecState* exec) {
-  JSFloat64ArrayConstructor* jsConstructor =
-      jsCast<JSFloat64ArrayConstructor*>(exec->callee());
-  RefPtr<Float64Array> array =
-      constructArrayBufferView<Float64Array, double>(exec);
-  if (!array.get())
-    // Exception has already been thrown.
-    return JSValue::encode(JSValue());
-  return JSValue::encode(
-      asObject(toJS(exec, jsConstructor->globalObject(), array.get())));
-}
-
-JSC::JSValue toJS(JSC::ExecState* exec,
-                  JSDOMGlobalObject* globalObject,
-                  Float64Array* object) {
-  return toJSArrayBufferView<JSFloat64Array>(exec, globalObject, object);
-}
-
-void JSFloat64Array::indexSetter(JSC::ExecState* exec,
-                                 unsigned index,
-                                 JSC::JSValue value) {
-  impl()->set(index, value.toNumber(exec));
 }
 
 ConstructType JSFloat64ArrayConstructor::getConstructData(
