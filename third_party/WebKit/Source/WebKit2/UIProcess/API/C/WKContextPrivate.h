@@ -66,6 +66,11 @@ WK_EXPORT void WKContextSetDomainRelaxationForbiddenForURLScheme(
 WK_EXPORT void WKContextSetIconDatabasePath(WKContextRef context,
                                             WKStringRef iconDatabasePath);
 
+WK_EXPORT void WKContextAllowSpecificHTTPSCertificateForHost(
+    WKContextRef context,
+    WKCertificateInfoRef certificate,
+    WKStringRef host);
+
 // FIXME: These functions are only effective if called before the Web process is
 // launched. But
 // we should really change these settings to be on WebPreferences and changeable

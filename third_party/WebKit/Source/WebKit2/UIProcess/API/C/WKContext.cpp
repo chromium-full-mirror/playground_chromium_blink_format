@@ -271,6 +271,15 @@ void WKContextSetIconDatabasePath(WKContextRef contextRef,
   toImpl(contextRef)->setIconDatabasePath(toImpl(iconDatabasePath)->string());
 }
 
+void WKContextAllowSpecificHTTPSCertificateForHost(
+    WKContextRef contextRef,
+    WKCertificateInfoRef certificateRef,
+    WKStringRef hostRef) {
+  toImpl(contextRef)
+      ->allowSpecificHTTPSCertificateForHost(toImpl(certificateRef),
+                                             toImpl(hostRef)->string());
+}
+
 void WKContextSetDatabaseDirectory(WKContextRef contextRef,
                                    WKStringRef databaseDirectory) {
   toImpl(contextRef)->setDatabaseDirectory(toImpl(databaseDirectory)->string());

@@ -288,6 +288,9 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
     m_overrideCookieStorageDirectory = dir;
   }
 
+  void allowSpecificHTTPSCertificateForHost(const WebCertificateInfo*,
+                                            const String& host);
+
   WebProcessProxy* ensureSharedWebProcess();
   WebProcessProxy*
   createNewWebProcessRespectingProcessCountLimit();  // Will return an existing
