@@ -312,7 +312,10 @@ class RenderView : public RenderBlock {
          renderer->isBlockFlow())
 #if ENABLE(CSS_EXCLUSIONS)
         || (renderer->isRenderBlock() &&
-            toRenderBlock(renderer)->exclusionShapeInsideInfo())
+            toRenderBlock(renderer)->exclusionShapeInsideInfo()) ||
+        (m_layoutState->exclusionShapeInsideInfo() &&
+         renderer->isRenderBlock() &&
+         !toRenderBlock(renderer)->allowsExclusionShapeInsideInfoSharing())
 #endif
             ) {
       m_layoutState = new (renderArena())

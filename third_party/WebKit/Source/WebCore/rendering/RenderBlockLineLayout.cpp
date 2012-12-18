@@ -1818,6 +1818,8 @@ void RenderBlock::layoutRunsAndFloatsInRange(
   ExclusionShapeInsideInfo* exclusionShapeInsideInfo =
       layoutExclusionShapeInsideInfo(this);
   if (exclusionShapeInsideInfo) {
+    ASSERT(exclusionShapeInsideInfo->ownerBlock() == this ||
+           allowsExclusionShapeInsideInfoSharing());
     if (exclusionShapeInsideInfo != this->exclusionShapeInsideInfo()) {
       // FIXME Bug 100284: If subsequent LayoutStates are pushed, we will have
       // to add
