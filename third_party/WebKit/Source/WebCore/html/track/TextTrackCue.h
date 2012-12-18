@@ -121,6 +121,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   const String& text() const { return m_content; }
   void setText(const String&);
 
+  const String& cueSettings() const { return m_settings; }
   void setCueSettings(const String&);
 
   int cueIndex();
@@ -190,6 +191,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   double m_startTime;
   double m_endTime;
   String m_content;
+  String m_settings;
   int m_linePosition;
   int m_computedLinePosition;
   int m_textPosition;

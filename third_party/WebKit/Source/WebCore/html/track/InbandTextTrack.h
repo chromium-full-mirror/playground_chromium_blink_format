@@ -61,6 +61,12 @@ class InbandTextTrack : public TextTrack, public InbandTextTrackPrivateClient {
                       const String&,
                       const String&,
                       const String&) OVERRIDE;
+  virtual bool hasCue(InbandTextTrackPrivate*,
+                      double,
+                      double,
+                      const String&,
+                      const String&,
+                      const String&) OVERRIDE;
 
   RefPtr<InbandTextTrackPrivate> m_private;
 };
