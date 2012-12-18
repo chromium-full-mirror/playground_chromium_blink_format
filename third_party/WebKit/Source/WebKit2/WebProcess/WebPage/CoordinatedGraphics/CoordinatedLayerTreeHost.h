@@ -89,6 +89,9 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   virtual PassRefPtr<CoordinatedImageBacking> createImageBackingIfNeeded(
       WebCore::Image*) OVERRIDE;
 
+  virtual bool isFlushingLayerChanges() const OVERRIDE {
+    return m_isFlushingLayerChanges;
+  }
   virtual void createTile(CoordinatedLayerID,
                           uint32_t tileID,
                           const SurfaceUpdateInfo&,
@@ -226,6 +229,7 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   // We don't send the messages related to releasing resources to UI Process
   // during purging, because UI Process already had removed all resources.
   bool m_isPurging;
+  bool m_isFlushingLayerChanges;
 
   bool m_waitingForUIProcess;
   bool m_isSuspended;
