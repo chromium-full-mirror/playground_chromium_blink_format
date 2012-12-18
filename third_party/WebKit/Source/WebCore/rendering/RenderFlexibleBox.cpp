@@ -361,12 +361,12 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit) {
 
   Vector<LineContext> lineContexts;
   OrderHashSet orderValues;
-  computeMainAxisPreferredSizes(relayoutChildren, orderValues);
+  computeMainAxisPreferredSizes(orderValues);
   m_orderIterator = adoptPtr(new OrderIterator(this, orderValues));
 
   ChildFrameRects oldChildRects;
   appendChildFrameRects(oldChildRects);
-  layoutFlexItems(lineContexts);
+  layoutFlexItems(relayoutChildren, lineContexts);
 
   LayoutUnit oldClientAfterEdge = clientLogicalBottom();
   updateLogicalHeight();
@@ -766,7 +766,8 @@ LayoutUnit RenderFlexibleBox::preferredMainAxisContentExtentForChild(
                                      child, MainOrPreferredSize, flexBasis));
 }
 
-void RenderFlexibleBox::layoutFlexItems(Vector<LineContext>& lineContexts) {
+void RenderFlexibleBox::layoutFlexItems(bool relayoutChildren,
+                                        Vector<LineContext>& lineContexts) {
   ASSERT(m_orderIterator);
 
   OrderedFlexItemList orderedChildren;
@@ -798,7 +799,7 @@ void RenderFlexibleBox::layoutFlexItems(Vector<LineContext>& lineContexts) {
     }
 
     layoutAndPlaceChildren(crossAxisOffset, orderedChildren, childSizes,
-                           availableFreeSpace, lineContexts);
+                           availableFreeSpace, relayoutChildren, lineContexts);
   }
 }
 
@@ -927,7 +928,6 @@ LayoutUnit RenderFlexibleBox::computeChildMarginValue(Length margin,
 }
 
 void RenderFlexibleBox::computeMainAxisPreferredSizes(
-    bool relayoutChildren,
     OrderHashSet& orderValues) {
   RenderView* renderView = view();
   for (RenderBox* child = firstChildBox(); child;
@@ -943,8 +943,7 @@ void RenderFlexibleBox::computeMainAxisPreferredSizes(
                                                  : child->style()->minHeight();
     if (hasOrthogonalFlow(child) &&
         (flexBasisForChild(child).isAuto() || childMainAxisMin.isAuto())) {
-      if (!relayoutChildren)
-        child->setChildNeedsLayout(true, MarkOnlyThis);
+      child->setChildNeedsLayout(true, MarkOnlyThis);
       child->layoutIfNeeded();
     }
 
@@ -1238,6 +1237,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
     const OrderedFlexItemList& children,
     const Vector<LayoutUnit>& childSizes,
     LayoutUnit availableFreeSpace,
+    bool relayoutChildren,
     Vector<LineContext>& lineContexts) {
   ASSERT(childSizes.size() == children.size());
 
@@ -1265,6 +1265,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
                                       FlipForRowReverse);
       continue;
     }
+
     LayoutUnit childPreferredSize =
         childSizes[i] + mainAxisBorderAndPaddingExtentForChild(child);
     setLogicalOverrideSize(child, childPreferredSize);
@@ -1278,6 +1279,7 @@ void RenderFlexibleBox::layoutAndPlaceChildren(
       // updateAutoMarginsInCrossAxis, we reset the margins here.
       resetAutoMarginsAndLogicalTopInCrossAxis(child);
     }
+    updateBlockChildDirtyBitsBeforeLayout(relayoutChildren, child);
     child->layoutIfNeeded();
 
     updateAutoMarginsInMainAxis(child, autoMarginOffset);

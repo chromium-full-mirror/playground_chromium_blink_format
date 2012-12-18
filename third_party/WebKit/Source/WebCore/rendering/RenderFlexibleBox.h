@@ -129,7 +129,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit mainAxisScrollbarExtentForChild(RenderBox* child) const;
   LayoutUnit preferredMainAxisContentExtentForChild(RenderBox* child);
 
-  void layoutFlexItems(Vector<LineContext>&);
+  void layoutFlexItems(bool relayoutChildren, Vector<LineContext>&);
   LayoutUnit autoMarginOffsetInMainAxis(const OrderedFlexItemList&,
                                         LayoutUnit& availableFreeSpace);
   void updateAutoMarginsInMainAxis(RenderBox* child,
@@ -149,7 +149,7 @@ class RenderFlexibleBox : public RenderBlock {
   LayoutUnit marginBoxAscentForChild(RenderBox*);
 
   LayoutUnit computeChildMarginValue(Length margin, RenderView*);
-  void computeMainAxisPreferredSizes(bool relayoutChildren, OrderHashSet&);
+  void computeMainAxisPreferredSizes(OrderHashSet&);
   LayoutUnit adjustChildSizeForMinAndMax(RenderBox*, LayoutUnit childSize);
   bool computeNextFlexLine(OrderedFlexItemList& orderedChildren,
                            LayoutUnit& preferredMainAxisExtent,
@@ -182,6 +182,7 @@ class RenderFlexibleBox : public RenderBlock {
                               const OrderedFlexItemList&,
                               const Vector<LayoutUnit>& childSizes,
                               LayoutUnit availableFreeSpace,
+                              bool relayoutChildren,
                               Vector<LineContext>&);
   void layoutColumnReverse(const OrderedFlexItemList&,
                            LayoutUnit crossAxisOffset,
