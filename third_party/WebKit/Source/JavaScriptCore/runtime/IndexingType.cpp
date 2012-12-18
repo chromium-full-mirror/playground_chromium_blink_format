@@ -72,8 +72,7 @@ IndexingType leastUpperBoundOfIndexingTypeAndValue(IndexingType indexingType,
                                               speculationFromValue(value));
 }
 
-const char* indexingTypeToString(IndexingType indexingType) {
-  static char result[128];
+void dumpIndexingType(PrintStream& out, IndexingType indexingType) {
   const char* basicName;
   switch (indexingType & AllArrayTypes) {
     case NonArray:
@@ -120,11 +119,9 @@ const char* indexingTypeToString(IndexingType indexingType) {
       break;
   }
 
-  snprintf(result, sizeof(result), "%s%s", basicName,
-           (indexingType & MayHaveIndexedAccessors) ? "|MayHaveIndexedAccessors"
-                                                    : "");
-
-  return result;
+  out.printf("%s%s", basicName, (indexingType & MayHaveIndexedAccessors)
+                                    ? "|MayHaveIndexedAccessors"
+                                    : "");
 }
 
 }  // namespace JSC

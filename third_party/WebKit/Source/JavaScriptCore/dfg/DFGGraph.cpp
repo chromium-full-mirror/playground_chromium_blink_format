@@ -234,15 +234,13 @@ void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
     for (size_t i = 0; i < node.structureSet().size(); ++i) {
       out.print(hasPrinted ? ", " : "", "struct(",
                 RawPointer(node.structureSet()[i]), ": ",
-                indexingTypeToString(node.structureSet()[i]->indexingType()),
-                ")");
+                IndexingTypeDump(node.structureSet()[i]->indexingType()), ")");
       hasPrinted = true;
     }
   }
   if (node.hasStructure()) {
     out.print(hasPrinted ? ", " : "", "struct(", RawPointer(node.structure()),
-              ": ", indexingTypeToString(node.structure()->indexingType()),
-              ")");
+              ": ", IndexingTypeDump(node.structure()->indexingType()), ")");
     hasPrinted = true;
   }
   if (node.hasStructureTransitionData()) {
@@ -293,7 +291,7 @@ void Graph::dump(PrintStream& out, const char* prefix, NodeIndex nodeIndex) {
   if (node.hasIndexingType()) {
     if (hasPrinted)
       out.print(", ");
-    out.print(indexingTypeToString(node.indexingType()));
+    out.print(IndexingTypeDump(node.indexingType()));
     hasPrinted = true;
   }
   if (node.hasExecutionCounter()) {
