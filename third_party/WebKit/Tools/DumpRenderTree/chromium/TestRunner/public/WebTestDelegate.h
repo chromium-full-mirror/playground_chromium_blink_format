@@ -38,6 +38,7 @@
 namespace WebKit {
 struct WebContextMenuData;
 class WebGamepads;
+class WebIntentRequest;
 }
 
 namespace WebTestRunner {
@@ -80,6 +81,8 @@ class WebTestDelegate {
   }
   virtual WebPreferences* preferences() { return 0; }
   virtual void applyPreferences(){};
+  virtual void setCurrentWebIntentRequest(const WebKit::WebIntentRequest&){};
+  virtual WebKit::WebIntentRequest* currentWebIntentRequest() { return 0; }
 };
 }
 

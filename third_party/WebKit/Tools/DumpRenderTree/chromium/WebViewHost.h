@@ -62,7 +62,6 @@ class WebDeviceOrientationClientMock;
 class WebGeolocationClient;
 class WebGeolocationClientMock;
 class WebGeolocationServiceMock;
-class WebIntentServiceInfo;
 class WebSerializedScriptValue;
 class WebSharedWorkerClient;
 class WebSpeechInputController;
@@ -168,6 +167,9 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual WebKit::WebURL rewriteLayoutTestsURL(const std::string&) OVERRIDE;
   virtual WebTestRunner::WebPreferences* preferences() OVERRIDE;
   virtual void applyPreferences() OVERRIDE;
+  virtual void setCurrentWebIntentRequest(
+      const WebKit::WebIntentRequest&) OVERRIDE;
+  virtual WebKit::WebIntentRequest* currentWebIntentRequest() OVERRIDE;
 
   // NavigationHost
   virtual bool navigate(const TestNavigationEntry&, bool reload);
@@ -377,16 +379,6 @@ class WebViewHost : public WebKit::WebViewClient,
       WebKit::WebFrame* targetFrame,
       WebKit::WebSecurityOrigin target,
       WebKit::WebDOMMessageEvent);
-  virtual void registerIntentService(WebKit::WebFrame*,
-                                     const WebKit::WebIntentServiceInfo&);
-  virtual void dispatchIntent(WebKit::WebFrame*,
-                              const WebKit::WebIntentRequest&);
-  virtual void deliveredIntentResult(WebKit::WebFrame*,
-                                     int,
-                                     const WebKit::WebSerializedScriptValue&);
-  virtual void deliveredIntentFailure(WebKit::WebFrame*,
-                                      int,
-                                      const WebKit::WebSerializedScriptValue&);
 
   WebKit::WebDeviceOrientationClientMock* deviceOrientationClientMock();
 
@@ -400,9 +392,6 @@ class WebViewHost : public WebKit::WebViewClient,
   // Pending task list, Note taht the method is referred from WebMethodTask
   // class.
   WebTestRunner::WebTaskList* taskList() { return &m_taskList; }
-
-  // The current web intents request.
-  WebKit::WebIntentRequest* currentIntentRequest() { return &m_currentRequest; }
 
  private:
   class HostMethodTask : public WebTestRunner::WebMethodTask<WebViewHost> {

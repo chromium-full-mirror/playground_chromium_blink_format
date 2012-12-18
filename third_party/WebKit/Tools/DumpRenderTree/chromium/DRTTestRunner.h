@@ -43,7 +43,6 @@
 #define DRTTestRunner_h
 
 #include "TestRunner/src/TestRunner.h"
-#include "WebDeliveredIntentClient.h"
 #include "WebTask.h"
 #include "WebTextDirection.h"
 #include "platform/WebArrayBufferView.h"
@@ -277,13 +276,6 @@ class DRTTestRunner : public WebTestRunner::TestRunner {
   void setPointerLockWillRespondAsynchronously(const CppArgumentList&,
                                                CppVariant*);
 #endif
-
-  // Expects one string argument for sending successful result, zero
-  // arguments for sending a failure result.
-  void sendWebIntentResponse(const CppArgumentList&, CppVariant*);
-
-  // Cause the web intent to be delivered to this context.
-  void deliverWebIntent(const CppArgumentList&, CppVariant*);
 
   // Used to set the device scale factor.
   void setBackingScaleFactor(const CppArgumentList&, CppVariant*);
@@ -546,9 +538,6 @@ class DRTTestRunner : public WebTestRunner::TestRunner {
 
   // WAV audio data is stored here.
   WebKit::WebArrayBufferView m_audioData;
-
-  // Mock object for testing delivering web intents.
-  OwnPtr<WebKit::WebDeliveredIntentClient> m_intentClient;
 
   bool m_shouldStayOnPageAfterHandlingBeforeUnload;
 };
