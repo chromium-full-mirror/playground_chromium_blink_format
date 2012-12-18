@@ -578,7 +578,7 @@ void FatFingers::getNodesFromRect(Document* document,
   HitTestRequest::HitTestRequestType requestType =
       HitTestRequest::ReadOnly | HitTestRequest::Active |
       HitTestRequest::IgnoreClipping;
-  if (m_targetType != Text)
+  if (m_targetType == Text)
     requestType |= HitTestRequest::AllowShadowContent;
   HitTestResult result(contentPos, topPadding, rightPadding, bottomPadding,
                        leftPadding);
