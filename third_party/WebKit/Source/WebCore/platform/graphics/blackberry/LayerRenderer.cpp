@@ -765,11 +765,12 @@ void LayerRenderer::updateLayersRecursive(
     // or
     // bottom correctly when panning and zooming, without actually knowing the
     // numeric values of the top and bottom CSS attributes.
-    // In fact, the position is the location of the anchor, so to find the top
-    // left
-    // we have to subtract the anchor times the bounds. The anchor defaults to
-    // (0.5, 0.5) for most layers.
-    if (position.y() - anchorPoint.y() * bounds.height() >
+    // In fact, the position is the location of the anchor, so to find the
+    // mid-point
+    // we have to subtract the anchor offset from the middle (0.5) times the
+    // bounds.
+    // The anchor defaults to (0.5, 0.5) for most layers.
+    if (position.y() + (0.5 - anchorPoint.y()) * bounds.height() >
         layoutY + m_layoutRect.height() / 2) {
       visibleY = min<float>(m_contentsSize.height(),
                             m_visibleRect.y() + m_visibleRect.height());
