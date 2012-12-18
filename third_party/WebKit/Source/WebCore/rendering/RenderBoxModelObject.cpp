@@ -514,8 +514,10 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
   containerContentRect.move(minLeftMargin, minTopMargin);
   containerContentRect.contract(minLeftMargin + minRightMargin,
                                 minTopMargin + minBottomMargin);
+  // Map to the view to avoid including page scale factor.
   constraints.setAbsoluteContainingBlockRect(
-      containingBlock->localToAbsoluteQuad(FloatRect(containerContentRect))
+      containingBlock
+          ->localToContainerQuad(FloatRect(containerContentRect), view())
           .boundingBox());
 
   LayoutRect stickyBoxRect = frameRectForStickyPositioning();
@@ -525,10 +527,13 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
 
   // FIXME: sucks to call localToAbsolute again, but we can't just offset from
   // the previously computed rect if there are transforms.
-  FloatRect absContainerFrame = containingBlock
-                                    ->localToAbsoluteQuad(FloatRect(
-                                        FloatPoint(), containingBlock->size()))
-                                    .boundingBox();
+  // Map to the view to avoid including page scale factor.
+  FloatRect absContainerFrame =
+      containingBlock
+          ->localToContainerQuad(
+              FloatRect(FloatPoint(), containingBlock->size()), view())
+          .boundingBox();
+
   // We can't call localToAbsolute on |this| because that will recur. FIXME: For
   // now, assume that |this| is not transformed.
   FloatRect absoluteStickyBoxRect(absContainerFrame.location() + stickyLocation,
@@ -562,6 +567,11 @@ void RenderBoxModelObject::computeStickyPositionConstraints(
 
 LayoutSize RenderBoxModelObject::stickyPositionOffset() const {
   LayoutRect viewportRect = view()->frameView()->visibleContentRect();
+  float scale = 1;
+  if (Frame* frame = view()->frameView()->frame())
+    scale = frame->frameScaleFactor();
+
+  viewportRect.scale(1 / scale);
 
   StickyPositionViewportConstraints constraints;
   computeStickyPositionConstraints(constraints, viewportRect);
