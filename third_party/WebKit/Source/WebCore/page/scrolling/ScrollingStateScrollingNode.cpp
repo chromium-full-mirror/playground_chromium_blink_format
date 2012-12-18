@@ -45,6 +45,7 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
     ScrollingNodeID nodeID)
     : ScrollingStateNode(stateTree, nodeID),
       m_changedProperties(0),
+      m_frameScaleFactor(1),
       m_wheelEventHandlerCount(0),
       m_shouldUpdateScrollLayerPositionOnMainThread(0),
       m_horizontalScrollElasticity(ScrollElasticityNone),
@@ -61,6 +62,7 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
       m_changedProperties(stateNode.changedProperties()),
       m_viewportRect(stateNode.viewportRect()),
       m_contentsSize(stateNode.contentsSize()),
+      m_frameScaleFactor(stateNode.frameScaleFactor()),
       m_nonFastScrollableRegion(stateNode.nonFastScrollableRegion()),
       m_wheelEventHandlerCount(stateNode.wheelEventHandlerCount()),
       m_shouldUpdateScrollLayerPositionOnMainThread(
@@ -98,6 +100,16 @@ void ScrollingStateScrollingNode::setContentsSize(const IntSize& contentsSize) {
 
   m_contentsSize = contentsSize;
   m_changedProperties |= ContentsSize;
+  m_scrollingStateTree->setHasChangedProperties(true);
+}
+
+void ScrollingStateScrollingNode::setFrameScaleFactor(float scaleFactor) {
+  if (m_frameScaleFactor == scaleFactor)
+    return;
+
+  m_frameScaleFactor = scaleFactor;
+
+  m_changedProperties |= FrameScaleFactor;
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -229,6 +241,11 @@ void ScrollingStateScrollingNode::dumpProperties(TextStream& ts,
     writeIndent(ts, indent + 1);
     ts << "(contents size " << m_contentsSize.width() << " "
        << m_contentsSize.height() << ")\n";
+  }
+
+  if (m_frameScaleFactor != 1) {
+    writeIndent(ts, indent + 1);
+    ts << "(frame scale factor " << m_frameScaleFactor << ")\n";
   }
 
   if (m_shouldUpdateScrollLayerPositionOnMainThread) {
