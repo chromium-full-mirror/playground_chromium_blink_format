@@ -170,12 +170,12 @@ void SurfacePool::initializeVisibleTileBuffer(
   }
 }
 
-bool SurfacePool::hasBackBuffer() const {
-  return !m_availableBackBufferPool.isEmpty();
+unsigned SurfacePool::numberOfAvailableBackBuffers() const {
+  return m_availableBackBufferPool.size();
 }
 
 TileBuffer* SurfacePool::takeBackBuffer() {
-  ASSERT(hasBackBuffer());
+  ASSERT(!m_availableBackBufferPool.isEmpty());
   if (m_availableBackBufferPool.isEmpty())
     return 0;
 

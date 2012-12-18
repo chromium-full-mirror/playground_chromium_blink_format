@@ -1006,12 +1006,7 @@ void FrameLoaderClientBlackBerry::dispatchDidLayout(
       backingStorePrivate->clearVisibleZoom();  // Clear the visible zoom since
                                                 // we're explicitly
                                                 // rendering+blitting below.
-      if (backingStorePrivate->renderVisibleContents()) {
-        if (!backingStorePrivate->shouldDirectRenderingToWindow())
-          backingStorePrivate->blitVisibleContents();
-        m_webPagePrivate->m_client->notifyPixelContentRendered(
-            backingStorePrivate->visibleContentsRect());
-      }
+      backingStorePrivate->renderAndBlitVisibleContentsImmediately();
     }
 
     m_webPagePrivate->m_client->notifyFirstVisuallyNonEmptyLayout();

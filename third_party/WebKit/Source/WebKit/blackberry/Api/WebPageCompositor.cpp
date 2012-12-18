@@ -258,7 +258,8 @@ void WebPageCompositorPrivate::animationFrameChanged() {
 
     backingStore->d->setDirectRenderingAnimationMessageScheduled();
     webKitThreadMessageClient()->dispatchMessage(createMethodCallMessage(
-        &BackingStorePrivate::renderVisibleContents, backingStore->d));
+        &BackingStorePrivate::renderAndBlitVisibleContentsImmediately,
+        backingStore->d));
     return;
   }
 
