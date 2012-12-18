@@ -293,10 +293,13 @@ class PredictionPropagationPhase : public Phase {
         SpeculatedType left = m_graph[node.child1()].prediction();
         SpeculatedType right = m_graph[node.child2()].prediction();
 
+        AddSpeculationMode mode = DontSpeculateInteger;
+
         if (left && right) {
           if (isNumberSpeculationExpectingDefined(left) &&
               isNumberSpeculationExpectingDefined(right)) {
-            if (m_graph.addShouldSpeculateInteger(node))
+            if ((mode = m_graph.addSpeculationMode(node)) !=
+                DontSpeculateInteger)
               changed |= mergePrediction(SpecInt32);
             else
               changed |= mergePrediction(
@@ -315,6 +318,9 @@ class PredictionPropagationPhase : public Phase {
             m_graph[node.child2()].hasNumberResult())
           flags &= ~NodeUsedAsOther;
 
+        if (mode != SpeculateInteger)
+          flags |= NodeUsedAsNumber;
+
         changed |= m_graph[node.child1()].mergeFlags(flags);
         changed |= m_graph[node.child2()].mergeFlags(flags);
         break;
@@ -324,8 +330,10 @@ class PredictionPropagationPhase : public Phase {
         SpeculatedType left = m_graph[node.child1()].prediction();
         SpeculatedType right = m_graph[node.child2()].prediction();
 
+        AddSpeculationMode mode = DontSpeculateInteger;
+
         if (left && right) {
-          if (m_graph.addShouldSpeculateInteger(node))
+          if ((mode = m_graph.addSpeculationMode(node)) != DontSpeculateInteger)
             changed |= mergePrediction(SpecInt32);
           else
             changed |= mergePrediction(
@@ -337,6 +345,9 @@ class PredictionPropagationPhase : public Phase {
           flags &= ~NodeNeedsNegZero;
         flags &= ~NodeUsedAsOther;
 
+        if (mode != SpeculateInteger)
+          flags |= NodeUsedAsNumber;
+
         changed |= m_graph[node.child1()].mergeFlags(flags);
         changed |= m_graph[node.child2()].mergeFlags(flags);
         break;
@@ -346,8 +357,10 @@ class PredictionPropagationPhase : public Phase {
         SpeculatedType left = m_graph[node.child1()].prediction();
         SpeculatedType right = m_graph[node.child2()].prediction();
 
+        AddSpeculationMode mode = DontSpeculateInteger;
+
         if (left && right) {
-          if (m_graph.addShouldSpeculateInteger(node))
+          if ((mode = m_graph.addSpeculationMode(node)) != DontSpeculateInteger)
             changed |= mergePrediction(SpecInt32);
           else
             changed |= mergePrediction(
@@ -358,6 +371,9 @@ class PredictionPropagationPhase : public Phase {
             isNotZero(node.child2().index()))
           flags &= ~NodeNeedsNegZero;
         flags &= ~NodeUsedAsOther;
+
+        if (mode != SpeculateInteger)
+          flags |= NodeUsedAsNumber;
 
         changed |= m_graph[node.child1()].mergeFlags(flags);
         changed |= m_graph[node.child2()].mergeFlags(flags);
