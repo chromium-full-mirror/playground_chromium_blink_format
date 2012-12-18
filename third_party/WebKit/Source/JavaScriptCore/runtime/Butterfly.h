@@ -153,6 +153,15 @@ class Butterfly {
   }
   void* base(Structure*);
 
+  static Butterfly* createOrGrowArrayRight(
+      Butterfly*,
+      JSGlobalData&,
+      Structure* oldStructure,
+      size_t propertyCapacity,
+      bool hadIndexingHeader,
+      size_t oldIndexingPayloadSizeInBytes,
+      size_t newIndexingPayloadSizeInBytes);
+
   // The butterfly reallocation methods perform the reallocation itself but do
   // not change any
   // of the meta-data to reflect that the reallocation occurred. Note that this
