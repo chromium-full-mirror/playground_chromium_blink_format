@@ -158,6 +158,9 @@ class CSSSelector {
     PseudoOutOfRange,
     PseudoUserAgentCustomElement,
     PseudoWebKitCustomElement,
+#if ENABLE(VIDEO_TRACK)
+    PseudoCue,
+#endif
   };
 
   enum MarginBoxType {

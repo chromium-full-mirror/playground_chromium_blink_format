@@ -501,6 +501,11 @@ class Element : public ContainerNode {
   virtual bool childShouldCreateRenderer(const NodeRenderingContext&) const;
 #endif
 
+#if ENABLE(VIDEO_TRACK)
+  bool isWebVTTNode() const;
+  void setIsWebVTTNode(bool flag);
+#endif
+
 #if ENABLE(FULLSCREEN_API)
   enum {
       ALLOW_KEYBOARD_INPUT = 1 << 0, LEGACY_MOZILLA_REQUEST = 1 << 1,

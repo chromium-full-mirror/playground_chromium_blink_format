@@ -2340,6 +2340,16 @@ bool Element::childShouldCreateRenderer(
 }
 #endif
 
+#if ENABLE(VIDEO_TRACK)
+bool Element::isWebVTTNode() const {
+  return hasRareData() && elementRareData()->isWebVTTNode();
+}
+
+void Element::setIsWebVTTNode(bool flag) {
+  ensureElementRareData()->setIsWebVTTNode(flag);
+}
+#endif
+
 #if ENABLE(FULLSCREEN_API)
 void Element::webkitRequestFullscreen() {
   document()->requestFullScreenForElement(

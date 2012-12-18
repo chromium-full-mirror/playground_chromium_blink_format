@@ -127,6 +127,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   void invalidateCueIndex();
 
   PassRefPtr<DocumentFragment> getCueAsHTML();
+  void markNodesAsWebVTTNodes(Node*);
 
   virtual bool dispatchEvent(PassRefPtr<Event>);
   bool dispatchEvent(PassRefPtr<Event>, ExceptionCode&);

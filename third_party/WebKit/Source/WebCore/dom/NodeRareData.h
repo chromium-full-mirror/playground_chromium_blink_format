@@ -286,6 +286,10 @@ class NodeRareData : public NodeRareDataBase {
         m_needsFocusAppearanceUpdateSoonAfterAttach(false),
         m_styleAffectedByEmpty(false),
         m_isInCanvasSubtree(false)
+#if ENABLE(VIDEO_TRACK)
+        ,
+        m_isWebVTTNode(false)
+#endif
 #if ENABLE(FULLSCREEN_API)
         ,
         m_containsFullScreenElement(false)
@@ -402,12 +406,19 @@ class NodeRareData : public NodeRareDataBase {
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
+#if ENABLE(VIDEO_TRACK)
+  bool isWebVTTNode() { return m_isWebVTTNode; }
+  void setIsWebVTTNode(bool value) { m_isWebVTTNode = value; }
+#endif
   short m_tabIndex;
   unsigned short m_childIndex;
   bool m_tabIndexWasSetExplicitly : 1;
   bool m_needsFocusAppearanceUpdateSoonAfterAttach : 1;
   bool m_styleAffectedByEmpty : 1;
   bool m_isInCanvasSubtree : 1;
+#if ENABLE(VIDEO_TRACK)
+  bool m_isWebVTTNode : 1;
+#endif
 #if ENABLE(FULLSCREEN_API)
   bool m_containsFullScreenElement : 1;
 #endif

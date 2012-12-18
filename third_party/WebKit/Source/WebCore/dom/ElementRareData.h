@@ -60,6 +60,10 @@ class ElementRareData : public NodeRareData {
   bool isInCanvasSubtree() const { return m_isInCanvasSubtree; }
   void setIsInCanvasSubtree(bool value) { m_isInCanvasSubtree = value; }
 
+#if ENABLE(VIDEO_TRACK)
+  using NodeRareData::isWebVTTNode;
+  using NodeRareData::setIsWebVTTNode;
+#endif
 #if ENABLE(FULLSCREEN_API)
   bool containsFullScreenElement() { return m_containsFullScreenElement; }
   void setContainsFullScreenElement(bool value) {
