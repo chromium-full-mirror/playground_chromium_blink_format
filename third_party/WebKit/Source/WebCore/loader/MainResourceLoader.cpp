@@ -358,8 +358,8 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
                                                                  r);
 
       // It might have gone missing
-      if (frameLoader())
-        receivedError(interruptedForPolicyChangeError());
+      if (loader())
+        loader()->didFail(interruptedForPolicyChangeError());
       return;
     }
     case PolicyIgnore:
