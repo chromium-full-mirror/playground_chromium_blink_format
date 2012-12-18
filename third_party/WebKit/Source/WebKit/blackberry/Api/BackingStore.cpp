@@ -283,11 +283,11 @@ bool BackingStorePrivate::shouldDirectRenderingToWindow() const {
   if (!isActive())
     return !m_webPage->d->compositorDrawsRootLayer();
 
-  const BackingStoreGeometry* currentState = frontState();
+  const BackingStoreGeometry* geometry = frontState();
   const unsigned tilesNecessary =
       minimumNumberOfTilesWide() * minimumNumberOfTilesHigh();
   const unsigned tilesAvailable =
-      currentState->numberOfTilesWide() * currentState->numberOfTilesHigh();
+      geometry->numberOfTilesWide() * geometry->numberOfTilesHigh();
   return tilesAvailable < tilesNecessary;
 }
 
@@ -777,30 +777,30 @@ void BackingStorePrivate::setBackingStoreRect(
   if (m_suspendBackingStoreUpdates)
     return;
 
-  Platform::IntRect currentBackingStoreRect = frontState()->backingStoreRect();
+  Platform::IntRect oldBackingStoreRect = frontState()->backingStoreRect();
   double currentScale = frontState()->scale();
 
-  if (backingStoreRect == currentBackingStoreRect && scale == currentScale)
+  if (backingStoreRect == oldBackingStoreRect && scale == currentScale)
     return;
 
 #if DEBUG_TILEMATRIX
   Platform::logAlways(
       Platform::LogLevelCritical,
       "BackingStorePrivate::setBackingStoreRect changed from %s to %s",
-      currentBackingStoreRect.toString().c_str(),
+      oldBackingStoreRect.toString().c_str(),
       backingStoreRect.toString().c_str());
 #endif
 
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* oldGeometry = frontState();
+  TileMap oldTileMap = oldGeometry->tileMap();
 
   TileIndexList indexesToFill = indexesForBackingStoreRect(backingStoreRect);
 
-  ASSERT(static_cast<int>(indexesToFill.size()) == currentMap.size());
+  ASSERT(static_cast<int>(indexesToFill.size()) == oldTileMap.size());
 
-  m_renderQueue->clear(currentBackingStoreRect,
+  m_renderQueue->clear(oldBackingStoreRect,
                        RenderQueue::DontClearRegularRenderJobs);
-  m_renderQueue->backingStoreRectChanging(currentBackingStoreRect,
+  m_renderQueue->backingStoreRectChanging(oldBackingStoreRect,
                                           backingStoreRect);
 
   TileMap newTileMap;
@@ -808,8 +808,8 @@ void BackingStorePrivate::setBackingStoreRect(
 
   // Iterate through our current tile map and add tiles that are rendered with
   // our new backing store rect.
-  TileMap::const_iterator tileMapEnd = currentMap.end();
-  for (TileMap::const_iterator it = currentMap.begin(); it != tileMapEnd;
+  TileMap::const_iterator tileMapEnd = oldTileMap.end();
+  for (TileMap::const_iterator it = oldTileMap.begin(); it != tileMapEnd;
        ++it) {
     TileIndex oldIndex = it->key;
     TileBuffer* oldTileBuffer = it->value;
@@ -853,7 +853,7 @@ void BackingStorePrivate::setBackingStoreRect(
   }
 
   // Checks to make sure we haven't lost any tiles.
-  ASSERT(currentMap.size() == newTileMap.size());
+  ASSERT(oldTileMap.size() == newTileMap.size());
 
   BackingStoreGeometry* newGeometry = new BackingStoreGeometry;
   newGeometry->setScale(scale);
@@ -868,18 +868,18 @@ void BackingStorePrivate::setBackingStoreRect(
 }
 
 void BackingStorePrivate::updateTilesAfterBackingStoreRectChange() {
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap currentMap = geometry->tileMap();
 
   TileMap::const_iterator end = currentMap.end();
   for (TileMap::const_iterator it = currentMap.begin(); it != end; ++it) {
     TileIndex index = it->key;
     TileBuffer* tileBuffer = it->value;
-    Platform::IntPoint tileOrigin = currentState->originOfTile(index);
+    Platform::IntPoint tileOrigin = geometry->originOfTile(index);
     // The rect in transformed contents coordinates.
     Platform::IntRect rect(tileOrigin, tileSize());
 
-    if (currentState->isTileCorrespondingToBuffer(index, tileBuffer)) {
+    if (geometry->isTileCorrespondingToBuffer(index, tileBuffer)) {
       if (m_renderQueue->regularRenderJobsPreviouslyAttemptedButNotRendered(
               rect)) {
         // If the render queue previously tried to render this tile, but the
@@ -893,8 +893,8 @@ void BackingStorePrivate::updateTilesAfterBackingStoreRectChange() {
         Platform::IntRectRegion tileNotRenderedRegion =
             Platform::IntRectRegion::intersectRegions(
                 m_renderQueue->regularRenderJobsNotRenderedRegion(), rect);
-        clearAndUpdateTileOfNotRenderedRegion(
-            index, tileBuffer, tileNotRenderedRegion, currentState);
+        clearAndUpdateTileOfNotRenderedRegion(index, tileBuffer,
+                                              tileNotRenderedRegion, geometry);
 #if DEBUG_BACKINGSTORE
         Platform::logAlways(Platform::LogLevelCritical,
                             "BackingStorePrivate::"
@@ -904,10 +904,9 @@ void BackingStorePrivate::updateTilesAfterBackingStoreRectChange() {
 #endif
       } else {
         if (!tileBuffer ||
-            !tileBuffer->isRendered(
-                tileVisibleContentsRect(index, currentState),
-                currentState->scale()) &&
-                !isCurrentVisibleJob(index, currentState))
+            !tileBuffer->isRendered(tileVisibleContentsRect(index, geometry),
+                                    geometry->scale()) &&
+                !isCurrentVisibleJob(index, geometry))
           updateTile(tileOrigin, false /*immediate*/);
       }
     } else if (rect.intersects(expandedContentsRect()))
@@ -1123,15 +1122,15 @@ TileIndexList BackingStorePrivate::render(const TileIndexList& tileIndexList) {
   if (tileIndexList.isEmpty())
     return tileIndexList;
 
-  BackingStoreGeometry* currentState = frontState();
-  TileMap oldTileMap = currentState->tileMap();
-  double currentScale = currentState->scale();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap oldTileMap = geometry->tileMap();
+  double currentScale = geometry->scale();
 
   BackingStoreGeometry* newGeometry = new BackingStoreGeometry;
-  newGeometry->setScale(currentState->scale());
-  newGeometry->setNumberOfTilesWide(currentState->numberOfTilesWide());
-  newGeometry->setNumberOfTilesHigh(currentState->numberOfTilesHigh());
-  newGeometry->setBackingStoreOffset(currentState->backingStoreOffset());
+  newGeometry->setScale(geometry->scale());
+  newGeometry->setNumberOfTilesWide(geometry->numberOfTilesWide());
+  newGeometry->setNumberOfTilesHigh(geometry->numberOfTilesHigh());
+  newGeometry->setBackingStoreOffset(geometry->backingStoreOffset());
   TileMap newTileMap(oldTileMap);  // copy a new, writable version
   TileIndexList renderedTiles;
 
@@ -1146,12 +1145,12 @@ TileIndexList BackingStorePrivate::render(const TileIndexList& tileIndexList) {
       // newGeometry is now the front state and shouldn't be messed with.
       // Let's create a new one. (The old one will be automatically
       // destroyed by adoptAsFrontState() on being swapped out again.)
-      currentState = frontState();
+      geometry = frontState();
       newGeometry = new BackingStoreGeometry;
-      newGeometry->setScale(currentState->scale());
-      newGeometry->setNumberOfTilesWide(currentState->numberOfTilesWide());
-      newGeometry->setNumberOfTilesHigh(currentState->numberOfTilesHigh());
-      newGeometry->setBackingStoreOffset(currentState->backingStoreOffset());
+      newGeometry->setScale(geometry->scale());
+      newGeometry->setNumberOfTilesWide(geometry->numberOfTilesWide());
+      newGeometry->setNumberOfTilesHigh(geometry->numberOfTilesHigh());
+      newGeometry->setBackingStoreOffset(geometry->backingStoreOffset());
     }
 
     // Paint default background if contents rect is empty.
@@ -1184,7 +1183,7 @@ TileIndexList BackingStorePrivate::render(const TileIndexList& tileIndexList) {
     if (!backBuffer->backgroundPainted())
       backBuffer->paintBackground();
 
-    Platform::IntPoint tileOrigin = currentState->originOfTile(index);
+    Platform::IntPoint tileOrigin = geometry->originOfTile(index);
     backBuffer->setLastRenderScale(currentScale);
     backBuffer->setLastRenderOrigin(tileOrigin);
     backBuffer->clearRenderedRegion();
@@ -1392,9 +1391,9 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
   if (isActive() && !m_webPage->d->compositorDrawsRootLayer()) {
     paintDefaultBackground(dstRect, viewportAccessor, false /*flush*/);
 
-    BackingStoreGeometry* currentState = frontState();
-    TileMap currentMap = currentState->tileMap();
-    double currentScale = currentState->scale();
+    BackingStoreGeometry* geometry = frontState();
+    TileMap currentMap = geometry->tileMap();
+    double currentScale = geometry->scale();
 
     const Platform::IntRect transformedContentsRect = Platform::IntRect(
         Platform::IntPoint(0, 0), m_client->transformedContentsSize());
@@ -1429,8 +1428,7 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
       }
 
       Platform::IntRectRegion transformedSrcRegion = clippedTransformedSrcRect;
-      Platform::IntRectRegion backingStoreRegion =
-          currentState->backingStoreRect();
+      Platform::IntRectRegion backingStoreRegion = geometry->backingStoreRect();
       Platform::IntRectRegion checkeredRegion =
           Platform::IntRectRegion::subtractRegions(transformedSrcRegion,
                                                    backingStoreRegion);
@@ -1458,7 +1456,7 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
 
     // Get the list of tile rects that makeup the content.
     TileRectList tileRectList =
-        mapFromPixelContentsToTiles(clippedTransformedSrcRect, currentState);
+        mapFromPixelContentsToTiles(clippedTransformedSrcRect, geometry);
     for (size_t i = 0; i < tileRectList.size(); ++i) {
       TileRect tileRect = tileRectList[i];
       TileIndex index = tileRect.first;
@@ -1483,7 +1481,7 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
       TileBuffer* tileBuffer = currentMap.get(index);
 
       bool isTileCorrespondingToBuffer =
-          currentState->isTileCorrespondingToBuffer(index, tileBuffer);
+          geometry->isTileCorrespondingToBuffer(index, tileBuffer);
       bool rendered =
           tileBuffer && tileBuffer->isRendered(tileRect.second, currentScale);
       bool paintCheckered = !isTileCorrespondingToBuffer || !rendered;
@@ -1522,7 +1520,7 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
             continue;
           // Blit the rendered parts.
           blitTileRect(tileBuffer, dirtyRenderedRect, origin, transformation,
-                       currentState);
+                       geometry);
         }
         blittedTiles.append(tileBuffer);
       }
@@ -1646,12 +1644,12 @@ void BackingStorePrivate::compositeContents(
   if (m_webPage->d->compositorDrawsRootLayer())
     return;
 
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap currentMap = geometry->tileMap();
   Vector<TileBuffer*> compositedTiles;
 
   Platform::IntRectRegion transformedContentsRegion = transformedContents;
-  Platform::IntRectRegion backingStoreRegion = currentState->backingStoreRect();
+  Platform::IntRectRegion backingStoreRegion = geometry->backingStoreRect();
   Platform::IntRectRegion checkeredRegion =
       Platform::IntRectRegion::subtractRegions(transformedContentsRegion,
                                                backingStoreRegion);
@@ -1665,7 +1663,7 @@ void BackingStorePrivate::compositeContents(
 
   // Get the list of tile rects that makeup the content.
   TileRectList tileRectList =
-      mapFromPixelContentsToTiles(transformedContents, currentState);
+      mapFromPixelContentsToTiles(transformedContents, geometry);
   for (size_t i = 0; i < tileRectList.size(); ++i) {
     TileRect tileRect = tileRectList[i];
     TileIndex index = tileRect.first;
@@ -1673,7 +1671,7 @@ void BackingStorePrivate::compositeContents(
     TileBuffer* tileBuffer = currentMap.get(index);
 
     if (!tileBuffer ||
-        !currentState->isTileCorrespondingToBuffer(index, tileBuffer))
+        !geometry->isTileCorrespondingToBuffer(index, tileBuffer))
       layerRenderer->drawCheckerboardPattern(
           transform, m_webPage->d->mapFromTransformedFloatRect(
                          Platform::FloatRect(dirtyRect)));
@@ -1816,18 +1814,17 @@ void BackingStorePrivate::resetRenderQueue() {
 }
 
 void BackingStorePrivate::resetTiles() {
-  BackingStoreGeometry* currentState = frontState();
+  BackingStoreGeometry* geometry = frontState();
 
-  m_renderQueue->clear(currentState->backingStoreRect(),
-                       RenderQueue::ClearAnyJobs);
+  m_renderQueue->clear(geometry->backingStoreRect(), RenderQueue::ClearAnyJobs);
 
   BackingStoreGeometry* newGeometry = new BackingStoreGeometry;
-  newGeometry->setScale(currentState->scale());
-  newGeometry->setNumberOfTilesWide(currentState->numberOfTilesWide());
-  newGeometry->setNumberOfTilesHigh(currentState->numberOfTilesHigh());
-  newGeometry->setBackingStoreOffset(currentState->backingStoreOffset());
+  newGeometry->setScale(geometry->scale());
+  newGeometry->setNumberOfTilesWide(geometry->numberOfTilesWide());
+  newGeometry->setNumberOfTilesHigh(geometry->numberOfTilesHigh());
+  newGeometry->setBackingStoreOffset(geometry->backingStoreOffset());
 
-  TileMap currentMap = currentState->tileMap();
+  TileMap currentMap = geometry->tileMap();
   TileMap newTileMap;
 
   TileMap::const_iterator end = currentMap.end();
@@ -1842,15 +1839,15 @@ void BackingStorePrivate::updateTiles(bool updateVisible, bool immediate) {
   if (!isActive())
     return;
 
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap currentMap = geometry->tileMap();
 
   TileMap::const_iterator end = currentMap.end();
   for (TileMap::const_iterator it = currentMap.begin(); it != end; ++it) {
-    bool isVisible = isTileVisible(it->key, currentState);
+    bool isVisible = isTileVisible(it->key, geometry);
     if (!updateVisible && isVisible)
       continue;
-    updateTile(currentState->originOfTile(it->key), immediate);
+    updateTile(geometry->originOfTile(it->key), immediate);
   }
 }
 
@@ -1864,8 +1861,8 @@ void BackingStorePrivate::updateTilesForScrollOrNotRenderedRegion(
   // render job, but they were not visible at the time, then update them and if
   // they are currently visible, reset them.
 
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap currentMap = geometry->tileMap();
 
   bool isLoading = m_client->loadState() == WebPagePrivate::Committed;
   bool forceVisible = checkLoading && isLoading;
@@ -1874,11 +1871,11 @@ void BackingStorePrivate::updateTilesForScrollOrNotRenderedRegion(
   for (TileMap::const_iterator it = currentMap.begin(); it != end; ++it) {
     TileIndex index = it->key;
     TileBuffer* tileBuffer = it->value;
-    bool isVisible = isTileVisible(index, currentState);
-    Platform::IntPoint tileOrigin = currentState->originOfTile(index);
+    bool isVisible = isTileVisible(index, geometry);
+    Platform::IntPoint tileOrigin = geometry->originOfTile(index);
     // The rect in transformed contents coordinates.
     Platform::IntRect rect(tileOrigin, tileSize());
-    if (currentState->isTileCorrespondingToBuffer(index, tileBuffer) &&
+    if (geometry->isTileCorrespondingToBuffer(index, tileBuffer) &&
         m_renderQueue->regularRenderJobsPreviouslyAttemptedButNotRendered(
             rect)) {
       // If the render queue previously tried to render this tile, but the
@@ -1893,8 +1890,8 @@ void BackingStorePrivate::updateTilesForScrollOrNotRenderedRegion(
             Platform::IntRectRegion::intersectRegions(
                 m_renderQueue->regularRenderJobsNotRenderedRegion(), rect);
         clearAndUpdateTileOfNotRenderedRegion(index, tileBuffer,
-                                              tileNotRenderedRegion,
-                                              currentState, false /*update*/);
+                                              tileNotRenderedRegion, geometry,
+                                              false /*update*/);
 #if DEBUG_BACKINGSTORE
         Platform::logAlways(
             Platform::LogLevelCritical,
@@ -1905,9 +1902,9 @@ void BackingStorePrivate::updateTilesForScrollOrNotRenderedRegion(
       updateTile(tileOrigin, false /*immediate*/);
     } else if (isVisible && (forceVisible || !tileBuffer ||
                              !tileBuffer->isRendered(
-                                 tileVisibleContentsRect(index, currentState),
-                                 currentState->scale())) &&
-               !isCurrentVisibleJob(index, currentState))
+                                 tileVisibleContentsRect(index, geometry),
+                                 geometry->scale())) &&
+               !isCurrentVisibleJob(index, geometry))
       updateTile(tileOrigin, false /*immediate*/);
   }
 }
@@ -2000,10 +1997,10 @@ void BackingStorePrivate::actualVisibleSizeChanged(
     const Platform::IntSize& size) {}
 
 void BackingStorePrivate::createSurfaces() {
-  BackingStoreGeometry* currentState = frontState();
-  TileMap currentMap = currentState->tileMap();
+  BackingStoreGeometry* geometry = frontState();
+  TileMap initialMap = geometry->tileMap();
 
-  ASSERT(currentMap.isEmpty());
+  ASSERT(initialMap.isEmpty());
 
   if (m_webPage->isVisible()) {
     // This method is only to be called as part of setting up a new web page
