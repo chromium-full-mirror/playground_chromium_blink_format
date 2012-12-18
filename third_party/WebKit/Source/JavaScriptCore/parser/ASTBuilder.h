@@ -215,6 +215,9 @@ class ASTBuilder {
 
   ExpressionNode* createLogicalNot(const JSTokenLocation& location,
                                    ExpressionNode* expr) {
+    if (expr->isNumber())
+      return createBoolean(location, !static_cast<NumberNode*>(expr)->value());
+
     return new (m_globalData) LogicalNotNode(location, expr);
   }
   ExpressionNode* createUnaryPlus(const JSTokenLocation& location,
