@@ -50,7 +50,7 @@ class LinkBuffer;
 class RepatchBuffer;
 class Watchpoint;
 namespace DFG {
-class CorrectableJumpPoint;
+struct OSRExit;
 }
 
 template <class AssemblerType>
@@ -263,7 +263,7 @@ class AbstractMacroAssembler {
   class Label {
     template <class TemplateAssemblerType>
     friend class AbstractMacroAssembler;
-    friend class DFG::CorrectableJumpPoint;
+    friend struct DFG::OSRExit;
     friend class Jump;
     friend class JumpReplacementWatchpoint;
     friend class MacroAssemblerCodeRef;
@@ -417,7 +417,7 @@ class AbstractMacroAssembler {
     template <class TemplateAssemblerType>
     friend class AbstractMacroAssembler;
     friend class Call;
-    friend class DFG::CorrectableJumpPoint;
+    friend struct DFG::OSRExit;
     friend class LinkBuffer;
 
    public:

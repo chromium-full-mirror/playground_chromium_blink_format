@@ -32,7 +32,6 @@
 
 #include "CodeOrigin.h"
 #include "DFGCommon.h"
-#include "DFGCorrectableJumpPoint.h"
 #include "DFGExitProfile.h"
 #include "DFGGPRInfo.h"
 #include "DFGValueRecoveryOverride.h"
@@ -82,7 +81,6 @@ struct OSRExit {
   OSRExit(ExitKind,
           JSValueSource,
           MethodOfGettingAValueProfile,
-          MacroAssembler::Jump,
           SpeculativeJIT*,
           unsigned streamIndex,
           unsigned recoveryIndex = 0);
@@ -92,7 +90,7 @@ struct OSRExit {
   JSValueSource m_jsValueSource;
   MethodOfGettingAValueProfile m_valueProfile;
 
-  CorrectableJumpPoint m_check;
+  unsigned m_patchableCodeOffset;
   NodeIndex m_nodeIndex;
   CodeOrigin m_codeOrigin;
   CodeOrigin m_codeOriginForExitProfile;
@@ -110,6 +108,11 @@ struct OSRExit {
     return considerAddingAsFrequentExitSiteSlow(dfgCodeBlock,
                                                 profiledCodeBlock);
   }
+
+  void setPatchableCodeOffset(MacroAssembler::PatchableJump);
+  MacroAssembler::Jump getPatchableCodeOffsetAsJump() const;
+  CodeLocationJump codeLocationForRepatch(CodeBlock*) const;
+  void correctJump(LinkBuffer&);
 
   unsigned m_streamIndex;
   int m_lastSetOperand;
