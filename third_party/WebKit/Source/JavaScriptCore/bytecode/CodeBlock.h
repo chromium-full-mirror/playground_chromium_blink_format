@@ -1095,6 +1095,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   unsigned reoptimizationRetryCounter() const;
   void countReoptimization();
 
+  int32_t codeTypeThresholdMultiplier() const;
+
   int32_t counterValueForOptimizeAfterWarmUp();
   int32_t counterValueForOptimizeAfterLongWarmUp();
   int32_t counterValueForOptimizeSoon();
