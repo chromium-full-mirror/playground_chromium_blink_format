@@ -64,7 +64,6 @@ class CoordinatedGraphicsLayerClient {
   virtual void removeTile(CoordinatedLayerID, uint32_t tileID) = 0;
 
   virtual WebCore::FloatRect visibleContentsRect() const = 0;
-  virtual bool layerTreeTileUpdatesAllowed() const = 0;
   virtual PassRefPtr<CoordinatedImageBacking> createImageBackingIfNeeded(
       WebCore::Image*) = 0;
   virtual void syncLayerState(CoordinatedLayerID,
@@ -179,7 +178,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                                       const IntRect&) OVERRIDE;
   virtual void tiledBackingStorePaintEnd(
       const Vector<IntRect>& paintedArea) OVERRIDE;
-  virtual bool tiledBackingStoreUpdatesAllowed() const OVERRIDE;
+  virtual void tiledBackingStoreHasPendingTileCreation() OVERRIDE;
   virtual IntRect tiledBackingStoreContentsRect() OVERRIDE;
   virtual IntRect tiledBackingStoreVisibleRect() OVERRIDE;
   virtual Color tiledBackingStoreBackgroundColor() const OVERRIDE;
@@ -198,7 +197,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
 
   void setCoordinator(WebKit::CoordinatedGraphicsLayerClient*);
 
-  void adjustVisibleRect();
+  void setNeedsVisibleRectAdjustment();
   void purgeBackingStores();
   bool hasPendingVisibleChanges();
 
@@ -253,7 +252,9 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   FloatPoint m_adjustedPosition;
   FloatPoint3D m_adjustedAnchorPoint;
 
-  bool m_inUpdateMode : 1;
+#ifndef NDEBUG
+  bool m_isPurging;
+#endif
   bool m_shouldUpdateVisibleRect : 1;
   bool m_shouldSyncLayerState : 1;
   bool m_shouldSyncChildren : 1;
@@ -264,6 +265,8 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   bool m_canvasNeedsDisplay : 1;
   bool m_canvasNeedsCreate : 1;
   bool m_canvasNeedsDestroy : 1;
+  bool m_pendingContentsScaleAdjustment : 1;
+  bool m_pendingVisibleRectAdjustment : 1;
 
   WebKit::CoordinatedGraphicsLayerClient* m_coordinator;
   OwnPtr<TiledBackingStore> m_mainBackingStore;

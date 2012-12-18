@@ -673,7 +673,9 @@ void CoordinatedLayerTreeHost::notifyAnimationStarted(
     double /* time */) {}
 
 void CoordinatedLayerTreeHost::notifyFlushRequired(
-    const WebCore::GraphicsLayer*) {}
+    const WebCore::GraphicsLayer*) {
+  scheduleLayerFlush();
+}
 
 void CoordinatedLayerTreeHost::paintContents(
     const WebCore::GraphicsLayer* graphicsLayer,
@@ -700,7 +702,7 @@ PassOwnPtr<GraphicsLayer> CoordinatedLayerTreeHost::createGraphicsLayer(
   layer->setCoordinator(this);
   m_registeredLayers.add(layer);
   layer->setContentsScale(m_contentsScale);
-  layer->adjustVisibleRect();
+  layer->setNeedsVisibleRectAdjustment();
   return adoptPtr(layer);
 }
 
@@ -799,7 +801,7 @@ void CoordinatedLayerTreeHost::setVisibleContentsRect(
       if (contentsScaleDidChange)
         (*it)->setContentsScale(scale);
       if (contentsRectDidChange)
-        (*it)->adjustVisibleRect();
+        (*it)->setNeedsVisibleRectAdjustment();
     }
   }
 
@@ -834,10 +836,6 @@ void CoordinatedLayerTreeHost::renderNextFrame() {
   scheduleLayerFlush();
   for (unsigned i = 0; i < m_updateAtlases.size(); ++i)
     m_updateAtlases[i]->didSwapBuffers();
-}
-
-bool CoordinatedLayerTreeHost::layerTreeTileUpdatesAllowed() const {
-  return !m_isSuspended && !m_waitingForUIProcess;
 }
 
 void CoordinatedLayerTreeHost::purgeBackingStores() {
