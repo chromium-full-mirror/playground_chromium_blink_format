@@ -50,7 +50,7 @@ class ExclusionRectangle : public ExclusionShape {
         m_ry(radii.height()) {}
 
   virtual FloatRect shapeLogicalBoundingBox() const OVERRIDE {
-    return internalToLogicalBoundingBox(FloatRect(m_x, m_y, m_width, m_height));
+    return FloatRect(m_x, m_y, m_width, m_height);
   }
   virtual bool isEmpty() const OVERRIDE {
     return m_width <= 0 || m_height <= 0;

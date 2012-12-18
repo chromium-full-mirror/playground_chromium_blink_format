@@ -50,8 +50,8 @@ void ExclusionRectangle::getExcludedIntervals(float logicalTop,
   if (isEmpty())
     return;
 
-  float y1 = minYForLogicalLine(logicalTop, logicalHeight);
-  float y2 = maxYForLogicalLine(logicalTop, logicalHeight);
+  float y1 = logicalTop;
+  float y2 = y1 + logicalHeight;
 
   if (y2 < m_y || y1 >= m_y + m_height)
     return;
@@ -82,8 +82,8 @@ void ExclusionRectangle::getIncludedIntervals(float logicalTop,
   if (isEmpty())
     return;
 
-  float y1 = minYForLogicalLine(logicalTop, logicalHeight);
-  float y2 = maxYForLogicalLine(logicalTop, logicalHeight);
+  float y1 = logicalTop;
+  float y2 = y1 + logicalHeight;
 
   if (y1 < m_y || y2 > m_y + m_height)
     return;
@@ -134,10 +134,9 @@ bool ExclusionRectangle::firstIncludedIntervalLogicalTop(
   if (minLogicalIntervalSize.width() > m_width)
     return false;
 
-  float minY =
-      std::max(m_y, minYForLogicalLine(minLogicalIntervalTop,
-                                       minLogicalIntervalSize.height()));
+  float minY = std::max(m_y, minLogicalIntervalTop);
   float maxY = minY + minLogicalIntervalSize.height();
+
   if (maxY > m_y + m_height)
     return false;
 
@@ -145,7 +144,7 @@ bool ExclusionRectangle::firstIncludedIntervalLogicalTop(
   bool intervalOverlapsMaxCorner = maxY > m_y + m_height - m_ry;
 
   if (!intervalOverlapsMinCorner && !intervalOverlapsMaxCorner) {
-    result = logicalTopForMinY(minY, minLogicalIntervalSize.height());
+    result = minY;
     return true;
   }
 
@@ -159,13 +158,12 @@ bool ExclusionRectangle::firstIncludedIntervalLogicalTop(
   if (intervalOverlapsMinCorner &&
       (!intervalOverlapsMaxCorner || minCornerDefinesX)) {
     if (intervalFitsWithinCorners || m_y + cornerIntercept.y() < minY) {
-      result = logicalTopForMinY(minY, minLogicalIntervalSize.height());
+      result = minY;
       return true;
     }
     if (minLogicalIntervalSize.height() <
         m_height - (2 * cornerIntercept.y())) {
-      result = logicalTopForMinY(m_y + cornerIntercept.y(),
-                                 minLogicalIntervalSize.height());
+      result = m_y + cornerIntercept.y();
       return true;
     }
   }
@@ -175,7 +173,7 @@ bool ExclusionRectangle::firstIncludedIntervalLogicalTop(
     if (intervalFitsWithinCorners ||
         minY <= m_y + m_height - cornerIntercept.y() -
                     minLogicalIntervalSize.height()) {
-      result = logicalTopForMinY(minY, minLogicalIntervalSize.height());
+      result = minY;
       return true;
     }
   }
