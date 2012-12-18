@@ -172,6 +172,7 @@ enum AccessibilityRole {
   RulerMarkerRole,
   ScrollAreaRole,
   ScrollBarRole,
+  SeamlessWebAreaRole,
   SheetRole,
   SliderRole,
   SliderThumbRole,
@@ -364,7 +365,8 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual bool isPasswordField() const { return false; }
   virtual bool isNativeTextControl() const { return false; }
   virtual bool isSearchField() const { return false; }
-  virtual bool isWebArea() const { return false; }
+  bool isWebArea() const { return roleValue() == WebAreaRole; }
+  bool isSeamlessWebArea() const { return roleValue() == SeamlessWebAreaRole; }
   virtual bool isCheckbox() const { return roleValue() == CheckBoxRole; }
   virtual bool isRadioButton() const { return roleValue() == RadioButtonRole; }
   virtual bool isListBox() const { return roleValue() == ListBoxRole; }
