@@ -118,7 +118,7 @@ inline void FilterContextOpenCL::applyFEColorMatrix(
     IntSize destinationSize,
     OpenCLHandle source,
     IntPoint relativeSourceLocation,
-    void* values,
+    float* values,
     int type) {
   cl_kernel colorMatrix;
   OpenCLHandle clValues;

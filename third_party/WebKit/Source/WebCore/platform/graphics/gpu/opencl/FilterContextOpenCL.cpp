@@ -108,7 +108,7 @@ OpenCLHandle FilterContextOpenCL::createOpenCLImage(IntSize paintSize) {
   return image;
 }
 
-static const char* transformColorSpaceKernelProgram = PROGRAM_STR(
+static const char* transformColorSpaceKernelProgram = PROGRAM(
     const sampler_t sampler = CLK_NORMALIZED_COORDS_FALSE |
                               CLK_ADDRESS_CLAMP_TO_EDGE |
                               CLK_FILTER_NEAREST;
@@ -124,7 +124,7 @@ static const char* transformColorSpaceKernelProgram = PROGRAM_STR(
                        clLookUpTable[(int)(round(pixel.z * 255))], pixel.w);
 
       write_imagef(destination, sourceCoord, pixel);
-    });
+    });  // End of OpenCL kernels
 
 void FilterContextOpenCL::openCLTransformColorSpace(OpenCLHandle& source,
                                                     IntRect sourceSize,

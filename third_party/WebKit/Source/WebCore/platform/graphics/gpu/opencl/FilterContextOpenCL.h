@@ -78,7 +78,7 @@ class FilterContextOpenCL {
                                  IntSize,
                                  OpenCLHandle,
                                  IntPoint,
-                                 void*,
+                                 float*,
                                  int);
   inline void applyFETurbulence(OpenCLHandle,
                                 IntSize,
@@ -88,7 +88,7 @@ class FilterContextOpenCL {
                                 void*,
                                 void*,
                                 void*,
-                                void*,
+                                int*,
                                 int,
                                 int,
                                 int,
