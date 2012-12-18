@@ -66,6 +66,7 @@ class Region : public DoublyLinkedListNode<Region> {
   size_t blockSize() const { return m_blockSize; }
   bool isFull() const { return m_blocksInUse == m_totalBlocks; }
   bool isEmpty() const { return !m_blocksInUse; }
+  bool isCustomSize() const { return m_isCustomSize; }
 
   DeadBlock* allocate();
   void deallocate(void*);
@@ -79,6 +80,7 @@ class Region : public DoublyLinkedListNode<Region> {
   size_t m_totalBlocks;
   size_t m_blocksInUse;
   size_t m_blockSize;
+  bool m_isCustomSize;
   Region* m_prev;
   Region* m_next;
   DoublyLinkedList<DeadBlock> m_deadBlocks;
@@ -100,7 +102,9 @@ inline Region* Region::createCustomSize(size_t blockSize,
       blockSize, blockAlignment, OSAllocator::JSGCHeapPages);
   if (!static_cast<bool>(allocation))
     CRASH();
-  return new Region(allocation, blockSize, 1);
+  Region* region = new Region(allocation, blockSize, 1);
+  region->m_isCustomSize = true;
+  return region;
 }
 
 inline Region::Region(PageAllocationAligned& allocation,
@@ -111,6 +115,7 @@ inline Region::Region(PageAllocationAligned& allocation,
       m_totalBlocks(totalBlocks),
       m_blocksInUse(0),
       m_blockSize(blockSize),
+      m_isCustomSize(false),
       m_prev(0),
       m_next(0) {
   ASSERT(allocation);
@@ -303,6 +308,7 @@ inline void BlockAllocator::deallocate(T* block) {
 template <typename T>
 inline void BlockAllocator::deallocateCustomSize(T* block) {
   Region* region = block->region();
+  ASSERT(region->isCustomSize());
   region->deallocate(block);
   delete region;
 }

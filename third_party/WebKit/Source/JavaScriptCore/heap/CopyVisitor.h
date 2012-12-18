@@ -48,7 +48,7 @@ class CopyVisitor {
   // to focus on
   // performance. Use this with care as it is easy to shoot yourself in the
   // foot.
-  bool checkIfShouldCopy(void*, size_t);
+  bool checkIfShouldCopy(void*);
   void* allocateNewSpace(size_t);
   void didCopy(void*, size_t);
 

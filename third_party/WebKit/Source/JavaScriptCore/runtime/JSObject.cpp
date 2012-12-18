@@ -122,8 +122,8 @@ ALWAYS_INLINE void JSObject::copyButterfly(CopyVisitor& visitor,
   size_t capacityInBytes =
       Butterfly::totalSize(preCapacity, propertyCapacity, hasIndexingHeader,
                            indexingPayloadSizeInBytes);
-  if (visitor.checkIfShouldCopy(butterfly->base(preCapacity, propertyCapacity),
-                                capacityInBytes)) {
+  if (visitor.checkIfShouldCopy(
+          butterfly->base(preCapacity, propertyCapacity))) {
     Butterfly* newButterfly = Butterfly::createUninitializedDuringCollection(
         visitor, preCapacity, propertyCapacity, hasIndexingHeader,
         indexingPayloadSizeInBytes);
