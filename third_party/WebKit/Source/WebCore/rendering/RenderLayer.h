@@ -770,6 +770,7 @@ class RenderLayer : public ScrollableArea {
   bool isComposited() const { return false; }
   bool hasCompositedMask() const { return false; }
   bool usesCompositedScrolling() const { return false; }
+  bool needsCompositedScrolling() const { return false; }
 #endif
 
   bool paintsWithTransparency(PaintBehavior paintBehavior) const {
@@ -1159,11 +1160,11 @@ class RenderLayer : public ScrollableArea {
   bool mustCompositeForIndirectReasons() const {
     return m_indirectCompositingReason;
   }
+#endif
 
   // Returns true if z ordering would not change if this layer were to establish
   // a stacking context.
   bool canSafelyEstablishAStackingContext() const;
-#endif
 
   friend class RenderLayerBacking;
   friend class RenderLayerCompositor;
