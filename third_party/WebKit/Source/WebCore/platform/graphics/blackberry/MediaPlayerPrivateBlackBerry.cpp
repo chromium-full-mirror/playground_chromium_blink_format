@@ -133,9 +133,8 @@ MediaPlayerPrivate::~MediaPlayerPrivate() {
     AuthenticationChallengeManager::instance()->cancelAuthenticationChallenge(
         this);
 
-  if (isFullscreen()) {
+  if (isFullscreen())
     m_webCorePlayer->mediaPlayerClient()->mediaPlayerExitFullscreen();
-  }
 #if USE(ACCELERATED_COMPOSITING)
   // Remove media player from platform layer.
   if (m_platformLayer)
@@ -320,6 +319,17 @@ bool MediaPlayerPrivate::paused() const {
 void MediaPlayerPrivate::setVolume(float volume) {
   if (m_platformPlayer)
     m_platformPlayer->setVolume(volume);
+}
+
+void MediaPlayerPrivate::setMuted(bool muted) {
+  if (m_platformPlayer)
+    m_platformPlayer->setMuted(muted);
+}
+
+bool MediaPlayerPrivate::muted() const {
+  if (m_platformPlayer)
+    return m_platformPlayer->muted();
+  return false;
 }
 
 MediaPlayer::NetworkState MediaPlayerPrivate::networkState() const {
@@ -948,8 +958,8 @@ void MediaPlayerPrivate::setBuffering(bool buffering) {
   }
 }
 
-static unsigned int allocateTextureId() {
-  unsigned int texid;
+static unsigned allocateTextureId() {
+  unsigned texid;
   glGenTextures(1, &texid);
   glBindTexture(GL_TEXTURE_2D, texid);
   // Do basic linear filtering on resize.
@@ -976,7 +986,7 @@ void MediaPlayerPrivate::drawBufferingAnimation(
     renderMatrix.rotate(time.tv_nsec / 1000000000.0 * 360.0);
 
     static bool initialized = false;
-    static unsigned int texId = allocateTextureId();
+    static unsigned texId = allocateTextureId();
     glBindTexture(GL_TEXTURE_2D, texId);
     if (!initialized) {
       initialized = true;
