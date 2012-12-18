@@ -60,7 +60,7 @@ namespace DFG {
 #define NodeUseBottom 0x0000
 #define NodeUsedAsNumber \
   0x400  // The result of this computation may be used in a context that
-         // observes fractional results.
+         // observes fractional, or bigger-than-int32, results.
 #define NodeNeedsNegZero \
   0x800  // The result of this computation may be used in a context that
          // observes -0.
