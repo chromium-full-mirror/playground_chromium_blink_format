@@ -701,13 +701,13 @@ String HTMLMediaElement::canPlayType(const String& mimeType,
   // 4.8.10.3
   switch (support) {
     case MediaPlayer::IsNotSupported:
-      canPlay = ASCIILiteral("");
+      canPlay = "";
       break;
     case MediaPlayer::MayBeSupported:
-      canPlay = ASCIILiteral("maybe");
+      canPlay = "maybe";
       break;
     case MediaPlayer::IsSupported:
-      canPlay = ASCIILiteral("probably");
+      canPlay = "probably";
       break;
   }
 
@@ -993,7 +993,7 @@ static KURL createFileURLForApplicationCacheResource(const String& path) {
 #else
   KURL url;
 
-  url.setProtocol(ASCIILiteral("file"));
+  url.setProtocol("file");
   url.setPath(path);
 #endif
   return url;
@@ -1685,19 +1685,19 @@ static void logMediaLoadRequest(Page* page,
 static String stringForNetworkState(MediaPlayer::NetworkState state) {
   switch (state) {
     case MediaPlayer::Empty:
-      return ASCIILiteral("Empty");
+      return "Empty";
     case MediaPlayer::Idle:
-      return ASCIILiteral("Idle");
+      return "Idle";
     case MediaPlayer::Loading:
-      return ASCIILiteral("Loading");
+      return "Loading";
     case MediaPlayer::Loaded:
-      return ASCIILiteral("Loaded");
+      return "Loaded";
     case MediaPlayer::FormatError:
-      return ASCIILiteral("FormatError");
+      return "FormatError";
     case MediaPlayer::NetworkError:
-      return ASCIILiteral("NetworkError");
+      return "NetworkError";
     case MediaPlayer::DecodeError:
-      return ASCIILiteral("DecodeError");
+      return "DecodeError";
     default:
       return emptyString();
   }
@@ -2472,13 +2472,13 @@ void HTMLMediaElement::setAutoplay(bool b) {
 String HTMLMediaElement::preload() const {
   switch (m_preload) {
     case MediaPlayer::None:
-      return ASCIILiteral("none");
+      return "none";
       break;
     case MediaPlayer::MetaData:
-      return ASCIILiteral("metadata");
+      return "metadata";
       break;
     case MediaPlayer::Auto:
-      return ASCIILiteral("auto");
+      return "auto";
       break;
   }
 
@@ -2687,6 +2687,9 @@ bool HTMLMediaElement::loop() const {
 void HTMLMediaElement::setLoop(bool b) {
   LOG(Media, "HTMLMediaElement::setLoop(%s)", boolString(b));
   setBooleanAttribute(loopAttr, b);
+#if PLATFORM(MAC)
+  updateDisableSleep();
+#endif
 }
 
 bool HTMLMediaElement::controls() const {
@@ -4193,14 +4196,14 @@ void HTMLMediaElement::getPluginProxyParams(KURL& url,
     KURL posterURL = getNonEmptyURLAttribute(posterAttr);
     if (!posterURL.isEmpty() && frame &&
         frame->loader()->willLoadMediaElementURL(posterURL)) {
-      names.append(ASCIILiteral("_media_element_poster_"));
+      names.append("_media_element_poster_");
       values.append(posterURL.string());
     }
   }
 
   if (controls()) {
-    names.append(ASCIILiteral("_media_element_controls_"));
-    values.append(ASCIILiteral("true"));
+    names.append("_media_element_controls_");
+    values.append("true");
   }
 
   url = src();
@@ -4209,7 +4212,7 @@ void HTMLMediaElement::getPluginProxyParams(KURL& url,
 
   m_currentSrc = url;
   if (url.isValid() && frame && frame->loader()->willLoadMediaElementURL(url)) {
-    names.append(ASCIILiteral("_media_element_src_"));
+    names.append("_media_element_src_");
     values.append(m_currentSrc.string());
   }
 }
