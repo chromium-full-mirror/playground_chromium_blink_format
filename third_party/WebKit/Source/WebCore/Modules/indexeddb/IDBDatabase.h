@@ -74,6 +74,10 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   PassRefPtr<IDBObjectStore> createObjectStore(const String& name,
                                                const Dictionary&,
                                                ExceptionCode&);
+  PassRefPtr<IDBObjectStore> createObjectStore(const String& name,
+                                               const IDBKeyPath&,
+                                               bool autoIncrement,
+                                               ExceptionCode&);
   PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext* context,
                                          PassRefPtr<DOMStringList> scope,
                                          const String& mode,

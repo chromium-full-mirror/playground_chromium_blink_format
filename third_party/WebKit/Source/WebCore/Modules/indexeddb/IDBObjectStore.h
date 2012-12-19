@@ -148,9 +148,15 @@ class IDBObjectStore : public ScriptWrappable,
     return createIndex(context, name, IDBKeyPath(keyPath), options, ec);
   }
   PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
-                                   const String&,
+                                   const String& name,
                                    const IDBKeyPath&,
                                    const Dictionary&,
+                                   ExceptionCode&);
+  PassRefPtr<IDBIndex> createIndex(ScriptExecutionContext*,
+                                   const String& name,
+                                   const IDBKeyPath&,
+                                   bool unique,
+                                   bool multiEntry,
                                    ExceptionCode&);
 
   PassRefPtr<IDBIndex> index(const String& name, ExceptionCode&);
