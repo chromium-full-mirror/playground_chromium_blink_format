@@ -137,7 +137,7 @@ bool WEBPImageEncoder::encode(const SkBitmap& bitmap,
                               Vector<unsigned char>* output) {
   SkAutoLockPixels bitmapLock(bitmap);
 
-  if (bitmap.config() != SkBitmap::kARGB_8888_Config)
+  if (bitmap.config() != SkBitmap::kARGB_8888_Config || !bitmap.getPixels())
     return false;  // Only support 32 bit/pixel skia bitmaps.
 
   return encodePixels(IntSize(bitmap.width(), bitmap.height()),
