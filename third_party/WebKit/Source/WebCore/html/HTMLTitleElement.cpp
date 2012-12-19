@@ -50,14 +50,14 @@ PassRefPtr<HTMLTitleElement> HTMLTitleElement::create(
 Node::InsertionNotificationRequest HTMLTitleElement::insertedInto(
     ContainerNode* insertionPoint) {
   HTMLElement::insertedInto(insertionPoint);
-  if (insertionPoint->inDocument())
+  if (inDocument() && !isInShadowTree())
     document()->setTitleElement(m_title, this);
   return InsertionDone;
 }
 
 void HTMLTitleElement::removedFrom(ContainerNode* insertionPoint) {
   HTMLElement::removedFrom(insertionPoint);
-  if (insertionPoint->inDocument())
+  if (insertionPoint->inDocument() && !insertionPoint->isInShadowTree())
     document()->removeTitle(this);
 }
 
@@ -68,8 +68,12 @@ void HTMLTitleElement::childrenChanged(bool changedByParser,
   HTMLElement::childrenChanged(changedByParser, beforeChange, afterChange,
                                childCountDelta);
   m_title = textWithDirection();
-  if (inDocument())
-    document()->setTitleElement(m_title, this);
+  if (inDocument()) {
+    if (!isInShadowTree())
+      document()->setTitleElement(m_title, this);
+    else
+      document()->removeTitle(this);
+  }
 }
 
 String HTMLTitleElement::text() const {
