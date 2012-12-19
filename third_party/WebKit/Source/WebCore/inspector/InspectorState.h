@@ -77,6 +77,8 @@ class InspectorState {
     setValue(propertyName, value);
   }
 
+  void remove(const String&);
+
  private:
   void updateCookie();
   void setValue(const String& propertyName, PassRefPtr<InspectorValue>);
