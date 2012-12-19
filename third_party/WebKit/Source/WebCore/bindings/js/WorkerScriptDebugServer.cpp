@@ -42,10 +42,9 @@
 
 namespace WebCore {
 
-const char* WorkerScriptDebugServer::debuggerTaskMode = "debugger";
-
-WorkerScriptDebugServer::WorkerScriptDebugServer(WorkerContext* context)
-    : ScriptDebugServer(), m_workerContext(context) {}
+WorkerScriptDebugServer::WorkerScriptDebugServer(WorkerContext* context,
+                                                 const String& mode)
+    : ScriptDebugServer(), m_workerContext(context), m_debuggerTaskMode(mode) {}
 
 void WorkerScriptDebugServer::addListener(ScriptDebugListener* listener) {
   if (!listener)
@@ -90,8 +89,8 @@ void WorkerScriptDebugServer::removeListener(ScriptDebugListener* listener) {
 void WorkerScriptDebugServer::runEventLoopWhilePaused() {
   MessageQueueWaitResult result;
   do {
-    result = m_workerContext->thread()->runLoop().runInMode(
-        m_workerContext, WorkerDebuggerAgent::debuggerTaskMode);
+    result = m_workerContext->thread()->runLoop().runInMode(m_workerContext,
+                                                            m_debuggerTaskMode);
     // Keep waiting until execution is resumed.
   } while (result != MessageQueueTerminated && !m_doneProcessingDebuggerEvents);
 }

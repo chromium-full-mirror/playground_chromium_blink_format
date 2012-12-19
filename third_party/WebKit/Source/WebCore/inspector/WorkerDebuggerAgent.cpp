@@ -99,7 +99,8 @@ WorkerDebuggerAgent::WorkerDebuggerAgent(
     : InspectorDebuggerAgent(instrumentingAgents,
                              inspectorState,
                              injectedScriptManager),
-      m_scriptDebugServer(inspectedWorkerContext),
+      m_scriptDebugServer(inspectedWorkerContext,
+                          WorkerDebuggerAgent::debuggerTaskMode),
       m_inspectedWorkerContext(inspectedWorkerContext) {
   MutexLocker lock(workerDebuggerAgentsMutex());
   workerDebuggerAgents().set(inspectedWorkerContext->thread(), this);
