@@ -263,8 +263,16 @@ bool InlineBox::nodeAtPoint(const HitTestRequest& request,
   // own stacking context.  (See Appendix E.2, section 6.4 on inline block/table
   // elements in the CSS2.1
   // specification.)
-  return renderer()->hitTest(request, result, locationInContainer,
-                             accumulatedOffset);
+  LayoutPoint childPoint = accumulatedOffset;
+  if (parent()
+          ->renderer()
+          ->style()
+          ->isFlippedBlocksWritingMode())  // Faster than calling
+                                           // containingBlock().
+    childPoint = renderer()->containingBlock()->flipForWritingModeForChild(
+        toRenderBox(renderer()), childPoint);
+
+  return renderer()->hitTest(request, result, locationInContainer, childPoint);
 }
 
 const RootInlineBox* InlineBox::root() const {
