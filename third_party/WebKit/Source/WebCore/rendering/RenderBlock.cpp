@@ -5732,7 +5732,9 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
     if (!hasColumns()) {
       if (hitTestContents(request, result, locationInContainer,
                           toLayoutPoint(scrolledOffset), hitTestAction)) {
-        updateHitTestResult(result, locationInContainer.point() - localOffset);
+        updateHitTestResult(
+            result,
+            flipForWritingMode(locationInContainer.point() - localOffset));
         return true;
       }
       if (hitTestAction == HitTestFloat &&
