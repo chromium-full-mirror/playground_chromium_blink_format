@@ -519,7 +519,7 @@ JITCompiler::JumpList SpeculativeJIT::jumpSlowForUnwantedArrayMode(
         m_jit.and32(TrustedImm32(IsArray | IndexingShapeMask), tempGPR);
         result.append(m_jit.branch32(
             invert ? MacroAssembler::Equal : MacroAssembler::NotEqual, tempGPR,
-            TrustedImm32(ArrayStorageShape)));
+            TrustedImm32(IsArray | ArrayStorageShape)));
         break;
       }
       m_jit.and32(TrustedImm32(IndexingShapeMask), tempGPR);
