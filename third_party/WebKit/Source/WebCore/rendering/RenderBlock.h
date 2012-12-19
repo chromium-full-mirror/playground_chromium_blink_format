@@ -282,6 +282,7 @@ class RenderBlock : public RenderBox {
     // actual pixel snapped width of the column being off
     // by one pixel when rendered versus layed out, which can result in the line
     // being clipped. For now, we have to floor.
+    // https://bugs.webkit.org/show_bug.cgi?id=105461
     return floorToInt(
         logicalRightOffsetForLine(position, firstLine, logicalHeight));
   }
