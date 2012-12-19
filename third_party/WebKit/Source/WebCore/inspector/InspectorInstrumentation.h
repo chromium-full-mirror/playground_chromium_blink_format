@@ -400,20 +400,19 @@ class InspectorInstrumentation {
 #endif
 
 #if ENABLE(WEB_SOCKETS)
-  static void didCreateWebSocket(ScriptExecutionContext*,
+  static void didCreateWebSocket(Document*,
                                  unsigned long identifier,
                                  const KURL& requestURL,
                                  const KURL& documentURL);
   static void willSendWebSocketHandshakeRequest(
-      ScriptExecutionContext*,
+      Document*,
       unsigned long identifier,
       const WebSocketHandshakeRequest&);
   static void didReceiveWebSocketHandshakeResponse(
-      ScriptExecutionContext*,
+      Document*,
       unsigned long identifier,
       const WebSocketHandshakeResponse&);
-  static void didCloseWebSocket(ScriptExecutionContext*,
-                                unsigned long identifier);
+  static void didCloseWebSocket(Document*, unsigned long identifier);
   static void didReceiveWebSocketFrame(Document*,
                                        unsigned long identifier,
                                        const WebSocketFrame&);
@@ -2391,17 +2390,17 @@ inline void InspectorInstrumentation::workerContextTerminated(
 
 #if ENABLE(WEB_SOCKETS)
 inline void InspectorInstrumentation::didCreateWebSocket(
-    ScriptExecutionContext* context,
+    Document* document,
     unsigned long identifier,
     const KURL& requestURL,
     const KURL& documentURL) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForContext(context))
+          instrumentingAgentsForDocument(document))
     didCreateWebSocketImpl(instrumentingAgents, identifier, requestURL,
                            documentURL);
 #else
-  UNUSED_PARAM(context);
+  UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
   UNUSED_PARAM(requestURL);
   UNUSED_PARAM(documentURL);
@@ -2409,46 +2408,46 @@ inline void InspectorInstrumentation::didCreateWebSocket(
 }
 
 inline void InspectorInstrumentation::willSendWebSocketHandshakeRequest(
-    ScriptExecutionContext* context,
+    Document* document,
     unsigned long identifier,
     const WebSocketHandshakeRequest& request) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForContext(context))
+          instrumentingAgentsForDocument(document))
     willSendWebSocketHandshakeRequestImpl(instrumentingAgents, identifier,
                                           request);
 #else
-  UNUSED_PARAM(context);
+  UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
   UNUSED_PARAM(request);
 #endif
 }
 
 inline void InspectorInstrumentation::didReceiveWebSocketHandshakeResponse(
-    ScriptExecutionContext* context,
+    Document* document,
     unsigned long identifier,
     const WebSocketHandshakeResponse& response) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForContext(context))
+          instrumentingAgentsForDocument(document))
     didReceiveWebSocketHandshakeResponseImpl(instrumentingAgents, identifier,
                                              response);
 #else
-  UNUSED_PARAM(context);
+  UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
   UNUSED_PARAM(response);
 #endif
 }
 
 inline void InspectorInstrumentation::didCloseWebSocket(
-    ScriptExecutionContext* context,
+    Document* document,
     unsigned long identifier) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForContext(context))
+          instrumentingAgentsForDocument(document))
     didCloseWebSocketImpl(instrumentingAgents, identifier);
 #else
-  UNUSED_PARAM(context);
+  UNUSED_PARAM(document);
   UNUSED_PARAM(identifier);
 #endif
 }
