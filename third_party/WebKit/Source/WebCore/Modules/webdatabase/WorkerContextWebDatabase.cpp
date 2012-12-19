@@ -31,11 +31,10 @@
 
 #include "WorkerContextWebDatabase.h"
 
-#include "AbstractDatabase.h"
 #include "Database.h"
 #include "DatabaseCallback.h"
+#include "DatabaseManager.h"
 #include "DatabaseSync.h"
-#include "DatabaseTracker.h"
 #include "SecurityOrigin.h"
 #include "WorkerContext.h"
 
@@ -49,13 +48,14 @@ PassRefPtr<Database> WorkerContextWebDatabase::openDatabase(
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
     ExceptionCode& ec) {
+  DatabaseManager& dbManager = DatabaseManager::manager();
   if (!context->securityOrigin()->canAccessDatabase(context->topOrigin()) ||
-      !AbstractDatabase::isAvailable()) {
+      !dbManager.isAvailable()) {
     ec = SECURITY_ERR;
     return 0;
   }
 
-  return Database::openDatabase(context, name, version, displayName,
+  return dbManager.openDatabase(context, name, version, displayName,
                                 estimatedSize, creationCallback, ec);
 }
 
@@ -67,14 +67,15 @@ PassRefPtr<DatabaseSync> WorkerContextWebDatabase::openDatabaseSync(
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
     ExceptionCode& ec) {
+  DatabaseManager& dbManager = DatabaseManager::manager();
   if (!context->securityOrigin()->canAccessDatabase(context->topOrigin()) ||
-      !AbstractDatabase::isAvailable()) {
+      !dbManager.isAvailable()) {
     ec = SECURITY_ERR;
     return 0;
   }
 
-  return DatabaseSync::openDatabaseSync(context, name, version, displayName,
-                                        estimatedSize, creationCallback, ec);
+  return dbManager.openDatabaseSync(context, name, version, displayName,
+                                    estimatedSize, creationCallback, ec);
 }
 
 }  // namespace WebCore
