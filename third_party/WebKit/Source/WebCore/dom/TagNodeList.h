@@ -24,6 +24,7 @@
 #ifndef TagNodeList_h
 #define TagNodeList_h
 
+#include "Element.h"
 #include "LiveNodeList.h"
 #include <wtf/text/AtomicString.h>
 
@@ -36,20 +37,23 @@ class TagNodeList : public LiveNodeList {
                                         const AtomicString& namespaceURI,
                                         const AtomicString& localName) {
     ASSERT(namespaceURI != starAtom);
-    return adoptRef(new TagNodeList(rootNode, namespaceURI, localName));
+    return adoptRef(
+        new TagNodeList(rootNode, TagNodeListType, namespaceURI, localName));
   }
 
   static PassRefPtr<TagNodeList> create(PassRefPtr<Node> rootNode,
                                         CollectionType type,
                                         const AtomicString& localName) {
     ASSERT_UNUSED(type, type == TagNodeListType);
-    return adoptRef(new TagNodeList(rootNode, starAtom, localName));
+    return adoptRef(
+        new TagNodeList(rootNode, TagNodeListType, starAtom, localName));
   }
 
   virtual ~TagNodeList();
 
  protected:
   TagNodeList(PassRefPtr<Node> rootNode,
+              CollectionType,
               const AtomicString& namespaceURI,
               const AtomicString& localName);
 
@@ -64,9 +68,11 @@ class HTMLTagNodeList : public TagNodeList {
   static PassRefPtr<HTMLTagNodeList> create(PassRefPtr<Node> rootNode,
                                             CollectionType type,
                                             const AtomicString& localName) {
-    ASSERT_UNUSED(type, type == TagNodeListType);
+    ASSERT_UNUSED(type, type == HTMLTagNodeListType);
     return adoptRef(new HTMLTagNodeList(rootNode, localName));
   }
+
+  bool nodeMatchesInlined(Element*) const;
 
  private:
   HTMLTagNodeList(PassRefPtr<Node> rootNode, const AtomicString& localName);
@@ -75,6 +81,20 @@ class HTMLTagNodeList : public TagNodeList {
 
   AtomicString m_loweredLocalName;
 };
+
+inline bool HTMLTagNodeList::nodeMatchesInlined(Element* testNode) const {
+  // Implements
+  // http://dvcs.w3.org/hg/domcore/raw-file/tip/Overview.html#concept-getelementsbytagname
+  if (m_localName != starAtom) {
+    const AtomicString& localName =
+        testNode->isHTMLElement() ? m_loweredLocalName : m_localName;
+    if (localName != testNode->localName())
+      return false;
+  }
+  ASSERT(m_namespaceURI == starAtom);
+  return true;
+}
+
 }  // namespace WebCore
 
 #endif  // TagNodeList_h

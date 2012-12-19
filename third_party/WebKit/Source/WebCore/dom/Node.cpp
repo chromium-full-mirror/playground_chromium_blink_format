@@ -1344,7 +1344,7 @@ PassRefPtr<NodeList> Node::getElementsByTagName(const AtomicString& localName) {
   if (document()->isHTMLDocument())
     return ensureRareData()
         ->ensureNodeLists()
-        ->addCacheWithAtomicName<HTMLTagNodeList>(this, TagNodeListType,
+        ->addCacheWithAtomicName<HTMLTagNodeList>(this, HTMLTagNodeListType,
                                                   localName);
   return ensureRareData()
       ->ensureNodeLists()

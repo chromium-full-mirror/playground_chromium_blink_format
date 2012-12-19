@@ -31,11 +31,10 @@
 namespace WebCore {
 
 TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
+                         CollectionType type,
                          const AtomicString& namespaceURI,
                          const AtomicString& localName)
-    : LiveNodeList(rootNode,
-                   TagNodeListType,
-                   DoNotInvalidateOnAttributeChanges),
+    : LiveNodeList(rootNode, type, DoNotInvalidateOnAttributeChanges),
       m_namespaceURI(namespaceURI),
       m_localName(localName) {
   ASSERT(m_namespaceURI.isNull() || !m_namespaceURI.isEmpty());
@@ -43,7 +42,7 @@ TagNodeList::TagNodeList(PassRefPtr<Node> rootNode,
 
 TagNodeList::~TagNodeList() {
   if (m_namespaceURI == starAtom)
-    ownerNode()->nodeLists()->removeCacheWithAtomicName(this, TagNodeListType,
+    ownerNode()->nodeLists()->removeCacheWithAtomicName(this, type(),
                                                         m_localName);
   else
     ownerNode()->nodeLists()->removeCacheWithQualifiedName(this, m_namespaceURI,
@@ -62,21 +61,11 @@ bool TagNodeList::nodeMatches(Element* testNode) const {
 
 HTMLTagNodeList::HTMLTagNodeList(PassRefPtr<Node> rootNode,
                                  const AtomicString& localName)
-    : TagNodeList(rootNode, starAtom, localName),
+    : TagNodeList(rootNode, HTMLTagNodeListType, starAtom, localName),
       m_loweredLocalName(localName.lower()) {}
 
 bool HTMLTagNodeList::nodeMatches(Element* testNode) const {
-  // Implements
-  // http://dvcs.w3.org/hg/domcore/raw-file/tip/Overview.html#concept-getelementsbytagname
-  if (m_localName != starAtom) {
-    const AtomicString& localName =
-        testNode->isHTMLElement() ? m_loweredLocalName : m_localName;
-    if (localName != testNode->localName())
-      return false;
-  }
-
-  ASSERT(m_namespaceURI == starAtom);
-  return true;
+  return nodeMatchesInlined(testNode);
 }
 
 }  // namespace WebCore
