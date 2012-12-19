@@ -81,11 +81,6 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual void deleteCookie(WebCore::NetworkingContext*,
                             const WebCore::KURL&,
                             const String&);
-  virtual void getHostnamesWithCookies(WebCore::NetworkingContext*,
-                                       HashSet<String>& hostnames);
-  virtual void deleteCookiesForHostname(WebCore::NetworkingContext*,
-                                        const String& hostname);
-  virtual void deleteAllCookies(WebCore::NetworkingContext*);
 
   // WebCore::DatabaseStrategy
   // - Using default implementation.

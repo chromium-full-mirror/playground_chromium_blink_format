@@ -71,11 +71,6 @@ class CookiesStrategy {
   virtual void deleteCookie(NetworkingContext*,
                             const KURL&,
                             const String& cookieName) = 0;
-  virtual void getHostnamesWithCookies(NetworkingContext*,
-                                       HashSet<String>& hostnames) = 0;
-  virtual void deleteCookiesForHostname(NetworkingContext*,
-                                        const String& hostname) = 0;
-  virtual void deleteAllCookies(NetworkingContext*) = 0;
 
  protected:
   virtual ~CookiesStrategy() {}
