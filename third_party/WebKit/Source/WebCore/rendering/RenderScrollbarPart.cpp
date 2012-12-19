@@ -162,7 +162,7 @@ void RenderScrollbarPart::styleDidChange(StyleDifference diff,
                                          const RenderStyle* oldStyle) {
   RenderBlock::styleDidChange(diff, oldStyle);
   setInline(false);
-  setPositioned(false);
+  clearPositionedState();
   setFloating(false);
   setHasOverflowClip(false);
   if (oldStyle && m_scrollbar && m_part != NoPart &&

@@ -2097,9 +2097,7 @@ void RenderObject::styleWillChange(StyleDifference diff,
     if (diff == StyleDifferenceLayout ||
         diff == StyleDifferenceLayoutPositionedMovementOnly) {
       setFloating(false);
-      setPositioned(false);
-      setRelPositioned(false);
-      setStickyPositioned(false);
+      clearPositionedState();
     }
     setHorizontalWritingMode(true);
     setPaintBackground(false);
