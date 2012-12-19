@@ -84,12 +84,6 @@ class WebMediaPlayerClient {
                           const unsigned char* message,
                           unsigned messageLength,
                           const WebURL& defaultURL) = 0;
-  // FIXME(ddorwin): Remove after rolling WebKit in Chromium and Chromium is
-  // updated to use the new signature.
-  virtual void keyMessage(const WebString& keySystem,
-                          const WebString& sessionId,
-                          const unsigned char* message,
-                          unsigned messageLength);
   virtual void keyNeeded(const WebString& keySystem,
                          const WebString& sessionId,
                          const unsigned char* initData,
