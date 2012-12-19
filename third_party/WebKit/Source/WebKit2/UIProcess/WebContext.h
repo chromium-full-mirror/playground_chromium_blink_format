@@ -29,6 +29,7 @@
 #include "APIObject.h"
 #include "DownloadProxyMap.h"
 #include "GenericCallback.h"
+#include "ImmutableDictionary.h"
 #include "MessageReceiver.h"
 #include "MessageReceiverMap.h"
 #include "PlugInAutoStartProvider.h"
@@ -320,6 +321,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void fullKeyboardAccessModeChanged(bool fullKeyboardAccessEnabled);
 
   void textCheckerStateChanged();
+
+  PassRefPtr<ImmutableDictionary> plugInAutoStartOriginHashes() const;
 
   // Network Process Management
 

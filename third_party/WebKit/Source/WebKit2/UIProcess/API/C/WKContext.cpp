@@ -346,6 +346,11 @@ void WKContextSetUsesNetworkProcess(WKContextRef contextRef,
   toImpl(contextRef)->setUsesNetworkProcess(usesNetworkProcess);
 }
 
+WKDictionaryRef WKContextCopyPlugInAutoStartOriginHashes(
+    WKContextRef contextRef) {
+  return toAPI(toImpl(contextRef)->plugInAutoStartOriginHashes().leakRef());
+}
+
 // Deprecated functions.
 void _WKContextSetAdditionalPluginsDirectory(WKContextRef context,
                                              WKStringRef pluginsDirectory) {
