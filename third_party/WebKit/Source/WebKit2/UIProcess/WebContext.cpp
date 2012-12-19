@@ -1139,6 +1139,9 @@ void WebContext::allowSpecificHTTPSCertificateForHost(
         0);
     return;
   }
+#else
+  UNUSED_PARAM(certificate);
+  UNUSED_PARAM(host);
 #endif
   // FIXME: It's unclear whether we want this SPI to be exposed and used for
   // clients that don't use the NetworkProcess.
