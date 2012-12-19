@@ -160,7 +160,7 @@ void DocumentThreadableLoader::makeSimpleCrossOriginAccessRequest(
   // reason to send a request that's guaranteed to be denied.
   if (!SchemeRegistry::shouldTreatURLSchemeAsCORSEnabled(
           request.url().protocol())) {
-    m_client->didFail(
+    m_client->didFailAccessControlCheck(
         ResourceError(errorDomainWebKitInternal, 0, request.url().string(),
                       "Cross origin requests are only supported for HTTP."));
     return;
@@ -339,9 +339,9 @@ void DocumentThreadableLoader::didReceiveResponse(
       if (!passesAccessControlCheck(response, m_options.allowCredentials,
                                     securityOrigin(),
                                     accessControlErrorDescription)) {
-        m_client->didFail(ResourceError(errorDomainWebKitInternal, 0,
-                                        response.url().string(),
-                                        accessControlErrorDescription));
+        m_client->didFailAccessControlCheck(
+            ResourceError(errorDomainWebKitInternal, 0, response.url().string(),
+                          accessControlErrorDescription));
         return;
       }
     }
@@ -425,7 +425,7 @@ void DocumentThreadableLoader::preflightFailure(
     const String& errorDescription) {
   m_actualRequest =
       nullptr;  // Prevent didFinishLoading() from bypassing access check.
-  m_client->didFail(
+  m_client->didFailAccessControlCheck(
       ResourceError(errorDomainWebKitInternal, 0, url, errorDescription));
 }
 

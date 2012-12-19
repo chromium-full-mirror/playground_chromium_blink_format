@@ -51,6 +51,9 @@ class ThreadableLoaderClient {
   virtual void didFinishLoading(unsigned long /*identifier*/,
                                 double /*finishTime*/) {}
   virtual void didFail(const ResourceError&) {}
+  virtual void didFailAccessControlCheck(const ResourceError& error) {
+    didFail(error);
+  }
   virtual void didFailRedirectCheck() {}
 
   virtual bool isDocumentThreadableLoaderClient() { return false; }
