@@ -69,7 +69,9 @@ class JSProxy : public JSDestructibleObject {
 
   static const unsigned StructureFlags =
       OverridesVisitChildren | OverridesGetOwnPropertySlot |
-      OverridesGetPropertyNames | Base::StructureFlags;
+      OverridesGetPropertyNames |
+      InterceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero |
+      Base::StructureFlags;
 
   JS_EXPORT_PRIVATE static void visitChildren(JSCell*, SlotVisitor&);
 
