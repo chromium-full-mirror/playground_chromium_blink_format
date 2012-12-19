@@ -367,6 +367,8 @@ class FrameView : public ScrollView {
     return m_scrollCorner == scrollCorner;
   }
 
+  bool isScrollable();
+
   enum ScrollbarModesCalculationStrategy { RulesFromWebContentOnly, AnyRule };
   void calculateScrollbarModesForLayout(
       ScrollbarMode& hMode,
