@@ -1662,9 +1662,9 @@ void dfgResetGetByID(RepatchBuffer& repatchBuffer,
         MacroAssembler::Address(
             static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
             JSCell::structureOffset()),
-        reinterpret_cast<void*>(-1));
+        reinterpret_cast<void*>(unusedPointer));
   }
-  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(-1));
+  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(unusedPointer));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabelCompactAtOffset(
                             stubInfo.patch.dfg.deltaCallToLoadOrStore),
@@ -1714,9 +1714,9 @@ void dfgResetPutByID(RepatchBuffer& repatchBuffer,
         MacroAssembler::Address(
             static_cast<MacroAssembler::RegisterID>(stubInfo.patch.dfg.baseGPR),
             JSCell::structureOffset()),
-        reinterpret_cast<void*>(-1));
+        reinterpret_cast<void*>(unusedPointer));
   }
-  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(-1));
+  repatchBuffer.repatch(structureLabel, reinterpret_cast<void*>(unusedPointer));
 #if USE(JSVALUE64)
   repatchBuffer.repatch(stubInfo.callReturnLocation.dataLabel32AtOffset(
                             stubInfo.patch.dfg.deltaCallToLoadOrStore),

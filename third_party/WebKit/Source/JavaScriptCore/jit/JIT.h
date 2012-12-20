@@ -55,6 +55,7 @@
 #include "JSInterfaceJIT.h"
 #include "LegacyProfiler.h"
 #include "Opcode.h"
+#include "UnusedPointer.h"
 #include <bytecode/SamplingTool.h>
 
 namespace JSC {
@@ -296,7 +297,7 @@ class JIT : private JSInterfaceJIT {
   using MacroAssembler::JumpList;
   using MacroAssembler::Label;
 
-  static const int patchGetByIdDefaultStructure = -1;
+  static const uintptr_t patchGetByIdDefaultStructure = unusedPointer;
   static const int patchGetByIdDefaultOffset = 0;
   // Magic number - initial offset cannot be representable as a signed 8bit
   // value, or the X86Assembler

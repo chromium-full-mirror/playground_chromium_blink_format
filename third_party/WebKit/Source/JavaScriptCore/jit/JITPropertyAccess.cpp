@@ -1505,7 +1505,7 @@ void JIT::resetPatchGetById(RepatchBuffer& repatchBuffer,
   repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_get_by_id);
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
                             stubInfo->patch.baseline.u.get.structureToCompare),
-                        reinterpret_cast<void*>(-1));
+                        reinterpret_cast<void*>(unusedPointer));
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
                             stubInfo->patch.baseline.u.get.displacementLabel),
                         0);
@@ -1523,7 +1523,7 @@ void JIT::resetPatchPutById(RepatchBuffer& repatchBuffer,
     repatchBuffer.relink(stubInfo->callReturnLocation, cti_op_put_by_id);
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelPtrAtOffset(
                             stubInfo->patch.baseline.u.put.structureToCompare),
-                        reinterpret_cast<void*>(-1));
+                        reinterpret_cast<void*>(unusedPointer));
   repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
                             stubInfo->patch.baseline.u.put.displacementLabel),
                         0);

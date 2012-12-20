@@ -526,7 +526,7 @@ void SpeculativeJIT::cachedGetById(CodeOrigin codeOrigin,
       JITCompiler::NotEqual,
       JITCompiler::Address(baseGPR, JSCell::structureOffset()),
       structureToCompare,
-      JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
+      JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(unusedPointer)));
 
   JITCompiler::ConvertibleLoadLabel propertyStorageLoad =
       m_jit.convertibleLoadPtr(
@@ -573,7 +573,7 @@ void SpeculativeJIT::cachedPutById(CodeOrigin codeOrigin,
       JITCompiler::NotEqual,
       JITCompiler::Address(baseGPR, JSCell::structureOffset()),
       structureToCompare,
-      JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
+      JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(unusedPointer)));
 
   writeBarrier(baseGPR, valueGPR, valueUse, WriteBarrierForPropertyAccess,
                scratchGPR);
