@@ -74,8 +74,8 @@ ExecutionCounter* Compilation::executionCounterFor(const OriginStack& origin) {
   return result;
 }
 
-void Compilation::addOSRExitSite(const void* codeAddress) {
-  m_osrExitSites.append(OSRExitSite(codeAddress));
+void Compilation::addOSRExitSite(const Vector<const void*>& codeAddresses) {
+  m_osrExitSites.append(OSRExitSite(codeAddresses));
 }
 
 OSRExit* Compilation::addOSRExit(unsigned id,

@@ -51,6 +51,7 @@ namespace DFG {
 
 class JITCodeGenerator;
 class NodeToRegisterMap;
+class OSRExitJumpPlaceholder;
 class SlowPathGenerator;
 class SpeculativeJIT;
 class SpeculationRecovery;
@@ -342,8 +343,11 @@ class JITCompiler : public CCallHelpers {
     return getSpeculation(nodeUse.index());
   }
 
-  void appendExitJump(MacroAssembler::Jump jumpToFail) {
-    m_exitCompilationInfo.append(OSRExitCompilationInfo(jumpToFail));
+  void appendExitInfo(
+      MacroAssembler::JumpList jumpsToFail = MacroAssembler::JumpList()) {
+    OSRExitCompilationInfo info;
+    info.m_failureJumps = jumpsToFail;
+    m_exitCompilationInfo.append(info);
   }
 
 #if USE(JSVALUE32_64)
@@ -433,6 +437,8 @@ class JITCompiler : public CCallHelpers {
   }
 
  private:
+  friend class OSRExitJumpPlaceholder;
+
   // Internal implementation to compile.
   void compileEntry();
   void compileBody(SpeculativeJIT&);
@@ -477,7 +483,7 @@ class JITCompiler : public CCallHelpers {
   Vector<PropertyAccessRecord, 4> m_propertyAccesses;
   Vector<JSCallRecord, 4> m_jsCalls;
   Vector<OSRExitCompilationInfo> m_exitCompilationInfo;
-  Vector<Label> m_exitSiteLabels;
+  Vector<Vector<Label>> m_exitSiteLabels;
   unsigned m_currentCodeOriginIndex;
 };
 }
