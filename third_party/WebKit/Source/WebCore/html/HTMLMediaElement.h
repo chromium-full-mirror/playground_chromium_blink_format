@@ -430,6 +430,14 @@ class HTMLMediaElement : public HTMLElement,
     m_restrictions &= ~restriction;
   }
 
+#if ENABLE(VIDEO_TRACK)
+  bool ignoreTrackDisplayUpdateRequests() const {
+    return m_ignoreTrackDisplayUpdate > 0;
+  }
+  void beginIgnoringTrackDisplayUpdateRequests();
+  void endIgnoringTrackDisplayUpdateRequests();
+#endif
+
  private:
   void createMediaPlayer();
 
@@ -574,17 +582,6 @@ class HTMLMediaElement : public HTMLElement,
 #if ENABLE(VIDEO_TRACK)
   void updateActiveTextTrackCues(float);
   HTMLTrackElement* showingTrackWithSameKind(HTMLTrackElement*) const;
-
-  bool ignoreTrackDisplayUpdateRequests() const {
-    return m_ignoreTrackDisplayUpdate > 0;
-  }
-  void beginIgnoringTrackDisplayUpdateRequests() {
-    ++m_ignoreTrackDisplayUpdate;
-  }
-  void endIgnoringTrackDisplayUpdateRequests() {
-    ASSERT(m_ignoreTrackDisplayUpdate);
-    --m_ignoreTrackDisplayUpdate;
-  }
 
   void markCaptionAndSubtitleTracksAsUnconfigured();
   virtual void captionPreferencesChanged() OVERRIDE;
@@ -797,6 +794,8 @@ class HTMLMediaElement : public HTMLElement,
 #if PLATFORM(MAC)
   OwnPtr<DisplaySleepDisabler> m_sleepDisabler;
 #endif
+
+  friend class TrackDisplayUpdateScope;
 };
 
 #if ENABLE(VIDEO_TRACK)
