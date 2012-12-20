@@ -170,8 +170,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                : IntRect();
   }
 
-  static void initFactory();
-
   // TiledBackingStoreClient
   virtual void tiledBackingStorePaintBegin() OVERRIDE;
   virtual void tiledBackingStorePaint(GraphicsContext*,

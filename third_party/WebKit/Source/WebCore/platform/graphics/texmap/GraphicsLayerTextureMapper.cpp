@@ -43,8 +43,6 @@ PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerFactory* factory,
 }
 
 PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
-  if (s_graphicsLayerFactory)
-    return (*s_graphicsLayerFactory)(client);
   return adoptPtr(new GraphicsLayerTextureMapper(client));
 }
 
