@@ -80,6 +80,8 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   virtual void removedFrom(ContainerNode*) OVERRIDE;
   virtual bool isURLAttribute(const Attribute&) const OVERRIDE;
 
+  void loadTimerFired(Timer<HTMLTrackElement>*);
+
 #if ENABLE(MICRODATA)
   virtual String itemValueText() const OVERRIDE;
   virtual void setItemValueText(const String&, ExceptionCode&) OVERRIDE;
@@ -99,6 +101,7 @@ class HTMLTrackElement : public HTMLElement, public TextTrackClient {
   virtual bool canLoadUrl(const KURL&);
 
   RefPtr<LoadableTextTrack> m_track;
+  Timer<HTMLTrackElement> m_loadTimer;
 };
 }
 
