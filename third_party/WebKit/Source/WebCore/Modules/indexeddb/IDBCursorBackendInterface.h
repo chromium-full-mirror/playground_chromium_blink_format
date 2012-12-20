@@ -45,12 +45,7 @@ class IDBCursorBackendInterface : public RefCounted<IDBCursorBackendInterface> {
  public:
   virtual ~IDBCursorBackendInterface() {}
 
-  enum CursorType {
-    InvalidCursorType = 0,
-    IndexCursor,
-    IndexKeyCursor,
-    ObjectStoreCursor
-  };
+  enum CursorType { KeyAndValue = 0, KeyOnly };
 
   virtual void advance(unsigned long count,
                        PassRefPtr<IDBCallbacks>,

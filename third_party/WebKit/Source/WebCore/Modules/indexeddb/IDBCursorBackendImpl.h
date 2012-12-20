@@ -81,7 +81,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   PassRefPtr<IDBKey> key() const { return m_cursor->key(); }
   PassRefPtr<IDBKey> primaryKey() const { return m_cursor->primaryKey(); }
   PassRefPtr<SerializedScriptValue> value() const {
-    return (m_cursorType == IndexKeyCursor)
+    return (m_cursorType == KeyOnly)
                ? 0
                : SerializedScriptValue::createFromWireBytes(m_cursor->value());
   }
