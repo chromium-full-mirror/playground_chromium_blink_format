@@ -437,8 +437,8 @@ double CachedResource::freshnessLifetime() const {
   return 0;
 }
 
-void CachedResource::setResponse(const ResourceResponse& response) {
-  m_response = response;
+void CachedResource::responseReceived(const ResourceResponse& response) {
+  setResponse(response);
   m_responseTimestamp = currentTime();
   String encoding = response.textEncodingName();
   if (!encoding.isNull())
