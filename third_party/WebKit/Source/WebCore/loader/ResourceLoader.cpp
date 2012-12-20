@@ -189,16 +189,17 @@ FrameLoader* ResourceLoader::frameLoader() const {
   return m_frame->loader();
 }
 
-void ResourceLoader::setShouldBufferData(DataBufferingPolicy shouldBufferData) {
-  m_options.shouldBufferData = shouldBufferData;
+void ResourceLoader::setDataBufferingPolicy(
+    DataBufferingPolicy dataBufferingPolicy) {
+  m_options.dataBufferingPolicy = dataBufferingPolicy;
 
   // Reset any already buffered data
-  if (shouldBufferData == DoNotBufferData)
+  if (dataBufferingPolicy == DoNotBufferData)
     m_resourceData = 0;
 }
 
 void ResourceLoader::addData(const char* data, int length, bool allAtOnce) {
-  if (m_options.shouldBufferData == DoNotBufferData)
+  if (m_options.dataBufferingPolicy == DoNotBufferData)
     return;
 
   if (allAtOnce) {
@@ -304,7 +305,7 @@ void ResourceLoader::didReceiveData(const char* data,
 }
 
 void ResourceLoader::willStopBufferingData(const char* data, int length) {
-  if (m_options.shouldBufferData == DoNotBufferData)
+  if (m_options.dataBufferingPolicy == DoNotBufferData)
     return;
 
   ASSERT(!m_resourceData);

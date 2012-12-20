@@ -384,7 +384,7 @@ void AssociatedURLLoader::loadAsynchronously(const WebURLRequest& request,
     options.crossOriginRequestPolicy =
         static_cast<WebCore::CrossOriginRequestPolicy>(
             m_options.crossOriginRequestPolicy);
-    options.shouldBufferData = DoNotBufferData;
+    options.dataBufferingPolicy = DoNotBufferData;
 
     const ResourceRequest& webcoreRequest = newRequest.toResourceRequest();
     Document* webcoreDocument = m_frameImpl->frame()->document();

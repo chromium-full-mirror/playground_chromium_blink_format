@@ -52,19 +52,19 @@ void CachedRawResource::data(PassRefPtr<ResourceBuffer> data,
     // be null and
     // the buffer contains only the incremental data.
     size_t previousDataLength =
-        (m_options.shouldBufferData == BufferData) ? encodedSize() : 0;
+        (m_options.dataBufferingPolicy == BufferData) ? encodedSize() : 0;
     ASSERT(data->size() >= previousDataLength);
     incrementalData = data->data() + previousDataLength;
     incrementalDataLength = data->size() - previousDataLength;
   }
 
-  if (m_options.shouldBufferData == BufferData) {
+  if (m_options.dataBufferingPolicy == BufferData) {
     if (data)
       setEncodedSize(data->size());
     m_data = data;
   }
 
-  DataBufferingPolicy dataBufferingPolicy = m_options.shouldBufferData;
+  DataBufferingPolicy dataBufferingPolicy = m_options.dataBufferingPolicy;
   if (incrementalDataLength) {
     CachedResourceClientWalker<CachedRawResourceClient> w(m_clients);
     while (CachedRawResourceClient* c = w.next())
@@ -73,9 +73,9 @@ void CachedRawResource::data(PassRefPtr<ResourceBuffer> data,
   CachedResource::data(m_data, allDataReceived);
 
   if (dataBufferingPolicy == BufferData &&
-      m_options.shouldBufferData == DoNotBufferData) {
+      m_options.dataBufferingPolicy == DoNotBufferData) {
     if (m_loader)
-      m_loader->setShouldBufferData(DoNotBufferData);
+      m_loader->setDataBufferingPolicy(DoNotBufferData);
     clear();
   }
 }
@@ -135,9 +135,9 @@ void CachedRawResource::setDefersLoading(bool defers) {
     m_loader->setDefersLoading(defers);
 }
 
-void CachedRawResource::setShouldBufferData(
-    DataBufferingPolicy shouldBufferData) {
-  m_options.shouldBufferData = shouldBufferData;
+void CachedRawResource::setDataBufferingPolicy(
+    DataBufferingPolicy dataBufferingPolicy) {
+  m_options.dataBufferingPolicy = dataBufferingPolicy;
 }
 
 static bool shouldIgnoreHeaderForCacheReuse(AtomicString headerName) {
@@ -159,7 +159,7 @@ static bool shouldIgnoreHeaderForCacheReuse(AtomicString headerName) {
 }
 
 bool CachedRawResource::canReuse(const ResourceRequest& newRequest) const {
-  if (m_options.shouldBufferData == DoNotBufferData)
+  if (m_options.dataBufferingPolicy == DoNotBufferData)
     return false;
 
   if (m_resourceRequest.httpMethod() != newRequest.httpMethod())

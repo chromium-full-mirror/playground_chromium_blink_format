@@ -332,7 +332,8 @@ void InspectorResourceAgent::didReceiveData(unsigned long identifier,
         m_resourcesData->data(requestId);
     if (resourceData && !m_loadingXHRSynchronously &&
         (!resourceData->cachedResource() ||
-         !resourceData->cachedResource()->shouldBufferData() ||
+         resourceData->cachedResource()->dataBufferingPolicy() ==
+             DoNotBufferData ||
          isErrorStatusCode(resourceData->httpStatusCode())))
       m_resourcesData->maybeAddResourceData(requestId, data, dataLength);
   }

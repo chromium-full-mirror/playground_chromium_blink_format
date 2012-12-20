@@ -128,7 +128,7 @@ void EventSource::connect() {
                                  : DoNotAllowStoredCredentials;
   options.preflightPolicy = PreventPreflight;
   options.crossOriginRequestPolicy = UseAccessControl;
-  options.shouldBufferData = DoNotBufferData;
+  options.dataBufferingPolicy = DoNotBufferData;
   options.securityOrigin = origin;
 
   m_loader = ThreadableLoader::create(scriptExecutionContext(), this, request,

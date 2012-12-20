@@ -52,26 +52,26 @@ struct ResourceLoaderOptions {
   ResourceLoaderOptions()
       : sendLoadCallbacks(DoNotSendCallbacks),
         sniffContent(DoNotSniffContent),
-        shouldBufferData(BufferData),
+        dataBufferingPolicy(BufferData),
         allowCredentials(DoNotAllowStoredCredentials),
         crossOriginCredentialPolicy(DoNotAskClientForCrossOriginCredentials),
         securityCheck(DoSecurityCheck) {}
   ResourceLoaderOptions(
       SendCallbackPolicy sendLoadCallbacks,
       ContentSniffingPolicy sniffContent,
-      DataBufferingPolicy shouldBufferData,
+      DataBufferingPolicy dataBufferingPolicy,
       StoredCredentials allowCredentials,
       ClientCrossOriginCredentialPolicy crossOriginCredentialPolicy,
       SecurityCheckPolicy securityCheck)
       : sendLoadCallbacks(sendLoadCallbacks),
         sniffContent(sniffContent),
-        shouldBufferData(shouldBufferData),
+        dataBufferingPolicy(dataBufferingPolicy),
         allowCredentials(allowCredentials),
         crossOriginCredentialPolicy(crossOriginCredentialPolicy),
         securityCheck(securityCheck) {}
   SendCallbackPolicy sendLoadCallbacks;
   ContentSniffingPolicy sniffContent;
-  DataBufferingPolicy shouldBufferData;
+  DataBufferingPolicy dataBufferingPolicy;
   StoredCredentials allowCredentials;  // Whether HTTP credentials and cookies
                                        // are sent with the request.
   ClientCrossOriginCredentialPolicy crossOriginCredentialPolicy;  // Whether we

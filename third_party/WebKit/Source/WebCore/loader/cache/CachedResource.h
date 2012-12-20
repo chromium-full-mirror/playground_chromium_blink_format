@@ -243,8 +243,8 @@ class CachedResource {
   bool shouldSendResourceLoadCallbacks() const {
     return m_options.sendLoadCallbacks == SendCallbacks;
   }
-  bool shouldBufferData() const {
-    return m_options.shouldBufferData == BufferData;
+  DataBufferingPolicy dataBufferingPolicy() const {
+    return m_options.dataBufferingPolicy;
   }
 
   virtual void destroyDecodedData() {}

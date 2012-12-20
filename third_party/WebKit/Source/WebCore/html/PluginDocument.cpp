@@ -132,7 +132,7 @@ void PluginDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
       frame->loader()
           ->activeDocumentLoader()
           ->mainResourceLoader()
-          ->setShouldBufferData(DoNotBufferData);
+          ->setDataBufferingPolicy(DoNotBufferData);
     }
   }
 }
