@@ -75,6 +75,7 @@ class ImmutableArray;
 class InjectedBundleScriptWorld;
 class WebCertificateInfo;
 class WebConnection;
+class WebData;
 class WebFrame;
 class WebPage;
 class WebPageGroupProxy;
@@ -151,6 +152,7 @@ class InjectedBundle : public APIObject {
                                     bool allowed);
   void removeAllWebNotificationPermissions(WebPage*);
   uint64_t webNotificationID(JSContextRef, JSValueRef);
+  PassRefPtr<WebData> createWebDataFromUint8Array(JSContextRef, JSValueRef);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,

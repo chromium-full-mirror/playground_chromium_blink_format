@@ -31,6 +31,7 @@
 #include "WKAPICast.h"
 #include "WKBundleAPICast.h"
 #include "WKBundlePrivate.h"
+#include "WebData.h"
 
 using namespace WebKit;
 
@@ -319,6 +320,14 @@ void WKBundleSetMinimumTimerInterval(WKBundleRef bundleRef,
                                      WKBundlePageGroupRef pageGroupRef,
                                      double seconds) {
   toImpl(bundleRef)->setMinimumTimerInterval(toImpl(pageGroupRef), seconds);
+}
+
+WKDataRef WKBundleCreateWKDataFromUInt8Array(WKBundleRef bundle,
+                                             JSContextRef context,
+                                             JSValueRef data) {
+  RefPtr<WebData> webData =
+      toImpl(bundle)->createWebDataFromUint8Array(context, data);
+  return toAPI(webData.release().leakRef());
 }
 
 int WKBundleNumberOfPages(WKBundleRef bundleRef,

@@ -138,6 +138,9 @@ WK_EXPORT void WKBundleSetMinimumTimerInterval(
     WKBundleRef bundleRef,
     WKBundlePageGroupRef pageGroupRef,
     double interval);
+WK_EXPORT WKDataRef WKBundleCreateWKDataFromUInt8Array(WKBundleRef bundle,
+                                                       JSContextRef context,
+                                                       JSValueRef data);
 
 // UserContent API
 WK_EXPORT void WKBundleAddUserScript(
