@@ -28,6 +28,7 @@
 
 #include "Connection.h"
 #include <WebCore/RunLoop.h>
+#include <wtf/RetainPtr.h>
 
 #if PLATFORM(MAC)
 OBJC_CLASS NSString;
@@ -60,7 +61,7 @@ class ChildProcess : protected CoreIPC::Connection::Client {
   };
 
 #if PLATFORM(MAC)
-  bool applicationIsOccluded() const { return m_applicationIsOccluded; }
+  bool applicationIsOccluded() const { return !m_processVisibleAssertion; }
   void setApplicationIsOccluded(bool);
 #endif
 
@@ -78,13 +79,6 @@ class ChildProcess : protected CoreIPC::Connection::Client {
   virtual bool shouldTerminate() = 0;
   virtual void terminate();
 
-#if PLATFORM(MAC)
-  void disableProcessSuppression(NSString* reason);
-  void enableProcessSuppression(NSString* reason);
-
-  static NSString* const processSuppressionVisibleApplicationReason;
-#endif
-
   void platformInitialize();
 
   // The timeout, in seconds, before this process will be terminated if
@@ -101,7 +95,7 @@ class ChildProcess : protected CoreIPC::Connection::Client {
   WebCore::RunLoop::Timer<ChildProcess> m_terminationTimer;
 
 #if PLATFORM(MAC)
-  bool m_applicationIsOccluded;
+  RetainPtr<id> m_processVisibleAssertion;
 #endif
 };
 
