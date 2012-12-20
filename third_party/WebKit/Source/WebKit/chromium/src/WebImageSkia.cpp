@@ -51,7 +51,7 @@ WebImage WebImage::fromData(const WebData& data, const WebSize& desiredSize) {
   RefPtr<SharedBuffer> buffer = PassRefPtr<SharedBuffer>(data);
   OwnPtr<ImageDecoder> decoder(adoptPtr(
       ImageDecoder::create(*buffer.get(), ImageSource::AlphaPremultiplied,
-                           ImageSource::GammaAndColorProfileApplied)));
+                           ImageSource::GammaAndColorProfileIgnored)));
   if (!decoder)
     return WebImage();
 
@@ -101,7 +101,7 @@ WebVector<WebImage> WebImage::framesFromData(const WebData& data) {
   RefPtr<SharedBuffer> buffer = PassRefPtr<SharedBuffer>(data);
   OwnPtr<ImageDecoder> decoder(adoptPtr(
       ImageDecoder::create(*buffer.get(), ImageSource::AlphaPremultiplied,
-                           ImageSource::GammaAndColorProfileApplied)));
+                           ImageSource::GammaAndColorProfileIgnored)));
   if (!decoder)
     return WebVector<WebImage>();
 
