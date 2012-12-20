@@ -323,6 +323,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void textCheckerStateChanged();
 
   PassRefPtr<ImmutableDictionary> plugInAutoStartOriginHashes() const;
+  void setPlugInAutoStartOriginHashes(ImmutableDictionary&);
 
   // Network Process Management
 
