@@ -566,7 +566,7 @@ void InspectorMemoryAgent::getProcessMemoryDistribution(
     RefPtr<InspectorMemoryBlock>& processMemory,
     RefPtr<InspectorObject>& graph) {
   OwnPtr<HeapGraphSerializer> graphSerializer;
-  if (reportGraph)
+  if (reportGraph && *reportGraph)
     graphSerializer = adoptPtr(new HeapGraphSerializer());
   MemoryInstrumentationClientImpl memoryInstrumentationClient(
       graphSerializer.get());
