@@ -651,7 +651,7 @@ void JSObject::enterDictionaryIndexingMode(JSGlobalData& globalData) {
       // We could optimize
       // this case if we ever cared.
       enterDictionaryIndexingModeWhenArrayStorageAlreadyExists(
-          globalData, ensureArrayStorageSlowNoCheck(globalData));
+          globalData, ensureArrayStorageSlow(globalData));
       break;
     case ALL_ARRAY_STORAGE_INDEXING_TYPES:
       enterDictionaryIndexingModeWhenArrayStorageAlreadyExists(
@@ -1075,10 +1075,7 @@ void JSObject::convertDoubleToContiguousWhilePerformingSetIndex(
 }
 
 WriteBarrier<Unknown>* JSObject::ensureInt32Slow(JSGlobalData& globalData) {
-  if (structure()
-          ->typeInfo()
-          .interceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero())
-    CRASH();
+  ASSERT(inherits(&s_info));
 
   switch (structure()->indexingType()) {
     case ALL_BLANK_INDEXING_TYPES:
@@ -1102,10 +1099,7 @@ WriteBarrier<Unknown>* JSObject::ensureInt32Slow(JSGlobalData& globalData) {
 }
 
 double* JSObject::ensureDoubleSlow(JSGlobalData& globalData) {
-  if (structure()
-          ->typeInfo()
-          .interceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero())
-    CRASH();
+  ASSERT(inherits(&s_info));
 
   switch (structure()->indexingType()) {
     case ALL_BLANK_INDEXING_TYPES:
@@ -1133,10 +1127,7 @@ double* JSObject::ensureDoubleSlow(JSGlobalData& globalData) {
 WriteBarrier<Unknown>* JSObject::ensureContiguousSlow(
     JSGlobalData& globalData,
     DoubleToContiguousMode mode) {
-  if (structure()
-          ->typeInfo()
-          .interceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero())
-    CRASH();
+  ASSERT(inherits(&s_info));
 
   switch (structure()->indexingType()) {
     case ALL_BLANK_INDEXING_TYPES:
@@ -1175,8 +1166,9 @@ WriteBarrier<Unknown>* JSObject::rageEnsureContiguousSlow(
   return ensureContiguousSlow(globalData, RageConvertDoubleToValue);
 }
 
-ArrayStorage* JSObject::ensureArrayStorageSlowNoCheck(
-    JSGlobalData& globalData) {
+ArrayStorage* JSObject::ensureArrayStorageSlow(JSGlobalData& globalData) {
+  ASSERT(inherits(&s_info));
+
   switch (structure()->indexingType()) {
     case ALL_BLANK_INDEXING_TYPES:
       if (UNLIKELY(indexingShouldBeSparse()))
@@ -1208,15 +1200,6 @@ ArrayStorage* JSObject::ensureArrayStorageSlowNoCheck(
       ASSERT_NOT_REACHED();
       return 0;
   }
-}
-
-ArrayStorage* JSObject::ensureArrayStorageSlow(JSGlobalData& globalData) {
-  if (structure()
-          ->typeInfo()
-          .interceptsGetOwnPropertySlotByIndexEvenWhenLengthIsNotZero())
-    CRASH();
-
-  return ensureArrayStorageSlowNoCheck(globalData);
 }
 
 ArrayStorage* JSObject::ensureArrayStorageExistsAndEnterDictionaryIndexingMode(
@@ -2208,7 +2191,7 @@ void JSObject::putByIndexBeyondVectorLengthWithoutAttributes(ExecState* exec,
       (i >= MIN_SPARSE_ARRAY_INDEX &&
        !isDenseEnoughForVector(i, countElements<indexingShape>(m_butterfly)))) {
     ASSERT(i <= MAX_ARRAY_INDEX);
-    ensureArrayStorageSlowNoCheck(globalData);
+    ensureArrayStorageSlow(globalData);
     SparseArrayValueMap* map = allocateSparseIndexMap(globalData);
     map->putEntry(exec, this, i, value, false);
     ASSERT(i >= arrayStorage()->length());
