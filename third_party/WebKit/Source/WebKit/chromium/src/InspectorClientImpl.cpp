@@ -169,6 +169,12 @@ void InspectorClientImpl::dumpUncountedAllocatedObjects(
     agent->dumpUncountedAllocatedObjects(map);
 }
 
+bool InspectorClientImpl::captureScreenshot(String* data) {
+  if (WebDevToolsAgentImpl* agent = devToolsAgent())
+    return agent->captureScreenshot(data);
+  return false;
+}
+
 WebDevToolsAgentImpl* InspectorClientImpl::devToolsAgent() {
   return static_cast<WebDevToolsAgentImpl*>(
       m_inspectedWebView->devToolsAgent());

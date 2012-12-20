@@ -116,6 +116,8 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void dumpUncountedAllocatedObjects(
       const HashMap<const void*, size_t>&);
 
+  virtual bool captureScreenshot(WTF::String* data);
+
   int hostId() { return m_hostId; }
 
   // WebPageOverlay
@@ -134,6 +136,7 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   WebViewImpl* m_webViewImpl;
   bool m_attached;
   OwnPtr<DeviceMetricsSupport> m_metricsSupport;
+  BrowserDataHint m_sendWithBrowserDataHint;
 };
 
 }  // namespace WebKit

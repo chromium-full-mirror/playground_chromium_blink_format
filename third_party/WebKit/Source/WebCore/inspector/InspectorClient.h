@@ -86,6 +86,8 @@ class InspectorClient : public InspectorStateClient {
   virtual void dumpUncountedAllocatedObjects(
       const HashMap<const void*, size_t>&) {}
 
+  virtual bool captureScreenshot(String*) { return false; }
+
   static bool doDispatchMessageOnFrontendPage(Page* frontendPage,
                                               const String& message);
 };

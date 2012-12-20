@@ -185,6 +185,7 @@ class InspectorPageAgent
   virtual void setEmulatedMedia(ErrorString*, const String&);
   virtual void getCompositingBordersVisible(ErrorString*, bool* out_param);
   virtual void setCompositingBordersVisible(ErrorString*, bool);
+  virtual void captureScreenshot(ErrorString*, String* data);
 
   // Geolocation override helpers.
   GeolocationPosition* overrideGeolocationPosition(GeolocationPosition*);
