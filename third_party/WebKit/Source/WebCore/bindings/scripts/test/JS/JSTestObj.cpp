@@ -970,7 +970,8 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsStringWithCache(
-      exec, impl->getAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
+      exec,
+      impl->fastGetAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
   return result;
 }
 
@@ -1004,7 +1005,7 @@ JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsBoolean(
-      impl->hasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr));
+      impl->fastHasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr));
   return result;
 }
 
@@ -1027,7 +1028,7 @@ JSValue jsTestObjReflectedStringAttr(ExecState* exec,
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsStringWithCache(
       exec,
-      impl->getAttribute(WebCore::HTMLNames::customContentStringAttrAttr));
+      impl->fastGetAttribute(WebCore::HTMLNames::customContentStringAttrAttr));
   return result;
 }
 
@@ -1049,7 +1050,7 @@ JSValue jsTestObjReflectedCustomBooleanAttr(ExecState* exec,
   UNUSED_PARAM(exec);
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   JSValue result = jsBoolean(
-      impl->hasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr));
+      impl->fastHasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr));
   return result;
 }
 

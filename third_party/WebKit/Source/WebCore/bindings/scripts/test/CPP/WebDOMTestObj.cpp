@@ -237,7 +237,7 @@ WebDOMString WebDOMTestObj::reflectedStringAttr() const {
     return WebDOMString();
 
   return static_cast<const WTF::String&>(
-      impl()->getAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
+      impl()->fastGetAttribute(WebCore::HTMLNames::reflectedstringattrAttr));
 }
 
 void WebDOMTestObj::setReflectedStringAttr(
@@ -287,7 +287,7 @@ bool WebDOMTestObj::reflectedBooleanAttr() const {
   if (!impl())
     return false;
 
-  return impl()->hasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr);
+  return impl()->fastHasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr);
 }
 
 void WebDOMTestObj::setReflectedBooleanAttr(bool newReflectedBooleanAttr) {
@@ -319,8 +319,8 @@ WebDOMString WebDOMTestObj::reflectedStringAttr() const {
   if (!impl())
     return WebDOMString();
 
-  return static_cast<const WTF::String&>(
-      impl()->getAttribute(WebCore::HTMLNames::customContentStringAttrAttr));
+  return static_cast<const WTF::String&>(impl()->fastGetAttribute(
+      WebCore::HTMLNames::customContentStringAttrAttr));
 }
 
 void WebDOMTestObj::setReflectedStringAttr(
@@ -354,7 +354,8 @@ bool WebDOMTestObj::reflectedCustomBooleanAttr() const {
   if (!impl())
     return false;
 
-  return impl()->hasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr);
+  return impl()->fastHasAttribute(
+      WebCore::HTMLNames::customContentBooleanAttrAttr);
 }
 
 void WebDOMTestObj::setReflectedCustomBooleanAttr(
