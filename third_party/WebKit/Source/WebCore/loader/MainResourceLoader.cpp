@@ -718,7 +718,6 @@ void MainResourceLoader::load(const ResourceRequest& initialRequest,
       request, m_substituteData);
 
   if (m_substituteData.isValid()) {
-    handleSubstituteDataLoadSoon(request);
     m_substituteDataLoadIdentifier =
         m_documentLoader->frame()->page()->progress()->createUniqueIdentifier();
     frameLoader()->notifier()->assignIdentifierToInitialRequest(
@@ -726,6 +725,7 @@ void MainResourceLoader::load(const ResourceRequest& initialRequest,
     frameLoader()->notifier()->dispatchWillSendRequest(
         documentLoader(), m_substituteDataLoadIdentifier, request,
         ResourceResponse());
+    handleSubstituteDataLoadSoon(request);
     return;
   }
 
