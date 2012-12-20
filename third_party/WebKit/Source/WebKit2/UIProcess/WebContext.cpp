@@ -148,6 +148,10 @@ WebContext::WebContext(ProcessModel processModel,
       ,
       m_usesNetworkProcess(false)
 #endif
+#if USE(SOUP)
+      ,
+      m_ignoreTLSErrors(true)
+#endif
 {
   platformInitialize();
 

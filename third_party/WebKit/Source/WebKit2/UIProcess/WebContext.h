@@ -347,6 +347,11 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   static void willStartUsingPrivateBrowsing();
   static void willStopUsingPrivateBrowsing();
 
+#if USE(SOUP)
+  void setIgnoreTLSErrors(bool);
+  bool ignoreTLSErrors() const { return m_ignoreTLSErrors; }
+#endif
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
   void platformInitialize();
@@ -566,6 +571,10 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
 #if PLATFORM(MAC)
   static bool s_applicationIsOccluded;
+#endif
+
+#if USE(SOUP)
+  bool m_ignoreTLSErrors;
 #endif
 };
 
