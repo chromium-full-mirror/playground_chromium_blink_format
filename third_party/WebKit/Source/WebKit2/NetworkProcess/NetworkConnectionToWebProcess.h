@@ -107,8 +107,6 @@ class NetworkConnectionToWebProcess
   void crossOriginRedirectReceived(ResourceLoadIdentifier,
                                    const WebCore::KURL& redirectURL);
   void servePendingRequests(uint32_t resourceLoadPriority);
-  void suspendPendingRequests();
-  void resumePendingRequests();
   void setSerialLoadingEnabled(bool);
   void startDownload(bool privateBrowsingEnabled,
                      uint64_t downloadID,

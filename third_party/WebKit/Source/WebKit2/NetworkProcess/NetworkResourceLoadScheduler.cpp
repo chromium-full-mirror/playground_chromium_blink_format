@@ -249,20 +249,6 @@ void NetworkResourceLoadScheduler::servePendingRequestsForHost(
   }
 }
 
-void NetworkResourceLoadScheduler::suspendPendingRequests() {
-  ++m_suspendPendingRequestsCount;
-}
-
-void NetworkResourceLoadScheduler::resumePendingRequests() {
-  ASSERT(m_suspendPendingRequestsCount);
-  --m_suspendPendingRequestsCount;
-  if (m_suspendPendingRequestsCount)
-    return;
-
-  if (!m_hosts.isEmpty() || m_nonHTTPProtocolHost->hasRequests())
-    scheduleServePendingRequests();
-}
-
 static bool removeScheduledLoadIdentifiersCalled = false;
 
 void NetworkResourceLoadScheduler::removeScheduledLoadIdentifiers(
