@@ -33,6 +33,7 @@
 #include "NetworkConnectionToWebProcessMessages.h"
 #include "NetworkProcessConnection.h"
 #include "NetworkResourceLoaderMessages.h"
+#include "PlatformCertificateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebProcess.h"
 #include <WebCore/ResourceLoader.h>
@@ -74,12 +75,16 @@ void WebResourceLoader::willSendRequest(
                                                                newRequest));
 }
 
-void WebResourceLoader::didReceiveResponse(
-    const WebCore::ResourceResponse& response) {
+void WebResourceLoader::didReceiveResponseWithCertificateInfo(
+    const ResourceResponse& response,
+    const PlatformCertificateInfo& certificateInfo) {
   LOG(Network,
-      "(WebProcess) WebResourceLoader::didReceiveResponse for '%s'. Status %d.",
+      "(WebProcess) WebResourceLoader::didReceiveResponseWithCertificateInfo "
+      "for '%s'. Status %d.",
       m_coreLoader->url().string().utf8().data(), response.httpStatusCode());
-  m_coreLoader->didReceiveResponse(response);
+  ResourceResponse responseCopy(response);
+  responseCopy.setCertificateChain(certificateInfo.certificateChain());
+  m_coreLoader->didReceiveResponse(responseCopy);
 }
 
 void WebResourceLoader::didReceiveData(const CoreIPC::DataReference& data,
