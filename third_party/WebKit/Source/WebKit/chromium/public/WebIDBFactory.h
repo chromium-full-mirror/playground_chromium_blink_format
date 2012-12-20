@@ -93,6 +93,9 @@ class WebIDBFactory {
   }
 };
 
+// Initializes IndexedDB support.
+WEBKIT_EXPORT void setIDBFactory(WebIDBFactory*);
+
 }  // namespace WebKit
 
 #endif  // WebIDBFactory_h
