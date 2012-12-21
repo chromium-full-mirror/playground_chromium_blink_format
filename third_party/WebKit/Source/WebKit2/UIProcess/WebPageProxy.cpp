@@ -4394,6 +4394,7 @@ void WebPageProxy::computePagesForPrinting(
 void WebPageProxy::drawRectToImage(WebFrameProxy* frame,
                                    const PrintInfo& printInfo,
                                    const IntRect& rect,
+                                   const WebCore::IntSize& imageSize,
                                    PassRefPtr<ImageCallback> prpCallback) {
   RefPtr<ImageCallback> callback = prpCallback;
   if (!isValid()) {
@@ -4404,7 +4405,7 @@ void WebPageProxy::drawRectToImage(WebFrameProxy* frame,
   uint64_t callbackID = callback->callbackID();
   m_imageCallbacks.set(callbackID, callback.get());
   m_process->send(Messages::WebPage::DrawRectToImage(
-                      frame->frameID(), printInfo, rect, callbackID),
+                      frame->frameID(), printInfo, rect, imageSize, callbackID),
                   m_pageID,
                   m_isPerformingDOMPrintOperation
                       ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply

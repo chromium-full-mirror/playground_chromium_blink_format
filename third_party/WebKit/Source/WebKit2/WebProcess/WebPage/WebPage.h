@@ -649,6 +649,7 @@ class WebPage : public APIObject,
   void drawRectToImage(uint64_t frameID,
                        const PrintInfo&,
                        const WebCore::IntRect&,
+                       const WebCore::IntSize&,
                        uint64_t callbackID);
   void drawPagesToPDF(uint64_t frameID,
                       const PrintInfo&,

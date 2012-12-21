@@ -3538,6 +3538,7 @@ void WebPage::computePagesForPrinting(uint64_t frameID,
 void WebPage::drawRectToImage(uint64_t frameID,
                               const PrintInfo& printInfo,
                               const WebCore::IntRect& rect,
+                              const WebCore::IntSize& imageSize,
                               uint64_t callbackID) {
   WebFrame* frame = WebProcess::shared().webFrame(frameID);
   Frame* coreFrame = frame ? frame->coreFrame() : 0;
@@ -3554,8 +3555,11 @@ void WebPage::drawRectToImage(uint64_t frameID,
 #endif
 
     RefPtr<ShareableBitmap> bitmap = ShareableBitmap::createShareable(
-        rect.size(), ShareableBitmap::SupportsAlpha);
+        imageSize, ShareableBitmap::SupportsAlpha);
     OwnPtr<GraphicsContext> graphicsContext = bitmap->createGraphicsContext();
+
+    float printingScale = static_cast<float>(imageSize.width()) / rect.width();
+    graphicsContext->scale(FloatSize(printingScale, printingScale));
 
 #if PLATFORM(MAC)
     if (RetainPtr<PDFDocument> pdfDocument =

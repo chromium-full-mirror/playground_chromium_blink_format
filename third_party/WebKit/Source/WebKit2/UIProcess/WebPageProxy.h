@@ -827,6 +827,7 @@ class WebPageProxy : public APIObject
   void drawRectToImage(WebFrameProxy*,
                        const PrintInfo&,
                        const WebCore::IntRect&,
+                       const WebCore::IntSize&,
                        PassRefPtr<ImageCallback>);
   void drawPagesToPDF(WebFrameProxy*,
                       const PrintInfo&,
