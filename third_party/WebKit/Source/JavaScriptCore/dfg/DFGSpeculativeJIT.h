@@ -34,6 +34,7 @@
 #include "DFGGenerationInfo.h"
 #include "DFGJITCompiler.h"
 #include "DFGOSRExit.h"
+#include "DFGOSRExitJumpPlaceholder.h"
 #include "DFGOperations.h"
 #include "DFGSilentRegisterSavePlan.h"
 #include "DFGValueSource.h"
@@ -3061,6 +3062,10 @@ class SpeculativeJIT {
                         JSValueSource,
                         Edge,
                         MacroAssembler::Jump jumpToFail);
+  // Add a speculation check without additional recovery, and with a promise to
+  // supply a jump later.
+  OSRExitJumpPlaceholder speculationCheck(ExitKind, JSValueSource, NodeIndex);
+  OSRExitJumpPlaceholder speculationCheck(ExitKind, JSValueSource, Edge);
   // Add a set of speculation checks without additional recovery.
   void speculationCheck(ExitKind,
                         JSValueSource,
