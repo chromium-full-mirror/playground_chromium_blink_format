@@ -47,7 +47,7 @@ float AudioDestination::hardwareSampleRate() {
 }
 
 static void onGStreamerWavparsePadAddedCallback(
-    GstElement* element,
+    GstElement*,
     GstPad* pad,
     AudioDestinationGStreamer* destination) {
   destination->finishBuildingPipelineAfterWavParserPadReady(pad);

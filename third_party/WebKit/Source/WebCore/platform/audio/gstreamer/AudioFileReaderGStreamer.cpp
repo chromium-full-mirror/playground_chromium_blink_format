@@ -106,24 +106,24 @@ static GstFlowReturn onAppsinkNewBufferCallback(GstAppSink* sink,
   return static_cast<AudioFileReader*>(userData)->handleBuffer(sink);
 }
 
-gboolean messageCallback(GstBus* bus,
+gboolean messageCallback(GstBus*,
                          GstMessage* message,
                          AudioFileReader* reader) {
   return reader->handleMessage(message);
 }
 
-static void onGStreamerDeinterleavePadAddedCallback(GstElement* element,
+static void onGStreamerDeinterleavePadAddedCallback(GstElement*,
                                                     GstPad* pad,
                                                     AudioFileReader* reader) {
   reader->handleNewDeinterleavePad(pad);
 }
 
-static void onGStreamerDeinterleaveReadyCallback(GstElement* element,
+static void onGStreamerDeinterleaveReadyCallback(GstElement*,
                                                  AudioFileReader* reader) {
   reader->deinterleavePadsConfigured();
 }
 
-static void onGStreamerDecodebinPadAddedCallback(GstElement* element,
+static void onGStreamerDecodebinPadAddedCallback(GstElement*,
                                                  GstPad* pad,
                                                  AudioFileReader* reader) {
   reader->plugDeinterleave(pad);
