@@ -57,7 +57,6 @@ class WebResourceLoadScheduler : public WebCore::ResourceLoadScheduler {
                            WebCore::NetscapePlugInStreamLoaderClient*,
                            const WebCore::ResourceRequest&) OVERRIDE;
 
-  virtual void addMainResourceLoad(WebCore::ResourceLoader*) OVERRIDE;
   virtual void remove(WebCore::ResourceLoader*) OVERRIDE;
   virtual void crossOriginRedirectReceived(
       WebCore::ResourceLoader*,
@@ -82,7 +81,6 @@ class WebResourceLoadScheduler : public WebCore::ResourceLoadScheduler {
  private:
   void scheduleLoad(WebCore::ResourceLoader*, WebCore::ResourceLoadPriority);
 
-  HashMap<unsigned long, RefPtr<WebCore::ResourceLoader>> m_coreResourceLoaders;
   HashMap<unsigned long, RefPtr<WebResourceLoader>> m_webResourceLoaders;
 
   unsigned m_suspendPendingRequestsCount;

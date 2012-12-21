@@ -62,7 +62,6 @@ class ResourceLoadScheduler {
       Frame*,
       NetscapePlugInStreamLoaderClient*,
       const ResourceRequest&);
-  virtual void addMainResourceLoad(ResourceLoader*);
   virtual void remove(ResourceLoader*);
   virtual void crossOriginRedirectReceived(ResourceLoader*,
                                            const KURL& redirectURL);
