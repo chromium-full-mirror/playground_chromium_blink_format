@@ -881,6 +881,14 @@ WK_EXPORT void WKPageGetContentsAsMHTMLData(
     void* context,
     WKPageGetContentsAsMHTMLDataFunction function);
 
+typedef void (*WKPageGetSelectionAsWebArchiveDataFunction)(WKDataRef,
+                                                           WKErrorRef,
+                                                           void*);
+WK_EXPORT void WKPageGetSelectionAsWebArchiveData(
+    WKPageRef page,
+    void* context,
+    WKPageGetSelectionAsWebArchiveDataFunction function);
+
 typedef void (*WKPageForceRepaintFunction)(WKErrorRef, void*);
 WK_EXPORT void WKPageForceRepaint(WKPageRef page,
                                   void* context,

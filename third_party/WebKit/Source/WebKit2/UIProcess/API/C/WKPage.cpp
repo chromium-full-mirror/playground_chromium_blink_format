@@ -599,6 +599,14 @@ void WKPageGetContentsAsString_b(WKPageRef pageRef,
 }
 #endif
 
+void WKPageGetSelectionAsWebArchiveData(
+    WKPageRef pageRef,
+    void* context,
+    WKPageGetSelectionAsWebArchiveDataFunction callback) {
+  toImpl(pageRef)->getSelectionAsWebArchiveData(
+      DataCallback::create(context, callback));
+}
+
 void WKPageGetContentsAsMHTMLData(
     WKPageRef pageRef,
     bool useBinaryEncoding,
