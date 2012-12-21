@@ -705,6 +705,7 @@ void ResourceHandle::willSendRequest(ResourceRequest& request,
     }
   }
 
+  RefPtr<ResourceHandle> protect(this);
   client()->willSendRequest(this, request, redirectResponse);
 
   // Client call may not preserve the session, especially if the request is sent
