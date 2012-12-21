@@ -217,6 +217,7 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
   virtual bool handlesPageScaleFactor() OVERRIDE;
 
   virtual bool shouldAllowScripting() OVERRIDE { return false; }
+  virtual bool shouldAllowNavigationFromDrags() { return true; }
 
   WebCore::IntSize m_scrollOffset;
 

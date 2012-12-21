@@ -81,6 +81,8 @@ class PluginViewBase : public Widget {
 
   virtual bool shouldAlwaysAutoStart() const { return false; }
 
+  virtual bool shouldAllowNavigationFromDrags() const { return false; }
+
  protected:
   explicit PluginViewBase(PlatformWidget widget = 0) : Widget(widget) {}
 

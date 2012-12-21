@@ -154,6 +154,7 @@ class PluginView : public WebCore::PluginViewBase,
   virtual WebCore::Scrollbar* verticalScrollbar();
   virtual bool wantsWheelEvents();
   virtual bool shouldAlwaysAutoStart() const OVERRIDE;
+  virtual bool shouldAllowNavigationFromDrags() const OVERRIDE;
 
   // WebCore::Widget
   virtual void setFrameRect(const WebCore::IntRect&);
