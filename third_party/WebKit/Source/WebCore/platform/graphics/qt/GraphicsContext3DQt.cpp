@@ -237,6 +237,7 @@ void GraphicsContext3DPrivate::paintToTextureMapper(
     const TransformationMatrix& matrix,
     float opacity,
     BitmapTexture* mask) {
+  m_context->markLayerComposited();
   blitMultisampleFramebufferAndRestoreContext();
 
   if (textureMapper->accelerationMode() == TextureMapper::OpenGLMode) {
@@ -325,6 +326,7 @@ uint32_t GraphicsContext3DPrivate::copyToGraphicsSurface() {
   if (!m_graphicsSurface)
     return 0;
 
+  m_context->markLayerComposited();
   blitMultisampleFramebufferAndRestoreContext();
   m_graphicsSurface->copyFromTexture(
       m_context->m_texture,
