@@ -383,12 +383,12 @@ void RenderReplaced::computeIntrinsicRatioInformation(
 }
 
 LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
-    bool includeMaxWidth) const {
+    ShouldComputePreferred shouldComputePreferred) const {
   if (style()->logicalWidth().isSpecified())
     return computeReplacedLogicalWidthRespectingMinMaxWidth(
         computeReplacedLogicalWidthUsing(MainOrPreferredSize,
                                          style()->logicalWidth()),
-        includeMaxWidth);
+        shouldComputePreferred);
 
   RenderBox* contentRenderer = embeddedContentBox();
 
@@ -411,7 +411,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
     // used value of 'width'.
     if (heightIsAuto && hasIntrinsicWidth)
       return computeReplacedLogicalWidthRespectingMinMaxWidth(
-          constrainedSize.width(), includeMaxWidth);
+          constrainedSize.width(), shouldComputePreferred);
 
     bool hasIntrinsicHeight =
         !isPercentageIntrinsicSize && constrainedSize.height() > 0;
@@ -428,7 +428,8 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
            !heightIsAuto)) {
         LayoutUnit logicalHeight = computeReplacedLogicalHeight();
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
-            roundToInt(round(logicalHeight * intrinsicRatio)));
+            roundToInt(round(logicalHeight * intrinsicRatio)),
+            shouldComputePreferred);
       }
 
       // If 'height' and 'width' both have computed values of 'auto' and the
@@ -453,7 +454,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
                   blockWithWidth->computeReplacedLogicalWidthUsing(
                       MainOrPreferredSize,
                       blockWithWidth->style()->logicalWidth()),
-                  false);
+                  shouldComputePreferred);
         else
           logicalWidth = containingBlock()->availableLogicalWidth();
 
@@ -468,7 +469,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
         if (isPercentageIntrinsicSize)
           logicalWidth = logicalWidth * constrainedSize.width() / 100;
         return computeReplacedLogicalWidthRespectingMinMaxWidth(
-            logicalWidth, includeMaxWidth);
+            logicalWidth, shouldComputePreferred);
       }
     }
 
@@ -477,7 +478,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
     // 'width'.
     if (hasIntrinsicWidth)
       return computeReplacedLogicalWidthRespectingMinMaxWidth(
-          constrainedSize.width(), includeMaxWidth);
+          constrainedSize.width(), shouldComputePreferred);
 
     // Otherwise, if 'width' has a computed value of 'auto', but none of the
     // conditions above are met, then the used value of 'width' becomes 300px.
@@ -495,7 +496,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
   }
 
   return computeReplacedLogicalWidthRespectingMinMaxWidth(
-      intrinsicLogicalWidth(), includeMaxWidth);
+      intrinsicLogicalWidth(), shouldComputePreferred);
 }
 
 LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
@@ -559,10 +560,7 @@ LayoutUnit RenderReplaced::computeMaxPreferredLogicalWidth() const {
   if (logicalWidth.isPercent())
     return intrinsicLogicalWidth();
 
-  // FIXME: We shouldn't be calling a logical width computing function in
-  // preferred
-  // logical widths computation as the layout information is probably invalid.
-  return computeReplacedLogicalWidth(false);
+  return computeReplacedLogicalWidth(ComputePreferred);
 }
 
 void RenderReplaced::computePreferredLogicalWidths() {

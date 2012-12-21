@@ -102,7 +102,7 @@ class RenderSVGRoot : public RenderReplaced {
   virtual const char* renderName() const { return "RenderSVGRoot"; }
 
   virtual LayoutUnit computeReplacedLogicalWidth(
-      bool includeMaxWidth = true) const;
+      ShouldComputePreferred = ComputeActual) const OVERRIDE;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
   virtual void layout();
   virtual void paintReplaced(PaintInfo&, const LayoutPoint&);

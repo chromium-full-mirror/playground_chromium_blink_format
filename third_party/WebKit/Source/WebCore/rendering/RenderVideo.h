@@ -71,7 +71,7 @@ class RenderVideo : public RenderMedia {
   virtual void layout();
 
   virtual LayoutUnit computeReplacedLogicalWidth(
-      bool includeMaxWidth = true) const;
+      ShouldComputePreferred = ComputeActual) const OVERRIDE;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
   virtual LayoutUnit minimumReplacedHeight() const OVERRIDE;
 

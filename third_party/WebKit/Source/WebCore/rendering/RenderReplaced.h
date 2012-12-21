@@ -33,7 +33,7 @@ class RenderReplaced : public RenderBox {
   virtual ~RenderReplaced();
 
   virtual LayoutUnit computeReplacedLogicalWidth(
-      bool includeMaxWidth = true) const;
+      ShouldComputePreferred = ComputeActual) const OVERRIDE;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
 
   bool hasReplacedLogicalWidth() const;

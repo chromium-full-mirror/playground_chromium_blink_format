@@ -267,8 +267,8 @@ void RenderVideo::updatePlayer() {
 }
 
 LayoutUnit RenderVideo::computeReplacedLogicalWidth(
-    bool includeMaxWidth) const {
-  return RenderReplaced::computeReplacedLogicalWidth(includeMaxWidth);
+    ShouldComputePreferred shouldComputePreferred) const {
+  return RenderReplaced::computeReplacedLogicalWidth(shouldComputePreferred);
 }
 
 LayoutUnit RenderVideo::computeReplacedLogicalHeight() const {

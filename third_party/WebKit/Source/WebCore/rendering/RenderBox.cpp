@@ -2868,23 +2868,29 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
   return result;
 }
 
-LayoutUnit RenderBox::computeReplacedLogicalWidth(bool includeMaxWidth) const {
+LayoutUnit RenderBox::computeReplacedLogicalWidth(
+    ShouldComputePreferred shouldComputePreferred) const {
   return computeReplacedLogicalWidthRespectingMinMaxWidth(
       computeReplacedLogicalWidthUsing(MainOrPreferredSize,
                                        style()->logicalWidth()),
-      includeMaxWidth);
+      shouldComputePreferred);
 }
 
 LayoutUnit RenderBox::computeReplacedLogicalWidthRespectingMinMaxWidth(
     LayoutUnit logicalWidth,
-    bool includeMaxWidth) const {
-  LayoutUnit minLogicalWidth =
-      computeReplacedLogicalWidthUsing(MinSize, style()->logicalMinWidth());
-  LayoutUnit maxLogicalWidth =
-      !includeMaxWidth || style()->logicalMaxWidth().isUndefined()
-          ? logicalWidth
-          : computeReplacedLogicalWidthUsing(MaxSize,
-                                             style()->logicalMaxWidth());
+    ShouldComputePreferred shouldComputePreferred) const {
+  LayoutUnit minLogicalWidth = (shouldComputePreferred == ComputePreferred &&
+                                style()->logicalMinWidth().isPercent()) ||
+                                       style()->logicalMinWidth().isUndefined()
+                                   ? logicalWidth
+                                   : computeReplacedLogicalWidthUsing(
+                                         MinSize, style()->logicalMinWidth());
+  LayoutUnit maxLogicalWidth = (shouldComputePreferred == ComputePreferred &&
+                                style()->logicalMaxWidth().isPercent()) ||
+                                       style()->logicalMaxWidth().isUndefined()
+                                   ? logicalWidth
+                                   : computeReplacedLogicalWidthUsing(
+                                         MaxSize, style()->logicalMaxWidth());
   return max(minLogicalWidth, min(logicalWidth, maxLogicalWidth));
 }
 

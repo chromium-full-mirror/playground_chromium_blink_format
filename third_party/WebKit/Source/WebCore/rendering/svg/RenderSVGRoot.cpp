@@ -181,7 +181,7 @@ static inline LayoutUnit resolveLengthAttributeForSVG(const Length& length,
 }
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(
-    bool includeMaxWidth) const {
+    ShouldComputePreferred shouldComputePreferred) const {
   SVGSVGElement* svg = static_cast<SVGSVGElement*>(node());
   ASSERT(svg);
 
@@ -193,7 +193,7 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(
 
   if (style()->logicalWidth().isSpecified() ||
       style()->logicalMaxWidth().isSpecified())
-    return RenderReplaced::computeReplacedLogicalWidth(includeMaxWidth);
+    return RenderReplaced::computeReplacedLogicalWidth(shouldComputePreferred);
 
   if (svg->widthAttributeEstablishesViewport())
     return resolveLengthAttributeForSVG(
@@ -206,7 +206,7 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(
     return document()->frame()->ownerRenderer()->availableLogicalWidth();
 
   // SVG embedded via SVGImage (background-image/border-image/etc) / Inline SVG.
-  return RenderReplaced::computeReplacedLogicalWidth(includeMaxWidth);
+  return RenderReplaced::computeReplacedLogicalWidth(shouldComputePreferred);
 }
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight() const {

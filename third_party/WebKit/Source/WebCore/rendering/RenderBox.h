@@ -43,6 +43,8 @@ enum OverlayScrollbarSizeRelevancy {
   IncludeOverlayScrollbarSize
 };
 
+enum ShouldComputePreferred { ComputeActual, ComputePreferred };
+
 class RenderBox : public RenderBoxModelObject {
  public:
   RenderBox(Node*);
@@ -601,13 +603,13 @@ class RenderBox : public RenderBoxModelObject {
   LayoutUnit computeReplacedLogicalWidthUsing(SizeType, Length width) const;
   LayoutUnit computeReplacedLogicalWidthRespectingMinMaxWidth(
       LayoutUnit logicalWidth,
-      bool includeMaxWidth = true) const;
+      ShouldComputePreferred = ComputeActual) const;
   LayoutUnit computeReplacedLogicalHeightUsing(SizeType, Length height) const;
   LayoutUnit computeReplacedLogicalHeightRespectingMinMaxHeight(
       LayoutUnit logicalHeight) const;
 
   virtual LayoutUnit computeReplacedLogicalWidth(
-      bool includeMaxWidth = true) const;
+      ShouldComputePreferred = ComputeActual) const;
   virtual LayoutUnit computeReplacedLogicalHeight() const;
 
   static bool percentageLogicalHeightIsResolvableFromBlock(
