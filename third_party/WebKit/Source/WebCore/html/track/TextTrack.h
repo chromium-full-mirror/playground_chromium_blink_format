@@ -132,8 +132,6 @@ class TextTrack : public TrackBase {
   virtual bool isDefault() const { return false; }
   virtual void setIsDefault(bool) {}
 
-  void removeAllCues();
-
  protected:
   TextTrack(ScriptExecutionContext*,
             TextTrackClient*,
