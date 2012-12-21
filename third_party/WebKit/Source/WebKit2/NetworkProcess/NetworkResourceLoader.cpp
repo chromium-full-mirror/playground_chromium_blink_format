@@ -367,7 +367,7 @@ void NetworkResourceLoader::canAuthenticateAgainstProtectionSpaceHandled(
 }
 #endif
 
-#if HAVE(NETWORK_CFDATA_ARRAY_CALLBACK)
+#if USE(NETWORK_CFDATA_ARRAY_CALLBACK)
 bool NetworkResourceLoader::supportsDataArray() {
   notImplemented();
   return false;
