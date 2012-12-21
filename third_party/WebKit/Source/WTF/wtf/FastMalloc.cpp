@@ -509,17 +509,17 @@ namespace WTF {
  * freelist manipulation much more difficult.
  */
 static const char kLLHardeningMask = 0;
-#define MASK_PTR(ptr)                    \
-  (reinterpret_cast<typeof(ptr)>(        \
-      reinterpret_cast<uintptr_t>(ptr) ^ \
-      reinterpret_cast<uintptr_t>(&kLLHardeningMask)))
-#define UNMASK_PTR(ptr)                  \
-  (reinterpret_cast<typeof(ptr)>(        \
-      reinterpret_cast<uintptr_t>(ptr) ^ \
-      reinterpret_cast<uintptr_t>(&kLLHardeningMask)))
+enum { MaskAddrShift = 8, MaskKeyShift = 4 };
+#define ROTATE_VALUE(value, amount) \
+  (((value) >> (amount)) | ((value) << (sizeof(value) * 8 - (amount))))
+#define XOR_MASK_PTR_WITH_KEY(ptr, key)                              \
+  (reinterpret_cast<typeof(ptr)>(                                    \
+      reinterpret_cast<uintptr_t>(ptr) ^                             \
+      ROTATE_VALUE(reinterpret_cast<uintptr_t>(key), MaskKeyShift) ^ \
+      ROTATE_VALUE(reinterpret_cast<uintptr_t>(&kLLHardeningMask),   \
+                   MaskAddrShift)))
 #else
-#define MASK_PTR(ptr) (ptr)
-#define UNMASK_PTR(ptr) (ptr)
+#define XOR_MASK_PTR(ptr, key) (ptr1)
 #endif
 
 //-------------------------------------------------------------------
@@ -691,11 +691,11 @@ static inline int LgFloor(size_t n) {
 // storage.
 
 static inline void* SLL_Next(void* t) {
-  return UNMASK_PTR(*(reinterpret_cast<void**>(t)));
+  return XOR_MASK_PTR_WITH_KEY(*(reinterpret_cast<void**>(t)), t);
 }
 
 static inline void SLL_SetNext(void* t, void* n) {
-  *(reinterpret_cast<void**>(t)) = MASK_PTR(n);
+  *(reinterpret_cast<void**>(t)) = XOR_MASK_PTR_WITH_KEY(n, t);
 }
 
 static inline void SLL_Push(void** list, void* element) {
@@ -1039,10 +1039,17 @@ static size_t AllocationSize(size_t bytes) {
 
 // Information kept for a span (a contiguous run of pages).
 struct Span {
-  PageID start;                // Starting page number
-  Length length;               // Number of pages in span
-  Span* next;                  // Used when in link list
-  Span* prev;                  // Used when in link list
+  PageID start;   // Starting page number
+  Length length;  // Number of pages in span
+  Span* next() const { return XOR_MASK_PTR_WITH_KEY(m_next, this); }
+  Span* prev() const { return XOR_MASK_PTR_WITH_KEY(m_prev, this); }
+  void setNext(Span* next) { m_next = XOR_MASK_PTR_WITH_KEY(next, this); }
+  void setPrev(Span* prev) { m_prev = XOR_MASK_PTR_WITH_KEY(prev, this); }
+
+ private:
+  Span* m_next;  // Used when in link list
+  Span* m_prev;  // Used when in link list
+ public:
   void* objects;               // Linked list of free objects
   unsigned int free : 1;       // Is the span free
 #ifndef NO_TCMALLOC_SAMPLES
@@ -1101,24 +1108,24 @@ static inline void DeleteSpan(Span* span) {
 // -------------------------------------------------------------------------
 
 static inline void DLL_Init(Span* list) {
-  list->next = list;
-  list->prev = list;
+  list->setNext(list);
+  list->setPrev(list);
 }
 
 static inline void DLL_Remove(Span* span) {
-  span->prev->next = span->next;
-  span->next->prev = span->prev;
-  span->prev = NULL;
-  span->next = NULL;
+  span->prev()->setNext(span->next());
+  span->next()->setPrev(span->prev());
+  span->setPrev(NULL);
+  span->setNext(NULL);
 }
 
 static ALWAYS_INLINE bool DLL_IsEmpty(const Span* list) {
-  return list->next == list;
+  return list->next() == list;
 }
 
 static int DLL_Length(const Span* list) {
   int result = 0;
-  for (Span* s = list->next; s != list; s = s->next) {
+  for (Span* s = list->next(); s != list; s = s->next()) {
     result++;
   }
   return result;
@@ -1135,12 +1142,12 @@ static void DLL_Print(const char* label, const Span* list) {
 #endif
 
 static inline void DLL_Prepend(Span* list, Span* span) {
-  ASSERT(span->next == NULL);
-  ASSERT(span->prev == NULL);
-  span->next = list->next;
-  span->prev = list;
-  list->next->prev = span;
-  list->next = span;
+  ASSERT(span->next() == NULL);
+  ASSERT(span->prev() == NULL);
+  span->setNext(list->next());
+  span->setPrev(list);
+  list->next()->setPrev(span);
+  list->setNext(span);
 }
 
 //-------------------------------------------------------------------
@@ -1178,7 +1185,7 @@ class TCMalloc_Central_FreeList {
                             const Reader& reader,
                             TCMalloc_Central_FreeList* remoteCentralFreeList) {
     for (Span* span = &empty_; span && span != &empty_;
-         span = (span->next ? reader(span->next) : 0))
+         span = (span->next() ? reader(span->next()) : 0))
       ASSERT(!span->objects);
 
     ASSERT(!nonempty_.objects);
@@ -1188,11 +1195,11 @@ class TCMalloc_Central_FreeList {
 
     Span* remoteNonempty = reinterpret_cast<Span*>(
         reinterpret_cast<char*>(remoteCentralFreeList) + nonemptyOffset);
-    Span* remoteSpan = nonempty_.next;
+    Span* remoteSpan = nonempty_.next();
 
     for (Span *span = reader(remoteSpan); span && remoteSpan != remoteNonempty;
-         remoteSpan = span->next,
-              span = (span->next ? reader(span->next) : 0)) {
+         remoteSpan = span->next(),
+              span = (span->next() ? reader(span->next()) : 0)) {
       for (void* nextObject = span->objects; nextObject;
            nextObject = reader.nextEntryInLinkedList(
                reinterpret_cast<void**>(nextObject)))
@@ -1887,7 +1894,7 @@ void TCMalloc_PageHeap::scavenge() {
                       !DLL_IsEmpty(&slist->normal) &&
                       free_committed_pages_ > targetPageCount;
            j++) {
-        Span* s = slist->normal.prev;
+        Span* s = slist->normal.prev();
         DLL_Remove(s);
         ASSERT(!s->decommitted);
         if (!s->decommitted) {
@@ -1936,7 +1943,7 @@ inline Span* TCMalloc_PageHeap::New(Length n) {
       continue;
     }
 
-    Span* result = ll->next;
+    Span* result = ll->next();
     Carve(result, n, released);
 #if USE_BACKGROUND_THREAD_TO_SCAVENGE_MEMORY
     // The newly allocated memory is from a span that's in the normal span list
@@ -1974,8 +1981,8 @@ Span* TCMalloc_PageHeap::AllocLarge(Length n) {
   Span* best = NULL;
 
   // Search through normal list
-  for (Span* span = large_.normal.next; span != &large_.normal;
-       span = span->next) {
+  for (Span* span = large_.normal.next(); span != &large_.normal;
+       span = span->next()) {
     if (span->length >= n) {
       if ((best == NULL) || (span->length < best->length) ||
           ((span->length == best->length) && (span->start < best->start))) {
@@ -1986,8 +1993,8 @@ Span* TCMalloc_PageHeap::AllocLarge(Length n) {
   }
 
   // Search through released list in case it has a better fit
-  for (Span* span = large_.returned.next; span != &large_.returned;
-       span = span->next) {
+  for (Span* span = large_.returned.next(); span != &large_.returned;
+       span = span->next()) {
     if (span->length >= n) {
       if ((best == NULL) || (span->length < best->length) ||
           ((span->length == best->length) && (span->start < best->start))) {
@@ -2254,7 +2261,7 @@ size_t TCMalloc_PageHeap::ReturnedBytes() const {
     result += r_pages << kPageShift;
   }
 
-  for (Span* s = large_.returned.next; s != &large_.returned; s = s->next)
+  for (Span* s = large_.returned.next(); s != &large_.returned; s = s->next())
     result += s->length << kPageShift;
   return result;
 }
@@ -2380,8 +2387,8 @@ bool TCMalloc_PageHeap::Check() {
 #if USE_BACKGROUND_THREAD_TO_SCAVENGE_MEMORY
   size_t totalFreeCommitted = 0;
 #endif
-  ASSERT(free_[0].normal.next == &free_[0].normal);
-  ASSERT(free_[0].returned.next == &free_[0].returned);
+  ASSERT(free_[0].normal.next() == &free_[0].normal);
+  ASSERT(free_[0].returned.next() == &free_[0].returned);
 #if USE_BACKGROUND_THREAD_TO_SCAVENGE_MEMORY
   totalFreeCommitted = CheckList(&large_.normal, kMaxPages, 1000000000, false);
 #else
@@ -2412,7 +2419,7 @@ size_t TCMalloc_PageHeap::CheckList(Span* list,
                                     Length max_pages,
                                     bool decommitted) {
   size_t freeCount = 0;
-  for (Span* s = list->next; s != list; s = s->next) {
+  for (Span* s = list->next(); s != list; s = s->next()) {
     CHECK_CONDITION(s->free);
     CHECK_CONDITION(s->length >= min_pages);
     CHECK_CONDITION(s->length <= max_pages);
@@ -2433,7 +2440,7 @@ void TCMalloc_PageHeap::ReleaseFreeList(Span* list, Span* returned) {
 #endif
 
   while (!DLL_IsEmpty(list)) {
-    Span* s = list->prev;
+    Span* s = list->prev();
 
     DLL_Remove(s);
     s->decommitted = true;
@@ -2975,7 +2982,7 @@ void* TCMalloc_Central_FreeList::FetchFromSpansSafe() {
 void* TCMalloc_Central_FreeList::FetchFromSpans() {
   if (DLL_IsEmpty(&nonempty_))
     return NULL;
-  Span* span = nonempty_.next;
+  Span* span = nonempty_.next();
 
   ASSERT(span->objects != NULL);
   ASSERT_SPAN_COMMITTED(span);
