@@ -93,6 +93,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
   String formatValue(int) const;
   int roundUp(int) const;
   int roundDown(int) const;
+  int typeAheadValue() const;
 
   DOMTimeStamp m_lastDigitCharTime;
   const String m_placeholder;
@@ -101,6 +102,7 @@ class DateTimeNumericFieldElement : public DateTimeFieldElement {
   bool m_hasValue;
   int m_step;
   int m_stepBase;
+  mutable StringBuilder m_typeAheadBuffer;
 };
 
 }  // namespace WebCore
