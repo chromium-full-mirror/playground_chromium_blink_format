@@ -35,6 +35,7 @@
 #include "NetworkResourceLoaderMessages.h"
 #include "PlatformCertificateInfo.h"
 #include "WebCoreArgumentCoders.h"
+#include "WebErrors.h"
 #include "WebProcess.h"
 #include <WebCore/ResourceLoader.h>
 
@@ -203,6 +204,11 @@ void WebResourceLoader::receivedCancellation(
       challenge));
 
   m_currentAuthenticationChallenge.clear();
+}
+
+void WebResourceLoader::networkProcessCrashed() {
+  ASSERT(m_coreLoader);
+  m_coreLoader->didFail(internalError(m_coreLoader->url()));
 }
 
 }  // namespace WebKit

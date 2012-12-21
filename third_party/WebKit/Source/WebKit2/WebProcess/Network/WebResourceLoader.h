@@ -81,6 +81,8 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
       const WebCore::AuthenticationChallenge&);
   virtual void receivedCancellation(const WebCore::AuthenticationChallenge&);
 
+  void networkProcessCrashed();
+
  private:
   WebResourceLoader(PassRefPtr<WebCore::ResourceLoader>);
 

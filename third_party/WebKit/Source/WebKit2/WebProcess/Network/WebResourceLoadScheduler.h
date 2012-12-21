@@ -77,6 +77,8 @@ class WebResourceLoadScheduler : public WebCore::ResourceLoadScheduler {
     return m_webResourceLoaders.get(identifier).get();
   }
 
+  void networkProcessCrashed();
+
  private:
   void scheduleLoad(WebCore::ResourceLoader*, WebCore::ResourceLoadPriority);
 
