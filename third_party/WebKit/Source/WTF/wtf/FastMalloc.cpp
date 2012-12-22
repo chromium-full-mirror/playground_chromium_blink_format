@@ -519,7 +519,7 @@ enum { MaskAddrShift = 8, MaskKeyShift = 4 };
       ROTATE_VALUE(reinterpret_cast<uintptr_t>(&kLLHardeningMask),   \
                    MaskAddrShift)))
 #else
-#define XOR_MASK_PTR(ptr, key) (ptr1)
+#define XOR_MASK_PTR_WITH_KEY(ptr, key) (ptr1)
 #endif
 
 //-------------------------------------------------------------------
