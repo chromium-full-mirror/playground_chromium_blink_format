@@ -43,6 +43,7 @@ class Credential;
 
 namespace WebKit {
 
+class ChildProcess;
 class Download;
 class PlatformCertificateInfo;
 class WebFrame;
@@ -51,9 +52,7 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(AuthenticationManager);
 
  public:
-  // FIXME: ChildProcess should just have a MessageReceiverMap, and this should
-  // take a ChildProcess.
-  explicit AuthenticationManager(CoreIPC::MessageReceiverMap&);
+  explicit AuthenticationManager(ChildProcess*);
 
   void setConnection(CoreIPC::Connection*);
 

@@ -27,10 +27,10 @@
 #include "AuthenticationManager.h"
 
 #include "AuthenticationManagerMessages.h"
+#include "ChildProcess.h"
 #include "Download.h"
 #include "DownloadProxyMessages.h"
 #include "MessageID.h"
-#include "MessageReceiverMap.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebFrame.h"
 #include "WebPage.h"
@@ -47,9 +47,8 @@ static uint64_t generateAuthenticationChallengeID() {
   return uniqueAuthenticationChallengeID++;
 }
 
-AuthenticationManager::AuthenticationManager(
-    CoreIPC::MessageReceiverMap& messageReceiverMap) {
-  messageReceiverMap.addMessageReceiver(
+AuthenticationManager::AuthenticationManager(ChildProcess* childProcess) {
+  childProcess->addMessageReceiver(
       Messages::AuthenticationManager::messageReceiverName(), this);
 }
 
