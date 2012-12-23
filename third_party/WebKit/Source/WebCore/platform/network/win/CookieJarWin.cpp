@@ -28,6 +28,7 @@
 
 #include "Cookie.h"
 #include "KURL.h"
+#include "NetworkingContext.h"
 #include "ResourceHandle.h"
 #include <windows.h>
 #include <Wininet.h>
@@ -35,7 +36,7 @@
 
 namespace WebCore {
 
-void setCookiesFromDOM(NetworkingContext*,
+void setCookiesFromDOM(const NetworkStorageSession&,
                        const KURL&,
                        const KURL& url,
                        const String& value) {
@@ -46,7 +47,9 @@ void setCookiesFromDOM(NetworkingContext*,
                     val.charactersWithNullTermination());
 }
 
-String cookiesForDOM(NetworkingContext*, const KURL&, const KURL& url) {
+String cookiesForDOM(const NetworkStorageSession&,
+                     const KURL&,
+                     const KURL& url) {
   // FIXME: Deal with firstParty argument.
 
   String str = url.string();
@@ -67,20 +70,20 @@ String cookiesForDOM(NetworkingContext*, const KURL&, const KURL& url) {
   return String::adopt(buffer);
 }
 
-String cookieRequestHeaderFieldValue(NetworkingContext* context,
+String cookieRequestHeaderFieldValue(const NetworkStorageSession& session,
                                      const KURL& firstParty,
                                      const KURL& url) {
   // FIXME: include HttpOnly cookie
-  return cookiesForDOM(context, firstParty, url);
+  return cookiesForDOM(session.context(), firstParty, url);
 }
 
-bool cookiesEnabled(NetworkingContext* context,
+bool cookiesEnabled(const NetworkStorageSession& session,
                     const KURL& /*firstParty*/,
                     const KURL& /*url*/) {
   return true;
 }
 
-bool getRawCookies(NetworkingContext* context,
+bool getRawCookies(const NetworkStorageSession& session,
                    const KURL& /*firstParty*/,
                    const KURL& /*url*/,
                    Vector<Cookie>& rawCookies) {
@@ -89,19 +92,21 @@ bool getRawCookies(NetworkingContext* context,
   return false;  // return true when implemented
 }
 
-void deleteCookie(NetworkingContext*, const KURL&, const String&) {
+void deleteCookie(const NetworkStorageSession&, const KURL&, const String&) {
   // FIXME: Not yet implemented
 }
 
-void getHostnamesWithCookies(NetworkingContext*, HashSet<String>& hostnames) {
+void getHostnamesWithCookies(const NetworkStorageSession&,
+                             HashSet<String>& hostnames) {
   // FIXME: Not yet implemented
 }
 
-void deleteCookiesForHostname(NetworkingContext*, const String& hostname) {
+void deleteCookiesForHostname(const NetworkStorageSession&,
+                              const String& hostname) {
   // FIXME: Not yet implemented
 }
 
-void deleteAllCookies(NetworkingContext*) {
+void deleteAllCookies(const NetworkStorageSession&) {
   // FIXME: Not yet implemented
 }
 }

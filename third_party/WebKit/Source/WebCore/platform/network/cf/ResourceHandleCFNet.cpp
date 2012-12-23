@@ -30,7 +30,6 @@
 
 #include "AuthenticationCF.h"
 #include "AuthenticationChallenge.h"
-#include "CookieStorageCFNet.h"
 #include "CredentialStorage.h"
 #include "CachedResourceLoader.h"
 #include "FormDataStreamCFNet.h"
@@ -39,6 +38,7 @@
 #include "LoaderRunLoopCF.h"
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
+#include "NetworkingContext.h"
 #include "ResourceError.h"
 #include "ResourceHandleClient.h"
 #include "ResourceResponse.h"
@@ -489,7 +489,7 @@ static bool shouldRelaxThirdPartyCookiePolicy(NetworkingContext* context,
   // and accept new cookies.
 
   RetainPtr<CFHTTPCookieStorageRef> cfCookieStorage =
-      currentCFHTTPCookieStorage(context);
+      context->storageSession().cookieStorage();
   CFHTTPCookieStorageAcceptPolicy cookieAcceptPolicy =
       CFHTTPCookieStorageGetCookieAcceptPolicy(cfCookieStorage.get());
 
@@ -643,7 +643,7 @@ bool ResourceHandle::start(NetworkingContext* context) {
   if (!context->isValid())
     return false;
 
-  d->m_storageSession = context->storageSession();
+  d->m_storageSession = context->storageSession().platformSession();
 
   bool shouldUseCredentialStorage =
       !client() || client()->shouldUseCredentialStorage(this);
@@ -921,7 +921,7 @@ void ResourceHandle::loadResourceSynchronously(
       new ResourceHandle(request, client.get(), false /*defersLoading*/,
                          true /*shouldContentSniff*/));
 
-  handle->d->m_storageSession = context->storageSession();
+  handle->d->m_storageSession = context->storageSession().platformSession();
 
   if (handle->d->m_scheduledFailureType != NoFailure) {
     error = context->blockedError(request);

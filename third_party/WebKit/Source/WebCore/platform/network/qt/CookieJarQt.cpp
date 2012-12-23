@@ -46,19 +46,20 @@ namespace WebCore {
 
 static SharedCookieJarQt* s_sharedCookieJarQt = 0;
 
-void setCookiesFromDOM(NetworkingContext* context,
+void setCookiesFromDOM(const NetworkStorageSession& session,
                        const KURL& firstParty,
                        const KURL& url,
                        const String& value) {
-  QNetworkCookieJar* jar = context
-                               ? context->networkAccessManager()->cookieJar()
-                               : SharedCookieJarQt::shared();
+  QNetworkCookieJar* jar =
+      session.context() ? session.context()->networkAccessManager()->cookieJar()
+                        : SharedCookieJarQt::shared();
   if (!jar)
     return;
 
   QUrl urlForCookies(url);
   QUrl firstPartyUrl(firstParty);
-  if (!thirdPartyCookiePolicyPermits(context, urlForCookies, firstPartyUrl))
+  if (!thirdPartyCookiePolicyPermits(session.context(), urlForCookies,
+                                     firstPartyUrl))
     return;
 
   QList<QNetworkCookie> cookies =
@@ -74,18 +75,19 @@ void setCookiesFromDOM(NetworkingContext* context,
   jar->setCookiesFromUrl(cookies, urlForCookies);
 }
 
-String cookiesForDOM(NetworkingContext* context,
+String cookiesForDOM(const NetworkStorageSession& session,
                      const KURL& firstParty,
                      const KURL& url) {
-  QNetworkCookieJar* jar = context
-                               ? context->networkAccessManager()->cookieJar()
-                               : SharedCookieJarQt::shared();
+  QNetworkCookieJar* jar =
+      session.context() ? session.context()->networkAccessManager()->cookieJar()
+                        : SharedCookieJarQt::shared();
   if (!jar)
     return String();
 
   QUrl urlForCookies(url);
   QUrl firstPartyUrl(firstParty);
-  if (!thirdPartyCookiePolicyPermits(context, urlForCookies, firstPartyUrl))
+  if (!thirdPartyCookiePolicyPermits(session.context(), urlForCookies,
+                                     firstPartyUrl))
     return String();
 
   QList<QNetworkCookie> cookies = jar->cookiesForUrl(urlForCookies);
@@ -103,12 +105,12 @@ String cookiesForDOM(NetworkingContext* context,
   return resultCookies.join(QLatin1String("; "));
 }
 
-String cookieRequestHeaderFieldValue(NetworkingContext* context,
+String cookieRequestHeaderFieldValue(const NetworkStorageSession& session,
                                      const KURL& /*firstParty*/,
                                      const KURL& url) {
-  QNetworkCookieJar* jar = context
-                               ? context->networkAccessManager()->cookieJar()
-                               : SharedCookieJarQt::shared();
+  QNetworkCookieJar* jar =
+      session.context() ? session.context()->networkAccessManager()->cookieJar()
+                        : SharedCookieJarQt::shared();
   if (!jar)
     return String();
 
@@ -124,16 +126,16 @@ String cookieRequestHeaderFieldValue(NetworkingContext* context,
   return resultCookies.join(QLatin1String("; "));
 }
 
-bool cookiesEnabled(NetworkingContext* context,
+bool cookiesEnabled(const NetworkStorageSession& session,
                     const KURL& /*firstParty*/,
                     const KURL& /*url*/) {
-  QNetworkCookieJar* jar = context
-                               ? context->networkAccessManager()->cookieJar()
-                               : SharedCookieJarQt::shared();
+  QNetworkCookieJar* jar =
+      session.context() ? session.context()->networkAccessManager()->cookieJar()
+                        : SharedCookieJarQt::shared();
   return !!jar;
 }
 
-bool getRawCookies(NetworkingContext* context,
+bool getRawCookies(const NetworkStorageSession& session,
                    const KURL& /*firstParty*/,
                    const KURL& /*url*/,
                    Vector<Cookie>& rawCookies) {
@@ -142,31 +144,34 @@ bool getRawCookies(NetworkingContext* context,
   return false;  // return true when implemented
 }
 
-void deleteCookie(NetworkingContext*, const KURL&, const String&) {
+void deleteCookie(const NetworkStorageSession&, const KURL&, const String&) {
   // FIXME: Not yet implemented
 }
 
-void getHostnamesWithCookies(NetworkingContext* context,
+void getHostnamesWithCookies(const NetworkStorageSession& session,
                              HashSet<String>& hostnames) {
-  ASSERT_UNUSED(context, !context);  // Not yet implemented for cookie jars
-                                     // other than the shared one.
+  ASSERT_UNUSED(session, !session.context());  // Not yet implemented for cookie
+                                               // jars other than the shared
+                                               // one.
   SharedCookieJarQt* jar = SharedCookieJarQt::shared();
   if (jar)
     jar->getHostnamesWithCookies(hostnames);
 }
 
-void deleteCookiesForHostname(NetworkingContext* context,
+void deleteCookiesForHostname(const NetworkStorageSession& session,
                               const String& hostname) {
-  ASSERT_UNUSED(context, !context);  // Not yet implemented for cookie jars
-                                     // other than the shared one.
+  ASSERT_UNUSED(session, !session.context());  // Not yet implemented for cookie
+                                               // jars other than the shared
+                                               // one.
   SharedCookieJarQt* jar = SharedCookieJarQt::shared();
   if (jar)
     jar->deleteCookiesForHostname(hostname);
 }
 
-void deleteAllCookies(NetworkingContext* context) {
-  ASSERT_UNUSED(context, !context);  // Not yet implemented for cookie jars
-                                     // other than the shared one.
+void deleteAllCookies(const NetworkStorageSession& session) {
+  ASSERT_UNUSED(session, !session.context());  // Not yet implemented for cookie
+                                               // jars other than the shared
+                                               // one.
   SharedCookieJarQt* jar = SharedCookieJarQt::shared();
   if (jar)
     jar->deleteAllCookies();

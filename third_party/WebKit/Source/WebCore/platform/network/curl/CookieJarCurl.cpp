@@ -28,31 +28,33 @@ namespace WebCore {
 
 static HashMap<String, String> cookieJar;
 
-void setCookiesFromDOM(NetworkingContext*,
+void setCookiesFromDOM(const NetworkStorageSession&,
                        const KURL&,
                        const KURL& url,
                        const String& value) {
   cookieJar.set(url.string(), value);
 }
 
-String cookiesForDOM(NetworkingContext*, const KURL&, const KURL& url) {
+String cookiesForDOM(const NetworkStorageSession&,
+                     const KURL&,
+                     const KURL& url) {
   return cookieJar.get(url.string());
 }
 
-String cookieRequestHeaderFieldValue(NetworkingContext* context,
+String cookieRequestHeaderFieldValue(const NetworkStorageSession&,
                                      const KURL& /*firstParty*/,
                                      const KURL& url) {
   // FIXME: include HttpOnly cookie.
   return cookieJar.get(url.string());
 }
 
-bool cookiesEnabled(NetworkingContext* context,
+bool cookiesEnabled(const NetworkStorageSession&,
                     const KURL& /*firstParty*/,
                     const KURL& /*url*/) {
   return true;
 }
 
-bool getRawCookies(NetworkingContext* context,
+bool getRawCookies(const NetworkStorageSession&,
                    const KURL& /*firstParty*/,
                    const KURL& /*url*/,
                    Vector<Cookie>& rawCookies) {
@@ -61,19 +63,21 @@ bool getRawCookies(NetworkingContext* context,
   return false;  // return true when implemented
 }
 
-void deleteCookie(NetworkingContext*, const KURL&, const String&) {
+void deleteCookie(const NetworkStorageSession&, const KURL&, const String&) {
   // FIXME: Not yet implemented
 }
 
-void getHostnamesWithCookies(NetworkingContext*, HashSet<String>& hostnames) {
+void getHostnamesWithCookies(const NetworkStorageSession&,
+                             HashSet<String>& hostnames) {
   // FIXME: Not yet implemented
 }
 
-void deleteCookiesForHostname(NetworkingContext*, const String& hostname) {
+void deleteCookiesForHostname(const NetworkStorageSession&,
+                              const String& hostname) {
   // FIXME: Not yet implemented
 }
 
-void deleteAllCookies(NetworkingContext*) {
+void deleteAllCookies(const NetworkStorageSession&) {
   // FIXME: Not yet implemented
 }
 }

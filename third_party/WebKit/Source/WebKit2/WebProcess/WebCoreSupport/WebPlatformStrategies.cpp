@@ -38,6 +38,7 @@
 #include <WebCore/Color.h>
 #include <WebCore/KURL.h>
 #include <WebCore/LoaderStrategy.h>
+#include <WebCore/NetworkStorageSession.h>
 #include <WebCore/Page.h>
 #include <WebCore/PlatformCookieJar.h>
 #include <WebCore/PlatformPasteboard.h>
@@ -104,22 +105,16 @@ void WebPlatformStrategies::notifyCookiesChanged() {
   WebCookieManager::shared().dispatchCookiesDidChange();
 }
 
-#if PLATFORM(WIN) && USE(CFNETWORK)
-RetainPtr<CFHTTPCookieStorageRef>
-WebPlatformStrategies::defaultCookieStorage() {
-  return 0;
-}
-#endif
-
-String WebPlatformStrategies::cookiesForDOM(NetworkingContext* context,
-                                            const KURL& firstParty,
-                                            const KURL& url) {
+String WebPlatformStrategies::cookiesForDOM(
+    const NetworkStorageSession& session,
+    const KURL& firstParty,
+    const KURL& url) {
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     String result;
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
             Messages::NetworkConnectionToWebProcess::CookiesForDOM(
-                context && context->inPrivateBrowsingMode(), firstParty, url),
+                session.isPrivateBrowsingSession(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::CookiesForDOM::Reply(
                 result),
             0))
@@ -128,28 +123,28 @@ String WebPlatformStrategies::cookiesForDOM(NetworkingContext* context,
   }
 #endif
 
-  return WebCore::cookiesForDOM(context, firstParty, url);
+  return WebCore::cookiesForDOM(session, firstParty, url);
 }
 
-void WebPlatformStrategies::setCookiesFromDOM(NetworkingContext* context,
-                                              const KURL& firstParty,
-                                              const KURL& url,
-                                              const String& cookieString) {
+void WebPlatformStrategies::setCookiesFromDOM(
+    const NetworkStorageSession& session,
+    const KURL& firstParty,
+    const KURL& url,
+    const String& cookieString) {
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
         Messages::NetworkConnectionToWebProcess::SetCookiesFromDOM(
-            context && context->inPrivateBrowsingMode(), firstParty, url,
-            cookieString),
+            session.isPrivateBrowsingSession(), firstParty, url, cookieString),
         0);
     return;
   }
 #endif
 
-  WebCore::setCookiesFromDOM(context, firstParty, url, cookieString);
+  WebCore::setCookiesFromDOM(session, firstParty, url, cookieString);
 }
 
-bool WebPlatformStrategies::cookiesEnabled(NetworkingContext* context,
+bool WebPlatformStrategies::cookiesEnabled(const NetworkStorageSession& session,
                                            const KURL& firstParty,
                                            const KURL& url) {
 #if ENABLE(NETWORK_PROCESS)
@@ -157,7 +152,7 @@ bool WebPlatformStrategies::cookiesEnabled(NetworkingContext* context,
     bool result;
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
             Messages::NetworkConnectionToWebProcess::CookiesEnabled(
-                context && context->inPrivateBrowsingMode(), firstParty, url),
+                session.isPrivateBrowsingSession(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::CookiesEnabled::Reply(
                 result),
             0))
@@ -166,11 +161,11 @@ bool WebPlatformStrategies::cookiesEnabled(NetworkingContext* context,
   }
 #endif
 
-  return WebCore::cookiesEnabled(context, firstParty, url);
+  return WebCore::cookiesEnabled(session, firstParty, url);
 }
 
 String WebPlatformStrategies::cookieRequestHeaderFieldValue(
-    NetworkingContext* context,
+    const NetworkStorageSession& session,
     const KURL& firstParty,
     const KURL& url) {
 #if ENABLE(NETWORK_PROCESS)
@@ -179,8 +174,7 @@ String WebPlatformStrategies::cookieRequestHeaderFieldValue(
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
             Messages::NetworkConnectionToWebProcess::
                 CookieRequestHeaderFieldValue(
-                    context && context->inPrivateBrowsingMode(), firstParty,
-                    url),
+                    session.isPrivateBrowsingSession(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::
                 CookieRequestHeaderFieldValue::Reply(result),
             0))
@@ -189,10 +183,10 @@ String WebPlatformStrategies::cookieRequestHeaderFieldValue(
   }
 #endif
 
-  return WebCore::cookieRequestHeaderFieldValue(context, firstParty, url);
+  return WebCore::cookieRequestHeaderFieldValue(session, firstParty, url);
 }
 
-bool WebPlatformStrategies::getRawCookies(NetworkingContext* context,
+bool WebPlatformStrategies::getRawCookies(const NetworkStorageSession& session,
                                           const KURL& firstParty,
                                           const KURL& url,
                                           Vector<Cookie>& rawCookies) {
@@ -200,7 +194,7 @@ bool WebPlatformStrategies::getRawCookies(NetworkingContext* context,
   if (WebProcess::shared().usesNetworkProcess()) {
     if (!WebProcess::shared().networkConnection()->connection()->sendSync(
             Messages::NetworkConnectionToWebProcess::GetRawCookies(
-                context && context->inPrivateBrowsingMode(), firstParty, url),
+                session.isPrivateBrowsingSession(), firstParty, url),
             Messages::NetworkConnectionToWebProcess::GetRawCookies::Reply(
                 rawCookies),
             0))
@@ -209,23 +203,23 @@ bool WebPlatformStrategies::getRawCookies(NetworkingContext* context,
   }
 #endif
 
-  return WebCore::getRawCookies(context, firstParty, url, rawCookies);
+  return WebCore::getRawCookies(session, firstParty, url, rawCookies);
 }
 
-void WebPlatformStrategies::deleteCookie(NetworkingContext* context,
+void WebPlatformStrategies::deleteCookie(const NetworkStorageSession& session,
                                          const KURL& url,
                                          const String& cookieName) {
 #if ENABLE(NETWORK_PROCESS)
   if (WebProcess::shared().usesNetworkProcess()) {
     WebProcess::shared().networkConnection()->connection()->send(
         Messages::NetworkConnectionToWebProcess::DeleteCookie(
-            context && context->inPrivateBrowsingMode(), url, cookieName),
+            session.isPrivateBrowsingSession(), url, cookieName),
         0);
     return;
   }
 #endif
 
-  WebCore::deleteCookie(context, url, cookieName);
+  WebCore::deleteCookie(session, url, cookieName);
 }
 
 // DatabaseStrategy

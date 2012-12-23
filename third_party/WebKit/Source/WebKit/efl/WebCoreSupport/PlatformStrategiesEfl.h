@@ -53,24 +53,25 @@ class PlatformStrategiesEfl : public WebCore::PlatformStrategies,
 
   // WebCore::CookiesStrategy
   virtual void notifyCookiesChanged();
-  virtual String cookiesForDOM(WebCore::NetworkingContext*,
+  virtual String cookiesForDOM(const WebCore::NetworkStorageSession&,
                                const WebCore::KURL& firstParty,
                                const WebCore::KURL&);
-  virtual void setCookiesFromDOM(WebCore::NetworkingContext*,
+  virtual void setCookiesFromDOM(const WebCore::NetworkStorageSession&,
                                  const WebCore::KURL& firstParty,
                                  const WebCore::KURL&,
                                  const String&);
-  virtual bool cookiesEnabled(WebCore::NetworkingContext*,
+  virtual bool cookiesEnabled(const WebCore::NetworkStorageSession&,
                               const WebCore::KURL& firstParty,
                               const WebCore::KURL&);
-  virtual String cookieRequestHeaderFieldValue(WebCore::NetworkingContext*,
-                                               const WebCore::KURL& firstParty,
-                                               const WebCore::KURL&);
-  virtual bool getRawCookies(WebCore::NetworkingContext*,
+  virtual String cookieRequestHeaderFieldValue(
+      const WebCore::NetworkStorageSession&,
+      const WebCore::KURL& firstParty,
+      const WebCore::KURL&);
+  virtual bool getRawCookies(const WebCore::NetworkStorageSession&,
                              const WebCore::KURL& firstParty,
                              const WebCore::KURL&,
                              Vector<WebCore::Cookie>&);
-  virtual void deleteCookie(WebCore::NetworkingContext*,
+  virtual void deleteCookie(const WebCore::NetworkStorageSession&,
                             const WebCore::KURL&,
                             const String&);
 

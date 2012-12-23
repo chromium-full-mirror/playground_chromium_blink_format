@@ -43,8 +43,7 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
       const WebCore::ResourceRequest&) const;
 
 #if USE(CFNETWORK)
-  virtual bool inPrivateBrowsingMode() const;
-  virtual CFURLStorageSessionRef storageSession() const;
+  virtual WebCore::NetworkStorageSession& storageSession() const;
 #endif
 
   String m_userAgent;

@@ -64,27 +64,25 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
 
   // WebCore::CookiesStrategy
   virtual void notifyCookiesChanged() OVERRIDE;
-#if PLATFORM(MAC) || USE(CFNETWORK)
-  virtual RetainPtr<CFHTTPCookieStorageRef> defaultCookieStorage() OVERRIDE;
-#endif
-  virtual String cookiesForDOM(WebCore::NetworkingContext*,
+  virtual String cookiesForDOM(const WebCore::NetworkStorageSession&,
                                const WebCore::KURL& firstParty,
                                const WebCore::KURL&) OVERRIDE;
-  virtual void setCookiesFromDOM(WebCore::NetworkingContext*,
+  virtual void setCookiesFromDOM(const WebCore::NetworkStorageSession&,
                                  const WebCore::KURL& firstParty,
                                  const WebCore::KURL&,
                                  const String&) OVERRIDE;
-  virtual bool cookiesEnabled(WebCore::NetworkingContext*,
+  virtual bool cookiesEnabled(const WebCore::NetworkStorageSession&,
                               const WebCore::KURL& firstParty,
                               const WebCore::KURL&) OVERRIDE;
-  virtual String cookieRequestHeaderFieldValue(WebCore::NetworkingContext*,
-                                               const WebCore::KURL& firstParty,
-                                               const WebCore::KURL&) OVERRIDE;
-  virtual bool getRawCookies(WebCore::NetworkingContext*,
+  virtual String cookieRequestHeaderFieldValue(
+      const WebCore::NetworkStorageSession&,
+      const WebCore::KURL& firstParty,
+      const WebCore::KURL&) OVERRIDE;
+  virtual bool getRawCookies(const WebCore::NetworkStorageSession&,
                              const WebCore::KURL& firstParty,
                              const WebCore::KURL&,
                              Vector<WebCore::Cookie>&) OVERRIDE;
-  virtual void deleteCookie(WebCore::NetworkingContext*,
+  virtual void deleteCookie(const WebCore::NetworkStorageSession&,
                             const WebCore::KURL&,
                             const String&) OVERRIDE;
 

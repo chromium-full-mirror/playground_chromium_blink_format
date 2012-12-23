@@ -26,13 +26,8 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
     return adoptRef(new WebFrameNetworkingContext(frame));
   }
 
-  static void setPrivateBrowsingStorageSessionIdentifierBase(const String&);
-  static void switchToNewTestingSession();
   static void ensurePrivateBrowsingSession();
   static void destroyPrivateBrowsingSession();
-  static CFURLStorageSessionRef defaultStorageSession();
-
-  static void setCookieAcceptPolicyForTestingContext(NSHTTPCookieAcceptPolicy);
 
  private:
   WebFrameNetworkingContext(WebCore::Frame* frame)
@@ -40,8 +35,7 @@ class WebFrameNetworkingContext : public WebCore::FrameNetworkingContext {
 
   virtual bool needsSiteSpecificQuirks() const OVERRIDE;
   virtual bool localFileContentSniffingEnabled() const OVERRIDE;
-  virtual bool inPrivateBrowsingMode() const OVERRIDE;
-  virtual CFURLStorageSessionRef storageSession() const OVERRIDE;
+  virtual WebCore::NetworkStorageSession& storageSession() const OVERRIDE;
   virtual WebCore::SchedulePairHashSet* scheduledRunLoopPairs() const OVERRIDE;
   virtual WebCore::ResourceError blockedError(
       const WebCore::ResourceRequest&) const OVERRIDE;
