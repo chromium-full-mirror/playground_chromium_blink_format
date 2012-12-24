@@ -43,6 +43,7 @@ class RunLoop;
 namespace WebKit {
 
 class NetworkConnectionToWebProcess;
+class WebCookieManager;
 struct NetworkProcessCreationParameters;
 
 class NetworkProcess : public ChildProcess, DownloadManager::Client {
@@ -129,6 +130,8 @@ class NetworkProcess : public ChildProcess, DownloadManager::Client {
   CacheModel m_cacheModel;
 
   AuthenticationManager m_downloadsAuthenticationManager;
+
+  WebCookieManager* m_cookieManager;
 };
 
 }  // namespace WebKit

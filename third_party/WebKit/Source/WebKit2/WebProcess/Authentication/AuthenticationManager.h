@@ -29,13 +29,6 @@
 #include "MessageReceiver.h"
 #include <wtf/HashMap.h>
 
-namespace CoreIPC {
-class ArgumentDecoder;
-class Connection;
-class MessageID;
-class MessageReceiverMap;
-}
-
 namespace WebCore {
 class AuthenticationChallenge;
 class Credential;
@@ -53,8 +46,6 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
 
  public:
   explicit AuthenticationManager(ChildProcess*);
-
-  void setConnection(CoreIPC::Connection*);
 
   void didReceiveAuthenticationChallenge(
       WebFrame*,
@@ -82,7 +73,7 @@ class AuthenticationManager : private CoreIPC::MessageReceiver {
       const WebCore::AuthenticationChallenge&,
       const PlatformCertificateInfo&);
 
-  RefPtr<CoreIPC::Connection> m_connection;
+  ChildProcess* m_process;
 
   typedef HashMap<uint64_t, WebCore::AuthenticationChallenge>
       AuthenticationChallengeMap;

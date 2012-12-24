@@ -157,7 +157,7 @@ void WebProcess::platformInitializeWebProcess(
   ResourceHandle::setDefaultStorageSession(defaultStorageSession.get());
 #endif
 
-  WebCookieManager::shared().setHTTPCookieAcceptPolicy(
+  cookieManager().setHTTPCookieAcceptPolicy(
       parameters.initialHTTPCookieAcceptPolicy);
 
   // By using the default storage session that came from the ui process, the web

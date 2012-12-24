@@ -54,7 +54,8 @@ NetworkProcess& NetworkProcess::shared() {
 NetworkProcess::NetworkProcess()
     : m_hasSetCacheModel(false),
       m_cacheModel(CacheModelDocumentViewer),
-      m_downloadsAuthenticationManager(this) {
+      m_downloadsAuthenticationManager(this),
+      m_cookieManager(new WebCookieManager(this)) {
 #if ENABLE(CUSTOM_PROTOCOLS)
   CustomProtocolManager::shared().initialize(this);
 #endif
@@ -77,9 +78,6 @@ void NetworkProcess::initialize(
   m_uiConnection->setDidCloseOnConnectionWorkQueueCallback(
       didCloseOnConnectionWorkQueue);
   m_uiConnection->open();
-
-  m_downloadsAuthenticationManager.setConnection(m_uiConnection.get());
-  WebCookieManager::shared().setConnection(m_uiConnection.get());
 }
 
 void NetworkProcess::removeNetworkConnectionToWebProcess(
@@ -101,12 +99,6 @@ void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageDecoder& decoder) {
   if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
     return;
-
-  if (messageID.is<CoreIPC::MessageClassWebCookieManager>()) {
-    WebCookieManager::shared().didReceiveMessage(connection, messageID,
-                                                 decoder);
-    return;
-  }
 
   didReceiveNetworkProcessMessage(connection, messageID, decoder);
 }

@@ -172,12 +172,11 @@ void WebProcess::platformInitializeWebProcess(
     m_soupRequestManager.registerURIScheme(parameters.urlSchemesRegistered[i]);
 
   if (!parameters.cookiePersistentStoragePath.isEmpty()) {
-    WebCookieManager::shared().setCookiePersistentStorage(
+    cookieManager().setCookiePersistentStorage(
         parameters.cookiePersistentStoragePath,
         parameters.cookiePersistentStorageType);
   }
-  WebCookieManager::shared().setHTTPCookieAcceptPolicy(
-      parameters.cookieAcceptPolicy);
+  cookieManager().setHTTPCookieAcceptPolicy(parameters.cookieAcceptPolicy);
 
   setIgnoreTLSErrors(parameters.ignoreTLSErrors);
 

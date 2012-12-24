@@ -30,7 +30,6 @@
 #include "ChildProcess.h"
 #include "Download.h"
 #include "DownloadProxyMessages.h"
-#include "MessageID.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebFrame.h"
 #include "WebPage.h"
@@ -47,14 +46,10 @@ static uint64_t generateAuthenticationChallengeID() {
   return uniqueAuthenticationChallengeID++;
 }
 
-AuthenticationManager::AuthenticationManager(ChildProcess* childProcess) {
-  childProcess->addMessageReceiver(
+AuthenticationManager::AuthenticationManager(ChildProcess* process)
+    : m_process(process) {
+  m_process->addMessageReceiver(
       Messages::AuthenticationManager::messageReceiverName(), this);
-}
-
-void AuthenticationManager::setConnection(CoreIPC::Connection* connection) {
-  ASSERT(!m_connection);
-  m_connection = connection;
 }
 
 void AuthenticationManager::didReceiveMessage(
@@ -73,10 +68,9 @@ void AuthenticationManager::didReceiveAuthenticationChallenge(
   uint64_t challengeID = generateAuthenticationChallengeID();
   m_challenges.set(challengeID, authenticationChallenge);
 
-  m_connection->send(
-      Messages::WebPageProxy::DidReceiveAuthenticationChallenge(
-          frame->frameID(), authenticationChallenge, challengeID),
-      frame->page()->pageID());
+  m_process->send(Messages::WebPageProxy::DidReceiveAuthenticationChallenge(
+                      frame->frameID(), authenticationChallenge, challengeID),
+                  frame->page()->pageID());
 }
 
 void AuthenticationManager::didReceiveAuthenticationChallenge(

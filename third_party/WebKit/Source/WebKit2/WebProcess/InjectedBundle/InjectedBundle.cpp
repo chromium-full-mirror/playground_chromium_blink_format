@@ -144,7 +144,7 @@ void InjectedBundle::setShouldTrackVisitedLinks(bool shouldTrackVisitedLinks) {
 }
 
 void InjectedBundle::setAlwaysAcceptCookies(bool accept) {
-  WebCookieManager::shared().setHTTPCookieAcceptPolicy(
+  WebProcess::shared().cookieManager().setHTTPCookieAcceptPolicy(
       accept ? HTTPCookieAcceptPolicyAlways
              : HTTPCookieAcceptPolicyOnlyFromMainDocumentDomain);
 }
