@@ -102,6 +102,12 @@ void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
   if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
     return;
 
+  if (messageID.is<CoreIPC::MessageClassWebCookieManager>()) {
+    WebCookieManager::shared().didReceiveMessage(connection, messageID,
+                                                 decoder);
+    return;
+  }
+
   didReceiveNetworkProcessMessage(connection, messageID, decoder);
 }
 
@@ -159,12 +165,6 @@ void NetworkProcess::initializeNetworkProcess(
 
   if (parameters.privateBrowsingEnabled)
     RemoteNetworkingContext::ensurePrivateBrowsingSession();
-
-  if (messageID.is<CoreIPC::MessageClassWebCookieManager>()) {
-    WebCookieManager::shared().didReceiveMessage(connection, messageID,
-                                                 decoder);
-    return;
-  }
 
 #if ENABLE(CUSTOM_PROTOCOLS)
   CustomProtocolManager::shared().connectionEstablished();

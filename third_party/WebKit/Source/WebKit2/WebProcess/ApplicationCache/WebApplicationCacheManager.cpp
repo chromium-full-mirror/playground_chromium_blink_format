@@ -26,10 +26,11 @@
 #include "config.h"
 #include "WebApplicationCacheManager.h"
 
-#include "MessageID.h"
+#include "ChildProcess.h"
 #include "SecurityOriginData.h"
+#include "WebApplicationCacheManagerMessages.h"
 #include "WebApplicationCacheManagerProxyMessages.h"
-#include "WebProcess.h"
+#include "WebCoreArgumentCoders.h"
 #include <WebCore/ApplicationCache.h>
 #include <WebCore/ApplicationCacheStorage.h>
 #include <WebCore/SecurityOrigin.h>
@@ -39,12 +40,12 @@ using namespace WebCore;
 
 namespace WebKit {
 
-WebApplicationCacheManager& WebApplicationCacheManager::shared() {
-  static WebApplicationCacheManager& shared = *new WebApplicationCacheManager;
-  return shared;
+WebApplicationCacheManager::WebApplicationCacheManager(
+    ChildProcess* childProcess)
+    : m_childProcess(childProcess) {
+  m_childProcess->addMessageReceiver(
+      Messages::WebApplicationCacheManager::messageReceiverName(), this);
 }
-
-WebApplicationCacheManager::WebApplicationCacheManager() {}
 
 void WebApplicationCacheManager::didReceiveMessage(
     CoreIPC::Connection* connection,
@@ -55,8 +56,7 @@ void WebApplicationCacheManager::didReceiveMessage(
 
 void WebApplicationCacheManager::getApplicationCacheOrigins(
     uint64_t callbackID) {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
 
   HashSet<RefPtr<SecurityOrigin>, SecurityOriginHash> origins;
 
@@ -80,7 +80,7 @@ void WebApplicationCacheManager::getApplicationCacheOrigins(
     identifiers.uncheckedAppend(originData);
   }
 
-  WebProcess::shared().connection()->send(
+  m_childProcess->send(
       Messages::WebApplicationCacheManagerProxy::DidGetApplicationCacheOrigins(
           identifiers, callbackID),
       0);
@@ -88,8 +88,7 @@ void WebApplicationCacheManager::getApplicationCacheOrigins(
 
 void WebApplicationCacheManager::deleteEntriesForOrigin(
     const SecurityOriginData& originData) {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
 
   RefPtr<SecurityOrigin> origin = SecurityOrigin::create(
       originData.protocol, originData.host, originData.port);
@@ -100,15 +99,13 @@ void WebApplicationCacheManager::deleteEntriesForOrigin(
 }
 
 void WebApplicationCacheManager::deleteAllEntries() {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
 
   cacheStorage().deleteAllEntries();
 }
 
 void WebApplicationCacheManager::setAppCacheMaximumSize(uint64_t size) {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
 
   cacheStorage().setMaximumSize(size);
 }

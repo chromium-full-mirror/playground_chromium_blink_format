@@ -26,36 +26,28 @@
 #ifndef WebResourceCacheManager_h
 #define WebResourceCacheManager_h
 
-#include "Arguments.h"
+#include "MessageReceiver.h"
 #include "ResourceCachesToClear.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/RetainPtr.h>
 #include <wtf/text/WTFString.h>
 
-namespace CoreIPC {
-class Connection;
-class MessageDecoder;
-class MessageID;
-}
-
 namespace WebKit {
 
+class WebProcess;
 struct SecurityOriginData;
 
-class WebResourceCacheManager {
+class WebResourceCacheManager : private CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(WebResourceCacheManager);
 
  public:
-  static WebResourceCacheManager& shared();
+  WebResourceCacheManager(WebProcess*);
 
+ private:
+  // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&);
-
- private:
-  WebResourceCacheManager();
-  virtual ~WebResourceCacheManager();
-
   // Implemented in generated WebResourceCacheManagerMessageReceiver.cpp
   void didReceiveWebResourceCacheManagerMessage(CoreIPC::Connection*,
                                                 CoreIPC::MessageID,
@@ -69,6 +61,8 @@ class WebResourceCacheManager {
   static RetainPtr<CFArrayRef> cfURLCacheHostNames();
   static void clearCFURLCacheForHostNames(CFArrayRef);
 #endif
+
+  WebProcess* m_process;
 };
 
 }  // namespace WebKit
