@@ -327,6 +327,12 @@ bool ScriptDebugServer::setScriptSource(const String& sourceID,
                                         String* error,
                                         ScriptValue* newCallFrames,
                                         ScriptObject* result) {
+  class EnableLiveEditScope {
+   public:
+    EnableLiveEditScope() { v8::Debug::SetLiveEditEnabled(true); }
+    ~EnableLiveEditScope() { v8::Debug::SetLiveEditEnabled(false); }
+  };
+
   ensureDebuggerScriptCompiled();
   v8::HandleScope scope;
 
@@ -339,17 +345,20 @@ bool ScriptDebugServer::setScriptSource(const String& sourceID,
                                   deprecatedV8String(newContent),
                                   v8Boolean(preview)};
 
-  v8::TryCatch tryCatch;
-  tryCatch.SetVerbose(false);
-  v8::Local<v8::Value> v8result =
-      callDebuggerMethod("liveEditScriptSource", 3, argv);
-  if (tryCatch.HasCaught()) {
-    v8::Local<v8::Message> message = tryCatch.Message();
-    if (!message.IsEmpty())
-      *error = toWebCoreStringWithUndefinedOrNullCheck(message->Get());
-    else
-      *error = "Unknown error.";
-    return false;
+  v8::Local<v8::Value> v8result;
+  {
+    EnableLiveEditScope enableLiveEditScope;
+    v8::TryCatch tryCatch;
+    tryCatch.SetVerbose(false);
+    v8result = callDebuggerMethod("liveEditScriptSource", 3, argv);
+    if (tryCatch.HasCaught()) {
+      v8::Local<v8::Message> message = tryCatch.Message();
+      if (!message.IsEmpty())
+        *error = toWebCoreStringWithUndefinedOrNullCheck(message->Get());
+      else
+        *error = "Unknown error.";
+      return false;
+    }
   }
   ASSERT(!v8result.IsEmpty());
   if (v8result->IsObject())
