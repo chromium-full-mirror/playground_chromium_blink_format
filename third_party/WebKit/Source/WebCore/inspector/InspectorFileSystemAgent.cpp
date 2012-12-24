@@ -82,7 +82,7 @@ typedef WebCore::InspectorBackendDispatcher::FileSystemCommandHandler::
 namespace WebCore {
 
 namespace FileSystemAgentState {
-static const char enabled[] = "enabled";
+static const char fileSystemAgentEnabled[] = "fileSystemAgentEnabled";
 }
 
 namespace {
@@ -669,14 +669,14 @@ void InspectorFileSystemAgent::enable(ErrorString*) {
   if (m_enabled)
     return;
   m_enabled = true;
-  m_state->setBoolean(FileSystemAgentState::enabled, m_enabled);
+  m_state->setBoolean(FileSystemAgentState::fileSystemAgentEnabled, m_enabled);
 }
 
 void InspectorFileSystemAgent::disable(ErrorString*) {
   if (!m_enabled)
     return;
   m_enabled = false;
-  m_state->setBoolean(FileSystemAgentState::enabled, m_enabled);
+  m_state->setBoolean(FileSystemAgentState::fileSystemAgentEnabled, m_enabled);
 }
 
 void InspectorFileSystemAgent::requestFileSystemRoot(
@@ -775,11 +775,11 @@ void InspectorFileSystemAgent::deleteEntry(
 
 void InspectorFileSystemAgent::clearFrontend() {
   m_enabled = false;
-  m_state->setBoolean(FileSystemAgentState::enabled, m_enabled);
+  m_state->setBoolean(FileSystemAgentState::fileSystemAgentEnabled, m_enabled);
 }
 
 void InspectorFileSystemAgent::restore() {
-  m_enabled = m_state->getBoolean(FileSystemAgentState::enabled);
+  m_enabled = m_state->getBoolean(FileSystemAgentState::fileSystemAgentEnabled);
 }
 
 InspectorFileSystemAgent::InspectorFileSystemAgent(

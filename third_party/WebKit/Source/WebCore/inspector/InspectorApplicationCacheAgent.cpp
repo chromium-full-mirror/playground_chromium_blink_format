@@ -49,7 +49,8 @@
 namespace WebCore {
 
 namespace ApplicationCacheAgentState {
-static const char enabled[] = "enabled";
+static const char applicationCacheAgentEnabled[] =
+    "applicationCacheAgentEnabled";
 }
 
 InspectorApplicationCacheAgent::InspectorApplicationCacheAgent(
@@ -72,14 +73,16 @@ void InspectorApplicationCacheAgent::clearFrontend() {
 }
 
 void InspectorApplicationCacheAgent::restore() {
-  if (m_state->getBoolean(ApplicationCacheAgentState::enabled)) {
+  if (m_state->getBoolean(
+          ApplicationCacheAgentState::applicationCacheAgentEnabled)) {
     ErrorString error;
     enable(&error);
   }
 }
 
 void InspectorApplicationCacheAgent::enable(ErrorString*) {
-  m_state->setBoolean(ApplicationCacheAgentState::enabled, true);
+  m_state->setBoolean(ApplicationCacheAgentState::applicationCacheAgentEnabled,
+                      true);
   m_instrumentingAgents->setInspectorApplicationCacheAgent(this);
 
   // We need to pass initial navigator.onOnline.
