@@ -70,8 +70,6 @@ VisitedLinkStrategy* PlatformStrategiesWinCE::createVisitedLinkStrategy() {
   return this;
 }
 
-void PlatformStrategiesWinCE::notifyCookiesChanged() {}
-
 String PlatformStrategiesWinCE::cookiesForDOM(
     const NetworkStorageSession& session,
     const KURL& firstParty,

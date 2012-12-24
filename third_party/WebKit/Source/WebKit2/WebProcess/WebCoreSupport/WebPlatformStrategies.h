@@ -63,7 +63,6 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy() OVERRIDE;
 
   // WebCore::CookiesStrategy
-  virtual void notifyCookiesChanged() OVERRIDE;
   virtual String cookiesForDOM(const WebCore::NetworkStorageSession&,
                                const WebCore::KURL& firstParty,
                                const WebCore::KURL&) OVERRIDE;

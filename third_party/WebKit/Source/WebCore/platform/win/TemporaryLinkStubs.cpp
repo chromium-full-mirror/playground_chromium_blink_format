@@ -40,7 +40,7 @@ void getSupportedKeySizes(Vector<String>&) {
 }
 
 #if !USE(CFNETWORK)
-void startObservingCookieChanges() {
+void startObservingCookieChanges(CookieChangeCallbackPtr) {
   notImplemented();
 }
 void stopObservingCookieChanges() {

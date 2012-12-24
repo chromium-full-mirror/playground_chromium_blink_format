@@ -72,8 +72,6 @@ VisitedLinkStrategy* PlatformStrategiesEfl::createVisitedLinkStrategy() {
 }
 
 // CookiesStrategy
-void PlatformStrategiesEfl::notifyCookiesChanged() {}
-
 String PlatformStrategiesEfl::cookiesForDOM(
     const NetworkStorageSession& session,
     const KURL& firstParty,

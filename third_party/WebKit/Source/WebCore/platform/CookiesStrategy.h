@@ -41,8 +41,6 @@ struct Cookie;
 
 class CookiesStrategy {
  public:
-  virtual void notifyCookiesChanged() = 0;
-
   virtual String cookiesForDOM(const NetworkStorageSession&,
                                const KURL& firstParty,
                                const KURL&) = 0;
