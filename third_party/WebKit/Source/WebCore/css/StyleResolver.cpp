@@ -437,10 +437,10 @@ void StyleResolver::pushParentElement(Element* parent) {
   // somewhere within the tree.
   // Reset the stack in this case, or if we see a new root element.
   // Otherwise just push the new parent.
-  if (!parentsParent || m_checker.parentStackIsEmpty())
-    m_checker.setupParentStack(parent);
+  if (!parentsParent || m_selectorFilter.parentStackIsEmpty())
+    m_selectorFilter.setupParentStack(parent);
   else
-    m_checker.pushParent(parent);
+    m_selectorFilter.pushParent(parent);
 
   // Note: We mustn't skip ShadowRoot nodes for the scope stack.
   if (m_scopeResolver)
@@ -451,8 +451,8 @@ void StyleResolver::popParentElement(Element* parent) {
   // Note that we may get invoked for some random elements in some wacky cases
   // during style resolve.
   // Pause maintaining the stack in this case.
-  if (m_checker.parentStackIsConsistent(parent))
-    m_checker.popParent();
+  if (m_selectorFilter.parentStackIsConsistent(parent))
+    m_selectorFilter.popParent();
   if (m_scopeResolver)
     m_scopeResolver->pop(parent);
 }
@@ -931,13 +931,14 @@ void StyleResolver::collectMatchingRulesForList(const Vector<RuleData>* rules,
   // middle of a recursive tree resolve.
   // Ancestor identifier filter won't be up-to-date in that case and we can't
   // use the fast path.
-  bool canUseFastReject = m_checker.parentStackIsConsistent(m_parentNode);
+  bool canUseFastReject =
+      m_selectorFilter.parentStackIsConsistent(m_parentNode);
 
   unsigned size = rules->size();
   for (unsigned i = 0; i < size; ++i) {
     const RuleData& ruleData = rules->at(i);
     if (canUseFastReject &&
-        m_checker.fastRejectSelector<RuleData::maximumIdentifierCount>(
+        m_selectorFilter.fastRejectSelector<RuleData::maximumIdentifierCount>(
             ruleData.descendantSelectorIdentifierHashes()))
       continue;
 

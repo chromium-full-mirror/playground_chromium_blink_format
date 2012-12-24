@@ -38,6 +38,7 @@
 #include "MediaQueryEvaluator.h"
 #include "SecurityOrigin.h"
 #include "SelectorChecker.h"
+#include "SelectorFilter.h"
 #include "StyleResolver.h"
 #include "StyleRule.h"
 #include "StyleRuleImport.h"
@@ -134,7 +135,7 @@ RuleData::RuleData(StyleRule* rule,
       m_isInRegionRule(!!(addRuleFlags & RuleIsInRegionRule)) {
   ASSERT(m_position == position);
   ASSERT(m_selectorIndex == selectorIndex);
-  SelectorChecker::collectIdentifierHashes(
+  SelectorFilter::collectIdentifierHashes(
       selector(), m_descendantSelectorIdentifierHashes, maximumIdentifierCount);
 }
 
