@@ -102,16 +102,6 @@ union JITStubArg {
   }
 };
 
-struct TrampolineStructure {
-  MacroAssemblerCodePtr ctiStringLengthTrampoline;
-  MacroAssemblerCodePtr ctiVirtualCallLink;
-  MacroAssemblerCodePtr ctiVirtualConstructLink;
-  MacroAssemblerCodePtr ctiVirtualCall;
-  MacroAssemblerCodePtr ctiVirtualConstruct;
-  MacroAssemblerCodePtr ctiNativeCall;
-  MacroAssemblerCodePtr ctiNativeConstruct;
-};
-
 #if CPU(X86_64)
 struct JITStackFrame {
   void* reserved;  // Unused
@@ -327,80 +317,6 @@ inline bool returnAddressIsInCtiTrampoline(ReturnAddressPtr returnAddress) {
          returnAddress.value() < bitwise_cast<void*>(&ctiTrampolineEnd);
 }
 #endif
-
-class JITThunks {
- public:
-  JITThunks(JSGlobalData*);
-  ~JITThunks();
-
-  static void tryCacheGetByID(CallFrame*,
-                              CodeBlock*,
-                              ReturnAddressPtr returnAddress,
-                              JSValue baseValue,
-                              const Identifier& propertyName,
-                              const PropertySlot&,
-                              StructureStubInfo* stubInfo);
-  static void tryCachePutByID(CallFrame*,
-                              CodeBlock*,
-                              ReturnAddressPtr returnAddress,
-                              JSValue baseValue,
-                              const PutPropertySlot&,
-                              StructureStubInfo* stubInfo,
-                              bool direct);
-
-  MacroAssemblerCodePtr ctiStringLengthTrampoline() {
-    return m_trampolineStructure.ctiStringLengthTrampoline;
-  }
-  MacroAssemblerCodePtr ctiVirtualCallLink() {
-    return m_trampolineStructure.ctiVirtualCallLink;
-  }
-  MacroAssemblerCodePtr ctiVirtualConstructLink() {
-    return m_trampolineStructure.ctiVirtualConstructLink;
-  }
-  MacroAssemblerCodePtr ctiVirtualCall() {
-    return m_trampolineStructure.ctiVirtualCall;
-  }
-  MacroAssemblerCodePtr ctiVirtualConstruct() {
-    return m_trampolineStructure.ctiVirtualConstruct;
-  }
-  MacroAssemblerCodePtr ctiNativeCall() {
-#if ENABLE(LLINT)
-    if (!m_executableMemory)
-      return MacroAssemblerCodePtr::createLLIntCodePtr(
-          llint_native_call_trampoline);
-#endif
-    return m_trampolineStructure.ctiNativeCall;
-  }
-  MacroAssemblerCodePtr ctiNativeConstruct() {
-#if ENABLE(LLINT)
-    if (!m_executableMemory)
-      return MacroAssemblerCodePtr::createLLIntCodePtr(
-          llint_native_construct_trampoline);
-#endif
-    return m_trampolineStructure.ctiNativeConstruct;
-  }
-
-  MacroAssemblerCodeRef ctiStub(JSGlobalData*, ThunkGenerator);
-
-  NativeExecutable* hostFunctionStub(JSGlobalData*,
-                                     NativeFunction,
-                                     NativeFunction constructor);
-  NativeExecutable* hostFunctionStub(JSGlobalData*,
-                                     NativeFunction,
-                                     ThunkGenerator,
-                                     Intrinsic);
-
-  void clearHostFunctionStubs();
-
- private:
-  typedef HashMap<ThunkGenerator, MacroAssemblerCodeRef> CTIStubMap;
-  CTIStubMap m_ctiStubMap;
-  typedef HashMap<NativeFunction, Weak<NativeExecutable>> HostFunctionStubMap;
-  OwnPtr<HostFunctionStubMap> m_hostFunctionStubMap;
-  RefPtr<ExecutableMemoryHandle> m_executableMemory;
-
-  TrampolineStructure m_trampolineStructure;
-};
 
 extern "C" {
 EncodedJSValue JIT_STUB cti_op_add(STUB_ARGS_DECLARATION) WTF_INTERNAL;
