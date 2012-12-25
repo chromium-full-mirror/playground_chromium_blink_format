@@ -46,10 +46,10 @@ MemoryInstrumentation::MemoryInstrumentation(
 
 MemoryInstrumentation::~MemoryInstrumentation() {}
 
-void MemoryInstrumentation::reportEdge(MemoryObjectInfo* ownerObjectInfo,
-                                       const void* target,
-                                       const char* name) {
-  m_client->reportEdge(ownerObjectInfo->reportedPointer(), target, name);
+void MemoryInstrumentation::reportEdge(const void* target,
+                                       const char* name,
+                                       MemberType memberType) {
+  m_client->reportEdge(target, name, memberType);
 }
 
 MemoryObjectType MemoryInstrumentation::getObjectType(
@@ -65,8 +65,7 @@ void MemoryInstrumentation::callReportObjectInfo(
   memoryObjectInfo->reportObjectInfo(pointer, objectType, objectSize);
 }
 
-void MemoryInstrumentation::reportLinkToBuffer(const void* owner,
-                                               const void* buffer,
+void MemoryInstrumentation::reportLinkToBuffer(const void* buffer,
                                                MemoryObjectType ownerObjectType,
                                                size_t size,
                                                const char* nodeName,
@@ -74,7 +73,7 @@ void MemoryInstrumentation::reportLinkToBuffer(const void* owner,
   MemoryObjectInfo memoryObjectInfo(this, ownerObjectType, 0);
   memoryObjectInfo.reportObjectInfo(buffer, ownerObjectType, size);
   memoryObjectInfo.setName(nodeName);
-  m_client->reportLeaf(owner, memoryObjectInfo, edgeName);
+  m_client->reportLeaf(memoryObjectInfo, edgeName);
 }
 
 MemoryInstrumentation::WrapperBase::WrapperBase(MemoryObjectType objectType,
@@ -136,8 +135,7 @@ void MemoryClassInfo::addRawBuffer(const void* buffer,
                                    const char* nodeName,
                                    const char* edgeName) {
   if (!m_skipMembers)
-    m_memoryInstrumentation->addRawBuffer(m_memoryObjectInfo->reportedPointer(),
-                                          buffer, m_objectType, size, nodeName,
+    m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size, nodeName,
                                           edgeName);
 }
 
@@ -152,9 +150,8 @@ void MemoryClassInfo::addPrivateBuffer(size_t size,
   if (!ownerObjectType)
     ownerObjectType = m_objectType;
   m_memoryInstrumentation->countObjectSize(0, ownerObjectType, size);
-  m_memoryInstrumentation->reportLinkToBuffer(
-      m_memoryObjectInfo->reportedPointer(), 0, ownerObjectType, size, nodeName,
-      edgeName);
+  m_memoryInstrumentation->reportLinkToBuffer(0, ownerObjectType, size,
+                                              nodeName, edgeName);
 }
 
 void MemoryClassInfo::setCustomAllocation(bool customAllocation) {

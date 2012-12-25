@@ -100,18 +100,17 @@ void MemoryInstrumentationClientImpl::reportNode(const MemoryObjectInfo& node) {
     m_graphSerializer->reportNode(node);
 }
 
-void MemoryInstrumentationClientImpl::reportEdge(const void* source,
-                                                 const void* target,
-                                                 const char* name) {
+void MemoryInstrumentationClientImpl::reportEdge(const void* target,
+                                                 const char* name,
+                                                 MemberType memberType) {
   if (m_graphSerializer)
-    m_graphSerializer->reportEdge(source, target, name);
+    m_graphSerializer->reportEdge(target, name, memberType);
 }
 
-void MemoryInstrumentationClientImpl::reportLeaf(const void* owner,
-                                                 const MemoryObjectInfo& target,
+void MemoryInstrumentationClientImpl::reportLeaf(const MemoryObjectInfo& target,
                                                  const char* edgeName) {
   if (m_graphSerializer)
-    m_graphSerializer->reportLeaf(owner, target, edgeName);
+    m_graphSerializer->reportLeaf(target, edgeName);
 }
 
 void MemoryInstrumentationClientImpl::reportBaseAddress(const void* base,

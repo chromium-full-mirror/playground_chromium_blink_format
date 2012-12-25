@@ -39,6 +39,7 @@
 #include <wtf/text/StringHash.h>
 
 using WTF::MemoryObjectType;
+using WTF::MemberType;
 
 namespace WebCore {
 
@@ -87,10 +88,8 @@ class MemoryInstrumentationClientImpl
   virtual bool visited(const void*) OVERRIDE;
   virtual bool checkCountedObject(const void*) OVERRIDE;
   virtual void reportNode(const MemoryObjectInfo&) OVERRIDE;
-  virtual void reportEdge(const void*, const void*, const char*) OVERRIDE;
-  virtual void reportLeaf(const void*,
-                          const MemoryObjectInfo&,
-                          const char*) OVERRIDE;
+  virtual void reportEdge(const void*, const char*, MemberType) OVERRIDE;
+  virtual void reportLeaf(const MemoryObjectInfo&, const char*) OVERRIDE;
   virtual void reportBaseAddress(const void*, const void*) OVERRIDE;
 
   void reportMemoryUsage(MemoryObjectInfo*) const;

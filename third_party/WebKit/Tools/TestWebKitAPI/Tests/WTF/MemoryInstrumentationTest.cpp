@@ -84,12 +84,20 @@ namespace {
 using WTF::MemoryObjectInfo;
 using WTF::MemoryClassInfo;
 using WTF::MemoryObjectType;
+using WTF::MemberType;
 
 MemoryObjectType TestType = "TestType";
 
 class MemoryInstrumentationTestClient
     : public WTF::MemoryInstrumentationClient {
  public:
+  MemoryInstrumentationTestClient() : m_links(WTF::LastMemberTypeEntry) {
+    m_links[WTF::PointerMember] = 0;
+    m_links[WTF::ReferenceMember] = 0;
+    m_links[WTF::RefPtrMember] = 0;
+    m_links[WTF::OwnPtrMember] = 0;
+  }
+
   virtual void countObjectSize(const void*,
                                MemoryObjectType objectType,
                                size_t size) {
@@ -102,16 +110,24 @@ class MemoryInstrumentationTestClient
   }
   virtual bool checkCountedObject(const void*) { return true; }
   virtual void reportNode(const MemoryObjectInfo&) OVERRIDE {}
-  virtual void reportEdge(const void*, const void*, const char*) OVERRIDE {}
-  virtual void reportLeaf(const void*,
-                          const MemoryObjectInfo&,
-                          const char*) OVERRIDE {}
+  virtual void reportEdge(const void*,
+                          const char*,
+                          MemberType memberType) OVERRIDE {
+    ++m_links[memberType];
+  }
+  virtual void reportLeaf(const MemoryObjectInfo&, const char*) OVERRIDE {
+    ++m_links[WTF::OwnPtrMember];
+  }
   virtual void reportBaseAddress(const void*, const void*) OVERRIDE {}
 
   size_t visitedObjects() const { return m_visitedObjects.size(); }
   size_t totalSize(const MemoryObjectType objectType) const {
     TypeToSizeMap::const_iterator i = m_totalSizes.find(objectType);
     return i == m_totalSizes.end() ? 0 : i->value;
+  }
+
+  size_t linksCount(const WTF::MemberType memberType) const {
+    return m_links[memberType];
   }
 
   size_t reportedSizeForAllTypes() const {
@@ -126,6 +142,7 @@ class MemoryInstrumentationTestClient
   typedef HashMap<MemoryObjectType, size_t> TypeToSizeMap;
   TypeToSizeMap m_totalSizes;
   WTF::HashSet<const void*> m_visitedObjects;
+  WTF::Vector<size_t, WTF::LastMemberTypeEntry> m_links;
 };
 
 class InstrumentationTestImpl : public WTF::MemoryInstrumentation {
@@ -142,6 +159,9 @@ class InstrumentationTestImpl : public WTF::MemoryInstrumentation {
   }
   size_t totalSize(const MemoryObjectType objectType) const {
     return m_client->totalSize(objectType);
+  }
+  size_t linksCount(const WTF::MemberType memberType) const {
+    return m_client->linksCount(memberType);
   }
 
  private:
@@ -200,6 +220,7 @@ TEST(MemoryInstrumentationTest, sizeOf) {
   helper.addRootObject(instrumented);
   EXPECT_EQ(sizeof(NotInstrumented), helper.reportedSizeForAllTypes());
   EXPECT_EQ(1u, helper.visitedObjects());
+  EXPECT_EQ(1u, helper.linksCount(WTF::PointerMember));
 }
 
 TEST(MemoryInstrumentationTest, nullCheck) {
@@ -208,6 +229,7 @@ TEST(MemoryInstrumentationTest, nullCheck) {
   helper.addRootObject(instrumented);
   EXPECT_EQ(0u, helper.reportedSizeForAllTypes());
   EXPECT_EQ(0u, helper.visitedObjects());
+  EXPECT_EQ(0u, helper.linksCount(WTF::PointerMember));
 }
 
 TEST(MemoryInstrumentationTest, ptrVsRef) {
@@ -218,6 +240,7 @@ TEST(MemoryInstrumentationTest, ptrVsRef) {
     EXPECT_EQ(sizeof(Instrumented) + sizeof(NotInstrumented),
               helper.reportedSizeForAllTypes());
     EXPECT_EQ(2u, helper.visitedObjects());
+    EXPECT_EQ(1u, helper.linksCount(WTF::PointerMember));
   }
   {
     InstrumentationTestHelper helper;
@@ -225,6 +248,7 @@ TEST(MemoryInstrumentationTest, ptrVsRef) {
     helper.addRootObject(instrumented);
     EXPECT_EQ(sizeof(NotInstrumented), helper.reportedSizeForAllTypes());
     EXPECT_EQ(1u, helper.visitedObjects());
+    EXPECT_EQ(1u, helper.linksCount(WTF::PointerMember));
   }
 }
 
@@ -247,6 +271,8 @@ TEST(MemoryInstrumentationTest, ownPtrNotInstrumented) {
   helper.addRootObject(instrumentedWithOwnPtr);
   EXPECT_EQ(2u * sizeof(NotInstrumented), helper.reportedSizeForAllTypes());
   EXPECT_EQ(2u, helper.visitedObjects());
+  EXPECT_EQ(1u, helper.linksCount(WTF::OwnPtrMember));
+  EXPECT_EQ(1u, helper.linksCount(WTF::PointerMember));
 }
 
 class InstrumentedUndefined {
@@ -804,6 +830,7 @@ TEST(MemoryInstrumentationTest, arrayBuffer) {
   EXPECT_EQ(sizeof(int) * 1000 + sizeof(ArrayBuffer),
             helper.reportedSizeForAllTypes());
   EXPECT_EQ(2u, helper.visitedObjects());
+  EXPECT_EQ(1u, helper.linksCount(WTF::RefPtrMember));
 }
 
 class AncestorWithVirtualMethod {
@@ -900,9 +927,7 @@ class CountLinksFromInstrumentedObject
     : public MemoryInstrumentationTestClient {
  public:
   CountLinksFromInstrumentedObject() : m_linkCount(0) {}
-  virtual void reportEdge(const void* source,
-                          const void* destination,
-                          const char* name) OVERRIDE {
+  virtual void reportEdge(const void*, const char* name, MemberType) OVERRIDE {
     if (name && !strcmp("m_notInstrumented", name))
       m_linkCount++;
   }
