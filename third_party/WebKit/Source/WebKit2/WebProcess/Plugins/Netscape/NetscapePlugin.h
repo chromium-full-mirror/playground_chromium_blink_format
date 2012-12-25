@@ -263,6 +263,13 @@ class NetscapePlugin : public Plugin {
 
   virtual NPObject* pluginScriptableNPObject();
 
+  virtual unsigned countFindMatches(const String&,
+                                    WebCore::FindOptions,
+                                    unsigned maxMatchCount) OVERRIDE;
+  virtual bool findString(const String&,
+                          WebCore::FindOptions,
+                          unsigned maxMatchCount) OVERRIDE;
+
 #if PLATFORM(MAC)
   virtual void windowFocusChanged(bool);
   virtual void windowAndViewFramesChanged(
