@@ -2299,7 +2299,7 @@ void StyleResolver::adjustRenderStyle(RenderStyle* style,
   // styles are specified on a root element, then they will be incorporated in
   // StyleResolver::styleForDocument().
   if ((style->overflowY() == OPAGEDX || style->overflowY() == OPAGEDY) &&
-      !(e->hasTagName(htmlTag) || e->hasTagName(bodyTag)))
+      !(e && (e->hasTagName(htmlTag) || e->hasTagName(bodyTag))))
     setStylesForPaginationMode(WebCore::paginationModeForRenderStyle(style),
                                style);
 
