@@ -42,7 +42,7 @@ WK_EXPORT WKViewRef WKViewCreateWithFixedLayout(Evas* canvas,
 
 WK_EXPORT WKPageRef WKViewGetPage(WKViewRef view);
 
-WK_EXPORT WKImageRef WKViewGetSnapshot(WKViewRef viewRef);
+WK_EXPORT WKImageRef WKViewCreateSnapshot(WKViewRef viewRef);
 
 #ifdef __cplusplus
 }
