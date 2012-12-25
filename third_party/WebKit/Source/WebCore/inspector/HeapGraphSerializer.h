@@ -63,6 +63,7 @@ class HeapGraphSerializer {
 
  private:
   int addString(const String&);
+  void addRootNode();
   void adjutEdgeTargets();
 
   typedef HashMap<String, int> StringMap;
@@ -78,6 +79,7 @@ class HeapGraphSerializer {
 
   Vector<HeapGraphNode> m_nodes;
   Vector<HeapGraphEdge> m_edges;
+  Vector<const void*> m_roots;
 
   size_t m_edgeTypes[WTF::LastMemberTypeEntry];
 };
