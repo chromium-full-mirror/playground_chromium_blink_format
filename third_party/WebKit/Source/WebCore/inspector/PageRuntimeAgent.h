@@ -48,7 +48,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
  public:
   static PassOwnPtr<PageRuntimeAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InjectedScriptManager* injectedScriptManager,
       Page* page,
       InspectorPageAgent* pageAgent) {
@@ -67,7 +67,7 @@ class PageRuntimeAgent : public InspectorRuntimeAgent {
 
  private:
   PageRuntimeAgent(InstrumentingAgents*,
-                   InspectorState*,
+                   InspectorCompositeState*,
                    InjectedScriptManager*,
                    Page*,
                    InspectorPageAgent*);

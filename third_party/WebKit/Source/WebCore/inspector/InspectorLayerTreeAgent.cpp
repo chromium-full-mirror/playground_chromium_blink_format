@@ -55,7 +55,7 @@ static const char layerTreeAgentEnabled[] = "layerTreeAgentEnabled";
 
 InspectorLayerTreeAgent::InspectorLayerTreeAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     Page* page)
     : InspectorBaseAgent<InspectorLayerTreeAgent>("LayerTree",
                                                   instrumentingAgents,

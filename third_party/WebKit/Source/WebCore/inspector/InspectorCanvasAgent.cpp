@@ -52,7 +52,7 @@ static const char canvasAgentEnabled[] = "canvasAgentEnabled";
 
 InspectorCanvasAgent::InspectorCanvasAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     Page* page,
     InjectedScriptManager* injectedScriptManager)
     : InspectorBaseAgent<InspectorCanvasAgent>("Canvas",

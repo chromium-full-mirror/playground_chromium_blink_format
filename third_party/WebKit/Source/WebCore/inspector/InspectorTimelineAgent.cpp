@@ -590,7 +590,7 @@ void InspectorTimelineAgent::didCompleteCurrentRecord(const String& type) {
 InspectorTimelineAgent::InspectorTimelineAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorPageAgent* pageAgent,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InspectorType type,
     InspectorClient* client)
     : InspectorBaseAgent<InspectorTimelineAgent>("Timeline",

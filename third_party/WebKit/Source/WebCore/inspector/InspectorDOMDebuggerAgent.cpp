@@ -71,7 +71,7 @@ static const char xhrBreakpoints[] = "xhrBreakpoints";
 
 PassOwnPtr<InspectorDOMDebuggerAgent> InspectorDOMDebuggerAgent::create(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InspectorDOMAgent* domAgent,
     InspectorDebuggerAgent* debuggerAgent,
     InspectorAgent* inspectorAgent) {
@@ -82,7 +82,7 @@ PassOwnPtr<InspectorDOMDebuggerAgent> InspectorDOMDebuggerAgent::create(
 
 InspectorDOMDebuggerAgent::InspectorDOMDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InspectorDOMAgent* domAgent,
     InspectorDebuggerAgent* debuggerAgent,
     InspectorAgent*)

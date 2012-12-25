@@ -58,7 +58,7 @@ class InspectorMemoryAgent
   static PassOwnPtr<InspectorMemoryAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorClient* client,
-      InspectorState* state,
+      InspectorCompositeState* state,
       Page* page) {
     return adoptPtr(
         new InspectorMemoryAgent(instrumentingAgents, client, state, page));
@@ -80,7 +80,7 @@ class InspectorMemoryAgent
  private:
   InspectorMemoryAgent(InstrumentingAgents*,
                        InspectorClient*,
-                       InspectorState*,
+                       InspectorCompositeState*,
                        Page*);
 
   InspectorClient* m_inspectorClient;

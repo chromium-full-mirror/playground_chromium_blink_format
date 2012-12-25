@@ -190,7 +190,7 @@ class InspectorDebuggerAgent
 
  protected:
   InspectorDebuggerAgent(InstrumentingAgents*,
-                         InspectorState*,
+                         InspectorCompositeState*,
                          InjectedScriptManager*);
 
   virtual void startListeningScriptDebugServer() = 0;

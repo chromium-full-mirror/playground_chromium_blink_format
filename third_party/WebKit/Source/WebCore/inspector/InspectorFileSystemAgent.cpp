@@ -656,7 +656,7 @@ bool DeleteEntryRequest::didDeleteEntry() {
 PassOwnPtr<InspectorFileSystemAgent> InspectorFileSystemAgent::create(
     InstrumentingAgents* instrumentingAgents,
     InspectorPageAgent* pageAgent,
-    InspectorState* state) {
+    InspectorCompositeState* state) {
   return adoptPtr(
       new InspectorFileSystemAgent(instrumentingAgents, pageAgent, state));
 }
@@ -785,7 +785,7 @@ void InspectorFileSystemAgent::restore() {
 InspectorFileSystemAgent::InspectorFileSystemAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorPageAgent* pageAgent,
-    InspectorState* state)
+    InspectorCompositeState* state)
     : InspectorBaseAgent<InspectorFileSystemAgent>("FileSystem",
                                                    instrumentingAgents,
                                                    state),

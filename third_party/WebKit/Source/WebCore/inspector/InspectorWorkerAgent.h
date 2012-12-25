@@ -52,7 +52,7 @@ class InspectorWorkerAgent
       public InspectorBackendDispatcher::WorkerCommandHandler {
  public:
   static PassOwnPtr<InspectorWorkerAgent> create(InstrumentingAgents*,
-                                                 InspectorState*);
+                                                 InspectorCompositeState*);
   ~InspectorWorkerAgent();
 
   virtual void setFrontend(InspectorFrontend*);
@@ -75,7 +75,7 @@ class InspectorWorkerAgent
   virtual void setAutoconnectToWorkers(ErrorString*, bool value);
 
  private:
-  InspectorWorkerAgent(InstrumentingAgents*, InspectorState*);
+  InspectorWorkerAgent(InstrumentingAgents*, InspectorCompositeState*);
   void createWorkerFrontendChannelsForExistingWorkers();
   void createWorkerFrontendChannel(WorkerContextProxy*, const String& url);
   void destroyWorkerFrontendChannels();

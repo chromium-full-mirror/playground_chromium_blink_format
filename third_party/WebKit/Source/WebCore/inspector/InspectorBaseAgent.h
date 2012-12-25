@@ -39,6 +39,7 @@
 namespace WebCore {
 
 class InspectorFrontend;
+class InspectorCompositeState;
 class InspectorState;
 class InstrumentingAgents;
 
@@ -46,7 +47,7 @@ class InspectorBaseAgentInterface {
  public:
   InspectorBaseAgentInterface(const String&,
                               InstrumentingAgents*,
-                              InspectorState*);
+                              InspectorCompositeState*);
   virtual ~InspectorBaseAgentInterface();
 
   virtual void setFrontend(InspectorFrontend*) {}
@@ -93,7 +94,7 @@ class InspectorBaseAgent : public InspectorBaseAgentInterface {
  protected:
   InspectorBaseAgent(const String& name,
                      InstrumentingAgents* instrumentingAgents,
-                     InspectorState* inspectorState)
+                     InspectorCompositeState* inspectorState)
       : InspectorBaseAgentInterface(name, instrumentingAgents, inspectorState) {
   }
 };

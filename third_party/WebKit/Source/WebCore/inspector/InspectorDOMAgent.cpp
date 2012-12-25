@@ -196,7 +196,7 @@ String InspectorDOMAgent::toErrorString(const ExceptionCode& ec) {
 InspectorDOMAgent::InspectorDOMAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorPageAgent* pageAgent,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager,
     InspectorOverlay* overlay)
     : InspectorBaseAgent<InspectorDOMAgent>("DOM",

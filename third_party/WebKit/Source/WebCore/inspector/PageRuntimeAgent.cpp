@@ -53,7 +53,7 @@ static const char runtimeEnabled[] = "runtimeEnabled";
 };
 
 PageRuntimeAgent::PageRuntimeAgent(InstrumentingAgents* instrumentingAgents,
-                                   InspectorState* state,
+                                   InspectorCompositeState* state,
                                    InjectedScriptManager* injectedScriptManager,
                                    Page* page,
                                    InspectorPageAgent* pageAgent)

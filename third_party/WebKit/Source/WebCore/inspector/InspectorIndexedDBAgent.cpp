@@ -620,7 +620,7 @@ class DataLoader : public ExecutableWithDatabase {
 
 InspectorIndexedDBAgent::InspectorIndexedDBAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InjectedScriptManager* injectedScriptManager,
     InspectorPageAgent* pageAgent)
     : InspectorBaseAgent<InspectorIndexedDBAgent>("IndexedDB",

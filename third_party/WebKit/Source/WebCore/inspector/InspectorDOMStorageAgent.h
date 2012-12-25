@@ -55,7 +55,7 @@ class InspectorDOMStorageAgent
  public:
   static PassOwnPtr<InspectorDOMStorageAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state) {
+      InspectorCompositeState* state) {
     return adoptPtr(new InspectorDOMStorageAgent(instrumentingAgents, state));
   }
   ~InspectorDOMStorageAgent();
@@ -99,7 +99,7 @@ class InspectorDOMStorageAgent
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
  private:
-  InspectorDOMStorageAgent(InstrumentingAgents*, InspectorState*);
+  InspectorDOMStorageAgent(InstrumentingAgents*, InspectorCompositeState*);
 
   InspectorDOMStorageResource* getDOMStorageResourceForId(
       const String& storageId);

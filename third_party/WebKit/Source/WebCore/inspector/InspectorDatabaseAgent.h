@@ -54,7 +54,7 @@ class InspectorDatabaseAgent
  public:
   static PassOwnPtr<InspectorDatabaseAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state) {
+      InspectorCompositeState* state) {
     return adoptPtr(new InspectorDatabaseAgent(instrumentingAgents, state));
   }
   ~InspectorDatabaseAgent();
@@ -85,7 +85,8 @@ class InspectorDatabaseAgent
                        const String& version);
 
  private:
-  explicit InspectorDatabaseAgent(InstrumentingAgents*, InspectorState*);
+  explicit InspectorDatabaseAgent(InstrumentingAgents*,
+                                  InspectorCompositeState*);
 
   Database* databaseForId(const String& databaseId);
   InspectorDatabaseResource* findByFileName(const String& fileName);

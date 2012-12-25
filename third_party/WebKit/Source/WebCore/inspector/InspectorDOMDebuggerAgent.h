@@ -62,7 +62,7 @@ class InspectorDOMDebuggerAgent
 
  public:
   static PassOwnPtr<InspectorDOMDebuggerAgent> create(InstrumentingAgents*,
-                                                      InspectorState*,
+                                                      InspectorCompositeState*,
                                                       InspectorDOMAgent*,
                                                       InspectorDebuggerAgent*,
                                                       InspectorAgent*);
@@ -102,7 +102,7 @@ class InspectorDOMDebuggerAgent
 
  private:
   InspectorDOMDebuggerAgent(InstrumentingAgents*,
-                            InspectorState*,
+                            InspectorCompositeState*,
                             InspectorDOMAgent*,
                             InspectorDebuggerAgent*,
                             InspectorAgent*);

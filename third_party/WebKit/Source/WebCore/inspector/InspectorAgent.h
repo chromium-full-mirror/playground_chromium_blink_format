@@ -61,7 +61,7 @@ class InspectorAgent
       Page* page,
       InjectedScriptManager* injectedScriptManager,
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state) {
+      InspectorCompositeState* state) {
     return adoptPtr(new InspectorAgent(page, injectedScriptManager,
                                        instrumentingAgents, state));
   }
@@ -101,7 +101,7 @@ class InspectorAgent
   InspectorAgent(Page*,
                  InjectedScriptManager*,
                  InstrumentingAgents*,
-                 InspectorState*);
+                 InspectorCompositeState*);
 
   void unbindAllResources();
 

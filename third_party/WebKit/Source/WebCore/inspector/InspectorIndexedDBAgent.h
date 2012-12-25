@@ -50,7 +50,7 @@ class InspectorIndexedDBAgent
  public:
   static PassOwnPtr<InspectorIndexedDBAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InjectedScriptManager* injectedScriptManager,
       InspectorPageAgent* pageAgent) {
     return adoptPtr(new InspectorIndexedDBAgent(
@@ -84,7 +84,7 @@ class InspectorIndexedDBAgent
 
  private:
   InspectorIndexedDBAgent(InstrumentingAgents*,
-                          InspectorState*,
+                          InspectorCompositeState*,
                           InjectedScriptManager*,
                           InspectorPageAgent*);
 

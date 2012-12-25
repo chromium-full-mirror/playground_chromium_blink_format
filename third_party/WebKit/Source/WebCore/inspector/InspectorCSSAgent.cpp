@@ -514,7 +514,7 @@ CSSStyleRule* InspectorCSSAgent::asCSSStyleRule(CSSRule* rule) {
 }
 
 InspectorCSSAgent::InspectorCSSAgent(InstrumentingAgents* instrumentingAgents,
-                                     InspectorState* state,
+                                     InspectorCompositeState* state,
                                      InspectorDOMAgent* domAgent)
     : InspectorBaseAgent<InspectorCSSAgent>("CSS", instrumentingAgents, state),
       m_frontend(0),

@@ -86,7 +86,7 @@ class InspectorPageAgent
   static PassOwnPtr<InspectorPageAgent> create(InstrumentingAgents*,
                                                Page*,
                                                InspectorAgent*,
-                                               InspectorState*,
+                                               InspectorCompositeState*,
                                                InjectedScriptManager*,
                                                InspectorClient*,
                                                InspectorOverlay*);
@@ -230,7 +230,7 @@ class InspectorPageAgent
   InspectorPageAgent(InstrumentingAgents*,
                      Page*,
                      InspectorAgent*,
-                     InspectorState*,
+                     InspectorCompositeState*,
                      InjectedScriptManager*,
                      InspectorClient*,
                      InspectorOverlay*);

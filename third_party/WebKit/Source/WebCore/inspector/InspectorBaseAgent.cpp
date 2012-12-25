@@ -34,6 +34,7 @@
 
 #include "InspectorBaseAgent.h"
 
+#include "InspectorState.h"
 #include "WebCoreMemoryInstrumentation.h"
 
 namespace WebCore {
@@ -41,9 +42,9 @@ namespace WebCore {
 InspectorBaseAgentInterface::InspectorBaseAgentInterface(
     const String& name,
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState)
+    InspectorCompositeState* inspectorState)
     : m_instrumentingAgents(instrumentingAgents),
-      m_state(inspectorState),
+      m_state(inspectorState->createAgentState(name)),
       m_name(name) {}
 
 InspectorBaseAgentInterface::~InspectorBaseAgentInterface() {}

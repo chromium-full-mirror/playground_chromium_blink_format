@@ -88,7 +88,7 @@ class InspectorResourceAgent
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
       InspectorClient* client,
-      InspectorState* state) {
+      InspectorCompositeState* state) {
     return adoptPtr(new InspectorResourceAgent(instrumentingAgents, pageAgent,
                                                client, state));
   }
@@ -98,7 +98,7 @@ class InspectorResourceAgent
   virtual void restore();
 
   static PassRefPtr<InspectorResourceAgent> restore(Page*,
-                                                    InspectorState*,
+                                                    InspectorCompositeState*,
                                                     InspectorFrontend*);
 
   ~InspectorResourceAgent();
@@ -199,7 +199,7 @@ class InspectorResourceAgent
   InspectorResourceAgent(InstrumentingAgents*,
                          InspectorPageAgent*,
                          InspectorClient*,
-                         InspectorState*);
+                         InspectorCompositeState*);
 
   void enable();
 

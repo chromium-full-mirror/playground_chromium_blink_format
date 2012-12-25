@@ -83,7 +83,7 @@ const char* WorkerDebuggerAgent::debuggerTaskMode = "debugger";
 
 PassOwnPtr<WorkerDebuggerAgent> WorkerDebuggerAgent::create(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     WorkerContext* inspectedWorkerContext,
     InjectedScriptManager* injectedScriptManager) {
   return adoptPtr(new WorkerDebuggerAgent(instrumentingAgents, inspectorState,
@@ -93,7 +93,7 @@ PassOwnPtr<WorkerDebuggerAgent> WorkerDebuggerAgent::create(
 
 WorkerDebuggerAgent::WorkerDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     WorkerContext* inspectedWorkerContext,
     InjectedScriptManager* injectedScriptManager)
     : InspectorDebuggerAgent(instrumentingAgents,

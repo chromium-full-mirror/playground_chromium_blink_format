@@ -51,7 +51,7 @@ static bool asBool(const bool* const b) {
 
 InspectorRuntimeAgent::InspectorRuntimeAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InjectedScriptManager* injectedScriptManager)
     : InspectorBaseAgent<InspectorRuntimeAgent>("Runtime",
                                                 instrumentingAgents,

@@ -58,7 +58,7 @@ static const char domStorageAgentEnabled[] = "domStorageAgentEnabled";
 
 InspectorDOMStorageAgent::InspectorDOMStorageAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state)
+    InspectorCompositeState* state)
     : InspectorBaseAgent<InspectorDOMStorageAgent>("DOMStorage",
                                                    instrumentingAgents,
                                                    state),

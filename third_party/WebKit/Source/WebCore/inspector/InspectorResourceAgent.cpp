@@ -789,7 +789,7 @@ InspectorResourceAgent::InspectorResourceAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorPageAgent* pageAgent,
     InspectorClient* client,
-    InspectorState* state)
+    InspectorCompositeState* state)
     : InspectorBaseAgent<InspectorResourceAgent>("Network",
                                                  instrumentingAgents,
                                                  state),

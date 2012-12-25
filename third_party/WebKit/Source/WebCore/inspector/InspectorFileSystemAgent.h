@@ -51,7 +51,7 @@ class InspectorFileSystemAgent
  public:
   static PassOwnPtr<InspectorFileSystemAgent> create(InstrumentingAgents*,
                                                      InspectorPageAgent*,
-                                                     InspectorState*);
+                                                     InspectorCompositeState*);
   virtual ~InspectorFileSystemAgent();
 
   virtual void enable(ErrorString*) OVERRIDE;
@@ -87,7 +87,7 @@ class InspectorFileSystemAgent
  private:
   InspectorFileSystemAgent(InstrumentingAgents*,
                            InspectorPageAgent*,
-                           InspectorState*);
+                           InspectorCompositeState*);
   bool assertEnabled(ErrorString*);
   ScriptExecutionContext* assertScriptExecutionContextForOrigin(
       ErrorString*,

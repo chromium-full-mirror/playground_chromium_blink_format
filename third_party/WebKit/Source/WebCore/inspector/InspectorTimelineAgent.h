@@ -71,7 +71,7 @@ class InspectorTimelineAgent
   static PassOwnPtr<InspectorTimelineAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InspectorType type,
       InspectorClient* client) {
     return adoptPtr(new InspectorTimelineAgent(instrumentingAgents, pageAgent,
@@ -200,7 +200,7 @@ class InspectorTimelineAgent
 
   InspectorTimelineAgent(InstrumentingAgents*,
                          InspectorPageAgent*,
-                         InspectorState*,
+                         InspectorCompositeState*,
                          InspectorType,
                          InspectorClient*);
 

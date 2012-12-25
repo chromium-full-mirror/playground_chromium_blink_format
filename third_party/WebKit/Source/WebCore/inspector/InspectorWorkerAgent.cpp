@@ -104,14 +104,14 @@ int InspectorWorkerAgent::WorkerFrontendChannel::s_nextId = 1;
 
 PassOwnPtr<InspectorWorkerAgent> InspectorWorkerAgent::create(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState) {
+    InspectorCompositeState* inspectorState) {
   return adoptPtr(
       new InspectorWorkerAgent(instrumentingAgents, inspectorState));
 }
 
 InspectorWorkerAgent::InspectorWorkerAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState)
+    InspectorCompositeState* inspectorState)
     : InspectorBaseAgent<InspectorWorkerAgent>("Worker",
                                                instrumentingAgents,
                                                inspectorState),

@@ -46,7 +46,7 @@ namespace WebCore {
 
 PageConsoleAgent::PageConsoleAgent(InstrumentingAgents* instrumentingAgents,
                                    InspectorAgent* inspectorAgent,
-                                   InspectorState* state,
+                                   InspectorCompositeState* state,
                                    InjectedScriptManager* injectedScriptManager,
                                    InspectorDOMAgent* domAgent)
     : InspectorConsoleAgent(instrumentingAgents, state, injectedScriptManager),

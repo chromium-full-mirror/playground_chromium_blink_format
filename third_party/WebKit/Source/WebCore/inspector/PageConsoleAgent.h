@@ -48,7 +48,7 @@ class PageConsoleAgent : public InspectorConsoleAgent {
   static PassOwnPtr<PageConsoleAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorAgent* agent,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InjectedScriptManager* injectedScriptManager,
       InspectorDOMAgent* domAgent) {
     return adoptPtr(new PageConsoleAgent(instrumentingAgents, agent, state,
@@ -61,7 +61,7 @@ class PageConsoleAgent : public InspectorConsoleAgent {
  private:
   PageConsoleAgent(InstrumentingAgents*,
                    InspectorAgent*,
-                   InspectorState*,
+                   InspectorCompositeState*,
                    InjectedScriptManager*,
                    InspectorDOMAgent*);
   virtual void clearMessages(ErrorString*);

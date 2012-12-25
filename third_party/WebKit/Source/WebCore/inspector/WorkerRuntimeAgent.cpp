@@ -46,7 +46,7 @@ namespace WebCore {
 
 WorkerRuntimeAgent::WorkerRuntimeAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InjectedScriptManager* injectedScriptManager,
     WorkerContext* workerContext)
     : InspectorRuntimeAgent(instrumentingAgents, state, injectedScriptManager),

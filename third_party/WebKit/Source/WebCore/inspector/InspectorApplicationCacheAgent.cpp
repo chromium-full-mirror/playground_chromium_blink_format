@@ -55,7 +55,7 @@ static const char applicationCacheAgentEnabled[] =
 
 InspectorApplicationCacheAgent::InspectorApplicationCacheAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InspectorPageAgent* pageAgent)
     : InspectorBaseAgent<InspectorApplicationCacheAgent>("ApplicationCache",
                                                          instrumentingAgents,

@@ -44,7 +44,7 @@ class WorkerRuntimeAgent : public InspectorRuntimeAgent {
  public:
   static PassOwnPtr<WorkerRuntimeAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InjectedScriptManager* injectedScriptManager,
       WorkerContext* context) {
     return adoptPtr(new WorkerRuntimeAgent(instrumentingAgents, state,
@@ -61,7 +61,7 @@ class WorkerRuntimeAgent : public InspectorRuntimeAgent {
 
  private:
   WorkerRuntimeAgent(InstrumentingAgents*,
-                     InspectorState*,
+                     InspectorCompositeState*,
                      InjectedScriptManager*,
                      WorkerContext*);
   virtual InjectedScript injectedScriptForEval(ErrorString*,

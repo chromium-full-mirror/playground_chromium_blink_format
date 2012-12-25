@@ -622,7 +622,7 @@ void InspectorMemoryAgent::reportMemoryUsage(
 InspectorMemoryAgent::InspectorMemoryAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorClient* client,
-    InspectorState* state,
+    InspectorCompositeState* state,
     Page* page)
     : InspectorBaseAgent<InspectorMemoryAgent>("Memory",
                                                instrumentingAgents,

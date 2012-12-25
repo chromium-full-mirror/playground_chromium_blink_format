@@ -271,7 +271,7 @@ PassOwnPtr<InspectorPageAgent> InspectorPageAgent::create(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
     InspectorAgent* inspectorAgent,
-    InspectorState* state,
+    InspectorCompositeState* state,
     InjectedScriptManager* injectedScriptManager,
     InspectorClient* client,
     InspectorOverlay* overlay) {
@@ -372,7 +372,7 @@ InspectorPageAgent::InspectorPageAgent(
     InstrumentingAgents* instrumentingAgents,
     Page* page,
     InspectorAgent* inspectorAgent,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager,
     InspectorClient* client,
     InspectorOverlay* overlay)

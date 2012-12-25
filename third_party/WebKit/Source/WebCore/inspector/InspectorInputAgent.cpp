@@ -53,7 +53,7 @@ namespace WebCore {
 
 InspectorInputAgent::InspectorInputAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     Page* page)
     : InspectorBaseAgent<InspectorInputAgent>("Input",
                                               instrumentingAgents,

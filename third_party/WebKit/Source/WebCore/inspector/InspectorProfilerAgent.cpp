@@ -74,7 +74,7 @@ class PageProfilerAgent : public InspectorProfilerAgent {
   PageProfilerAgent(InstrumentingAgents* instrumentingAgents,
                     InspectorConsoleAgent* consoleAgent,
                     Page* inspectedPage,
-                    InspectorState* state,
+                    InspectorCompositeState* state,
                     InjectedScriptManager* injectedScriptManager)
       : InspectorProfilerAgent(instrumentingAgents,
                                consoleAgent,
@@ -103,7 +103,7 @@ PassOwnPtr<InspectorProfilerAgent> InspectorProfilerAgent::create(
     InstrumentingAgents* instrumentingAgents,
     InspectorConsoleAgent* consoleAgent,
     Page* inspectedPage,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager) {
   return adoptPtr(new PageProfilerAgent(instrumentingAgents, consoleAgent,
                                         inspectedPage, inspectorState,
@@ -116,7 +116,7 @@ class WorkerProfilerAgent : public InspectorProfilerAgent {
   WorkerProfilerAgent(InstrumentingAgents* instrumentingAgents,
                       InspectorConsoleAgent* consoleAgent,
                       WorkerContext* workerContext,
-                      InspectorState* state,
+                      InspectorCompositeState* state,
                       InjectedScriptManager* injectedScriptManager)
       : InspectorProfilerAgent(instrumentingAgents,
                                consoleAgent,
@@ -143,7 +143,7 @@ PassOwnPtr<InspectorProfilerAgent> InspectorProfilerAgent::create(
     InstrumentingAgents* instrumentingAgents,
     InspectorConsoleAgent* consoleAgent,
     WorkerContext* workerContext,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager) {
   return adoptPtr(new WorkerProfilerAgent(instrumentingAgents, consoleAgent,
                                           workerContext, inspectorState,
@@ -154,7 +154,7 @@ PassOwnPtr<InspectorProfilerAgent> InspectorProfilerAgent::create(
 InspectorProfilerAgent::InspectorProfilerAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorConsoleAgent* consoleAgent,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
     : InspectorBaseAgent<InspectorProfilerAgent>("Profiler",
                                                  instrumentingAgents,

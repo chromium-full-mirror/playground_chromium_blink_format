@@ -66,13 +66,13 @@ class InspectorProfilerAgent
   static PassOwnPtr<InspectorProfilerAgent> create(InstrumentingAgents*,
                                                    InspectorConsoleAgent*,
                                                    Page*,
-                                                   InspectorState*,
+                                                   InspectorCompositeState*,
                                                    InjectedScriptManager*);
 #if ENABLE(WORKERS)
   static PassOwnPtr<InspectorProfilerAgent> create(InstrumentingAgents*,
                                                    InspectorConsoleAgent*,
                                                    WorkerContext*,
-                                                   InspectorState*,
+                                                   InspectorCompositeState*,
                                                    InjectedScriptManager*);
 #endif
   virtual ~InspectorProfilerAgent();
@@ -138,7 +138,7 @@ class InspectorProfilerAgent
  protected:
   InspectorProfilerAgent(InstrumentingAgents*,
                          InspectorConsoleAgent*,
-                         InspectorState*,
+                         InspectorCompositeState*,
                          InjectedScriptManager*);
   virtual void startProfiling(const String& title) = 0;
   virtual PassRefPtr<ScriptProfile> stopProfiling(const String& title) = 0;

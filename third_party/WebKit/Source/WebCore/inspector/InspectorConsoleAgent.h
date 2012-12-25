@@ -64,7 +64,7 @@ class InspectorConsoleAgent
 
  public:
   InspectorConsoleAgent(InstrumentingAgents*,
-                        InspectorState*,
+                        InspectorCompositeState*,
                         InjectedScriptManager*);
   virtual ~InspectorConsoleAgent();
 

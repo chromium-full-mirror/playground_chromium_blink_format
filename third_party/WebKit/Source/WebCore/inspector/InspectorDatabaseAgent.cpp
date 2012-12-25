@@ -229,7 +229,7 @@ void InspectorDatabaseAgent::clearResources() {
 
 InspectorDatabaseAgent::InspectorDatabaseAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* state)
+    InspectorCompositeState* state)
     : InspectorBaseAgent<InspectorDatabaseAgent>("Database",
                                                  instrumentingAgents,
                                                  state),

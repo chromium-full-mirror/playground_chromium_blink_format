@@ -44,7 +44,7 @@ class WorkerConsoleAgent : public InspectorConsoleAgent {
  public:
   static PassOwnPtr<WorkerConsoleAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InjectedScriptManager* injectedScriptManager) {
     return adoptPtr(new WorkerConsoleAgent(instrumentingAgents, state,
                                            injectedScriptManager));
@@ -55,7 +55,7 @@ class WorkerConsoleAgent : public InspectorConsoleAgent {
 
  private:
   WorkerConsoleAgent(InstrumentingAgents*,
-                     InspectorState*,
+                     InspectorCompositeState*,
                      InjectedScriptManager*);
   virtual void addInspectedNode(ErrorString*, int nodeId);
   virtual bool developerExtrasEnabled();

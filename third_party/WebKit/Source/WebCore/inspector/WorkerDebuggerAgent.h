@@ -46,7 +46,7 @@ class WorkerDebuggerAgent : public InspectorDebuggerAgent {
 
  public:
   static PassOwnPtr<WorkerDebuggerAgent> create(InstrumentingAgents*,
-                                                InspectorState*,
+                                                InspectorCompositeState*,
                                                 WorkerContext*,
                                                 InjectedScriptManager*);
   virtual ~WorkerDebuggerAgent();
@@ -56,7 +56,7 @@ class WorkerDebuggerAgent : public InspectorDebuggerAgent {
 
  private:
   WorkerDebuggerAgent(InstrumentingAgents*,
-                      InspectorState*,
+                      InspectorCompositeState*,
                       WorkerContext*,
                       InjectedScriptManager*);
 

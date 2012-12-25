@@ -61,7 +61,7 @@ class InspectorApplicationCacheAgent
  public:
   static PassOwnPtr<InspectorApplicationCacheAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InspectorPageAgent* pageAgent) {
     return adoptPtr(new InspectorApplicationCacheAgent(instrumentingAgents,
                                                        state, pageAgent));
@@ -93,7 +93,7 @@ class InspectorApplicationCacheAgent
 
  private:
   InspectorApplicationCacheAgent(InstrumentingAgents*,
-                                 InspectorState*,
+                                 InspectorCompositeState*,
                                  InspectorPageAgent*);
   PassRefPtr<TypeBuilder::ApplicationCache::ApplicationCache>
   buildObjectForApplicationCache(const ApplicationCacheHost::ResourceInfoList&,

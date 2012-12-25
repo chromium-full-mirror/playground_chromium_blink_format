@@ -53,7 +53,7 @@ class InspectorInputAgent
  public:
   static PassOwnPtr<InspectorInputAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* inspectorState,
+      InspectorCompositeState* inspectorState,
       Page* page) {
     return adoptPtr(
         new InspectorInputAgent(instrumentingAgents, inspectorState, page));
@@ -85,7 +85,7 @@ class InspectorInputAgent
                                   const int* clickCount);
 
  private:
-  InspectorInputAgent(InstrumentingAgents*, InspectorState*, Page*);
+  InspectorInputAgent(InstrumentingAgents*, InspectorCompositeState*, Page*);
 
   Page* m_page;
 };

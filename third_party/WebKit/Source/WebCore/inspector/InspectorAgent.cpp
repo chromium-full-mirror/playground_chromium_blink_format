@@ -66,7 +66,7 @@ static const char inspectorAgentEnabled[] = "inspectorAgentEnabled";
 InspectorAgent::InspectorAgent(Page* page,
                                InjectedScriptManager* injectedScriptManager,
                                InstrumentingAgents* instrumentingAgents,
-                               InspectorState* state)
+                               InspectorCompositeState* state)
     : InspectorBaseAgent<InspectorAgent>("Inspector",
                                          instrumentingAgents,
                                          state),

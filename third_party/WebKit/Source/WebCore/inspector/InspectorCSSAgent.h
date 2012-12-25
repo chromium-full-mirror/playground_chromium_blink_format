@@ -89,7 +89,7 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
 
   static PassOwnPtr<InspectorCSSAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       InspectorDOMAgent* domAgent) {
     return adoptPtr(
         new InspectorCSSAgent(instrumentingAgents, state, domAgent));
@@ -194,7 +194,9 @@ class InspectorCSSAgent : public InspectorBaseAgent<InspectorCSSAgent>,
   class SetRuleSelectorAction;
   class AddRuleAction;
 
-  InspectorCSSAgent(InstrumentingAgents*, InspectorState*, InspectorDOMAgent*);
+  InspectorCSSAgent(InstrumentingAgents*,
+                    InspectorCompositeState*,
+                    InspectorDOMAgent*);
 
   typedef HashMap<String, RefPtr<InspectorStyleSheet>> IdToInspectorStyleSheet;
   typedef HashMap<CSSStyleSheet*, RefPtr<InspectorStyleSheet>>

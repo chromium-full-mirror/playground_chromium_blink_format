@@ -54,7 +54,7 @@ class InspectorLayerTreeAgent
  public:
   static PassOwnPtr<InspectorLayerTreeAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       Page* page) {
     return adoptPtr(
         new InspectorLayerTreeAgent(instrumentingAgents, state, page));
@@ -79,7 +79,9 @@ class InspectorLayerTreeAgent
                                 int* resultNodeId);
 
  private:
-  InspectorLayerTreeAgent(InstrumentingAgents*, InspectorState*, Page*);
+  InspectorLayerTreeAgent(InstrumentingAgents*,
+                          InspectorCompositeState*,
+                          Page*);
 
   // RenderLayer-related methods.
   String bind(const RenderLayer*);

@@ -58,7 +58,7 @@ class InspectorCanvasAgent
  public:
   static PassOwnPtr<InspectorCanvasAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      InspectorState* state,
+      InspectorCompositeState* state,
       Page* page,
       InjectedScriptManager* injectedScriptManager) {
     return adoptPtr(new InspectorCanvasAgent(instrumentingAgents, state, page,
@@ -92,7 +92,7 @@ class InspectorCanvasAgent
 
  private:
   InspectorCanvasAgent(InstrumentingAgents*,
-                       InspectorState*,
+                       InspectorCompositeState*,
                        Page*,
                        InjectedScriptManager*);
 

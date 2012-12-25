@@ -103,7 +103,7 @@ class InspectorRuntimeAgent
 
  protected:
   InspectorRuntimeAgent(InstrumentingAgents*,
-                        InspectorState*,
+                        InspectorCompositeState*,
                         InjectedScriptManager*);
   virtual InjectedScript injectedScriptForEval(
       ErrorString*,

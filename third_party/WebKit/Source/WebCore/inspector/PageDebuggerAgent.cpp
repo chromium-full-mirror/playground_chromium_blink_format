@@ -45,7 +45,7 @@ namespace WebCore {
 
 PassOwnPtr<PageDebuggerAgent> PageDebuggerAgent::create(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InspectorPageAgent* pageAgent,
     InjectedScriptManager* injectedScriptManager,
     InspectorOverlay* overlay) {
@@ -56,7 +56,7 @@ PassOwnPtr<PageDebuggerAgent> PageDebuggerAgent::create(
 
 PageDebuggerAgent::PageDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InspectorPageAgent* pageAgent,
     InjectedScriptManager* injectedScriptManager,
     InspectorOverlay* overlay)

@@ -65,7 +65,7 @@ const char* InspectorDebuggerAgent::backtraceObjectGroup =
 
 InspectorDebuggerAgent::InspectorDebuggerAgent(
     InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
+    InspectorCompositeState* inspectorState,
     InjectedScriptManager* injectedScriptManager)
     : InspectorBaseAgent<InspectorDebuggerAgent>("Debugger",
                                                  instrumentingAgents,

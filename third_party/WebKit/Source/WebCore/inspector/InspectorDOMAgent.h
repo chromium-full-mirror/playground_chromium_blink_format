@@ -105,7 +105,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
-      InspectorState* inspectorState,
+      InspectorCompositeState* inspectorState,
       InjectedScriptManager* injectedScriptManager,
       InspectorOverlay* overlay) {
     return adoptPtr(new InspectorDOMAgent(instrumentingAgents, pageAgent,
@@ -274,7 +274,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
  private:
   InspectorDOMAgent(InstrumentingAgents*,
                     InspectorPageAgent*,
-                    InspectorState*,
+                    InspectorCompositeState*,
                     InjectedScriptManager*,
                     InspectorOverlay*);
 

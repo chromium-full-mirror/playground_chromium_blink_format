@@ -48,7 +48,7 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
 
  public:
   static PassOwnPtr<PageDebuggerAgent> create(InstrumentingAgents*,
-                                              InspectorState*,
+                                              InspectorCompositeState*,
                                               InspectorPageAgent*,
                                               InjectedScriptManager*,
                                               InspectorOverlay*);
@@ -71,7 +71,7 @@ class PageDebuggerAgent : public InspectorDebuggerAgent {
   virtual void setOverlayMessage(ErrorString*, const String*);
 
   PageDebuggerAgent(InstrumentingAgents*,
-                    InspectorState*,
+                    InspectorCompositeState*,
                     InspectorPageAgent*,
                     InjectedScriptManager*,
                     InspectorOverlay*);
