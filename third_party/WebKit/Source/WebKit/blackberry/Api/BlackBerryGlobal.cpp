@@ -90,6 +90,7 @@ void globalInitialize() {
 
   ImageSource::setMaxPixelsPerDecodedImage(
       settings->maxPixelsPerDecodedImage());
+  updateOnlineStatus(settings->isNetworkAvailable());
 }
 
 void collectJavascriptGarbageNow() {
