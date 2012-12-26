@@ -179,6 +179,8 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   void createPageOverlayLayer();
   void destroyPageOverlayLayer();
   bool flushPendingLayerChanges();
+  void createCompositingLayers();
+  void deleteCompositingLayers();
   void cancelPendingLayerFlush();
   void performScheduledLayerFlush();
   void didPerformScheduledLayerFlush();
@@ -213,7 +215,8 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   OwnPtr<WebCore::GraphicsLayer> m_pageOverlayLayer;
 
   HashSet<WebCore::CoordinatedGraphicsLayer*> m_registeredLayers;
-  Vector<CoordinatedLayerID> m_detachedLayers;
+  Vector<CoordinatedLayerID> m_layersToCreate;
+  Vector<CoordinatedLayerID> m_layersToDelete;
   typedef HashMap<CoordinatedImageBackingID, RefPtr<CoordinatedImageBacking>>
       ImageBackingMap;
   ImageBackingMap m_imageBackings;

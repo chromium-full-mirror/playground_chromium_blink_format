@@ -65,6 +65,7 @@ class CoordinatedLayerTreeHostProxy {
                                  const WebCore::CustomFilterProgramInfo&);
   void removeCustomFilterProgram(int id);
 #endif
+  void createCompositingLayer(CoordinatedLayerID);
   void deleteCompositingLayer(CoordinatedLayerID);
   void setRootCompositingLayer(CoordinatedLayerID);
   void setContentsSize(const WebCore::FloatSize&);
