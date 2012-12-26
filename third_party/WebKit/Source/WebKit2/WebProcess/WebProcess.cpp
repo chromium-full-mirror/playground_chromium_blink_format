@@ -155,6 +155,8 @@ WebProcess::WebProcess()
       m_applicationCacheManager(new WebApplicationCacheManager(this)),
       m_resourceCacheManager(new WebResourceCacheManager(this)),
       m_cookieManager(new WebCookieManager(this)),
+      m_keyValueStorageManager(new WebKeyValueStorageManager(this)),
+      m_mediaCacheManager(new WebMediaCacheManager(this)),
       m_authenticationManager(new AuthenticationManager(this))
 #if ENABLE(SQL_DATABASE)
       ,
@@ -274,7 +276,7 @@ void WebProcess::initializeWebProcess(
 #endif
 
   StorageTracker::initializeTracker(parameters.localStorageDirectory,
-                                    &WebKeyValueStorageManager::shared());
+                                    m_keyValueStorageManager);
   m_localStorageDirectory = parameters.localStorageDirectory;
 
   if (!parameters.applicationCacheDirectory.isEmpty())
@@ -661,18 +663,6 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
 
   if (messageID.is<CoreIPC::MessageClassWebProcess>()) {
     didReceiveWebProcessMessage(connection, messageID, decoder);
-    return;
-  }
-
-  if (messageID.is<CoreIPC::MessageClassWebKeyValueStorageManager>()) {
-    WebKeyValueStorageManager::shared().didReceiveMessage(connection, messageID,
-                                                          decoder);
-    return;
-  }
-
-  if (messageID.is<CoreIPC::MessageClassWebMediaCacheManager>()) {
-    WebMediaCacheManager::shared().didReceiveMessage(connection, messageID,
-                                                     decoder);
     return;
   }
 

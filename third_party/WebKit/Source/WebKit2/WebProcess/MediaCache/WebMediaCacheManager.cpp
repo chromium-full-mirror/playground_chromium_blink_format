@@ -26,8 +26,7 @@
 #include "config.h"
 #include "WebMediaCacheManager.h"
 
-#include "MessageID.h"
-#include "SecurityOriginData.h"
+#include "WebMediaCacheManagerMessages.h"
 #include "WebMediaCacheManagerProxyMessages.h"
 #include "WebProcess.h"
 #include <WebCore/HTMLMediaElement.h>
@@ -36,12 +35,11 @@ using namespace WebCore;
 
 namespace WebKit {
 
-WebMediaCacheManager& WebMediaCacheManager::shared() {
-  static WebMediaCacheManager& shared = *new WebMediaCacheManager;
-  return shared;
+WebMediaCacheManager::WebMediaCacheManager(WebProcess* process)
+    : m_process(process) {
+  m_process->addMessageReceiver(
+      Messages::WebMediaCacheManager::messageReceiverName(), this);
 }
-
-WebMediaCacheManager::WebMediaCacheManager() {}
 
 void WebMediaCacheManager::didReceiveMessage(CoreIPC::Connection* connection,
                                              CoreIPC::MessageID messageID,
@@ -50,8 +48,7 @@ void WebMediaCacheManager::didReceiveMessage(CoreIPC::Connection* connection,
 }
 
 void WebMediaCacheManager::getHostnamesWithMediaCache(uint64_t callbackID) {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
 
   Vector<String> mediaCacheHostnames;
 
@@ -59,15 +56,14 @@ void WebMediaCacheManager::getHostnamesWithMediaCache(uint64_t callbackID) {
   HTMLMediaElement::getSitesInMediaCache(mediaCacheHostnames);
 #endif
 
-  WebProcess::shared().connection()->send(
+  m_process->send(
       Messages::WebMediaCacheManagerProxy::DidGetHostnamesWithMediaCache(
           mediaCacheHostnames, callbackID),
       0);
 }
 
 void WebMediaCacheManager::clearCacheForHostname(const String& hostname) {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
 
 #if ENABLE(VIDEO)
   HTMLMediaElement::clearMediaCacheForSite(hostname);
@@ -75,8 +71,7 @@ void WebMediaCacheManager::clearCacheForHostname(const String& hostname) {
 }
 
 void WebMediaCacheManager::clearCacheForAllHostnames() {
-  WebProcess::LocalTerminationDisabler terminationDisabler(
-      WebProcess::shared());
+  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
 
 #if ENABLE(VIDEO)
   HTMLMediaElement::clearMediaCache();
