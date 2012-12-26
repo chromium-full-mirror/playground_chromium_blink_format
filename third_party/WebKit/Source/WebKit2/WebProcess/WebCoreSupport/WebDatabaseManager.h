@@ -43,7 +43,7 @@ class WebDatabaseManager : public WebCore::DatabaseManagerClient,
 
  public:
   WebDatabaseManager(WebProcess*);
-  static void initialize(const String& databaseDirectory);
+  void initialize(const String& databaseDirectory);
 
   void setQuotaForOrigin(const String& originIdentifier,
                          unsigned long long quota) const;
