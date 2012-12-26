@@ -340,7 +340,7 @@ bool InRegionScrollerPrivate::setLayerScrollPosition(
     layer->scrollToOffset(toSize(scrollPosition));
   }
 
-  m_webPage->m_selectionHandler->selectionPositionChanged();
+  layer->renderer()->frame()->selection()->updateAppearance();
   // FIXME: We have code in place to handle scrolling and clipping tap highlight
   // on in-region scrolling. As soon as it is fast enough (i.e. we have it
   // backed by
