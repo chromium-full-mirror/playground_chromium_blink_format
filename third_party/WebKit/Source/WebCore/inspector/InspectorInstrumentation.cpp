@@ -1177,6 +1177,9 @@ void InspectorInstrumentation::didCommitLoadImpl(
             instrumentingAgents->inspectorLayerTreeAgent())
       layerTreeAgent->reset();
 #endif
+    if (InspectorCanvasAgent* canvasAgent =
+            instrumentingAgents->inspectorCanvasAgent())
+      canvasAgent->reset();
     inspectorAgent->didCommitLoad();
   }
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
