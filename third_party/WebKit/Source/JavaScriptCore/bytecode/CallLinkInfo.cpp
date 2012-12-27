@@ -52,10 +52,11 @@ void CallLinkInfo::unlink(JSGlobalData& globalData,
     ASSERT_NOT_REACHED();
 #endif
   } else
-    repatchBuffer.relink(callReturnLocation,
-                         callType == Construct
-                             ? globalData.jitStubs->ctiVirtualConstructLink()
-                             : globalData.jitStubs->ctiVirtualCallLink());
+    repatchBuffer.relink(
+        callReturnLocation,
+        callType == Construct
+            ? globalData.getCTIStub(linkConstructGenerator).code()
+            : globalData.getCTIStub(linkCallGenerator).code());
   hasSeenShouldRepatch = false;
   callee.clear();
   stub.clear();

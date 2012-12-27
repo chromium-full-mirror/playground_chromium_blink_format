@@ -881,7 +881,7 @@ NEVER_INLINE static void tryCacheGetByID(CallFrame* callFrame,
     // to pay off, so we currently only do this for arrays.
     ctiPatchCallByReturnAddress(
         codeBlock, returnAddress,
-        globalData->jitStubs->ctiStringLengthTrampoline());
+        globalData->getCTIStub(stringLengthTrampolineGenerator).code());
     return;
   }
 

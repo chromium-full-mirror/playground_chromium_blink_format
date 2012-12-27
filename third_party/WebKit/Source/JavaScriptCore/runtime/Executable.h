@@ -305,6 +305,20 @@ class NativeExecutable : public ExecutableBase {
   NativeFunction function() { return m_function; }
   NativeFunction constructor() { return m_constructor; }
 
+  NativeFunction nativeFunctionFor(CodeSpecializationKind kind) {
+    if (kind == CodeForCall)
+      return function();
+    ASSERT(kind == CodeForConstruct);
+    return constructor();
+  }
+
+  static ptrdiff_t offsetOfNativeFunctionFor(CodeSpecializationKind kind) {
+    if (kind == CodeForCall)
+      return OBJECT_OFFSETOF(NativeExecutable, m_function);
+    ASSERT(kind == CodeForConstruct);
+    return OBJECT_OFFSETOF(NativeExecutable, m_constructor);
+  }
+
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSGlobalObject* globalObject,
                                     JSValue proto) {

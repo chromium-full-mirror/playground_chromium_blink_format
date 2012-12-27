@@ -439,15 +439,6 @@ class JIT : private JSInterfaceJIT {
     jit.privateCompilePutByVal(byValInfo, returnAddress, arrayMode);
   }
 
-  static PassRefPtr<ExecutableMemoryHandle> compileCTIMachineTrampolines(
-      JSGlobalData* globalData,
-      TrampolineStructure* trampolines) {
-    if (!globalData->canUseJIT())
-      return 0;
-    JIT jit(globalData, 0);
-    return jit.privateCompileCTIMachineTrampolines(globalData, trampolines);
-  }
-
   static CodeRef compileCTINativeCall(JSGlobalData* globalData,
                                       NativeFunction func) {
     if (!globalData->canUseJIT()) {
@@ -557,9 +548,6 @@ class JIT : private JSInterfaceJIT {
   void privateCompileGetByVal(ByValInfo*, ReturnAddressPtr, JITArrayMode);
   void privateCompilePutByVal(ByValInfo*, ReturnAddressPtr, JITArrayMode);
 
-  PassRefPtr<ExecutableMemoryHandle> privateCompileCTIMachineTrampolines(
-      JSGlobalData*,
-      TrampolineStructure*);
   Label privateCompileCTINativeCall(JSGlobalData*, bool isConstruct = false);
   CodeRef privateCompileCTINativeCall(JSGlobalData*, NativeFunction);
   void privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress);
@@ -588,7 +576,6 @@ class JIT : private JSInterfaceJIT {
   void emitLoadDouble(int index, FPRegisterID value);
   void emitLoadInt32ToDouble(int index, FPRegisterID value);
   Jump emitJumpIfNotObject(RegisterID structureReg);
-  Jump emitJumpIfNotType(RegisterID baseReg, RegisterID scratchReg, JSType);
 
   Jump addStructureTransitionCheck(JSCell*,
                                    Structure*,
@@ -856,7 +843,6 @@ class JIT : private JSInterfaceJIT {
   Jump emitJumpIfJSCell(RegisterID);
   Jump emitJumpIfBothJSCells(RegisterID, RegisterID, RegisterID);
   void emitJumpSlowCaseIfJSCell(RegisterID);
-  Jump emitJumpIfNotJSCell(RegisterID);
   void emitJumpSlowCaseIfNotJSCell(RegisterID);
   void emitJumpSlowCaseIfNotJSCell(RegisterID, int VReg);
   Jump emitJumpIfImmediateInteger(RegisterID);
@@ -869,7 +855,6 @@ class JIT : private JSInterfaceJIT {
                                               RegisterID);
 
   void emitFastArithReTagImmediate(RegisterID src, RegisterID dest);
-  void emitFastArithIntToImmNoCheck(RegisterID src, RegisterID dest);
 
   void emitTagAsBoolImmediate(RegisterID reg);
   void compileBinaryArithOp(OpcodeID,
@@ -1142,13 +1127,8 @@ class JIT : private JSInterfaceJIT {
 
   void emitInitRegister(unsigned dst);
 
-  void emitPutToCallFrameHeader(RegisterID from, JSStack::CallFrameHeaderEntry);
-  void emitPutCellToCallFrameHeader(RegisterID from,
-                                    JSStack::CallFrameHeaderEntry);
   void emitPutIntToCallFrameHeader(RegisterID from,
                                    JSStack::CallFrameHeaderEntry);
-  void emitPutImmediateToCallFrameHeader(void* value,
-                                         JSStack::CallFrameHeaderEntry);
   void emitGetFromCallFrameHeaderPtr(JSStack::CallFrameHeaderEntry,
                                      RegisterID to,
                                      RegisterID from = callFrameRegister);
@@ -1183,15 +1163,10 @@ class JIT : private JSInterfaceJIT {
 
   Jump checkStructure(RegisterID reg, Structure* structure);
 
-  void restoreArgumentReference();
   void restoreArgumentReferenceForTrampoline();
   void updateTopCallFrame();
 
   Call emitNakedCall(CodePtr function = CodePtr());
-
-  void preserveReturnAddressAfterCall(RegisterID);
-  void restoreReturnAddressBeforeReturn(RegisterID);
-  void restoreReturnAddressBeforeReturn(Address);
 
   // Loads the character value of a single character string into dst.
   void emitLoadCharacterString(RegisterID src,

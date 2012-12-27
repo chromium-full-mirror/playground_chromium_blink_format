@@ -40,9 +40,6 @@ JITThunks::JITThunks(JSGlobalData* globalData)
   if (!globalData->canUseJIT())
     return;
 
-  m_executableMemory =
-      JIT::compileCTIMachineTrampolines(globalData, &m_trampolineStructure);
-  ASSERT(!!m_executableMemory);
 #if CPU(ARM_THUMB2)
   // Unfortunate the arm compiler does not like the use of offsetof on
   // JITStackFrame (since it contains non POD types),
@@ -105,6 +102,23 @@ JITThunks::JITThunks(JSGlobalData* globalData)
 
 JITThunks::~JITThunks() {}
 
+MacroAssemblerCodePtr JITThunks::ctiNativeCall(JSGlobalData* globalData) {
+#if ENABLE(LLINT)
+  if (!globalData->canUseJIT())
+    return MacroAssemblerCodePtr::createLLIntCodePtr(
+        llint_native_call_trampoline);
+#endif
+  return ctiStub(globalData, nativeCallGenerator).code();
+}
+MacroAssemblerCodePtr JITThunks::ctiNativeConstruct(JSGlobalData* globalData) {
+#if ENABLE(LLINT)
+  if (!globalData->canUseJIT())
+    return MacroAssemblerCodePtr::createLLIntCodePtr(
+        llint_native_construct_trampoline);
+#endif
+  return ctiStub(globalData, nativeConstructGenerator).code();
+}
+
 MacroAssemblerCodeRef JITThunks::ctiStub(JSGlobalData* globalData,
                                          ThunkGenerator generator) {
   CTIStubMap::AddResult entry =
@@ -122,7 +136,8 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
 
   NativeExecutable* nativeExecutable = NativeExecutable::create(
       *globalData, JIT::compileCTINativeCall(globalData, function), function,
-      MacroAssemblerCodeRef::createSelfManagedCodeRef(ctiNativeConstruct()),
+      MacroAssemblerCodeRef::createSelfManagedCodeRef(
+          ctiNativeConstruct(globalData)),
       constructor, NoIntrinsic);
   weakAdd(*m_hostFunctionStubMap, function,
           PassWeak<NativeExecutable>(nativeExecutable));
@@ -145,10 +160,11 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
   } else
     code = JIT::compileCTINativeCall(globalData, function);
 
-  NativeExecutable* nativeExecutable = NativeExecutable::create(
-      *globalData, code, function,
-      MacroAssemblerCodeRef::createSelfManagedCodeRef(ctiNativeConstruct()),
-      callHostFunctionAsConstructor, intrinsic);
+  NativeExecutable* nativeExecutable =
+      NativeExecutable::create(*globalData, code, function,
+                               MacroAssemblerCodeRef::createSelfManagedCodeRef(
+                                   ctiNativeConstruct(globalData)),
+                               callHostFunctionAsConstructor, intrinsic);
   weakAdd(*m_hostFunctionStubMap, function,
           PassWeak<NativeExecutable>(nativeExecutable));
   return nativeExecutable;
