@@ -47,6 +47,13 @@ class SharedGLXResources : public SharedX11Resources {
 
   PlatformDisplay nativeDisplay() { return SharedX11Resources::x11Display(); }
 
+  XVisualInfo* visualInfo() {
+    if (!m_VisualInfo)
+      surfaceContextConfig();
+
+    return m_VisualInfo;
+  }
+
   virtual GLXFBConfig pBufferContextConfig() {
     if (!m_pbufferfbConfig) {
       static const int attributes[] = {GLX_LEVEL,
@@ -107,11 +114,12 @@ class SharedGLXResources : public SharedX11Resources {
     return m_surfaceContextfbConfig;
   }
 
- private:
+ protected:
   SharedGLXResources()
       : SharedX11Resources(),
         m_pbufferfbConfig(0),
-        m_surfaceContextfbConfig(0) {}
+        m_surfaceContextfbConfig(0),
+        m_VisualInfo(0) {}
 
   GLXFBConfig createConfig(const int attributes[]) {
     int numReturned;
@@ -169,10 +177,16 @@ class SharedGLXResources : public SharedX11Resources {
 
     if (m_surfaceContextfbConfig)
       m_surfaceContextfbConfig = 0;
+
+    if (m_VisualInfo) {
+      XFree(m_VisualInfo);
+      m_VisualInfo = 0;
+    }
   }
 
   GLXFBConfig m_pbufferfbConfig;
   GLXFBConfig m_surfaceContextfbConfig;
+  XVisualInfo* m_VisualInfo;
 };
 }
 
