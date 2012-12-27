@@ -327,6 +327,11 @@ class StyleResolver {
   }
   bool affectedByViewportChange() const;
 
+  void allVisitedStateChanged() { m_checker.allVisitedStateChanged(); }
+  void visitedStateChanged(LinkHash visitedHash) {
+    m_checker.visitedStateChanged(visitedHash);
+  }
+
   void addKeyframeStyle(PassRefPtr<StyleRuleKeyframes>);
 
   bool checkRegionStyle(Element* regionElement);
