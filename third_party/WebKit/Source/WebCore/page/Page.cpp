@@ -71,8 +71,8 @@
 #include "SharedBuffer.h"
 #include "StorageArea.h"
 #include "StorageNamespace.h"
-#include "StyleResolver.h"
 #include "TextResourceDecoder.h"
+#include "VisitedLinkState.h"
 #include "VoidCallback.h"
 #include "WebCoreMemoryInstrumentation.h"
 #include "Widget.h"
@@ -959,14 +959,12 @@ void Page::allVisitedStateChanged(PageGroup* group) {
     if (page->m_group != group)
       continue;
     for (Frame* frame = page->m_mainFrame.get(); frame;
-         frame = frame->tree()->traverseNext()) {
-      if (StyleResolver* styleResolver = frame->document()->styleResolver())
-        styleResolver->allVisitedStateChanged();
-    }
+         frame = frame->tree()->traverseNext())
+      frame->document()->visitedLinkState()->invalidateStyleForAllLinks();
   }
 }
 
-void Page::visitedStateChanged(PageGroup* group, LinkHash visitedLinkHash) {
+void Page::visitedStateChanged(PageGroup* group, LinkHash linkHash) {
   ASSERT(group);
   if (!allPages)
     return;
@@ -977,10 +975,8 @@ void Page::visitedStateChanged(PageGroup* group, LinkHash visitedLinkHash) {
     if (page->m_group != group)
       continue;
     for (Frame* frame = page->m_mainFrame.get(); frame;
-         frame = frame->tree()->traverseNext()) {
-      if (StyleResolver* styleResolver = frame->document()->styleResolver())
-        styleResolver->visitedStateChanged(visitedLinkHash);
-    }
+         frame = frame->tree()->traverseNext())
+      frame->document()->visitedLinkState()->invalidateStyleForLink(linkHash);
   }
 }
 
