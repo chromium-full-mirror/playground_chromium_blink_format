@@ -2541,7 +2541,9 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
 #endif
 
   settings->setLocalStorageDatabasePath(
-      WebProcess::shared().keyValueStorageManager().localStorageDirectory());
+      WebProcess::shared()
+          .supplement<WebKeyValueStorageManager>()
+          ->localStorageDirectory());
 
 #if USE(AVFOUNDATION)
   settings->setAVFoundationEnabled(
