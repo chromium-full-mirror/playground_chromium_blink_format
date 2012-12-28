@@ -3967,7 +3967,9 @@ void RenderBlock::checkLinesForTextOverflow() {
         logicalRightOffsetForLine(curr->lineTop(), firstLine), curr->x());
     int blockLeftEdge =
         pixelSnappedLogicalLeftOffsetForLine(curr->lineTop(), firstLine);
-    LayoutUnit lineBoxEdge = ltr ? curr->x() + curr->logicalWidth() : curr->x();
+    int lineBoxEdge =
+        ltr ? snapSizeToPixel(curr->x() + curr->logicalWidth(), curr->x())
+            : snapSizeToPixel(curr->x(), 0);
     if ((ltr && lineBoxEdge > blockRightEdge) ||
         (!ltr && lineBoxEdge < blockLeftEdge)) {
       // This line spills out of our box in the appropriate direction.  Now we
