@@ -368,7 +368,7 @@ static MacroAssemblerCodeRef nativeForGenerator(JSGlobalData* globalData,
   jit.call(JSInterfaceJIT::Address(JSInterfaceJIT::regT2,
                                    executableOffsetToFunction));
 
-  jit.restoreReturnAddressBeforeReturn(regT3);
+  jit.restoreReturnAddressBeforeReturn(JSInterfaceJIT::regT3);
 
 #elif CPU(SH4)
   // Load caller frame's scope chain into this callframe so that whatever we
@@ -393,7 +393,8 @@ static MacroAssemblerCodeRef nativeForGenerator(JSGlobalData* globalData,
            JSInterfaceJIT::callFrameRegister);  // Eagerly restore caller frame
                                                 // register to avoid loading
                                                 // from stack.
-  jit.loadPtr(JSInterfaceJIT::Address(regT5, JSFunction::offsetOfExecutable()),
+  jit.loadPtr(JSInterfaceJIT::Address(JSInterfaceJIT::regT5,
+                                      JSFunction::offsetOfExecutable()),
               JSInterfaceJIT::regT2);
 
   jit.call(JSInterfaceJIT::Address(JSInterfaceJIT::regT2,
