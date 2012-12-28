@@ -228,7 +228,6 @@ BackingStorePrivate::BackingStorePrivate()
       m_webPage(0),
       m_client(0),
       m_renderQueue(adoptPtr(new RenderQueue(this))),
-      m_defersBlit(true),
       m_hasBlitJobs(false),
       m_webPageBackgroundColor(WebCore::Color::white),
       m_currentWindowBackBuffer(0),
@@ -1330,7 +1329,7 @@ void BackingStorePrivate::blitVisibleContents(bool force) {
     return;
   }
 
-  if (m_defersBlit && !force) {
+  if (!force) {
 #if USE(ACCELERATED_COMPOSITING)
     // If there's a WebPageCompositorClient, let it schedule the blit.
     if (WebPageCompositorPrivate* compositor = m_webPage->d->compositor()) {
@@ -2716,14 +2715,6 @@ void BackingStore::releaseBackingStoreMemory() {
   suspendScreenUpdates();
   if (BackingStorePrivate::s_currentBackingStoreOwner == d->m_webPage)
     SurfacePool::globalSurfacePool()->releaseBuffers();
-}
-
-bool BackingStore::defersBlit() const {
-  return d->m_defersBlit;
-}
-
-void BackingStore::setDefersBlit(bool b) {
-  d->m_defersBlit = b;
 }
 
 bool BackingStore::hasBlitJobs() const {
