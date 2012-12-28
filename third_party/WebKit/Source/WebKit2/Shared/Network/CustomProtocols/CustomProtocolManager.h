@@ -28,8 +28,7 @@
 
 #if ENABLE(CUSTOM_PROTOCOLS)
 
-#include "Connection.h"
-#include "MessageReceiver.h"
+#include "WebProcessSupplement.h"
 #include <wtf/HashSet.h>
 #include <wtf/text/WTFString.h>
 
@@ -51,15 +50,21 @@ class ResourceResponse;
 namespace WebKit {
 
 class ChildProcess;
+struct NetworkProcessCreationParameters;
 
-class CustomProtocolManager : private CoreIPC::MessageReceiver {
+class CustomProtocolManager : public WebProcessSupplement {
   WTF_MAKE_NONCOPYABLE(CustomProtocolManager);
 
  public:
-  static CustomProtocolManager& shared();
+  explicit CustomProtocolManager(ChildProcess*);
 
-  void initialize(ChildProcess*);
-  void connectionEstablished();
+  static const AtomicString& supplementName();
+
+#if ENABLE(NETWORK_PROCESS)
+  // FIXME: Once NetworkProcessSupplement exists, this should
+  // move to the private section.
+  void initialize(const NetworkProcessCreationParameters&);
+#endif
 
   ChildProcess* childProcess() const { return m_childProcess; }
 
@@ -73,7 +78,8 @@ class CustomProtocolManager : private CoreIPC::MessageReceiver {
 #endif
 
  private:
-  CustomProtocolManager();
+  // WebProcessSupplement
+  void initialize(const WebProcessCreationParameters&) OVERRIDE;
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,

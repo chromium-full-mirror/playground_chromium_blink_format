@@ -56,11 +56,8 @@ NetworkProcess::NetworkProcess()
     : m_hasSetCacheModel(false),
       m_cacheModel(CacheModelDocumentViewer),
       m_downloadsAuthenticationManager(new AuthenticationManager(this)),
-      m_cookieManager(new WebCookieManager(this)) {
-#if ENABLE(CUSTOM_PROTOCOLS)
-  CustomProtocolManager::shared().initialize(this);
-#endif
-}
+      m_cookieManager(new WebCookieManager(this)),
+      m_customProtocolManager(new CustomProtocolManager(this)) {}
 
 NetworkProcess::~NetworkProcess() {}
 
@@ -159,13 +156,7 @@ void NetworkProcess::initializeNetworkProcess(
   if (parameters.privateBrowsingEnabled)
     RemoteNetworkingContext::ensurePrivateBrowsingSession();
 
-#if ENABLE(CUSTOM_PROTOCOLS)
-  CustomProtocolManager::shared().connectionEstablished();
-  for (size_t i = 0;
-       i < parameters.urlSchemesRegisteredForCustomProtocols.size(); ++i)
-    CustomProtocolManager::shared().registerScheme(
-        parameters.urlSchemesRegisteredForCustomProtocols[i]);
-#endif
+  m_customProtocolManager->initialize(parameters);
 }
 
 void NetworkProcess::createNetworkConnectionToWebProcess() {
@@ -206,16 +197,6 @@ void NetworkProcess::downloadRequest(uint64_t downloadID,
 void NetworkProcess::cancelDownload(uint64_t downloadID) {
   downloadManager().cancelDownload(downloadID);
 }
-
-#if ENABLE(CUSTOM_PROTOCOLS)
-void NetworkProcess::registerSchemeForCustomProtocol(const String& scheme) {
-  CustomProtocolManager::shared().registerScheme(scheme);
-}
-
-void NetworkProcess::unregisterSchemeForCustomProtocol(const String& scheme) {
-  CustomProtocolManager::shared().unregisterScheme(scheme);
-}
-#endif
 
 void NetworkProcess::setCacheModel(uint32_t cm) {
   CacheModel cacheModel = static_cast<CacheModel>(cm);
