@@ -26,10 +26,11 @@
 #ifndef SnapshotImageGL_h
 #define SnapshotImageGL_h
 
+#include <RefPtrCairo.h>
 #include <wtf/OwnArrayPtr.h>
 
 #if USE(ACCELERATED_COMPOSITING)
-PassOwnArrayPtr<unsigned char> getImageDataFromFrameBuffer(int x,
+PassRefPtr<cairo_surface_t> getImageSurfaceFromFrameBuffer(int x,
                                                            int y,
                                                            int width,
                                                            int height);
