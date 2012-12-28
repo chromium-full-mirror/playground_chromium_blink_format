@@ -40,6 +40,12 @@ using namespace WebCore;
 
 namespace WebKit {
 
+const AtomicString& WebResourceCacheManager::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebResourceCacheManager",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 WebResourceCacheManager::WebResourceCacheManager(WebProcess* process)
     : m_process(process) {
   m_process->addMessageReceiver(

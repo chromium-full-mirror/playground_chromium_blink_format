@@ -218,8 +218,8 @@ void WebFrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
     return;
 
   WebProcess::shared()
-      .authenticationManager()
-      .didReceiveAuthenticationChallenge(m_frame, challenge);
+      .supplement<AuthenticationManager>()
+      ->didReceiveAuthenticationChallenge(m_frame, challenge);
 }
 
 void WebFrameLoaderClient::dispatchDidCancelAuthenticationChallenge(
