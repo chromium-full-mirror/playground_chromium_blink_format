@@ -25,6 +25,7 @@
 
 typedef struct _GstElement GstElement;
 typedef struct _GstPad GstPad;
+typedef struct _GstMessage GstMessage;
 
 namespace WebCore {
 
@@ -41,6 +42,7 @@ class AudioDestinationGStreamer : public AudioDestination {
   AudioIOCallback& callback() const { return m_callback; }
 
   void finishBuildingPipelineAfterWavParserPadReady(GstPad*);
+  gboolean handleMessage(GstMessage*);
 
  private:
   AudioIOCallback& m_callback;
