@@ -97,6 +97,8 @@ class InspectorDOMDebuggerAgent
                                   const String& eventName,
                                   bool synchronous);
 
+  void didProcessTask();
+
   virtual void clearFrontend();
   virtual void discardAgent();
 
@@ -110,6 +112,8 @@ class InspectorDOMDebuggerAgent
   // InspectorDebuggerAgent::Listener implementation.
   virtual void debuggerWasEnabled();
   virtual void debuggerWasDisabled();
+  virtual void stepInto();
+  virtual void didPause();
   void disable();
 
   void descriptionForDOMEvent(Node* target,
@@ -127,6 +131,7 @@ class InspectorDOMDebuggerAgent
   InspectorDOMAgent* m_domAgent;
   InspectorDebuggerAgent* m_debuggerAgent;
   HashMap<Node*, uint32_t> m_domBreakpoints;
+  bool m_pauseInNextEventListener;
 };
 
 }  // namespace WebCore

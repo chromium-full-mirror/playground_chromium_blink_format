@@ -107,6 +107,7 @@ class ScriptDebugServer : protected JSC::Debugger {
   }
 
   bool isPaused() { return m_paused; }
+  bool runningNestedMessageLoop() { return m_runningNestedMessageLoop; }
 
   void compileScript(ScriptState*,
                      const String& expression,
@@ -214,6 +215,7 @@ class ScriptDebugServer : protected JSC::Debugger {
   PauseOnExceptionsState m_pauseOnExceptionsState;
   bool m_pauseOnNextStatement;
   bool m_paused;
+  bool m_runningNestedMessageLoop;
   bool m_doneProcessingDebuggerEvents;
   bool m_breakpointsActivated;
   JavaScriptCallFrame* m_pauseOnCallFrame;

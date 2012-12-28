@@ -106,6 +106,7 @@ class ScriptDebugServer {
   void runPendingTasks();
 
   bool isPaused();
+  bool runningNestedMessageLoop() { return m_runningNestedMessageLoop; }
 
   v8::Local<v8::Value> functionScopes(v8::Handle<v8::Function>);
   v8::Local<v8::Value> getInternalProperties(v8::Handle<v8::Object>&);
@@ -162,6 +163,7 @@ class ScriptDebugServer {
  private:
   class ScriptPreprocessor;
   OwnPtr<ScriptPreprocessor> m_scriptPreprocessor;
+  bool m_runningNestedMessageLoop;
 };
 
 }  // namespace WebCore

@@ -85,6 +85,7 @@ class InspectorDebuggerAgent
   virtual void restore();
 
   bool isPaused();
+  bool runningNestedMessageLoop();
   void addMessageToConsole(MessageSource, MessageType);
 
   // Part of the protocol.
@@ -181,6 +182,8 @@ class InspectorDebuggerAgent
     virtual ~Listener() {}
     virtual void debuggerWasEnabled() = 0;
     virtual void debuggerWasDisabled() = 0;
+    virtual void stepInto() = 0;
+    virtual void didPause() = 0;
   };
   void setListener(Listener* listener) { m_listener = listener; }
 

@@ -155,7 +155,8 @@ class ScriptDebugServer::ScriptPreprocessor {
 
 ScriptDebugServer::ScriptDebugServer()
     : m_pauseOnExceptionsState(DontPauseOnExceptions),
-      m_breakpointsActivated(true) {}
+      m_breakpointsActivated(true),
+      m_runningNestedMessageLoop(false) {}
 
 ScriptDebugServer::~ScriptDebugServer() {}
 
@@ -437,7 +438,9 @@ void ScriptDebugServer::breakProgram(v8::Handle<v8::Object> executionState,
   listener->didPause(currentCallFrameState, currentCallFrame(),
                      ScriptValue(exception));
 
+  m_runningNestedMessageLoop = true;
   runMessageLoopOnPause(m_pausedContext);
+  m_runningNestedMessageLoop = false;
 }
 
 void ScriptDebugServer::v8DebugEventCallback(
