@@ -50,14 +50,16 @@ bool WebViewInputMethodFilter::canEdit() {
 }
 
 bool WebViewInputMethodFilter::sendSimpleKeyEvent(GdkEventKey* event,
-                                                  WTF::String simpleString) {
+                                                  WTF::String simpleString,
+                                                  EventFakedForComposition) {
   PlatformKeyboardEvent platformEvent(event, CompositionResults(simpleString));
   return focusedOrMainFrame()->eventHandler()->keyEvent(platformEvent);
 }
 
 bool WebViewInputMethodFilter::sendKeyEventWithCompositionResults(
     GdkEventKey* event,
-    ResultsToSend resultsToSend) {
+    ResultsToSend resultsToSend,
+    EventFakedForComposition) {
   PlatformKeyboardEvent platformEvent(
       event,
       CompositionResults(CompositionResults::WillSendCompositionResultsSoon));

@@ -482,17 +482,19 @@ class WebPage : public APIObject,
   void commitPageTransitionViewport();
 #endif
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(GTK)
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,
                       uint64_t selectionStart,
                       uint64_t selectionEnd,
                       uint64_t replacementRangeStart,
-                      uint64_t replacementRangeEnd);
+                      uint64_t replacementRangeEnd,
+                      EditorState&);
   void confirmComposition(const String& text,
                           int64_t selectionStart,
-                          int64_t selectionLength);
-  void cancelComposition();
+                          int64_t selectionLength,
+                          EditorState&);
+  void cancelComposition(EditorState&);
 #endif
 
 #if PLATFORM(MAC)
