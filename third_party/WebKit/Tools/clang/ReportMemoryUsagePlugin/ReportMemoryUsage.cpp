@@ -67,7 +67,7 @@ class ReportMemoryUsageVisitor
   void emitWarning(SourceLocation, const char* rawError);
   CXXMethodDecl* findInstrumentationMethod(CXXRecordDecl*);
   bool needsToBeInstrumented(const Type*);
-  void CheckMembersCoverage(const CXXRecordDecl* instrumentedClass,
+  void checkMembersCoverage(const CXXRecordDecl* instrumentedClass,
                             const Strings& instrumentedMembers,
                             SourceLocation);
 
@@ -146,7 +146,10 @@ bool AddMemberCallVisitor::VisitCallExpr(CallExpr* callExpr) {
   if (instrumented || !methodCallExpr) {
     for (CallExpr::arg_iterator i = callExpr->arg_begin();
          i != callExpr->arg_end(); ++i) {
-      if (MemberExpr* memberExpr = dyn_cast<MemberExpr>(*i))
+      Expr* expr = *i;
+      while (ImplicitCastExpr::classof(expr))
+        expr = static_cast<ImplicitCastExpr*>(expr)->getSubExpr();
+      if (MemberExpr* memberExpr = dyn_cast<MemberExpr>(expr))
         m_instrumentedMembers.push_back(
             memberExpr->getMemberNameInfo().getAsString());
     }
@@ -161,7 +164,7 @@ bool ReportMemoryUsageVisitor::VisitCXXMethodDecl(clang::CXXMethodDecl* decl) {
     if (fullLocation.isValid()) {
       AddMemberCallVisitor visitor;
       visitor.TraverseStmt(decl->getBody());
-      CheckMembersCoverage(decl->getParent(), visitor.instrumentedMembers(),
+      checkMembersCoverage(decl->getParent(), visitor.instrumentedMembers(),
                            decl->getLocStart());
     }
   }
@@ -213,7 +216,7 @@ bool ReportMemoryUsageVisitor::needsToBeInstrumented(const Type* type) {
   return true;
 }
 
-void ReportMemoryUsageVisitor::CheckMembersCoverage(
+void ReportMemoryUsageVisitor::checkMembersCoverage(
     const CXXRecordDecl* instrumentedClass,
     const Strings& instrumentedMembers,
     SourceLocation location) {
