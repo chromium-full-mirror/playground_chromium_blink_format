@@ -28,6 +28,7 @@
 
 #if ENABLE(SQL_DATABASE)
 
+#include "MessageReceiver.h"
 #include "WebProcessSupplement.h"
 #include <WebCore/DatabaseManagerClient.h>
 #include <stdint.h>
@@ -38,7 +39,8 @@ namespace WebKit {
 class WebProcess;
 
 class WebDatabaseManager : public WebCore::DatabaseManagerClient,
-                           public WebProcessSupplement {
+                           public WebProcessSupplement,
+                           public CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(WebDatabaseManager);
 
  public:

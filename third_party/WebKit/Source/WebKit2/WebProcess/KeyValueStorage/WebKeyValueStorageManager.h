@@ -26,6 +26,7 @@
 #ifndef WebKeyValueStorageManager_h
 #define WebKeyValueStorageManager_h
 
+#include "MessageReceiver.h"
 #include "WebProcessSupplement.h"
 #include <WebCore/StorageTrackerClient.h>
 #include <wtf/Noncopyable.h>
@@ -38,7 +39,8 @@ class WebProcess;
 struct SecurityOriginData;
 
 class WebKeyValueStorageManager : public WebCore::StorageTrackerClient,
-                                  public WebProcessSupplement {
+                                  public WebProcessSupplement,
+                                  public CoreIPC::MessageReceiver {
   WTF_MAKE_NONCOPYABLE(WebKeyValueStorageManager);
 
  public:
