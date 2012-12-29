@@ -306,6 +306,7 @@ class MemoryClassInfo {
     if (!m_skipMembers)
       m_memoryInstrumentation->addObject(member, m_memoryObjectInfo, edgeName);
   }
+
   WTF_EXPORT_PRIVATE void addRawBuffer(const void* buffer,
                                        size_t,
                                        const char* nodeName = 0,
@@ -317,6 +318,8 @@ class MemoryClassInfo {
   WTF_EXPORT_PRIVATE void setCustomAllocation(bool);
 
   void addWeakPointer(void*) {}
+  template <typename M>
+  void ignoreMember(const M&) {}
 
  private:
   WTF_EXPORT_PRIVATE void init(const void* pointer,
