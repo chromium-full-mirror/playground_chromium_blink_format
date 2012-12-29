@@ -33,8 +33,6 @@
 namespace WebCore {
 
 class GLXCurrentContextWrapper : public GLPlatformContext {
-  WTF_MAKE_NONCOPYABLE(GLXCurrentContextWrapper);
-
  public:
   GLXCurrentContextWrapper() : GLPlatformContext() {
     m_contextHandle = glXGetCurrentContext();
@@ -44,16 +42,14 @@ class GLXCurrentContextWrapper : public GLPlatformContext {
 };
 
 class GLXOffScreenContext : public GLPlatformContext {
-  WTF_MAKE_NONCOPYABLE(GLXOffScreenContext);
-
  public:
   GLXOffScreenContext();
   virtual ~GLXOffScreenContext();
-  bool initialize(GLPlatformSurface*);
-  bool platformMakeCurrent(GLPlatformSurface*);
-  void platformReleaseCurrent();
-  void destroy();
-  bool isCurrentContext() const;
+  virtual bool initialize(GLPlatformSurface*) OVERRIDE;
+  virtual bool platformMakeCurrent(GLPlatformSurface*) OVERRIDE;
+  virtual void platformReleaseCurrent() OVERRIDE;
+  virtual void destroy() OVERRIDE;
+  virtual bool isCurrentContext() const OVERRIDE;
 
  private:
   void freeResources();
