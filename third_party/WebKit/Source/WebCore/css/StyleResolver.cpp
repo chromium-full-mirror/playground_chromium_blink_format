@@ -273,7 +273,8 @@ StyleResolver::StyleResolver(Document* document, bool matchAuthorAndUserStyles)
       m_matchedPropertiesCacheSweepTimer(
           this,
           &StyleResolver::sweepMatchedPropertiesCache),
-      m_checker(document, !document->inQuirksMode()),
+      m_document(document),
+      m_checker(document),
       m_parentStyle(0),
       m_rootElementStyle(0),
       m_element(0),
@@ -1075,7 +1076,7 @@ inline void StyleResolver::initElement(Element* e) {
                           ? static_cast<StyledElement*>(m_element)
                           : 0;
     m_elementLinkState =
-        m_checker.document()->visitedLinkState()->determineLinkState(m_element);
+        document()->visitedLinkState()->determineLinkState(m_element);
     if (e && e == e->document()->documentElement()) {
       e->document()->setDirectionSetOnDocumentElement(false);
       e->document()->setWritingModeSetOnDocumentElement(false);
@@ -1104,7 +1105,7 @@ inline void StyleResolver::initForStyleResolve(Element* e,
   }
 
   Node* docElement = e ? e->document()->documentElement() : 0;
-  RenderStyle* docStyle = m_checker.document()->renderStyle();
+  RenderStyle* docStyle = document()->renderStyle();
   m_rootElementStyle =
       docElement && e != docElement ? docElement->renderStyle() : docStyle;
 
@@ -1483,7 +1484,7 @@ void StyleResolver::matchUARules(MatchResult& result) {
 
   // If document uses view source styles (in view source mode or in xml viewer
   // mode), then we match rules from the view source style sheet.
-  if (m_checker.document()->isViewSource()) {
+  if (document()->isViewSource()) {
     if (!defaultViewSourceStyle)
       loadViewSourceStyle();
     matchUARules(result, defaultViewSourceStyle);
@@ -1961,9 +1962,9 @@ PassRefPtr<RenderStyle> StyleResolver::pseudoStyleForElement(
 }
 
 PassRefPtr<RenderStyle> StyleResolver::styleForPage(int pageIndex) {
-  initForStyleResolve(
-      m_checker.document()->documentElement());  // m_rootElementStyle will be
-                                                 // set to the document style.
+  initForStyleResolve(document()->documentElement());  // m_rootElementStyle
+                                                       // will be set to the
+                                                       // document style.
 
   m_style = RenderStyle::create();
   m_style->inheritFrom(m_rootElementStyle);
@@ -3548,7 +3549,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
           setFontSize(
               fontDescription,
               fontSizeForKeyword(
-                  m_checker.document(),
+                  document(),
                   CSSValueXxSmall + fontDescription.keywordSize() - 1, false));
         fontDescription.setGenericFamily(initialDesc.genericFamily());
         if (!initialDesc.firstFamily().familyIsEmpty())
@@ -3641,7 +3642,7 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
                 oldFamilyUsedFixedDefaultSize)
           setFontSize(fontDescription,
                       fontSizeForKeyword(
-                          m_checker.document(),
+                          document(),
                           CSSValueXxSmall + fontDescription.keywordSize() - 1,
                           !oldFamilyUsedFixedDefaultSize));
 
@@ -3698,14 +3699,13 @@ void StyleResolver::applyProperty(CSSPropertyID id, CSSValue* value) {
             return;
           fontDescription.setRenderingMode(settings->fontRenderingMode());
           fontDescription.setUsePrinterFont(
-              m_checker.document()->printing() ||
+              document()->printing() ||
               !settings->screenFontSubstitutionEnabled());
 
           // Handle the zoom factor.
           fontDescription.setComputedSize(getComputedSizeFromSpecifiedSize(
-              m_checker.document(), m_style.get(),
-              fontDescription.isAbsoluteSize(), fontDescription.specifiedSize(),
-              useSVGZoomRules()));
+              document(), m_style.get(), fontDescription.isAbsoluteSize(),
+              fontDescription.specifiedSize(), useSVGZoomRules()));
           setFontDescription(fontDescription);
         }
       } else if (value->isFontValue()) {
@@ -4656,7 +4656,7 @@ void StyleResolver::checkForGenericFamilyChange(RenderStyle* style,
   // multiplying by our scale factor.
   float size;
   if (childFont.keywordSize())
-    size = fontSizeForKeyword(m_checker.document(),
+    size = fontSizeForKeyword(document(),
                               CSSValueXxSmall + childFont.keywordSize() - 1,
                               childFont.useFixedDefaultSize());
   else {
@@ -4681,7 +4681,7 @@ void StyleResolver::initializeFontStyle(Settings* settings) {
   FontDescription fontDescription;
   fontDescription.setGenericFamily(FontDescription::StandardFamily);
   fontDescription.setRenderingMode(settings->fontRenderingMode());
-  fontDescription.setUsePrinterFont(m_checker.document()->printing() ||
+  fontDescription.setUsePrinterFont(document()->printing() ||
                                     !settings->screenFontSubstitutionEnabled());
   const AtomicString& standardFontFamily =
       documentSettings()->standardFontFamily();
@@ -4691,7 +4691,7 @@ void StyleResolver::initializeFontStyle(Settings* settings) {
   }
   fontDescription.setKeywordSize(CSSValueMedium - CSSValueXxSmall + 1);
   setFontSize(fontDescription,
-              fontSizeForKeyword(m_checker.document(), CSSValueMedium, false));
+              fontSizeForKeyword(document(), CSSValueMedium, false));
   m_style->setLineHeight(RenderStyle::initialLineHeight());
   m_lineHeightValue = 0;
   setFontDescription(fontDescription);
@@ -4700,8 +4700,8 @@ void StyleResolver::initializeFontStyle(Settings* settings) {
 void StyleResolver::setFontSize(FontDescription& fontDescription, float size) {
   fontDescription.setSpecifiedSize(size);
   fontDescription.setComputedSize(getComputedSizeFromSpecifiedSize(
-      m_checker.document(), m_style.get(), fontDescription.isAbsoluteSize(),
-      size, useSVGZoomRules()));
+      document(), m_style.get(), fontDescription.isAbsoluteSize(), size,
+      useSVGZoomRules()));
 }
 
 float StyleResolver::getComputedSizeFromSpecifiedSize(Document* document,

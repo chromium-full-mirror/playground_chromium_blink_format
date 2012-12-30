@@ -182,7 +182,7 @@ class StyleResolver {
   RenderStyle* parentStyle() const { return m_parentStyle; }
   RenderStyle* rootElementStyle() const { return m_rootElementStyle; }
   Element* element() const { return m_element; }
-  Document* document() const { return m_checker.document(); }
+  Document* document() const { return m_document; }
   const FontDescription& fontDescription() {
     return style()->fontDescription();
   }
@@ -513,7 +513,7 @@ class StyleResolver {
                              bool isLeftPage,
                              bool isFirstPage,
                              const String& pageName);
-  Settings* documentSettings() { return m_checker.document()->settings(); }
+  Settings* documentSettings() { return m_document->settings(); }
 
   bool isLeftPage(int pageIndex) const;
   bool isRightPage(int pageIndex) const { return !isLeftPage(pageIndex); }
@@ -640,6 +640,7 @@ class StyleResolver {
   PseudoId m_dynamicPseudo;
   PseudoId m_pseudoStyle;
 
+  Document* m_document;
   SelectorChecker m_checker;
   SelectorFilter m_selectorFilter;
 
