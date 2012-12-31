@@ -34,6 +34,12 @@
 
 namespace WebKit {
 
+const AtomicString& WebApplicationCacheManagerProxy::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebApplicationCacheManagerProxy",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 PassRefPtr<WebApplicationCacheManagerProxy>
 WebApplicationCacheManagerProxy::create(WebContext* context) {
   return adoptRef(new WebApplicationCacheManagerProxy(context));
@@ -41,19 +47,31 @@ WebApplicationCacheManagerProxy::create(WebContext* context) {
 
 WebApplicationCacheManagerProxy::WebApplicationCacheManagerProxy(
     WebContext* context)
-    : m_webContext(context) {
-  m_webContext->addMessageReceiver(
+    : WebContextSupplement(context) {
+  context->addMessageReceiver(
       Messages::WebApplicationCacheManagerProxy::messageReceiverName(), this);
 }
 
 WebApplicationCacheManagerProxy::~WebApplicationCacheManagerProxy() {}
 
-void WebApplicationCacheManagerProxy::invalidate() {
+void WebApplicationCacheManagerProxy::contextDestroyed() {
+  invalidateCallbackMap(m_arrayCallbacks);
+}
+
+void WebApplicationCacheManagerProxy::processDidClose(WebProcessProxy*) {
   invalidateCallbackMap(m_arrayCallbacks);
 }
 
 bool WebApplicationCacheManagerProxy::shouldTerminate(WebProcessProxy*) const {
   return m_arrayCallbacks.isEmpty();
+}
+
+void WebApplicationCacheManagerProxy::refWebContextSupplement() {
+  APIObject::ref();
+}
+
+void WebApplicationCacheManagerProxy::derefWebContextSupplement() {
+  APIObject::deref();
 }
 
 void WebApplicationCacheManagerProxy::didReceiveMessage(
@@ -66,6 +84,9 @@ void WebApplicationCacheManagerProxy::didReceiveMessage(
 
 void WebApplicationCacheManagerProxy::getApplicationCacheOrigins(
     PassRefPtr<ArrayCallback> prpCallback) {
+  if (!context())
+    return;
+
   RefPtr<ArrayCallback> callback = prpCallback;
 
   uint64_t callbackID = callback->callbackID();
@@ -73,7 +94,7 @@ void WebApplicationCacheManagerProxy::getApplicationCacheOrigins(
 
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Make manipulating cache
   // information work with per-tab WebProcess.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebApplicationCacheManager::GetApplicationCacheOrigins(
           callbackID));
 }
@@ -87,6 +108,9 @@ void WebApplicationCacheManagerProxy::didGetApplicationCacheOrigins(
 
 void WebApplicationCacheManagerProxy::deleteEntriesForOrigin(
     WebSecurityOrigin* origin) {
+  if (!context())
+    return;
+
   SecurityOriginData securityOriginData;
   securityOriginData.protocol = origin->protocol();
   securityOriginData.host = origin->host();
@@ -94,15 +118,18 @@ void WebApplicationCacheManagerProxy::deleteEntriesForOrigin(
 
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Make manipulating cache
   // information work with per-tab WebProcess.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebApplicationCacheManager::DeleteEntriesForOrigin(
           securityOriginData));
 }
 
 void WebApplicationCacheManagerProxy::deleteAllEntries() {
+  if (!context())
+    return;
+
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Make manipulating cache
   // information work with per-tab WebProcess.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebApplicationCacheManager::DeleteAllEntries());
 }
 
