@@ -929,6 +929,8 @@ class WebPageProxy : public APIObject
   double minimumLayoutWidth() const { return m_minimumLayoutWidth; }
   void setMinimumLayoutWidth(double);
 
+  void setFrameInViewSourceMode(WebFrameProxy*, bool inViewSourceMode);
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
