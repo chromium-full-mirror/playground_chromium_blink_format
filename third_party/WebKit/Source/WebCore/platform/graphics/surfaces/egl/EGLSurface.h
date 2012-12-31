@@ -28,7 +28,7 @@
 
 #if USE(EGL) && USE(GRAPHICS_SURFACE)
 
-#include "EGLConfigHelper.h"
+#include "EGLConfigSelector.h"
 #include "GLPlatformSurface.h"
 
 #include <glx/X11WindowResources.h>
@@ -52,7 +52,7 @@ class EGLWindowTransportSurface : public GLPlatformSurface {
  private:
   void freeEGLResources();
   OwnPtr<NativeOffScreenWindow> m_nativeResource;
-  OwnPtr<EGLConfigHelper> m_eglConfigHelper;
+  OwnPtr<EGLConfigSelector> m_configSelector;
 };
 }
 
