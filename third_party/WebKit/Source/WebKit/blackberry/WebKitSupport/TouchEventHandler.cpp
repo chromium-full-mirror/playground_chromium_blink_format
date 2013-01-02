@@ -106,20 +106,17 @@ void TouchEventHandler::handleTouchPoint(const Platform::TouchPoint& point,
       if (!m_lastFatFingersResult.isValid())
         doFatFingers(point);
 
-      Element* elementUnderFatFinger =
-          m_lastFatFingersResult.nodeAsElementIfApplicable();
-
       // Check for text selection
       if (m_lastFatFingersResult.isTextInput()) {
-        elementUnderFatFinger =
+        Element* elementUnderFatFinger =
             m_lastFatFingersResult.nodeAsElementIfApplicable(
                 FatFingersResult::ShadowContentNotAllowed,
                 true /* shouldUseRootEditableElement */);
         m_shouldRequestSpellCheckOptions =
             m_webPage->m_inputHandler
                 ->shouldRequestSpellCheckingOptionsForPoint(
-                    point.documentContentPosition(), elementUnderFatFinger,
-                    m_spellCheckOptionRequest);
+                    m_lastFatFingersResult.adjustedPosition(),
+                    elementUnderFatFinger, m_spellCheckOptionRequest);
       }
 
       handleFatFingerPressed(shiftActive, altActive, ctrlActive);
