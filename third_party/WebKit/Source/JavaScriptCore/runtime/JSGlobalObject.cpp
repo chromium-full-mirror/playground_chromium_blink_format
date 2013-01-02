@@ -128,7 +128,8 @@ JSGlobalObject::JSGlobalObject(
       m_evalEnabled(true),
       m_globalObjectMethodTable(globalObjectMethodTable
                                     ? globalObjectMethodTable
-                                    : &s_globalObjectMethodTable) {}
+                                    : &s_globalObjectMethodTable),
+      m_apiData(0) {}
 
 JSGlobalObject::~JSGlobalObject() {
   if (m_debugger)

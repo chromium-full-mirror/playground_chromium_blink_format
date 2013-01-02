@@ -202,6 +202,8 @@ class JSGlobalObject : public JSSegmentedVariableObject {
     return globalObjectMethodTable()->supportsProfiling(this);
   }
 
+  void* m_apiData;
+
  protected:
   JS_EXPORT_PRIVATE explicit JSGlobalObject(JSGlobalData&,
                                             Structure*,

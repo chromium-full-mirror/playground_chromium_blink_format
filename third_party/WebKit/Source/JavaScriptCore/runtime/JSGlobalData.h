@@ -455,6 +455,8 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
 
   JS_EXPORT_PRIVATE void discardAllCode();
 
+  void* m_apiData;
+
  private:
   friend class LLIntOffsetsExtractor;
 
