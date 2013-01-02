@@ -313,7 +313,9 @@ class AssemblyHelpers : public MacroAssembler {
   bool strictModeFor(CodeOrigin codeOrigin) {
     if (!codeOrigin.inlineCallFrame)
       return codeBlock()->isStrictMode();
-    return codeOrigin.inlineCallFrame->callee->jsExecutable()->isStrictMode();
+    return jsCast<FunctionExecutable*>(
+               codeOrigin.inlineCallFrame->executable.get())
+        ->isStrictMode();
   }
 
   ExecutableBase* executableFor(const CodeOrigin& codeOrigin);
