@@ -129,7 +129,7 @@ bool InsertParagraphSeparatorCommand::shouldUseDefaultParagraphElement(
 void InsertParagraphSeparatorCommand::getAncestorsInsideBlock(
     const Node* insertionNode,
     Element* outerBlock,
-    Vector<Element*>& ancestors) {
+    Vector<RefPtr<Element>>& ancestors) {
   ancestors.clear();
 
   // Build up list of ancestors elements between the insertion node and the
@@ -143,7 +143,7 @@ void InsertParagraphSeparatorCommand::getAncestorsInsideBlock(
 
 PassRefPtr<Element>
 InsertParagraphSeparatorCommand::cloneHierarchyUnderNewBlock(
-    const Vector<Element*>& ancestors,
+    const Vector<RefPtr<Element>>& ancestors,
     PassRefPtr<Element> blockToInsert) {
   // Make clones of ancestors in between the start node and the start block.
   RefPtr<Element> parent = blockToInsert;
@@ -261,7 +261,7 @@ void InsertParagraphSeparatorCommand::doApply() {
 
     // Recreate the same structure in the new paragraph.
 
-    Vector<Element*> ancestors;
+    Vector<RefPtr<Element>> ancestors;
     getAncestorsInsideBlock(
         positionOutsideTabSpan(insertionPosition).deprecatedNode(),
         startBlock.get(), ancestors);
@@ -308,7 +308,7 @@ void InsertParagraphSeparatorCommand::doApply() {
 
     // Recreate the same structure in the new paragraph.
 
-    Vector<Element*> ancestors;
+    Vector<RefPtr<Element>> ancestors;
     getAncestorsInsideBlock(positionAvoidingSpecialElementBoundary(
                                 positionOutsideTabSpan(insertionPosition))
                                 .deprecatedNode(),

@@ -53,9 +53,9 @@ class InsertParagraphSeparatorCommand : public CompositeEditCommand {
   void applyStyleAfterInsertion(Node* originalEnclosingBlock);
   void getAncestorsInsideBlock(const Node* insertionNode,
                                Element* outerBlock,
-                               Vector<Element*>& ancestors);
+                               Vector<RefPtr<Element>>& ancestors);
   PassRefPtr<Element> cloneHierarchyUnderNewBlock(
-      const Vector<Element*>& ancestors,
+      const Vector<RefPtr<Element>>& ancestors,
       PassRefPtr<Element> blockToInsert);
 
   bool shouldUseDefaultParagraphElement(Node*) const;
