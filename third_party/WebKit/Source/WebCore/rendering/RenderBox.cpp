@@ -508,6 +508,19 @@ LayoutUnit RenderBox::constrainLogicalHeightByMinMax(
                                 MinSize, styleToUse->logicalMinHeight()));
 }
 
+LayoutUnit RenderBox::constrainContentBoxLogicalHeightByMinMax(
+    LayoutUnit logicalHeight) const {
+  RenderStyle* styleToUse = style();
+  if (!styleToUse->logicalMaxHeight().isUndefined()) {
+    LayoutUnit maxH =
+        computeContentLogicalHeight(MaxSize, styleToUse->logicalMaxHeight());
+    if (maxH != -1)
+      logicalHeight = min(logicalHeight, maxH);
+  }
+  return max(logicalHeight, computeContentLogicalHeight(
+                                MinSize, styleToUse->logicalMinHeight()));
+}
+
 IntRect RenderBox::absoluteContentBox() const {
   // This is wrong with transforms and flipped writing modes.
   IntRect rect = pixelSnappedIntRect(contentBoxRect());
@@ -2712,7 +2725,7 @@ LayoutUnit RenderBox::computeLogicalHeightUsing(SizeType heightType,
 }
 
 LayoutUnit RenderBox::computeContentLogicalHeight(SizeType heightType,
-                                                  const Length& height) {
+                                                  const Length& height) const {
   LayoutUnit heightIncludingScrollbar =
       computeContentAndScrollbarLogicalHeightUsing(heightType, height);
   if (heightIncludingScrollbar == -1)
@@ -2822,11 +2835,11 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
       includeBorderPadding = true;
     }
   } else if (cbstyle->logicalHeight().isFixed()) {
-    LayoutUnit contentBoxHeightWithScrollbar =
-        cb->adjustContentBoxLogicalHeightForBoxSizing(
-            cbstyle->logicalHeight().value());
+    LayoutUnit contentBoxHeight = cb->adjustContentBoxLogicalHeightForBoxSizing(
+        cbstyle->logicalHeight().value());
     availableHeight = max<LayoutUnit>(
-        0, contentBoxHeightWithScrollbar - cb->scrollbarLogicalHeight());
+        0, cb->constrainContentBoxLogicalHeightByMinMax(
+               contentBoxHeight - cb->scrollbarLogicalHeight()));
   } else if (cbstyle->logicalHeight().isPercent() &&
              !isOutOfFlowPositionedWithSpecifiedHeight) {
     // We need to recur and compute the percentage height for our containing
@@ -2836,8 +2849,14 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(
     if (heightWithScrollbar != -1) {
       LayoutUnit contentBoxHeightWithScrollbar =
           cb->adjustContentBoxLogicalHeightForBoxSizing(heightWithScrollbar);
-      availableHeight = max<LayoutUnit>(
-          0, contentBoxHeightWithScrollbar - cb->scrollbarLogicalHeight());
+      // We need to adjust for min/max height because this method does not
+      // handle the min/max of the current block, its caller does. So the
+      // return value from the recursive call will not have been adjusted
+      // yet.
+      LayoutUnit contentBoxHeight =
+          cb->constrainContentBoxLogicalHeightByMinMax(
+              contentBoxHeightWithScrollbar - cb->scrollbarLogicalHeight());
+      availableHeight = max<LayoutUnit>(0, contentBoxHeight);
     }
   } else if (cb->isRenderView() || isOutOfFlowPositionedWithSpecifiedHeight) {
     // Don't allow this to affect the block' height() member variable, since
