@@ -545,10 +545,6 @@ PassRefPtr<RenderStyle> AnimationController::updateAnimations(
   if (!renderer->document() || renderer->document()->inPageCache())
     return newStyle;
 
-  // FIXME: We do not animate generated content yet.
-  if (renderer->isPseudoElement())
-    return newStyle;
-
   RenderStyle* oldStyle = renderer->style();
 
   if ((!oldStyle || (!oldStyle->animations() && !oldStyle->transitions())) &&
@@ -566,10 +562,10 @@ PassRefPtr<RenderStyle> AnimationController::updateAnimations(
   // have changed, we reset the animation.  We then do a blend to get new values
   // and we return
   // a new style.
-  ASSERT(renderer->node() && !renderer->isPseudoElement());  // FIXME: We do not
-                                                             // animate
-                                                             // generated
-                                                             // content yet.
+
+  // We don't support anonymous pseudo elements like :first-line or
+  // :first-letter.
+  ASSERT(renderer->node());
 
   RefPtr<CompositeAnimation> rendererAnimations =
       m_data->accessCompositeAnimation(renderer);
