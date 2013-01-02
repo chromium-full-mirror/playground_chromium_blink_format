@@ -50,7 +50,6 @@ template <typename T>
 void V8_USE(T) {}
 
 static v8::Handle<v8::Value> itemCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestEventTarget.item");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestEventTarget* imp = V8TestEventTarget::toNative(args.Holder());
@@ -70,7 +69,6 @@ fail:
 
 static v8::Handle<v8::Value> addEventListenerCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestEventTarget.addEventListener()");
   RefPtr<EventListener> listener =
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOrCreate);
   if (listener) {
@@ -86,7 +84,6 @@ static v8::Handle<v8::Value> addEventListenerCallback(
 
 static v8::Handle<v8::Value> removeEventListenerCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestEventTarget.removeEventListener()");
   RefPtr<EventListener> listener =
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOnly);
   if (listener) {
@@ -102,7 +99,6 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
 }
 
 static v8::Handle<v8::Value> dispatchEventCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestEventTarget.dispatchEvent");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestEventTarget* imp = V8TestEventTarget::toNative(args.Holder());

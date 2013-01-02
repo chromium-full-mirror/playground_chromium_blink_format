@@ -60,8 +60,6 @@ static v8::Handle<v8::Value> getNamedItems(
 v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedPropertyGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.HTMLCollection.NamedPropertyGetter");
-
   if (!info.Holder()->GetRealNamedPropertyInPrototypeChain(name).IsEmpty())
     return v8Undefined();
   if (info.Holder()->HasRealNamedCallbackProperty(name))
@@ -75,7 +73,6 @@ v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedPropertyGetter(
 
 v8::Handle<v8::Value> V8HTMLFormControlsCollection::namedItemCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.HTMLCollection.namedItem()");
   HTMLFormControlsCollection* imp =
       V8HTMLFormControlsCollection::toNative(args.Holder());
   v8::Handle<v8::Value> result = getNamedItems(

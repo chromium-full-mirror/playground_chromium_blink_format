@@ -54,7 +54,6 @@ void V8_USE(T) {}
 
 static v8::Handle<v8::Value> valueAttrGetter(v8::Local<v8::String> name,
                                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.value._get");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   return imp->value() ? imp->value()->deserialize()
@@ -64,7 +63,6 @@ static v8::Handle<v8::Value> valueAttrGetter(v8::Local<v8::String> name,
 static void valueAttrSetter(v8::Local<v8::String> name,
                             v8::Local<v8::Value> value,
                             const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.value._set");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   RefPtr<SerializedScriptValue> v =
@@ -76,7 +74,6 @@ static void valueAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> readonlyValueAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.readonlyValue._get");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   return imp->readonlyValue()
@@ -87,7 +84,6 @@ static v8::Handle<v8::Value> readonlyValueAttrGetter(
 static v8::Handle<v8::Value> cachedValueAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.cachedValue._get");
   v8::Handle<v8::String> propertyName = v8::String::NewSymbol("cachedValue");
   v8::Handle<v8::Value> value = info.Holder()->GetHiddenValue(propertyName);
   if (!value.IsEmpty())
@@ -104,7 +100,6 @@ static v8::Handle<v8::Value> cachedValueAttrGetter(
 static void cachedValueAttrSetter(v8::Local<v8::String> name,
                                   v8::Local<v8::Value> value,
                                   const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.cachedValue._set");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   RefPtr<SerializedScriptValue> v =
@@ -117,7 +112,6 @@ static void cachedValueAttrSetter(v8::Local<v8::String> name,
 
 static v8::Handle<v8::Value> portsAttrGetter(v8::Local<v8::String> name,
                                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.ports._get");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(info.Holder());
   MessagePortArray* ports = imp->ports();
@@ -134,7 +128,6 @@ static v8::Handle<v8::Value> portsAttrGetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> cachedReadonlyValueAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.cachedReadonlyValue._get");
   v8::Handle<v8::String> propertyName =
       v8::String::NewSymbol("cachedReadonlyValue");
   v8::Handle<v8::Value> value = info.Holder()->GetHiddenValue(propertyName);
@@ -151,7 +144,6 @@ static v8::Handle<v8::Value> cachedReadonlyValueAttrGetter(
 
 static v8::Handle<v8::Value> acceptTransferListCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.acceptTransferList");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestSerializedScriptValueInterface* imp =
@@ -179,7 +171,6 @@ static v8::Handle<v8::Value> acceptTransferListCallback(
 
 static v8::Handle<v8::Value> multiTransferListCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.multiTransferList");
   TestSerializedScriptValueInterface* imp =
       V8TestSerializedScriptValueInterface::toNative(args.Holder());
   if (args.Length() <= 0) {
@@ -272,8 +263,6 @@ static const V8DOMConfiguration::BatchedCallback
 
 v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestSerializedScriptValueInterface.Constructor");
-
   if (!args.IsConstructCall())
     return throwTypeError(
         "DOM object constructor cannot be called as a function.");

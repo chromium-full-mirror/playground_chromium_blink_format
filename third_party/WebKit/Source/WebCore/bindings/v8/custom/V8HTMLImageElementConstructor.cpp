@@ -54,8 +54,6 @@ WrapperTypeInfo V8HTMLImageElementConstructor::info = {
 
 static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.HTMLImageElement.Contructor");
-
   if (!args.IsConstructCall())
     return throwTypeError(
         "DOM object constructor cannot be called as a function.",

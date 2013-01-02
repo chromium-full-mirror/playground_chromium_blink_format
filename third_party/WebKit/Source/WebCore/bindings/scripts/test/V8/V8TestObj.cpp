@@ -92,7 +92,6 @@ void V8_USE(T) {}
 static v8::Handle<v8::Value> readOnlyLongAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.readOnlyLongAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->readOnlyLongAttr(), info.GetIsolate());
 }
@@ -100,7 +99,6 @@ static v8::Handle<v8::Value> readOnlyLongAttrAttrGetter(
 static v8::Handle<v8::Value> readOnlyStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.readOnlyStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->readOnlyStringAttr(), info.GetIsolate());
 }
@@ -108,7 +106,6 @@ static v8::Handle<v8::Value> readOnlyStringAttrAttrGetter(
 static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.readOnlyTestObjAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<TestObj> result = imp->readOnlyTestObjAttr();
   v8::Handle<v8::Value> wrapper =
@@ -127,21 +124,18 @@ static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
 static v8::Handle<v8::Value> staticReadOnlyLongAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.staticReadOnlyLongAttr._get");
   return v8Integer(TestObj::staticReadOnlyLongAttr(), info.GetIsolate());
 }
 
 static v8::Handle<v8::Value> staticStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.staticStringAttr._get");
   return v8String(TestObj::staticStringAttr(), info.GetIsolate());
 }
 
 static void staticStringAttrAttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.staticStringAttr._set");
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   TestObj::setStaticStringAttr(v);
   return;
@@ -149,7 +143,6 @@ static void staticStringAttrAttrSetter(v8::Local<v8::String> name,
 
 static v8::Handle<v8::Value> shortAttrAttrGetter(v8::Local<v8::String> name,
                                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.shortAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->shortAttr(), info.GetIsolate());
 }
@@ -157,7 +150,6 @@ static v8::Handle<v8::Value> shortAttrAttrGetter(v8::Local<v8::String> name,
 static void shortAttrAttrSetter(v8::Local<v8::String> name,
                                 v8::Local<v8::Value> value,
                                 const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.shortAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setShortAttr(v);
@@ -167,7 +159,6 @@ static void shortAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> unsignedShortAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.unsignedShortAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->unsignedShortAttr(), info.GetIsolate());
 }
@@ -175,7 +166,6 @@ static v8::Handle<v8::Value> unsignedShortAttrAttrGetter(
 static void unsignedShortAttrAttrSetter(v8::Local<v8::String> name,
                                         v8::Local<v8::Value> value,
                                         const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.unsignedShortAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toUInt32(value);
   imp->setUnsignedShortAttr(v);
@@ -184,7 +174,6 @@ static void unsignedShortAttrAttrSetter(v8::Local<v8::String> name,
 
 static v8::Handle<v8::Value> longAttrAttrGetter(v8::Local<v8::String> name,
                                                 const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.longAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->longAttr(), info.GetIsolate());
 }
@@ -192,7 +181,6 @@ static v8::Handle<v8::Value> longAttrAttrGetter(v8::Local<v8::String> name,
 static void longAttrAttrSetter(v8::Local<v8::String> name,
                                v8::Local<v8::Value> value,
                                const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.longAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setLongAttr(v);
@@ -202,7 +190,6 @@ static void longAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> longLongAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.longLongAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8::Number::New(static_cast<double>(imp->longLongAttr()));
 }
@@ -210,7 +197,6 @@ static v8::Handle<v8::Value> longLongAttrAttrGetter(
 static void longLongAttrAttrSetter(v8::Local<v8::String> name,
                                    v8::Local<v8::Value> value,
                                    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.longLongAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   long long v = toInt64(value);
   imp->setLongLongAttr(v);
@@ -220,7 +206,6 @@ static void longLongAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> unsignedLongLongAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.unsignedLongLongAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8::Number::New(static_cast<double>(imp->unsignedLongLongAttr()));
 }
@@ -228,7 +213,6 @@ static v8::Handle<v8::Value> unsignedLongLongAttrAttrGetter(
 static void unsignedLongLongAttrAttrSetter(v8::Local<v8::String> name,
                                            v8::Local<v8::Value> value,
                                            const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.unsignedLongLongAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   unsigned long long v = toInt64(value);
   imp->setUnsignedLongLongAttr(v);
@@ -238,7 +222,6 @@ static void unsignedLongLongAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> stringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->stringAttr(), info.GetIsolate());
 }
@@ -246,7 +229,6 @@ static v8::Handle<v8::Value> stringAttrAttrGetter(
 static void stringAttrAttrSetter(v8::Local<v8::String> name,
                                  v8::Local<v8::Value> value,
                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   imp->setStringAttr(v);
@@ -256,7 +238,6 @@ static void stringAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> testObjAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.testObjAttr._get");
   FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
                            FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(info.Holder());
@@ -266,7 +247,6 @@ static v8::Handle<v8::Value> testObjAttrAttrGetter(
 static void testObjAttrAttrSetter(v8::Local<v8::String> name,
                                   v8::Local<v8::Value> value,
                                   const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.testObjAttr._set");
   FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
                            FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(info.Holder());
@@ -280,7 +260,6 @@ static void testObjAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> XMLObjAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.XMLObjAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8Fast(imp->xmlObjAttr(), info, imp);
 }
@@ -288,7 +267,6 @@ static v8::Handle<v8::Value> XMLObjAttrAttrGetter(
 static void XMLObjAttrAttrSetter(v8::Local<v8::String> name,
                                  v8::Local<v8::Value> value,
                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.XMLObjAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -299,7 +277,6 @@ static void XMLObjAttrAttrSetter(v8::Local<v8::String> name,
 
 static v8::Handle<v8::Value> createAttrGetter(v8::Local<v8::String> name,
                                               const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.create._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Boolean(imp->isCreate(), info.GetIsolate());
 }
@@ -307,7 +284,6 @@ static v8::Handle<v8::Value> createAttrGetter(v8::Local<v8::String> name,
 static void createAttrSetter(v8::Local<v8::String> name,
                              v8::Local<v8::Value> value,
                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.create._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   bool v = value->BooleanValue();
   imp->setCreate(v);
@@ -317,7 +293,6 @@ static void createAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->fastGetAttribute(WebCore::HTMLNames::reflectedstringattrAttr),
@@ -327,7 +302,6 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
                                           v8::Local<v8::Value> value,
                                           const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedStringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
                                        value);
@@ -338,7 +312,6 @@ static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedIntegralAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedIntegralAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(
       imp->getIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr),
@@ -348,7 +321,6 @@ static v8::Handle<v8::Value> reflectedIntegralAttrAttrGetter(
 static void reflectedIntegralAttrAttrSetter(v8::Local<v8::String> name,
                                             v8::Local<v8::Value> value,
                                             const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedIntegralAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr, v);
@@ -358,7 +330,6 @@ static void reflectedIntegralAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedUnsignedIntegralAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedUnsignedIntegralAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8UnsignedInteger(
       std::max(0, imp->getIntegralAttribute(
@@ -370,7 +341,6 @@ static void reflectedUnsignedIntegralAttrAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedUnsignedIntegralAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   unsigned v = toUInt32(value);
   imp->setUnsignedIntegralAttribute(
@@ -381,7 +351,6 @@ static void reflectedUnsignedIntegralAttrAttrSetter(
 static v8::Handle<v8::Value> reflectedBooleanAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedBooleanAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Boolean(
       imp->fastHasAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr),
@@ -391,7 +360,6 @@ static v8::Handle<v8::Value> reflectedBooleanAttrAttrGetter(
 static void reflectedBooleanAttrAttrSetter(v8::Local<v8::String> name,
                                            v8::Local<v8::Value> value,
                                            const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedBooleanAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   bool v = value->BooleanValue();
   imp->setBooleanAttribute(WebCore::HTMLNames::reflectedbooleanattrAttr, v);
@@ -401,7 +369,6 @@ static void reflectedBooleanAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedURLAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedURLAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->getURLAttribute(WebCore::HTMLNames::reflectedurlattrAttr),
@@ -411,7 +378,6 @@ static v8::Handle<v8::Value> reflectedURLAttrAttrGetter(
 static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedURLAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
                                        value);
@@ -422,7 +388,6 @@ static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedStringAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->fastGetAttribute(WebCore::HTMLNames::customContentStringAttrAttr),
@@ -432,7 +397,6 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
                                           v8::Local<v8::Value> value,
                                           const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedStringAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
                                        value);
@@ -443,7 +407,6 @@ static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedCustomIntegralAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomIntegralAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->getIntegralAttribute(
                        WebCore::HTMLNames::customContentIntegralAttrAttr),
@@ -454,7 +417,6 @@ static void reflectedCustomIntegralAttrAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomIntegralAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setIntegralAttribute(WebCore::HTMLNames::customContentIntegralAttrAttr,
@@ -465,7 +427,6 @@ static void reflectedCustomIntegralAttrAttrSetter(
 static v8::Handle<v8::Value> reflectedCustomBooleanAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomBooleanAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Boolean(
       imp->fastHasAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr),
@@ -475,7 +436,6 @@ static v8::Handle<v8::Value> reflectedCustomBooleanAttrAttrGetter(
 static void reflectedCustomBooleanAttrAttrSetter(v8::Local<v8::String> name,
                                                  v8::Local<v8::Value> value,
                                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomBooleanAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   bool v = value->BooleanValue();
   imp->setBooleanAttribute(WebCore::HTMLNames::customContentBooleanAttrAttr, v);
@@ -485,7 +445,6 @@ static void reflectedCustomBooleanAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> reflectedCustomURLAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomURLAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr),
@@ -495,7 +454,6 @@ static v8::Handle<v8::Value> reflectedCustomURLAttrAttrGetter(
 static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
                                              v8::Local<v8::Value> value,
                                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.reflectedCustomURLAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<WithNullCheck>, v,
                                        value);
@@ -506,7 +464,6 @@ static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> typedArrayAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.typedArrayAttr._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8Fast(imp->typedArrayAttr(), info, imp);
 }
@@ -514,7 +471,6 @@ static v8::Handle<v8::Value> typedArrayAttrAttrGetter(
 static void typedArrayAttrAttrSetter(v8::Local<v8::String> name,
                                      v8::Local<v8::Value> value,
                                      const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.typedArrayAttr._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   Float32Array* v =
       V8Float32Array::HasInstance(value)
@@ -527,7 +483,6 @@ static void typedArrayAttrAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> attrWithGetterExceptionAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.attrWithGetterException._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   int v = imp->attrWithGetterException(ec);
@@ -539,7 +494,6 @@ static v8::Handle<v8::Value> attrWithGetterExceptionAttrGetter(
 static void attrWithGetterExceptionAttrSetter(v8::Local<v8::String> name,
                                               v8::Local<v8::Value> value,
                                               const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.attrWithGetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setAttrWithGetterException(v);
@@ -549,7 +503,6 @@ static void attrWithGetterExceptionAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> attrWithSetterExceptionAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.attrWithSetterException._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->attrWithSetterException(), info.GetIsolate());
 }
@@ -557,7 +510,6 @@ static v8::Handle<v8::Value> attrWithSetterExceptionAttrGetter(
 static void attrWithSetterExceptionAttrSetter(v8::Local<v8::String> name,
                                               v8::Local<v8::Value> value,
                                               const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.attrWithSetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   ExceptionCode ec = 0;
@@ -570,7 +522,6 @@ static void attrWithSetterExceptionAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> stringAttrWithGetterExceptionAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttrWithGetterException._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   String v = imp->stringAttrWithGetterException(ec);
@@ -583,7 +534,6 @@ static void stringAttrWithGetterExceptionAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttrWithGetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   imp->setStringAttrWithGetterException(v);
@@ -593,7 +543,6 @@ static void stringAttrWithGetterExceptionAttrSetter(
 static v8::Handle<v8::Value> stringAttrWithSetterExceptionAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttrWithSetterException._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->stringAttrWithSetterException(), info.GetIsolate());
 }
@@ -602,7 +551,6 @@ static void stringAttrWithSetterExceptionAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.stringAttrWithSetterException._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE_VOID(V8StringResource<>, v, value);
   ExceptionCode ec = 0;
@@ -615,7 +563,6 @@ static void stringAttrWithSetterExceptionAttrSetter(
 static v8::Handle<v8::Value> withScriptStateAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptStateAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -627,7 +574,6 @@ static v8::Handle<v8::Value> withScriptStateAttributeAttrGetter(
 static void withScriptStateAttributeAttrSetter(v8::Local<v8::String> name,
                                                v8::Local<v8::Value> value,
                                                const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptStateAttribute._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   ScriptState* currentState = ScriptState::current();
@@ -643,7 +589,6 @@ static void withScriptStateAttributeAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> withScriptExecutionContextAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   return toV8Fast(imp->withScriptExecutionContextAttribute(scriptContext), info,
@@ -654,7 +599,6 @@ static void withScriptExecutionContextAttributeAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAttribute._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -667,7 +611,6 @@ static void withScriptExecutionContextAttributeAttrSetter(
 static v8::Handle<v8::Value> withScriptStateAttributeRaisesAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptStateAttributeRaises._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   ScriptState* currentState = ScriptState::current();
@@ -686,7 +629,6 @@ static void withScriptStateAttributeRaisesAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptStateAttributeRaises._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -705,7 +647,6 @@ static v8::Handle<v8::Value>
 withScriptExecutionContextAttributeRaisesAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAttributeRaises._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
@@ -720,7 +661,6 @@ static void withScriptExecutionContextAttributeRaisesAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAttributeRaises._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -735,8 +675,6 @@ static v8::Handle<v8::Value>
 withScriptExecutionContextAndScriptStateAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -752,8 +690,6 @@ static void withScriptExecutionContextAndScriptStateAttributeAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateAttribute._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -774,9 +710,6 @@ static v8::Handle<v8::Value>
 withScriptExecutionContextAndScriptStateAttributeRaisesAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateAttributeRaises._"
-      "get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ExceptionCode ec = 0;
   ScriptState* currentState = ScriptState::current();
@@ -798,9 +731,6 @@ static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateAttributeRaises._"
-      "set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -821,9 +751,6 @@ static v8::Handle<v8::Value>
 withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateWithSpacesAttribute."
-      "_get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -841,9 +768,6 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS(
-      "DOM.TestObj.withScriptExecutionContextAndScriptStateWithSpacesAttribute."
-      "_set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -863,7 +787,6 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrSetter(
 static v8::Handle<v8::Value> withScriptArgumentsAndCallStackAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptArgumentsAndCallStackAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8Fast(imp->withScriptArgumentsAndCallStackAttribute(), info, imp);
 }
@@ -872,7 +795,6 @@ static void withScriptArgumentsAndCallStackAttributeAttrSetter(
     v8::Local<v8::String> name,
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.withScriptArgumentsAndCallStackAttribute._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   TestObj* v = V8TestObj::HasInstance(value)
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
@@ -886,7 +808,6 @@ static void withScriptArgumentsAndCallStackAttributeAttrSetter(
 static v8::Handle<v8::Value> conditionalAttr1AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr1._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->conditionalAttr1(), info.GetIsolate());
 }
@@ -898,7 +819,6 @@ static v8::Handle<v8::Value> conditionalAttr1AttrGetter(
 static void conditionalAttr1AttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr1._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setConditionalAttr1(v);
@@ -912,7 +832,6 @@ static void conditionalAttr1AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> conditionalAttr2AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr2._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->conditionalAttr2(), info.GetIsolate());
 }
@@ -924,7 +843,6 @@ static v8::Handle<v8::Value> conditionalAttr2AttrGetter(
 static void conditionalAttr2AttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr2._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setConditionalAttr2(v);
@@ -938,7 +856,6 @@ static void conditionalAttr2AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> conditionalAttr3AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr3._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->conditionalAttr3(), info.GetIsolate());
 }
@@ -950,7 +867,6 @@ static v8::Handle<v8::Value> conditionalAttr3AttrGetter(
 static void conditionalAttr3AttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.conditionalAttr3._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setConditionalAttr3(v);
@@ -962,7 +878,6 @@ static void conditionalAttr3AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> cachedAttribute1AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.cachedAttribute1._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return imp->cachedAttribute1().v8Value();
 }
@@ -970,7 +885,6 @@ static v8::Handle<v8::Value> cachedAttribute1AttrGetter(
 static v8::Handle<v8::Value> cachedAttribute2AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.cachedAttribute2._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return imp->cachedAttribute2().v8Value();
 }
@@ -978,7 +892,6 @@ static v8::Handle<v8::Value> cachedAttribute2AttrGetter(
 static v8::Handle<v8::Value> anyAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.anyAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return imp->anyAttribute().v8Value();
 }
@@ -986,7 +899,6 @@ static v8::Handle<v8::Value> anyAttributeAttrGetter(
 static void anyAttributeAttrSetter(v8::Local<v8::String> name,
                                    v8::Local<v8::Value> value,
                                    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.anyAttribute._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   ScriptValue v = ScriptValue(value);
   imp->setAnyAttribute(WTF::getPtr(v));
@@ -996,7 +908,6 @@ static void anyAttributeAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> enabledAtRuntimeAttr1AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeAttr1._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->enabledAtRuntimeAttr1(), info.GetIsolate());
 }
@@ -1004,7 +915,6 @@ static v8::Handle<v8::Value> enabledAtRuntimeAttr1AttrGetter(
 static void enabledAtRuntimeAttr1AttrSetter(v8::Local<v8::String> name,
                                             v8::Local<v8::Value> value,
                                             const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeAttr1._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setEnabledAtRuntimeAttr1(v);
@@ -1014,7 +924,6 @@ static void enabledAtRuntimeAttr1AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> enabledAtRuntimeAttr2AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeAttr2._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->enabledAtRuntimeAttr2(), info.GetIsolate());
 }
@@ -1022,7 +931,6 @@ static v8::Handle<v8::Value> enabledAtRuntimeAttr2AttrGetter(
 static void enabledAtRuntimeAttr2AttrSetter(v8::Local<v8::String> name,
                                             v8::Local<v8::Value> value,
                                             const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeAttr2._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setEnabledAtRuntimeAttr2(v);
@@ -1032,7 +940,6 @@ static void enabledAtRuntimeAttr2AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> enabledPerContextAttr1AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledPerContextAttr1._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->enabledPerContextAttr1(), info.GetIsolate());
 }
@@ -1040,7 +947,6 @@ static v8::Handle<v8::Value> enabledPerContextAttr1AttrGetter(
 static void enabledPerContextAttr1AttrSetter(v8::Local<v8::String> name,
                                              v8::Local<v8::Value> value,
                                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledPerContextAttr1._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setEnabledPerContextAttr1(v);
@@ -1050,7 +956,6 @@ static void enabledPerContextAttr1AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> enabledPerContextAttr2AttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledPerContextAttr2._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->enabledPerContextAttr2(), info.GetIsolate());
 }
@@ -1058,7 +963,6 @@ static v8::Handle<v8::Value> enabledPerContextAttr2AttrGetter(
 static void enabledPerContextAttr2AttrSetter(v8::Local<v8::String> name,
                                              v8::Local<v8::Value> value,
                                              const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.enabledPerContextAttr2._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setEnabledPerContextAttr2(v);
@@ -1068,7 +972,6 @@ static void enabledPerContextAttr2AttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> floatArrayAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.floatArray._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Array(imp->floatArray(), info.GetIsolate());
 }
@@ -1076,7 +979,6 @@ static v8::Handle<v8::Value> floatArrayAttrGetter(
 static void floatArrayAttrSetter(v8::Local<v8::String> name,
                                  v8::Local<v8::Value> value,
                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.floatArray._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   Vector<float> v = toNativeArray<float>(value);
   imp->setFloatArray(v);
@@ -1086,7 +988,6 @@ static void floatArrayAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> doubleArrayAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.doubleArray._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Array(imp->doubleArray(), info.GetIsolate());
 }
@@ -1094,7 +995,6 @@ static v8::Handle<v8::Value> doubleArrayAttrGetter(
 static void doubleArrayAttrSetter(v8::Local<v8::String> name,
                                   v8::Local<v8::Value> value,
                                   const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.doubleArray._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   Vector<double> v = toNativeArray<double>(value);
   imp->setDoubleArray(v);
@@ -1104,7 +1004,6 @@ static void doubleArrayAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> contentDocumentAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.contentDocument._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   if (!BindingSecurity::shouldAllowAccessToNode(BindingState::instance(),
                                                 imp->contentDocument()))
@@ -1116,7 +1015,6 @@ static v8::Handle<v8::Value> contentDocumentAttrGetter(
 static v8::Handle<v8::Value> mutablePointAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.mutablePoint._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8Fast(
       WTF::getPtr(SVGStaticPropertyTearOff<TestObj, FloatPoint>::create(
@@ -1127,7 +1025,6 @@ static v8::Handle<v8::Value> mutablePointAttrGetter(
 static void mutablePointAttrSetter(v8::Local<v8::String> name,
                                    v8::Local<v8::Value> value,
                                    const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.mutablePoint._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<SVGPropertyTearOff<FloatPoint>> v =
       V8SVGPoint::HasInstance(value)
@@ -1140,7 +1037,6 @@ static void mutablePointAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> immutablePointAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.immutablePoint._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return toV8Fast(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                       imp->immutablePoint())),
@@ -1150,7 +1046,6 @@ static v8::Handle<v8::Value> immutablePointAttrGetter(
 static void immutablePointAttrSetter(v8::Local<v8::String> name,
                                      v8::Local<v8::Value> value,
                                      const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.immutablePoint._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<SVGPropertyTearOff<FloatPoint>> v =
       V8SVGPoint::HasInstance(value)
@@ -1163,7 +1058,6 @@ static void immutablePointAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> strawberryAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.strawberry._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->blueberry(), info.GetIsolate());
 }
@@ -1171,7 +1065,6 @@ static v8::Handle<v8::Value> strawberryAttrGetter(
 static void strawberryAttrSetter(v8::Local<v8::String> name,
                                  v8::Local<v8::Value> value,
                                  const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.strawberry._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setBlueberry(v);
@@ -1181,7 +1074,6 @@ static void strawberryAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> strictFloatAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.strictFloat._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8::Number::New(imp->strictFloat());
 }
@@ -1189,7 +1081,6 @@ static v8::Handle<v8::Value> strictFloatAttrGetter(
 static void strictFloatAttrSetter(v8::Local<v8::String> name,
                                   v8::Local<v8::Value> value,
                                   const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.strictFloat._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   float v = static_cast<float>(value->NumberValue());
   imp->setStrictFloat(v);
@@ -1199,14 +1090,12 @@ static void strictFloatAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> descriptionAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.description._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->description(), info.GetIsolate());
 }
 
 static v8::Handle<v8::Value> idAttrGetter(v8::Local<v8::String> name,
                                           const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.id._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->id(), info.GetIsolate());
 }
@@ -1214,7 +1103,6 @@ static v8::Handle<v8::Value> idAttrGetter(v8::Local<v8::String> name,
 static void idAttrSetter(v8::Local<v8::String> name,
                          v8::Local<v8::Value> value,
                          const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.id._set");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   int v = toInt32(value);
   imp->setId(v);
@@ -1223,7 +1111,6 @@ static void idAttrSetter(v8::Local<v8::String> name,
 
 static v8::Handle<v8::Value> hashAttrGetter(v8::Local<v8::String> name,
                                             const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.hash._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->hash(), info.GetIsolate());
 }
@@ -1231,7 +1118,6 @@ static v8::Handle<v8::Value> hashAttrGetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> replaceableAttributeAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.replaceableAttribute._get");
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8Integer(imp->replaceableAttribute(), info.GetIsolate());
 }
@@ -1239,7 +1125,6 @@ static v8::Handle<v8::Value> replaceableAttributeAttrGetter(
 static v8::Handle<v8::Value> TestObjConstructorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.constructors._get");
   v8::Handle<v8::Value> data = info.Data();
   ASSERT(data->IsExternal());
   V8PerContextData* perContextData =
@@ -1251,12 +1136,10 @@ static v8::Handle<v8::Value> TestObjConstructorGetter(
 static void TestObjReplaceableAttrSetter(v8::Local<v8::String> name,
                                          v8::Local<v8::Value> value,
                                          const v8::AccessorInfo& info) {
-  INC_STATS("DOM.TestObj.replaceable._set");
   info.This()->ForceSet(name, value);
 }
 
 static v8::Handle<v8::Value> voidMethodCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.voidMethod");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->voidMethod();
   return v8Undefined();
@@ -1264,7 +1147,6 @@ static v8::Handle<v8::Value> voidMethodCallback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> voidMethodWithArgsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.voidMethodWithArgs");
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1284,14 +1166,12 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
 }
 
 static v8::Handle<v8::Value> longMethodCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.longMethod");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return v8Integer(imp->longMethod(), args.GetIsolate());
 }
 
 static v8::Handle<v8::Value> longMethodWithArgsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.longMethodWithArgs");
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1311,7 +1191,6 @@ static v8::Handle<v8::Value> longMethodWithArgsCallback(
 }
 
 static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.objMethod");
   FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
                            FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1320,7 +1199,6 @@ static v8::Handle<v8::Value> objMethodCallback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> objMethodWithArgsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.objMethodWithArgs");
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1341,7 +1219,6 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
 
 static v8::Handle<v8::Value> methodWithSequenceArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithSequenceArg");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1354,7 +1231,6 @@ static v8::Handle<v8::Value> methodWithSequenceArgCallback(
 
 static v8::Handle<v8::Value> methodReturningSequenceCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodReturningSequence");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1365,7 +1241,6 @@ static v8::Handle<v8::Value> methodReturningSequenceCallback(
 
 static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodThatRequiresAllArgsAndThrows");
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1392,7 +1267,6 @@ fail:
 
 static v8::Handle<v8::Value> serializedValueCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.serializedValue");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1406,7 +1280,6 @@ static v8::Handle<v8::Value> serializedValueCallback(
 }
 
 static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.idbKey");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1417,7 +1290,6 @@ static v8::Handle<v8::Value> idbKeyCallback(const v8::Arguments& args) {
 }
 
 static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.optionsObject");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1437,7 +1309,6 @@ static v8::Handle<v8::Value> optionsObjectCallback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> methodWithExceptionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithException");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -1452,7 +1323,6 @@ fail:
 
 static v8::Handle<v8::Value> addEventListenerCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.addEventListener()");
   RefPtr<EventListener> listener =
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOrCreate);
   if (listener) {
@@ -1468,7 +1338,6 @@ static v8::Handle<v8::Value> addEventListenerCallback(
 
 static v8::Handle<v8::Value> removeEventListenerCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.removeEventListener()");
   RefPtr<EventListener> listener =
       V8DOMWrapper::getEventListener(args[1], false, ListenerFindOnly);
   if (listener) {
@@ -1485,7 +1354,6 @@ static v8::Handle<v8::Value> removeEventListenerCallback(
 
 static v8::Handle<v8::Value> withScriptStateVoidCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptStateVoid");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -1502,7 +1370,6 @@ static v8::Handle<v8::Value> withScriptStateVoidCallback(
 
 static v8::Handle<v8::Value> withScriptStateObjCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptStateObj");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -1519,7 +1386,6 @@ static v8::Handle<v8::Value> withScriptStateObjCallback(
 
 static v8::Handle<v8::Value> withScriptStateVoidExceptionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptStateVoidException");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -1543,7 +1409,6 @@ fail:
 
 static v8::Handle<v8::Value> withScriptStateObjExceptionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptStateObjException");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -1567,7 +1432,6 @@ fail:
 
 static v8::Handle<v8::Value> withScriptExecutionContextCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContext");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
   imp->withScriptExecutionContext(scriptContext);
@@ -1576,7 +1440,6 @@ static v8::Handle<v8::Value> withScriptExecutionContextCallback(
 
 static v8::Handle<v8::Value> withScriptExecutionContextAndScriptStateCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAndScriptState");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -1595,7 +1458,6 @@ static v8::Handle<v8::Value> withScriptExecutionContextAndScriptStateCallback(
 static v8::Handle<v8::Value>
 withScriptExecutionContextAndScriptStateObjExceptionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAndScriptStateObjException");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -1623,7 +1485,6 @@ fail:
 static v8::Handle<v8::Value>
 withScriptExecutionContextAndScriptStateWithSpacesCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptExecutionContextAndScriptStateWithSpaces");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ScriptState* currentState = ScriptState::current();
   if (!currentState)
@@ -1643,7 +1504,6 @@ withScriptExecutionContextAndScriptStateWithSpacesCallback(
 
 static v8::Handle<v8::Value> withScriptArgumentsAndCallStackCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.withScriptArgumentsAndCallStack");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   RefPtr<ScriptArguments> scriptArguments(createScriptArguments(args, 0));
   imp->withScriptArgumentsAndCallStack(scriptArguments.release());
@@ -1652,7 +1512,6 @@ static v8::Handle<v8::Value> withScriptArgumentsAndCallStackCallback(
 
 static v8::Handle<v8::Value> methodWithOptionalArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithOptionalArg");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0) {
     imp->methodWithOptionalArg();
@@ -1666,7 +1525,6 @@ static v8::Handle<v8::Value> methodWithOptionalArgCallback(
 
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithNonOptionalArgAndOptionalArg");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1684,7 +1542,6 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndOptionalArgCallback(
 
 static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithNonOptionalArgAndTwoOptionalArgs");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1708,7 +1565,6 @@ static v8::Handle<v8::Value> methodWithNonOptionalArgAndTwoOptionalArgsCallback(
 
 static v8::Handle<v8::Value> methodWithOptionalStringCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithOptionalString");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   if (args.Length() <= 0) {
     imp->methodWithOptionalString();
@@ -1723,7 +1579,6 @@ static v8::Handle<v8::Value> methodWithOptionalStringCallback(
 
 static v8::Handle<v8::Value> methodWithOptionalStringIsUndefinedCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithOptionalStringIsUndefined");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str,
@@ -1734,7 +1589,6 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsUndefinedCallback(
 
 static v8::Handle<v8::Value> methodWithOptionalStringIsNullStringCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithOptionalStringIsNullString");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH_FOR_V8STRINGRESOURCE(
       V8StringResource<>, str,
@@ -1745,7 +1599,6 @@ static v8::Handle<v8::Value> methodWithOptionalStringIsNullStringCallback(
 
 static v8::Handle<v8::Value> methodWithCallbackArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithCallbackArg");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1759,7 +1612,6 @@ static v8::Handle<v8::Value> methodWithCallbackArgCallback(
 
 static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithNonCallbackArgAndCallbackArg");
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1775,7 +1627,6 @@ static v8::Handle<v8::Value> methodWithNonCallbackArgAndCallbackArgCallback(
 
 static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.methodWithCallbackAndOptionalArg");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   RefPtr<TestCallback> callback;
   if (args.Length() > 0 && !args[0]->IsNull() && !args[0]->IsUndefined()) {
@@ -1791,7 +1642,6 @@ static v8::Handle<v8::Value> methodWithCallbackAndOptionalArgCallback(
 
 static v8::Handle<v8::Value> conditionalMethod1Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.conditionalMethod1");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return v8String(imp->conditionalMethod1(), args.GetIsolate());
 }
@@ -1802,7 +1652,6 @@ static v8::Handle<v8::Value> conditionalMethod1Callback(
 
 static v8::Handle<v8::Value> conditionalMethod2Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.conditionalMethod2");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->conditionalMethod2();
   return v8Undefined();
@@ -1814,7 +1663,6 @@ static v8::Handle<v8::Value> conditionalMethod2Callback(
 
 static v8::Handle<v8::Value> conditionalMethod3Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.conditionalMethod3");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->conditionalMethod3();
   return v8Undefined();
@@ -1824,7 +1672,6 @@ static v8::Handle<v8::Value> conditionalMethod3Callback(
 
 static v8::Handle<v8::Value> overloadedMethod1Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod1");
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1843,7 +1690,6 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
 
 static v8::Handle<v8::Value> overloadedMethod2Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod2");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1865,7 +1711,6 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
 
 static v8::Handle<v8::Value> overloadedMethod3Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod3");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1878,7 +1723,6 @@ static v8::Handle<v8::Value> overloadedMethod3Callback(
 
 static v8::Handle<v8::Value> overloadedMethod4Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod4");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1890,7 +1734,6 @@ static v8::Handle<v8::Value> overloadedMethod4Callback(
 
 static v8::Handle<v8::Value> overloadedMethod5Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod5");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1904,7 +1747,6 @@ static v8::Handle<v8::Value> overloadedMethod5Callback(
 
 static v8::Handle<v8::Value> overloadedMethod6Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod6");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1918,7 +1760,6 @@ static v8::Handle<v8::Value> overloadedMethod6Callback(
 
 static v8::Handle<v8::Value> overloadedMethod7Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod7");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1932,7 +1773,6 @@ static v8::Handle<v8::Value> overloadedMethod7Callback(
 
 static v8::Handle<v8::Value> overloadedMethod8Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod8");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1948,7 +1788,6 @@ static v8::Handle<v8::Value> overloadedMethod8Callback(
 
 static v8::Handle<v8::Value> overloadedMethod9Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod9");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1962,7 +1801,6 @@ static v8::Handle<v8::Value> overloadedMethod9Callback(
 
 static v8::Handle<v8::Value> overloadedMethod10Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod10");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1975,7 +1813,6 @@ static v8::Handle<v8::Value> overloadedMethod10Callback(
 
 static v8::Handle<v8::Value> overloadedMethod11Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod11");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -1988,7 +1825,6 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
 
 static v8::Handle<v8::Value> overloadedMethodCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod");
   if ((args.Length() == 2 &&
        (args[0]->IsNull() || V8TestObj::HasInstance(args[0])) &&
        (args[1]->IsNull() || args[1]->IsUndefined() || args[1]->IsString() ||
@@ -2025,14 +1861,12 @@ static v8::Handle<v8::Value> overloadedMethodCallback(
 }
 
 static v8::Handle<v8::Value> classMethodCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.classMethod");
   TestObj::classMethod();
   return v8Undefined();
 }
 
 static v8::Handle<v8::Value> classMethodWithOptionalCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.classMethodWithOptional");
   if (args.Length() <= 0) {
     return v8Integer(TestObj::classMethodWithOptional(), args.GetIsolate());
   }
@@ -2045,7 +1879,6 @@ static v8::Handle<v8::Value> classMethodWithOptionalCallback(
 
 static v8::Handle<v8::Value> overloadedMethod11Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod11");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   V8TRYCATCH(int, arg,
@@ -2060,7 +1893,6 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
 
 static v8::Handle<v8::Value> overloadedMethod12Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod12");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   V8TRYCATCH_FOR_V8STRINGRESOURCE(
@@ -2076,7 +1908,6 @@ static v8::Handle<v8::Value> overloadedMethod12Callback(
 
 static v8::Handle<v8::Value> overloadedMethod1Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.overloadedMethod1");
   if (args.Length() == 1)
     return overloadedMethod11Callback(args);
   if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsUndefined() ||
@@ -2091,7 +1922,6 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
 
 static v8::Handle<v8::Value> classMethodWithClampCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.classMethodWithClamp");
   if (args.Length() < 2)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2109,7 +1939,6 @@ static v8::Handle<v8::Value> classMethodWithClampCallback(
 
 static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeMethod1");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2121,7 +1950,6 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod1Callback(
 
 static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.enabledAtRuntimeMethod2");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2133,7 +1961,6 @@ static v8::Handle<v8::Value> enabledAtRuntimeMethod2Callback(
 
 static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.enabledPerContextMethod1");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2145,7 +1972,6 @@ static v8::Handle<v8::Value> enabledPerContextMethod1Callback(
 
 static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.enabledPerContextMethod2");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2157,7 +1983,6 @@ static v8::Handle<v8::Value> enabledPerContextMethod2Callback(
 
 static v8::Handle<v8::Value> stringArrayFunctionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.stringArrayFunction");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2177,7 +2002,6 @@ fail:
 }
 
 static v8::Handle<v8::Value> getSVGDocumentCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.getSVGDocument");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   ExceptionCode ec = 0;
   {
@@ -2194,7 +2018,6 @@ fail:
 }
 
 static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.convert1");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2209,7 +2032,6 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
 }
 
 static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.convert2");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2224,7 +2046,6 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
 }
 
 static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.convert4");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2239,7 +2060,6 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
 }
 
 static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.convert5");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2255,7 +2075,6 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
 
 static v8::Handle<v8::Value> mutablePointFunctionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.mutablePointFunction");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return toV8(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                   imp->mutablePointFunction())),
@@ -2264,7 +2083,6 @@ static v8::Handle<v8::Value> mutablePointFunctionCallback(
 
 static v8::Handle<v8::Value> immutablePointFunctionCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.immutablePointFunction");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return toV8(WTF::getPtr(SVGPropertyTearOff<FloatPoint>::create(
                   imp->immutablePointFunction())),
@@ -2272,14 +2090,12 @@ static v8::Handle<v8::Value> immutablePointFunctionCallback(
 }
 
 static v8::Handle<v8::Value> orangeCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.orange");
   TestObj* imp = V8TestObj::toNative(args.Holder());
   imp->banana();
   return v8Undefined();
 }
 
 static v8::Handle<v8::Value> strictFunctionCallback(const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.strictFunction");
   if (args.Length() < 3)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2304,7 +2120,6 @@ fail:
 
 static v8::Handle<v8::Value> variadicStringMethodCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.variadicStringMethod");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2318,7 +2133,6 @@ static v8::Handle<v8::Value> variadicStringMethodCallback(
 
 static v8::Handle<v8::Value> variadicDoubleMethodCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.variadicDoubleMethod");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2333,7 +2147,6 @@ static v8::Handle<v8::Value> variadicDoubleMethodCallback(
 
 static v8::Handle<v8::Value> variadicNodeMethodCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.variadicNodeMethod");
   if (args.Length() < 1)
     return throwNotEnoughArgumentsError(args.GetIsolate());
   TestObj* imp = V8TestObj::toNative(args.Holder());
@@ -2809,8 +2622,6 @@ COMPILE_ASSERT(15 == TestObj::CONST_IMPL,
 
 v8::Handle<v8::Value> V8TestObj::constructorCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.TestObj.Constructor");
-
   if (!args.IsConstructCall())
     return throwTypeError(
         "DOM object constructor cannot be called as a function.");

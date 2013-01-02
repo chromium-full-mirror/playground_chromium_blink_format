@@ -43,7 +43,6 @@ namespace WebCore {
 v8::Handle<v8::Value> V8SVGLength::valueAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
-  INC_STATS("DOM.SVGLength.value._get");
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(info.Holder());
   SVGLength& imp = wrapper->propertyReference();
   ExceptionCode ec = 0;
@@ -57,7 +56,6 @@ v8::Handle<v8::Value> V8SVGLength::valueAccessorGetter(
 void V8SVGLength::valueAccessorSetter(v8::Local<v8::String> name,
                                       v8::Local<v8::Value> value,
                                       const v8::AccessorInfo& info) {
-  INC_STATS("DOM.SVGLength.value._set");
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(info.Holder());
   if (wrapper->isReadOnly()) {
     setDOMException(NO_MODIFICATION_ALLOWED_ERR, info.GetIsolate());
@@ -81,7 +79,6 @@ void V8SVGLength::valueAccessorSetter(v8::Local<v8::String> name,
 
 v8::Handle<v8::Value> V8SVGLength::convertToSpecifiedUnitsCallback(
     const v8::Arguments& args) {
-  INC_STATS("DOM.SVGLength.convertToSpecifiedUnits");
   SVGPropertyTearOff<SVGLength>* wrapper = V8SVGLength::toNative(args.Holder());
   if (wrapper->isReadOnly())
     return setDOMException(NO_MODIFICATION_ALLOWED_ERR, args.GetIsolate());
