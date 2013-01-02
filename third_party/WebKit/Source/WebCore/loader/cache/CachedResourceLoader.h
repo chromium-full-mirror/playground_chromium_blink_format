@@ -151,8 +151,7 @@ class CachedResourceLoader : public RefCounted<CachedResourceLoader> {
   void clearPendingPreloads();
   void preload(CachedResource::Type,
                CachedResourceRequest&,
-               const String& charset,
-               bool referencedFromBody);
+               const String& charset);
   void checkForPendingPreloads();
   void printPreloadStats();
   bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);

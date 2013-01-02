@@ -882,12 +882,7 @@ void CachedResourceLoader::decrementRequestCount(const CachedResource* res) {
 
 void CachedResourceLoader::preload(CachedResource::Type type,
                                    CachedResourceRequest& request,
-                                   const String& charset,
-                                   bool referencedFromBody) {
-  // FIXME: Rip this out when we are sure it is no longer necessary (even for
-  // mobile).
-  UNUSED_PARAM(referencedFromBody);
-
+                                   const String& charset) {
   bool delaySubresourceLoad = true;
 #if PLATFORM(IOS) || PLATFORM(CHROMIUM)
   delaySubresourceLoad = false;

@@ -41,7 +41,7 @@ class CSSPreloadScanner {
   explicit CSSPreloadScanner(Document*);
 
   void reset();
-  void scan(const HTMLToken&, bool scanningBody);
+  void scan(const HTMLToken&);
 
  private:
   enum State {
@@ -64,7 +64,6 @@ class CSSPreloadScanner {
   StringBuilder m_rule;
   StringBuilder m_ruleValue;
 
-  bool m_scanningBody;
   Document* m_document;
 };
 }
