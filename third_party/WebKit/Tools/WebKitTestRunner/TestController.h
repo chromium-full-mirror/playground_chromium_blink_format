@@ -156,6 +156,13 @@ class TestController {
       WKSecurityOriginRef,
       WKNotificationPermissionRequestRef);
 
+  static void unavailablePluginButtonClicked(WKPageRef,
+                                             WKPluginUnavailabilityReason,
+                                             WKStringRef,
+                                             WKStringRef,
+                                             WKStringRef,
+                                             const void*);
+
   // WKPagePolicyClient
   static void decidePolicyForNavigationAction(WKPageRef,
                                               WKFrameRef,
