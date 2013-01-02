@@ -30,6 +30,7 @@
 #include "GenericCallback.h"
 #include "ImmutableArray.h"
 #include "MessageReceiver.h"
+#include "WebContextSupplement.h"
 #include "WebCookieManagerProxyClient.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
@@ -54,15 +55,15 @@ typedef GenericCallback<WKHTTPCookieAcceptPolicy, HTTPCookieAcceptPolicy>
     HTTPCookieAcceptPolicyCallback;
 
 class WebCookieManagerProxy : public APIObject,
+                              public WebContextSupplement,
                               private CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypeCookieManager;
 
+  static const AtomicString& supplementName();
+
   static PassRefPtr<WebCookieManagerProxy> create(WebContext*);
   virtual ~WebCookieManagerProxy();
-
-  void invalidate();
-  void clearContext() { m_webContext = 0; }
 
   void initializeClient(const WKCookieManagerClient*);
 
@@ -83,7 +84,8 @@ class WebCookieManagerProxy : public APIObject,
                                   uint32_t& storageType) const;
 #endif
 
-  bool shouldTerminate(WebProcessProxy*) const;
+  using APIObject::ref;
+  using APIObject::deref;
 
  private:
   WebCookieManagerProxy(WebContext*);
@@ -94,6 +96,14 @@ class WebCookieManagerProxy : public APIObject,
   void didGetHTTPCookieAcceptPolicy(uint32_t policy, uint64_t callbackID);
 
   void cookiesDidChange();
+
+  // WebContextSupplement
+  virtual void contextDestroyed() OVERRIDE;
+  virtual void processDidClose(WebProcessProxy*) OVERRIDE;
+  virtual void processDidClose(NetworkProcessProxy*) OVERRIDE;
+  virtual bool shouldTerminate(WebProcessProxy*) const OVERRIDE;
+  virtual void refWebContextSupplement() OVERRIDE;
+  virtual void derefWebContextSupplement() OVERRIDE;
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -107,7 +117,6 @@ class WebCookieManagerProxy : public APIObject,
   void persistHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
 #endif
 
-  WebContext* m_webContext;
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;
   HashMap<uint64_t, RefPtr<HTTPCookieAcceptPolicyCallback>>
       m_httpCookieAcceptPolicyCallbacks;

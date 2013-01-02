@@ -28,6 +28,7 @@
 
 #include "APIObject.h"
 #include "MessageReceiver.h"
+#include "WebContextSupplement.h"
 #include "WebNotificationProvider.h"
 #include <WebCore/NotificationClient.h>
 #include <wtf/HashMap.h>
@@ -43,14 +44,14 @@ class WebPageProxy;
 class WebSecurityOrigin;
 
 class WebNotificationManagerProxy : public APIObject,
+                                    public WebContextSupplement,
                                     private CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypeNotificationManager;
 
-  static PassRefPtr<WebNotificationManagerProxy> create(WebContext*);
+  static const AtomicString& supplementName();
 
-  void invalidate();
-  void clearContext() { m_context = 0; }
+  static PassRefPtr<WebNotificationManagerProxy> create(WebContext*);
 
   void initializeProvider(const WKNotificationProvider*);
   void populateCopyOfNotificationPermissions(HashMap<String, bool>&);
@@ -72,10 +73,19 @@ class WebNotificationManagerProxy : public APIObject,
                                            bool allowed);
   void providerDidRemoveNotificationPolicies(ImmutableArray* origins);
 
+  using APIObject::ref;
+  using APIObject::deref;
+
  private:
   explicit WebNotificationManagerProxy(WebContext*);
 
   virtual Type type() const { return APIType; }
+
+  // WebContextSupplement
+  virtual void contextDestroyed() OVERRIDE;
+  virtual void processDidClose(WebProcessProxy*) OVERRIDE;
+  virtual void refWebContextSupplement() OVERRIDE;
+  virtual void derefWebContextSupplement() OVERRIDE;
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -92,7 +102,6 @@ class WebNotificationManagerProxy : public APIObject,
 
   typedef HashMap<uint64_t, RefPtr<WebNotification>> WebNotificationMap;
 
-  WebContext* m_context;
   WebNotificationProvider m_provider;
   WebNotificationMap m_notifications;
 };

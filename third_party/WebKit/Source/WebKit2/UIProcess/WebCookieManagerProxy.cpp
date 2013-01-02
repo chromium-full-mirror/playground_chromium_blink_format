@@ -34,39 +34,67 @@
 
 namespace WebKit {
 
+const AtomicString& WebCookieManagerProxy::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebCookieManagerProxy",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 PassRefPtr<WebCookieManagerProxy> WebCookieManagerProxy::create(
     WebContext* context) {
   return adoptRef(new WebCookieManagerProxy(context));
 }
 
 WebCookieManagerProxy::WebCookieManagerProxy(WebContext* context)
-    : m_webContext(context)
+    : WebContextSupplement(context)
 #if USE(SOUP)
       ,
       m_cookiePersistentStorageType(SoupCookiePersistentStorageSQLite)
 #endif
 {
-  m_webContext->addMessageReceiver(
+  WebContextSupplement::context()->addMessageReceiver(
       Messages::WebCookieManagerProxy::messageReceiverName(), this);
 }
 
 WebCookieManagerProxy::~WebCookieManagerProxy() {}
 
-void WebCookieManagerProxy::invalidate() {
+void WebCookieManagerProxy::initializeClient(
+    const WKCookieManagerClient* client) {
+  m_client.initialize(client);
+}
+
+// WebContextSupplement
+
+void WebCookieManagerProxy::contextDestroyed() {
+  invalidateCallbackMap(m_arrayCallbacks);
+  invalidateCallbackMap(m_httpCookieAcceptPolicyCallbacks);
+}
+
+void WebCookieManagerProxy::processDidClose(WebProcessProxy*) {
+  invalidateCallbackMap(m_arrayCallbacks);
+  invalidateCallbackMap(m_httpCookieAcceptPolicyCallbacks);
+}
+
+void WebCookieManagerProxy::processDidClose(NetworkProcessProxy*) {
   invalidateCallbackMap(m_arrayCallbacks);
   invalidateCallbackMap(m_httpCookieAcceptPolicyCallbacks);
 }
 
 bool WebCookieManagerProxy::shouldTerminate(WebProcessProxy*) const {
-  return m_webContext->processModel() != ProcessModelSharedSecondaryProcess ||
+  return context()->processModel() != ProcessModelSharedSecondaryProcess ||
          (m_arrayCallbacks.isEmpty() &&
           m_httpCookieAcceptPolicyCallbacks.isEmpty());
 }
 
-void WebCookieManagerProxy::initializeClient(
-    const WKCookieManagerClient* client) {
-  m_client.initialize(client);
+void WebCookieManagerProxy::refWebContextSupplement() {
+  APIObject::ref();
 }
+
+void WebCookieManagerProxy::derefWebContextSupplement() {
+  APIObject::deref();
+}
+
+// CoreIPC::MessageReceiver
 
 void WebCookieManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
@@ -81,7 +109,7 @@ void WebCookieManagerProxy::getHostnamesWithCookies(
   uint64_t callbackID = callback->callbackID();
   m_arrayCallbacks.set(callbackID, callback.release());
 
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::GetHostnamesWithCookies(callbackID));
 }
 
@@ -105,22 +133,22 @@ void WebCookieManagerProxy::didGetHostnamesWithCookies(
 }
 
 void WebCookieManagerProxy::deleteCookiesForHostname(const String& hostname) {
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::DeleteCookiesForHostname(hostname));
 }
 
 void WebCookieManagerProxy::deleteAllCookies() {
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::DeleteAllCookies());
 }
 
 void WebCookieManagerProxy::startObservingCookieChanges() {
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::StartObservingCookieChanges());
 }
 
 void WebCookieManagerProxy::stopObservingCookieChanges() {
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::StopObservingCookieChanges());
 }
 
@@ -134,10 +162,10 @@ void WebCookieManagerProxy::setHTTPCookieAcceptPolicy(
   persistHTTPCookieAcceptPolicy(policy);
 #endif
 #if USE(SOUP)
-  m_webContext->setInitialHTTPCookieAcceptPolicy(policy);
+  context()->setInitialHTTPCookieAcceptPolicy(policy);
 #endif
 
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::SetHTTPCookieAcceptPolicy(policy));
 }
 
@@ -148,7 +176,7 @@ void WebCookieManagerProxy::getHTTPCookieAcceptPolicy(
   uint64_t callbackID = callback->callbackID();
   m_httpCookieAcceptPolicyCallbacks.set(callbackID, callback.release());
 
-  m_webContext->sendToNetworkingProcessRelaunchingIfNecessary(
+  context()->sendToNetworkingProcessRelaunchingIfNecessary(
       Messages::WebCookieManager::GetHTTPCookieAcceptPolicy(callbackID));
 }
 

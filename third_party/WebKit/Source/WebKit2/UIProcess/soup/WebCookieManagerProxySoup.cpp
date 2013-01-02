@@ -34,7 +34,7 @@ namespace WebKit {
 void WebCookieManagerProxy::setCookiePersistentStorage(
     const String& storagePath,
     uint32_t storageType) {
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebCookieManager::SetCookiePersistentStorage(storagePath,
                                                              storageType));
 

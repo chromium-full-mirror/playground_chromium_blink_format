@@ -33,6 +33,7 @@
 #include "GenericCallback.h"
 #include "MessageReceiver.h"
 #include "OriginAndDatabases.h"
+#include "WebContextSupplement.h"
 #include "WebDatabaseManagerProxyClient.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassRefPtr.h>
@@ -46,15 +47,15 @@ class WebSecurityOrigin;
 typedef GenericCallback<WKArrayRef> ArrayCallback;
 
 class WebDatabaseManagerProxy : public APIObject,
+                                public WebContextSupplement,
                                 private CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypeDatabaseManager;
 
+  static const AtomicString& supplementName();
+
   static PassRefPtr<WebDatabaseManagerProxy> create(WebContext*);
   virtual ~WebDatabaseManagerProxy();
-
-  void invalidate();
-  void clearContext() { m_webContext = 0; }
 
   void initializeClient(const WKDatabaseManagerClient*);
 
@@ -75,12 +76,20 @@ class WebDatabaseManagerProxy : public APIObject,
   static String databaseDetailsExpectedUsageKey();
   static String databaseDetailsCurrentUsageKey();
 
-  bool shouldTerminate(WebProcessProxy*) const;
+  using APIObject::ref;
+  using APIObject::deref;
 
  private:
   explicit WebDatabaseManagerProxy(WebContext*);
 
   virtual Type type() const { return APIType; }
+
+  // WebContextSupplement
+  virtual void contextDestroyed() OVERRIDE;
+  virtual void processDidClose(WebProcessProxy*) OVERRIDE;
+  virtual bool shouldTerminate(WebProcessProxy*) const OVERRIDE;
+  virtual void refWebContextSupplement() OVERRIDE;
+  virtual void derefWebContextSupplement() OVERRIDE;
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -100,9 +109,7 @@ class WebDatabaseManagerProxy : public APIObject,
   void didModifyDatabase(const String& originIdentifier,
                          const String& databaseIdentifier);
 
-  WebContext* m_webContext;
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;
-
   WebDatabaseManagerProxyClient m_client;
 };
 

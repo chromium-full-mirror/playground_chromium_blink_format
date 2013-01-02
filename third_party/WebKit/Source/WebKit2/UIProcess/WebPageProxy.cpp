@@ -4225,7 +4225,7 @@ void WebPageProxy::showNotification(const String& title,
                                     const String& dir,
                                     const String& originString,
                                     uint64_t notificationID) {
-  m_process->context()->notificationManagerProxy()->show(
+  m_process->context()->supplement<WebNotificationManagerProxy>()->show(
       this, title, body, iconURL, tag, lang, dir, originString, notificationID);
 }
 

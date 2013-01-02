@@ -94,7 +94,7 @@ void WebContext::platformInitializeWebProcess(
 
   parameters.urlSchemesRegistered =
       m_soupRequestManagerProxy->registeredURISchemes();
-  m_cookieManagerProxy->getCookiePersistentStorage(
+  supplement<WebCookieManagerProxy>()->getCookiePersistentStorage(
       parameters.cookiePersistentStoragePath,
       parameters.cookiePersistentStorageType);
   parameters.cookieAcceptPolicy = m_initialHTTPCookieAcceptPolicy;

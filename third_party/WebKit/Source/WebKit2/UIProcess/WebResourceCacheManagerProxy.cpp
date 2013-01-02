@@ -38,6 +38,12 @@ using namespace WebCore;
 
 namespace WebKit {
 
+const AtomicString& WebResourceCacheManagerProxy::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebResourceCacheManagerProxy",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 PassRefPtr<WebResourceCacheManagerProxy> WebResourceCacheManagerProxy::create(
     WebContext* webContext) {
   return adoptRef(new WebResourceCacheManagerProxy(webContext));
@@ -45,19 +51,42 @@ PassRefPtr<WebResourceCacheManagerProxy> WebResourceCacheManagerProxy::create(
 
 WebResourceCacheManagerProxy::WebResourceCacheManagerProxy(
     WebContext* webContext)
-    : m_webContext(webContext) {
-  m_webContext->addMessageReceiver(
+    : WebContextSupplement(webContext) {
+  WebContextSupplement::context()->addMessageReceiver(
       Messages::WebResourceCacheManagerProxy::messageReceiverName(), this);
 }
 
 WebResourceCacheManagerProxy::~WebResourceCacheManagerProxy() {}
 
-void WebResourceCacheManagerProxy::invalidate() {
+// WebContextSupplement
+
+void WebResourceCacheManagerProxy::contextDestroyed() {
+  invalidateCallbackMap(m_arrayCallbacks);
+}
+
+void WebResourceCacheManagerProxy::processDidClose(WebProcessProxy*) {
   invalidateCallbackMap(m_arrayCallbacks);
 }
 
 bool WebResourceCacheManagerProxy::shouldTerminate(WebProcessProxy*) const {
   return m_arrayCallbacks.isEmpty();
+}
+
+void WebResourceCacheManagerProxy::refWebContextSupplement() {
+  APIObject::ref();
+}
+
+void WebResourceCacheManagerProxy::derefWebContextSupplement() {
+  APIObject::deref();
+}
+
+// CoreIPC::MessageReceiver
+
+void WebResourceCacheManagerProxy::didReceiveMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::MessageDecoder& decoder) {
+  didReceiveWebResourceCacheManagerProxyMessage(connection, messageID, decoder);
 }
 
 void WebResourceCacheManagerProxy::getCacheOrigins(
@@ -68,7 +97,7 @@ void WebResourceCacheManagerProxy::getCacheOrigins(
 
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> When multi-process is
   // enabled, we need to aggregate the callback data from all processes.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebResourceCacheManager::GetCacheOrigins(callbackID));
 }
 
@@ -90,7 +119,7 @@ void WebResourceCacheManagerProxy::clearCacheForOrigin(
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> There is no need to
   // relaunch all processes. One process to take care of persistent cache is
   // enough.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebResourceCacheManager::ClearCacheForOrigin(securityOrigin,
                                                              cachesToClear));
 }
@@ -100,16 +129,9 @@ void WebResourceCacheManagerProxy::clearCacheForAllOrigins(
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> There is no need to
   // relaunch all processes. One process to take care of persistent cache is
   // enough.
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebResourceCacheManager::ClearCacheForAllOrigins(
           cachesToClear));
-}
-
-void WebResourceCacheManagerProxy::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebResourceCacheManagerProxyMessage(connection, messageID, decoder);
 }
 
 }  // namespace WebKit

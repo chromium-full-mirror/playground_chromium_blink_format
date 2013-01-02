@@ -34,6 +34,12 @@
 
 namespace WebKit {
 
+const AtomicString& WebKeyValueStorageManagerProxy::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebKeyValueStorageManagerProxy",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 PassRefPtr<WebKeyValueStorageManagerProxy>
 WebKeyValueStorageManagerProxy::create(WebContext* context) {
   return adoptRef(new WebKeyValueStorageManagerProxy(context));
@@ -41,20 +47,36 @@ WebKeyValueStorageManagerProxy::create(WebContext* context) {
 
 WebKeyValueStorageManagerProxy::WebKeyValueStorageManagerProxy(
     WebContext* context)
-    : m_webContext(context) {
-  m_webContext->addMessageReceiver(
+    : WebContextSupplement(context) {
+  WebContextSupplement::context()->addMessageReceiver(
       Messages::WebKeyValueStorageManagerProxy::messageReceiverName(), this);
 }
 
 WebKeyValueStorageManagerProxy::~WebKeyValueStorageManagerProxy() {}
 
-void WebKeyValueStorageManagerProxy::invalidate() {
+// WebContextSupplement
+
+void WebKeyValueStorageManagerProxy::contextDestroyed() {
+  invalidateCallbackMap(m_arrayCallbacks);
+}
+
+void WebKeyValueStorageManagerProxy::processDidClose(WebProcessProxy*) {
   invalidateCallbackMap(m_arrayCallbacks);
 }
 
 bool WebKeyValueStorageManagerProxy::shouldTerminate(WebProcessProxy*) const {
   return m_arrayCallbacks.isEmpty();
 }
+
+void WebKeyValueStorageManagerProxy::refWebContextSupplement() {
+  APIObject::ref();
+}
+
+void WebKeyValueStorageManagerProxy::derefWebContextSupplement() {
+  APIObject::deref();
+}
+
+// CoreIPC::MessageReceiver
 
 void WebKeyValueStorageManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
@@ -72,7 +94,7 @@ void WebKeyValueStorageManagerProxy::getKeyValueStorageOrigins(
 
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Should key-value
   // storage be handled in the web process?
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebKeyValueStorageManager::GetKeyValueStorageOrigins(
           callbackID));
 }
@@ -93,7 +115,7 @@ void WebKeyValueStorageManagerProxy::deleteEntriesForOrigin(
 
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Should key-value
   // storage be handled in the web process?
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebKeyValueStorageManager::DeleteEntriesForOrigin(
           securityOriginData));
 }
@@ -101,7 +123,7 @@ void WebKeyValueStorageManagerProxy::deleteEntriesForOrigin(
 void WebKeyValueStorageManagerProxy::deleteAllEntries() {
   // FIXME (Multi-WebProcess): <rdar://problem/12239765> Should key-value
   // storage be handled in the web process?
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebKeyValueStorageManager::DeleteAllEntries());
 }
 
