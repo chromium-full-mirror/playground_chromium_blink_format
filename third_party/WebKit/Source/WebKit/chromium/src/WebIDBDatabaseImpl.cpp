@@ -180,7 +180,7 @@ void WebIDBDatabaseImpl::get(long long transactionId,
 
 void WebIDBDatabaseImpl::put(long long transactionId,
                              long long objectStoreId,
-                             const WebVector<unsigned char>& value,
+                             WebVector<unsigned char>* value,
                              const WebIDBKey& key,
                              PutMode putMode,
                              WebIDBCallbacks* callbacks,
@@ -202,10 +202,10 @@ void WebIDBDatabaseImpl::put(long long transactionId,
     indexKeys[i] = indexKeyList;
   }
 
-  Vector<uint8_t> valueBuffer;
-  valueBuffer.append(value.data(), value.size());
+  Vector<uint8_t> valueBuffer(value->size());
+  valueBuffer.append(value->data(), value->size());
   m_databaseBackend->put(
-      transactionId, objectStoreId, valueBuffer, key,
+      transactionId, objectStoreId, &valueBuffer, key,
       static_cast<IDBDatabaseBackendInterface::PutMode>(putMode),
       IDBCallbacksProxy::create(adoptPtr(callbacks)), indexIds, indexKeys);
 }

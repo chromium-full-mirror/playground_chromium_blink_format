@@ -167,17 +167,20 @@ void IDBDatabaseBackendProxy::get(int64_t transactionId,
 
 void IDBDatabaseBackendProxy::put(int64_t transactionId,
                                   int64_t objectStoreId,
-                                  const Vector<uint8_t>& buffer,
+                                  Vector<uint8_t>* buffer,
                                   PassRefPtr<IDBKey> key,
                                   PutMode putMode,
                                   PassRefPtr<IDBCallbacks> callbacks,
                                   const Vector<int64_t>& indexIds,
                                   const Vector<IndexKeys>& indexKeys) {
-  if (m_webIDBDatabase)
-    m_webIDBDatabase->put(transactionId, objectStoreId, buffer, key,
+  if (m_webIDBDatabase) {
+    WebVector<unsigned char> webBuffer(buffer->size());
+    webBuffer.assign(buffer->data(), buffer->size());
+    m_webIDBDatabase->put(transactionId, objectStoreId, &webBuffer, key,
                           static_cast<WebIDBDatabase::PutMode>(putMode),
                           new WebIDBCallbacksImpl(callbacks), indexIds,
                           indexKeys);
+  }
 }
 
 void IDBDatabaseBackendProxy::setIndexKeys(int64_t transactionId,

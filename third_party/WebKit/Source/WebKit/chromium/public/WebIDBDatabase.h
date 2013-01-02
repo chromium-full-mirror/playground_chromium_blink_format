@@ -100,9 +100,10 @@ class WebIDBDatabase {
                    WebIDBCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  // Note that 'value' may be consumed/adopted by this call.
   virtual void put(long long transactionId,
                    long long objectStoreId,
-                   const WebVector<unsigned char>& value,
+                   WebVector<unsigned char>* value,
                    const WebIDBKey&,
                    PutMode,
                    WebIDBCallbacks*,

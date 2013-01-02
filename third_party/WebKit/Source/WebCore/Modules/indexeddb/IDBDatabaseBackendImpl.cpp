@@ -386,7 +386,7 @@ void IDBDatabaseBackendImpl::get(int64_t transactionId,
 
 void IDBDatabaseBackendImpl::put(int64_t transactionId,
                                  int64_t objectStoreId,
-                                 const Vector<uint8_t>&,
+                                 Vector<uint8_t>* value,
                                  PassRefPtr<IDBKey>,
                                  PutMode,
                                  PassRefPtr<IDBCallbacks>,
