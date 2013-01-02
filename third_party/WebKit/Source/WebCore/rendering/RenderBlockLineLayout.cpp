@@ -3772,7 +3772,7 @@ InlineIterator RenderBlock::LineBreaker::nextSegmentBreak(
     } else
       ASSERT_NOT_REACHED();
 
-    bool checkForBreak = autoWrap || blockStyle->autoWrap();
+    bool checkForBreak = autoWrap;
     if (width.committedWidth() && !width.fitsOnLine() && lBreak.m_obj &&
         currWS == NOWRAP)
       checkForBreak = true;
@@ -3821,6 +3821,12 @@ InlineIterator RenderBlock::LineBreaker::nextSegmentBreak(
       // the end label if we still don't fit on the line. -dwh
       if (!width.fitsOnLine())
         goto end;
+    } else if (blockStyle->autoWrap() && !width.fitsOnLine() &&
+               !width.committedWidth()) {
+      // If the container autowraps but the current child does not then we still
+      // need to ensure that it
+      // wraps and moves below any floats.
+      width.fitBelowFloats();
     }
 
     if (!current.m_obj->isFloatingOrOutOfFlowPositioned()) {
