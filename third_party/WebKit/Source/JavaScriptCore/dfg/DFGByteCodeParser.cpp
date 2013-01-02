@@ -163,7 +163,6 @@ class ByteCodeParser {
   // Handle inlining. Return true if it succeeded, false if we need to plant a
   // call.
   bool handleInlining(bool usesResult,
-                      int callTarget,
                       NodeIndex callTargetNodeIndex,
                       int resultOperand,
                       bool certainAboutExpectedFunction,
@@ -248,8 +247,7 @@ class ByteCodeParser {
       return getJSConstant(constant);
     }
 
-    if (operand == JSStack::Callee)
-      return getCallee();
+    ASSERT(operand != JSStack::Callee);
 
     // Is this an argument?
     if (operandIsArgument(operand))
@@ -259,6 +257,13 @@ class ByteCodeParser {
     return getLocal((unsigned)operand);
   }
   NodeIndex get(int operand) {
+    if (operand == JSStack::Callee) {
+      if (m_inlineStackTop->m_inlineCallFrame)
+        return cellConstant(m_inlineStackTop->m_inlineCallFrame->callee.get());
+
+      return getCallee();
+    }
+
     return getDirect(m_inlineStackTop->remapOperand(operand));
   }
   enum SetMode { NormalSet, SetOnEntry };
@@ -1245,8 +1250,6 @@ class ByteCodeParser {
     CodeBlock* m_codeBlock;
     CodeBlock* m_profiledBlock;
     InlineCallFrame* m_inlineCallFrame;
-    VirtualRegister
-        m_calleeVR;  // absolute virtual register, not relative to call frame
 
     ScriptExecutable* executable() { return m_codeBlock->ownerExecutable(); }
 
@@ -1309,7 +1312,6 @@ class ByteCodeParser {
                      CodeBlock*,
                      CodeBlock* profiledBlock,
                      BlockIndex callsiteBlockHead,
-                     VirtualRegister calleeVR,
                      JSFunction* callee,
                      VirtualRegister returnValueVR,
                      VirtualRegister inlineCallFrameStart,
@@ -1328,8 +1330,7 @@ class ByteCodeParser {
         return result;
       }
 
-      if (operand == JSStack::Callee)
-        return m_calleeVR;
+      ASSERT(operand != JSStack::Callee);
 
       return operand + m_inlineCallFrame->stackOffset;
     }
@@ -1487,8 +1488,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
 
         return;
       }
-    } else if (handleInlining(usesResult, currentInstruction[1].u.operand,
-                              callTarget, resultOperand,
+    } else if (handleInlining(usesResult, callTarget, resultOperand,
                               certainAboutExpectedFunction, expectedFunction,
                               registerOffset, argumentCountIncludingThis,
                               nextOffset, kind))
@@ -1511,7 +1511,6 @@ void ByteCodeParser::emitFunctionCheck(JSFunction* expectedFunction,
 }
 
 bool ByteCodeParser::handleInlining(bool usesResult,
-                                    int callTarget,
                                     NodeIndex callTargetNodeIndex,
                                     int resultOperand,
                                     bool certainAboutExpectedFunction,
@@ -1613,7 +1612,6 @@ bool ByteCodeParser::handleInlining(bool usesResult,
 
   InlineStackEntry inlineStackEntry(
       this, codeBlock, profiledBlock, m_graph.m_blocks.size() - 1,
-      (VirtualRegister)m_inlineStackTop->remapOperand(callTarget),
       expectedFunction,
       (VirtualRegister)m_inlineStackTop->remapOperand(
           usesResult ? resultOperand : InvalidVirtualRegister),
@@ -3970,7 +3968,6 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
     CodeBlock* codeBlock,
     CodeBlock* profiledBlock,
     BlockIndex callsiteBlockHead,
-    VirtualRegister calleeVR,
     JSFunction* callee,
     VirtualRegister returnValueVR,
     VirtualRegister inlineCallFrameStart,
@@ -3979,7 +3976,6 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
     : m_byteCodeParser(byteCodeParser),
       m_codeBlock(codeBlock),
       m_profiledBlock(profiledBlock),
-      m_calleeVR(calleeVR),
       m_exitProfile(profiledBlock->exitProfile()),
       m_callsiteBlockHead(callsiteBlockHead),
       m_returnValue(returnValueVR),
@@ -4005,7 +4001,6 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
     // Inline case.
     ASSERT(codeBlock != byteCodeParser->m_codeBlock);
     ASSERT(callee);
-    ASSERT(calleeVR != InvalidVirtualRegister);
     ASSERT(inlineCallFrameStart != InvalidVirtualRegister);
     ASSERT(callsiteBlockHead != NoBlock);
 
@@ -4131,7 +4126,6 @@ ByteCodeParser::InlineStackEntry::InlineStackEntry(
     // Machine code block case.
     ASSERT(codeBlock == byteCodeParser->m_codeBlock);
     ASSERT(!callee);
-    ASSERT(calleeVR == InvalidVirtualRegister);
     ASSERT(returnValueVR == InvalidVirtualRegister);
     ASSERT(inlineCallFrameStart == InvalidVirtualRegister);
     ASSERT(callsiteBlockHead == NoBlock);
@@ -4309,9 +4303,8 @@ bool ByteCodeParser::parse() {
 #endif
 
   InlineStackEntry inlineStackEntry(
-      this, m_codeBlock, m_profiledBlock, NoBlock, InvalidVirtualRegister, 0,
-      InvalidVirtualRegister, InvalidVirtualRegister,
-      m_codeBlock->numParameters(), CodeForCall);
+      this, m_codeBlock, m_profiledBlock, NoBlock, 0, InvalidVirtualRegister,
+      InvalidVirtualRegister, m_codeBlock->numParameters(), CodeForCall);
 
   parseCodeBlock();
 
