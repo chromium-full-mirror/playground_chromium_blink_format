@@ -396,7 +396,6 @@ class WebPageProxy : public APIObject
                                           const String& prefilledUsername,
                                           String& username,
                                           String& password);
-  void setUserScripts(const Vector<String>&);
 #endif  // PLATFORM(QT).
 #if PLATFORM(EFL)
   void setThemePath(const String&);
