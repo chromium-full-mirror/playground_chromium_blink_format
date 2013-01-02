@@ -33,10 +33,15 @@ class CodeBlock;
 
 class CallLinkStatus {
  public:
-  CallLinkStatus() : m_callTarget(0), m_couldTakeSlowPath(false) {}
+  CallLinkStatus()
+      : m_callTarget(0), m_couldTakeSlowPath(false), m_isClosureCall(false) {}
 
-  CallLinkStatus(JSFunction* callTarget, bool couldTakeSlowPath)
-      : m_callTarget(callTarget), m_couldTakeSlowPath(couldTakeSlowPath) {}
+  CallLinkStatus(JSFunction* callTarget,
+                 bool couldTakeSlowPath,
+                 bool isClosureCall = false)
+      : m_callTarget(callTarget),
+        m_couldTakeSlowPath(couldTakeSlowPath),
+        m_isClosureCall(isClosureCall) {}
 
   static CallLinkStatus computeFor(CodeBlock*, unsigned bytecodeIndex);
 
@@ -45,6 +50,7 @@ class CallLinkStatus {
   bool operator!() const { return !isSet(); }
 
   bool couldTakeSlowPath() const { return m_couldTakeSlowPath; }
+  bool isClosureCall() const { return m_isClosureCall; }
 
   JSFunction* callTarget() const { return m_callTarget; }
 
@@ -53,6 +59,7 @@ class CallLinkStatus {
 
   JSFunction* m_callTarget;
   bool m_couldTakeSlowPath;
+  bool m_isClosureCall;
 };
 
 }  // namespace JSC

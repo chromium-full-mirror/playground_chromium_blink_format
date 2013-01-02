@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -314,6 +314,20 @@ class JIT : private JSInterfaceJIT {
         .privateCompile(functionEntryArityCheck, effort);
   }
 
+  static void compileClosureCall(JSGlobalData* globalData,
+                                 CallLinkInfo* callLinkInfo,
+                                 CodeBlock* callerCodeBlock,
+                                 CodeBlock* calleeCodeBlock,
+                                 Structure* expectedStructure,
+                                 ExecutableBase* expectedExecutable,
+                                 MacroAssemblerCodePtr codePtr) {
+    JIT jit(globalData, callerCodeBlock);
+    jit.m_bytecodeOffset = callLinkInfo->codeOrigin.bytecodeIndex;
+    jit.privateCompileClosureCall(callLinkInfo, calleeCodeBlock,
+                                  expectedStructure, expectedExecutable,
+                                  codePtr);
+  }
+
   static void compileGetByIdProto(JSGlobalData* globalData,
                                   CallFrame* callFrame,
                                   CodeBlock* codeBlock,
@@ -484,6 +498,7 @@ class JIT : private JSInterfaceJIT {
                       CallLinkInfo*,
                       JSGlobalData*,
                       CodeSpecializationKind);
+  static void linkSlowCall(CodeBlock* callerCodeBlock, CallLinkInfo*);
 
  private:
   JIT(JSGlobalData*, CodeBlock* = 0);
@@ -493,6 +508,12 @@ class JIT : private JSInterfaceJIT {
   void privateCompileSlowCases();
   JITCode privateCompile(CodePtr* functionEntryArityCheck,
                          JITCompilationEffort);
+
+  void privateCompileClosureCall(CallLinkInfo*,
+                                 CodeBlock* calleeCodeBlock,
+                                 Structure*,
+                                 ExecutableBase*,
+                                 MacroAssemblerCodePtr);
 
   void privateCompileGetByIdProto(StructureStubInfo*,
                                   Structure*,
