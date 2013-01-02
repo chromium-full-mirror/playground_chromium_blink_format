@@ -105,6 +105,10 @@ void BrowserWindow::focusAddressBar() {
                             Qt::DirectConnection);
 }
 
+void BrowserWindow::toggleFind() {
+  QMetaObject::invokeMethod(rootObject(), "toggleFind", Qt::DirectConnection);
+}
+
 BrowserWindow* BrowserWindow::newWindow(const QString& url) {
   BrowserWindow* window = new BrowserWindow(m_windowOptions);
   window->load(url);
