@@ -721,7 +721,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       m_flingModifier = event.modifiers;
       OwnPtr<WebGestureCurve> flingCurve =
           adoptPtr(Platform::current()->createFlingAnimationCurve(
-              event.data.flingStart.sourceDevice,
+              event.sourceDevice,
               WebFloatPoint(event.data.flingStart.velocityX,
                             event.data.flingStart.velocityY),
               WebSize()));

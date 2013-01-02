@@ -252,11 +252,10 @@ WebCompositorInputHandlerImpl::handleGestureFling(
           WebInputHandlerClient::ScrollInputTypeGesture);
   switch (scrollStatus) {
     case WebInputHandlerClient::ScrollStatusStarted: {
-      if (gestureEvent.data.flingStart.sourceDevice ==
-          WebGestureEvent::Touchpad)
+      if (gestureEvent.sourceDevice == WebGestureEvent::Touchpad)
         m_inputHandlerClient->scrollEnd();
       m_flingCurve = adoptPtr(Platform::current()->createFlingAnimationCurve(
-          gestureEvent.data.flingStart.sourceDevice,
+          gestureEvent.sourceDevice,
           WebFloatPoint(gestureEvent.data.flingStart.velocityX,
                         gestureEvent.data.flingStart.velocityY),
           WebSize()));
@@ -270,8 +269,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
       m_flingParameters.globalPoint =
           WebPoint(gestureEvent.globalX, gestureEvent.globalY);
       m_flingParameters.modifiers = gestureEvent.modifiers;
-      m_flingParameters.sourceDevice =
-          gestureEvent.data.flingStart.sourceDevice;
+      m_flingParameters.sourceDevice = gestureEvent.sourceDevice;
       m_inputHandlerClient->scheduleAnimation();
       return DidHandle;
     }
@@ -286,8 +284,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
       TRACE_EVENT_INSTANT0(
           "webkit",
           "WebCompositorInputHandlerImpl::handleGestureFling::ignored");
-      if (gestureEvent.data.flingStart.sourceDevice ==
-          WebGestureEvent::Touchpad) {
+      if (gestureEvent.sourceDevice == WebGestureEvent::Touchpad) {
         // We still pass the curve to the main thread if there's nothing
         // scrollable, in case something
         // registers a handler before the curve is over.
