@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -84,7 +84,12 @@ class CSEPhase : public Phase {
     return result;
   }
 
-  NodeIndex pureCSE(Node& node) {
+  enum InlineCallFrameRequirement {
+    RequireSameInlineCallFrame,
+    DoNotCareAboutInlineCallFrame
+  };
+  template <InlineCallFrameRequirement inlineCallFrameRequirement>
+  NodeIndex genericPureCSE(Node& node) {
     NodeIndex child1 = canonicalize(node.child1());
     NodeIndex child2 = canonicalize(node.child2());
     NodeIndex child3 = canonicalize(node.child3());
@@ -102,6 +107,11 @@ class CSEPhase : public Phase {
         continue;
 
       if (node.arithNodeFlags() != otherNode.arithNodeFlags())
+        continue;
+
+      if (inlineCallFrameRequirement == RequireSameInlineCallFrame &&
+          node.codeOrigin.inlineCallFrame !=
+              otherNode.codeOrigin.inlineCallFrame)
         continue;
 
       NodeIndex otherChild = canonicalize(otherNode.child1());
@@ -125,6 +135,14 @@ class CSEPhase : public Phase {
       return index;
     }
     return NoNode;
+  }
+
+  NodeIndex pureCSE(Node& node) {
+    return genericPureCSE<DoNotCareAboutInlineCallFrame>(node);
+  }
+
+  NodeIndex pureCSERequiringSameInlineCallFrame(Node& node) {
+    return genericPureCSE<RequireSameInlineCallFrame>(node);
   }
 
   NodeIndex constantCSE(Node& node) {
@@ -800,11 +818,13 @@ class CSEPhase : public Phase {
     return NoNode;
   }
 
-  NodeIndex getMyScopeLoadElimination() {
+  NodeIndex getMyScopeLoadElimination(InlineCallFrame* inlineCallFrame) {
     for (unsigned i = m_indexInBlock; i--;) {
       NodeIndex index = m_currentBlock->at(i);
       Node& node = m_graph[index];
       if (!node.shouldGenerate())
+        continue;
+      if (node.codeOrigin.inlineCallFrame != inlineCallFrame)
         continue;
       switch (node.op()) {
         case CreateActivation:
@@ -1116,7 +1136,6 @@ class CSEPhase : public Phase {
       case ArithMin:
       case ArithMax:
       case ArithSqrt:
-      case GetCallee:
       case StringCharAt:
       case StringCharCodeAt:
       case Int32ToDouble:
@@ -1132,6 +1151,10 @@ class CSEPhase : public Phase {
       case SkipScope:
       case GetScopeRegisters:
         setReplacement(pureCSE(node));
+        break;
+
+      case GetCallee:
+        setReplacement(pureCSERequiringSameInlineCallFrame(node));
         break;
 
       case GetLocal: {
@@ -1256,7 +1279,8 @@ class CSEPhase : public Phase {
         break;
 
       case GetMyScope:
-        setReplacement(getMyScopeLoadElimination());
+        setReplacement(
+            getMyScopeLoadElimination(node.codeOrigin.inlineCallFrame));
         break;
 
       // Handle nodes that are conditionally pure: these are pure, and can

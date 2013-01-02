@@ -877,10 +877,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
     m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::CellTag),
                   AssemblyHelpers::tagFor((VirtualRegister)(
                       inlineCallFrame->stackOffset + JSStack::ScopeChain)));
-    m_jit.storePtr(
-        AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee->scope()),
-        AssemblyHelpers::payloadFor((VirtualRegister)(
-            inlineCallFrame->stackOffset + JSStack::ScopeChain)));
+    if (!inlineCallFrame->isClosureCall())
+      m_jit.storePtr(
+          AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee->scope()),
+          AssemblyHelpers::payloadFor((VirtualRegister)(
+              inlineCallFrame->stackOffset + JSStack::ScopeChain)));
     m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::CellTag),
                   AssemblyHelpers::tagFor((VirtualRegister)(
                       inlineCallFrame->stackOffset + JSStack::CallerFrame)));
@@ -897,10 +898,11 @@ void OSRExitCompiler::compileExit(const OSRExit& exit,
     m_jit.store32(AssemblyHelpers::TrustedImm32(JSValue::CellTag),
                   AssemblyHelpers::tagFor((VirtualRegister)(
                       inlineCallFrame->stackOffset + JSStack::Callee)));
-    m_jit.storePtr(
-        AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee.get()),
-        AssemblyHelpers::payloadFor(
-            (VirtualRegister)(inlineCallFrame->stackOffset + JSStack::Callee)));
+    if (!inlineCallFrame->isClosureCall())
+      m_jit.storePtr(
+          AssemblyHelpers::TrustedImmPtr(inlineCallFrame->callee.get()),
+          AssemblyHelpers::payloadFor((VirtualRegister)(
+              inlineCallFrame->stackOffset + JSStack::Callee)));
   }
 
   // 14) Create arguments if necessary and place them into the appropriate
