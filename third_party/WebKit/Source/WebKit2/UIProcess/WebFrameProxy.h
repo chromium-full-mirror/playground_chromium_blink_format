@@ -110,9 +110,6 @@ class WebFrameProxy : public APIObject {
   bool isDisplayingMarkupDocument() const;
   bool isDisplayingPDFDocument() const;
 
-  bool inViewSourceMode() const { return m_inViewSourceMode; }
-  void setInViewSourceMode(bool);
-
   void getWebArchive(PassRefPtr<DataCallback>);
   void getMainResourceData(PassRefPtr<DataCallback>);
   void getResourceData(WebURL*, PassRefPtr<DataCallback>);
@@ -161,7 +158,6 @@ class WebFrameProxy : public APIObject {
   String m_MIMEType;
   String m_title;
   bool m_isFrameSet;
-  bool m_inViewSourceMode;
   RefPtr<WebCertificateInfo> m_certificateInfo;
   RefPtr<WebFrameListenerProxy> m_activeListener;
   uint64_t m_frameID;

@@ -4101,10 +4101,8 @@ void WebPage::cancelComposition(EditorState& newState) {
 }
 #endif
 
-void WebPage::setFrameInViewSourceMode(uint64_t frameID,
-                                       bool inViewSourceMode) {
-  if (WebFrame* frame = WebProcess::shared().webFrame(frameID))
-    frame->coreFrame()->setInViewSourceMode(inViewSourceMode);
+void WebPage::setMainFrameInViewSourceMode(bool inViewSourceMode) {
+  m_mainFrame->coreFrame()->setInViewSourceMode(inViewSourceMode);
 }
 
 }  // namespace WebKit
