@@ -282,8 +282,8 @@ class BLACKBERRY_EXPORT WebPageClient {
       unsigned originLength,
       const unsigned short* databaseName,
       unsigned databaseNameLength,
-      unsigned long long totalUsage,
       unsigned long long originUsage,
+      unsigned long long currentQuota,
       unsigned long long estimatedSize) = 0;
 
   virtual void setIconForUrl(
