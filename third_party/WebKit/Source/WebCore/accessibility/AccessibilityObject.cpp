@@ -1577,7 +1577,7 @@ AccessibilityObject* AccessibilityObject::elementAccessibilityHitTest(
     // Normalize the point for the widget's bounds.
     if (widget && widget->isFrameView())
       return axObjectCache()->getOrCreate(widget)->accessibilityHitTest(
-          toPoint(point - widget->frameRect().location()));
+          IntPoint(point - widget->frameRect().location()));
   }
 
   // Check if there are any mock elements that need to be handled.

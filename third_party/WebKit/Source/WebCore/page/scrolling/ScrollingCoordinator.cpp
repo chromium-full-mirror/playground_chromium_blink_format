@@ -396,7 +396,7 @@ void ScrollingCoordinator::updateMainFrameScrollPosition(
       scrollLayer->syncPosition(-frameView->scrollPosition());
       LayoutRect viewportRect = frameView->visibleContentRect();
       viewportRect.setLocation(
-          toPoint(frameView->scrollOffsetForFixedPosition()));
+          IntPoint(frameView->scrollOffsetForFixedPosition()));
       syncChildPositions(viewportRect);
     }
   }
