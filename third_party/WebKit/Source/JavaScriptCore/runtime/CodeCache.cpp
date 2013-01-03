@@ -39,7 +39,7 @@ CodeCache::CodeCache() {}
 
 CodeCache::~CodeCache() {}
 
-CodeCache::CodeBlockKey CodeCache::makeCodeBlockKey(
+CodeCache::SourceCodeKey CodeCache::makeSourceCodeKey(
     const SourceCode& source,
     CodeCache::CodeType type,
     JSParserStrictness strictness) {
@@ -69,11 +69,11 @@ UnlinkedCodeBlockType* CodeCache::getCodeBlock(JSGlobalData& globalData,
                                                DebuggerMode debuggerMode,
                                                ProfilerMode profilerMode,
                                                ParserError& error) {
-  CodeBlockKey key = makeCodeBlockKey(
+  SourceCodeKey key = makeSourceCodeKey(
       source, CacheTypes<UnlinkedCodeBlockType>::codeType, strictness);
   bool storeInCache = false;
   if (debuggerMode == DebuggerOff && profilerMode == ProfilerOff) {
-    const Strong<UnlinkedCodeBlock>* result = m_cachedCodeBlocks.find(key);
+    const Strong<UnlinkedCodeBlock>* result = m_sourceCode.find(key);
     if (result) {
       UnlinkedCodeBlockType* unlinkedCode =
           jsCast<UnlinkedCodeBlockType*>(result->get());
@@ -110,8 +110,7 @@ UnlinkedCodeBlockType* CodeCache::getCodeBlock(JSGlobalData& globalData,
     return 0;
 
   if (storeInCache)
-    m_cachedCodeBlocks.add(key,
-                           Strong<UnlinkedCodeBlock>(globalData, unlinkedCode));
+    m_sourceCode.add(key, Strong<UnlinkedCodeBlock>(globalData, unlinkedCode));
 
   return unlinkedCode;
 }
@@ -177,7 +176,7 @@ UnlinkedFunctionCodeBlock* CodeCache::generateFunctionCodeBlock(
   body->destroyData();
   if (error.m_type != ParserError::ErrorNone)
     return 0;
-  m_recentlyUsedFunctionCode.add(
+  m_recentlyUsedFunctions.add(
       result, Strong<UnlinkedFunctionCodeBlock>(globalData, result));
   return result;
 }
@@ -194,10 +193,9 @@ UnlinkedFunctionCodeBlock* CodeCache::getFunctionCodeBlock(
                                    debuggerMode, profilerMode, error);
 }
 
-CodeCache::GlobalFunctionKey CodeCache::makeGlobalFunctionKey(
-    const SourceCode& source,
-    const String& name) {
-  return GlobalFunctionKey(source.toString(), name);
+CodeCache::FunctionKey CodeCache::makeFunctionKey(const SourceCode& source,
+                                                  const String& name) {
+  return FunctionKey(source.toString(), name);
 }
 
 UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
@@ -205,9 +203,9 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
     const Identifier& name,
     const SourceCode& source,
     ParserError& error) {
-  GlobalFunctionKey key = makeGlobalFunctionKey(source, name.string());
+  FunctionKey key = makeFunctionKey(source, name.string());
   const Strong<UnlinkedFunctionExecutable>* result =
-      m_cachedGlobalFunctions.find(key);
+      m_globalFunctions.find(key);
   if (result)
     return result->get();
 
@@ -237,14 +235,14 @@ UnlinkedFunctionExecutable* CodeCache::getFunctionExecutableFromGlobalCode(
   functionExecutable->m_nameValue.set(globalData, functionExecutable,
                                       jsString(&globalData, name.string()));
 
-  m_cachedGlobalFunctions.add(
+  m_globalFunctions.add(
       key, Strong<UnlinkedFunctionExecutable>(globalData, functionExecutable));
   return functionExecutable;
 }
 
 void CodeCache::usedFunctionCode(JSGlobalData& globalData,
                                  UnlinkedFunctionCodeBlock* codeBlock) {
-  m_recentlyUsedFunctionCode.add(
+  m_recentlyUsedFunctions.add(
       codeBlock, Strong<UnlinkedFunctionCodeBlock>(globalData, codeBlock));
 }
 }
