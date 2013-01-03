@@ -48,7 +48,7 @@ PassRefPtr<PageOverlay> PageOverlay::create(Client* client) {
 PageOverlay::PageOverlay(Client* client)
     : m_client(client),
       m_webPage(0),
-      m_fadeAnimationTimer(WebProcess::shared().runLoop(),
+      m_fadeAnimationTimer(RunLoop::main(),
                            this,
                            &PageOverlay::fadeAnimationTimerFired),
       m_fadeAnimationStartTime(0.0),

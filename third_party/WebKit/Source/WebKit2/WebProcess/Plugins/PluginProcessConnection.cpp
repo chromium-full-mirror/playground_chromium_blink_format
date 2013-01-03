@@ -53,7 +53,7 @@ PluginProcessConnection::PluginProcessConnection(
           supportsAsynchronousPluginInitialization),
       m_processType(processType) {
   m_connection = CoreIPC::Connection::createClientConnection(
-      connectionIdentifier, this, WebProcess::shared().runLoop());
+      connectionIdentifier, this, RunLoop::main());
 
   m_npRemoteObjectMap = NPRemoteObjectMap::create(m_connection.get());
 

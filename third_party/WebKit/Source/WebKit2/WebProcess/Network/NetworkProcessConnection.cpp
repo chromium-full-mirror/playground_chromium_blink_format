@@ -43,7 +43,7 @@ namespace WebKit {
 NetworkProcessConnection::NetworkProcessConnection(
     CoreIPC::Connection::Identifier connectionIdentifier) {
   m_connection = CoreIPC::Connection::createClientConnection(
-      connectionIdentifier, this, WebProcess::shared().runLoop());
+      connectionIdentifier, this, RunLoop::main());
   m_connection->open();
 }
 

@@ -66,10 +66,10 @@ DrawingAreaImpl::DrawingAreaImpl(WebPage* webPage,
       m_wantsToExitAcceleratedCompositingMode(false),
       m_isPaintingSuspended(!parameters.isVisible),
       m_alwaysUseCompositing(false),
-      m_displayTimer(WebProcess::shared().runLoop(),
+      m_displayTimer(RunLoop::main(),
                      this,
                      &DrawingAreaImpl::displayTimerFired),
-      m_exitCompositingTimer(WebProcess::shared().runLoop(),
+      m_exitCompositingTimer(RunLoop::main(),
                              this,
                              &DrawingAreaImpl::exitAcceleratedCompositingMode) {
   if (webPage->corePage()->settings()->acceleratedDrawingEnabled() ||

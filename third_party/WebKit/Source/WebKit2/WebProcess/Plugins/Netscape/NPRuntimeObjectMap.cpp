@@ -48,7 +48,7 @@ namespace WebKit {
 
 NPRuntimeObjectMap::NPRuntimeObjectMap(PluginView* pluginView)
     : m_pluginView(pluginView),
-      m_finalizationTimer(WebProcess::shared().runLoop(),
+      m_finalizationTimer(RunLoop::main(),
                           this,
                           &NPRuntimeObjectMap::invalidateQueuedObjects) {}
 

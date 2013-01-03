@@ -249,7 +249,7 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       m_accessibilityObject(0)
 #endif
       ,
-      m_setCanStartMediaTimer(WebProcess::shared().runLoop(),
+      m_setCanStartMediaTimer(RunLoop::main(),
                               this,
                               &WebPage::setCanStartMediaTimerFired),
       m_findController(this)
@@ -859,7 +859,7 @@ void WebPage::close() {
   WebProcess::shared().removeWebPage(m_pageID);
 
   if (isRunningModal)
-    WebProcess::shared().runLoop()->stop();
+    RunLoop::main()->stop();
 }
 
 void WebPage::tryClose() {
