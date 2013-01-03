@@ -162,7 +162,7 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   bool shouldPaintToIntermediateSurface() const;
 
   inline FloatRect layerRect() const {
-    return FloatRect(FloatPoint::zero(), m_size);
+    return FloatRect(FloatPoint::zero(), m_state.size);
   }
 
   GraphicsLayerTransform m_transform;
@@ -172,7 +172,6 @@ class TextureMapperLayer : public GraphicsLayerAnimation::Client {
   TextureMapperLayer* m_effectTarget;
   RefPtr<TextureMapperBackingStore> m_backingStore;
   TextureMapperPlatformLayer* m_contentsLayer;
-  FloatSize m_size;
   float m_opacity;
 #if ENABLE(CSS_FILTERS)
   FilterOperations m_filters;
