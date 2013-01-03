@@ -68,9 +68,8 @@ PassRefPtr<SimpleFontData> SimpleFontData::createScaledFontData(
                                 isCustomFont(), false);
 }
 
-FloatRect SimpleFontData::platformBoundsForGlyph(Glyph) const {
-  notImplemented();
-  return FloatRect();
+FloatRect SimpleFontData::platformBoundsForGlyph(Glyph glyph) const {
+  return m_platformData.rawFont().boundingRect(glyph);
 }
 
 void SimpleFontData::platformInit() {
