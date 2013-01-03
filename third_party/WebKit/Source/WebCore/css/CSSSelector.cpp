@@ -221,6 +221,9 @@ PseudoId CSSSelector::pseudoId(PseudoType type) {
 #if ENABLE(VIDEO_TRACK)
     case PseudoCue:
 #endif
+#if ENABLE(IFRAME_SEAMLESS)
+    case PseudoSeamlessDocument:
+#endif
       return NOPSEUDO;
     case PseudoNotParsed:
       ASSERT_NOT_REACHED();
@@ -391,6 +394,11 @@ nameToPseudoTypeMap() {
   DEFINE_STATIC_LOCAL(AtomicString, cue,
                       ("cue(", AtomicString::ConstructFromLiteral));
 #endif
+#if ENABLE(IFRAME_SEAMLESS)
+  DEFINE_STATIC_LOCAL(
+      AtomicString, seamlessDocument,
+      ("-webkit-seamless-document", AtomicString::ConstructFromLiteral));
+#endif
   DEFINE_STATIC_LOCAL(AtomicString, inRange,
                       ("in-range", AtomicString::ConstructFromLiteral));
   DEFINE_STATIC_LOCAL(AtomicString, outOfRange,
@@ -484,6 +492,10 @@ nameToPseudoTypeMap() {
 #endif
 #if ENABLE(VIDEO_TRACK)
     nameToPseudoType->set(cue.impl(), CSSSelector::PseudoCue);
+#endif
+#if ENABLE(IFRAME_SEAMLESS)
+    nameToPseudoType->set(seamlessDocument.impl(),
+                          CSSSelector::PseudoSeamlessDocument);
 #endif
     nameToPseudoType->set(inRange.impl(), CSSSelector::PseudoInRange);
     nameToPseudoType->set(outOfRange.impl(), CSSSelector::PseudoOutOfRange);
@@ -604,6 +616,9 @@ void CSSSelector::extractPseudoType() const {
     case PseudoFullScreenDocument:
     case PseudoFullScreenAncestor:
     case PseudoAnimatingFullScreenTransition:
+#endif
+#if ENABLE(IFRAME_SEAMLESS)
+    case PseudoSeamlessDocument:
 #endif
     case PseudoInRange:
     case PseudoOutOfRange:
