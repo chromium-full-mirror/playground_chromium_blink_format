@@ -41,6 +41,7 @@ class DocumentFragment : public ContainerNode {
                 FragmentScriptingPermission = AllowScriptingContent);
 
   virtual bool canContainRangeEndPoint() const { return true; }
+  virtual bool isTemplateContent() const { return false; }
 
  protected:
   DocumentFragment(Document*, ConstructionType = CreateContainer);

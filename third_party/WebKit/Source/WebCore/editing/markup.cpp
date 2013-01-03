@@ -1150,7 +1150,7 @@ PassRefPtr<DocumentFragment> createFragmentForInnerOuterHTML(
   Document* document = contextElement->document();
 #if ENABLE(TEMPLATE_ELEMENT)
   if (contextElement->hasTagName(templateTag))
-    document = document->templateContentsOwnerDocument();
+    document = document->ensureTemplateContentsOwnerDocument();
 #endif
   RefPtr<DocumentFragment> fragment = DocumentFragment::create(document);
 
