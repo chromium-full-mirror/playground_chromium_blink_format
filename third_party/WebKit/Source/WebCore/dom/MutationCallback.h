@@ -49,6 +49,7 @@ class MutationCallback : public RefCounted<MutationCallback> {
   virtual ~MutationCallback() {}
 
   virtual bool handleEvent(MutationRecordArray*, MutationObserver*) = 0;
+  virtual ScriptExecutionContext* scriptExecutionContext() const = 0;
 };
 }
 
