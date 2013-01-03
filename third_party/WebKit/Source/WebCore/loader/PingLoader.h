@@ -65,21 +65,28 @@ class PingLoader : private ResourceHandleClient {
                                   const KURL& reportURL,
                                   PassRefPtr<FormData> report);
 
-  ~PingLoader();
+  virtual ~PingLoader();
 
  private:
   PingLoader(Frame*, ResourceRequest&);
 
-  void didReceiveResponse(ResourceHandle*, const ResourceResponse&) {
+  virtual void didReceiveResponse(ResourceHandle*,
+                                  const ResourceResponse&) OVERRIDE {
     delete this;
   }
-  void didReceiveData(ResourceHandle*, const char*, int, int) { delete this; }
-  void didFinishLoading(ResourceHandle*, double) { delete this; }
-  void didFail(ResourceHandle*, const ResourceError&) { delete this; }
-  void timeout(Timer<PingLoader>*) { delete this; }
-  bool shouldUseCredentialStorage(ResourceHandle*) {
+  virtual void didReceiveData(ResourceHandle*, const char*, int, int) OVERRIDE {
+    delete this;
+  }
+  virtual void didFinishLoading(ResourceHandle*, double) OVERRIDE {
+    delete this;
+  }
+  virtual void didFail(ResourceHandle*, const ResourceError&) OVERRIDE {
+    delete this;
+  }
+  virtual bool shouldUseCredentialStorage(ResourceHandle*) OVERRIDE {
     return m_shouldUseCredentialStorage;
   }
+  void timeout(Timer<PingLoader>*) { delete this; }
 
   RefPtr<ResourceHandle> m_handle;
   Timer<PingLoader> m_timeout;
