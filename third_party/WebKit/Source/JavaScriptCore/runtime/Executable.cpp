@@ -66,6 +66,10 @@ Intrinsic ExecutableBase::intrinsic() const {
     return nativeExecutable->intrinsic();
   return NoIntrinsic;
 }
+#else
+Intrinsic ExecutableBase::intrinsic() const {
+  return NoIntrinsic;
+}
 #endif
 
 const ClassInfo NativeExecutable::s_info = {
