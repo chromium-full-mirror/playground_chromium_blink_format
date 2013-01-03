@@ -141,6 +141,11 @@ class ElementRareData : public NodeRareData {
   void setClassList(PassOwnPtr<ClassList> classList) {
     m_classList = classList;
   }
+  void clearClassListValueForQuirksMode() {
+    if (!m_classList)
+      return;
+    m_classList->clearValueForQuirksMode();
+  }
 
   DatasetDOMStringMap* dataset() const { return m_dataset.get(); }
   void setDataset(PassOwnPtr<DatasetDOMStringMap> dataset) {
