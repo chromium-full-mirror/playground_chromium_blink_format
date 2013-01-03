@@ -40,7 +40,6 @@
 #include "NotImplemented.h"
 #include "WebFileSystemCallbacksImpl.h"
 #include "WebFileWriter.h"
-#include "WebWorkerBase.h"
 #include "WorkerAsyncFileWriterChromium.h"
 #include "WorkerContext.h"
 #include "WorkerFileSystemCallbacksBridge.h"
@@ -63,9 +62,7 @@ WorkerAsyncFileSystemChromium::WorkerAsyncFileSystemChromium(
       m_synchronousType(synchronousType) {
   ASSERT(m_scriptExecutionContext->isWorkerContext());
 
-  WorkerLoaderProxy* workerLoaderProxy =
-      &m_workerContext->thread()->workerLoaderProxy();
-  m_worker = static_cast<WebWorkerBase*>(workerLoaderProxy);
+  m_workerLoaderProxy = &m_workerContext->thread()->workerLoaderProxy();
 }
 
 WorkerAsyncFileSystemChromium::~WorkerAsyncFileSystemChromium() {}
@@ -249,7 +246,7 @@ WorkerAsyncFileSystemChromium::createWorkerFileSystemCallbacksBridge(
       String::number(m_workerContext->thread()->runLoop().createUniqueId()));
 
   m_bridgeForCurrentOperation = WorkerFileSystemCallbacksBridge::create(
-      m_worker, m_scriptExecutionContext,
+      m_workerLoaderProxy, m_scriptExecutionContext,
       new WebKit::WebFileSystemCallbacksImpl(callbacks));
   return m_bridgeForCurrentOperation;
 }

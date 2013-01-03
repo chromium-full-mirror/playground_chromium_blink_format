@@ -326,6 +326,10 @@ bool WebSharedWorkerImpl::postTaskForModeToWorkerContext(
   return true;
 }
 
+WebWorkerBase* WebSharedWorkerImpl::toWebWorkerBase() {
+  return this;
+}
+
 bool WebSharedWorkerImpl::isStarted() {
   // Should not ever be called from the worker thread (this API is only called
   // on WebSharedWorkerProxy on the renderer thread).

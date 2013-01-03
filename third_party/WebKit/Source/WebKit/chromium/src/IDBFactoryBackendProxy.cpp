@@ -102,7 +102,7 @@ class AllowIndexedDBMainThreadBridge
   void signalCompleted(bool result, const String& mode) {
     MutexLocker locker(m_mutex);
     if (m_webWorkerBase)
-      m_webWorkerBase->postTaskForModeToWorkerContext(
+      m_webWorkerBase->workerLoaderProxy()->postTaskForModeToWorkerContext(
           createCallbackTask(&didComplete, this, result), mode);
   }
 
@@ -177,7 +177,7 @@ bool IDBFactoryBackendProxy::allowIndexedDB(
   } else {
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
     WebWorkerBase* webWorkerBase = static_cast<WebWorkerBase*>(
-        &workerContext->thread()->workerLoaderProxy());
+        workerContext->thread()->workerLoaderProxy().toWebWorkerBase());
     WorkerRunLoop& runLoop = workerContext->thread()->runLoop();
 
     String mode = allowIndexedDBMode;

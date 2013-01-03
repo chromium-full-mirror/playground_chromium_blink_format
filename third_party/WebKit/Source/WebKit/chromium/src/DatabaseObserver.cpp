@@ -196,9 +196,8 @@ bool DatabaseObserver::canEstablishDatabase(
 #if ENABLE(WORKERS)
     WorkerContext* workerContext =
         static_cast<WorkerContext*>(scriptExecutionContext);
-    WorkerLoaderProxy* workerLoaderProxy =
-        &workerContext->thread()->workerLoaderProxy();
-    WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
+    WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(
+        workerContext->thread()->workerLoaderProxy().toWebWorkerBase());
     WebView* view = webWorker->view();
     if (!view)
       return false;
