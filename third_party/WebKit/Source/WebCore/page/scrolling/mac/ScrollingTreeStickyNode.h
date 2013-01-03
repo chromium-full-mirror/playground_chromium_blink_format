@@ -49,7 +49,8 @@ class ScrollingTreeStickyNode : public ScrollingTreeNode {
 
   virtual void update(ScrollingStateNode*) OVERRIDE;
   virtual void parentScrollPositionDidChange(
-      const IntRect& viewportRect) OVERRIDE;
+      const IntRect& viewportRect,
+      const FloatSize& cumulativeDelta) OVERRIDE;
 
   StickyPositionViewportConstraints m_constraints;
   RetainPtr<CALayer> m_layer;

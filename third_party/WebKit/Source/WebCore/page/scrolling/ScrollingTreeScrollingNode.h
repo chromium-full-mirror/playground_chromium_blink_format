@@ -50,7 +50,8 @@ class ScrollingTreeScrollingNode : public ScrollingTreeNode {
   // FIXME: We should implement this when we support ScrollingTreeScrollingNodes
   // as children.
   virtual void parentScrollPositionDidChange(
-      const IntRect& /*viewportRect*/) OVERRIDE {}
+      const IntRect& /*viewportRect*/,
+      const FloatSize& /*cumulativeDelta*/) OVERRIDE {}
 
   virtual void handleWheelEvent(const PlatformWheelEvent&) = 0;
   virtual void setScrollPosition(const IntPoint&) = 0;

@@ -107,7 +107,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
     return m_scrollingContentsLayer.get();
   }
 
-  void attachToScrollingCoordinator(RenderLayerBacking* parent);
+  void attachToScrollingCoordinatorWithParent(RenderLayerBacking* parent);
   void detachFromScrollingCoordinator();
   uint64_t scrollLayerID() const { return m_scrollLayerID; }
 
