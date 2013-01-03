@@ -781,6 +781,9 @@ COMPILE_ASSERT_MATCHING_ENUM(
     WebRTCPeerConnectionHandlerClient::ReadyStateHaveLocalOffer,
     RTCPeerConnectionHandlerClient::ReadyStateHaveLocalOffer);
 COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ReadyStateHaveRemoteOffer,
+    RTCPeerConnectionHandlerClient::ReadyStateHaveRemoteOffer);
+COMPILE_ASSERT_MATCHING_ENUM(
     WebRTCPeerConnectionHandlerClient::ReadyStateHaveLocalPrAnswer,
     RTCPeerConnectionHandlerClient::ReadyStateHaveLocalPrAnswer);
 COMPILE_ASSERT_MATCHING_ENUM(
