@@ -115,6 +115,8 @@ InternalSettings::Backup::Backup(Settings* settings)
           settings->acceleratedCompositingForScrollableFramesEnabled()),
       m_originalAcceleratedDrawingEnabled(
           settings->acceleratedDrawingEnabled()),
+      m_originalCanvasUsesAcceleratedDrawing(
+          settings->canvasUsesAcceleratedDrawing()),
       m_originalMockScrollbarsEnabled(settings->mockScrollbarsEnabled()),
       m_langAttributeAwareFormControlUIEnabled(
           RuntimeEnabledFeatures::langAttributeAwareFormControlUIEnabled()),
@@ -172,6 +174,8 @@ void InternalSettings::Backup::restoreTo(Settings* settings) {
   settings->setAcceleratedCompositingForScrollableFramesEnabled(
       m_originalCompositingForScrollableFramesEnabled);
   settings->setAcceleratedDrawingEnabled(m_originalAcceleratedDrawingEnabled);
+  settings->setCanvasUsesAcceleratedDrawing(
+      m_originalCanvasUsesAcceleratedDrawing);
   settings->setMockScrollbarsEnabled(m_originalMockScrollbarsEnabled);
   RuntimeEnabledFeatures::setLangAttributeAwareFormControlUIEnabled(
       m_langAttributeAwareFormControlUIEnabled);
