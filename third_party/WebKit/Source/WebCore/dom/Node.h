@@ -738,7 +738,8 @@ class Node : public EventTarget,
   }
 
   using EventTarget::dispatchEvent;
-  bool dispatchEvent(PassRefPtr<Event>);
+  virtual bool dispatchEvent(PassRefPtr<Event>) OVERRIDE;
+
   void dispatchScopedEvent(PassRefPtr<Event>);
   void dispatchScopedEventDispatchMediator(PassRefPtr<EventDispatchMediator>);
 

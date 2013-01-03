@@ -127,7 +127,7 @@ class WheelEventDispatchMediator : public EventDispatchMediator {
   WheelEventDispatchMediator(const PlatformWheelEvent&,
                              PassRefPtr<AbstractView>);
   WheelEvent* event() const;
-  virtual bool dispatchEvent(EventDispatcher*) const;
+  virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
 };
 
 }  // namespace WebCore

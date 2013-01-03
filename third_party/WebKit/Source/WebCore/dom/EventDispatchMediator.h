@@ -64,7 +64,7 @@ class FocusEventDispatchMediator : public EventDispatchMediator {
 
  private:
   explicit FocusEventDispatchMediator(PassRefPtr<Node> oldFocusedNode);
-  virtual bool dispatchEvent(EventDispatcher*) const;
+  virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_oldFocusedNode;
 };
 
@@ -75,7 +75,7 @@ class BlurEventDispatchMediator : public EventDispatchMediator {
 
  private:
   explicit BlurEventDispatchMediator(PassRefPtr<Node> newFocusedNode);
-  virtual bool dispatchEvent(EventDispatcher*) const;
+  virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   RefPtr<Node> m_newFocusedNode;
 };
 

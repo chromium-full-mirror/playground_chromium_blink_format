@@ -175,7 +175,7 @@ class MouseEventDispatchMediator : public EventDispatchMediator {
   explicit MouseEventDispatchMediator(PassRefPtr<MouseEvent>, MouseEventType);
   MouseEvent* event() const;
 
-  virtual bool dispatchEvent(EventDispatcher*) const;
+  virtual bool dispatchEvent(EventDispatcher*) const OVERRIDE;
   bool isSyntheticMouseEvent() const {
     return m_mouseEventType == SyntheticMouseEvent;
   }

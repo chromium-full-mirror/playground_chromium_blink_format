@@ -68,8 +68,9 @@ class SVGElementInstance
                                    EventListener*,
                                    bool useCapture);
   virtual void removeAllEventListeners();
+
   using EventTarget::dispatchEvent;
-  virtual bool dispatchEvent(PassRefPtr<Event>);
+  virtual bool dispatchEvent(PassRefPtr<Event>) OVERRIDE;
 
   SVGElement* correspondingElement() const { return m_element.get(); }
   SVGUseElement* correspondingUseElement() const {
