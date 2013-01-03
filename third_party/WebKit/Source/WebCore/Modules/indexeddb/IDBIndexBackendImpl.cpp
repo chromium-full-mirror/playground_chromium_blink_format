@@ -200,11 +200,9 @@ void IDBIndexBackendImpl::openCursor(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(OpenIndexCursorOperation::create(
-          this, keyRange, direction, IDBCursorBackendInterface::KeyAndValue,
-          callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(OpenIndexCursorOperation::create(
+      this, keyRange, direction, IDBCursorBackendInterface::KeyAndValue,
+      callbacks));
 }
 
 void IDBIndexBackendImpl::openKeyCursor(
@@ -217,11 +215,9 @@ void IDBIndexBackendImpl::openKeyCursor(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(OpenIndexCursorOperation::create(
-          this, keyRange, direction, IDBCursorBackendInterface::KeyOnly,
-          callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(OpenIndexCursorOperation::create(
+      this, keyRange, direction, IDBCursorBackendInterface::KeyOnly,
+      callbacks));
 }
 
 void IDBIndexBackendImpl::IndexCountOperation::perform(
@@ -254,10 +250,8 @@ void IDBIndexBackendImpl::count(PassRefPtr<IDBKeyRange> range,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(
-          IndexCountOperation::create(this, range, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(
+      IndexCountOperation::create(this, range, callbacks));
 }
 
 void IDBIndexBackendImpl::IndexReferencedValueRetrievalOperation::perform(
@@ -358,10 +352,8 @@ void IDBIndexBackendImpl::get(PassRefPtr<IDBKeyRange> keyRange,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(IndexReferencedValueRetrievalOperation::create(
-          this, keyRange, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(IndexReferencedValueRetrievalOperation::create(
+      this, keyRange, callbacks));
 }
 
 void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> keyRange,
@@ -372,10 +364,8 @@ void IDBIndexBackendImpl::getKey(PassRefPtr<IDBKeyRange> keyRange,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(
-          IndexValueRetrievalOperation::create(this, keyRange, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(
+      IndexValueRetrievalOperation::create(this, keyRange, callbacks));
 }
 
 }  // namespace WebCore

@@ -81,6 +81,7 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
 
   OwnPtr<WebIDBCallbacks> m_callbacks;
   RefPtr<IDBDatabaseCallbacksProxy> m_databaseCallbacks;
+  bool m_didComplete;
   bool m_didCreateProxy;
 };
 

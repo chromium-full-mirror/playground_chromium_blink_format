@@ -337,10 +337,8 @@ void IDBObjectStoreBackendImpl::get(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(
-          ObjectStoreRetrievalOperation::create(this, keyRange, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(
+      ObjectStoreRetrievalOperation::create(this, keyRange, callbacks));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreRetrievalOperation::perform(
@@ -404,11 +402,9 @@ void IDBObjectStoreBackendImpl::put(
 
   ASSERT(autoIncrement() || key.get());
 
-  if (!transaction->scheduleTask(ObjectStoreStorageOperation::create(
-          this, value, key, putMode, callbacks, newIndexIds.release(),
-          newIndexKeys.release())))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(ObjectStoreStorageOperation::create(
+      this, value, key, putMode, callbacks, newIndexIds.release(),
+      newIndexKeys.release()));
 }
 
 bool IDBObjectStoreBackendImpl::IndexWriter::verifyIndexKeys(
@@ -717,7 +713,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreStorageOperation::perform(
 
 void IDBObjectStoreBackendImpl::deleteFunction(
     PassRefPtr<IDBKeyRange> keyRange,
-    PassRefPtr<IDBCallbacks> prpCallbacks,
+    PassRefPtr<IDBCallbacks> callbacks,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode&) {
   IDB_TRACE("IDBObjectStoreBackendImpl::delete");
@@ -725,12 +721,8 @@ void IDBObjectStoreBackendImpl::deleteFunction(
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
-  RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-
-  if (!transaction->scheduleTask(
-          ObjectStoreDeletionOperation::create(this, keyRange, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(
+      ObjectStoreDeletionOperation::create(this, keyRange, callbacks));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreDeletionOperation::perform(
@@ -754,7 +746,7 @@ void IDBObjectStoreBackendImpl::ObjectStoreDeletionOperation::perform(
 }
 
 void IDBObjectStoreBackendImpl::clear(
-    PassRefPtr<IDBCallbacks> prpCallbacks,
+    PassRefPtr<IDBCallbacks> callbacks,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode&) {
   IDB_TRACE("IDBObjectStoreBackendImpl::clear");
@@ -762,12 +754,7 @@ void IDBObjectStoreBackendImpl::clear(
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
-  RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-
-  if (!transaction->scheduleTask(
-          ObjectStoreClearOperation::create(this, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(ObjectStoreClearOperation::create(this, callbacks));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreClearOperation::perform(
@@ -873,11 +860,8 @@ void IDBObjectStoreBackendImpl::openCursor(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(OpenObjectStoreCursorOperation::create(
-          this, range, direction, callbacks, taskType))) {
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
-  }
+  transaction->scheduleTask(OpenObjectStoreCursorOperation::create(
+      this, range, direction, callbacks, taskType));
 }
 
 void IDBObjectStoreBackendImpl::OpenObjectStoreCursorOperation::perform(
@@ -915,10 +899,8 @@ void IDBObjectStoreBackendImpl::count(
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendImpl> transaction =
       IDBTransactionBackendImpl::from(transactionPtr);
-  if (!transaction->scheduleTask(
-          ObjectStoreCountOperation::create(this, range, callbacks)))
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::AbortError));
+  transaction->scheduleTask(
+      ObjectStoreCountOperation::create(this, range, callbacks));
 }
 
 void IDBObjectStoreBackendImpl::ObjectStoreCountOperation::perform(

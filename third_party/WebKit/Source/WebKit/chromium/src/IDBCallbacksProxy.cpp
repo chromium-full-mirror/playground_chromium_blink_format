@@ -43,6 +43,7 @@
 #include "WebIDBCursorImpl.h"
 #include "WebIDBDatabaseCallbacks.h"
 #include "WebIDBDatabaseError.h"
+#include "WebIDBDatabaseException.h"
 #include "WebIDBDatabaseImpl.h"
 #include "WebIDBKey.h"
 #include "WebIDBTransactionImpl.h"
@@ -58,11 +59,17 @@ PassRefPtr<IDBCallbacksProxy> IDBCallbacksProxy::create(
 }
 
 IDBCallbacksProxy::IDBCallbacksProxy(PassOwnPtr<WebIDBCallbacks> callbacks)
-    : m_callbacks(callbacks), m_didCreateProxy(false) {}
+    : m_callbacks(callbacks), m_didComplete(false), m_didCreateProxy(false) {}
 
-IDBCallbacksProxy::~IDBCallbacksProxy() {}
+IDBCallbacksProxy::~IDBCallbacksProxy() {
+  // This cleans up the request's IPC id.
+  if (!m_didComplete)
+    m_callbacks->onError(
+        WebIDBDatabaseError(WebIDBDatabaseExceptionAbortError, WebString()));
+}
 
 void IDBCallbacksProxy::onError(PassRefPtr<IDBDatabaseError> idbDatabaseError) {
+  m_didComplete = true;
   m_callbacks->onError(WebIDBDatabaseError(idbDatabaseError));
 }
 
@@ -71,6 +78,7 @@ void IDBCallbacksProxy::onSuccess(
     PassRefPtr<IDBKey> key,
     PassRefPtr<IDBKey> primaryKey,
     PassRefPtr<SerializedScriptValue> value) {
+  m_didComplete = true;
   m_callbacks->onSuccess(new WebIDBCursorImpl(idbCursorBackend), key,
                          primaryKey, value);
 }
@@ -78,6 +86,7 @@ void IDBCallbacksProxy::onSuccess(
 void IDBCallbacksProxy::onSuccess(
     PassRefPtr<IDBDatabaseBackendInterface> backend) {
   ASSERT(m_databaseCallbacks.get());
+  m_didComplete = true;
   WebIDBDatabaseImpl* impl =
       m_didCreateProxy ? 0 : new WebIDBDatabaseImpl(
                                  backend, m_databaseCallbacks.release());
@@ -85,15 +94,18 @@ void IDBCallbacksProxy::onSuccess(
 }
 
 void IDBCallbacksProxy::onSuccess(PassRefPtr<IDBKey> idbKey) {
+  m_didComplete = true;
   m_callbacks->onSuccess(WebIDBKey(idbKey));
 }
 
 void IDBCallbacksProxy::onSuccess(PassRefPtr<DOMStringList> domStringList) {
+  m_didComplete = true;
   m_callbacks->onSuccess(WebDOMStringList(domStringList));
 }
 
 void IDBCallbacksProxy::onSuccess(
     PassRefPtr<SerializedScriptValue> serializedScriptValue) {
+  m_didComplete = true;
   m_callbacks->onSuccess(WebSerializedScriptValue(serializedScriptValue));
 }
 
@@ -102,19 +114,23 @@ void IDBCallbacksProxy::onSuccess(
     PassRefPtr<IDBKey> key,
     const IDBKeyPath& keyPath) {
   m_callbacks->onSuccess(serializedScriptValue, key, keyPath);
+  m_didComplete = true;
 }
 
 void IDBCallbacksProxy::onSuccess(int64_t value) {
+  m_didComplete = true;
   m_callbacks->onSuccess(value);
 }
 
 void IDBCallbacksProxy::onSuccess() {
+  m_didComplete = true;
   m_callbacks->onSuccess();
 }
 
 void IDBCallbacksProxy::onSuccess(PassRefPtr<IDBKey> key,
                                   PassRefPtr<IDBKey> primaryKey,
                                   PassRefPtr<SerializedScriptValue> value) {
+  m_didComplete = true;
   m_callbacks->onSuccess(key, primaryKey, value);
 }
 
@@ -122,6 +138,7 @@ void IDBCallbacksProxy::onSuccessWithPrefetch(
     const Vector<RefPtr<IDBKey>>& keys,
     const Vector<RefPtr<IDBKey>>& primaryKeys,
     const Vector<RefPtr<SerializedScriptValue>>& values) {
+  m_didComplete = true;
   const size_t n = keys.size();
 
   WebVector<WebIDBKey> webKeys(n);
