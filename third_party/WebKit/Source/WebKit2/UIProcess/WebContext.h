@@ -450,6 +450,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   void addPlugInAutoStartOriginHash(const String& pageOrigin,
                                     unsigned plugInOriginHash);
+  void plugInDidReceiveUserInteraction(unsigned plugInOriginHash);
 
   CoreIPC::MessageReceiverMap m_messageReceiverMap;
 

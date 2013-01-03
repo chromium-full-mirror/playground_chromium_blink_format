@@ -147,6 +147,7 @@ class PluginView : public WebCore::PluginViewBase,
   void redeliverManualStream();
 
   void pluginSnapshotTimerFired(WebCore::DeferrableOneShotTimer<PluginView>*);
+  void pluginDidReceiveUserInteraction();
 
 // WebCore::PluginViewBase
 #if PLATFORM(MAC)
@@ -294,6 +295,7 @@ class PluginView : public WebCore::PluginViewBase,
   // placeholder.
   WebCore::DeferrableOneShotTimer<PluginView> m_pluginSnapshotTimer;
   unsigned m_countSnapshotRetries;
+  bool m_didReceiveUserInteraction;
 
   double m_pageScaleFactor;
 };
