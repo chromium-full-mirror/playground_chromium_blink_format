@@ -51,7 +51,7 @@ class WebLayerTreeView {
           showPlatformLayerTree(false),
           showPaintRects(false),
           renderVSyncEnabled(true),
-          lowLatencyRenderingEnabled(false),
+          renderVSyncNotificationEnabled(false),
           perTilePaintingEnabled(false),
           partialSwapEnabled(false),
           acceleratedAnimationEnabled(true),
@@ -66,7 +66,7 @@ class WebLayerTreeView {
     bool showPlatformLayerTree;
     bool showPaintRects;
     bool renderVSyncEnabled;
-    bool lowLatencyRenderingEnabled;
+    bool renderVSyncNotificationEnabled;
     bool perTilePaintingEnabled;
     bool partialSwapEnabled;
     bool acceleratedAnimationEnabled;
