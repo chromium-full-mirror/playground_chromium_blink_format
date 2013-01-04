@@ -551,7 +551,8 @@ String AXFooterRoleDescriptionText() {
 
 String AXFileUploadButtonText() {
   return WEB_UI_STRING(
-      "file upload", "accessibility role description for a file upload button");
+      "file upload button",
+      "accessibility role description for a file upload button");
 }
 
 #if PLATFORM(MAC)
