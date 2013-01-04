@@ -238,12 +238,14 @@ LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight() const {
 
     return resolveLengthAttributeForSVG(
         height, style()->effectiveZoom(),
-        containingBlock()->availableLogicalHeight(), view());
+        containingBlock()->availableLogicalHeight(IncludeMarginBorderPadding),
+        view());
   }
 
   // SVG embedded through object/embed/iframe.
   if (isEmbeddedThroughFrameContainingSVGDocument())
-    return document()->frame()->ownerRenderer()->availableLogicalHeight();
+    return document()->frame()->ownerRenderer()->availableLogicalHeight(
+        IncludeMarginBorderPadding);
 
   // SVG embedded via SVGImage (background-image/border-image/etc) / Inline SVG.
   return RenderReplaced::computeReplacedLogicalHeight();

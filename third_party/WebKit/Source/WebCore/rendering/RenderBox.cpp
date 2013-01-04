@@ -1563,12 +1563,13 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForContent() const {
   return cb->availableLogicalWidth();
 }
 
-LayoutUnit RenderBox::containingBlockLogicalHeightForContent() const {
+LayoutUnit RenderBox::containingBlockLogicalHeightForContent(
+    AvailableLogicalHeightType heightType) const {
   if (hasOverrideContainingBlockLogicalHeight())
     return overrideContainingBlockContentLogicalHeight();
 
   RenderBlock* cb = containingBlock();
-  return cb->availableLogicalHeight();
+  return cb->availableLogicalHeight(heightType);
 }
 
 LayoutUnit RenderBox::containingBlockLogicalWidthForContentInRegion(
@@ -1612,7 +1613,8 @@ LayoutUnit RenderBox::containingBlockAvailableLineWidthInRegion(
   }
   return cb->availableLogicalWidthForLine(
       logicalTopPosition, false, containingBlockRegion,
-      adjustedPageOffsetForContainingBlock, availableLogicalHeight());
+      adjustedPageOffsetForContainingBlock,
+      availableLogicalHeight(IncludeMarginBorderPadding));
 }
 
 LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
@@ -1629,14 +1631,13 @@ LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
   // FIXME: For now just support fixed heights.  Eventually should support
   // percentage heights as well.
   if (!logicalHeightLength.isFixed()) {
-    // Rather than making the child be completely unconstrained, WinIE uses the
-    // viewport width and height
-    // as a constraint.  We do that for now as well even though it's likely
-    // being unconstrained is what the spec
-    // will decide.
-    return containingBlockStyle->isHorizontalWritingMode()
-               ? view()->frameView()->visibleHeight()
-               : view()->frameView()->visibleWidth();
+    LayoutUnit fillFallbackExtent =
+        containingBlockStyle->isHorizontalWritingMode()
+            ? view()->frameView()->visibleHeight()
+            : view()->frameView()->visibleWidth();
+    LayoutUnit fillAvailableExtent =
+        containingBlock()->availableLogicalHeight(ExcludeMarginBorderPadding);
+    return min(fillAvailableExtent, fillFallbackExtent);
   }
 
   // Use the content box logical height as specified by the style.
@@ -2125,10 +2126,6 @@ void RenderBox::computeLogicalWidthInRegion(
                              region, offsetFromLogicalTopOfFirstPage));
   bool hasPerpendicularContainingBlock =
       cb->isHorizontalWritingMode() != isHorizontalWritingMode();
-  LayoutUnit containerWidthInInlineDirection = containerLogicalWidth;
-  if (hasPerpendicularContainingBlock)
-    containerWidthInInlineDirection =
-        perpendicularContainingBlockLogicalHeight();
 
   if (isInline() && !isInlineBlockOrInlineTable()) {
     // just calculate margins
@@ -2150,6 +2147,10 @@ void RenderBox::computeLogicalWidthInRegion(
     computedValues.m_extent =
         logicalWidthLength.value() + borderAndPaddingLogicalWidth();
   else {
+    LayoutUnit containerWidthInInlineDirection = containerLogicalWidth;
+    if (hasPerpendicularContainingBlock)
+      containerWidthInInlineDirection =
+          perpendicularContainingBlockLogicalHeight();
     LayoutUnit preferredWidth = computeLogicalWidthInRegionUsing(
         MainOrPreferredSize, containerWidthInInlineDirection, cb, region,
         offsetFromLogicalTopOfFirstPage);
@@ -3014,7 +3015,8 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
         availableHeight = containingBlockLogicalHeightForPositioned(
             toRenderBoxModelObject(cb));
       else {
-        availableHeight = containingBlockLogicalHeightForContent();
+        availableHeight =
+            containingBlockLogicalHeightForContent(IncludeMarginBorderPadding);
         // It is necessary to use the border-box to match WinIE's broken
         // box model.  This is essential for sizing inside
         // table cells using percentage heights.
@@ -3050,11 +3052,14 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
   }
 }
 
-LayoutUnit RenderBox::availableLogicalHeight() const {
-  return availableLogicalHeightUsing(style()->logicalHeight());
+LayoutUnit RenderBox::availableLogicalHeight(
+    AvailableLogicalHeightType heightType) const {
+  return availableLogicalHeightUsing(style()->logicalHeight(), heightType);
 }
 
-LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
+LayoutUnit RenderBox::availableLogicalHeightUsing(
+    const Length& h,
+    AvailableLogicalHeightType heightType) const {
   if (isRenderView())
     return isHorizontalWritingMode()
                ? toRenderView(this)->frameView()->visibleHeight()
@@ -3104,7 +3109,15 @@ LayoutUnit RenderBox::availableLogicalHeightUsing(const Length& h) const {
 
   // FIXME: This is wrong if the containingBlock has a perpendicular writing
   // mode.
-  return containingBlockLogicalHeightForContent();
+  LayoutUnit availableHeight =
+      containingBlockLogicalHeightForContent(heightType);
+  if (heightType == ExcludeMarginBorderPadding) {
+    // FIXME: Margin collapsing hasn't happened yet, so this incorrectly removes
+    // collapsed margins.
+    availableHeight -=
+        marginBefore() + marginAfter() + borderAndPaddingLogicalHeight();
+  }
+  return availableHeight;
 }
 
 void RenderBox::computeBlockDirectionMargins(const RenderBlock* containingBlock,

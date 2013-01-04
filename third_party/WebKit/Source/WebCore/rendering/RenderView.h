@@ -68,7 +68,8 @@ class RenderView : public RenderBlock {
   // it only exists to make computePreferredLogicalWidths public.
   virtual void computePreferredLogicalWidths() OVERRIDE;
 
-  virtual LayoutUnit availableLogicalHeight() const OVERRIDE;
+  virtual LayoutUnit availableLogicalHeight(
+      AvailableLogicalHeightType) const OVERRIDE;
 
   // The same as the FrameView's layoutHeight/layoutWidth but with null check
   // guards.

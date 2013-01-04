@@ -37,7 +37,10 @@ class RenderRegion;
 struct PaintInfo;
 
 enum SizeType { MainOrPreferredSize, MinSize, MaxSize };
-
+enum AvailableLogicalHeightType {
+  ExcludeMarginBorderPadding,
+  IncludeMarginBorderPadding
+};
 enum OverlayScrollbarSizeRelevancy {
   IgnoreOverlayScrollbarSize,
   IncludeOverlayScrollbarSize
@@ -535,7 +538,8 @@ class RenderBox : public RenderBoxModelObject {
   virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 
   virtual LayoutUnit containingBlockLogicalWidthForContent() const;
-  LayoutUnit containingBlockLogicalHeightForContent() const;
+  LayoutUnit containingBlockLogicalHeightForContent(
+      AvailableLogicalHeightType) const;
 
   LayoutUnit containingBlockLogicalWidthForContentInRegion(
       RenderRegion*,
@@ -623,20 +627,23 @@ class RenderBox : public RenderBoxModelObject {
   virtual LayoutUnit availableLogicalWidth() const {
     return contentLogicalWidth();
   }
-  virtual LayoutUnit availableLogicalHeight() const;
-  LayoutUnit availableLogicalHeightUsing(const Length&) const;
+  virtual LayoutUnit availableLogicalHeight(AvailableLogicalHeightType) const;
+  LayoutUnit availableLogicalHeightUsing(const Length&,
+                                         AvailableLogicalHeightType) const;
 
   // There are a few cases where we need to refer specifically to the available
   // physical width and available physical height.
   // Relative positioning is one of those cases, since left/top offsets are
   // physical.
   LayoutUnit availableWidth() const {
-    return style()->isHorizontalWritingMode() ? availableLogicalWidth()
-                                              : availableLogicalHeight();
+    return style()->isHorizontalWritingMode()
+               ? availableLogicalWidth()
+               : availableLogicalHeight(IncludeMarginBorderPadding);
   }
   LayoutUnit availableHeight() const {
-    return style()->isHorizontalWritingMode() ? availableLogicalHeight()
-                                              : availableLogicalWidth();
+    return style()->isHorizontalWritingMode()
+               ? availableLogicalHeight(IncludeMarginBorderPadding)
+               : availableLogicalWidth();
   }
 
   virtual int verticalScrollbarWidth() const;
