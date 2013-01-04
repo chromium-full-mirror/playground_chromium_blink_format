@@ -226,8 +226,6 @@ class RenderLayerBacking : public GraphicsLayerClient {
   // object's GraphicsLayers.
   double backingStoreMemoryEstimate() const;
 
-  String nameForLayer() const;
-
 #if ENABLE(CSS_COMPOSITING)
   void setBlendMode(BlendMode);
 #endif

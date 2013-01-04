@@ -246,6 +246,8 @@ class RenderLayer : public ScrollableArea {
   RenderLayer(RenderLayerModelObject*);
   ~RenderLayer();
 
+  String name() const;
+
   RenderLayerModelObject* renderer() const { return m_renderer; }
   RenderBox* renderBox() const {
     return m_renderer && m_renderer->isBox() ? toRenderBox(m_renderer) : 0;
