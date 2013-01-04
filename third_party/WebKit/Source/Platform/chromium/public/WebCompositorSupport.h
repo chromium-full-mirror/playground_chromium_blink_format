@@ -37,7 +37,6 @@ class WebAnimationCurve;
 class WebCompositorOutputSurface;
 class WebContentLayer;
 class WebContentLayerClient;
-class WebDelegatedRendererLayer;
 class WebExternalTextureLayer;
 class WebExternalTextureLayerClient;
 class WebFloatAnimationCurve;
@@ -93,10 +92,6 @@ class WebCompositorSupport {
   virtual WebLayer* createLayer() { return 0; }
 
   virtual WebContentLayer* createContentLayer(WebContentLayerClient*) {
-    return 0;
-  }
-
-  virtual WebDelegatedRendererLayer* createDelegatedRendererLayer() {
     return 0;
   }
 
