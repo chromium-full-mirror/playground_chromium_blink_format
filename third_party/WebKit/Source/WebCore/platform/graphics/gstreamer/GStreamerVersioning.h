@@ -50,5 +50,8 @@ void setGstElementClassMetadata(GstElementClass*,
                                 const char* author);
 bool gstObjectIsFloating(GstObject*);
 void notifyGstTagsOnPad(GstElement*, GstPad*, GstTagList*);
+#if ENABLE(WEB_AUDIO)
+GstCaps* getGstAudioCaps(int channels, float sampleRate);
+#endif
 #endif  // USE(GSTREAMER)
 #endif  // GStreamerVersioning_h
