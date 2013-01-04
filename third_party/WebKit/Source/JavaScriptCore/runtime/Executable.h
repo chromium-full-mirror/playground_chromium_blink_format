@@ -641,8 +641,6 @@ class FunctionExecutable : public ScriptExecutable {
     return *m_codeBlockForConstruct;
   }
 
-  FunctionCodeBlock* codeBlockWithBytecodeFor(CodeSpecializationKind);
-
   PassOwnPtr<FunctionCodeBlock> produceCodeBlockFor(JSScope*,
                                                     CodeSpecializationKind,
                                                     JSObject*& exception);
