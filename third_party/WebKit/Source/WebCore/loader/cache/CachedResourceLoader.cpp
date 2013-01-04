@@ -340,6 +340,8 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     return 0;
   }
 
+  // FIXME: Convert this to check the isolated world's Content Security Policy
+  // once webkit.org/b/104520 is solved.
   bool shouldBypassMainWorldContentSecurityPolicy =
       (frame() &&
        frame()->script()->shouldBypassMainWorldContentSecurityPolicy());
