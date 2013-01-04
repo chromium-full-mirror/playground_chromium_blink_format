@@ -93,7 +93,7 @@ void WebContext::platformInitializeWebProcess(
   initializeInspectorServer();
 
   parameters.urlSchemesRegistered =
-      m_soupRequestManagerProxy->registeredURISchemes();
+      supplement<WebSoupRequestManagerProxy>()->registeredURISchemes();
   supplement<WebCookieManagerProxy>()->getCookiePersistentStorage(
       parameters.cookiePersistentStoragePath,
       parameters.cookiePersistentStorageType);

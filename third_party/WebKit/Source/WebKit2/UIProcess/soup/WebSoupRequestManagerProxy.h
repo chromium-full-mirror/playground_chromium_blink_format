@@ -22,6 +22,7 @@
 
 #include "APIObject.h"
 #include "MessageReceiver.h"
+#include "WebContextSupplement.h"
 #include "WebSoupRequestManagerClient.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
@@ -33,15 +34,15 @@ class WebContext;
 class WebData;
 
 class WebSoupRequestManagerProxy : public APIObject,
+                                   public WebContextSupplement,
                                    private CoreIPC::MessageReceiver {
  public:
   static const Type APIType = TypeSoupRequestManager;
 
+  static const AtomicString& supplementName();
+
   static PassRefPtr<WebSoupRequestManagerProxy> create(WebContext*);
   virtual ~WebSoupRequestManagerProxy();
-
-  void invalidate();
-  void clearContext() { m_webContext = 0; }
 
   void initializeClient(const WKSoupRequestManagerClient*);
 
@@ -51,8 +52,6 @@ class WebSoupRequestManagerProxy : public APIObject,
                            const String& mimeType,
                            uint64_t requestID);
   void didReceiveURIRequestData(const WebData*, uint64_t requestID);
-  void didFailToLoadURIRequest(uint64_t requestID);
-
   void didReceiveURIRequest(const String& uriString,
                             WebPageProxy*,
                             uint64_t requestID);
@@ -61,10 +60,19 @@ class WebSoupRequestManagerProxy : public APIObject,
     return m_registeredURISchemes;
   }
 
+  using APIObject::ref;
+  using APIObject::deref;
+
  private:
   WebSoupRequestManagerProxy(WebContext*);
 
   virtual Type type() const { return APIType; }
+
+  // WebContextSupplement
+  virtual void contextDestroyed() OVERRIDE;
+  virtual void processDidClose(WebProcessProxy*) OVERRIDE;
+  virtual void refWebContextSupplement() OVERRIDE;
+  virtual void derefWebContextSupplement() OVERRIDE;
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -74,10 +82,10 @@ class WebSoupRequestManagerProxy : public APIObject,
                                                    CoreIPC::MessageID,
                                                    CoreIPC::MessageDecoder&);
 
-  WebContext* m_webContext;
+  void didFailToLoadURIRequest(uint64_t requestID);
+
   WebSoupRequestManagerClient m_client;
   bool m_loadFailed;
-
   Vector<String> m_registeredURISchemes;
 };
 

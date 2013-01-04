@@ -27,25 +27,45 @@
 
 namespace WebKit {
 
+const AtomicString& WebSoupRequestManagerProxy::supplementName() {
+  DEFINE_STATIC_LOCAL(AtomicString, name, ("WebSoupRequestManagerProxy",
+                                           AtomicString::ConstructFromLiteral));
+  return name;
+}
+
 PassRefPtr<WebSoupRequestManagerProxy> WebSoupRequestManagerProxy::create(
     WebContext* context) {
   return adoptRef(new WebSoupRequestManagerProxy(context));
 }
 
 WebSoupRequestManagerProxy::WebSoupRequestManagerProxy(WebContext* context)
-    : m_webContext(context), m_loadFailed(false) {
-  m_webContext->addMessageReceiver(
+    : WebContextSupplement(context), m_loadFailed(false) {
+  WebContextSupplement::context()->addMessageReceiver(
       Messages::WebSoupRequestManagerProxy::messageReceiverName(), this);
 }
 
 WebSoupRequestManagerProxy::~WebSoupRequestManagerProxy() {}
 
-void WebSoupRequestManagerProxy::invalidate() {}
-
 void WebSoupRequestManagerProxy::initializeClient(
     const WKSoupRequestManagerClient* client) {
   m_client.initialize(client);
 }
+
+// WebContextSupplement
+
+void WebSoupRequestManagerProxy::contextDestroyed() {}
+
+void WebSoupRequestManagerProxy::processDidClose(WebProcessProxy*) {}
+
+void WebSoupRequestManagerProxy::refWebContextSupplement() {
+  APIObject::ref();
+}
+
+void WebSoupRequestManagerProxy::derefWebContextSupplement() {
+  APIObject::deref();
+}
+
+// CoreIPC::MessageReceiver
 
 void WebSoupRequestManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
@@ -55,8 +75,10 @@ void WebSoupRequestManagerProxy::didReceiveMessage(
 }
 
 void WebSoupRequestManagerProxy::registerURIScheme(const String& scheme) {
-  ASSERT(m_webContext);
-  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+  if (!context())
+    return;
+
+  context()->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebSoupRequestManager::RegisterURIScheme(scheme));
 
   ASSERT(!m_registeredURISchemes.contains(scheme));
@@ -67,8 +89,10 @@ void WebSoupRequestManagerProxy::didHandleURIRequest(const WebData* requestData,
                                                      uint64_t contentLength,
                                                      const String& mimeType,
                                                      uint64_t requestID) {
-  ASSERT(m_webContext);
-  m_webContext->sendToAllProcesses(
+  if (!context())
+    return;
+
+  context()->sendToAllProcesses(
       Messages::WebSoupRequestManager::DidHandleURIRequest(
           requestData->dataReference(), contentLength, mimeType, requestID));
 }
@@ -76,11 +100,13 @@ void WebSoupRequestManagerProxy::didHandleURIRequest(const WebData* requestData,
 void WebSoupRequestManagerProxy::didReceiveURIRequestData(
     const WebData* requestData,
     uint64_t requestID) {
+  if (!context())
+    return;
+
   if (m_loadFailed)
     return;
 
-  ASSERT(m_webContext);
-  m_webContext->sendToAllProcesses(
+  context()->sendToAllProcesses(
       Messages::WebSoupRequestManager::DidReceiveURIRequestData(
           requestData->dataReference(), requestID));
 }
