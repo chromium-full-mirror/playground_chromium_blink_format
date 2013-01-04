@@ -32,12 +32,14 @@
 #include "config.h"
 #include "PolicyChecker.h"
 
+#include "ContentSecurityPolicy.h"
 #include "DocumentLoader.h"
 #include "FormState.h"
 #include "Frame.h"
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "HTMLFormElement.h"
+#include "HTMLFrameOwnerElement.h"
 #include "SecurityOrigin.h"
 
 namespace WebCore {
@@ -85,6 +87,18 @@ void PolicyChecker::checkNavigationPolicy(
     if (isBackForwardLoadType(m_loadType))
       m_loadType = FrameLoadTypeReload;
     function(argument, request, 0, true);
+    return;
+  }
+
+  // If we're loading content into a subframe, check against the parent's
+  // Content Security Policy
+  // and kill the load if that check fails.
+  if (m_frame->ownerElement() &&
+      !m_frame->ownerElement()
+           ->document()
+           ->contentSecurityPolicy()
+           ->allowChildFrameFromSource(request.url())) {
+    function(argument, request, 0, false);
     return;
   }
 

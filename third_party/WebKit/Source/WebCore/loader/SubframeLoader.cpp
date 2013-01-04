@@ -427,11 +427,6 @@ Frame* SubframeLoader::loadSubframe(HTMLFrameOwnerElement* ownerElement,
     return 0;
   }
 
-  if (!ownerElement->document()
-           ->contentSecurityPolicy()
-           ->allowChildFrameFromSource(url))
-    return 0;
-
   String referrerToUse = SecurityPolicy::generateReferrerHeader(
       ownerElement->document()->referrerPolicy(), url, referrer);
   RefPtr<Frame> frame = m_frame->loader()->client()->createFrame(
