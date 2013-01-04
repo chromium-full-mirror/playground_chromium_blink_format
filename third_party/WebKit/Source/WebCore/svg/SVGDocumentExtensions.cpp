@@ -144,7 +144,7 @@ void SVGDocumentExtensions::reportError(const String& message) {
 }
 
 void SVGDocumentExtensions::addPendingResource(const AtomicString& id,
-                                               SVGElement* element) {
+                                               Element* element) {
   ASSERT(element);
 
   if (id.isEmpty())
@@ -173,8 +173,7 @@ bool SVGDocumentExtensions::hasPendingResource(const AtomicString& id) const {
   return m_pendingResources.contains(id);
 }
 
-bool SVGDocumentExtensions::isElementPendingResources(
-    SVGElement* element) const {
+bool SVGDocumentExtensions::isElementPendingResources(Element* element) const {
   // This algorithm takes time proportional to the number of pending resources
   // and need not.
   // If performance becomes an issue we can keep a counted set of elements and
@@ -197,7 +196,7 @@ bool SVGDocumentExtensions::isElementPendingResources(
 }
 
 bool SVGDocumentExtensions::isElementPendingResource(
-    SVGElement* element,
+    Element* element,
     const AtomicString& id) const {
   ASSERT(element);
 
@@ -207,8 +206,14 @@ bool SVGDocumentExtensions::isElementPendingResource(
   return m_pendingResources.get(id)->contains(element);
 }
 
+void SVGDocumentExtensions::clearHasPendingResourcesIfPossible(
+    Element* element) {
+  if (!isElementPendingResources(element))
+    element->clearHasPendingResources();
+}
+
 void SVGDocumentExtensions::removeElementFromPendingResources(
-    SVGElement* element) {
+    Element* element) {
   ASSERT(element);
 
   // Remove the element from pending resources.
@@ -228,7 +233,7 @@ void SVGDocumentExtensions::removeElementFromPendingResources(
         toBeRemoved.append(it->key);
     }
 
-    element->clearHasPendingResourcesIfPossible();
+    clearHasPendingResourcesIfPossible(element);
 
     // We use the removePendingResource function here because it deals with set
     // lifetime correctly.
@@ -288,7 +293,7 @@ void SVGDocumentExtensions::markPendingResourcesForRemoval(
     m_pendingResourcesForRemoval.add(id, existing);
 }
 
-SVGElement* SVGDocumentExtensions::removeElementFromPendingResourcesForRemoval(
+Element* SVGDocumentExtensions::removeElementFromPendingResourcesForRemoval(
     const AtomicString& id) {
   if (id.isEmpty())
     return 0;
@@ -298,7 +303,7 @@ SVGElement* SVGDocumentExtensions::removeElementFromPendingResourcesForRemoval(
     return 0;
 
   SVGPendingElements::iterator firstElement = resourceSet->begin();
-  SVGElement* element = *firstElement;
+  Element* element = *firstElement;
 
   resourceSet->remove(firstElement);
 

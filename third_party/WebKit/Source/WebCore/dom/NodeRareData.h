@@ -294,6 +294,10 @@ class NodeRareData : public NodeRareDataBase {
         ,
         m_isInTopLayer(false)
 #endif
+#if ENABLE(SVG)
+        ,
+        m_hasPendingResources(false)
+#endif
         ,
         m_childrenAffectedByHover(false),
         m_childrenAffectedByActive(false),
@@ -428,6 +432,9 @@ class NodeRareData : public NodeRareDataBase {
 #endif
 #if ENABLE(DIALOG_ELEMENT)
   bool m_isInTopLayer : 1;
+#endif
+#if ENABLE(SVG)
+  bool m_hasPendingResources : 1;
 #endif
   bool m_childrenAffectedByHover : 1;
   bool m_childrenAffectedByActive : 1;

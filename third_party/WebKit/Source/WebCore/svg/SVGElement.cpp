@@ -66,10 +66,6 @@ SVGElement::~SVGElement() {
     ASSERT(!SVGElementRareData::rareDataMap().contains(this));
   else {
     ASSERT(document());
-    if (hasPendingResources())
-      document()->accessSVGExtensions()->removeElementFromPendingResources(
-          this);
-    ASSERT(!hasPendingResources());
     SVGElementRareData::SVGElementRareDataMap& rareDataMap =
         SVGElementRareData::rareDataMap();
     SVGElementRareData::SVGElementRareDataMap::iterator it =
@@ -192,7 +188,6 @@ void SVGElement::removedFrom(ContainerNode* rootParent) {
         this);
     document()->accessSVGExtensions()->removeAllElementReferencesForTarget(
         this);
-    document()->accessSVGExtensions()->removeElementFromPendingResources(this);
   }
 }
 
@@ -589,19 +584,6 @@ void SVGElement::attributeChanged(const QualifiedName& name,
   // here.
   if (name != HTMLNames::styleAttr)
     svgAttributeChanged(name);
-}
-
-bool SVGElement::hasPendingResources() const {
-  return hasSVGRareData() && svgRareData()->hasPendingResources();
-}
-
-void SVGElement::setHasPendingResources() {
-  ensureSVGRareData()->setHasPendingResources(true);
-}
-
-void SVGElement::clearHasPendingResourcesIfPossible() {
-  if (!document()->accessSVGExtensions()->isElementPendingResources(this))
-    ensureSVGRareData()->setHasPendingResources(false);
 }
 
 void SVGElement::updateAnimatedSVGAttribute(const QualifiedName& name) const {
