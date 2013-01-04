@@ -142,7 +142,14 @@ MediaPlayerPrivate::~MediaPlayerPrivate() {
         ->setMediaPlayer(0);
 #endif
 
-  deleteGuardedObject(m_platformPlayer);
+  if (m_platformPlayer) {
+    if (m_platformPlayer->dialogState() == PlatformPlayer::DialogShown) {
+      m_platformPlayer->setDialogState(
+          PlatformPlayer::MediaPlayerPrivateDestroyed);
+      m_platformPlayer->stop();
+    } else
+      deleteGuardedObject(m_platformPlayer);
+  }
 }
 
 void MediaPlayerPrivate::load(const WTF::String& url) {
@@ -683,9 +690,9 @@ void MediaPlayerPrivate::onWaitMetadataNotified(bool hasFinished,
 
 void MediaPlayerPrivate::waitMetadataTimerFired(Timer<MediaPlayerPrivate>*) {
   if (m_platformPlayer->isMetadataReady()) {
-    m_platformPlayer->playWithMetadataReady();
     conditionallyGoFullscreenAfterPlay();
     m_waitMetadataPopDialogCounter = 0;
+    m_platformPlayer->playWithMetadataReady();
     return;
   }
 
@@ -698,12 +705,11 @@ void MediaPlayerPrivate::waitMetadataTimerFired(Timer<MediaPlayerPrivate>*) {
   }
   m_waitMetadataPopDialogCounter = 0;
 
-  // Need to prevent re-entrant play here
-  m_platformPlayer->setPreventReentrantPlay(true);
-  int wait = showErrorDialog(PlatformPlayer::MediaMetaDataTimeoutError);
-  m_platformPlayer->setPreventReentrantPlay(false);
-
-  if (!wait)
+  PlatformPlayer::DialogResult wait = m_platformPlayer->showErrorDialog(
+      PlatformPlayer::MediaMetaDataTimeoutError);
+  if (wait == PlatformPlayer::DialogEmergencyExit)
+    return;
+  if (wait == PlatformPlayer::DialogResponse0)
     onPauseNotified();
   else {
     if (m_platformPlayer->isMetadataReady()) {
@@ -791,7 +797,7 @@ void MediaPlayerPrivate::onAuthenticationAccepted(
         protectionSpace, url);
 }
 
-int MediaPlayerPrivate::showErrorDialog(PlatformPlayer::Error type) {
+int MediaPlayerPrivate::onShowErrorDialog(PlatformPlayer::Error type) {
   using namespace BlackBerry::WebKit;
 
   WebPageClient::AlertType atype;
