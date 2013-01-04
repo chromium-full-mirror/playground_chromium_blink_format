@@ -191,6 +191,10 @@ class RenderFlowThread : public RenderBlock {
                      const RenderRegion* startRegion,
                      const RenderRegion* endRegion) const;
 
+  LayoutRect computeRegionClippingRect(const LayoutPoint&,
+                                       const LayoutRect&,
+                                       const LayoutRect&) const;
+
   void setDispatchRegionLayoutUpdateEvent(bool value) {
     m_dispatchRegionLayoutUpdateEvent = value;
   }
