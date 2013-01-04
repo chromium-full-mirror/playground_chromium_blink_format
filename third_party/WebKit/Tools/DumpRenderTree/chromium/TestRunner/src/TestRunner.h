@@ -116,8 +116,6 @@ class TestRunner : public CppBoundClass, public WebTestRunner {
 
   void startSpeechInput(const CppArgumentList&, CppVariant*);
 
-  void loseCompositorContext(const CppArgumentList& args, CppVariant* result);
-
   void markerTextForListItem(const CppArgumentList&, CppVariant*);
   void findString(const CppArgumentList&, CppVariant*);
 
