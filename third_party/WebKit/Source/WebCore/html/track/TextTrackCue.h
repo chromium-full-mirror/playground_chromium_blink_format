@@ -82,8 +82,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
 
   virtual ~TextTrackCue();
 
-  static const AtomicString& pastNodesShadowPseudoId();
-  static const AtomicString& futureNodesShadowPseudoId();
+  static const AtomicString& allNodesShadowPseudoId();
 
   TextTrack* track() const;
   void setTrack(TextTrack*);
@@ -128,7 +127,6 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   void invalidateCueIndex();
 
   PassRefPtr<DocumentFragment> getCueAsHTML();
-  void markNodesAsWebVTTNodes(Node*);
 
   using EventTarget::dispatchEvent;
   virtual bool dispatchEvent(PassRefPtr<Event>) OVERRIDE;
@@ -139,6 +137,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   PassRefPtr<TextTrackCueBox> getDisplayTree();
   void updateDisplayTree(float);
   void removeDisplayTree();
+  void markFutureAndPastNodes(Element*, double, double);
 
   int calculateComputedLinePosition();
 
@@ -214,8 +213,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   bool m_snapToLines;
 
   bool m_hasInnerTimestamps;
-  RefPtr<HTMLDivElement> m_pastDocumentNodes;
-  RefPtr<HTMLDivElement> m_futureDocumentNodes;
+  RefPtr<HTMLDivElement> m_allDocumentNodes;
 
   bool m_displayTreeShouldChange;
   RefPtr<TextTrackCueBox> m_displayTree;
