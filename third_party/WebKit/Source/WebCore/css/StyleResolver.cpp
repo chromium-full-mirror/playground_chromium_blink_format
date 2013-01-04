@@ -2577,8 +2577,8 @@ Length StyleResolver::convertToIntLength(CSSPrimitiveValue* primitiveValue,
   return primitiveValue
              ? primitiveValue->convertToLength<
                    FixedIntegerConversion | PercentConversion |
-                   FractionConversion | ViewportPercentageConversion>(
-                   style, rootStyle, multiplier)
+                   CalculatedConversion | FractionConversion |
+                   ViewportPercentageConversion>(style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
@@ -2587,10 +2587,11 @@ Length StyleResolver::convertToFloatLength(CSSPrimitiveValue* primitiveValue,
                                            RenderStyle* rootStyle,
                                            double multiplier) {
   return primitiveValue
-             ? primitiveValue->convertToLength<
-                   FixedFloatConversion | PercentConversion |
-                   FractionConversion | ViewportPercentageConversion>(
-                   style, rootStyle, multiplier)
+             ? primitiveValue
+                   ->convertToLength<FixedFloatConversion | PercentConversion |
+                                     CalculatedConversion | FractionConversion |
+                                     ViewportPercentageConversion>(
+                       style, rootStyle, multiplier)
              : Length(Undefined);
 }
 
