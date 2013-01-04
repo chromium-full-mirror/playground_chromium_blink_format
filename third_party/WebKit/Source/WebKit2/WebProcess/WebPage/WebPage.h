@@ -488,13 +488,11 @@ class WebPage : public APIObject,
                       uint64_t selectionStart,
                       uint64_t selectionEnd,
                       uint64_t replacementRangeStart,
-                      uint64_t replacementRangeEnd,
-                      EditorState&);
+                      uint64_t replacementRangeEnd);
   void confirmComposition(const String& text,
                           int64_t selectionStart,
-                          int64_t selectionLength,
-                          EditorState&);
-  void cancelComposition(EditorState&);
+                          int64_t selectionLength);
+  void cancelComposition();
 #endif
 
 #if PLATFORM(MAC)

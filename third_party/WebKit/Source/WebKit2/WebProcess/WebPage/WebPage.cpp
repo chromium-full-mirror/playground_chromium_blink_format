@@ -4022,11 +4022,10 @@ static Frame* targetFrameForEditing(WebPage* page) {
 
 void WebPage::confirmComposition(const String& compositionString,
                                  int64_t selectionStart,
-                                 int64_t selectionLength,
-                                 EditorState& newState) {
+                                 int64_t selectionLength) {
   Frame* targetFrame = targetFrameForEditing(this);
   if (!targetFrame) {
-    newState = editorState();
+    send(Messages::WebPageProxy::EditorStateChanged(editorState()));
     return;
   }
 
@@ -4034,7 +4033,7 @@ void WebPage::confirmComposition(const String& compositionString,
   editor->confirmComposition(compositionString);
 
   if (selectionStart == -1) {
-    newState = editorState();
+    send(Messages::WebPageProxy::EditorStateChanged(editorState()));
     return;
   }
 
@@ -4050,7 +4049,7 @@ void WebPage::confirmComposition(const String& compositionString,
     VisibleSelection selection(selectionRange.get(), SEL_DEFAULT_AFFINITY);
     targetFrame->selection()->setSelection(selection);
   }
-  newState = editorState();
+  send(Messages::WebPageProxy::EditorStateChanged(editorState()));
 }
 
 void WebPage::setComposition(const String& text,
@@ -4058,16 +4057,10 @@ void WebPage::setComposition(const String& text,
                              uint64_t selectionStart,
                              uint64_t selectionEnd,
                              uint64_t replacementStart,
-                             uint64_t replacementLength,
-                             EditorState& newState) {
+                             uint64_t replacementLength) {
   Frame* targetFrame = targetFrameForEditing(this);
-  if (!targetFrame) {
-    newState = editorState();
-    return;
-  }
-
-  if (!targetFrame->selection()->isContentEditable()) {
-    newState = editorState();
+  if (!targetFrame || !targetFrame->selection()->isContentEditable()) {
+    send(Messages::WebPageProxy::EditorStateChanged(editorState()));
     return;
   }
 
@@ -4086,18 +4079,13 @@ void WebPage::setComposition(const String& text,
 
   targetFrame->editor()->setComposition(text, underlines, selectionStart,
                                         selectionEnd);
-  newState = editorState();
+  send(Messages::WebPageProxy::EditorStateChanged(editorState()));
 }
 
-void WebPage::cancelComposition(EditorState& newState) {
-  Frame* targetFrame = targetFrameForEditing(this);
-  if (!targetFrame) {
-    newState = editorState();
-    return;
-  }
-
-  targetFrame->editor()->cancelComposition();
-  newState = editorState();
+void WebPage::cancelComposition() {
+  if (Frame* targetFrame = targetFrameForEditing(this))
+    targetFrame->editor()->cancelComposition();
+  send(Messages::WebPageProxy::EditorStateChanged(editorState()));
 }
 #endif
 
