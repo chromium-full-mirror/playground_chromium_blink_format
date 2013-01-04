@@ -344,6 +344,11 @@ class Settings {
     return m_scrollingPerformanceLoggingEnabled;
   }
 
+  void setAggressiveTileRetentionEnabled(bool);
+  bool aggressiveTileRetentionEnabled() {
+    return m_aggressiveTileRetentionEnabled;
+  }
+
 #if USE(JSC)
   static void setShouldRespectPriorityInCSSAttributeSetters(bool);
   static bool shouldRespectPriorityInCSSAttributeSetters();
@@ -417,6 +422,7 @@ class Settings {
   bool m_touchEventEmulationEnabled : 1;
 #endif
   bool m_scrollingPerformanceLoggingEnabled : 1;
+  bool m_aggressiveTileRetentionEnabled : 1;
 
   Timer<Settings> m_setImageLoadingSettingsTimer;
   void imageLoadingSettingsTimerFired(Timer<Settings>*);
