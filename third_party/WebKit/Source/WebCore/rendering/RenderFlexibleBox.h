@@ -156,7 +156,6 @@ class RenderFlexibleBox : public RenderBlock {
   void repositionLogicalHeightDependentFlexItems(
       Vector<LineContext>&,
       LayoutUnit& oldClientAfterEdge);
-  void clearChildOverrideSizes();
   void appendChildFrameRects(ChildFrameRects&);
   void repaintChildrenDuringLayoutIfMoved(const ChildFrameRects&);
 
