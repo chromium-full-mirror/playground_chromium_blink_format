@@ -203,9 +203,6 @@ class EwkViewImpl {
     return EwkViewCallbacks::CallBack<callbackType>(m_view);
   }
 
-#if USE(TILED_BACKING_STORE)
-  void informLoadCommitted();
-#endif
   unsigned long long informDatabaseQuotaReached(
       const String& databaseName,
       const String& displayName,
