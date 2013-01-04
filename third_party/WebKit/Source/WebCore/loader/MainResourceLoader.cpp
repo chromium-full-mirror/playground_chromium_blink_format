@@ -293,6 +293,8 @@ void MainResourceLoader::willSendRequest(
     ASSERT(!m_substituteData.isValid());
     documentLoader()->applicationCacheHost()->maybeLoadMainResourceForRedirect(
         newRequest, m_substituteData);
+    if (m_substituteData.isValid())
+      m_substituteDataLoadIdentifier = identifier();
   }
 
   // FIXME: Ideally we'd stop the I/O until we hear back from the navigation
