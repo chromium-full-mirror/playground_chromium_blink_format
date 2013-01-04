@@ -1476,6 +1476,8 @@ AccessibilityUIElement AccessibilityUIElement::uiElementAttributeValue(
 
 #if !PLATFORM(WIN)
 bool AccessibilityUIElement::isEqual(AccessibilityUIElement* otherElement) {
+  if (!otherElement)
+    return false;
   return platformUIElement() == otherElement->platformUIElement();
 }
 #endif
