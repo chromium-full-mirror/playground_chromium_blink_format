@@ -61,6 +61,10 @@ class V8TestCallback : public TestCallback, public ActiveDOMCallback {
   virtual bool callbackRequiresThisToPass(Class8* class8Param,
                                           ThisClass* thisClassParam);
 
+  virtual ScriptExecutionContext* scriptExecutionContext() const {
+    return ContextDestructionObserver::scriptExecutionContext();
+  }
+
  private:
   V8TestCallback(v8::Handle<v8::Object>,
                  ScriptExecutionContext*,

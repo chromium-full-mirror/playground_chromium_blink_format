@@ -37,6 +37,10 @@ class JSTestCallback : public TestCallback, public ActiveDOMCallback {
     return adoptRef(new JSTestCallback(callback, globalObject));
   }
 
+  virtual ScriptExecutionContext* scriptExecutionContext() const {
+    return ContextDestructionObserver::scriptExecutionContext();
+  }
+
   virtual ~JSTestCallback();
 
   // Functions
