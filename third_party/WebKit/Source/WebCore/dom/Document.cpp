@@ -464,12 +464,8 @@ Document::Document(Frame* frame, const KURL& url, bool isXHTML, bool isHTML)
       m_contextFeatures(ContextFeatures::defaultSwitch()),
       m_compatibilityMode(NoQuirksMode),
       m_compatibilityModeLocked(false),
-      m_domTreeVersion(++s_globalTreeVersion)
-#if ENABLE(MUTATION_OBSERVERS)
-      ,
-      m_mutationObserverTypes(0)
-#endif
-      ,
+      m_domTreeVersion(++s_globalTreeVersion),
+      m_mutationObserverTypes(0),
       m_styleSheetCollection(DocumentStyleSheetCollection::create(this)),
       m_visitedLinkState(VisitedLinkState::create(this)),
       m_readyState(Complete),

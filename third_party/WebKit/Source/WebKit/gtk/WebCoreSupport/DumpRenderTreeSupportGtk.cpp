@@ -813,9 +813,7 @@ JSValueRef DumpRenderTreeSupportGtk::computedStyleIncludingVisitedInfo(
 }
 
 void DumpRenderTreeSupportGtk::deliverAllMutationsIfNecessary() {
-#if ENABLE(MUTATION_OBSERVERS)
   MutationObserver::deliverAllMutations();
-#endif
 }
 
 void DumpRenderTreeSupportGtk::setDomainRelaxationForbiddenForURLScheme(

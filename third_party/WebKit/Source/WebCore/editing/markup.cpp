@@ -1269,9 +1269,7 @@ void replaceChildrenWithFragment(ContainerNode* container,
                                  ExceptionCode& ec) {
   RefPtr<ContainerNode> containerNode(container);
 
-#if ENABLE(MUTATION_OBSERVERS)
   ChildListMutationScope mutation(containerNode.get());
-#endif
 
   if (!fragment->firstChild()) {
     containerNode->removeChildren();
@@ -1298,9 +1296,7 @@ void replaceChildrenWithText(ContainerNode* container,
                              ExceptionCode& ec) {
   RefPtr<ContainerNode> containerNode(container);
 
-#if ENABLE(MUTATION_OBSERVERS)
   ChildListMutationScope mutation(containerNode.get());
-#endif
 
   if (hasOneTextChild(containerNode.get())) {
     toText(containerNode->firstChild())->setData(text, ec);

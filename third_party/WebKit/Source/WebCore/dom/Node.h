@@ -790,7 +790,6 @@ class Node : public EventTarget,
   PassRefPtr<PropertyNodeList> propertyNodeList(const String&);
 #endif
 
-#if ENABLE(MUTATION_OBSERVERS)
   void getRegisteredMutationObserversOfType(
       HashMap<MutationObserver*, MutationRecordDeliveryOptions>&,
       MutationObserver::MutationType,
@@ -802,7 +801,6 @@ class Node : public EventTarget,
   void registerTransientMutationObserver(MutationObserverRegistration*);
   void unregisterTransientMutationObserver(MutationObserverRegistration*);
   void notifyMutationObserversNodeWillDetach();
-#endif  // ENABLE(MUTATION_OBSERVERS)
 
   virtual void registerScopedHTMLStyleChild();
   virtual void unregisterScopedHTMLStyleChild();
@@ -952,10 +950,8 @@ class Node : public EventTarget,
 
   void trackForDebugging();
 
-#if ENABLE(MUTATION_OBSERVERS)
   Vector<OwnPtr<MutationObserverRegistration>>* mutationObserverRegistry();
   HashSet<MutationObserverRegistration*>* transientMutationObserverRegistry();
-#endif
 
   mutable uint32_t m_nodeFlags;
   TreeScope* m_treeScope;

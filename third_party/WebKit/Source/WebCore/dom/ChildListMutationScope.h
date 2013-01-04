@@ -31,8 +31,6 @@
 #ifndef ChildListMutationScope_h
 #define ChildListMutationScope_h
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include "Document.h"
 #include "MutationObserver.h"
 #include "Node.h"
@@ -103,7 +101,5 @@ class ChildListMutationScope {
 };
 
 }  // namespace WebCore
-
-#endif  // ENABLE(MUTATION_OBSERVERS)
 
 #endif  // ChildListMutationScope_h

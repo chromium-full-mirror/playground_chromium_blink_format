@@ -30,8 +30,6 @@
 
 #include "config.h"
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include "MutationObserverInterestGroup.h"
 
 #include "MutationObserverRegistration.h"
@@ -99,5 +97,3 @@ void MutationObserverInterestGroup::enqueueMutationRecord(
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(MUTATION_OBSERVERS)

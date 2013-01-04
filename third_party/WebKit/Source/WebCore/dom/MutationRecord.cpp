@@ -30,8 +30,6 @@
 
 #include "config.h"
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include "MutationRecord.h"
 
 #include "Node.h"
@@ -211,5 +209,3 @@ PassRefPtr<MutationRecord> MutationRecord::createWithNullOldValue(
 MutationRecord::~MutationRecord() {}
 
 }  // namespace WebCore
-
-#endif  // ENABLE(MUTATION_OBSERVERS)

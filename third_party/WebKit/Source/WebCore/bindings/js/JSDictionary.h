@@ -132,11 +132,9 @@ class JSDictionary {
                            JSC::JSValue,
                            RefPtr<TrackBase>& result);
 #endif
-#if ENABLE(MUTATION_OBSERVERS) || ENABLE(WEB_INTENTS)
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            HashSet<AtomicString>& result);
-#endif
   static void convertValue(JSC::ExecState*, JSC::JSValue, ArrayValue& result);
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,

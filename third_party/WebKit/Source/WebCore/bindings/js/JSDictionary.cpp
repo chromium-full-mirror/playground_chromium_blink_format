@@ -190,7 +190,6 @@ void JSDictionary::convertValue(ExecState*,
 }
 #endif
 
-#if ENABLE(MUTATION_OBSERVERS) || ENABLE(WEB_INTENTS)
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,
                                 HashSet<AtomicString>& result) {
@@ -211,7 +210,6 @@ void JSDictionary::convertValue(ExecState* exec,
     result.add(itemValue.toString(exec)->value(exec));
   }
 }
-#endif
 
 void JSDictionary::convertValue(ExecState* exec,
                                 JSValue value,

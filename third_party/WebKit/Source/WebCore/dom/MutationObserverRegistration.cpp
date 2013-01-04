@@ -30,8 +30,6 @@
 
 #include "config.h"
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include "MutationObserverRegistration.h"
 
 #include "Document.h"
@@ -146,5 +144,3 @@ void MutationObserverRegistration::addRegistrationNodesToSet(
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(MUTATION_OBSERVERS)

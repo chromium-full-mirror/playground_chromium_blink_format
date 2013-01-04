@@ -220,12 +220,10 @@ void CharacterData::setDataAndUpdate(const String& newData,
 }
 
 void CharacterData::dispatchModifiedEvent(const String& oldData) {
-#if ENABLE(MUTATION_OBSERVERS)
   if (OwnPtr<MutationObserverInterestGroup> mutationRecipients =
           MutationObserverInterestGroup::createForCharacterDataMutation(this))
     mutationRecipients->enqueueMutationRecord(
         MutationRecord::createCharacterData(this, oldData));
-#endif
   if (!isInShadowTree()) {
     if (parentNode())
       parentNode()->childrenChanged();

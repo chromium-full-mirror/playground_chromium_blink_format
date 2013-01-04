@@ -257,7 +257,6 @@ class NodeRareData : public NodeRareDataBase {
   WTF_MAKE_NONCOPYABLE(NodeRareData);
   WTF_MAKE_FAST_ALLOCATED;
 
-#if ENABLE(MUTATION_OBSERVERS)
   struct NodeMutationObserverData {
     Vector<OwnPtr<MutationObserverRegistration>> m_registry;
     HashSet<MutationObserverRegistration*> m_transientRegistry;
@@ -266,7 +265,6 @@ class NodeRareData : public NodeRareDataBase {
       return adoptPtr(new NodeMutationObserverData);
     }
   };
-#endif
 
 #if ENABLE(MICRODATA)
   struct NodeMicroDataTokenLists {
@@ -333,7 +331,6 @@ class NodeRareData : public NodeRareDataBase {
     m_tabIndexWasSetExplicitly = false;
   }
 
-#if ENABLE(MUTATION_OBSERVERS)
   Vector<OwnPtr<MutationObserverRegistration>>* mutationObserverRegistry() {
     return m_mutationObserverData ? &m_mutationObserverData->m_registry : 0;
   }
@@ -354,7 +351,6 @@ class NodeRareData : public NodeRareDataBase {
       m_mutationObserverData = NodeMutationObserverData::create();
     return &m_mutationObserverData->m_transientRegistry;
   }
-#endif
 
 #if ENABLE(MICRODATA)
   NodeMicroDataTokenLists* ensureMicroDataTokenLists() const {
@@ -451,10 +447,7 @@ class NodeRareData : public NodeRareDataBase {
 #endif
  private:
   OwnPtr<NodeListsNodeData> m_nodeLists;
-
-#if ENABLE(MUTATION_OBSERVERS)
   OwnPtr<NodeMutationObserverData> m_mutationObserverData;
-#endif
 
 #if ENABLE(MICRODATA)
   mutable OwnPtr<NodeMicroDataTokenLists> m_microDataTokenLists;

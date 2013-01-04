@@ -30,8 +30,6 @@
 
 #include "config.h"
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include "JSMutationObserver.h"
 
 #include "JSMutationCallback.h"
@@ -78,5 +76,3 @@ bool JSMutationObserverOwner::isReachableFromOpaqueRoots(
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(MUTATION_OBSERVERS)

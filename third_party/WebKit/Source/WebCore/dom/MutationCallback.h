@@ -31,8 +31,6 @@
 #ifndef MutationCallback_h
 #define MutationCallback_h
 
-#if ENABLE(MUTATION_OBSERVERS)
-
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
@@ -52,7 +50,5 @@ class MutationCallback : public RefCounted<MutationCallback> {
   virtual ScriptExecutionContext* scriptExecutionContext() const = 0;
 };
 }
-
-#endif  // ENABLE(MUTATION_OBSERVERS)
 
 #endif  // MutationCallback_h

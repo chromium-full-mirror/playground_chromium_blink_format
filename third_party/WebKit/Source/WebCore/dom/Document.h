@@ -856,7 +856,6 @@ class Document : public ContainerNode,
   }
   void addListenerTypeIfNeeded(const AtomicString& eventType);
 
-#if ENABLE(MUTATION_OBSERVERS)
   bool hasMutationObserversOfType(MutationObserver::MutationType type) const {
     return m_mutationObserverTypes & type;
   }
@@ -864,7 +863,6 @@ class Document : public ContainerNode,
   void addMutationObserverTypes(MutationObserverOptions types) {
     m_mutationObserverTypes |= types;
   }
-#endif
 
   CSSStyleDeclaration* getOverrideStyle(Element*, const String& pseudoElt);
 
@@ -1542,9 +1540,7 @@ class Document : public ContainerNode,
 
   unsigned short m_listenerTypes;
 
-#if ENABLE(MUTATION_OBSERVERS)
   MutationObserverOptions m_mutationObserverTypes;
-#endif
 
   OwnPtr<DocumentStyleSheetCollection> m_styleSheetCollection;
   RefPtr<StyleSheetList> m_styleSheetList;

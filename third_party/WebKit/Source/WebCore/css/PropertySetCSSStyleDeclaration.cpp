@@ -55,7 +55,6 @@ class StyleAttributeMutationScope {
     ASSERT(!s_currentDecl);
     s_currentDecl = decl;
 
-#if ENABLE(MUTATION_OBSERVERS)
     if (!s_currentDecl->parentElement())
       return;
 
@@ -79,7 +78,6 @@ class StyleAttributeMutationScope {
           s_currentDecl->parentElement(), HTMLNames::styleAttr,
           requestedOldValue);
     }
-#endif
   }
 
   ~StyleAttributeMutationScope() {
@@ -87,12 +85,10 @@ class StyleAttributeMutationScope {
     if (s_scopeCount)
       return;
 
-#if ENABLE(MUTATION_OBSERVERS)
     if (m_mutation && s_shouldDeliver)
       m_mutationRecipients->enqueueMutationRecord(m_mutation);
 
     s_shouldDeliver = false;
-#endif
     if (!s_shouldNotifyInspector) {
       s_currentDecl = 0;
       return;
@@ -108,9 +104,7 @@ class StyleAttributeMutationScope {
           localCopyStyleDecl->parentElement());
   }
 
-#if ENABLE(MUTATION_OBSERVERS)
   void enqueueMutationRecord() { s_shouldDeliver = true; }
-#endif
 
   void didInvalidateStyleAttr() { s_shouldNotifyInspector = true; }
 
@@ -118,22 +112,16 @@ class StyleAttributeMutationScope {
   static unsigned s_scopeCount;
   static PropertySetCSSStyleDeclaration* s_currentDecl;
   static bool s_shouldNotifyInspector;
-#if ENABLE(MUTATION_OBSERVERS)
   static bool s_shouldDeliver;
-#endif
 
-#if ENABLE(MUTATION_OBSERVERS)
   OwnPtr<MutationObserverInterestGroup> m_mutationRecipients;
   RefPtr<MutationRecord> m_mutation;
-#endif
 };
 
 unsigned StyleAttributeMutationScope::s_scopeCount = 0;
 PropertySetCSSStyleDeclaration* StyleAttributeMutationScope::s_currentDecl = 0;
 bool StyleAttributeMutationScope::s_shouldNotifyInspector = false;
-#if ENABLE(MUTATION_OBSERVERS)
 bool StyleAttributeMutationScope::s_shouldDeliver = false;
-#endif
 
 }  // namespace
 
@@ -168,9 +156,7 @@ String PropertySetCSSStyleDeclaration::cssText() const {
 
 void PropertySetCSSStyleDeclaration::setCssText(const String& text,
                                                 ExceptionCode& ec) {
-#if ENABLE(MUTATION_OBSERVERS)
   StyleAttributeMutationScope mutationScope(this);
-#endif
   willMutate();
 
   ec = 0;
@@ -179,9 +165,7 @@ void PropertySetCSSStyleDeclaration::setCssText(const String& text,
 
   didMutate(PropertyChanged);
 
-#if ENABLE(MUTATION_OBSERVERS)
   mutationScope.enqueueMutationRecord();
-#endif
 }
 
 PassRefPtr<CSSValue> PropertySetCSSStyleDeclaration::getPropertyCSSValue(
@@ -232,9 +216,7 @@ void PropertySetCSSStyleDeclaration::setProperty(const String& propertyName,
                                                  const String& value,
                                                  const String& priority,
                                                  ExceptionCode& ec) {
-#if ENABLE(MUTATION_OBSERVERS)
   StyleAttributeMutationScope mutationScope(this);
-#endif
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return;
@@ -250,21 +232,17 @@ void PropertySetCSSStyleDeclaration::setProperty(const String& propertyName,
   didMutate(changed ? PropertyChanged : NoChanges);
 
   if (changed) {
-// CSS DOM requires raising SYNTAX_ERR of parsing failed, but this is too
-// dangerous for compatibility,
-// see <http://bugs.webkit.org/show_bug.cgi?id=7296>.
-#if ENABLE(MUTATION_OBSERVERS)
+    // CSS DOM requires raising SYNTAX_ERR of parsing failed, but this is too
+    // dangerous for compatibility,
+    // see <http://bugs.webkit.org/show_bug.cgi?id=7296>.
     mutationScope.enqueueMutationRecord();
-#endif
   }
 }
 
 String PropertySetCSSStyleDeclaration::removeProperty(
     const String& propertyName,
     ExceptionCode& ec) {
-#if ENABLE(MUTATION_OBSERVERS)
   StyleAttributeMutationScope mutationScope(this);
-#endif
   CSSPropertyID propertyID = cssPropertyID(propertyName);
   if (!propertyID)
     return String();
@@ -277,11 +255,8 @@ String PropertySetCSSStyleDeclaration::removeProperty(
 
   didMutate(changed ? PropertyChanged : NoChanges);
 
-  if (changed) {
-#if ENABLE(MUTATION_OBSERVERS)
+  if (changed)
     mutationScope.enqueueMutationRecord();
-#endif
-  }
   return result;
 }
 
@@ -301,9 +276,7 @@ void PropertySetCSSStyleDeclaration::setPropertyInternal(
     const String& value,
     bool important,
     ExceptionCode& ec) {
-#if ENABLE(MUTATION_OBSERVERS)
   StyleAttributeMutationScope mutationScope(this);
-#endif
   willMutate();
 
   ec = 0;
@@ -312,11 +285,8 @@ void PropertySetCSSStyleDeclaration::setPropertyInternal(
 
   didMutate(changed ? PropertyChanged : NoChanges);
 
-  if (changed) {
-#if ENABLE(MUTATION_OBSERVERS)
+  if (changed)
     mutationScope.enqueueMutationRecord();
-#endif
-  }
 }
 
 CSSValue* PropertySetCSSStyleDeclaration::cloneAndCacheForCSSOM(
