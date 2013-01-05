@@ -97,7 +97,7 @@ class SecurityContext {
 
   // Set in Document::initSecurityContext() at Document creation, per:
   // http://www.whatwg.org/specs/web-apps/current-work/#attr-iframe-seamless
-  bool m_mayDisplaySeamlessWithParent;
+  bool m_mayDisplaySeamlesslyWithParent;
 
  private:
   bool m_haveInitializedSecurityOrigin;
