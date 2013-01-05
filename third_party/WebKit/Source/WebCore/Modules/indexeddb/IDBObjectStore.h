@@ -29,6 +29,7 @@
 #include "Dictionary.h"
 #include "IDBCursor.h"
 #include "IDBIndex.h"
+#include "IDBIndexBackendInterface.h"
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBMetadata.h"
@@ -61,6 +62,7 @@ class IDBObjectStore : public ScriptWrappable,
   ~IDBObjectStore() {}
 
   // Implement the IDBObjectStore IDL
+  int64_t id() const { return m_metadata.id; }
   const String name() const { return m_metadata.name; }
   PassRefPtr<IDBAny> keyPathAny() const {
     return IDBAny::create(m_metadata.keyPath);
@@ -189,6 +191,8 @@ class IDBObjectStore : public ScriptWrappable,
 
   typedef Vector<RefPtr<IDBKey>> IndexKeys;
   typedef HashMap<String, IndexKeys> IndexKeyMap;
+
+  IDBDatabaseBackendInterface* backendDB() const;
 
  private:
   IDBObjectStore(const IDBObjectStoreMetadata&,

@@ -202,7 +202,7 @@ void WebIDBDatabaseImpl::put(long long transactionId,
     indexKeys[i] = indexKeyList;
   }
 
-  Vector<uint8_t> valueBuffer(value->size());
+  Vector<uint8_t> valueBuffer;
   valueBuffer.append(value->data(), value->size());
   m_databaseBackend->put(
       transactionId, objectStoreId, &valueBuffer, key,

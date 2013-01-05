@@ -65,22 +65,30 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   virtual void get(PassRefPtr<IDBKeyRange>,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
-                   ExceptionCode&);
+                   ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void put(PassRefPtr<SerializedScriptValue>,
                    PassRefPtr<IDBKey>,
                    PutMode,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    const Vector<int64_t>&,
-                   const Vector<IndexKeys>&);
+                   const Vector<IndexKeys>&) {
+    ASSERT_NOT_REACHED();
+  }
 
   virtual void deleteFunction(PassRefPtr<IDBKeyRange>,
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
-                              ExceptionCode&);
+                              ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void clear(PassRefPtr<IDBCallbacks>,
                      IDBTransactionBackendInterface*,
-                     ExceptionCode&);
+                     ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
 
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       int64_t,
@@ -93,9 +101,13 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   virtual void setIndexKeys(PassRefPtr<IDBKey> prpPrimaryKey,
                             const Vector<int64_t>&,
                             const Vector<IndexKeys>&,
-                            IDBTransactionBackendInterface*);
+                            IDBTransactionBackendInterface*) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void setIndexesReady(const Vector<int64_t>&,
-                               IDBTransactionBackendInterface*);
+                               IDBTransactionBackendInterface*) {
+    ASSERT_NOT_REACHED();
+  }
   virtual PassRefPtr<IDBIndexBackendInterface> index(int64_t);
   virtual void deleteIndex(int64_t,
                            IDBTransactionBackendInterface*,
@@ -106,19 +118,20 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface::TaskType,
                           IDBTransactionBackendInterface*,
-                          ExceptionCode&);
+                          ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void count(PassRefPtr<IDBKeyRange>,
                      PassRefPtr<IDBCallbacks>,
                      IDBTransactionBackendInterface*,
-                     ExceptionCode&);
+                     ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
 
   static bool populateIndex(IDBBackingStore&,
                             int64_t databaseId,
                             int64_t objectStoreId,
                             PassRefPtr<IDBIndexBackendImpl>);
-
-  const IndexMap::iterator iterIndexesBegin() { return m_indexes.begin(); };
-  const IndexMap::iterator iterIndexesEnd() { return m_indexes.end(); };
 
   IDBObjectStoreMetadata metadata() const;
   const String& name() { return m_metadata.name; }
@@ -181,25 +194,25 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
       String* errorMessage,
       bool& completed) WARN_UNUSED_RETURN;
 
+  static PassRefPtr<IDBKey> generateKey(PassRefPtr<IDBBackingStore>,
+                                        PassRefPtr<IDBTransactionBackendImpl>,
+                                        int64_t databaseId,
+                                        int64_t objectStoreId);
+  static bool updateKeyGenerator(PassRefPtr<IDBBackingStore>,
+                                 PassRefPtr<IDBTransactionBackendImpl>,
+                                 int64_t databaseId,
+                                 int64_t objectStoreId,
+                                 const IDBKey*,
+                                 bool checkCurrent);
+
  private:
   IDBObjectStoreBackendImpl(const IDBDatabaseBackendImpl*,
                             const IDBObjectStoreMetadata&);
 
   void loadIndexes();
-  PassRefPtr<IDBKey> generateKey(PassRefPtr<IDBTransactionBackendImpl>);
-  bool updateKeyGenerator(PassRefPtr<IDBTransactionBackendImpl>,
-                          const IDBKey*,
-                          bool checkCurrent);
 
-  class ObjectStoreRetrievalOperation;
-  class ObjectStoreStorageOperation;
-  class ObjectStoreIndexesReadyOperation;
-  class ObjectStoreDeletionOperation;
-  class ObjectStoreClearOperation;
   class CreateIndexOperation;
   class DeleteIndexOperation;
-  class OpenObjectStoreCursorOperation;
-  class ObjectStoreCountOperation;
 
   // When a "versionchange" transaction aborts, these restore the back-end
   // object hierarchy.

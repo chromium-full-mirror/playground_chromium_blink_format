@@ -44,10 +44,8 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
  public:
   static PassRefPtr<IDBIndexBackendImpl> create(
       const IDBDatabaseBackendImpl* database,
-      IDBObjectStoreBackendImpl* objectStoreBackend,
       const IDBIndexMetadata& metadata) {
-    return adoptRef(
-        new IDBIndexBackendImpl(database, objectStoreBackend, metadata));
+    return adoptRef(new IDBIndexBackendImpl(database, metadata));
   }
   virtual ~IDBIndexBackendImpl();
 
@@ -61,24 +59,34 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                           unsigned short direction,
                           PassRefPtr<IDBCallbacks>,
                           IDBTransactionBackendInterface*,
-                          ExceptionCode&);
+                          ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void count(PassRefPtr<IDBKeyRange>,
                      PassRefPtr<IDBCallbacks>,
                      IDBTransactionBackendInterface*,
-                     ExceptionCode&);
+                     ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void openKeyCursor(PassRefPtr<IDBKeyRange>,
                              unsigned short direction,
                              PassRefPtr<IDBCallbacks>,
                              IDBTransactionBackendInterface*,
-                             ExceptionCode&);
+                             ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void get(PassRefPtr<IDBKeyRange>,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
-                   ExceptionCode&);
+                   ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
   virtual void getKey(PassRefPtr<IDBKeyRange>,
                       PassRefPtr<IDBCallbacks>,
                       IDBTransactionBackendInterface*,
-                      ExceptionCode&);
+                      ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+  }
 
   IDBIndexMetadata metadata() const { return m_metadata; }
   const String& name() { return m_metadata.name; }
@@ -87,14 +95,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   const bool& multiEntry() { return m_metadata.multiEntry; }
 
  private:
-  IDBIndexBackendImpl(const IDBDatabaseBackendImpl*,
-                      IDBObjectStoreBackendImpl*,
-                      const IDBIndexMetadata&);
-
-  class OpenIndexCursorOperation;
-  class IndexCountOperation;
-  class IndexReferencedValueRetrievalOperation;
-  class IndexValueRetrievalOperation;
+  IDBIndexBackendImpl(const IDBDatabaseBackendImpl*, const IDBIndexMetadata&);
 
   static const int64_t InvalidId = 0;
 
@@ -104,8 +105,6 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
   int64_t databaseId() const { return m_database->id(); }
 
   const IDBDatabaseBackendImpl* m_database;
-
-  IDBObjectStoreBackendImpl* m_objectStoreBackend;
 
   IDBIndexMetadata m_metadata;
 };
