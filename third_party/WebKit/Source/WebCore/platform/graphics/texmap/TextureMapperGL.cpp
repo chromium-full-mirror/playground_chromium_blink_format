@@ -500,6 +500,7 @@ void TextureMapperGL::drawEdgeTriangles(TextureMapperShaderProgram* program) {
   m_context3D->vertexAttribPointer(program->vertexLocation(), 4,
                                    GraphicsContext3D::FLOAT, false, 0, 0);
   m_context3D->drawArrays(GraphicsContext3D::TRIANGLES, 0, 12);
+  m_context3D->bindBuffer(GraphicsContext3D::ARRAY_BUFFER, 0);
 }
 
 void TextureMapperGL::drawUnitRect(TextureMapperShaderProgram* program,
@@ -511,6 +512,7 @@ void TextureMapperGL::drawUnitRect(TextureMapperShaderProgram* program,
   m_context3D->vertexAttribPointer(program->vertexLocation(), 2,
                                    GraphicsContext3D::FLOAT, false, 0, 0);
   m_context3D->drawArrays(drawingMode, 0, 4);
+  m_context3D->bindBuffer(GraphicsContext3D::ARRAY_BUFFER, 0);
 }
 
 void TextureMapperGL::draw(const FloatRect& rect,
