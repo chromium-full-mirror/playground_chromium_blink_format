@@ -122,6 +122,17 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                      long long objectStoreId,
                      WebIDBCallbacks*) OVERRIDE;
 
+  virtual void createIndex(long long transactionId,
+                           long long objectStoreId,
+                           long long indexId,
+                           const WebString& name,
+                           const WebIDBKeyPath&,
+                           bool unique,
+                           bool multiEntry);
+  virtual void deleteIndex(long long transactionId,
+                           long long objectStoreId,
+                           long long indexId);
+
  private:
   WTF::RefPtr<WebCore::IDBDatabaseBackendInterface> m_databaseBackend;
   WTF::RefPtr<IDBDatabaseCallbacksProxy> m_databaseCallbacks;

@@ -250,6 +250,21 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
                      int64_t objectStoreId,
                      PassRefPtr<IDBCallbacks>) OVERRIDE {}
 
+  virtual void createIndex(int64_t transactionId,
+                           int64_t objectStoreId,
+                           int64_t indexId,
+                           const String& name,
+                           const IDBKeyPath&,
+                           bool unique,
+                           bool multiEntry) OVERRIDE {
+    ASSERT_NOT_REACHED();
+  }
+  virtual void deleteIndex(int64_t transactionId,
+                           int64_t objectStoreId,
+                           int64_t indexId) OVERRIDE {
+    ASSERT_NOT_REACHED();
+  }
+
  private:
   MockIDBDatabaseBackendProxy(WebIDBDatabaseImpl& webDatabase)
       : m_wasCloseCalled(false), m_webDatabase(webDatabase) {}
