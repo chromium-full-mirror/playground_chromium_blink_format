@@ -34,7 +34,9 @@
 
 namespace WebKit {
 
-void PluginProcess::platformInitialize(
+void PluginProcess::platformInitialize() {}
+
+void PluginProcess::platformInitializePluginProcess(
     const PluginProcessCreationParameters& parameters) {
   notImplemented();
 }

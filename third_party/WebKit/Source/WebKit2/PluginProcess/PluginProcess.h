@@ -42,7 +42,7 @@ class NetscapePluginModule;
 class WebProcessConnection;
 struct PluginProcessCreationParameters;
 
-class PluginProcess : ChildProcess {
+class PluginProcess : public ChildProcess {
   WTF_MAKE_NONCOPYABLE(PluginProcess);
 
  public:
@@ -54,8 +54,6 @@ class PluginProcess : ChildProcess {
 
   static PluginProcess& shared();
 
-  void initializeConnection(CoreIPC::Connection::Identifier);
-
   void removeWebProcessConnection(WebProcessConnection*);
 
   NetscapePluginModule* netscapePluginModule();
@@ -63,9 +61,6 @@ class PluginProcess : ChildProcess {
   const String& pluginPath() const { return m_pluginPath; }
 
 #if PLATFORM(MAC)
-  void initializeShim();
-  void initializeCocoaOverrides();
-
   void setModalWindowIsShowing(bool);
   void setFullscreenWindowIsShowing(bool);
 
@@ -81,11 +76,8 @@ class PluginProcess : ChildProcess {
   ~PluginProcess();
 
   // ChildProcess
-  virtual bool shouldTerminate();
-  virtual CoreIPC::Connection* connection() const OVERRIDE {
-    return m_connection.get();
-  }
-  virtual uint64_t destinationID() const OVERRIDE { return 0; }
+  virtual bool shouldTerminate() OVERRIDE;
+  virtual void platformInitialize() OVERRIDE;
 
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -109,7 +101,7 @@ class PluginProcess : ChildProcess {
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
-  void platformInitialize(const PluginProcessCreationParameters&);
+  void platformInitializePluginProcess(const PluginProcessCreationParameters&);
 
   void setMinimumLifetime(double);
   void minimumLifetimeTimerFired();

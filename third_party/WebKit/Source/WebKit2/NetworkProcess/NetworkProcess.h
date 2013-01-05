@@ -47,7 +47,7 @@ class NetworkProcessSupplement;
 class PlatformCertificateInfo;
 struct NetworkProcessCreationParameters;
 
-class NetworkProcess : public ChildProcess, DownloadManager::Client {
+class NetworkProcess : public ChildProcess, private DownloadManager::Client {
   WTF_MAKE_NONCOPYABLE(NetworkProcess);
 
  public:
@@ -63,9 +63,6 @@ class NetworkProcess : public ChildProcess, DownloadManager::Client {
     m_supplements.add(T::supplementName(), new T(this));
   }
 
-  void initializeSandbox(const String& clientIdentifier);
-  void initializeConnection(CoreIPC::Connection::Identifier);
-
   void removeNetworkConnectionToWebProcess(NetworkConnectionToWebProcess*);
 
   NetworkResourceLoadScheduler& networkResourceLoadScheduler() {
@@ -78,14 +75,12 @@ class NetworkProcess : public ChildProcess, DownloadManager::Client {
   NetworkProcess();
   ~NetworkProcess();
 
-  void platformInitialize(const NetworkProcessCreationParameters&);
+  void platformInitializeNetworkProcess(
+      const NetworkProcessCreationParameters&);
 
   // ChildProcess
   virtual bool shouldTerminate() OVERRIDE;
-  virtual CoreIPC::Connection* connection() const OVERRIDE {
-    return m_uiConnection.get();
-  }
-  virtual uint64_t destinationID() const OVERRIDE { return 0; }
+  virtual void initializeSandbox(const String& clientIdentifier) OVERRIDE;
 
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
@@ -124,9 +119,6 @@ class NetworkProcess : public ChildProcess, DownloadManager::Client {
 
   // Platform Helpers
   void platformSetCacheModel(CacheModel);
-
-  // The connection to the UI process.
-  RefPtr<CoreIPC::Connection> m_uiConnection;
 
   // Connections to WebProcesses.
   Vector<RefPtr<NetworkConnectionToWebProcess>> m_webProcessConnections;

@@ -66,17 +66,6 @@ DownloadManager& NetworkProcess::downloadManager() {
   return downloadManager;
 }
 
-void NetworkProcess::initializeConnection(
-    CoreIPC::Connection::Identifier serverIdentifier) {
-  ASSERT(!m_uiConnection);
-
-  m_uiConnection = CoreIPC::Connection::createClientConnection(
-      serverIdentifier, this, RunLoop::main());
-  m_uiConnection->setDidCloseOnConnectionWorkQueueCallback(
-      didCloseOnConnectionWorkQueue);
-  m_uiConnection->open();
-}
-
 void NetworkProcess::removeNetworkConnectionToWebProcess(
     NetworkConnectionToWebProcess* connection) {
   size_t vectorIndex = m_webProcessConnections.find(connection);
@@ -94,7 +83,7 @@ bool NetworkProcess::shouldTerminate() {
 void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
                                        CoreIPC::MessageID messageID,
                                        CoreIPC::MessageDecoder& decoder) {
-  if (m_messageReceiverMap.dispatchMessage(connection, messageID, decoder))
+  if (messageReceiverMap().dispatchMessage(connection, messageID, decoder))
     return;
 
   didReceiveNetworkProcessMessage(connection, messageID, decoder);
@@ -105,7 +94,7 @@ void NetworkProcess::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  m_messageReceiverMap.dispatchSyncMessage(connection, messageID, decoder,
+  messageReceiverMap().dispatchSyncMessage(connection, messageID, decoder,
                                            replyEncoder);
 }
 
@@ -129,7 +118,7 @@ void NetworkProcess::didDestroyDownload() {
 }
 
 CoreIPC::Connection* NetworkProcess::downloadProxyConnection() {
-  return m_uiConnection.get();
+  return connection();
 }
 
 AuthenticationManager& NetworkProcess::downloadsAuthenticationManager() {
@@ -143,7 +132,7 @@ void NetworkProcess::initializeNetworkProcess(
   WebKit::initializeLogChannelsIfNecessary();
 #endif  // !LOG_DISABLED
 
-  platformInitialize(parameters);
+  platformInitializeNetworkProcess(parameters);
 
   setCacheModel(static_cast<uint32_t>(parameters.cacheModel));
 
@@ -174,10 +163,8 @@ void NetworkProcess::createNetworkConnectionToWebProcess() {
   m_webProcessConnections.append(connection.release());
 
   CoreIPC::Attachment clientPort(listeningPort, MACH_MSG_TYPE_MAKE_SEND);
-  m_uiConnection->send(
-      Messages::NetworkProcessProxy::DidCreateNetworkConnectionToWebProcess(
-          clientPort),
-      0);
+  send(Messages::NetworkProcessProxy::DidCreateNetworkConnectionToWebProcess(
+      clientPort));
 #else
   notImplemented();
 #endif
@@ -209,6 +196,10 @@ void NetworkProcess::setCacheModel(uint32_t cm) {
     platformSetCacheModel(cacheModel);
   }
 }
+
+#if !PLATFORM(MAC)
+void NetworkProcess::initializeSandbox(const String& clientIdentifier) {}
+#endif
 
 }  // namespace WebKit
 
