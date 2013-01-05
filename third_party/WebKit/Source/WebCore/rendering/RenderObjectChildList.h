@@ -59,9 +59,6 @@ class RenderObjectChildList {
                        RenderObject* before,
                        bool notifyRenderer = true);
 
-  RenderObject* beforePseudoElementRenderer(const RenderObject* owner) const;
-  RenderObject* afterPseudoElementRenderer(const RenderObject* owner) const;
-
  private:
   RenderObject* m_firstChild;
   RenderObject* m_lastChild;
