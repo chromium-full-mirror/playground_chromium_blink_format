@@ -47,6 +47,7 @@ class String;
 
 namespace WebKit {
 
+class FatFingersResult;
 class WebPagePrivate;
 
 class SelectionHandler {
@@ -101,6 +102,8 @@ class SelectionHandler {
   WebCore::IntPoint clipPointToVisibleContainer(const WebCore::IntPoint&) const;
 
   bool inputNodeOverridesTouch() const;
+
+  bool selectNodeIfFatFingersResultIsLink(FatFingersResult);
 
   WebPagePrivate* m_webPage;
 
