@@ -83,6 +83,7 @@ class MediaStreamSource : public RefCounted<MediaStreamSource> {
     m_extraData = extraData;
   }
 
+  void setAudioFormat(size_t numberOfChannels, float sampleRate);
   void consumeAudio(AudioBus*, size_t numberOfFrames);
 
   bool requiresAudioConsumer() const { return m_requiresConsumer; }

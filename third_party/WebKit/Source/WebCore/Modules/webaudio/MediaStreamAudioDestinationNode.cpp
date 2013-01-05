@@ -66,6 +66,8 @@ MediaStreamAudioDestinationNode::MediaStreamAudioDestinationNode(
                                       audioSources, videoSources);
   MediaStreamCenter::instance().didCreateMediaStream(m_stream->descriptor());
 
+  m_source->setAudioFormat(numberOfChannels, context->sampleRate());
+
   initialize();
 }
 
