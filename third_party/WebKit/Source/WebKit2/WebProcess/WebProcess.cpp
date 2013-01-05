@@ -228,7 +228,7 @@ void WebProcess::didDestroyDownload() {
 }
 
 CoreIPC::Connection* WebProcess::downloadProxyConnection() {
-  return connection();
+  return parentProcessConnection();
 }
 
 AuthenticationManager& WebProcess::downloadsAuthenticationManager() {
@@ -497,7 +497,8 @@ bool WebProcess::isLinkVisited(LinkHash linkHash) const {
 void WebProcess::addVisitedLink(WebCore::LinkHash linkHash) {
   if (isLinkVisited(linkHash) || !m_shouldTrackVisitedLinks)
     return;
-  connection()->send(Messages::WebContext::AddVisitedLinkHash(linkHash), 0);
+  parentProcessConnection()->send(
+      Messages::WebContext::AddVisitedLinkHash(linkHash), 0);
 }
 
 void WebProcess::setCacheModel(uint32_t cm) {
@@ -677,10 +678,11 @@ void WebProcess::removeWebFrame(uint64_t frameID) {
   // fires when the application is shutting down. There's no need (and no way)
   // to update the UI
   // process in this case.
-  if (!connection())
+  if (!parentProcessConnection())
     return;
 
-  send(Messages::WebProcessProxy::DidDestroyFrame(frameID));
+  parentProcessConnection()->send(
+      Messages::WebProcessProxy::DidDestroyFrame(frameID), 0);
 }
 
 WebPageGroupProxy* WebProcess::webPageGroup(uint64_t pageGroupID) {
@@ -764,7 +766,7 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
   Vector<String> sites;
   copyToVector(sitesSet, sites);
 
-  connection()->send(
+  parentProcessConnection()->send(
       Messages::WebProcessProxy::DidGetSitesWithPluginData(sites, callbackID),
       0);
 }
@@ -799,7 +801,7 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
   UNUSED_PARAM(maxAgeInSeconds);
 #endif
 
-  connection()->send(
+  parentProcessConnection()->send(
       Messages::WebProcessProxy::DidClearPluginSiteData(callbackID), 0);
 }
 #endif
@@ -820,9 +822,10 @@ void WebProcess::addPlugInAutoStartOrigin(const String& pageOrigin,
     return;
   }
 
-  connection()->send(Messages::WebContext::AddPlugInAutoStartOriginHash(
-                         pageOrigin, plugInOriginHash),
-                     0);
+  parentProcessConnection()->send(
+      Messages::WebContext::AddPlugInAutoStartOriginHash(pageOrigin,
+                                                         plugInOriginHash),
+      0);
 }
 
 void WebProcess::didAddPlugInAutoStartOrigin(unsigned plugInOriginHash,
@@ -850,7 +853,7 @@ void WebProcess::plugInDidReceiveUserInteraction(unsigned plugInOriginHash) {
   if (it->value - currentTime() > plugInAutoStartExpirationTimeUpdateThreshold)
     return;
 
-  connection()->send(
+  parentProcessConnection()->send(
       Messages::WebContext::PlugInDidReceiveUserInteraction(plugInOriginHash),
       0);
 }
@@ -987,7 +990,7 @@ void WebProcess::getWebCoreStatistics(uint64_t callbackID) {
   // Get WebCore memory cache statistics
   getWebCoreMemoryCacheStatistics(data.webCoreCacheStatistics);
 
-  connection()->send(
+  parentProcessConnection()->send(
       Messages::WebContext::DidGetWebCoreStatistics(data, callbackID), 0);
 }
 
