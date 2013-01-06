@@ -181,8 +181,8 @@ class GetOperation : public IDBTransactionBackendImpl::Operation {
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
       PassRefPtr<IDBBackingStore> backingStore,
       const IDBDatabaseMetadata& metadata,
-      int64 objectStoreId,
-      int64 indexId,
+      int64_t objectStoreId,
+      int64_t indexId,
       PassRefPtr<IDBKeyRange> keyRange,
       IDBCursorBackendInterface::CursorType cursorType,
       PassRefPtr<IDBCallbacks> callbacks) {
