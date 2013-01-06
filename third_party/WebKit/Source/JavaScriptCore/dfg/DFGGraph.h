@@ -211,7 +211,9 @@ class Graph : public Vector<Node, 64> {
     return speculationFromValue(node.valueOfJSConstant(m_codeBlock));
   }
 
-  AddSpeculationMode addSpeculationMode(Node& add) {
+  AddSpeculationMode addSpeculationMode(Node& add,
+                                        bool leftShouldSpeculateInteger,
+                                        bool rightShouldSpeculateInteger) {
     ASSERT(add.op() == ValueAdd || add.op() == ArithAdd ||
            add.op() == ArithSub);
 
@@ -219,14 +221,35 @@ class Graph : public Vector<Node, 64> {
     Node& right = at(add.child2());
 
     if (left.hasConstant())
-      return addImmediateShouldSpeculateInteger(add, right, left);
+      return addImmediateShouldSpeculateInteger(
+          add, rightShouldSpeculateInteger, left);
     if (right.hasConstant())
-      return addImmediateShouldSpeculateInteger(add, left, right);
+      return addImmediateShouldSpeculateInteger(add, leftShouldSpeculateInteger,
+                                                right);
 
-    return (Node::shouldSpeculateIntegerExpectingDefined(left, right) &&
+    return (leftShouldSpeculateInteger && rightShouldSpeculateInteger &&
             add.canSpeculateInteger())
                ? SpeculateInteger
                : DontSpeculateInteger;
+  }
+
+  AddSpeculationMode valueAddSpeculationMode(Node& add) {
+    return addSpeculationMode(
+        add, at(add.child1()).shouldSpeculateIntegerExpectingDefined(),
+        at(add.child2()).shouldSpeculateIntegerExpectingDefined());
+  }
+
+  AddSpeculationMode arithAddSpeculationMode(Node& add) {
+    return addSpeculationMode(
+        add, at(add.child1()).shouldSpeculateIntegerForArithmetic(),
+        at(add.child2()).shouldSpeculateIntegerForArithmetic());
+  }
+
+  AddSpeculationMode addSpeculationMode(Node& add) {
+    if (add.op() == ValueAdd)
+      return valueAddSpeculationMode(add);
+
+    return arithAddSpeculationMode(add);
   }
 
   bool addShouldSpeculateInteger(Node& add) {
@@ -682,16 +705,17 @@ class Graph : public Vector<Node, 64> {
                        BlockIndex blockIndex,
                        BlockIndex successorIndex);
 
-  AddSpeculationMode addImmediateShouldSpeculateInteger(Node& add,
-                                                        Node& variable,
-                                                        Node& immediate) {
+  AddSpeculationMode addImmediateShouldSpeculateInteger(
+      Node& add,
+      bool variableShouldSpeculateInteger,
+      Node& immediate) {
     ASSERT(immediate.hasConstant());
 
     JSValue immediateValue = immediate.valueOfJSConstant(m_codeBlock);
     if (!immediateValue.isNumber())
       return DontSpeculateInteger;
 
-    if (!variable.shouldSpeculateIntegerExpectingDefined())
+    if (!variableShouldSpeculateInteger)
       return DontSpeculateInteger;
 
     if (immediateValue.isInt32())
