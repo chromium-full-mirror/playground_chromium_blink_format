@@ -43,16 +43,20 @@ namespace WebCore {
 static const int autoStartPlugInSizeThresholdWidth = 1;
 static const int autoStartPlugInSizeThresholdHeight = 1;
 static const int startLabelPadding = 0;
-static const double hoverDelay = 1;
+static const double showLabelAfterMouseOverDelay = 1;
+static const double showLabelAutomaticallyDelay = 3;
 
 RenderSnapshottedPlugIn::RenderSnapshottedPlugIn(
     HTMLPlugInImageElement* element)
     : RenderEmbeddedObject(element),
       m_snapshotResource(RenderImageResource::create()),
       m_shouldShowLabel(false),
-      m_hoverDelayTimer(this,
-                        &RenderSnapshottedPlugIn::hoverDelayTimerFired,
-                        hoverDelay) {
+      m_shouldShowLabelAutomatically(false),
+      m_showedLabelOnce(false),
+      m_showReason(UserMousedOver),
+      m_showLabelDelayTimer(
+          this,
+          &RenderSnapshottedPlugIn::showLabelDelayTimerFired) {
   m_snapshotResource->initialize(this);
 }
 
@@ -72,6 +76,8 @@ void RenderSnapshottedPlugIn::updateSnapshot(PassRefPtr<Image> image) {
 
   m_snapshotResource->setCachedImage(new CachedImage(image.get()));
   repaint();
+  if (m_shouldShowLabelAutomatically)
+    stopAndRestartDelayTimer(ShouldShowAutomatically);
 }
 
 void RenderSnapshottedPlugIn::paint(PaintInfo& paintInfo,
@@ -163,9 +169,10 @@ void RenderSnapshottedPlugIn::paintLabel(PaintInfo& paintInfo,
   if (contentBoxRect().isEmpty())
     return;
 
-  if (!plugInImageElement()->hovered())
+  if (!plugInImageElement()->hovered() && m_showReason == UserMousedOver)
     return;
 
+  m_showedLabelOnce = true;
   LayoutRect rect = contentBoxRect();
   LayoutRect labelRect = tryToFitStartLabel(LabelSizeLarge, rect);
   LabelSize size = NoLabel;
@@ -193,10 +200,14 @@ void RenderSnapshottedPlugIn::repaintLabel() {
   repaint();
 }
 
-void RenderSnapshottedPlugIn::hoverDelayTimerFired(
-    DeferrableOneShotTimer<RenderSnapshottedPlugIn>*) {
+void RenderSnapshottedPlugIn::showLabelDelayTimerFired(
+    Timer<RenderSnapshottedPlugIn>*) {
   m_shouldShowLabel = true;
   repaintLabel();
+}
+
+void RenderSnapshottedPlugIn::setShouldShowLabelAutomatically(bool show) {
+  m_shouldShowLabelAutomatically = show;
 }
 
 CursorDirective RenderSnapshottedPlugIn::getCursor(
@@ -234,18 +245,24 @@ void RenderSnapshottedPlugIn::handleEvent(Event* event) {
     if (mouseEvent->button() != LeftButton)
       return;
 
-    if (m_hoverDelayTimer.isActive())
-      m_hoverDelayTimer.stop();
+    if (m_showLabelDelayTimer.isActive())
+      m_showLabelDelayTimer.stop();
 
     event->setDefaultHandled();
   } else if (event->type() == eventNames().mouseoverEvent) {
-    m_hoverDelayTimer.restart();
+    if (!m_showedLabelOnce || m_showReason != ShouldShowAutomatically)
+      stopAndRestartDelayTimer(UserMousedOver);
     event->setDefaultHandled();
   } else if (event->type() == eventNames().mouseoutEvent) {
-    if (m_hoverDelayTimer.isActive())
-      m_hoverDelayTimer.stop();
-    m_shouldShowLabel = false;
-    repaintLabel();
+    if (m_showLabelDelayTimer.isActive())
+      m_showLabelDelayTimer.stop();
+    if (m_shouldShowLabel) {
+      if (m_showReason == UserMousedOver) {
+        m_shouldShowLabel = false;
+        repaintLabel();
+      }
+    } else if (m_shouldShowLabelAutomatically)
+      stopAndRestartDelayTimer(ShouldShowAutomatically);
     event->setDefaultHandled();
   }
 }
@@ -269,6 +286,13 @@ LayoutRect RenderSnapshottedPlugIn::tryToFitStartLabel(
       candidateRect.maxY() > contentBox.height() - startLabelPadding)
     return LayoutRect();
   return candidateRect;
+}
+
+void RenderSnapshottedPlugIn::stopAndRestartDelayTimer(ShowReason reason) {
+  m_showReason = reason;
+  m_showLabelDelayTimer.startOneShot(reason == UserMousedOver
+                                         ? showLabelAfterMouseOverDelay
+                                         : showLabelAutomaticallyDelay);
 }
 
 }  // namespace WebCore
