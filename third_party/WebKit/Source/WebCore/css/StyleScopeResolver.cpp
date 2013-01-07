@@ -172,6 +172,7 @@ inline RuleSet* StyleScopeResolver::atHostRuleSetFor(
   return it != m_atHostRules.end() ? it->value.get() : 0;
 }
 
+#if ENABLE(SHADOW_DOM)
 void StyleScopeResolver::addHostRule(StyleRuleHost* hostRule,
                                      bool hasDocumentSecurityOrigin,
                                      const ContainerNode* scope) {
@@ -197,6 +198,7 @@ void StyleScopeResolver::addHostRule(StyleRuleHost* hostRule,
                          addRuleFlags);
   }
 }
+#endif
 
 bool StyleScopeResolver::styleSharingCandidateMatchesHostRules(
     const Element* element) {
