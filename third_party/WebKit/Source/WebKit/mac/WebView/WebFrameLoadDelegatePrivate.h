@@ -46,5 +46,6 @@
     didReplaceStateWithinPageForFrame:(WebFrame*)frame;
 - (void)webView:(WebView*)webView
     didPopStateWithinPageForFrame:(WebFrame*)frame;
+- (void)webView:(WebView*)webView didRemoveFrameFromHierarchy:(WebFrame*)frame;
 
 @end
