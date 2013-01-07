@@ -101,7 +101,7 @@ void GeolocationController::positionChanged(GeolocationPosition* position) {
   if (!position) {
     errorOccurred(
         GeolocationError::create(GeolocationError::PositionUnavailable,
-                                 "PositionUnavailable")
+                                 ASCIILiteral("PositionUnavailable"))
             .get());
     return;
   }
