@@ -89,10 +89,10 @@ bool InsertionPoint::isActive() const {
 }
 
 PassRefPtr<NodeList> InsertionPoint::getDistributedNodes() const {
-  if (treeScope()->rootNode()->isShadowRoot())
-    toShadowRoot(treeScope()->rootNode())
-        ->owner()
-        ->ensureDistributionFromDocument();
+  ContainerNode* rootNode = treeScope()->rootNode();
+  if (rootNode->isShadowRoot())
+    if (ElementShadow* rootOwner = toShadowRoot(rootNode)->owner())
+      rootOwner->ensureDistributionFromDocument();
 
   Vector<RefPtr<Node>> nodes;
 
@@ -113,7 +113,8 @@ void InsertionPoint::childrenChanged(bool changedByParser,
   HTMLElement::childrenChanged(changedByParser, beforeChange, afterChange,
                                childCountDelta);
   if (ShadowRoot* root = containingShadowRoot())
-    root->owner()->invalidateDistribution();
+    if (ElementShadow* rootOwner = root->owner())
+      rootOwner->invalidateDistribution();
 }
 
 Node::InsertionNotificationRequest InsertionPoint::insertedInto(
@@ -121,12 +122,14 @@ Node::InsertionNotificationRequest InsertionPoint::insertedInto(
   HTMLElement::insertedInto(insertionPoint);
 
   if (ShadowRoot* root = containingShadowRoot()) {
-    root->owner()->setValidityUndetermined();
-    root->owner()->invalidateDistribution();
-    if (isActive() && !m_registeredWithShadowRoot &&
-        insertionPoint->treeScope()->rootNode() == root) {
-      m_registeredWithShadowRoot = true;
-      root->registerInsertionPoint(this);
+    if (ElementShadow* rootOwner = root->owner()) {
+      rootOwner->setValidityUndetermined();
+      rootOwner->invalidateDistribution();
+      if (isActive() && !m_registeredWithShadowRoot &&
+          insertionPoint->treeScope()->rootNode() == root) {
+        m_registeredWithShadowRoot = true;
+        root->registerInsertionPoint(this);
+      }
     }
   }
 
