@@ -58,6 +58,7 @@ class BackForwardController;
 class BackForwardList;
 class Chrome;
 class ChromeClient;
+class ClientRectList;
 #if ENABLE(CONTEXT_MENUS)
 class ContextMenuClient;
 class ContextMenuController;
@@ -222,6 +223,7 @@ class Page : public Supplementable<Page> {
 
   String scrollingStateTreeAsText();
   String mainThreadScrollingReasonsAsText();
+  PassRefPtr<ClientRectList> nonFastScrollableRects(const Frame*);
 
   Settings* settings() const { return m_settings.get(); }
   ProgressTracker* progress() const { return m_progress.get(); }
