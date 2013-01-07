@@ -760,6 +760,12 @@ void DumpRenderTreeSupportGtk::
 #endif
 }
 
+void DumpRenderTreeSupportGtk::setSeamlessIFramesEnabled(bool enabled) {
+#if ENABLE(IFRAME_SEAMLESS)
+  RuntimeEnabledFeatures::setSeamlessIFramesEnabled(enabled);
+#endif
+}
+
 void DumpRenderTreeSupportGtk::setShadowDOMEnabled(bool enabled) {
 #if ENABLE(SHADOW_DOM)
   RuntimeEnabledFeatures::setShadowDOMEnabled(enabled);

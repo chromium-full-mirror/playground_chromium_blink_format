@@ -534,6 +534,7 @@ static void resetDefaultsToConsistentValues() {
   DumpRenderTreeSupportGtk::setCSSCustomFilterEnabled(webView, false);
   DumpRenderTreeSupportGtk::setExperimentalContentSecurityPolicyFeaturesEnabled(
       true);
+  DumpRenderTreeSupportGtk::setSeamlessIFramesEnabled(true);
   DumpRenderTreeSupportGtk::setShadowDOMEnabled(true);
   DumpRenderTreeSupportGtk::setStyleScopedEnabled(true);
 

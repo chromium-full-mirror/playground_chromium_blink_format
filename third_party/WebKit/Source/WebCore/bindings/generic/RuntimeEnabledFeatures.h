@@ -360,6 +360,13 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(IFRAME_SEAMLESS)
+  static bool seamlessIFramesEnabled() { return areSeamlessIFramesEnabled; }
+  static void setSeamlessIFramesEnabled(bool isEnabled) {
+    areSeamlessIFramesEnabled = isEnabled;
+  }
+#endif
+
   static bool langAttributeAwareFormControlUIEnabled() {
     return isLangAttributeAwareFormControlUIEnabled;
   }
@@ -490,6 +497,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(CSP_NEXT)
   static bool areExperimentalContentSecurityPolicyFeaturesEnabled;
+#endif
+
+#if ENABLE(IFRAME_SEAMLESS)
+  static bool areSeamlessIFramesEnabled;
 #endif
 
 #if ENABLE(WEB_INTENTS)
