@@ -50,6 +50,8 @@ class EnvironmentVariables {
   static const char* preexistingProcessServiceNameKey();
   static const char* preexistingProcessTypeKey();
 
+  static void dump();
+
  private:
   const char* valueIfVariableHasName(const char* environmentVariable,
                                      const char* name) const;
