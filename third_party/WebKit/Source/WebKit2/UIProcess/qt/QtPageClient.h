@@ -76,6 +76,7 @@ class QtPageClient : public PageClient {
       String& password);
 
   virtual void displayView();
+  virtual bool canScrollView() { return false; }
   virtual void scrollView(const WebCore::IntRect& scrollRect,
                           const WebCore::IntSize& scrollOffset);
   virtual bool isViewWindowActive();

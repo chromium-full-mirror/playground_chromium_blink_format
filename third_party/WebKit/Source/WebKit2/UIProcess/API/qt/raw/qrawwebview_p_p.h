@@ -101,6 +101,7 @@ class QRawWebViewPrivate : public WebKit::PageClient {
                                     bool wasEventHandled);
 #endif
   virtual void displayView();
+  virtual bool canScrollView() { return false; }
   virtual void scrollView(const WebCore::IntRect& scrollRect,
                           const WebCore::IntSize& scrollOffset);
 

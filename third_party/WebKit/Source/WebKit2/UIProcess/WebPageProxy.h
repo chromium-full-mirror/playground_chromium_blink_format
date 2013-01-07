@@ -347,6 +347,7 @@ class WebPageProxy : public APIObject
 
   void setViewNeedsDisplay(const WebCore::IntRect&);
   void displayView();
+  bool canScrollView();
   void scrollView(const WebCore::IntRect& scrollRect,
                   const WebCore::IntSize& scrollOffset);
 
