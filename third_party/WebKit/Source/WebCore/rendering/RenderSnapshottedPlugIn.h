@@ -71,7 +71,7 @@ class RenderSnapshottedPlugIn : public RenderEmbeddedObject {
 
   enum ShowReason { UserMousedOver, ShouldShowAutomatically };
 
-  void stopAndRestartDelayTimer(ShowReason);
+  void resetDelayTimer(ShowReason);
 
   OwnPtr<RenderImageResource> m_snapshotResource;
   bool m_shouldShowLabel;
