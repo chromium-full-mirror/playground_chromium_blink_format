@@ -43,7 +43,6 @@ class SecItemRequestData {
     Add,
     Update,
     Delete,
-    CopyContent,
   };
 
   SecItemRequestData();
