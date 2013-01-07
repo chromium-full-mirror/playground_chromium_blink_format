@@ -66,8 +66,8 @@ SkBitmap CompositorHUDFontAtlas::generateFontAtlas(
       skia::CreateBitmapCanvas(ATLAS_SIZE, ATLAS_SIZE, false /* opaque */));
 
   PlatformContextSkia platformContext(canvas.get());
-  platformContext.setDrawingToImageBuffer(true);
   GraphicsContext atlasContext(&platformContext);
+  atlasContext.setShouldSmoothFonts(false);
 
   // Clear the entire texture atlas to transparent before drawing fonts.
   atlasContext.setFillColor(Color(0, 0, 0, 0), ColorSpaceDeviceRGB);
