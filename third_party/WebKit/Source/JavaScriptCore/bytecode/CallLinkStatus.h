@@ -97,7 +97,7 @@ class CallLinkStatus {
   bool operator!() const { return !isSet(); }
 
   bool couldTakeSlowPath() const { return m_couldTakeSlowPath; }
-  bool isClosureCall() const { return !m_callTarget; }
+  bool isClosureCall() const { return m_executable && !m_callTarget; }
 
   JSValue callTarget() const { return m_callTarget; }
   JSFunction* function() const;
@@ -110,7 +110,7 @@ class CallLinkStatus {
     return (m_callTarget || m_executable) && !m_couldTakeSlowPath;
   }
 
-  void dump(PrintStream&);
+  void dump(PrintStream&) const;
 
  private:
   static CallLinkStatus computeFromLLInt(CodeBlock*, unsigned bytecodeIndex);

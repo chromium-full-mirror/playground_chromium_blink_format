@@ -798,6 +798,16 @@ class PredictionPropagationPhase : public Phase {
       case Phi:
         break;
 
+      case SetCallee:
+      case SetMyScope:
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        break;
+
+      case GetScope:
+        changed |= m_graph[node.child1()].mergeFlags(NodeUsedAsValue);
+        changed |= setPrediction(SpecCellOther);
+        break;
+
 #ifndef NDEBUG
       // These get ignored because they don't return anything.
       case DFG::Jump:
@@ -808,6 +818,7 @@ class PredictionPropagationPhase : public Phase {
       case ForceOSRExit:
       case SetArgument:
       case CheckStructure:
+      case CheckExecutable:
       case ForwardCheckStructure:
       case StructureTransitionWatchpoint:
       case ForwardStructureTransitionWatchpoint:

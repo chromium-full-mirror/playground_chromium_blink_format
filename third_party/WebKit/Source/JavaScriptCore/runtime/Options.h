@@ -77,7 +77,9 @@ namespace JSC {
                                                                                                      \
                   v(unsigned,                                                                        \
                     maximumFunctionForCallInlineCandidateInstructionCount,                           \
-                    180)                                                                             \
+                    180) v(unsigned,                                                                 \
+                           maximumFunctionForClosureCallInlineCandidateInstructionCount,             \
+                           100)                                                                      \
                       v(unsigned,                                                                    \
                         maximumFunctionForConstructInlineCandidateInstructionCount,                  \
                         100)                                                                         \

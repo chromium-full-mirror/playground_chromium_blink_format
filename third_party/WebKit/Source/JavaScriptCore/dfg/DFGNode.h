@@ -615,6 +615,12 @@ struct Node {
     return result;
   }
 
+  bool hasExecutable() { return op() == CheckExecutable; }
+
+  ExecutableBase* executable() {
+    return jsCast<ExecutableBase*>(reinterpret_cast<JSCell*>(m_opInfo));
+  }
+
   bool hasStructureTransitionData() {
     switch (op()) {
       case PutStructure:

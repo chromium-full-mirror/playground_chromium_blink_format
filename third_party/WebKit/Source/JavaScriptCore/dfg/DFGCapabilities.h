@@ -45,6 +45,7 @@ bool mightCompileProgram(CodeBlock*);
 bool mightCompileFunctionForCall(CodeBlock*);
 bool mightCompileFunctionForConstruct(CodeBlock*);
 bool mightInlineFunctionForCall(CodeBlock*);
+bool mightInlineFunctionForClosureCall(CodeBlock*);
 bool mightInlineFunctionForConstruct(CodeBlock*);
 
 // Opcode checking.
@@ -290,6 +291,9 @@ inline bool mightCompileFunctionForConstruct(CodeBlock*) {
 inline bool mightInlineFunctionForCall(CodeBlock*) {
   return false;
 }
+inline bool mightInlineFunctionForClosureCall(CodeBlock*) {
+  return false;
+}
 inline bool mightInlineFunctionForConstruct(CodeBlock*) {
   return false;
 }
@@ -340,6 +344,11 @@ inline bool canInlineFunctionForCall(CodeBlock* codeBlock) {
   return mightInlineFunctionForCall(codeBlock) && canInlineOpcodes(codeBlock);
 }
 
+inline bool canInlineFunctionForClosureCall(CodeBlock* codeBlock) {
+  return mightInlineFunctionForClosureCall(codeBlock) &&
+         canInlineOpcodes(codeBlock);
+}
+
 inline bool canInlineFunctionForConstruct(CodeBlock* codeBlock) {
   return mightInlineFunctionForConstruct(codeBlock) &&
          canInlineOpcodes(codeBlock);
@@ -354,7 +363,12 @@ inline bool mightInlineFunctionFor(CodeBlock* codeBlock,
 }
 
 inline bool canInlineFunctionFor(CodeBlock* codeBlock,
-                                 CodeSpecializationKind kind) {
+                                 CodeSpecializationKind kind,
+                                 bool isClosureCall) {
+  if (isClosureCall) {
+    ASSERT(kind == CodeForCall);
+    return canInlineFunctionForClosureCall(codeBlock);
+  }
   if (kind == CodeForCall)
     return canInlineFunctionForCall(codeBlock);
   ASSERT(kind == CodeForConstruct);
