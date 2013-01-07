@@ -124,6 +124,12 @@ class TileCache : public TiledBacking {
   virtual bool aggressivelyRetainsTiles() const OVERRIDE {
     return m_aggressivelyRetainsTiles;
   }
+  virtual void setUnparentsOffscreenTiles(bool flag) OVERRIDE {
+    m_unparentsOffscreenTiles = flag;
+  }
+  virtual bool unparentsOffscreenTiles() const OVERRIDE {
+    return m_unparentsOffscreenTiles;
+  }
   virtual IntRect tileCoverageRect() const OVERRIDE;
   virtual CALayer* tiledScrollingIndicatorLayer() OVERRIDE;
   virtual void setScrollingModeIndication(ScrollingModeIndication) OVERRIDE;
@@ -205,6 +211,7 @@ class TileCache : public TiledBacking {
   bool m_isInWindow;
   bool m_scrollingPerformanceLoggingEnabled;
   bool m_aggressivelyRetainsTiles;
+  bool m_unparentsOffscreenTiles;
   bool m_acceleratesDrawing;
   bool m_tilesAreOpaque;
 
