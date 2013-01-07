@@ -1214,7 +1214,8 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   Jump jump() { return branchEqual(MIPSRegisters::zero, MIPSRegisters::zero); }
 
   void jump(RegisterID target) {
-    m_assembler.jr(target);
+    move(target, MIPSRegisters::t9);
+    m_assembler.jr(MIPSRegisters::t9);
     m_assembler.nop();
   }
 
