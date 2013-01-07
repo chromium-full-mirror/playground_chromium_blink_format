@@ -61,9 +61,20 @@ class WebIDBDatabase {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;
   }
+  virtual void createObjectStore(long long transactionId,
+                                 long long objectStoreId,
+                                 const WebString& name,
+                                 const WebIDBKeyPath&,
+                                 bool autoIncrement) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void deleteObjectStore(long long objectStoreId,
                                  const WebIDBTransaction& transaction,
                                  WebExceptionCode& ec) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void deleteObjectStore(long long transactionId,
+                                 long long objectStoreId) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   // FIXME: Remove this method in

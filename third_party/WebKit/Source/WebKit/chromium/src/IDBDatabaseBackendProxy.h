@@ -52,9 +52,15 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
       bool autoIncrement,
       WebCore::IDBTransactionBackendInterface*,
       WebCore::ExceptionCode&);
+  virtual void createObjectStore(int64_t transactionId,
+                                 int64_t objectStoreId,
+                                 const String& name,
+                                 const WebCore::IDBKeyPath&,
+                                 bool autoIncrement);
   virtual void deleteObjectStore(int64_t,
                                  WebCore::IDBTransactionBackendInterface*,
                                  WebCore::ExceptionCode&);
+  virtual void deleteObjectStore(int64_t transactionId, int64_t objectStoreId);
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<WebCore::IDBTransactionBackendInterface> createTransaction(

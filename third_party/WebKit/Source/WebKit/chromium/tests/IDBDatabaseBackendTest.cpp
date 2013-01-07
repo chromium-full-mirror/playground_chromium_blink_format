@@ -177,15 +177,19 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
       const IDBKeyPath&,
       bool autoIncrement,
       IDBTransactionBackendInterface*,
-      ExceptionCode&) {
+      ExceptionCode&) OVERRIDE {
     return 0;
   }
-  virtual void deleteObjectStore(const String& name,
-                                 IDBTransactionBackendInterface*,
-                                 ExceptionCode&) {}
+  virtual void createObjectStore(int64_t transactionId,
+                                 int64_t objectStoreId,
+                                 const String& name,
+                                 const IDBKeyPath&,
+                                 bool autoIncrement) OVERRIDE{};
+  virtual void deleteObjectStore(int64_t transactionId,
+                                 int64_t objectStoreId) OVERRIDE {}
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
-                                 ExceptionCode&) {}
+                                 ExceptionCode&) OVERRIDE {}
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(

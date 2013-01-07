@@ -65,9 +65,16 @@ class IDBDatabaseBackendInterface
       bool autoIncrement,
       IDBTransactionBackendInterface*,
       ExceptionCode&) = 0;
+  virtual void createObjectStore(int64_t transactionId,
+                                 int64_t objectStoreId,
+                                 const String& name,
+                                 const IDBKeyPath&,
+                                 bool autoIncrement) = 0;
   virtual void deleteObjectStore(int64_t,
                                  IDBTransactionBackendInterface*,
                                  ExceptionCode&) = 0;
+  virtual void deleteObjectStore(int64_t transactionId,
+                                 int64_t objectStoreId) = 0;
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(

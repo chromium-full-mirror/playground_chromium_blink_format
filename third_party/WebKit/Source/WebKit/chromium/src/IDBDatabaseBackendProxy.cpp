@@ -86,6 +86,16 @@ IDBDatabaseBackendProxy::createObjectStore(
   return IDBObjectStoreBackendProxy::create(objectStore.release());
 }
 
+void IDBDatabaseBackendProxy::createObjectStore(int64_t transactionId,
+                                                int64_t objectStoreId,
+                                                const String& name,
+                                                const IDBKeyPath& keyPath,
+                                                bool autoIncrement) {
+  if (m_webIDBDatabase)
+    m_webIDBDatabase->createObjectStore(transactionId, objectStoreId, name,
+                                        keyPath, autoIncrement);
+}
+
 void IDBDatabaseBackendProxy::deleteObjectStore(
     int64_t objectStoreId,
     IDBTransactionBackendInterface* transaction,
@@ -97,6 +107,12 @@ void IDBDatabaseBackendProxy::deleteObjectStore(
       static_cast<IDBTransactionBackendProxy*>(transaction);
   m_webIDBDatabase->deleteObjectStore(
       objectStoreId, *transactionProxy->getWebIDBTransaction(), ec);
+}
+
+void IDBDatabaseBackendProxy::deleteObjectStore(int64_t transactionId,
+                                                int64_t objectStoreId) {
+  if (m_webIDBDatabase)
+    m_webIDBDatabase->deleteObjectStore(transactionId, objectStoreId);
 }
 
 PassRefPtr<IDBTransactionBackendInterface>
