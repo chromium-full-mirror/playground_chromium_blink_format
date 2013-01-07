@@ -266,7 +266,7 @@ void NetworkJob::notifyMultipartHeaderReceived(const char* key,
 void NetworkJob::notifyAuthReceived(
     BlackBerry::Platform::NetworkRequest::AuthType authType,
     const char* realm,
-    bool success,
+    AuthResult result,
     bool requireCredentials) {
   using BlackBerry::Platform::NetworkRequest;
 
@@ -307,7 +307,12 @@ void NetworkJob::notifyAuthReceived(
       return;
   }
 
-  if (success) {
+  // On success, update stored credentials if necessary
+  // On failure, purge credentials and send new request
+  // On retry, update stored credentials if necessary and send new request
+  if (result == AuthResultFailure)
+    purgeCredentials();
+  else {
     // Update the credentials that will be stored to match the scheme that was
     // actually used
     AuthenticationChallenge& challenge =
@@ -327,12 +332,10 @@ void NetworkJob::notifyAuthReceived(
       }
     }
     storeCredentials();
-    return;
   }
-
-  purgeCredentials();
-  m_newJobWithCredentialsStarted =
-      sendRequestWithCredentials(serverType, scheme, realm, requireCredentials);
+  if (result != AuthResultSuccess)
+    m_newJobWithCredentialsStarted = sendRequestWithCredentials(
+        serverType, scheme, realm, requireCredentials);
 }
 
 void NetworkJob::notifyStringHeaderReceived(const String& key,

@@ -83,7 +83,7 @@ class NetworkJob : public AuthenticationChallengeClient,
   virtual void notifyAuthReceived(
       BlackBerry::Platform::NetworkRequest::AuthType,
       const char* realm,
-      bool success,
+      AuthResult,
       bool requireCredentials);
   // notifyStringHeaderReceived exists only to resolve ambiguity between char*
   // and String parameters
