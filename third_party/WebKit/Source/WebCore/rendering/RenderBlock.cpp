@@ -3615,7 +3615,7 @@ LayoutPoint RenderBlock::flipFloatForWritingModeForChild(
     return LayoutPoint(point.x(),
                        point.y() + height() - child->renderer()->height() -
                            2 * yPositionForFloatIncludingMargin(child));
-  return LayoutPoint(point.x() + width() - child->width() -
+  return LayoutPoint(point.x() + width() - child->renderer()->width() -
                          2 * xPositionForFloatIncludingMargin(child),
                      point.y());
 }
