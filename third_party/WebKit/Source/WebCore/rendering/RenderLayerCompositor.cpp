@@ -1302,6 +1302,10 @@ void RenderLayerCompositor::frameViewDidScroll() {
           this->scrollingCoordinator()) {
     if (scrollingCoordinator->coordinatesScrollingForFrameView(frameView))
       return;
+    if (Settings* settings = m_renderView->document()->settings())
+      if (settings->compositedScrollingForFramesEnabled())
+        scrollingCoordinator->scrollableAreaScrollLayerDidChange(
+            frameView, m_scrollLayer.get());
   }
 
   m_scrollLayer->setPosition(
