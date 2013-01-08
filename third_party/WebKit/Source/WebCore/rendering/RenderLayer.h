@@ -396,7 +396,7 @@ class RenderLayer : public ScrollableArea {
   void updateScrollInfoAfterLayout();
 
   bool scroll(ScrollDirection, ScrollGranularity, float multiplier = 1);
-  void autoscroll();
+  void autoscroll(const IntPoint&);
 
   void resize(const PlatformMouseEvent&, const LayoutSize&);
   bool inResizeMode() const { return m_inResizeMode; }
