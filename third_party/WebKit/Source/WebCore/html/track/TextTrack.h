@@ -88,11 +88,8 @@ class TextTrack : public TrackBase {
   static const AtomicString& hiddenKeyword();
   static const AtomicString& showingKeyword();
 
-  virtual AtomicString mode() const;
+  AtomicString mode() const { return m_mode; }
   virtual void setMode(const AtomicString&);
-
-  bool showingByDefault() const { return m_showingByDefault; }
-  void setShowingByDefault(bool showing) { m_showingByDefault = showing; }
 
   enum ReadinessState {
     NotLoaded = 0,
@@ -162,7 +159,6 @@ class TextTrack : public TrackBase {
   ReadinessState m_readinessState;
   int m_trackIndex;
   int m_renderedTrackIndex;
-  bool m_showingByDefault;
   bool m_hasBeenConfigured;
 };
 
