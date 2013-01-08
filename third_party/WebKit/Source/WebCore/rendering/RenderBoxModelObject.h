@@ -92,8 +92,8 @@ class RenderBoxModelObject : public RenderLayerModelObject {
 
   int pixelSnappedOffsetLeft() const { return roundToInt(offsetLeft()); }
   int pixelSnappedOffsetTop() const { return roundToInt(offsetTop()); }
-  int pixelSnappedOffsetWidth() const;
-  int pixelSnappedOffsetHeight() const;
+  virtual int pixelSnappedOffsetWidth() const;
+  virtual int pixelSnappedOffsetHeight() const;
 
   virtual void updateFromStyle() OVERRIDE;
 
