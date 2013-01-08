@@ -1083,15 +1083,7 @@ void WebPageProxy::performDragControllerAction(
     const SandboxExtension::HandleArray& sandboxExtensionsForUpload) {
   if (!isValid())
     return;
-#if PLATFORM(WIN)
-  // FIXME: We should pass the drag data map only on DragEnter.
-  m_process->send(
-      Messages::WebPage::PerformDragControllerAction(
-          action, dragData->clientPosition(), dragData->globalPosition(),
-          dragData->draggingSourceOperationMask(), dragData->dragDataMap(),
-          dragData->flags()),
-      m_pageID);
-#elif PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(QT) || PLATFORM(GTK)
   m_process->send(
       Messages::WebPage::PerformDragControllerAction(action, *dragData),
       m_pageID);
@@ -3756,10 +3748,6 @@ void WebPageProxy::didReceiveEvent(uint32_t opaqueType, bool handled) {
 
       if (m_uiClient.implementsDidNotHandleKeyEvent())
         m_uiClient.didNotHandleKeyEvent(this, event);
-#if PLATFORM(WIN)
-      else
-        ::TranslateMessage(event.nativeEvent());
-#endif
       break;
     }
 #if ENABLE(TOUCH_EVENTS)
@@ -4112,9 +4100,6 @@ WebPageCreationParameters WebPageProxy::creationParameters() const {
   parameters.colorSpace = m_pageClient->colorSpace();
 #endif
 
-#if PLATFORM(WIN)
-  parameters.nativeWindow = m_pageClient->nativeWindow();
-#endif
   return parameters;
 }
 
@@ -4408,7 +4393,7 @@ void WebPageProxy::computePagesForPrinting(
                       : 0);
 }
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
 void WebPageProxy::drawRectToImage(WebFrameProxy* frame,
                                    const PrintInfo& printInfo,
                                    const IntRect& rect,

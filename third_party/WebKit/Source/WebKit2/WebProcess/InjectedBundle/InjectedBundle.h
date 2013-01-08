@@ -61,8 +61,6 @@ namespace WebKit {
 
 #if PLATFORM(MAC)
 typedef NSBundle* PlatformBundle;
-#elif PLATFORM(WIN)
-typedef HMODULE PlatformBundle;
 #elif PLATFORM(QT)
 typedef QLibrary PlatformBundle;
 #elif PLATFORM(GTK)
@@ -100,12 +98,6 @@ class InjectedBundle : public APIObject {
   void postSynchronousMessage(const String&,
                               APIObject*,
                               RefPtr<APIObject>& returnData);
-#if PLATFORM(WIN)
-  void setHostAllowsAnyHTTPSCertificate(const String&);
-  void setClientCertificate(const String& host,
-                            const String& certificateSystemStoreName,
-                            const WebCertificateInfo*);
-#endif
 
   WebConnection* webConnectionToUIProcess() const;
 

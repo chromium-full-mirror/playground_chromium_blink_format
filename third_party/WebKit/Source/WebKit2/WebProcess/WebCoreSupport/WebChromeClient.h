@@ -234,17 +234,8 @@ class WebChromeClient : public WebCore::ChromeClient {
   }
 #endif
 
-#if PLATFORM(WIN) && USE(AVFOUNDATION)
-  virtual WebCore::GraphicsDeviceAdapter* graphicsDeviceAdapter()
-      const OVERRIDE;
-#endif
-
 #if ENABLE(TOUCH_EVENTS)
   virtual void needTouchEvents(bool) OVERRIDE;
-#endif
-
-#if PLATFORM(WIN)
-  virtual void setLastSetCursorToCurrentCursor() OVERRIDE;
 #endif
 
 #if ENABLE(FULLSCREEN_API)

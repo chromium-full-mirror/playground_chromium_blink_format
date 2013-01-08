@@ -47,15 +47,6 @@ class Connection::SyncMessageState
     return m_waitForSyncReplySemaphore.wait(absoluteTime);
   }
 
-#if PLATFORM(WIN)
-  bool waitWhileDispatchingSentWin32Messages(
-      double absoluteTime,
-      const Vector<HWND>& windowsToReceiveMessages) {
-    return Connection::dispatchSentMessagesUntil(
-        windowsToReceiveMessages, m_waitForSyncReplySemaphore, absoluteTime);
-  }
-#endif
-
   // Returns true if this message will be handled on a client thread that is
   // currently
   // waiting for a reply to a synchronous message.
@@ -491,13 +482,7 @@ PassOwnPtr<MessageDecoder> Connection::waitForSyncReply(
     if (!isValid())
       return nullptr;
 
-// We didn't find a sync reply yet, keep waiting.
-#if PLATFORM(WIN)
-    timedOut = !m_syncMessageState->waitWhileDispatchingSentWin32Messages(
-        absoluteTime,
-        m_client->windowsToReceiveSentMessagesWhileWaitingForSyncReply());
-#else
-
+    // We didn't find a sync reply yet, keep waiting.
     // This allows the WebProcess to still serve clients while waiting for the
     // message to return.
     // Notably, it can continue to process accessibility requests, which are on
@@ -513,7 +498,6 @@ PassOwnPtr<MessageDecoder> Connection::waitForSyncReply(
 #endif
     } else
       timedOut = !m_syncMessageState->wait(absoluteTime);
-#endif
   }
 
   return nullptr;

@@ -175,7 +175,7 @@ class WebFrame : public APIObject {
   }
   LoadListener* loadListener() const { return m_loadListener; }
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
   typedef bool (*FrameFilterFunction)(WKBundleFrameRef,
                                       WKBundleFrameRef subframe,
                                       void* context);

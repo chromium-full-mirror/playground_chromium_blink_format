@@ -160,10 +160,6 @@ struct PrintInfo;
 struct WebPageCreationParameters;
 struct WebPopupItem;
 
-#if PLATFORM(WIN)
-struct WindowGeometry;
-#endif
-
 #if ENABLE(GESTURE_EVENTS)
 class WebGestureEvent;
 #endif
@@ -465,23 +461,6 @@ class WebPageProxy : public APIObject
       const WebCore::IntSize& intrinsicContentSize);
 #endif
 #endif
-#if PLATFORM(WIN)
-  void didChangeCompositionSelection(bool);
-  void confirmComposition(const String&);
-  void setComposition(const String&,
-                      Vector<WebCore::CompositionUnderline>&,
-                      int);
-  WebCore::IntRect firstRectForCharacterInSelectedRange(int);
-  String getSelectedText();
-
-  bool gestureWillBegin(const WebCore::IntPoint&);
-  void gestureDidScroll(const WebCore::IntSize&);
-  void gestureDidEnd();
-
-  void setGestureReachedScrollingLimit(bool);
-
-  HWND nativeWindow() const;
-#endif
 #if PLATFORM(EFL)
   void handleInputMethodKeydown(bool& handled);
   void confirmComposition(const String&);
@@ -490,7 +469,7 @@ class WebPageProxy : public APIObject
                       int);
   void cancelComposition();
 #endif
-#if USE(CAIRO) && !PLATFORM(WIN_CAIRO)
+#if USE(CAIRO)
   PlatformWidget viewWidget();
 #endif
 #if USE(TILED_BACKING_STORE)
@@ -635,9 +614,6 @@ class WebPageProxy : public APIObject
       bool animate);
   void didFindString(const String&, uint32_t matchCount);
   void didFailToFindString(const String&);
-#if PLATFORM(WIN)
-  void didInstallOrUninstallPageOverlay(bool);
-#endif
 
   void getContentsAsString(PassRefPtr<StringCallback>);
 #if ENABLE(MHTML)
@@ -705,18 +681,6 @@ class WebPageProxy : public APIObject
                        const String& visibleURL,
                        const SharedMemory::Handle& archiveHandle,
                        uint64_t archiveSize);
-#endif
-#if PLATFORM(WIN)
-  void startDragDrop(const WebCore::IntPoint& imagePoint,
-                     const WebCore::IntPoint& dragPoint,
-                     uint64_t okEffect,
-                     const HashMap<UINT, Vector<String>>& dataMap,
-                     uint64_t fileSize,
-                     const String& pathname,
-                     const SharedMemory::Handle& fileContentHandle,
-                     const WebCore::IntSize& dragImageSize,
-                     const SharedMemory::Handle& dragImageHandle,
-                     bool isLinkDrag);
 #endif
 #if PLATFORM(QT) || PLATFORM(GTK)
   void startDrag(const WebCore::DragData&,
@@ -829,7 +793,7 @@ class WebPageProxy : public APIObject
   void computePagesForPrinting(WebFrameProxy*,
                                const PrintInfo&,
                                PassRefPtr<ComputedPagesCallback>);
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
   void drawRectToImage(WebFrameProxy*,
                        const PrintInfo&,
                        const WebCore::IntRect&,
@@ -1233,9 +1197,6 @@ class WebPageProxy : public APIObject
                      int32_t selectedIndex,
                      const PlatformPopupMenuData&);
   void hidePopupMenu();
-#if PLATFORM(WIN)
-  void setPopupMenuSelectedIndex(int32_t);
-#endif
 
 #if ENABLE(CONTEXT_MENUS)
   // Context Menu.
@@ -1382,10 +1343,6 @@ class WebPageProxy : public APIObject
                                    const SandboxExtension::HandleArray&);
 
   void updateBackingStoreDiscardableState();
-
-#if PLATFORM(WIN)
-  void scheduleChildWindowGeometryUpdate(const WindowGeometry&);
-#endif
 
   void setRenderTreeSize(uint64_t treeSize) { m_renderTreeSize = treeSize; }
 

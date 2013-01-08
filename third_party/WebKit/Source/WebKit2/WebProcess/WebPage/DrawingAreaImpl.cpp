@@ -680,12 +680,10 @@ static bool shouldPaintBoundsRect(const IntRect& bounds,
   return wastedSpace <= wastedSpaceThreshold;
 }
 
-#if !PLATFORM(WIN)
 PassOwnPtr<GraphicsContext> DrawingAreaImpl::createGraphicsContext(
     ShareableBitmap* bitmap) {
   return bitmap->createGraphicsContext();
 }
-#endif
 
 void DrawingAreaImpl::display(UpdateInfo& updateInfo) {
   ASSERT(!m_isPaintingSuspended);

@@ -394,8 +394,6 @@ class WebPage : public APIObject,
   const WebCore::IntRect& viewFrameInWindowCoordinates() const {
     return m_viewFrameInWindowCoordinates;
   }
-#elif PLATFORM(WIN)
-  HWND nativeWindow() const { return m_nativeWindow; }
 #endif
 
   bool windowIsFocused() const;
@@ -552,19 +550,6 @@ class WebPage : public APIObject,
                               dictationAlternativeLocations,
                           bool& handled,
                           EditorState& newState);
-#elif PLATFORM(WIN)
-  void confirmComposition(const String& compositionString);
-  void setComposition(
-      const WTF::String& compositionString,
-      const WTF::Vector<WebCore::CompositionUnderline>& underlines,
-      uint64_t cursorPosition);
-  void firstRectForCharacterInSelectedRange(const uint64_t characterPosition,
-                                            WebCore::IntRect& resultRect);
-  void getSelectedText(WTF::String&);
-
-  void gestureWillBegin(const WebCore::IntPoint&, bool& canBeginPanning);
-  void gestureDidScroll(const WebCore::IntSize&);
-  void gestureDidEnd();
 #elif PLATFORM(EFL)
   void confirmComposition(const String& compositionString);
   void setComposition(
@@ -613,14 +598,7 @@ class WebPage : public APIObject,
   void clearSelection();
 
 #if ENABLE(DRAG_SUPPORT)
-#if PLATFORM(WIN)
-  void performDragControllerAction(uint64_t action,
-                                   WebCore::IntPoint clientPosition,
-                                   WebCore::IntPoint globalPosition,
-                                   uint64_t draggingSourceOperationMask,
-                                   const WebCore::DragDataMap&,
-                                   uint32_t flags);
-#elif PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(QT) || PLATFORM(GTK)
   void performDragControllerAction(uint64_t action, WebCore::DragData);
 #else
   void performDragControllerAction(uint64_t action,
@@ -645,7 +623,7 @@ class WebPage : public APIObject,
   void computePagesForPrinting(uint64_t frameID,
                                const PrintInfo&,
                                uint64_t callbackID);
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
   void drawRectToImage(uint64_t frameID,
                        const PrintInfo&,
                        const WebCore::IntRect&,
@@ -1073,11 +1051,6 @@ class WebPage : public APIObject,
 
   WebCore::KeyboardEvent* m_keyboardEventBeingInterpreted;
 
-#elif PLATFORM(WIN)
-  // Our view's window (in the UI process).
-  HWND m_nativeWindow;
-
-  RefPtr<WebCore::Node> m_gestureTargetNode;
 #elif PLATFORM(GTK)
   GRefPtr<WebPageAccessibilityObject> m_accessibilityObject;
 
@@ -1172,9 +1145,6 @@ class WebPage : public APIObject,
 
   bool m_willGoToBackForwardItemCallbackEnabled;
 
-#if PLATFORM(WIN)
-  bool m_gestureReachedScrollingLimit;
-#endif
 #if PLATFORM(QT)
   HashMap<String, QtNetworkReply*> m_applicationSchemeReplies;
 #endif

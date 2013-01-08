@@ -130,16 +130,6 @@ void WebPopupMenu::hide() {
   m_page->setActivePopupMenu(0);
 }
 
-void WebPopupMenu::updateFromElement() {
-#if PLATFORM(WIN)
-  if (!m_page || !m_popupClient)
-    return;
-
-  int selectedIndex = m_popupClient->selectedIndex();
-  WebProcess::shared().connection()->send(
-      Messages::WebPageProxy::SetPopupMenuSelectedIndex(selectedIndex),
-      m_page->pageID());
-#endif
-}
+void WebPopupMenu::updateFromElement() {}
 
 }  // namespace WebKit

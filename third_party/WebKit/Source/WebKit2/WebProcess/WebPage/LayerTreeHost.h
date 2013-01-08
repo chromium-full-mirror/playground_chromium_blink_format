@@ -44,20 +44,12 @@ class IntRect;
 class IntSize;
 class GraphicsLayer;
 class GraphicsLayerFactory;
-
-#if PLATFORM(WIN) && USE(AVFOUNDATION)
-struct GraphicsDeviceAdapter;
-#endif
 }
 
 namespace WebKit {
 
 class UpdateInfo;
 class WebPage;
-
-#if PLATFORM(WIN)
-struct WindowGeometry;
-#endif
 
 class LayerTreeHost : public RefCounted<LayerTreeHost> {
  public:
@@ -106,18 +98,8 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
       CoreIPC::MessageDecoder&) = 0;
 #endif
 
-#if PLATFORM(WIN)
-  virtual void scheduleChildWindowGeometryUpdate(const WindowGeometry&) = 0;
-#endif
-
 #if PLATFORM(MAC)
   virtual void setLayerHostingMode(LayerHostingMode) {}
-#endif
-
-#if PLATFORM(WIN) && USE(AVFOUNDATION)
-  virtual WebCore::GraphicsDeviceAdapter* graphicsDeviceAdapter() const {
-    return 0;
-  }
 #endif
 
 #if USE(COORDINATED_GRAPHICS) && ENABLE(REQUEST_ANIMATION_FRAME)
@@ -134,7 +116,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
 #endif
 };
 
-#if !PLATFORM(WIN) && !USE(COORDINATED_GRAPHICS)
+#if !USE(COORDINATED_GRAPHICS)
 inline bool LayerTreeHost::supportsAcceleratedCompositing() {
   return true;
 }

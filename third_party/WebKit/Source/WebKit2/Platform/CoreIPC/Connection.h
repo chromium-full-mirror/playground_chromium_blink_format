@@ -43,8 +43,6 @@
 #if HAVE(XPC)
 #include <xpc/xpc.h>
 #endif
-#elif PLATFORM(WIN)
-#include <string>
 #elif PLATFORM(QT)
 QT_BEGIN_NAMESPACE
 class QSocketNotifier;
@@ -93,11 +91,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
     virtual void didReceiveInvalidMessage(Connection*,
                                           StringReference messageReceiverName,
                                           StringReference messageName) = 0;
-
-#if PLATFORM(WIN)
-    virtual Vector<HWND>
-    windowsToReceiveSentMessagesWhileWaitingForSyncReply() = 0;
-#endif
 
    protected:
     virtual ~Client() {}

@@ -241,9 +241,6 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       m_isSmartInsertDeleteEnabled(parameters.isSmartInsertDeleteEnabled),
       m_layerHostingMode(parameters.layerHostingMode),
       m_keyboardEventBeingInterpreted(0)
-#elif PLATFORM(WIN)
-      ,
-      m_nativeWindow(parameters.nativeWindow)
 #elif PLATFORM(GTK)
       ,
       m_accessibilityObject(0)
@@ -286,10 +283,6 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
 #endif
       ,
       m_willGoToBackForwardItemCallbackEnabled(true)
-#if PLATFORM(WIN)
-      ,
-      m_gestureReachedScrollingLimit(false)
-#endif
 #if ENABLE(PAGE_VISIBILITY_API)
       ,
       m_visibilityState(WebCore::PageVisibilityStateVisible)
@@ -1408,10 +1401,6 @@ void WebPage::installPageOverlay(PassRefPtr<PageOverlay> pageOverlay) {
     m_pageOverlay->startFadeInAnimation();
 
   m_drawingArea->didInstallPageOverlay();
-#if PLATFORM(WIN)
-  send(Messages::WebPageProxy::DidInstallOrUninstallPageOverlay(true));
-#endif
-
   m_pageOverlay->setNeedsDisplay();
 }
 
@@ -1428,9 +1417,6 @@ void WebPage::uninstallPageOverlay(PageOverlay* pageOverlay, bool fadeOut) {
   m_pageOverlay = nullptr;
 
   m_drawingArea->didUninstallPageOverlay();
-#if PLATFORM(WIN)
-  send(Messages::WebPageProxy::DidInstallOrUninstallPageOverlay(false));
-#endif
 }
 
 static ImageOptions snapshotOptionsToImageOptions(
@@ -2311,7 +2297,7 @@ void WebPage::getResourceDataFromFrame(uint64_t frameID,
 void WebPage::getWebArchiveOfFrame(uint64_t frameID, uint64_t callbackID) {
   CoreIPC::DataReference dataReference;
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
   RetainPtr<CFDataRef> data;
   if (WebFrame* frame = WebProcess::shared().webFrame(frameID)) {
     if ((data = frame->webArchiveData(0, 0)))
@@ -2686,47 +2672,7 @@ bool WebPage::handleEditingKeyboardEvent(KeyboardEvent* evt) {
 
 #if ENABLE(DRAG_SUPPORT)
 
-#if PLATFORM(WIN)
-void WebPage::performDragControllerAction(uint64_t action,
-                                          WebCore::IntPoint clientPosition,
-                                          WebCore::IntPoint globalPosition,
-                                          uint64_t draggingSourceOperationMask,
-                                          const WebCore::DragDataMap& dataMap,
-                                          uint32_t flags) {
-  if (!m_page) {
-    send(Messages::WebPageProxy::DidPerformDragControllerAction(
-        WebCore::DragSession()));
-    return;
-  }
-
-  DragData dragData(dataMap, clientPosition, globalPosition,
-                    static_cast<DragOperation>(draggingSourceOperationMask),
-                    static_cast<DragApplicationFlags>(flags));
-  switch (action) {
-    case DragControllerActionEntered:
-      send(Messages::WebPageProxy::DidPerformDragControllerAction(
-          m_page->dragController()->dragEntered(&dragData)));
-      break;
-
-    case DragControllerActionUpdated:
-      send(Messages::WebPageProxy::DidPerformDragControllerAction(
-          m_page->dragController()->dragUpdated(&dragData)));
-      break;
-
-    case DragControllerActionExited:
-      m_page->dragController()->dragExited(&dragData);
-      break;
-
-    case DragControllerActionPerformDrag:
-      m_page->dragController()->performDrag(&dragData);
-      break;
-
-    default:
-      ASSERT_NOT_REACHED();
-  }
-}
-
-#elif PLATFORM(QT) || PLATFORM(GTK)
+#if PLATFORM(QT) || PLATFORM(GTK)
 void WebPage::performDragControllerAction(uint64_t action,
                                           WebCore::DragData dragData) {
   if (!m_page) {
@@ -3577,7 +3523,7 @@ void WebPage::computePagesForPrinting(uint64_t frameID,
       resultPageRects, resultTotalScaleFactorForPrinting, callbackID));
 }
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC)
 void WebPage::drawRectToImage(uint64_t frameID,
                               const PrintInfo& printInfo,
                               const WebCore::IntRect& rect,

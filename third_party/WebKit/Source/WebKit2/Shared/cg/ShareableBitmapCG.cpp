@@ -78,14 +78,12 @@ void ShareableBitmap::paint(WebCore::GraphicsContext& context,
              destination, source);
 }
 
-#if !PLATFORM(WIN)
 RetainPtr<CGImageRef> ShareableBitmap::makeCGImageCopy() {
   OwnPtr<GraphicsContext> graphicsContext = createGraphicsContext();
   RetainPtr<CGImageRef> image(
       AdoptCF, CGBitmapContextCreateImage(graphicsContext->platformContext()));
   return image;
 }
-#endif
 
 RetainPtr<CGImageRef> ShareableBitmap::makeCGImage() {
   ref();  // Balanced by deref in releaseDataProviderData.

@@ -214,10 +214,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void startMemorySampler(const double interval);
   void stopMemorySampler();
 
-#if PLATFORM(WIN)
-  void setShouldPaintNativeControls(bool);
-#endif
-#if PLATFORM(WIN) || USE(SOUP)
+#if USE(SOUP)
   void setInitialHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy policy) {
     m_initialHTTPCookieAcceptPolicy = policy;
   }
@@ -513,10 +510,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
       WebContextSupplementMap;
   WebContextSupplementMap m_supplements;
 
-#if PLATFORM(WIN)
-  bool m_shouldPaintNativeControls;
-#endif
-#if PLATFORM(WIN) || USE(SOUP)
+#if USE(SOUP)
   HTTPCookieAcceptPolicy m_initialHTTPCookieAcceptPolicy;
 #endif
 

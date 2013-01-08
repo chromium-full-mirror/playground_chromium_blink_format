@@ -233,9 +233,6 @@ class WebProcess : public ChildProcess,
   void setShouldUseFontSmoothing(bool);
   void userPreferredLanguagesChanged(const Vector<String>&) const;
   void fullKeyboardAccessModeChanged(bool fullKeyboardAccessEnabled);
-#if PLATFORM(WIN)
-  void setShouldPaintNativeControls(bool);
-#endif
 
   void setVisitedLinkTable(const SharedMemory::Handle&);
   void visitedLinkStateChanged(const Vector<WebCore::LinkHash>& linkHashes);
@@ -319,9 +316,6 @@ class WebProcess : public ChildProcess,
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
       CoreIPC::StringReference messageName) OVERRIDE;
-#if PLATFORM(WIN)
-  virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply();
-#endif
 
   // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(

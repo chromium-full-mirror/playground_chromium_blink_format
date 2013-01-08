@@ -205,10 +205,6 @@ class PluginView : public WebCore::PluginViewBase,
   virtual bool isAcceleratedCompositingEnabled();
   virtual void pluginProcessCrashed();
   virtual void willSendEventToPlugin();
-#if PLATFORM(WIN)
-  virtual HWND nativeParentWindow();
-  virtual void scheduleWindowedPluginGeometryUpdate(const WindowGeometry&);
-#endif
 #if PLATFORM(MAC)
   virtual void pluginFocusOrWindowFocusChanged(
       bool pluginHasFocusAndWindowHasFocus);

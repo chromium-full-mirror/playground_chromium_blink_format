@@ -71,12 +71,6 @@ class Module {
   CFBundleRefNum bundleResourceMap();
 #endif
 
-#if PLATFORM(WIN)
-  void installIATHook(const char* importDLLName,
-                      const char* importFunctionName,
-                      const void* hookFunction);
-#endif
-
  private:
   void* platformFunctionPointer(const char* functionName) const;
 
@@ -86,8 +80,6 @@ class Module {
 #if !defined(__LP64__)
   CFBundleRefNum m_bundleResourceMap;
 #endif
-#elif PLATFORM(WIN)
-  HMODULE m_module;
 #elif PLATFORM(QT)
   QLibrary m_lib;
 #elif PLATFORM(GTK)

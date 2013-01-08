@@ -194,10 +194,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
       CoreIPC::Connection*,
       CoreIPC::StringReference messageReceiverName,
       CoreIPC::StringReference messageName) OVERRIDE;
-#if PLATFORM(WIN)
-  virtual Vector<HWND> windowsToReceiveSentMessagesWhileWaitingForSyncReply()
-      OVERRIDE;
-#endif
 
   // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(
