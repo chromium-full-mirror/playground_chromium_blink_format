@@ -222,8 +222,7 @@ void RenderListBox::computePreferredLogicalWidths() {
     m_minPreferredLogicalWidth = max(
         m_minPreferredLogicalWidth,
         adjustContentBoxLogicalWidthForBoxSizing(style()->minWidth().value()));
-  } else if (style()->width().isPercent() ||
-             (style()->width().isAuto() && style()->height().isPercent()))
+  } else if (style()->width().isPercent())
     m_minPreferredLogicalWidth = 0;
   else
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
