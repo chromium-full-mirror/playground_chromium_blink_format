@@ -740,7 +740,8 @@ inline void Element::setAttributeInternal(
     // call below
     // will write into the ElementAttributeData.
     // FIXME: Refactor this so it makes some sense.
-    if (RefPtr<Attr> attrNode = attrIfExists(name))
+    if (RefPtr<Attr> attrNode =
+            inSynchronizationOfLazyAttribute ? 0 : attrIfExists(name))
       attrNode->setValue(newValue);
     else
       mutableAttributeData()->attributeItem(index)->setValue(newValue);
