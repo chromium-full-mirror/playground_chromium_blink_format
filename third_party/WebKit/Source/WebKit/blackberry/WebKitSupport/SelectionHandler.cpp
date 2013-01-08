@@ -796,6 +796,11 @@ void SelectionHandler::selectObject(const WebCore::IntPoint& location,
 
   WebCore::IntPoint relativePoint = DOMSupport::convertPointToFrame(
       m_webPage->mainFrame(), focusedFrame, location);
+  // Clear input focus if we're not selecting in old input field.
+  if (!m_webPage->m_inputHandler->boundingBoxForInputField().contains(
+          relativePoint))
+    m_webPage->clearFocusNode();
+
   VisiblePosition pointLocation(
       focusedFrame->visiblePositionForPoint(relativePoint));
   VisibleSelection selection = VisibleSelection(pointLocation, pointLocation);
