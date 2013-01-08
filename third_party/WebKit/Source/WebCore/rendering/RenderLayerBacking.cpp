@@ -698,7 +698,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
   m_graphicsLayer->setPosition(FloatPoint(relativeCompositingBounds.location() -
                                           graphicsLayerParentLocation));
   m_graphicsLayer->setOffsetFromRenderer(
-      toSize(localCompositingBounds.location()));
+      toIntSize(localCompositingBounds.location()));
 
   FloatSize oldSize = m_graphicsLayer->size();
   FloatSize newSize = relativeCompositingBounds.size();
@@ -719,7 +719,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     clipLayer->setPosition(
         FloatPoint(clippingBox.location() - localCompositingBounds.location()));
     clipLayer->setSize(clippingBox.size());
-    clipLayer->setOffsetFromRenderer(toSize(clippingBox.location()));
+    clipLayer->setOffsetFromRenderer(toIntSize(clippingBox.location()));
   }
 
   if (m_maskLayer) {
@@ -787,7 +787,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
       // so that it gets correctly sorted with children. In that case, position
       // relative to the clipping layer.
       foregroundSize = FloatSize(clippingBox.size());
-      foregroundOffset = toSize(clippingBox.location());
+      foregroundOffset = toIntSize(clippingBox.location());
     }
 
     m_foregroundLayer->setPosition(foregroundPosition);
@@ -831,7 +831,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
         FloatPoint(-scrollOffset.width(), -scrollOffset.height()));
 
     IntSize oldScrollingLayerOffset = m_scrollingLayer->offsetFromRenderer();
-    m_scrollingLayer->setOffsetFromRenderer(-toSize(paddingBox.location()));
+    m_scrollingLayer->setOffsetFromRenderer(-toIntSize(paddingBox.location()));
 
     bool paddingBoxOffsetChanged =
         oldScrollingLayerOffset != m_scrollingLayer->offsetFromRenderer();
@@ -843,7 +843,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
       m_scrollingContentsLayer->setNeedsDisplay();
 
     IntSize scrollingContentsOffset =
-        toSize(paddingBox.location() - scrollOffset);
+        toIntSize(paddingBox.location() - scrollOffset);
     if (scrollingContentsOffset !=
             m_scrollingContentsLayer->offsetFromRenderer() ||
         scrollSize != m_scrollingContentsLayer->size())

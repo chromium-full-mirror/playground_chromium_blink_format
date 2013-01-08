@@ -1316,7 +1316,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event* event) {
     IntPoint localOffset = roundedIntPoint(renderer()->absoluteToLocal(
         mouseEvent->absoluteLocation(), UseTransforms));
     int listIndex =
-        toRenderListBox(renderer())->listIndexAtOffset(toSize(localOffset));
+        toRenderListBox(renderer())->listIndexAtOffset(toIntSize(localOffset));
     if (listIndex >= 0) {
       if (!disabled()) {
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
@@ -1342,7 +1342,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event* event) {
     IntPoint localOffset = roundedIntPoint(renderer()->absoluteToLocal(
         mouseEvent->absoluteLocation(), UseTransforms));
     int listIndex =
-        toRenderListBox(renderer())->listIndexAtOffset(toSize(localOffset));
+        toRenderListBox(renderer())->listIndexAtOffset(toIntSize(localOffset));
     if (listIndex >= 0) {
       if (!disabled()) {
         if (m_multiple) {

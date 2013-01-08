@@ -239,7 +239,7 @@ class ScrollView : public Widget, public ScrollableArea {
     return visibleContentRect().location();
   }
   IntSize scrollOffset() const {
-    return toSize(visibleContentRect().location());
+    return toIntSize(visibleContentRect().location());
   }  // Gets the scrolled position as an IntSize. Convenient for adding to other
      // sizes.
   virtual IntPoint maximumScrollPosition()

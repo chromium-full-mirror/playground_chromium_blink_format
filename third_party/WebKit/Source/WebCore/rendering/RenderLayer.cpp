@@ -402,7 +402,7 @@ void RenderLayer::updateLayerPositions(RenderGeometryMap* geometryMap,
       // as canUseConvertToLayerCoords may be true for an ancestor layer.
       convertToLayerCoords(root(), offsetFromRoot);
     }
-    positionOverflowControls(toSize(roundedIntPoint(offsetFromRoot)));
+    positionOverflowControls(toIntSize(roundedIntPoint(offsetFromRoot)));
   }
 
   updateDescendantDependentFlags();
@@ -828,7 +828,7 @@ void RenderLayer::positionNewlyCreatedOverflowControls() {
 
   LayoutPoint offsetFromRoot =
       LayoutPoint(geometryMap.absolutePoint(FloatPoint()));
-  positionOverflowControls(toSize(roundedIntPoint(offsetFromRoot)));
+  positionOverflowControls(toIntSize(roundedIntPoint(offsetFromRoot)));
 }
 #endif
 
@@ -3383,7 +3383,7 @@ void RenderLayer::paintOverflowControls(GraphicsContext* context,
   // widgets can move without layout occurring (most notably when you scroll a
   // document that
   // contains fixed positioned elements).
-  positionOverflowControls(toSize(adjustedPaintOffset));
+  positionOverflowControls(toIntSize(adjustedPaintOffset));
 
   // Now that we're sure the scrollbars are in the right place, paint them.
   if (m_hBar
