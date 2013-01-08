@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+class GridTrack;
+
 class RenderGrid : public RenderBlock {
  public:
   RenderGrid(Node*);
@@ -47,10 +49,13 @@ class RenderGrid : public RenderBlock {
  private:
   virtual bool isRenderGrid() const OVERRIDE { return true; }
 
-  class GridTrack;
   enum TrackSizingDirection { ForColumns, ForRows };
   void computedUsedBreadthOfGridTracks(TrackSizingDirection,
                                        Vector<GridTrack>&);
+  LayoutUnit computeUsedBreadthOfLength(TrackSizingDirection, const Length&);
+  void distributeSpaceToTracks(TrackSizingDirection,
+                               Vector<GridTrack>&,
+                               LayoutUnit availableLogicalSpace);
   void layoutGridItems();
 
   LayoutPoint findChildLogicalPosition(RenderBox*,
