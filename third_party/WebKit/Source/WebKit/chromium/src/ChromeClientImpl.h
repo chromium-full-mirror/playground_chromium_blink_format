@@ -145,7 +145,8 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium,
       const WebCore::ViewportArguments&) const;
   virtual void print(WebCore::Frame*);
   virtual void exceededDatabaseQuota(WebCore::Frame*,
-                                     const WTF::String& databaseName);
+                                     const WTF::String& databaseName,
+                                     WebCore::DatabaseDetails);
   virtual void reachedMaxAppCacheSize(int64_t spaceNeeded);
   virtual void reachedApplicationCacheOriginQuota(WebCore::SecurityOrigin*,
                                                   int64_t totalSpaceNeeded);

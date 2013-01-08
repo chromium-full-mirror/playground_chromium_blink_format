@@ -133,7 +133,7 @@ class ChromeClientWx : public ChromeClient {
   virtual void print(Frame*);
 
 #if ENABLE(SQL_DATABASE)
-  virtual void exceededDatabaseQuota(Frame*, const String&);
+  virtual void exceededDatabaseQuota(Frame*, const String&, DatabaseDetails);
 #endif
 
   virtual void reachedMaxAppCacheSize(int64_t spaceNeeded);

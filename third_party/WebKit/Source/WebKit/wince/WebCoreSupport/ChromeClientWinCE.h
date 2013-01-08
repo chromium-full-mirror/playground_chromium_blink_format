@@ -131,7 +131,8 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
 
 #if ENABLE(SQL_DATABASE)
   virtual void exceededDatabaseQuota(WebCore::Frame*,
-                                     const WTF::String& databaseName);
+                                     const WTF::String& databaseName,
+                                     DatabaseDetails);
 #endif
 
   // Callback invoked when the application cache fails to save a cache object

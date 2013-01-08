@@ -590,7 +590,8 @@ void WebChromeClient::print(Frame* frame) {
 
 #if ENABLE(SQL_DATABASE)
 void WebChromeClient::exceededDatabaseQuota(Frame* frame,
-                                            const String& databaseIdentifier) {
+                                            const String& databaseIdentifier,
+                                            DatabaseDetails) {
   COMPtr<WebSecurityOrigin> origin(
       AdoptCOM,
       WebSecurityOrigin::createInstance(frame->document()->securityOrigin()));

@@ -157,7 +157,8 @@ class WebChromeClient : public WebCore::ChromeClient {
 
 #if ENABLE(SQL_DATABASE)
   virtual void exceededDatabaseQuota(WebCore::Frame*,
-                                     const String& databaseName) OVERRIDE;
+                                     const String& databaseName,
+                                     WebCore::DatabaseDetails) OVERRIDE;
 #endif
 
   virtual void reachedMaxAppCacheSize(int64_t spaceNeeded) OVERRIDE;

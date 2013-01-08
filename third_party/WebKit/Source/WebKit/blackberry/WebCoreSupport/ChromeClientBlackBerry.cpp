@@ -475,7 +475,8 @@ void ChromeClientBlackBerry::print(Frame*) {
 }
 
 void ChromeClientBlackBerry::exceededDatabaseQuota(Frame* frame,
-                                                   const String& name) {
+                                                   const String& name,
+                                                   DatabaseDetails details) {
 #if ENABLE(SQL_DATABASE)
   Document* document = frame->document();
   if (!document)
@@ -496,7 +497,6 @@ void ChromeClientBlackBerry::exceededDatabaseQuota(Frame* frame,
   unsigned long long originUsage = tracker.usageForOrigin(origin);
   unsigned long long currentQuota = tracker.quotaForOrigin(origin);
 
-  DatabaseDetails details = manager.detailsForNameAndOrigin(name, origin);
   unsigned long long estimatedSize = details.expectedUsage();
   const String& nameStr = details.displayName();
 

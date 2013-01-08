@@ -626,7 +626,8 @@ void ChromeClientImpl::print(Frame* frame) {
 }
 
 void ChromeClientImpl::exceededDatabaseQuota(Frame* frame,
-                                             const String& databaseName) {
+                                             const String& databaseName,
+                                             DatabaseDetails) {
   // Chromium users cannot currently change the default quota
 }
 
