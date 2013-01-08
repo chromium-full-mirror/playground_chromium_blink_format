@@ -32,6 +32,7 @@
 
 namespace WebKit {
 
+class ChildProcess;
 class SecItemResponseData;
 
 class SecItemShim : public CoreIPC::Connection::QueueClient {
@@ -40,7 +41,7 @@ class SecItemShim : public CoreIPC::Connection::QueueClient {
  public:
   static SecItemShim& shared();
 
-  void install();
+  void initialize(ChildProcess*);
 
  private:
   SecItemShim();

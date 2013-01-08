@@ -29,11 +29,11 @@
 #if USE(SECURITY_FRAMEWORK)
 
 #include "BlockingResponseMap.h"
+#include "ChildProcess.h"
 #include "SecItemRequestData.h"
 #include "SecItemResponseData.h"
-#include "WebProcess.h"
+#include "SecItemShimLibrary.h"
 #include "SecItemShimProxyMessages.h"
-#include "WebProcessShim.h"
 #include <Security/Security.h>
 #include <dlfcn.h>
 
@@ -45,6 +45,8 @@ static BlockingResponseMap<SecItemResponseData>& responseMap() {
       responseMap = new BlockingResponseMap<SecItemResponseData>);
   return *responseMap;
 }
+
+static ChildProcess* sharedProcess;
 
 SecItemShim& SecItemShim::shared() {
   AtomicallyInitializedStatic(SecItemShim*, proxy = new SecItemShim);
@@ -63,7 +65,7 @@ static PassOwnPtr<SecItemResponseData> sendSecItemRequest(
     CFDictionaryRef query,
     CFDictionaryRef attributesToMatch = 0) {
   uint64_t requestID = generateSecItemRequestID();
-  if (!WebProcess::shared().connection()->send(
+  if (!sharedProcess->connection()->send(
           Messages::SecItemShimProxy::SecItemRequest(
               requestID,
               SecItemRequestData(requestType, query, attributesToMatch)),
@@ -121,14 +123,14 @@ void SecItemShim::secItemResponse(CoreIPC::Connection*,
                                    adoptPtr(new SecItemResponseData(response)));
 }
 
-void SecItemShim::install() {
-  const WebProcessSecItemShimCallbacks callbacks = {
-      webSecItemCopyMatching, webSecItemAdd, webSecItemUpdate,
-      webSecItemDelete};
+void SecItemShim::initialize(ChildProcess* process) {
+  sharedProcess = process;
 
-  WebProcessSecItemShimInitializeFunc func =
-      reinterpret_cast<WebProcessSecItemShimInitializeFunc>(
-          dlsym(RTLD_DEFAULT, "WebKitWebProcessSecItemShimInitialize"));
+  const SecItemShimCallbacks callbacks = {webSecItemCopyMatching, webSecItemAdd,
+                                          webSecItemUpdate, webSecItemDelete};
+
+  SecItemShimInitializeFunc func = reinterpret_cast<SecItemShimInitializeFunc>(
+      dlsym(RTLD_DEFAULT, "WebKitSecItemShimInitialize"));
   func(callbacks);
 }
 

@@ -83,6 +83,7 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
       const ChildProcessInitializationParameters&) OVERRIDE;
   virtual void initializeSandbox(
       const ChildProcessInitializationParameters&) OVERRIDE;
+  virtual void initializeConnection(CoreIPC::Connection*) OVERRIDE;
   virtual bool shouldTerminate() OVERRIDE;
 
   // CoreIPC::Connection::Client
