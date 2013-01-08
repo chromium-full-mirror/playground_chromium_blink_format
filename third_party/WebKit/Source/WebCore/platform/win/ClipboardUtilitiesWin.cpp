@@ -657,7 +657,7 @@ PassRefPtr<DocumentFragment> fragmentFromCFHTML(Document* doc,
 
   String markup = extractMarkupFromCFHTML(cfhtml);
   return createFragmentFromMarkup(doc, markup, srcURL,
-                                  DisallowScriptingContent);
+                                  DisallowScriptingAndPluginContentIfNeeded);
 }
 
 PassRefPtr<DocumentFragment> fragmentFromHTML(Document* doc,
@@ -675,7 +675,7 @@ PassRefPtr<DocumentFragment> fragmentFromHTML(Document* doc,
   String srcURL;
   if (!html.isEmpty())
     return createFragmentFromMarkup(doc, html, srcURL,
-                                    DisallowScriptingContent);
+                                    DisallowScriptingAndPluginContentIfNeeded);
 
   return 0;
 }
@@ -695,7 +695,7 @@ PassRefPtr<DocumentFragment> fragmentFromHTML(Document* document,
   String srcURL;
   if (getDataMapItem(data, texthtmlFormat(), stringData))
     return createFragmentFromMarkup(document, stringData, srcURL,
-                                    DisallowScriptingContent);
+                                    DisallowScriptingAndPluginContentIfNeeded);
 
   return 0;
 }

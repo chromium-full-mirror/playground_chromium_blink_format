@@ -98,8 +98,9 @@ PassRefPtr<DocumentFragment> Pasteboard::documentFragment(
       wxHTMLDataObject data;
       wxTheClipboard->GetData(data);
       chosePlainText = false;
-      fragment = createFragmentFromMarkup(frame->document(), data.GetHTML(), "",
-                                          DisallowScriptingContent);
+      fragment =
+          createFragmentFromMarkup(frame->document(), data.GetHTML(), "",
+                                   DisallowScriptingAndPluginContentIfNeeded);
     } else
 #endif
     {

@@ -868,7 +868,7 @@ void XMLDocumentParser::endElementNs() {
       context()->depth <= depthTriggeringEntityExpansion())
     setDepthTriggeringEntityExpansion(-1);
 
-  if (m_scriptingPermission == DisallowScriptingContent && n->isElementNode() &&
+  if (!scriptingContentIsAllowed(m_scriptingPermission) && n->isElementNode() &&
       toScriptElement(static_cast<Element*>(n.get()))) {
     popCurrentNode();
     ExceptionCode ec;
