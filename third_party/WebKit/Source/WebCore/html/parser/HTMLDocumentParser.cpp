@@ -49,7 +49,8 @@ using namespace HTMLNames;
 // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-end.html#fragment-case
 static HTMLTokenizerState::State tokenizerStateForContextElement(
     Element* contextElement,
-    bool reportErrors) {
+    bool reportErrors,
+    const HTMLParserOptions& options) {
   if (!contextElement)
     return HTMLTokenizerState::DataState;
 
@@ -59,10 +60,8 @@ static HTMLTokenizerState::State tokenizerStateForContextElement(
     return HTMLTokenizerState::RCDATAState;
   if (contextTag.matches(styleTag) || contextTag.matches(xmpTag) ||
       contextTag.matches(iframeTag) ||
-      (contextTag.matches(noembedTag) &&
-       HTMLTreeBuilder::pluginsEnabled(contextElement->document()->frame())) ||
-      (contextTag.matches(noscriptTag) &&
-       HTMLTreeBuilder::scriptEnabled(contextElement->document()->frame())) ||
+      (contextTag.matches(noembedTag) && options.pluginsEnabled) ||
+      (contextTag.matches(noscriptTag) && options.scriptEnabled) ||
       contextTag.matches(noframesTag))
     return reportErrors ? HTMLTokenizerState::RAWTEXTState
                         : HTMLTokenizerState::PLAINTEXTState;
@@ -78,7 +77,7 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
                                        bool reportErrors)
     : ScriptableDocumentParser(document),
       m_options(document),
-      m_tokenizer(HTMLTokenizer::create(m_options.usePreHTML5ParserQuirks)),
+      m_tokenizer(HTMLTokenizer::create(m_options)),
       m_scriptRunner(HTMLScriptRunner::create(document, this)),
       m_treeBuilder(
           HTMLTreeBuilder::create(this, document, reportErrors, m_options)),
@@ -95,7 +94,7 @@ HTMLDocumentParser::HTMLDocumentParser(
     FragmentScriptingPermission scriptingPermission)
     : ScriptableDocumentParser(fragment->document()),
       m_options(fragment->document()),
-      m_tokenizer(HTMLTokenizer::create(m_options.usePreHTML5ParserQuirks)),
+      m_tokenizer(HTMLTokenizer::create(m_options)),
       m_treeBuilder(HTMLTreeBuilder::create(this,
                                             fragment,
                                             contextElement,
@@ -107,7 +106,7 @@ HTMLDocumentParser::HTMLDocumentParser(
   bool reportErrors =
       false;  // For now document fragment parsing never reports errors.
   m_tokenizer->setState(
-      tokenizerStateForContextElement(contextElement, reportErrors));
+      tokenizerStateForContextElement(contextElement, reportErrors, m_options));
 }
 
 HTMLDocumentParser::~HTMLDocumentParser() {

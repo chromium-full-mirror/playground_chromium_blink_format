@@ -27,13 +27,12 @@
 #ifndef HTMLTokenizer_h
 #define HTMLTokenizer_h
 
+#include "HTMLParserOptions.h"
 #include "HTMLToken.h"
 #include "MarkupTokenizerBase.h"
 #include "SegmentedString.h"
 
 namespace WebCore {
-
-class Frame;
 
 class HTMLTokenizerState {
  public:
@@ -122,8 +121,8 @@ class HTMLTokenizer
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassOwnPtr<HTMLTokenizer> create(bool usePreHTML5ParserQuirks) {
-    return adoptPtr(new HTMLTokenizer(usePreHTML5ParserQuirks));
+  static PassOwnPtr<HTMLTokenizer> create(const HTMLParserOptions& options) {
+    return adoptPtr(new HTMLTokenizer(options));
   }
   ~HTMLTokenizer();
 
@@ -160,7 +159,7 @@ class HTMLTokenizer
   //  * CDATA sections in foreign content will be tokenized as bogus comments
   //    instead of as character tokens.
   //
-  void updateStateFor(const AtomicString& tagName, Frame*);
+  void updateStateFor(const AtomicString& tagName);
 
   bool forceNullCharacterReplacement() const {
     return m_forceNullCharacterReplacement;
@@ -173,7 +172,7 @@ class HTMLTokenizer
   void setShouldAllowCDATA(bool value) { m_shouldAllowCDATA = value; }
 
  private:
-  explicit HTMLTokenizer(bool usePreHTML5ParserQuirks);
+  explicit HTMLTokenizer(const HTMLParserOptions&);
 
   inline bool processEntity(SegmentedString&);
 
@@ -225,7 +224,7 @@ class HTMLTokenizer
   // token here so we remember it next time we re-enter the tokenizer.
   Vector<LChar, 32> m_bufferedEndTagName;
 
-  bool m_usePreHTML5ParserQuirks;
+  HTMLParserOptions m_options;
 };
 }
 
