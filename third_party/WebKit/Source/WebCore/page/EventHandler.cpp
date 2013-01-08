@@ -2859,14 +2859,18 @@ bool EventHandler::handleGestureScrollCore(
     PlatformWheelEventGranularity granularity,
     bool latchedWheel) {
   const float tickDivisor = (float)WheelEvent::tickMultiplier;
+  const float scaleFactor =
+      m_frame->pageZoomFactor() * m_frame->frameScaleFactor();
+  float scaledDeltaX = gestureEvent.deltaX() / scaleFactor;
+  float scaledDeltaY = gestureEvent.deltaY() / scaleFactor;
   IntPoint point(gestureEvent.position().x(), gestureEvent.position().y());
   IntPoint globalPoint(gestureEvent.globalPosition().x(),
                        gestureEvent.globalPosition().y());
   PlatformWheelEvent syntheticWheelEvent(
-      point, globalPoint, gestureEvent.deltaX(), gestureEvent.deltaY(),
-      gestureEvent.deltaX() / tickDivisor, gestureEvent.deltaY() / tickDivisor,
-      granularity, gestureEvent.shiftKey(), gestureEvent.ctrlKey(),
-      gestureEvent.altKey(), gestureEvent.metaKey());
+      point, globalPoint, scaledDeltaX, scaledDeltaY,
+      scaledDeltaX / tickDivisor, scaledDeltaY / tickDivisor, granularity,
+      gestureEvent.shiftKey(), gestureEvent.ctrlKey(), gestureEvent.altKey(),
+      gestureEvent.metaKey());
   syntheticWheelEvent.setUseLatchedEventNode(latchedWheel);
   return handleWheelEvent(syntheticWheelEvent);
 }
