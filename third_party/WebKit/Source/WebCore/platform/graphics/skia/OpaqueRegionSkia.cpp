@@ -163,16 +163,6 @@ static inline bool getDeviceClipAsRect(const PlatformContextSkia* context,
   return true;
 }
 
-static inline SkRect& currentTrackingOpaqueRect(
-    SkRect& rootOpaqueRect,
-    Vector<OpaqueRegionSkia::CanvasLayerState, 3>& canvasLayerStack) {
-  // If we are drawing into a canvas layer, then track the opaque rect in that
-  // layer.
-  if (!canvasLayerStack.isEmpty())
-    return canvasLayerStack.last().opaqueRect;
-  return rootOpaqueRect;
-}
-
 void OpaqueRegionSkia::pushCanvasLayer(const SkPaint* paint) {
   CanvasLayerState state;
   if (paint)
@@ -348,8 +338,7 @@ void OpaqueRegionSkia::applyOpaqueRegionFromLayer(
   SkRect sourceOpaqueRect = layerOpaqueRect;
   // Save the opaque area in the destination, so we can preserve the parts of it
   // under the source opaque area if possible.
-  SkRect destinationOpaqueRect =
-      currentTrackingOpaqueRect(m_opaqueRect, m_canvasLayerStack);
+  SkRect destinationOpaqueRect = currentTrackingOpaqueRect();
 
   bool outsideSourceOpaqueRectPreservesOpaque =
       xfermodePreservesOpaque(paint, false);
@@ -386,8 +375,7 @@ void OpaqueRegionSkia::markRectAsOpaque(const SkRect& rect) {
   // returned
   // without increasing the complexity.
 
-  SkRect& opaqueRect =
-      currentTrackingOpaqueRect(m_opaqueRect, m_canvasLayerStack);
+  SkRect& opaqueRect = currentTrackingOpaqueRect();
 
   if (rect.isEmpty())
     return;
@@ -422,8 +410,7 @@ void OpaqueRegionSkia::markRectAsNonOpaque(const SkRect& rect) {
   // the one largest
   // rectangle inside m_opaqueRect that does not intersect with |rect|.
 
-  SkRect& opaqueRect =
-      currentTrackingOpaqueRect(m_opaqueRect, m_canvasLayerStack);
+  SkRect& opaqueRect = currentTrackingOpaqueRect();
 
   if (!SkRect::Intersects(rect, opaqueRect))
     return;
@@ -460,9 +447,15 @@ void OpaqueRegionSkia::markRectAsNonOpaque(const SkRect& rect) {
 }
 
 void OpaqueRegionSkia::markAllAsNonOpaque() {
-  SkRect& opaqueRect =
-      currentTrackingOpaqueRect(m_opaqueRect, m_canvasLayerStack);
+  SkRect& opaqueRect = currentTrackingOpaqueRect();
   opaqueRect.setEmpty();
+}
+
+SkRect& OpaqueRegionSkia::currentTrackingOpaqueRect() {
+  // If we are drawing into a canvas layer, then track the opaque rect in that
+  // layer.
+  return m_canvasLayerStack.isEmpty() ? m_opaqueRect
+                                      : m_canvasLayerStack.last().opaqueRect;
 }
 
 }  // namespace WebCore
