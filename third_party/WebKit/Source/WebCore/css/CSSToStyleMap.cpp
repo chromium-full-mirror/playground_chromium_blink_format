@@ -315,7 +315,7 @@ void CSSToStyleMap::mapAnimationDelay(Animation* animation, CSSValue* value) {
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
   animation->setDelay(
-      primitiveValue->computeTime<float, CSSPrimitiveValue::Seconds>());
+      primitiveValue->computeTime<double, CSSPrimitiveValue::Seconds>());
 }
 
 void CSSToStyleMap::mapAnimationDirection(Animation* layer, CSSValue* value) {
@@ -356,7 +356,7 @@ void CSSToStyleMap::mapAnimationDuration(Animation* animation,
 
   CSSPrimitiveValue* primitiveValue = static_cast<CSSPrimitiveValue*>(value);
   animation->setDuration(
-      primitiveValue->computeTime<float, CSSPrimitiveValue::Seconds>());
+      primitiveValue->computeTime<double, CSSPrimitiveValue::Seconds>());
 }
 
 void CSSToStyleMap::mapAnimationFillMode(Animation* layer, CSSValue* value) {
