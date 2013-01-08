@@ -319,12 +319,6 @@ class WebViewHost : public WebKit::WebViewClient,
                                              const WebKit::WebURLRequest&);
   virtual void unableToImplementPolicyWithError(WebKit::WebFrame*,
                                                 const WebKit::WebURLError&);
-  virtual void willPerformClientRedirect(WebKit::WebFrame*,
-                                         const WebKit::WebURL& from,
-                                         const WebKit::WebURL& to,
-                                         double interval,
-                                         double fireTime);
-  virtual void didCancelClientRedirect(WebKit::WebFrame*);
   virtual void didCreateDataSource(WebKit::WebFrame*, WebKit::WebDataSource*);
   virtual void didStartProvisionalLoad(WebKit::WebFrame*);
   virtual void didReceiveServerRedirectForProvisionalLoad(WebKit::WebFrame*);
@@ -336,12 +330,9 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void didReceiveTitle(WebKit::WebFrame*,
                                const WebKit::WebString&,
                                WebKit::WebTextDirection);
-  virtual void didFinishDocumentLoad(WebKit::WebFrame*);
-  virtual void didHandleOnloadEvents(WebKit::WebFrame*);
   virtual void didFailLoad(WebKit::WebFrame*, const WebKit::WebURLError&);
   virtual void didFinishLoad(WebKit::WebFrame*);
   virtual void didNavigateWithinPage(WebKit::WebFrame*, bool isNewNavigation);
-  virtual void didChangeLocationWithinPage(WebKit::WebFrame*);
   virtual void assignIdentifierToRequest(WebKit::WebFrame*,
                                          unsigned identifier,
                                          const WebKit::WebURLRequest&);
@@ -359,13 +350,6 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void didFailResourceLoad(WebKit::WebFrame*,
                                    unsigned identifier,
                                    const WebKit::WebURLError&);
-  virtual void didDisplayInsecureContent(WebKit::WebFrame*);
-  virtual void didRunInsecureContent(WebKit::WebFrame*,
-                                     const WebKit::WebSecurityOrigin&,
-                                     const WebKit::WebURL&);
-  virtual void didDetectXSS(WebKit::WebFrame*,
-                            const WebKit::WebURL&,
-                            bool didBlockEntirePage);
   virtual void openFileSystem(WebKit::WebFrame*,
                               WebKit::WebFileSystem::Type,
                               long long size,
@@ -435,9 +419,6 @@ class WebViewHost : public WebKit::WebViewClient,
 
   // Dumping a frame to the console.
   void printFrameDescription(WebKit::WebFrame*);
-
-  // Dumping the user gesture status to the console.
-  void printFrameUserGestureStatus(WebKit::WebFrame*, const char*);
 
   bool hasWindow() const { return m_hasWindow; }
   void resetScrollRect();

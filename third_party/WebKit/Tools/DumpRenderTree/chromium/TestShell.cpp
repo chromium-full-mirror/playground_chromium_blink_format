@@ -253,6 +253,7 @@ void TestShell::runFileTest(const TestParams& params, bool shouldDumpPixels) {
   ASSERT(params.testUrl.isValid());
   m_dumpPixelsForCurrentTest = shouldDumpPixels;
   m_testIsPreparing = true;
+  m_testInterfaces->setTestIsRunning(true);
   m_params = params;
   string testUrl = m_params.testUrl.spec();
 
@@ -378,6 +379,7 @@ void TestShell::testFinished() {
   if (!m_testIsPending)
     return;
   m_testIsPending = false;
+  m_testInterfaces->setTestIsRunning(false);
   if (m_dumpWhenFinished)
     dump();
   webkit_support::QuitMessageLoop();
