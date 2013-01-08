@@ -355,8 +355,6 @@ class RenderLayer : public ScrollableArea {
                              const ScrollAlignment& alignY);
 
   bool scrollsOverflow() const;
-  bool allowsScrolling()
-      const;  // Returns true if at least one scrollbar is visible and enabled.
   bool hasScrollbars() const { return m_hBar || m_vBar; }
   void setHasHorizontalScrollbar(bool);
   void setHasVerticalScrollbar(bool);
