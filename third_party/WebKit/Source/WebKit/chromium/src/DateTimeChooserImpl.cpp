@@ -108,15 +108,6 @@ void DateTimeChooserImpl::writeDocument(WebCore::DocumentWriter& writer) {
       String::number(m_parameters.stepBase, 11, WTF::TruncateTrailingZeros);
   IntRect anchorRectInScreen =
       m_chromeClient->rootViewToScreen(m_parameters.anchorRectInRootView);
-  FrameView* view = static_cast<WebViewImpl*>(m_chromeClient->webView())
-                        ->page()
-                        ->mainFrame()
-                        ->view();
-  IntRect rootViewVisibleContentRect =
-      view->visibleContentRect(true /* include scrollbars */);
-  IntRect rootViewRectInScreen =
-      m_chromeClient->rootViewToScreen(rootViewVisibleContentRect);
-  rootViewRectInScreen.move(-view->scrollX(), -view->scrollY());
   String todayLabelString;
   String otherDateLabelString;
   if (m_parameters.type == WebCore::InputTypeNames::month()) {
@@ -151,12 +142,6 @@ void DateTimeChooserImpl::writeDocument(WebCore::DocumentWriter& writer) {
       "window.dialogArguments = {\n",
       writer);
   addProperty("anchorRectInScreen", anchorRectInScreen, writer);
-  addProperty("rootViewRectInScreen", rootViewRectInScreen, writer);
-#if OS(MAC_OS_X)
-  addProperty("confineToRootView", true, writer);
-#else
-  addProperty("confineToRootView", false, writer);
-#endif
   addProperty("min", minDate.toString(), writer);
   addProperty("max", maxDate.toString(), writer);
   addProperty("step", stepString, writer);

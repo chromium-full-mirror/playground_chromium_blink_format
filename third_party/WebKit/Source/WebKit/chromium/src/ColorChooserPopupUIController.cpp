@@ -86,14 +86,6 @@ void ColorChooserPopupUIController::writeDocument(DocumentWriter& writer) {
     suggestionValues.append(suggestions[i].serialized());
   IntRect anchorRectInScreen = m_chromeClient->rootViewToScreen(
       m_client->elementRectRelativeToRootView());
-  FrameView* view = static_cast<WebViewImpl*>(m_chromeClient->webView())
-                        ->page()
-                        ->mainFrame()
-                        ->view();
-  IntRect rootViewVisibleContentRect =
-      view->visibleContentRect(true /* include scrollbars */);
-  IntRect rootViewRectInScreen =
-      m_chromeClient->rootViewToScreen(rootViewVisibleContentRect);
 
   PagePopupClient::addString(
       "<!DOCTYPE html><head><meta charset='UTF-8'><style>\n", writer);
@@ -109,12 +101,6 @@ void ColorChooserPopupUIController::writeDocument(DocumentWriter& writer) {
                                    WebLocalizedString::OtherColorLabel),
                                writer);
   addProperty("anchorRectInScreen", anchorRectInScreen, writer);
-  addProperty("rootViewRectInScreen", rootViewRectInScreen, writer);
-#if OS(MAC_OS_X)
-  addProperty("confineToRootView", true, writer);
-#else
-  addProperty("confineToRootView", false, writer);
-#endif
   PagePopupClient::addString("};\n", writer);
   writer.addData(pickerCommonJs, sizeof(pickerCommonJs));
   writer.addData(colorSuggestionPickerJs, sizeof(colorSuggestionPickerJs));
