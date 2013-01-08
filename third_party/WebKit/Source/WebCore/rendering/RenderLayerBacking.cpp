@@ -682,8 +682,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
                                 .rect());  // FIXME: Incorrect for CSS regions.
     ASSERT(parentClipRect != PaintInfo::infiniteRect());
     m_ancestorClippingLayer->setPosition(
-        FloatPoint() +
-        (parentClipRect.location() - graphicsLayerParentLocation));
+        FloatPoint(parentClipRect.location() - graphicsLayerParentLocation));
     m_ancestorClippingLayer->setSize(parentClipRect.size());
 
     // backgroundRect is relative to compAncestor, so subtract deltaX/deltaY to
@@ -696,9 +695,8 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     graphicsLayerParentLocation = parentClipRect.location();
   }
 
-  m_graphicsLayer->setPosition(
-      FloatPoint() +
-      (relativeCompositingBounds.location() - graphicsLayerParentLocation));
+  m_graphicsLayer->setPosition(FloatPoint(relativeCompositingBounds.location() -
+                                          graphicsLayerParentLocation));
   m_graphicsLayer->setOffsetFromRenderer(localCompositingBounds.location() -
                                          IntPoint());
 
@@ -718,8 +716,8 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
   IntRect clippingBox;
   if (GraphicsLayer* clipLayer = clippingLayer()) {
     clippingBox = clipBox(toRenderBox(renderer()));
-    clipLayer->setPosition(FloatPoint() + (clippingBox.location() -
-                                           localCompositingBounds.location()));
+    clipLayer->setPosition(
+        FloatPoint(clippingBox.location() - localCompositingBounds.location()));
     clipLayer->setSize(clippingBox.size());
     clipLayer->setOffsetFromRenderer(clippingBox.location() - IntPoint());
   }
@@ -812,8 +810,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     FloatRect layerBounds = compositedBounds();
     FloatRect reflectionLayerBounds = reflectionBacking->compositedBounds();
     reflectionBacking->graphicsLayer()->setReplicatedLayerPosition(
-        FloatPoint() +
-        (layerBounds.location() - reflectionLayerBounds.location()));
+        FloatPoint(layerBounds.location() - reflectionLayerBounds.location()));
   }
 
   if (m_scrollingLayer) {
@@ -827,8 +824,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     IntSize scrollOffset = m_owningLayer->scrolledContentOffset();
 
     m_scrollingLayer->setPosition(
-        FloatPoint() +
-        (paddingBox.location() - localCompositingBounds.location()));
+        FloatPoint(paddingBox.location() - localCompositingBounds.location()));
 
     m_scrollingLayer->setSize(paddingBox.size());
     m_scrollingContentsLayer->setPosition(
