@@ -76,6 +76,7 @@ class ElementShadow {
   ContentDistributor& distributor();
   const ContentDistributor& distributor() const;
 
+  void didAffectSelector(AffectedSelectorMask);
   bool shouldCollectSelectFeatureSet() const {
     return m_shouldCollectSelectFeatureSet;
   }
@@ -96,10 +97,6 @@ class ElementShadow {
   SelectRuleFeatureSet m_selectFeatures;
   bool m_shouldCollectSelectFeatureSet : 1;
 };
-
-void invalidateParentDistributionIfNecessary(
-    Element*,
-    SelectRuleFeatureSet::SelectRuleFeatureMask updatedFeatures);
 
 inline ShadowRoot* ElementShadow::youngestShadowRoot() const {
   return m_shadowRoots.head();

@@ -31,6 +31,7 @@
 #ifndef SelectRuleFeatureSet_h
 #define SelectRuleFeatureSet_h
 
+#include "Element.h"
 #include "RuleFeature.h"
 
 namespace WebCore {
@@ -48,42 +49,33 @@ class SelectRuleFeatureSet {
   bool hasSelectorForAttribute(const AtomicString&) const;
 
   bool hasSelectorForChecked() const {
-    return hasSelectorFor(RuleFeatureChecked);
+    return hasSelectorFor(AffectedSelectorChecked);
   }
   bool hasSelectorForEnabled() const {
-    return hasSelectorFor(RuleFeatureEnabled);
+    return hasSelectorFor(AffectedSelectorEnabled);
   }
   bool hasSelectorForDisabled() const {
-    return hasSelectorFor(RuleFeatureDisabled);
+    return hasSelectorFor(AffectedSelectorDisabled);
   }
   bool hasSelectorForIndeterminate() const {
-    return hasSelectorFor(RuleFeatureIndeterminate);
+    return hasSelectorFor(AffectedSelectorIndeterminate);
   }
-  bool hasSelectorForLink() const { return hasSelectorFor(RuleFeatureLink); }
+  bool hasSelectorForLink() const {
+    return hasSelectorFor(AffectedSelectorLink);
+  }
   bool hasSelectorForTarget() const {
-    return hasSelectorFor(RuleFeatureTarget);
+    return hasSelectorFor(AffectedSelectorTarget);
   }
   bool hasSelectorForVisited() const {
-    return hasSelectorFor(RuleFeatureVisited);
+    return hasSelectorFor(AffectedSelectorVisited);
   }
 
-  enum SelectRuleFeature {
-    RuleFeatureChecked = 1,
-    RuleFeatureEnabled = 1 << 1,
-    RuleFeatureDisabled = 1 << 2,
-    RuleFeatureIndeterminate = 1 << 3,
-    RuleFeatureLink = 1 << 4,
-    RuleFeatureTarget = 1 << 5,
-    RuleFeatureVisited = 1 << 6
-  };
-  typedef int SelectRuleFeatureMask;
-
-  bool hasSelectorFor(SelectRuleFeatureMask features) const {
+  bool hasSelectorFor(AffectedSelectorMask features) const {
     return m_featureFlags & features;
   }
 
  private:
-  void setSelectRuleFeature(SelectRuleFeature feature) {
+  void setSelectRuleFeature(AffectedSelectorType feature) {
     m_featureFlags |= feature;
   }
 

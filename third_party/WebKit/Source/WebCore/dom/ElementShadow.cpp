@@ -262,16 +262,10 @@ void ElementShadow::reportMemoryUsage(
   info.addMember(m_distributor);
 }
 
-void invalidateParentDistributionIfNecessary(
-    Element* element,
-    SelectRuleFeatureSet::SelectRuleFeatureMask updatedFeatures) {
-  ElementShadow* elementShadow = shadowOfParentForDistribution(element);
-  if (!elementShadow)
-    return;
-
-  elementShadow->ensureSelectFeatureSetCollected();
-  if (elementShadow->selectRuleFeatureSet().hasSelectorFor(updatedFeatures))
-    elementShadow->invalidateDistribution();
+void ElementShadow::didAffectSelector(AffectedSelectorMask mask) {
+  ensureSelectFeatureSetCollected();
+  if (selectRuleFeatureSet().hasSelectorFor(mask))
+    invalidateDistribution();
 }
 
 }  // namespace
