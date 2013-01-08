@@ -55,7 +55,7 @@ class DateTimeSymbolicFieldElement : public DateTimeFieldElement,
   static const int invalidIndex = -1;
 
   String visibleEmptyValue() const;
-  bool isInRange(int index) const {
+  bool indexIsInRange(int index) const {
     return index >= m_minimumIndex && index <= m_maximumIndex;
   }
 
