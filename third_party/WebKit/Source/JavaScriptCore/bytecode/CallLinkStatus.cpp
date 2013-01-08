@@ -111,6 +111,9 @@ CallLinkStatus CallLinkStatus::computeFor(CodeBlock* profiledBlock,
   if (!target)
     return computeFromLLInt(profiledBlock, bytecodeIndex);
 
+  if (callLinkInfo.hasSeenClosure)
+    return CallLinkStatus(target->executable(), target->structure());
+
   return CallLinkStatus(target);
 #else
   return CallLinkStatus();

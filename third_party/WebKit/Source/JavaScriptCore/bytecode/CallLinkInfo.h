@@ -53,7 +53,11 @@ struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
     return CallVarargs;
   }
 
-  CallLinkInfo() : hasSeenShouldRepatch(false), isDFG(false), callType(None) {}
+  CallLinkInfo()
+      : hasSeenShouldRepatch(false),
+        isDFG(false),
+        hasSeenClosure(false),
+        callType(None) {}
 
   ~CallLinkInfo() {
     if (isOnList())
@@ -72,7 +76,8 @@ struct CallLinkInfo : public BasicRawSentinelNode<CallLinkInfo> {
   RefPtr<ClosureCallStubRoutine> stub;
   bool hasSeenShouldRepatch : 1;
   bool isDFG : 1;
-  CallType callType : 6;
+  bool hasSeenClosure : 1;
+  CallType callType : 5;
   unsigned calleeGPR : 8;
   CodeOrigin codeOrigin;
 
