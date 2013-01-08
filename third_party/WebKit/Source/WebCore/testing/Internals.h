@@ -300,6 +300,13 @@ class Internals : public RefCounted<Internals>,
                              bool metered,
                              ExceptionCode&);
 
+  void setDeviceProximity(Document*,
+                          const String& eventType,
+                          double value,
+                          double min,
+                          double max,
+                          ExceptionCode&);
+
   void suspendAnimations(Document*, ExceptionCode&) const;
   void resumeAnimations(Document*, ExceptionCode&) const;
 
