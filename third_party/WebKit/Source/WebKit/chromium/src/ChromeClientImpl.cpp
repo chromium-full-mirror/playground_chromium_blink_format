@@ -912,6 +912,8 @@ ChromeClientImpl::allowedCompositingTriggers() const {
     flags |= AnimationTrigger;
   if (settings->acceleratedCompositingForCanvasEnabled())
     flags |= CanvasTrigger;
+  if (settings->acceleratedCompositingForScrollableFramesEnabled())
+    flags |= ScrollableInnerFrameTrigger;
 
   return flags;
 }

@@ -313,6 +313,7 @@ class ChromeClient {
     CanvasTrigger = 1 << 3,
     AnimationTrigger = 1 << 4,
     FilterTrigger = 1 << 5,
+    ScrollableInnerFrameTrigger = 1 << 6,
     AllTriggers = 0xFFFFFFFF
   };
   typedef unsigned CompositingTriggerFlags;
