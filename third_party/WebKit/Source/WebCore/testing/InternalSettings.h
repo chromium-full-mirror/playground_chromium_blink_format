@@ -49,7 +49,6 @@ class InternalSettings : public InternalSettingsGenerated {
     explicit Backup(Settings*);
     void restoreTo(Settings*);
 
-    bool m_originalFixedElementsLayoutRelativeToFrame;
     bool m_originalCSSExclusionsEnabled;
     bool m_originalCSSVariablesEnabled;
 #if ENABLE(SHADOW_DOM)
@@ -61,11 +60,6 @@ class InternalSettings : public InternalSettingsGenerated {
 #endif
     EditingBehaviorType m_originalEditingBehavior;
     bool m_originalUnifiedSpellCheckerEnabled;
-    bool m_originalFixedPositionCreatesStackingContext;
-    bool m_originalSyncXHRInDocumentsEnabled;
-    bool m_originalWindowFocusRestricted;
-    bool m_originalDeviceSupportsTouch;
-    bool m_originalDeviceSupportsMouse;
 #if ENABLE(TEXT_AUTOSIZING)
     bool m_originalTextAutosizingEnabled;
     IntSize m_originalTextAutosizingWindowSizeOverride;
@@ -99,12 +93,9 @@ class InternalSettings : public InternalSettingsGenerated {
 
   void setMockScrollbarsEnabled(bool enabled, ExceptionCode&);
   void setUsesOverlayScrollbars(bool enabled, ExceptionCode&);
-  void setFixedElementsLayoutRelativeToFrame(bool, ExceptionCode&);
   void setUnifiedTextCheckingEnabled(bool, ExceptionCode&);
   bool unifiedTextCheckingEnabled(ExceptionCode&);
   void setTouchEventEmulationEnabled(bool enabled, ExceptionCode&);
-  void setDeviceSupportsTouch(bool enabled, ExceptionCode&);
-  void setDeviceSupportsMouse(bool enabled, ExceptionCode&);
   void setShadowDOMEnabled(bool enabled, ExceptionCode&);
   void setAuthorShadowDOMForAnyElementEnabled(bool);
   void setStyleScopedEnabled(bool);
@@ -144,17 +135,12 @@ class InternalSettings : public InternalSettingsGenerated {
   void setCSSVariablesEnabled(bool enabled, ExceptionCode&);
   bool cssVariablesEnabled(ExceptionCode&);
   void setCanStartMedia(bool, ExceptionCode&);
-  void setMediaPlaybackRequiresUserGesture(bool, ExceptionCode&);
   void setEditingBehavior(const String&, ExceptionCode&);
-  void setFixedPositionCreatesStackingContext(bool, ExceptionCode&);
-  void setSyncXHRInDocumentsEnabled(bool, ExceptionCode&);
-  void setWindowFocusRestricted(bool, ExceptionCode&);
   void setDialogElementEnabled(bool, ExceptionCode&);
   void setShouldDisplayTrackKind(const String& kind,
                                  bool enabled,
                                  ExceptionCode&);
   bool shouldDisplayTrackKind(const String& kind, ExceptionCode&);
-  void setMemoryInfoEnabled(bool, ExceptionCode&);
   void setStorageBlockingPolicy(const String&, ExceptionCode&);
   void setLangAttributeAwareFormControlUIEnabled(bool);
   void setImagesEnabled(bool enabled, ExceptionCode&);
