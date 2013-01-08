@@ -51,11 +51,6 @@ class KURL;
 
 namespace WebKit {
 
-#if USE(SECURITY_FRAMEWORK)
-class SecItemRequestData;
-class SecItemResponseData;
-#endif
-
 class DownloadProxyMap;
 class WebBackForwardListItem;
 class WebContext;
@@ -183,12 +178,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
       const String& name,
       PassRefPtr<Messages::WebProcessProxy::GetSharedWorkerProcessConnection::
                      DelayedReply>);
-#endif
-
-#if USE(SECURITY_FRAMEWORK)
-  void secItemRequest(CoreIPC::Connection*,
-                      uint64_t requestID,
-                      const SecItemRequestData&);
 #endif
 
   // CoreIPC::Connection::Client
