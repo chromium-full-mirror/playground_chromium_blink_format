@@ -31,6 +31,7 @@
 #include "HTMLConstructionSite.h"
 #include "HTMLElementStack.h"
 #include "HTMLFormattingElementList.h"
+#include "HTMLParserOptions.h"
 #include "HTMLTokenizer.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
@@ -62,22 +63,18 @@ class HTMLTreeBuilder {
   static PassOwnPtr<HTMLTreeBuilder> create(HTMLDocumentParser* parser,
                                             HTMLDocument* document,
                                             bool reportErrors,
-                                            bool usePreHTML5ParserQuirks,
-                                            unsigned maximumDOMTreeDepth) {
-    return adoptPtr(new HTMLTreeBuilder(parser, document, reportErrors,
-                                        usePreHTML5ParserQuirks,
-                                        maximumDOMTreeDepth));
+                                            const HTMLParserOptions& options) {
+    return adoptPtr(
+        new HTMLTreeBuilder(parser, document, reportErrors, options));
   }
   static PassOwnPtr<HTMLTreeBuilder> create(
       HTMLDocumentParser* parser,
       DocumentFragment* fragment,
       Element* contextElement,
       FragmentScriptingPermission scriptingPermission,
-      bool usePreHTML5ParserQuirks,
-      unsigned maximumDOMTreeDepth) {
-    return adoptPtr(new HTMLTreeBuilder(
-        parser, fragment, contextElement, scriptingPermission,
-        usePreHTML5ParserQuirks, maximumDOMTreeDepth));
+      const HTMLParserOptions& options) {
+    return adoptPtr(new HTMLTreeBuilder(parser, fragment, contextElement,
+                                        scriptingPermission, options));
   }
   ~HTMLTreeBuilder();
 
@@ -149,14 +146,12 @@ class HTMLTreeBuilder {
   HTMLTreeBuilder(HTMLDocumentParser*,
                   HTMLDocument*,
                   bool reportErrors,
-                  bool usePreHTML5ParserQuirks,
-                  unsigned maximumDOMTreeDepth);
+                  const HTMLParserOptions&);
   HTMLTreeBuilder(HTMLDocumentParser*,
                   DocumentFragment*,
                   Element* contextElement,
                   FragmentScriptingPermission,
-                  bool usePreHTML5ParserQuirks,
-                  unsigned maximumDOMTreeDepth);
+                  const HTMLParserOptions&);
 
   void processToken(AtomicHTMLToken*);
 
@@ -297,7 +292,7 @@ class HTMLTreeBuilder {
                                                 // script tag needing
                                                 // processing.
 
-  bool m_usePreHTML5ParserQuirks;
+  HTMLParserOptions m_options;
 };
 }
 
