@@ -4521,14 +4521,9 @@ void* (*__memalign_hook)(size_t, size_t, const void*) = MemalignOverride;
 #ifdef WTF_CHANGES
 void releaseFastMallocFreeMemory() {
   // Flush free pages in the current thread cache back to the page heap.
-  // Low watermark mechanism in Scavenge() prevents full return on the first
-  // pass.
-  // The second pass flushes everything.
   if (TCMalloc_ThreadCache* threadCache =
-          TCMalloc_ThreadCache::GetCacheIfPresent()) {
-    threadCache->Scavenge();
-    threadCache->Scavenge();
-  }
+          TCMalloc_ThreadCache::GetCacheIfPresent())
+    threadCache->Cleanup();
 
   SpinLockHolder h(&pageheap_lock);
   pageheap->ReleaseFreePages();

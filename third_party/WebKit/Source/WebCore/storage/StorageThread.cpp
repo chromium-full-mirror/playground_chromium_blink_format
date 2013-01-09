@@ -29,19 +29,30 @@
 #include "AutodrainedPool.h"
 #include "StorageTask.h"
 #include "StorageAreaSync.h"
+#include <wtf/HashSet.h>
 #include <wtf/MainThread.h>
 
 namespace WebCore {
+
+static HashSet<StorageThread*>& storageThreads() {
+  ASSERT(isMainThread());
+  DEFINE_STATIC_LOCAL(HashSet<StorageThread*>, threads, ());
+  return threads;
+}
 
 PassOwnPtr<StorageThread> StorageThread::create() {
   return adoptPtr(new StorageThread);
 }
 
-StorageThread::StorageThread() : m_threadID(0) {}
+StorageThread::StorageThread() : m_threadID(0) {
+  ASSERT(isMainThread());
+  storageThreads().add(this);
+}
 
 StorageThread::~StorageThread() {
   ASSERT(isMainThread());
   ASSERT(!m_threadID);
+  storageThreads().remove(this);
 }
 
 bool StorageThread::start() {
@@ -89,5 +100,12 @@ void StorageThread::terminate() {
 void StorageThread::performTerminate() {
   ASSERT(!isMainThread());
   m_queue.kill();
+}
+
+void StorageThread::releaseFastMallocFreeMemoryInAllThreads() {
+  HashSet<StorageThread*>& threads = storageThreads();
+  HashSet<StorageThread*>::iterator end = threads.end();
+  for (HashSet<StorageThread*>::iterator it = threads.begin(); it != end; ++it)
+    (*it)->scheduleTask(StorageTask::createReleaseFastMallocFreeMemory());
 }
 }

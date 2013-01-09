@@ -48,6 +48,7 @@ class StorageTask {
     ImportOrigins,
     DeleteAllOrigins,
     DeleteOrigin,
+    ReleaseFastMallocFreeMemory,
     TerminateThread
   };
 
@@ -78,6 +79,9 @@ class StorageTask {
   }
   static PassOwnPtr<StorageTask> createDeleteAllOrigins() {
     return adoptPtr(new StorageTask(DeleteAllOrigins));
+  }
+  static PassOwnPtr<StorageTask> createReleaseFastMallocFreeMemory() {
+    return adoptPtr(new StorageTask(ReleaseFastMallocFreeMemory));
   }
   static PassOwnPtr<StorageTask> createTerminate(StorageThread* thread) {
     return adoptPtr(new StorageTask(TerminateThread, thread));
