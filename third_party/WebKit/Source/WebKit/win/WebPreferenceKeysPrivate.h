@@ -145,6 +145,9 @@
 #define AllowContinuousSpellCheckingPreferenceKey \
   "AllowContinuousSpellCheckingPreferenceKey"  // default: true
 
+#define SeamlessIFramesPreferenceKey \
+  "SeamlessIFramesPreferenceKey"  // default: false
+
 #define WebKitDOMPasteAllowedPreferenceKey \
   "WebKitDOMPasteAllowedPreferenceKey"  // default: false
 
