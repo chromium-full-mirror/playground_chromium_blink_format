@@ -58,6 +58,8 @@ class WebTestRunner {
   }
   virtual bool stopProvisionalFrameLoads() const { return false; }
   virtual bool shouldDumpTitleChanges() const { return false; }
+  virtual bool shouldDumpCreateView() const { return false; }
+  virtual bool canOpenWindows() const { return false; }
 };
 }
 
