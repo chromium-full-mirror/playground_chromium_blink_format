@@ -184,6 +184,9 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   bool shouldSendResourceLoadCallbacks() const {
     return m_options.sendLoadCallbacks == SendCallbacks;
   }
+  void setSendCallbackPolicy(SendCallbackPolicy sendLoadCallbacks) {
+    m_options.sendLoadCallbacks = sendLoadCallbacks;
+  }
   bool shouldSniffContent() const {
     return m_options.sniffContent == SniffContent;
   }
