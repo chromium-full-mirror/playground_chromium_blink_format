@@ -35,6 +35,7 @@
 
 #include "CSSStyleRule.h"
 #include "CSSStyleSheet.h"
+#include "ContentDistributor.h"
 #include "ContextFeatures.h"
 #include "ElementShadow.h"
 #include "HTMLNames.h"
@@ -218,7 +219,7 @@ bool StyleScopeResolver::styleSharingCandidateMatchesHostRules(
     if (atHostRuleSetFor(shadowRoot))
       return true;
 
-    if (!shadowRoot->hasShadowInsertionPoint())
+    if (!ScopeContentDistribution::hasShadowElement(shadowRoot))
       break;
   }
   return false;
@@ -241,7 +242,7 @@ void StyleScopeResolver::matchHostRules(const Element* element,
        shadowRoot = shadowRoot->olderShadowRoot()) {
     if (RuleSet* ruleSet = atHostRuleSetFor(shadowRoot))
       matchedRules.append(ruleSet);
-    if (!shadowRoot->hasShadowInsertionPoint())
+    if (!ScopeContentDistribution::hasShadowElement(shadowRoot))
       break;
   }
 }

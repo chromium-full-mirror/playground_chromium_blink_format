@@ -72,7 +72,7 @@ ShadowRoot* HTMLShadowElement::olderShadowRoot() {
 
   ShadowRoot* older = toShadowRoot(treeScope()->rootNode())->olderShadowRoot();
   if (!older || older->type() != ShadowRoot::AuthorShadowRoot ||
-      older->assignedTo() != this)
+      ScopeContentDistribution::assignedTo(older) != this)
     return 0;
 
   return older;

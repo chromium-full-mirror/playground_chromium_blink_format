@@ -73,9 +73,9 @@ class ContentDistribution {
   HashMap<const Node*, size_t> m_indices;
 };
 
-class ShadowRootContentDistributionData {
+class ScopeContentDistribution {
  public:
-  ShadowRootContentDistributionData();
+  ScopeContentDistribution();
 
   InsertionPoint* insertionPointAssignedTo() const {
     return m_insertionPointAssignedTo;
@@ -84,7 +84,7 @@ class ShadowRootContentDistributionData {
     m_insertionPointAssignedTo = insertionPoint;
   }
 
-  void regiterInsertionPoint(ShadowRoot*, InsertionPoint*);
+  void registerInsertionPoint(ShadowRoot*, InsertionPoint*);
   void unregisterInsertionPoint(ShadowRoot*, InsertionPoint*);
   bool hasShadowElementChildren() const {
     return m_numberOfShadowElementChildren > 0;
@@ -93,10 +93,8 @@ class ShadowRootContentDistributionData {
     return m_numberOfContentElementChildren > 0;
   }
 
-  void incrementNumberOfElementShadowChildren() {
-    ++m_numberOfElementShadowChildren;
-  }
-  void decrementNumberOfElementShadowChildren() {
+  void registerElementShadow() { ++m_numberOfElementShadowChildren; }
+  void unregisterElementShadow() {
     ASSERT(m_numberOfElementShadowChildren > 0);
     --m_numberOfElementShadowChildren;
   }
@@ -109,6 +107,17 @@ class ShadowRootContentDistributionData {
 
   void invalidateInsertionPointList();
   const Vector<RefPtr<InsertionPoint>>& ensureInsertionPointList(ShadowRoot*);
+
+  bool isUsedForRendering() const;
+
+  static bool hasShadowElement(const ShadowRoot*);
+  static bool hasContentElement(const ShadowRoot*);
+  static bool hasInsertionPoint(const ShadowRoot*);
+  static bool hasElementShadow(const ShadowRoot* holder) {
+    return countElementShadow(holder);
+  }
+  static unsigned countElementShadow(const ShadowRoot*);
+  static InsertionPoint* assignedTo(const ShadowRoot*);
 
  private:
   InsertionPoint* m_insertionPointAssignedTo;
