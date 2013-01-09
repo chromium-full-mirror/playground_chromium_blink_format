@@ -26,6 +26,8 @@
 #ifndef SmallStrings_h
 #define SmallStrings_h
 
+#include "WriteBarrier.h"
+
 #include <wtf/FixedArray.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/OwnPtr.h>
@@ -55,11 +57,7 @@ class SmallStrings {
   SmallStrings();
   ~SmallStrings();
 
-  JSString* emptyString(JSGlobalData* globalData) {
-    if (!m_emptyString)
-      createEmptyString(globalData);
-    return m_emptyString;
-  }
+  JSString* emptyString() { return m_emptyString; }
 
   JSString* singleCharacterString(JSGlobalData* globalData,
                                   unsigned char character) {
@@ -75,12 +73,11 @@ class SmallStrings {
 
   JSString** singleCharacterStrings() { return &m_singleCharacterStrings[0]; }
 
-#define JSC_COMMON_STRINGS_ACCESSOR_DEFINITION(name)       \
-  JSString* name##String(JSGlobalData* globalData) const { \
-    if (!m_##name)                                         \
-      initialize(globalData, m_##name, #name);             \
-    return m_##name;                                       \
-  }
+  void initializeCommonStrings(JSGlobalData&);
+  void visitStrongReferences(SlotVisitor&);
+
+#define JSC_COMMON_STRINGS_ACCESSOR_DEFINITION(name) \
+  JSString* name##String() const { return m_##name; }
   JSC_COMMON_STRINGS_EACH_NAME(JSC_COMMON_STRINGS_ACCESSOR_DEFINITION)
 #undef JSC_COMMON_STRINGS_ACCESSOR_DEFINITION
 
@@ -97,8 +94,7 @@ class SmallStrings {
                   const char* value) const;
 
   JSString* m_emptyString;
-#define JSC_COMMON_STRINGS_ATTRIBUTE_DECLARATION(name) \
-  mutable JSString* m_##name;
+#define JSC_COMMON_STRINGS_ATTRIBUTE_DECLARATION(name) JSString* m_##name;
   JSC_COMMON_STRINGS_EACH_NAME(JSC_COMMON_STRINGS_ATTRIBUTE_DECLARATION)
 #undef JSC_COMMON_STRINGS_ATTRIBUTE_DECLARATION
   JSString* m_singleCharacterStrings[singleCharacterStringCount];

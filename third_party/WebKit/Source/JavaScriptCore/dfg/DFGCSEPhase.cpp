@@ -594,6 +594,7 @@ class CSEPhase : public Phase {
         case CreateThis:
         case AllocatePropertyStorage:
         case ReallocatePropertyStorage:
+        case TypeOf:
           return NoNode;
 
         case GetIndexedPropertyStorage:
@@ -1170,6 +1171,7 @@ class CSEPhase : public Phase {
       case SkipScope:
       case GetScopeRegisters:
       case GetScope:
+      case TypeOf:
         setReplacement(pureCSE(node));
         break;
 

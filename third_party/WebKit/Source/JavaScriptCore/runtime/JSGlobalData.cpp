@@ -268,6 +268,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType, HeapType heapType)
       *this, UnlinkedEvalCodeBlock::createStructure(*this, 0, jsNull()));
   unlinkedFunctionCodeBlockStructure.set(
       *this, UnlinkedFunctionCodeBlock::createStructure(*this, 0, jsNull()));
+  smallStrings.initializeCommonStrings(*this);
 
   wtfThreadData().setCurrentIdentifierTable(existingEntryIdentifierTable);
 

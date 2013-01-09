@@ -354,7 +354,7 @@ inline JSString* asString(JSValue value) {
 }
 
 inline JSString* jsEmptyString(JSGlobalData* globalData) {
-  return globalData->smallStrings.emptyString(globalData);
+  return globalData->smallStrings.emptyString();
 }
 
 ALWAYS_INLINE JSString* jsSingleCharacterString(JSGlobalData* globalData,
@@ -403,7 +403,7 @@ inline JSString* JSString::getIndex(ExecState* exec, unsigned i) {
 inline JSString* jsString(JSGlobalData* globalData, const String& s) {
   int size = s.length();
   if (!size)
-    return globalData->smallStrings.emptyString(globalData);
+    return globalData->smallStrings.emptyString();
   if (size == 1) {
     UChar c = s.characterAt(0);
     if (c <= maxSingleCharacterString)
@@ -421,7 +421,7 @@ inline JSString* jsSubstring(ExecState* exec,
   ASSERT(offset + length <= static_cast<unsigned>(s->length()));
   JSGlobalData* globalData = &exec->globalData();
   if (!length)
-    return globalData->smallStrings.emptyString(globalData);
+    return globalData->smallStrings.emptyString();
   return jsSubstring(globalData, s->value(exec), offset, length);
 }
 
@@ -433,7 +433,7 @@ inline JSString* jsSubstring8(JSGlobalData* globalData,
   ASSERT(length <= static_cast<unsigned>(s.length()));
   ASSERT(offset + length <= static_cast<unsigned>(s.length()));
   if (!length)
-    return globalData->smallStrings.emptyString(globalData);
+    return globalData->smallStrings.emptyString();
   if (length == 1) {
     UChar c = s.characterAt(offset);
     if (c <= maxSingleCharacterString)
@@ -451,7 +451,7 @@ inline JSString* jsSubstring(JSGlobalData* globalData,
   ASSERT(length <= static_cast<unsigned>(s.length()));
   ASSERT(offset + length <= static_cast<unsigned>(s.length()));
   if (!length)
-    return globalData->smallStrings.emptyString(globalData);
+    return globalData->smallStrings.emptyString();
   if (length == 1) {
     UChar c = s.characterAt(offset);
     if (c <= maxSingleCharacterString)
@@ -464,7 +464,7 @@ inline JSString* jsSubstring(JSGlobalData* globalData,
 inline JSString* jsOwnedString(JSGlobalData* globalData, const String& s) {
   int size = s.length();
   if (!size)
-    return globalData->smallStrings.emptyString(globalData);
+    return globalData->smallStrings.emptyString();
   if (size == 1) {
     UChar c = s.characterAt(0);
     if (c <= maxSingleCharacterString)
