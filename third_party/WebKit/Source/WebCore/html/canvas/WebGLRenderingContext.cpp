@@ -444,6 +444,7 @@ PassOwnPtr<WebGLRenderingContext> WebGLRenderingContext::create(
 
   OwnPtr<WebGLRenderingContext> renderingContext =
       adoptPtr(new WebGLRenderingContext(canvas, context, attributes));
+  renderingContext->suspendIfNeeded();
 
 #if PLATFORM(CHROMIUM)
   if (!renderingContext->m_drawingBuffer) {
@@ -462,6 +463,7 @@ WebGLRenderingContext::WebGLRenderingContext(
     PassRefPtr<GraphicsContext3D> context,
     GraphicsContext3D::Attributes attributes)
     : CanvasRenderingContext(passedCanvas),
+      ActiveDOMObject(passedCanvas->document(), this),
       m_context(context),
       m_drawingBuffer(0),
       m_dispatchContextLostEventTimer(
@@ -643,9 +645,21 @@ WebGLRenderingContext::~WebGLRenderingContext() {
   m_blackTextureCubeMap = 0;
 
   detachAndRemoveAllObjects();
-  m_context->setContextLostCallback(nullptr);
-  m_context->setErrorMessageCallback(nullptr);
+  destroyGraphicsContext3D();
   m_contextGroup->removeContext(this);
+}
+
+void WebGLRenderingContext::destroyGraphicsContext3D() {
+  // The drawing buffer holds a context reference. It must also be destroyed
+  // in order for the context to be released.
+  if (m_drawingBuffer)
+    m_drawingBuffer.clear();
+
+  if (m_context) {
+    m_context->setContextLostCallback(nullptr);
+    m_context->setErrorMessageCallback(nullptr);
+    m_context.clear();
+  }
 }
 
 void WebGLRenderingContext::markContextChanged() {
@@ -5276,6 +5290,17 @@ void WebGLRenderingContext::detachAndRemoveAllObjects() {
   while (m_contextObjects.size() > 0) {
     HashSet<WebGLContextObject*>::iterator it = m_contextObjects.begin();
     (*it)->detachContext();
+  }
+}
+
+bool WebGLRenderingContext::hasPendingActivity() const {
+  return false;
+}
+
+void WebGLRenderingContext::stop() {
+  if (!isContextLost()) {
+    forceLostContext(SyntheticLostContext);
+    destroyGraphicsContext3D();
   }
 }
 
