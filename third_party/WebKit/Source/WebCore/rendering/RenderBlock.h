@@ -351,8 +351,8 @@ class RenderBlock : public RenderBox {
                                        const LayoutRect& logicalRect);
 
   // Helper methods for computing line counts and heights for line counts.
-  RootInlineBox* lineAtIndex(int);
-  int lineCount();
+  RootInlineBox* lineAtIndex(int) const;
+  int lineCount() const;
   int heightForLineCount(int);
   void clearTruncation();
 
