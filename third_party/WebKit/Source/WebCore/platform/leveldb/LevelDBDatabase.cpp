@@ -33,6 +33,7 @@
 #include "LevelDBSlice.h"
 #include "LevelDBWriteBatch.h"
 #include "Logging.h"
+#include <env_idb.h>
 #include <helpers/memenv/memenv.h>
 #include <leveldb/comparator.h>
 #include <leveldb/db.h>
@@ -126,7 +127,7 @@ PassOwnPtr<LevelDBDatabase> LevelDBDatabase::open(
 
   leveldb::DB* db;
   const leveldb::Status s =
-      openDB(comparatorAdapter.get(), leveldb::Env::Default(), fileName, &db);
+      openDB(comparatorAdapter.get(), leveldb::IDBEnv(), fileName, &db);
 
   if (!s.ok()) {
     LOG_ERROR("Failed to open LevelDB database from %s: %s",
@@ -147,7 +148,7 @@ PassOwnPtr<LevelDBDatabase> LevelDBDatabase::openInMemory(
   OwnPtr<ComparatorAdapter> comparatorAdapter =
       adoptPtr(new ComparatorAdapter(comparator));
   OwnPtr<leveldb::Env> inMemoryEnv =
-      adoptPtr(leveldb::NewMemEnv(leveldb::Env::Default()));
+      adoptPtr(leveldb::NewMemEnv(leveldb::IDBEnv()));
 
   leveldb::DB* db;
   const leveldb::Status s =
