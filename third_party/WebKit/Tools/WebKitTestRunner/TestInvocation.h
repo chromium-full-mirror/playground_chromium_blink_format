@@ -51,6 +51,7 @@ class TestInvocation {
       WKTypeRef messageBody);
 
   void dumpWebProcessUnresponsiveness();
+  void outputText(const WTF::String&);
 
  private:
   void dumpResults();
