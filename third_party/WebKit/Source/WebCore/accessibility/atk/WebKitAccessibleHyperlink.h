@@ -22,6 +22,8 @@
 
 #include <atk/atk.h>
 
+#if HAVE(ACCESSIBILITY)
+
 namespace WebCore {
 class AccessibilityObject;
 }
@@ -69,3 +71,5 @@ WebCore::AccessibilityObject* webkitAccessibleHyperlinkGetAccessibilityObject(
 G_END_DECLS
 
 #endif  // WebKitAccessibleHyperlink_h
+
+#endif

@@ -20,6 +20,8 @@
 #include "config.h"
 #include "AXObjectCache.h"
 
+#if HAVE(ACCESSIBILITY)
+
 #include "AccessibilityObject.h"
 #include "AccessibilityRenderObject.h"
 #include "Document.h"
@@ -272,3 +274,5 @@ void AXObjectCache::handleFocusedUIElementChanged(Node* oldFocusedNode,
 void AXObjectCache::handleScrolledToAnchor(const Node*) {}
 
 }  // namespace WebCore
+
+#endif
