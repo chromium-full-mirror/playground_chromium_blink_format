@@ -186,6 +186,7 @@ void NativeImageSkia::reportMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, this);
   info.addMember(m_image);
   info.addMember(m_resizedImage);
+  info.addMember(m_cachedImageInfo);
 }
 
 void reportMemoryUsage(const NativeImageSkia* image,

@@ -542,5 +542,6 @@ void DocumentStyleSheetCollection::reportMemoryUsage(
   info.addMember(m_styleSheetCandidateNodes);
   info.addMember(m_preferredStylesheetSetName);
   info.addMember(m_selectedStylesheetSetName);
+  info.addMember(m_document);
 }
 }

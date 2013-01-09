@@ -71,6 +71,8 @@ class FormDataElement {
         m_shouldGenerateFile(false) {}
 #endif
 
+  void reportMemoryUsage(MemoryObjectInfo*) const;
+
   enum Type {
     data,
     encodedFile
