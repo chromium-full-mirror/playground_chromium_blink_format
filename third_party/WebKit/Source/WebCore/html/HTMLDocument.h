@@ -49,8 +49,6 @@ class HTMLDocument : public Document, public CachedResourceClient {
   String designMode() const;
   void setDesignMode(const String&);
 
-  virtual void setCompatibilityModeFromDoctype();
-
   Element* activeElement();
   bool hasFocus();
 
