@@ -74,6 +74,8 @@ class SVGImageCache {
   SVGImageCache(SVGImage*);
   void redraw();
   void redrawTimerFired(Timer<SVGImageCache>*);
+  void cacheClearTimerFired(DeferrableOneShotTimer<SVGImageCache>*);
+  void clearBitmapCache();
 
   struct ImageData {
     ImageData() : imageNeedsUpdate(false), buffer(0) {}
@@ -100,6 +102,7 @@ class SVGImageCache {
   SizeAndScalesMap m_sizeAndScalesMap;
   ImageDataMap m_imageDataMap;
   Timer<SVGImageCache> m_redrawTimer;
+  DeferrableOneShotTimer<SVGImageCache> m_cacheClearTimer;
 };
 
 }  // namespace WebCore
