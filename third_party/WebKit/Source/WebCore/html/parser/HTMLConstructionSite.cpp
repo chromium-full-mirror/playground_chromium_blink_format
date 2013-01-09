@@ -142,7 +142,7 @@ HTMLConstructionSite::HTMLConstructionSite(Document* document,
       m_redirectAttachToFosterParent(false),
       m_maximumDOMTreeDepth(maximumDOMTreeDepth),
       m_inQuirksMode(document->inQuirksMode()) {
-  ASSERT(m_document->isHTMLDocument());
+  ASSERT(m_document->isHTMLDocument() || m_document->isXHTMLDocument());
 }
 
 HTMLConstructionSite::HTMLConstructionSite(
@@ -156,7 +156,7 @@ HTMLConstructionSite::HTMLConstructionSite(
       m_redirectAttachToFosterParent(false),
       m_maximumDOMTreeDepth(maximumDOMTreeDepth),
       m_inQuirksMode(fragment->document()->inQuirksMode()) {
-  ASSERT(m_document->isHTMLDocument());
+  ASSERT(m_document->isHTMLDocument() || m_document->isXHTMLDocument());
 }
 
 HTMLConstructionSite::~HTMLConstructionSite() {}
