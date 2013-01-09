@@ -409,6 +409,8 @@ void RenderLayerCompositor::updateCompositingLayers(
   if (!m_reevaluateCompositingAfterLayout && !m_compositing)
     return;
 
+  ASSERT(!m_renderView->needsLayout());
+
   AnimationUpdateBlock animationUpdateBlock(
       m_renderView->frameView()->frame()->animation());
 
