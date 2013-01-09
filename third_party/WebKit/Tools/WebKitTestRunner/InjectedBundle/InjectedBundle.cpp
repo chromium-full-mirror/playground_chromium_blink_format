@@ -53,7 +53,8 @@ InjectedBundle::InjectedBundle()
       m_state(Idle),
       m_dumpPixels(false),
       m_useWaitToDumpWatchdogTimer(true),
-      m_useWorkQueue(false) {}
+      m_useWorkQueue(false),
+      m_timeout(0) {}
 
 void InjectedBundle::didCreatePage(WKBundleRef bundle,
                                    WKBundlePageRef page,
@@ -162,6 +163,11 @@ void InjectedBundle::didReceiveMessage(WKStringRef messageName,
     m_useWaitToDumpWatchdogTimer =
         WKBooleanGetValue(static_cast<WKBooleanRef>(WKDictionaryGetItemForKey(
             messageBodyDictionary, useWaitToDumpWatchdogTimerKey.get())));
+
+    WKRetainPtr<WKStringRef> timeoutKey(
+        AdoptWK, WKStringCreateWithUTF8CString("Timeout"));
+    m_timeout = (int)WKUInt64GetValue(static_cast<WKUInt64Ref>(
+        WKDictionaryGetItemForKey(messageBodyDictionary, timeoutKey.get())));
 
     WKRetainPtr<WKStringRef> ackMessageName(
         AdoptWK, WKStringCreateWithUTF8CString("Ack"));
@@ -291,6 +297,8 @@ void InjectedBundle::beginTesting(WKDictionaryRef settings) {
   m_testRunner->setCloseRemainingWindowsWhenComplete(false);
   m_testRunner->setAcceptsEditing(true);
   m_testRunner->setTabKeyCyclesThroughElements(true);
+
+  m_testRunner->setCustomTimeout(m_timeout);
 
   page()->prepare();
 

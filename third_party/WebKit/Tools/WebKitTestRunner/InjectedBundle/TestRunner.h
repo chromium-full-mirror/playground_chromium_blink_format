@@ -348,6 +348,8 @@ class TestRunner : public JSWrappable {
 
   bool callShouldCloseOnWebView();
 
+  void setCustomTimeout(int duration);
+
   // Work queue.
   void queueBackNavigation(unsigned howFarBackward);
   void queueForwardNavigation(unsigned howFarForward);
@@ -402,6 +404,8 @@ class TestRunner : public JSWrappable {
 
   bool m_globalFlag;
   bool m_customFullScreenBehavior;
+
+  int m_timeout;
 
   bool m_userStyleSheetEnabled;
   WKRetainPtr<WKStringRef> m_userStyleSheetLocation;

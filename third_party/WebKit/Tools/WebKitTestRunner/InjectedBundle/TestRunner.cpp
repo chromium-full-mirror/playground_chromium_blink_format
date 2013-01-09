@@ -155,6 +155,10 @@ void TestRunner::notifyDone() {
   m_waitToDump = false;
 }
 
+void TestRunner::setCustomTimeout(int timeout) {
+  m_timeout = timeout;
+}
+
 unsigned TestRunner::numberOfActiveAnimations() const {
   // FIXME: Is it OK this works only for the main frame?
   // FIXME: If this is needed only for the main frame, then why is the function

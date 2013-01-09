@@ -43,6 +43,8 @@ class TestInvocation {
 
   void setIsPixelTest(const std::string& expectedPixelHash);
 
+  void setCustomTimeout(int duration);
+
   void invoke();
   void didReceiveMessageFromInjectedBundle(WKStringRef messageName,
                                            WKTypeRef messageBody);
@@ -71,6 +73,8 @@ class TestInvocation {
 
   bool m_dumpPixels;
   std::string m_expectedPixelHash;
+
+  int m_timeout;
 
   // Invocation state
   bool m_gotInitialResponse;
