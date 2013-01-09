@@ -1093,8 +1093,7 @@ void WebPage::sendViewportAttributesChanged() {
   Settings* settings = m_page->settings();
 
   int minimumLayoutFallbackWidth =
-      std::max(settings->layoutFallbackWidth(),
-               int(m_viewportSize.width() / m_page->deviceScaleFactor()));
+      std::max(settings->layoutFallbackWidth(), m_viewportSize.width());
 
   // If unset  we use the viewport dimensions. This fits with the behavior of
   // desktop browsers.
@@ -1105,7 +1104,7 @@ void WebPage::sendViewportAttributesChanged() {
 
   ViewportAttributes attr = computeViewportAttributes(
       m_page->viewportArguments(), minimumLayoutFallbackWidth, deviceWidth,
-      deviceHeight, m_page->deviceScaleFactor(), m_viewportSize);
+      deviceHeight, 1, m_viewportSize);
 
   FrameView* view = m_page->mainFrame()->view();
 
@@ -1118,8 +1117,6 @@ void WebPage::sendViewportAttributesChanged() {
   // however.
   // Use FloatSize to avoid truncated values during scale.
   FloatSize contentFixedSize = m_viewportSize;
-
-  contentFixedSize.scale(1 / m_page->deviceScaleFactor());
 
 #if ENABLE(CSS_DEVICE_ADAPTATION)
   // CSS viewport descriptors might be applied to already affected viewport size
