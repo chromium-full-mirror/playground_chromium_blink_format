@@ -546,21 +546,25 @@ void DateTimeSymbolicMonthFieldElement::setValueAsDateTimeFieldsState(
 // ----------------------------
 
 DateTimeWeekFieldElement::DateTimeWeekFieldElement(Document* document,
-                                                   FieldOwner& fieldOwner)
+                                                   FieldOwner& fieldOwner,
+                                                   int minimum,
+                                                   int maximum)
     : DateTimeNumericFieldElement(document,
                                   fieldOwner,
-                                  DateComponents::minimumWeekNumber,
-                                  DateComponents::maximumWeekNumber,
+                                  minimum,
+                                  maximum,
                                   "--") {}
 
 PassRefPtr<DateTimeWeekFieldElement> DateTimeWeekFieldElement::create(
     Document* document,
-    FieldOwner& fieldOwner) {
+    FieldOwner& fieldOwner,
+    int minimum,
+    int maximum) {
   DEFINE_STATIC_LOCAL(
       AtomicString, weekPsuedoId,
       ("-webkit-datetime-edit-week-field", AtomicString::ConstructFromLiteral));
-  RefPtr<DateTimeWeekFieldElement> field =
-      adoptRef(new DateTimeWeekFieldElement(document, fieldOwner));
+  RefPtr<DateTimeWeekFieldElement> field = adoptRef(
+      new DateTimeWeekFieldElement(document, fieldOwner, minimum, maximum));
   field->initialize(weekPsuedoId, AXWeekOfYearFieldText());
   return field.release();
 }
@@ -589,6 +593,12 @@ void DateTimeWeekFieldElement::setValueAsDateTimeFieldsState(
   }
 
   setEmptyValue();
+}
+
+int DateTimeWeekFieldElement::clampValueForHardLimits(int value) const {
+  return Range(DateComponents::minimumWeekNumber,
+               DateComponents::maximumWeekNumber)
+      .clampValue(value);
 }
 
 // ----------------------------
