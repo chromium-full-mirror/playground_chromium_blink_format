@@ -48,6 +48,8 @@ void NetworkProcessCreationParameters::encode(
 #if ENABLE(CUSTOM_PROTOCOLS)
   encoder << urlSchemesRegisteredForCustomProtocols;
 #endif
+  encoder << httpProxy;
+  encoder << httpsProxy;
 #endif
 }
 
@@ -75,6 +77,10 @@ bool NetworkProcessCreationParameters::decode(
   if (!decoder->decode(result.urlSchemesRegisteredForCustomProtocols))
     return false;
 #endif
+  if (!decoder->decode(result.httpProxy))
+    return false;
+  if (!decoder->decode(result.httpsProxy))
+    return false;
 #endif
 
   return true;
