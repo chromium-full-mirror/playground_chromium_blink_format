@@ -208,6 +208,9 @@ void RenderFileUploadControl::computePreferredLogicalWidths() {
             buttonRenderer->maxPreferredLogicalWidth() + afterButtonSpacing;
     m_maxPreferredLogicalWidth =
         static_cast<int>(ceilf(max(minDefaultLabelWidth, defaultLabelWidth)));
+
+    if (!style->width().isPercent())
+      m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
   }
 
   if (style->minWidth().isFixed() && style->minWidth().value() > 0) {
@@ -217,10 +220,7 @@ void RenderFileUploadControl::computePreferredLogicalWidths() {
     m_minPreferredLogicalWidth = max(
         m_minPreferredLogicalWidth,
         adjustContentBoxLogicalWidthForBoxSizing(style->minWidth().value()));
-  } else if (style->width().isPercent())
-    m_minPreferredLogicalWidth = 0;
-  else
-    m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
+  }
 
   if (style->maxWidth().isFixed()) {
     m_maxPreferredLogicalWidth = min(

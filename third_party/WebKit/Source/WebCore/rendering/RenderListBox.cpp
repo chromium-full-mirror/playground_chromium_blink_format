@@ -213,6 +213,9 @@ void RenderListBox::computePreferredLogicalWidths() {
     m_maxPreferredLogicalWidth = m_optionsWidth + 2 * optionsSpacingHorizontal;
     if (m_vBar)
       m_maxPreferredLogicalWidth += m_vBar->width();
+
+    if (!style()->width().isPercent())
+      m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
   }
 
   if (style()->minWidth().isFixed() && style()->minWidth().value() > 0) {
@@ -222,10 +225,7 @@ void RenderListBox::computePreferredLogicalWidths() {
     m_minPreferredLogicalWidth = max(
         m_minPreferredLogicalWidth,
         adjustContentBoxLogicalWidthForBoxSizing(style()->minWidth().value()));
-  } else if (style()->width().isPercent())
-    m_minPreferredLogicalWidth = 0;
-  else
-    m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth;
+  }
 
   if (style()->maxWidth().isFixed()) {
     m_maxPreferredLogicalWidth = min(
