@@ -142,6 +142,10 @@ class TestController {
       WKStringRef messageName,
       WKTypeRef messageBody);
 
+  void didReceiveKeyDownMessageFromInjectedBundle(
+      WKDictionaryRef messageBodyDictionary,
+      bool synchronous);
+
   // WKPageLoaderClient
   static void didCommitLoadForFrame(WKPageRef,
                                     WKFrameRef,
