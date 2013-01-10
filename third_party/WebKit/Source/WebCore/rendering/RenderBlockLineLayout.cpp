@@ -2795,7 +2795,7 @@ void RenderBlock::LineBreaker::skipLeadingWhitespace(
       // so in order to place this child float at the top content edge of the
       // self-collapsing block add the margin back in before placement.
       LayoutUnit marginOffset =
-          (m_block->isSelfCollapsingBlock() &&
+          (m_block->isSelfCollapsingBlock() && m_block->style()->clear() &&
            m_block->getClearDelta(m_block, LayoutUnit()))
               ? m_block->collapsedMarginBeforeForChild(m_block)
               : LayoutUnit();
