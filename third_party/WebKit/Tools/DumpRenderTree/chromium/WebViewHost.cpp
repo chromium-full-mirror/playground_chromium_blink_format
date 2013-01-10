@@ -1037,6 +1037,10 @@ std::string WebViewHost::makeURLErrorDescription(
   return webkit_support::MakeURLErrorDescription(error);
 }
 
+std::string WebViewHost::normalizeLayoutTestURL(const std::string& url) {
+  return m_shell->normalizeLayoutTestURL(url);
+}
+
 // Public functions -----------------------------------------------------------
 
 WebViewHost::WebViewHost(TestShell* shell)

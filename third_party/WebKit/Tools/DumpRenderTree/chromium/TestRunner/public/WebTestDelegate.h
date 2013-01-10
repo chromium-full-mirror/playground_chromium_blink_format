@@ -88,6 +88,9 @@ class WebTestDelegate {
   virtual std::string makeURLErrorDescription(const WebKit::WebURLError&) {
     return std::string();
   }
+  virtual std::string normalizeLayoutTestURL(const std::string&) {
+    return std::string();
+  }
 };
 }
 
