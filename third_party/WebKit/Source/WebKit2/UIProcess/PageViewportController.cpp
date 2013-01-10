@@ -48,7 +48,7 @@ PageViewportController::PageViewportController(
       m_initiallyFitToViewport(true),
       m_hasSuspendedContent(false),
       m_hadUserInteraction(false),
-      m_contentsScale(1),
+      m_pageScaleFactor(1),
       m_pendingPositionChange(false),
       m_pendingScaleChange(false) {
   // Initializing Viewport Raw Attributes to avoid random negative or infinity
@@ -86,7 +86,7 @@ float PageViewportController::outerBoundedViewportScale(
   return innerBoundedViewportScale(viewportScale);
 }
 
-float PageViewportController::devicePixelRatio() const {
+float PageViewportController::deviceScaleFactor() const {
   return m_webPageProxy->deviceScaleFactor();
 }
 
@@ -97,20 +97,20 @@ static inline bool isIntegral(float value) {
 FloatPoint PageViewportController::pixelAlignedFloatPoint(
     const FloatPoint& framePosition) {
 #if PLATFORM(EFL)
-  if (!isIntegral(m_contentsScale)) {
+  if (!isIntegral(m_pageScaleFactor)) {
     // To avoid blurryness, modify the position so that it maps into a discrete
     // device position.
     FloatPoint scaledPos(framePosition);
 
     // Scale by the effective scale factor to compute the screen-relative
     // position.
-    scaledPos.scale(m_contentsScale, m_contentsScale);
+    scaledPos.scale(m_pageScaleFactor, m_pageScaleFactor);
 
     // Round to integer boundaries.
     FloatPoint alignedPos = roundedIntPoint(scaledPos);
 
     // Convert back to CSS coordinates.
-    alignedPos.scale(1 / m_contentsScale, 1 / m_contentsScale);
+    alignedPos.scale(1 / m_pageScaleFactor, 1 / m_pageScaleFactor);
 
     return alignedPos;
   }
@@ -143,7 +143,7 @@ FloatPoint PageViewportController::boundContentsPositionAtScale(
 
 FloatPoint PageViewportController::boundContentsPosition(
     const WebCore::FloatPoint& framePosition) {
-  return boundContentsPositionAtScale(framePosition, m_contentsScale);
+  return boundContentsPositionAtScale(framePosition, m_pageScaleFactor);
 }
 
 void PageViewportController::didCommitLoad() {
@@ -200,7 +200,7 @@ void PageViewportController::didRenderFrame(const IntSize& contentsSize,
 
   if (m_pendingScaleChange) {
     m_pendingScaleChange = false;
-    m_client->setContentsScale(m_contentsScale);
+    m_client->setContentsScale(m_pageScaleFactor);
 
     // The scale changed, we have to re-pixel align.
     m_pendingPositionChange = true;
@@ -275,7 +275,7 @@ void PageViewportController::didChangeContentsVisibility(
   if (!m_pendingPositionChange)
     m_contentsPosition = position;
   if (!m_pendingScaleChange)
-    m_contentsScale = scale;
+    m_pageScaleFactor = scale;
 
   syncVisibleContents(trajectoryVector);
 }
@@ -289,7 +289,7 @@ void PageViewportController::syncVisibleContents(
   FloatRect visibleContentsRect(boundContentsPosition(m_contentsPosition),
                                 visibleContentsSize());
   visibleContentsRect.intersect(FloatRect(FloatPoint::zero(), m_contentsSize));
-  drawingArea->setVisibleContentsRect(visibleContentsRect, m_contentsScale,
+  drawingArea->setVisibleContentsRect(visibleContentsRect, m_pageScaleFactor,
                                       trajectoryVector);
 
   m_client->didChangeVisibleContents();
@@ -323,8 +323,8 @@ void PageViewportController::didChangeViewportAttributes(
 }
 
 FloatSize PageViewportController::visibleContentsSize() const {
-  return FloatSize(m_viewportSize.width() / m_contentsScale,
-                   m_viewportSize.height() / m_contentsScale);
+  return FloatSize(m_viewportSize.width() / m_pageScaleFactor,
+                   m_viewportSize.height() / m_pageScaleFactor);
 }
 
 void PageViewportController::suspendContent() {
@@ -346,7 +346,7 @@ void PageViewportController::resumeContent() {
 }
 
 void PageViewportController::applyScaleAfterRenderingContents(float scale) {
-  m_contentsScale = scale;
+  m_pageScaleFactor = scale;
   m_pendingScaleChange = true;
   syncVisibleContents();
 }
@@ -363,7 +363,7 @@ bool PageViewportController::updateMinimumScaleToFit(bool userInitiatedUpdate) {
     return false;
 
   bool currentlyScaledToFit =
-      fuzzyCompare(m_contentsScale, m_minimumScaleToFit, 0.0001);
+      fuzzyCompare(m_pageScaleFactor, m_minimumScaleToFit, 0.0001);
 
   float minimumScale = WebCore::computeMinimumScaleFactorForContentContained(
       m_rawAttributes, WebCore::roundedIntSize(m_viewportSize),
@@ -381,8 +381,8 @@ bool PageViewportController::updateMinimumScaleToFit(bool userInitiatedUpdate) {
         applyScaleAfterRenderingContents(m_minimumScaleToFit);
       else {
         // Ensure the effective scale stays within bounds.
-        float boundedScale = innerBoundedViewportScale(m_contentsScale);
-        if (!fuzzyCompare(boundedScale, m_contentsScale, 0.0001))
+        float boundedScale = innerBoundedViewportScale(m_pageScaleFactor);
+        if (!fuzzyCompare(boundedScale, m_pageScaleFactor, 0.0001))
           applyScaleAfterRenderingContents(boundedScale);
       }
     }
