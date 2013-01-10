@@ -51,6 +51,11 @@ class WebKeyValueStorageManager : public WebCore::StorageTrackerClient,
   const String& localStorageDirectory() const {
     return m_localStorageDirectory;
   }
+#if ENABLE(INDEXED_DATABASE)
+  const String& indexedDBDatabaseDirectory() const {
+    return m_indexedDBDatabaseDirectory;
+  }
+#endif
 
  private:
   // WebProcessSupplement
@@ -78,6 +83,9 @@ class WebKeyValueStorageManager : public WebCore::StorageTrackerClient,
 
   Vector<uint64_t> m_originsRequestCallbackIDs;
   String m_localStorageDirectory;
+#if ENABLE(INDEXED_DATABASE)
+  String m_indexedDBDatabaseDirectory;
+#endif
   WebProcess* m_process;
 };
 
