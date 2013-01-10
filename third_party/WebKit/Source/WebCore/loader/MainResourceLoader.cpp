@@ -205,13 +205,10 @@ void MainResourceLoader::continueAfterNavigationPolicy(
     // but prevent the ResourceLoader from sending ResourceLoadNotifier
     // callbacks.
     RefPtr<ResourceLoader> resourceLoader = loader();
-    ASSERT(!resourceLoader ||
-           resourceLoader->shouldSendResourceLoadCallbacks());
-    if (resourceLoader)
-      resourceLoader->setSendCallbackPolicy(DoNotSendCallbacks);
+    ASSERT(resourceLoader->shouldSendResourceLoadCallbacks());
+    resourceLoader->setSendCallbackPolicy(DoNotSendCallbacks);
     clearResource();
-    if (resourceLoader)
-      resourceLoader->setSendCallbackPolicy(SendCallbacks);
+    resourceLoader->setSendCallbackPolicy(SendCallbacks);
     handleSubstituteDataLoadSoon(request);
   }
 
