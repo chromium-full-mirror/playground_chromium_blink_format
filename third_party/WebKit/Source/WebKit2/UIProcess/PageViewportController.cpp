@@ -367,7 +367,7 @@ bool PageViewportController::updateMinimumScaleToFit(bool userInitiatedUpdate) {
 
   float minimumScale = WebCore::computeMinimumScaleFactorForContentContained(
       m_rawAttributes, WebCore::roundedIntSize(m_viewportSize),
-      WebCore::roundedIntSize(m_contentsSize), 1);
+      WebCore::roundedIntSize(m_contentsSize));
 
   if (minimumScale <= 0)
     return false;

@@ -311,11 +311,8 @@ ViewportAttributes computeViewportAttributes(ViewportArguments args,
 float computeMinimumScaleFactorForContentContained(
     const ViewportAttributes& result,
     const IntSize& visibleViewport,
-    const IntSize& contentsSize,
-    float devicePixelRatio) {
-  FloatSize viewportSize =
-      convertToUserSpace(visibleViewport, devicePixelRatio);
-
+    const IntSize& contentsSize) {
+  FloatSize viewportSize(visibleViewport);
   return max<float>(result.minimumScale,
                     max(viewportSize.width() / contentsSize.width(),
                         viewportSize.height() / contentsSize.height()));

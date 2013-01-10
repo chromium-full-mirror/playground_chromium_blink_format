@@ -142,8 +142,7 @@ void restrictScaleFactorToInitialScaleIfNotUserScalable(
 float computeMinimumScaleFactorForContentContained(
     const ViewportAttributes& result,
     const IntSize& viewportSize,
-    const IntSize& contentSize,
-    float devicePixelRatio);
+    const IntSize& contentSize);
 
 void setViewportFeature(const String& keyString,
                         const String& valueString,
