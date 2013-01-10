@@ -57,17 +57,16 @@ class MediaStreamDescriptor : public RefCounted<MediaStreamDescriptor> {
   };
 
   static PassRefPtr<MediaStreamDescriptor> create(
-      const String& label,
+      const String& id,
       const MediaStreamSourceVector& audioSources,
       const MediaStreamSourceVector& videoSources) {
-    return adoptRef(
-        new MediaStreamDescriptor(label, audioSources, videoSources));
+    return adoptRef(new MediaStreamDescriptor(id, audioSources, videoSources));
   }
 
   MediaStreamDescriptorClient* client() const { return m_client; }
   void setClient(MediaStreamDescriptorClient* client) { m_client = client; }
 
-  String label() const { return m_label; }
+  String id() const { return m_id; }
 
   unsigned numberOfAudioComponents() const { return m_audioComponents.size(); }
   MediaStreamComponent* audioComponent(unsigned index) const {
@@ -88,10 +87,10 @@ class MediaStreamDescriptor : public RefCounted<MediaStreamDescriptor> {
   }
 
  private:
-  MediaStreamDescriptor(const String& label,
+  MediaStreamDescriptor(const String& id,
                         const MediaStreamSourceVector& audioSources,
                         const MediaStreamSourceVector& videoSources)
-      : m_client(0), m_label(label), m_ended(false) {
+      : m_client(0), m_id(id), m_ended(false) {
     for (size_t i = 0; i < audioSources.size(); i++)
       m_audioComponents.append(MediaStreamComponent::create(audioSources[i]));
 
@@ -100,7 +99,7 @@ class MediaStreamDescriptor : public RefCounted<MediaStreamDescriptor> {
   }
 
   MediaStreamDescriptorClient* m_client;
-  String m_label;
+  String m_id;
   Vector<RefPtr<MediaStreamComponent>> m_audioComponents;
   Vector<RefPtr<MediaStreamComponent>> m_videoComponents;
   bool m_ended;
