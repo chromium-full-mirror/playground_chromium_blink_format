@@ -61,6 +61,7 @@ class InsertionPoint : public HTMLElement {
   virtual bool isSelectValid() = 0;
   virtual const CSSSelectorList& selectorList() = 0;
   virtual Type insertionPointType() const = 0;
+  virtual bool canAffectSelector() const { return false; }
 
   bool resetStyleInheritance() const;
   void setResetStyleInheritance(bool);

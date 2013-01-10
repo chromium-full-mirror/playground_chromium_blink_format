@@ -329,8 +329,10 @@ bool Internals::hasSelectorForIdInShadow(Element* host,
     return 0;
   }
 
-  host->shadow()->ensureSelectFeatureSetCollected();
-  return host->shadow()->selectRuleFeatureSet().hasSelectorForId(idValue);
+  return host->shadow()
+      ->distributor()
+      .ensureSelectFeatureSet(host->shadow())
+      .hasSelectorForId(idValue);
 }
 
 bool Internals::hasSelectorForClassInShadow(Element* host,
@@ -341,8 +343,10 @@ bool Internals::hasSelectorForClassInShadow(Element* host,
     return 0;
   }
 
-  host->shadow()->ensureSelectFeatureSetCollected();
-  return host->shadow()->selectRuleFeatureSet().hasSelectorForClass(className);
+  return host->shadow()
+      ->distributor()
+      .ensureSelectFeatureSet(host->shadow())
+      .hasSelectorForClass(className);
 }
 
 bool Internals::hasSelectorForAttributeInShadow(Element* host,
@@ -353,9 +357,10 @@ bool Internals::hasSelectorForAttributeInShadow(Element* host,
     return 0;
   }
 
-  host->shadow()->ensureSelectFeatureSetCollected();
-  return host->shadow()->selectRuleFeatureSet().hasSelectorForAttribute(
-      attributeName);
+  return host->shadow()
+      ->distributor()
+      .ensureSelectFeatureSet(host->shadow())
+      .hasSelectorForAttribute(attributeName);
 }
 
 bool Internals::hasSelectorForPseudoClassInShadow(Element* host,
@@ -366,9 +371,8 @@ bool Internals::hasSelectorForPseudoClassInShadow(Element* host,
     return 0;
   }
 
-  host->shadow()->ensureSelectFeatureSetCollected();
   const SelectRuleFeatureSet& featureSet =
-      host->shadow()->selectRuleFeatureSet();
+      host->shadow()->distributor().ensureSelectFeatureSet(host->shadow());
   if (pseudoClass == "checked")
     return featureSet.hasSelectorForChecked();
   if (pseudoClass == "enabled")

@@ -52,6 +52,7 @@ class HTMLContentElement : public InsertionPoint {
   virtual Type insertionPointType() const OVERRIDE {
     return ContentInsertionPoint;
   }
+  virtual bool canAffectSelector() const OVERRIDE { return true; }
 
  protected:
   HTMLContentElement(const QualifiedName&, Document*);
