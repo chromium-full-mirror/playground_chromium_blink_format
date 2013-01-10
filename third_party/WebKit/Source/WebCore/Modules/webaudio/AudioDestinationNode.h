@@ -66,6 +66,7 @@ class AudioDestinationNode : public AudioNode, public AudioIOCallback {
     return 2;
   }  // FIXME: update when multi-channel (more than stereo) is supported
 
+  virtual void enableInput() = 0;
   virtual void startRendering() = 0;
 
   AudioSourceProvider* localAudioInputProvider() {
