@@ -96,8 +96,6 @@ void WebKeyValueStorageManager::dispatchDidGetKeyValueStorageOrigins(
 }
 
 void WebKeyValueStorageManager::getKeyValueStorageOrigins(uint64_t callbackID) {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
-
   if (!StorageTracker::tracker().originsLoaded()) {
     m_originsRequestCallbackIDs.append(callbackID);
     return;
@@ -126,8 +124,6 @@ void WebKeyValueStorageManager::dispatchDidModifyOrigin(const String&) {}
 
 void WebKeyValueStorageManager::deleteEntriesForOrigin(
     const SecurityOriginData& originData) {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
-
   RefPtr<SecurityOrigin> origin = SecurityOrigin::create(
       originData.protocol, originData.host, originData.port);
   if (!origin)
@@ -137,7 +133,6 @@ void WebKeyValueStorageManager::deleteEntriesForOrigin(
 }
 
 void WebKeyValueStorageManager::deleteAllEntries() {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_process);
   StorageTracker::tracker().deleteAllOrigins();
 }
 

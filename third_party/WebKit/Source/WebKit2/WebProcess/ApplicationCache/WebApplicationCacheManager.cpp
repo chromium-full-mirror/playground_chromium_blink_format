@@ -62,8 +62,6 @@ void WebApplicationCacheManager::didReceiveMessage(
 
 void WebApplicationCacheManager::getApplicationCacheOrigins(
     uint64_t callbackID) {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
-
   HashSet<RefPtr<SecurityOrigin>, SecurityOriginHash> origins;
 
   cacheStorage().getOriginsWithCache(origins);
@@ -94,8 +92,6 @@ void WebApplicationCacheManager::getApplicationCacheOrigins(
 
 void WebApplicationCacheManager::deleteEntriesForOrigin(
     const SecurityOriginData& originData) {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
-
   RefPtr<SecurityOrigin> origin = SecurityOrigin::create(
       originData.protocol, originData.host, originData.port);
   if (!origin)
@@ -105,14 +101,10 @@ void WebApplicationCacheManager::deleteEntriesForOrigin(
 }
 
 void WebApplicationCacheManager::deleteAllEntries() {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
-
   cacheStorage().deleteAllEntries();
 }
 
 void WebApplicationCacheManager::setAppCacheMaximumSize(uint64_t size) {
-  ChildProcess::LocalTerminationDisabler terminationDisabler(*m_childProcess);
-
   cacheStorage().setMaximumSize(size);
 }
 
