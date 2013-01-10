@@ -184,9 +184,7 @@ class WebSettingsImpl : public WebSettings {
   bool renderVSyncNotificationEnabled() const {
     return m_renderVSyncNotificationEnabled;
   }
-  bool applyDeviceScaleFactorInCompositor() const {
-    return m_applyDeviceScaleFactorInCompositor;
-  }
+  bool applyDeviceScaleFactorInCompositor() const;
   bool applyPageScaleFactorInCompositor() const;
   bool autoZoomFocusedNodeToLegibleScale() const {
     return m_autoZoomFocusedNodeToLegibleScale;
@@ -210,7 +208,6 @@ class WebSettingsImpl : public WebSettings {
   bool m_renderVSyncEnabled;
   bool m_renderVSyncNotificationEnabled;
   bool m_viewportEnabled;
-  bool m_applyDeviceScaleFactorInCompositor;
   bool m_gestureTapHighlightEnabled;
   bool m_autoZoomFocusedNodeToLegibleScale;
   bool m_deferredImageDecodingEnabled;
