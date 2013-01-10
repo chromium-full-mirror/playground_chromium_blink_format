@@ -108,6 +108,9 @@ bool AccessibilityController::addNotificationListener(JSValueRef) {
 bool AccessibilityController::removeNotificationListener() {
   return false;
 }
+#endif
+
+#if !PLATFORM(MAC) && !PLATFORM(GTK) && !PLATFORM(EFL)
 PassRefPtr<AccessibilityUIElement>
 AccessibilityController::accessibleElementById(JSStringRef attribute) {
   return 0;
