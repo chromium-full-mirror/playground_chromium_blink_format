@@ -151,9 +151,9 @@ QJsonObject QWebKitTest::viewport() const {
     viewportData.insert(QLatin1String("isScalable"),
                         viewportHandler->allowsUserScaling());
     viewportData.insert(QLatin1String("minimumScale"),
-                        viewportHandler->minimumContentsScale());
+                        viewportHandler->minimumScale());
     viewportData.insert(QLatin1String("maximumScale"),
-                        viewportHandler->maximumContentsScale());
+                        viewportHandler->maximumScale());
   } else {
     viewportData.insert(QLatin1String("initialScale"), 1.0);
     viewportData.insert(QLatin1String("layoutSize"), toJsonObject(QSizeF()));
@@ -174,6 +174,6 @@ QVariant QWebKitTest::devicePixelRatio() const {
 QVariant QWebKitTest::contentsScale() const {
   if (const PageViewportController* const viewport =
           m_webViewPrivate->viewportController())
-    return viewport->currentContentsScale();
+    return viewport->currentScale();
   return 1.0;
 }
