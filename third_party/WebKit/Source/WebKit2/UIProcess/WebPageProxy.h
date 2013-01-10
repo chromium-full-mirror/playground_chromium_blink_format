@@ -944,6 +944,7 @@ class WebPageProxy : public APIObject
   void didCommitLoadForFrame(uint64_t frameID,
                              const String& mimeType,
                              bool frameHasCustomRepresentation,
+                             uint32_t frameLoadType,
                              const PlatformCertificateInfo&,
                              CoreIPC::MessageDecoder&);
   void didFinishDocumentLoadForFrame(uint64_t frameID,

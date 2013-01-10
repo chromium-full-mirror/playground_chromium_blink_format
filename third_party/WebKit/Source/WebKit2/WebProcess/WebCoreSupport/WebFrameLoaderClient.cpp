@@ -526,6 +526,7 @@ void WebFrameLoaderClient::dispatchDidCommitLoad() {
 
   webPage->send(Messages::WebPageProxy::DidCommitLoadForFrame(
       m_frame->frameID(), response.mimeType(), m_frameHasCustomRepresentation,
+      m_frame->coreFrame()->loader()->loadType(),
       PlatformCertificateInfo(response),
       InjectedBundleUserMessageEncoder(userData.get())));
 
