@@ -70,7 +70,8 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                            int64_t intVersion);
   virtual bool deleteDatabase(const String& name);
 
-  virtual Vector<IDBObjectStoreMetadata> getObjectStores(int64_t databaseId);
+  void getObjectStores(int64_t databaseId,
+                       IDBDatabaseMetadata::ObjectStoreMap*);
   virtual bool createObjectStore(IDBBackingStore::Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId,
@@ -140,8 +141,6 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                                       RecordIdentifier* foundRecordIdentifier,
                                       bool& found) WARN_UNUSED_RETURN;
 
-  virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
-                                              int64_t objectStoreId);
   virtual bool createIndex(IDBBackingStore::Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,
@@ -279,6 +278,9 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
                       const IDBKey&,
                       Vector<char>& foundEncodedPrimaryKey,
                       bool& found);
+  void getIndexes(int64_t databaseId,
+                  int64_t objectStoreId,
+                  IDBObjectStoreMetadata::IndexMap*);
 
   String m_identifier;
   RefPtr<IDBFactoryBackendImpl> m_factory;

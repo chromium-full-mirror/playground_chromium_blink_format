@@ -57,7 +57,10 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   // IDBTransactionBackendInterface
   virtual PassRefPtr<IDBObjectStoreBackendInterface> objectStore(
       int64_t,
-      ExceptionCode&);
+      ExceptionCode&) {
+    ASSERT_NOT_REACHED();
+    return 0;
+  }
   virtual void abort();
   void commit();
   virtual void setCallbacks(IDBTransactionCallbacks* callbacks) {

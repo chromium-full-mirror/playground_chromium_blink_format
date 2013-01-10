@@ -32,7 +32,6 @@
 #include "IDBCursorBackendImpl.h"
 #include "IDBDatabaseException.h"
 #include "IDBFactoryBackendImpl.h"
-#include "IDBIndexBackendImpl.h"
 #include "IDBObjectStoreBackendImpl.h"
 #include "IDBTracing.h"
 #include "IDBTransactionBackendImpl.h"
@@ -40,42 +39,44 @@
 
 namespace WebCore {
 
-class IDBDatabaseBackendImpl::CreateObjectStoreOperation
-    : public IDBTransactionBackendImpl::Operation {
+class CreateObjectStoreOperation : public IDBTransactionBackendImpl::Operation {
  public:
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
-      PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
-    return adoptPtr(new CreateObjectStoreOperation(database, objectStore));
+      PassRefPtr<IDBBackingStore> backingStore,
+      const IDBObjectStoreMetadata& objectStoreMetadata) {
+    return adoptPtr(
+        new CreateObjectStoreOperation(backingStore, objectStoreMetadata));
   }
   virtual void perform(IDBTransactionBackendImpl*);
 
  private:
-  CreateObjectStoreOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
-                             PassRefPtr<IDBObjectStoreBackendImpl> objectStore)
-      : m_database(database), m_objectStore(objectStore) {}
+  CreateObjectStoreOperation(PassRefPtr<IDBBackingStore> backingStore,
+                             const IDBObjectStoreMetadata& objectStoreMetadata)
+      : m_backingStore(backingStore),
+        m_objectStoreMetadata(objectStoreMetadata) {}
 
-  RefPtr<IDBDatabaseBackendImpl> m_database;
-  RefPtr<IDBObjectStoreBackendImpl> m_objectStore;
+  const RefPtr<IDBBackingStore> m_backingStore;
+  const IDBObjectStoreMetadata m_objectStoreMetadata;
 };
 
-class IDBDatabaseBackendImpl::DeleteObjectStoreOperation
-    : public IDBTransactionBackendImpl::Operation {
+class DeleteObjectStoreOperation : public IDBTransactionBackendImpl::Operation {
  public:
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
-      PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
-    return adoptPtr(new DeleteObjectStoreOperation(database, objectStore));
+      PassRefPtr<IDBBackingStore> backingStore,
+      const IDBObjectStoreMetadata& objectStoreMetadata) {
+    return adoptPtr(
+        new DeleteObjectStoreOperation(backingStore, objectStoreMetadata));
   }
   virtual void perform(IDBTransactionBackendImpl*);
 
  private:
-  DeleteObjectStoreOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
-                             PassRefPtr<IDBObjectStoreBackendImpl> objectStore)
-      : m_database(database), m_objectStore(objectStore) {}
+  DeleteObjectStoreOperation(PassRefPtr<IDBBackingStore> backingStore,
+                             const IDBObjectStoreMetadata& objectStoreMetadata)
+      : m_backingStore(backingStore),
+        m_objectStoreMetadata(objectStoreMetadata) {}
 
-  RefPtr<IDBDatabaseBackendImpl> m_database;
-  RefPtr<IDBObjectStoreBackendImpl> m_objectStore;
+  const RefPtr<IDBBackingStore> m_backingStore;
+  const IDBObjectStoreMetadata m_objectStoreMetadata;
 };
 
 class IDBDatabaseBackendImpl::VersionChangeOperation
@@ -111,32 +112,32 @@ class IDBDatabaseBackendImpl::VersionChangeOperation
   RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
 };
 
-class IDBDatabaseBackendImpl::CreateObjectStoreAbortOperation
+class CreateObjectStoreAbortOperation
     : public IDBTransactionBackendImpl::Operation {
  public:
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
       PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
-    return adoptPtr(new CreateObjectStoreAbortOperation(database, objectStore));
+      int64_t objectStoreId) {
+    return adoptPtr(
+        new CreateObjectStoreAbortOperation(database, objectStoreId));
   }
   virtual void perform(IDBTransactionBackendImpl*);
 
  private:
-  CreateObjectStoreAbortOperation(
-      PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore)
-      : m_database(database), m_objectStore(objectStore) {}
+  CreateObjectStoreAbortOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
+                                  int64_t objectStoreId)
+      : m_database(database), m_objectStoreId(objectStoreId) {}
 
-  RefPtr<IDBDatabaseBackendImpl> m_database;
-  RefPtr<IDBObjectStoreBackendImpl> m_objectStore;
+  const RefPtr<IDBDatabaseBackendImpl> m_database;
+  const int64_t m_objectStoreId;
 };
 
-class IDBDatabaseBackendImpl::DeleteObjectStoreAbortOperation
+class DeleteObjectStoreAbortOperation
     : public IDBTransactionBackendImpl::Operation {
  public:
   static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
       PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore) {
+      const IDBObjectStoreMetadata& objectStore) {
     return adoptPtr(new DeleteObjectStoreAbortOperation(database, objectStore));
   }
   virtual void perform(IDBTransactionBackendImpl*);
@@ -144,11 +145,11 @@ class IDBDatabaseBackendImpl::DeleteObjectStoreAbortOperation
  private:
   DeleteObjectStoreAbortOperation(
       PassRefPtr<IDBDatabaseBackendImpl> database,
-      PassRefPtr<IDBObjectStoreBackendImpl> objectStore)
-      : m_database(database), m_objectStore(objectStore) {}
+      const IDBObjectStoreMetadata& objectStoreMetadata)
+      : m_database(database), m_objectStoreMetadata(objectStoreMetadata) {}
 
   RefPtr<IDBDatabaseBackendImpl> m_database;
-  RefPtr<IDBObjectStoreBackendImpl> m_objectStore;
+  IDBObjectStoreMetadata m_objectStoreMetadata;
 };
 
 class IDBDatabaseBackendImpl::VersionChangeAbortOperation
@@ -174,6 +175,102 @@ class IDBDatabaseBackendImpl::VersionChangeAbortOperation
   RefPtr<IDBDatabaseBackendImpl> m_database;
   String m_previousVersion;
   int64_t m_previousIntVersion;
+};
+
+class CreateIndexOperation : public IDBTransactionBackendImpl::Operation {
+ public:
+  static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
+      PassRefPtr<IDBBackingStore> backingStore,
+      int64_t objectStoreId,
+      const IDBIndexMetadata& indexMetadata) {
+    return adoptPtr(
+        new CreateIndexOperation(backingStore, objectStoreId, indexMetadata));
+  }
+  virtual void perform(IDBTransactionBackendImpl*);
+
+ private:
+  CreateIndexOperation(PassRefPtr<IDBBackingStore> backingStore,
+                       int64_t objectStoreId,
+                       const IDBIndexMetadata& indexMetadata)
+      : m_backingStore(backingStore),
+        m_objectStoreId(objectStoreId),
+        m_indexMetadata(indexMetadata) {}
+
+  const RefPtr<IDBBackingStore> m_backingStore;
+  const int64_t m_objectStoreId;
+  const IDBIndexMetadata m_indexMetadata;
+};
+
+class DeleteIndexOperation : public IDBTransactionBackendImpl::Operation {
+ public:
+  static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
+      PassRefPtr<IDBBackingStore> backingStore,
+      int64_t objectStoreId,
+      int64_t indexId) {
+    return adoptPtr(
+        new DeleteIndexOperation(backingStore, objectStoreId, indexId));
+  }
+  virtual void perform(IDBTransactionBackendImpl*);
+
+ private:
+  DeleteIndexOperation(PassRefPtr<IDBBackingStore> backingStore,
+                       int64_t objectStoreId,
+                       int64_t indexId)
+      : m_backingStore(backingStore),
+        m_objectStoreId(objectStoreId),
+        m_indexId(indexId) {}
+
+  const RefPtr<IDBBackingStore> m_backingStore;
+  const int64_t m_objectStoreId;
+  const int64_t m_indexId;
+};
+
+class CreateIndexAbortOperation : public IDBTransactionBackendImpl::Operation {
+ public:
+  static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      int64_t objectStoreId,
+      int64_t indexId) {
+    return adoptPtr(
+        new CreateIndexAbortOperation(database, objectStoreId, indexId));
+  }
+  virtual void perform(IDBTransactionBackendImpl*);
+
+ private:
+  CreateIndexAbortOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
+                            int64_t objectStoreId,
+                            int64_t indexId)
+      : m_database(database),
+        m_objectStoreId(objectStoreId),
+        m_indexId(indexId) {}
+
+  const RefPtr<IDBDatabaseBackendImpl> m_database;
+  const int64_t m_objectStoreId;
+  const int64_t m_indexId;
+};
+
+class DeleteIndexAbortOperation : public IDBTransactionBackendImpl::Operation {
+ public:
+  static PassOwnPtr<IDBTransactionBackendImpl::Operation> create(
+      PassRefPtr<IDBDatabaseBackendImpl> database,
+      int64_t objectStoreId,
+      const IDBIndexMetadata& indexMetadata) {
+    return adoptPtr(
+        new DeleteIndexAbortOperation(database, objectStoreId, indexMetadata));
+  }
+  virtual void perform(IDBTransactionBackendImpl*);
+
+ private:
+  DeleteIndexAbortOperation(PassRefPtr<IDBDatabaseBackendImpl> database,
+                            int64_t objectStoreId,
+                            const IDBIndexMetadata& indexMetadata)
+      : m_database(database),
+        m_objectStoreId(objectStoreId),
+        m_indexMetadata(indexMetadata) {}
+
+  const RefPtr<IDBDatabaseBackendImpl> m_database;
+  const int64_t m_objectStoreId;
+  const IDBIndexMetadata m_indexMetadata;
 };
 
 class GetOperation : public IDBTransactionBackendImpl::Operation {
@@ -208,6 +305,7 @@ class GetOperation : public IDBTransactionBackendImpl::Operation {
         m_keyRange(keyRange),
         m_cursorType(cursorType),
         m_callbacks(callbacks) {
+    ASSERT(metadata.objectStores.contains(objectStoreId));
     ASSERT(metadata.objectStores.get(objectStoreId).id == objectStoreId);
   }
 
@@ -510,6 +608,49 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(const String& name,
   ASSERT(!m_metadata.name.isNull());
 }
 
+void IDBDatabaseBackendImpl::addObjectStore(
+    const IDBObjectStoreMetadata& objectStore,
+    int64_t newMaxObjectStoreId) {
+  ASSERT(!m_metadata.objectStores.contains(objectStore.id));
+  if (newMaxObjectStoreId != IDBObjectStoreMetadata::InvalidId) {
+    ASSERT(m_metadata.maxObjectStoreId < newMaxObjectStoreId);
+    m_metadata.maxObjectStoreId = newMaxObjectStoreId;
+  }
+  m_metadata.objectStores.set(objectStore.id, objectStore);
+}
+
+void IDBDatabaseBackendImpl::removeObjectStore(int64_t objectStoreId) {
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  m_metadata.objectStores.remove(objectStoreId);
+}
+
+void IDBDatabaseBackendImpl::addIndex(int64_t objectStoreId,
+                                      const IDBIndexMetadata& index,
+                                      int64_t newMaxIndexId) {
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  IDBObjectStoreMetadata objectStore =
+      m_metadata.objectStores.get(objectStoreId);
+
+  ASSERT(!objectStore.indexes.contains(index.id));
+  objectStore.indexes.set(index.id, index);
+  if (newMaxIndexId != IDBIndexMetadata::InvalidId) {
+    ASSERT(objectStore.maxIndexId < newMaxIndexId);
+    objectStore.maxIndexId = newMaxIndexId;
+  }
+  m_metadata.objectStores.set(objectStoreId, objectStore);
+}
+
+void IDBDatabaseBackendImpl::removeIndex(int64_t objectStoreId,
+                                         int64_t indexId) {
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  IDBObjectStoreMetadata objectStore =
+      m_metadata.objectStores.get(objectStoreId);
+
+  ASSERT(objectStore.indexes.contains(indexId));
+  objectStore.indexes.remove(indexId);
+  m_metadata.objectStores.set(objectStoreId, objectStore);
+}
+
 bool IDBDatabaseBackendImpl::openInternal() {
   bool success = false;
   bool ok = m_backingStore->getIDBDatabaseMetaData(m_metadata.name, &m_metadata,
@@ -520,7 +661,7 @@ bool IDBDatabaseBackendImpl::openInternal() {
   if (!ok)
     return false;
   if (success) {
-    loadObjectStores();
+    m_backingStore->getObjectStores(m_metadata.id, &m_metadata.objectStores);
     return true;
   }
   return m_backingStore->createIDBDatabaseMetaData(
@@ -535,91 +676,149 @@ PassRefPtr<IDBBackingStore> IDBDatabaseBackendImpl::backingStore() const {
 }
 
 IDBDatabaseMetadata IDBDatabaseBackendImpl::metadata() const {
-  // FIXME: Figure out a way to keep m_metadata.objectStores.get(N).indexes up
-  // to date rather than regenerating this every time.
-  IDBDatabaseMetadata metadata(m_metadata);
-  for (ObjectStoreMap::const_iterator it = m_objectStores.begin();
-       it != m_objectStores.end(); ++it)
-    metadata.objectStores.set(it->value->id(), it->value->metadata());
-  return metadata;
+  return m_metadata;
 }
 
-PassRefPtr<IDBObjectStoreBackendInterface>
-IDBDatabaseBackendImpl::createObjectStore(
-    int64_t id,
-    const String& name,
-    const IDBKeyPath& keyPath,
-    bool autoIncrement,
-    IDBTransactionBackendInterface* transactionPtr,
-    ExceptionCode& ec) {
-  ASSERT(!m_objectStores.contains(id));
+void IDBDatabaseBackendImpl::createObjectStore(int64_t transactionId,
+                                               int64_t objectStoreId,
+                                               const String& name,
+                                               const IDBKeyPath& keyPath,
+                                               bool autoIncrement) {
+  IDB_TRACE("IDBDatabaseBackendImpl::createObjectStore");
+  ASSERT(!m_metadata.objectStores.contains(objectStoreId));
 
-  RefPtr<IDBObjectStoreBackendImpl> objectStore =
-      IDBObjectStoreBackendImpl::create(
-          this, IDBObjectStoreMetadata(
-                    name, id, keyPath, autoIncrement,
-                    IDBObjectStoreBackendInterface::MinimumIndexId));
-  ASSERT(objectStore->name() == name);
+  ASSERT(m_transactions.contains(transactionId));
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
 
-  RefPtr<IDBTransactionBackendImpl> transaction =
-      IDBTransactionBackendImpl::from(transactionPtr);
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+  IDBObjectStoreMetadata objectStoreMetadata(
+      name, objectStoreId, keyPath, autoIncrement,
+      IDBObjectStoreBackendInterface::MinimumIndexId);
 
-  // FIXME: Fix edge cases around transaction aborts that prevent this from just
-  // being ASSERT(id == m_metadata.maxObjectStoreId + 1)
-  ASSERT(id > m_metadata.maxObjectStoreId);
-  m_metadata.maxObjectStoreId = id;
+  transaction->scheduleTask(
+      CreateObjectStoreOperation::create(m_backingStore, objectStoreMetadata),
+      CreateObjectStoreAbortOperation::create(this, objectStoreId));
 
-  if (!transaction->scheduleTask(
-          CreateObjectStoreOperation::create(this, objectStore),
-          CreateObjectStoreAbortOperation::create(this, objectStore))) {
-    ec = IDBDatabaseException::TransactionInactiveError;
-    return 0;
-  }
-
-  m_objectStores.set(id, objectStore);
-  return objectStore.release();
+  addObjectStore(objectStoreMetadata, objectStoreId);
 }
 
-void IDBDatabaseBackendImpl::CreateObjectStoreOperation::perform(
+void CreateObjectStoreOperation::perform(
     IDBTransactionBackendImpl* transaction) {
   IDB_TRACE("CreateObjectStoreOperation");
-  if (!m_database->m_backingStore->createObjectStore(
-          transaction->backingStoreTransaction(), m_database->id(),
-          m_objectStore->id(), m_objectStore->name(), m_objectStore->keyPath(),
-          m_objectStore->autoIncrement())) {
+  if (!m_backingStore->createObjectStore(
+          transaction->backingStoreTransaction(), transaction->database()->id(),
+          m_objectStoreMetadata.id, m_objectStoreMetadata.name,
+          m_objectStoreMetadata.keyPath, m_objectStoreMetadata.autoIncrement)) {
     RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
         IDBDatabaseException::UnknownError,
         String::format("Internal error creating object store '%s'.",
-                       m_objectStore->name().utf8().data()));
+                       m_objectStoreMetadata.name.utf8().data()));
     transaction->abort(error.release());
     return;
   }
 }
 
-PassRefPtr<IDBObjectStoreBackendImpl> IDBDatabaseBackendImpl::objectStore(
-    int64_t id) {
-  return m_objectStores.get(id);
-}
+void IDBDatabaseBackendImpl::deleteObjectStore(int64_t transactionId,
+                                               int64_t objectStoreId) {
+  IDB_TRACE("IDBDatabaseBackendImpl::deleteObjectStore");
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  const IDBObjectStoreMetadata& objectStoreMetadata =
+      m_metadata.objectStores.get(objectStoreId);
 
-void IDBDatabaseBackendImpl::deleteObjectStore(
-    int64_t id,
-    IDBTransactionBackendInterface* transactionPtr,
-    ExceptionCode& ec) {
-  ASSERT(m_objectStores.contains(id));
-
-  RefPtr<IDBObjectStoreBackendImpl> objectStore = m_objectStores.get(id);
-  RefPtr<IDBTransactionBackendImpl> transaction =
-      IDBTransactionBackendImpl::from(transactionPtr);
+  ASSERT(m_transactions.contains(transactionId));
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
   ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
-  if (!transaction->scheduleTask(
-          DeleteObjectStoreOperation::create(this, objectStore),
-          DeleteObjectStoreAbortOperation::create(this, objectStore))) {
-    ec = IDBDatabaseException::TransactionInactiveError;
+  transaction->scheduleTask(
+      DeleteObjectStoreOperation::create(m_backingStore, objectStoreMetadata),
+      DeleteObjectStoreAbortOperation::create(this, objectStoreMetadata));
+  removeObjectStore(objectStoreId);
+}
+
+void IDBDatabaseBackendImpl::createIndex(int64_t transactionId,
+                                         int64_t objectStoreId,
+                                         int64_t indexId,
+                                         const String& name,
+                                         const IDBKeyPath& keyPath,
+                                         bool unique,
+                                         bool multiEntry) {
+  IDB_TRACE("IDBDatabaseBackendImpl::createIndex");
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  const IDBObjectStoreMetadata objectStore =
+      m_metadata.objectStores.get(objectStoreId);
+
+  ASSERT(!objectStore.indexes.contains(indexId));
+  const IDBIndexMetadata indexMetadata(name, indexId, keyPath, unique,
+                                       multiEntry);
+
+  ASSERT(m_transactions.contains(transactionId));
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
+  transaction->scheduleTask(
+      CreateIndexOperation::create(m_backingStore, objectStoreId,
+                                   indexMetadata),
+      CreateIndexAbortOperation::create(this, objectStoreId, indexId));
+
+  addIndex(objectStoreId, indexMetadata, indexId);
+}
+
+void CreateIndexOperation::perform(IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("CreateIndexOperation");
+  if (!m_backingStore->createIndex(
+          transaction->backingStoreTransaction(), transaction->database()->id(),
+          m_objectStoreId, m_indexMetadata.id, m_indexMetadata.name,
+          m_indexMetadata.keyPath, m_indexMetadata.unique,
+          m_indexMetadata.multiEntry)) {
+    transaction->abort(IDBDatabaseError::create(
+        IDBDatabaseException::UnknownError,
+        String::format("Internal error when trying to create index '%s'.",
+                       m_indexMetadata.name.utf8().data())));
     return;
   }
-  m_objectStores.remove(id);
+}
+
+void CreateIndexAbortOperation::perform(
+    IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("CreateIndexAbortOperation");
+  ASSERT(!transaction);
+  m_database->removeIndex(m_objectStoreId, m_indexId);
+}
+
+void IDBDatabaseBackendImpl::deleteIndex(int64_t transactionId,
+                                         int64_t objectStoreId,
+                                         int64_t indexId) {
+  IDB_TRACE("IDBDatabaseBackendImpl::deleteIndex");
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
+  const IDBObjectStoreMetadata objectStore =
+      m_metadata.objectStores.get(objectStoreId);
+
+  ASSERT(objectStore.indexes.contains(indexId));
+  const IDBIndexMetadata& indexMetadata = objectStore.indexes.get(indexId);
+
+  ASSERT(m_transactions.contains(transactionId));
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
+  transaction->scheduleTask(
+      DeleteIndexOperation::create(m_backingStore, objectStoreId, indexId),
+      DeleteIndexAbortOperation::create(this, objectStoreId, indexMetadata));
+
+  removeIndex(objectStoreId, indexId);
+}
+
+void DeleteIndexOperation::perform(IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("DeleteIndexOperation");
+  m_backingStore->deleteIndex(transaction->backingStoreTransaction(),
+                              transaction->database()->id(), m_objectStoreId,
+                              m_indexId);
+}
+
+void DeleteIndexAbortOperation::perform(
+    IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("DeleteIndexAbortOperation");
+  ASSERT(!transaction);
+  m_database->addIndex(m_objectStoreId, m_indexMetadata,
+                       IDBIndexMetadata::InvalidId);
 }
 
 void IDBDatabaseBackendImpl::commit(int64_t transactionId) {
@@ -643,7 +842,7 @@ void IDBDatabaseBackendImpl::get(int64_t transactionId,
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
 
   transaction->scheduleTask(GetOperation::create(
-      m_backingStore, metadata(), objectStoreId, indexId, keyRange,
+      m_backingStore, m_metadata, objectStoreId, indexId, keyRange,
       keyOnly ? IDBCursorBackendInterface::KeyOnly
               : IDBCursorBackendInterface::KeyAndValue,
       callbacks));
@@ -767,7 +966,7 @@ void IDBDatabaseBackendImpl::put(int64_t transactionId,
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   const IDBObjectStoreMetadata objectStoreMetadata =
-      metadata().objectStores.get(objectStoreId);
+      m_metadata.objectStores.get(objectStoreId);
 
   ASSERT(objectStoreMetadata.autoIncrement || key.get());
 
@@ -914,9 +1113,9 @@ void IDBDatabaseBackendImpl::setIndexKeys(int64_t transactionId,
   Vector<OwnPtr<IDBObjectStoreBackendImpl::IndexWriter>> indexWriters;
   String errorMessage;
   bool obeysConstraints = false;
-  ASSERT(metadata().objectStores.contains(objectStoreId));
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
   const IDBObjectStoreMetadata& objectStoreMetadata =
-      metadata().objectStores.get(objectStoreId);
+      m_metadata.objectStores.get(objectStoreId);
   bool backingStoreSuccess = IDBObjectStoreBackendImpl::makeIndexWriters(
       transaction, store.get(), id(), objectStoreMetadata, primaryKey, false,
       indexIds, indexKeys, &indexWriters, &errorMessage, obeysConstraints);
@@ -1035,7 +1234,7 @@ void IDBDatabaseBackendImpl::count(int64_t transactionId,
   IDB_TRACE("IDBDatabaseBackendImpl::count");
   ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  ASSERT(metadata().objectStores.contains(objectStoreId));
+  ASSERT(m_metadata.objectStores.contains(objectStoreId));
   transaction->scheduleTask(CountOperation::create(
       m_backingStore, id(), objectStoreId, indexId, keyRange, callbacks));
 }
@@ -1081,7 +1280,6 @@ void IDBDatabaseBackendImpl::deleteRange(int64_t transactionId,
 
 void DeleteRangeOperation::perform(IDBTransactionBackendImpl* transaction) {
   IDB_TRACE("DeleteRangeOperation");
-
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       m_backingStore->openObjectStoreCursor(
           transaction->backingStoreTransaction(), m_databaseId, m_objectStoreId,
@@ -1117,17 +1315,17 @@ void ClearOperation::perform(IDBTransactionBackendImpl* transaction) {
   m_callbacks->onSuccess();
 }
 
-void IDBDatabaseBackendImpl::DeleteObjectStoreOperation::perform(
+void DeleteObjectStoreOperation::perform(
     IDBTransactionBackendImpl* transaction) {
   IDB_TRACE("DeleteObjectStoreOperation");
-  bool ok = m_database->m_backingStore->deleteObjectStore(
-      transaction->backingStoreTransaction(), m_database->id(),
-      m_objectStore->id());
+  bool ok = m_backingStore->deleteObjectStore(
+      transaction->backingStoreTransaction(), transaction->database()->id(),
+      m_objectStoreMetadata.id);
   if (!ok) {
     RefPtr<IDBDatabaseError> error = IDBDatabaseError::create(
         IDBDatabaseException::UnknownError,
         String::format("Internal error deleting object store '%s'.",
-                       m_objectStore->name().utf8().data()));
+                       m_objectStoreMetadata.name.utf8().data()));
     transaction->abort(error);
   }
 }
@@ -1439,7 +1637,7 @@ void IDBDatabaseBackendImpl::deleteDatabaseFinal(
   m_metadata.version = NoStringVersion;
   m_metadata.id = InvalidId;
   m_metadata.intVersion = IDBDatabaseMetadata::NoIntVersion;
-  m_objectStores.clear();
+  m_metadata.objectStores.clear();
   callbacks->onSuccess();
 }
 
@@ -1491,36 +1689,24 @@ void IDBDatabaseBackendImpl::close(
   m_closingConnection = false;
 }
 
-void IDBDatabaseBackendImpl::loadObjectStores() {
-  Vector<int64_t> ids;
-  Vector<String> names;
-  Vector<IDBKeyPath> keyPaths;
-  Vector<bool> autoIncrementFlags;
-  Vector<int64_t> maxIndexIds;
-  Vector<IDBObjectStoreMetadata> objectStores =
-      m_backingStore->getObjectStores(m_metadata.id);
-
-  for (size_t i = 0; i < objectStores.size(); i++)
-    m_objectStores.set(objectStores[i].id, IDBObjectStoreBackendImpl::create(
-                                               this, objectStores[i]));
+void CreateObjectStoreAbortOperation::perform(
+    IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("CreateObjectStoreAbortOperation");
+  ASSERT(!transaction);
+  m_database->removeObjectStore(m_objectStoreId);
 }
 
-void IDBDatabaseBackendImpl::CreateObjectStoreAbortOperation::perform(
+void DeleteObjectStoreAbortOperation::perform(
     IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("DeleteObjectStoreAbortOperation");
   ASSERT(!transaction);
-  ASSERT(m_database->m_objectStores.contains(m_objectStore->id()));
-  m_database->m_objectStores.remove(m_objectStore->id());
-}
-
-void IDBDatabaseBackendImpl::DeleteObjectStoreAbortOperation::perform(
-    IDBTransactionBackendImpl* transaction) {
-  ASSERT(!transaction);
-  ASSERT(!m_database->m_objectStores.contains(m_objectStore->id()));
-  m_database->m_objectStores.set(m_objectStore->id(), m_objectStore);
+  m_database->addObjectStore(m_objectStoreMetadata,
+                             IDBObjectStoreMetadata::InvalidId);
 }
 
 void IDBDatabaseBackendImpl::VersionChangeAbortOperation::perform(
     IDBTransactionBackendImpl* transaction) {
+  IDB_TRACE("VersionChangeAbortOperation");
   ASSERT(!transaction);
   m_database->m_metadata.version = m_previousVersion;
   m_database->m_metadata.intVersion = m_previousIntVersion;

@@ -58,10 +58,6 @@ class IDBFakeBackingStore : public IDBBackingStore {
   }
   virtual bool deleteDatabase(const String& name) OVERRIDE { return false; }
 
-  virtual Vector<IDBObjectStoreMetadata> getObjectStores(
-      int64_t databaseId) OVERRIDE {
-    return Vector<IDBObjectStoreMetadata>();
-  }
   virtual bool createObjectStore(Transaction*,
                                  int64_t databaseId,
                                  int64_t objectStoreId,
@@ -101,10 +97,6 @@ class IDBFakeBackingStore : public IDBBackingStore {
     return true;
   }
 
-  virtual Vector<IDBIndexMetadata> getIndexes(int64_t databaseId,
-                                              int64_t objectStoreId) OVERRIDE {
-    return Vector<IDBIndexMetadata>();
-  }
   virtual bool createIndex(Transaction*,
                            int64_t databaseId,
                            int64_t objectStoreId,

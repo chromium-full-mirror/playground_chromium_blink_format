@@ -29,7 +29,6 @@
 #include "Dictionary.h"
 #include "IDBCursor.h"
 #include "IDBIndex.h"
-#include "IDBIndexBackendInterface.h"
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBMetadata.h"
@@ -55,9 +54,8 @@ class IDBObjectStore : public ScriptWrappable,
  public:
   static PassRefPtr<IDBObjectStore> create(
       const IDBObjectStoreMetadata& metadata,
-      PassRefPtr<IDBObjectStoreBackendInterface> backend,
       IDBTransaction* transaction) {
-    return adoptRef(new IDBObjectStore(metadata, backend, transaction));
+    return adoptRef(new IDBObjectStore(metadata, transaction));
   }
   ~IDBObjectStore() {}
 
@@ -195,9 +193,7 @@ class IDBObjectStore : public ScriptWrappable,
   IDBDatabaseBackendInterface* backendDB() const;
 
  private:
-  IDBObjectStore(const IDBObjectStoreMetadata&,
-                 PassRefPtr<IDBObjectStoreBackendInterface>,
-                 IDBTransaction*);
+  IDBObjectStore(const IDBObjectStoreMetadata&, IDBTransaction*);
 
   int64_t findIndexId(const String& name) const;
   bool containsIndex(const String& name) const {
@@ -205,7 +201,6 @@ class IDBObjectStore : public ScriptWrappable,
   }
 
   IDBObjectStoreMetadata m_metadata;
-  RefPtr<IDBObjectStoreBackendInterface> m_backend;
   RefPtr<IDBTransaction> m_transaction;
   bool m_deleted;
 
