@@ -649,6 +649,7 @@ class RenderBox : public RenderBoxModelObject {
 
   virtual int verticalScrollbarWidth() const;
   int horizontalScrollbarHeight() const;
+  int instrinsicScrollbarLogicalWidth() const;
   int scrollbarLogicalHeight() const {
     return style()->isHorizontalWritingMode() ? horizontalScrollbarHeight()
                                               : verticalScrollbarWidth();

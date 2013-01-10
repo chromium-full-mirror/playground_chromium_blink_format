@@ -203,22 +203,11 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
 
     m_maxPreferredLogicalWidth =
         std::max(m_minPreferredLogicalWidth, m_maxPreferredLogicalWidth);
-  }
 
-  LayoutUnit scrollbarWidth = 0;
-  if (hasOverflowClip()) {
-    if (isHorizontalWritingMode() && styleToUse->overflowY() == OSCROLL) {
-      ASSERT(layer()->hasVerticalScrollbar());
-      scrollbarWidth = verticalScrollbarWidth();
-    } else if (!isHorizontalWritingMode() &&
-               styleToUse->overflowX() == OSCROLL) {
-      ASSERT(layer()->hasHorizontalScrollbar());
-      scrollbarWidth = horizontalScrollbarHeight();
-    }
+    LayoutUnit scrollbarWidth = instrinsicScrollbarLogicalWidth();
+    m_maxPreferredLogicalWidth += scrollbarWidth;
+    m_minPreferredLogicalWidth += scrollbarWidth;
   }
-
-  m_maxPreferredLogicalWidth += scrollbarWidth;
-  m_minPreferredLogicalWidth += scrollbarWidth;
 
   // FIXME: This should probably be checking for isSpecified since you should be
   // able to use percentage, calc or viewport relative values for min-width.
