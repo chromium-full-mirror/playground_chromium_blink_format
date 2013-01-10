@@ -73,7 +73,10 @@ class WebFormElement : public WebElement {
 
   enum AutocompleteResult {
     AutocompleteResultSuccess,
-    AutocompleteResultError
+    AutocompleteResultError,  // FIXME: Remove when not used any more.
+    AutocompleteResultErrorDisabled,
+    AutocompleteResultErrorCancel,
+    AutocompleteResultErrorInvalid,
   };
   WEBKIT_EXPORT void finishRequestAutocomplete(
       WebFormElement::AutocompleteResult);
