@@ -27,6 +27,7 @@
 // Windows release build.
 
 #include "ActiveDOMObject.cpp"
+#include "AncestorChainWalker.cpp"
 #include "Attr.cpp"
 #include "BeforeTextInsertedEvent.cpp"
 #include "BeforeUnloadEvent.cpp"
