@@ -839,6 +839,27 @@ void RenderBox::applyCachedClipAndScrollOffsetForRepaint(
   paintRect = intersection(paintRect, clipRect);
 }
 
+LayoutUnit RenderBox::minIntrinsicLogicalWidth() const {
+  LayoutUnit minLogicalWidth = 0;
+  LayoutUnit maxLogicalWidth = 0;
+  computeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
+  return minLogicalWidth + borderAndPaddingLogicalWidth();
+}
+
+LayoutUnit RenderBox::maxIntrinsicLogicalWidth() const {
+  LayoutUnit minLogicalWidth = 0;
+  LayoutUnit maxLogicalWidth = 0;
+  computeIntrinsicLogicalWidths(minLogicalWidth, maxLogicalWidth);
+  return maxLogicalWidth + borderAndPaddingLogicalWidth();
+}
+
+void RenderBox::computeIntrinsicLogicalWidths(
+    LayoutUnit& minLogicalWidth,
+    LayoutUnit& maxLogicalWidth) const {
+  minLogicalWidth = minPreferredLogicalWidth() - borderAndPaddingLogicalWidth();
+  maxLogicalWidth = maxPreferredLogicalWidth() - borderAndPaddingLogicalWidth();
+}
+
 LayoutUnit RenderBox::minPreferredLogicalWidth() const {
   if (preferredLogicalWidthsDirty())
     const_cast<RenderBox*>(this)->computePreferredLogicalWidths();
@@ -2287,9 +2308,9 @@ LayoutUnit RenderBox::computeLogicalWidthInRegionUsing(
   }
 
   if (logicalWidth.type() == MinContent)
-    return minPreferredLogicalWidth();
+    return minIntrinsicLogicalWidth();
   if (logicalWidth.type() == MaxContent)
-    return maxPreferredLogicalWidth();
+    return maxIntrinsicLogicalWidth();
 
   RenderView* renderView = view();
   LayoutUnit marginStart = minimumValueForLength(

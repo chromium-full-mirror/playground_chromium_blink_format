@@ -431,6 +431,9 @@ class RenderBox : public RenderBoxModelObject {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
+  LayoutUnit minIntrinsicLogicalWidth() const;
+  LayoutUnit maxIntrinsicLogicalWidth() const;
+
   virtual LayoutUnit minPreferredLogicalWidth() const;
   virtual LayoutUnit maxPreferredLogicalWidth() const;
 
@@ -985,6 +988,9 @@ class RenderBox : public RenderBoxModelObject {
       LogicalExtentComputedValues&) const;
   void computePositionedLogicalWidthReplaced(
       LogicalExtentComputedValues&) const;
+
+  virtual void computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth,
+                                             LayoutUnit& maxLogicalWidth) const;
 
   // This function calculates the minimum and maximum preferred widths for an
   // object.

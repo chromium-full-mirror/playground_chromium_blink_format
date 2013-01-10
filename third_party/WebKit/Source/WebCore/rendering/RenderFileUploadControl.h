@@ -48,6 +48,9 @@ class RenderFileUploadControl : public RenderBlock {
 
   virtual bool canBeReplacedWithInlineRunIn() const OVERRIDE;
   virtual void updateFromElement();
+  virtual void computeIntrinsicLogicalWidths(
+      LayoutUnit& minLogicalWidth,
+      LayoutUnit& maxLogicalWidth) const OVERRIDE;
   virtual void computePreferredLogicalWidths();
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
 
