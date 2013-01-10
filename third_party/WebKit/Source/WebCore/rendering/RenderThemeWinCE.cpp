@@ -419,7 +419,7 @@ bool RenderThemeWinCE::paintSearchFieldCancelButton(RenderObject* o,
   int y = r.y() + (r.height() - cancelSize.height()) / 2 + 1;
   IntRect cancelBounds(IntPoint(x, y), cancelSize);
   paintInfo.context->save();
-  paintInfo.context->addRoundedRectClip(RoundedRect(
+  paintInfo.context->clipRoundedRect(RoundedRect(
       cancelBounds, cancelRadius, cancelRadius, cancelRadius, cancelRadius));
   paintInfo.context->fillRect(cancelBounds, buttonColor, ColorSpaceDeviceRGB);
 

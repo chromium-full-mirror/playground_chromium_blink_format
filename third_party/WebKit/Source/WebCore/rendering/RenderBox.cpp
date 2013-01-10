@@ -1137,7 +1137,7 @@ void RenderBox::paintBoxDecorations(PaintInfo& paintInfo,
     // beginning the layer).
     RoundedRect border = style()->getRoundedBorderFor(paintRect, view());
     stateSaver.save();
-    paintInfo.context->addRoundedRectClip(border);
+    paintInfo.context->clipRoundedRect(border);
     paintInfo.context->beginTransparencyLayer(1);
   }
 
@@ -1501,7 +1501,7 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo,
           : overflowClipRect(accumulatedOffset, paintInfo.renderRegion));
   paintInfo.context->save();
   if (style()->hasBorderRadius())
-    paintInfo.context->addRoundedRectClip(style()->getRoundedInnerBorderFor(
+    paintInfo.context->clipRoundedRect(style()->getRoundedInnerBorderFor(
         LayoutRect(accumulatedOffset, size())));
   paintInfo.context->clip(clipRect);
   return true;

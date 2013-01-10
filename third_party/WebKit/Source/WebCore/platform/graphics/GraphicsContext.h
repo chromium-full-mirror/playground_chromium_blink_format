@@ -438,7 +438,7 @@ class GraphicsContext {
 
   void clip(const IntRect&);
   void clip(const FloatRect&);
-  void addRoundedRectClip(const RoundedRect&);
+  void clipRoundedRect(const RoundedRect&);
   void clipOut(const IntRect&);
   void clipOutRoundedRect(const RoundedRect&);
   void clipPath(const Path&, WindRule);

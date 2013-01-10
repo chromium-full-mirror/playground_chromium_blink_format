@@ -318,7 +318,7 @@ void GraphicsContext::clip(const Path& path) {
                               PlatformContextSkia::AntiAliased);
 }
 
-void GraphicsContext::addRoundedRectClip(const RoundedRect& rect) {
+void GraphicsContext::clipRoundedRect(const RoundedRect& rect) {
   if (paintingDisabled())
     return;
 

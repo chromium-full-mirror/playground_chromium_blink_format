@@ -3668,7 +3668,7 @@ void RenderLayer::clipToRect(RenderLayer* rootLayer,
         inContainingBlockChain(this, layer)) {
       LayoutPoint delta;
       layer->convertToLayerCoords(rootLayer, delta);
-      context->addRoundedRectClip(
+      context->clipRoundedRect(
           layer->renderer()->style()->getRoundedInnerBorderFor(
               LayoutRect(delta, layer->size())));
     }

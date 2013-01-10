@@ -841,13 +841,13 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
                                     mainFunction.get(), false, false));
   paintInfo.context->save();
   CGContextClipToRect(context, bound.rect());
-  paintInfo.context->addRoundedRectClip(bound);
+  paintInfo.context->clipRoundedRect(bound);
   CGContextDrawShading(context, mainShading.get());
   paintInfo.context->restore();
 
   paintInfo.context->save();
   CGContextClipToRect(context, topGradient);
-  paintInfo.context->addRoundedRectClip(
+  paintInfo.context->clipRoundedRect(
       RoundedRect(enclosingIntRect(topGradient), bound.radii().topLeft(),
                   bound.radii().topRight(), IntSize(), IntSize()));
   CGContextDrawShading(context, topShading.get());
@@ -856,7 +856,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
   if (!bottomGradient.isEmpty()) {
     paintInfo.context->save();
     CGContextClipToRect(context, bottomGradient);
-    paintInfo.context->addRoundedRectClip(
+    paintInfo.context->clipRoundedRect(
         RoundedRect(enclosingIntRect(bottomGradient), IntSize(), IntSize(),
                     bound.radii().bottomLeft(), bound.radii().bottomRight()));
     CGContextDrawShading(context, bottomShading.get());
@@ -865,7 +865,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
 
   paintInfo.context->save();
   CGContextClipToRect(context, bound.rect());
-  paintInfo.context->addRoundedRectClip(bound);
+  paintInfo.context->clipRoundedRect(bound);
   CGContextDrawShading(context, leftShading.get());
   CGContextDrawShading(context, rightShading.get());
   paintInfo.context->restore();
@@ -1066,7 +1066,7 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
         CGPointMake(bounds.rect().x(), bounds.rect().maxY()),
         mainFunction.get(), false, false));
 
-  paintInfo.context->addRoundedRectClip(bounds);
+  paintInfo.context->clipRoundedRect(bounds);
   CGContextDrawShading(context, mainShading.get());
   paintInfo.context->restore();
 
