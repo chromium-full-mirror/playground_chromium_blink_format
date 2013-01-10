@@ -543,7 +543,6 @@ void InspectorProfilerAgent::reportMemoryUsage(
   info.addWeakPointer(m_frontend);
   info.addMember(m_profiles);
   info.addMember(m_snapshots);
-  info.addMember(m_profileNameIdleTimeMap);
 }
 
 void InspectorProfilerAgent::willProcessTask() {

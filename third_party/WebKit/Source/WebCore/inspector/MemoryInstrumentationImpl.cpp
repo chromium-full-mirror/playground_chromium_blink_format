@@ -127,7 +127,6 @@ void MemoryInstrumentationClientImpl::reportMemoryUsage(
   info.addMember(m_visitedObjects);
   info.addMember(m_allocatedObjects);
   info.addMember(m_countedObjects);
-  info.addMember(m_graphSerializer);
 }
 
 void MemoryInstrumentationImpl::processDeferredObjects() {

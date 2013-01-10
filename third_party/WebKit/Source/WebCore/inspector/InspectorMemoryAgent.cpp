@@ -410,7 +410,6 @@ class ExternalStringsRoot : public ExternalStringVisitor {
     ScriptProfiler::visitExternalStrings(
         const_cast<ExternalStringsRoot*>(this));
     m_memoryClassInfo = 0;
-    info.ignoreMember(m_memoryClassInfo);
   }
 
  private:
@@ -431,7 +430,6 @@ class ExternalArraysRoot : public ExternalArrayVisitor {
     m_memoryClassInfo = &info;
     ScriptProfiler::visitExternalArrays(const_cast<ExternalArraysRoot*>(this));
     m_memoryClassInfo = 0;
-    info.ignoreMember(m_memoryClassInfo);
   }
 
  private:
