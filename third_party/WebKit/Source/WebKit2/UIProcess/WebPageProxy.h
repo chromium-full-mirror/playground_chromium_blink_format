@@ -597,6 +597,7 @@ class WebPageProxy : public APIObject
 #endif
 
   void pageScaleFactorDidChange(double);
+  void pageZoomFactorDidChange(double);
 
   void setMemoryCacheClientCallsEnabled(bool);
 
