@@ -792,8 +792,11 @@ void RenderLayerCompositor::addToOverlapMap(OverlapMap& overlapMap,
     return;
 
   if (!boundsComputed) {
+    // FIXME: If this layer's overlap bounds include its children, we don't need
+    // to add its
+    // children's bounds to the overlap map.
     layerBounds = enclosingIntRect(
-        overlapMap.geometryMap().absoluteRect(layer->localBoundingBox()));
+        overlapMap.geometryMap().absoluteRect(layer->overlapBounds()));
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
     if (layerBounds.isEmpty())
@@ -902,7 +905,7 @@ void RenderLayerCompositor::computeCompositingRequirements(
     // If we're testing for overlap, we only need to composite if we overlap
     // something that is already composited.
     absBounds = enclosingIntRect(
-        overlapMap->geometryMap().absoluteRect(layer->localBoundingBox()));
+        overlapMap->geometryMap().absoluteRect(layer->overlapBounds()));
 
     // Empty rects never intersect, but we need them to for the purposes of
     // overlap testing.
