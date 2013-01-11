@@ -101,7 +101,7 @@ static v8::Handle<v8::Value> readOnlyStringAttrAttrGetter(
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->readOnlyStringAttr(), info.GetIsolate(),
-                  ReturnPersistentHandle);
+                  ReturnUnsafeHandle);
 }
 
 static v8::Handle<v8::Value> readOnlyTestObjAttrAttrGetter(
@@ -132,7 +132,7 @@ static v8::Handle<v8::Value> staticStringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   return v8String(TestObj::staticStringAttr(), info.GetIsolate(),
-                  ReturnPersistentHandle);
+                  ReturnUnsafeHandle);
 }
 
 static void staticStringAttrAttrSetter(v8::Local<v8::String> name,
@@ -225,7 +225,7 @@ static v8::Handle<v8::Value> stringAttrAttrGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->stringAttr(), info.GetIsolate(), ReturnPersistentHandle);
+  return v8String(imp->stringAttr(), info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void stringAttrAttrSetter(v8::Local<v8::String> name,
@@ -298,7 +298,7 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->fastGetAttribute(WebCore::HTMLNames::reflectedstringattrAttr),
-      info.GetIsolate(), ReturnPersistentHandle);
+      info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
@@ -374,7 +374,7 @@ static v8::Handle<v8::Value> reflectedURLAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->getURLAttribute(WebCore::HTMLNames::reflectedurlattrAttr),
-      info.GetIsolate(), ReturnPersistentHandle);
+      info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void reflectedURLAttrAttrSetter(v8::Local<v8::String> name,
@@ -393,7 +393,7 @@ static v8::Handle<v8::Value> reflectedStringAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->fastGetAttribute(WebCore::HTMLNames::customContentStringAttrAttr),
-      info.GetIsolate(), ReturnPersistentHandle);
+      info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void reflectedStringAttrAttrSetter(v8::Local<v8::String> name,
@@ -450,7 +450,7 @@ static v8::Handle<v8::Value> reflectedCustomURLAttrAttrGetter(
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(
       imp->getURLAttribute(WebCore::HTMLNames::customContentURLAttrAttr),
-      info.GetIsolate(), ReturnPersistentHandle);
+      info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void reflectedCustomURLAttrAttrSetter(v8::Local<v8::String> name,
@@ -529,7 +529,7 @@ static v8::Handle<v8::Value> stringAttrWithGetterExceptionAttrGetter(
   String v = imp->stringAttrWithGetterException(ec);
   if (UNLIKELY(ec))
     return setDOMException(ec, info.GetIsolate());
-  return v8String(v, info.GetIsolate(), ReturnPersistentHandle);
+  return v8String(v, info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static void stringAttrWithGetterExceptionAttrSetter(
@@ -547,7 +547,7 @@ static v8::Handle<v8::Value> stringAttrWithSetterExceptionAttrGetter(
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
   return v8String(imp->stringAttrWithSetterException(), info.GetIsolate(),
-                  ReturnPersistentHandle);
+                  ReturnUnsafeHandle);
 }
 
 static void stringAttrWithSetterExceptionAttrSetter(
@@ -1115,7 +1115,7 @@ static void idAttrSetter(v8::Local<v8::String> name,
 static v8::Handle<v8::Value> hashAttrGetter(v8::Local<v8::String> name,
                                             const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  return v8String(imp->hash(), info.GetIsolate(), ReturnPersistentHandle);
+  return v8String(imp->hash(), info.GetIsolate(), ReturnUnsafeHandle);
 }
 
 static v8::Handle<v8::Value> replaceableAttributeAttrGetter(
@@ -1647,7 +1647,7 @@ static v8::Handle<v8::Value> conditionalMethod1Callback(
     const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   return v8String(imp->conditionalMethod1(), args.GetIsolate(),
-                  ReturnPersistentHandle);
+                  ReturnUnsafeHandle);
 }
 
 #endif  // ENABLE(Condition1)
