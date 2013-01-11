@@ -132,7 +132,7 @@ class InspectorPageAgent
       WTF::String* cookiesString);
   virtual void deleteCookie(ErrorString*,
                             const String& cookieName,
-                            const String& domain);
+                            const String& url);
   virtual void getResourceTree(ErrorString*,
                                RefPtr<TypeBuilder::Page::FrameResourceTree>&);
   virtual void getResourceContent(ErrorString*,
