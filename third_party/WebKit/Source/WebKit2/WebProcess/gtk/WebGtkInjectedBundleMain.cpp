@@ -29,6 +29,6 @@ extern "C" __declspec(dllexport)
 #else
 extern "C"
 #endif
-    void WKBundleInitialize(WKBundleRef bundle, WKTypeRef) {
-  WebGtkExtensionManager::shared().initialize(bundle);
+    void WKBundleInitialize(WKBundleRef bundle, WKTypeRef userData) {
+  WebGtkExtensionManager::shared().initialize(bundle, userData);
 }
