@@ -53,6 +53,7 @@
 #include "DocumentLoader.h"
 #include "DragController.h"
 #include "DragData.h"
+#include "DragScrollTimer.h"
 #include "DragSession.h"
 #include "Editor.h"
 #include "EventHandler.h"
@@ -411,6 +412,7 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
       m_autofillPopup(0),
       m_isTransparent(false),
       m_tabsToLinks(false),
+      m_dragScrollTimer(adoptPtr(new DragScrollTimer)),
       m_isCancelingFullScreen(false),
       m_benchmarkSupport(this)
 #if USE(ACCELERATED_COMPOSITING)
@@ -3302,11 +3304,14 @@ void WebViewImpl::dragSourceEndedAt(const WebPoint& clientPoint,
                          false, 0);
   m_page->mainFrame()->eventHandler()->dragSourceEndedAt(
       pme, static_cast<DragOperation>(operation));
+  m_dragScrollTimer->stop();
 }
 
 void WebViewImpl::dragSourceMovedTo(const WebPoint& clientPoint,
                                     const WebPoint& screenPoint,
-                                    WebDragOperation operation) {}
+                                    WebDragOperation operation) {
+  m_dragScrollTimer->triggerScroll(mainFrameImpl()->frameView(), clientPoint);
+}
 
 void WebViewImpl::dragSourceSystemDragEnded() {
   // It's possible for us to get this callback while not doing a drag if
@@ -3384,6 +3389,8 @@ void WebViewImpl::dragTargetDrop(const WebPoint& clientPoint,
 
   m_dragOperation = WebDragOperationNone;
   m_currentDragData = 0;
+
+  m_dragScrollTimer->stop();
 }
 
 WebDragOperation WebViewImpl::dragTargetDragEnterOrOver(
@@ -3412,6 +3419,11 @@ WebDragOperation WebViewImpl::dragTargetDragEnterOrOver(
     dropEffect = DragOperationNone;
 
   m_dragOperation = static_cast<WebDragOperation>(dropEffect);
+
+  if (dragAction == DragOver)
+    m_dragScrollTimer->triggerScroll(mainFrameImpl()->frameView(), clientPoint);
+  else
+    m_dragScrollTimer->stop();
 
   return m_dragOperation;
 }

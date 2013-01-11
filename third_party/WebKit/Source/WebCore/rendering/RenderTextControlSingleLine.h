@@ -65,7 +65,7 @@ class RenderTextControlSingleLine : public RenderTextControl {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction) OVERRIDE;
 
-  virtual void autoscroll(const IntPoint&);
+  virtual void autoscroll();
 
   // Subclassed to forward to our inner div.
   virtual int scrollLeft() const;
