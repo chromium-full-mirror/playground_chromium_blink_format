@@ -134,7 +134,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
                                 const String& selectors,
                                 RefPtr<TypeBuilder::Array<int>>& result);
   virtual void getDocument(ErrorString*, RefPtr<TypeBuilder::DOM::Node>& root);
-  virtual void requestChildNodes(ErrorString*, int nodeId);
+  virtual void requestChildNodes(ErrorString*, int nodeId, const int* depth);
   virtual void setAttributeValue(ErrorString*,
                                  int elementId,
                                  const String& name,
@@ -294,7 +294,7 @@ class InspectorDOMAgent : public InspectorBaseAgent<InspectorDOMAgent>,
   Element* assertEditableElement(ErrorString*, int nodeId);
 
   int pushNodePathToFrontend(Node*);
-  void pushChildNodesToFrontend(int nodeId);
+  void pushChildNodesToFrontend(int nodeId, int depth = 1);
 
   bool hasBreakpoint(Node*, int type);
   void updateSubtreeBreakpoints(Node* root, uint32_t rootMask, bool value);
