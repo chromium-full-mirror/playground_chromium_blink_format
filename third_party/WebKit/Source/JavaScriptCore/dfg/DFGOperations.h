@@ -539,10 +539,9 @@ size_t DFG_OPERATION dfgConvertJSValueToInt32(ExecState*,
 size_t DFG_OPERATION dfgConvertJSValueToBoolean(ExecState*,
                                                 EncodedJSValue) WTF_INTERNAL;
 
-#if DFG_ENABLE(VERBOSE_SPECULATION_FAILURE)
 void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState*,
+                                                         void*,
                                                          void*) WTF_INTERNAL;
-#endif
 
 void DFG_OPERATION triggerReoptimizationNow(CodeBlock*) WTF_INTERNAL;
 
