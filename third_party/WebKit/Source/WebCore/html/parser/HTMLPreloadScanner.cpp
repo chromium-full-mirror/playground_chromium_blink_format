@@ -169,7 +169,13 @@ HTMLPreloadScanner::HTMLPreloadScanner(Document* document,
     : m_document(document),
       m_cssScanner(document),
       m_tokenizer(HTMLTokenizer::create(options)),
-      m_inStyle(false) {}
+      m_inStyle(false)
+#if ENABLE(TEMPLATE_ELEMENT)
+      ,
+      m_templateCount(0)
+#endif
+{
+}
 
 void HTMLPreloadScanner::appendToEnd(const SegmentedString& source) {
   m_source.append(source);
@@ -198,11 +204,22 @@ void HTMLPreloadScanner::processToken() {
     }
   }
 
-  if (m_token.type() != HTMLTokenTypes::StartTag)
+  if (m_token.type() != HTMLTokenTypes::StartTag) {
+#if ENABLE(TEMPLATE_ELEMENT)
+    if (m_templateCount && m_token.type() == HTMLTokenTypes::EndTag &&
+        AtomicString(m_token.name().data()) == templateTag)
+      m_templateCount--;
+#endif
     return;
+  }
 
   PreloadTask task(m_token);
   m_tokenizer->updateStateFor(task.tagName());
+
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (task.tagName() == templateTag)
+    m_templateCount++;
+#endif
 
   if (task.tagName() == styleTag)
     m_inStyle = true;
@@ -211,9 +228,17 @@ void HTMLPreloadScanner::processToken() {
     updatePredictedBaseElementURL(
         KURL(m_document->url(), task.baseElementHref()));
 
-  task.preload(m_document, m_predictedBaseElementURL.isEmpty()
-                               ? m_document->baseURL()
-                               : m_predictedBaseElementURL);
+  bool preload = true;
+
+#if ENABLE(TEMPLATE_ELEMENT)
+  if (m_templateCount)
+    preload = false;
+#endif
+
+  if (preload)
+    task.preload(m_document, m_predictedBaseElementURL.isEmpty()
+                                 ? m_document->baseURL()
+                                 : m_predictedBaseElementURL);
 }
 
 void HTMLPreloadScanner::updatePredictedBaseElementURL(
