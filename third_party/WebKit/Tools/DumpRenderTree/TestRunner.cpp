@@ -3183,7 +3183,6 @@ void TestRunner::makeWindowObject(JSContextRef context,
   JSRetainPtr<JSStringRef> testRunnerStr(
       Adopt, JSStringCreateWithUTF8CString("testRunner"));
   ref();
-  ref();
 
   JSClassRef classRef = getJSClass();
   JSValueRef layoutTestContollerObject = JSObjectMake(context, classRef, this);
