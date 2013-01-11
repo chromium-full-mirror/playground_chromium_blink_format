@@ -84,7 +84,8 @@ class QWEBKIT_EXPORT QWebSettings {
     CSSGridLayoutEnabled,
     ScrollAnimatorEnabled,
     CaretBrowsingEnabled,
-    NotificationsEnabled
+    NotificationsEnabled,
+    WebAudioEnabled
   };
   enum WebGraphic {
     MissingImageGraphic,

@@ -65,6 +65,7 @@ class TestRunner : public QObject {
     return m_disallowIncreaseForApplicationCacheQuota;
   }
   bool shouldDumpAsText() const { return m_textDump; }
+  bool shouldDumpAsAudio() const { return m_audioDump; }
   bool shouldDumpPixels() const { return m_shouldDumpPixels; }
   bool shouldDumpBackForwardList() const { return m_dumpBackForwardList; }
   bool shouldDumpChildrenAsText() const { return m_dumpChildrenAsText; }
@@ -83,6 +84,8 @@ class TestRunner : public QObject {
   bool waitForPolicy() const { return m_waitForPolicy; }
   bool ignoreReqestForPermission() const { return m_ignoreDesktopNotification; }
   bool isPrinting() { return m_isPrinting; }
+
+  const QByteArray& audioData() const { return m_audioData; }
 
   void reset();
 
@@ -316,6 +319,8 @@ class TestRunner : public QObject {
   void setAlwaysAcceptCookies(bool);
   void setAlwaysBlockCookies(bool);
 
+  void setAudioData(const QByteArray&);
+
  private Q_SLOTS:
   void processWork();
 
@@ -325,6 +330,7 @@ class TestRunner : public QObject {
  private:
   bool m_hasDumped;
   bool m_textDump;
+  bool m_audioDump;
   bool m_shouldDumpPixels;
   bool m_disallowIncreaseForApplicationCacheQuota;
   bool m_dumpBackForwardList;
@@ -352,6 +358,8 @@ class TestRunner : public QObject {
   QWebHistory* m_webHistory;
   QStringList m_desktopNotificationAllowedOrigins;
   bool m_ignoreDesktopNotification;
+
+  QByteArray m_audioData;
 
   bool m_shouldTimeout;
   int m_timeout;

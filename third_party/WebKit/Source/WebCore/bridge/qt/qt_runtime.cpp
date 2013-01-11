@@ -105,7 +105,7 @@ typedef enum {
   QObj,
   Object,
   Null,
-  RTUint8ClampedArray
+  RTUint8Array
 } JSRealType;
 
 #if defined(QTWK_RUNTIME_CONVERSION_DEBUG) || defined(QTWK_RUNTIME_MATCH_DEBUG)
@@ -148,8 +148,8 @@ void registerCustomType(int qtMetaTypeId,
   customRuntimeConversions()->insert(qtMetaTypeId, conversion);
 }
 
-static bool isJSUint8ClampedArray(JSObjectRef object) {
-  return toJS(object)->inherits(&JSUint8ClampedArray::s_info);
+static bool isJSUint8Array(JSObjectRef object) {
+  return toJS(object)->inherits(&JSUint8Array::s_info);
 }
 
 static bool isJSArray(JSObjectRef object) {
@@ -180,8 +180,8 @@ static JSRealType valueRealType(JSContextRef context,
 
   JSObjectRef object = JSValueToObject(context, value, exception);
 
-  if (isJSUint8ClampedArray(object))
-    return RTUint8ClampedArray;
+  if (isJSUint8Array(object))
+    return RTUint8Array;
   if (isJSArray(object))
     return Array;
   if (isJSDate(object))
@@ -395,7 +395,7 @@ QVariant convertValueToQVariant(JSContextRef context,
       case QObj:
         hint = QMetaType::QObjectStar;
         break;
-      case RTUint8ClampedArray:
+      case RTUint8Array:
         hint = QMetaType::QByteArray;
         break;
       case Array:
@@ -537,9 +537,8 @@ QVariant convertValueToQVariant(JSContextRef context,
     }
 
     case QMetaType::QByteArray: {
-      if (type == RTUint8ClampedArray) {
-        WTF::Uint8ClampedArray* arr =
-            toUint8ClampedArray(toJS(toJS(context), value));
+      if (type == RTUint8Array) {
+        WTF::Uint8Array* arr = toUint8Array(toJS(toJS(context), value));
         ret = QVariant(QByteArray(reinterpret_cast<const char*>(arr->data()),
                                   arr->length()));
         dist = 0;
