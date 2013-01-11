@@ -300,7 +300,8 @@ bool Internals::isValidContentSelect(Element* insertionPoint,
     return false;
   }
 
-  return toInsertionPoint(insertionPoint)->isSelectValid();
+  return isHTMLContentElement(insertionPoint) &&
+         toHTMLContentElement(insertionPoint)->isSelectValid();
 }
 
 Node* Internals::treeScopeRootNode(Node* node, ExceptionCode& ec) {

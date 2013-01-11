@@ -68,8 +68,15 @@ class DetailsSummaryElement : public HTMLContentElement {
 
  private:
   DetailsSummaryElement(Document* document)
-      : HTMLContentElement(HTMLNames::webkitShadowContentTag, document) {
-    setSelect(summaryQuerySelector());
+      : HTMLContentElement(HTMLNames::webkitShadowContentTag, document) {}
+
+  virtual MatchType matchTypeFor(Node* node) OVERRIDE {
+    if (node->isElementNode() &&
+        node ==
+            node->parentNode()->querySelector(summaryQuerySelector(),
+                                              ASSERT_NO_EXCEPTION))
+      return AlwaysMatches;
+    return NeverMatches;
   }
 };
 

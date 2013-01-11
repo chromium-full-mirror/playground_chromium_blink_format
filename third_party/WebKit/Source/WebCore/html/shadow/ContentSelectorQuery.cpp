@@ -72,8 +72,7 @@ bool ContentSelectorDataList::matches(
 ContentSelectorQuery::ContentSelectorQuery(InsertionPoint* insertionPoint)
     : m_insertionPoint(insertionPoint),
       m_selectorChecker(insertionPoint->document()) {
-  if (insertionPoint->isSelectValid())
-    m_selectors.initialize(insertionPoint->selectorList());
+  m_selectors.initialize(insertionPoint->selectorList());
 }
 
 bool ContentSelectorQuery::matches(const Vector<RefPtr<Node>>& siblings,
@@ -81,16 +80,17 @@ bool ContentSelectorQuery::matches(const Vector<RefPtr<Node>>& siblings,
   Node* node = siblings[nth].get();
   ASSERT(node);
 
-  if (m_insertionPoint->select().isNull() ||
-      m_insertionPoint->select().isEmpty())
-    return true;
-
-  if (!m_insertionPoint->isSelectValid())
-    return false;
-
-  if (!node->isElementNode())
-    return false;
-
-  return m_selectors.matches(m_selectorChecker, siblings, nth);
+  switch (m_insertionPoint->matchTypeFor(node)) {
+    case InsertionPoint::AlwaysMatches:
+      return true;
+    case InsertionPoint::NeverMatches:
+      return false;
+    case InsertionPoint::HasToMatchSelector:
+      return node->isElementNode() &&
+             m_selectors.matches(m_selectorChecker, siblings, nth);
+    default:
+      ASSERT_NOT_REACHED();
+      return false;
+  }
 }
 }

@@ -45,6 +45,8 @@ class InsertionPoint : public HTMLElement {
  public:
   enum Type { ShadowInsertionPoint, ContentInsertionPoint };
 
+  enum MatchType { AlwaysMatches, NeverMatches, HasToMatchSelector };
+
   virtual ~InsertionPoint();
 
   bool hasDistribution() const { return !m_distribution.isEmpty(); }
@@ -57,9 +59,8 @@ class InsertionPoint : public HTMLElement {
 
   PassRefPtr<NodeList> getDistributedNodes() const;
 
-  virtual const AtomicString& select() const = 0;
-  virtual bool isSelectValid() = 0;
-  virtual const CSSSelectorList& selectorList() = 0;
+  virtual MatchType matchTypeFor(Node*) { return AlwaysMatches; }
+  virtual const CSSSelectorList& selectorList() { return emptySelectorList(); }
   virtual Type insertionPointType() const = 0;
   virtual bool canAffectSelector() const { return false; }
 
@@ -85,6 +86,8 @@ class InsertionPoint : public HTMLElement {
   Node* previousTo(const Node* node) const {
     return m_distribution.previousTo(node);
   }
+
+  static const CSSSelectorList& emptySelectorList();
 
  protected:
   InsertionPoint(const QualifiedName&, Document*);

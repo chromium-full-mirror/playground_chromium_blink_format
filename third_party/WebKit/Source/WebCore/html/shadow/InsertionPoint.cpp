@@ -186,6 +186,11 @@ bool InsertionPoint::contains(const Node* node) const {
           ScopeContentDistribution::assignedTo(toShadowRoot(node)) == this);
 }
 
+const CSSSelectorList& InsertionPoint::emptySelectorList() {
+  DEFINE_STATIC_LOCAL(CSSSelectorList, selectorList, (CSSSelectorList()));
+  return selectorList;
+}
+
 InsertionPoint* resolveReprojection(const Node* projectedNode) {
   InsertionPoint* insertionPoint = 0;
   const Node* current = projectedNode;
