@@ -439,7 +439,7 @@ void ScrollingCoordinator::handleWheelEventPhase(
 }
 #endif
 
-bool ScrollingCoordinator::hasVisibleSlowRepaintFixedObjects(
+bool ScrollingCoordinator::hasVisibleSlowRepaintViewportConstrainedObjects(
     FrameView* frameView) const {
   const FrameView::ViewportConstrainedObjectSet* viewportConstrainedObjects =
       frameView->viewportConstrainedObjects();
@@ -460,8 +460,8 @@ bool ScrollingCoordinator::hasVisibleSlowRepaintFixedObjects(
     // Any explicit reason that a fixed position element is not composited
     // shouldn't cause slow scrolling.
     if (!layer->isComposited() &&
-        layer->compositor()->fixedPositionLayerNotCompositedReason(layer) ==
-            RenderLayerCompositor::NoReason)
+        layer->viewportConstrainedNotCompositedReason() ==
+            RenderLayer::NoNotCompositedReason)
       return true;
   }
   return false;
@@ -486,8 +486,8 @@ MainThreadScrollingReasons ScrollingCoordinator::mainThreadScrollingReasons()
     mainThreadScrollingReasons |=
         HasViewportConstrainedObjectsWithoutSupportingFixedLayers;
   if (supportsFixedPositionLayers() &&
-      hasVisibleSlowRepaintFixedObjects(frameView))
-    mainThreadScrollingReasons |= HasNonLayerFixedObjects;
+      hasVisibleSlowRepaintViewportConstrainedObjects(frameView))
+    mainThreadScrollingReasons |= HasNonLayerViewportConstrainedObjects;
   if (m_page->mainFrame()->document()->isImageDocument())
     mainThreadScrollingReasons |= IsImageDocument;
 
@@ -530,8 +530,8 @@ String ScrollingCoordinator::mainThreadScrollingReasonsAsText(
                     HasViewportConstrainedObjectsWithoutSupportingFixedLayers)
     stringBuilder.append(
         "Has viewport constrained objects without supporting fixed layers, ");
-  if (reasons & ScrollingCoordinator::HasNonLayerFixedObjects)
-    stringBuilder.append("Has non-layer fixed objects, ");
+  if (reasons & ScrollingCoordinator::HasNonLayerViewportConstrainedObjects)
+    stringBuilder.append("Has non-layer viewport-constrained objects, ");
   if (reasons & ScrollingCoordinator::IsImageDocument)
     stringBuilder.append("Is image document, ");
 

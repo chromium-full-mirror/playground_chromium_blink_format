@@ -280,17 +280,6 @@ class RenderLayerCompositor : public GraphicsLayerClient,
     m_reevaluateCompositingAfterLayout = true;
   }
 
-  enum FixedPositionLayerNotCompositedReason {
-    NoReason,
-    LayerBoundsOutOfView,
-    DescendantOfTransformedElement,
-  };
-
-  FixedPositionLayerNotCompositedReason fixedPositionLayerNotCompositedReason(
-      const RenderLayer* layer) const {
-    return m_fixedPositionLayerNotCompositedReasonMap.get(layer);
-  }
-
  private:
   class OverlapMap;
 
@@ -310,12 +299,13 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   virtual void flushLayers(GraphicsLayerUpdater*) OVERRIDE;
 
   // Whether the given RL needs a compositing layer.
-  bool needsToBeComposited(const RenderLayer*,
-                           FixedPositionLayerNotCompositedReason* = 0) const;
+  bool needsToBeComposited(
+      const RenderLayer*,
+      RenderLayer::ViewportConstrainedNotCompositedReason* = 0) const;
   // Whether the layer has an intrinsic need for compositing layer.
   bool requiresCompositingLayer(
       const RenderLayer*,
-      FixedPositionLayerNotCompositedReason* = 0) const;
+      RenderLayer::ViewportConstrainedNotCompositedReason* = 0) const;
   // Whether the layer could ever be composited.
   bool canBeComposited(const RenderLayer*) const;
 
@@ -400,7 +390,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   bool requiresCompositingForPosition(
       RenderObject*,
       const RenderLayer*,
-      FixedPositionLayerNotCompositedReason* = 0) const;
+      RenderLayer::ViewportConstrainedNotCompositedReason* = 0) const;
   bool requiresCompositingForOverflowScrolling(const RenderLayer*) const;
   bool requiresCompositingForIndirectReason(
       RenderObject*,
@@ -493,11 +483,6 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   double m_obligatoryBackingStoreBytes;
   double m_secondaryBackingStoreBytes;
 #endif
-
-  typedef HashMap<const RenderLayer*, FixedPositionLayerNotCompositedReason>
-      FixedPositionLayerNotCompositedReasonMap;
-  FixedPositionLayerNotCompositedReasonMap
-      m_fixedPositionLayerNotCompositedReasonMap;
 };
 
 }  // namespace WebCore
