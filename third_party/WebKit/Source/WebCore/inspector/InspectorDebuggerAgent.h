@@ -77,9 +77,6 @@ class InspectorDebuggerAgent
   virtual void supportsSeparateScriptCompilationAndExecution(ErrorString*,
                                                              bool*);
 
-  virtual void enable(ErrorString*);
-  virtual void disable(ErrorString*);
-
   virtual void setFrontend(InspectorFrontend*);
   virtual void clearFrontend();
   virtual void restore();
@@ -89,6 +86,8 @@ class InspectorDebuggerAgent
   void addMessageToConsole(MessageSource, MessageType);
 
   // Part of the protocol.
+  virtual void enable(ErrorString*);
+  virtual void disable(ErrorString*);
   virtual void setBreakpointsActive(ErrorString*, bool active);
 
   virtual void setBreakpointByUrl(
@@ -207,6 +206,7 @@ class InspectorDebuggerAgent
       ErrorString*,
       const int* executionContextId) = 0;
 
+  virtual void enable();
   virtual void disable();
   virtual void didPause(ScriptState*,
                         const ScriptValue& callFrames,
@@ -215,7 +215,6 @@ class InspectorDebuggerAgent
   void reset();
 
  private:
-  void enable();
   bool enabled();
 
   PassRefPtr<TypeBuilder::Array<TypeBuilder::Debugger::CallFrame>>

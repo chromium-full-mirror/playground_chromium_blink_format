@@ -68,13 +68,13 @@ PageDebuggerAgent::PageDebuggerAgent(
 
 PageDebuggerAgent::~PageDebuggerAgent() {}
 
-void PageDebuggerAgent::enable(ErrorString* errorString) {
-  InspectorDebuggerAgent::enable(errorString);
+void PageDebuggerAgent::enable() {
+  InspectorDebuggerAgent::enable();
   m_instrumentingAgents->setPageDebuggerAgent(this);
 }
 
-void PageDebuggerAgent::disable(ErrorString* errorString) {
-  InspectorDebuggerAgent::disable(errorString);
+void PageDebuggerAgent::disable() {
+  InspectorDebuggerAgent::disable();
   m_instrumentingAgents->setPageDebuggerAgent(0);
 }
 
