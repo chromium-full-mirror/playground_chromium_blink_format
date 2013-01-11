@@ -527,7 +527,7 @@ class ProgramExecutable : public ScriptExecutable {
     return executable;
   }
 
-  JSObject* initalizeGlobalProperties(JSGlobalData&, CallFrame*, JSScope*);
+  JSObject* initializeGlobalProperties(JSGlobalData&, CallFrame*, JSScope*);
 
   static void destroy(JSCell*);
 

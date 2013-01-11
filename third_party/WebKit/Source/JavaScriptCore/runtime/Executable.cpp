@@ -412,9 +412,10 @@ int ProgramExecutable::addGlobalVar(JSGlobalObject* globalObject,
   return index;
 }
 
-JSObject* ProgramExecutable::initalizeGlobalProperties(JSGlobalData& globalData,
-                                                       CallFrame* callFrame,
-                                                       JSScope* scope) {
+JSObject* ProgramExecutable::initializeGlobalProperties(
+    JSGlobalData& globalData,
+    CallFrame* callFrame,
+    JSScope* scope) {
   ASSERT(scope);
   JSGlobalObject* globalObject = scope->globalObject();
   ASSERT(globalObject);
