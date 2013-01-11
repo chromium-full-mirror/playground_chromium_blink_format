@@ -46,10 +46,6 @@ class BaseChooserOnlyDateAndTimeInputType : public BaseDateAndTimeInputType,
   void closeDateTimeChooser();
 
   // InputType functions:
-  virtual RenderObject* createRenderer(RenderArena*,
-                                       RenderStyle*) const OVERRIDE;
-  virtual void updateInnerTextValue() OVERRIDE;
-  void forwardEvent(Event*) OVERRIDE;
   virtual void createShadowSubtree() OVERRIDE;
   virtual void detach() OVERRIDE;
   virtual void setValue(const String&,
