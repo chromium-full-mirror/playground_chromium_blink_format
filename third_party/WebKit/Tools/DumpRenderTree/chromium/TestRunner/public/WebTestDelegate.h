@@ -40,6 +40,7 @@ namespace WebKit {
 class WebGamepads;
 class WebIntentRequest;
 struct WebContextMenuData;
+struct WebRect;
 struct WebURLError;
 }
 
@@ -91,6 +92,9 @@ class WebTestDelegate {
   virtual std::string normalizeLayoutTestURL(const std::string&) {
     return std::string();
   }
+  virtual void setClientWindowRect(const WebKit::WebRect&) {}
+  virtual void setSelectTrailingWhitespaceEnabled(bool) {}
+  virtual void setSmartInsertDeleteEnabled(bool) {}
 };
 }
 
