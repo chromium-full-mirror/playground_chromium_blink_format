@@ -98,7 +98,8 @@ ScrollingCoordinatorChromium::~ScrollingCoordinatorChromium() {
   delete m_private;
 }
 
-void ScrollingCoordinatorChromium::frameViewLayoutUpdated(FrameView*) {
+void ScrollingCoordinatorChromium::frameViewLayoutUpdated(
+    FrameView* frameView) {
   ASSERT(m_page);
 
   // Compute the region of the page that we can't do fast scrolling for. This
@@ -117,6 +118,8 @@ void ScrollingCoordinatorChromium::frameViewLayoutUpdated(FrameView*) {
                                        touchEventTargetRects);
   setTouchEventTargetRects(touchEventTargetRects);
 #endif
+  if (m_private->scrollLayer())
+    m_private->scrollLayer()->setBounds(frameView->contentsSize());
 }
 
 void ScrollingCoordinatorChromium::touchEventTargetRectsDidChange(
