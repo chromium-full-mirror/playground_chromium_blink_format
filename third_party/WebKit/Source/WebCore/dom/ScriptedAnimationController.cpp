@@ -125,6 +125,10 @@ void ScriptedAnimationController::serviceScriptedAnimations(
       1000.0 *
       m_document->loader()->timing()->monotonicTimeToZeroBasedDocumentTime(
           monotonicTimeNow);
+  double legacyHighResNowMs =
+      1000.0 *
+      m_document->loader()->timing()->monotonicTimeToPseudoWallTime(
+          monotonicTimeNow);
 
   // First, generate a list of callbacks to consider.  Callbacks registered from
   // this point
@@ -143,7 +147,10 @@ void ScriptedAnimationController::serviceScriptedAnimations(
       InspectorInstrumentationCookie cookie =
           InspectorInstrumentation::willFireAnimationFrame(m_document,
                                                            callback->m_id);
-      callback->handleEvent(highResNowMs);
+      if (callback->m_useLegacyTimeBase)
+        callback->handleEvent(legacyHighResNowMs);
+      else
+        callback->handleEvent(highResNowMs);
       InspectorInstrumentation::didFireAnimationFrame(cookie);
     }
   }

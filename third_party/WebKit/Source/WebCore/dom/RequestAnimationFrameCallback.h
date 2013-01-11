@@ -43,6 +43,7 @@ class RequestAnimationFrameCallback
 
   int m_id;
   bool m_firedOrCancelled;
+  bool m_useLegacyTimeBase;
 };
 }
 
