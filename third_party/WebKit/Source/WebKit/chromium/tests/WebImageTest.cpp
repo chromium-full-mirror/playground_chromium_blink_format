@@ -61,7 +61,12 @@ static PassRefPtr<SharedBuffer> readFile(const char* fileName) {
   return SharedBuffer::adoptVector(buffer);
 }
 
-TEST(WebImageTest, PNGImage) {
+#if OS(LINUX)
+TEST(WebImageTest, PNGImage)
+#else
+TEST(WebImageTest, DISABLED_PNGImage)
+#endif
+{
   RefPtr<SharedBuffer> data = readFile("white-1x1.png");
   ASSERT_TRUE(data.get());
 
@@ -72,7 +77,12 @@ TEST(WebImageTest, PNGImage) {
             image.getSkBitmap().getColor(0, 0));
 }
 
-TEST(WebImageTest, ICOImage) {
+#if OS(LINUX)
+TEST(WebImageTest, ICOImage)
+#else
+TEST(WebImageTest, DISABLED_ICOImage)
+#endif
+{
   RefPtr<SharedBuffer> data = readFile("black-and-white.ico");
   ASSERT_TRUE(data.get());
 
