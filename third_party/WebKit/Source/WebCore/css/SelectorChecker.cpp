@@ -66,19 +66,19 @@ SelectorChecker::SelectorChecker(Document* document)
       m_documentIsHTML(document->isHTMLDocument()),
       m_mode(ResolvingStyle) {}
 
-bool SelectorChecker::checkSelector(CSSSelector* sel,
-                                    Element* element,
-                                    bool isFastCheckableSelector) const {
+bool SelectorChecker::matches(CSSSelector* sel,
+                              Element* element,
+                              bool isFastCheckableSelector) const {
   if (isFastCheckableSelector && !element->isSVGElement()) {
     if (!fastCheckRightmostSelector(sel, element, VisitedMatchDisabled))
       return false;
-    return fastCheckSelector(sel, element);
+    return fastCheck(sel, element);
   }
 
   PseudoId ignoreDynamicPseudo = NOPSEUDO;
-  return checkSelector(SelectorCheckingContext(
-                           sel, element, SelectorChecker::VisitedMatchDisabled),
-                       ignoreDynamicPseudo) == SelectorMatches;
+  return match(SelectorCheckingContext(sel, element,
+                                       SelectorChecker::VisitedMatchDisabled),
+               ignoreDynamicPseudo) == SelectorMatches;
 }
 
 namespace {
@@ -184,8 +184,8 @@ inline bool SelectorChecker::fastCheckRightmostSelector(
   return false;
 }
 
-bool SelectorChecker::fastCheckSelector(const CSSSelector* selector,
-                                        const Element* element) const {
+bool SelectorChecker::fastCheck(const CSSSelector* selector,
+                                const Element* element) const {
   ASSERT(fastCheckRightmostSelector(selector, element, VisitedMatchEnabled));
 
   const CSSSelector* topChildOrSubselector = 0;
@@ -282,11 +282,11 @@ bool SelectorChecker::isFastCheckableSelector(const CSSSelector* selector) {
 // * SelectorFailsAllSiblings - the selector fails for e and any sibling of e
 // * SelectorFailsCompletely  - the selector fails for e and any sibling or
 // ancestor of e
-SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
+SelectorChecker::Match SelectorChecker::match(
     const SelectorCheckingContext& context,
     PseudoId& dynamicPseudo) const {
   // first selector has to match
-  if (!checkOneSelector(context, DOMSiblingTraversalStrategy()))
+  if (!checkOne(context, DOMSiblingTraversalStrategy()))
     return SelectorFailsLocally;
 
   if (context.selector->m_match == CSSSelector::PseudoElement) {
@@ -355,7 +355,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.elementParentStyle = 0;
       for (; nextContext.element;
            nextContext.element = nextContext.element->parentElement()) {
-        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo);
+        Match match = this->match(nextContext, ignoreDynamicPseudo);
         if (match == SelectorMatches || match == SelectorFailsCompletely)
           return match;
         if (nextContext.element == nextContext.scope)
@@ -370,7 +370,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::DirectAdjacent:
       if (m_mode == ResolvingStyle) {
@@ -383,7 +383,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo);
 
     case CSSSelector::IndirectAdjacent:
       if (m_mode == ResolvingStyle) {
@@ -397,7 +397,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       for (; nextContext.element;
            nextContext.element =
                nextContext.element->previousElementSibling()) {
-        SelectorMatch match = checkSelector(nextContext, ignoreDynamicPseudo);
+        Match match = this->match(nextContext, ignoreDynamicPseudo);
         if (match == SelectorMatches || match == SelectorFailsAllSiblings ||
             match == SelectorFailsCompletely)
           return match;
@@ -420,7 +420,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
             nextContext.selector->m_match == CSSSelector::PseudoClass))
         return SelectorFailsCompletely;
       nextContext.isSubSelector = true;
-      return checkSelector(nextContext, dynamicPseudo);
+      return match(nextContext, dynamicPseudo);
 
     case CSSSelector::ShadowDescendant: {
       // If we're in the same tree-scope as the scoping element, then following
@@ -435,7 +435,7 @@ SelectorChecker::SelectorMatch SelectorChecker::checkSelector(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return checkSelector(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo);
     }
   }
 
@@ -603,7 +603,7 @@ static bool anyAttributeMatches(Element* element,
 }
 
 template <typename SiblingTraversalStrategy>
-bool SelectorChecker::checkOneSelector(
+bool SelectorChecker::checkOne(
     const SelectorCheckingContext& context,
     const SiblingTraversalStrategy& siblingTraversalStrategy) const {
   Element* const& element = context.element;
@@ -662,7 +662,7 @@ bool SelectorChecker::checkOneSelector(
             (subContext.selector->pseudoType() == CSSSelector::PseudoLink &&
              subContext.visitedMatchType == VisitedMatchEnabled))
           return true;
-        if (!checkOneSelector(subContext, DOMSiblingTraversalStrategy()))
+        if (!checkOne(subContext, DOMSiblingTraversalStrategy()))
           return true;
       }
     } else if (context.hasScrollbarPseudo) {
@@ -867,7 +867,7 @@ bool SelectorChecker::checkOneSelector(
         for (subContext.selector = selector->selectorList()->first();
              subContext.selector;
              subContext.selector = CSSSelectorList::next(subContext.selector)) {
-          if (checkSelector(subContext, ignoreDynamicPseudo) == SelectorMatches)
+          if (match(subContext, ignoreDynamicPseudo) == SelectorMatches)
             return true;
         }
       } break;
@@ -1106,7 +1106,7 @@ bool SelectorChecker::checkOneSelector(
     for (subContext.selector = selector->selectorList()->first();
          subContext.selector;
          subContext.selector = CSSSelectorList::next(subContext.selector)) {
-      if (checkSelector(subContext, ignoreDynamicPseudo) == SelectorMatches)
+      if (match(subContext, ignoreDynamicPseudo) == SelectorMatches)
         return true;
     }
     return false;
@@ -1278,7 +1278,7 @@ bool SelectorChecker::isFrameFocused(const Element* element) {
          element->document()->frame()->selection()->isFocusedAndActive();
 }
 
-template bool SelectorChecker::checkOneSelector(
+template bool SelectorChecker::checkOne(
     const SelectorChecker::SelectorCheckingContext&,
     const ShadowDOMSiblingTraversalStrategy&) const;
 }
