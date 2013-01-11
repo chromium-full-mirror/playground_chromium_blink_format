@@ -118,9 +118,10 @@ void TextFieldDecorationElement::decorate(HTMLInputElement* input,
   toHTMLElement(existingRoot->firstChild())
       ->setInlineStyleProperty(CSSPropertyWebkitBoxFlex, 1.0,
                                CSSPrimitiveValue::CSS_NUMBER);
+#if ENABLE(SHADOW_DOM)
   box->appendChild(
       HTMLShadowElement::create(HTMLNames::shadowTag, input->document()));
-
+#endif
   setInlineStyleProperty(CSSPropertyDisplay,
                          visible ? CSSValueBlock : CSSValueNone);
   box->appendChild(this);

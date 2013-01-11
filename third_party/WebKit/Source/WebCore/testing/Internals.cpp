@@ -290,7 +290,11 @@ PassRefPtr<Element> Internals::createContentElement(Document* document,
     return 0;
   }
 
+#if ENABLE(SHADOW_DOM)
   return HTMLContentElement::create(document);
+#else
+  return 0;
+#endif
 }
 
 bool Internals::isValidContentSelect(Element* insertionPoint,
@@ -300,8 +304,12 @@ bool Internals::isValidContentSelect(Element* insertionPoint,
     return false;
   }
 
+#if ENABLE(SHADOW_DOM)
   return isHTMLContentElement(insertionPoint) &&
          toHTMLContentElement(insertionPoint)->isSelectValid();
+#else
+  return false;
+#endif
 }
 
 Node* Internals::treeScopeRootNode(Node* node, ExceptionCode& ec) {
