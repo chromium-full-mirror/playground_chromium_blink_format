@@ -720,6 +720,7 @@ WebCore::MessagePortChannelArray* DumpRenderTreeSupportEfl::intentMessagePorts(
   const WebCore::Intent* coreIntent = EWKPrivate::coreIntent(intent);
   return coreIntent ? coreIntent->messagePorts() : 0;
 #else
+  UNUSED_PARAM(intent);
   return 0;
 #endif
 }
