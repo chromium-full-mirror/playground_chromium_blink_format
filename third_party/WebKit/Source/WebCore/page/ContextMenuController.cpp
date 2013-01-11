@@ -346,23 +346,37 @@ void ContextMenuController::contextMenuItemSelected(ContextMenuItem* item) {
       frame->editor()->command("SelectAll").execute();
       break;
 #endif
-    case ContextMenuItemTagSpellingGuess:
-      ASSERT(frame->editor()->selectedText().length());
+    case ContextMenuItemTagSpellingGuess: {
+      FrameSelection* frameSelection = frame->selection();
       if (frame->editor()->shouldInsertText(
-              item->title(), frame->selection()->toNormalizedRange().get(),
+              item->title(), frameSelection->toNormalizedRange().get(),
               EditorInsertActionPasted)) {
         Document* document = frame->document();
+        ReplaceSelectionCommand::CommandOptions replaceOptions =
+            ReplaceSelectionCommand::MatchStyle |
+            ReplaceSelectionCommand::PreventNesting;
+
+        if (frame->editor()
+                ->behavior()
+                .shouldAllowSpellingSuggestionsWithoutSelection()) {
+          ASSERT(frameSelection->isCaretOrRange());
+          VisibleSelection wordSelection(frameSelection->base());
+          wordSelection.expandUsingGranularity(WordGranularity);
+          frameSelection->setSelection(wordSelection);
+        } else {
+          ASSERT(frame->editor()->selectedText().length());
+          replaceOptions |= ReplaceSelectionCommand::SelectReplacement;
+        }
+
         RefPtr<ReplaceSelectionCommand> command =
             ReplaceSelectionCommand::create(
                 document, createFragmentFromMarkup(document, item->title(), ""),
-                ReplaceSelectionCommand::SelectReplacement |
-                    ReplaceSelectionCommand::MatchStyle |
-                    ReplaceSelectionCommand::PreventNesting);
+                replaceOptions);
         applyCommand(command);
-        frame->selection()->revealSelection(
-            ScrollAlignment::alignToEdgeIfNeeded);
+        frameSelection->revealSelection(ScrollAlignment::alignToEdgeIfNeeded);
       }
       break;
+    }
     case ContextMenuItemTagIgnoreSpelling:
       frame->editor()->ignoreSpelling();
       break;
@@ -1036,8 +1050,8 @@ void ContextMenuController::populate() {
         bool misspelling;
         bool badGrammar;
         Vector<String> guesses =
-            frame->editor()->guessesForMisspelledOrUngrammaticalSelection(
-                misspelling, badGrammar);
+            frame->editor()->guessesForMisspelledOrUngrammatical(misspelling,
+                                                                 badGrammar);
         if (misspelling || badGrammar) {
           size_t size = guesses.size();
           if (!size) {

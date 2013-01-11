@@ -239,7 +239,7 @@ class Editor : public FrameDestructionObserver {
   bool insertParagraphSeparatorInQuotedContent();
 #endif
 
-  bool isContinuousSpellCheckingEnabled();
+  bool isContinuousSpellCheckingEnabled() const;
   void toggleContinuousSpellChecking();
   bool isGrammarCheckingEnabled();
   void toggleGrammarChecking();
@@ -247,12 +247,12 @@ class Editor : public FrameDestructionObserver {
   void learnSpelling();
   int spellCheckerDocumentTag();
   bool isSelectionUngrammatical();
-  bool isSelectionMisspelled();
-  Vector<String> guessesForMisspelledSelection();
+  String misspelledSelectionString() const;
+  String misspelledWordAtCaretOrRange(Node* clickedNode) const;
+  Vector<String> guessesForMisspelledWord(const String&) const;
   Vector<String> guessesForUngrammaticalSelection();
-  Vector<String> guessesForMisspelledOrUngrammaticalSelection(
-      bool& misspelled,
-      bool& ungrammatical);
+  Vector<String> guessesForMisspelledOrUngrammatical(bool& misspelled,
+                                                     bool& ungrammatical);
   bool isSpellCheckingEnabledInFocusedNode() const;
   bool isSpellCheckingEnabledFor(Node*) const;
   void markMisspellingsAfterTypingToWord(
