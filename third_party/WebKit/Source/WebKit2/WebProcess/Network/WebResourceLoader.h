@@ -71,6 +71,10 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
   void didReceiveWebResourceLoaderMessage(CoreIPC::Connection*,
                                           CoreIPC::MessageID,
                                           CoreIPC::MessageDecoder&);
+  void didReceiveSyncWebResourceLoaderMessage(CoreIPC::Connection*,
+                                              CoreIPC::MessageID,
+                                              CoreIPC::MessageDecoder&,
+                                              OwnPtr<CoreIPC::MessageEncoder>&);
 
   using RefCounted<WebResourceLoader>::ref;
   using RefCounted<WebResourceLoader>::deref;
@@ -86,9 +90,9 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
  private:
   WebResourceLoader(PassRefPtr<WebCore::ResourceLoader>);
 
-  void willSendRequest(uint64_t requestID,
-                       const WebCore::ResourceRequest&,
-                       const WebCore::ResourceResponse& redirectResponse);
+  void willSendRequest(const WebCore::ResourceRequest&,
+                       const WebCore::ResourceResponse& redirectResponse,
+                       WebCore::ResourceRequest& newRequest);
   void didReceiveResponseWithCertificateInfo(const WebCore::ResourceResponse&,
                                              const PlatformCertificateInfo&);
   void didReceiveData(const CoreIPC::DataReference&,
@@ -98,8 +102,8 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
   void didFailResourceLoad(const WebCore::ResourceError&);
   void didReceiveResource(const ShareableResource::Handle&, double finishTime);
 
-  void canAuthenticateAgainstProtectionSpace(uint64_t requestID,
-                                             const WebCore::ProtectionSpace&);
+  void canAuthenticateAgainstProtectionSpace(const WebCore::ProtectionSpace&,
+                                             bool& result);
   void didReceiveAuthenticationChallenge(
       const WebCore::AuthenticationChallenge&);
   void didCancelAuthenticationChallenge(

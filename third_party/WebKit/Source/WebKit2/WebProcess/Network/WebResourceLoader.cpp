@@ -64,17 +64,14 @@ uint64_t WebResourceLoader::destinationID() const {
 }
 
 void WebResourceLoader::willSendRequest(
-    uint64_t requestID,
     const ResourceRequest& proposedRequest,
-    const ResourceResponse& redirectResponse) {
+    const ResourceResponse& redirectResponse,
+    ResourceRequest& newRequest) {
   LOG(Network, "(WebProcess) WebResourceLoader::willSendRequest to '%s'",
       proposedRequest.url().string().utf8().data());
 
-  ResourceRequest newRequest = proposedRequest;
+  newRequest = proposedRequest;
   m_coreLoader->willSendRequest(newRequest, redirectResponse);
-
-  send(Messages::NetworkResourceLoader::WillSendRequestHandled(requestID,
-                                                               newRequest));
 }
 
 void WebResourceLoader::didReceiveResponseWithCertificateInfo(
@@ -137,12 +134,9 @@ void WebResourceLoader::didReceiveResource(
 }
 
 void WebResourceLoader::canAuthenticateAgainstProtectionSpace(
-    uint64_t requestID,
-    const ProtectionSpace& protectionSpace) {
-  send(Messages::NetworkResourceLoader::
-           CanAuthenticateAgainstProtectionSpaceHandled(
-               requestID, m_coreLoader->canAuthenticateAgainstProtectionSpace(
-                              protectionSpace)));
+    const ProtectionSpace& protectionSpace,
+    bool& result) {
+  result = m_coreLoader->canAuthenticateAgainstProtectionSpace(protectionSpace);
 }
 
 void WebResourceLoader::didReceiveAuthenticationChallenge(
