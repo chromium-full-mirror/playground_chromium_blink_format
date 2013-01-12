@@ -3126,7 +3126,8 @@ LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
 
 LayoutUnit RenderBox::availableLogicalHeight(
     AvailableLogicalHeightType heightType) const {
-  return availableLogicalHeightUsing(style()->logicalHeight(), heightType);
+  return constrainLogicalHeightByMinMax(
+      availableLogicalHeightUsing(style()->logicalHeight(), heightType));
 }
 
 LayoutUnit RenderBox::availableLogicalHeightUsing(
