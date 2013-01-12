@@ -126,7 +126,7 @@ class TapHandlingWebViewClient : public WebViewClient {
  public:
   // WebViewClient methods
   virtual void didHandleGestureEvent(const WebGestureEvent& event,
-                                     bool handled) {
+                                     EventStatus eventStatus) {
     if (event.type == WebInputEvent::GestureTap) {
       m_tapX = event.x;
       m_tapY = event.y;
