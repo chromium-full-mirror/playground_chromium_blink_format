@@ -449,10 +449,8 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
                                               timeout);
   }
 
-  if (!isValid()) {
-    didFailToSendSyncMessage();
+  if (!isValid())
     return nullptr;
-  }
 
   // Push the pending sync reply information on our stack.
   {
@@ -482,9 +480,6 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
     ASSERT(m_pendingSyncReplies.last().syncRequestID == syncRequestID);
     m_pendingSyncReplies.removeLast();
   }
-
-  // FIXME: Should we call didFailToSendSyncMessage()? It may be unexpected to
-  // get in on a background thread.
 
   return reply.release();
 }
