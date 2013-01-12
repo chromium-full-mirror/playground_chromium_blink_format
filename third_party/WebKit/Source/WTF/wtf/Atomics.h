@@ -153,10 +153,17 @@ inline int atomicDecrement(int volatile* addend) {
 #define WTF_USE_LOCKFREE_THREADSAFEREFCOUNTED 1
 
 inline int atomicIncrement(int volatile* addend) {
-  return __gnu_cxx::__exchange_and_add(addend, 1) + 1;
+  return __sync_add_and_fetch(addend, 1);
 }
 inline int atomicDecrement(int volatile* addend) {
-  return __gnu_cxx::__exchange_and_add(addend, -1) - 1;
+  return __sync_sub_and_fetch(addend, 1);
+}
+
+inline int64_t atomicIncrement(int64_t volatile* addend) {
+  return __sync_add_and_fetch(addend, 1);
+}
+inline int64_t atomicDecrement(int64_t volatile* addend) {
+  return __sync_sub_and_fetch(addend, 1);
 }
 
 #endif
