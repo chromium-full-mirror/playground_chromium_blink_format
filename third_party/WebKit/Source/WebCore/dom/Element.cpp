@@ -436,15 +436,18 @@ int Element::offsetTop() {
 int Element::offsetWidth() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBoxModelObject* renderer = renderBoxModelObject())
-    return adjustForAbsoluteZoom(renderer->pixelSnappedOffsetWidth(), renderer);
+    return adjustLayoutUnitForAbsoluteZoom(renderer->pixelSnappedOffsetWidth(),
+                                           renderer)
+        .round();
   return 0;
 }
 
 int Element::offsetHeight() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBoxModelObject* renderer = renderBoxModelObject())
-    return adjustForAbsoluteZoom(renderer->pixelSnappedOffsetHeight(),
-                                 renderer);
+    return adjustLayoutUnitForAbsoluteZoom(renderer->pixelSnappedOffsetHeight(),
+                                           renderer)
+        .round();
   return 0;
 }
 
@@ -489,7 +492,9 @@ int Element::clientWidth() {
   }
 
   if (RenderBox* renderer = renderBox())
-    return adjustForAbsoluteZoom(renderer->pixelSnappedClientWidth(), renderer);
+    return adjustLayoutUnitForAbsoluteZoom(renderer->pixelSnappedClientWidth(),
+                                           renderer)
+        .round();
   return 0;
 }
 
@@ -511,8 +516,9 @@ int Element::clientHeight() {
   }
 
   if (RenderBox* renderer = renderBox())
-    return adjustForAbsoluteZoom(renderer->pixelSnappedClientHeight(),
-                                 renderer);
+    return adjustLayoutUnitForAbsoluteZoom(renderer->pixelSnappedClientHeight(),
+                                           renderer)
+        .round();
   return 0;
 }
 
