@@ -223,6 +223,11 @@ class Connection : public ThreadSafeRefCounted<Connection> {
                                              PassOwnPtr<MessageEncoder>,
                                              double timeout,
                                              unsigned syncSendFlags = 0);
+  PassOwnPtr<MessageDecoder> sendSyncMessageFromSecondaryThread(
+      MessageID,
+      uint64_t syncRequestID,
+      PassOwnPtr<MessageEncoder>,
+      double timeout);
   bool sendSyncReply(PassOwnPtr<MessageEncoder>);
 
   void wakeUpRunLoop();
@@ -355,7 +360,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
     // message on the other side.
     MessageDecoder* replyDecoder;
 
-    // Will be set to true once a reply has been received or an error occurred.
+    // Will be set to true once a reply has been received.
     bool didReceiveReply;
 
     PendingSyncReply()
@@ -379,6 +384,11 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   Mutex m_syncReplyStateMutex;
   bool m_shouldWaitForSyncReplies;
   Vector<PendingSyncReply> m_pendingSyncReplies;
+
+  class SecondaryThreadPendingSyncReply;
+  typedef HashMap<uint64_t, SecondaryThreadPendingSyncReply*>
+      SecondaryThreadPendingSyncReplyMap;
+  SecondaryThreadPendingSyncReplyMap m_secondaryThreadPendingSyncReplyMap;
 
 #if OS(DARWIN)
   // Called on the connection queue.
