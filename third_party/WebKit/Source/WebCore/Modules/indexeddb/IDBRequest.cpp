@@ -52,6 +52,10 @@ PassRefPtr<IDBRequest> IDBRequest::create(ScriptExecutionContext* context,
       new IDBRequest(context, source,
                      IDBTransactionBackendInterface::NormalTask, transaction)));
   request->suspendIfNeeded();
+  // Requests associated with IDBFactory (open/deleteDatabase/getDatabaseNames)
+  // are not associated with transactions.
+  if (transaction)
+    transaction->registerRequest(request.get());
   return request.release();
 }
 
@@ -63,6 +67,10 @@ PassRefPtr<IDBRequest> IDBRequest::create(
   RefPtr<IDBRequest> request(
       adoptRef(new IDBRequest(context, source, taskType, transaction)));
   request->suspendIfNeeded();
+  // Requests associated with IDBFactory (open/deleteDatabase/getDatabaseNames)
+  // are not associated with transactions.
+  if (transaction)
+    transaction->registerRequest(request.get());
   return request.release();
 }
 
@@ -86,13 +94,7 @@ IDBRequest::IDBRequest(ScriptExecutionContext* context,
       m_pendingCursor(0),
       m_didFireUpgradeNeededEvent(false),
       m_preventPropagation(false),
-      m_requestState(context) {
-  // Requests associated with IDBFactory (open/deleteDatabase/getDatabaseNames)
-  // are not
-  // associated with transactions.
-  if (m_transaction)
-    m_transaction->registerRequest(this);
-}
+      m_requestState(context) {}
 
 IDBRequest::~IDBRequest() {
   ASSERT(m_readyState == DONE || m_readyState == EarlyDeath ||
