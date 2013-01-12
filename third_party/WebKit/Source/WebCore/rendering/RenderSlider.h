@@ -48,7 +48,10 @@ class RenderSlider : public RenderFlexibleBox {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual void computePreferredLogicalWidths();
+  virtual void computeIntrinsicLogicalWidths(
+      LayoutUnit& minLogicalWidth,
+      LayoutUnit& maxLogicalWidth) const OVERRIDE;
+  virtual void computePreferredLogicalWidths() OVERRIDE;
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
   virtual void layout();
 };

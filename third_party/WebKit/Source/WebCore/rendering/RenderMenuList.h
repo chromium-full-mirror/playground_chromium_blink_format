@@ -76,7 +76,10 @@ class RenderMenuList : public RenderDeprecatedFlexibleBox,
 
   virtual const char* renderName() const { return "RenderMenuList"; }
 
-  virtual void computePreferredLogicalWidths();
+  virtual void computeIntrinsicLogicalWidths(
+      LayoutUnit& minLogicalWidth,
+      LayoutUnit& maxLogicalWidth) const OVERRIDE;
+  virtual void computePreferredLogicalWidths() OVERRIDE;
 
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

@@ -45,7 +45,6 @@ class RenderFlexibleBox : public RenderBlock {
   virtual bool isFlexibleBox() const OVERRIDE { return true; }
   virtual bool avoidsFloats() const OVERRIDE { return true; }
   virtual bool canCollapseAnonymousBlockChild() const OVERRIDE { return false; }
-  virtual void computePreferredLogicalWidths() OVERRIDE;
   virtual void layoutBlock(bool relayoutChildren,
                            LayoutUnit pageLogicalHeight = 0) OVERRIDE;
 
@@ -63,6 +62,12 @@ class RenderFlexibleBox : public RenderBlock {
                              bool usePrintRect) OVERRIDE;
 
   bool isHorizontalFlow() const;
+
+ protected:
+  virtual void computeIntrinsicLogicalWidths(
+      LayoutUnit& minLogicalWidth,
+      LayoutUnit& maxLogicalWidth) const OVERRIDE;
+  virtual void computePreferredLogicalWidths() OVERRIDE;
 
  private:
   enum FlexSign {
