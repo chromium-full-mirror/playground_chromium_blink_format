@@ -73,7 +73,6 @@ class WebFormElement : public WebElement {
 
   enum AutocompleteResult {
     AutocompleteResultSuccess,
-    AutocompleteResultError,  // FIXME: Remove when not used any more.
     AutocompleteResultErrorDisabled,
     AutocompleteResultErrorCancel,
     AutocompleteResultErrorInvalid,
