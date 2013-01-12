@@ -193,9 +193,7 @@ inline IntSize defaultMinimumSizeForResizing() {
 }
 
 inline ElementRareData::ElementRareData()
-    : m_minimumSizeForResizing(defaultMinimumSizeForResizing()),
-      m_generatedBefore(0),
-      m_generatedAfter(0) {}
+    : m_minimumSizeForResizing(defaultMinimumSizeForResizing()) {}
 
 inline ElementRareData::~ElementRareData() {
   ASSERT(!m_shadow);
