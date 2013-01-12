@@ -29,6 +29,8 @@
 #include "config.h"
 #include "JSVariableObject.h"
 
+#include "Operations.h"
+
 namespace JSC {
 
 const ClassInfo JSVariableObject::s_info = {

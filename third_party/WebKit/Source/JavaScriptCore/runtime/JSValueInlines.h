@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,9 @@
 #ifndef JSValueInlines_h
 #define JSValueInlines_h
 
+#include "InternalFunction.h"
+#include "JSCellInlines.h"
+#include "JSFunction.h"
 #include "JSValue.h"
 
 namespace JSC {
@@ -414,6 +417,305 @@ ALWAYS_INLINE JSCell* JSValue::asCell() const {
 }
 
 #endif  // USE(JSVALUE64)
+
+inline bool JSValue::isString() const {
+  return isCell() && asCell()->isString();
+}
+
+inline bool JSValue::isPrimitive() const {
+  return !isCell() || asCell()->isString();
+}
+
+inline bool JSValue::isGetterSetter() const {
+  return isCell() && asCell()->isGetterSetter();
+}
+
+inline bool JSValue::isObject() const {
+  return isCell() && asCell()->isObject();
+}
+
+inline bool JSValue::getString(ExecState* exec, String& s) const {
+  return isCell() && asCell()->getString(exec, s);
+}
+
+inline String JSValue::getString(ExecState* exec) const {
+  return isCell() ? asCell()->getString(exec) : String();
+}
+
+template <typename Base>
+String HandleConverter<Base, Unknown>::getString(ExecState* exec) const {
+  return jsValue().getString(exec);
+}
+
+inline JSObject* JSValue::getObject() const {
+  return isCell() ? asCell()->getObject() : 0;
+}
+
+ALWAYS_INLINE bool JSValue::getUInt32(uint32_t& v) const {
+  if (isInt32()) {
+    int32_t i = asInt32();
+    v = static_cast<uint32_t>(i);
+    return i >= 0;
+  }
+  if (isDouble()) {
+    double d = asDouble();
+    v = static_cast<uint32_t>(d);
+    return v == d;
+  }
+  return false;
+}
+
+inline JSValue JSValue::toPrimitive(
+    ExecState* exec,
+    PreferredPrimitiveType preferredType) const {
+  return isCell() ? asCell()->toPrimitive(exec, preferredType) : asValue();
+}
+
+inline bool JSValue::getPrimitiveNumber(ExecState* exec,
+                                        double& number,
+                                        JSValue& value) {
+  if (isInt32()) {
+    number = asInt32();
+    value = *this;
+    return true;
+  }
+  if (isDouble()) {
+    number = asDouble();
+    value = *this;
+    return true;
+  }
+  if (isCell())
+    return asCell()->getPrimitiveNumber(exec, number, value);
+  if (isTrue()) {
+    number = 1.0;
+    value = *this;
+    return true;
+  }
+  if (isFalse() || isNull()) {
+    number = 0.0;
+    value = *this;
+    return true;
+  }
+  ASSERT(isUndefined());
+  number = QNaN;
+  value = *this;
+  return true;
+}
+
+ALWAYS_INLINE double JSValue::toNumber(ExecState* exec) const {
+  if (isInt32())
+    return asInt32();
+  if (isDouble())
+    return asDouble();
+  return toNumberSlowCase(exec);
+}
+
+inline JSObject* JSValue::toObject(ExecState* exec) const {
+  return isCell() ? asCell()->toObject(exec, exec->lexicalGlobalObject())
+                  : toObjectSlowCase(exec, exec->lexicalGlobalObject());
+}
+
+inline JSObject* JSValue::toObject(ExecState* exec,
+                                   JSGlobalObject* globalObject) const {
+  return isCell() ? asCell()->toObject(exec, globalObject)
+                  : toObjectSlowCase(exec, globalObject);
+}
+
+inline bool JSValue::isFunction() const {
+  return isCell() && (asCell()->inherits(&JSFunction::s_info) ||
+                      asCell()->inherits(&InternalFunction::s_info));
+}
+
+// this method is here to be after the inline declaration of JSCell::inherits
+inline bool JSValue::inherits(const ClassInfo* classInfo) const {
+  return isCell() && asCell()->inherits(classInfo);
+}
+
+inline JSObject* JSValue::toThisObject(ExecState* exec) const {
+  return isCell() ? asCell()->methodTable()->toThisObject(asCell(), exec)
+                  : toThisObjectSlowCase(exec);
+}
+
+inline JSValue JSValue::get(ExecState* exec, PropertyName propertyName) const {
+  PropertySlot slot(asValue());
+  return get(exec, propertyName, slot);
+}
+
+inline JSValue JSValue::get(ExecState* exec,
+                            PropertyName propertyName,
+                            PropertySlot& slot) const {
+  if (UNLIKELY(!isCell())) {
+    JSObject* prototype = synthesizePrototype(exec);
+    if (!prototype->getPropertySlot(exec, propertyName, slot))
+      return jsUndefined();
+    return slot.getValue(exec, propertyName);
+  }
+  JSCell* cell = asCell();
+  while (true) {
+    if (cell->fastGetOwnPropertySlot(exec, propertyName, slot))
+      return slot.getValue(exec, propertyName);
+    JSValue prototype = asObject(cell)->prototype();
+    if (!prototype.isObject())
+      return jsUndefined();
+    cell = asObject(prototype);
+  }
+}
+
+inline JSValue JSValue::get(ExecState* exec, unsigned propertyName) const {
+  PropertySlot slot(asValue());
+  return get(exec, propertyName, slot);
+}
+
+inline JSValue JSValue::get(ExecState* exec,
+                            unsigned propertyName,
+                            PropertySlot& slot) const {
+  if (UNLIKELY(!isCell())) {
+    JSObject* prototype = synthesizePrototype(exec);
+    if (!prototype->getPropertySlot(exec, propertyName, slot))
+      return jsUndefined();
+    return slot.getValue(exec, propertyName);
+  }
+  JSCell* cell = const_cast<JSCell*>(asCell());
+  while (true) {
+    if (cell->methodTable()->getOwnPropertySlotByIndex(cell, exec, propertyName,
+                                                       slot))
+      return slot.getValue(exec, propertyName);
+    JSValue prototype = asObject(cell)->prototype();
+    if (!prototype.isObject())
+      return jsUndefined();
+    cell = prototype.asCell();
+  }
+}
+
+inline void JSValue::put(ExecState* exec,
+                         PropertyName propertyName,
+                         JSValue value,
+                         PutPropertySlot& slot) {
+  if (UNLIKELY(!isCell())) {
+    putToPrimitive(exec, propertyName, value, slot);
+    return;
+  }
+  asCell()->methodTable()->put(asCell(), exec, propertyName, value, slot);
+}
+
+inline void JSValue::putByIndex(ExecState* exec,
+                                unsigned propertyName,
+                                JSValue value,
+                                bool shouldThrow) {
+  if (UNLIKELY(!isCell())) {
+    putToPrimitiveByIndex(exec, propertyName, value, shouldThrow);
+    return;
+  }
+  asCell()->methodTable()->putByIndex(asCell(), exec, propertyName, value,
+                                      shouldThrow);
+}
+
+inline JSValue JSValue::structureOrUndefined() const {
+  if (isCell())
+    return JSValue(asCell()->structure());
+  return jsUndefined();
+}
+
+// ECMA 11.9.3
+inline bool JSValue::equal(ExecState* exec, JSValue v1, JSValue v2) {
+  if (v1.isInt32() && v2.isInt32())
+    return v1 == v2;
+
+  return equalSlowCase(exec, v1, v2);
+}
+
+ALWAYS_INLINE bool JSValue::equalSlowCaseInline(ExecState* exec,
+                                                JSValue v1,
+                                                JSValue v2) {
+  do {
+    if (v1.isNumber() && v2.isNumber())
+      return v1.asNumber() == v2.asNumber();
+
+    bool s1 = v1.isString();
+    bool s2 = v2.isString();
+    if (s1 && s2)
+      return asString(v1)->value(exec) == asString(v2)->value(exec);
+
+    if (v1.isUndefinedOrNull()) {
+      if (v2.isUndefinedOrNull())
+        return true;
+      if (!v2.isCell())
+        return false;
+      return v2.asCell()->structure()->masqueradesAsUndefined(
+          exec->lexicalGlobalObject());
+    }
+
+    if (v2.isUndefinedOrNull()) {
+      if (!v1.isCell())
+        return false;
+      return v1.asCell()->structure()->masqueradesAsUndefined(
+          exec->lexicalGlobalObject());
+    }
+
+    if (v1.isObject()) {
+      if (v2.isObject())
+        return v1 == v2;
+      JSValue p1 = v1.toPrimitive(exec);
+      if (exec->hadException())
+        return false;
+      v1 = p1;
+      if (v1.isInt32() && v2.isInt32())
+        return v1 == v2;
+      continue;
+    }
+
+    if (v2.isObject()) {
+      JSValue p2 = v2.toPrimitive(exec);
+      if (exec->hadException())
+        return false;
+      v2 = p2;
+      if (v1.isInt32() && v2.isInt32())
+        return v1 == v2;
+      continue;
+    }
+
+    if (s1 || s2) {
+      double d1 = v1.toNumber(exec);
+      double d2 = v2.toNumber(exec);
+      return d1 == d2;
+    }
+
+    if (v1.isBoolean()) {
+      if (v2.isNumber())
+        return static_cast<double>(v1.asBoolean()) == v2.asNumber();
+    } else if (v2.isBoolean()) {
+      if (v1.isNumber())
+        return v1.asNumber() == static_cast<double>(v2.asBoolean());
+    }
+
+    return v1 == v2;
+  } while (true);
+}
+
+// ECMA 11.9.3
+ALWAYS_INLINE bool JSValue::strictEqualSlowCaseInline(ExecState* exec,
+                                                      JSValue v1,
+                                                      JSValue v2) {
+  ASSERT(v1.isCell() && v2.isCell());
+
+  if (v1.asCell()->isString() && v2.asCell()->isString())
+    return asString(v1)->value(exec) == asString(v2)->value(exec);
+
+  return v1 == v2;
+}
+
+inline bool JSValue::strictEqual(ExecState* exec, JSValue v1, JSValue v2) {
+  if (v1.isInt32() && v2.isInt32())
+    return v1 == v2;
+
+  if (v1.isNumber() && v2.isNumber())
+    return v1.asNumber() == v2.asNumber();
+
+  if (!v1.isCell() || !v2.isCell())
+    return v1 == v2;
+
+  return strictEqualSlowCaseInline(exec, v1, v2);
+}
 
 }  // namespace JSC
 

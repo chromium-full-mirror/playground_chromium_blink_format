@@ -26,6 +26,7 @@
 #include "JITCode.h"
 #include "JSFunction.h"
 #include "JSGlobalObject.h"
+#include "Operations.h"
 #include "StringPrototype.h"
 
 namespace JSC {
