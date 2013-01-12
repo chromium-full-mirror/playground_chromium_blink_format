@@ -60,7 +60,7 @@ void TextDocumentParser::insertFakePreElement() {
   RefPtr<AtomicHTMLToken> fakePre = AtomicHTMLToken::create(
       HTMLTokenTypes::StartTag, preTag.localName(), attributes);
 
-  treeBuilder()->constructTreeFromAtomicToken(fakePre.get());
+  treeBuilder()->constructTree(fakePre.get());
   // Normally we would skip the first \n after a <pre> element, but we don't
   // want to skip the first \n for text documents!
   treeBuilder()->setShouldSkipLeadingNewline(false);
