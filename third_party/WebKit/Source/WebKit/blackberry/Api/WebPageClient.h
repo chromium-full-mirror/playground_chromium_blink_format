@@ -278,10 +278,8 @@ class BLACKBERRY_EXPORT WebPageClient {
 
   // Database interface.
   virtual unsigned long long databaseQuota(
-      const unsigned short* origin,
-      unsigned originLength,
-      const unsigned short* databaseName,
-      unsigned databaseNameLength,
+      const BlackBerry::Platform::String& origin,
+      const BlackBerry::Platform::String& databaseName,
       unsigned long long originUsage,
       unsigned long long currentQuota,
       unsigned long long estimatedSize) = 0;

@@ -499,11 +499,10 @@ void ChromeClientBlackBerry::exceededDatabaseQuota(Frame* frame,
   unsigned long long estimatedSize = details.expectedUsage();
   const String& nameStr = details.displayName();
 
-  String originStr = origin->databaseIdentifier();
+  String originStr = origin->toString();
 
   unsigned long long quota = m_webPagePrivate->m_client->databaseQuota(
-      originStr.characters(), originStr.length(), nameStr.characters(),
-      nameStr.length(), originUsage, currentQuota, estimatedSize);
+      originStr, nameStr, originUsage, currentQuota, estimatedSize);
 
   manager.setQuota(origin, quota);
 #endif
