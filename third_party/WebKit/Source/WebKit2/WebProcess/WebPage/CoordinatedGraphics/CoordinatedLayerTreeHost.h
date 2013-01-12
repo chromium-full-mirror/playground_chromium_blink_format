@@ -28,7 +28,6 @@
 #include "LayerTreeHost.h"
 #include "Timer.h"
 #include "UpdateAtlas.h"
-#include "WebCoordinatedSurface.h"
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/GraphicsLayerFactory.h>
 #include <wtf/OwnPtr.h>
@@ -39,6 +38,7 @@
 
 namespace WebKit {
 
+class CoordinatedSurface;
 class UpdateInfo;
 class WebPage;
 
@@ -138,8 +138,8 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
       WebCore::IntPoint&);
 
   // UpdateAtlasClient
-  virtual void createUpdateAtlas(uint32_t atlasID,
-                                 const WebCoordinatedSurface::Handle&);
+  virtual bool createUpdateAtlas(uint32_t atlasID,
+                                 PassRefPtr<CoordinatedSurface>) OVERRIDE;
   virtual void removeUpdateAtlas(uint32_t atlasID);
 
 #if ENABLE(REQUEST_ANIMATION_FRAME)
@@ -162,9 +162,8 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
 
   // CoordinatedImageBacking::Coordinator
   virtual void createImageBacking(CoordinatedImageBackingID) OVERRIDE;
-  virtual void updateImageBacking(
-      CoordinatedImageBackingID,
-      const WebCoordinatedSurface::Handle&) OVERRIDE;
+  virtual bool updateImageBacking(CoordinatedImageBackingID,
+                                  PassRefPtr<CoordinatedSurface>) OVERRIDE;
   virtual void clearImageBackingContents(CoordinatedImageBackingID) OVERRIDE;
   virtual void removeImageBacking(CoordinatedImageBackingID) OVERRIDE;
 

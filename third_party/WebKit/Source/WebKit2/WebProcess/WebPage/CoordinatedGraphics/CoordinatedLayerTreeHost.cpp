@@ -37,6 +37,7 @@
 #include "GraphicsContext.h"
 #include "MessageID.h"
 #include "SurfaceUpdateInfo.h"
+#include "WebCoordinatedSurface.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebPage.h"
 #include "WebPageProxyMessages.h"
@@ -669,12 +670,18 @@ void CoordinatedLayerTreeHost::createImageBacking(
       Messages::CoordinatedLayerTreeHostProxy::CreateImageBacking(imageID));
 }
 
-void CoordinatedLayerTreeHost::updateImageBacking(
+bool CoordinatedLayerTreeHost::updateImageBacking(
     CoordinatedImageBackingID imageID,
-    const WebCoordinatedSurface::Handle& handle) {
+    PassRefPtr<CoordinatedSurface> coordinatedSurface) {
   m_shouldSyncFrame = true;
+  WebCoordinatedSurface* webCoordinatedSurface =
+      static_cast<WebCoordinatedSurface*>(coordinatedSurface.get());
+  WebCoordinatedSurface::Handle handle;
+  if (!webCoordinatedSurface->createHandle(handle))
+    return false;
   m_webPage->send(Messages::CoordinatedLayerTreeHostProxy::UpdateImageBacking(
       imageID, handle));
+  return true;
 }
 
 void CoordinatedLayerTreeHost::clearImageBackingContents(
@@ -775,11 +782,17 @@ void CoordinatedLayerTreeHost::removeTile(CoordinatedLayerID layerID,
       layerID, tileID));
 }
 
-void CoordinatedLayerTreeHost::createUpdateAtlas(
+bool CoordinatedLayerTreeHost::createUpdateAtlas(
     uint32_t atlasID,
-    const WebCoordinatedSurface::Handle& handle) {
+    PassRefPtr<CoordinatedSurface> coordinatedSurface) {
+  WebCoordinatedSurface* webCoordinatedSurface =
+      static_cast<WebCoordinatedSurface*>(coordinatedSurface.get());
+  WebCoordinatedSurface::Handle handle;
+  if (!webCoordinatedSurface->createHandle(handle))
+    return false;
   m_webPage->send(Messages::CoordinatedLayerTreeHostProxy::CreateUpdateAtlas(
       atlasID, handle));
+  return true;
 }
 
 void CoordinatedLayerTreeHost::removeUpdateAtlas(uint32_t atlasID) {
