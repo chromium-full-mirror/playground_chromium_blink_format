@@ -86,13 +86,15 @@ static void setInjectedScriptContextDebugId(
 
 PassOwnPtr<V8DOMWindowShell> V8DOMWindowShell::create(
     Frame* frame,
-    PassRefPtr<DOMWrapperWorld> world) {
-  return adoptPtr(new V8DOMWindowShell(frame, world));
+    PassRefPtr<DOMWrapperWorld> world,
+    v8::Isolate* isolate) {
+  return adoptPtr(new V8DOMWindowShell(frame, world, isolate));
 }
 
 V8DOMWindowShell::V8DOMWindowShell(Frame* frame,
-                                   PassRefPtr<DOMWrapperWorld> world)
-    : m_frame(frame), m_world(world) {}
+                                   PassRefPtr<DOMWrapperWorld> world,
+                                   v8::Isolate* isolate)
+    : m_frame(frame), m_world(world), m_isolate(isolate) {}
 
 void V8DOMWindowShell::destroyIsolatedShell() {
   ASSERT(m_world->isIsolatedWorld());
@@ -201,7 +203,7 @@ bool V8DOMWindowShell::initializeIfNeeded() {
 
   v8::HandleScope handleScope;
 
-  V8Initializer::initializeMainThreadIfNeeded();
+  V8Initializer::initializeMainThreadIfNeeded(m_isolate);
 
   createContext();
   if (m_context.isEmpty())
@@ -352,7 +354,8 @@ bool V8DOMWindowShell::installDOMWindow() {
   V8DOMWrapper::setNativeInfo(innerGlobalObject, &V8DOMWindow::info, window);
   innerGlobalObject->SetPrototype(windowWrapper);
   V8DOMWrapper::associateObjectWithWrapper(PassRefPtr<DOMWindow>(window),
-                                           &V8DOMWindow::info, windowWrapper);
+                                           &V8DOMWindow::info, windowWrapper,
+                                           m_isolate);
   return true;
 }
 

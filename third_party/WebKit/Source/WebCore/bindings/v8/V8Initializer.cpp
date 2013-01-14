@@ -40,7 +40,6 @@
 #include "V8History.h"
 #include "V8Location.h"
 #include "V8PerContextData.h"
-#include <v8.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
@@ -111,7 +110,7 @@ static void failedAccessCheckCallbackInMainThread(v8::Local<v8::Object> host,
       activeDOMWindow(BindingState::instance())));
 }
 
-void V8Initializer::initializeMainThreadIfNeeded() {
+void V8Initializer::initializeMainThreadIfNeeded(v8::Isolate* isolate) {
   ASSERT(isMainThread());
 
   static bool initialized = false;
@@ -129,7 +128,7 @@ void V8Initializer::initializeMainThreadIfNeeded() {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   ScriptProfiler::initialize();
 #endif
-  V8PerIsolateData::ensureInitialized(v8::Isolate::GetCurrent());
+  V8PerIsolateData::ensureInitialized(isolate);
 
   // FIXME: Remove the following 2 lines when V8 default has changed.
   const char es5ReadonlyFlag[] = "--es5_readonly";
@@ -166,7 +165,7 @@ static void messageHandlerInWorker(v8::Handle<v8::Message> message,
 
 static const int kWorkerMaxStackSize = 500 * 1024;
 
-void V8Initializer::initializeWorker() {
+void V8Initializer::initializeWorker(v8::Isolate* isolate) {
   v8::V8::AddMessageListener(messageHandlerInWorker);
   v8::V8::IgnoreOutOfMemoryException();
   v8::V8::SetFatalErrorHandler(reportFatalErrorInWorker);
@@ -184,7 +183,7 @@ void V8Initializer::initializeWorker() {
                                       kWorkerMaxStackSize / sizeof(uint32_t*));
   v8::SetResourceConstraints(&resourceConstraints);
 
-  V8PerIsolateData::ensureInitialized(v8::Isolate::GetCurrent());
+  V8PerIsolateData::ensureInitialized(isolate);
 }
 
 }  // namespace WebCore

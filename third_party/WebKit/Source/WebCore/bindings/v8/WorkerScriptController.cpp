@@ -65,7 +65,7 @@ WorkerScriptController::WorkerScriptController(WorkerContext* workerContext)
   m_domDataStore = adoptPtr(new DOMDataStore(DOMDataStore::Worker));
   data->setDOMDataStore(m_domDataStore.get());
 
-  V8Initializer::initializeWorker();
+  V8Initializer::initializeWorker(m_isolate);
 }
 
 WorkerScriptController::~WorkerScriptController() {
@@ -128,7 +128,8 @@ bool WorkerScriptController::initializeContextIfNeeded() {
   }
 
   V8DOMWrapper::associateObjectWithWrapper(
-      PassRefPtr<WorkerContext>(m_workerContext), contextType, jsWorkerContext);
+      PassRefPtr<WorkerContext>(m_workerContext), contextType, jsWorkerContext,
+      m_isolate);
 
   // Insert the object instance as the prototype of the shadow object.
   v8::Handle<v8::Object> globalObject =

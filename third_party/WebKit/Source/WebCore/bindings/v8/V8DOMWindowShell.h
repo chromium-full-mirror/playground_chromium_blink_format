@@ -54,7 +54,8 @@ class HTMLDocument;
 class V8DOMWindowShell {
  public:
   static PassOwnPtr<V8DOMWindowShell> create(Frame*,
-                                             PassRefPtr<DOMWrapperWorld>);
+                                             PassRefPtr<DOMWrapperWorld>,
+                                             v8::Isolate*);
 
   v8::Persistent<v8::Context> context() const { return m_context.get(); }
 
@@ -82,7 +83,7 @@ class V8DOMWindowShell {
   void destroyIsolatedShell();
 
  private:
-  V8DOMWindowShell(Frame*, PassRefPtr<DOMWrapperWorld>);
+  V8DOMWindowShell(Frame*, PassRefPtr<DOMWrapperWorld>, v8::Isolate*);
 
   void disposeContext();
 
@@ -102,6 +103,7 @@ class V8DOMWindowShell {
 
   Frame* m_frame;
   RefPtr<DOMWrapperWorld> m_world;
+  v8::Isolate* m_isolate;
 
   OwnPtr<V8PerContextData> m_perContextData;
 
