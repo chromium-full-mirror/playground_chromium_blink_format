@@ -57,7 +57,7 @@ LocalMediaStream::LocalMediaStream(
     : MediaStream(context, streamDescriptor) {}
 
 void LocalMediaStream::stop() {
-  if (readyState() == ENDED)
+  if (ended())
     return;
 
   MediaStreamCenter::instance().didStopLocalMediaStream(descriptor());

@@ -139,12 +139,12 @@ MediaStream::~MediaStream() {
   m_videoTracks->detachOwner();
 }
 
-MediaStream::ReadyState MediaStream::readyState() const {
-  return m_descriptor->ended() ? ENDED : LIVE;
+bool MediaStream::ended() const {
+  return m_descriptor->ended();
 }
 
 void MediaStream::streamEnded() {
-  if (readyState() == ENDED)
+  if (ended())
     return;
 
   m_descriptor->setEnded();
