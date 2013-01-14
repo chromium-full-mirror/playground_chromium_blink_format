@@ -251,8 +251,6 @@ void DrawingBuffer::paintCompositedResultsToCanvas(ImageBuffer* imageBuffer) {
           GraphicsContext3D::NO_ERROR)
     return;
 
-  IntSize framebufferSize = m_context->getInternalFramebufferSize();
-
   // Since we're using the same context as WebGL, we have to restore any state
   // we change (in this case, just the framebuffer binding).
   // FIXME: The WebGLRenderingContext tracks the current framebuffer binding, it
@@ -271,7 +269,7 @@ void DrawingBuffer::paintCompositedResultsToCanvas(ImageBuffer* imageBuffer) {
   Extensions3DChromium* extensions =
       static_cast<Extensions3DChromium*>(m_context->getExtensions());
   extensions->paintFramebufferToCanvas(
-      framebuffer, framebufferSize.width(), framebufferSize.height(),
+      framebuffer, size().width(), size().height(),
       !m_context->getContextAttributes().premultipliedAlpha, imageBuffer);
   m_context->deleteFramebuffer(framebuffer);
 
