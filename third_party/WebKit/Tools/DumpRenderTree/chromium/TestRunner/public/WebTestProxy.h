@@ -126,6 +126,9 @@ class WebTestProxyBase {
                               const WebKit::WebWindowFeatures&,
                               const WebKit::WebString& frameName,
                               WebKit::WebNavigationPolicy);
+  void setStatusText(const WebKit::WebString&);
+  void didStopLoading();
+
   void willPerformClientRedirect(WebKit::WebFrame*,
                                  const WebKit::WebURL& from,
                                  const WebKit::WebURL& to,
@@ -300,6 +303,14 @@ class WebTestProxy : public Base, public WebTestProxyBase {
                                       WebKit::WebNavigationPolicy policy) {
     WebTestProxyBase::createView(creator, request, features, frameName, policy);
     return Base::createView(creator, request, features, frameName, policy);
+  }
+  virtual void setStatusText(const WebKit::WebString& text) {
+    WebTestProxyBase::setStatusText(text);
+    Base::setStatusText(text);
+  }
+  virtual void didStopLoading() {
+    WebTestProxyBase::didStopLoading();
+    Base::didStopLoading();
   }
 
   // WebFrameClient implementation.

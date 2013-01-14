@@ -243,7 +243,6 @@ class WebViewHost : public WebKit::WebViewClient,
                                           const WebKit::WebString&);
   virtual void showContextMenu(WebKit::WebFrame*,
                                const WebKit::WebContextMenuData&);
-  virtual void setStatusText(const WebKit::WebString&);
   virtual void didUpdateLayout();
   virtual void navigateBackForwardSoon(int offset);
   virtual int historyBackListCount();
