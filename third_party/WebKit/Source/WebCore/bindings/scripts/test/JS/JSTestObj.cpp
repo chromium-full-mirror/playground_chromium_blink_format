@@ -702,6 +702,10 @@ static const HashTableValue JSTestObjPrototypeTableValues[] = {
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionStringArrayFunction),
      (intptr_t)1, NoIntrinsic},
+    {"domStringListFunction", DontDelete | JSC::Function,
+     (intptr_t) static_cast<NativeFunction>(
+         jsTestObjPrototypeFunctionDomStringListFunction),
+     (intptr_t)1, NoIntrinsic},
     {"getSVGDocument", DontDelete | JSC::Function,
      (intptr_t) static_cast<NativeFunction>(
          jsTestObjPrototypeFunctionGetSVGDocument),
@@ -2840,7 +2844,7 @@ jsTestObjPrototypeFunctionOverloadedMethod7(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  RefPtr<DOMStringList> arrayArg(toDOMStringList(
+  Vector<String> arrayArg(toNativeArray<String>(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
@@ -2876,7 +2880,7 @@ jsTestObjPrototypeFunctionOverloadedMethod9(ExecState* exec) {
   TestObj* impl = static_cast<TestObj*>(castedThis->impl());
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
-  RefPtr<DOMStringList> arrayArg(toDOMStringList(
+  Vector<String> arrayArg(toNativeArray<String>(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
@@ -3104,13 +3108,36 @@ jsTestObjPrototypeFunctionStringArrayFunction(ExecState* exec) {
   if (exec->argumentCount() < 1)
     return throwVMError(exec, createNotEnoughArgumentsError(exec));
   ExceptionCode ec = 0;
-  RefPtr<DOMStringList> values(toDOMStringList(
+  Vector<String> values(toNativeArray<String>(
       exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
   JSC::JSValue result = jsArray(exec, castedThis->globalObject(),
                                 impl->stringArrayFunction(values, ec));
+  setDOMException(exec, ec);
+  return JSValue::encode(result);
+}
+
+EncodedJSValue JSC_HOST_CALL
+jsTestObjPrototypeFunctionDomStringListFunction(ExecState* exec) {
+  JSValue thisValue = exec->hostThisValue();
+  if (!thisValue.inherits(&JSTestObj::s_info))
+    return throwVMTypeError(exec);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(thisValue));
+  ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  if (exec->argumentCount() < 1)
+    return throwVMError(exec, createNotEnoughArgumentsError(exec));
+  ExceptionCode ec = 0;
+  RefPtr<DOMStringList> values(toDOMStringList(
+      exec, MAYBE_MISSING_PARAMETER(exec, 0, DefaultIsUndefined)));
+  if (exec->hadException())
+    return JSValue::encode(jsUndefined());
+
+  JSC::JSValue result =
+      toJS(exec, castedThis->globalObject(),
+           WTF::getPtr(impl->domStringListFunction(values, ec)));
   setDOMException(exec, ec);
   return JSValue::encode(result);
 }

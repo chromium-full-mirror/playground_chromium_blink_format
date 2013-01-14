@@ -142,9 +142,8 @@ class Internals : public RefCounted<Internals>,
 #if ENABLE(INPUT_TYPE_COLOR)
   void selectColorInColorChooser(Element*, const String& colorValue);
 #endif
-  PassRefPtr<DOMStringList> formControlStateOfPreviousHistoryItem(
-      ExceptionCode&);
-  void setFormControlStateOfPreviousHistoryItem(PassRefPtr<DOMStringList>,
+  Vector<String> formControlStateOfPreviousHistoryItem(ExceptionCode&);
+  void setFormControlStateOfPreviousHistoryItem(const Vector<String>&,
                                                 ExceptionCode&);
   void setEnableMockPagePopup(bool, ExceptionCode&);
 #if ENABLE(PAGE_POPUP)
@@ -347,7 +346,7 @@ class Internals : public RefCounted<Internals>,
   String counterValue(Element*);
 
   int pageNumber(Element*, float pageWidth = 800, float pageHeight = 600);
-  PassRefPtr<DOMStringList> iconURLs(Document*) const;
+  Vector<String> iconURLs(Document*) const;
 
   int numberOfPages(float pageWidthInPixels = 800,
                     float pageHeightInPixels = 600);
@@ -377,7 +376,7 @@ class Internals : public RefCounted<Internals>,
   PassRefPtr<MallocStatistics> mallocStatistics() const;
   PassRefPtr<TypeConversions> typeConversions() const;
 
-  PassRefPtr<DOMStringList> getReferencedFilePaths() const;
+  Vector<String> getReferencedFilePaths() const;
 
   void startTrackingRepaints(Document*, ExceptionCode&);
   void stopTrackingRepaints(Document*, ExceptionCode&);
