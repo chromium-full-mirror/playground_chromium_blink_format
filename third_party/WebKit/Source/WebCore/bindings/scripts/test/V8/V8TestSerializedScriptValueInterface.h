@@ -65,7 +65,7 @@ class V8TestSerializedScriptValueInterface {
 
 inline v8::Handle<v8::Object> wrap(TestSerializedScriptValueInterface* impl,
                                    v8::Handle<v8::Object> creationContext,
-                                   v8::Isolate* isolate = 0) {
+                                   v8::Isolate* isolate) {
   ASSERT(impl);
   ASSERT(DOMDataStore::getWrapper(impl, isolate).IsEmpty());
   return V8TestSerializedScriptValueInterface::createWrapper(
