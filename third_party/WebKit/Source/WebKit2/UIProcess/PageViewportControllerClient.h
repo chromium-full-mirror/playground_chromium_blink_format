@@ -41,7 +41,7 @@ class PageViewportControllerClient {
 
   virtual void setViewportPosition(
       const WebCore::FloatPoint& contentsPoint) = 0;
-  virtual void setContentsScale(float) = 0;
+  virtual void setPageScaleFactor(float) = 0;
 
   virtual void didResumeContent() = 0;
   virtual void didChangeContentsSize(const WebCore::IntSize&) = 0;

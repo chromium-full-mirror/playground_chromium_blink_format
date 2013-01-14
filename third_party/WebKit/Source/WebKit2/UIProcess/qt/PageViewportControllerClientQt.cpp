@@ -357,7 +357,7 @@ void PageViewportControllerClientQt::setViewportPosition(
   updateViewportController();
 }
 
-void PageViewportControllerClientQt::setContentsScale(float localScale) {
+void PageViewportControllerClientQt::setPageScaleFactor(float localScale) {
   scaleContent(localScale);
 }
 
