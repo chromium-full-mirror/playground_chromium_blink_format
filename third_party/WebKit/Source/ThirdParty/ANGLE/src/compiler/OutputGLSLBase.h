@@ -15,7 +15,10 @@
 
 class TOutputGLSLBase : public TIntermTraverser {
  public:
-  TOutputGLSLBase(TInfoSinkBase& objSink);
+  TOutputGLSLBase(TInfoSinkBase& objSink,
+                  ShHashFunction64 hashFunction,
+                  NameMap& nameMap,
+                  TSymbolTable& symbolTable);
 
  protected:
   TInfoSinkBase& objSink() { return mObjSink; }
@@ -28,6 +31,7 @@ class TOutputGLSLBase : public TIntermTraverser {
   void writeFunctionParameters(const TIntermSequence& args);
   const ConstantUnion* writeConstantUnion(const TType& type,
                                           const ConstantUnion* pConstUnion);
+  TString getTypeName(const TType& type);
 
   virtual void visitSymbol(TIntermSymbol* node);
   virtual void visitConstantUnion(TIntermConstantUnion* node);
@@ -40,6 +44,14 @@ class TOutputGLSLBase : public TIntermTraverser {
 
   void visitCodeBlock(TIntermNode* node);
 
+  // Return the original name if hash function pointer is NULL;
+  // otherwise return the hashed name.
+  TString hashName(const TString& name);
+  // Same as hashName(), but without hashing built-in variables.
+  TString hashVariableName(const TString& name);
+  // Same as hashName(), but without hashing built-in functions.
+  TString hashFunctionName(const TString& mangled_name);
+
  private:
   TInfoSinkBase& mObjSink;
   bool mDeclaringVariables;
@@ -51,6 +63,12 @@ class TOutputGLSLBase : public TIntermTraverser {
   DeclaredStructs mDeclaredStructs;
 
   ForLoopUnroll mLoopUnroll;
+
+  // name hashing.
+  ShHashFunction64 mHashFunction;
+  NameMap& mNameMap;
+
+  TSymbolTable& mSymbolTable;
 };
 
 #endif  // CROSSCOMPILERGLSL_OUTPUTGLSLBASE_H_

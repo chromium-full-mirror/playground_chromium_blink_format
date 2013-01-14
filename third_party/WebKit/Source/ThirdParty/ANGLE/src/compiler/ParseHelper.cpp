@@ -10,7 +10,7 @@
 #include <stdio.h>
 
 #include "compiler/glslang.h"
-#include "compiler/preprocessor/new/SourceLocation.h"
+#include "compiler/preprocessor/SourceLocation.h"
 
 ///////////////////////////////////////////////////////////////////////
 //
@@ -181,8 +181,6 @@ void TParseContext::error(TSourceLoc loc,
   DecodeSourceLoc(loc, &srcLoc.file, &srcLoc.line);
   diagnostics.writeInfo(pp::Diagnostics::ERROR, srcLoc, reason, token,
                         extraInfo);
-
-  ++numErrors;
 }
 
 void TParseContext::warning(TSourceLoc loc,
@@ -913,14 +911,27 @@ bool TParseContext::arraySetMaxSize(TIntermSymbol* node,
 //
 bool TParseContext::nonInitConstErrorCheck(int line,
                                            TString& identifier,
-                                           TPublicType& type) {
-  //
-  // Make the qualifier make sense.
-  //
+                                           TPublicType& type,
+                                           bool array) {
   if (type.qualifier == EvqConst) {
+    // Make the qualifier make sense.
     type.qualifier = EvqTemporary;
-    error(line, "variables with qualifier 'const' must be initialized",
-          identifier.c_str());
+
+    if (array) {
+      error(line,
+            "arrays may not be declared constant since they cannot be "
+            "initialized",
+            identifier.c_str());
+    } else if (type.isStructureContainingArrays()) {
+      error(line,
+            "structures containing arrays may not be declared constant since "
+            "they cannot be initialized",
+            identifier.c_str());
+    } else {
+      error(line, "variables with qualifier 'const' must be initialized",
+            identifier.c_str());
+    }
+
     return true;
   }
 
@@ -1658,5 +1669,5 @@ int PaParseStrings(int count,
 
   glslang_finalize(context);
 
-  return (error == 0) && (context->numErrors == 0) ? 0 : 1;
+  return (error == 0) && (context->numErrors() == 0) ? 0 : 1;
 }

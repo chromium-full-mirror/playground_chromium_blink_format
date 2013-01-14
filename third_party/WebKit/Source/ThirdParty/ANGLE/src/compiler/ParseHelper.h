@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2002-2010 The ANGLE Project Authors. All rights reserved.
+// Copyright (c) 2002-2012 The ANGLE Project Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 //
@@ -9,7 +9,7 @@
 #include "compiler/Diagnostics.h"
 #include "compiler/DirectiveHandler.h"
 #include "compiler/localintermediate.h"
-#include "compiler/preprocessor/new/Preprocessor.h"
+#include "compiler/preprocessor/Preprocessor.h"
 #include "compiler/ShHandle.h"
 #include "compiler/SymbolTable.h"
 
@@ -41,7 +41,6 @@ struct TParseContext {
         compileOptions(options),
         sourcePath(sourcePath),
         treeRoot(0),
-        numErrors(0),
         lexAfterType(false),
         loopNestingLevel(0),
         structNestingLevel(0),
@@ -63,7 +62,6 @@ struct TParseContext {
   int compileOptions;
   const char* sourcePath;  // Path of source file or NULL.
   TIntermNode* treeRoot;   // root of parse tree being created
-  int numErrors;
   bool lexAfterType;  // true if we've recognized a type, so can only be looking
                       // for an identifier
   int loopNestingLevel;    // 0 if outside all loops
@@ -82,6 +80,7 @@ struct TParseContext {
   pp::Preprocessor preprocessor;
   void* scanner;
 
+  int numErrors() const { return diagnostics.numErrors(); }
   TInfoSink& infoSink() { return diagnostics.infoSink(); }
   void error(TSourceLoc loc,
              const char* reason,
@@ -128,7 +127,10 @@ struct TParseContext {
   bool parameterSamplerErrorCheck(int line,
                                   TQualifier qualifier,
                                   const TType& type);
-  bool nonInitConstErrorCheck(int line, TString& identifier, TPublicType& type);
+  bool nonInitConstErrorCheck(int line,
+                              TString& identifier,
+                              TPublicType& type,
+                              bool array);
   bool nonInitErrorCheck(int line,
                          TString& identifier,
                          TPublicType& type,

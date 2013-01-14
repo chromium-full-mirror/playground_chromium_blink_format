@@ -8,36 +8,6 @@
 #include "compiler/debug.h"
 
 namespace {
-TString getTypeName(const TType& type) {
-  TInfoSinkBase out;
-  if (type.isMatrix()) {
-    out << "mat";
-    out << type.getNominalSize();
-  } else if (type.isVector()) {
-    switch (type.getBasicType()) {
-      case EbtFloat:
-        out << "vec";
-        break;
-      case EbtInt:
-        out << "ivec";
-        break;
-      case EbtBool:
-        out << "bvec";
-        break;
-      default:
-        UNREACHABLE();
-        break;
-    }
-    out << type.getNominalSize();
-  } else {
-    if (type.getBasicType() == EbtStruct)
-      out << type.getTypeName();
-    else
-      out << type.getBasicString();
-  }
-  return TString(out.c_str());
-}
-
 TString arrayBrackets(const TType& type) {
   ASSERT(type.isArray());
   TInfoSinkBase out;
@@ -60,10 +30,16 @@ bool isSingleStatement(TIntermNode* node) {
 }
 }  // namespace
 
-TOutputGLSLBase::TOutputGLSLBase(TInfoSinkBase& objSink)
+TOutputGLSLBase::TOutputGLSLBase(TInfoSinkBase& objSink,
+                                 ShHashFunction64 hashFunction,
+                                 NameMap& nameMap,
+                                 TSymbolTable& symbolTable)
     : TIntermTraverser(true, true, true),
       mObjSink(objSink),
-      mDeclaringVariables(false) {}
+      mDeclaringVariables(false),
+      mHashFunction(hashFunction),
+      mNameMap(nameMap),
+      mSymbolTable(symbolTable) {}
 
 void TOutputGLSLBase::writeTriplet(Visit visit,
                                    const char* preStr,
@@ -88,7 +64,7 @@ void TOutputGLSLBase::writeVariableType(const TType& type) {
   // Declare the struct if we have not done so already.
   if ((type.getBasicType() == EbtStruct) &&
       (mDeclaredStructs.find(type.getTypeName()) == mDeclaredStructs.end())) {
-    out << "struct " << type.getTypeName() << "{\n";
+    out << "struct " << hashName(type.getTypeName()) << "{\n";
     const TTypeList* structure = type.getStruct();
     ASSERT(structure != NULL);
     for (size_t i = 0; i < structure->size(); ++i) {
@@ -96,7 +72,8 @@ void TOutputGLSLBase::writeVariableType(const TType& type) {
       ASSERT(fieldType != NULL);
       if (writeVariablePrecision(fieldType->getPrecision()))
         out << " ";
-      out << getTypeName(*fieldType) << " " << fieldType->getFieldName();
+      out << getTypeName(*fieldType) << " "
+          << hashName(fieldType->getFieldName());
       if (fieldType->isArray())
         out << arrayBrackets(*fieldType);
       out << ";\n";
@@ -122,7 +99,7 @@ void TOutputGLSLBase::writeFunctionParameters(const TIntermSequence& args) {
 
     const TString& name = arg->getSymbol();
     if (!name.empty())
-      out << " " << name;
+      out << " " << hashName(name);
     if (type.isArray())
       out << arrayBrackets(type);
 
@@ -138,7 +115,7 @@ const ConstantUnion* TOutputGLSLBase::writeConstantUnion(
   TInfoSinkBase& out = objSink();
 
   if (type.getBasicType() == EbtStruct) {
-    out << type.getTypeName() << "(";
+    out << hashName(type.getTypeName()) << "(";
     const TTypeList* structure = type.getStruct();
     ASSERT(structure != NULL);
     for (size_t i = 0; i < structure->size(); ++i) {
@@ -182,7 +159,7 @@ void TOutputGLSLBase::visitSymbol(TIntermSymbol* node) {
   if (mLoopUnroll.NeedsToReplaceSymbolWithValue(node))
     out << mLoopUnroll.GetLoopIndexValue(node);
   else
-    out << node->getSymbol();
+    out << hashVariableName(node->getSymbol());
 
   if (mDeclaringVariables && node->getType().isArray())
     out << arrayBrackets(node->getType());
@@ -252,7 +229,7 @@ bool TOutputGLSLBase::visitBinary(Visit visit, TIntermBinary* node) {
       if (visit == InVisit) {
         out << ".";
         // TODO(alokp): ASSERT
-        out << node->getType().getFieldName();
+        out << hashName(node->getType().getFieldName());
         visitChildren = false;
       }
       break;
@@ -600,7 +577,7 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
       // Function declaration.
       ASSERT(visit == PreVisit);
       writeVariableType(node->getType());
-      out << " " << node->getName();
+      out << " " << hashName(node->getName());
 
       out << "(";
       writeFunctionParameters(node->getSequence());
@@ -613,7 +590,7 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
       // Function definition.
       ASSERT(visit == PreVisit);
       writeVariableType(node->getType());
-      out << " " << TFunction::unmangleName(node->getName());
+      out << " " << hashFunctionName(node->getName());
 
       incrementDepth();
       // Function definition node contains one or two children nodes
@@ -642,8 +619,7 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
     case EOpFunctionCall:
       // Function call.
       if (visit == PreVisit) {
-        TString functionName = TFunction::unmangleName(node->getName());
-        out << functionName << "(";
+        out << hashFunctionName(node->getName()) << "(";
       } else if (visit == InVisit) {
         out << ", ";
       } else {
@@ -724,7 +700,7 @@ bool TOutputGLSLBase::visitAggregate(Visit visit, TIntermAggregate* node) {
       if (visit == PreVisit) {
         const TType& type = node->getType();
         ASSERT(type.getBasicType() == EbtStruct);
-        out << type.getTypeName() << "(";
+        out << hashName(type.getTypeName()) << "(";
       } else if (visit == InVisit) {
         out << ", ";
       } else {
@@ -933,4 +909,58 @@ void TOutputGLSLBase::visitCodeBlock(TIntermNode* node) {
   } else {
     out << "{\n}\n";  // Empty code block.
   }
+}
+
+TString TOutputGLSLBase::getTypeName(const TType& type) {
+  TInfoSinkBase out;
+  if (type.isMatrix()) {
+    out << "mat";
+    out << type.getNominalSize();
+  } else if (type.isVector()) {
+    switch (type.getBasicType()) {
+      case EbtFloat:
+        out << "vec";
+        break;
+      case EbtInt:
+        out << "ivec";
+        break;
+      case EbtBool:
+        out << "bvec";
+        break;
+      default:
+        UNREACHABLE();
+        break;
+    }
+    out << type.getNominalSize();
+  } else {
+    if (type.getBasicType() == EbtStruct)
+      out << hashName(type.getTypeName());
+    else
+      out << type.getBasicString();
+  }
+  return TString(out.c_str());
+}
+
+TString TOutputGLSLBase::hashName(const TString& name) {
+  if (mHashFunction == NULL || name.empty())
+    return name;
+  NameMap::const_iterator it = mNameMap.find(name.c_str());
+  if (it != mNameMap.end())
+    return it->second.c_str();
+  TString hashedName = TIntermTraverser::hash(name, mHashFunction);
+  mNameMap[name.c_str()] = hashedName.c_str();
+  return hashedName;
+}
+
+TString TOutputGLSLBase::hashVariableName(const TString& name) {
+  if (mSymbolTable.findBuiltIn(name) != NULL)
+    return name;
+  return hashName(name);
+}
+
+TString TOutputGLSLBase::hashFunctionName(const TString& mangled_name) {
+  TString name = TFunction::unmangleName(mangled_name);
+  if (mSymbolTable.findBuiltIn(mangled_name) != NULL || name == "main")
+    return name;
+  return hashName(name);
 }
