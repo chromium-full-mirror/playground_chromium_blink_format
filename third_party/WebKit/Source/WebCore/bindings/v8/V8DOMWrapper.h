@@ -68,7 +68,7 @@ class V8DOMWrapper {
       PassRefPtr<T>,
       WrapperTypeInfo*,
       v8::Handle<v8::Object>,
-      v8::Isolate* = 0);
+      v8::Isolate*);
   static inline void setNativeInfo(v8::Handle<v8::Object>,
                                    WrapperTypeInfo*,
                                    void*);
