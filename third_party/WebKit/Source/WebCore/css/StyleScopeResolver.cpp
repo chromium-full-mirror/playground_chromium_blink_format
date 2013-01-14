@@ -253,6 +253,7 @@ void StyleScopeResolver::reportMemoryUsage(
   info.addMember(m_authorStyles);
   info.addMember(m_stack);
   info.addMember(m_atHostRules);
+  info.addMember(m_stackParent);
 }
 }
 
