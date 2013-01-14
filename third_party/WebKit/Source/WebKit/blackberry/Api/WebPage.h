@@ -182,6 +182,8 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
 
   WebCookieJar* cookieJar() const;
 
+  bool isLoading() const;
+
   void setVisible(bool);
   bool isVisible() const;
 
