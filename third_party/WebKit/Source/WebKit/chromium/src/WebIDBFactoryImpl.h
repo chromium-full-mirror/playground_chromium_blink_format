@@ -50,15 +50,6 @@ class WebIDBFactoryImpl : public WebIDBFactory {
                                 const WebSecurityOrigin&,
                                 WebFrame*,
                                 const WebString& dataDir);
-  // FIXME: Remove this method in
-  // https://bugs.webkit.org/show_bug.cgi?id=103923.
-  virtual void open(const WebString& name,
-                    long long version,
-                    WebIDBCallbacks*,
-                    WebIDBDatabaseCallbacks*,
-                    const WebSecurityOrigin&,
-                    WebFrame*,
-                    const WebString& dataDir);
   virtual void open(const WebString& name,
                     long long version,
                     long long transactionId,

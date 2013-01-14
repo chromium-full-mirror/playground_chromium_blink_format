@@ -121,14 +121,14 @@ bool IDBObjectStoreBackendImpl::makeIndexWriters(
     PassRefPtr<IDBKey> primaryKey,
     bool keyWasGenerated,
     const Vector<int64_t>& indexIds,
-    const Vector<IDBObjectStoreBackendInterface::IndexKeys>& indexKeys,
+    const Vector<IDBDatabaseBackendInterface::IndexKeys>& indexKeys,
     Vector<OwnPtr<IndexWriter>>* indexWriters,
     String* errorMessage,
     bool& completed) {
   ASSERT(indexIds.size() == indexKeys.size());
   completed = false;
 
-  HashMap<int64_t, IDBObjectStoreBackendInterface::IndexKeys> indexKeyMap;
+  HashMap<int64_t, IDBDatabaseBackendInterface::IndexKeys> indexKeyMap;
   for (size_t i = 0; i < indexIds.size(); ++i)
     indexKeyMap.add(indexIds[i], indexKeys[i]);
 
@@ -137,7 +137,7 @@ bool IDBObjectStoreBackendImpl::makeIndexWriters(
        it != objectStore.indexes.end(); ++it) {
     const IDBIndexMetadata& index = it->value;
 
-    IDBObjectStoreBackendInterface::IndexKeys keys = indexKeyMap.get(it->key);
+    IDBDatabaseBackendInterface::IndexKeys keys = indexKeyMap.get(it->key);
     // If the objectStore is using autoIncrement, then any indexes with an
     // identical keyPath need to also use the primary (generated) key as a key.
     if (keyWasGenerated && (index.keyPath == objectStore.keyPath))

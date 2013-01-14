@@ -30,7 +30,6 @@
 #include "IDBDatabaseBackendImpl.h"
 #include "IDBKeyPath.h"
 #include "IDBMetadata.h"
-#include "IDBObjectStoreBackendInterface.h"
 #include <wtf/HashMap.h>
 #include <wtf/text/StringHash.h>
 
@@ -53,7 +52,7 @@ class IndexWriter {
       : m_indexMetadata(indexMetadata) {}
 
   IndexWriter(const IDBIndexMetadata& indexMetadata,
-              const IDBObjectStoreBackendInterface::IndexKeys& indexKeys)
+              const IDBDatabaseBackendInterface::IndexKeys& indexKeys)
       : m_indexMetadata(indexMetadata), m_indexKeys(indexKeys) {}
 
   bool verifyIndexKeys(IDBBackingStore&,
@@ -82,7 +81,7 @@ class IndexWriter {
                         bool& allowed) const WARN_UNUSED_RETURN;
 
   const IDBIndexMetadata m_indexMetadata;
-  IDBObjectStoreBackendInterface::IndexKeys m_indexKeys;
+  IDBDatabaseBackendInterface::IndexKeys m_indexKeys;
 };
 
 bool makeIndexWriters(PassRefPtr<IDBTransactionBackendImpl>,
@@ -92,7 +91,7 @@ bool makeIndexWriters(PassRefPtr<IDBTransactionBackendImpl>,
                       PassRefPtr<IDBKey> primaryKey,
                       bool keyWasGenerated,
                       const Vector<int64_t>& indexIds,
-                      const Vector<IDBObjectStoreBackendInterface::IndexKeys>&,
+                      const Vector<IDBDatabaseBackendInterface::IndexKeys>&,
                       Vector<OwnPtr<IndexWriter>>* indexWriters,
                       String* errorMessage,
                       bool& completed) WARN_UNUSED_RETURN;

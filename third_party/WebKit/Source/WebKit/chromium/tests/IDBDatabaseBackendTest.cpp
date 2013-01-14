@@ -153,15 +153,6 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   ~MockIDBDatabaseBackendProxy() { EXPECT_TRUE(m_wasCloseCalled); }
 
   virtual IDBDatabaseMetadata metadata() const { return IDBDatabaseMetadata(); }
-  virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
-      int64_t,
-      const String& name,
-      const IDBKeyPath&,
-      bool autoIncrement,
-      IDBTransactionBackendInterface*,
-      ExceptionCode&) OVERRIDE {
-    return 0;
-  }
   virtual void createObjectStore(int64_t transactionId,
                                  int64_t objectStoreId,
                                  const String& name,
@@ -169,9 +160,6 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
                                  bool autoIncrement) OVERRIDE{};
   virtual void deleteObjectStore(int64_t transactionId,
                                  int64_t objectStoreId) OVERRIDE {}
-  virtual void deleteObjectStore(int64_t,
-                                 IDBTransactionBackendInterface*,
-                                 ExceptionCode&) OVERRIDE {}
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.
   virtual PassRefPtr<IDBTransactionBackendInterface> createTransaction(

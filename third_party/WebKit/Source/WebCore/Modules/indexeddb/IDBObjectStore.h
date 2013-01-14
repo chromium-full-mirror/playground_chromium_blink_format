@@ -32,7 +32,6 @@
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBMetadata.h"
-#include "IDBObjectStoreBackendInterface.h"
 #include "IDBRequest.h"
 #include "IDBTransaction.h"
 #include "ScriptWrappable.h"
@@ -173,7 +172,7 @@ class IDBObjectStore : public ScriptWrappable,
                                PassRefPtr<IDBKey>,
                                ExceptionCode&);
 
-  PassRefPtr<IDBRequest> put(IDBObjectStoreBackendInterface::PutMode,
+  PassRefPtr<IDBRequest> put(IDBDatabaseBackendInterface::PutMode,
                              PassRefPtr<IDBAny> source,
                              ScriptState*,
                              ScriptValue&,

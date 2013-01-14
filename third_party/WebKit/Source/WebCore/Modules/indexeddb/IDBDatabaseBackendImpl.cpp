@@ -692,7 +692,7 @@ void IDBDatabaseBackendImpl::createObjectStore(int64_t transactionId,
 
   IDBObjectStoreMetadata objectStoreMetadata(
       name, objectStoreId, keyPath, autoIncrement,
-      IDBObjectStoreBackendInterface::MinimumIndexId);
+      IDBDatabaseBackendInterface::MinimumIndexId);
 
   transaction->scheduleTask(
       CreateObjectStoreOperation::create(m_backingStore, objectStoreMetadata),

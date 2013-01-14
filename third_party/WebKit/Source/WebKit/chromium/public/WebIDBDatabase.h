@@ -40,7 +40,6 @@ class WebIDBDatabaseCallbacks;
 class WebIDBKey;
 class WebIDBKeyPath;
 class WebIDBKeyRange;
-class WebIDBObjectStore;
 class WebIDBTransaction;
 
 // See comment in WebIDBFactory for a high level overview of these classes.
@@ -52,25 +51,11 @@ class WebIDBDatabase {
     WEBKIT_ASSERT_NOT_REACHED();
     return WebIDBMetadata();
   }
-  virtual WebIDBObjectStore* createObjectStore(long long,
-                                               const WebString&,
-                                               const WebIDBKeyPath&,
-                                               bool,
-                                               const WebIDBTransaction&,
-                                               WebExceptionCode&) {
-    WEBKIT_ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual void createObjectStore(long long transactionId,
                                  long long objectStoreId,
                                  const WebString& name,
                                  const WebIDBKeyPath&,
                                  bool autoIncrement) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
-  virtual void deleteObjectStore(long long objectStoreId,
-                                 const WebIDBTransaction& transaction,
-                                 WebExceptionCode& ec) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void deleteObjectStore(long long transactionId,

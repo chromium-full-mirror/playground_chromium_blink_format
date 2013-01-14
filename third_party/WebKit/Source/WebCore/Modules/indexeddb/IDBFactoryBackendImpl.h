@@ -60,18 +60,6 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                                 PassRefPtr<SecurityOrigin>,
                                 ScriptExecutionContext*,
                                 const String& dataDir);
-  // FIXME: Remove this method in
-  // https://bugs.webkit.org/show_bug.cgi?id=103923.
-  virtual void open(const String& name,
-                    int64_t version,
-                    PassRefPtr<IDBCallbacks> callbacks,
-                    PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
-                    PassRefPtr<SecurityOrigin> securityOrigin,
-                    ScriptExecutionContext* context,
-                    const String& dataDir) {
-    return open(name, version, 0, callbacks, databaseCallbacks, securityOrigin,
-                context, dataDir);
-  }
   virtual void open(const String& name,
                     int64_t version,
                     int64_t transactionId,

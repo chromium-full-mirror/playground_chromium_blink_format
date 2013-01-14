@@ -73,26 +73,11 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   // IDBDatabaseBackendInterface
   virtual IDBDatabaseMetadata metadata() const;
-  virtual PassRefPtr<IDBObjectStoreBackendInterface> createObjectStore(
-      int64_t id,
-      const String& name,
-      const IDBKeyPath&,
-      bool autoIncrement,
-      IDBTransactionBackendInterface*,
-      ExceptionCode&) {
-    ASSERT_NOT_REACHED();
-    return 0;
-  }
   virtual void createObjectStore(int64_t transactionId,
                                  int64_t objectStoreId,
                                  const String& name,
                                  const IDBKeyPath&,
                                  bool autoIncrement);
-  virtual void deleteObjectStore(int64_t,
-                                 IDBTransactionBackendInterface*,
-                                 ExceptionCode&) {
-    ASSERT_NOT_REACHED();
-  }
   virtual void deleteObjectStore(int64_t transactionId, int64_t objectStoreId);
   // FIXME: Remove this method in
   // https://bugs.webkit.org/show_bug.cgi?id=103923.

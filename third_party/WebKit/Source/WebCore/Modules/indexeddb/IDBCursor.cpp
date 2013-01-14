@@ -155,7 +155,7 @@ PassRefPtr<IDBRequest> IDBCursor::update(ScriptState* state,
     }
   }
 
-  return objectStore->put(IDBObjectStoreBackendInterface::CursorUpdate,
+  return objectStore->put(IDBDatabaseBackendInterface::CursorUpdate,
                           IDBAny::create(this), state, value,
                           m_currentPrimaryKey, ec);
 }

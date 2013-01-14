@@ -193,9 +193,8 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
   m_backend->createObjectStore(m_versionChangeTransaction->id(), objectStoreId,
                                name, keyPath, autoIncrement);
 
-  IDBObjectStoreMetadata metadata(
-      name, objectStoreId, keyPath, autoIncrement,
-      IDBObjectStoreBackendInterface::MinimumIndexId);
+  IDBObjectStoreMetadata metadata(name, objectStoreId, keyPath, autoIncrement,
+                                  IDBDatabaseBackendInterface::MinimumIndexId);
   RefPtr<IDBObjectStore> objectStore =
       IDBObjectStore::create(metadata, m_versionChangeTransaction.get());
   m_metadata.objectStores.set(metadata.id, metadata);
