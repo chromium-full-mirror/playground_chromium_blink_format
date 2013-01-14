@@ -702,7 +702,7 @@ void StyleResolver::collectMatchingRules(RuleSet* rules,
   }
 
 #if ENABLE(VIDEO_TRACK)
-  if (m_element->isWebVTTNode())
+  if (m_element->webVTTNodeType())
     collectMatchingRulesForList(rules->cuePseudoRules(), firstRuleIndex,
                                 lastRuleIndex, options);
 #endif
@@ -1378,11 +1378,7 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
     return false;
 
 #if ENABLE(VIDEO_TRACK)
-  if (element->isWebVTTNode() && m_element->isWebVTTNode() &&
-      element->isWebVTTFutureNode() != m_element->isWebVTTFutureNode())
-    return false;
-  // Deny sharing styles between WebVTT nodes and non-WebVTT nodes.
-  if (element->isWebVTTNode() != m_element->isWebVTTNode())
+  if (element->webVTTNodeType() != m_element->webVTTNodeType())
     return false;
 #endif
 

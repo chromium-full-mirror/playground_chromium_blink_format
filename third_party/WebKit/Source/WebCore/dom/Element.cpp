@@ -2366,20 +2366,13 @@ bool Element::childShouldCreateRenderer(
 #endif
 
 #if ENABLE(VIDEO_TRACK)
-bool Element::isWebVTTNode() const {
-  return hasRareData() && elementRareData()->isWebVTTNode();
+WebVTTNodeType Element::webVTTNodeType() const {
+  return hasRareData() ? elementRareData()->webVTTNodeType()
+                       : WebVTTNodeTypeNone;
 }
 
-void Element::setIsWebVTTNode() {
-  ensureElementRareData()->setIsWebVTTNode();
-}
-
-bool Element::isWebVTTFutureNode() const {
-  return hasRareData() && elementRareData()->isWebVTTFutureNode();
-}
-
-void Element::setIsWebVTTFutureNode() {
-  ensureElementRareData()->setIsWebVTTFutureNode();
+void Element::setWebVTTNodeType(WebVTTNodeType type) {
+  ensureElementRareData()->setWebVTTNodeType(type);
 }
 #endif
 

@@ -32,6 +32,9 @@
 #include "FragmentScriptingPermission.h"
 #include "HTMLNames.h"
 #include "ScrollTypes.h"
+#if ENABLE(VIDEO_TRACK)
+#include "TextTrack.h"
+#endif
 
 namespace WebCore {
 
@@ -516,10 +519,8 @@ class Element : public ContainerNode {
 #endif
 
 #if ENABLE(VIDEO_TRACK)
-  bool isWebVTTNode() const;
-  void setIsWebVTTNode();
-  bool isWebVTTFutureNode() const;
-  void setIsWebVTTFutureNode();
+  WebVTTNodeType webVTTNodeType() const;
+  void setWebVTTNodeType(WebVTTNodeType);
 #endif
 
 #if ENABLE(FULLSCREEN_API)
