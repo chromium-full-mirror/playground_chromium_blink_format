@@ -38,12 +38,8 @@ namespace DFG {
 class CSEPhase : public Phase {
  public:
   CSEPhase(Graph& graph) : Phase(graph, "common subexpression elimination") {
-    // Replacements are used to implement local common subexpression
-    // elimination.
-    m_replacements.resize(m_graph.size());
-
     for (unsigned i = 0; i < m_graph.size(); ++i)
-      m_replacements[i] = NoNode;
+      m_graph[i].replacement = NoNode;
 
     m_relevantToOSR.resize(m_graph.size());
   }
@@ -1005,7 +1001,7 @@ class CSEPhase : public Phase {
       return;
 
     // Check if there is any replacement.
-    NodeIndex replacement = m_replacements[child.index()];
+    NodeIndex replacement = m_graph[child.index()].replacement;
     if (replacement == NoNode)
       return;
 
@@ -1013,7 +1009,7 @@ class CSEPhase : public Phase {
 
     // There is definitely a replacement. Assert that the replacement does not
     // have a replacement.
-    ASSERT(m_replacements[child.index()] == NoNode);
+    ASSERT(m_graph[child.index()].replacement == NoNode);
 
     if (addRef)
       m_graph.ref(child);
@@ -1064,7 +1060,7 @@ class CSEPhase : public Phase {
     eliminateIrrelevantPhantomChildren(node);
 
     // At this point we will eliminate all references to this node.
-    m_replacements[m_compileIndex] = replacement;
+    m_graph[m_compileIndex].replacement = replacement;
 
     m_changed = true;
 
@@ -1494,7 +1490,6 @@ class CSEPhase : public Phase {
   BasicBlock* m_currentBlock;
   NodeIndex m_compileIndex;
   unsigned m_indexInBlock;
-  Vector<NodeIndex, 16> m_replacements;
   FixedArray<unsigned, LastNodeType> m_lastSeen;
   FastBitVector m_relevantToOSR;
   bool m_changed;  // Only tracks changes that have a substantive effect on
