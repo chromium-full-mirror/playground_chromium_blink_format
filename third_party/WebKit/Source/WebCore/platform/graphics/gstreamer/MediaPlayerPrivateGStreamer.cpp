@@ -1624,6 +1624,7 @@ static HashSet<String> mimeTypeCache() {
 
   if (typeListInitialized)
     return cache;
+
   const char* mimeTypes[] = {"application/ogg",
                              "application/vnd.apple.mpegurl",
                              "application/vnd.rn-realmedia",
