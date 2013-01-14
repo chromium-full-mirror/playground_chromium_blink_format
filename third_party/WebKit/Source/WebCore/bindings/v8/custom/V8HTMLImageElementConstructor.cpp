@@ -91,8 +91,9 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
   RefPtr<HTMLImageElement> image = HTMLImageElement::createForJSConstructor(
       document, optionalWidth, optionalHeight);
   v8::Handle<v8::Object> wrapper = args.Holder();
-  V8DOMWrapper::associateObjectWithWrapper(
-      image.release(), &V8HTMLImageElementConstructor::info, wrapper);
+  V8DOMWrapper::associateObjectWithWrapper(image.release(),
+                                           &V8HTMLImageElementConstructor::info,
+                                           wrapper, args.GetIsolate());
   return wrapper;
 }
 

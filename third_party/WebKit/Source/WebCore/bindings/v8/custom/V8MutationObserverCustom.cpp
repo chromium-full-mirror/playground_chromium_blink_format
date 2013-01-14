@@ -58,7 +58,8 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallbackCustom(
   RefPtr<MutationObserver> observer =
       MutationObserver::create(callback.release());
 
-  V8DOMWrapper::associateObjectWithWrapper(observer.release(), &info, wrapper);
+  V8DOMWrapper::associateObjectWithWrapper(observer.release(), &info, wrapper,
+                                           args.GetIsolate());
   return wrapper;
 }
 

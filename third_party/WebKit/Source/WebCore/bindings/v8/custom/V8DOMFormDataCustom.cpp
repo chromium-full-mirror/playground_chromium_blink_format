@@ -48,7 +48,7 @@ v8::Handle<v8::Value> V8DOMFormData::constructorCallbackCustom(
 
   v8::Handle<v8::Object> wrapper = args.Holder();
   V8DOMWrapper::associateObjectWithWrapper(domFormData.release(), &info,
-                                           wrapper);
+                                           wrapper, args.GetIsolate());
   return wrapper;
 }
 
