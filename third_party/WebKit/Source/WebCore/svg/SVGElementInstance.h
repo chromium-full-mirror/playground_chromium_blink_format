@@ -40,9 +40,8 @@ class SVGElementInstanceList;
 class SVGStyledElement;
 
 // SVGElementInstance mimics Node, but without providing all its functionality
-class SVGElementInstance
-    : public EventTarget,
-      public TreeShared<SVGElementInstance, SVGElementInstance> {
+class SVGElementInstance : public EventTarget,
+                           public TreeShared<SVGElementInstance> {
  public:
   static PassRefPtr<SVGElementInstance> create(
       SVGUseElement* correspondingUseElement,
@@ -55,7 +54,7 @@ class SVGElementInstance
   virtual ~SVGElementInstance();
 
   void setParentOrHostNode(SVGElementInstance* instance) {
-    setParent(instance);
+    m_parentInstance = instance;
   }
 
   virtual const AtomicString& interfaceName() const;
@@ -81,7 +80,7 @@ class SVGElementInstance
 
   void detach();
 
-  SVGElementInstance* parentNode() const { return parent(); }
+  SVGElementInstance* parentNode() const { return m_parentInstance; }
   PassRefPtr<SVGElementInstanceList> childNodes();
 
   SVGElementInstance* previousSibling() const { return m_previousSibling; }
@@ -120,8 +119,8 @@ class SVGElementInstance
 
   static void invalidateAllInstancesOfElement(SVGElement*);
 
-  using TreeShared<SVGElementInstance, SVGElementInstance>::ref;
-  using TreeShared<SVGElementInstance, SVGElementInstance>::deref;
+  using TreeShared<SVGElementInstance>::ref;
+  using TreeShared<SVGElementInstance>::deref;
 
   // EventTarget API
   DEFINE_FORWARDING_ATTRIBUTE_EVENT_LISTENER(correspondingElement(), abort);
@@ -172,15 +171,14 @@ class SVGElementInstance
 
  private:
   friend class SVGUseElement;
-  friend class TreeShared<SVGElementInstance, SVGElementInstance>;
-
-  using TreeShared<SVGElementInstance, SVGElementInstance>::parent;
-  using TreeShared<SVGElementInstance, SVGElementInstance>::setParent;
+  friend class TreeShared<SVGElementInstance>;
 
   SVGElementInstance(SVGUseElement*,
                      SVGUseElement*,
                      PassRefPtr<SVGElement> originalElement);
+
   void removedLastRef();
+  bool hasTreeSharedParent() const { return !!m_parentInstance; }
 
   virtual Node* toNode() { return shadowTreeElement(); }
 
@@ -214,6 +212,8 @@ class SVGElementInstance
   virtual void derefEventTarget() { deref(); }
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
+
+  SVGElementInstance* m_parentInstance;
 
   SVGUseElement* m_correspondingUseElement;
   SVGUseElement* m_directUseElement;

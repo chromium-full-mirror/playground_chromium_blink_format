@@ -1780,7 +1780,11 @@ inline bool Node::isDocumentNode() const {
 }
 
 inline Node::Node(Document* document, ConstructionType type)
-    : m_nodeFlags(type), m_treeScope(document), m_previous(0), m_next(0) {
+    : m_nodeFlags(type),
+      m_parentOrHostNode(0),
+      m_treeScope(document),
+      m_previous(0),
+      m_next(0) {
   if (document)
     document->guardRef();
   else
