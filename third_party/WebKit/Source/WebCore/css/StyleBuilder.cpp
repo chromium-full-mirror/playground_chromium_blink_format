@@ -2827,8 +2827,8 @@ StyleBuilder::StyleBuilder() {
   setPropertyHandler(
       CSSPropertyWebkitTextAlignLast,
       ApplyPropertyDefault<
-          ETextAlignLast, &RenderStyle::textAlignLast, ETextAlignLast,
-          &RenderStyle::setTextAlignLast, ETextAlignLast,
+          TextAlignLast, &RenderStyle::textAlignLast, TextAlignLast,
+          &RenderStyle::setTextAlignLast, TextAlignLast,
           &RenderStyle::initialTextAlignLast>::createHandler());
 #endif  // CSS3_TEXT
   setPropertyHandler(

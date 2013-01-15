@@ -431,7 +431,7 @@ enum TextDecorationStyle {
 };
 
 #if ENABLE(CSS3_TEXT)
-enum ETextAlignLast {
+enum TextAlignLast {
   TextAlignLastAuto,
   TextAlignLastStart,
   TextAlignLastEnd,

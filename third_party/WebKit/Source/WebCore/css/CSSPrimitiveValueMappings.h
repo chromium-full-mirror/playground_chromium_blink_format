@@ -2240,7 +2240,7 @@ inline CSSPrimitiveValue::operator ETextAlign() const {
 
 #if ENABLE(CSS3_TEXT)
 template <>
-inline CSSPrimitiveValue::CSSPrimitiveValue(ETextAlignLast e)
+inline CSSPrimitiveValue::CSSPrimitiveValue(TextAlignLast e)
     : CSSValue(PrimitiveClass) {
   m_primitiveUnitType = CSS_IDENT;
   switch (e) {
@@ -2269,7 +2269,7 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(ETextAlignLast e)
 }
 
 template <>
-inline CSSPrimitiveValue::operator ETextAlignLast() const {
+inline CSSPrimitiveValue::operator TextAlignLast() const {
   switch (m_value.ident) {
     case CSSValueAuto:
       return TextAlignLastAuto;
