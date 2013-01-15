@@ -626,7 +626,7 @@ void WebTestProxyBase::didCommitProvisionalLoad(WebFrame* frame, bool) {
 
 void WebTestProxyBase::didReceiveTitle(WebFrame* frame,
                                        const WebString& title,
-                                       WebTextDirection) {
+                                       WebTextDirection direction) {
   WebCString title8 = title.utf8();
 
   if (m_testInterfaces->testRunner() &&
@@ -640,6 +640,9 @@ void WebTestProxyBase::didReceiveTitle(WebFrame* frame,
       m_testInterfaces->testRunner()->shouldDumpTitleChanges())
     m_delegate->printMessage(string("TITLE CHANGED: '") + title8.data() +
                              "'\n");
+
+  if (m_testInterfaces->testRunner())
+    m_testInterfaces->testRunner()->setTitleTextDirection(direction);
 }
 
 void WebTestProxyBase::didFinishDocumentLoad(WebFrame* frame) {

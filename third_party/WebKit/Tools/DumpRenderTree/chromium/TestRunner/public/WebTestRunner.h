@@ -31,6 +31,8 @@
 #ifndef WebTestRunner_h
 #define WebTestRunner_h
 
+#include "WebTextDirection.h"
+
 namespace WebKit {
 class WebArrayBufferView;
 class WebPermissionClient;
@@ -76,6 +78,7 @@ class WebTestRunner {
   virtual bool shouldStayOnPageAfterHandlingBeforeUnload() const {
     return false;
   }
+  virtual void setTitleTextDirection(WebKit::WebTextDirection) {}
 };
 }
 
