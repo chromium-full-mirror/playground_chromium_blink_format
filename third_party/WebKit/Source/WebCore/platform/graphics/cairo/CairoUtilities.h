@@ -46,6 +46,7 @@ void setPathOnCairoContext(cairo_t* to, cairo_t* from);
 void appendWebCorePathToCairoContext(cairo_t* context, const Path& path);
 void appendRegionToCairoContext(cairo_t*, const cairo_region_t*);
 cairo_operator_t toCairoOperator(CompositeOperator op);
+cairo_operator_t toCairoOperator(BlendMode blendOp);
 void drawPatternToCairoContext(cairo_t* cr,
                                cairo_surface_t* image,
                                const IntSize& imageSize,
