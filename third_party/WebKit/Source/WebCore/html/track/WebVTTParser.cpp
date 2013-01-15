@@ -372,7 +372,7 @@ void WebVTTParser::constructTreeFromToken(Document* document) {
               classAttr,
               AtomicString(m_token.classes().data(), m_token.classes().size()));
         if (child->hasTagName(TextTrackCue::voiceElementTagName()))
-          child->setAttribute(titleAttr,
+          child->setAttribute(TextTrackCue::voiceAttributeName(),
                               AtomicString(m_token.annotation().data(),
                                            m_token.annotation().size()));
         m_currentNode->parserAppendChild(child);

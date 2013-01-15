@@ -90,6 +90,12 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
     return cTag;
   }
 
+  static const QualifiedName& voiceAttributeName() {
+    DEFINE_STATIC_LOCAL(QualifiedName, voiceAttr,
+                        (nullAtom, "voice", nullAtom));
+    return voiceAttr;
+  }
+
   virtual ~TextTrackCue();
 
   static const AtomicString& allNodesShadowPseudoId();

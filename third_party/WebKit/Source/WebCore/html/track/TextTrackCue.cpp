@@ -496,7 +496,8 @@ void TextTrackCue::copyWebVTTNodeToDOMTree(ContainerNode* webVTTNode,
       toElement(clonedNode.get())
           ->setAttribute(classAttr, toElement(node)->getAttribute(classAttr));
       toElement(clonedNode.get())
-          ->setAttribute(titleAttr, toElement(node)->getAttribute(titleAttr));
+          ->setAttribute(titleAttr,
+                         toElement(node)->getAttribute(voiceAttributeName()));
     } else
       clonedNode = node->cloneNode(false);
 
