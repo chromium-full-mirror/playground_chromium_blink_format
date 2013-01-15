@@ -367,9 +367,9 @@ bool FilterEffectRenderer::build(RenderObject* renderer,
                 filterOperation);
         ComponentTransferFunction transferFunction;
         transferFunction.type = FECOMPONENTTRANSFER_TYPE_LINEAR;
-        transferFunction.slope = 1;
-        transferFunction.intercept =
+        transferFunction.slope =
             narrowPrecisionToFloat(componentTransferOperation->amount());
+        transferFunction.intercept = 0;
 
         ComponentTransferFunction nullFunction;
         effect = FEComponentTransfer::create(this, transferFunction,
