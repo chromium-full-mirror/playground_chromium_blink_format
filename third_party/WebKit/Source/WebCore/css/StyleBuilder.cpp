@@ -775,12 +775,13 @@ class ApplyPropertyComputeLength {
       // 1.
       // This keeps border lines from vanishing.
       length = primitiveValue->computeLength<T>(
-          styleResolver->style(), styleResolver->rootElementStyle(), 1.0);
-      T zoomedLength = length * zoom;
-      if (zoom < 1.0f && zoomedLength < 1.0 && length >= 1.0)
-        length = 1.0;
-      else
-        length = zoomedLength;
+          styleResolver->style(), styleResolver->rootElementStyle(), zoom);
+      if (zoom < 1.0f && length < 1.0) {
+        T originalLength = primitiveValue->computeLength<T>(
+            styleResolver->style(), styleResolver->rootElementStyle(), 1.0);
+        if (originalLength >= 1.0)
+          length = 1.0;
+      }
 
     } else {
       ASSERT_NOT_REACHED();
