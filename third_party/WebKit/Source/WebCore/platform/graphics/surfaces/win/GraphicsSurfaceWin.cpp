@@ -412,13 +412,13 @@ void GraphicsSurface::platformPaintToTextureMapper(
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {
-  GLuint frontBufferTexture = platformGetTextureID();
-
+  IntSize size = m_private->size();
+  FloatRect rectOnContents(FloatPoint::zero(), size);
   TransformationMatrix adjustedTransform = transform;
-  adjustedTransform.multiply(TransformationMatrix::rectToRect(
-      FloatRect(FloatPoint::zero(), m_private->size()), targetRect));
+  adjustedTransform.multiply(
+      TransformationMatrix::rectToRect(rectOnContents, targetRect));
   static_cast<TextureMapperGL*>(textureMapper)
-      ->drawTexture(frontBufferTexture, 0, m_private->size(), targetRect,
+      ->drawTexture(platformGetTextureID(), 0, size, rectOnContents,
                     adjustedTransform, opacity, mask);
 }
 

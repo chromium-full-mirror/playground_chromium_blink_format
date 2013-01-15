@@ -347,15 +347,16 @@ void GraphicsSurface::platformPaintToTextureMapper(
     const TransformationMatrix& transform,
     float opacity,
     BitmapTexture* mask) {
+  IntSize size = m_private->size();
+  FloatRect rectOnContents(FloatPoint::zero(), size);
   TransformationMatrix adjustedTransform = transform;
-  adjustedTransform.multiply(TransformationMatrix::rectToRect(
-      FloatRect(FloatPoint::zero(), m_private->size()), targetRect));
+  adjustedTransform.multiply(
+      TransformationMatrix::rectToRect(rectOnContents, targetRect));
   static_cast<TextureMapperGL*>(textureMapper)
       ->drawTexture(m_private->frontBufferTextureID(),
                     TextureMapperGL::ShouldBlend |
                         TextureMapperGL::ShouldUseARBTextureRect,
-                    m_private->size(), targetRect, adjustedTransform, opacity,
-                    mask);
+                    size, rectOnContents, adjustedTransform, opacity, mask);
 }
 
 uint32_t GraphicsSurface::platformFrontBuffer() const {
