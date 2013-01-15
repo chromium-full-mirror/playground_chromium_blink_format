@@ -64,9 +64,6 @@ class RenderView : public RenderBlock {
       LayoutUnit logicalHeight,
       LayoutUnit logicalTop,
       LogicalExtentComputedValues&) const OVERRIDE;
-  // FIXME: This override is not needed and should be removed
-  // it only exists to make computePreferredLogicalWidths public.
-  virtual void computePreferredLogicalWidths() OVERRIDE;
 
   virtual LayoutUnit availableLogicalHeight(
       AvailableLogicalHeightType) const OVERRIDE;
