@@ -69,6 +69,11 @@ class InspectorFrontendClient {
   virtual void inspectedURLChanged(const String&) = 0;
 
   virtual void sendMessageToBackend(const String&) = 0;
+
+  virtual bool supportsFileSystems() = 0;
+  virtual void requestFileSystems() = 0;
+  virtual void addFileSystem() = 0;
+  virtual void removeFileSystem(const String& fileSystemPath) = 0;
 };
 
 }  // namespace WebCore

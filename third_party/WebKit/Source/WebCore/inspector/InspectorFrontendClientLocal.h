@@ -80,6 +80,11 @@ class InspectorFrontendClientLocal : public InspectorFrontendClient {
 
   virtual void sendMessageToBackend(const String& message);
 
+  virtual bool supportsFileSystems() { return false; }
+  virtual void requestFileSystems() {}
+  virtual void addFileSystem() {}
+  virtual void removeFileSystem(const String&) {}
+
   bool canAttachWindow();
   void setDockingUnavailable(bool);
 
