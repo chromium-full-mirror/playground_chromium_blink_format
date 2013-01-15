@@ -86,10 +86,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   // Layer to clip children
   bool hasClippingLayer() const {
-    return (m_containmentLayer && !m_usingTiledCacheLayer);
+    return (m_childContainmentLayer && !m_usingTiledCacheLayer);
   }
   GraphicsLayer* clippingLayer() const {
-    return !m_usingTiledCacheLayer ? m_containmentLayer.get() : 0;
+    return !m_usingTiledCacheLayer ? m_childContainmentLayer.get() : 0;
   }
 
   // Layer to get clipped by ancestor
@@ -299,10 +299,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool shouldClipCompositedBounds() const;
 
   bool hasTileCacheFlatteningLayer() const {
-    return (m_containmentLayer && m_usingTiledCacheLayer);
+    return (m_childContainmentLayer && m_usingTiledCacheLayer);
   }
   GraphicsLayer* tileCacheFlatteningLayer() const {
-    return m_usingTiledCacheLayer ? m_containmentLayer.get() : 0;
+    return m_usingTiledCacheLayer ? m_childContainmentLayer.get() : 0;
   }
 
   void paintIntoLayer(RenderLayer* rootLayer,
@@ -316,25 +316,27 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   RenderLayer* m_owningLayer;
 
-  OwnPtr<GraphicsLayer> m_ancestorClippingLayer;  // only used if we are clipped
+  OwnPtr<GraphicsLayer> m_ancestorClippingLayer;  // Only used if we are clipped
                                                   // by an ancestor which is not
-                                                  // a stacking context
+                                                  // a stacking context.
   OwnPtr<GraphicsLayer> m_graphicsLayer;
-  OwnPtr<GraphicsLayer> m_foregroundLayer;  // only used in cases where we need
-                                            // to draw the foreground separately
-  OwnPtr<GraphicsLayer> m_containmentLayer;  // Only used if we have clipping on
-                                             // a stacking context with
-                                             // compositing children, or if the
-                                             // layer has a tile cache.
-  OwnPtr<GraphicsLayer> m_maskLayer;         // only used if we have a mask
+  OwnPtr<GraphicsLayer> m_foregroundLayer;  // Only used in cases where we need
+                                            // to draw the foreground
+                                            // separately.
+  OwnPtr<GraphicsLayer> m_childContainmentLayer;  // Only used if we have
+                                                  // clipping on a stacking
+                                                  // context with compositing
+                                                  // children, or if the layer
+                                                  // has a tile cache.
+  OwnPtr<GraphicsLayer> m_maskLayer;  // Only used if we have a mask.
 
   OwnPtr<GraphicsLayer> m_layerForHorizontalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForVerticalScrollbar;
   OwnPtr<GraphicsLayer> m_layerForScrollCorner;
 
-  OwnPtr<GraphicsLayer> m_scrollingLayer;  // only used if the layer is using
+  OwnPtr<GraphicsLayer> m_scrollingLayer;  // Only used if the layer is using
                                            // composited scrolling.
-  OwnPtr<GraphicsLayer> m_scrollingContentsLayer;  // only used if the layer is
+  OwnPtr<GraphicsLayer> m_scrollingContentsLayer;  // Only used if the layer is
                                                    // using composited
                                                    // scrolling.
 
