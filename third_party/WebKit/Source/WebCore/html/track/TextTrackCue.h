@@ -80,6 +80,16 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
     return adoptRef(new TextTrackCue(context, start, end, content));
   }
 
+  static const QualifiedName& voiceElementTagName() {
+    DEFINE_STATIC_LOCAL(QualifiedName, vTag, (nullAtom, "v", nullAtom));
+    return vTag;
+  }
+
+  static const QualifiedName& classElementTagName() {
+    DEFINE_STATIC_LOCAL(QualifiedName, cTag, (nullAtom, "c", nullAtom));
+    return cTag;
+  }
+
   virtual ~TextTrackCue();
 
   static const AtomicString& allNodesShadowPseudoId();
@@ -127,6 +137,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   void invalidateCueIndex();
 
   PassRefPtr<DocumentFragment> getCueAsHTML();
+  PassRefPtr<DocumentFragment> createCueRenderingTree();
 
   using EventTarget::dispatchEvent;
   virtual bool dispatchEvent(PassRefPtr<Event>) OVERRIDE;
@@ -137,7 +148,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   PassRefPtr<TextTrackCueBox> getDisplayTree();
   void updateDisplayTree(float);
   void removeDisplayTree();
-  void markFutureAndPastNodes(Node*, double, double);
+  void markFutureAndPastNodes(ContainerNode*, double, double);
 
   int calculateComputedLinePosition();
 
@@ -202,7 +213,7 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   enum Alignment { Start, Middle, End };
   Alignment m_cueAlignment;
 
-  RefPtr<DocumentFragment> m_documentFragment;
+  RefPtr<DocumentFragment> m_webVTTNodeTree;
   TextTrack* m_track;
 
   EventTargetData m_eventTargetData;
@@ -212,7 +223,6 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   bool m_pauseOnExit;
   bool m_snapToLines;
 
-  bool m_hasInnerTimestamps;
   RefPtr<HTMLDivElement> m_allDocumentNodes;
 
   bool m_displayTreeShouldChange;
@@ -226,6 +236,9 @@ class TextTrackCue : public RefCounted<TextTrackCue>, public EventTarget {
   int m_displaySize;
 
   std::pair<float, float> m_displayPosition;
+
+  void createWebVTTNodeTree();
+  void copyWebVTTNodeToDOMTree(ContainerNode* WebVTTNode, ContainerNode* root);
 };
 
 }  // namespace WebCore
