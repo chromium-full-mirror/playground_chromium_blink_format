@@ -1077,13 +1077,12 @@ void RenderLayerCompositor::computeCompositingRequirements(
       canBeComposited(layer) && clipsCompositingDescendants(layer);
 
   // Turn overlap testing off for later layers if it's already off, or if we
-  // have a 3D transform or an animating transform.
+  // have an animating transform.
   // Note that if the layer clips its descendants, there's no reason to
   // propagate the child animation to the parent layers. That's because
   // we know for sure the animation is contained inside the clipping rectangle,
   // which is already added to the overlap map.
   if ((!childState.m_testingOverlap && !isCompositedClippingLayer) ||
-      layer->has3DTransform() ||
       isRunningAcceleratedTransformAnimation(layer->renderer()))
     compositingState.m_testingOverlap = false;
 
