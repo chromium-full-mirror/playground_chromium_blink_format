@@ -74,7 +74,7 @@ bool HTMLMeterElement::childShouldCreateRenderer(
 }
 
 bool HTMLMeterElement::supportsFocus() const {
-  return Node::supportsFocus() && !disabled();
+  return HTMLElement::supportsFocus() && !disabled();
 }
 
 void HTMLMeterElement::parseAttribute(const QualifiedName& name,
