@@ -43,7 +43,6 @@ class RenderScrollbarPart : public RenderBlock {
   virtual bool requiresLayer() const { return false; }
 
   virtual void layout();
-  virtual void computePreferredLogicalWidths();
 
   void paintIntoRect(GraphicsContext*, const LayoutPoint&, const LayoutRect&);
 
@@ -75,6 +74,8 @@ class RenderScrollbarPart : public RenderBlock {
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
  private:
+  virtual void computePreferredLogicalWidths();
+
   void layoutHorizontalPart();
   void layoutVerticalPart();
 
