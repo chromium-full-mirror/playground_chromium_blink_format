@@ -22,6 +22,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "CustomFilterProgramInfo.h"
 #include "FloatQuad.h"
 #include "GraphicsContext3D.h"
 #include "IntSize.h"
@@ -162,7 +163,7 @@ class TextureMapperGL : public TextureMapper {
   bool m_enableEdgeDistanceAntialiasing;
 
 #if ENABLE(CSS_SHADERS)
-  typedef HashMap<CustomFilterProgram*, RefPtr<CustomFilterCompiledProgram>>
+  typedef HashMap<CustomFilterProgramInfo, RefPtr<CustomFilterCompiledProgram>>
       CustomFilterProgramMap;
   CustomFilterProgramMap m_customFilterPrograms;
 #endif
