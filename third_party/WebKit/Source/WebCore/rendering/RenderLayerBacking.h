@@ -254,6 +254,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool requiresScrollCornerLayer() const;
   bool updateScrollingLayers(bool scrollingLayers);
   void updateDrawsContent(bool isSimpleContainer);
+  void registerScrollingLayers();
 
   GraphicsLayerPaintingPhase paintingPhaseForPrimaryLayer() const;
 
