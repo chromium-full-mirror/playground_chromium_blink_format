@@ -55,6 +55,7 @@ static const double showLabelAfterMouseOverDelay = 1;
 static const double showLabelAutomaticallyDelay = 3;
 static const int snapshotLabelBlurRadius = 5;
 
+#if ENABLE(FILTERS)
 class RenderSnapshottedPlugInBlurFilter : public Filter {
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -97,6 +98,7 @@ void RenderSnapshottedPlugInBlurFilter::apply() {
   m_blur->clearResult();
   m_blur->apply();
 }
+#endif
 
 RenderSnapshottedPlugIn::RenderSnapshottedPlugIn(
     HTMLPlugInImageElement* element)
@@ -229,6 +231,7 @@ Image* RenderSnapshottedPlugIn::startLabelImage(LabelSize size) const {
   return labelImages[arrayIndex];
 }
 
+#if ENABLE(FILTERS)
 static PassRefPtr<Image> snapshottedPluginImageForLabelDisplay(
     PassRefPtr<Image> snapshot,
     const LayoutRect& blurRegion) {
@@ -252,6 +255,7 @@ static PassRefPtr<Image> snapshottedPluginImageForLabelDisplay(
       roundedIntPoint(blurRegion.location()));
   return snapshotBuffer->copyImage();
 }
+#endif
 
 void RenderSnapshottedPlugIn::paintReplacedSnapshotWithLabel(
     PaintInfo& paintInfo,
@@ -284,6 +288,7 @@ void RenderSnapshottedPlugIn::paintReplacedSnapshotWithLabel(
   if (!snapshotImage || snapshotImage->isNull())
     return;
 
+#if ENABLE(FILTERS)
   RefPtr<Image> blurredSnapshotImage = m_snapshotResourceForLabel->image();
   if (!blurredSnapshotImage || blurredSnapshotImage->isNull()) {
     blurredSnapshotImage =
@@ -292,6 +297,7 @@ void RenderSnapshottedPlugIn::paintReplacedSnapshotWithLabel(
         new CachedImage(blurredSnapshotImage.get()));
   }
   snapshotImage = blurredSnapshotImage;
+#endif
 
   paintSnapshot(snapshotImage.get(), paintInfo, paintOffset);
 
