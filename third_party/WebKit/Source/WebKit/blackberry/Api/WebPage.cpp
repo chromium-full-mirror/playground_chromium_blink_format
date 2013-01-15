@@ -3754,17 +3754,6 @@ void WebPagePrivate::dispatchViewportPropertiesDidChange(
     zoomToInitialScaleOnLoad();
 }
 
-void WebPagePrivate::onInputLocaleChanged(bool isRTL) {
-  if (isRTL != m_webSettings->isWritingDirectionRTL()) {
-    m_webSettings->setWritingDirectionRTL(isRTL);
-    m_inputHandler->handleInputLocaleChanged(isRTL);
-  }
-}
-
-void WebPage::onInputLocaleChanged(bool isRTL) {
-  d->onInputLocaleChanged(isRTL);
-}
-
 void WebPagePrivate::suspendBackingStore() {
 #if USE(ACCELERATED_COMPOSITING)
   if (m_backingStore->d->isOpenGLCompositing()) {

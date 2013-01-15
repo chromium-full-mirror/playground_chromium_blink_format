@@ -122,7 +122,6 @@ class InputHandler {
   }
 
   void ensureFocusElementVisible(bool centerFieldInDisplay = true);
-  void handleInputLocaleChanged(bool isRTL);
 
   // PopupMenu methods.
   bool willOpenPopupForNode(WebCore::Node*);

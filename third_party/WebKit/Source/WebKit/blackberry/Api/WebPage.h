@@ -327,7 +327,6 @@ class BLACKBERRY_EXPORT WebPage : public Platform::GuardedPointerBase {
   void setDateTimeInput(const BlackBerry::Platform::String& value);
   void setColorInput(const BlackBerry::Platform::String& value);
 
-  void onInputLocaleChanged(bool isRTL);
   static void onNetworkAvailabilityChanged(bool available);
   static void onCertificateStoreLocationSet(
       const BlackBerry::Platform::String& caPath);
