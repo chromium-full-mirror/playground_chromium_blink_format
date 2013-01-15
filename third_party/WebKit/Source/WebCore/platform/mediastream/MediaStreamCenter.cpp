@@ -57,7 +57,7 @@ void MediaStreamCenter::addMediaStreamTrack(
     MediaStreamComponent* component) {
   MediaStreamDescriptorClient* client = streamDescriptor->client();
   if (client)
-    client->addTrack(component);
+    client->addRemoteTrack(component);
 }
 
 void MediaStreamCenter::removeMediaStreamTrack(
@@ -65,7 +65,7 @@ void MediaStreamCenter::removeMediaStreamTrack(
     MediaStreamComponent* component) {
   MediaStreamDescriptorClient* client = streamDescriptor->client();
   if (client)
-    client->removeTrack(component);
+    client->removeRemoteTrack(component);
 }
 
 }  // namespace WebCore

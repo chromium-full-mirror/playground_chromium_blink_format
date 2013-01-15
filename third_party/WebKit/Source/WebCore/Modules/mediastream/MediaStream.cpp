@@ -264,7 +264,7 @@ EventTargetData* MediaStream::ensureEventTargetData() {
   return &m_eventTargetData;
 }
 
-void MediaStream::addTrack(MediaStreamComponent* component) {
+void MediaStream::addRemoteTrack(MediaStreamComponent* component) {
   if (ended())
     return;
 
@@ -283,7 +283,7 @@ void MediaStream::addTrack(MediaStreamComponent* component) {
       eventNames().addtrackEvent, false, false, track));
 }
 
-void MediaStream::removeTrack(MediaStreamComponent* component) {
+void MediaStream::removeRemoteTrack(MediaStreamComponent* component) {
   if (ended())
     return;
 
