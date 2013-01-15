@@ -42,8 +42,6 @@
 #include <public/WebSocketStreamHandle.h>
 #include <wtf/PassOwnPtr.h>
 
-using namespace WebKit;
-
 namespace WebCore {
 
 SocketStreamHandleInternal::SocketStreamHandleInternal(
@@ -78,7 +76,7 @@ int SocketStreamHandleInternal::send(const char* data, int len) {
 
   if (len <= 0)
     return len;
-  WebData webdata(data, len);
+  WebKit::WebData webdata(data, len);
   if (m_socket->send(webdata)) {
     m_pendingAmountSent += len;
     LOG(Network, "sent");
@@ -95,7 +93,7 @@ void SocketStreamHandleInternal::close() {
 }
 
 void SocketStreamHandleInternal::didOpenStream(
-    WebSocketStreamHandle* socketHandle,
+    WebKit::WebSocketStreamHandle* socketHandle,
     int maxPendingSendAllowed) {
   LOG(Network, "SocketStreamHandleInternal::didOpen %d", maxPendingSendAllowed);
   ASSERT(maxPendingSendAllowed > 0);
@@ -112,7 +110,7 @@ void SocketStreamHandleInternal::didOpenStream(
 }
 
 void SocketStreamHandleInternal::didSendData(
-    WebSocketStreamHandle* socketHandle,
+    WebKit::WebSocketStreamHandle* socketHandle,
     int amountSent) {
   LOG(Network, "SocketStreamHandleInternal::didSendData %d", amountSent);
   ASSERT(amountSent > 0);
@@ -125,8 +123,8 @@ void SocketStreamHandleInternal::didSendData(
 }
 
 void SocketStreamHandleInternal::didReceiveData(
-    WebSocketStreamHandle* socketHandle,
-    const WebData& data) {
+    WebKit::WebSocketStreamHandle* socketHandle,
+    const WebKit::WebData& data) {
   LOG(Network, "didReceiveData");
   if (m_handle && m_socket) {
     ASSERT(socketHandle == m_socket.get());
@@ -136,7 +134,8 @@ void SocketStreamHandleInternal::didReceiveData(
   }
 }
 
-void SocketStreamHandleInternal::didClose(WebSocketStreamHandle* socketHandle) {
+void SocketStreamHandleInternal::didClose(
+    WebKit::WebSocketStreamHandle* socketHandle) {
   LOG(Network, "didClose");
   if (m_handle && m_socket) {
     ASSERT(socketHandle == m_socket.get());
@@ -148,8 +147,9 @@ void SocketStreamHandleInternal::didClose(WebSocketStreamHandle* socketHandle) {
   }
 }
 
-void SocketStreamHandleInternal::didFail(WebSocketStreamHandle* socketHandle,
-                                         const WebSocketStreamError& err) {
+void SocketStreamHandleInternal::didFail(
+    WebKit::WebSocketStreamHandle* socketHandle,
+    const WebKit::WebSocketStreamError& err) {
   LOG(Network, "didFail");
   if (m_handle && m_socket) {
     ASSERT(socketHandle == m_socket.get());
