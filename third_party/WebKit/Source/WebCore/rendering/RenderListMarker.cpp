@@ -1317,6 +1317,8 @@ void RenderListMarker::layout() {
   StackStats::LayoutCheckPoint layoutCheckPoint;
   ASSERT(needsLayout());
 
+  updateMargins();
+
   if (isImage()) {
     setWidth(m_image->imageSize(this, style()->effectiveZoom()).width());
     setHeight(m_image->imageSize(this, style()->effectiveZoom()).height());
@@ -1373,7 +1375,6 @@ void RenderListMarker::computePreferredLogicalWidths() {
         style()->isHorizontalWritingMode() ? imageSize.width()
                                            : imageSize.height();
     setPreferredLogicalWidthsDirty(false);
-    updateMargins();
     return;
   }
 
@@ -1486,8 +1487,6 @@ void RenderListMarker::computePreferredLogicalWidths() {
   m_maxPreferredLogicalWidth = logicalWidth;
 
   setPreferredLogicalWidthsDirty(false);
-
-  updateMargins();
 }
 
 void RenderListMarker::updateMargins() {
