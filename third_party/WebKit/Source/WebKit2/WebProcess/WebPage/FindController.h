@@ -27,6 +27,7 @@
 #define FindController_h
 
 #include "PageOverlay.h"
+#include "ShareableBitmap.h"
 #include "WebFindOptions.h"
 #include <WebCore/IntRect.h>
 #include <wtf/Forward.h>
@@ -35,6 +36,7 @@
 
 namespace WebCore {
 class Frame;
+class Range;
 }
 
 namespace WebKit {
@@ -49,6 +51,9 @@ class FindController : private PageOverlay::Client {
   virtual ~FindController();
 
   void findString(const String&, FindOptions, unsigned maxMatchCount);
+  void findStringMatches(const String&, FindOptions, unsigned maxMatchCount);
+  void getImageForFindMatch(uint32_t matchIndex);
+  void selectFindMatch(uint32_t matchIndex);
   void hideFindUI();
   void countStringMatches(const String&, FindOptions, unsigned maxMatchCount);
 
@@ -72,6 +77,9 @@ class FindController : private PageOverlay::Client {
                         const WebCore::IntRect& dirtyRect);
 
   Vector<WebCore::IntRect> rectsForTextMatches();
+  bool getFindIndicatorBitmapAndRect(WebCore::Frame*,
+                                     ShareableBitmap::Handle&,
+                                     WebCore::IntRect& selectionRect);
   bool updateFindIndicator(WebCore::Frame* selectedFrame,
                            bool isShowingOverlay,
                            bool shouldAnimate = true);
@@ -90,6 +98,7 @@ class FindController : private PageOverlay::Client {
   // showing.
   bool m_isShowingFindIndicator;
   WebCore::IntRect m_findIndicatorRect;
+  Vector<RefPtr<WebCore::Range>> m_findMatches;
 };
 
 }  // namespace WebKit

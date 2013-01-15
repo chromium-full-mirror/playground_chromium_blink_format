@@ -439,6 +439,22 @@ void WKPageCenterSelectionInVisibleArea(WKPageRef pageRef) {
   return toImpl(pageRef)->centerSelectionInVisibleArea();
 }
 
+void WKPageFindStringMatches(WKPageRef pageRef,
+                             WKStringRef string,
+                             WKFindOptions options,
+                             unsigned maxMatchCount) {
+  toImpl(pageRef)->findStringMatches(toImpl(string)->string(),
+                                     toFindOptions(options), maxMatchCount);
+}
+
+void WKPageGetImageForFindMatch(WKPageRef pageRef, int32_t matchIndex) {
+  toImpl(pageRef)->getImageForFindMatch(matchIndex);
+}
+
+void WKPageSelectFindMatch(WKPageRef pageRef, int32_t matchIndex) {
+  toImpl(pageRef)->selectFindMatch(matchIndex);
+}
+
 void WKPageFindString(WKPageRef pageRef,
                       WKStringRef string,
                       WKFindOptions options,
@@ -469,6 +485,11 @@ void WKPageSetPageContextMenuClient(WKPageRef pageRef,
 void WKPageSetPageFindClient(WKPageRef pageRef,
                              const WKPageFindClient* wkClient) {
   toImpl(pageRef)->initializeFindClient(wkClient);
+}
+
+void WKPageSetPageFindMatchesClient(WKPageRef pageRef,
+                                    const WKPageFindMatchesClient* wkClient) {
+  toImpl(pageRef)->initializeFindMatchesClient(wkClient);
 }
 
 void WKPageSetPageFormClient(WKPageRef pageRef,

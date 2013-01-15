@@ -425,14 +425,11 @@ class Editor : public FrameDestructionObserver {
                              EAffinity,
                              bool stillSelecting) const;
   unsigned countMatchesForText(const String&,
-                               FindOptions,
-                               unsigned limit,
-                               bool markMatches);
-  unsigned countMatchesForText(const String&,
                                Range*,
                                FindOptions,
                                unsigned limit,
-                               bool markMatches);
+                               bool markMatches,
+                               Vector<RefPtr<Range>>*);
   bool markedTextMatchesAreHighlighted() const;
   void setMarkedTextMatchesAreHighlighted(bool);
 

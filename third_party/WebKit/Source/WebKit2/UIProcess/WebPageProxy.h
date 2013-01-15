@@ -278,6 +278,7 @@ class WebPageProxy : public APIObject
   void initializeContextMenuClient(const WKPageContextMenuClient*);
 #endif
   void initializeFindClient(const WKPageFindClient*);
+  void initializeFindMatchesClient(const WKPageFindMatchesClient*);
   void initializeFormClient(const WKPageFormClient*);
   void initializeLoaderClient(const WKPageLoaderClient*);
   void initializePolicyClient(const WKPagePolicyClient*);
@@ -603,6 +604,12 @@ class WebPageProxy : public APIObject
 
   // Find.
   void findString(const String&, FindOptions, unsigned maxMatchCount);
+  void findStringMatches(const String&, FindOptions, unsigned maxMatchCount);
+  void getImageForFindMatch(int32_t matchIndex);
+  void selectFindMatch(int32_t matchIndex);
+  void didGetImageForFindMatch(
+      const ShareableBitmap::Handle& contentImageHandle,
+      uint32_t matchIndex);
   void hideFindUI();
   void countStringMatches(const String&, FindOptions, unsigned maxMatchCount);
   void didCountStringMatches(const String&, uint32_t matchCount);
@@ -615,6 +622,9 @@ class WebPageProxy : public APIObject
       bool animate);
   void didFindString(const String&, uint32_t matchCount);
   void didFailToFindString(const String&);
+  void didFindStringMatches(const String&,
+                            Vector<Vector<WebCore::IntRect>> matchRects,
+                            int32_t firstIndexAfterSelection);
 
   void getContentsAsString(PassRefPtr<StringCallback>);
 #if ENABLE(MHTML)
@@ -1365,6 +1375,7 @@ class WebPageProxy : public APIObject
   WebResourceLoadClient m_resourceLoadClient;
   WebUIClient m_uiClient;
   WebFindClient m_findClient;
+  WebFindMatchesClient m_findMatchesClient;
 #if ENABLE(CONTEXT_MENUS)
   WebPageContextMenuClient m_contextMenuClient;
 #endif

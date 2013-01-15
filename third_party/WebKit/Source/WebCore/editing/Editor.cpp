@@ -3099,17 +3099,11 @@ static bool isFrameInRange(Frame* frame, Range* range) {
 }
 
 unsigned Editor::countMatchesForText(const String& target,
-                                     FindOptions options,
-                                     unsigned limit,
-                                     bool markMatches) {
-  return countMatchesForText(target, 0, options, limit, markMatches);
-}
-
-unsigned Editor::countMatchesForText(const String& target,
                                      Range* range,
                                      FindOptions options,
                                      unsigned limit,
-                                     bool markMatches) {
+                                     bool markMatches,
+                                     Vector<RefPtr<Range>>* matches) {
   if (target.isEmpty())
     return 0;
 
@@ -3142,6 +3136,9 @@ unsigned Editor::countMatchesForText(const String& target,
     }
 
     ++matchCount;
+    if (matches)
+      matches->append(resultRange);
+
     if (markMatches)
       m_frame->document()->markers()->addMarker(resultRange.get(),
                                                 DocumentMarker::TextMatch);
@@ -3163,7 +3160,7 @@ unsigned Editor::countMatchesForText(const String& target,
                           exception);
   } while (true);
 
-  if (markMatches) {
+  if (markMatches || matches) {
     // Do a "fake" paint in order to execute the code that computes the rendered
     // rect for each text match.
     if (m_frame->view() && m_frame->contentRenderer()) {
