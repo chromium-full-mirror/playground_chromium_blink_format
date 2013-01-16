@@ -296,8 +296,13 @@ class Settings {
   bool tiledBackingStoreEnabled() const { return m_tiledBackingStoreEnabled; }
 
 #if USE(AVFOUNDATION)
-  static void setAVFoundationEnabled(bool flag) { gAVFoundationEnabled = flag; }
+  static void setAVFoundationEnabled(bool flag);
   static bool isAVFoundationEnabled() { return gAVFoundationEnabled; }
+#endif
+
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
+  static void setQTKitEnabled(bool flag);
+  static bool isQTKitEnabled() { return gQTKitEnabled; }
 #endif
 
   static const unsigned defaultMaximumHTMLParserDOMTreeDepth = 512;
@@ -427,6 +432,11 @@ class Settings {
 #if USE(AVFOUNDATION)
   static bool gAVFoundationEnabled;
 #endif
+
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
+  static bool gQTKitEnabled;
+#endif
+
   static bool gMockScrollbarsEnabled;
   static bool gUsesOverlayScrollbars;
 

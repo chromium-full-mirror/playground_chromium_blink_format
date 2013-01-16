@@ -351,6 +351,11 @@ WK_EXPORT void WKPreferencesSetTextAutosizingEnabled(
 WK_EXPORT bool WKPreferencesGetTextAutosizingEnabled(
     WKPreferencesRef preferences);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetQTKitEnabled(WKPreferencesRef preferencesRef,
+                                            bool enabled);
+WK_EXPORT bool WKPreferencesGetQTKitEnabled(WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif

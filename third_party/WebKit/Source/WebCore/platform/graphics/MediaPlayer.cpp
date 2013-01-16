@@ -59,7 +59,6 @@
 #if USE(AVFOUNDATION)
 #include "MediaPlayerPrivateAVFoundationObjC.h"
 #endif
-#define PlatformMediaEngineClassName MediaPlayerPrivateQTKit
 #elif OS(WINCE) && !PLATFORM(QT)
 #include "MediaPlayerPrivateWinCE.h"
 #define PlatformMediaEngineClassName MediaPlayerPrivate
@@ -247,9 +246,16 @@ static MediaPlayerFactory* bestMediaEngineForTypeAndCodecs(
     MediaPlayerFactory* current = 0);
 static MediaPlayerFactory* nextMediaEngine(MediaPlayerFactory* current);
 
-static Vector<MediaPlayerFactory*>& installedMediaEngines() {
+enum RequeryEngineOptions { DoNotRequeryEngines, RequeryEngines };
+static Vector<MediaPlayerFactory*>& installedMediaEngines(
+    RequeryEngineOptions requeryFlags = DoNotRequeryEngines) {
   DEFINE_STATIC_LOCAL(Vector<MediaPlayerFactory*>, installedEngines, ());
   static bool enginesQueried = false;
+
+  if (requeryFlags == RequeryEngines) {
+    installedEngines.clear();
+    enginesQueried = false;
+  }
 
   if (!enginesQueried) {
     enginesQueried = true;
@@ -262,6 +268,11 @@ static Vector<MediaPlayerFactory*>& installedMediaEngines() {
       MediaPlayerPrivateAVFoundationCF::registerMediaEngine(addMediaEngine);
 #endif
     }
+#endif
+
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
+    if (Settings::isQTKitEnabled())
+      MediaPlayerPrivateQTKit::registerMediaEngine(addMediaEngine);
 #endif
 
 #if defined(PlatformMediaEngineClassName)
@@ -1144,6 +1155,10 @@ void MediaPlayer::setTextTrackRepresentation(
   m_private->setTextTrackRepresentation(representation);
 }
 #endif
+
+void MediaPlayer::requeryMediaEngines() {
+  installedMediaEngines(RequeryEngines);
+}
 }
 
 #endif

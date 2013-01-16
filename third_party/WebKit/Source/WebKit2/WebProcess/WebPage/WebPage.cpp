@@ -2570,6 +2570,11 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::isAVFoundationEnabledKey()));
 #endif
 
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
+  settings->setQTKitEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::isQTKitEnabledKey()));
+#endif
+
 #if ENABLE(WEB_AUDIO)
   settings->setWebAudioEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webAudioEnabledKey()));
