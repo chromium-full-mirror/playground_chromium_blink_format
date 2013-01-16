@@ -368,10 +368,11 @@ class GraphicsContext {
                  CompositeOperator = CompositeSourceOver,
                  RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
+  void drawImage(Image*, ColorSpace styleColorSpace, const FloatRect& destRect);
   void drawImage(Image*,
                  ColorSpace styleColorSpace,
                  const FloatRect& destRect,
-                 const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
+                 const FloatRect& srcRect,
                  CompositeOperator = CompositeSourceOver,
                  RespectImageOrientationEnum = DoNotRespectImageOrientation,
                  bool useLowQualityScale = false);
@@ -427,8 +428,11 @@ class GraphicsContext {
                        bool useLowQualityScale = false);
   void drawImageBuffer(ImageBuffer*,
                        ColorSpace styleColorSpace,
+                       const FloatRect& destRect);
+  void drawImageBuffer(ImageBuffer*,
+                       ColorSpace styleColorSpace,
                        const FloatRect& destRect,
-                       const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
+                       const FloatRect& srcRect,
                        CompositeOperator = CompositeSourceOver,
                        BlendMode = BlendModeNormal,
                        bool useLowQualityScale = false);

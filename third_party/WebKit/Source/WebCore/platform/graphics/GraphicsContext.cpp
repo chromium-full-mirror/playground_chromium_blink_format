@@ -430,7 +430,9 @@ void GraphicsContext::drawImage(
     const IntPoint& p,
     CompositeOperator op,
     RespectImageOrientationEnum shouldRespectImageOrientation) {
-  drawImage(image, styleColorSpace, p, IntRect(0, 0, -1, -1), op,
+  if (!image)
+    return;
+  drawImage(image, styleColorSpace, p, IntRect(IntPoint(), image->size()), op,
             shouldRespectImageOrientation);
 }
 
@@ -441,7 +443,9 @@ void GraphicsContext::drawImage(
     CompositeOperator op,
     RespectImageOrientationEnum shouldRespectImageOrientation,
     bool useLowQualityScale) {
-  drawImage(image, styleColorSpace, r, IntRect(0, 0, -1, -1), op,
+  if (!image)
+    return;
+  drawImage(image, styleColorSpace, r, IntRect(IntPoint(), image->size()), op,
             shouldRespectImageOrientation, useLowQualityScale);
 }
 
@@ -480,6 +484,15 @@ void GraphicsContext::drawImage(
             shouldRespectImageOrientation, useLowQualityScale);
 }
 
+void GraphicsContext::drawImage(Image* image,
+                                ColorSpace styleColorSpace,
+                                const FloatRect& dest) {
+  if (!image)
+    return;
+  drawImage(image, styleColorSpace, dest,
+            FloatRect(IntRect(IntPoint(), image->size())));
+}
+
 void GraphicsContext::drawImage(
     Image* image,
     ColorSpace styleColorSpace,
@@ -491,21 +504,6 @@ void GraphicsContext::drawImage(
     bool useLowQualityScale) {
   if (paintingDisabled() || !image)
     return;
-
-  float tsw = src.width();
-  float tsh = src.height();
-  float tw = dest.width();
-  float th = dest.height();
-
-  if (tsw == -1)
-    tsw = image->width();
-  if (tsh == -1)
-    tsh = image->height();
-
-  if (tw == -1)
-    tw = image->width();
-  if (th == -1)
-    th = image->height();
 
   InterpolationQuality previousInterpolationQuality = InterpolationDefault;
 
@@ -519,9 +517,8 @@ void GraphicsContext::drawImage(
 #endif
   }
 
-  image->draw(this, FloatRect(dest.location(), FloatSize(tw, th)),
-              FloatRect(src.location(), FloatSize(tsw, tsh)), styleColorSpace,
-              op, blendMode, shouldRespectImageOrientation);
+  image->draw(this, dest, src, styleColorSpace, op, blendMode,
+              shouldRespectImageOrientation);
 
   if (useLowQualityScale)
     setImageInterpolationQuality(previousInterpolationQuality);
@@ -582,8 +579,10 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
                                       const IntPoint& p,
                                       CompositeOperator op,
                                       BlendMode blendMode) {
-  drawImageBuffer(image, styleColorSpace, p, IntRect(0, 0, -1, -1), op,
-                  blendMode);
+  if (!image)
+    return;
+  drawImageBuffer(image, styleColorSpace, p,
+                  IntRect(IntPoint(), image->logicalSize()), op, blendMode);
 }
 
 void GraphicsContext::drawImageBuffer(ImageBuffer* image,
@@ -592,8 +591,11 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
                                       CompositeOperator op,
                                       BlendMode blendMode,
                                       bool useLowQualityScale) {
-  drawImageBuffer(image, styleColorSpace, r, IntRect(0, 0, -1, -1), op,
-                  blendMode, useLowQualityScale);
+  if (!image)
+    return;
+  drawImageBuffer(image, styleColorSpace, r,
+                  IntRect(IntPoint(), image->logicalSize()), op, blendMode,
+                  useLowQualityScale);
 }
 
 void GraphicsContext::drawImageBuffer(ImageBuffer* image,
@@ -619,6 +621,15 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
 
 void GraphicsContext::drawImageBuffer(ImageBuffer* image,
                                       ColorSpace styleColorSpace,
+                                      const FloatRect& dest) {
+  if (!image)
+    return;
+  drawImageBuffer(image, styleColorSpace, dest,
+                  FloatRect(IntRect(IntPoint(), image->logicalSize())));
+}
+
+void GraphicsContext::drawImageBuffer(ImageBuffer* image,
+                                      ColorSpace styleColorSpace,
                                       const FloatRect& dest,
                                       const FloatRect& src,
                                       CompositeOperator op,
@@ -626,21 +637,6 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
                                       bool useLowQualityScale) {
   if (paintingDisabled() || !image)
     return;
-
-  float tsw = src.width();
-  float tsh = src.height();
-  float tw = dest.width();
-  float th = dest.height();
-
-  if (tsw == -1)
-    tsw = image->logicalSize().width();
-  if (tsh == -1)
-    tsh = image->logicalSize().height();
-
-  if (tw == -1)
-    tw = image->logicalSize().width();
-  if (th == -1)
-    th = image->logicalSize().height();
 
   if (useLowQualityScale) {
     InterpolationQuality previousInterpolationQuality =
@@ -651,15 +647,11 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
     // FIXME (49002): Should be InterpolationLow
     setImageInterpolationQuality(InterpolationNone);
 #endif
-    image->draw(this, styleColorSpace,
-                FloatRect(dest.location(), FloatSize(tw, th)),
-                FloatRect(src.location(), FloatSize(tsw, tsh)), op, blendMode,
+    image->draw(this, styleColorSpace, dest, src, op, blendMode,
                 useLowQualityScale);
     setImageInterpolationQuality(previousInterpolationQuality);
   } else
-    image->draw(this, styleColorSpace,
-                FloatRect(dest.location(), FloatSize(tw, th)),
-                FloatRect(src.location(), FloatSize(tsw, tsh)), op, blendMode,
+    image->draw(this, styleColorSpace, dest, src, op, blendMode,
                 useLowQualityScale);
 }
 
