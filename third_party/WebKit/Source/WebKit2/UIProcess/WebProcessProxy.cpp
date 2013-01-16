@@ -572,7 +572,8 @@ void WebProcessProxy::didFinishLaunching(
   m_context->processDidFinishLaunching(this);
 
 #if PLATFORM(MAC)
-  if (WebContext::applicationIsOccluded())
+  if (WebContext::applicationIsOccluded() &&
+      m_context->processSuppressionEnabled())
     connection()->send(Messages::WebProcess::SetApplicationIsOccluded(true), 0);
 #endif
 }

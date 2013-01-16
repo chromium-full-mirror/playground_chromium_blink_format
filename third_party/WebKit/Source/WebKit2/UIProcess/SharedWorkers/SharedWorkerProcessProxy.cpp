@@ -186,7 +186,8 @@ void SharedWorkerProcessProxy::didFinishLaunching(
   m_numPendingConnectionRequests = 0;
 
 #if PLATFORM(MAC)
-  if (WebContext::applicationIsOccluded())
+  if (WebContext::applicationIsOccluded() &&
+      WebContext::processSuppressionEnabledForGlobalChildProcesses())
     m_connection->send(
         Messages::SharedWorkerProcess::SetApplicationIsOccluded(true), 0);
 #endif

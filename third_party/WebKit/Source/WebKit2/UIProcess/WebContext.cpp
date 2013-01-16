@@ -107,9 +107,6 @@ PassRefPtr<WebContext> WebContext::create(const String& injectedBundlePath) {
   JSC::initializeThreading();
   WTF::initializeMainThread();
   RunLoop::initializeMainRunLoop();
-#if PLATFORM(MAC)
-  WebContext::initializeProcessSuppressionSupport();
-#endif
   return adoptRef(
       new WebContext(ProcessModelSharedSecondaryProcess, injectedBundlePath));
 }
@@ -148,6 +145,10 @@ WebContext::WebContext(ProcessModel processModel,
 #if ENABLE(NETWORK_PROCESS)
       ,
       m_usesNetworkProcess(false)
+#endif
+#if PLATFORM(MAC)
+      ,
+      m_processSuppressionEnabled(false)
 #endif
 #if USE(SOUP)
       ,
