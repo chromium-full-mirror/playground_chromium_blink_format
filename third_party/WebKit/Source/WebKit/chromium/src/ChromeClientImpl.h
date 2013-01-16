@@ -38,6 +38,7 @@
 #include "SearchPopupMenu.h"
 #include "WebNavigationPolicy.h"
 #include <public/WebColor.h>
+#include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
@@ -46,6 +47,7 @@ class ColorChooser;
 class ColorChooserClient;
 class Element;
 class FileChooser;
+class GraphicsLayerFactory;
 class PopupContainer;
 class PopupMenuClient;
 class RenderBox;
@@ -183,6 +185,8 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium,
 #endif
 
 #if USE(ACCELERATED_COMPOSITING)
+  virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() const OVERRIDE;
+
   // Pass 0 as the GraphicsLayer to detatch the root layer.
   virtual void attachRootGraphicsLayer(WebCore::Frame*,
                                        WebCore::GraphicsLayer*);
@@ -275,6 +279,10 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium,
   WebNavigationPolicy m_nextNewWindowNavigationPolicy;
 #if ENABLE(PAGE_POPUP)
   WebCore::PagePopupDriver* m_pagePopupDriver;
+#endif
+
+#if USE(ACCELERATED_COMPOSITING)
+  OwnPtr<WebCore::GraphicsLayerFactory> m_graphicsLayerFactory;
 #endif
 };
 

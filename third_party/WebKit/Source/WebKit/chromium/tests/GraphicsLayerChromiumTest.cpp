@@ -66,8 +66,7 @@ class GraphicsLayerChromiumTest : public testing::Test {
  public:
   GraphicsLayerChromiumTest() {
     Platform::current()->compositorSupport()->initialize(0);
-    m_graphicsLayer = static_pointer_cast<GraphicsLayerChromium>(
-        GraphicsLayer::create(&m_client));
+    m_graphicsLayer = adoptPtr(new GraphicsLayerChromium(&m_client));
     m_platformLayer = m_graphicsLayer->platformLayer();
     m_layerTreeView =
         adoptPtr(Platform::current()->compositorSupport()->createLayerTreeView(
