@@ -1315,6 +1315,9 @@ String StylePropertySet::PropertyReference::cssName() const {
 #if ENABLE(CSS_VARIABLES)
   if (id() == CSSPropertyVariable) {
     ASSERT(propertyValue()->isVariableValue());
+    if (!propertyValue()->isVariableValue())
+      return emptyString();  // Should not happen, but if it does, avoid a bad
+                             // cast.
     return "-webkit-var-" +
            static_cast<const CSSVariableValue*>(propertyValue())->name();
   }
