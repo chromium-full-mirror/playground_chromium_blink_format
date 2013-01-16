@@ -361,6 +361,12 @@ void RuleSet::addChildRules(const Vector<RefPtr<StyleRuleBase>>& rules,
           static_cast<StyleRuleViewport*>(rule));
     }
 #endif
+#if ENABLE(CSS3_CONDITIONAL_RULES)
+    else if (rule->isSupportsRule() &&
+             static_cast<StyleRuleSupports*>(rule)->conditionIsSupported())
+      addChildRules(static_cast<StyleRuleSupports*>(rule)->childRules(), medium,
+                    resolver, scope, hasDocumentSecurityOrigin, addRuleFlags);
+#endif
   }
 }
 
