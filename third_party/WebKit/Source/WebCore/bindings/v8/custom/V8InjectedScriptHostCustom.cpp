@@ -75,7 +75,7 @@ ScriptValue InjectedScriptHost::nodeAsScriptValue(ScriptState* state,
 
   if (!BindingSecurity::shouldAllowAccessToNode(BindingState::instance(), node))
     return ScriptValue(v8::Null());
-  return ScriptValue(toV8(node));
+  return ScriptValue(toV8(node, v8::Handle<v8::Object>()));
 }
 
 v8::Handle<v8::Value> V8InjectedScriptHost::inspectedObjectCallback(

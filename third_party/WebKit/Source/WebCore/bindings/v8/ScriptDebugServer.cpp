@@ -402,7 +402,8 @@ ScriptValue ScriptDebugServer::currentCallFrame() {
       v8::Debug::GetDebugContext(),
       v8::Handle<v8::Object>::Cast(currentCallFrameV8));
   v8::Context::Scope contextScope(m_pausedContext);
-  return ScriptValue(toV8(currentCallFrame.release()));
+  return ScriptValue(
+      toV8(currentCallFrame.release(), v8::Handle<v8::Object>()));
 }
 
 void ScriptDebugServer::interruptAndRun(PassOwnPtr<Task> task,

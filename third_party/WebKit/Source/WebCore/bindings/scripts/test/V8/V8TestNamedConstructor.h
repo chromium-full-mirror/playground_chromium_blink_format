@@ -73,10 +73,9 @@ inline v8::Handle<v8::Object> wrap(TestNamedConstructor* impl,
   return V8TestNamedConstructor::createWrapper(impl, creationContext, isolate);
 }
 
-inline v8::Handle<v8::Value> toV8(
-    TestNamedConstructor* impl,
-    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Value> toV8(TestNamedConstructor* impl,
+                                  v8::Handle<v8::Object> creationContext,
+                                  v8::Isolate* isolate = 0) {
   if (UNLIKELY(!impl))
     return v8NullWithCheck(isolate);
   v8::Handle<v8::Value> wrapper = DOMDataStore::getWrapper(impl, isolate);
@@ -105,10 +104,9 @@ inline v8::Handle<v8::Value> toV8Fast(PassRefPtr<TestNamedConstructor> impl,
   return toV8Fast(impl.get(), container, wrappable);
 }
 
-inline v8::Handle<v8::Value> toV8(
-    PassRefPtr<TestNamedConstructor> impl,
-    v8::Handle<v8::Object> creationContext = v8::Handle<v8::Object>(),
-    v8::Isolate* isolate = 0) {
+inline v8::Handle<v8::Value> toV8(PassRefPtr<TestNamedConstructor> impl,
+                                  v8::Handle<v8::Object> creationContext,
+                                  v8::Isolate* isolate = 0) {
   return toV8(impl.get(), creationContext, isolate);
 }
 }
