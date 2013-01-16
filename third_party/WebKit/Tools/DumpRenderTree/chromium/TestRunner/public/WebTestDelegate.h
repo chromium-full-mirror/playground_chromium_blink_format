@@ -37,6 +37,7 @@
 #include <string>
 
 namespace WebKit {
+class WebDeviceOrientation;
 class WebGamepads;
 class WebIntentRequest;
 struct WebContextMenuData;
@@ -107,6 +108,7 @@ class WebTestDelegate {
     return std::string();
   }
   virtual void setLocale(const std::string&) {}
+  virtual void setDeviceOrientation(WebKit::WebDeviceOrientation&) {}
 };
 }
 

@@ -125,9 +125,6 @@ class DRTTestRunner : public WebTestRunner::TestRunner {
   void numberOfPendingGeolocationPermissionRequests(const CppArgumentList&,
                                                     CppVariant*);
 
-  // DeviceOrientation related functions
-  void setMockDeviceOrientation(const CppArgumentList&, CppVariant*);
-
   // Geolocation related functions.
   void setGeolocationPermission(const CppArgumentList&, CppVariant*);
   void setMockGeolocationPosition(const CppArgumentList&, CppVariant*);
