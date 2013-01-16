@@ -422,6 +422,8 @@ class WebPageProxy : public APIObject
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates,
       const WebCore::IntPoint& accessibilityViewCoordinates);
+  void viewExposedRectChanged(const WebCore::IntRect& exposedRect);
+  void setMainFrameIsScrollable(bool);
 
   void setComposition(const String& text,
                       Vector<WebCore::CompositionUnderline> underlines,

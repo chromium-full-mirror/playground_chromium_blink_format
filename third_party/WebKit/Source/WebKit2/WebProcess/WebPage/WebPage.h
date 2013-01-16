@@ -769,6 +769,8 @@ class WebPage : public APIObject,
       const String& pdfUUID);
 #endif
 
+  bool mainFrameIsScrollable() const { return m_mainFrameIsScrollable; }
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -932,6 +934,9 @@ class WebPage : public APIObject,
                                      uint32_t count);
 #endif
 
+  void viewExposedRectChanged(const WebCore::IntRect& exposedRect);
+  void setMainFrameIsScrollable(bool);
+
   void unapplyEditCommand(uint64_t commandID);
   void reapplyEditCommand(uint64_t commandID);
   void didRemoveEditCommand(uint64_t commandID);
@@ -1030,6 +1035,8 @@ class WebPage : public APIObject,
   bool m_artificialPluginInitializationDelayEnabled;
 
   bool m_scrollingPerformanceLoggingEnabled;
+
+  bool m_mainFrameIsScrollable;
 
 #if PLATFORM(MAC)
   bool m_pdfPluginEnabled;

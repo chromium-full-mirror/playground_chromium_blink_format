@@ -238,7 +238,8 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       m_asynchronousPluginInitializationEnabled(false),
       m_asynchronousPluginInitializationEnabledForAllPlugins(false),
       m_artificialPluginInitializationDelayEnabled(false),
-      m_scrollingPerformanceLoggingEnabled(false)
+      m_scrollingPerformanceLoggingEnabled(false),
+      m_mainFrameIsScrollable(true)
 #if PLATFORM(MAC)
       ,
       m_pdfPluginEnabled(false),
@@ -3149,9 +3150,9 @@ void WebPage::setWindowIsVisible(bool windowIsVisible) {
 }
 
 void WebPage::windowAndViewFramesChanged(
-    const WebCore::IntRect& windowFrameInScreenCoordinates,
-    const WebCore::IntRect& viewFrameInWindowCoordinates,
-    const WebCore::IntPoint& accessibilityViewCoordinates) {
+    const IntRect& windowFrameInScreenCoordinates,
+    const IntRect& viewFrameInWindowCoordinates,
+    const IntPoint& accessibilityViewCoordinates) {
   m_windowFrameInScreenCoordinates = windowFrameInScreenCoordinates;
   m_viewFrameInWindowCoordinates = viewFrameInWindowCoordinates;
   m_accessibilityPosition = accessibilityViewCoordinates;
@@ -3164,6 +3165,20 @@ void WebPage::windowAndViewFramesChanged(
                                       viewFrameInWindowCoordinates);
 }
 #endif
+
+void WebPage::viewExposedRectChanged(const IntRect& exposedRect) {
+  m_drawingArea->setExposedRect(exposedRect);
+}
+
+void WebPage::setMainFrameIsScrollable(bool isScrollable) {
+  m_mainFrameIsScrollable = isScrollable;
+  m_drawingArea->mainFrameScrollabilityChanged(isScrollable);
+
+  if (FrameView* frameView = m_mainFrame->coreFrame()->view()) {
+    frameView->setCanHaveScrollbars(isScrollable);
+    frameView->setProhibitsScrolling(!isScrollable);
+  }
+}
 
 bool WebPage::windowIsFocused() const {
   return m_page->focusController()->isActive();
@@ -3567,7 +3582,7 @@ void WebPage::computePagesForPrinting(uint64_t frameID,
 #if PLATFORM(MAC)
 void WebPage::drawRectToImage(uint64_t frameID,
                               const PrintInfo& printInfo,
-                              const WebCore::IntRect& rect,
+                              const IntRect& rect,
                               const WebCore::IntSize& imageSize,
                               uint64_t callbackID) {
   WebFrame* frame = WebProcess::shared().webFrame(frameID);
