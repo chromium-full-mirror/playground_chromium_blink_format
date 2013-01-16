@@ -39,8 +39,6 @@ class RenderListMarker : public RenderBox {
   RenderListMarker(RenderListItem*);
   virtual ~RenderListMarker();
 
-  virtual void computePreferredLogicalWidths();
-
   const String& text() const { return m_text; }
   String suffix() const;
 
@@ -48,8 +46,11 @@ class RenderListMarker : public RenderBox {
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
 
+  void updateMarginsAndContent();
+
  private:
   virtual const char* renderName() const { return "RenderListMarker"; }
+  virtual void computePreferredLogicalWidths() OVERRIDE;
 
   virtual bool isListMarker() const { return true; }
 
@@ -81,6 +82,7 @@ class RenderListMarker : public RenderBox {
   virtual bool canBeSelectionLeaf() const { return true; }
 
   void updateMargins();
+  void updateContent();
 
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
