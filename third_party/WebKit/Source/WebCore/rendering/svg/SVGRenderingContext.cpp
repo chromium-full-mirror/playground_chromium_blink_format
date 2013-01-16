@@ -281,7 +281,7 @@ void SVGRenderingContext::renderSubtreeToImageBuffer(
   ASSERT(image->context());
 
   PaintInfo info(image->context(), PaintInfo::infiniteRect(),
-                 PaintPhaseForeground, 0, 0, 0, 0);
+                 PaintPhaseForeground, PaintBehaviorNormal);
 
   AffineTransform& contentTransformation = currentContentTransformation();
   AffineTransform savedContentTransformation = contentTransformation;

@@ -56,15 +56,15 @@ struct PaintInfo {
   PaintInfo(GraphicsContext* newContext,
             const IntRect& newRect,
             PaintPhase newPhase,
-            bool newForceBlackText,
-            RenderObject* newPaintingRoot,
-            RenderRegion* region,
-            ListHashSet<RenderInline*>* newOutlineObjects,
+            PaintBehavior newPaintBehavior,
+            RenderObject* newPaintingRoot = 0,
+            RenderRegion* region = 0,
+            ListHashSet<RenderInline*>* newOutlineObjects = 0,
             OverlapTestRequestMap* overlapTestRequests = 0)
       : context(newContext),
         rect(newRect),
         phase(newPhase),
-        forceBlackText(newForceBlackText),
+        paintBehavior(newPaintBehavior),
         paintingRoot(newPaintingRoot),
         renderRegion(region),
         outlineObjects(newOutlineObjects),
@@ -83,6 +83,10 @@ struct PaintInfo {
 
   bool shouldPaintWithinRoot(const RenderObject* renderer) const {
     return !paintingRoot || paintingRoot == renderer;
+  }
+
+  bool forceBlackText() const {
+    return paintBehavior & PaintBehaviorForceBlackText;
   }
 
 #if ENABLE(SVG)
@@ -106,7 +110,7 @@ struct PaintInfo {
   GraphicsContext* context;
   IntRect rect;
   PaintPhase phase;
-  bool forceBlackText;
+  PaintBehavior paintBehavior;
   RenderObject*
       paintingRoot;  // used to draw just one element and its visual kids
   RenderRegion* renderRegion;

@@ -55,7 +55,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
     paintSelection(context, paintOffset, style, font);
 
     // Select the correct color for painting the text.
-    Color foreground = paintInfo.forceBlackText
+    Color foreground = paintInfo.forceBlackText()
                            ? Color::black
                            : renderer()->selectionForegroundColor();
     if (foreground.isValid() && foreground != textColor)

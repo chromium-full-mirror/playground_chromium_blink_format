@@ -4105,8 +4105,8 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 
       // Paint the background.
       PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
-                          PaintPhaseBlockBackground, false,
-                          paintingRootForRenderer, localPaintingInfo.region, 0);
+                          PaintPhaseBlockBackground, PaintBehaviorNormal,
+                          paintingRootForRenderer, localPaintingInfo.region);
       renderer()->paint(paintInfo, paintOffset);
 
       if (useClipRect) {
@@ -4138,7 +4138,8 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       PaintInfo paintInfo(
           context, pixelSnappedIntRect(clipRectToApply.rect()),
           selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
-          forceBlackText, paintingRootForRenderer, localPaintingInfo.region, 0);
+          forceBlackText ? PaintBehaviorForceBlackText : PaintBehaviorNormal,
+          paintingRootForRenderer, localPaintingInfo.region);
       renderer()->paint(paintInfo, paintOffset);
       if (!selectionOnly) {
         paintInfo.phase = PaintPhaseFloat;
@@ -4159,8 +4160,8 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
     if (shouldPaintOutline && !outlineRect.isEmpty()) {
       // Paint our own outline
       PaintInfo paintInfo(context, pixelSnappedIntRect(outlineRect.rect()),
-                          PaintPhaseSelfOutline, false, paintingRootForRenderer,
-                          localPaintingInfo.region, 0);
+                          PaintPhaseSelfOutline, PaintBehaviorNormal,
+                          paintingRootForRenderer, localPaintingInfo.region);
       clipToRect(localPaintingInfo.rootLayer, context,
                  localPaintingInfo.paintDirtyRect, outlineRect,
                  DoNotIncludeSelfForBorderRadius);
@@ -4208,8 +4209,8 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 
     // Paint the mask.
     PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
-                        PaintPhaseMask, false, paintingRootForRenderer,
-                        localPaintingInfo.region, 0);
+                        PaintPhaseMask, PaintBehaviorNormal,
+                        paintingRootForRenderer, localPaintingInfo.region);
     renderer()->paint(paintInfo, paintOffset);
 
     if (useClipRect) {
