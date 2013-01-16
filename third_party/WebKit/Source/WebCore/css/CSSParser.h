@@ -287,6 +287,12 @@ class CSSParser {
   bool parseDeprecatedRadialGradient(CSSParserValueList*,
                                      RefPtr<CSSValue>&,
                                      CSSGradientRepeat repeating);
+  bool parseLinearGradient(CSSParserValueList*,
+                           RefPtr<CSSValue>&,
+                           CSSGradientRepeat repeating);
+  bool parseRadialGradient(CSSParserValueList*,
+                           RefPtr<CSSValue>&,
+                           CSSGradientRepeat repeating);
   bool parseGradientColorStops(CSSParserValueList*,
                                CSSGradientValue*,
                                bool expectComma);
