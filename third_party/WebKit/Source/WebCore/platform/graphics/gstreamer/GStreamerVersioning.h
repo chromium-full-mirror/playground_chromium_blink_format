@@ -43,6 +43,13 @@ bool getVideoSizeAndFormatFromCaps(GstCaps*,
                                    int& stride);
 #endif
 GstBuffer* createGstBuffer(GstBuffer*);
+int getGstBufferSize(GstBuffer*);
+void setGstBufferSize(GstBuffer*, int newSize);
+char* getGstBufferDataPointer(GstBuffer*);
+#ifdef GST_API_VERSION_1
+void mapGstBuffer(GstBuffer*);
+void unmapGstBuffer(GstBuffer*);
+#endif
 void setGstElementClassMetadata(GstElementClass*,
                                 const char* name,
                                 const char* longName,
