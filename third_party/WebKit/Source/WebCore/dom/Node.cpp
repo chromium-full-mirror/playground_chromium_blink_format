@@ -2120,6 +2120,10 @@ ScriptExecutionContext* Node::scriptExecutionContext() const {
 void Node::didMoveToNewDocument(Document* oldDocument) {
   TreeScopeAdopter::ensureDidMoveToNewDocumentWasCalled(oldDocument);
 
+  if (AXObjectCache::accessibilityEnabled() && oldDocument &&
+      oldDocument->axObjectCacheExists())
+    oldDocument->axObjectCache()->remove(this);
+
   // FIXME: Event listener types for this node should be set on the new owner
   // document here.
 
