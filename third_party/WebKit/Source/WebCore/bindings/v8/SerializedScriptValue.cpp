@@ -2479,8 +2479,13 @@ SerializedScriptValue::SerializedScriptValue(const String& wireData)
 }
 
 v8::Handle<v8::Value> SerializedScriptValue::deserialize(
-    MessagePortArray* messagePorts,
-    v8::Isolate* isolate) {
+    MessagePortArray* messagePorts) {
+  return deserialize(v8::Isolate::GetCurrent(), messagePorts);
+}
+
+v8::Handle<v8::Value> SerializedScriptValue::deserialize(
+    v8::Isolate* isolate,
+    MessagePortArray* messagePorts) {
   if (!m_data.impl())
     return v8NullWithCheck(isolate);
   COMPILE_ASSERT(sizeof(BufferValueType) == 2, BufferValueTypeIsTwoBytes);
@@ -2493,12 +2498,11 @@ v8::Handle<v8::Value> SerializedScriptValue::deserialize(
 
 #if ENABLE(INSPECTOR)
 ScriptValue SerializedScriptValue::deserializeForInspector(
-    ScriptState* scriptState,
-    v8::Isolate* isolate) {
+    ScriptState* scriptState) {
   v8::HandleScope handleScope;
   v8::Context::Scope contextScope(scriptState->context());
 
-  return ScriptValue(deserialize(0, isolate));
+  return ScriptValue(deserialize(scriptState->isolate()));
 }
 #endif
 
