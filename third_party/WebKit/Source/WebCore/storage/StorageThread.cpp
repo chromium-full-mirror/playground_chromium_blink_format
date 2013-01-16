@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-static HashSet<StorageThread*>& storageThreads() {
+static HashSet<StorageThread*>& activeStorageThreads() {
   ASSERT(isMainThread());
   DEFINE_STATIC_LOCAL(HashSet<StorageThread*>, threads, ());
   return threads;
@@ -46,13 +46,11 @@ PassOwnPtr<StorageThread> StorageThread::create() {
 
 StorageThread::StorageThread() : m_threadID(0) {
   ASSERT(isMainThread());
-  storageThreads().add(this);
 }
 
 StorageThread::~StorageThread() {
   ASSERT(isMainThread());
   ASSERT(!m_threadID);
-  storageThreads().remove(this);
 }
 
 bool StorageThread::start() {
@@ -60,6 +58,7 @@ bool StorageThread::start() {
   if (!m_threadID)
     m_threadID = createThread(StorageThread::threadEntryPointCallback, this,
                               "WebCore: LocalStorage");
+  activeStorageThreads().add(this);
   return m_threadID;
 }
 
@@ -86,6 +85,7 @@ void StorageThread::scheduleTask(PassOwnPtr<StorageTask> task) {
 void StorageThread::terminate() {
   ASSERT(isMainThread());
   ASSERT(!m_queue.killed() && m_threadID);
+  activeStorageThreads().remove(this);
   // Even in weird, exceptional cases, don't wait on a nonexistent thread to
   // terminate.
   if (!m_threadID)
@@ -103,7 +103,7 @@ void StorageThread::performTerminate() {
 }
 
 void StorageThread::releaseFastMallocFreeMemoryInAllThreads() {
-  HashSet<StorageThread*>& threads = storageThreads();
+  HashSet<StorageThread*>& threads = activeStorageThreads();
   HashSet<StorageThread*>::iterator end = threads.end();
   for (HashSet<StorageThread*>::iterator it = threads.begin(); it != end; ++it)
     (*it)->scheduleTask(StorageTask::createReleaseFastMallocFreeMemory());
