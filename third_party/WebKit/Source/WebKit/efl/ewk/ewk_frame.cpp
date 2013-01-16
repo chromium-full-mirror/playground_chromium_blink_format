@@ -553,7 +553,7 @@ unsigned int ewk_frame_text_matches_mark(Evas_Object* ewkFrame,
 
   smartData->frame->editor()->setMarkedTextMatchesAreHighlighted(highlight);
   return smartData->frame->editor()->countMatchesForText(
-      WTF::String::fromUTF8(string), caseSensitive, limit, true);
+      WTF::String::fromUTF8(string), 0, caseSensitive, limit, true, 0);
 }
 
 Eina_Bool ewk_frame_text_matches_unmark_all(Evas_Object* ewkFrame) {
