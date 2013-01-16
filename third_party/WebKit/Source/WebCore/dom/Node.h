@@ -120,7 +120,7 @@ class NodeRareDataBase {
   void setRenderer(RenderObject* renderer) { m_renderer = renderer; }
 
  protected:
-  NodeRareDataBase() {}
+  NodeRareDataBase(RenderObject* renderer) : m_renderer(renderer) {}
 
  private:
   RenderObject* m_renderer;
@@ -927,8 +927,6 @@ class Node : public EventTarget,
 
   virtual void refEventTarget();
   virtual void derefEventTarget();
-
-  virtual PassOwnPtr<NodeRareData> createRareData();
 
   virtual RenderStyle* nonRendererStyle() const { return 0; }
 
