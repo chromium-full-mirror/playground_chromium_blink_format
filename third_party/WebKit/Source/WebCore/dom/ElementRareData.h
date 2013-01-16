@@ -36,7 +36,7 @@ namespace WebCore {
 class ElementRareData : public NodeRareData {
  public:
   ElementRareData();
-  virtual ~ElementRareData();
+  ~ElementRareData();
 
   void setPseudoElement(PseudoId, PassRefPtr<PseudoElement>);
   PseudoElement* pseudoElement(PseudoId) const;
@@ -136,7 +136,8 @@ class ElementRareData : public NodeRareData {
   unsigned childIndex() const { return m_childIndex; }
   void setChildIndex(unsigned index) { m_childIndex = index; }
 
-  virtual void reportMemoryUsage(MemoryObjectInfo*) const OVERRIDE;
+  // Manually called by Node::reportMemoryUsage.
+  void reportMemoryUsage(MemoryObjectInfo*) const;
 
   ElementShadow* shadow() const { return m_shadow.get(); }
   void setShadow(PassOwnPtr<ElementShadow> shadow) { m_shadow = shadow; }
@@ -215,6 +216,7 @@ class ElementRareData : public NodeRareData {
 #endif
 
   LayoutSize m_minimumSizeForResizing;
+  IntSize m_savedLayerScrollOffset;
   RefPtr<RenderStyle> m_computedStyle;
 
   OwnPtr<DatasetDOMStringMap> m_dataset;
@@ -225,9 +227,6 @@ class ElementRareData : public NodeRareData {
   RefPtr<PseudoElement> m_generatedBefore;
   RefPtr<PseudoElement> m_generatedAfter;
 
-  IntSize m_savedLayerScrollOffset;
-
- private:
   void releasePseudoElement(PseudoElement*);
 };
 
