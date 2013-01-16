@@ -27,7 +27,6 @@
 #include "Connection.h"
 
 #include "BinarySemaphore.h"
-#include "CoreIPCMessageKinds.h"
 #include <WebCore/RunLoop.h>
 #include <wtf/CurrentTime.h>
 #include <wtf/HashSet.h>
@@ -364,7 +363,7 @@ bool Connection::sendMessage(MessageID messageID,
 }
 
 bool Connection::sendSyncReply(PassOwnPtr<MessageEncoder> encoder) {
-  return sendMessage(MessageID(CoreIPCMessage::SyncMessageReply), encoder);
+  return sendMessage(MessageID(), encoder);
 }
 
 PassOwnPtr<MessageDecoder> Connection::waitForMessage(
@@ -635,8 +634,8 @@ void Connection::processIncomingSyncReply(PassOwnPtr<MessageDecoder> decoder) {
 
 void Connection::processIncomingMessage(MessageID messageID,
                                         PassOwnPtr<MessageDecoder> decoder) {
-  // Check if this is a sync reply.
-  if (messageID == MessageID(CoreIPCMessage::SyncMessageReply)) {
+  if (decoder->messageReceiverName() == "IPC" &&
+      decoder->messageName() == "SyncMessageReply") {
     processIncomingSyncReply(decoder);
     return;
   }
@@ -771,7 +770,7 @@ void Connection::dispatchSyncMessage(MessageID messageID,
   }
 
   OwnPtr<MessageEncoder> replyEncoder =
-      MessageEncoder::create("IPC", "", syncRequestID);
+      MessageEncoder::create("IPC", "SyncMessageReply", syncRequestID);
 
   // Hand off both the decoder and encoder to the client.
   m_client->didReceiveSyncMessage(this, messageID, decoder, replyEncoder);
