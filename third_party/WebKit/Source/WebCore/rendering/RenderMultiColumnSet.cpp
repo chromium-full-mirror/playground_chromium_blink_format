@@ -36,7 +36,7 @@ using std::max;
 
 namespace WebCore {
 
-RenderMultiColumnSet::RenderMultiColumnSet(Node* node,
+RenderMultiColumnSet::RenderMultiColumnSet(ContainerNode* node,
                                            RenderFlowThread* flowThread)
     : RenderRegionSet(node, flowThread),
       m_computedColumnCount(1),

@@ -36,7 +36,7 @@ class HTMLDialogElement;
 
 class RenderDialog : public RenderBlock {
  public:
-  explicit RenderDialog(Node* node) : RenderBlock(node) {}
+  explicit RenderDialog(ContainerNode* node) : RenderBlock(node) {}
 
   virtual ~RenderDialog() {}
   virtual void layout() OVERRIDE;

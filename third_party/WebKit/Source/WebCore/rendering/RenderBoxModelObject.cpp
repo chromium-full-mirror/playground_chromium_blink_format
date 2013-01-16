@@ -334,7 +334,7 @@ bool RenderBoxModelObject::shouldPaintAtLowQuality(GraphicsContext* context,
                                                            layer, size);
 }
 
-RenderBoxModelObject::RenderBoxModelObject(Node* node)
+RenderBoxModelObject::RenderBoxModelObject(ContainerNode* node)
     : RenderLayerModelObject(node) {}
 
 RenderBoxModelObject::~RenderBoxModelObject() {

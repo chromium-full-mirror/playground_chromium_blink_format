@@ -34,7 +34,8 @@
 
 namespace WebCore {
 
-RenderSVGTextPath::RenderSVGTextPath(Node* n) : RenderSVGInline(n) {}
+RenderSVGTextPath::RenderSVGTextPath(ContainerNode* node)
+    : RenderSVGInline(node) {}
 
 Path RenderSVGTextPath::layoutPath() const {
   SVGTextPathElement* textPathElement =

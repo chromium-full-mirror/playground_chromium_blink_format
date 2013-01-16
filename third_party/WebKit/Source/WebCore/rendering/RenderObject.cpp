@@ -136,8 +136,8 @@ void RenderObject::operator delete(void* ptr, size_t sz) {
   *(size_t*)ptr = sz;
 }
 
-RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
-  Document* doc = node->document();
+RenderObject* RenderObject::createObject(Element* element, RenderStyle* style) {
+  Document* doc = element->document();
   RenderArena* arena = doc->renderArena();
 
   // Minimal support for content properties replacing an entire element.
@@ -145,8 +145,8 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
   // Otherwise acts as if we didn't support this feature.
   const ContentData* contentData = style->contentData();
   if (contentData && !contentData->next() && contentData->isImage() &&
-      doc != node && !node->isPseudoElement()) {
-    RenderImage* image = new (arena) RenderImage(node);
+      !element->isPseudoElement()) {
+    RenderImage* image = new (arena) RenderImage(element);
     // RenderImageResourceStyleImage requires a style being present on the image
     // but we don't want to
     // trigger a style change now as the node is not fully attached. Moving this
@@ -164,58 +164,58 @@ RenderObject* RenderObject::createObject(Node* node, RenderStyle* style) {
     return image;
   }
 
-  if (node->hasTagName(rubyTag)) {
+  if (element->hasTagName(rubyTag)) {
     if (style->display() == INLINE)
-      return new (arena) RenderRubyAsInline(node);
+      return new (arena) RenderRubyAsInline(element);
     else if (style->display() == BLOCK)
-      return new (arena) RenderRubyAsBlock(node);
+      return new (arena) RenderRubyAsBlock(element);
   }
   // treat <rt> as ruby text ONLY if it still has its default treatment of block
-  if (node->hasTagName(rtTag) && style->display() == BLOCK)
-    return new (arena) RenderRubyText(node);
+  if (element->hasTagName(rtTag) && style->display() == BLOCK)
+    return new (arena) RenderRubyText(element);
   if (doc->cssRegionsEnabled() && style->isDisplayRegionType() &&
       !style->regionThread().isEmpty() && doc->renderView())
-    return new (arena) RenderRegion(node, 0);
+    return new (arena) RenderRegion(element, 0);
   switch (style->display()) {
     case NONE:
       return 0;
     case INLINE:
-      return new (arena) RenderInline(node);
+      return new (arena) RenderInline(element);
     case BLOCK:
     case INLINE_BLOCK:
     case RUN_IN:
     case COMPACT:
       if ((!style->hasAutoColumnCount() || !style->hasAutoColumnWidth()) &&
           doc->regionBasedColumnsEnabled())
-        return new (arena) RenderMultiColumnBlock(node);
-      return new (arena) RenderBlock(node);
+        return new (arena) RenderMultiColumnBlock(element);
+      return new (arena) RenderBlock(element);
     case LIST_ITEM:
-      return new (arena) RenderListItem(node);
+      return new (arena) RenderListItem(element);
     case TABLE:
     case INLINE_TABLE:
-      return new (arena) RenderTable(node);
+      return new (arena) RenderTable(element);
     case TABLE_ROW_GROUP:
     case TABLE_HEADER_GROUP:
     case TABLE_FOOTER_GROUP:
-      return new (arena) RenderTableSection(node);
+      return new (arena) RenderTableSection(element);
     case TABLE_ROW:
-      return new (arena) RenderTableRow(node);
+      return new (arena) RenderTableRow(element);
     case TABLE_COLUMN_GROUP:
     case TABLE_COLUMN:
-      return new (arena) RenderTableCol(node);
+      return new (arena) RenderTableCol(element);
     case TABLE_CELL:
-      return new (arena) RenderTableCell(node);
+      return new (arena) RenderTableCell(element);
     case TABLE_CAPTION:
-      return new (arena) RenderTableCaption(node);
+      return new (arena) RenderTableCaption(element);
     case BOX:
     case INLINE_BOX:
-      return new (arena) RenderDeprecatedFlexibleBox(node);
+      return new (arena) RenderDeprecatedFlexibleBox(element);
     case FLEX:
     case INLINE_FLEX:
-      return new (arena) RenderFlexibleBox(node);
+      return new (arena) RenderFlexibleBox(element);
     case GRID:
     case INLINE_GRID:
-      return new (arena) RenderGrid(node);
+      return new (arena) RenderGrid(element);
   }
 
   return 0;

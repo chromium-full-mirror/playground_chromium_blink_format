@@ -40,7 +40,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-RenderTableRow::RenderTableRow(Node* node)
+RenderTableRow::RenderTableRow(ContainerNode* node)
     : RenderBox(node), m_rowIndex(unsetRowIndex) {
   // init RenderObject attributes
   setInline(false);  // our object is not Inline

@@ -45,7 +45,8 @@ RenderMathMLOperator::RenderMathMLOperator(Element* element)
       m_operator(0),
       m_operatorType(Default) {}
 
-RenderMathMLOperator::RenderMathMLOperator(Node* node, UChar operatorChar)
+RenderMathMLOperator::RenderMathMLOperator(ContainerNode* node,
+                                           UChar operatorChar)
     : RenderMathMLBlock(node),
       m_stretchHeight(0),
       m_operator(convertHyphenMinusToMinusSign(operatorChar)),

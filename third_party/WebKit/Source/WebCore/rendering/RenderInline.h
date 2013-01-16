@@ -34,7 +34,7 @@ class Position;
 
 class RenderInline : public RenderBoxModelObject {
  public:
-  explicit RenderInline(Node*);
+  explicit RenderInline(ContainerNode*);
 
   RenderObject* firstChild() const {
     ASSERT(children() == virtualChildren());

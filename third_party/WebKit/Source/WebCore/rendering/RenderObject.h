@@ -307,7 +307,7 @@ class RenderObject : public CachedImageClient {
                              int depth = 0) const;
 #endif
 
-  static RenderObject* createObject(Node*, RenderStyle*);
+  static RenderObject* createObject(Element*, RenderStyle*);
 
   // Overloaded new operator.  Derived classes must override operator new
   // in order to allocate out of the RenderArena.

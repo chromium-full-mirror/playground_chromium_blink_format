@@ -24,7 +24,8 @@
 
 namespace WebCore {
 
-RenderTableCaption::RenderTableCaption(Node* node) : RenderBlock(node) {}
+RenderTableCaption::RenderTableCaption(ContainerNode* node)
+    : RenderBlock(node) {}
 
 RenderTableCaption::~RenderTableCaption() {}
 

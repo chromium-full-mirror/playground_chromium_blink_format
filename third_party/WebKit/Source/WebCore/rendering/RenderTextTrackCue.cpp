@@ -34,7 +34,7 @@
 namespace WebCore {
 
 RenderTextTrackCue::RenderTextTrackCue(TextTrackCueBox* node)
-    : RenderBlock(static_cast<Node*>(node)), m_cue(node->getCue()) {}
+    : RenderBlock(node), m_cue(node->getCue()) {}
 
 void RenderTextTrackCue::layout() {
   StackStats::LayoutCheckPoint layoutCheckPoint;

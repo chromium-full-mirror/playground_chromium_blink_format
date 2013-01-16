@@ -36,7 +36,8 @@ namespace WebCore {
 
 using namespace MathMLNames;
 
-RenderMathMLRow::RenderMathMLRow(Node* node) : RenderMathMLBlock(node) {}
+RenderMathMLRow::RenderMathMLRow(ContainerNode* node)
+    : RenderMathMLBlock(node) {}
 
 // FIXME: Change all these createAnonymous... routines to return a PassOwnPtr<>.
 RenderMathMLRow* RenderMathMLRow::createAnonymousWithParentRenderer(

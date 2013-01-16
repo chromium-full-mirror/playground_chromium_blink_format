@@ -37,7 +37,7 @@ using namespace std;
 
 namespace WebCore {
 
-RenderTextControl::RenderTextControl(Node* node) : RenderBlock(node) {
+RenderTextControl::RenderTextControl(ContainerNode* node) : RenderBlock(node) {
   ASSERT(toTextFormControl(node));
 }
 

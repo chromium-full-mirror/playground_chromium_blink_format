@@ -32,7 +32,7 @@ class RenderListMarker;
 
 class RenderListItem : public RenderBlock {
  public:
-  explicit RenderListItem(Node*);
+  explicit RenderListItem(ContainerNode*);
 
   int value() const {
     if (!m_isValueUpToDate)

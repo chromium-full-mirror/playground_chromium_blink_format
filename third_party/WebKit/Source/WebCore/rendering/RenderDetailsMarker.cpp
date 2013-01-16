@@ -31,7 +31,8 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-RenderDetailsMarker::RenderDetailsMarker(Node* node) : RenderBlock(node) {}
+RenderDetailsMarker::RenderDetailsMarker(ContainerNode* node)
+    : RenderBlock(node) {}
 
 static Path createPath(const FloatPoint* path) {
   Path result;

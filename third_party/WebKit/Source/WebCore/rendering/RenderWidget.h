@@ -76,7 +76,7 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
   void deref(RenderArena*);
 
  protected:
-  RenderWidget(Node*);
+  RenderWidget(ContainerNode*);
 
   FrameView* frameView() const { return m_frameView; }
 

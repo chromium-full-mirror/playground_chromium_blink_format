@@ -95,7 +95,7 @@ class RenderBlock : public RenderBox {
   friend struct ValueToString;
 #endif
 
-  RenderBlock(Node*);
+  RenderBlock(ContainerNode*);
   virtual ~RenderBlock();
 
   RenderObject* firstChild() const {

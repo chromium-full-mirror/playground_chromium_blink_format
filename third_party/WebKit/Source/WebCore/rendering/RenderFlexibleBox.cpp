@@ -121,7 +121,7 @@ struct RenderFlexibleBox::Violation {
   LayoutUnit childSize;
 };
 
-RenderFlexibleBox::RenderFlexibleBox(Node* node)
+RenderFlexibleBox::RenderFlexibleBox(ContainerNode* node)
     : RenderBlock(node),
       m_orderIterator(this),
       m_numberOfInFlowChildrenOnFirstLine(-1) {

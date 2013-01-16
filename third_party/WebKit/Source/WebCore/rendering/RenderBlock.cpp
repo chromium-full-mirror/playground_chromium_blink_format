@@ -226,7 +226,7 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
 
 // -------------------------------------------------------------------------------------------------------
 
-RenderBlock::RenderBlock(Node* node)
+RenderBlock::RenderBlock(ContainerNode* node)
     : RenderBox(node),
       m_lineHeight(-1),
       m_beingDestroyed(false),
