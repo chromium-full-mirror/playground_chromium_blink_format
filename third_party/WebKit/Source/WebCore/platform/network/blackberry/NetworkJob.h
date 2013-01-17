@@ -82,6 +82,7 @@ class NetworkJob : public AuthenticationChallengeClient,
                                              const char* value);
   virtual void notifyAuthReceived(
       BlackBerry::Platform::NetworkRequest::AuthType,
+      BlackBerry::Platform::NetworkRequest::AuthScheme,
       const char* realm,
       AuthResult,
       bool requireCredentials);
