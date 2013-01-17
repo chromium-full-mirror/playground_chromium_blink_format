@@ -31,7 +31,6 @@
 namespace WebCore {
 
 class RenderObject;
-class RenderStyle;
 
 class RenderObjectChildList {
  public:
@@ -51,13 +50,15 @@ class RenderObjectChildList {
   RenderObject* removeChildNode(RenderObject* owner,
                                 RenderObject*,
                                 bool notifyRenderer = true);
-  void appendChildNode(RenderObject* owner,
-                       RenderObject*,
-                       bool notifyRenderer = true);
   void insertChildNode(RenderObject* owner,
-                       RenderObject* child,
-                       RenderObject* before,
+                       RenderObject* newChild,
+                       RenderObject* beforeChild,
                        bool notifyRenderer = true);
+  void appendChildNode(RenderObject* owner,
+                       RenderObject* newChild,
+                       bool notifyRenderer = true) {
+    insertChildNode(owner, newChild, 0, notifyRenderer);
+  }
 
  private:
   RenderObject* m_firstChild;
