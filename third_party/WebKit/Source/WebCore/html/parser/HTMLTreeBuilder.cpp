@@ -2090,7 +2090,7 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken* token) {
         // DataState explicitly if the tokenizer didn't have a chance to.
         ASSERT(m_parser->tokenizer()->state() ==
                    HTMLTokenizerState::DataState ||
-               m_options.usePreHTML5ParserQuirks);
+               m_options.usePreHTML5ParserQuirks || m_options.useThreading);
         m_parser->tokenizer()->setState(HTMLTokenizerState::DataState);
         return;
       }
