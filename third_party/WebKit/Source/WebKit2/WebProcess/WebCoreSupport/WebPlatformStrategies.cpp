@@ -249,6 +249,12 @@ void WebPlatformStrategies::loadResourceSynchronously(
     ResourceError& error,
     ResourceResponse& response,
     Vector<char>& data) {
+  if (!WebProcess::shared().usesNetworkProcess()) {
+    LoaderStrategy::loadResourceSynchronously(
+        context, request, storedCredentials, error, response, data);
+    return;
+  }
+
   CoreIPC::DataReference dataReference;
 
   NetworkResourceLoadParameters loadParameters(
