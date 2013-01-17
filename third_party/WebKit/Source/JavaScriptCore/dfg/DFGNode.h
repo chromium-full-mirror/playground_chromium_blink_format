@@ -781,8 +781,9 @@ struct Node {
 
   unsigned refCount() { return m_refCount; }
 
-  // returns true when ref count passes from 0 to 1.
-  bool ref() { return !m_refCount++; }
+  void ref() { m_refCount++; }
+
+  unsigned postfixRef() { return m_refCount++; }
 
   unsigned adjustedRefCount() {
     return mustGenerate() ? m_refCount - 1 : m_refCount;
@@ -790,12 +791,14 @@ struct Node {
 
   void setRefCount(unsigned refCount) { m_refCount = refCount; }
 
-  // Derefs the node and returns true if the ref count reached zero.
-  // In general you don't want to use this directly; use Graph::deref
-  // instead.
-  bool deref() {
+  void deref() {
     ASSERT(m_refCount);
-    return !--m_refCount;
+    --m_refCount;
+  }
+
+  unsigned postfixDeref() {
+    ASSERT(m_refCount);
+    return m_refCount--;
   }
 
   Edge child1() {
