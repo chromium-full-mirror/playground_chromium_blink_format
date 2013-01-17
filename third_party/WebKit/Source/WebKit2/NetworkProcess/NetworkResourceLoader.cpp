@@ -210,6 +210,11 @@ void NetworkResourceLoader::willSendRequest(
                                                              redirectResponse),
                 Messages::WebResourceLoader::WillSendRequest::Reply(request)))
     request = ResourceRequest();
+
+  RunLoop::main()->dispatch(
+      bind(&NetworkResourceLoadScheduler::receivedRedirect,
+           &NetworkProcess::shared().networkResourceLoadScheduler(),
+           m_identifier, request.url()));
 }
 
 // FIXME (NetworkProcess): Many of the following ResourceHandleClient methods
