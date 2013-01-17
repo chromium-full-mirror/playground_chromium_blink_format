@@ -210,9 +210,6 @@ InspectorController::InspectorController(Page* page,
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   runtimeAgent->setScriptDebugServer(&m_debuggerAgent->scriptDebugServer());
 #endif
-
-  InspectorInstrumentation::registerInstrumentingAgents(
-      m_instrumentingAgents.get());
 }
 
 InspectorController::~InspectorController() {
@@ -228,8 +225,6 @@ PassOwnPtr<InspectorController> InspectorController::create(
 
 void InspectorController::inspectedPageDestroyed() {
   disconnectFrontend();
-  InspectorInstrumentation::unregisterInstrumentingAgents(
-      m_instrumentingAgents.get());
   m_injectedScriptManager->disconnect();
   m_inspectorClient->inspectorDestroyed();
   m_inspectorClient = 0;
@@ -267,6 +262,8 @@ void InspectorController::connectFrontend(
 
   m_agents.setFrontend(m_inspectorFrontend.get());
 
+  InspectorInstrumentation::registerInstrumentingAgents(
+      m_instrumentingAgents.get());
   InspectorInstrumentation::frontendCreated();
 
   ASSERT(m_inspectorClient);
@@ -293,6 +290,8 @@ void InspectorController::disconnectFrontend() {
   // relese overlay page resources
   m_overlay->freePage();
   InspectorInstrumentation::frontendDeleted();
+  InspectorInstrumentation::unregisterInstrumentingAgents(
+      m_instrumentingAgents.get());
 }
 
 void InspectorController::show() {
