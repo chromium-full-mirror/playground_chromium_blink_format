@@ -122,23 +122,25 @@ String SVGViewSpec::viewBoxString() const {
   return SVGPropertyTraits<FloatRect>::toString(viewBoxBaseValue());
 }
 
+void SVGViewSpec::setPreserveAspectRatioString(const String& preserve) {
+  SVGPreserveAspectRatio preserveAspectRatio;
+  preserveAspectRatio.parse(preserve);
+  setPreserveAspectRatioBaseValue(preserveAspectRatio);
+}
+
 String SVGViewSpec::preserveAspectRatioString() const {
   return SVGPropertyTraits<SVGPreserveAspectRatio>::toString(
       preserveAspectRatioBaseValue());
 }
 
-SVGElement* SVGViewSpec::viewTarget(ExceptionCode& ec) const {
-  if (!m_contextElement) {
-    ec = INVALID_STATE_ERR;
+SVGElement* SVGViewSpec::viewTarget() const {
+  if (!m_contextElement)
     return 0;
-  }
   return static_cast<SVGElement*>(
       m_contextElement->treeScope()->getElementById(m_viewTargetString));
 }
 
 SVGTransformListPropertyTearOff* SVGViewSpec::transform() {
-  if (!m_contextElement)
-    return 0;
   // Return the animVal here, as its readonly by default - which is exactly what
   // we want here.
   return static_cast<SVGTransformListPropertyTearOff*>(
@@ -147,30 +149,10 @@ SVGTransformListPropertyTearOff* SVGViewSpec::transform() {
           ->animVal());
 }
 
-PassRefPtr<SVGAnimatedRect> SVGViewSpec::viewBoxAnimated(ExceptionCode& ec) {
-  if (!m_contextElement) {
-    ec = INVALID_STATE_ERR;
-    return 0;
-  }
-  return static_pointer_cast<SVGAnimatedRect>(
-      lookupOrCreateViewBoxWrapper(this));
-}
-
-PassRefPtr<SVGAnimatedPreserveAspectRatio>
-SVGViewSpec::preserveAspectRatioAnimated(ExceptionCode& ec) {
-  if (!m_contextElement) {
-    ec = INVALID_STATE_ERR;
-    return 0;
-  }
-  return static_pointer_cast<SVGAnimatedPreserveAspectRatio>(
-      lookupOrCreatePreserveAspectRatioWrapper(this));
-}
-
 PassRefPtr<SVGAnimatedProperty> SVGViewSpec::lookupOrCreateViewBoxWrapper(
     void* maskedOwnerType) {
   ASSERT(maskedOwnerType);
   SVGViewSpec* ownerType = static_cast<SVGViewSpec*>(maskedOwnerType);
-  ASSERT(ownerType->contextElement());
   return SVGAnimatedProperty::lookupOrCreateWrapper<SVGElement, SVGAnimatedRect,
                                                     FloatRect>(
       ownerType->contextElement(), viewBoxPropertyInfo(), ownerType->m_viewBox);
@@ -180,7 +162,6 @@ PassRefPtr<SVGAnimatedProperty>
 SVGViewSpec::lookupOrCreatePreserveAspectRatioWrapper(void* maskedOwnerType) {
   ASSERT(maskedOwnerType);
   SVGViewSpec* ownerType = static_cast<SVGViewSpec*>(maskedOwnerType);
-  ASSERT(ownerType->contextElement());
   return SVGAnimatedProperty::lookupOrCreateWrapper<
       SVGElement, SVGAnimatedPreserveAspectRatio, SVGPreserveAspectRatio>(
       ownerType->contextElement(), preserveAspectRatioPropertyInfo(),
@@ -191,7 +172,6 @@ PassRefPtr<SVGAnimatedProperty> SVGViewSpec::lookupOrCreateTransformWrapper(
     void* maskedOwnerType) {
   ASSERT(maskedOwnerType);
   SVGViewSpec* ownerType = static_cast<SVGViewSpec*>(maskedOwnerType);
-  ASSERT(ownerType->contextElement());
   return SVGAnimatedProperty::lookupOrCreateWrapper<
       SVGElement, SVGAnimatedTransformList, SVGTransformList>(
       ownerType->contextElement(), transformPropertyInfo(),
