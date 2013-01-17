@@ -1144,13 +1144,12 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
     return;
 
   m_lastSelectionRegion = unclippedRegion;
+  bool isRTL = directionOfEnclosingBlock(frame->selection()) == RTL;
 
   IntRectRegion visibleSelectionRegion;
   if (!unclippedRegion.isEmpty()) {
     WebCore::IntRect unclippedStartCaret;
     WebCore::IntRect unclippedEndCaret;
-
-    bool isRTL = directionOfEnclosingBlock(frame->selection()) == RTL;
 
     WebCore::IntPoint startCaretReferencePoint = referencePoint(
         frame->selection()->selection().visibleStart(),
@@ -1201,6 +1200,13 @@ void SelectionHandler::selectionPositionChanged(bool forceUpdateWithoutChange) {
                        shouldClipEndCaret, visibleSelectionRegion.rects(),
                        startCaretReferencePoint, endCaretReferencePoint, isRTL);
     }
+  }
+
+  if (!frame->selection()->selection().isBaseFirst() || isRTL) {
+    // End handle comes before start, invert the caret reference points.
+    WebCore::IntRect tmpCaret(startCaret);
+    startCaret = endCaret;
+    endCaret = tmpCaret;
   }
 
   SelectionLog(
