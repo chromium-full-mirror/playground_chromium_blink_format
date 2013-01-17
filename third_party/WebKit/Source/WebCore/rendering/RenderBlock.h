@@ -98,8 +98,6 @@ class RenderBlock : public RenderBox {
   RenderBlock(ContainerNode*);
   virtual ~RenderBlock();
 
-  static RenderBlock* createAnonymous(Document*);
-
   RenderObject* firstChild() const {
     ASSERT(children() == virtualChildren());
     return children()->firstChild();

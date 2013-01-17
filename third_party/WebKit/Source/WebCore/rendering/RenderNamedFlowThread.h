@@ -44,7 +44,7 @@ typedef ListHashSet<Node*> NamedFlowContentNodes;
 
 class RenderNamedFlowThread : public RenderFlowThread {
  public:
-  RenderNamedFlowThread(Document*, PassRefPtr<WebKitNamedFlow>);
+  RenderNamedFlowThread(ContainerNode*, PassRefPtr<WebKitNamedFlow>);
   virtual ~RenderNamedFlowThread();
 
   const AtomicString& flowThreadName() const;

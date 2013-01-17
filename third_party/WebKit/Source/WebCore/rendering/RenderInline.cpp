@@ -50,15 +50,9 @@ using namespace std;
 
 namespace WebCore {
 
-RenderInline::RenderInline(Element* element)
-    : RenderBoxModelObject(element), m_alwaysCreateLineBoxes(false) {
+RenderInline::RenderInline(ContainerNode* node)
+    : RenderBoxModelObject(node), m_alwaysCreateLineBoxes(false) {
   setChildrenInline(true);
-}
-
-RenderInline* RenderInline::createAnonymous(Document* document) {
-  RenderInline* renderer = new (document->renderArena()) RenderInline(0);
-  renderer->setDocumentForAnonymous(document);
-  return renderer;
 }
 
 void RenderInline::willBeDestroyed() {
@@ -345,7 +339,8 @@ void RenderInline::addChildIgnoringContinuation(RenderObject* newChild,
     if (RenderObject* positionedAncestor = inFlowPositionedInlineAncestor(this))
       newStyle->setPosition(positionedAncestor->style()->position());
 
-    RenderBlock* newBox = RenderBlock::createAnonymous(document());
+    RenderBlock* newBox =
+        new (renderArena()) RenderBlock(document() /* anonymous box */);
     newBox->setStyle(newStyle.release());
     RenderBoxModelObject* oldContinuation = continuation();
     setContinuation(newBox);

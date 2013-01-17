@@ -33,8 +33,8 @@
 
 namespace WebCore {
 
-RenderTextControlMultiLine::RenderTextControlMultiLine(Element* element)
-    : RenderTextControl(element) {}
+RenderTextControlMultiLine::RenderTextControlMultiLine(ContainerNode* node)
+    : RenderTextControl(node) {}
 
 RenderTextControlMultiLine::~RenderTextControlMultiLine() {
   if (node() && node()->inDocument())

@@ -34,9 +34,7 @@ class Position;
 
 class RenderInline : public RenderBoxModelObject {
  public:
-  explicit RenderInline(Element*);
-
-  static RenderInline* createAnonymous(Document*);
+  explicit RenderInline(ContainerNode*);
 
   RenderObject* firstChild() const {
     ASSERT(children() == virtualChildren());
@@ -48,8 +46,6 @@ class RenderInline : public RenderBoxModelObject {
   }
 
   virtual void addChild(RenderObject* newChild, RenderObject* beforeChild = 0);
-
-  Element* node() const { return toElement(RenderBoxModelObject::node()); }
 
   virtual LayoutUnit marginLeft() const;
   virtual LayoutUnit marginRight() const;

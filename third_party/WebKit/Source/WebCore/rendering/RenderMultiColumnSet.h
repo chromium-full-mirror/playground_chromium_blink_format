@@ -48,7 +48,7 @@ namespace WebCore {
 // come before and after the span.
 class RenderMultiColumnSet : public RenderRegionSet {
  public:
-  static RenderMultiColumnSet* createAnonymous(RenderFlowThread*);
+  RenderMultiColumnSet(ContainerNode*, RenderFlowThread*);
 
   virtual bool isRenderMultiColumnSet() const OVERRIDE { return true; }
 
@@ -95,8 +95,6 @@ class RenderMultiColumnSet : public RenderRegionSet {
   void setRequiresBalancing(bool balancing) { m_requiresBalancing = balancing; }
 
  private:
-  RenderMultiColumnSet(RenderFlowThread*);
-
   virtual void updateLogicalWidth() OVERRIDE;
   virtual void updateLogicalHeight() OVERRIDE;
   virtual void computeLogicalHeight(

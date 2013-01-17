@@ -39,9 +39,8 @@ class RenderRubyRun;
 
 class RenderRubyBase : public RenderBlock {
  public:
+  RenderRubyBase(ContainerNode*);
   virtual ~RenderRubyBase();
-
-  static RenderRubyBase* createAnonymous(Document*);
 
   virtual const char* renderName() const {
     return "RenderRubyBase (anonymous)";
@@ -52,8 +51,6 @@ class RenderRubyBase : public RenderBlock {
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
 
  private:
-  RenderRubyBase();
-
   virtual ETextAlign textAlignmentForLine(bool endsWithSoftBreak) const;
   virtual void adjustInlineDirectionLineBounds(int expansionOpportunityCount,
                                                float& logicalLeft,

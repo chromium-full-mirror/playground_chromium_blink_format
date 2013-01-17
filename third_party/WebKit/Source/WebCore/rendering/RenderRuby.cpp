@@ -77,7 +77,8 @@ static inline RenderBlock* rubyAfterBlock(const RenderObject* ruby) {
 static RenderBlock* createAnonymousRubyInlineBlock(RenderObject* ruby) {
   RefPtr<RenderStyle> newStyle =
       RenderStyle::createAnonymousStyleWithDisplay(ruby->style(), INLINE_BLOCK);
-  RenderBlock* newBlock = RenderBlock::createAnonymous(ruby->document());
+  RenderBlock* newBlock = new (ruby->renderArena())
+      RenderBlock(ruby->document() /* anonymous box */);
   newBlock->setStyle(newStyle.release());
   return newBlock;
 }
@@ -99,8 +100,8 @@ static inline RenderRubyRun* findRubyRunParent(RenderObject* child) {
 
 //=== ruby as inline object ===
 
-RenderRubyAsInline::RenderRubyAsInline(Element* element)
-    : RenderInline(element) {}
+RenderRubyAsInline::RenderRubyAsInline(ContainerNode* node)
+    : RenderInline(node) {}
 
 RenderRubyAsInline::~RenderRubyAsInline() {}
 
@@ -204,7 +205,7 @@ void RenderRubyAsInline::removeChild(RenderObject* child) {
 
 //=== ruby as block object ===
 
-RenderRubyAsBlock::RenderRubyAsBlock(Element* element) : RenderBlock(element) {}
+RenderRubyAsBlock::RenderRubyAsBlock(ContainerNode* node) : RenderBlock(node) {}
 
 RenderRubyAsBlock::~RenderRubyAsBlock() {}
 

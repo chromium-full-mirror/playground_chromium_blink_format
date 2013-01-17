@@ -35,7 +35,7 @@ class RenderTableCell;
 
 class RenderTableCol : public RenderBox {
  public:
-  explicit RenderTableCol(Element*);
+  explicit RenderTableCol(ContainerNode*);
 
   RenderObject* firstChild() const {
     ASSERT(children() == virtualChildren());

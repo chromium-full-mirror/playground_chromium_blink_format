@@ -36,8 +36,8 @@
 namespace WebCore {
 
 RenderMediaVolumeSliderContainer::RenderMediaVolumeSliderContainer(
-    Element* element)
-    : RenderBlock(element) {}
+    ContainerNode* node)
+    : RenderBlock(node) {}
 
 void RenderMediaVolumeSliderContainer::layout() {
   RenderBlock::layout();
@@ -62,8 +62,9 @@ void RenderMediaVolumeSliderContainer::layout() {
 
 // ----------------------------
 
-RenderMediaControlTimeDisplay::RenderMediaControlTimeDisplay(Element* element)
-    : RenderDeprecatedFlexibleBox(element) {}
+RenderMediaControlTimeDisplay::RenderMediaControlTimeDisplay(
+    ContainerNode* node)
+    : RenderDeprecatedFlexibleBox(node) {}
 
 // We want the timeline slider to be at least 100 pixels wide.
 // FIXME: Eliminate hard-coded widths altogether.
@@ -85,8 +86,8 @@ void RenderMediaControlTimeDisplay::layout() {
 #if ENABLE(VIDEO_TRACK)
 
 RenderTextTrackContainerElement::RenderTextTrackContainerElement(
-    Element* element)
-    : RenderBlock(element) {}
+    ContainerNode* node)
+    : RenderBlock(node) {}
 
 void RenderTextTrackContainerElement::layout() {
   RenderBlock::layout();
