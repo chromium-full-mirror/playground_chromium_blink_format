@@ -188,7 +188,8 @@ void Console::addMessage(MessageSource source,
   page->chrome()->client()->addMessageToConsole(source, level, message,
                                                 lineNumber, url);
 
-  if (!shouldPrintExceptions())
+  if (!m_frame->settings()->logsPageMessagesToSystemConsoleEnabled() &&
+      !shouldPrintExceptions())
     return;
 
   printSourceURLAndLine(url, lineNumber);
@@ -202,7 +203,6 @@ static void internalAddMessage(Page* page,
                                MessageLevel level,
                                ScriptState* state,
                                PassRefPtr<ScriptArguments> prpArguments,
-                               bool printExceptions,
                                bool acceptNoArguments = false,
                                bool printTrace = false) {
   RefPtr<ScriptArguments> arguments = prpArguments;
@@ -231,22 +231,24 @@ static void internalAddMessage(Page* page,
         ConsoleAPIMessageSource, type, level, message, lastCaller.lineNumber(),
         lastCaller.sourceURL());
 
-  if (printExceptions) {
-    printSourceURLAndLine(lastCaller.sourceURL(), lastCaller.lineNumber());
-    printMessageSourceAndLevelPrefix(ConsoleAPIMessageSource, level);
+  if (!page->settings()->logsPageMessagesToSystemConsoleEnabled() &&
+      !Console::shouldPrintExceptions())
+    return;
 
-    for (unsigned i = 0; i < arguments->argumentCount(); ++i) {
-      String argAsString =
-          arguments->argumentAt(i).toString(arguments->globalState());
-      printf(" %s", argAsString.utf8().data());
-    }
+  printSourceURLAndLine(lastCaller.sourceURL(), lastCaller.lineNumber());
+  printMessageSourceAndLevelPrefix(ConsoleAPIMessageSource, level);
 
-    printf("\n");
+  for (size_t i = 0; i < arguments->argumentCount(); ++i) {
+    String argAsString =
+        arguments->argumentAt(i).toString(arguments->globalState());
+    printf(" %s", argAsString.utf8().data());
   }
+
+  printf("\n");
 
   if (printTrace) {
     printf("Stack Trace\n");
-    for (unsigned i = 0; i < callStack->size(); ++i) {
+    for (size_t i = 0; i < callStack->size(); ++i) {
       String functionName = String(callStack->at(i).functionName());
       printf("\t%s\n", functionName.utf8().data());
     }
@@ -261,7 +263,7 @@ void Console::debug(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
 
 void Console::error(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
   internalAddMessage(page(), LogMessageType, ErrorMessageLevel, state,
-                     arguments, shouldPrintExceptions());
+                     arguments);
 }
 
 void Console::info(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
@@ -269,35 +271,32 @@ void Console::info(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
 }
 
 void Console::log(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
-  internalAddMessage(page(), LogMessageType, LogMessageLevel, state, arguments,
-                     shouldPrintExceptions());
+  internalAddMessage(page(), LogMessageType, LogMessageLevel, state, arguments);
 }
 
 void Console::warn(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
   internalAddMessage(page(), LogMessageType, WarningMessageLevel, state,
-                     arguments, shouldPrintExceptions());
+                     arguments);
 }
 
 void Console::dir(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
-  internalAddMessage(page(), DirMessageType, LogMessageLevel, state, arguments,
-                     shouldPrintExceptions());
+  internalAddMessage(page(), DirMessageType, LogMessageLevel, state, arguments);
 }
 
 void Console::dirxml(ScriptState* state,
                      PassRefPtr<ScriptArguments> arguments) {
   internalAddMessage(page(), DirXMLMessageType, LogMessageLevel, state,
-                     arguments, shouldPrintExceptions());
+                     arguments);
 }
 
 void Console::clear(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
   internalAddMessage(page(), ClearMessageType, LogMessageLevel, state,
-                     arguments, shouldPrintExceptions(), true);
+                     arguments, true);
 }
 
 void Console::trace(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
   internalAddMessage(page(), TraceMessageType, LogMessageLevel, state,
-                     arguments, shouldPrintExceptions(), true,
-                     shouldPrintExceptions());
+                     arguments, true, true);
 }
 
 void Console::assertCondition(ScriptState* state,
@@ -307,7 +306,7 @@ void Console::assertCondition(ScriptState* state,
     return;
 
   internalAddMessage(page(), AssertMessageType, ErrorMessageLevel, state,
-                     arguments, shouldPrintExceptions(), true);
+                     arguments, true);
 }
 
 void Console::count(ScriptState* state, PassRefPtr<ScriptArguments> arguments) {
