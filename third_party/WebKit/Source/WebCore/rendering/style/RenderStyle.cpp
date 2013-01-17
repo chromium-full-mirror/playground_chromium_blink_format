@@ -462,7 +462,7 @@ StyleDifference RenderStyle::diff(
     }
 
     if (rareNonInheritedData->m_grid.get() !=
-            other->rareNonInheritedData->m_grid.get() &&
+            other->rareNonInheritedData->m_grid.get() ||
         rareNonInheritedData->m_gridItem.get() !=
             other->rareNonInheritedData->m_gridItem.get())
       return StyleDifferenceLayout;
