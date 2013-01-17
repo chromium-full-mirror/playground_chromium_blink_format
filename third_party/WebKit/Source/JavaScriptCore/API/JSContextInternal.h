@@ -66,9 +66,6 @@ JSGlobalContextRef contextInternalContext(JSContext*);
                     arguments:(const JSValueRef*)arguments;
 - (void)endCallbackWithData:(CallbackData*)callbackData;
 
-- (void)protect:(JSValueRef)value;
-- (void)unprotect:(JSValueRef)value;
-
 - (JSValue*)wrapperForObject:(id)object;
 
 @end
