@@ -208,8 +208,7 @@ class RenderFlowThread : public RenderBlock {
     m_dispatchRegionLayoutUpdateEvent = false;
   }
 
-  void clearOverrideLogicalContentHeightInRegions(
-      RenderRegion* startRegion = 0);
+  void initializeRegionsOverrideLogicalContentHeight(RenderRegion* = 0);
 
   RenderRegionList m_regionList;
 
