@@ -424,6 +424,13 @@ class AtomicMarkupTokenBase {
     }
   }
 
+  explicit AtomicMarkupTokenBase(typename Token::Type::Type type)
+      : m_type(type),
+        m_externalCharacters(0),
+        m_externalCharactersLength(0),
+        m_isAll8BitData(false),
+        m_selfClosing(false) {}
+
   AtomicMarkupTokenBase(
       typename Token::Type::Type type,
       const AtomicString& name,
