@@ -38,6 +38,15 @@ class RenderMathMLRoot : public RenderMathMLBlock {
  public:
   RenderMathMLRoot(Element*);
 
+  virtual LayoutUnit paddingTop() const OVERRIDE;
+  virtual LayoutUnit paddingBottom() const OVERRIDE;
+  virtual LayoutUnit paddingLeft() const OVERRIDE;
+  virtual LayoutUnit paddingRight() const OVERRIDE;
+  virtual LayoutUnit paddingBefore() const OVERRIDE;
+  virtual LayoutUnit paddingAfter() const OVERRIDE;
+  virtual LayoutUnit paddingStart() const OVERRIDE;
+  virtual LayoutUnit paddingEnd() const OVERRIDE;
+
   virtual void addChild(RenderObject* newChild,
                         RenderObject* beforeChild = 0) OVERRIDE;
 
@@ -56,6 +65,10 @@ class RenderMathMLRoot : public RenderMathMLBlock {
   // MathML).
   RenderBoxModelObject* index() const;
 
+  int m_intrinsicPaddingBefore;
+  int m_intrinsicPaddingAfter;
+  int m_intrinsicPaddingStart;
+  int m_intrinsicPaddingEnd;
   int m_overbarLeftPointShift;
   int m_indexTop;
 };
