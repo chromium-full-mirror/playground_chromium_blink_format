@@ -30,6 +30,7 @@
 #include "NetworkProcess.h"
 #include "NetworkResourceLoader.h"
 #include "RemoteNetworkingContext.h"
+#include "SyncNetworkResourceLoader.h"
 #include <WebCore/PlatformCookieJar.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
@@ -134,6 +135,16 @@ void NetworkConnectionToWebProcess::scheduleResourceLoad(
   resourceLoadIdentifier = NetworkProcess::shared()
                                .networkResourceLoadScheduler()
                                .scheduleResourceLoad(loadParameters, this);
+}
+
+void NetworkConnectionToWebProcess::performSynchronousLoad(
+    const NetworkResourceLoadParameters& loadParameters,
+    PassRefPtr<Messages::NetworkConnectionToWebProcess::PerformSynchronousLoad::
+                   DelayedReply> reply) {
+  NetworkProcess::shared()
+      .networkResourceLoadScheduler()
+      .scheduleSyncNetworkResourceLoader(
+          SyncNetworkResourceLoader::create(loadParameters, reply));
 }
 
 void NetworkConnectionToWebProcess::addLoadInProgress(
