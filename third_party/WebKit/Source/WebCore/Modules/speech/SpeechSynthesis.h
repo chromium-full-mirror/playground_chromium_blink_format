@@ -59,6 +59,7 @@ class SpeechSynthesis : public RefCounted<SpeechSynthesis> {
  private:
   SpeechSynthesis();
 
+  void initializeVoiceList();
   Vector<RefPtr<SpeechSynthesisVoice>> m_voiceList;
 };
 
