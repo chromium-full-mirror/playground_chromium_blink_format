@@ -44,13 +44,10 @@ class PageUIClientEfl {
  private:
   explicit PageUIClientEfl(EwkViewImpl*);
 
-  static void closePage(WKPageRef, const void*);
-  static WKPageRef createNewPage(WKPageRef,
-                                 WKURLRequestRef,
-                                 WKDictionaryRef,
-                                 WKEventModifiers,
-                                 WKEventMouseButton,
-                                 const void*);
+  static void close(WKPageRef, const void*);
+  static void takeFocus(WKPageRef, WKFocusDirection, const void*);
+  static void focus(WKPageRef, const void*);
+  static void unfocus(WKPageRef, const void*);
   static void runJavaScriptAlert(WKPageRef,
                                  WKStringRef,
                                  WKFrameRef,
@@ -72,13 +69,8 @@ class PageUIClientEfl {
   static void setStatusBarIsVisible(WKPageRef, bool, const void* clientInfo);
   static bool isResizable(WKPageRef, const void* clientInfo);
   static void setIsResizable(WKPageRef, bool, const void* clientInfo);
-#if ENABLE(INPUT_TYPE_COLOR)
-  static void showColorPicker(WKPageRef,
-                              WKStringRef initialColor,
-                              WKColorPickerResultListenerRef,
-                              const void*);
-  static void hideColorPicker(WKPageRef, const void*);
-#endif
+  static WKRect getWindowFrame(WKPageRef, const void*);
+  static void setWindowFrame(WKPageRef, WKRect, const void*);
 #if ENABLE(SQL_DATABASE)
   static unsigned long long exceededDatabaseQuota(
       WKPageRef,
@@ -92,16 +84,24 @@ class PageUIClientEfl {
       unsigned long long,
       const void*);
 #endif
-  static void focus(WKPageRef, const void*);
-  static void unfocus(WKPageRef, const void*);
-  static void takeFocus(WKPageRef, WKFocusDirection, const void*);
-  static WKRect getWindowFrame(WKPageRef, const void*);
-  static void setWindowFrame(WKPageRef, WKRect, const void*);
   static void runOpenPanel(WKPageRef,
                            WKFrameRef,
                            WKOpenPanelParametersRef,
                            WKOpenPanelResultListenerRef,
                            const void*);
+  static WKPageRef createNewPage(WKPageRef,
+                                 WKURLRequestRef,
+                                 WKDictionaryRef,
+                                 WKEventModifiers,
+                                 WKEventMouseButton,
+                                 const void*);
+#if ENABLE(INPUT_TYPE_COLOR)
+  static void showColorPicker(WKPageRef,
+                              WKStringRef initialColor,
+                              WKColorPickerResultListenerRef,
+                              const void*);
+  static void hideColorPicker(WKPageRef, const void*);
+#endif
 
   EwkViewImpl* m_viewImpl;
 };

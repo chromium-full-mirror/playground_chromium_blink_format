@@ -44,19 +44,64 @@ static inline PageUIClientEfl* toPageUIClientEfl(const void* clientInfo) {
   return static_cast<PageUIClientEfl*>(const_cast<void*>(clientInfo));
 }
 
-void PageUIClientEfl::closePage(WKPageRef, const void* clientInfo) {
-  toPageUIClientEfl(clientInfo)->m_viewImpl->closePage();
+PageUIClientEfl::PageUIClientEfl(EwkViewImpl* viewImpl) : m_viewImpl(viewImpl) {
+  WKPageRef pageRef = m_viewImpl->wkPage();
+  ASSERT(pageRef);
+
+  WKPageUIClient uiClient;
+  memset(&uiClient, 0, sizeof(WKPageUIClient));
+  uiClient.version = kWKPageUIClientCurrentVersion;
+  uiClient.clientInfo = this;
+  uiClient.close = close;
+  uiClient.takeFocus = takeFocus;
+  uiClient.focus = focus;
+  uiClient.unfocus = unfocus;
+  uiClient.runJavaScriptAlert = runJavaScriptAlert;
+  uiClient.runJavaScriptConfirm = runJavaScriptConfirm;
+  uiClient.runJavaScriptPrompt = runJavaScriptPrompt;
+  uiClient.toolbarsAreVisible = toolbarsAreVisible;
+  uiClient.setToolbarsAreVisible = setToolbarsAreVisible;
+  uiClient.menuBarIsVisible = menuBarIsVisible;
+  uiClient.setMenuBarIsVisible = setMenuBarIsVisible;
+  uiClient.statusBarIsVisible = statusBarIsVisible;
+  uiClient.setStatusBarIsVisible = setStatusBarIsVisible;
+  uiClient.isResizable = isResizable;
+  uiClient.setIsResizable = setIsResizable;
+  uiClient.getWindowFrame = getWindowFrame;
+  uiClient.setWindowFrame = setWindowFrame;
+#if ENABLE(SQL_DATABASE)
+  uiClient.exceededDatabaseQuota = exceededDatabaseQuota;
+#endif
+  uiClient.runOpenPanel = runOpenPanel;
+  uiClient.createNewPage = createNewPage;
+#if ENABLE(INPUT_TYPE_COLOR)
+  uiClient.showColorPicker = showColorPicker;
+  uiClient.hideColorPicker = hideColorPicker;
+#endif
+
+  WKPageSetPageUIClient(pageRef, &uiClient);
 }
 
-WKPageRef PageUIClientEfl::createNewPage(WKPageRef,
-                                         WKURLRequestRef wkRequest,
-                                         WKDictionaryRef wkWindowFeatures,
-                                         WKEventModifiers,
-                                         WKEventMouseButton,
-                                         const void* clientInfo) {
-  RefPtr<EwkUrlRequest> request = EwkUrlRequest::create(wkRequest);
-  return toPageUIClientEfl(clientInfo)
-      ->m_viewImpl->createNewPage(request, toImpl(wkWindowFeatures));
+void PageUIClientEfl::close(WKPageRef, const void* clientInfo) {
+  toPageUIClientEfl(clientInfo)->m_viewImpl->close();
+}
+
+void PageUIClientEfl::takeFocus(WKPageRef,
+                                WKFocusDirection,
+                                const void* clientInfo) {
+  // FIXME: this is only a partial implementation.
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
+                        false);
+}
+
+void PageUIClientEfl::focus(WKPageRef, const void* clientInfo) {
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
+                        true);
+}
+
+void PageUIClientEfl::unfocus(WKPageRef, const void* clientInfo) {
+  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
+                        false);
 }
 
 void PageUIClientEfl::runJavaScriptAlert(WKPageRef,
@@ -151,21 +196,15 @@ void PageUIClientEfl::setIsResizable(WKPageRef,
   features->setResizable(resizable);
 }
 
-#if ENABLE(INPUT_TYPE_COLOR)
-void PageUIClientEfl::showColorPicker(WKPageRef,
-                                      WKStringRef initialColor,
-                                      WKColorPickerResultListenerRef listener,
-                                      const void* clientInfo) {
-  PageUIClientEfl* pageUIClient = toPageUIClientEfl(clientInfo);
-  WebCore::Color color = WebCore::Color(WebKit::toWTFString(initialColor));
-  pageUIClient->m_viewImpl->requestColorPicker(listener, color);
+WKRect PageUIClientEfl::getWindowFrame(WKPageRef, const void* clientInfo) {
+  return toPageUIClientEfl(clientInfo)->m_viewImpl->windowGeometry();
 }
 
-void PageUIClientEfl::hideColorPicker(WKPageRef, const void* clientInfo) {
-  PageUIClientEfl* pageUIClient = toPageUIClientEfl(clientInfo);
-  pageUIClient->m_viewImpl->dismissColorPicker();
+void PageUIClientEfl::setWindowFrame(WKPageRef,
+                                     WKRect frame,
+                                     const void* clientInfo) {
+  toPageUIClientEfl(clientInfo)->m_viewImpl->setWindowGeometry(frame);
 }
-#endif
 
 #if ENABLE(SQL_DATABASE)
 unsigned long long PageUIClientEfl::exceededDatabaseQuota(
@@ -186,34 +225,6 @@ unsigned long long PageUIClientEfl::exceededDatabaseQuota(
 }
 #endif
 
-void PageUIClientEfl::focus(WKPageRef, const void* clientInfo) {
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
-                        true);
-}
-
-void PageUIClientEfl::unfocus(WKPageRef, const void* clientInfo) {
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
-                        false);
-}
-
-void PageUIClientEfl::takeFocus(WKPageRef,
-                                WKFocusDirection,
-                                const void* clientInfo) {
-  // FIXME: this is only a partial implementation.
-  evas_object_focus_set(toPageUIClientEfl(clientInfo)->m_viewImpl->view(),
-                        false);
-}
-
-WKRect PageUIClientEfl::getWindowFrame(WKPageRef, const void* clientInfo) {
-  return toPageUIClientEfl(clientInfo)->m_viewImpl->windowGeometry();
-}
-
-void PageUIClientEfl::setWindowFrame(WKPageRef,
-                                     WKRect frame,
-                                     const void* clientInfo) {
-  toPageUIClientEfl(clientInfo)->m_viewImpl->setWindowGeometry(frame);
-}
-
 void PageUIClientEfl::runOpenPanel(WKPageRef,
                                    WKFrameRef,
                                    WKOpenPanelParametersRef parameters,
@@ -225,43 +236,31 @@ void PageUIClientEfl::runOpenPanel(WKPageRef,
   viewImpl->smartCallback<FileChooserRequest>().call(fileChooserRequest.get());
 }
 
-PageUIClientEfl::PageUIClientEfl(EwkViewImpl* viewImpl) : m_viewImpl(viewImpl) {
-  WKPageRef pageRef = m_viewImpl->wkPage();
-  ASSERT(pageRef);
-
-  WKPageUIClient uiClient;
-  memset(&uiClient, 0, sizeof(WKPageUIClient));
-  uiClient.version = kWKPageUIClientCurrentVersion;
-  uiClient.clientInfo = this;
-  uiClient.close = closePage;
-  uiClient.createNewPage = createNewPage;
-  uiClient.runJavaScriptAlert = runJavaScriptAlert;
-  uiClient.runJavaScriptConfirm = runJavaScriptConfirm;
-  uiClient.runJavaScriptPrompt = runJavaScriptPrompt;
-  uiClient.toolbarsAreVisible = toolbarsAreVisible;
-  uiClient.setToolbarsAreVisible = setToolbarsAreVisible;
-  uiClient.menuBarIsVisible = menuBarIsVisible;
-  uiClient.setMenuBarIsVisible = setMenuBarIsVisible;
-  uiClient.statusBarIsVisible = statusBarIsVisible;
-  uiClient.setStatusBarIsVisible = setStatusBarIsVisible;
-  uiClient.isResizable = isResizable;
-  uiClient.setIsResizable = setIsResizable;
-  uiClient.takeFocus = takeFocus;
-  uiClient.focus = focus;
-  uiClient.unfocus = unfocus;
-  uiClient.getWindowFrame = getWindowFrame;
-  uiClient.setWindowFrame = setWindowFrame;
-  uiClient.runOpenPanel = runOpenPanel;
-#if ENABLE(SQL_DATABASE)
-  uiClient.exceededDatabaseQuota = exceededDatabaseQuota;
-#endif
+WKPageRef PageUIClientEfl::createNewPage(WKPageRef,
+                                         WKURLRequestRef wkRequest,
+                                         WKDictionaryRef wkWindowFeatures,
+                                         WKEventModifiers,
+                                         WKEventMouseButton,
+                                         const void* clientInfo) {
+  RefPtr<EwkUrlRequest> request = EwkUrlRequest::create(wkRequest);
+  return toPageUIClientEfl(clientInfo)
+      ->m_viewImpl->createNewPage(request, toImpl(wkWindowFeatures));
+}
 
 #if ENABLE(INPUT_TYPE_COLOR)
-  uiClient.showColorPicker = showColorPicker;
-  uiClient.hideColorPicker = hideColorPicker;
-#endif
-
-  WKPageSetPageUIClient(pageRef, &uiClient);
+void PageUIClientEfl::showColorPicker(WKPageRef,
+                                      WKStringRef initialColor,
+                                      WKColorPickerResultListenerRef listener,
+                                      const void* clientInfo) {
+  PageUIClientEfl* pageUIClient = toPageUIClientEfl(clientInfo);
+  WebCore::Color color = WebCore::Color(WebKit::toWTFString(initialColor));
+  pageUIClient->m_viewImpl->requestColorPicker(listener, color);
 }
+
+void PageUIClientEfl::hideColorPicker(WKPageRef, const void* clientInfo) {
+  PageUIClientEfl* pageUIClient = toPageUIClientEfl(clientInfo);
+  pageUIClient->m_viewImpl->dismissColorPicker();
+}
+#endif
 
 }  // namespace WebKit
