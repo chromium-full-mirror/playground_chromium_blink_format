@@ -53,12 +53,6 @@ class RawDataDocumentParser : public DocumentParser {
   }
 
   virtual void append(const SegmentedString&) { ASSERT_NOT_REACHED(); }
-
-  virtual bool finishWasCalled() {
-    // finish() always calls document()->finishedParsing() so we will be
-    // deleted after finish().
-    return false;
-  }
 };
 };
 

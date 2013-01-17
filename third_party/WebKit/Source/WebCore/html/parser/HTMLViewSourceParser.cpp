@@ -80,8 +80,4 @@ void HTMLViewSourceParser::finish() {
   pumpTokenizer();
   document()->finishedParsing();
 }
-
-bool HTMLViewSourceParser::finishWasCalled() {
-  return m_input.haveSeenEndOfFile();
-}
 }
