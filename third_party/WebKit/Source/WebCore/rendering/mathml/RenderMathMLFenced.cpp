@@ -94,8 +94,8 @@ RenderMathMLOperator* RenderMathMLFenced::createMathMLOperator(
   if (operatorType == RenderMathMLOperator::Fence)
     newStyle->setMarginStart(
         Length(gFenceMarginEms * style()->fontSize(), Fixed));
-  RenderMathMLOperator* newOperator = new (renderArena())
-      RenderMathMLOperator(node() /* "almost anonymous" */, uChar);
+  RenderMathMLOperator* newOperator =
+      new (renderArena()) RenderMathMLOperator(toElement(node()), uChar);
   newOperator->setOperatorType(operatorType);
   newOperator->setStyle(newStyle.release());
   return newOperator;

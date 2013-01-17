@@ -36,7 +36,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-RenderFieldset::RenderFieldset(ContainerNode* element) : RenderBlock(element) {}
+RenderFieldset::RenderFieldset(Element* element) : RenderBlock(element) {}
 
 void RenderFieldset::computePreferredLogicalWidths() {
   RenderBlock::computePreferredLogicalWidths();

@@ -41,9 +41,9 @@
 namespace WebCore {
 
 RenderNamedFlowThread::RenderNamedFlowThread(
-    ContainerNode* node,
+    Document* document,
     PassRefPtr<WebKitNamedFlow> namedFlow)
-    : RenderFlowThread(node),
+    : RenderFlowThread(document),
       m_namedFlow(namedFlow),
       m_regionLayoutUpdateEventTimer(
           this,

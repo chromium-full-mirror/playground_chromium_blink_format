@@ -53,7 +53,7 @@ class RenderTableRow;
 
 class RenderTableSection : public RenderBox {
  public:
-  RenderTableSection(ContainerNode*);
+  RenderTableSection(Element*);
   virtual ~RenderTableSection();
 
   RenderObject* firstChild() const {

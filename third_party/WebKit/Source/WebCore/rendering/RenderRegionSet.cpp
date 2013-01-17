@@ -30,9 +30,8 @@
 
 namespace WebCore {
 
-RenderRegionSet::RenderRegionSet(ContainerNode* node,
-                                 RenderFlowThread* flowThread)
-    : RenderRegion(node, flowThread) {}
+RenderRegionSet::RenderRegionSet(Element* element, RenderFlowThread* flowThread)
+    : RenderRegion(element, flowThread) {}
 
 void RenderRegionSet::installFlowThread() {
   // We don't have to do anything, since we were able to connect the flow thread

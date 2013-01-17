@@ -57,7 +57,7 @@ namespace WebCore {
 // <ruby> when used as 'display:inline'
 class RenderRubyAsInline : public RenderInline {
  public:
-  RenderRubyAsInline(ContainerNode*);
+  RenderRubyAsInline(Element*);
   virtual ~RenderRubyAsInline();
 
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
@@ -78,7 +78,7 @@ class RenderRubyAsInline : public RenderInline {
 // <ruby> when used as 'display:block' or 'display:inline-block'
 class RenderRubyAsBlock : public RenderBlock {
  public:
-  RenderRubyAsBlock(ContainerNode*);
+  RenderRubyAsBlock(Element*);
   virtual ~RenderRubyAsBlock();
 
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);

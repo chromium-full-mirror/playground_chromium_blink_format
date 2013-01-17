@@ -65,7 +65,7 @@ class RenderTableRowDeathTest : public testing::Test {
 
   static RenderArena* arena() { return document()->renderArena(); }
 
-  virtual void SetUp() { m_row = new (arena()) RenderTableRow(document()); }
+  virtual void SetUp() { m_row = RenderTableRow::createAnonymous(document()); }
 
   virtual void TearDown() { m_row->destroy(); }
 

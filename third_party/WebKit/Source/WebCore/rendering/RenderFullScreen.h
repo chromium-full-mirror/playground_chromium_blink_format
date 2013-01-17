@@ -37,7 +37,8 @@ namespace WebCore {
 
 class RenderFullScreen : public RenderDeprecatedFlexibleBox {
  public:
-  RenderFullScreen(Document*);
+  static RenderFullScreen* createAnonymous(Document*);
+
   virtual bool isRenderFullScreen() const { return true; }
   virtual const char* renderName() const { return "RenderFullScreen"; }
 
@@ -49,6 +50,7 @@ class RenderFullScreen : public RenderDeprecatedFlexibleBox {
   void unwrapRenderer();
 
  private:
+  RenderFullScreen();
   virtual void willBeDestroyed();
 
  protected:

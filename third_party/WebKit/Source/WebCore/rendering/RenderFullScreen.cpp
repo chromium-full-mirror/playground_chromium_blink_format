@@ -42,7 +42,9 @@ using namespace WebCore;
 class RenderFullScreenPlaceholder : public RenderBlock {
  public:
   RenderFullScreenPlaceholder(RenderFullScreen* owner)
-      : RenderBlock(owner->document()), m_owner(owner) {}
+      : RenderBlock(0), m_owner(owner) {
+    setDocumentForAnonymous(owner->document());
+  }
 
  private:
   virtual bool isRenderFullScreenPlaceholder() const { return true; }
@@ -55,9 +57,15 @@ void RenderFullScreenPlaceholder::willBeDestroyed() {
   RenderBlock::willBeDestroyed();
 }
 
-RenderFullScreen::RenderFullScreen(Document* document)
-    : RenderDeprecatedFlexibleBox(document), m_placeholder(0) {
+RenderFullScreen::RenderFullScreen()
+    : RenderDeprecatedFlexibleBox(0), m_placeholder(0) {
   setReplaced(false);
+}
+
+RenderFullScreen* RenderFullScreen::createAnonymous(Document* document) {
+  RenderFullScreen* renderer = new (document->renderArena()) RenderFullScreen();
+  renderer->setDocumentForAnonymous(document);
+  return renderer;
 }
 
 void RenderFullScreen::willBeDestroyed() {
@@ -106,7 +114,7 @@ RenderObject* RenderFullScreen::wrapRenderer(RenderObject* object,
                                              RenderObject* parent,
                                              Document* document) {
   RenderFullScreen* fullscreenRenderer =
-      new (document->renderArena()) RenderFullScreen(document);
+      RenderFullScreen::createAnonymous(document);
   fullscreenRenderer->setStyle(createFullScreenStyle());
   if (parent &&
       !parent->isChildAllowed(fullscreenRenderer,
