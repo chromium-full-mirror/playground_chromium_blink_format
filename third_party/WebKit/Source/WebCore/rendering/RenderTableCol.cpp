@@ -111,7 +111,7 @@ void RenderTableCol::imageChanged(WrappedImagePtr, const IntRect*) {
   repaint();
 }
 
-void RenderTableCol::computePreferredLogicalWidths() {
+void RenderTableCol::clearPreferredLogicalWidthsDirtyBits() {
   setPreferredLogicalWidthsDirty(false);
 
   for (RenderObject* child = firstChild(); child; child = child->nextSibling())

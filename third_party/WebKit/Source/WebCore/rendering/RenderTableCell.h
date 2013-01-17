@@ -106,8 +106,6 @@ class RenderTableCell : public RenderBlock {
     return max(styleLogicalHeight, adjustedLogicalHeight);
   }
 
-  virtual void computePreferredLogicalWidths();
-
   void setCellLogicalWidth(int constrainedLogicalWidth);
 
   virtual int borderLeft() const;
@@ -215,6 +213,7 @@ class RenderTableCell : public RenderBlock {
 #endif
  protected:
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+  virtual void computePreferredLogicalWidths();
 
  private:
   virtual const char* renderName() const {
