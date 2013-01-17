@@ -403,6 +403,7 @@ class DOMWindow : public RefCounted<DOMWindow>,
                                          webkitAnimationEnd);
   DEFINE_MAPPED_ATTRIBUTE_EVENT_LISTENER(webkittransitionend,
                                          webkitTransitionEnd);
+  DEFINE_MAPPED_ATTRIBUTE_EVENT_LISTENER(transitionend, transitionend);
 
   void captureEvents();
   void releaseEvents();
