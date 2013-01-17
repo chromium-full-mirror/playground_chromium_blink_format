@@ -41,7 +41,8 @@ void NetworkResourceLoadScheduler::requestTimerFired(
   servePendingRequests();
 }
 
-ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleResourceLoad(
+PassRefPtr<NetworkResourceLoader>
+NetworkResourceLoadScheduler::scheduleResourceLoad(
     const NetworkResourceLoadParameters& loadParameters,
     NetworkConnectionToWebProcess* connection) {
   ResourceLoadPriority priority = loadParameters.priority();
@@ -50,8 +51,6 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleResourceLoad(
   ResourceLoadIdentifier identifier = ++s_currentResourceLoadIdentifier;
   RefPtr<NetworkResourceLoader> loader =
       NetworkResourceLoader::create(loadParameters, identifier, connection);
-
-  m_resourceLoaders.add(identifier, loader);
 
   LOG(NetworkScheduling,
       "(NetworkProcess) "
@@ -69,13 +68,13 @@ ResourceLoadIdentifier NetworkResourceLoadScheduler::scheduleResourceLoad(
       (priority == ResourceLoadPriorityLow && !hadRequests)) {
     // Try to request important resources immediately.
     servePendingRequestsForHost(host, priority);
-    return identifier;
+    return loader;
   }
 
   // Handle asynchronously so early low priority requests don't get scheduled
   // before later high priority ones.
   scheduleServePendingRequests();
-  return identifier;
+  return loader;
 }
 
 void NetworkResourceLoadScheduler::scheduleSyncNetworkResourceLoader(
@@ -155,16 +154,7 @@ void NetworkResourceLoadScheduler::removeLoadIdentifier(
   if (host)
     host->remove(identifier);
 
-  m_resourceLoaders.remove(identifier);
-
   scheduleServePendingRequests();
-}
-
-NetworkResourceLoader*
-NetworkResourceLoadScheduler::networkResourceLoaderForIdentifier(
-    ResourceLoadIdentifier identifier) {
-  ASSERT(m_resourceLoaders.get(identifier));
-  return m_resourceLoaders.get(identifier).get();
 }
 
 void NetworkResourceLoadScheduler::receivedRedirect(

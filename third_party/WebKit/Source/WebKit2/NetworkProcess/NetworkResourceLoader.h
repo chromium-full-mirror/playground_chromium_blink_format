@@ -48,7 +48,6 @@ typedef uint64_t ResourceLoadIdentifier;
 
 class NetworkResourceLoader
     : public RefCounted<NetworkResourceLoader>,
-      public NetworkConnectionToWebProcessObserver,
       public WebCore::ResourceHandleClient,
       public CoreIPC::MessageSender<NetworkResourceLoader> {
  public:
@@ -72,8 +71,7 @@ class NetworkResourceLoader
 
   void start();
 
-  virtual void connectionToWebProcessDidClose(
-      NetworkConnectionToWebProcess*) OVERRIDE;
+  void connectionToWebProcessDidClose();
 
   ResourceLoadIdentifier identifier() const { return m_identifier; }
   WebCore::ResourceLoadPriority priority() const;

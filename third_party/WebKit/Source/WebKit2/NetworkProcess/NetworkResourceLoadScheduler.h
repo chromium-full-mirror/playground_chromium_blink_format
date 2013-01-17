@@ -51,7 +51,7 @@ class NetworkResourceLoadScheduler {
 
   // Adds the request to the queue for its host and create a unique identifier
   // for it.
-  ResourceLoadIdentifier scheduleResourceLoad(
+  PassRefPtr<NetworkResourceLoader> scheduleResourceLoad(
       const NetworkResourceLoadParameters&,
       NetworkConnectionToWebProcess*);
 
@@ -73,9 +73,6 @@ class NetworkResourceLoadScheduler {
   void servePendingRequests(
       WebCore::ResourceLoadPriority = WebCore::ResourceLoadPriorityVeryLow);
 
-  NetworkResourceLoader* networkResourceLoaderForIdentifier(
-      ResourceLoadIdentifier);
-
  private:
   enum CreateHostPolicy { CreateIfNotFound, FindOnly };
 
@@ -90,9 +87,6 @@ class NetworkResourceLoadScheduler {
 
   static void removeScheduledLoadIdentifiers(void* context);
   void removeScheduledLoadIdentifiers();
-
-  HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>
-      m_resourceLoaders;
 
   typedef HashMap<String, HostRecord*, StringHash> HostMap;
   HostMap m_hosts;

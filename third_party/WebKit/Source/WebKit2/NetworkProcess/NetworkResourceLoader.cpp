@@ -55,14 +55,10 @@ NetworkResourceLoader::NetworkResourceLoader(
       m_identifier(identifier),
       m_connection(connection) {
   ASSERT(isMainThread());
-  connection->registerObserver(this);
 }
 
 NetworkResourceLoader::~NetworkResourceLoader() {
   ASSERT(isMainThread());
-
-  if (m_connection)
-    m_connection->unregisterObserver(this);
 }
 
 CoreIPC::Connection* NetworkResourceLoader::connection() const {
@@ -142,9 +138,7 @@ void NetworkResourceLoader::stop() {
   deref();
 }
 
-void NetworkResourceLoader::connectionToWebProcessDidClose(
-    NetworkConnectionToWebProcess* connection) {
-  ASSERT_ARG(connection, connection == m_connection.get());
+void NetworkResourceLoader::connectionToWebProcessDidClose() {
   // FIXME (NetworkProcess): Cancel the load. The request may be long-living, so
   // we don't want it to linger around after all clients are gone.
 }

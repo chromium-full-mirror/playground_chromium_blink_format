@@ -58,21 +58,7 @@ NetworkConnectionToWebProcess::NetworkConnectionToWebProcess(
   m_connection->open();
 }
 
-NetworkConnectionToWebProcess::~NetworkConnectionToWebProcess() {
-  ASSERT(m_observers.isEmpty());
-}
-
-void NetworkConnectionToWebProcess::registerObserver(
-    NetworkConnectionToWebProcessObserver* observer) {
-  ASSERT(!m_observers.contains(observer));
-  m_observers.add(observer);
-}
-
-void NetworkConnectionToWebProcess::unregisterObserver(
-    NetworkConnectionToWebProcessObserver* observer) {
-  ASSERT(m_observers.contains(observer));
-  m_observers.remove(observer);
-}
+NetworkConnectionToWebProcess::~NetworkConnectionToWebProcess() {}
 
 void NetworkConnectionToWebProcess::didReceiveMessage(
     CoreIPC::Connection* connection,
@@ -86,9 +72,7 @@ void NetworkConnectionToWebProcess::didReceiveMessage(
 
   if (messageID.is<CoreIPC::MessageClassNetworkResourceLoader>()) {
     NetworkResourceLoader* loader =
-        NetworkProcess::shared()
-            .networkResourceLoadScheduler()
-            .networkResourceLoaderForIdentifier(decoder.destinationID());
+        m_resourceLoaders.get(decoder.destinationID()).get();
     if (loader)
       loader->didReceiveNetworkResourceLoaderMessage(connection, messageID,
                                                      decoder);
@@ -114,14 +98,14 @@ void NetworkConnectionToWebProcess::didClose(CoreIPC::Connection*) {
   // Protect ourself as we might be otherwise be deleted during this function.
   RefPtr<NetworkConnectionToWebProcess> protector(this);
 
-  NetworkProcess::shared().removeNetworkConnectionToWebProcess(this);
+  HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>::iterator end =
+      m_resourceLoaders.end();
+  for (HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>::iterator
+           i = m_resourceLoaders.begin();
+       i != end; ++i)
+    i->value->connectionToWebProcessDidClose();
 
-  Vector<NetworkConnectionToWebProcessObserver*> observers;
-  copyToVector(m_observers, observers);
-  for (size_t i = 0; i < observers.size(); ++i)
-    observers[i]->connectionToWebProcessDidClose(this);
-
-  // The object may be destroyed now.
+  m_resourceLoaders.clear();
 }
 
 void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
@@ -132,9 +116,12 @@ void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
 void NetworkConnectionToWebProcess::scheduleResourceLoad(
     const NetworkResourceLoadParameters& loadParameters,
     ResourceLoadIdentifier& resourceLoadIdentifier) {
-  resourceLoadIdentifier = NetworkProcess::shared()
-                               .networkResourceLoadScheduler()
-                               .scheduleResourceLoad(loadParameters, this);
+  RefPtr<NetworkResourceLoader> loader =
+      NetworkProcess::shared()
+          .networkResourceLoadScheduler()
+          .scheduleResourceLoad(loadParameters, this);
+  resourceLoadIdentifier = loader->identifier();
+  m_resourceLoaders.add(resourceLoadIdentifier, loader);
 }
 
 void NetworkConnectionToWebProcess::performSynchronousLoad(
@@ -151,6 +138,7 @@ void NetworkConnectionToWebProcess::removeLoadIdentifier(
     ResourceLoadIdentifier identifier) {
   NetworkProcess::shared().networkResourceLoadScheduler().removeLoadIdentifier(
       identifier);
+  m_resourceLoaders.remove(identifier);
 }
 
 void NetworkConnectionToWebProcess::servePendingRequests(
