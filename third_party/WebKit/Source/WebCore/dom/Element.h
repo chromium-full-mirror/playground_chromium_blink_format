@@ -38,6 +38,7 @@
 
 namespace WebCore {
 
+class Attr;
 class Attribute;
 class ClientRect;
 class ClientRectList;
@@ -256,6 +257,8 @@ class Element : public ContainerNode {
 
   PassRefPtr<Attr> attrIfExists(const QualifiedName&);
   PassRefPtr<Attr> ensureAttr(const QualifiedName&);
+
+  const Vector<RefPtr<Attr>>& attrNodeList();
 
   virtual CSSStyleDeclaration* style();
 
