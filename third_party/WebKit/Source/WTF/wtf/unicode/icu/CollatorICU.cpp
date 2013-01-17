@@ -154,6 +154,7 @@ void Collator::releaseCollator() {
     m_collator = 0;
   }
 }
-}
 
-#endif
+}  // namespace WTF
+
+#endif  // USE(ICU_UNICODE) && !UCONFIG_NO_COLLATION
