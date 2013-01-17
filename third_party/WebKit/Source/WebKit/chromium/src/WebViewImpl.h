@@ -138,7 +138,7 @@ class WebViewImpl : public WebView,
 
   // WebWidget methods:
   virtual void close();
-  virtual WebSize size() { return m_size; }
+  virtual WebSize size();
   virtual void willStartLiveResize();
   virtual void resize(const WebSize&);
   virtual void willEndLiveResize();
@@ -252,7 +252,6 @@ class WebViewImpl : public WebView,
   virtual void enableFixedLayoutMode(bool enable);
   virtual WebSize fixedLayoutSize() const;
   virtual void setFixedLayoutSize(const WebSize&);
-  virtual WebCore::FloatSize dipSize() const;
   virtual void enableAutoResizeMode(const WebSize& minSize,
                                     const WebSize& maxSize);
   virtual void disableAutoResizeMode();
@@ -442,6 +441,9 @@ class WebViewImpl : public WebView,
   WebCore::IntSize minAutoSize() const { return m_minAutoSize; }
 
   WebCore::IntSize maxAutoSize() const { return m_maxAutoSize; }
+
+  WebCore::IntSize dipSize() const;
+  WebCore::IntSize layoutSize() const;
 
   // Set the disposition for how this webview is to be initially shown.
   void setInitialNavigationPolicy(WebNavigationPolicy policy) {
@@ -834,7 +836,6 @@ class WebViewImpl : public WebView,
   // If true, the graphics context is being restored.
   bool m_recreatingGraphicsContext;
   bool m_compositorSurfaceReady;
-  float m_deviceScaleInCompositor;
   int m_inputHandlerIdentifier;
 #endif
   static const WebInputEvent* m_currentInputEvent;
