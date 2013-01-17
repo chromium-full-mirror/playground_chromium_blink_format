@@ -1209,12 +1209,12 @@ void GraphicsContext::setPlatformCompositeOperation(CompositeOperator op,
   notImplemented();
 }
 
-void GraphicsContext::clip(const Path& path) {
+void GraphicsContext::clip(const Path& path, WindRule) {
   notImplemented();
 }
 
-void GraphicsContext::canvasClip(const Path& path) {
-  clip(path);
+void GraphicsContext::canvasClip(const Path& path, WindRule fillRule) {
+  clip(path, fillRule);
 }
 
 void GraphicsContext::clipOut(const Path&) {

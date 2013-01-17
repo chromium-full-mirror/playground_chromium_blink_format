@@ -366,15 +366,17 @@ void GraphicsContext::setPlatformCompositeOperation(CompositeOperator op) {
   m_data->setCompositeOperation(op);
 }
 
-void GraphicsContext::clip(const Path& path) {
+// FIXME: don't ignore the winding rule.
+// https://bugs.webkit.org/show_bug.cgi?id=107064
+void GraphicsContext::clip(const Path& path, WindRule) {
   if (paintingDisabled())
     return;
 
   m_data->clipPath(path, PainterOpenVG::IntersectClip, m_state.fillRule);
 }
 
-void GraphicsContext::canvasClip(const Path& path) {
-  clip(path);
+void GraphicsContext::canvasClip(const Path& path, WindRule fillRule) {
+  clip(path, fillRule);
 }
 
 void GraphicsContext::clipOut(const Path& path) {

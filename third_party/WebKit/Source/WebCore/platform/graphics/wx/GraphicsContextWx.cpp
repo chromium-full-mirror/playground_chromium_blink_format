@@ -477,7 +477,8 @@ void GraphicsContext::drawLineForDocumentMarker(const FloatPoint& origin,
                             origin.y());
 }
 
-void GraphicsContext::clip(const Path& path) {
+// FIXME: don't ignore the winding rule.
+void GraphicsContext::clip(const Path& path, WindRule) {
   if (paintingDisabled())
     return;
 
@@ -490,8 +491,8 @@ void GraphicsContext::clip(const Path& path) {
     clipPath(path, RULE_NONZERO);
 }
 
-void GraphicsContext::canvasClip(const Path& path) {
-  clip(path);
+void GraphicsContext::canvasClip(const Path& path, WindRule fillRule) {
+  clip(path, fillRule);
 }
 
 AffineTransform GraphicsContext::getCTM(IncludeDeviceScale) const {

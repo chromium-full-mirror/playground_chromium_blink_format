@@ -1310,7 +1310,9 @@ void GraphicsContext::setPlatformCompositeOperation(CompositeOperator op,
   m_data->p()->setCompositionMode(toQtCompositionMode(op));
 }
 
-void GraphicsContext::clip(const Path& path) {
+// FIXME: don't ignore the winding rule.
+// https://bugs.webkit.org/show_bug.cgi?id=106873
+void GraphicsContext::clip(const Path& path, WindRule) {
   if (paintingDisabled())
     return;
 
@@ -1319,8 +1321,8 @@ void GraphicsContext::clip(const Path& path) {
   m_data->p()->setClipPath(clipPath, Qt::IntersectClip);
 }
 
-void GraphicsContext::canvasClip(const Path& path) {
-  clip(path);
+void GraphicsContext::canvasClip(const Path& path, WindRule fillRule) {
+  clip(path, fillRule);
 }
 
 void GraphicsContext::clipOut(const Path& path) {
