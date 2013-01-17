@@ -108,10 +108,10 @@ class InspectorProfilerAgent
   virtual void getProfileHeaders(
       ErrorString*,
       RefPtr<TypeBuilder::Array<TypeBuilder::Profiler::ProfileHeader>>&);
-  virtual void getProfile(ErrorString*,
-                          const String& type,
-                          int uid,
-                          RefPtr<TypeBuilder::Profiler::Profile>&);
+  virtual void getCPUProfile(ErrorString*,
+                             int uid,
+                             RefPtr<TypeBuilder::Profiler::CPUProfile>&);
+  virtual void getHeapSnapshot(ErrorString*, int uid);
   virtual void removeProfile(ErrorString*, const String& type, int uid);
 
   virtual void setFrontend(InspectorFrontend*);
