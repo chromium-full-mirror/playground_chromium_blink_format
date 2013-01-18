@@ -890,7 +890,14 @@ void AccessibilityUIElement::isDecrementActionSupportedCallback(
 
 void AccessibilityUIElement::parentElementCallback(const CppArgumentList&,
                                                    CppVariant* result) {
-  result->setNull();
+  AccessibilityUIElement* parent =
+      m_factory->getOrCreate(accessibilityObject().parentObject());
+  if (!parent) {
+    result->setNull();
+    return;
+  }
+
+  result->set(*(parent->getAsCppVariant()));
 }
 
 void AccessibilityUIElement::incrementCallback(const CppArgumentList&,
