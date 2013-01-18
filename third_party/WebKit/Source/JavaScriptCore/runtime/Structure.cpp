@@ -108,8 +108,8 @@ inline void StructureTransitionTable::add(JSGlobalData& globalData,
   // bind them as lvalues, which is invalid. To work around this, use unary "+"
   // to make the parameter an rvalue.
   // See https://bugs.webkit.org/show_bug.cgi?id=59261 for more details
-  map()->set(globalData, make_pair(structure->m_nameInPrevious,
-                                   +structure->m_attributesInPrevious),
+  map()->set(make_pair(structure->m_nameInPrevious,
+                       +structure->m_attributesInPrevious),
              structure);
 }
 

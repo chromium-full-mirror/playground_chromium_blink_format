@@ -48,6 +48,7 @@
 #include <runtime/Operations.h>
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
+#include <wtf/NullPtr.h>
 #include <wtf/Vector.h>
 
 namespace JSC {
@@ -317,9 +318,6 @@ void reportCurrentException(JSC::ExecState*);
 void setDOMException(JSC::ExecState*, ExceptionCode);
 
 JSC::JSValue jsStringWithCache(JSC::ExecState*, const String&);
-JSC::JSValue jsStringWithCacheSlowCase(JSC::ExecState*,
-                                       JSStringCache&,
-                                       StringImpl*);
 JSC::JSValue jsString(JSC::ExecState*,
                       const KURL&);  // empty if the URL is null
 inline JSC::JSValue jsStringWithCache(JSC::ExecState* exec,
@@ -583,10 +581,10 @@ inline JSC::JSValue jsStringWithCache(JSC::ExecState* exec, const String& s) {
   }
 
   JSStringCache& stringCache = currentWorld(exec)->m_stringCache;
-  if (JSC::JSString* string = stringCache.get(stringImpl))
-    return string;
-
-  return jsStringWithCacheSlowCase(exec, stringCache, stringImpl);
+  JSStringCache::AddResult addResult = stringCache.add(stringImpl, nullptr);
+  if (addResult.isNewEntry)
+    addResult.iterator->value = JSC::jsString(exec, String(stringImpl));
+  return JSC::JSValue(addResult.iterator->value.get());
 }
 
 inline String propertyNameToString(JSC::PropertyName propertyName) {
