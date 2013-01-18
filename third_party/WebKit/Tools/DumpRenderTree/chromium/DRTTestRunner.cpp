@@ -104,12 +104,6 @@ DRTTestRunner::DRTTestRunner(TestShell* shell)
   bindMethod("wasMockSpeechRecognitionAborted",
              &DRTTestRunner::wasMockSpeechRecognitionAborted);
 #endif
-#if ENABLE(POINTER_LOCK)
-  bindMethod("didAcquirePointerLock", &DRTTestRunner::didAcquirePointerLock);
-  bindMethod("didLosePointerLock", &DRTTestRunner::didLosePointerLock);
-  bindMethod("didNotAcquirePointerLock",
-             &DRTTestRunner::didNotAcquirePointerLock);
-#endif
   bindMethod("display", &DRTTestRunner::display);
   bindMethod("displayInvalidatedRegion",
              &DRTTestRunner::displayInvalidatedRegion);
@@ -137,12 +131,6 @@ DRTTestRunner::DRTTestRunner(TestShell* shell)
              &DRTTestRunner::setMockGeolocationPositionUnavailableError);
   bindMethod("setMockGeolocationPosition",
              &DRTTestRunner::setMockGeolocationPosition);
-#if ENABLE(POINTER_LOCK)
-  bindMethod("setPointerLockWillRespondAsynchronously",
-             &DRTTestRunner::setPointerLockWillRespondAsynchronously);
-  bindMethod("setPointerLockWillFailSynchronously",
-             &DRTTestRunner::setPointerLockWillFailSynchronously);
-#endif
   bindMethod("setWillSendRequestClearHeader",
              &DRTTestRunner::setWillSendRequestClearHeader);
   bindMethod("setWillSendRequestReturnsNull",
@@ -635,38 +623,5 @@ void DRTTestRunner::wasMockSpeechRecognitionAborted(const CppArgumentList&,
   if (MockWebSpeechRecognizer* recognizer =
           m_shell->webViewHost()->mockSpeechRecognizer())
     result->set(recognizer->wasAborted());
-}
-#endif
-
-#if ENABLE(POINTER_LOCK)
-void DRTTestRunner::didAcquirePointerLock(const CppArgumentList&,
-                                          CppVariant* result) {
-  m_shell->webViewHost()->didAcquirePointerLock();
-  result->setNull();
-}
-
-void DRTTestRunner::didNotAcquirePointerLock(const CppArgumentList&,
-                                             CppVariant* result) {
-  m_shell->webViewHost()->didNotAcquirePointerLock();
-  result->setNull();
-}
-
-void DRTTestRunner::didLosePointerLock(const CppArgumentList&,
-                                       CppVariant* result) {
-  m_shell->webViewHost()->didLosePointerLock();
-  result->setNull();
-}
-
-void DRTTestRunner::setPointerLockWillRespondAsynchronously(
-    const CppArgumentList&,
-    CppVariant* result) {
-  m_shell->webViewHost()->setPointerLockWillRespondAsynchronously();
-  result->setNull();
-}
-
-void DRTTestRunner::setPointerLockWillFailSynchronously(const CppArgumentList&,
-                                                        CppVariant* result) {
-  m_shell->webViewHost()->setPointerLockWillFailSynchronously();
-  result->setNull();
 }
 #endif

@@ -109,6 +109,11 @@ class WebTestDelegate {
   }
   virtual void setLocale(const std::string&) {}
   virtual void setDeviceOrientation(WebKit::WebDeviceOrientation&) {}
+  virtual void didAcquirePointerLock() {}
+  virtual void didNotAcquirePointerLock() {}
+  virtual void didLosePointerLock() {}
+  virtual void setPointerLockWillRespondAsynchronously() {}
+  virtual void setPointerLockWillFailSynchronously() {}
 };
 }
 
