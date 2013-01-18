@@ -91,6 +91,7 @@ class XMLHttpRequest;
     return value;
 
 class InspectorInstrumentationCookie {
+#if ENABLE(INSPECTOR)
  public:
   InspectorInstrumentationCookie();
   InspectorInstrumentationCookie(InstrumentingAgents*, int);
@@ -111,6 +112,7 @@ class InspectorInstrumentationCookie {
 
   RefPtr<InstrumentingAgents> m_instrumentingAgents;
   int m_timelineAgentId;
+#endif
 };
 
 class InspectorInstrumentation {
