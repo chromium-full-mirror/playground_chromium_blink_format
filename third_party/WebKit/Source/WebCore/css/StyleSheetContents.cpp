@@ -462,7 +462,7 @@ static bool childRulesHaveFailedOrCanceledSubresources(
           return true;
         break;
 #if ENABLE(SHADOW_DOM)
-      case StyleRuleBase::Host:
+      case StyleRuleBase::HostInternal:
         if (childRulesHaveFailedOrCanceledSubresources(
                 static_cast<const StyleRuleHost*>(rule)->childRules()))
           return true;
