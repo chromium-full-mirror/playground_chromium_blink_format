@@ -3085,8 +3085,10 @@ void RenderBlock::layoutPositionedObjects(bool relayoutChildren,
     // abspos ancestor and needs to move with that ancestor, i.e.
     // it has static position.
     markFixedPositionObjectForLayoutIfNeeded(r);
-    if (fixedPositionObjectsOnly)
+    if (fixedPositionObjectsOnly) {
+      r->layoutIfNeeded();
       continue;
+    }
 
     // When a non-positioned block element moves, it may have positioned
     // children that are implicitly positioned relative to the
