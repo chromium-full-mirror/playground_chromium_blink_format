@@ -53,14 +53,7 @@ static Frame* getMainFrame(Frame* frame) {
 AutoscrollController::AutoscrollController()
     : m_autoscrollTimer(this, &AutoscrollController::autoscrollTimerFired),
       m_autoscrollRenderer(0),
-      m_autoscrollType(NoAutoscroll)
-#if ENABLE(PAN_SCROLLING)
-      ,
-      m_panScrollButtonPressed(false),
-      m_springLoadedPanScrollInProgress(false)
-#endif
-{
-}
+      m_autoscrollType(NoAutoscroll) {}
 
 RenderBox* AutoscrollController::autoscrollRenderer() const {
   return m_autoscrollRenderer;
@@ -88,10 +81,6 @@ void AutoscrollController::stopAutoscrollTimer(bool rendererIsBeingDestroyed) {
   m_autoscrollTimer.stop();
   m_autoscrollType = NoAutoscroll;
   m_autoscrollRenderer = 0;
-#if ENABLE(PAN_SCROLLING)
-  m_panScrollButtonPressed = false;
-  m_springLoadedPanScrollInProgress = false;
-#endif
 
   if (!scrollable)
     return;
@@ -159,14 +148,20 @@ void AutoscrollController::didPanScrollStop() {
 
 void AutoscrollController::handleMouseReleaseEvent(
     const PlatformMouseEvent& mouseEvent) {
-  if (mouseEvent.button() == MiddleButton)
-    m_panScrollButtonPressed = false;
-  if (m_springLoadedPanScrollInProgress)
-    stopAutoscrollTimer();
+  switch (m_autoscrollType) {
+    case AutoscrollForPan:
+      if (mouseEvent.button() == MiddleButton)
+        m_autoscrollType = AutoscrollForPanCanStop;
+      break;
+    case AutoscrollForPanCanStop:
+      stopAutoscrollTimer();
+      break;
+  }
 }
 
 bool AutoscrollController::panScrollInProgress() const {
-  return m_autoscrollType == AutoscrollForPan;
+  return m_autoscrollType == AutoscrollForPan ||
+         m_autoscrollType == AutoscrollForPanCanStop;
 }
 
 void AutoscrollController::startPanScrolling(
@@ -180,7 +175,6 @@ void AutoscrollController::startPanScrolling(
   m_autoscrollType = AutoscrollForPan;
   m_autoscrollRenderer = scrollable;
   m_panScrollStartPos = lastKnownMousePosition;
-  m_springLoadedPanScrollInProgress = false;
 
   if (FrameView* view = scrollable->frame()->view())
     view->addPanScrollIcon(lastKnownMousePosition);
@@ -211,6 +205,7 @@ void AutoscrollController::autoscrollTimerFired(Timer<AutoscrollController>*) {
     case NoAutoscroll:
       break;
 #if ENABLE(PAN_SCROLLING)
+    case AutoscrollForPanCanStop:
     case AutoscrollForPan:
       // we verify that the main frame hasn't received the order to stop the
       // panScroll
@@ -249,8 +244,8 @@ void AutoscrollController::updatePanScrollState(
   bool south = m_panScrollStartPos.y() <
                (lastKnownMousePosition.y() - ScrollView::noPanScrollRadius);
 
-  if ((east || west || north || south) && m_panScrollButtonPressed)
-    m_springLoadedPanScrollInProgress = true;
+  if (m_autoscrollType == AutoscrollForPan && (east || west || north || south))
+    m_autoscrollType = AutoscrollForPanCanStop;
 
   if (north) {
     if (east)
