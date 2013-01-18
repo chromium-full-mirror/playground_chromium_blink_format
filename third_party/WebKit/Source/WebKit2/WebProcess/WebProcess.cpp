@@ -854,7 +854,8 @@ void WebProcess::plugInDidReceiveUserInteraction(unsigned plugInOriginHash) {
 
   HashMap<unsigned, double>::iterator it =
       m_plugInAutoStartOrigins.find(plugInOriginHash);
-  ASSERT(it != m_plugInAutoStartOrigins.end());
+  if (it == m_plugInAutoStartOrigins.end())
+    return;
   if (it->value - currentTime() > plugInAutoStartExpirationTimeUpdateThreshold)
     return;
 
