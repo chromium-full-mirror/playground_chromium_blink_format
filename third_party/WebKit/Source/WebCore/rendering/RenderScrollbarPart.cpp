@@ -199,7 +199,7 @@ void RenderScrollbarPart::paintIntoRect(GraphicsContext* graphicsContext,
 
   // Now do the paint.
   PaintInfo paintInfo(graphicsContext, pixelSnappedIntRect(rect),
-                      PaintPhaseBlockBackground, false, 0, 0, 0);
+                      PaintPhaseBlockBackground, PaintBehaviorNormal);
   paint(paintInfo, paintOffset);
   paintInfo.phase = PaintPhaseChildBlockBackgrounds;
   paint(paintInfo, paintOffset);
