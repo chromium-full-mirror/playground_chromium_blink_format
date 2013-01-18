@@ -3713,7 +3713,7 @@ static void webkit_web_view_init(WebKitWebView* webView) {
   // WebKitGTK at the
   // time of writing this comment), we simply set all the pages to the same
   // group.
-  priv->corePage->setGroupName("org.webkit.gtk.WebKitGTK");
+  priv->corePage->setGroupName(webkitPageGroupName());
 
   // We also add a simple wrapper class to provide the public
   // interface for the Web Inspector.
