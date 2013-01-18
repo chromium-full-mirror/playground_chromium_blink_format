@@ -100,7 +100,7 @@ WorkerInspectorController::WorkerInspectorController(
     : m_workerContext(workerContext),
       m_stateClient(adoptPtr(new WorkerStateClient(workerContext))),
       m_state(adoptPtr(new InspectorCompositeState(m_stateClient.get()))),
-      m_instrumentingAgents(adoptPtr(new InstrumentingAgents())),
+      m_instrumentingAgents(InstrumentingAgents::create()),
       m_injectedScriptManager(InjectedScriptManager::createForWorker()),
       m_runtimeAgent(0) {
   OwnPtr<InspectorRuntimeAgent> runtimeAgent =
@@ -144,6 +144,7 @@ WorkerInspectorController::WorkerInspectorController(
 }
 
 WorkerInspectorController::~WorkerInspectorController() {
+  m_instrumentingAgents->reset();
   disconnectFrontend();
 }
 
