@@ -32,8 +32,8 @@
 #include "InspectorClient.h"
 #include "InspectorFrontendChannel.h"
 #include "InspectorFrontendClientLocal.h"
-#include "webkitwebview.h"
 #include "webkitwebinspector.h"
+#include "webkitwebview.h"
 #include <wtf/Forward.h>
 #include <wtf/gobject/GOwnPtr.h>
 #include <wtf/gobject/GRefPtr.h>
@@ -49,7 +49,7 @@ class InspectorFrontendClient;
 class InspectorClient : public WebCore::InspectorClient,
                         public WebCore::InspectorFrontendChannel {
  public:
-  InspectorClient(WebKitWebView* webView);
+  explicit InspectorClient(WebKitWebView*);
   ~InspectorClient();
 
   void disconnectFrontendClient() { m_frontendClient = 0; }
@@ -80,9 +80,9 @@ class InspectorFrontendClient : public WebCore::InspectorFrontendClientLocal {
  public:
   InspectorFrontendClient(WebKitWebView* inspectedWebView,
                           WebKitWebView* inspectorWebView,
-                          WebKitWebInspector* webInspector,
+                          WebKitWebInspector*,
                           WebCore::Page* inspectorPage,
-                          InspectorClient* inspectorClient);
+                          InspectorClient*);
   virtual ~InspectorFrontendClient();
 
   void disconnectInspectorClient() { m_inspectorClient = 0; }
@@ -99,7 +99,7 @@ class InspectorFrontendClient : public WebCore::InspectorFrontendClientLocal {
   virtual void attachWindow();
   virtual void detachWindow();
 
-  virtual void setAttachedWindowHeight(unsigned height);
+  virtual void setAttachedWindowHeight(unsigned);
 
   virtual void inspectedURLChanged(const WTF::String& newURL);
 

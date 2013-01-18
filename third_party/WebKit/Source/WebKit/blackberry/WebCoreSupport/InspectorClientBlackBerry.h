@@ -40,7 +40,7 @@ class InspectorClientBlackBerry
       public InspectorFrontendChannel,
       public BlackBerry::WebKit::InspectorOverlay::InspectorOverlayClient {
  public:
-  InspectorClientBlackBerry(BlackBerry::WebKit::WebPagePrivate*);
+  explicit InspectorClientBlackBerry(BlackBerry::WebKit::WebPagePrivate*);
   virtual void inspectorDestroyed();
 
   virtual void highlight();
