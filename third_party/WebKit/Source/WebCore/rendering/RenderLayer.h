@@ -322,7 +322,7 @@ class RenderLayer : public ScrollableArea {
   enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
 
   // Scrolling methods for layers that can scroll their overflow.
-  void scrollByRecursively(const IntSize&,
+  bool scrollByRecursively(const IntSize&,
                            ScrollOffsetClamping = ScrollOffsetUnclamped);
   void scrollToOffset(const IntSize&,
                       ScrollOffsetClamping = ScrollOffsetUnclamped);
