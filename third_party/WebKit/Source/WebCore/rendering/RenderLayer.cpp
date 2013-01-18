@@ -4066,8 +4066,6 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
                    &offsetFromRoot);
     paintOffset = toPoint(layerBounds.location() - renderBoxLocation() +
                           localPaintingInfo.subPixelAccumulation);
-    if (this == localPaintingInfo.rootLayer)
-      paintOffset = roundedIntPoint(paintOffset);
   }
 
   bool forceBlackText =
