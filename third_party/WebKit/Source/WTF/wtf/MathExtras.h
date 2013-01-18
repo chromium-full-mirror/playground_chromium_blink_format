@@ -391,6 +391,11 @@ inline bool isWithinIntRange(float x) {
 }
 
 template <typename T>
+inline bool hasOneBitSet(T value) {
+  return !((value - 1) & value) && value;
+}
+
+template <typename T>
 inline bool hasZeroOrOneBitsSet(T value) {
   return !((value - 1) & value);
 }
@@ -398,6 +403,16 @@ inline bool hasZeroOrOneBitsSet(T value) {
 template <typename T>
 inline bool hasTwoOrMoreBitsSet(T value) {
   return !hasZeroOrOneBitsSet(value);
+}
+
+template <typename T>
+inline unsigned getLSBSet(T value) {
+  unsigned result = 0;
+
+  while (value >>= 1)
+    ++result;
+
+  return result;
 }
 
 template <typename T>
