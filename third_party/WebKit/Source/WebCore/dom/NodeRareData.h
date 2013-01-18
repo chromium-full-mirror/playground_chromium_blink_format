@@ -205,7 +205,9 @@ class NodeListsNodeData {
            m_tagNodeListCacheNS.isEmpty();
   }
 
-  void adoptTreeScope(Document* oldDocument, Document* newDocument) {
+  void adoptTreeScope() { invalidateCaches(); }
+
+  void adoptDocument(Document* oldDocument, Document* newDocument) {
     invalidateCaches();
 
     if (oldDocument != newDocument) {
