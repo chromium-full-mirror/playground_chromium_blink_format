@@ -250,6 +250,15 @@ AttributeState elementAttributeState(const Element* element,
   return Default;
 }
 
+bool elementHasContinuousSpellCheckingEnabled(
+    const PassRefPtr<WebCore::Element> element) {
+  return element && element->document()->frame() &&
+         element->document()
+             ->frame()
+             ->editor()
+             ->isContinuousSpellCheckingEnabled();
+}
+
 // Check if this is an input field that will be focused & require input support.
 bool isTextBasedContentEditableElement(Element* element) {
   if (!element)

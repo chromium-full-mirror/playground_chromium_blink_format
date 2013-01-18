@@ -721,7 +721,9 @@ void InputHandler::spellCheckingRequestProcessed(
                   ? ""
                   : "We are out of sync with input service.");
 
-  if (!spannableString || !isActiveTextEdit()) {
+  if (!spannableString || !isActiveTextEdit() ||
+      !DOMSupport::elementHasContinuousSpellCheckingEnabled(
+          m_currentFocusElement)) {
     SpellingLog(Platform::LogLevelWarn,
                 "InputHandler::spellCheckingRequestProcessed Cancelling "
                 "request with transactionId %d.",
