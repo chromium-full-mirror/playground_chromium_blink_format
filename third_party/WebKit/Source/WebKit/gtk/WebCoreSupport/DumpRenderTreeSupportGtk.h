@@ -59,6 +59,7 @@ class DumpRenderTreeSupportGtk {
   static GSList* getFrameChildren(WebKitWebFrame*);
   static WTF::CString getInnerText(WebKitWebFrame*);
   static WTF::CString dumpRenderTree(WebKitWebFrame*);
+  static void addUserScript(WebKitWebFrame*, const char*, bool, bool);
   static void addUserStyleSheet(WebKitWebFrame*,
                                 const char* sourceCode,
                                 bool allFrames);
