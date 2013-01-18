@@ -2705,16 +2705,11 @@ bool BackingStore::isDirectRenderingToWindow() const {
   return d->shouldDirectRenderingToWindow();
 }
 
-void BackingStore::createBackingStoreMemory() {
-  if (BackingStorePrivate::s_currentBackingStoreOwner == d->m_webPage)
-    SurfacePool::globalSurfacePool()->createBuffers();
-  resumeBackingStoreUpdates();
-  resumeScreenUpdates(BackingStore::RenderAndBlit);
+void BackingStore::acquireBackingStoreMemory() {
+  SurfacePool::globalSurfacePool()->createBuffers();
 }
 
-void BackingStore::releaseBackingStoreMemory() {
-  suspendBackingStoreUpdates();
-  suspendScreenUpdates();
+void BackingStore::releaseOwnedBackingStoreMemory() {
   if (BackingStorePrivate::s_currentBackingStoreOwner == d->m_webPage)
     SurfacePool::globalSurfacePool()->releaseBuffers();
 }
