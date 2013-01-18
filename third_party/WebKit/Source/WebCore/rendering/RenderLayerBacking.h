@@ -101,6 +101,11 @@ class RenderLayerBacking : public GraphicsLayerClient {
   bool hasContentsLayer() const { return m_foregroundLayer != 0; }
   GraphicsLayer* foregroundLayer() const { return m_foregroundLayer.get(); }
 
+  GraphicsLayer* backgroundLayer() const { return m_backgroundLayer.get(); }
+  bool backgroundLayerPaintsFixedRootBackground() const {
+    return m_backgroundLayerPaintsFixedRootBackground;
+  }
+
   bool hasScrollingLayer() const { return m_scrollingLayer; }
   GraphicsLayer* scrollingLayer() const { return m_scrollingLayer.get(); }
   GraphicsLayer* scrollingContentsLayer() const {
@@ -254,6 +259,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
   void updateDrawsContent(bool isSimpleContainer);
   void registerScrollingLayers();
 
+  void updateRootLayerConfiguration();
+
+  void setBackgroundLayerPaintsFixedRootBackground(bool);
+
   GraphicsLayerPaintingPhase paintingPhaseForPrimaryLayer() const;
 
   IntSize contentOffsetInCompostingLayer() const;
@@ -304,7 +313,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
     return m_usingTiledCacheLayer ? m_childContainmentLayer.get() : 0;
   }
 
-  void paintIntoLayer(RenderLayer* rootLayer,
+  void paintIntoLayer(const GraphicsLayer*,
                       GraphicsContext*,
                       const IntRect& paintDirtyRect,
                       PaintBehavior,
@@ -358,6 +367,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
 #if ENABLE(CSS_FILTERS)
   bool m_canCompositeFilters;
 #endif
+  bool m_backgroundLayerPaintsFixedRootBackground;
 
   static bool m_creatingPrimaryGraphicsLayer;
 };

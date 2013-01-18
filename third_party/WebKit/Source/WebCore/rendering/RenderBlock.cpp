@@ -3234,7 +3234,8 @@ void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   if (hasOverflowClip() && style()->visibility() == VISIBLE &&
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
-      paintInfo.shouldPaintWithinRoot(this))
+      paintInfo.shouldPaintWithinRoot(this) &&
+      !paintInfo.paintRootBackgroundOnly())
     layer()->paintOverflowControls(paintInfo.context,
                                    roundedIntPoint(adjustedPaintOffset),
                                    paintInfo.rect);
@@ -3563,7 +3564,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
       style()->visibility() == VISIBLE) {
     if (hasBoxDecorations())
       paintBoxDecorations(paintInfo, paintOffset);
-    if (hasColumns())
+    if (hasColumns() && !paintInfo.paintRootBackgroundOnly())
       paintColumnRules(paintInfo, paintOffset);
   }
 
@@ -3573,7 +3574,8 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   }
 
   // We're done.  We don't bother painting any children.
-  if (paintPhase == PaintPhaseBlockBackground)
+  if (paintPhase == PaintPhaseBlockBackground ||
+      paintInfo.paintRootBackgroundOnly())
     return;
 
   // Adjust our painting position if we're inside a scrolled layer (e.g., an

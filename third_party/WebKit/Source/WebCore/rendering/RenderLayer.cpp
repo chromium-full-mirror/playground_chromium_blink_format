@@ -3901,6 +3901,10 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   bool useClipRect = true;
   GraphicsContext* transparencyLayerContext = context;
 
+  if (localPaintFlags & PaintLayerPaintingRootBackgroundOnly &&
+      !renderer()->isRenderView() && !renderer()->isRoot())
+    return;
+
   // Ensure our lists are up-to-date.
   updateLayerListsIfNeeded();
 
@@ -4061,6 +4065,12 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
   bool selectionOnly =
       localPaintingInfo.paintBehavior & PaintBehaviorSelectionOnly;
 
+  PaintBehavior paintBehavior = PaintBehaviorNormal;
+  if (localPaintFlags & PaintLayerPaintingSkipRootBackground)
+    paintBehavior |= PaintBehaviorSkipRootBackground;
+  else if (localPaintFlags & PaintLayerPaintingRootBackgroundOnly)
+    paintBehavior |= PaintBehaviorRootBackgroundOnly;
+
   // If this layer's renderer is a child of the paintingRoot, we render
   // unconditionally, which
   // is done by passing a nil paintingRoot down to our renderer (as if no
@@ -4105,7 +4115,7 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
 
       // Paint the background.
       PaintInfo paintInfo(context, pixelSnappedIntRect(damageRect.rect()),
-                          PaintPhaseBlockBackground, PaintBehaviorNormal,
+                          PaintPhaseBlockBackground, paintBehavior,
                           paintingRootForRenderer, localPaintingInfo.region);
       renderer()->paint(paintInfo, paintOffset);
 
@@ -4138,7 +4148,8 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
       PaintInfo paintInfo(
           context, pixelSnappedIntRect(clipRectToApply.rect()),
           selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
-          forceBlackText ? PaintBehaviorForceBlackText : PaintBehaviorNormal,
+          forceBlackText ? (PaintBehavior)PaintBehaviorForceBlackText
+                         : paintBehavior,
           paintingRootForRenderer, localPaintingInfo.region);
       renderer()->paint(paintInfo, paintOffset);
       if (!selectionOnly) {
@@ -4160,7 +4171,7 @@ void RenderLayer::paintLayerContents(GraphicsContext* context,
     if (shouldPaintOutline && !outlineRect.isEmpty()) {
       // Paint our own outline
       PaintInfo paintInfo(context, pixelSnappedIntRect(outlineRect.rect()),
-                          PaintPhaseSelfOutline, PaintBehaviorNormal,
+                          PaintPhaseSelfOutline, paintBehavior,
                           paintingRootForRenderer, localPaintingInfo.region);
       clipToRect(localPaintingInfo.rootLayer, context,
                  localPaintingInfo.paintDirtyRect, outlineRect,
