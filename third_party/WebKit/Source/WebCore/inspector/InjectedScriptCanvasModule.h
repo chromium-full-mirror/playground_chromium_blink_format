@@ -64,7 +64,17 @@ class InjectedScriptCanvasModule : public InjectedScriptModule {
                 const String&,
                 const int*,
                 RefPtr<TypeBuilder::Canvas::TraceLog>*);
-  void replayTraceLog(ErrorString*, const String&, int, String*);
+  void replayTraceLog(ErrorString*,
+                      const String&,
+                      int,
+                      RefPtr<TypeBuilder::Canvas::ResourceState>*);
+  void resourceInfo(ErrorString*,
+                    const String&,
+                    RefPtr<TypeBuilder::Canvas::ResourceInfo>*);
+  void resourceState(ErrorString*,
+                     const String&,
+                     const String&,
+                     RefPtr<TypeBuilder::Canvas::ResourceState>*);
 
  private:
   ScriptObject callWrapContextFunction(const String&, const ScriptObject&);

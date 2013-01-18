@@ -94,7 +94,17 @@ class InspectorCanvasAgent
                            const String&,
                            const int*,
                            RefPtr<TypeBuilder::Canvas::TraceLog>&);
-  virtual void replayTraceLog(ErrorString*, const String&, int, String*);
+  virtual void replayTraceLog(ErrorString*,
+                              const String&,
+                              int,
+                              RefPtr<TypeBuilder::Canvas::ResourceState>&);
+  virtual void getResourceInfo(ErrorString*,
+                               const String&,
+                               RefPtr<TypeBuilder::Canvas::ResourceInfo>&);
+  virtual void getResourceState(ErrorString*,
+                                const String&,
+                                const String&,
+                                RefPtr<TypeBuilder::Canvas::ResourceState>&);
 
  private:
   InspectorCanvasAgent(InstrumentingAgents*,
