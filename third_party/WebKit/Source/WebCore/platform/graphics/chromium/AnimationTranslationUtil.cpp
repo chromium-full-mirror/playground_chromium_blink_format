@@ -60,12 +60,15 @@ using namespace WebKit;
 
 namespace WebCore {
 
-WebTransformOperations toWebTransformOperations(
+PassOwnPtr<WebTransformOperations> toWebTransformOperations(
     const TransformOperations& transformOperations,
     const FloatSize& boxSize) {
   // We need to do a deep copy the transformOperations may contain ref pointers
   // to TransformOperation objects.
-  WebTransformOperations webTransformOperations;
+  OwnPtr<WebTransformOperations> webTransformOperations = adoptPtr(
+      Platform::current()->compositorSupport()->createTransformOperations());
+  if (!webTransformOperations)
+    return nullptr;
   for (size_t j = 0; j < transformOperations.size(); ++j) {
     TransformOperation::OperationType operationType =
         transformOperations.operations()[j]->getOperationType();
@@ -78,8 +81,8 @@ WebTransformOperations toWebTransformOperations(
         ScaleTransformOperation* transform =
             static_cast<ScaleTransformOperation*>(
                 transformOperations.operations()[j].get());
-        webTransformOperations.appendScale(transform->x(), transform->y(),
-                                           transform->z());
+        webTransformOperations->appendScale(transform->x(), transform->y(),
+                                            transform->z());
         break;
       }
       case TransformOperation::TRANSLATE_X:
@@ -90,7 +93,7 @@ WebTransformOperations toWebTransformOperations(
         TranslateTransformOperation* transform =
             static_cast<TranslateTransformOperation*>(
                 transformOperations.operations()[j].get());
-        webTransformOperations.appendTranslate(
+        webTransformOperations->appendTranslate(
             floatValueForLength(transform->x(), boxSize.width()),
             floatValueForLength(transform->y(), boxSize.height()),
             floatValueForLength(transform->z(), 1));
@@ -103,8 +106,8 @@ WebTransformOperations toWebTransformOperations(
         RotateTransformOperation* transform =
             static_cast<RotateTransformOperation*>(
                 transformOperations.operations()[j].get());
-        webTransformOperations.appendRotate(transform->x(), transform->y(),
-                                            transform->z(), transform->angle());
+        webTransformOperations->appendRotate(
+            transform->x(), transform->y(), transform->z(), transform->angle());
         break;
       }
       case TransformOperation::SKEW_X:
@@ -113,8 +116,8 @@ WebTransformOperations toWebTransformOperations(
         SkewTransformOperation* transform =
             static_cast<SkewTransformOperation*>(
                 transformOperations.operations()[j].get());
-        webTransformOperations.appendSkew(transform->angleX(),
-                                          transform->angleY());
+        webTransformOperations->appendSkew(transform->angleX(),
+                                           transform->angleY());
         break;
       }
       case TransformOperation::MATRIX: {
@@ -122,7 +125,7 @@ WebTransformOperations toWebTransformOperations(
             static_cast<MatrixTransformOperation*>(
                 transformOperations.operations()[j].get());
         TransformationMatrix m = transform->matrix();
-        webTransformOperations.appendMatrix(WebTransformationMatrix(m));
+        webTransformOperations->appendMatrix(WebTransformationMatrix(m));
         break;
       }
       case TransformOperation::MATRIX_3D: {
@@ -130,19 +133,19 @@ WebTransformOperations toWebTransformOperations(
             static_cast<Matrix3DTransformOperation*>(
                 transformOperations.operations()[j].get());
         TransformationMatrix m = transform->matrix();
-        webTransformOperations.appendMatrix(WebTransformationMatrix(m));
+        webTransformOperations->appendMatrix(WebTransformationMatrix(m));
         break;
       }
       case TransformOperation::PERSPECTIVE: {
         PerspectiveTransformOperation* transform =
             static_cast<PerspectiveTransformOperation*>(
                 transformOperations.operations()[j].get());
-        webTransformOperations.appendPerspective(
+        webTransformOperations->appendPerspective(
             floatValueForLength(transform->perspective(), 0));
         break;
       }
       case TransformOperation::IDENTITY:
-        webTransformOperations.appendIdentity();
+        webTransformOperations->appendIdentity();
         break;
       case TransformOperation::NONE:
         // Do nothing.
@@ -150,7 +153,7 @@ WebTransformOperations toWebTransformOperations(
     }  // switch
   }    // for each operation
 
-  return webTransformOperations;
+  return webTransformOperations.release();
 }
 
 template <class Value, class Keyframe, class Curve>
@@ -198,15 +201,20 @@ bool appendKeyframeWithStandardTimingFunction<TransformAnimationValue,
     WebKit::WebAnimationCurve::TimingFunctionType timingFunctionType,
     const FloatSize& boxSize) {
   bool canBlend = !lastValue;
-  WebTransformOperations operations =
-      toWebTransformOperations(*value->value(), boxSize);
+  OwnPtr<WebTransformOperations> operations(
+      toWebTransformOperations(*value->value(), boxSize));
+  if (!operations)
+    return false;
   if (!canBlend) {
-    WebTransformOperations lastOperations =
-        toWebTransformOperations(*lastValue->value(), boxSize);
-    canBlend = lastOperations.canBlendWith(operations);
+    OwnPtr<WebTransformOperations> lastOperations(
+        toWebTransformOperations(*lastValue->value(), boxSize));
+    if (!lastOperations)
+      return false;
+    canBlend = lastOperations->canBlendWith(*operations);
   }
   if (canBlend) {
-    curve->add(WebTransformKeyframe(keyTime, operations), timingFunctionType);
+    curve->add(WebTransformKeyframe(keyTime, operations.leakPtr()),
+               timingFunctionType);
     return true;
   }
   return false;
@@ -226,15 +234,20 @@ bool appendKeyframeWithCustomBezierTimingFunction<TransformAnimationValue,
     double y2,
     const FloatSize& boxSize) {
   bool canBlend = !lastValue;
-  WebTransformOperations operations =
-      toWebTransformOperations(*value->value(), boxSize);
+  OwnPtr<WebTransformOperations> operations(
+      toWebTransformOperations(*value->value(), boxSize));
+  if (!operations)
+    return false;
   if (!canBlend) {
-    WebTransformOperations lastOperations =
-        toWebTransformOperations(*lastValue->value(), boxSize);
-    canBlend = lastOperations.canBlendWith(operations);
+    OwnPtr<WebTransformOperations> lastOperations(
+        toWebTransformOperations(*lastValue->value(), boxSize));
+    if (!lastOperations)
+      return false;
+    canBlend = lastOperations->canBlendWith(*operations);
   }
   if (canBlend) {
-    curve->add(WebTransformKeyframe(keyTime, operations), x1, y1, x2, y2);
+    curve->add(WebTransformKeyframe(keyTime, operations.leakPtr()), x1, y1, x2,
+               y2);
     return true;
   }
   return false;

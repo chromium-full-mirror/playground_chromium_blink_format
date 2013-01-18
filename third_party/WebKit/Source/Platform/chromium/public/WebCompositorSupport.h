@@ -50,6 +50,7 @@ class WebScrollbarThemeGeometry;
 class WebSolidColorLayer;
 class WebThread;
 class WebTransformAnimationCurve;
+class WebTransformOperations;
 class WebVideoFrameProvider;
 class WebVideoLayer;
 
@@ -127,6 +128,8 @@ class WebCompositorSupport {
   virtual WebTransformAnimationCurve* createTransformAnimationCurve() {
     return 0;
   }
+
+  virtual WebTransformOperations* createTransformOperations() { return 0; }
 
  protected:
   virtual ~WebCompositorSupport() {}
