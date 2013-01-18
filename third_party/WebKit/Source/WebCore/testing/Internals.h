@@ -72,7 +72,6 @@ class Internals : public RefCounted<Internals>,
   String address(Node*);
 
   bool isPreloaded(Document*, const String& url);
-  bool isLoadingFromMemoryCache(const String& url);
 
   size_t numberOfScopedHTMLStyleChildren(const Node*, ExceptionCode&) const;
 
