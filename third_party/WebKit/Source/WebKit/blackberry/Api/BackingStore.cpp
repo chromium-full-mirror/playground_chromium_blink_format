@@ -578,7 +578,7 @@ bool BackingStorePrivate::shouldSuppressNonVisibleRegularRenderJobs() const {
 }
 
 bool BackingStorePrivate::shouldPerformRenderJobs() const {
-  return (m_webPage->isVisible() || shouldDirectRenderingToWindow()) &&
+  return (isActive() || shouldDirectRenderingToWindow()) &&
          !m_suspendRenderJobs && !m_suspendBackingStoreUpdates &&
          !m_renderQueue->isEmpty(!m_suspendRegularRenderJobs);
 }
