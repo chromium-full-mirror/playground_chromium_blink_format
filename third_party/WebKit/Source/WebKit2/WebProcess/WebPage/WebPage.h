@@ -771,6 +771,9 @@ class WebPage : public APIObject,
 
   bool mainFrameIsScrollable() const { return m_mainFrameIsScrollable; }
 
+  void setMinimumLayoutWidth(double);
+  double minimumLayoutWidth() const { return m_minimumLayoutWidth; }
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -1150,6 +1153,8 @@ class WebPage : public APIObject,
   unsigned m_numWheelEventHandlers;
 
   unsigned m_cachedPageCount;
+
+  double m_minimumLayoutWidth;
 
 #if ENABLE(CONTEXT_MENUS)
   bool m_isShowingContextMenu;
