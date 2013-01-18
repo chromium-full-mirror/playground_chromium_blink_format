@@ -1655,10 +1655,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
       bool includeLogicalRightEdge = true) const;
 
   RoundedRect getRoundedInnerBorderFor(const LayoutRect& borderRect,
-                                       LayoutUnit topWidth,
-                                       LayoutUnit bottomWidth,
-                                       LayoutUnit leftWidth,
-                                       LayoutUnit rightWidth,
+                                       int topWidth,
+                                       int bottomWidth,
+                                       int leftWidth,
+                                       int rightWidth,
                                        bool includeLogicalLeftEdge,
                                        bool includeLogicalRightEdge) const;
 

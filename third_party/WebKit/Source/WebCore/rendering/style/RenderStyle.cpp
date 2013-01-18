@@ -1168,13 +1168,12 @@ RoundedRect RenderStyle::getRoundedInnerBorderFor(
     bool includeLogicalRightEdge) const {
   bool horizontal = isHorizontalWritingMode();
 
-  LayoutUnit leftWidth =
+  int leftWidth =
       (!horizontal || includeLogicalLeftEdge) ? borderLeftWidth() : 0;
-  LayoutUnit rightWidth =
+  int rightWidth =
       (!horizontal || includeLogicalRightEdge) ? borderRightWidth() : 0;
-  LayoutUnit topWidth =
-      (horizontal || includeLogicalLeftEdge) ? borderTopWidth() : 0;
-  LayoutUnit bottomWidth =
+  int topWidth = (horizontal || includeLogicalLeftEdge) ? borderTopWidth() : 0;
+  int bottomWidth =
       (horizontal || includeLogicalRightEdge) ? borderBottomWidth() : 0;
 
   return getRoundedInnerBorderFor(borderRect, topWidth, bottomWidth, leftWidth,
@@ -1184,10 +1183,10 @@ RoundedRect RenderStyle::getRoundedInnerBorderFor(
 
 RoundedRect RenderStyle::getRoundedInnerBorderFor(
     const LayoutRect& borderRect,
-    LayoutUnit topWidth,
-    LayoutUnit bottomWidth,
-    LayoutUnit leftWidth,
-    LayoutUnit rightWidth,
+    int topWidth,
+    int bottomWidth,
+    int leftWidth,
+    int rightWidth,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) const {
   LayoutRect innerRect(borderRect.x() + leftWidth, borderRect.y() + topWidth,
