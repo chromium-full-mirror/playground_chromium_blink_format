@@ -2509,8 +2509,7 @@ RespectImageOrientationEnum RenderObject::shouldRespectImageOrientation()
 #endif
               (document()->settings() &&
                document()->settings()->shouldRespectImageOrientation() &&
-               node() && (node()->hasTagName(HTMLNames::imgTag) ||
-                          node()->hasTagName(HTMLNames::webkitInnerImageTag)))
+               node() && node()->hasTagName(HTMLNames::imgTag))
           ? RespectImageOrientation
           : DoNotRespectImageOrientation;
 }

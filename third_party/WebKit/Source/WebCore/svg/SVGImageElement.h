@@ -22,7 +22,6 @@
 #define SVGImageElement_h
 
 #if ENABLE(SVG)
-#include "ImageLoaderClient.h"
 #include "SVGAnimatedBoolean.h"
 #include "SVGAnimatedLength.h"
 #include "SVGAnimatedPreserveAspectRatio.h"
@@ -39,8 +38,7 @@ class SVGImageElement : public SVGStyledTransformableElement,
                         public SVGTests,
                         public SVGLangSpace,
                         public SVGExternalResourcesRequired,
-                        public SVGURIReference,
-                        public ImageLoaderClientBase<SVGImageElement> {
+                        public SVGURIReference {
  public:
   static PassRefPtr<SVGImageElement> create(const QualifiedName&, Document*);
 

@@ -26,32 +26,29 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "HTMLParserIdioms.h"
-#include "ImageLoaderClient.h"
 #include "RenderImage.h"
 #include "SVGImageElement.h"
 
 namespace WebCore {
 
-SVGImageLoader::SVGImageLoader(ImageLoaderClient* client)
-    : ImageLoader(client) {}
+SVGImageLoader::SVGImageLoader(SVGImageElement* node) : ImageLoader(node) {}
 
 void SVGImageLoader::dispatchLoadEvent() {
   if (image()->errorOccurred())
-    client()->imageElement()->dispatchEvent(
+    element()->dispatchEvent(
         Event::create(eventNames().errorEvent, false, false));
   else {
-    SVGImageElement* imageElement =
-        static_cast<SVGImageElement*>(client()->imageElement());
+    SVGImageElement* imageElement = static_cast<SVGImageElement*>(element());
     if (imageElement->externalResourcesRequiredBaseValue())
       imageElement->sendSVGLoadEventIfPossible(true);
   }
 }
 
 String SVGImageLoader::sourceURI(const AtomicString& attribute) const {
-  KURL base = client()->sourceElement()->baseURI();
+  KURL base = element()->baseURI();
   if (base.isValid())
     return KURL(base, stripLeadingAndTrailingHTMLSpaces(attribute)).string();
-  return client()->sourceElement()->document()->completeURL(
+  return element()->document()->completeURL(
       stripLeadingAndTrailingHTMLSpaces(attribute));
 }
 }

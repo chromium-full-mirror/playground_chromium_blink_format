@@ -32,7 +32,6 @@
 namespace WebCore {
 
 class HTMLAreaElement;
-class HTMLImageElement;
 class HTMLMapElement;
 
 class RenderImage : public RenderReplaced {
@@ -66,8 +65,6 @@ class RenderImage : public RenderReplaced {
   bool isGeneratedContent() const { return m_isGeneratedContent; }
 
  protected:
-  HTMLImageElement* hostImageElement() const;
-
   virtual bool needsPreferredWidthsRecalculation() const;
   virtual RenderBox* embeddedContentBox() const;
   virtual void computeIntrinsicRatioInformation(
