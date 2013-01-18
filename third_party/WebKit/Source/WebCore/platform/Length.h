@@ -220,6 +220,8 @@ struct Length {
   }
   bool isCalculated() const { return type() == Calculated; }
   bool isCalculatedEqual(const Length&) const;
+  bool isMinContent() const { return type() == MinContent; }
+  bool isMaxContent() const { return type() == MaxContent; }
 
   Length blend(const Length& from, double progress) const {
     // Blend two lengths to produce a new length that is in between them.  Used
