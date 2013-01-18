@@ -30,6 +30,7 @@
 #include "MediaQueryExp.h"
 #include "RenderStyle.h"
 #include "RuleFeature.h"
+#include "RuleSet.h"
 #include "RuntimeEnabledFeatures.h"
 #include "SelectorChecker.h"
 #include "SelectorFilter.h"
@@ -417,7 +418,7 @@ class StyleResolver {
     union {
       struct {
         unsigned linkMatchType : 2;
-        unsigned isInRegionRule : 1;
+        unsigned whitelistType : 2;
       };
       // Used to make sure all memory is zero-initialized since we compute the
       // hash over the bytes of this object.
@@ -450,7 +451,7 @@ class StyleResolver {
       const StylePropertySet* properties,
       StyleRule* = 0,
       unsigned linkMatchType = SelectorChecker::MatchAll,
-      bool inRegionRule = false);
+      PropertyWhitelistType = PropertyWhitelistNone);
   void addElementStyleProperties(MatchResult&,
                                  const StylePropertySet*,
                                  bool isCacheable = true);
@@ -499,7 +500,7 @@ class StyleResolver {
                        StyleRule*,
                        bool isImportant,
                        bool inheritedOnly,
-                       bool filterRegionProperties);
+                       PropertyWhitelistType = PropertyWhitelistNone);
 #if ENABLE(CSS_VARIABLES)
   void resolveVariables(
       CSSPropertyID,
@@ -507,7 +508,9 @@ class StyleResolver {
       Vector<std::pair<CSSPropertyID, String>>& knownExpressions);
 #endif
   static bool isValidRegionStyleProperty(CSSPropertyID);
-
+#if ENABLE(VIDEO_TRACK)
+  static bool isValidCueStyleProperty(CSSPropertyID);
+#endif
   void matchPageRules(MatchResult&,
                       RuleSet*,
                       bool isLeftPage,
