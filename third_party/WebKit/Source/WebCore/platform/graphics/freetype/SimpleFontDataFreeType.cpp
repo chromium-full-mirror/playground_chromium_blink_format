@@ -65,9 +65,13 @@ void SimpleFontData::platformInit() {
   m_fontMetrics.setAscent(ascent);
   m_fontMetrics.setDescent(descent);
 
+#if PLATFORM(EFL)
+  m_fontMetrics.setLineSpacing(ascent + descent + lineGap);
+#else
   // Match CoreGraphics metrics.
   m_fontMetrics.setLineSpacing(lroundf(ascent) + lroundf(descent) +
                                lroundf(lineGap));
+#endif
   m_fontMetrics.setLineGap(lineGap);
 
   cairo_scaled_font_text_extents(m_platformData.scaledFont(), "x",
