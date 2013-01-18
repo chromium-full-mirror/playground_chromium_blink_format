@@ -856,6 +856,9 @@ class RenderObject : public CachedImageClient {
                                 bool* wasFixed = 0) const {
     return localToContainerQuad(quad, 0, mode, wasFixed);
   }
+  // Convert an absolute quad to local coordinates.
+  FloatQuad absoluteToLocalQuad(const FloatQuad&,
+                                MapCoordinatesFlags mode = 0) const;
 
   // Convert a local quad into the coordinate system of container, taking
   // transforms into account.

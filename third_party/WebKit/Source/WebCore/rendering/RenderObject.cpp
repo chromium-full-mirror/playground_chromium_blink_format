@@ -2270,6 +2270,16 @@ FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
   return transformState.lastPlanarPoint();
 }
 
+FloatQuad RenderObject::absoluteToLocalQuad(const FloatQuad& quad,
+                                            MapCoordinatesFlags mode) const {
+  TransformState transformState(
+      TransformState::UnapplyInverseTransformDirection,
+      quad.boundingBox().center(), quad);
+  mapAbsoluteToLocalPoint(mode, transformState);
+  transformState.flatten();
+  return transformState.lastPlanarQuad();
+}
+
 void RenderObject::mapLocalToContainer(
     const RenderLayerModelObject* repaintContainer,
     TransformState& transformState,
