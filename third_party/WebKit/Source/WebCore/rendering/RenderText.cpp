@@ -139,7 +139,7 @@ static void makeCapitalized(String* string, UChar previous) {
 }
 
 RenderText::RenderText(Node* node, PassRefPtr<StringImpl> str)
-    : RenderObject(node),
+    : RenderObject(!node || node->isDocumentNode() ? 0 : node),
       m_hasTab(false),
       m_linesDirty(false),
       m_containsReversedText(false),
@@ -153,6 +153,11 @@ RenderText::RenderText(Node* node, PassRefPtr<StringImpl> str)
       m_firstTextBox(0),
       m_lastTextBox(0) {
   ASSERT(m_text);
+  // FIXME: Some clients of RenderText (and subclasses) pass Document as node to
+  // create anonymous renderer.
+  // They should be switched to passing null and using setDocumentForAnonymous.
+  if (node && node->isDocumentNode())
+    setDocumentForAnonymous(static_cast<Document*>(node));
 
   m_is8Bit = m_text.is8Bit();
   if (is8Bit())

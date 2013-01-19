@@ -43,7 +43,7 @@ enum SkipEmptySectionsValue { DoNotSkipEmptySections, SkipEmptySections };
 
 class RenderTable : public RenderBlock {
  public:
-  explicit RenderTable(ContainerNode*);
+  explicit RenderTable(Element*);
   virtual ~RenderTable();
 
   // Per CSS 3 writing-mode: "The first and second values of the

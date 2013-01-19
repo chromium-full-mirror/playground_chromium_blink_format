@@ -38,7 +38,7 @@ namespace WebCore {
 
 class RenderMediaVolumeSliderContainer : public RenderBlock {
  public:
-  RenderMediaVolumeSliderContainer(ContainerNode*);
+  RenderMediaVolumeSliderContainer(Element*);
 
  private:
   virtual void layout();
@@ -48,7 +48,7 @@ class RenderMediaVolumeSliderContainer : public RenderBlock {
 
 class RenderMediaControlTimeDisplay : public RenderDeprecatedFlexibleBox {
  public:
-  RenderMediaControlTimeDisplay(ContainerNode*);
+  RenderMediaControlTimeDisplay(Element*);
 
  private:
   virtual void layout();
@@ -60,7 +60,7 @@ class RenderMediaControlTimeDisplay : public RenderDeprecatedFlexibleBox {
 
 class RenderTextTrackContainerElement : public RenderBlock {
  public:
-  RenderTextTrackContainerElement(ContainerNode*);
+  RenderTextTrackContainerElement(Element*);
 
  private:
   virtual void layout();

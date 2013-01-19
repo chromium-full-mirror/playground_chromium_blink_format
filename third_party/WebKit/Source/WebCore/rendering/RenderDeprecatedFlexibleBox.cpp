@@ -124,13 +124,21 @@ class FlexBoxIterator {
   int m_ordinalIteration;
 };
 
-RenderDeprecatedFlexibleBox::RenderDeprecatedFlexibleBox(ContainerNode* node)
-    : RenderBlock(node) {
+RenderDeprecatedFlexibleBox::RenderDeprecatedFlexibleBox(Element* element)
+    : RenderBlock(element) {
   setChildrenInline(false);  // All of our children must be block-level
   m_stretchingChildren = false;
 }
 
 RenderDeprecatedFlexibleBox::~RenderDeprecatedFlexibleBox() {}
+
+RenderDeprecatedFlexibleBox* RenderDeprecatedFlexibleBox::createAnonymous(
+    Document* document) {
+  RenderDeprecatedFlexibleBox* renderer =
+      new (document->renderArena()) RenderDeprecatedFlexibleBox(0);
+  renderer->setDocumentForAnonymous(document);
+  return renderer;
+}
 
 static LayoutUnit marginWidthForChild(RenderBox* child) {
   // A margin basically has three types: fixed, percentage, and auto (variable).

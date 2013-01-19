@@ -58,8 +58,8 @@ COMPILE_ASSERT(sizeof(RenderTableCell) == sizeof(SameSizeAsRenderTableCell),
 COMPILE_ASSERT(sizeof(CollapsedBorderValue) == 8,
                CollapsedBorderValue_should_stay_small);
 
-RenderTableCell::RenderTableCell(ContainerNode* node)
-    : RenderBlock(node),
+RenderTableCell::RenderTableCell(Element* element)
+    : RenderBlock(element),
       m_column(unsetColumnIndex),
       m_cellWidthChanged(false),
       m_intrinsicPaddingBefore(0),
@@ -1700,12 +1700,18 @@ void RenderTableCell::scrollbarsChanged(bool horizontalScrollbarChanged,
     setIntrinsicPaddingAfter(intrinsicPaddingAfter() - scrollbarHeight);
 }
 
+RenderTableCell* RenderTableCell::createAnonymous(Document* document) {
+  RenderTableCell* renderer = new (document->renderArena()) RenderTableCell(0);
+  renderer->setDocumentForAnonymous(document);
+  return renderer;
+}
+
 RenderTableCell* RenderTableCell::createAnonymousWithParentRenderer(
     const RenderObject* parent) {
+  RenderTableCell* newCell =
+      RenderTableCell::createAnonymous(parent->document());
   RefPtr<RenderStyle> newStyle =
       RenderStyle::createAnonymousStyleWithDisplay(parent->style(), TABLE_CELL);
-  RenderTableCell* newCell = new (parent->renderArena())
-      RenderTableCell(parent->document() /* is anonymous */);
   newCell->setStyle(newStyle.release());
   return newCell;
 }

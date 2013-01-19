@@ -38,7 +38,7 @@ enum IncludeBorderColorOrNot { DoNotIncludeBorderColor, IncludeBorderColor };
 
 class RenderTableCell : public RenderBlock {
  public:
-  explicit RenderTableCell(ContainerNode*);
+  explicit RenderTableCell(Element*);
 
   unsigned colSpan() const {
     if (!m_hasColSpan)
@@ -158,6 +158,7 @@ class RenderTableCell : public RenderBlock {
   bool cellWidthChanged() const { return m_cellWidthChanged; }
   void setCellWidthChanged(bool b = true) { m_cellWidthChanged = b; }
 
+  static RenderTableCell* createAnonymous(Document*);
   static RenderTableCell* createAnonymousWithParentRenderer(
       const RenderObject*);
   virtual RenderBox* createAnonymousBoxWithSameTypeAs(

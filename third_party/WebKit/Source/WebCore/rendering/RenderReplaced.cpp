@@ -42,14 +42,14 @@ namespace WebCore {
 const int cDefaultWidth = 300;
 const int cDefaultHeight = 150;
 
-RenderReplaced::RenderReplaced(ContainerNode* node)
-    : RenderBox(node), m_intrinsicSize(cDefaultWidth, cDefaultHeight) {
+RenderReplaced::RenderReplaced(Element* element)
+    : RenderBox(element), m_intrinsicSize(cDefaultWidth, cDefaultHeight) {
   setReplaced(true);
 }
 
-RenderReplaced::RenderReplaced(ContainerNode* node,
+RenderReplaced::RenderReplaced(Element* element,
                                const LayoutSize& intrinsicSize)
-    : RenderBox(node), m_intrinsicSize(intrinsicSize) {
+    : RenderBox(element), m_intrinsicSize(intrinsicSize) {
   setReplaced(true);
 }
 

@@ -33,7 +33,7 @@ class HTMLInputElement;
 
 class RenderTextControlSingleLine : public RenderTextControl {
  public:
-  RenderTextControlSingleLine(ContainerNode*);
+  RenderTextControlSingleLine(Element*);
   virtual ~RenderTextControlSingleLine();
   // FIXME: Move create*Style() to their classes.
   virtual PassRefPtr<RenderStyle> createInnerTextStyle(
@@ -123,7 +123,7 @@ void toRenderTextControlSingleLine(const RenderTextControlSingleLine*);
 
 class RenderTextControlInnerBlock : public RenderBlock {
  public:
-  RenderTextControlInnerBlock(ContainerNode* node) : RenderBlock(node) {}
+  RenderTextControlInnerBlock(Element* element) : RenderBlock(element) {}
 
  private:
   virtual bool hasLineIfEmpty() const { return true; }
