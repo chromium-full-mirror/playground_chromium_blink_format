@@ -67,8 +67,6 @@ static void didCloseOnConnectionWorkQueue(WorkQueue& workQueue,
 
 void ChildProcess::initialize(
     const ChildProcessInitializationParameters& parameters) {
-  InitializeWebKit2();
-
   platformInitialize();
 
   initializeProcess(parameters);
