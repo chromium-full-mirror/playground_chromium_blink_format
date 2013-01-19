@@ -295,9 +295,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   FloatSize constrainedSize() const;
 
   bool requiresTiledLayer(float pageScaleFactor) const;
-  void swapFromOrToTiledLayer(bool useTiledLayer,
-                              float pageScaleFactor,
-                              const FloatPoint& positionRelativeToBase);
+  void swapFromOrToTiledLayer(bool useTiledLayer);
 
   CompositingCoordinatesOrientation defaultContentsOrientation() const;
 
@@ -404,10 +402,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateContentsVisibility();
   void updateContentsOpaque();
   void updateBackfaceVisibility();
-  void updateStructuralLayer(float pixelAlignmentScale,
-                             const FloatPoint& positionRelativeToBase);
-  void updateLayerDrawsContent(float pixelAlignmentScale,
-                               const FloatPoint& positionRelativeToBase);
+  void updateStructuralLayer();
+  void updateLayerDrawsContent(float pixelAlignmentScale);
   void updateBackgroundColor();
 
   void updateContentsImage();
@@ -423,17 +419,14 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateAcceleratesDrawing();
   void updateDebugBorder();
   void updateVisibleRect(const FloatRect& oldVisibleRect);
-  void updateContentsScale(float pixelAlignmentScale,
-                           const FloatPoint& positionRelativeToBase);
+  void updateContentsScale(float pageScaleFactor);
 
   enum StructuralLayerPurpose {
     NoStructuralLayer = 0,
     StructuralLayerForPreserves3D,
     StructuralLayerForReplicaFlattening
   };
-  void ensureStructuralLayer(StructuralLayerPurpose,
-                             float pixelAlignmentScale,
-                             const FloatPoint& positionRelativeToBase);
+  void ensureStructuralLayer(StructuralLayerPurpose);
   StructuralLayerPurpose structuralLayerPurpose() const;
 
   void setAnimationOnLayer(PlatformCAAnimation*,

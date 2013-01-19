@@ -1174,13 +1174,13 @@ void GraphicsLayerCA::commitLayerChangesBeforeSublayers(
   // Need to handle Preserves3DChanged first, because it affects which layers
   // subsequent properties are applied to
   if (m_uncommittedChanges & (Preserves3DChanged | ReplicatedLayerChanged))
-    updateStructuralLayer(pageScaleFactor, positionRelativeToBase);
+    updateStructuralLayer();
 
   if (m_uncommittedChanges & GeometryChanged)
     updateGeometry(pageScaleFactor, positionRelativeToBase);
 
   if (m_uncommittedChanges & DrawsContentChanged)
-    updateLayerDrawsContent(pageScaleFactor, positionRelativeToBase);
+    updateLayerDrawsContent(pageScaleFactor);
 
   if (m_uncommittedChanges & NameChanged)
     updateLayerNames();
@@ -1236,7 +1236,7 @@ void GraphicsLayerCA::commitLayerChangesBeforeSublayers(
   // Updating the contents scale can cause parts of the layer to be invalidated,
   // so make sure to update the contents scale before updating the dirty rects.
   if (m_uncommittedChanges & ContentsScaleChanged)
-    updateContentsScale(pageScaleFactor, positionRelativeToBase);
+    updateContentsScale(pageScaleFactor);
 
   if (m_uncommittedChanges & VisibleRectChanged)
     updateVisibleRect(oldVisibleRect);
@@ -1353,8 +1353,7 @@ void GraphicsLayerCA::updateGeometry(float pageScaleFactor,
 
   bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
-    swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
-                           positionRelativeToBase);
+    swapFromOrToTiledLayer(needTiledLayer);
 
   FloatSize usedSize = m_usingTiledLayer ? constrainedSize() : scaledSize;
   FloatRect adjustedBounds(m_boundsOrigin - pixelAlignmentOffset, usedSize);
@@ -1533,17 +1532,11 @@ void GraphicsLayerCA::updateFilters() {
 }
 #endif
 
-void GraphicsLayerCA::updateStructuralLayer(
-    float pageScaleFactor,
-    const FloatPoint& positionRelativeToBase) {
-  ensureStructuralLayer(structuralLayerPurpose(), pageScaleFactor,
-                        positionRelativeToBase);
+void GraphicsLayerCA::updateStructuralLayer() {
+  ensureStructuralLayer(structuralLayerPurpose());
 }
 
-void GraphicsLayerCA::ensureStructuralLayer(
-    StructuralLayerPurpose purpose,
-    float /*pageScaleFactor*/,
-    const FloatPoint& /*positionRelativeToBase*/) {
+void GraphicsLayerCA::ensureStructuralLayer(StructuralLayerPurpose purpose) {
   const LayerChangeFlags structuralLayerChangeFlags =
       NameChanged | GeometryChanged | TransformChanged |
       ChildrenTransformChanged | ChildrenChanged | BackfaceVisibilityChanged
@@ -1642,13 +1635,10 @@ GraphicsLayerCA::structuralLayerPurpose() const {
   return NoStructuralLayer;
 }
 
-void GraphicsLayerCA::updateLayerDrawsContent(
-    float pageScaleFactor,
-    const FloatPoint& positionRelativeToBase) {
+void GraphicsLayerCA::updateLayerDrawsContent(float pageScaleFactor) {
   bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
-    swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
-                           positionRelativeToBase);
+    swapFromOrToTiledLayer(needTiledLayer);
 
   if (m_drawsContent)
     m_layer->setNeedsDisplay();
@@ -2820,13 +2810,10 @@ static float clampedContentsScaleForScale(float scale) {
   return max(minScale, min(scale, maxScale));
 }
 
-void GraphicsLayerCA::updateContentsScale(
-    float pageScaleFactor,
-    const FloatPoint& positionRelativeToBase) {
+void GraphicsLayerCA::updateContentsScale(float pageScaleFactor) {
   bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
-    swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
-                           positionRelativeToBase);
+    swapFromOrToTiledLayer(needTiledLayer);
 
   float contentsScale =
       clampedContentsScaleForScale(pageScaleFactor * deviceScaleFactor());
@@ -2947,10 +2934,7 @@ bool GraphicsLayerCA::requiresTiledLayer(float pageScaleFactor) const {
          m_size.height() * pageScaleFactor > cMaxPixelDimension;
 }
 
-void GraphicsLayerCA::swapFromOrToTiledLayer(
-    bool useTiledLayer,
-    float /*pageScaleFactor*/,
-    const FloatPoint& /*positionRelativeToBase*/) {
+void GraphicsLayerCA::swapFromOrToTiledLayer(bool useTiledLayer) {
   ASSERT(m_layer->layerType() != PlatformCALayer::LayerTypePageTileCacheLayer);
   ASSERT(useTiledLayer != m_usingTiledLayer);
   RefPtr<PlatformCALayer> oldLayer = m_layer;
