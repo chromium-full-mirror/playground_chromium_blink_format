@@ -44,12 +44,14 @@ NetworkResourceLoadParameters::NetworkResourceLoadParameters()
       m_inPrivateBrowsingMode(false) {}
 
 NetworkResourceLoadParameters::NetworkResourceLoadParameters(
+    ResourceLoadIdentifier identifier,
     const ResourceRequest& request,
     ResourceLoadPriority priority,
     ContentSniffingPolicy contentSniffingPolicy,
     StoredCredentials allowStoredCredentials,
     bool inPrivateBrowsingMode)
-    : m_request(request),
+    : m_identifier(identifier),
+      m_request(request),
       m_priority(priority),
       m_contentSniffingPolicy(contentSniffingPolicy),
       m_allowStoredCredentials(allowStoredCredentials),
@@ -57,6 +59,7 @@ NetworkResourceLoadParameters::NetworkResourceLoadParameters(
 
 void NetworkResourceLoadParameters::encode(
     CoreIPC::ArgumentEncoder& encoder) const {
+  encoder.encode(m_identifier);
   encoder.encode(m_request);
 
   encoder.encode(static_cast<bool>(m_request.httpBody()));
@@ -75,6 +78,9 @@ void NetworkResourceLoadParameters::encode(
 bool NetworkResourceLoadParameters::decode(
     CoreIPC::ArgumentDecoder* decoder,
     NetworkResourceLoadParameters& result) {
+  if (!decoder->decode(result.m_identifier))
+    return false;
+
   if (!decoder->decode(result.m_request))
     return false;
 

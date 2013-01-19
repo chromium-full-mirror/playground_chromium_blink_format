@@ -44,6 +44,7 @@ class LoaderStrategy {
   virtual ResourceLoadScheduler* resourceLoadScheduler();
 
   virtual void loadResourceSynchronously(NetworkingContext*,
+                                         unsigned long identifier,
                                          const ResourceRequest&,
                                          StoredCredentials,
                                          ResourceError&,

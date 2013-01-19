@@ -39,6 +39,7 @@ ResourceLoadScheduler* LoaderStrategy::resourceLoadScheduler() {
 
 void LoaderStrategy::loadResourceSynchronously(
     NetworkingContext* context,
+    unsigned long,
     const ResourceRequest& request,
     StoredCredentials storedCredentials,
     ResourceError& error,

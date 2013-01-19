@@ -41,11 +41,10 @@ namespace WebKit {
 
 SyncNetworkResourceLoader::SyncNetworkResourceLoader(
     const NetworkResourceLoadParameters& parameters,
+    NetworkConnectionToWebProcess* connection,
     PassRefPtr<Messages::NetworkConnectionToWebProcess::PerformSynchronousLoad::
                    DelayedReply> reply)
-    : m_networkResourceLoadParameters(parameters),
-      m_delayedReply(reply),
-      m_identifier(0) {}
+    : SchedulableLoader(parameters, connection), m_delayedReply(reply) {}
 
 void SyncNetworkResourceLoader::start() {
   // FIXME (NetworkProcess): This is called on the NetworkProcess main thread,
@@ -58,30 +57,28 @@ void SyncNetworkResourceLoader::start() {
   //   thread.
 
   ASSERT(isMainThread());
-  ASSERT(m_identifier);
 
   ResourceError error;
   ResourceResponse response;
   Vector<char> data;
 
+  const NetworkResourceLoadParameters& parameters = loadParameters();
+
   // FIXME (NetworkProcess): Create RemoteNetworkingContext with actual
   // settings.
   RefPtr<RemoteNetworkingContext> networkingContext =
-      RemoteNetworkingContext::create(
-          false, false,
-          m_networkResourceLoadParameters.inPrivateBrowsingMode());
+      RemoteNetworkingContext::create(false, false,
+                                      parameters.inPrivateBrowsingMode());
 
   ResourceHandle::loadResourceSynchronously(
-      networkingContext.get(), m_networkResourceLoadParameters.request(),
-      m_networkResourceLoadParameters.allowStoredCredentials(), error, response,
-      data);
+      networkingContext.get(), parameters.request(),
+      parameters.allowStoredCredentials(), error, response, data);
 
   m_delayedReply->send(
       error, response,
       CoreIPC::DataReference((uint8_t*)data.data(), data.size()));
 
-  NetworkProcess::shared().networkResourceLoadScheduler().removeLoadIdentifier(
-      m_identifier);
+  NetworkProcess::shared().networkResourceLoadScheduler().removeLoader(this);
 }
 
 }  // namespace WebKit

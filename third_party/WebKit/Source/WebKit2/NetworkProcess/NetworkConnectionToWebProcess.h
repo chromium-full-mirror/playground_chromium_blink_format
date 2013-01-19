@@ -43,6 +43,7 @@ namespace WebKit {
 
 class NetworkConnectionToWebProcess;
 class NetworkResourceLoader;
+class SyncNetworkResourceLoader;
 typedef uint64_t ResourceLoadIdentifier;
 
 class NetworkConnectionToWebProcess
@@ -84,8 +85,7 @@ class NetworkConnectionToWebProcess
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
 
-  void scheduleResourceLoad(const NetworkResourceLoadParameters&,
-                            ResourceLoadIdentifier&);
+  void scheduleResourceLoad(const NetworkResourceLoadParameters&);
   void performSynchronousLoad(
       const NetworkResourceLoadParameters&,
       PassRefPtr<Messages::NetworkConnectionToWebProcess::
@@ -126,7 +126,9 @@ class NetworkConnectionToWebProcess
   RefPtr<CoreIPC::Connection> m_connection;
 
   HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>
-      m_resourceLoaders;
+      m_networkResourceLoaders;
+  HashMap<ResourceLoadIdentifier, RefPtr<SyncNetworkResourceLoader>>
+      m_syncNetworkResourceLoaders;
 
   bool m_serialLoadingEnabled;
 };

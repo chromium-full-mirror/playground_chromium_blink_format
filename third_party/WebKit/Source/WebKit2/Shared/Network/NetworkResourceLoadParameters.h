@@ -44,7 +44,8 @@ typedef uint64_t ResourceLoadIdentifier;
 class NetworkResourceLoadParameters {
  public:
   NetworkResourceLoadParameters();
-  NetworkResourceLoadParameters(const WebCore::ResourceRequest&,
+  NetworkResourceLoadParameters(ResourceLoadIdentifier,
+                                const WebCore::ResourceRequest&,
                                 WebCore::ResourceLoadPriority,
                                 WebCore::ContentSniffingPolicy,
                                 WebCore::StoredCredentials,
@@ -53,6 +54,7 @@ class NetworkResourceLoadParameters {
   void encode(CoreIPC::ArgumentEncoder&) const;
   static bool decode(CoreIPC::ArgumentDecoder*, NetworkResourceLoadParameters&);
 
+  ResourceLoadIdentifier identifier() const { return m_identifier; }
   const WebCore::ResourceRequest& request() const { return m_request; }
   WebCore::ResourceLoadPriority priority() const { return m_priority; }
   WebCore::ContentSniffingPolicy contentSniffingPolicy() const {
@@ -64,6 +66,7 @@ class NetworkResourceLoadParameters {
   bool inPrivateBrowsingMode() const { return m_inPrivateBrowsingMode; }
 
  private:
+  ResourceLoadIdentifier m_identifier;
   WebCore::ResourceRequest m_request;
   WebCore::ResourceLoadPriority m_priority;
   WebCore::ContentSniffingPolicy m_contentSniffingPolicy;

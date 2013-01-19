@@ -72,7 +72,7 @@ void NetworkConnectionToWebProcess::didReceiveMessage(
 
   if (messageID.is<CoreIPC::MessageClassNetworkResourceLoader>()) {
     NetworkResourceLoader* loader =
-        m_resourceLoaders.get(decoder.destinationID()).get();
+        m_networkResourceLoaders.get(decoder.destinationID()).get();
     if (loader)
       loader->didReceiveNetworkResourceLoaderMessage(connection, messageID,
                                                      decoder);
@@ -99,13 +99,21 @@ void NetworkConnectionToWebProcess::didClose(CoreIPC::Connection*) {
   RefPtr<NetworkConnectionToWebProcess> protector(this);
 
   HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>::iterator end =
-      m_resourceLoaders.end();
+      m_networkResourceLoaders.end();
   for (HashMap<ResourceLoadIdentifier, RefPtr<NetworkResourceLoader>>::iterator
-           i = m_resourceLoaders.begin();
+           i = m_networkResourceLoaders.begin();
        i != end; ++i)
     i->value->connectionToWebProcessDidClose();
 
-  m_resourceLoaders.clear();
+  HashMap<ResourceLoadIdentifier, RefPtr<SyncNetworkResourceLoader>>::iterator
+      syncEnd = m_syncNetworkResourceLoaders.end();
+  for (HashMap<ResourceLoadIdentifier,
+               RefPtr<SyncNetworkResourceLoader>>::iterator i =
+           m_syncNetworkResourceLoaders.begin();
+       i != syncEnd; ++i)
+    i->value->connectionToWebProcessDidClose();
+
+  m_networkResourceLoaders.clear();
 }
 
 void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
@@ -114,31 +122,33 @@ void NetworkConnectionToWebProcess::didReceiveInvalidMessage(
     CoreIPC::StringReference) {}
 
 void NetworkConnectionToWebProcess::scheduleResourceLoad(
-    const NetworkResourceLoadParameters& loadParameters,
-    ResourceLoadIdentifier& resourceLoadIdentifier) {
+    const NetworkResourceLoadParameters& loadParameters) {
   RefPtr<NetworkResourceLoader> loader =
-      NetworkProcess::shared()
-          .networkResourceLoadScheduler()
-          .scheduleResourceLoad(loadParameters, this);
-  resourceLoadIdentifier = loader->identifier();
-  m_resourceLoaders.add(resourceLoadIdentifier, loader);
+      NetworkResourceLoader::create(loadParameters, this);
+  m_networkResourceLoaders.add(loadParameters.identifier(), loader);
+  NetworkProcess::shared().networkResourceLoadScheduler().scheduleLoader(
+      loader.get());
 }
 
 void NetworkConnectionToWebProcess::performSynchronousLoad(
     const NetworkResourceLoadParameters& loadParameters,
     PassRefPtr<Messages::NetworkConnectionToWebProcess::PerformSynchronousLoad::
                    DelayedReply> reply) {
-  NetworkProcess::shared()
-      .networkResourceLoadScheduler()
-      .scheduleSyncNetworkResourceLoader(
-          SyncNetworkResourceLoader::create(loadParameters, reply));
+  RefPtr<SyncNetworkResourceLoader> loader =
+      SyncNetworkResourceLoader::create(loadParameters, this, reply);
+  m_syncNetworkResourceLoaders.add(loadParameters.identifier(), loader);
+  NetworkProcess::shared().networkResourceLoadScheduler().scheduleLoader(
+      loader.get());
 }
 
 void NetworkConnectionToWebProcess::removeLoadIdentifier(
     ResourceLoadIdentifier identifier) {
-  NetworkProcess::shared().networkResourceLoadScheduler().removeLoadIdentifier(
-      identifier);
-  m_resourceLoaders.remove(identifier);
+  RefPtr<SchedulableLoader> loader = m_networkResourceLoaders.take(identifier);
+  if (!loader)
+    loader = m_syncNetworkResourceLoaders.take(identifier);
+
+  NetworkProcess::shared().networkResourceLoadScheduler().removeLoader(
+      loader.get());
 }
 
 void NetworkConnectionToWebProcess::servePendingRequests(

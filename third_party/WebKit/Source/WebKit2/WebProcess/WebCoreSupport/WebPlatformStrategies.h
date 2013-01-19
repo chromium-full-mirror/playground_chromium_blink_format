@@ -94,6 +94,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
 #if ENABLE(NETWORK_PROCESS)
   virtual WebCore::ResourceLoadScheduler* resourceLoadScheduler() OVERRIDE;
   virtual void loadResourceSynchronously(WebCore::NetworkingContext*,
+                                         unsigned long resourceLoadIdentifier,
                                          const WebCore::ResourceRequest&,
                                          WebCore::StoredCredentials,
                                          WebCore::ResourceError&,

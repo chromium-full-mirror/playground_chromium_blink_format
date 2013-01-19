@@ -33,6 +33,7 @@
 #include "NetworkResourceLoadScheduler.h"
 #include "NetworkResourceLoader.h"
 #include "SyncNetworkResourceLoader.h"
+#include <wtf/MainThread.h>
 
 #if ENABLE(NETWORK_PROCESS)
 
@@ -45,28 +46,42 @@ HostRecord::HostRecord(const String& name, int maxRequestsInFlight)
 
 HostRecord::~HostRecord() {
 #ifndef NDEBUG
-  ASSERT(m_resourceIdentifiersLoading.isEmpty());
+  ASSERT(m_loadersInProgress.isEmpty());
   for (unsigned p = 0; p <= ResourceLoadPriorityHighest; p++)
     ASSERT(m_loadersPending[p].isEmpty());
 #endif
 }
 
-void HostRecord::schedule(PassRefPtr<NetworkResourceLoader> loader) {
-  m_loadersPending[loader->priority()].append(loader);
+void HostRecord::scheduleResourceLoader(PassRefPtr<SchedulableLoader> loader) {
+  ASSERT(isMainThread());
+
+  loader->setHostRecord(this);
+
+  if (loader->isSynchronous())
+    m_syncLoadersPending.append(loader);
+  else
+    m_loadersPending[loader->loadParameters().priority()].append(loader);
 }
 
-void HostRecord::addLoadInProgress(ResourceLoadIdentifier identifier) {
-  m_resourceIdentifiersLoading.add(identifier);
+void HostRecord::addLoaderInProgress(SchedulableLoader* loader) {
+  ASSERT(isMainThread());
+
+  m_loadersInProgress.add(loader);
+  loader->setHostRecord(this);
 }
 
-void HostRecord::remove(ResourceLoadIdentifier identifier) {
+void HostRecord::removeLoader(SchedulableLoader* loader) {
+  ASSERT(isMainThread());
+
   // FIXME (NetworkProcess): Due to IPC race conditions, it's possible this
-  // HostRecord will be asked to remove the same identifer twice.
-  // It would be nice to know the identifier has already been removed and treat
-  // it as a no-op.
+  // HostRecord will be asked to remove the same loader twice.
+  // It would be nice to know the loader has already been removed and treat it
+  // as a no-op.
 
-  if (m_resourceIdentifiersLoading.contains(identifier)) {
-    m_resourceIdentifiersLoading.remove(identifier);
+  SchedulableLoaderSet::iterator i = m_loadersInProgress.find(loader);
+  if (i != m_loadersInProgress.end()) {
+    i->get()->setHostRecord(0);
+    m_loadersInProgress.remove(i);
     return;
   }
 
@@ -75,7 +90,8 @@ void HostRecord::remove(ResourceLoadIdentifier identifier) {
     LoaderQueue::iterator end = m_loadersPending[priority].end();
     for (LoaderQueue::iterator it = m_loadersPending[priority].begin();
          it != end; ++it) {
-      if (it->get()->identifier() == identifier) {
+      if (it->get() == loader) {
+        it->get()->setHostRecord(0);
         m_loadersPending[priority].remove(it);
         return;
       }
@@ -84,7 +100,7 @@ void HostRecord::remove(ResourceLoadIdentifier identifier) {
 }
 
 bool HostRecord::hasRequests() const {
-  if (!m_resourceIdentifiersLoading.isEmpty())
+  if (!m_loadersInProgress.isEmpty())
     return true;
 
   for (unsigned p = 0; p <= ResourceLoadPriorityHighest; p++) {
@@ -95,13 +111,71 @@ bool HostRecord::hasRequests() const {
   return false;
 }
 
-bool HostRecord::limitRequests(ResourceLoadPriority priority,
-                               bool serialLoadingEnabled) const {
-  if (priority == ResourceLoadPriorityVeryLow &&
-      !m_resourceIdentifiersLoading.isEmpty())
+void HostRecord::servePendingRequestsForQueue(LoaderQueue& queue,
+                                              ResourceLoadPriority priority) {
+  while (!queue.isEmpty()) {
+    RefPtr<SchedulableLoader> loader = queue.first();
+    ASSERT(loader->hostRecord() == this);
+
+    // This request might be from WebProcess we've lost our connection to.
+    // If so we should just skip it.
+    if (!loader->connectionToWebProcess()) {
+      removeLoader(loader.get());
+      continue;
+    }
+
+    // For named hosts - which are only http(s) hosts - we should always enforce
+    // the connection limit.
+    // For non-named hosts - everything but http(s) - we should only enforce the
+    // limit if the document
+    // isn't done parsing and we don't know all stylesheets yet.
+
+    // FIXME (NetworkProcess): The above comment about document parsing and
+    // stylesheets is a holdover
+    // from the WebCore::ResourceLoadScheduler.
+    // The behavior described was at one time important for WebCore's single
+    // threadedness.
+    // It's possible that we don't care about it with the NetworkProcess.
+    // We should either decide it's not important and change the above comment,
+    // or decide it is
+    // still important and somehow account for it.
+
+    bool shouldLimitRequests = !name().isNull();
+    if (shouldLimitRequests &&
+        limitsRequests(
+            priority,
+            loader->connectionToWebProcess()->isSerialLoadingEnabled()))
+      return;
+
+    m_loadersInProgress.add(loader);
+    queue.removeFirst();
+
+    loader->start();
+  }
+}
+
+void HostRecord::servePendingRequests(ResourceLoadPriority minimumPriority) {
+  LOG(NetworkScheduling, "HostRecord::servePendingRequests Host name='%s'",
+      name().utf8().data());
+
+  // We serve synchronous requests before any other requests to improve
+  // responsiveness in any
+  // WebProcess that is waiting on a synchronous load.
+  servePendingRequestsForQueue(m_syncLoadersPending,
+                               ResourceLoadPriorityHighest);
+
+  for (int priority = ResourceLoadPriorityHighest; priority >= minimumPriority;
+       --priority)
+    servePendingRequestsForQueue(m_loadersPending[priority],
+                                 (ResourceLoadPriority)priority);
+}
+
+bool HostRecord::limitsRequests(ResourceLoadPriority priority,
+                                bool serialLoadingEnabled) const {
+  if (priority == ResourceLoadPriorityVeryLow && !m_loadersInProgress.isEmpty())
     return true;
 
-  return m_resourceIdentifiersLoading.size() >=
+  return m_loadersInProgress.size() >=
          (serialLoadingEnabled ? 1 : m_maxRequestsInFlight);
 }
 
