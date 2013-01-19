@@ -112,7 +112,9 @@ VisibleSelection Editor::selectionForCommand(Event* event) {
   HTMLTextFormControlElement* textFormControlOfSelectionStart =
       enclosingTextFormControl(selection.start());
   HTMLTextFormControlElement* textFromControlOfTarget =
-      toTextFormControl(event->target()->toNode());
+      isHTMLTextFormControlElement(event->target()->toNode())
+          ? toHTMLTextFormControlElement(event->target()->toNode())
+          : 0;
   if (textFromControlOfTarget &&
       (selection.start().isNull() ||
        textFromControlOfTarget != textFormControlOfSelectionStart)) {
@@ -1352,7 +1354,7 @@ void Editor::toggleUnderline() {
 
 void Editor::setBaseWritingDirection(WritingDirection direction) {
   Node* focusedNode = frame()->document()->focusedNode();
-  if (toTextFormControl(focusedNode)) {
+  if (focusedNode && isHTMLTextFormControlElement(focusedNode)) {
     if (direction == NaturalWritingDirection)
       return;
     toHTMLElement(focusedNode)
