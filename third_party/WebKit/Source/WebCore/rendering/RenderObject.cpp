@@ -2125,7 +2125,7 @@ void RenderObject::styleWillChange(StyleDifference diff,
     bool drawsRootBackground =
         isRoot() ||
         (isBody() &&
-         rendererHasBackground(document()->documentElement()->renderer()));
+         !rendererHasBackground(document()->documentElement()->renderer()));
     if (drawsRootBackground && !shouldBlitOnFixedBackgroundImage) {
       if (view()->compositor()->supportsFixedRootBackgroundCompositing()) {
         if (newStyleSlowScroll && newStyle->hasEntirelyFixedBackground())
