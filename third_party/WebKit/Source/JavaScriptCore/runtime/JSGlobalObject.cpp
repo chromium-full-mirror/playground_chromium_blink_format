@@ -289,10 +289,11 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   m_emptyObjectStructure.set(
       exec->globalData(), this,
-      m_objectPrototype->inheritorID(exec->globalData()));
+      globalData().prototypeMap.emptyObjectStructureForPrototype(
+          m_objectPrototype.get()));
   m_nullPrototypeObjectStructure.set(
       exec->globalData(), this,
-      createEmptyObjectStructure(exec->globalData(), this, jsNull()));
+      JSFinalObject::createStructure(globalData(), this, jsNull()));
 
   m_callbackFunctionStructure.set(
       exec->globalData(), this,

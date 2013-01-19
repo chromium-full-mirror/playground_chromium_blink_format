@@ -442,7 +442,9 @@ EncodedJSValue JSC_HOST_CALL objectConstructorCreate(ExecState* exec) {
   JSObject* newObject =
       proto.isObject()
           ? constructEmptyObject(
-                exec, asObject(proto)->inheritorID(exec->globalData()))
+                exec, exec->globalData()
+                          .prototypeMap.emptyObjectStructureForPrototype(
+                              asObject(proto)))
           : constructEmptyObject(
                 exec,
                 exec->lexicalGlobalObject()->nullPrototypeObjectStructure());
