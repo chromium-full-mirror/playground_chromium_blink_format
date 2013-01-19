@@ -119,7 +119,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
 
   // Called when the GraphicsLayer for the given RenderLayer has flushed changes
   // inside of flushPendingLayerChanges().
-  void didFlushChangesForLayer(RenderLayer*);
+  void didFlushChangesForLayer(RenderLayer*, const GraphicsLayer*);
 
   // Rebuild the tree of compositing layers
   void updateCompositingLayers(CompositingUpdateType,
@@ -157,6 +157,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   // Whether the given layer needs an extra 'contents' layer.
   bool needsContentsCompositingLayer(const RenderLayer*) const;
 
+  bool supportsFixedRootBackgroundCompositing() const;
   bool needsFixedRootBackgroundLayer(const RenderLayer*) const;
   GraphicsLayer* fixedRootBackgroundLayer() const;
 
@@ -244,6 +245,7 @@ class RenderLayerCompositor : public GraphicsLayerClient,
   void rootFixedBackgroundsChanged();
 
   void scrollingLayerDidChange(RenderLayer*);
+  void fixedRootBackgroundLayerChanged();
 
   String layerTreeAsText(LayerTreeFlags);
 

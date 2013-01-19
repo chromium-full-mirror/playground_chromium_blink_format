@@ -45,6 +45,7 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
     ScrollingNodeID nodeID)
     : ScrollingStateNode(stateTree, nodeID),
       m_changedProperties(0),
+      m_counterScrollingLayer(0),
       m_frameScaleFactor(1),
       m_wheelEventHandlerCount(0),
       m_shouldUpdateScrollLayerPositionOnMainThread(0),
@@ -53,6 +54,7 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
       m_hasEnabledHorizontalScrollbar(false),
       m_hasEnabledVerticalScrollbar(false),
       m_requestedScrollPositionRepresentsProgrammaticScroll(false),
+      m_counterScrollingLayerDidChange(false),
       m_horizontalScrollbarMode(ScrollbarAuto),
       m_verticalScrollbarMode(ScrollbarAuto) {}
 
@@ -74,10 +76,14 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
       m_hasEnabledVerticalScrollbar(stateNode.hasEnabledVerticalScrollbar()),
       m_requestedScrollPositionRepresentsProgrammaticScroll(
           stateNode.requestedScrollPositionRepresentsProgrammaticScroll()),
+      m_counterScrollingLayerDidChange(
+          stateNode.counterScrollingLayerDidChange()),
       m_horizontalScrollbarMode(stateNode.horizontalScrollbarMode()),
       m_verticalScrollbarMode(stateNode.verticalScrollbarMode()),
       m_requestedScrollPosition(stateNode.requestedScrollPosition()),
-      m_scrollOrigin(stateNode.scrollOrigin()) {}
+      m_scrollOrigin(stateNode.scrollOrigin()) {
+  setCounterScrollingLayer(stateNode.counterScrollingLayer());
+}
 
 ScrollingStateScrollingNode::~ScrollingStateScrollingNode() {}
 

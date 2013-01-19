@@ -99,6 +99,11 @@ class ScrollingCoordinatorMac : public ScrollingCoordinator {
                                              const ViewportConstraints&,
                                              GraphicsLayer*) OVERRIDE;
 
+  virtual void updateScrollingNode(
+      ScrollingNodeID,
+      GraphicsLayer* scrollLayer,
+      GraphicsLayer* counterScrollingLayer) OVERRIDE;
+
   // Called to synch the GraphicsLayer positions for child layers when their
   // CALayers have been moved by the scrolling thread.
   virtual void syncChildPositions(const LayoutRect& viewportRect) OVERRIDE;
@@ -136,6 +141,8 @@ class ScrollingCoordinatorMac : public ScrollingCoordinator {
   void setScrollParametersForNode(const ScrollParameters&,
                                   ScrollingStateScrollingNode*);
   void setScrollLayerForNode(GraphicsLayer*, ScrollingStateNode*);
+  void setCounterScrollingLayerForNode(GraphicsLayer*,
+                                       ScrollingStateScrollingNode*);
   void setNonFastScrollableRegionForNode(const Region&,
                                          ScrollingStateScrollingNode*);
   void setWheelEventHandlerCountForNode(unsigned, ScrollingStateScrollingNode*);
