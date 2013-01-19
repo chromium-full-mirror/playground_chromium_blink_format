@@ -3014,9 +3014,7 @@ RenderLayerCompositor::computeFixedViewportConstraints(
   ASSERT(layer->isComposited());
 
   FrameView* frameView = m_renderView->frameView();
-
-  LayoutRect viewportRect = frameView->visibleContentRect();
-  viewportRect.setLocation(toPoint(frameView->scrollOffsetForFixedPosition()));
+  LayoutRect viewportRect = frameView->viewportConstrainedVisibleContentRect();
 
   FixedPositionViewportConstraints constraints =
       FixedPositionViewportConstraints();
@@ -3056,7 +3054,7 @@ RenderLayerCompositor::computeStickyViewportConstraints(
   ASSERT(layer->isComposited());
 
   FrameView* frameView = m_renderView->frameView();
-  LayoutRect viewportRect = frameView->visibleContentRect();
+  LayoutRect viewportRect = frameView->viewportConstrainedVisibleContentRect();
 
   StickyPositionViewportConstraints constraints =
       StickyPositionViewportConstraints();

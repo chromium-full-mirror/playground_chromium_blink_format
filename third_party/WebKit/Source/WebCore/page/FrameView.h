@@ -202,6 +202,11 @@ class FrameView : public ScrollView {
   virtual bool shouldRubberBandInDirection(ScrollDirection) const;
   virtual bool requestScrollPositionUpdate(const IntPoint&) OVERRIDE;
 
+  // This is different than visibleContentRect() in that it ignores negative (or
+  // overly positive)
+  // offsets from rubber-banding, and it takes zooming into account.
+  LayoutRect viewportConstrainedVisibleContentRect() const;
+
   String mediaType() const;
   void setMediaType(const String&);
   void adjustMediaTypeForPrinting(bool printing);
