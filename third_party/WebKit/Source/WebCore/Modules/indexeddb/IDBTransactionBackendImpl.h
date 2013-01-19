@@ -44,10 +44,12 @@ class IDBDatabaseBackendImpl;
 
 class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
  public:
-  static PassRefPtr<IDBTransactionBackendImpl> create(int64_t transactionId,
-                                                      const Vector<int64_t>&,
-                                                      IDBTransaction::Mode,
-                                                      IDBDatabaseBackendImpl*);
+  static PassRefPtr<IDBTransactionBackendImpl> create(
+      int64_t transactionId,
+      PassRefPtr<IDBDatabaseCallbacks>,
+      const Vector<int64_t>&,
+      IDBTransaction::Mode,
+      IDBDatabaseBackendImpl*);
   static IDBTransactionBackendImpl* from(
       IDBTransactionBackendInterface* interface) {
     return static_cast<IDBTransactionBackendImpl*>(interface);
@@ -58,7 +60,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   virtual void abort();
   void commit();
   virtual void setCallbacks(IDBTransactionCallbacks* callbacks) {
-    m_callbacks = callbacks;
+    ASSERT_NOT_REACHED();
   }
 
   class Operation {
@@ -95,6 +97,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
  private:
   IDBTransactionBackendImpl(int64_t id,
+                            PassRefPtr<IDBDatabaseCallbacks>,
                             const HashSet<int64_t>& objectStoreIds,
                             IDBTransaction::Mode,
                             IDBDatabaseBackendImpl*);
@@ -121,7 +124,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
   State m_state;
   bool m_commitPending;
-  RefPtr<IDBTransactionCallbacks> m_callbacks;
+  RefPtr<IDBDatabaseCallbacks> m_callbacks;
   RefPtr<IDBDatabaseBackendImpl> m_database;
 
   typedef Deque<OwnPtr<Operation>> TaskQueue;

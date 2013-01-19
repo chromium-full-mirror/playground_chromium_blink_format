@@ -46,7 +46,6 @@ class IDBCursor;
 class IDBDatabase;
 class IDBObjectStore;
 class IDBOpenDBRequest;
-class IDBTransactionBackendInterface;
 class IDBDatabaseBackendInterface;
 struct IDBObjectStoreMetadata;
 
@@ -60,14 +59,12 @@ class IDBTransaction : public ScriptWrappable,
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
       int64_t,
-      PassRefPtr<IDBTransactionBackendInterface>,
       const Vector<String>& objectStoreNames,
       Mode,
       IDBDatabase*);
   static PassRefPtr<IDBTransaction> create(
       ScriptExecutionContext*,
       int64_t,
-      PassRefPtr<IDBTransactionBackendInterface>,
       IDBDatabase*,
       IDBOpenDBRequest*,
       const IDBDatabaseMetadata& previousMetadata);
@@ -144,7 +141,6 @@ class IDBTransaction : public ScriptWrappable,
  private:
   IDBTransaction(ScriptExecutionContext*,
                  int64_t,
-                 PassRefPtr<IDBTransactionBackendInterface>,
                  const Vector<String>&,
                  Mode,
                  IDBDatabase*,
@@ -170,9 +166,6 @@ class IDBTransaction : public ScriptWrappable,
     Finished,   // No more events will fire and no new requests may be filed.
   };
 
-  // FIXME: Remove references to the backend when the backend is fully
-  // flattened: https://bugs.webkit.org/show_bug.cgi?id=99774
-  RefPtr<IDBTransactionBackendInterface> m_backend;
   int64_t m_id;
   RefPtr<IDBDatabase> m_database;
   const Vector<String> m_objectStoreNames;
