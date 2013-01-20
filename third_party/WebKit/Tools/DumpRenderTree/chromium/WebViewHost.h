@@ -183,6 +183,11 @@ class WebViewHost : public WebKit::WebViewClient,
     m_pointerLockPlannedResult = PointerLockWillFailSync;
   }
 #endif
+  virtual int numberOfPendingGeolocationPermissionRequests() OVERRIDE;
+  virtual void setGeolocationPermission(bool) OVERRIDE;
+  virtual void setMockGeolocationPosition(double, double, double) OVERRIDE;
+  virtual void setMockGeolocationPositionUnavailableError(
+      const std::string&) OVERRIDE;
 
   // NavigationHost
   virtual bool navigate(const TestNavigationEntry&, bool reload);
