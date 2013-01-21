@@ -33,7 +33,7 @@ class TableLayout {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  TableLayout(RenderTable* table) : m_table(table) {}
+  explicit TableLayout(RenderTable* table) : m_table(table) {}
 
   virtual ~TableLayout() {}
 

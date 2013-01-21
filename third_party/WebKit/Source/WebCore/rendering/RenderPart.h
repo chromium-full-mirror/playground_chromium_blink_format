@@ -31,7 +31,7 @@ namespace WebCore {
 // RenderEmbeddedObject.
 class RenderPart : public RenderWidget {
  public:
-  RenderPart(Element*);
+  explicit RenderPart(Element*);
   virtual ~RenderPart();
 
   virtual void setWidget(PassRefPtr<Widget>);
