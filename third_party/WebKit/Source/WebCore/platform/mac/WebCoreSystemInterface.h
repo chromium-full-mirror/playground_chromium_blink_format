@@ -430,7 +430,7 @@ extern void (*wkCGPathAddRoundedRect)(CGMutablePathRef path,
 extern void (*wkCFURLRequestAllowAllPostCaching)(CFURLRequestRef);
 #endif
 
-#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
+#if USE(CONTENT_FILTERING)
 extern BOOL (*wkFilterIsManagedSession)(void);
 extern WebFilterEvaluator* (*wkFilterCreateInstance)(NSURLResponse*);
 extern void (*wkFilterRelease)(WebFilterEvaluator*);
@@ -439,7 +439,9 @@ extern const char* (*wkFilterAddData)(WebFilterEvaluator*,
                                       const char* data,
                                       int* length);
 extern const char* (*wkFilterDataComplete)(WebFilterEvaluator*, int* length);
+#endif
 
+#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 1080 && !PLATFORM(IOS)
 extern CGFloat (*wkNSElasticDeltaForTimeDelta)(CGFloat initialPosition,
                                                CGFloat initialVelocity,
                                                CGFloat elapsedTime);
