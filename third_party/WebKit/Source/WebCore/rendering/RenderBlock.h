@@ -1057,8 +1057,17 @@ class RenderBlock : public RenderBox {
 #endif
   };
 
-  LayoutPoint flipFloatForWritingModeForChild(const FloatingObject*,
-                                              const LayoutPoint&) const;
+  // When a float has shape outside, it needs to be handled differently at
+  // paint time and at layout time, since the coordinates of the shape
+  // (affecting layout) and the coordinates of the float itself (affecting
+  // where the content of the float is) can be in different places. This enum
+  // is used to change behavior based on that state.
+  enum FloatRenderingState { FloatLayout, FloatPaint };
+
+  LayoutPoint flipFloatForWritingModeForChild(
+      const FloatingObject*,
+      const LayoutPoint&,
+      FloatRenderingState = FloatLayout) const;
 
   LayoutUnit logicalTopForFloat(const FloatingObject* child) const {
     return isHorizontalWritingMode() ? child->y() : child->x();
@@ -1120,7 +1129,19 @@ class RenderBlock : public RenderBox {
   }
 
   LayoutUnit xPositionForFloatIncludingMargin(
-      const FloatingObject* child) const {
+      const FloatingObject* child,
+      FloatRenderingState renderingState = FloatLayout) const {
+#if ENABLE(CSS_EXCLUSIONS)
+    ExclusionShapeOutsideInfo* shapeOutside =
+        child->renderer()->exclusionShapeOutsideInfo();
+    if (renderingState == FloatPaint && shapeOutside)
+      return child->x() - (isHorizontalWritingMode()
+                               ? shapeOutside->shapeLogicalLeft()
+                               : shapeOutside->shapeLogicalTop());
+// FIXME: Bug 106928 This needs to properly handle the margin for floats with
+// shape-outside for non-paint time.
+#endif
+
     if (isHorizontalWritingMode())
       return child->x() + child->renderer()->marginLeft();
     else
@@ -1128,7 +1149,19 @@ class RenderBlock : public RenderBox {
   }
 
   LayoutUnit yPositionForFloatIncludingMargin(
-      const FloatingObject* child) const {
+      const FloatingObject* child,
+      FloatRenderingState renderingState = FloatLayout) const {
+#if ENABLE(CSS_EXCLUSIONS)
+    ExclusionShapeOutsideInfo* shapeOutside =
+        child->renderer()->exclusionShapeOutsideInfo();
+    if (renderingState == FloatPaint && shapeOutside)
+      return child->y() - (isHorizontalWritingMode()
+                               ? shapeOutside->shapeLogicalTop()
+                               : shapeOutside->shapeLogicalLeft());
+// FIXME: Bug 106928 This needs to properly handle the margin for floats with
+// shape-outside.
+#endif
+
     if (isHorizontalWritingMode())
       return child->y() + marginBeforeForChild(child->renderer());
     else
