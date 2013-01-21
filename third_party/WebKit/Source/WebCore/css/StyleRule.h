@@ -209,7 +209,7 @@ class StyleRulePage : public StyleRuleBase {
   CSSSelectorList m_selectorList;
 };
 
-class StyleRuleBlock : public StyleRuleBase {
+class StyleRuleGroup : public StyleRuleBase {
  public:
   const Vector<RefPtr<StyleRuleBase>>& childRules() const {
     return m_childRules;
@@ -221,14 +221,14 @@ class StyleRuleBlock : public StyleRuleBase {
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  protected:
-  StyleRuleBlock(Type, Vector<RefPtr<StyleRuleBase>>& adoptRule);
-  StyleRuleBlock(const StyleRuleBlock&);
+  StyleRuleGroup(Type, Vector<RefPtr<StyleRuleBase>>& adoptRule);
+  StyleRuleGroup(const StyleRuleGroup&);
 
  private:
   Vector<RefPtr<StyleRuleBase>> m_childRules;
 };
 
-class StyleRuleMedia : public StyleRuleBlock {
+class StyleRuleMedia : public StyleRuleGroup {
  public:
   static PassRefPtr<StyleRuleMedia> create(
       PassRefPtr<MediaQuerySet> media,
@@ -253,7 +253,7 @@ class StyleRuleMedia : public StyleRuleBlock {
 };
 
 #if ENABLE(CSS3_CONDITIONAL_RULES)
-class StyleRuleSupports : public StyleRuleBlock {
+class StyleRuleSupports : public StyleRuleGroup {
  public:
   static PassRefPtr<StyleRuleSupports> create(
       const String& conditionText,
@@ -280,7 +280,7 @@ class StyleRuleSupports : public StyleRuleBlock {
 };
 #endif
 
-class StyleRuleRegion : public StyleRuleBlock {
+class StyleRuleRegion : public StyleRuleGroup {
  public:
   static PassRefPtr<StyleRuleRegion> create(
       Vector<OwnPtr<CSSParserSelector>>* selectors,
@@ -305,7 +305,7 @@ class StyleRuleRegion : public StyleRuleBlock {
 };
 
 #if ENABLE(SHADOW_DOM)
-class StyleRuleHost : public StyleRuleBlock {
+class StyleRuleHost : public StyleRuleGroup {
  public:
   static PassRefPtr<StyleRuleHost> create(
       Vector<RefPtr<StyleRuleBase>>& adoptRules) {
@@ -318,8 +318,8 @@ class StyleRuleHost : public StyleRuleBlock {
 
  private:
   StyleRuleHost(Vector<RefPtr<StyleRuleBase>>& adoptRules)
-      : StyleRuleBlock(HostInternal, adoptRules) {}
-  StyleRuleHost(const StyleRuleHost& o) : StyleRuleBlock(o) {}
+      : StyleRuleGroup(HostInternal, adoptRules) {}
+  StyleRuleHost(const StyleRuleHost& o) : StyleRuleGroup(o) {}
 };
 #endif
 
@@ -351,20 +351,20 @@ class StyleRuleViewport : public StyleRuleBase {
 };
 #endif  // ENABLE(CSS_DEVICE_ADAPTATION)
 
-inline const StyleRuleMedia* toStyleRuleMedia(const StyleRuleBlock* rule) {
+inline const StyleRuleMedia* toStyleRuleMedia(const StyleRuleGroup* rule) {
   ASSERT(!rule || rule->isMediaRule());
   return static_cast<const StyleRuleMedia*>(rule);
 }
 
 #if ENABLE(CSS3_CONDITIONAL_RULES)
 inline const StyleRuleSupports* toStyleRuleSupports(
-    const StyleRuleBlock* rule) {
+    const StyleRuleGroup* rule) {
   ASSERT(!rule || rule->isSupportsRule());
   return static_cast<const StyleRuleSupports*>(rule);
 }
 #endif
 
-inline const StyleRuleRegion* toStyleRuleRegion(const StyleRuleBlock* rule) {
+inline const StyleRuleRegion* toStyleRuleRegion(const StyleRuleGroup* rule) {
   ASSERT(!rule || rule->isRegionRule());
   return static_cast<const StyleRuleRegion*>(rule);
 }

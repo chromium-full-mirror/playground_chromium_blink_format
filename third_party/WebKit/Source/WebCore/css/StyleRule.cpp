@@ -362,28 +362,28 @@ void StyleRuleFontFace::reportDescendantMemoryUsage(
   info.addMember(m_properties);
 }
 
-StyleRuleBlock::StyleRuleBlock(Type type,
+StyleRuleGroup::StyleRuleGroup(Type type,
                                Vector<RefPtr<StyleRuleBase>>& adoptRule)
     : StyleRuleBase(type, 0) {
   m_childRules.swap(adoptRule);
 }
 
-StyleRuleBlock::StyleRuleBlock(const StyleRuleBlock& o)
+StyleRuleGroup::StyleRuleGroup(const StyleRuleGroup& o)
     : StyleRuleBase(o), m_childRules(o.m_childRules.size()) {
   for (unsigned i = 0; i < m_childRules.size(); ++i)
     m_childRules[i] = o.m_childRules[i]->copy();
 }
 
-void StyleRuleBlock::wrapperInsertRule(unsigned index,
+void StyleRuleGroup::wrapperInsertRule(unsigned index,
                                        PassRefPtr<StyleRuleBase> rule) {
   m_childRules.insert(index, rule);
 }
 
-void StyleRuleBlock::wrapperRemoveRule(unsigned index) {
+void StyleRuleGroup::wrapperRemoveRule(unsigned index) {
   m_childRules.remove(index);
 }
 
-void StyleRuleBlock::reportDescendantMemoryUsage(
+void StyleRuleGroup::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   info.addMember(m_childRules);
@@ -391,9 +391,9 @@ void StyleRuleBlock::reportDescendantMemoryUsage(
 
 StyleRuleMedia::StyleRuleMedia(PassRefPtr<MediaQuerySet> media,
                                Vector<RefPtr<StyleRuleBase>>& adoptRules)
-    : StyleRuleBlock(Media, adoptRules), m_mediaQueries(media) {}
+    : StyleRuleGroup(Media, adoptRules), m_mediaQueries(media) {}
 
-StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleBlock(o) {
+StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleGroup(o) {
   if (o.m_mediaQueries)
     m_mediaQueries = o.m_mediaQueries->copy();
 }
@@ -408,24 +408,24 @@ void StyleRuleMedia::reportDescendantMemoryUsage(
 StyleRuleSupports::StyleRuleSupports(const String& conditionText,
                                      bool conditionIsSupported,
                                      Vector<RefPtr<StyleRuleBase>>& adoptRules)
-    : StyleRuleBlock(Supports, adoptRules),
+    : StyleRuleGroup(Supports, adoptRules),
       m_conditionText(conditionText),
       m_conditionIsSupported(conditionIsSupported) {}
 
 StyleRuleSupports::StyleRuleSupports(const StyleRuleSupports& o)
-    : StyleRuleBlock(o),
+    : StyleRuleGroup(o),
       m_conditionText(o.m_conditionText),
       m_conditionIsSupported(o.m_conditionIsSupported) {}
 #endif
 
 StyleRuleRegion::StyleRuleRegion(Vector<OwnPtr<CSSParserSelector>>* selectors,
                                  Vector<RefPtr<StyleRuleBase>>& adoptRules)
-    : StyleRuleBlock(Region, adoptRules) {
+    : StyleRuleGroup(Region, adoptRules) {
   m_selectorList.adoptSelectorVector(*selectors);
 }
 
 StyleRuleRegion::StyleRuleRegion(const StyleRuleRegion& o)
-    : StyleRuleBlock(o), m_selectorList(o.m_selectorList) {}
+    : StyleRuleGroup(o), m_selectorList(o.m_selectorList) {}
 
 void StyleRuleRegion::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
