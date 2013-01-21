@@ -167,8 +167,6 @@ void WebFrameLoaderClient::assignIdentifierToInitialRequest(
 
   webPage->injectedBundleResourceLoadClient().didInitiateLoadForResource(
       webPage, m_frame, identifier, request, pageIsProvisionallyLoading);
-  webPage->send(Messages::WebPageProxy::DidInitiateLoadForResource(
-      m_frame->frameID(), identifier, request, pageIsProvisionallyLoading));
 }
 
 void WebFrameLoaderClient::dispatchWillSendRequest(
@@ -182,15 +180,6 @@ void WebFrameLoaderClient::dispatchWillSendRequest(
 
   webPage->injectedBundleResourceLoadClient().willSendRequestForFrame(
       webPage, m_frame, identifier, request, redirectResponse);
-
-  if (request.isNull()) {
-    // FIXME: We should probably send a message saying we cancelled the request
-    // for the resource.
-    return;
-  }
-
-  webPage->send(Messages::WebPageProxy::DidSendRequestForResource(
-      m_frame->frameID(), identifier, request, redirectResponse));
 }
 
 bool WebFrameLoaderClient::shouldUseCredentialStorage(
@@ -265,8 +254,6 @@ void WebFrameLoaderClient::dispatchDidReceiveResponse(
 
   webPage->injectedBundleResourceLoadClient().didReceiveResponseForResource(
       webPage, m_frame, identifier, response);
-  webPage->send(Messages::WebPageProxy::DidReceiveResponseForResource(
-      m_frame->frameID(), identifier, response));
 }
 
 void WebFrameLoaderClient::dispatchDidReceiveContentLength(
@@ -280,8 +267,6 @@ void WebFrameLoaderClient::dispatchDidReceiveContentLength(
   webPage->injectedBundleResourceLoadClient()
       .didReceiveContentLengthForResource(webPage, m_frame, identifier,
                                           dataLength);
-  webPage->send(Messages::WebPageProxy::DidReceiveContentLengthForResource(
-      m_frame->frameID(), identifier, dataLength));
 }
 
 void WebFrameLoaderClient::dispatchDidFinishLoading(DocumentLoader*,
@@ -292,8 +277,6 @@ void WebFrameLoaderClient::dispatchDidFinishLoading(DocumentLoader*,
 
   webPage->injectedBundleResourceLoadClient().didFinishLoadForResource(
       webPage, m_frame, identifier);
-  webPage->send(Messages::WebPageProxy::DidFinishLoadForResource(
-      m_frame->frameID(), identifier));
 }
 
 void WebFrameLoaderClient::dispatchDidFailLoading(DocumentLoader*,
@@ -305,8 +288,6 @@ void WebFrameLoaderClient::dispatchDidFailLoading(DocumentLoader*,
 
   webPage->injectedBundleResourceLoadClient().didFailLoadForResource(
       webPage, m_frame, identifier, error);
-  webPage->send(Messages::WebPageProxy::DidFailLoadForResource(
-      m_frame->frameID(), identifier, error));
 }
 
 bool WebFrameLoaderClient::dispatchDidLoadResourceFromMemoryCache(
