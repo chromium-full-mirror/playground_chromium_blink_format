@@ -96,7 +96,7 @@ class NotificationPresenterClientQt : public NotificationClient {
 #endif
 #if ENABLE(NOTIFICATIONS)
   virtual void requestPermission(ScriptExecutionContext*,
-                                 PassRefPtr<NotificationPermissionCallback>) {}
+                                 PassRefPtr<NotificationPermissionCallback>);
 #endif
   virtual NotificationClient::Permission checkPermission(
       ScriptExecutionContext*);
@@ -134,7 +134,12 @@ class NotificationPresenterClientQt : public NotificationClient {
   int m_clientCount;
   struct CallbacksInfo {
     QWebFrameAdapter* m_frame;
-    QList<RefPtr<VoidCallback>> m_callbacks;
+#if ENABLE(LEGACY_NOTIFICATIONS)
+    QList<RefPtr<VoidCallback>> m_voidCallbacks;
+#endif
+#if ENABLE(NOTIFICATIONS)
+    QList<RefPtr<NotificationPermissionCallback>> m_callbacks;
+#endif
   };
   QHash<ScriptExecutionContext*, CallbacksInfo> m_pendingPermissionRequests;
   QHash<ScriptExecutionContext*, NotificationClient::Permission>
