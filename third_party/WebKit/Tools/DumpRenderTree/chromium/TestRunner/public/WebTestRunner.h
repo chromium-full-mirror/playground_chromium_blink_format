@@ -32,6 +32,8 @@
 #define WebTestRunner_h
 
 #include "WebKit/chromium/public/WebTextDirection.h"
+#include <set>
+#include <string>
 
 namespace WebKit {
 class WebArrayBufferView;
@@ -79,6 +81,9 @@ class WebTestRunner {
     return false;
   }
   virtual void setTitleTextDirection(WebKit::WebTextDirection) {}
+  virtual const std::set<std::string>* httpHeadersToClear() const { return 0; }
+  virtual bool shouldBlockRedirects() const { return false; }
+  virtual bool willSendRequestShouldReturnNull() const { return false; }
 };
 }
 
