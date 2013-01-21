@@ -4425,7 +4425,7 @@ bool EventHandler::dispatchSyntheticTouchEventIfEnabled(
     return false;
 
   if (eventType == PlatformEvent::MouseMoved && !m_touchPressed)
-    return true;
+    return false;
 
   HitTestRequest request(HitTestRequest::Active);
   MouseEventWithHitTestResults mev = prepareMouseEvent(request, event);
