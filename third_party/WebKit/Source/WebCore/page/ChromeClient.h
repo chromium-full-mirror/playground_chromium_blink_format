@@ -443,6 +443,12 @@ class ChromeClient {
     return 0;
   }
 
+  // FIXME: Port should return true using heuristic based on
+  // scrollable(RenderBox).
+  virtual bool shouldAutoscrollForDragAndDrop(RenderBox*) const {
+    return false;
+  }
+
  protected:
   virtual ~ChromeClient() {}
 };

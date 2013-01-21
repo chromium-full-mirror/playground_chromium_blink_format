@@ -34,12 +34,14 @@ namespace WebCore {
 class EventHandler;
 class Frame;
 class FrameView;
+class Node;
 class PlatformMouseEvent;
 class RenderBox;
 class RenderObject;
 
 enum AutoscrollType {
   NoAutoscroll,
+  AutoscrollForDragAndDrop,
   AutoscrollForSelection,
 #if ENABLE(PAN_SCROLLING)
   AutoscrollForPanCanStop,
@@ -57,6 +59,9 @@ class AutoscrollController {
   void startAutoscrollForSelection(RenderObject*);
   void stopAutoscrollTimer(bool rendererIsBeingDestroyed = false);
   void updateAutoscrollRenderer();
+  void updateDragAndDrop(Node* targetNode,
+                         const IntPoint& eventPosition,
+                         double eventTime);
 #if ENABLE(PAN_SCROLLING)
   void didPanScrollStart();
   void didPanScrollStop();
@@ -75,6 +80,8 @@ class AutoscrollController {
   Timer<AutoscrollController> m_autoscrollTimer;
   RenderBox* m_autoscrollRenderer;
   AutoscrollType m_autoscrollType;
+  IntPoint m_dragAndDropAutoscrollReferencePosition;
+  double m_dragAndDropAutoscrollStartTime;
 #if ENABLE(PAN_SCROLLING)
   IntPoint m_panScrollStartPos;
 #endif

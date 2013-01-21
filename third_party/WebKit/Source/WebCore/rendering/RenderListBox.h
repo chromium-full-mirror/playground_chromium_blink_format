@@ -103,7 +103,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   virtual void addFocusRingRects(Vector<IntRect>&, const LayoutPoint&);
 
   virtual bool canBeProgramaticallyScrolled() const { return true; }
-  virtual void autoscroll();
+  virtual void autoscroll(const IntPoint&);
   virtual void stopAutoscroll();
 
   virtual bool shouldPanScroll() const { return true; }
