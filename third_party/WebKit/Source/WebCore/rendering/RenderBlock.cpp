@@ -2337,6 +2337,8 @@ LayoutUnit RenderBlock::collapseMargins(RenderBox* child,
   // previous sibling itself is a float the child will avoid
   // or clear it anyway, so don't worry about any floating children it may
   // contain.
+  LayoutUnit oldLogicalHeight = logicalHeight();
+  setLogicalHeight(logicalTop);
   RenderObject* prev = child->previousSibling();
   if (prev && prev->isBlockFlow() && !prev->isFloatingOrOutOfFlowPositioned()) {
     RenderBlock* block = toRenderBlock(prev);
@@ -2344,6 +2346,7 @@ LayoutUnit RenderBlock::collapseMargins(RenderBox* child,
         (block->logicalTop() + block->lowestFloatLogicalBottom()) > logicalTop)
       addOverhangingFloats(block, false);
   }
+  setLogicalHeight(oldLogicalHeight);
 
   return logicalTop;
 }
@@ -2394,7 +2397,9 @@ LayoutUnit RenderBlock::clearFloatsIfNeeded(RenderBox* child,
     // child's top margin.
     LayoutUnit collapsedMargin = collapsedMarginBeforeForChild(child);
     setLogicalHeight(child->logicalTop() - collapsedMargin);
-    heightIncrease -= collapsedMargin;
+    // A negative collapsed margin-top value cancels itself out as it has
+    // already been factored into |yPos| above.
+    heightIncrease -= max(LayoutUnit(), collapsedMargin);
   } else
     // Increase our height by the amount we had to clear.
     setLogicalHeight(logicalHeight() + heightIncrease);
