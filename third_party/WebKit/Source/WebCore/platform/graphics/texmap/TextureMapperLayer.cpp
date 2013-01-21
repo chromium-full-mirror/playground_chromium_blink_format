@@ -409,6 +409,9 @@ void TextureMapperLayer::flushCompositingStateForThisLayerOnly(
   if (changeMask & ChildrenChange)
     setChildren(graphicsLayer->children());
 
+  if ((changeMask & DrawsContentChange) && graphicsLayer->drawsContent())
+    graphicsLayer->setNeedsDisplay();
+
   if (changeMask & MaskLayerChange) {
     if (TextureMapperLayer* layer =
             toTextureMapperLayer(graphicsLayer->maskLayer()))
