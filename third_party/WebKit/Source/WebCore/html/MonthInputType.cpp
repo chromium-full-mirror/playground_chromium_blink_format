@@ -162,7 +162,7 @@ void MonthInputType::setupLayoutParameters(
     DateTimeEditElement::LayoutParameters& layoutParameters,
     const DateComponents& date) const {
   layoutParameters.dateTimeFormat = layoutParameters.locale.monthFormat();
-  layoutParameters.fallbackDateTimeFormat = "MM/yyyy";
+  layoutParameters.fallbackDateTimeFormat = "yyyy-MM";
   if (!parseToDateComponents(element()->fastGetAttribute(minAttr),
                              &layoutParameters.minimum))
     layoutParameters.minimum = DateComponents();

@@ -153,11 +153,11 @@ void DateTimeInputType::setupLayoutParameters(
   if (shouldHaveSecondField(date)) {
     layoutParameters.dateTimeFormat =
         layoutParameters.locale.dateTimeFormatWithSeconds();
-    layoutParameters.fallbackDateTimeFormat = "dd/MM/yyyy HH:mm:ss";
+    layoutParameters.fallbackDateTimeFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
   } else {
     layoutParameters.dateTimeFormat =
         layoutParameters.locale.dateTimeFormatWithoutSeconds();
-    layoutParameters.fallbackDateTimeFormat = "dd/MM/yyyy HH:mm";
+    layoutParameters.fallbackDateTimeFormat = "yyyy-MM-dd'T'HH:mm'Z'";
   }
   if (!parseToDateComponents(element()->fastGetAttribute(minAttr),
                              &layoutParameters.minimum))
