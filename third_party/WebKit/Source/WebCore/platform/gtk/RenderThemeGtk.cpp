@@ -546,6 +546,10 @@ bool RenderThemeGtk::paintMediaButton(RenderObject* renderObject,
   return false;
 }
 
+bool RenderThemeGtk::hasOwnDisabledStateHandlingFor(ControlPart part) const {
+  return (part != MediaMuteButtonPart);
+}
+
 bool RenderThemeGtk::paintMediaFullscreenButton(RenderObject* renderObject,
                                                 const PaintInfo& paintInfo,
                                                 const IntRect& rect) {
