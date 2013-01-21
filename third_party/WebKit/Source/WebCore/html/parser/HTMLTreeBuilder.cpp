@@ -640,10 +640,11 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomicHTMLToken* token) {
       token->name() == dlTag || token->name() == fieldsetTag ||
       token->name() == figcaptionTag || token->name() == figureTag ||
       token->name() == footerTag || token->name() == headerTag ||
-      token->name() == hgroupTag || token->name() == menuTag ||
-      token->name() == navTag || token->name() == olTag ||
-      token->name() == pTag || token->name() == sectionTag ||
-      token->name() == summaryTag || token->name() == ulTag) {
+      token->name() == hgroupTag || token->name() == mainTag ||
+      token->name() == menuTag || token->name() == navTag ||
+      token->name() == olTag || token->name() == pTag ||
+      token->name() == sectionTag || token->name() == summaryTag ||
+      token->name() == ulTag) {
     processFakePEndTagIfPInButtonScope();
     m_tree.insertHTMLElement(token);
     return;
@@ -1754,10 +1755,11 @@ void HTMLTreeBuilder::processEndTagForInBody(AtomicHTMLToken* token) {
       token->name() == fieldsetTag || token->name() == figcaptionTag ||
       token->name() == figureTag || token->name() == footerTag ||
       token->name() == headerTag || token->name() == hgroupTag ||
-      token->name() == listingTag || token->name() == menuTag ||
-      token->name() == navTag || token->name() == olTag ||
-      token->name() == preTag || token->name() == sectionTag ||
-      token->name() == summaryTag || token->name() == ulTag) {
+      token->name() == listingTag || token->name() == mainTag ||
+      token->name() == menuTag || token->name() == navTag ||
+      token->name() == olTag || token->name() == preTag ||
+      token->name() == sectionTag || token->name() == summaryTag ||
+      token->name() == ulTag) {
     if (!m_tree.openElements()->inScope(token->name())) {
       parseError(token);
       return;

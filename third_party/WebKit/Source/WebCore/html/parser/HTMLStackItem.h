@@ -141,9 +141,9 @@ class HTMLStackItem : public RefCounted<HTMLStackItem> {
            tagName == HTMLNames::imgTag || tagName == HTMLNames::inputTag ||
            tagName == HTMLNames::isindexTag || tagName == HTMLNames::liTag ||
            tagName == HTMLNames::linkTag || tagName == HTMLNames::listingTag ||
-           tagName == HTMLNames::marqueeTag || tagName == HTMLNames::menuTag ||
-           tagName == HTMLNames::metaTag || tagName == HTMLNames::navTag ||
-           tagName == HTMLNames::noembedTag ||
+           tagName == HTMLNames::mainTag || tagName == HTMLNames::marqueeTag ||
+           tagName == HTMLNames::menuTag || tagName == HTMLNames::metaTag ||
+           tagName == HTMLNames::navTag || tagName == HTMLNames::noembedTag ||
            tagName == HTMLNames::noframesTag ||
            tagName == HTMLNames::noscriptTag ||
            tagName == HTMLNames::objectTag || tagName == HTMLNames::olTag ||
