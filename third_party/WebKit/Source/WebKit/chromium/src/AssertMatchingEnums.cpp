@@ -775,63 +775,56 @@ COMPILE_ASSERT_MATCHING_ENUM(WebMediaStreamSource::ReadyStateMuted,
 COMPILE_ASSERT_MATCHING_ENUM(WebMediaStreamSource::ReadyStateEnded,
                              MediaStreamSource::ReadyStateEnded);
 
-COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ReadyStateNew,
-                             RTCPeerConnectionHandlerClient::ReadyStateNew);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateHaveLocalOffer,
-    RTCPeerConnectionHandlerClient::ReadyStateHaveLocalOffer);
+    WebRTCPeerConnectionHandlerClient::SignalingStateStable,
+    RTCPeerConnectionHandlerClient::SignalingStateStable);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateHaveRemoteOffer,
-    RTCPeerConnectionHandlerClient::ReadyStateHaveRemoteOffer);
+    WebRTCPeerConnectionHandlerClient::SignalingStateHaveLocalOffer,
+    RTCPeerConnectionHandlerClient::SignalingStateHaveLocalOffer);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateHaveLocalPrAnswer,
-    RTCPeerConnectionHandlerClient::ReadyStateHaveLocalPrAnswer);
+    WebRTCPeerConnectionHandlerClient::SignalingStateHaveRemoteOffer,
+    RTCPeerConnectionHandlerClient::SignalingStateHaveRemoteOffer);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateHaveRemotePrAnswer,
-    RTCPeerConnectionHandlerClient::ReadyStateHaveRemotePrAnswer);
+    WebRTCPeerConnectionHandlerClient::SignalingStateHaveLocalPrAnswer,
+    RTCPeerConnectionHandlerClient::SignalingStateHaveLocalPrAnswer);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateActive,
-    RTCPeerConnectionHandlerClient::ReadyStateActive);
+    WebRTCPeerConnectionHandlerClient::SignalingStateHaveRemotePrAnswer,
+    RTCPeerConnectionHandlerClient::SignalingStateHaveRemotePrAnswer);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateClosed,
-    RTCPeerConnectionHandlerClient::ReadyStateClosed);
-
-// DEPRECATED
-COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateOpening,
-    RTCPeerConnectionHandlerClient::ReadyStateOpening);
-COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ReadyStateClosing,
-    RTCPeerConnectionHandlerClient::ReadyStateClosing);
+    WebRTCPeerConnectionHandlerClient::SignalingStateClosed,
+    RTCPeerConnectionHandlerClient::SignalingStateClosed);
 
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateStarting,
-    RTCPeerConnectionHandlerClient::IceStateStarting);
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateStarting,
+    RTCPeerConnectionHandlerClient::IceConnectionStateStarting);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateChecking,
-    RTCPeerConnectionHandlerClient::IceStateChecking);
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateChecking,
+    RTCPeerConnectionHandlerClient::IceConnectionStateChecking);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateConnected,
-    RTCPeerConnectionHandlerClient::IceStateConnected);
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateConnected,
+    RTCPeerConnectionHandlerClient::IceConnectionStateConnected);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateCompleted,
-    RTCPeerConnectionHandlerClient::IceStateCompleted);
-COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateFailed,
-                             RTCPeerConnectionHandlerClient::IceStateFailed);
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateCompleted,
+    RTCPeerConnectionHandlerClient::IceConnectionStateCompleted);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateDisconnected,
-    RTCPeerConnectionHandlerClient::IceStateDisconnected);
-COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateClosed,
-                             RTCPeerConnectionHandlerClient::IceStateClosed);
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateFailed,
+    RTCPeerConnectionHandlerClient::IceConnectionStateFailed);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateDisconnected,
+    RTCPeerConnectionHandlerClient::IceConnectionStateDisconnected);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEConnectionStateClosed,
+    RTCPeerConnectionHandlerClient::IceConnectionStateClosed);
 
-// DEPRECATED
-COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateNew,
-                             RTCPeerConnectionHandlerClient::IceStateNew);
 COMPILE_ASSERT_MATCHING_ENUM(
-    WebRTCPeerConnectionHandlerClient::ICEStateGathering,
-    RTCPeerConnectionHandlerClient::IceStateGathering);
-COMPILE_ASSERT_MATCHING_ENUM(WebRTCPeerConnectionHandlerClient::ICEStateWaiting,
-                             RTCPeerConnectionHandlerClient::IceStateWaiting);
+    WebRTCPeerConnectionHandlerClient::ICEGatheringStateNew,
+    RTCPeerConnectionHandlerClient::IceGatheringStateNew);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEGatheringStateGathering,
+    RTCPeerConnectionHandlerClient::IceGatheringStateGathering);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebRTCPeerConnectionHandlerClient::ICEGatheringStateComplete,
+    RTCPeerConnectionHandlerClient::IceGatheringStateComplete);
 
 COMPILE_ASSERT_MATCHING_ENUM(
     WebRTCDataChannelHandlerClient::ReadyStateConnecting,
