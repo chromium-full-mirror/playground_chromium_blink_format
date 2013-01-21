@@ -36,6 +36,12 @@
 
 namespace WebCore {
 
+struct MediaStreamEventInit : public EventInit {
+  MediaStreamEventInit();
+
+  RefPtr<MediaStream> stream;
+};
+
 class MediaStreamEvent : public Event {
  public:
   virtual ~MediaStreamEvent();
@@ -45,6 +51,9 @@ class MediaStreamEvent : public Event {
                                              bool canBubble,
                                              bool cancelable,
                                              PassRefPtr<MediaStream>);
+  static PassRefPtr<MediaStreamEvent> create(
+      const AtomicString& type,
+      const MediaStreamEventInit& initializer);
 
   MediaStream* stream() const;
 
@@ -56,6 +65,7 @@ class MediaStreamEvent : public Event {
                    bool canBubble,
                    bool cancelable,
                    PassRefPtr<MediaStream>);
+  MediaStreamEvent(const AtomicString& type, const MediaStreamEventInit&);
 
   RefPtr<MediaStream> m_stream;
 };

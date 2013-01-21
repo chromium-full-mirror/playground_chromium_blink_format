@@ -40,6 +40,7 @@ class Dictionary;
 class DOMWindow;
 class EventTarget;
 class MediaKeyError;
+class MediaStream;
 class Node;
 class ScriptValue;
 class SerializedScriptValue;
@@ -144,6 +145,11 @@ class JSDictionary {
   static void convertValue(JSC::ExecState*,
                            JSC::JSValue,
                            RefPtr<MediaKeyError>& result);
+#endif
+#if ENABLE(MEDIA_STREAM)
+  static void convertValue(JSC::ExecState*,
+                           JSC::JSValue,
+                           RefPtr<MediaStream>& result);
 #endif
 
   JSC::ExecState* m_exec;
