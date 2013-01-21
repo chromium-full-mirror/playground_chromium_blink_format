@@ -331,6 +331,15 @@ void RenderBox::styleDidChange(StyleDifference diff,
   updateExclusionShapeOutsideInfoAfterStyleChange(
       style()->shapeOutside(), oldStyle ? oldStyle->shapeOutside() : 0);
 #endif
+
+  if (oldStyle && (newStyle->boxSizing() == BORDER_BOX ||
+                   oldStyle->boxSizing() == BORDER_BOX) &&
+      (newStyle->paddingBox() != oldStyle->paddingBox() ||
+       newStyle->border() != oldStyle->border())) {
+    for (RenderObject* child = firstChild(); child;
+         child = child->nextSibling())
+      child->setChildNeedsLayout(true, MarkOnlyThis);
+  }
 }
 
 #if ENABLE(CSS_EXCLUSIONS)
