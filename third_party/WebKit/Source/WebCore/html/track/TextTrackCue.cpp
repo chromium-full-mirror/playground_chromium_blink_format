@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2011 Google Inc.  All rights reserved.
- * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -98,7 +98,7 @@ TextTrackCue* TextTrackCueBox::getCue() const {
   return m_cue;
 }
 
-void TextTrackCueBox::applyCSSProperties() {
+void TextTrackCueBox::applyCSSProperties(const IntSize&) {
   // FIXME: Apply all the initial CSS positioning properties.
   // http://wkb.ug/79916
 
@@ -216,10 +216,7 @@ TextTrackCue::TextTrackCue(ScriptExecutionContext* context,
       m_snapToLines(true),
       m_allDocumentNodes(
           HTMLDivElement::create(static_cast<Document*>(context))),
-      m_displayTreeShouldChange(true),
-      m_displayTree(TextTrackCueBox::create(
-          static_cast<Document*>(m_scriptExecutionContext),
-          this)) {
+      m_displayTreeShouldChange(true) {
   ASSERT(m_scriptExecutionContext->isDocument());
 
   // 4. If the text track cue writing direction is horizontal, then let
@@ -233,6 +230,16 @@ TextTrackCue::TextTrackCue(ScriptExecutionContext* context,
 }
 
 TextTrackCue::~TextTrackCue() {}
+
+PassRefPtr<TextTrackCueBox> TextTrackCue::createDisplayTree() {
+  return TextTrackCueBox::create(ownerDocument(), this);
+}
+
+PassRefPtr<TextTrackCueBox> TextTrackCue::displayTreeInternal() {
+  if (!m_displayTree)
+    m_displayTree = createDisplayTree();
+  return m_displayTree;
+}
 
 void TextTrackCue::cueWillChange() {
   if (m_track)
@@ -436,7 +443,7 @@ void TextTrackCue::setAlign(const String& value, ExceptionCode& ec) {
   // match for the new value, if any. If none of the values match, then the user
   // agent must instead throw a SyntaxError exception.
 
-  Alignment alignment = m_cueAlignment;
+  CueAlignment alignment = m_cueAlignment;
   if (value == startKeyword())
     alignment = Start;
   else if (value == middleKeyword())
@@ -544,8 +551,7 @@ void TextTrackCue::setIsActive(bool active) {
 
   if (!active) {
     // Remove the display tree as soon as the cue becomes inactive.
-    ExceptionCode ec;
-    m_displayTree->remove(ec);
+    displayTreeInternal()->remove(ASSERT_NO_EXCEPTION);
   }
 }
 
@@ -737,9 +743,11 @@ void TextTrackCue::updateDisplayTree(float movieTime) {
   m_allDocumentNodes->appendChild(referenceTree);
 }
 
-PassRefPtr<TextTrackCueBox> TextTrackCue::getDisplayTree() {
+PassRefPtr<TextTrackCueBox> TextTrackCue::getDisplayTree(
+    const IntSize& videoSize) {
+  RefPtr<TextTrackCueBox> displayTree = displayTreeInternal();
   if (!m_displayTreeShouldChange || !track()->isRendered())
-    return m_displayTree;
+    return displayTree;
 
   // 10.1 - 10.10
   calculateDisplayParameters();
@@ -747,7 +755,7 @@ PassRefPtr<TextTrackCueBox> TextTrackCue::getDisplayTree() {
   // 10.11. Apply the terms of the CSS specifications to nodes within the
   // following constraints, thus obtaining a set of CSS boxes positioned
   // relative to an initial containing block:
-  m_displayTree->removeChildren();
+  displayTree->removeChildren();
 
   // The document tree is the tree of WebVTT Node Objects rooted at nodes.
 
@@ -757,7 +765,7 @@ PassRefPtr<TextTrackCueBox> TextTrackCue::getDisplayTree() {
 
   // Note: This is contained by default in m_allDocumentNodes.
   m_allDocumentNodes->setPseudo(allNodesShadowPseudoId());
-  m_displayTree->appendChild(m_allDocumentNodes, ASSERT_NO_EXCEPTION, true);
+  displayTree->appendChild(m_allDocumentNodes, ASSERT_NO_EXCEPTION, true);
 
   // FIXME(BUG 79916): Runs of children of WebVTT Ruby Objects that are not
   // WebVTT Ruby Text Objects must be wrapped in anonymous boxes whose
@@ -770,17 +778,17 @@ PassRefPtr<TextTrackCueBox> TextTrackCue::getDisplayTree() {
   // is no line breaking opportunity. (Thus, normally text wraps as needed,
   // but if there is a particularly long word, it does not overflow as it
   // normally would in CSS, it is instead forcibly wrapped at the box's edge.)
-  m_displayTree->applyCSSProperties();
+  displayTree->applyCSSProperties(videoSize);
 
   m_displayTreeShouldChange = false;
 
   // 10.15. Let cue's text track cue display state have the CSS boxes in
   // boxes.
-  return m_displayTree;
+  return displayTree;
 }
 
 void TextTrackCue::removeDisplayTree() {
-  m_displayTree->remove(ASSERT_NO_EXCEPTION);
+  displayTreeInternal()->remove(ASSERT_NO_EXCEPTION);
 }
 
 std::pair<double, double> TextTrackCue::getPositionCoordinates() const {
@@ -1107,6 +1115,32 @@ EventTargetData* TextTrackCue::eventTargetData() {
 
 EventTargetData* TextTrackCue::ensureEventTargetData() {
   return &m_eventTargetData;
+}
+
+bool TextTrackCue::operator==(const TextTrackCue& cue) const {
+  if (cueType() != cue.cueType())
+    return false;
+
+  if (m_endTime != cue.endTime())
+    return false;
+  if (m_startTime != cue.startTime())
+    return false;
+  if (m_content != cue.text())
+    return false;
+  if (m_settings != cue.cueSettings())
+    return false;
+  if (m_id != cue.id())
+    return false;
+  if (m_textPosition != cue.position())
+    return false;
+  if (m_linePosition != cue.line())
+    return false;
+  if (m_cueSize != cue.size())
+    return false;
+  if (align() != cue.align())
+    return false;
+
+  return true;
 }
 
 }  // namespace WebCore
