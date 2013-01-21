@@ -77,6 +77,7 @@ class GraphicsLayerClutter : public GraphicsLayer,
 
   virtual void setDrawsContent(bool);
   virtual void setAnchorPoint(const FloatPoint3D&);
+  virtual void setOpacity(float);
   virtual void setPosition(const FloatPoint&);
   virtual void setSize(const FloatSize&);
 
@@ -100,6 +101,8 @@ class GraphicsLayerClutter : public GraphicsLayer,
       float pageScaleFactor,
       const FloatPoint& positionRelativeToBase);
   void commitLayerChangesAfterSublayers();
+
+  void updateOpacityOnLayer();
 
   virtual void platformClutterLayerAnimationStarted(double beginTime);
   virtual void platformClutterLayerPaintContents(GraphicsContext&,
