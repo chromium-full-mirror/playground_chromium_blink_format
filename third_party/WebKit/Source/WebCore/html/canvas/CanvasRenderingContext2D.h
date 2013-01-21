@@ -175,11 +175,13 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
            ExceptionCode&);
   void rect(float x, float y, float width, float height);
 
-  void fill();
+  void fill(const String& winding = "nonzero");
   void stroke();
-  void clip();
+  void clip(const String& winding = "nonzero");
 
-  bool isPointInPath(const float x, const float y);
+  bool isPointInPath(const float x,
+                     const float y,
+                     const String& winding = "nonzero");
 
   void clearRect(float x, float y, float width, float height);
   void fillRect(float x, float y, float width, float height);
