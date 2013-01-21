@@ -148,7 +148,7 @@ WebContext::WebContext(ProcessModel processModel,
 #endif
 #if PLATFORM(MAC)
       ,
-      m_processSuppressionEnabled(false)
+      m_processSuppressionEnabled(true)
 #endif
 #if USE(SOUP)
       ,
