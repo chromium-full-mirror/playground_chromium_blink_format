@@ -68,8 +68,9 @@ class IDBFactory : public ScriptWrappable, public RefCounted<IDBFactory> {
                                                      const String& name,
                                                      ExceptionCode&);
 
-  short cmp(PassRefPtr<IDBKey> first,
-            PassRefPtr<IDBKey> second,
+  short cmp(ScriptExecutionContext*,
+            const ScriptValue& first,
+            const ScriptValue& second,
             ExceptionCode&);
 
  private:

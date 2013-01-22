@@ -26,12 +26,20 @@
 #include "config.h"
 #include "IDBKeyRange.h"
 
+#include "DOMRequestState.h"
+#include "IDBBindingUtilities.h"
 #include "IDBDatabaseException.h"
 #include "IDBKey.h"
 
 #if ENABLE(INDEXED_DATABASE)
 
 namespace WebCore {
+
+PassRefPtr<IDBKeyRange> IDBKeyRange::create(PassRefPtr<IDBKey> prpKey) {
+  RefPtr<IDBKey> key = prpKey;
+  return adoptRef(
+      new IDBKeyRange(key, key, LowerBoundClosed, UpperBoundClosed));
+}
 
 IDBKeyRange::IDBKeyRange(PassRefPtr<IDBKey> lower,
                          PassRefPtr<IDBKey> upper,
@@ -41,6 +49,16 @@ IDBKeyRange::IDBKeyRange(PassRefPtr<IDBKey> lower,
       m_upper(upper),
       m_lowerType(lowerType),
       m_upperType(upperType) {}
+
+ScriptValue IDBKeyRange::lowerValue(ScriptExecutionContext* context) const {
+  DOMRequestState requestState(context);
+  return idbKeyToScriptValue(&requestState, m_lower);
+}
+
+ScriptValue IDBKeyRange::upperValue(ScriptExecutionContext* context) const {
+  DOMRequestState requestState(context);
+  return idbKeyToScriptValue(&requestState, m_upper);
+}
 
 PassRefPtr<IDBKeyRange> IDBKeyRange::only(PassRefPtr<IDBKey> prpKey,
                                           ExceptionCode& ec) {
@@ -53,9 +71,25 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::only(PassRefPtr<IDBKey> prpKey,
   return IDBKeyRange::create(key, key, LowerBoundClosed, UpperBoundClosed);
 }
 
-PassRefPtr<IDBKeyRange> IDBKeyRange::lowerBound(PassRefPtr<IDBKey> bound,
+PassRefPtr<IDBKeyRange> IDBKeyRange::only(ScriptExecutionContext* context,
+                                          const ScriptValue& keyValue,
+                                          ExceptionCode& ec) {
+  DOMRequestState requestState(context);
+  RefPtr<IDBKey> key = scriptValueToIDBKey(&requestState, keyValue);
+  if (!key || !key->isValid()) {
+    ec = IDBDatabaseException::DataError;
+    return 0;
+  }
+
+  return IDBKeyRange::create(key, key, LowerBoundClosed, UpperBoundClosed);
+}
+
+PassRefPtr<IDBKeyRange> IDBKeyRange::lowerBound(ScriptExecutionContext* context,
+                                                const ScriptValue& boundValue,
                                                 bool open,
                                                 ExceptionCode& ec) {
+  DOMRequestState requestState(context);
+  RefPtr<IDBKey> bound = scriptValueToIDBKey(&requestState, boundValue);
   if (!bound || !bound->isValid()) {
     ec = IDBDatabaseException::DataError;
     return 0;
@@ -65,9 +99,12 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::lowerBound(PassRefPtr<IDBKey> bound,
                              UpperBoundOpen);
 }
 
-PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(PassRefPtr<IDBKey> bound,
+PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(ScriptExecutionContext* context,
+                                                const ScriptValue& boundValue,
                                                 bool open,
                                                 ExceptionCode& ec) {
+  DOMRequestState requestState(context);
+  RefPtr<IDBKey> bound = scriptValueToIDBKey(&requestState, boundValue);
   if (!bound || !bound->isValid()) {
     ec = IDBDatabaseException::DataError;
     return 0;
@@ -77,11 +114,16 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(PassRefPtr<IDBKey> bound,
                              open ? UpperBoundOpen : UpperBoundClosed);
 }
 
-PassRefPtr<IDBKeyRange> IDBKeyRange::bound(PassRefPtr<IDBKey> lower,
-                                           PassRefPtr<IDBKey> upper,
+PassRefPtr<IDBKeyRange> IDBKeyRange::bound(ScriptExecutionContext* context,
+                                           const ScriptValue& lowerValue,
+                                           const ScriptValue& upperValue,
                                            bool lowerOpen,
                                            bool upperOpen,
                                            ExceptionCode& ec) {
+  DOMRequestState requestState(context);
+  RefPtr<IDBKey> lower = scriptValueToIDBKey(&requestState, lowerValue);
+  RefPtr<IDBKey> upper = scriptValueToIDBKey(&requestState, upperValue);
+
   if (!lower || !lower->isValid() || !upper || !upper->isValid()) {
     ec = IDBDatabaseException::DataError;
     return 0;

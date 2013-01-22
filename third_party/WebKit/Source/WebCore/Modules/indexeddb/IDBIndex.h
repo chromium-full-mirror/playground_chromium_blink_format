@@ -74,7 +74,7 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
     return openCursor(context, keyRange, IDBCursor::directionNext(), ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
-                                    PassRefPtr<IDBKey> key,
+                                    const ScriptValue& key,
                                     ExceptionCode& ec) {
     return openCursor(context, key, IDBCursor::directionNext(), ec);
   }
@@ -83,7 +83,7 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
                                     const String& direction,
                                     ExceptionCode&);
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
+                                    const ScriptValue& key,
                                     const String& direction,
                                     ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext* context,
@@ -94,7 +94,7 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
                                PassRefPtr<IDBKeyRange>,
                                ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext*,
-                               PassRefPtr<IDBKey>,
+                               const ScriptValue& key,
                                ExceptionCode&);
 
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext* context,
@@ -107,7 +107,7 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
     return openKeyCursor(context, keyRange, IDBCursor::directionNext(), ec);
   }
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext* context,
-                                       PassRefPtr<IDBKey> key,
+                                       const ScriptValue& key,
                                        ExceptionCode& ec) {
     return openKeyCursor(context, key, IDBCursor::directionNext(), ec);
   }
@@ -116,7 +116,7 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
                                        const String& direction,
                                        ExceptionCode&);
   PassRefPtr<IDBRequest> openKeyCursor(ScriptExecutionContext*,
-                                       PassRefPtr<IDBKey>,
+                                       const ScriptValue& key,
                                        const String& direction,
                                        ExceptionCode&);
 
@@ -124,13 +124,13 @@ class IDBIndex : public ScriptWrappable, public RefCounted<IDBIndex> {
                              PassRefPtr<IDBKeyRange>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
-                             PassRefPtr<IDBKey>,
+                             const ScriptValue& key,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> getKey(ScriptExecutionContext*,
                                 PassRefPtr<IDBKeyRange>,
                                 ExceptionCode&);
   PassRefPtr<IDBRequest> getKey(ScriptExecutionContext*,
-                                PassRefPtr<IDBKey>,
+                                const ScriptValue& key,
                                 ExceptionCode&);
 
   void markDeleted() { m_deleted = true; }

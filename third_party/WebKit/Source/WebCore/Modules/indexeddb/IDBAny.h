@@ -43,7 +43,6 @@ class IDBCursorWithValue;
 class IDBDatabase;
 class IDBFactory;
 class IDBIndex;
-class IDBKey;
 class IDBKeyPath;
 class IDBObjectStore;
 class IDBTransaction;
@@ -87,7 +86,6 @@ class IDBAny : public ScriptWrappable, public RefCounted<IDBAny> {
     IDBDatabaseType,
     IDBFactoryType,
     IDBIndexType,
-    IDBKeyType,
     IDBObjectStoreType,
     IDBTransactionType,
     ScriptValueType,
@@ -103,7 +101,6 @@ class IDBAny : public ScriptWrappable, public RefCounted<IDBAny> {
   PassRefPtr<IDBDatabase> idbDatabase();
   PassRefPtr<IDBFactory> idbFactory();
   PassRefPtr<IDBIndex> idbIndex();
-  PassRefPtr<IDBKey> idbKey();
   PassRefPtr<IDBObjectStore> idbObjectStore();
   PassRefPtr<IDBTransaction> idbTransaction();
   ScriptValue scriptValue();
@@ -118,7 +115,6 @@ class IDBAny : public ScriptWrappable, public RefCounted<IDBAny> {
   void set(PassRefPtr<IDBDatabase>);
   void set(PassRefPtr<IDBFactory>);
   void set(PassRefPtr<IDBIndex>);
-  void set(PassRefPtr<IDBKey>);
   void set(PassRefPtr<IDBObjectStore>);
   void set(PassRefPtr<IDBTransaction>);
   void set(const IDBKeyPath&);
@@ -138,7 +134,6 @@ class IDBAny : public ScriptWrappable, public RefCounted<IDBAny> {
   RefPtr<IDBDatabase> m_idbDatabase;
   RefPtr<IDBFactory> m_idbFactory;
   RefPtr<IDBIndex> m_idbIndex;
-  RefPtr<IDBKey> m_idbKey;
   RefPtr<IDBObjectStore> m_idbObjectStore;
   RefPtr<IDBTransaction> m_idbTransaction;
   ScriptValue m_scriptValue;

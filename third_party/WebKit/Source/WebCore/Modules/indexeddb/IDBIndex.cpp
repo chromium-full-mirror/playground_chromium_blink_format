@@ -84,11 +84,11 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
-                                            PassRefPtr<IDBKey> key,
+                                            const ScriptValue& key,
                                             const String& direction,
                                             ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openCursor");
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return openCursor(context, keyRange.release(), direction, ec);
@@ -114,10 +114,10 @@ PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBIndex::count(ScriptExecutionContext* context,
-                                       PassRefPtr<IDBKey> key,
+                                       const ScriptValue& key,
                                        ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::count");
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return count(context, keyRange.release(), ec);
@@ -151,21 +151,21 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
-                                               PassRefPtr<IDBKey> key,
+                                               const ScriptValue& key,
                                                const String& direction,
                                                ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::openKeyCursor");
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return openKeyCursor(context, keyRange.release(), direction, ec);
 }
 
 PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
-                                     PassRefPtr<IDBKey> key,
+                                     const ScriptValue& key,
                                      ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::get");
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return get(context, keyRange.release(), ec);
@@ -196,10 +196,10 @@ PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBIndex::getKey(ScriptExecutionContext* context,
-                                        PassRefPtr<IDBKey> key,
+                                        const ScriptValue& key,
                                         ExceptionCode& ec) {
   IDB_TRACE("IDBIndex::getKey");
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
 

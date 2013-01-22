@@ -69,16 +69,8 @@ class IDBObjectStore : public ScriptWrappable,
   PassRefPtr<IDBTransaction> transaction() const { return m_transaction; }
   bool autoIncrement() const { return m_metadata.autoIncrement; }
 
-  PassRefPtr<IDBRequest> add(ScriptState* state,
-                             ScriptValue& value,
-                             ExceptionCode& ec) {
-    return add(state, value, 0, ec);
-  }
-  PassRefPtr<IDBRequest> put(ScriptState* state,
-                             ScriptValue& value,
-                             ExceptionCode& ec) {
-    return put(state, value, 0, ec);
-  }
+  PassRefPtr<IDBRequest> add(ScriptState*, ScriptValue&, ExceptionCode&);
+  PassRefPtr<IDBRequest> put(ScriptState*, ScriptValue&, ExceptionCode&);
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     ExceptionCode& ec) {
     return openCursor(context, static_cast<IDBKeyRange*>(0), ec);
@@ -89,7 +81,7 @@ class IDBObjectStore : public ScriptWrappable,
     return openCursor(context, keyRange, IDBCursor::directionNext(), ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
-                                    PassRefPtr<IDBKey> key,
+                                    const ScriptValue& key,
                                     ExceptionCode& ec) {
     return openCursor(context, key, IDBCursor::directionNext(), ec);
   }
@@ -106,29 +98,29 @@ class IDBObjectStore : public ScriptWrappable,
                                     IDBTransactionBackendInterface::TaskType,
                                     ExceptionCode&);
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    PassRefPtr<IDBKey>,
+                                    const ScriptValue& key,
                                     const String& direction,
                                     ExceptionCode&);
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
-                             PassRefPtr<IDBKey>,
+                             const ScriptValue& key,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
                              PassRefPtr<IDBKeyRange>,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> add(ScriptState*,
                              ScriptValue&,
-                             PassRefPtr<IDBKey>,
+                             const ScriptValue& key,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> put(ScriptState*,
                              ScriptValue&,
-                             PassRefPtr<IDBKey>,
+                             const ScriptValue& key,
                              ExceptionCode&);
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         PassRefPtr<IDBKeyRange>,
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
-                                        PassRefPtr<IDBKey> key,
+                                        const ScriptValue& key,
                                         ExceptionCode&);
   PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
@@ -169,9 +161,15 @@ class IDBObjectStore : public ScriptWrappable,
                                PassRefPtr<IDBKeyRange>,
                                ExceptionCode&);
   PassRefPtr<IDBRequest> count(ScriptExecutionContext*,
-                               PassRefPtr<IDBKey>,
+                               const ScriptValue& key,
                                ExceptionCode&);
 
+  PassRefPtr<IDBRequest> put(IDBDatabaseBackendInterface::PutMode,
+                             PassRefPtr<IDBAny> source,
+                             ScriptState*,
+                             ScriptValue&,
+                             const ScriptValue& key,
+                             ExceptionCode&);
   PassRefPtr<IDBRequest> put(IDBDatabaseBackendInterface::PutMode,
                              PassRefPtr<IDBAny> source,
                              ScriptState*,

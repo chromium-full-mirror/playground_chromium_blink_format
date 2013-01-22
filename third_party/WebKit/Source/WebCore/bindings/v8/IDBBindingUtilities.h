@@ -54,6 +54,7 @@ bool canInjectIDBKeyIntoScriptValue(DOMRequestState*,
 ScriptValue deserializeIDBValue(DOMRequestState*,
                                 PassRefPtr<SerializedScriptValue>);
 ScriptValue idbKeyToScriptValue(DOMRequestState*, PassRefPtr<IDBKey>);
+PassRefPtr<IDBKey> scriptValueToIDBKey(DOMRequestState*, const ScriptValue&);
 }
 
 #endif  // ENABLE(INDEXED_DATABASE)

@@ -92,9 +92,9 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
-                                           PassRefPtr<IDBKey> key,
+                                           const ScriptValue& key,
                                            ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return get(context, keyRange.release(), ec);
@@ -128,20 +128,50 @@ static void generateIndexKeysForValue(DOMRequestState* requestState,
 
 PassRefPtr<IDBRequest> IDBObjectStore::add(ScriptState* state,
                                            ScriptValue& value,
-                                           PassRefPtr<IDBKey> key,
+                                           const ScriptValue& key,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::add");
   return put(IDBDatabaseBackendInterface::AddOnly, IDBAny::create(this), state,
              value, key, ec);
 }
 
+PassRefPtr<IDBRequest> IDBObjectStore::add(ScriptState* state,
+                                           ScriptValue& value,
+                                           ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::add");
+  return put(IDBDatabaseBackendInterface::AddOnly, IDBAny::create(this), state,
+             value, static_cast<IDBKey*>(0), ec);
+}
+
 PassRefPtr<IDBRequest> IDBObjectStore::put(ScriptState* state,
                                            ScriptValue& value,
-                                           PassRefPtr<IDBKey> key,
+                                           const ScriptValue& key,
                                            ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::put");
   return put(IDBDatabaseBackendInterface::AddOrUpdate, IDBAny::create(this),
              state, value, key, ec);
+}
+
+PassRefPtr<IDBRequest> IDBObjectStore::put(ScriptState* state,
+                                           ScriptValue& value,
+                                           ExceptionCode& ec) {
+  IDB_TRACE("IDBObjectStore::put");
+  return put(IDBDatabaseBackendInterface::AddOrUpdate, IDBAny::create(this),
+             state, value, static_cast<IDBKey*>(0), ec);
+}
+
+PassRefPtr<IDBRequest> IDBObjectStore::put(
+    IDBDatabaseBackendInterface::PutMode putMode,
+    PassRefPtr<IDBAny> source,
+    ScriptState* state,
+    ScriptValue& value,
+    const ScriptValue& keyValue,
+    ExceptionCode& ec) {
+  ScriptExecutionContext* context =
+      scriptExecutionContextFromScriptState(state);
+  DOMRequestState requestState(context);
+  RefPtr<IDBKey> key = scriptValueToIDBKey(&requestState, keyValue);
+  return put(putMode, source, state, value, key.release(), ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::put(
@@ -151,7 +181,6 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
     ScriptValue& value,
     PassRefPtr<IDBKey> prpKey,
     ExceptionCode& ec) {
-  IDB_TRACE("IDBObjectStore::put");
   RefPtr<IDBKey> key = prpKey;
   if (m_deleted) {
     ec = IDBDatabaseException::InvalidStateError;
@@ -270,9 +299,9 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
 
 PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     ScriptExecutionContext* context,
-    PassRefPtr<IDBKey> key,
+    const ScriptValue& key,
     ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return deleteFunction(context, keyRange.release(), ec);
@@ -345,7 +374,7 @@ class IndexPopulator : public EventListener {
     Vector<int64_t, 1> indexIds;
     indexIds.append(m_indexMetadata.id);
     if (cursor) {
-      cursor->continueFunction(ec);
+      cursor->continueFunction(static_cast<IDBKey*>(0), ec);
       ASSERT(!ec);
 
       RefPtr<IDBKey> primaryKey = cursor->idbPrimaryKey();
@@ -556,10 +585,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     ScriptExecutionContext* context,
-    PassRefPtr<IDBKey> key,
+    const ScriptValue& key,
     const String& direction,
     ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return openCursor(context, keyRange.release(), direction, ec);
@@ -585,9 +614,9 @@ PassRefPtr<IDBRequest> IDBObjectStore::count(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::count(ScriptExecutionContext* context,
-                                             PassRefPtr<IDBKey> key,
+                                             const ScriptValue& key,
                                              ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(key, ec);
+  RefPtr<IDBKeyRange> keyRange = IDBKeyRange::only(context, key, ec);
   if (ec)
     return 0;
   return count(context, keyRange.release(), ec);
