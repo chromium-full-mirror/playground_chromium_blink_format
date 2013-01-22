@@ -249,6 +249,7 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_mainFrameIsPinnedToRightSide(false),
       m_mainFrameIsPinnedToTopSide(false),
       m_mainFrameIsPinnedToBottomSide(false),
+      m_mainFrameInViewSourceMode(false),
       m_pageCount(0),
       m_renderTreeSize(0),
       m_shouldSendEventsSynchronously(false),
@@ -4635,10 +4636,17 @@ void WebPageProxy::cancelComposition() {
 }
 #endif  // PLATFORM(QT) || PLATFORM(GTK)
 
-void WebPageProxy::setMainFrameInViewSourceMode(bool inViewSourceMode) {
-  m_process->send(
-      Messages::WebPage::SetMainFrameInViewSourceMode(inViewSourceMode),
-      m_pageID);
+void WebPageProxy::setMainFrameInViewSourceMode(
+    bool mainFrameInViewSourceMode) {
+  if (m_mainFrameInViewSourceMode == mainFrameInViewSourceMode)
+    return;
+
+  m_mainFrameInViewSourceMode = mainFrameInViewSourceMode;
+
+  if (isValid())
+    m_process->send(Messages::WebPage::SetMainFrameInViewSourceMode(
+                        mainFrameInViewSourceMode),
+                    m_pageID);
 }
 
 }  // namespace WebKit
