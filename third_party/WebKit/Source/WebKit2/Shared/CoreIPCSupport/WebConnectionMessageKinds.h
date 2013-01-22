@@ -30,18 +30,15 @@
 
 namespace WebConnectionLegacyMessage {
 
-enum Kind {
-    PostMessage
-};
-
+enum Kind { PostMessage };
 }
 
 namespace CoreIPC {
 
-template<> struct MessageKindTraits<WebConnectionLegacyMessage::Kind> {
-    static const MessageClass messageClass = MessageClassWebConnectionLegacy;
+template <>
+struct MessageKindTraits<WebConnectionLegacyMessage::Kind> {
+  static const MessageClass messageClass = MessageClassWebConnectionLegacy;
 };
-
 }
 
-#endif // WebConnectionMessageKinds_h
+#endif  // WebConnectionMessageKinds_h
