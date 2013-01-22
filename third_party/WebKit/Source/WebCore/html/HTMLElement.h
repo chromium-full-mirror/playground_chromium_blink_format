@@ -133,6 +133,8 @@ class HTMLElement : public StyledElement {
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForPresentationAttribute(const Attribute&,
                                                     StylePropertySet*) OVERRIDE;
+  unsigned parseBorderWidthAttribute(const QualifiedName&,
+                                     const AtomicString& value) const;
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
