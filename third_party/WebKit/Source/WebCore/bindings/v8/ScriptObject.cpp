@@ -70,8 +70,9 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              InspectorFrontendHost* value) {
   ScriptScope scope(scriptState);
-  scope.global()->Set(v8::String::NewSymbol(name),
-                      toV8(value, v8::Handle<v8::Object>()));
+  scope.global()->Set(
+      v8::String::NewSymbol(name),
+      toV8(value, v8::Handle<v8::Object>(), scriptState->isolate()));
   return scope.success();
 }
 
@@ -79,8 +80,9 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              InjectedScriptHost* value) {
   ScriptScope scope(scriptState);
-  scope.global()->Set(v8::String::NewSymbol(name),
-                      toV8(value, v8::Handle<v8::Object>()));
+  scope.global()->Set(
+      v8::String::NewSymbol(name),
+      toV8(value, v8::Handle<v8::Object>(), scriptState->isolate()));
   return scope.success();
 }
 #endif

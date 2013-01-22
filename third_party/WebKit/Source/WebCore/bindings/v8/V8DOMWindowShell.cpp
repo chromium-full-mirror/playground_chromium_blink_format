@@ -373,7 +373,8 @@ void V8DOMWindowShell::updateDocumentProperty() {
   v8::Context::Scope contextScope(m_context.get());
 
   v8::Handle<v8::Value> documentWrapper =
-      toV8(m_frame->document(), v8::Handle<v8::Object>());
+      toV8(m_frame->document(), v8::Handle<v8::Object>(),
+           m_context.get()->GetIsolate());
   ASSERT(documentWrapper == m_document.get() || m_document.isEmpty());
   if (m_document.isEmpty())
     updateDocumentWrapper(v8::Handle<v8::Object>::Cast(documentWrapper));

@@ -28,6 +28,7 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "DOMRequestState.h"
 #include "IDBKey.h"
 #include "IDBKeyPath.h"
 #include "IDBTracing.h"
@@ -233,7 +234,7 @@ ScriptValue deserializeIDBValue(DOMRequestState* state,
   return ScriptValue(v8::Null());
 }
 
-bool injectIDBKeyIntoScriptValue(DOMRequestState*,
+bool injectIDBKeyIntoScriptValue(DOMRequestState* state,
                                  PassRefPtr<IDBKey> key,
                                  ScriptValue& value,
                                  const IDBKeyPath& keyPath) {
@@ -257,7 +258,8 @@ bool injectIDBKeyIntoScriptValue(DOMRequestState*,
     return false;
 
   if (!set(parent, keyPathElements.last(),
-           toV8(key.get(), v8::Handle<v8::Object>())))
+           toV8(key.get(), v8::Handle<v8::Object>(),
+                state->context()->GetIsolate())))
     return false;
 
   return true;
@@ -285,7 +287,8 @@ ScriptValue idbKeyToScriptValue(DOMRequestState* state,
                                 PassRefPtr<IDBKey> key) {
   ASSERT(v8::Context::InContext());
   v8::HandleScope handleScope;
-  v8::Handle<v8::Value> v8Value(toV8(key.get(), v8::Handle<v8::Object>()));
+  v8::Handle<v8::Value> v8Value(toV8(key.get(), v8::Handle<v8::Object>(),
+                                     state->context()->GetIsolate()));
   return ScriptValue(v8Value);
 }
 

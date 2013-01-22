@@ -636,7 +636,8 @@ static NPObject* createScriptObject(Frame* frame) {
 
   v8::Context::Scope scope(v8Context);
   DOMWindow* window = frame->document()->domWindow();
-  v8::Handle<v8::Value> global = toV8(window, v8::Handle<v8::Object>());
+  v8::Handle<v8::Value> global =
+      toV8(window, v8::Handle<v8::Object>(), v8Context->GetIsolate());
   ASSERT(global->IsObject());
   return npCreateV8ScriptObject(0, v8::Handle<v8::Object>::Cast(global),
                                 window);
@@ -678,7 +679,8 @@ NPObject* ScriptController::createScriptObjectForPluginElement(
 
   DOMWindow* window = m_frame->document()->domWindow();
   v8::Handle<v8::Value> v8plugin =
-      toV8(static_cast<HTMLEmbedElement*>(plugin), v8::Handle<v8::Object>());
+      toV8(static_cast<HTMLEmbedElement*>(plugin), v8::Handle<v8::Object>(),
+           v8Context->GetIsolate());
   if (!v8plugin->IsObject())
     return createNoScriptObject();
 

@@ -66,10 +66,11 @@ bool V8MutationCallback::handleEvent(MutationRecordArray* mutations,
   v8::Local<v8::Array> mutationsArray = v8::Array::New(mutations->size());
   for (size_t i = 0; i < mutations->size(); ++i)
     mutationsArray->Set(deprecatedV8Integer(i),
-                        toV8(mutations->at(i).get(), v8::Handle<v8::Object>()));
+                        toV8(mutations->at(i).get(), v8::Handle<v8::Object>(),
+                             v8Context->GetIsolate()));
 
   v8::Handle<v8::Value> observerHandle =
-      toV8(observer, v8::Handle<v8::Object>());
+      toV8(observer, v8::Handle<v8::Object>(), v8Context->GetIsolate());
   if (observerHandle.IsEmpty()) {
     if (!isScriptControllerTerminating())
       CRASH();
