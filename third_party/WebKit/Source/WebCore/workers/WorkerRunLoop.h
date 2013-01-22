@@ -63,6 +63,7 @@ class WorkerRunLoop {
   bool terminated() const { return m_messageQueue.killed(); }
 
   void postTask(PassOwnPtr<ScriptExecutionContext::Task>);
+  void postTaskAndTerminate(PassOwnPtr<ScriptExecutionContext::Task>);
   void postTaskForMode(PassOwnPtr<ScriptExecutionContext::Task>,
                        const String& mode);
 
