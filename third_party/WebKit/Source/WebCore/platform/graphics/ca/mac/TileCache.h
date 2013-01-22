@@ -80,8 +80,8 @@ class TileCache : public TiledBacking {
 
   unsigned blankPixelCount() const;
   static unsigned blankPixelCountForTiles(const WebTileLayerList&,
-                                          IntRect,
-                                          IntPoint);
+                                          const IntRect&,
+                                          const IntPoint&);
 
   // Only public for the WebTileCacheMapLayer.
   void drawTileMapContents(CGContextRef, CGRect);
