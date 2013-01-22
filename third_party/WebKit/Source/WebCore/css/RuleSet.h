@@ -175,6 +175,7 @@ class RuleSet {
                      const ContainerNode* scope,
                      bool hasDocumentSecurityOrigin,
                      AddRuleFlags);
+  bool findBestRuleSetAndAdd(const CSSSelector*, RuleData&);
 
  public:
   RuleSet();

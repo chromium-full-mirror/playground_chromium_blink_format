@@ -360,6 +360,7 @@ class CSSParser {
   bool parseFontVariantLigatures(bool important);
 
   CSSParserSelector* createFloatingSelector();
+  CSSParserSelector* createFloatingSelectorWithTagName(const QualifiedName&);
   PassOwnPtr<CSSParserSelector> sinkFloatingSelector(CSSParserSelector*);
 
   Vector<OwnPtr<CSSParserSelector>>* createFloatingSelectorVector();
@@ -425,7 +426,9 @@ class CSSParser {
                                          const AtomicString& localName);
   void updateSpecifiersWithElementName(const AtomicString& namespacePrefix,
                                        const AtomicString& elementName,
-                                       CSSParserSelector*);
+                                       CSSParserSelector*,
+                                       bool isNamespacePlaceholder = false);
+  void updateSpecifiersWithNamespaceIfNeeded(CSSParserSelector*);
   CSSParserSelector* updateSpecifiers(CSSParserSelector*, CSSParserSelector*);
 
   void invalidBlockHit();

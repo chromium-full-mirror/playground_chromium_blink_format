@@ -120,8 +120,7 @@ void SelectorFilter::pushParent(Element* parent) {
 
 static inline void collectDescendantSelectorIdentifierHashes(
     const CSSSelector* selector,
-    unsigned*& hash,
-    const unsigned* end) {
+    unsigned*& hash) {
   switch (selector->m_match) {
     case CSSSelector::Id:
       if (!selector->value().isEmpty())
@@ -132,14 +131,14 @@ static inline void collectDescendantSelectorIdentifierHashes(
         (*hash++) =
             selector->value().impl()->existingHash() * ClassAttributeSalt;
       break;
+    case CSSSelector::Tag:
+      if (selector->tagQName().localName() != starAtom)
+        (*hash++) = selector->tagQName().localName().impl()->existingHash() *
+                    TagNameSalt;
+      break;
     default:
       break;
   }
-  if (hash == end)
-    return;
-  const AtomicString& localName = selector->tag().localName();
-  if (localName != starAtom)
-    (*hash++) = localName.impl()->existingHash() * TagNameSalt;
 }
 
 void SelectorFilter::collectIdentifierHashes(const CSSSelector* selector,
@@ -157,7 +156,7 @@ void SelectorFilter::collectIdentifierHashes(const CSSSelector* selector,
     switch (relation) {
       case CSSSelector::SubSelector:
         if (!skipOverSubselectors)
-          collectDescendantSelectorIdentifierHashes(selector, hash, end);
+          collectDescendantSelectorIdentifierHashes(selector, hash);
         break;
       case CSSSelector::DirectAdjacent:
       case CSSSelector::IndirectAdjacent:
@@ -167,7 +166,7 @@ void SelectorFilter::collectIdentifierHashes(const CSSSelector* selector,
       case CSSSelector::Descendant:
       case CSSSelector::Child:
         skipOverSubselectors = false;
-        collectDescendantSelectorIdentifierHashes(selector, hash, end);
+        collectDescendantSelectorIdentifierHashes(selector, hash);
         break;
     }
     if (hash == end)

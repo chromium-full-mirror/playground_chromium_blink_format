@@ -2,8 +2,8 @@
  * Copyright (C) 1999 Lars Knoll (knoll@kde.org)
  *           (C) 2004-2005 Allan Sandfeld Jensen (kde@carewolf.com)
  * Copyright (C) 2006, 2007 Nicholas Shanks (webkit@nickshanks.com)
- * Copyright (C) 2005, 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights
- * reserved.
+ * Copyright (C) 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013 Apple Inc.
+ * All rights reserved.
  * Copyright (C) 2007 Alexey Proskuryakov <ap@webkit.org>
  * Copyright (C) 2007, 2008 Eric Seidel <eric@webkit.org>
  * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved.
@@ -82,25 +82,20 @@ bool SelectorChecker::matches(CSSSelector* sel,
   PseudoId ignoreDynamicPseudo = NOPSEUDO;
   return match(SelectorCheckingContext(sel, element,
                                        SelectorChecker::VisitedMatchDisabled),
-               ignoreDynamicPseudo) == SelectorMatches;
+               ignoreDynamicPseudo,
+               DOMSiblingTraversalStrategy()) == SelectorMatches;
 }
 
 namespace {
 
-template <
-    bool checkValue(const Element*, AtomicStringImpl*, const QualifiedName&),
-    bool initAttributeName>
+template <bool checkValue(const Element*, const CSSSelector*)>
 inline bool fastCheckSingleSelector(
     const CSSSelector*& selector,
     const Element*& element,
     const CSSSelector*& topChildOrSubselector,
     const Element*& topChildOrSubselectorMatchElement) {
-  AtomicStringImpl* value = selector->value().impl();
-  const QualifiedName& attribute =
-      initAttributeName ? selector->attribute() : anyQName();
   for (; element; element = element->parentElement()) {
-    if (checkValue(element, value, attribute) &&
-        SelectorChecker::tagMatches(element, selector)) {
+    if (checkValue(element, selector)) {
       if (selector->relation() == CSSSelector::Descendant)
         topChildOrSubselector = 0;
       else if (!topChildOrSubselector) {
@@ -134,29 +129,25 @@ inline bool fastCheckSingleSelector(
 }
 
 inline bool checkClassValue(const Element* element,
-                            AtomicStringImpl* value,
-                            const QualifiedName&) {
+                            const CSSSelector* selector) {
   return element->hasClass() &&
          static_cast<const StyledElement*>(element)->classNames().contains(
-             value);
+             selector->value().impl());
 }
 
-inline bool checkIDValue(const Element* element,
-                         AtomicStringImpl* value,
-                         const QualifiedName&) {
-  return element->hasID() && element->idForStyleResolution().impl() == value;
+inline bool checkIDValue(const Element* element, const CSSSelector* selector) {
+  return element->hasID() &&
+         element->idForStyleResolution().impl() == selector->value().impl();
 }
 
 inline bool checkExactAttributeValue(const Element* element,
-                                     AtomicStringImpl* value,
-                                     const QualifiedName& attributeName) {
-  return SelectorChecker::checkExactAttribute(element, attributeName, value);
+                                     const CSSSelector* selector) {
+  return SelectorChecker::checkExactAttribute(element, selector->attribute(),
+                                              selector->value().impl());
 }
 
-inline bool checkTagValue(const Element*,
-                          AtomicStringImpl*,
-                          const QualifiedName&) {
-  return true;
+inline bool checkTagValue(const Element* element, const CSSSelector* selector) {
+  return SelectorChecker::tagMatches(element, selector->tagQName());
 }
 }
 
@@ -166,19 +157,16 @@ inline bool SelectorChecker::fastCheckRightmostSelector(
     VisitedMatchType visitedMatchType) const {
   ASSERT(isFastCheckableSelector(selector));
 
-  if (!SelectorChecker::tagMatches(element, selector))
-    return false;
   switch (selector->m_match) {
-    case CSSSelector::None:
-      return true;
+    case CSSSelector::Tag:
+      return checkTagValue(element, selector);
     case CSSSelector::Class:
-      return checkClassValue(element, selector->value().impl(), anyQName());
+      return checkClassValue(element, selector);
     case CSSSelector::Id:
-      return checkIDValue(element, selector->value().impl(), anyQName());
+      return checkIDValue(element, selector);
     case CSSSelector::Exact:
     case CSSSelector::Set:
-      return checkExactAttributeValue(element, selector->value().impl(),
-                                      selector->attribute());
+      return checkExactAttributeValue(element, selector);
     case CSSSelector::PseudoClass:
       return commonPseudoClassSelectorMatches(element, selector,
                                               visitedMatchType);
@@ -208,26 +196,26 @@ bool SelectorChecker::fastCheck(const CSSSelector* selector,
   while (selector) {
     switch (selector->m_match) {
       case CSSSelector::Class:
-        if (!fastCheckSingleSelector<checkClassValue, false>(
+        if (!fastCheckSingleSelector<checkClassValue>(
                 selector, element, topChildOrSubselector,
                 topChildOrSubselectorMatchElement))
           return false;
         break;
       case CSSSelector::Id:
-        if (!fastCheckSingleSelector<checkIDValue, false>(
+        if (!fastCheckSingleSelector<checkIDValue>(
                 selector, element, topChildOrSubselector,
                 topChildOrSubselectorMatchElement))
           return false;
         break;
-      case CSSSelector::None:
-        if (!fastCheckSingleSelector<checkTagValue, false>(
+      case CSSSelector::Tag:
+        if (!fastCheckSingleSelector<checkTagValue>(
                 selector, element, topChildOrSubselector,
                 topChildOrSubselectorMatchElement))
           return false;
         break;
       case CSSSelector::Set:
       case CSSSelector::Exact:
-        if (!fastCheckSingleSelector<checkExactAttributeValue, true>(
+        if (!fastCheckSingleSelector<checkExactAttributeValue>(
                 selector, element, topChildOrSubselector,
                 topChildOrSubselectorMatchElement))
           return false;
@@ -253,7 +241,7 @@ static inline bool isFastCheckableMatch(const CSSSelector* selector) {
   if (selector->m_match == CSSSelector::Exact)
     return selector->attribute() != styleAttr &&
            !htmlAttributeHasCaseInsensitiveValue(selector->attribute());
-  return selector->m_match == CSSSelector::None ||
+  return selector->m_match == CSSSelector::Tag ||
          selector->m_match == CSSSelector::Id ||
          selector->m_match == CSSSelector::Class;
 }
@@ -286,11 +274,13 @@ bool SelectorChecker::isFastCheckableSelector(const CSSSelector* selector) {
 // * SelectorFailsAllSiblings - the selector fails for e and any sibling of e
 // * SelectorFailsCompletely  - the selector fails for e and any sibling or
 // ancestor of e
+template <typename SiblingTraversalStrategy>
 SelectorChecker::Match SelectorChecker::match(
     const SelectorCheckingContext& context,
-    PseudoId& dynamicPseudo) const {
+    PseudoId& dynamicPseudo,
+    const SiblingTraversalStrategy& siblingTraversalStrategy) const {
   // first selector has to match
-  if (!checkOne(context, DOMSiblingTraversalStrategy()))
+  if (!checkOne(context, siblingTraversalStrategy))
     return SelectorFailsLocally;
 
   if (context.selector->m_match == CSSSelector::PseudoElement) {
@@ -359,7 +349,8 @@ SelectorChecker::Match SelectorChecker::match(
       nextContext.elementParentStyle = 0;
       for (; nextContext.element;
            nextContext.element = nextContext.element->parentElement()) {
-        Match match = this->match(nextContext, ignoreDynamicPseudo);
+        Match match = this->match(nextContext, ignoreDynamicPseudo,
+                                  siblingTraversalStrategy);
         if (match == SelectorMatches || match == SelectorFailsCompletely)
           return match;
         if (nextContext.element == nextContext.scope)
@@ -374,7 +365,7 @@ SelectorChecker::Match SelectorChecker::match(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return match(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo, siblingTraversalStrategy);
 
     case CSSSelector::DirectAdjacent:
       if (m_mode == ResolvingStyle) {
@@ -387,7 +378,7 @@ SelectorChecker::Match SelectorChecker::match(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return match(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo, siblingTraversalStrategy);
 
     case CSSSelector::IndirectAdjacent:
       if (m_mode == ResolvingStyle) {
@@ -401,7 +392,8 @@ SelectorChecker::Match SelectorChecker::match(
       for (; nextContext.element;
            nextContext.element =
                nextContext.element->previousElementSibling()) {
-        Match match = this->match(nextContext, ignoreDynamicPseudo);
+        Match match = this->match(nextContext, ignoreDynamicPseudo,
+                                  siblingTraversalStrategy);
         if (match == SelectorMatches || match == SelectorFailsAllSiblings ||
             match == SelectorFailsCompletely)
           return match;
@@ -424,7 +416,7 @@ SelectorChecker::Match SelectorChecker::match(
             nextContext.selector->m_match == CSSSelector::PseudoClass))
         return SelectorFailsCompletely;
       nextContext.isSubSelector = true;
-      return match(nextContext, dynamicPseudo);
+      return match(nextContext, dynamicPseudo, siblingTraversalStrategy);
 
     case CSSSelector::ShadowDescendant: {
       // If we're in the same tree-scope as the scoping element, then following
@@ -439,7 +431,7 @@ SelectorChecker::Match SelectorChecker::match(
       nextContext.isSubSelector = false;
       nextContext.elementStyle = 0;
       nextContext.elementParentStyle = 0;
-      return match(nextContext, ignoreDynamicPseudo);
+      return match(nextContext, ignoreDynamicPseudo, siblingTraversalStrategy);
     }
   }
 
@@ -615,8 +607,8 @@ bool SelectorChecker::checkOne(
   ASSERT(element);
   ASSERT(selector);
 
-  if (!SelectorChecker::tagMatches(element, selector))
-    return false;
+  if (selector->m_match == CSSSelector::Tag)
+    return SelectorChecker::tagMatches(element, selector->tagQName());
 
   if (selector->m_match == CSSSelector::Class)
     return element->hasClass() &&
@@ -871,7 +863,8 @@ bool SelectorChecker::checkOne(
         for (subContext.selector = selector->selectorList()->first();
              subContext.selector;
              subContext.selector = CSSSelectorList::next(subContext.selector)) {
-          if (match(subContext, ignoreDynamicPseudo) == SelectorMatches)
+          if (match(subContext, ignoreDynamicPseudo,
+                    siblingTraversalStrategy) == SelectorMatches)
             return true;
         }
       } break;
@@ -909,7 +902,9 @@ bool SelectorChecker::checkOne(
         // href and *:hover should not match anything. This is important for
         // sites like wsj.com.
         if (m_strictParsing || context.isSubSelector ||
-            (selector->hasTag() && !element->hasTagName(aTag)) ||
+            (selector->m_match == CSSSelector::Tag &&
+             selector->tagQName() != anyQName() &&
+             !element->hasTagName(aTag)) ||
             element->isLink()) {
           if (m_mode == ResolvingStyle) {
             if (context.elementStyle)
@@ -927,7 +922,9 @@ bool SelectorChecker::checkOne(
         // no
         // href and *:active should not match anything.
         if (m_strictParsing || context.isSubSelector ||
-            (selector->hasTag() && !element->hasTagName(aTag)) ||
+            (selector->m_match == CSSSelector::Tag &&
+             selector->tagQName() != anyQName() &&
+             !element->hasTagName(aTag)) ||
             element->isLink()) {
           if (m_mode == ResolvingStyle) {
             if (context.elementStyle)
@@ -1110,7 +1107,8 @@ bool SelectorChecker::checkOne(
     for (subContext.selector = selector->selectorList()->first();
          subContext.selector;
          subContext.selector = CSSSelectorList::next(subContext.selector)) {
-      if (match(subContext, ignoreDynamicPseudo) == SelectorMatches)
+      if (match(subContext, ignoreDynamicPseudo, siblingTraversalStrategy) ==
+          SelectorMatches)
         return true;
     }
     return false;
@@ -1282,7 +1280,13 @@ bool SelectorChecker::isFrameFocused(const Element* element) {
          element->document()->frame()->selection()->isFocusedAndActive();
 }
 
-template bool SelectorChecker::checkOne(
-    const SelectorChecker::SelectorCheckingContext&,
+template SelectorChecker::Match SelectorChecker::match(
+    const SelectorCheckingContext&,
+    PseudoId&,
+    const DOMSiblingTraversalStrategy&) const;
+
+template SelectorChecker::Match SelectorChecker::match(
+    const SelectorCheckingContext&,
+    PseudoId&,
     const ShadowDOMSiblingTraversalStrategy&) const;
 }
