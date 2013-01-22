@@ -79,6 +79,8 @@ class CompactHTMLToken {
   Vector<CompactAttribute> m_attributes;
   TextPosition m_textPosition;
 };
+
+typedef Vector<CompactHTMLToken> CompactHTMLTokenStream;
 }
 
 #endif  // ENABLE(THREADED_HTML_PARSER)
