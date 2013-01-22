@@ -48,7 +48,7 @@ void injectInternalsObject(v8::Local<v8::Context> context) {
     context->Global()->Set(
         v8::String::New(Internals::internalsId),
         toV8(Internals::create(static_cast<Document*>(scriptContext)),
-             v8::Handle<v8::Object>()));
+             v8::Handle<v8::Object>(), context->GetIsolate()));
 }
 
 void resetInternalsObject(v8::Local<v8::Context> context) {

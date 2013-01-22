@@ -903,7 +903,8 @@ v8::Handle<v8::Value> WebFrameImpl::createFileSystem(WebFileSystem::Type type,
                                     static_cast<WebCore::FileSystemType>(type),
                                     KURL(ParsedURLString, path.utf8().data()),
                                     AsyncFileSystemChromium::create()),
-              v8::Handle<v8::Object>());
+              v8::Handle<v8::Object>(),
+              frame()->script()->currentWorldContext()->GetIsolate());
 }
 
 v8::Handle<v8::Value> WebFrameImpl::createSerializableFileSystem(
@@ -916,7 +917,8 @@ v8::Handle<v8::Value> WebFrameImpl::createSerializableFileSystem(
       KURL(ParsedURLString, path.utf8().data()),
       AsyncFileSystemChromium::create());
   fileSystem->makeClonable();
-  return toV8(fileSystem.release(), v8::Handle<v8::Object>());
+  return toV8(fileSystem.release(), v8::Handle<v8::Object>(),
+              frame()->script()->currentWorldContext()->GetIsolate());
 }
 
 v8::Handle<v8::Value> WebFrameImpl::createFileEntry(
@@ -934,9 +936,10 @@ v8::Handle<v8::Value> WebFrameImpl::createFileEntry(
                             AsyncFileSystemChromium::create());
   if (isDirectory)
     return toV8(DirectoryEntry::create(fileSystem, filePath),
-                v8::Handle<v8::Object>());
-  return toV8(FileEntry::create(fileSystem, filePath),
-              v8::Handle<v8::Object>());
+                v8::Handle<v8::Object>(),
+                frame()->script()->currentWorldContext()->GetIsolate());
+  return toV8(FileEntry::create(fileSystem, filePath), v8::Handle<v8::Object>(),
+              frame()->script()->currentWorldContext()->GetIsolate());
 }
 
 void WebFrameImpl::reload(bool ignoreCache) {

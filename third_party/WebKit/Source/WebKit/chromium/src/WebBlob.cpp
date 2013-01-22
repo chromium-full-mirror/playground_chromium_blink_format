@@ -59,7 +59,8 @@ void WebBlob::assign(const WebBlob& other) {
 v8::Handle<v8::Value> WebBlob::toV8Value() {
   if (!m_private.get())
     return v8::Handle<v8::Value>();
-  return toV8(m_private.get(), v8::Handle<v8::Object>());
+  return toV8(m_private.get(), v8::Handle<v8::Object>(),
+              v8::Isolate::GetCurrent());
 }
 #endif
 

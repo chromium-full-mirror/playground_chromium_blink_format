@@ -68,7 +68,7 @@ inline v8::Handle<v8::Object> wrap(TestNode* impl,
 
 inline v8::Handle<v8::Value> toV8(TestNode* impl,
                                   v8::Handle<v8::Object> creationContext,
-                                  v8::Isolate* isolate = 0) {
+                                  v8::Isolate* isolate) {
   if (UNLIKELY(!impl))
     return v8NullWithCheck(isolate);
   v8::Handle<v8::Value> wrapper = DOMDataStore::getWrapper(impl, isolate);
@@ -99,7 +99,7 @@ inline v8::Handle<v8::Value> toV8Fast(PassRefPtr<TestNode> impl,
 
 inline v8::Handle<v8::Value> toV8(PassRefPtr<TestNode> impl,
                                   v8::Handle<v8::Object> creationContext,
-                                  v8::Isolate* isolate = 0) {
+                                  v8::Isolate* isolate) {
   return toV8(impl.get(), creationContext, isolate);
 }
 }
