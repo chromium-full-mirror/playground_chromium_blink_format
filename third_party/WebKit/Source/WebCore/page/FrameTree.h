@@ -20,7 +20,6 @@
 #ifndef FrameTree_h
 #define FrameTree_h
 
-#include <wtf/NotFound.h>
 #include <wtf/text/AtomicString.h>
 
 namespace WebCore {
@@ -32,7 +31,7 @@ class FrameTree {
   WTF_MAKE_NONCOPYABLE(FrameTree);
 
  public:
-  const static unsigned invalidCount = static_cast<unsigned>(WTF::notFound);
+  const static unsigned invalidCount = static_cast<unsigned>(-1);
 
   FrameTree(Frame* thisFrame, Frame* parentFrame)
       : m_thisFrame(thisFrame),
