@@ -45,6 +45,10 @@
 // for any other usages.
 class MockSpellCheck {
  public:
+  static void fillSuggestionList(
+      const WebKit::WebString& word,
+      WebKit::WebVector<WebKit::WebString>* suggestions);
+
   MockSpellCheck();
   ~MockSpellCheck();
 
@@ -59,9 +63,6 @@ class MockSpellCheck {
   bool spellCheckWord(const WebKit::WebString& text,
                       int* misspelledOffset,
                       int* misspelledLength);
-
-  void fillSuggestionList(const WebKit::WebString& word,
-                          WebKit::WebVector<WebKit::WebString>* suggestions);
 
  private:
   // Initialize the internal resources if we need to initialize it.

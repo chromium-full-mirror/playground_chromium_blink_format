@@ -31,14 +31,12 @@
 #ifndef WebViewHost_h
 #define WebViewHost_h
 
-#include "MockSpellCheck.h"
 #include "TestNavigationController.h"
 #include "WebAccessibilityNotification.h"
 #include "WebCursorInfo.h"
 #include "WebFrameClient.h"
 #include "WebIntentRequest.h"
 #include "WebPrerendererClient.h"
-#include "WebSpellCheckClient.h"
 #include "WebTask.h"
 #include "WebTestDelegate.h"
 #include "WebTestProxy.h"
@@ -81,7 +79,6 @@ class WebViewHost : public WebKit::WebViewClient,
                     public WebKit::WebFrameClient,
                     public NavigationHost,
                     public WebKit::WebPrerendererClient,
-                    public WebKit::WebSpellCheckClient,
                     public WebTestRunner::WebTestDelegate {
  public:
   WebViewHost(TestShell*);
@@ -130,9 +127,6 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void setEditCommand(const std::string& name,
                               const std::string& value) OVERRIDE;
   virtual void clearEditCommand() OVERRIDE;
-  virtual void fillSpellingSuggestionList(
-      const WebKit::WebString& word,
-      WebKit::WebVector<WebKit::WebString>* suggestions) OVERRIDE;
   virtual void setGamepadData(const WebKit::WebGamepads&) OVERRIDE;
   virtual void printMessage(const std::string& message) OVERRIDE;
   virtual void postTask(WebTestRunner::WebTask*) OVERRIDE;
@@ -207,20 +201,6 @@ class WebViewHost : public WebKit::WebViewClient,
 
   // WebKit::WebPrerendererClient
   virtual void willAddPrerender(WebKit::WebPrerender*) OVERRIDE;
-
-  // WebKit::WebSpellCheckClient
-  virtual void spellCheck(
-      const WebKit::WebString&,
-      int& offset,
-      int& length,
-      WebKit::WebVector<WebKit::WebString>* optionalSuggestions);
-  virtual void checkTextOfParagraph(
-      const WebKit::WebString&,
-      WebKit::WebTextCheckingTypeMask,
-      WebKit::WebVector<WebKit::WebTextCheckingResult>*);
-  virtual void requestCheckingOfText(const WebKit::WebString&,
-                                     WebKit::WebTextCheckingCompletion*);
-  virtual WebKit::WebString autoCorrectWord(const WebKit::WebString&);
 
   // WebKit::WebViewClient
   virtual WebKit::WebView* createView(WebKit::WebFrame*,
@@ -383,10 +363,6 @@ class WebViewHost : public WebKit::WebViewClient,
 
   WebKit::WebDeviceOrientationClientMock* deviceOrientationClientMock();
 
-  // Spellcheck related helper APIs
-  MockSpellCheck* mockSpellCheck();
-  void finishLastTextCheck();
-
   // Geolocation client mocks for DRTTestRunner
   WebKit::WebGeolocationClientMock* geolocationClientMock();
 
@@ -497,9 +473,6 @@ class WebViewHost : public WebKit::WebViewClient,
   std::string m_editCommandName;
   std::string m_editCommandValue;
 
-  // The mock spellchecker used in spellCheck().
-  MockSpellCheck m_spellcheck;
-
   // Painting.
   OwnPtr<SkCanvas> m_canvas;
   WebKit::WebRect m_paintRect;
@@ -525,9 +498,6 @@ class WebViewHost : public WebKit::WebViewClient,
 #endif
 
   OwnPtr<TestNavigationController> m_navigationController;
-
-  WebKit::WebString m_lastRequestedTextCheckString;
-  WebKit::WebTextCheckingCompletion* m_lastRequestedTextCheckingCompletion;
 
   WebTestRunner::WebTaskList m_taskList;
   Vector<WebKit::WebWidget*> m_popupmenus;
