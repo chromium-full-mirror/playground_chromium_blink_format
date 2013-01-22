@@ -28,14 +28,13 @@
 
 #if ENABLE(INSPECTOR)
 
-#include <WebCore/NotImplemented.h>
+#include <WebCore/EflInspectorUtilities.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebKit {
 
 String WebInspector::localizedStringsURL() const {
-  notImplemented();
-  return String();
+  return "file://" + WebCore::inspectorResourcePath() + "/localizedStrings.js";
 }
 
 }  // namespace WebKit
