@@ -587,8 +587,19 @@ void InputType::setValue(const String& sanitizedValue,
                          TextFieldEventBehavior eventBehavior) {
   element()->setValueInternal(sanitizedValue, eventBehavior);
   element()->setNeedsStyleRecalc();
-  if (valueChanged && eventBehavior != DispatchNoEvent)
-    element()->dispatchFormControlChangeEvent();
+  if (!valueChanged)
+    return;
+  switch (eventBehavior) {
+    case DispatchChangeEvent:
+      element()->dispatchFormControlChangeEvent();
+      break;
+    case DispatchInputAndChangeEvent:
+      element()->dispatchFormControlInputEvent();
+      element()->dispatchFormControlChangeEvent();
+      break;
+    case DispatchNoEvent:
+      break;
+  }
 }
 
 bool InputType::canSetValue(const String&) {

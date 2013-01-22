@@ -134,7 +134,7 @@ bool BaseMultipleFieldsDateAndTimeInputType::
 void BaseMultipleFieldsDateAndTimeInputType::pickerIndicatorChooseValue(
     const String& value) {
   if (element()->isValidValue(value)) {
-    element()->setValue(value, DispatchChangeEvent);
+    element()->setValue(value, DispatchInputAndChangeEvent);
     return;
   }
 
