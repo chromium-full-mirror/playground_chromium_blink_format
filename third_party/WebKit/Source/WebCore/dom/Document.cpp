@@ -116,7 +116,6 @@
 #include "NameNodeList.h"
 #include "NamedFlowCollection.h"
 #include "NestingLevelIncrementer.h"
-#include "NewXMLDocumentParser.h"
 #include "NodeFilter.h"
 #include "NodeIterator.h"
 #include "NodeRareData.h"
@@ -2258,12 +2257,8 @@ void Document::setVisuallyOrdered() {
 }
 
 PassRefPtr<DocumentParser> Document::createParser() {
-// FIXME: this should probably pass the frame instead
-#if ENABLE(NEW_XML)
-  return NewXMLDocumentParser::create(this);
-#else
+  // FIXME: this should probably pass the frame instead
   return XMLDocumentParser::create(this, view());
-#endif
 }
 
 ScriptableDocumentParser* Document::scriptableDocumentParser() const {
