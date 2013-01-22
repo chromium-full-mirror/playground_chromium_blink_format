@@ -244,6 +244,7 @@ class RenderView : public RenderBlock {
   bool rootBackgroundIsEntirelyFixed() const;
 
   bool hasRenderNamedFlowThreads() const;
+  bool checkTwoPassLayoutForAutoHeightRegions() const;
   FlowThreadController* flowThreadController();
 
   enum RenderViewLayoutPhase {
@@ -352,6 +353,7 @@ class RenderView : public RenderBlock {
   }
 
   void layoutContent(const LayoutState&);
+  void layoutContentInAutoLogicalHeightRegions(const LayoutState&);
 #ifndef NDEBUG
   void checkLayoutState(const LayoutState&);
 #endif
