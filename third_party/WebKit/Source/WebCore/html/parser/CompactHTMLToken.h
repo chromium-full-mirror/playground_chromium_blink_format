@@ -63,6 +63,7 @@ class CompactHTMLToken {
   }
   const String& data() const { return m_data; }
   bool selfClosing() const { return m_selfClosing; }
+  bool isAll8BitData() const { return m_isAll8BitData; }
   const Vector<CompactAttribute>& attributes() const { return m_attributes; }
   const TextPosition& textPosition() const { return m_textPosition; }
 
@@ -74,6 +75,7 @@ class CompactHTMLToken {
  private:
   unsigned m_type : 4;
   unsigned m_selfClosing : 1;
+  unsigned m_isAll8BitData : 1;
 
   String m_data;  // "name", "characters", or "data" depending on m_type
   Vector<CompactAttribute> m_attributes;

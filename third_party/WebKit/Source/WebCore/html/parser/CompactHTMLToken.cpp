@@ -45,7 +45,9 @@ COMPILE_ASSERT(sizeof(CompactHTMLToken) == sizeof(SameSizeAsCompactHTMLToken),
 
 CompactHTMLToken::CompactHTMLToken(const HTMLToken& token,
                                    const TextPosition& textPosition)
-    : m_type(token.type()), m_textPosition(textPosition) {
+    : m_type(token.type()),
+      m_isAll8BitData(false),
+      m_textPosition(textPosition) {
   switch (m_type) {
     case HTMLTokenTypes::Uninitialized:
       ASSERT_NOT_REACHED();
@@ -77,10 +79,11 @@ CompactHTMLToken::CompactHTMLToken(const HTMLToken& token,
     // Fall through!
     case HTMLTokenTypes::Comment:
     case HTMLTokenTypes::Character:
-      if (token.isAll8BitData())
+      if (token.isAll8BitData()) {
         m_data = String::make8BitFrom16BitSource(token.data().data(),
                                                  token.data().size());
-      else
+        m_isAll8BitData = true;
+      } else
         m_data = String(token.data().data(), token.data().size());
       break;
     default:
