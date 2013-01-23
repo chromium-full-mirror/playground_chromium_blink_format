@@ -96,6 +96,8 @@ class InspectorFrontendHost : public RefCounted<InspectorFrontendHost> {
                                                const String& rootURL);
 #endif
 
+  bool isUnderTest();
+
  private:
 #if ENABLE(CONTEXT_MENUS)
   friend class FrontendMenuProvider;

@@ -84,6 +84,10 @@ void DRTDevToolsClient::undockWindow() {
   // Not implemented.
 }
 
+bool DRTDevToolsClient::isUnderTest() {
+  return true;
+}
+
 void DRTDevToolsClient::asyncCall(const WebString& args) {
   postTask(new AsyncCallTask(this, args));
 }

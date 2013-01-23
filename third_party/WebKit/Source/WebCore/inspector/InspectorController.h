@@ -106,6 +106,7 @@ class InspectorController {
   void hideHighlight();
   Node* highlightedNode() const;
 
+  bool isUnderTest();
   void evaluateForTestInFrontend(long callId, const String& script);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
@@ -154,6 +155,7 @@ class InspectorController {
   Page* m_page;
   InspectorClient* m_inspectorClient;
   InspectorAgentRegistry m_agents;
+  bool m_isUnderTest;
 };
 }
 

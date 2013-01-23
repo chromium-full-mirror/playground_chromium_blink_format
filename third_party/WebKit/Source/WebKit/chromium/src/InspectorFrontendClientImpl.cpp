@@ -167,4 +167,8 @@ void InspectorFrontendClientImpl::removeFileSystem(
   m_client->removeFileSystem(fileSystemPath);
 }
 
+bool InspectorFrontendClientImpl::isUnderTest() {
+  return m_client->isUnderTest();
+}
+
 }  // namespace WebKit
