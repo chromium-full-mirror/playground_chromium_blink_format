@@ -153,7 +153,8 @@ static v8::Handle<v8::Value> acceptTransferListCallback(
   if (args.Length() > 1) {
     if (!extractTransferables(args[1], messagePortArrayTransferList,
                               arrayBufferArrayTransferList, args.GetIsolate()))
-      return throwTypeError("Could not extract transferables");
+      return throwTypeError("Could not extract transferables",
+                            args.GetIsolate());
   }
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(
@@ -182,7 +183,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   if (args.Length() > 1) {
     if (!extractTransferables(args[1], messagePortArrayTx, arrayBufferArrayTx,
                               args.GetIsolate()))
-      return throwTypeError("Could not extract transferables");
+      return throwTypeError("Could not extract transferables",
+                            args.GetIsolate());
   }
   bool firstDidThrow = false;
   RefPtr<SerializedScriptValue> first = SerializedScriptValue::create(
@@ -203,7 +205,8 @@ static v8::Handle<v8::Value> multiTransferListCallback(
   if (args.Length() > 3) {
     if (!extractTransferables(args[3], messagePortArrayTxx, arrayBufferArrayTxx,
                               args.GetIsolate()))
-      return throwTypeError("Could not extract transferables");
+      return throwTypeError("Could not extract transferables",
+                            args.GetIsolate());
   }
   bool secondDidThrow = false;
   RefPtr<SerializedScriptValue> second = SerializedScriptValue::create(
@@ -265,7 +268,8 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
     const v8::Arguments& args) {
   if (!args.IsConstructCall())
     return throwTypeError(
-        "DOM object constructor cannot be called as a function.");
+        "DOM object constructor cannot be called as a function.",
+        args.GetIsolate());
 
   if (ConstructorMode::current() == ConstructorMode::WrapExistingObject)
     return args.Holder();
@@ -279,7 +283,8 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
   if (args.Length() > 2) {
     if (!extractTransferables(args[2], messagePortArrayTransferList,
                               arrayBufferArrayTransferList, args.GetIsolate()))
-      return throwTypeError("Could not extract transferables");
+      return throwTypeError("Could not extract transferables",
+                            args.GetIsolate());
   }
   bool dataDidThrow = false;
   RefPtr<SerializedScriptValue> data = SerializedScriptValue::create(

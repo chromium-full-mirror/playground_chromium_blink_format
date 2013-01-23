@@ -78,7 +78,7 @@ bool extractTransferables(v8::Local<v8::Value> value,
     v8::Local<v8::Array> array = v8::Local<v8::Array>::Cast(value);
     length = array->Length();
   } else {
-    if (toV8Sequence(value, length).IsEmpty())
+    if (toV8Sequence(value, length, isolate).IsEmpty())
       return false;
   }
 
@@ -106,7 +106,7 @@ bool extractTransferables(v8::Local<v8::Value> value,
       arrayBuffers.append(
           V8ArrayBuffer::toNative(v8::Handle<v8::Object>::Cast(transferrable)));
     else {
-      throwTypeError();
+      throwTypeError(0, isolate);
       return false;
     }
   }
@@ -121,7 +121,8 @@ bool getMessagePortArray(v8::Local<v8::Value> value,
   if (!result)
     return false;
   if (arrayBuffers.size() > 0) {
-    throwTypeError("MessagePortArray argument must contain only MessagePorts");
+    throwTypeError("MessagePortArray argument must contain only MessagePorts",
+                   isolate);
     return false;
   }
   return true;
