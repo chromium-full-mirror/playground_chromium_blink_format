@@ -65,7 +65,7 @@ class SelectorChecker {
 
   struct SelectorCheckingContext {
     // Initial selector constructor
-    SelectorCheckingContext(CSSSelector* selector,
+    SelectorCheckingContext(const CSSSelector* selector,
                             Element* element,
                             VisitedMatchType visitedMatchType)
         : selector(selector),
@@ -79,7 +79,7 @@ class SelectorChecker {
           hasScrollbarPseudo(false),
           hasSelectionPseudo(false) {}
 
-    CSSSelector* selector;
+    const CSSSelector* selector;
     Element* element;
     const ContainerNode* scope;
     VisitedMatchType visitedMatchType;
@@ -91,7 +91,7 @@ class SelectorChecker {
     bool hasSelectionPseudo;
   };
 
-  bool matches(CSSSelector*,
+  bool matches(const CSSSelector*,
                Element*,
                bool isFastCheckableSelector = false) const;
   template <typename SiblingTraversalStrategy>
@@ -127,7 +127,7 @@ class SelectorChecker {
   static unsigned determineLinkMatchType(const CSSSelector*);
 
  private:
-  bool checkScrollbarPseudoClass(Document*, CSSSelector*) const;
+  bool checkScrollbarPseudoClass(Document*, const CSSSelector*) const;
   static bool isFrameFocused(const Element*);
 
   bool fastCheckRightmostSelector(const CSSSelector*,

@@ -47,7 +47,7 @@ class ContentSelectorChecker {
  public:
   ContentSelectorChecker(Document*);
 
-  bool checkContentSelector(CSSSelector*,
+  bool checkContentSelector(const CSSSelector*,
                             const Vector<RefPtr<Node>>& siblings,
                             int nthNode) const;
 
@@ -63,7 +63,7 @@ class ContentSelectorDataList {
                int nthNode) const;
 
  private:
-  Vector<CSSSelector*> m_selectors;
+  Vector<const CSSSelector*> m_selectors;
 };
 
 class ContentSelectorQuery {

@@ -78,12 +78,12 @@ static inline bool isSelectorMatchingHTMLBasedOnRuleHash(
 
 static inline bool selectorListContainsUncommonAttributeSelector(
     const CSSSelector* selector) {
-  CSSSelectorList* selectorList = selector->selectorList();
+  const CSSSelectorList* selectorList = selector->selectorList();
   if (!selectorList)
     return false;
-  for (CSSSelector* selector = selectorList->first(); selector;
+  for (const CSSSelector* selector = selectorList->first(); selector;
        selector = CSSSelectorList::next(selector)) {
-    for (CSSSelector* component = selector; component;
+    for (const CSSSelector* component = selector; component;
          component = component->tagHistory()) {
       if (component->isAttributeSelector())
         return true;
@@ -208,12 +208,12 @@ void RuleSet::RuleSetSelectorPair::reportMemoryUsage(
 static void collectFeaturesFromRuleData(RuleFeatureSet& features,
                                         const RuleData& ruleData) {
   bool foundSiblingSelector = false;
-  for (CSSSelector* selector = ruleData.selector(); selector;
+  for (const CSSSelector* selector = ruleData.selector(); selector;
        selector = selector->tagHistory()) {
     features.collectFeaturesFromSelector(selector);
 
-    if (CSSSelectorList* selectorList = selector->selectorList()) {
-      for (CSSSelector* subSelector = selectorList->first(); subSelector;
+    if (const CSSSelectorList* selectorList = selector->selectorList()) {
+      for (const CSSSelector* subSelector = selectorList->first(); subSelector;
            subSelector = CSSSelectorList::next(subSelector)) {
         if (!foundSiblingSelector && selector->isSiblingSelector())
           foundSiblingSelector = true;

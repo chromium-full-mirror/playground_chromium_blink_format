@@ -1096,7 +1096,7 @@ InspectorStyleSheet::buildObjectForSelectorList(CSSStyleRule* rule) {
   else {
     selectors = TypeBuilder::Array<String>::create();
     const CSSSelectorList& selectorList = rule->styleRule()->selectorList();
-    for (CSSSelector* selector = selectorList.first(); selector;
+    for (const CSSSelector* selector = selectorList.first(); selector;
          selector = CSSSelectorList::next(selector))
       selectors->addItem(selector->selectorText());
   }

@@ -410,9 +410,9 @@ void ContentDistributor::collectSelectFeatureSetFrom(ShadowRoot* root) {
         continue;
       const CSSSelectorList& list =
           toHTMLContentElement(element)->selectorList();
-      for (CSSSelector* selector = list.first(); selector;
+      for (const CSSSelector* selector = list.first(); selector;
            selector = CSSSelectorList::next(selector)) {
-        for (CSSSelector* component = selector; component;
+        for (const CSSSelector* component = selector; component;
              component = component->tagHistory())
           m_selectFeatures.collectFeaturesFromSelector(component);
       }

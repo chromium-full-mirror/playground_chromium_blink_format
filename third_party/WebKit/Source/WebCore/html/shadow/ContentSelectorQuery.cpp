@@ -41,7 +41,7 @@ ContentSelectorChecker::ContentSelectorChecker(Document* document)
 }
 
 bool ContentSelectorChecker::checkContentSelector(
-    CSSSelector* selector,
+    const CSSSelector* selector,
     const Vector<RefPtr<Node>>& siblings,
     int nth) const {
   SelectorChecker::SelectorCheckingContext context(
@@ -54,7 +54,7 @@ bool ContentSelectorChecker::checkContentSelector(
 }
 
 void ContentSelectorDataList::initialize(const CSSSelectorList& selectors) {
-  for (CSSSelector* selector = selectors.first(); selector;
+  for (const CSSSelector* selector = selectors.first(); selector;
        selector = CSSSelectorList::next(selector))
     m_selectors.append(selector);
 }

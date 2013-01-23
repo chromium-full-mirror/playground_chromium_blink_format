@@ -45,12 +45,12 @@ StyleInvalidationAnalysis::StyleInvalidationAnalysis(
 static bool determineSelectorScopes(const CSSSelectorList& selectorList,
                                     HashSet<AtomicStringImpl*>& idScopes,
                                     HashSet<AtomicStringImpl*>& classScopes) {
-  for (CSSSelector* selector = selectorList.first(); selector;
+  for (const CSSSelector* selector = selectorList.first(); selector;
        selector = CSSSelectorList::next(selector)) {
-    CSSSelector* scopeSelector = 0;
+    const CSSSelector* scopeSelector = 0;
     // This picks the widest scope, not the narrowest, to minimize the number of
     // found scopes.
-    for (CSSSelector* current = selector; current;
+    for (const CSSSelector* current = selector; current;
          current = current->tagHistory()) {
       // Prefer ids over classes.
       if (current->m_match == CSSSelector::Id)

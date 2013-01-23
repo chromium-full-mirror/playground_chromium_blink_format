@@ -1281,7 +1281,7 @@ InspectorCSSAgent::buildArrayForMatchedRuleList(CSSRuleList* ruleList,
         TypeBuilder::Array<int>::create();
     const CSSSelectorList& selectorList = rule->styleRule()->selectorList();
     long index = 0;
-    for (CSSSelector* selector = selectorList.first(); selector;
+    for (const CSSSelector* selector = selectorList.first(); selector;
          selector = CSSSelectorList::next(selector)) {
       ExceptionCode ec;
       bool matched =

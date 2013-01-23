@@ -48,9 +48,9 @@ class SelectorDataList {
 
  private:
   struct SelectorData {
-    SelectorData(CSSSelector* selector, bool isFastCheckable)
+    SelectorData(const CSSSelector* selector, bool isFastCheckable)
         : selector(selector), isFastCheckable(isFastCheckable) {}
-    CSSSelector* selector;
+    const CSSSelector* selector;
     bool isFastCheckable;
   };
 
