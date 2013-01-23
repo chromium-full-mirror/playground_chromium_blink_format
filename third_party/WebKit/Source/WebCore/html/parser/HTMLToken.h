@@ -288,6 +288,7 @@ class AtomicHTMLToken : public RefCounted<AtomicHTMLToken> {
         m_doctypeData->m_systemIdentifier.append(
             token.systemIdentifier().characters(),
             token.systemIdentifier().length());
+        m_doctypeData->m_forceQuirks = token.doctypeForcesQuirks();
         break;
       case HTMLTokenTypes::EndOfFile:
         break;

@@ -47,6 +47,7 @@ CompactHTMLToken::CompactHTMLToken(const HTMLToken& token,
                                    const TextPosition& textPosition)
     : m_type(token.type()),
       m_isAll8BitData(false),
+      m_doctypeForcesQuirks(false),
       m_textPosition(textPosition) {
   switch (m_type) {
     case HTMLTokenTypes::Uninitialized:
@@ -61,6 +62,7 @@ CompactHTMLToken::CompactHTMLToken(const HTMLToken& token,
       String systemIdentifier(token.systemIdentifier().data(),
                               token.systemIdentifier().size());
       m_attributes.append(CompactAttribute(publicIdentifier, systemIdentifier));
+      m_doctypeForcesQuirks = token.forceQuirks();
       break;
     }
     case HTMLTokenTypes::EndOfFile:
