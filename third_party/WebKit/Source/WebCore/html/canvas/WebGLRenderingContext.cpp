@@ -4058,14 +4058,14 @@ void WebGLRenderingContext::texImage2DImpl(
                       "bad image data");
     return;
   }
-  GraphicsContext3D::SourceDataFormat sourceDataFormat =
+  GraphicsContext3D::DataFormat sourceDataFormat =
       imageExtractor.imageSourceFormat();
   GraphicsContext3D::AlphaOp alphaOp = imageExtractor.imageAlphaOp();
   const void* imagePixelData = imageExtractor.imagePixelData();
 
   bool needConversion = true;
   if (type == GraphicsContext3D::UNSIGNED_BYTE &&
-      sourceDataFormat == GraphicsContext3D::SourceFormatRGBA8 &&
+      sourceDataFormat == GraphicsContext3D::DataFormatRGBA8 &&
       format == GraphicsContext3D::RGBA &&
       alphaOp == GraphicsContext3D::AlphaDoNothing && !flipY)
     needConversion = false;
@@ -4401,14 +4401,14 @@ void WebGLRenderingContext::texSubImage2DImpl(
                       "bad image");
     return;
   }
-  GraphicsContext3D::SourceDataFormat sourceDataFormat =
+  GraphicsContext3D::DataFormat sourceDataFormat =
       imageExtractor.imageSourceFormat();
   GraphicsContext3D::AlphaOp alphaOp = imageExtractor.imageAlphaOp();
   const void* imagePixelData = imageExtractor.imagePixelData();
 
   bool needConversion = true;
   if (type == GraphicsContext3D::UNSIGNED_BYTE &&
-      sourceDataFormat == GraphicsContext3D::SourceFormatRGBA8 &&
+      sourceDataFormat == GraphicsContext3D::DataFormatRGBA8 &&
       format == GraphicsContext3D::RGBA &&
       alphaOp == GraphicsContext3D::AlphaDoNothing && !flipY)
     needConversion = false;
