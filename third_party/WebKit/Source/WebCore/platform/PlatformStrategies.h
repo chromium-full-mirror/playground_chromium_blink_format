@@ -36,6 +36,7 @@ class LoaderStrategy;
 class PasteboardStrategy;
 class PluginStrategy;
 class SharedWorkerStrategy;
+class StorageStrategy;
 class VisitedLinkStrategy;
 
 class PlatformStrategies {
@@ -82,6 +83,12 @@ class PlatformStrategies {
     return m_visitedLinkStrategy;
   }
 
+  StorageStrategy* storageStrategy() {
+    if (!m_storageStrategy)
+      m_storageStrategy = createStorageStrategy();
+    return m_storageStrategy;
+  }
+
  protected:
   PlatformStrategies()
       : m_cookiesStrategy(0),
@@ -90,6 +97,7 @@ class PlatformStrategies {
         m_pasteboardStrategy(0),
         m_pluginStrategy(0),
         m_sharedWorkerStrategy(0),
+        m_storageStrategy(0),
         m_visitedLinkStrategy(0) {}
 
   virtual ~PlatformStrategies() {}
@@ -101,6 +109,7 @@ class PlatformStrategies {
   virtual PasteboardStrategy* createPasteboardStrategy() = 0;
   virtual PluginStrategy* createPluginStrategy() = 0;
   virtual SharedWorkerStrategy* createSharedWorkerStrategy() = 0;
+  virtual StorageStrategy* createStorageStrategy() = 0;
   virtual VisitedLinkStrategy* createVisitedLinkStrategy() = 0;
 
   CookiesStrategy* m_cookiesStrategy;
@@ -109,6 +118,7 @@ class PlatformStrategies {
   PasteboardStrategy* m_pasteboardStrategy;
   PluginStrategy* m_pluginStrategy;
   SharedWorkerStrategy* m_sharedWorkerStrategy;
+  StorageStrategy* m_storageStrategy;
   VisitedLinkStrategy* m_visitedLinkStrategy;
 };
 

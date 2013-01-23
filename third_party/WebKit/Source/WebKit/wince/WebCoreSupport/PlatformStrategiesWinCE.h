@@ -31,6 +31,7 @@
 #include "PlatformStrategies.h"
 #include "PluginStrategy.h"
 #include "SharedWorkerStrategy.h"
+#include "StorageStrategy.h"
 #include "VisitedLinkStrategy.h"
 
 class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
@@ -39,6 +40,7 @@ class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
                                 private WebCore::LoaderStrategy,
                                 private WebCore::PluginStrategy,
                                 private WebCore::SharedWorkerStrategy,
+                                private WebCore::StorageStrategy,
                                 private WebCore::VisitedLinkStrategy {
  public:
   static void initialize();
@@ -53,6 +55,7 @@ class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy();
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy();
+  virtual WebCore::StorageStrategy* createStorageStrategy();
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy();
 
   // WebCore::CookiesStrategy

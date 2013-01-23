@@ -32,6 +32,7 @@
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/PluginStrategy.h>
 #include <WebCore/SharedWorkerStrategy.h>
+#include <WebCore/StorageStrategy.h>
 #include <WebCore/VisitedLinkStrategy.h>
 
 class WebPlatformStrategies : public WebCore::PlatformStrategies,
@@ -40,6 +41,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
                               private WebCore::LoaderStrategy,
                               private WebCore::PluginStrategy,
                               private WebCore::SharedWorkerStrategy,
+                              private WebCore::StorageStrategy,
                               private WebCore::VisitedLinkStrategy {
  public:
   static void initialize();
@@ -54,6 +56,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy();
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy();
+  virtual WebCore::StorageStrategy* createStorageStrategy();
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy();
 
   // WebCore::CookiesStrategy

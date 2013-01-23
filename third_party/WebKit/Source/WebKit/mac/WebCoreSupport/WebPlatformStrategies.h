@@ -33,6 +33,7 @@
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/PluginStrategy.h>
 #include <WebCore/SharedWorkerStrategy.h>
+#include <WebCore/StorageStrategy.h>
 #include <WebCore/VisitedLinkStrategy.h>
 
 class WebPlatformStrategies : public WebCore::PlatformStrategies,
@@ -42,6 +43,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
                               private WebCore::PasteboardStrategy,
                               private WebCore::PluginStrategy,
                               private WebCore::SharedWorkerStrategy,
+                              private WebCore::StorageStrategy,
                               private WebCore::VisitedLinkStrategy {
  public:
   static void initialize();
@@ -56,6 +58,7 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual WebCore::PasteboardStrategy* createPasteboardStrategy() OVERRIDE;
   virtual WebCore::PluginStrategy* createPluginStrategy() OVERRIDE;
   virtual WebCore::SharedWorkerStrategy* createSharedWorkerStrategy() OVERRIDE;
+  virtual WebCore::StorageStrategy* createStorageStrategy() override;
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy() OVERRIDE;
 
   // WebCore::CookiesStrategy
@@ -84,10 +87,16 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   // WebCore::DatabaseStrategy
   // - Using default implementation.
 
+  // WebCore::LoaderStrategy
+  // - Using default implementation.
+
   // WebCore::PluginStrategy
   virtual void refreshPlugins() OVERRIDE;
   virtual void getPluginInfo(const WebCore::Page*,
                              Vector<WebCore::PluginInfo>&) OVERRIDE;
+
+  // WebCore::LoaderStrategy
+  // - Using default implementation.
 
   // WebCore::VisitedLinkStrategy
   virtual bool isLinkVisited(WebCore::Page*,
