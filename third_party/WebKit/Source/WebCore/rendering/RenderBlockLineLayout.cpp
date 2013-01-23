@@ -1290,14 +1290,7 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
         ->layer()
         ->setStaticBlockPosition(blockHeight);
   }
-
-  if (child->style()->isOriginalDisplayInlineType())
-    block->setStaticInlinePositionForChild(
-        child, blockHeight,
-        block->startAlignedOffsetForLine(blockHeight, false));
-  else
-    block->setStaticInlinePositionForChild(
-        child, blockHeight, block->startOffsetForContent(blockHeight));
+  block->updateStaticInlinePositionForChild(child, blockHeight);
   child->layer()->setStaticBlockPosition(blockHeight);
 }
 

@@ -674,6 +674,7 @@ class RenderBlock : public RenderBox {
   void setStaticInlinePositionForChild(RenderBox*,
                                        LayoutUnit blockOffset,
                                        LayoutUnit inlinePosition);
+  void updateStaticInlinePositionForChild(RenderBox*, LayoutUnit logicalTop);
 
   LayoutUnit computeStartPositionDeltaForChildAvoidingFloats(
       const RenderBox* child,
