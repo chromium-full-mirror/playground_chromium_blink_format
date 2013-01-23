@@ -672,7 +672,9 @@ void QWebPageAdapter::inputMethodEvent(QInputMethodEvent* ev) {
 
   Node* node = 0;
   if (frame->selection()->rootEditableElement())
-    node = frame->selection()->rootEditableElement()->shadowAncestorNode();
+    node = frame->selection()
+               ->rootEditableElement()
+               ->deprecatedShadowAncestorNode();
 
   Vector<CompositionUnderline> underlines;
   bool hasSelection = false;
@@ -770,7 +772,7 @@ QVariant QWebPageAdapter::inputMethodQuery(
   if (frame->selection()->rootEditableElement())
     renderer = frame->selection()
                    ->rootEditableElement()
-                   ->shadowAncestorNode()
+                   ->deprecatedShadowAncestorNode()
                    ->renderer();
 
   if (renderer && renderer->isTextControl())

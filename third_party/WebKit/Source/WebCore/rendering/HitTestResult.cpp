@@ -253,11 +253,11 @@ HitTestResult& HitTestResult::operator=(const HitTestResult& other) {
 void HitTestResult::setToNonShadowAncestor() {
   Node* node = innerNode();
   if (node)
-    node = node->shadowAncestorNode();
+    node = node->deprecatedShadowAncestorNode();
   setInnerNode(node);
   node = innerNonSharedNode();
   if (node)
-    node = node->shadowAncestorNode();
+    node = node->deprecatedShadowAncestorNode();
   setInnerNonSharedNode(node);
 }
 
@@ -696,7 +696,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
     return true;
 
   if (!request.allowsShadowContent())
-    node = node->shadowAncestorNode();
+    node = node->deprecatedShadowAncestorNode();
 
   mutableRectBasedTestResult().add(node);
 
@@ -719,7 +719,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
     return true;
 
   if (!request.allowsShadowContent())
-    node = node->shadowAncestorNode();
+    node = node->deprecatedShadowAncestorNode();
 
   mutableRectBasedTestResult().add(node);
 

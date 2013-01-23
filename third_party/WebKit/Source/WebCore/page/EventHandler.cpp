@@ -1979,8 +1979,9 @@ bool EventHandler::handleMouseReleaseEvent(
 
   Node* clickTarget = mev.targetNode();
   if (clickTarget)
-    clickTarget = clickTarget->shadowAncestorNode();
-  Node* adjustedClickNode = m_clickNode ? m_clickNode->shadowAncestorNode() : 0;
+    clickTarget = clickTarget->deprecatedShadowAncestorNode();
+  Node* adjustedClickNode =
+      m_clickNode ? m_clickNode->deprecatedShadowAncestorNode() : 0;
 
   bool contextMenuEvent = mouseEvent.button() == RightButton;
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
@@ -3005,7 +3006,7 @@ bool EventHandler::bestClickableNodeForTouchPoint(const IntPoint& touchCenter,
   bool success = findBestClickableCandidate(
       targetNode, targetPoint, touchCenter, touchRect, *nodeList.get());
   if (success && targetNode)
-    targetNode = targetNode->shadowAncestorNode();
+    targetNode = targetNode->deprecatedShadowAncestorNode();
   return success;
 }
 

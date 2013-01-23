@@ -3063,9 +3063,10 @@ PassRefPtr<Range> Editor::rangeOfString(const String& target,
   if (resultRange->collapsed() && shadowTreeRoot) {
     searchRange = rangeOfContents(m_frame->document());
     if (forward)
-      searchRange->setStartAfter(shadowTreeRoot->shadowAncestorNode());
+      searchRange->setStartAfter(
+          shadowTreeRoot->deprecatedShadowAncestorNode());
     else
-      searchRange->setEndBefore(shadowTreeRoot->shadowAncestorNode());
+      searchRange->setEndBefore(shadowTreeRoot->deprecatedShadowAncestorNode());
 
     resultRange = findPlainText(searchRange.get(), target, options);
   }
@@ -3132,7 +3133,8 @@ unsigned Editor::countMatchesForText(const String& target,
         break;
 
       searchRange->setStartAfter(
-          resultRange->startContainer()->shadowAncestorNode(), exception);
+          resultRange->startContainer()->deprecatedShadowAncestorNode(),
+          exception);
       searchRange->setEnd(originalEndContainer, originalEndOffset, exception);
       continue;
     }

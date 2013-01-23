@@ -639,7 +639,7 @@ static void clearSelectionIfNeeded(Frame* oldFocusedFrame,
   Node* selectionStartNode = s->selection().start().deprecatedNode();
   if (selectionStartNode == newFocusedNode ||
       selectionStartNode->isDescendantOf(newFocusedNode) ||
-      selectionStartNode->shadowAncestorNode() == newFocusedNode)
+      selectionStartNode->deprecatedShadowAncestorNode() == newFocusedNode)
     return;
 
   if (Node* mousePressNode =
@@ -651,7 +651,7 @@ static void clearSelectionIfNeeded(Frame* oldFocusedFrame,
       if (!root)
         return;
 
-      if (Node* shadowAncestorNode = root->shadowAncestorNode()) {
+      if (Node* shadowAncestorNode = root->deprecatedShadowAncestorNode()) {
         if (!shadowAncestorNode->hasTagName(inputTag) &&
             !shadowAncestorNode->hasTagName(textareaTag))
           return;

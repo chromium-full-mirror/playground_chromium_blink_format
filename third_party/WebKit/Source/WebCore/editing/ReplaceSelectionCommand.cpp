@@ -172,7 +172,7 @@ ReplacementFragment::ReplacementFragment(Document* document,
   if (!editableRoot)
     return;
 
-  Node* shadowAncestorNode = editableRoot->shadowAncestorNode();
+  Node* shadowAncestorNode = editableRoot->deprecatedShadowAncestorNode();
 
   if (!editableRoot->getAttributeEventListener(
           eventNames().webkitBeforeTextInsertedEvent) &&

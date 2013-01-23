@@ -348,7 +348,7 @@ void InPageSearchManager::scopeStringMatches(const String& text,
       if (!resultRange->startContainer()->isInShadowTree())
         break;
       searchRange->setStartAfter(
-          resultRange->startContainer()->shadowAncestorNode(), ec);
+          resultRange->startContainer()->deprecatedShadowAncestorNode(), ec);
       searchRange->setEnd(originalEndContainer, originalEndOffset, ec);
       continue;
     }
