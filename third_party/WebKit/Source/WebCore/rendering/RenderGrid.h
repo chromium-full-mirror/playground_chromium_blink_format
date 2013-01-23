@@ -72,6 +72,9 @@ class RenderGrid : public RenderBlock {
   LayoutUnit minContentForChild(RenderBox*,
                                 TrackSizingDirection,
                                 Vector<GridTrack>& columnTracks);
+  LayoutUnit maxContentForChild(RenderBox*,
+                                TrackSizingDirection,
+                                Vector<GridTrack>& columnTracks);
   LayoutPoint findChildLogicalPosition(RenderBox*,
                                        const Vector<GridTrack>& columnTracks,
                                        const Vector<GridTrack>& rowTracks);
