@@ -32,6 +32,13 @@ namespace WebCore {
 
 typedef DOMWindow AbstractView;
 
+struct UIEventInit : public EventInit {
+  UIEventInit();
+
+  RefPtr<AbstractView> view;
+  int detail;
+};
+
 class UIEvent : public Event {
  public:
   static PassRefPtr<UIEvent> create() { return adoptRef(new UIEvent); }
@@ -41,6 +48,10 @@ class UIEvent : public Event {
                                     PassRefPtr<AbstractView> view,
                                     int detail) {
     return adoptRef(new UIEvent(type, canBubble, cancelable, view, detail));
+  }
+  static PassRefPtr<UIEvent> create(const AtomicString& type,
+                                    const UIEventInit& initializer) {
+    return adoptRef(new UIEvent(type, initializer));
   }
   virtual ~UIEvent();
 
@@ -74,6 +85,7 @@ class UIEvent : public Event {
           bool cancelable,
           PassRefPtr<AbstractView>,
           int detail);
+  UIEvent(const AtomicString&, const UIEventInit&);
 
  private:
   RefPtr<AbstractView> m_view;
