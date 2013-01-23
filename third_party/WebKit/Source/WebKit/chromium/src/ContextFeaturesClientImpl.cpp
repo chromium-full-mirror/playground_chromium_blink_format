@@ -68,7 +68,7 @@ class ContextFeaturesCache : public Supplement<ScriptExecutionContext> {
                           // it can be changed dynamically.
   };
 
-  static const AtomicString& supplementName();
+  static const char* supplementName();
   static ContextFeaturesCache* from(Document*);
 
   Entry& entryFor(ContextFeatures::FeatureType type) {
@@ -84,9 +84,8 @@ class ContextFeaturesCache : public Supplement<ScriptExecutionContext> {
   Entry m_entries[ContextFeatures::FeatureTypeSize];
 };
 
-const AtomicString& ContextFeaturesCache::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("ContextFeaturesCache"));
-  return name;
+const char* ContextFeaturesCache::supplementName() {
+  return "ContextFeaturesCache";
 }
 
 ContextFeaturesCache* ContextFeaturesCache::from(Document* document) {

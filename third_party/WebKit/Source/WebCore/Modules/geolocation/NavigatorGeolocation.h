@@ -42,6 +42,7 @@ class NavigatorGeolocation : public Supplement<Navigator>,
 
  private:
   NavigatorGeolocation(Frame*);
+  static const char* supplementName();
 
   mutable RefPtr<Geolocation> m_geolocation;
 };

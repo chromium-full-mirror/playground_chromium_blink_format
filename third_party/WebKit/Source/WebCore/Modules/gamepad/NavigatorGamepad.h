@@ -46,6 +46,7 @@ class NavigatorGamepad : public Supplement<Navigator> {
 
  private:
   NavigatorGamepad();
+  static const char* supplementName();
 
   RefPtr<GamepadList> m_gamepads;
 };

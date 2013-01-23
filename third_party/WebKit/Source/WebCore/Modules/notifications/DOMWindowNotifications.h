@@ -56,6 +56,7 @@ class DOMWindowNotifications : public Supplement<DOMWindow>,
   explicit DOMWindowNotifications(DOMWindow*);
 
   NotificationCenter* webkitNotifications();
+  static const char* supplementName();
 
   DOMWindow* m_window;
   RefPtr<NotificationCenter> m_notificationCenter;

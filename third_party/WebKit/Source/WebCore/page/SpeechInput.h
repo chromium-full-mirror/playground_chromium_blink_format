@@ -58,7 +58,7 @@ class SpeechInput : public SpeechInputListener, public Supplement<Page> {
   virtual ~SpeechInput();
 
   static PassOwnPtr<SpeechInput> create(SpeechInputClient*);
-  static const AtomicString& supplementName();
+  static const char* supplementName();
   static SpeechInput* from(Page* page) {
     return static_cast<SpeechInput*>(
         Supplement<Page>::from(page, supplementName()));

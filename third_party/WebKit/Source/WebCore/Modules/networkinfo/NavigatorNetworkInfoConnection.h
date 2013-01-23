@@ -44,6 +44,7 @@ class NavigatorNetworkInfoConnection : public Supplement<Navigator> {
 
  private:
   NavigatorNetworkInfoConnection();
+  static const char* supplementName();
 
   RefPtr<NetworkInfoConnection> m_connection;
 };

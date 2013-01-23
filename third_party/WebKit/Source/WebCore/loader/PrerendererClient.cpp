@@ -34,17 +34,14 @@
 
 #include "Page.h"
 #include "Supplementable.h"
-#include <wtf/text/AtomicString.h>
 
 #if ENABLE(LINK_PRERENDER)
 
 namespace WebCore {
 
 // static
-const AtomicString& PrerendererClient::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("PrerendererClient",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* PrerendererClient::supplementName() {
+  return "PrerendererClient";
 }
 
 // static

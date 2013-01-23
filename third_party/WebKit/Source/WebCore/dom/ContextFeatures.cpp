@@ -38,10 +38,8 @@ ContextFeaturesClient* ContextFeaturesClient::empty() {
   return &empty;
 }
 
-const AtomicString& ContextFeatures::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name,
-                      ("ContextFeatures", AtomicString::ConstructFromLiteral));
-  return name;
+const char* ContextFeatures::supplementName() {
+  return "ContextFeatures";
 }
 
 ContextFeatures* ContextFeatures::defaultSwitch() {

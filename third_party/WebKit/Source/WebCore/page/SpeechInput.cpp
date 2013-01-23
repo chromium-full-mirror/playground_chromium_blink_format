@@ -115,10 +115,8 @@ void SpeechInput::cancelRecognition(int listenerId) {
   m_client->cancelRecognition(listenerId);
 }
 
-const AtomicString& SpeechInput::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name,
-                      ("SpeechInput", AtomicString::ConstructFromLiteral));
-  return name;
+const char* SpeechInput::supplementName() {
+  return "SpeechInput";
 }
 
 void provideSpeechInputTo(Page* page, SpeechInputClient* client) {

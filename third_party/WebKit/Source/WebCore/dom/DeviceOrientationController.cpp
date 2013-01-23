@@ -71,10 +71,8 @@ PassRefPtr<Event> DeviceOrientationController::getLastEvent() {
       deviceOrientationClient()->lastOrientation());
 }
 
-const AtomicString& DeviceOrientationController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DeviceOrientationController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* DeviceOrientationController::supplementName() {
+  return "DeviceOrientationController";
 }
 
 DeviceOrientationController* DeviceOrientationController::from(Page* page) {

@@ -54,12 +54,12 @@ class RefCountedSupplement : public RefCounted<S> {
   };
 
   static void provideTo(Supplementable<T>* host,
-                        const AtomicString& key,
+                        const char* key,
                         PassRefPtr<ThisType> supplement) {
     host->provideSupplement(key, adoptPtr(new Wrapper(supplement)));
   }
 
-  static ThisType* from(Supplementable<T>* host, const AtomicString& key) {
+  static ThisType* from(Supplementable<T>* host, const char* key) {
     Supplement<T>* found = host->requireSupplement(key);
     if (!found)
       return 0;

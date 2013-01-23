@@ -59,6 +59,8 @@ class DatabaseContext : public Supplement<ScriptExecutionContext> {
 
  private:
   explicit DatabaseContext(ScriptExecutionContext*);
+  static const char* supplementName();
+  static DatabaseContext* existingDatabaseContextFrom(ScriptExecutionContext*);
 
   ScriptExecutionContext* m_scriptExecutionContext;
   RefPtr<DatabaseThread> m_databaseThread;

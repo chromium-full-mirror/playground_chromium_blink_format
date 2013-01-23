@@ -80,10 +80,8 @@ void NetworkInfoController::didChangeNetworkInformation(
     (*it)->didChangeNetworkInformation(event, networkInformation);
 }
 
-const AtomicString& NetworkInfoController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("NetworkInfoController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* NetworkInfoController::supplementName() {
+  return "NetworkInfoController";
 }
 
 void provideNetworkInfoTo(Page* page, NetworkInfoClient* client) {

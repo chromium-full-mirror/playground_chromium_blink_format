@@ -46,7 +46,7 @@ class NavigatorContentUtils
  public:
   virtual ~NavigatorContentUtils();
 
-  static const AtomicString& supplementName();
+  static const char* supplementName();
   static NavigatorContentUtils* from(Page*);
 
   static void registerProtocolHandler(Navigator*,

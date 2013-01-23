@@ -30,10 +30,8 @@
 
 namespace WebCore {
 
-const AtomicString& SpeechRecognitionController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("SpeechRecognitionController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* SpeechRecognitionController::supplementName() {
+  return "SpeechRecognitionController";
 }
 
 SpeechRecognitionController::SpeechRecognitionController(

@@ -46,10 +46,8 @@ DOMWindowPagePopup::~DOMWindowPagePopup() {
   m_controller->clearPagePopupClient();
 }
 
-const AtomicString& DOMWindowPagePopup::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DOMWindowPagePopup",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* DOMWindowPagePopup::supplementName() {
+  return "DOMWindowPagePopup";
 }
 
 PagePopupController* DOMWindowPagePopup::pagePopupController(

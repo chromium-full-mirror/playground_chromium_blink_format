@@ -41,6 +41,7 @@ class NavigatorBattery : public Supplement<Navigator> {
 
  private:
   NavigatorBattery();
+  static const char* supplementName();
 
   RefPtr<BatteryManager> m_batteryManager;
 };

@@ -116,10 +116,8 @@ void Vibration::timerStopFired(Timer<Vibration>* timer) {
   }
 }
 
-const AtomicString& Vibration::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name,
-                      ("Vibration", AtomicString::ConstructFromLiteral));
-  return name;
+const char* Vibration::supplementName() {
+  return "Vibration";
 }
 
 bool Vibration::isActive(Page* page) {

@@ -90,10 +90,8 @@ void BatteryController::didChangeBatteryStatus(
     (*it)->didChangeBatteryStatus(event, battery);
 }
 
-const AtomicString& BatteryController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("BatteryController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* BatteryController::supplementName() {
+  return "BatteryController";
 }
 
 bool BatteryController::isActive(Page* page) {

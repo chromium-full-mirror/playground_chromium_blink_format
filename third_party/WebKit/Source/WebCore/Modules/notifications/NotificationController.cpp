@@ -52,10 +52,8 @@ NotificationClient* NotificationController::clientFrom(Page* page) {
   return 0;
 }
 
-const AtomicString& NotificationController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("NotificationController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* NotificationController::supplementName() {
+  return "NotificationController";
 }
 
 void provideNotification(Page* page, NotificationClient* client) {

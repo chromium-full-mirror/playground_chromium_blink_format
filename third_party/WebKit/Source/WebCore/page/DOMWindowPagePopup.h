@@ -49,7 +49,7 @@ class DOMWindowPagePopup : public Supplement<DOMWindow> {
 
  private:
   explicit DOMWindowPagePopup(PagePopupClient*);
-  static const AtomicString& supplementName();
+  static const char* supplementName();
 
   RefPtr<PagePopupController> m_controller;
 };

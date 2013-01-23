@@ -64,10 +64,8 @@ PassRefPtr<Event> DeviceMotionController::getLastEvent() {
                                    deviceMotionClient()->lastMotion());
 }
 
-const AtomicString& DeviceMotionController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DeviceMotionController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* DeviceMotionController::supplementName() {
+  return "DeviceMotionController";
 }
 
 DeviceMotionController* DeviceMotionController::from(Page* page) {

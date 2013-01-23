@@ -44,6 +44,7 @@ class PageGroupIndexedDatabase : public Supplement<PageGroup> {
 
  private:
   PageGroupIndexedDatabase();
+  static const char* supplementName();
 
   RefPtr<IDBFactoryBackendInterface> m_factoryBackend;
 };

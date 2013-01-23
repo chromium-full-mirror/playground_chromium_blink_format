@@ -53,7 +53,7 @@ class SpeechRecognitionController : public Supplement<Page> {
 
   static PassOwnPtr<SpeechRecognitionController> create(
       SpeechRecognitionClient*);
-  static const AtomicString& supplementName();
+  static const char* supplementName();
   static SpeechRecognitionController* from(Page* page) {
     return static_cast<SpeechRecognitionController*>(
         Supplement<Page>::from(page, supplementName()));

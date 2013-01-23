@@ -32,10 +32,8 @@
 
 namespace WebCore {
 
-const AtomicString& UserMediaController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("UserMediaController",
-                                           AtomicString::ConstructFromLiteral));
-  return name;
+const char* UserMediaController::supplementName() {
+  return "UserMediaController";
 }
 
 UserMediaController::UserMediaController(UserMediaClient* client)

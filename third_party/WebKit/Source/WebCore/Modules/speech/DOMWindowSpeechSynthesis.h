@@ -48,6 +48,7 @@ class DOMWindowSpeechSynthesis : public Supplement<DOMWindow>,
   explicit DOMWindowSpeechSynthesis(DOMWindow*);
 
   SpeechSynthesis* speechSynthesis();
+  static const char* supplementName();
 
   RefPtr<SpeechSynthesis> m_speechSynthesis;
 };
