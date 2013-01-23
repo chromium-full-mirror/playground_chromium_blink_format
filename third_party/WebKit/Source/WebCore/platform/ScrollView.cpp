@@ -630,12 +630,9 @@ void ScrollView::updateScrollbars(const IntSize& desiredOffset) {
   }
 
   IntPoint adjustedScrollPosition = IntPoint(desiredOffset);
-
-  if (ScrollAnimator* scrollAnimator = existingScrollAnimator()) {
-    if (!scrollAnimator->isRubberBandInProgress())
-      adjustedScrollPosition =
-          adjustScrollPositionWithinRange(adjustedScrollPosition);
-  }
+  if (!isRubberBandInProgress())
+    adjustedScrollPosition =
+        adjustScrollPositionWithinRange(adjustedScrollPosition);
 
   if (adjustedScrollPosition != scrollPosition() || scrollOriginChanged()) {
     ScrollableArea::scrollToOffsetWithoutAnimation(

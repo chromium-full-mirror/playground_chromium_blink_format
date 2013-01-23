@@ -201,6 +201,7 @@ class FrameView : public ScrollView {
   virtual void updateFixedElementsAfterScrolling();
   virtual bool shouldRubberBandInDirection(ScrollDirection) const;
   virtual bool requestScrollPositionUpdate(const IntPoint&) OVERRIDE;
+  virtual bool isRubberBandInProgress() const OVERRIDE;
 
   // This is different than visibleContentRect() in that it ignores negative (or
   // overly positive)

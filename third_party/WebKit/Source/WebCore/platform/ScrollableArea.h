@@ -185,6 +185,7 @@ class ScrollableArea {
   virtual bool shouldRubberBandInDirection(ScrollDirection) const {
     return true;
   }
+  virtual bool isRubberBandInProgress() const { return false; }
 
   virtual bool scrollAnimatorEnabled() const { return false; }
 
