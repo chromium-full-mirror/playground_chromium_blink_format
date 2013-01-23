@@ -94,11 +94,11 @@ namespace DFG {
 
 inline NO_RETURN_DUE_TO_ASSERT void dfgResetGetByID(RepatchBuffer&,
                                                     StructureStubInfo&) {
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
 }
 inline NO_RETURN_DUE_TO_ASSERT void dfgResetPutByID(RepatchBuffer&,
                                                     StructureStubInfo&) {
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
 }
 }
 }  // namespace JSC::DFG

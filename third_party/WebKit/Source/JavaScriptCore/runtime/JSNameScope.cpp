@@ -75,7 +75,7 @@ void JSNameScope::put(JSCell* cell,
                      slot.isStrictMode()))
     return;
 
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
 }
 
 bool JSNameScope::getOwnPropertySlot(JSCell* cell,

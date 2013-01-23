@@ -1258,7 +1258,7 @@ RegisterID* BinaryOpNode::emitBytecode(BytecodeGenerator& generator,
           op_stricteq, generator.finalDestination(tmp.get(), src1.get()),
           src1.get(), src2);
     else
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
     return generator.emitUnaryOp(
         op_not, generator.finalDestination(dst, tmp.get()), tmp.get());
   }
@@ -1469,7 +1469,7 @@ static ALWAYS_INLINE RegisterID* emitReadModifyAssignment(
       opcodeID = op_mod;
       break;
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return dst;
   }
 

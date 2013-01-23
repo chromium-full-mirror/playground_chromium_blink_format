@@ -97,7 +97,7 @@ GPRReg SpeculativeJIT::fillInteger(NodeIndex nodeIndex,
     case DataFormatStorage:
       // Should only be calling this function if we know this operand to be
       // integer.
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     case DataFormatJSInteger: {
       GPRReg gpr = info.gpr();
@@ -116,7 +116,7 @@ GPRReg SpeculativeJIT::fillInteger(NodeIndex nodeIndex,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidGPRReg;
   }
 }
@@ -200,7 +200,7 @@ FPRReg SpeculativeJIT::fillDouble(NodeIndex nodeIndex) {
     case DataFormatStorage:
       // Should only be calling this function if we know this operand to be
       // numeric.
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     case DataFormatJS: {
       GPRReg jsValueGpr = info.gpr();
@@ -271,7 +271,7 @@ FPRReg SpeculativeJIT::fillDouble(NodeIndex nodeIndex) {
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidFPRReg;
   }
 }
@@ -368,10 +368,10 @@ GPRReg SpeculativeJIT::fillJSValue(NodeIndex nodeIndex) {
     case DataFormatBoolean:
     case DataFormatStorage:
       // this type currently never occurs
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidGPRReg;
   }
 }
@@ -1341,10 +1341,10 @@ GPRReg SpeculativeJIT::fillSpeculateIntInternal(
     }
 
     case DataFormatStorage:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidGPRReg;
   }
 }
@@ -1442,7 +1442,7 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex,
     case DataFormatNone:     // Should have filled, above.
     case DataFormatBoolean:  // This type never occurs.
     case DataFormatStorage:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     case DataFormatCell:
       terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode,
@@ -1523,7 +1523,7 @@ FPRReg SpeculativeJIT::fillSpeculateDouble(NodeIndex nodeIndex,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidFPRReg;
   }
 }
@@ -1607,10 +1607,10 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex,
     }
 
     case DataFormatStorage:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidGPRReg;
   }
 }
@@ -1704,10 +1704,10 @@ GPRReg SpeculativeJIT::fillSpeculateBoolean(NodeIndex nodeIndex,
     }
 
     case DataFormatStorage:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return InvalidGPRReg;
   }
 }
@@ -2925,7 +2925,7 @@ void SpeculativeJIT::compile(Node& node) {
       switch (node.arrayMode().type()) {
         case Array::SelectUsingPredictions:
         case Array::ForceExit:
-          ASSERT_NOT_REACHED();
+          RELEASE_ASSERT_NOT_REACHED();
           terminateSpeculativeExecution(InadequateCoverage, JSValueRegs(),
                                         NoNode);
           break;
@@ -3211,7 +3211,7 @@ void SpeculativeJIT::compile(Node& node) {
               sizeof(double));
           break;
         default:
-          ASSERT_NOT_REACHED();
+          RELEASE_ASSERT_NOT_REACHED();
           break;
       }
       break;
@@ -3230,7 +3230,7 @@ void SpeculativeJIT::compile(Node& node) {
       switch (arrayMode.type()) {
         case Array::SelectUsingPredictions:
         case Array::ForceExit:
-          ASSERT_NOT_REACHED();
+          RELEASE_ASSERT_NOT_REACHED();
           terminateSpeculativeExecution(InadequateCoverage, JSValueRegs(),
                                         NoNode);
           alreadyHandled = true;
@@ -3587,7 +3587,7 @@ void SpeculativeJIT::compile(Node& node) {
           break;
 
         default:
-          ASSERT_NOT_REACHED();
+          RELEASE_ASSERT_NOT_REACHED();
           break;
       }
 
@@ -5402,7 +5402,7 @@ void SpeculativeJIT::compile(Node& node) {
 #if ENABLE(DEBUG_WITH_BREAKPOINT)
       m_jit.breakpoint();
 #else
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
 #endif
       break;
 
@@ -5880,11 +5880,11 @@ void SpeculativeJIT::compile(Node& node) {
 
     case InlineStart:
     case Nop:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       break;
 
     case LastNodeType:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       break;
   }
 

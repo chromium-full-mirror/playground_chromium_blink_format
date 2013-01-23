@@ -1803,7 +1803,7 @@ class X86Assembler {
         *ptr = OP_MOV_GvEv;
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 
@@ -1820,7 +1820,7 @@ class X86Assembler {
       case OP_LEA:
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 

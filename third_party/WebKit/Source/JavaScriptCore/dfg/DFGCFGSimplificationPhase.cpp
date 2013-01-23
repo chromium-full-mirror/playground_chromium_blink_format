@@ -386,7 +386,7 @@ class CFGSimplificationPhase : public Phase {
         break;
       }
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         break;
     }
   }
@@ -602,7 +602,7 @@ class CFGSimplificationPhase : public Phase {
       }
 
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 

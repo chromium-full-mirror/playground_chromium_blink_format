@@ -140,7 +140,7 @@ void VariableEventStream::reconstruct(
               event.operand(), ValueSource::forDataFormat(event.dataFormat()));
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         break;
     }
   }

@@ -273,7 +273,7 @@ void RegExp::compile(JSGlobalData* globalData, Yarr::YarrCharSize charSize) {
   Yarr::YarrPattern pattern(m_patternString, ignoreCase(), multiline(),
                             &m_constructionError);
   if (m_constructionError) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     m_state = ParseError;
     return;
   }
@@ -411,7 +411,7 @@ void RegExp::compileMatchOnly(JSGlobalData* globalData,
   Yarr::YarrPattern pattern(m_patternString, ignoreCase(), multiline(),
                             &m_constructionError);
   if (m_constructionError) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     m_state = ParseError;
     return;
   }

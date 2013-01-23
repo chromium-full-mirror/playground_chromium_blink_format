@@ -150,7 +150,7 @@ void ResolveResult::checkValidity() {
       ASSERT(!m_local);
       return;
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 #endif
@@ -1501,7 +1501,7 @@ RegisterID* BytecodeGenerator::emitGetLocalVar(
       return moveToDestinationIfNeeded(dst, resolveResult.local());
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return 0;
   }
 }
@@ -2566,7 +2566,7 @@ void BytecodeGenerator::beginSwitch(RegisterID* scrutineeRegister,
       emitOpcode(op_switch_string);
       break;
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 
   instructions().append(0);  // place holder for table index

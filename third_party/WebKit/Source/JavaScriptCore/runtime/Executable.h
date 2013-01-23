@@ -894,7 +894,7 @@ inline void ScriptExecutable::unlinkCalls() {
     case FunctionExecutableType:
       return jsCast<FunctionExecutable*>(this)->unlinkCalls();
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 }

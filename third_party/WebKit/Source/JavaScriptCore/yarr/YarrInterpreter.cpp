@@ -475,7 +475,7 @@ class Interpreter {
         return true;
     }
 
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return false;
   }
 
@@ -567,7 +567,7 @@ class Interpreter {
         return true;
     }
 
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return false;
   }
 
@@ -825,7 +825,7 @@ class Interpreter {
     // past end
     // should always be returned as a successful match - we should never
     // backtrack to here.
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return false;
   }
 
@@ -965,7 +965,7 @@ class Interpreter {
         return JSRegExpMatch;
     }
 
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return JSRegExpErrorNoMatch;
   }
 
@@ -1123,7 +1123,7 @@ class Interpreter {
       }
     }
 
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return JSRegExpErrorNoMatch;
   }
 
@@ -1361,7 +1361,7 @@ class Interpreter {
     }
 
     // We should never fall-through to here.
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
 
   backtrack:
     ASSERT(context->term < static_cast<int>(disjunction->terms.size()));
@@ -1370,7 +1370,7 @@ class Interpreter {
       case ByteTerm::TypeSubpatternBegin:
         return JSRegExpNoMatch;
       case ByteTerm::TypeSubpatternEnd:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
 
       case ByteTerm::TypeBodyAlternativeBegin:
       case ByteTerm::TypeBodyAlternativeDisjunction: {
@@ -1392,7 +1392,7 @@ class Interpreter {
         MATCH_NEXT();
       }
       case ByteTerm::TypeBodyAlternativeEnd:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
 
       case ByteTerm::TypeAlternativeBegin:
       case ByteTerm::TypeAlternativeDisjunction: {
@@ -1484,10 +1484,10 @@ class Interpreter {
         BACKTRACK();
 
       case ByteTerm::TypeDotStarEnclosure:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
 
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return JSRegExpErrorNoMatch;
   }
 

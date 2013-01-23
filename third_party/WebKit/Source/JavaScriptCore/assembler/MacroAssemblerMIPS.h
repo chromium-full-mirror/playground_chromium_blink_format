@@ -461,7 +461,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     m_assembler.sqrtd(dst, src);
   }
 
-  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { RELEASE_ASSERT_NOT_REACHED(); }
 
   ConvertibleLoadLabel convertibleLoadPtr(Address address, RegisterID dest) {
     ConvertibleLoadLabel result(this);
@@ -2116,11 +2116,11 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
 
   static void replaceWithJump(CodeLocationLabel instructionStart,
                               CodeLocationLabel destination) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
   }
 
   static ptrdiff_t maxJumpReplacementSize() {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return 0;
   }
 

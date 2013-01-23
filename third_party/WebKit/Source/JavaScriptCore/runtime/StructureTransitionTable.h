@@ -92,7 +92,7 @@ inline IndexingType newIndexingType(IndexingType oldType,
     case AddIndexedAccessors:
       return oldType | MayHaveIndexedAccessors;
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return oldType;
   }
 }

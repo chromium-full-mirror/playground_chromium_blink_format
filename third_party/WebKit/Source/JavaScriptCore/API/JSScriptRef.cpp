@@ -152,7 +152,7 @@ JSValueRef JSScriptEvaluate(JSContextRef context,
   ExecState* exec = toJS(context);
   APIEntryShim entryShim(exec);
   if (script->globalData() != &exec->globalData()) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return 0;
   }
   JSValue internalException;

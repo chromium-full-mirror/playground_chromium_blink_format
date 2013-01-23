@@ -80,7 +80,7 @@ void JSSymbolTableObject::putDirectVirtual(JSObject*,
                                            PropertyName,
                                            JSValue,
                                            unsigned) {
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
 }
 
 }  // namespace JSC

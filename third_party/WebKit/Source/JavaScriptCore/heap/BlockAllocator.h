@@ -370,7 +370,7 @@ BlockAllocator::regionSetFor<HeapBlock<CopyWorkListSegment>>() {
 
 template <typename T>
 inline BlockAllocator::RegionSet& BlockAllocator::regionSetFor() {
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
   return *(RegionSet*)0;
 }
 

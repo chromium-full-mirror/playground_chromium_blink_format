@@ -174,7 +174,7 @@ class ExpressionNode : public Node {
                                               Label*,
                                               Label*,
                                               bool) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
   }
 
   virtual ExpressionNode* stripUnaryPlus() { return this; }

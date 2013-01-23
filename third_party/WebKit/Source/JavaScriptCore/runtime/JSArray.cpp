@@ -776,7 +776,7 @@ void JSArray::push(ExecState* exec, JSValue value) {
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 
@@ -1379,7 +1379,7 @@ void JSArray::sort(ExecState* exec) {
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 
@@ -1630,7 +1630,7 @@ void JSArray::sort(ExecState* exec,
       return;
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 

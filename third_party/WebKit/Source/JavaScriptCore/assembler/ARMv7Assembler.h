@@ -2123,7 +2123,7 @@ class ARMv7Assembler {
         linkBX(reinterpret_cast_ptr<uint16_t*>(from), to);
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         break;
     }
   }
@@ -2260,7 +2260,7 @@ class ARMv7Assembler {
         cacheFlush(ptr, sizeof(uint16_t) * 2);
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 
@@ -2279,7 +2279,7 @@ class ARMv7Assembler {
       case OP_ADD_imm_T3:
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 

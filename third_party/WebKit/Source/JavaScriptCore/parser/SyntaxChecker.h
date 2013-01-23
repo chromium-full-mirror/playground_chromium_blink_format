@@ -519,7 +519,7 @@ class SyntaxChecker {
 
   void assignmentStackAppend(int, int, int, int, int, Operator) {}
   int createAssignment(const JSTokenLocation&, int, int, int, int, int) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return 1;
   }
   const Identifier& getName(const Property& property) const {

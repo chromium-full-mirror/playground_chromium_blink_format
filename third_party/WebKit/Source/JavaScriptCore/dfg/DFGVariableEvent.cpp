@@ -62,7 +62,7 @@ void VariableEvent::dump(PrintStream& out) const {
                  dataFormatToString(dataFormat()));
       break;
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       break;
   }
 }

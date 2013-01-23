@@ -384,11 +384,11 @@ inline bool MarkedBlock::isLive(const JSCell* cell) {
 
     case New:
     case FreeListed:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return false;
   }
 
-  ASSERT_NOT_REACHED();
+  RELEASE_ASSERT_NOT_REACHED();
   return false;
 }
 

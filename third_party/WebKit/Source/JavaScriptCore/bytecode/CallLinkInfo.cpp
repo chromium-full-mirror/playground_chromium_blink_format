@@ -49,7 +49,7 @@ void CallLinkInfo::unlink(JSGlobalData& globalData,
              : globalData.getCTIStub(DFG::linkCallThunkGenerator))
             .code());
 #else
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
 #endif
   } else
     repatchBuffer.relink(

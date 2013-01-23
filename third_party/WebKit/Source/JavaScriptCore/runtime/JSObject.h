@@ -243,7 +243,7 @@ class JSObject : public JSCell {
         return i < m_butterfly->arrayStorage()->vectorLength() &&
                m_butterfly->arrayStorage()->m_vector[i];
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return false;
     }
   }
@@ -259,7 +259,7 @@ class JSObject : public JSCell {
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->m_vector[i].get();
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return JSValue();
     }
   }
@@ -287,7 +287,7 @@ class JSObject : public JSCell {
           return m_butterfly->arrayStorage()->m_vector[i].get();
         break;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         break;
     }
     return JSValue();
@@ -324,7 +324,7 @@ class JSObject : public JSCell {
         return i < m_butterfly->arrayStorage()->vectorLength() &&
                !!m_butterfly->arrayStorage()->m_vector[i];
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return false;
     }
   }
@@ -340,7 +340,7 @@ class JSObject : public JSCell {
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return i < m_butterfly->vectorLength();
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return false;
     }
   }
@@ -392,7 +392,7 @@ class JSObject : public JSCell {
         break;
       }
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 
@@ -441,7 +441,7 @@ class JSObject : public JSCell {
         break;
       }
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
     }
   }
 
@@ -456,7 +456,7 @@ class JSObject : public JSCell {
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->m_sparseMap;
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return false;
     }
   }
@@ -472,7 +472,7 @@ class JSObject : public JSCell {
       case ALL_ARRAY_STORAGE_INDEXING_TYPES:
         return m_butterfly->arrayStorage()->inSparseMode();
       default:
-        ASSERT_NOT_REACHED();
+        RELEASE_ASSERT_NOT_REACHED();
         return false;
     }
   }

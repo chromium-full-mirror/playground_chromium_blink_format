@@ -1460,7 +1460,7 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
     m_assembler.dsqrt(dest);
   }
 
-  void absDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+  void absDouble(FPRegisterID, FPRegisterID) { RELEASE_ASSERT_NOT_REACHED(); }
 
   Jump branchTest8(ResultCondition cond,
                    Address address,
@@ -2140,11 +2140,11 @@ class MacroAssemblerSH4 : public AbstractMacroAssembler<SH4Assembler> {
 
   static void replaceWithJump(CodeLocationLabel instructionStart,
                               CodeLocationLabel destination) {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
   }
 
   static ptrdiff_t maxJumpReplacementSize() {
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
     return 0;
   }
 

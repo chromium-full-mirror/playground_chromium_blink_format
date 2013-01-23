@@ -272,7 +272,7 @@ static JSCell* formatLocaleDate(ExecState* exec,
                                buffer.data() + length, buffer.size() - length);
     }
   } else
-    ASSERT_NOT_REACHED();
+    RELEASE_ASSERT_NOT_REACHED();
 
   //  Remove terminating null character.
   if (length)

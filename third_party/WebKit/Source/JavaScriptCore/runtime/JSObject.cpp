@@ -358,7 +358,7 @@ bool JSObject::getOwnPropertySlotByIndex(JSCell* cell,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       break;
   }
 
@@ -596,7 +596,7 @@ void JSObject::putByIndex(JSCell* cell,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 
   thisObject->putByIndexBeyondVectorLength(exec, propertyName, value,
@@ -1196,7 +1196,7 @@ ArrayStorage* JSObject::ensureArrayStorageSlow(JSGlobalData& globalData) {
       return convertContiguousToArrayStorage(globalData);
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return 0;
   }
 }
@@ -1468,7 +1468,7 @@ bool JSObject::deletePropertyByIndex(JSCell* cell,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return false;
   }
 }
@@ -1700,7 +1700,7 @@ void JSObject::getOwnPropertyNames(JSObject* object,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 
   object->methodTable()->getOwnNonIndexPropertyNames(object, exec,
@@ -2317,7 +2317,7 @@ void JSObject::putByIndexBeyondVectorLength(ExecState* exec,
       break;
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
   }
 }
 
@@ -2508,7 +2508,7 @@ bool JSObject::putDirectIndexBeyondVectorLength(ExecState* exec,
           exec, i, value, attributes, mode, arrayStorage());
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return false;
   }
 }
@@ -2748,7 +2748,7 @@ bool JSObject::getOwnPropertyDescriptor(JSObject* object,
     }
 
     default:
-      ASSERT_NOT_REACHED();
+      RELEASE_ASSERT_NOT_REACHED();
       return false;
   }
 }
