@@ -52,12 +52,6 @@ PassRefPtr<WebPageGroupProxy> WebPageGroupProxy::create(
 
 WebPageGroupProxy::~WebPageGroupProxy() {}
 
-void WebPageGroupProxy::didReceiveMessage(CoreIPC::Connection* connection,
-                                          CoreIPC::MessageID messageID,
-                                          CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebPageGroupProxyMessage(connection, messageID, decoder);
-}
-
 WebPageGroupProxy::WebPageGroupProxy(const WebPageGroupData& data)
     : m_data(data),
       m_pageGroup(WebCore::PageGroup::pageGroup(m_data.identifer)) {

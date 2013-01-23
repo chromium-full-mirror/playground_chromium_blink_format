@@ -64,11 +64,6 @@ class WebGeolocationManager : public WebProcessSupplement,
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
-  // Implemented in generated WebGeolocationManagerMessageReceiver.cpp
-  void didReceiveWebGeolocationManagerMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
-                                              CoreIPC::MessageDecoder&);
-
   void didChangePosition(const WebGeolocationPosition::Data&);
   void didFailToDeterminePosition(const String& errorMessage);
 

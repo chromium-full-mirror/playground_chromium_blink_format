@@ -81,10 +81,6 @@ class WebKeyValueStorageManagerProxy : public APIObject,
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
-  void didReceiveWebKeyValueStorageManagerProxyMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::MessageDecoder&);
 
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;
 };

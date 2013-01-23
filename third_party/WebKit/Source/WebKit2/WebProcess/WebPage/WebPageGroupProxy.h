@@ -67,10 +67,6 @@ class WebPageGroupProxy : public APIObject {
 
   virtual Type type() const { return APIType; }
 
-  void didReceiveWebPageGroupProxyMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
-                                          CoreIPC::MessageDecoder&);
-
   void addUserStyleSheet(const WebCore::UserStyleSheet&);
   void addUserScript(const WebCore::UserScript&);
   void removeAllUserStyleSheets();
