@@ -658,9 +658,11 @@ void HTMLConstructionSite::findFosterSite(HTMLConstructionSiteTask& task) {
   HTMLElementStack::ElementRecord* lastTemplateElement =
       m_openElements.topmost(templateTag.localName());
   if (lastTemplateElement && !m_openElements.inTableScope(tableTag)) {
-    task.parent = lastTemplateElement->element();
+    task.parent =
+        toHTMLTemplateElement(lastTemplateElement->element())->content();
     return;
   }
+
 #endif
 
   HTMLElementStack::ElementRecord* lastTableElementRecord =
