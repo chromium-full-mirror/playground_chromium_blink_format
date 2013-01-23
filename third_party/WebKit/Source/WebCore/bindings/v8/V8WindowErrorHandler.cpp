@@ -54,15 +54,16 @@ v8::Local<v8::Value> V8WindowErrorHandler::callListenerFunction(
 
   ErrorEvent* errorEvent = static_cast<ErrorEvent*>(event);
   v8::Local<v8::Object> listener = getListenerObject(context);
+  v8::Isolate* isolate = toV8Context(context, worldContext())->GetIsolate();
   v8::Local<v8::Value> returnValue;
   if (!listener.IsEmpty() && listener->IsFunction()) {
     v8::Local<v8::Function> callFunction =
         v8::Local<v8::Function>::Cast(listener);
     v8::Local<v8::Object> thisValue = v8::Context::GetCurrent()->Global();
     v8::Handle<v8::Value> parameters[3] = {
-        v8String(errorEvent->message()),
-        deprecatedV8String(errorEvent->filename()),
-        deprecatedV8Integer(errorEvent->lineno())};
+        v8String(errorEvent->message(), isolate),
+        v8String(errorEvent->filename(), isolate),
+        v8Integer(errorEvent->lineno(), isolate)};
     v8::TryCatch tryCatch;
     tryCatch.SetVerbose(true);
     returnValue = ScriptController::callFunctionWithInstrumentation(

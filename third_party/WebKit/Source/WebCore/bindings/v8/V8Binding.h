@@ -143,10 +143,8 @@ inline AtomicString toWebCoreAtomicStringWithNullCheck(
 // underlying buffer alive while the string is still live in the V8 engine.
 inline v8::Handle<v8::String> v8String(
     const String& string,
-    v8::Isolate* isolate = 0,
+    v8::Isolate* isolate,
     ReturnHandleType handleType = ReturnLocalHandle) {
-  if (UNLIKELY(!isolate))
-    isolate = v8::Isolate::GetCurrent();
   if (string.isNull())
     return v8::String::Empty(isolate);
   return V8PerIsolateData::from(isolate)->stringCache()->v8ExternalString(
@@ -180,9 +178,7 @@ inline v8::Handle<v8::Value> v8StringOrUndefined(
       string.impl(), handleType, isolate);
 }
 
-inline v8::Handle<v8::Integer> v8Integer(int value, v8::Isolate* isolate = 0) {
-  if (UNLIKELY(!isolate))
-    isolate = v8::Isolate::GetCurrent();
+inline v8::Handle<v8::Integer> v8Integer(int value, v8::Isolate* isolate) {
   return V8PerIsolateData::from(isolate)->integerCache()->v8Integer(value,
                                                                     isolate);
 }
