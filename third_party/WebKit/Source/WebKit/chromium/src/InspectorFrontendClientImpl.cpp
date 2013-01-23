@@ -115,8 +115,8 @@ void InspectorFrontendClientImpl::requestSetDockSide(DockSide side) {
   m_client->requestSetDockSide(sideString);
 }
 
-void InspectorFrontendClientImpl::changeAttachedWindowHeight(unsigned) {
-  // Do nothing;
+void InspectorFrontendClientImpl::changeAttachedWindowHeight(unsigned height) {
+  m_client->changeAttachedWindowHeight(height);
 }
 
 void InspectorFrontendClientImpl::openInNewTab(const String& url) {
