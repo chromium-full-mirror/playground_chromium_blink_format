@@ -708,8 +708,8 @@ void WebViewImpl::scrollBy(const WebPoint& delta) {
 
 #if ENABLE(GESTURE_EVENTS)
 bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
-  WebWidgetClient::EventStatus eventStatus =
-      WebWidgetClient::EventStatusUnprocessed;
+  bool eventSwallowed = false;
+  bool eventCancelled = false;  // for disambiguation
 
   // Handle link highlighting outside the main switch to avoid getting lost in
   // the
@@ -753,7 +753,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       m_gestureAnimation = WebActiveGestureAnimation::createAtAnimationStart(
           flingCurve.release(), this);
       scheduleAnimation();
-      eventStatus = WebWidgetClient::EventStatusProcessed;
+      eventSwallowed = true;
       break;
     }
     case WebInputEvent::GestureFlingCancel:
@@ -761,13 +761,13 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
         m_gestureAnimation.clear();
         if (m_layerTreeView)
           m_layerTreeView->didStopFlinging();
-        eventStatus = WebWidgetClient::EventStatusProcessed;
+        eventSwallowed = true;
       }
       break;
     case WebInputEvent::GestureTap: {
       m_client->cancelScheduledContentIntents();
       if (detectContentOnTouch(WebPoint(event.x, event.y))) {
-        eventStatus = WebWidgetClient::EventStatusProcessed;
+        eventSwallowed = true;
         break;
       }
 
@@ -788,18 +788,17 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
         // https://bugs.webkit.org/show_bug.cgi?id=85101
         if (goodTargets.size() >= 2 && m_client &&
             m_client->didTapMultipleTargets(event, goodTargets)) {
-          eventStatus = WebWidgetClient::EventStatusCancelled;
+          eventSwallowed = true;
+          eventCancelled = true;
           break;
         }
       }
 
       PlatformGestureEventBuilder platformEvent(mainFrameImpl()->frameView(),
                                                 event);
-      eventStatus =
+      eventSwallowed =
           mainFrameImpl()->frame()->eventHandler()->handleGestureEvent(
-              platformEvent)
-              ? WebWidgetClient::EventStatusProcessed
-              : WebWidgetClient::EventStatusUnprocessed;
+              platformEvent);
 
       if (m_selectPopup && m_selectPopup == selectPopup) {
         // That tap triggered a select popup which is the same as the one that
@@ -822,11 +821,9 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       m_contextMenuAllowed = true;
       PlatformGestureEventBuilder platformEvent(mainFrameImpl()->frameView(),
                                                 event);
-      eventStatus =
+      eventSwallowed =
           mainFrameImpl()->frame()->eventHandler()->handleGestureEvent(
-              platformEvent)
-              ? WebWidgetClient::EventStatusProcessed
-              : WebWidgetClient::EventStatusUnprocessed;
+              platformEvent);
       m_contextMenuAllowed = false;
 
       break;
@@ -835,11 +832,9 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
       m_client->cancelScheduledContentIntents();
       PlatformGestureEventBuilder platformEvent(mainFrameImpl()->frameView(),
                                                 event);
-      eventStatus =
+      eventSwallowed =
           mainFrameImpl()->frame()->eventHandler()->handleGestureEvent(
-              platformEvent)
-              ? WebWidgetClient::EventStatusProcessed
-              : WebWidgetClient::EventStatusUnprocessed;
+              platformEvent);
       break;
     }
     case WebInputEvent::GestureDoubleTap:
@@ -847,7 +842,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
           m_minimumPageScaleFactor != m_maximumPageScaleFactor) {
         m_client->cancelScheduledContentIntents();
         animateZoomAroundPoint(WebPoint(event.x, event.y), DoubleTap);
-        eventStatus = WebWidgetClient::EventStatusProcessed;
+        eventSwallowed = true;
         break;
       }
     case WebInputEvent::GestureScrollBegin:
@@ -860,18 +855,16 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
     case WebInputEvent::GesturePinchUpdate: {
       PlatformGestureEventBuilder platformEvent(mainFrameImpl()->frameView(),
                                                 event);
-      eventStatus =
+      eventSwallowed =
           mainFrameImpl()->frame()->eventHandler()->handleGestureEvent(
-              platformEvent)
-              ? WebWidgetClient::EventStatusProcessed
-              : WebWidgetClient::EventStatusUnprocessed;
+              platformEvent);
       break;
     }
     default:
       ASSERT_NOT_REACHED();
   }
-  m_client->didHandleGestureEvent(event, eventStatus);
-  return eventStatus != WebWidgetClient::EventStatusUnprocessed;
+  m_client->didHandleGestureEvent(event, eventCancelled);
+  return eventSwallowed;
 }
 
 void WebViewImpl::transferActiveWheelFlingAnimation(
