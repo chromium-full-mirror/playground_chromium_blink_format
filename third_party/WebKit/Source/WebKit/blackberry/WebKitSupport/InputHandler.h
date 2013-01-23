@@ -24,6 +24,7 @@
 #include "TextChecking.h"
 
 #include <BlackBerryPlatformInputEvents.h>
+#include <BlackBerryPlatformMisc.h>
 #include <BlackBerryPlatformSettings.h>
 
 #include <imf/events.h>
@@ -281,6 +282,8 @@ class InputHandler {
   WebCore::IntSize m_screenOffset;
   bool m_didSpellCheckWord;
   SpellingHandler* m_spellingHandler;
+
+  DISABLE_COPY(InputHandler);
 };
 }
 }

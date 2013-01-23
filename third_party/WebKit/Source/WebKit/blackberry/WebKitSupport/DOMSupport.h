@@ -105,6 +105,7 @@ WebCore::Frame* incrementFrame(WebCore::Frame* curr,
                                bool forward,
                                bool wrapFlag);
 
+PassRefPtr<WebCore::Range> trimWhitespaceFromRange(PassRefPtr<WebCore::Range>);
 PassRefPtr<WebCore::Range> trimWhitespaceFromRange(
     WebCore::VisiblePosition startPosition,
     WebCore::VisiblePosition endPosition);
