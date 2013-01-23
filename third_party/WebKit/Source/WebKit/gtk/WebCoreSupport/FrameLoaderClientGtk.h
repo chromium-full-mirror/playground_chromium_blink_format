@@ -274,6 +274,8 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   // Plugin view to redirect data to
   WebCore::PluginView* m_pluginView;
   bool m_hasSentResponseToPlugin;
+
+  virtual void dispatchDidCommitLoad(bool isNavigatingWithinPage);
 };
 }
 
