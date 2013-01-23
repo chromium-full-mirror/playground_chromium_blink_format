@@ -81,6 +81,11 @@ class ElementRareData : public NodeRareData {
   }
 #endif
 
+#if ENABLE(DIALOG_ELEMENT)
+  bool isInTopLayer() const { return m_isInTopLayer; }
+  void setIsInTopLayer(bool value) { m_isInTopLayer = value; }
+#endif
+
   bool childrenAffectedByHover() const { return m_childrenAffectedByHover; }
   void setChildrenAffectedByHover(bool value) {
     m_childrenAffectedByHover = value;
@@ -183,6 +188,9 @@ class ElementRareData : public NodeRareData {
 #if ENABLE(FULLSCREEN_API)
   unsigned m_containsFullScreenElement : 1;
 #endif
+#if ENABLE(DIALOG_ELEMENT)
+  unsigned m_isInTopLayer : 1;
+#endif
 #if ENABLE(SVG)
   unsigned m_hasPendingResources : 1;
 #endif
@@ -231,6 +239,10 @@ inline ElementRareData::ElementRareData(RenderObject* renderer)
 #if ENABLE(FULLSCREEN_API)
       ,
       m_containsFullScreenElement(false)
+#endif
+#if ENABLE(DIALOG_ELEMENT)
+      ,
+      m_isInTopLayer(false)
 #endif
 #if ENABLE(SVG)
       ,
