@@ -482,7 +482,7 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
     m_pendingSyncReplies.removeLast();
   }
 
-  if (!pendingReply.replyDecoder)
+  if (!reply)
     didFailToSendSyncMessage();
 
   return reply.release();
