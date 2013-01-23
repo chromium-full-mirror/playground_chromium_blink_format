@@ -90,6 +90,8 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
  private:
   WebResourceLoader(PassRefPtr<WebCore::ResourceLoader>);
 
+  void cancelResourceLoader();
+
   void willSendRequest(const WebCore::ResourceRequest&,
                        const WebCore::ResourceResponse& redirectResponse,
                        WebCore::ResourceRequest& newRequest);
