@@ -35,6 +35,8 @@
 
 namespace WebKit {
 
+class SandboxInitializationParameters;
+
 struct ChildProcessInitializationParameters {
   String uiProcessName;
   String clientIdentifier;
@@ -89,7 +91,6 @@ class ChildProcess : protected CoreIPC::Connection::Client,
   virtual void initializeProcess(const ChildProcessInitializationParameters&);
   virtual void initializeProcessName(
       const ChildProcessInitializationParameters&);
-  virtual void initializeSandbox(const ChildProcessInitializationParameters&);
   virtual void initializeConnection(CoreIPC::Connection*);
 
   virtual bool shouldTerminate() = 0;
@@ -99,6 +100,12 @@ class ChildProcess : protected CoreIPC::Connection::Client,
   void terminationTimerFired();
 
   void platformInitialize();
+  // FIXME: This function is virtual only because PluginProcess needs to bypass
+  // it. It should switch to common code.
+  virtual void initializeSandbox(const ChildProcessInitializationParameters&);
+  virtual void processUpdateSandboxInitializationParameters(
+      const ChildProcessInitializationParameters&,
+      SandboxInitializationParameters&);
 
   // The timeout, in seconds, before this process will be terminated if
   // termination

@@ -87,8 +87,14 @@ void ChildProcess::initializeProcess(
 void ChildProcess::initializeProcessName(
     const ChildProcessInitializationParameters&) {}
 
+#if !PLATFORM(MAC)
 void ChildProcess::initializeSandbox(
     const ChildProcessInitializationParameters&) {}
+#endif
+
+void ChildProcess::processUpdateSandboxInitializationParameters(
+    const ChildProcessInitializationParameters&,
+    SandboxInitializationParameters&) {}
 
 void ChildProcess::initializeConnection(CoreIPC::Connection*) {}
 
