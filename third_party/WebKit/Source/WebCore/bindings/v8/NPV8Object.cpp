@@ -533,7 +533,7 @@ void _NPN_SetException(NPObject* npObject, const NPUTF8* message) {
     // it.
     // This is consistent with JSC, which throws a global exception all the
     // time.
-    throwError(v8GeneralError, message);
+    throwError(v8GeneralError, message, v8::Isolate::GetCurrent());
     return;
   }
   v8::HandleScope handleScope;
@@ -544,7 +544,7 @@ void _NPN_SetException(NPObject* npObject, const NPUTF8* message) {
   v8::Context::Scope scope(context);
   ExceptionCatcher exceptionCatcher;
 
-  throwError(v8GeneralError, message);
+  throwError(v8GeneralError, message, context->GetIsolate());
 }
 
 bool _NPN_Enumerate(NPP npp,

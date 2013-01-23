@@ -182,7 +182,8 @@ ScriptValue WorkerScriptController::evaluate(
     if (m_workerContext->sanitizeScriptError(
             state->errorMessage, state->lineNumber, state->sourceURL))
       state->exception =
-          throwError(v8GeneralError, state->errorMessage.utf8().data());
+          throwError(v8GeneralError, state->errorMessage.utf8().data(),
+                     m_context->GetIsolate());
     else
       state->exception = ScriptValue(block.Exception());
 
@@ -245,7 +246,7 @@ void WorkerScriptController::disableEval(const String& errorMessage) {
 }
 
 void WorkerScriptController::setException(const ScriptValue& exception) {
-  throwError(*exception.v8Value());
+  throwError(*exception.v8Value(), m_context->GetIsolate());
 }
 
 WorkerScriptController* WorkerScriptController::controllerForContext() {
