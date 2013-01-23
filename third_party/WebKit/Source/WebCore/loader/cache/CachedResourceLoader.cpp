@@ -385,6 +385,10 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
   switch (type) {
 #if ENABLE(XSLT)
     case CachedResource::XSLStyleSheet:
+      if (!shouldBypassMainWorldContentSecurityPolicy &&
+          !m_document->contentSecurityPolicy()->allowScriptFromSource(url))
+        return false;
+      break;
 #endif
     case CachedResource::Script:
       if (!shouldBypassMainWorldContentSecurityPolicy &&
