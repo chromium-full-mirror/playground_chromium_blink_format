@@ -59,10 +59,9 @@ JSValue evaluate(ExecState* exec,
                  JSValue thisValue,
                  JSValue* returnedException) {
   JSLockHolder lock(exec);
-  ASSERT(exec->globalData().identifierTable ==
-         wtfThreadData().currentIdentifierTable());
-  if (exec->globalData().isCollectorBusy())
-    CRASH();
+  RELEASE_ASSERT(exec->globalData().identifierTable ==
+                 wtfThreadData().currentIdentifierTable());
+  RELEASE_ASSERT(!exec->globalData().isCollectorBusy());
 
   CodeProfiling profile(source);
 

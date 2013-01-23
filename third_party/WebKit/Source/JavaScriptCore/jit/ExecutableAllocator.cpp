@@ -119,8 +119,7 @@ class DemandExecutableAllocator : public MetaAllocator {
     PageReservation reservation = PageReservation::reserve(
         numPages * pageSize(), OSAllocator::JSJITCodePages,
         EXECUTABLE_POOL_WRITABLE, true);
-    if (!reservation)
-      CRASH();
+    RELEASE_ASSERT(reservation);
 
     reservations.append(reservation);
 
@@ -214,8 +213,7 @@ PassRefPtr<ExecutableMemoryHandle> ExecutableAllocator::allocate(
     JITCompilationEffort effort) {
   RefPtr<ExecutableMemoryHandle> result =
       allocator()->allocate(sizeInBytes, ownerUID);
-  if (!result && effort == JITCompilationMustSucceed)
-    CRASH();
+  RELEASE_ASSERT(result || effort != JITCompilationMustSucceed);
   return result.release();
 }
 

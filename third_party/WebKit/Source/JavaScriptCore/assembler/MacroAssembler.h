@@ -1178,12 +1178,9 @@ class MacroAssembler : public MacroAssemblerBase {
                    RegisterID src,
                    Imm32 imm,
                    RegisterID dest) {
-    if (src == dest) {
-      if (!scratchRegisterForBlinding()) {
-        // Release mode ASSERT, if this fails we will perform incorrect codegen.
-        CRASH();
-      }
-    }
+    if (src == dest)
+      RELEASE_ASSERT(scratchRegisterForBlinding());
+
     if (shouldBlind(imm)) {
       if (src == dest) {
         if (RegisterID scratchRegister =
@@ -1202,12 +1199,9 @@ class MacroAssembler : public MacroAssemblerBase {
                    Imm32 imm,
                    RegisterID src,
                    RegisterID dest) {
-    if (src == dest) {
-      if (!scratchRegisterForBlinding()) {
-        // Release mode ASSERT, if this fails we will perform incorrect codegen.
-        CRASH();
-      }
-    }
+    if (src == dest)
+      RELEASE_ASSERT(scratchRegisterForBlinding());
+
     if (shouldBlind(imm)) {
       if (src == dest) {
         if (RegisterID scratchRegister =

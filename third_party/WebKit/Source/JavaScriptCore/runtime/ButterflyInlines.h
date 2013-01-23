@@ -44,8 +44,7 @@ inline Butterfly* Butterfly::createUninitialized(
   void* temp;
   size_t size = totalSize(preCapacity, propertyCapacity, hasIndexingHeader,
                           indexingPayloadSizeInBytes);
-  if (!globalData.heap.tryAllocateStorage(size, &temp))
-    CRASH();
+  RELEASE_ASSERT(globalData.heap.tryAllocateStorage(size, &temp));
   Butterfly* result = fromBase(temp, preCapacity, propertyCapacity);
   return result;
 }

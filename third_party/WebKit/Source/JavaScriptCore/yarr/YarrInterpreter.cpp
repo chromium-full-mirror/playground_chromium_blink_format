@@ -106,8 +106,7 @@ class Interpreter {
     size_t size = sizeof(DisjunctionContext) - sizeof(uintptr_t) +
                   disjunction->m_frameSize * sizeof(uintptr_t);
     allocatorPool = allocatorPool->ensureCapacity(size);
-    if (!allocatorPool)
-      CRASH();
+    RELEASE_ASSERT(allocatorPool);
     return new (allocatorPool->alloc(size)) DisjunctionContext();
   }
 
@@ -158,8 +157,7 @@ class Interpreter {
                   sizeof(DisjunctionContext) - sizeof(uintptr_t) +
                   disjunction->m_frameSize * sizeof(uintptr_t);
     allocatorPool = allocatorPool->ensureCapacity(size);
-    if (!allocatorPool)
-      CRASH();
+    RELEASE_ASSERT(allocatorPool);
     return new (allocatorPool->alloc(size))
         ParenthesesDisjunctionContext(output, term);
   }
@@ -194,8 +192,7 @@ class Interpreter {
     }
 
     int readChecked(unsigned negativePositionOffest) {
-      if (pos < negativePositionOffest)
-        CRASH();
+      RELEASE_ASSERT(pos >= negativePositionOffest);
       unsigned p = pos - negativePositionOffest;
       ASSERT(p < length);
       return input[p];
@@ -232,8 +229,7 @@ class Interpreter {
     }
 
     void uncheckInput(unsigned count) {
-      if (pos < count)
-        CRASH();
+      RELEASE_ASSERT(pos >= count);
       pos -= count;
     }
 
@@ -242,8 +238,7 @@ class Interpreter {
     }
 
     bool atEnd(unsigned negativePositionOffest) {
-      if (pos < negativePositionOffest)
-        CRASH();
+      RELEASE_ASSERT(pos >= negativePositionOffest);
       return (pos - negativePositionOffest) == length;
     }
 
@@ -1521,8 +1516,7 @@ class Interpreter {
       output[i << 1] = offsetNoMatch;
 
     allocatorPool = pattern->m_allocator->startAllocator();
-    if (!allocatorPool)
-      CRASH();
+    RELEASE_ASSERT(allocatorPool);
 
     DisjunctionContext* context =
         allocDisjunctionContext(pattern->m_body.get());
