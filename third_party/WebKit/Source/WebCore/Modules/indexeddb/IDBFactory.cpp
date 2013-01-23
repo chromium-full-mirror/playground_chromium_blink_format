@@ -43,7 +43,6 @@
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBOpenDBRequest.h"
-#include "IDBVersionChangeRequest.h"
 #include "Page.h"
 #include "PageGroup.h"
 #include "SecurityOrigin.h"
@@ -133,7 +132,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
       IDBDatabaseCallbacksImpl::create();
   int64_t transactionId = IDBDatabase::nextTransactionId();
   RefPtr<IDBOpenDBRequest> request = IDBOpenDBRequest::create(
-      context, IDBAny::createNull(), databaseCallbacks, transactionId, version);
+      context, databaseCallbacks, transactionId, version);
   m_backend->open(name, version, transactionId, request, databaseCallbacks,
                   context->securityOrigin(), context,
                   getIndexedDBDatabasePath(context));
@@ -146,7 +145,7 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::open(ScriptExecutionContext* context,
   return openInternal(context, name, IDBDatabaseMetadata::NoIntVersion, ec);
 }
 
-PassRefPtr<IDBVersionChangeRequest> IDBFactory::deleteDatabase(
+PassRefPtr<IDBOpenDBRequest> IDBFactory::deleteDatabase(
     ScriptExecutionContext* context,
     const String& name,
     ExceptionCode& ec) {
@@ -157,8 +156,7 @@ PassRefPtr<IDBVersionChangeRequest> IDBFactory::deleteDatabase(
   if (!isContextValid(context))
     return 0;
 
-  RefPtr<IDBVersionChangeRequest> request =
-      IDBVersionChangeRequest::create(context, IDBAny::createNull(), "");
+  RefPtr<IDBOpenDBRequest> request = IDBOpenDBRequest::create(context, 0, 0, 0);
   m_backend->deleteDatabase(name, request, context->securityOrigin(), context,
                             getIndexedDBDatabasePath(context));
   return request;
