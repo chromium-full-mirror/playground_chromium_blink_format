@@ -282,7 +282,7 @@ class CachedResource {
 
   // HTTP revalidation support methods for CachedResourceLoader.
   void setResourceToRevalidate(CachedResource*);
-  void switchClientsToRevalidatedResource();
+  virtual void switchClientsToRevalidatedResource();
   void clearResourceToRevalidate();
   void updateResponseAfterRevalidation(
       const ResourceResponse& validatingResponse);
