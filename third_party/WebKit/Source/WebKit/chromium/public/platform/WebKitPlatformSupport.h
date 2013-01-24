@@ -35,19 +35,19 @@
 
 namespace WebKit {
 
-class WebIDBFactory; // FIXME: Does this belong in platform?
+class WebIDBFactory;  // FIXME: Does this belong in platform?
 
 // FIXME: Eventually all these API will need to move to WebKit::Platform.
 class WebKitPlatformSupport : public Platform {
-public:
-    // Indexed Database ----------------------------------------------------
+ public:
+  // Indexed Database ----------------------------------------------------
 
-    virtual WebIDBFactory* idbFactory() { return 0; }
+  virtual WebIDBFactory* idbFactory() { return 0; }
 
-protected:
-    ~WebKitPlatformSupport() { }
+ protected:
+  ~WebKitPlatformSupport() {}
 };
 
-} // namespace WebKit
+}  // namespace WebKit
 
 #endif

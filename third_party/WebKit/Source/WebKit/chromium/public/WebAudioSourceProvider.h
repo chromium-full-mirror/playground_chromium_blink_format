@@ -28,7 +28,7 @@
 #ifndef WebAudioSourceProvider_h
 #define WebAudioSourceProvider_h
 
-#include "platform/WebVector.h"
+#include "../../../Platform/chromium/public/WebVector.h"
 
 namespace WebKit {
 
