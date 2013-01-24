@@ -87,13 +87,13 @@ AccessibilityNodeObject::AccessibilityNodeObject(Node* node)
     : AccessibilityObject(),
       m_ariaRole(UnknownRole),
       m_childrenDirty(false),
-      m_roleForMSAA(UnknownRole),
-      m_node(node)
+      m_roleForMSAA(UnknownRole)
 #ifndef NDEBUG
       ,
       m_initialized(false)
 #endif
-{
+      ,
+      m_node(node) {
 }
 
 AccessibilityNodeObject::~AccessibilityNodeObject() {
