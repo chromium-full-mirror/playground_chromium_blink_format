@@ -504,6 +504,8 @@ bool ScrollingCoordinator::hasVisibleSlowRepaintViewportConstrainedObjects(
 MainThreadScrollingReasons ScrollingCoordinator::mainThreadScrollingReasons()
     const {
   FrameView* frameView = m_page->mainFrame()->view();
+  if (!frameView)
+    return static_cast<MainThreadScrollingReasons>(0);
 
   MainThreadScrollingReasons mainThreadScrollingReasons =
       (MainThreadScrollingReasons)0;
