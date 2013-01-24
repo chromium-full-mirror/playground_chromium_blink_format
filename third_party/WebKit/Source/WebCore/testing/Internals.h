@@ -71,7 +71,7 @@ class Internals : public RefCounted<Internals>,
 
   String address(Node*);
 
-  bool isPreloaded(Document*, const String& url);
+  bool isPreloaded(const String& url);
 
   size_t numberOfScopedHTMLStyleChildren(const Node*, ExceptionCode&) const;
 
@@ -112,7 +112,7 @@ class Internals : public RefCounted<Internals>,
                                             const String& pseudoId,
                                             ExceptionCode&);
 
-  PassRefPtr<Element> createContentElement(Document*, ExceptionCode&);
+  PassRefPtr<Element> createContentElement(ExceptionCode&);
   bool isValidContentSelect(Element* insertionPoint, ExceptionCode&);
   Node* treeScopeRootNode(Node*, ExceptionCode&);
   Node* parentTreeScope(Node*, ExceptionCode&);
@@ -150,7 +150,7 @@ class Internals : public RefCounted<Internals>,
   PassRefPtr<PagePopupController> pagePopupController();
 #endif
 
-  PassRefPtr<ClientRect> absoluteCaretBounds(Document*, ExceptionCode&);
+  PassRefPtr<ClientRect> absoluteCaretBounds(ExceptionCode&);
 
   PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
 
