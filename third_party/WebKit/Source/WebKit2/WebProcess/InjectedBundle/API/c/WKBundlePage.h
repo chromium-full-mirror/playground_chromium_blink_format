@@ -515,6 +515,12 @@ typedef uint64_t (*WKBundlePageExceededDatabaseQuotaCallback)(
 typedef WKImageRef (*WKBundlePagePlugInStartLabelImageCallback)(
     WKBundlePageLabelSize size,
     const void* clientInfo);
+typedef WKStringRef (*WKBundlePagePlugInStartLabelTitleCallback)(
+    const void* clientInfo);
+typedef WKStringRef (*WKBundlePagePlugInStartLabelSubtitleCallback)(
+    const void* clientInfo);
+typedef WKStringRef (*WKBundlePagePlugInExtraStyleSheetCallback)(
+    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -541,6 +547,9 @@ struct WKBundlePageUIClient {
   // Version 2.
   WKBundlePageExceededDatabaseQuotaCallback didExceedDatabaseQuota;
   WKBundlePagePlugInStartLabelImageCallback plugInStartLabelImage;
+  WKBundlePagePlugInStartLabelTitleCallback plugInStartLabelTitle;
+  WKBundlePagePlugInStartLabelSubtitleCallback plugInStartLabelSubtitle;
+  WKBundlePagePlugInExtraStyleSheetCallback plugInExtraStyleSheet;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 

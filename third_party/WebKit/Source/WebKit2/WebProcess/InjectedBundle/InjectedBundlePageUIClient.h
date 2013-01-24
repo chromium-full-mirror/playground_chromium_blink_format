@@ -96,6 +96,9 @@ class InjectedBundlePageUIClient
 
   PassRefPtr<WebImage> plugInStartLabelImage(
       WebCore::RenderSnapshottedPlugIn::LabelSize) const;
+  String plugInStartLabelTitle() const;
+  String plugInStartLabelSubtitle() const;
+  String plugInExtraStyleSheet() const;
 };
 
 }  // namespace WebKit
