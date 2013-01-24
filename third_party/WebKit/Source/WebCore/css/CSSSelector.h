@@ -163,6 +163,7 @@ class CSSSelector {
 #if ENABLE(VIDEO_TRACK)
     PseudoCue,
     PseudoFutureCue,
+    PseudoPastCue,
 #endif
 #if ENABLE(IFRAME_SEAMLESS)
     PseudoSeamlessDocument

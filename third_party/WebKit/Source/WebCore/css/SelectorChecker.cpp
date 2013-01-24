@@ -999,6 +999,10 @@ bool SelectorChecker::checkOne(
         return (element->isWebVTTElement() &&
                 toWebVTTElement(element)->webVTTNodeType() ==
                     WebVTTNodeTypeFuture);
+      case CSSSelector::PseudoPastCue:
+        return (element->isWebVTTElement() &&
+                toWebVTTElement(element)->webVTTNodeType() ==
+                    WebVTTNodeTypePast);
 #endif
 
       case CSSSelector::PseudoHorizontal:

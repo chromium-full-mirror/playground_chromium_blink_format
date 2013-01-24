@@ -237,6 +237,7 @@ PseudoId CSSSelector::pseudoId(PseudoType type) {
 #if ENABLE(VIDEO_TRACK)
     case PseudoCue:
     case PseudoFutureCue:
+    case PseudoPastCue:
 #endif
 #if ENABLE(IFRAME_SEAMLESS)
     case PseudoSeamlessDocument:
@@ -412,6 +413,8 @@ nameToPseudoTypeMap() {
                       ("cue(", AtomicString::ConstructFromLiteral));
   DEFINE_STATIC_LOCAL(AtomicString, futureCue,
                       ("future", AtomicString::ConstructFromLiteral));
+  DEFINE_STATIC_LOCAL(AtomicString, pastCue,
+                      ("past", AtomicString::ConstructFromLiteral));
 #endif
 #if ENABLE(IFRAME_SEAMLESS)
   DEFINE_STATIC_LOCAL(
@@ -512,6 +515,7 @@ nameToPseudoTypeMap() {
 #if ENABLE(VIDEO_TRACK)
     nameToPseudoType->set(cue.impl(), CSSSelector::PseudoCue);
     nameToPseudoType->set(futureCue.impl(), CSSSelector::PseudoFutureCue);
+    nameToPseudoType->set(pastCue.impl(), CSSSelector::PseudoPastCue);
 #endif
 #if ENABLE(IFRAME_SEAMLESS)
     nameToPseudoType->set(seamlessDocument.impl(),
@@ -644,6 +648,7 @@ void CSSSelector::extractPseudoType() const {
     case PseudoOutOfRange:
 #if ENABLE(VIDEO_TRACK)
     case PseudoFutureCue:
+    case PseudoPastCue:
 #endif
       break;
     case PseudoFirstPage:
