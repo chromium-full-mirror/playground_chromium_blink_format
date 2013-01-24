@@ -109,8 +109,8 @@ ScriptObject InjectedScriptManager::createInjectedScript(
   // The function is expected
   // to create and configure InjectedScript instance that is going to be used by
   // the inspector.
-  v8::Local<v8::Script> script =
-      v8::Script::Compile(deprecatedV8String(scriptSource));
+  v8::Local<v8::Script> script = v8::Script::Compile(
+      v8String(scriptSource, inspectedContext->GetIsolate()));
   V8RecursionScope::MicrotaskSuppression recursionScope;
   v8::Local<v8::Value> v = script->Run();
   ASSERT(!v.IsEmpty());

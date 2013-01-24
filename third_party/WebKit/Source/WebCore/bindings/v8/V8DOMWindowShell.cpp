@@ -252,7 +252,7 @@ bool V8DOMWindowShell::initializeIfNeeded() {
       context->AllowCodeGenerationFromStrings(
           csp->allowEval(0, ContentSecurityPolicy::SuppressReport));
       context->SetErrorMessageForCodeGenerationFromStrings(
-          deprecatedV8String(csp->evalDisabledErrorMessage()));
+          v8String(csp->evalDisabledErrorMessage(), m_isolate));
     }
   } else {
     // Using the default security token means that the canAccess is always
@@ -477,7 +477,7 @@ void V8DOMWindowShell::namedItemAdded(HTMLDocument* document,
 
   ASSERT(!m_document.isEmpty());
   checkDocumentWrapper(m_document.get(), document);
-  m_document->SetAccessor(deprecatedV8String(name), getter);
+  m_document->SetAccessor(v8String(name, m_isolate), getter);
 }
 
 void V8DOMWindowShell::namedItemRemoved(HTMLDocument* document,
@@ -496,7 +496,7 @@ void V8DOMWindowShell::namedItemRemoved(HTMLDocument* document,
 
   ASSERT(!m_document.isEmpty());
   checkDocumentWrapper(m_document.get(), document);
-  m_document->Delete(deprecatedV8String(name));
+  m_document->Delete(v8String(name, m_isolate));
 }
 
 void V8DOMWindowShell::updateSecurityOrigin() {

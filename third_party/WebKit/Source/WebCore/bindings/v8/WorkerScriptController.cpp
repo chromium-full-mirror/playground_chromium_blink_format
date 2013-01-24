@@ -154,7 +154,7 @@ ScriptValue WorkerScriptController::evaluate(
   if (!m_disableEvalPending.isEmpty()) {
     m_context->AllowCodeGenerationFromStrings(false);
     m_context->SetErrorMessageForCodeGenerationFromStrings(
-        deprecatedV8String(m_disableEvalPending));
+        v8String(m_disableEvalPending, m_context->GetIsolate()));
     m_disableEvalPending = String();
   }
 
@@ -162,7 +162,8 @@ ScriptValue WorkerScriptController::evaluate(
 
   v8::TryCatch block;
 
-  v8::Handle<v8::String> scriptString = deprecatedV8String(script);
+  v8::Handle<v8::String> scriptString =
+      v8String(script, m_context->GetIsolate());
   v8::Handle<v8::Script> compiledScript = ScriptSourceCode::compileScript(
       scriptString, fileName, scriptStartPosition);
   v8::Local<v8::Value> result =
