@@ -714,6 +714,8 @@ static const MIMETypeAssociationMap& mimeTypeAssociationMap() {
                    ASCIILiteral("application/java-archive"));
   mimeTypeMap->add(ASCIILiteral("application/x-zip-compressed"),
                    ASCIILiteral("application/zip"));
+  mimeTypeMap->add(ASCIILiteral("text/cache-manifest"),
+                   ASCIILiteral("text/plain"));
 
   return *mimeTypeMap;
 }
