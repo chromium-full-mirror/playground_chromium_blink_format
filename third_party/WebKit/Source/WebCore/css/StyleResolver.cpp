@@ -694,8 +694,7 @@ inline bool MatchingUARulesScope::isMatchingUARules() {
 bool MatchingUARulesScope::m_matchingUARules = false;
 
 void StyleResolver::collectMatchingRules(const MatchRequest& matchRequest,
-                                         int& firstRuleIndex,
-                                         int& lastRuleIndex) {
+                                         RuleRange& ruleRange) {
   ASSERT(matchRequest.ruleSet);
   ASSERT(m_element);
 
@@ -704,14 +703,14 @@ void StyleResolver::collectMatchingRules(const MatchRequest& matchRequest,
     ASSERT(m_styledElement);
     collectMatchingRulesForList(
         matchRequest.ruleSet->shadowPseudoElementRules(pseudoId.impl()),
-        matchRequest, firstRuleIndex, lastRuleIndex);
+        matchRequest, ruleRange);
   }
 
 #if ENABLE(VIDEO_TRACK)
   if (m_element->isWebVTTElement() &&
       toWebVTTElement(m_element)->webVTTNodeType())
     collectMatchingRulesForList(matchRequest.ruleSet->cuePseudoRules(),
-                                matchRequest, firstRuleIndex, lastRuleIndex);
+                                matchRequest, ruleRange);
 #endif
   // Check whether other types of rules are applicable in the current tree
   // scope. Criteria for this:
@@ -730,31 +729,30 @@ void StyleResolver::collectMatchingRules(const MatchRequest& matchRequest,
   if (m_element->hasID())
     collectMatchingRulesForList(
         matchRequest.ruleSet->idRules(m_element->idForStyleResolution().impl()),
-        matchRequest, firstRuleIndex, lastRuleIndex);
+        matchRequest, ruleRange);
   if (m_styledElement && m_styledElement->hasClass()) {
     for (size_t i = 0; i < m_styledElement->classNames().size(); ++i)
       collectMatchingRulesForList(matchRequest.ruleSet->classRules(
                                       m_styledElement->classNames()[i].impl()),
-                                  matchRequest, firstRuleIndex, lastRuleIndex);
+                                  matchRequest, ruleRange);
   }
 
   if (m_element->isLink())
     collectMatchingRulesForList(matchRequest.ruleSet->linkPseudoClassRules(),
-                                matchRequest, firstRuleIndex, lastRuleIndex);
+                                matchRequest, ruleRange);
   if (m_selectorChecker.matchesFocusPseudoClass(m_element))
     collectMatchingRulesForList(matchRequest.ruleSet->focusPseudoClassRules(),
-                                matchRequest, firstRuleIndex, lastRuleIndex);
+                                matchRequest, ruleRange);
   collectMatchingRulesForList(
       matchRequest.ruleSet->tagRules(m_element->localName().impl()),
-      matchRequest, firstRuleIndex, lastRuleIndex);
+      matchRequest, ruleRange);
   collectMatchingRulesForList(matchRequest.ruleSet->universalRules(),
-                              matchRequest, firstRuleIndex, lastRuleIndex);
+                              matchRequest, ruleRange);
 }
 
 void StyleResolver::collectMatchingRulesForRegion(
     const MatchRequest& matchRequest,
-    int& firstRuleIndex,
-    int& lastRuleIndex) {
+    RuleRange& ruleRange) {
   if (!m_regionForStyling)
     return;
 
@@ -771,7 +769,7 @@ void StyleResolver::collectMatchingRulesForRegion(
       collectMatchingRules(
           MatchRequest(regionRules, matchRequest.includeEmptyRules,
                        matchRequest.scope),
-          firstRuleIndex, lastRuleIndex);
+          ruleRange);
     }
   }
 }
@@ -832,10 +830,9 @@ void StyleResolver::matchScopedAuthorRules(MatchResult& result,
 
       MatchRequest matchRequest(frame.m_ruleSet, includeEmptyRules,
                                 frame.m_scope);
-      collectMatchingRules(matchRequest, result.ranges.firstAuthorRule,
-                           result.ranges.lastAuthorRule);
-      collectMatchingRulesForRegion(matchRequest, result.ranges.firstAuthorRule,
-                                    result.ranges.lastAuthorRule);
+      RuleRange ruleRange = result.ranges.authorRuleRange();
+      collectMatchingRules(matchRequest, ruleRange);
+      collectMatchingRulesForRegion(matchRequest, ruleRange);
       sortAndTransferMatchedRules(result);
     }
   }
@@ -869,10 +866,12 @@ void StyleResolver::matchHostRules(MatchResult& result,
   if (matchedRules.isEmpty())
     return;
 
-  for (unsigned i = matchedRules.size(); i > 0; --i)
+  for (unsigned i = matchedRules.size(); i > 0; --i) {
+    RuleRange ruleRange = result.ranges.authorRuleRange();
     collectMatchingRules(
         MatchRequest(matchedRules.at(i - 1), includeEmptyRules, m_element),
-        result.ranges.firstAuthorRule, result.ranges.lastAuthorRule);
+        ruleRange);
+  }
   sortAndTransferMatchedRules(result);
 #else
   UNUSED_PARAM(result);
@@ -890,10 +889,9 @@ void StyleResolver::matchAuthorRules(MatchResult& result,
 
   // Match global author rules.
   MatchRequest matchRequest(m_authorStyle.get(), includeEmptyRules);
-  collectMatchingRules(matchRequest, result.ranges.firstAuthorRule,
-                       result.ranges.lastAuthorRule);
-  collectMatchingRulesForRegion(matchRequest, result.ranges.firstAuthorRule,
-                                result.ranges.lastAuthorRule);
+  RuleRange ruleRange = result.ranges.authorRuleRange();
+  collectMatchingRules(matchRequest, ruleRange);
+  collectMatchingRulesForRegion(matchRequest, ruleRange);
   sortAndTransferMatchedRules(result);
 
   matchScopedAuthorRules(result, includeEmptyRules);
@@ -908,10 +906,9 @@ void StyleResolver::matchUserRules(MatchResult& result,
 
   result.ranges.lastUserRule = result.matchedProperties.size() - 1;
   MatchRequest matchRequest(m_userStyle.get(), includeEmptyRules);
-  collectMatchingRules(matchRequest, result.ranges.firstUserRule,
-                       result.ranges.lastUserRule);
-  collectMatchingRulesForRegion(matchRequest, result.ranges.firstUserRule,
-                                result.ranges.lastUserRule);
+  RuleRange ruleRange = result.ranges.userRuleRange();
+  collectMatchingRules(matchRequest, ruleRange);
+  collectMatchingRulesForRegion(matchRequest, ruleRange);
 
   sortAndTransferMatchedRules(result);
 }
@@ -920,8 +917,8 @@ void StyleResolver::matchUARules(MatchResult& result, RuleSet* rules) {
   m_matchedRules.clear();
 
   result.ranges.lastUARule = result.matchedProperties.size() - 1;
-  collectMatchingRules(MatchRequest(rules), result.ranges.firstUARule,
-                       result.ranges.lastUARule);
+  RuleRange ruleRange = result.ranges.UARuleRange();
+  collectMatchingRules(MatchRequest(rules), ruleRange);
 
   sortAndTransferMatchedRules(result);
 }
@@ -929,8 +926,7 @@ void StyleResolver::matchUARules(MatchResult& result, RuleSet* rules) {
 void StyleResolver::collectMatchingRulesForList(
     const Vector<RuleData>* rules,
     const MatchRequest& matchRequest,
-    int& firstRuleIndex,
-    int& lastRuleIndex) {
+    RuleRange& ruleRange) {
   if (!rules)
     return;
 
@@ -978,9 +974,9 @@ void StyleResolver::collectMatchingRulesForList(
           m_style->setHasPseudoStyle(m_dynamicPseudo);
       } else {
         // Update our first/last rule indices in the matched rules array.
-        ++lastRuleIndex;
-        if (firstRuleIndex == -1)
-          firstRuleIndex = lastRuleIndex;
+        ++ruleRange.lastRuleIndex;
+        if (ruleRange.firstRuleIndex == -1)
+          ruleRange.firstRuleIndex = ruleRange.lastRuleIndex;
 
         // Add this rule to our list of matched rules.
         addMatchedRule(&ruleData);
@@ -1182,9 +1178,10 @@ bool StyleResolver::styleSharingCandidateMatchesRuleSet(RuleSet* ruleSet) {
     return false;
   m_matchedRules.clear();
 
-  int firstRuleIndex = -1, lastRuleIndex = -1;
   m_selectorChecker.setMode(SelectorChecker::SharingRules);
-  collectMatchingRules(MatchRequest(ruleSet), firstRuleIndex, lastRuleIndex);
+  int firstRuleIndex = -1, lastRuleIndex = -1;
+  RuleRange ruleRange(firstRuleIndex, lastRuleIndex);
+  collectMatchingRules(MatchRequest(ruleSet), ruleRange);
   m_selectorChecker.setMode(SelectorChecker::ResolvingStyle);
   if (m_matchedRules.isEmpty())
     return false;
