@@ -43,6 +43,7 @@ WrapperTypeInfo V8TestSerializedScriptValueInterface::info = {
     V8TestSerializedScriptValueInterface::derefObject,
     0,
     0,
+    0,
     V8TestSerializedScriptValueInterface::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -388,7 +389,6 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestSerializedScriptValueInterface::derefObject(void* object) {
   static_cast<TestSerializedScriptValueInterface*>(object)->deref();
 }

@@ -36,6 +36,7 @@ WrapperTypeInfo V8TestException::info = {
     V8TestException::derefObject,
     0,
     0,
+    0,
     V8TestException::installPerContextPrototypeProperties,
     0,
     WrapperTypeErrorPrototype};
@@ -133,7 +134,6 @@ v8::Handle<v8::Object> V8TestException::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestException::derefObject(void* object) {
   static_cast<TestException*>(object)->deref();
 }

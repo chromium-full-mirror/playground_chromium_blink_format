@@ -38,6 +38,7 @@ WrapperTypeInfo V8TestMediaQueryListListener::info = {
     V8TestMediaQueryListListener::derefObject,
     0,
     0,
+    0,
     V8TestMediaQueryListListener::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -146,7 +147,6 @@ v8::Handle<v8::Object> V8TestMediaQueryListListener::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestMediaQueryListListener::derefObject(void* object) {
   static_cast<TestMediaQueryListListener*>(object)->deref();
 }

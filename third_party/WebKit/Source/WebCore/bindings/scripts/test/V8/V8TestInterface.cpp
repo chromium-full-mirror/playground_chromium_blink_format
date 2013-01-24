@@ -45,6 +45,7 @@ WrapperTypeInfo V8TestInterface::info = {
     V8TestInterface::derefObject,
     V8TestInterface::toActiveDOMObject,
     0,
+    0,
     V8TestInterface::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -428,7 +429,6 @@ v8::Handle<v8::Object> V8TestInterface::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestInterface::derefObject(void* object) {
   static_cast<TestInterface*>(object)->deref();
 }

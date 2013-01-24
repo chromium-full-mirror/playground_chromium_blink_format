@@ -47,6 +47,7 @@ WrapperTypeInfo V8Float64Array::info = {
     V8Float64Array::derefObject,
     0,
     0,
+    0,
     V8Float64Array::installPerContextPrototypeProperties,
     &V8ArrayBufferView::info,
     WrapperTypeObjectPrototype};
@@ -187,7 +188,6 @@ v8::Handle<v8::Object> V8Float64Array::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8Float64Array::derefObject(void* object) {
   static_cast<Float64Array*>(object)->deref();
 }

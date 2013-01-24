@@ -79,6 +79,7 @@ WrapperTypeInfo V8TestObj::info = {
     V8TestObj::derefObject,
     0,
     0,
+    0,
     V8TestObj::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -2944,6 +2945,7 @@ void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
     V8DOMConfiguration::configureAttribute(instance, proto, attrData);
   }
 }
+
 void V8TestObj::installPerContextPrototypeProperties(
     v8::Handle<v8::Object> proto) {
   UNUSED_PARAM(proto);
@@ -2990,7 +2992,6 @@ v8::Handle<v8::Object> V8TestObj::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestObj::derefObject(void* object) {
   static_cast<TestObj*>(object)->deref();
 }

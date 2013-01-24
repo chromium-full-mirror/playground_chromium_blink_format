@@ -37,6 +37,7 @@ WrapperTypeInfo V8TestEventConstructor::info = {
     V8TestEventConstructor::derefObject,
     0,
     0,
+    0,
     V8TestEventConstructor::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -183,7 +184,6 @@ v8::Handle<v8::Object> V8TestEventConstructor::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestEventConstructor::derefObject(void* object) {
   static_cast<TestEventConstructor*>(object)->deref();
 }

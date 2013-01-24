@@ -33,10 +33,25 @@ namespace WebCore {
 class EventDispatcher;
 class PlatformMouseEvent;
 
-// Introduced in DOM Level 2
+struct MouseEventInit : public UIEventInit {
+  MouseEventInit();
+
+  int screenX;
+  int screenY;
+  int clientX;
+  int clientY;
+  bool ctrlKey;
+  bool altKey;
+  bool shiftKey;
+  bool metaKey;
+  unsigned short button;
+  RefPtr<EventTarget> relatedTarget;
+};
+
 class MouseEvent : public MouseRelatedEvent {
  public:
   static PassRefPtr<MouseEvent> create() { return adoptRef(new MouseEvent); }
+
   static PassRefPtr<MouseEvent> create(const AtomicString& type,
                                        bool canBubble,
                                        bool cancelable,
@@ -66,11 +81,15 @@ class MouseEvent : public MouseRelatedEvent {
                                    ctrlKey, altKey, shiftKey, metaKey, button,
                                    relatedTarget, clipboard, isSimulated));
   }
+
   static PassRefPtr<MouseEvent> create(const AtomicString& eventType,
                                        PassRefPtr<AbstractView>,
                                        const PlatformMouseEvent&,
                                        int detail,
                                        PassRefPtr<Node> relatedTarget);
+
+  static PassRefPtr<MouseEvent> create(const AtomicString& eventType,
+                                       const MouseEventInit&);
 
   virtual ~MouseEvent();
 
@@ -137,10 +156,11 @@ class MouseEvent : public MouseRelatedEvent {
              bool metaKey,
              unsigned short button,
              PassRefPtr<EventTarget> relatedTarget,
-             PassRefPtr<Clipboard> clipboard,
+             PassRefPtr<Clipboard>,
              bool isSimulated);
 
- protected:
+  MouseEvent(const AtomicString& type, const MouseEventInit&);
+
   MouseEvent();
 
  private:

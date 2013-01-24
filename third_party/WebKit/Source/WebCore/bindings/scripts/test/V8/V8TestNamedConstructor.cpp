@@ -37,6 +37,7 @@ WrapperTypeInfo V8TestNamedConstructor::info = {
     V8TestNamedConstructor::derefObject,
     V8TestNamedConstructor::toActiveDOMObject,
     0,
+    0,
     V8TestNamedConstructor::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -52,6 +53,7 @@ WrapperTypeInfo V8TestNamedConstructorConstructor::info = {
     V8TestNamedConstructorConstructor::GetTemplate,
     V8TestNamedConstructor::derefObject,
     V8TestNamedConstructor::toActiveDOMObject,
+    0,
     0,
     V8TestNamedConstructor::installPerContextPrototypeProperties,
     0,
@@ -202,7 +204,6 @@ v8::Handle<v8::Object> V8TestNamedConstructor::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestNamedConstructor::derefObject(void* object) {
   static_cast<TestNamedConstructor*>(object)->deref();
 }

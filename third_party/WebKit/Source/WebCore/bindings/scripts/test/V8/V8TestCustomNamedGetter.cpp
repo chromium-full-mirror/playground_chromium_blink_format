@@ -37,6 +37,7 @@ WrapperTypeInfo V8TestCustomNamedGetter::info = {
     V8TestCustomNamedGetter::derefObject,
     0,
     0,
+    0,
     V8TestCustomNamedGetter::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -148,7 +149,6 @@ v8::Handle<v8::Object> V8TestCustomNamedGetter::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestCustomNamedGetter::derefObject(void* object) {
   static_cast<TestCustomNamedGetter*>(object)->deref();
 }

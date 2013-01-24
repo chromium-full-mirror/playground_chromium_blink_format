@@ -42,6 +42,7 @@ WrapperTypeInfo V8TestOverloadedConstructors::info = {
     V8TestOverloadedConstructors::derefObject,
     0,
     0,
+    0,
     V8TestOverloadedConstructors::installPerContextPrototypeProperties,
     0,
     WrapperTypeObjectPrototype};
@@ -219,7 +220,6 @@ v8::Handle<v8::Object> V8TestOverloadedConstructors::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestOverloadedConstructors::derefObject(void* object) {
   static_cast<TestOverloadedConstructors*>(object)->deref();
 }

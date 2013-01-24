@@ -47,6 +47,7 @@ WrapperTypeInfo V8HTMLImageElementConstructor::info = {
     V8HTMLImageElementConstructor::GetTemplate,
     V8HTMLImageElement::derefObject,
     0,
+    V8HTMLImageElement::toEventTarget,
     0,
     V8HTMLImageElement::installPerContextPrototypeProperties,
     0,

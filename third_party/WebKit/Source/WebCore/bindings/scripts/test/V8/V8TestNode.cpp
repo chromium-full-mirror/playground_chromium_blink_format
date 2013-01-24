@@ -36,6 +36,7 @@ WrapperTypeInfo V8TestNode::info = {
     V8TestNode::GetTemplate,
     V8TestNode::derefObject,
     0,
+    V8TestNode::toEventTarget,
     0,
     V8TestNode::installPerContextPrototypeProperties,
     &V8Node::info,
@@ -120,6 +121,10 @@ bool V8TestNode::HasInstance(v8::Handle<v8::Value> value) {
   return GetRawTemplate()->HasInstance(value);
 }
 
+EventTarget* V8TestNode::toEventTarget(v8::Handle<v8::Object> object) {
+  return toNative(object);
+}
+
 v8::Handle<v8::Object> V8TestNode::createWrapper(
     PassRefPtr<TestNode> impl,
     v8::Handle<v8::Object> creationContext,
@@ -141,7 +146,6 @@ v8::Handle<v8::Object> V8TestNode::createWrapper(
     wrapperHandle.MarkIndependent();
   return wrapper;
 }
-
 void V8TestNode::derefObject(void* object) {
   static_cast<TestNode*>(object)->deref();
 }
