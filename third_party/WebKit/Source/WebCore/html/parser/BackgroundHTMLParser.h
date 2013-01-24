@@ -48,19 +48,20 @@ class BackgroundHTMLParser {
 
   static PassOwnPtr<BackgroundHTMLParser> create(
       const HTMLParserOptions& options,
-      WeakPtr<HTMLDocumentParser> parser) {
+      const WeakPtr<HTMLDocumentParser>& parser) {
     return adoptPtr(new BackgroundHTMLParser(options, parser));
   }
 
   static void createPartial(ParserIdentifier,
-                            HTMLParserOptions,
-                            WeakPtr<HTMLDocumentParser>);
+                            const HTMLParserOptions&,
+                            const WeakPtr<HTMLDocumentParser>&);
   static void stopPartial(ParserIdentifier);
   static void appendPartial(ParserIdentifier, const String& input);
   static void finishPartial(ParserIdentifier);
 
  private:
-  BackgroundHTMLParser(const HTMLParserOptions&, WeakPtr<HTMLDocumentParser>);
+  BackgroundHTMLParser(const HTMLParserOptions&,
+                       const WeakPtr<HTMLDocumentParser>&);
 
   void markEndOfFile();
   void pumpTokenizer();
