@@ -38,7 +38,13 @@
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
+
 class Frame;
+
+enum ListenerLookupType {
+  ListenerFindOnly,
+  ListenerFindOrCreate,
+};
 
 // This is a container for V8EventListener objects that uses hidden properties
 // of v8::Object to speed up lookups.
@@ -63,6 +69,10 @@ class V8EventListenerList {
     v8::Handle<v8::String> wrapperProperty = getHiddenProperty(isAttribute);
     listenerObject->DeleteHiddenValue(wrapperProperty);
   }
+
+  static PassRefPtr<EventListener> getEventListener(v8::Local<v8::Value>,
+                                                    bool isAttribute,
+                                                    ListenerLookupType);
 
  private:
   static V8EventListener* doFindWrapper(
@@ -98,7 +108,7 @@ PassRefPtr<V8EventListener> V8EventListenerList::findOrCreateWrapper(
   if (wrapper)
     return wrapper;
 
-  PassRefPtr<V8EventListener> wrapperPtr = WrapperType::create(
+  RefPtr<V8EventListener> wrapperPtr = WrapperType::create(
       object, isAttribute, WorldContextHandle(UseCurrentWorld));
   if (wrapperPtr)
     object->SetHiddenValue(wrapperProperty,

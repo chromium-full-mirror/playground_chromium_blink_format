@@ -30,6 +30,7 @@
 #include "V8Collection.h"
 #include "V8DOMWrapper.h"
 #include "V8Event.h"
+#include "V8EventListenerList.h"
 #include "V8Node.h"
 #include <wtf/UnusedParam.h>
 
@@ -69,8 +70,8 @@ fail:
 
 static v8::Handle<v8::Value> addEventListenerCallback(
     const v8::Arguments& args) {
-  RefPtr<EventListener> listener =
-      V8DOMWrapper::getEventListener(args[1], false, ListenerFindOrCreate);
+  RefPtr<EventListener> listener = V8EventListenerList::getEventListener(
+      args[1], false, ListenerFindOrCreate);
   if (listener) {
     V8TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<WithNullCheck>,
                                     stringResource, args[0]);
@@ -85,7 +86,7 @@ static v8::Handle<v8::Value> addEventListenerCallback(
 static v8::Handle<v8::Value> removeEventListenerCallback(
     const v8::Arguments& args) {
   RefPtr<EventListener> listener =
-      V8DOMWrapper::getEventListener(args[1], false, ListenerFindOnly);
+      V8EventListenerList::getEventListener(args[1], false, ListenerFindOnly);
   if (listener) {
     V8TRYCATCH_FOR_V8STRINGRESOURCE(V8StringResource<WithNullCheck>,
                                     stringResource, args[0]);
