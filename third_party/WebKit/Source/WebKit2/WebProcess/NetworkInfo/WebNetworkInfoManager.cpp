@@ -48,13 +48,6 @@ WebNetworkInfoManager::WebNetworkInfoManager(WebProcess* process)
 
 WebNetworkInfoManager::~WebNetworkInfoManager() {}
 
-void WebNetworkInfoManager::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebNetworkInfoManagerMessage(connection, messageID, decoder);
-}
-
 void WebNetworkInfoManager::registerWebPage(WebPage* page) {
   bool wasEmpty = m_pageSet.isEmpty();
 

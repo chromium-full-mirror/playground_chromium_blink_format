@@ -54,11 +54,6 @@ class WebSoupRequestManager : private CoreIPC::MessageReceiver {
                          CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
-  // Implemented in generated WebSoupRequestManagerMessageReceiver.cpp
-  void didReceiveWebSoupRequestManagerMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
-                                              CoreIPC::MessageDecoder&);
-
   void didHandleURIRequest(const CoreIPC::DataReference&,
                            uint64_t contentLength,
                            const String& mimeType,

@@ -83,13 +83,6 @@ WebSoupRequestManager::WebSoupRequestManager(WebProcess* process)
 
 WebSoupRequestManager::~WebSoupRequestManager() {}
 
-void WebSoupRequestManager::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebSoupRequestManagerMessage(connection, messageID, decoder);
-}
-
 void WebSoupRequestManager::registerURIScheme(const String& scheme) {
   if (m_schemes->len)
     g_ptr_array_remove_index_fast(m_schemes.get(), m_schemes->len - 1);

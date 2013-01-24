@@ -48,11 +48,6 @@ class WebVibrationProxy : public APIObject, private CoreIPC::MessageReceiver {
 
   void initializeProvider(const WKVibrationProvider*);
 
-  // Implemented in generated WebVibrationProxyMessageReceiver.cpp
-  void didReceiveWebVibrationProxyMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
-                                          CoreIPC::MessageDecoder&);
-
  private:
   explicit WebVibrationProxy(WebPageProxy*);
 

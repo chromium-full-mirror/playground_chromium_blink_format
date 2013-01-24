@@ -47,12 +47,6 @@ WebBatteryManager::WebBatteryManager(WebProcess* process) : m_process(process) {
 
 WebBatteryManager::~WebBatteryManager() {}
 
-void WebBatteryManager::didReceiveMessage(CoreIPC::Connection* connection,
-                                          CoreIPC::MessageID messageID,
-                                          CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebBatteryManagerMessage(connection, messageID, decoder);
-}
-
 void WebBatteryManager::registerWebPage(WebPage* page) {
   bool wasEmpty = m_pageSet.isEmpty();
 

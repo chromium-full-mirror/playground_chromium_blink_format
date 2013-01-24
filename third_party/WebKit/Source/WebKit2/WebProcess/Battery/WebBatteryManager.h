@@ -60,11 +60,6 @@ class WebBatteryManager : private CoreIPC::MessageReceiver {
                          CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
-  // Implemented in generated WebBatteryManagerMessageReceiver.cpp
-  void didReceiveWebBatteryManagerMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
-                                          CoreIPC::MessageDecoder&);
-
   WebProcess* m_process;
   HashSet<WebPage*> m_pageSet;
 };
