@@ -66,7 +66,7 @@ static inline ValueSourceKind dataFormatToValueSourceKind(
     case DataFormatArguments:
       return ArgumentsSource;
     default:
-      ASSERT(dataFormat & DataFormatJS);
+      RELEASE_ASSERT(dataFormat & DataFormatJS);
       return ValueInJSStack;
   }
 }
@@ -115,7 +115,7 @@ class ValueSource {
   }
 
   explicit ValueSource(NodeIndex nodeIndex) : m_nodeIndex(nodeIndex) {
-    ASSERT(nodeIndex != NoNode);
+    RELEASE_ASSERT(nodeIndex != NoNode);
     ASSERT(kind() == HaveNode);
   }
 

@@ -306,7 +306,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
         m_rareData->m_callReturnIndexVector;
     if (!callIndices.size())
       return 1;
-    ASSERT(index < m_rareData->m_callReturnIndexVector.size());
+    RELEASE_ASSERT(index < m_rareData->m_callReturnIndexVector.size());
     return m_rareData->m_callReturnIndexVector[index].bytecodeOffset;
   }
 
@@ -461,8 +461,8 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
 
   unsigned bytecodeOffset(Instruction* returnAddress) {
-    ASSERT(returnAddress >= instructions().begin() &&
-           returnAddress < instructions().end());
+    RELEASE_ASSERT(returnAddress >= instructions().begin() &&
+                   returnAddress < instructions().end());
     return static_cast<Instruction*>(returnAddress) - instructions().begin();
   }
 
@@ -836,7 +836,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     }
   }
   HandlerInfo& exceptionHandler(int index) {
-    ASSERT(m_rareData);
+    RELEASE_ASSERT(m_rareData);
     return m_rareData->m_exceptionHandlers[index];
   }
 
@@ -868,7 +868,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   bool codeOriginForReturn(ReturnAddressPtr, CodeOrigin&);
 
   CodeOrigin codeOrigin(unsigned index) {
-    ASSERT(m_rareData);
+    RELEASE_ASSERT(m_rareData);
     return m_rareData->m_codeOrigins[index].codeOrigin;
   }
 
@@ -971,7 +971,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_rareData->m_immediateSwitchJumpTables.last();
   }
   SimpleJumpTable& immediateSwitchJumpTable(int tableIndex) {
-    ASSERT(m_rareData);
+    RELEASE_ASSERT(m_rareData);
     return m_rareData->m_immediateSwitchJumpTables[tableIndex];
   }
 
@@ -984,7 +984,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_rareData->m_characterSwitchJumpTables.last();
   }
   SimpleJumpTable& characterSwitchJumpTable(int tableIndex) {
-    ASSERT(m_rareData);
+    RELEASE_ASSERT(m_rareData);
     return m_rareData->m_characterSwitchJumpTables[tableIndex];
   }
 
@@ -997,7 +997,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
     return m_rareData->m_stringSwitchJumpTables.last();
   }
   StringJumpTable& stringSwitchJumpTable(int tableIndex) {
-    ASSERT(m_rareData);
+    RELEASE_ASSERT(m_rareData);
     return m_rareData->m_stringSwitchJumpTables[tableIndex];
   }
 
@@ -1227,7 +1227,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
 #endif
 
   void setIdentifiers(const Vector<Identifier>& identifiers) {
-    ASSERT(m_identifiers.isEmpty());
+    RELEASE_ASSERT(m_identifiers.isEmpty());
     m_identifiers.appendVector(identifiers);
   }
 
@@ -1605,9 +1605,10 @@ class FunctionCodeBlock : public CodeBlock {
 
 inline CodeBlock* baselineCodeBlockForInlineCallFrame(
     InlineCallFrame* inlineCallFrame) {
-  ASSERT(inlineCallFrame);
+  RELEASE_ASSERT(inlineCallFrame);
   ExecutableBase* executable = inlineCallFrame->executable.get();
-  ASSERT(executable->structure()->classInfo() == &FunctionExecutable::s_info);
+  RELEASE_ASSERT(executable->structure()->classInfo() ==
+                 &FunctionExecutable::s_info);
   return static_cast<FunctionExecutable*>(executable)
       ->baselineCodeBlockFor(inlineCallFrame->isCall ? CodeForCall
                                                      : CodeForConstruct);
@@ -1641,7 +1642,7 @@ inline Register& ExecState::r(int index) {
 }
 
 inline Register& ExecState::uncheckedR(int index) {
-  ASSERT(index < FirstConstantRegisterIndex);
+  RELEASE_ASSERT(index < FirstConstantRegisterIndex);
   return this[index];
 }
 

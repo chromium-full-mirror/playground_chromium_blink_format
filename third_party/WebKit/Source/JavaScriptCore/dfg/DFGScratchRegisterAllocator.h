@@ -146,7 +146,7 @@ class ScratchRegisterAllocator {
           !m_scratchRegisters.getGPRByIndex(i))
         scratchGPR = GPRInfo::toRegister(i);
     }
-    ASSERT(scratchGPR != InvalidGPRReg);
+    RELEASE_ASSERT(scratchGPR != InvalidGPRReg);
     for (unsigned i = FPRInfo::numberOfRegisters; i--;) {
       if (m_usedRegisters.getFPRByIndex(i)) {
         jit.move(MacroAssembler::TrustedImmPtr(
@@ -156,7 +156,7 @@ class ScratchRegisterAllocator {
         jit.storeDouble(FPRInfo::toRegister(i), scratchGPR);
       }
     }
-    ASSERT(count * sizeof(JSValue) == desiredScratchBufferSize());
+    RELEASE_ASSERT(count * sizeof(JSValue) == desiredScratchBufferSize());
 
     jit.move(MacroAssembler::TrustedImmPtr(&scratchBuffer->m_activeLength),
              scratchGPR);
@@ -179,7 +179,7 @@ class ScratchRegisterAllocator {
         break;
       }
     }
-    ASSERT(scratchGPR != InvalidGPRReg);
+    RELEASE_ASSERT(scratchGPR != InvalidGPRReg);
 
     jit.move(MacroAssembler::TrustedImmPtr(&scratchBuffer->m_activeLength),
              scratchGPR);

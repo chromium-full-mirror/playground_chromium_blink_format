@@ -95,7 +95,7 @@ inline Butterfly* Butterfly::growPropertyStorage(
     bool hasIndexingHeader,
     size_t indexingPayloadSizeInBytes,
     size_t newPropertyCapacity) {
-  ASSERT(newPropertyCapacity > oldPropertyCapacity);
+  RELEASE_ASSERT(newPropertyCapacity > oldPropertyCapacity);
   Butterfly* result =
       createUninitialized(globalData, preCapacity, newPropertyCapacity,
                           hasIndexingHeader, indexingPayloadSizeInBytes);

@@ -41,7 +41,7 @@ ExceptionHandler genericThrow(JSGlobalData* globalData,
                               ExecState* callFrame,
                               JSValue exceptionValue,
                               unsigned vPCIndex) {
-  ASSERT(exceptionValue);
+  RELEASE_ASSERT(exceptionValue);
 
   globalData->exception = JSValue();
   HandlerInfo* handler = globalData->interpreter->throwException(
@@ -63,7 +63,7 @@ ExceptionHandler genericThrow(JSGlobalData* globalData,
   globalData->targetMachinePCForThrow = catchRoutine;
   globalData->targetInterpreterPCForThrow = catchPCForInterpreter;
 
-  ASSERT(catchRoutine);
+  RELEASE_ASSERT(catchRoutine);
   ExceptionHandler exceptionHandler = {catchRoutine, callFrame};
   return exceptionHandler;
 }

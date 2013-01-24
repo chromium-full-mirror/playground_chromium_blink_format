@@ -447,7 +447,7 @@ class EvalExecutable : public ScriptExecutable {
   static void destroy(JSCell*);
 
   JSObject* compile(ExecState* exec, JSScope* scope) {
-    ASSERT(exec->globalData().dynamicGlobalObject);
+    RELEASE_ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_evalCodeBlock)
       error = compileInternal(exec, scope, JITCode::bottomTierJIT());
@@ -532,7 +532,7 @@ class ProgramExecutable : public ScriptExecutable {
   static void destroy(JSCell*);
 
   JSObject* compile(ExecState* exec, JSScope* scope) {
-    ASSERT(exec->globalData().dynamicGlobalObject);
+    RELEASE_ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_programCodeBlock)
       error = compileInternal(exec, scope, JITCode::bottomTierJIT());
@@ -646,7 +646,7 @@ class FunctionExecutable : public ScriptExecutable {
                                                     JSObject*& exception);
 
   JSObject* compileForCall(ExecState* exec, JSScope* scope) {
-    ASSERT(exec->globalData().dynamicGlobalObject);
+    RELEASE_ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForCall)
       error = compileForCallInternal(exec, scope, JITCode::bottomTierJIT());
@@ -671,7 +671,7 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   JSObject* compileForConstruct(ExecState* exec, JSScope* scope) {
-    ASSERT(exec->globalData().dynamicGlobalObject);
+    RELEASE_ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForConstruct)
       error =

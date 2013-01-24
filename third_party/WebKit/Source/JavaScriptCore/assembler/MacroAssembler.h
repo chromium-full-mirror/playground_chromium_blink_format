@@ -1179,7 +1179,7 @@ class MacroAssembler : public MacroAssemblerBase {
                    Imm32 imm,
                    RegisterID dest) {
     if (src == dest)
-      RELEASE_ASSERT(scratchRegisterForBlinding());
+      ASSERT(scratchRegisterForBlinding());
 
     if (shouldBlind(imm)) {
       if (src == dest) {
@@ -1200,7 +1200,7 @@ class MacroAssembler : public MacroAssemblerBase {
                    RegisterID src,
                    RegisterID dest) {
     if (src == dest)
-      RELEASE_ASSERT(scratchRegisterForBlinding());
+      ASSERT(scratchRegisterForBlinding());
 
     if (shouldBlind(imm)) {
       if (src == dest) {

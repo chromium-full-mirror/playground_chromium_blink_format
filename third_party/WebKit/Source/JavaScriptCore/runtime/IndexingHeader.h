@@ -59,7 +59,7 @@ class IndexingHeader {
   uint32_t vectorLength() const { return m_vectorLength; }
 
   void setVectorLength(uint32_t length) {
-    ASSERT(length <= maximumLength);
+    RELEASE_ASSERT(length <= maximumLength);
     m_vectorLength = length;
   }
 

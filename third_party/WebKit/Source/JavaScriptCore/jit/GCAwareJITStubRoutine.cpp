@@ -59,7 +59,7 @@ void GCAwareJITStubRoutine::observeZeroRefCount() {
     return;
   }
 
-  ASSERT(!m_refCount);
+  RELEASE_ASSERT(!m_refCount);
 
   m_isJettisoned = true;
 }
