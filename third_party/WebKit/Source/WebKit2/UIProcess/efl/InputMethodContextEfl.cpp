@@ -21,7 +21,7 @@
 #include "config.h"
 #include "InputMethodContextEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WebPageProxy.h"
 #include <Ecore_Evas.h>
 #include <Ecore_IMF_Evas.h>
@@ -31,9 +31,9 @@ using namespace WebCore;
 namespace WebKit {
 
 InputMethodContextEfl::InputMethodContextEfl(
-    EwkViewImpl* viewImpl,
+    EwkView* view,
     PassOwnPtr<Ecore_IMF_Context> context)
-    : m_viewImpl(viewImpl), m_context(context), m_focused(false) {
+    : m_view(view), m_context(context), m_focused(false) {
   ASSERT(m_context);
   ecore_imf_context_event_callback_add(m_context.get(),
                                        ECORE_IMF_CALLBACK_PREEDIT_CHANGED,
@@ -53,7 +53,7 @@ void InputMethodContextEfl::onIMFInputSequenceComplete(void* data,
   if (!eventInfo || !inputMethodContext->m_focused)
     return;
 
-  inputMethodContext->m_viewImpl->page()->confirmComposition(
+  inputMethodContext->m_view->page()->confirmComposition(
       String::fromUTF8(static_cast<char*>(eventInfo)));
 }
 
@@ -64,7 +64,7 @@ void InputMethodContextEfl::onIMFPreeditSequenceChanged(
   InputMethodContextEfl* inputMethodContext =
       static_cast<InputMethodContextEfl*>(data);
 
-  if (!inputMethodContext->m_viewImpl->page()->focusedFrame() ||
+  if (!inputMethodContext->m_view->page()->focusedFrame() ||
       !inputMethodContext->m_focused)
     return;
 
@@ -78,8 +78,8 @@ void InputMethodContextEfl::onIMFPreeditSequenceChanged(
   Vector<CompositionUnderline> underlines;
   underlines.append(
       CompositionUnderline(0, preeditString.length(), Color(0, 0, 0), false));
-  inputMethodContext->m_viewImpl->page()->setComposition(preeditString,
-                                                         underlines, 0);
+  inputMethodContext->m_view->page()->setComposition(preeditString, underlines,
+                                                     0);
 }
 
 PassOwnPtr<Ecore_IMF_Context> InputMethodContextEfl::createIMFContext(
@@ -121,7 +121,7 @@ void InputMethodContextEfl::updateTextInputState() {
   if (!m_context)
     return;
 
-  const EditorState& editor = m_viewImpl->page()->editorState();
+  const EditorState& editor = m_view->page()->editorState();
 
   if (editor.isContentEditable) {
     if (m_focused)
@@ -135,7 +135,7 @@ void InputMethodContextEfl::updateTextInputState() {
       return;
 
     if (editor.hasComposition)
-      m_viewImpl->page()->cancelComposition();
+      m_view->page()->cancelComposition();
 
     m_focused = false;
     ecore_imf_context_reset(m_context.get());

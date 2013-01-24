@@ -33,8 +33,8 @@ namespace WebKit {
 
 class PageClientLegacyImpl : public PageClientBase {
  public:
-  static PassOwnPtr<PageClientBase> create(EwkViewImpl* viewImpl) {
-    return adoptPtr(new PageClientLegacyImpl(viewImpl));
+  static PassOwnPtr<PageClientBase> create(EwkView* view) {
+    return adoptPtr(new PageClientLegacyImpl(view));
   }
 
   virtual ~PageClientLegacyImpl() {}
@@ -46,7 +46,7 @@ class PageClientLegacyImpl : public PageClientBase {
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
 
  private:
-  explicit PageClientLegacyImpl(EwkViewImpl*);
+  explicit PageClientLegacyImpl(EwkView*);
 
   virtual void didChangeViewportProperties(const WebCore::ViewportAttributes&);
   virtual void didChangeContentsSize(const WebCore::IntSize&);

@@ -33,13 +33,13 @@
 #include <wtf/PassOwnPtr.h>
 #include <wtf/text/WTFString.h>
 
-class EwkViewImpl;
+class EwkView;
 
 namespace WebKit {
 
 class ContextMenuClientEfl {
  public:
-  static PassOwnPtr<ContextMenuClientEfl> create(EwkViewImpl* viewImpl) {
+  static PassOwnPtr<ContextMenuClientEfl> create(EwkView* viewImpl) {
     return adoptPtr(new ContextMenuClientEfl(viewImpl));
   }
 
@@ -51,9 +51,9 @@ class ContextMenuClientEfl {
                                              const void* clientInfo);
 
  private:
-  explicit ContextMenuClientEfl(EwkViewImpl*);
+  explicit ContextMenuClientEfl(EwkView*);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_view;
 };
 
 }  // namespace WebKit

@@ -268,7 +268,7 @@ struct Ewk_View_Smart_Class {
 #define EWK_VIEW_SMART_CLASS_INIT_NAME_VERSION(name) \
   EWK_VIEW_SMART_CLASS_INIT(EVAS_SMART_CLASS_INIT_NAME_VERSION(name))
 
-typedef struct EwkViewImpl EwkViewImpl;
+typedef struct EwkView EwkView;
 /**
  * @brief Contains an internal View data.
  *
@@ -280,8 +280,8 @@ struct Ewk_View_Smart_Data {
   const Ewk_View_Smart_Class* api; /**< reference to casted class instance */
   Evas_Object* self;               /**< reference to owner object */
   Evas_Object*
-      image; /**< reference to evas_object_image for drawing web contents */
-  EwkViewImpl* priv; /**< should never be accessed, c++ stuff */
+      image;     /**< reference to evas_object_image for drawing web contents */
+  EwkView* priv; /**< should never be accessed, c++ stuff */
   struct {
     Evas_Coord x, y, w, h; /**< last used viewport */
   } view;

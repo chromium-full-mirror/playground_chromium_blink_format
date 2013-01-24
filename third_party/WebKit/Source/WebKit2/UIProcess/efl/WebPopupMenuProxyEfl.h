@@ -32,7 +32,7 @@ namespace WebCore {
 class IntRect;
 }
 
-class EwkViewImpl;
+class EwkView;
 
 namespace WebKit {
 
@@ -41,7 +41,7 @@ class WebPageProxy;
 class WebPopupMenuProxyEfl : public WebPopupMenuProxy {
  public:
   static PassRefPtr<WebPopupMenuProxyEfl> create(
-      EwkViewImpl* viewImpl,
+      EwkView* viewImpl,
       WebPopupMenuProxy::Client* client) {
     return adoptRef(new WebPopupMenuProxyEfl(viewImpl, client));
   }
@@ -57,9 +57,9 @@ class WebPopupMenuProxyEfl : public WebPopupMenuProxy {
   void valueChanged(int newSelectedIndex);
 
  private:
-  WebPopupMenuProxyEfl(EwkViewImpl*, WebPopupMenuProxy::Client*);
+  WebPopupMenuProxyEfl(EwkView*, WebPopupMenuProxy::Client*);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_view;
 };
 
 }  // namespace WebKit

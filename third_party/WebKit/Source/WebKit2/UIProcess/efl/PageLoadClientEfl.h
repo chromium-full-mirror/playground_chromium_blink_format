@@ -30,20 +30,20 @@
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
 
-class EwkViewImpl;
+class EwkView;
 
 namespace WebKit {
 
 class PageLoadClientEfl {
  public:
-  static PassOwnPtr<PageLoadClientEfl> create(EwkViewImpl* viewImpl) {
+  static PassOwnPtr<PageLoadClientEfl> create(EwkView* viewImpl) {
     return adoptPtr(new PageLoadClientEfl(viewImpl));
   }
 
  private:
-  explicit PageLoadClientEfl(EwkViewImpl*);
+  explicit PageLoadClientEfl(EwkView*);
 
-  inline EwkViewImpl* viewImpl() const { return m_viewImpl; }
+  inline EwkView* view() const { return m_view; }
 
   static void didReceiveTitleForFrame(WKPageRef,
                                       WKStringRef title,
@@ -109,7 +109,7 @@ class PageLoadClientEfl {
       WKAuthenticationChallengeRef,
       const void* clientInfo);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_view;
 };
 
 }  // namespace WebKit

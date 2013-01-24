@@ -26,7 +26,7 @@
 #include "config.h"
 #include "WebPopupMenuProxyEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "NativeWebMouseEvent.h"
 #include "WebPopupItem.h"
 #include "ewk_view.h"
@@ -36,9 +36,9 @@ using namespace WebCore;
 
 namespace WebKit {
 
-WebPopupMenuProxyEfl::WebPopupMenuProxyEfl(EwkViewImpl* viewImpl,
+WebPopupMenuProxyEfl::WebPopupMenuProxyEfl(EwkView* view,
                                            WebPopupMenuProxy::Client* client)
-    : WebPopupMenuProxy(client), m_viewImpl(viewImpl) {}
+    : WebPopupMenuProxy(client), m_view(view) {}
 
 void WebPopupMenuProxyEfl::showPopupMenu(const IntRect& rect,
                                          TextDirection textDirection,
@@ -46,12 +46,12 @@ void WebPopupMenuProxyEfl::showPopupMenu(const IntRect& rect,
                                          const Vector<WebPopupItem>& items,
                                          const PlatformPopupMenuData&,
                                          int32_t selectedIndex) {
-  m_viewImpl->requestPopupMenu(this, rect, textDirection, pageScaleFactor,
-                               items, selectedIndex);
+  m_view->requestPopupMenu(this, rect, textDirection, pageScaleFactor, items,
+                           selectedIndex);
 }
 
 void WebPopupMenuProxyEfl::hidePopupMenu() {
-  m_viewImpl->closePopupMenu();
+  m_view->closePopupMenu();
 }
 
 void WebPopupMenuProxyEfl::valueChanged(int newSelectedIndex) {

@@ -26,14 +26,14 @@
 #ifndef ewk_window_features_private_h
 #define ewk_window_features_private_h
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "ImmutableDictionary.h"
 #include "WindowFeatures.h"
 #include "ewk_object_private.h"
 #include <WebCore/FloatRect.h>
 #include <wtf/RefCounted.h>
 
-class EwkViewImpl;
+class EwkView;
 
 class EwkWindowFeatures : public EwkObject {
  public:
@@ -41,7 +41,7 @@ class EwkWindowFeatures : public EwkObject {
 
   static PassRefPtr<EwkWindowFeatures> create(
       WebKit::ImmutableDictionary* windowFeatures,
-      EwkViewImpl* viewImpl) {
+      EwkView* viewImpl) {
     return adoptRef(new EwkWindowFeatures(windowFeatures, viewImpl));
   }
 
@@ -75,12 +75,12 @@ class EwkWindowFeatures : public EwkObject {
 
  private:
   EwkWindowFeatures(WebKit::ImmutableDictionary* windowFeatures,
-                    EwkViewImpl* viewImpl);
+                    EwkView* viewImpl);
   template <typename T1, typename T2>
   static T1 getWindowFeatureValue(WebKit::ImmutableDictionary* windowFeatures,
                                   const String& featureName);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_view;
 
   WebCore::FloatRect m_geometry;
   bool m_toolbarVisible;

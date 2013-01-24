@@ -19,7 +19,7 @@
 */
 
 #include "config.h"
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 
 #include "ContextMenuClientEfl.h"
 #include "CoordinatedLayerTreeHostProxy.h"
@@ -90,28 +90,28 @@ static inline PageViewMap& pageViewMap() {
   return map;
 }
 
-void EwkViewImpl::addToPageViewMap(EwkViewImpl* viewImpl) {
+void EwkView::addToPageViewMap(EwkView* view) {
   PageViewMap::AddResult result =
-      pageViewMap().add(viewImpl->wkPage(), viewImpl->view());
+      pageViewMap().add(view->wkPage(), view->view());
   ASSERT_UNUSED(result, result.isNewEntry);
 }
 
-void EwkViewImpl::removeFromPageViewMap(EwkViewImpl* viewImpl) {
-  ASSERT(pageViewMap().contains(viewImpl->wkPage()));
-  pageViewMap().remove(viewImpl->wkPage());
+void EwkView::removeFromPageViewMap(EwkView* view) {
+  ASSERT(pageViewMap().contains(view->wkPage()));
+  pageViewMap().remove(view->wkPage());
 }
 
-const Evas_Object* EwkViewImpl::viewFromPageViewMap(const WKPageRef page) {
+const Evas_Object* EwkView::viewFromPageViewMap(const WKPageRef page) {
   ASSERT(page);
 
   return pageViewMap().get(page);
 }
 
-EwkViewImpl::EwkViewImpl(Evas_Object* view,
-                         PassRefPtr<EwkContext> context,
-                         PassRefPtr<WebPageGroup> pageGroup,
-                         ViewBehavior behavior)
-    : m_view(view),
+EwkView::EwkView(Evas_Object* evasObject,
+                 PassRefPtr<EwkContext> context,
+                 PassRefPtr<WebPageGroup> pageGroup,
+                 ViewBehavior behavior)
+    : m_evasObject(evasObject),
       m_context(context)
 #if USE(ACCELERATED_COMPOSITING)
       ,
@@ -149,12 +149,12 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
       m_touchEventsEnabled(false)
 #endif
       ,
-      m_displayTimer(this, &EwkViewImpl::displayTimerFired),
+      m_displayTimer(this, &EwkView::displayTimerFired),
       m_inputMethodContext(
           InputMethodContextEfl::create(this, smartData()->base.evas)),
       m_isHardwareAccelerated(true),
       m_setDrawsBackground(false) {
-  ASSERT(m_view);
+  ASSERT(m_evasObject);
   ASSERT(m_context);
   ASSERT(m_pageProxy);
 
@@ -172,7 +172,7 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
   m_pageProxy->initializeWebPage();
 
 #if ENABLE(FULLSCREEN_API)
-  m_pageProxy->fullScreenManager()->setWebView(m_view);
+  m_pageProxy->fullScreenManager()->setWebView(m_evasObject);
   m_pageProxy->pageGroup()->preferences()->setFullScreenEnabled(true);
 #endif
 #if ENABLE(WEB_AUDIO)
@@ -190,28 +190,29 @@ EwkViewImpl::EwkViewImpl(Evas_Object* view,
   ASSERT(iconDatabase);
 
   iconDatabase->watchChanges(
-      IconChangeCallbackData(EwkViewImpl::onFaviconChanged, this));
+      IconChangeCallbackData(EwkView::onFaviconChanged, this));
 
-  EwkViewImpl::addToPageViewMap(this);
+  EwkView::addToPageViewMap(this);
 }
 
-EwkViewImpl::~EwkViewImpl() {
+EwkView::~EwkView() {
   m_pageProxy->close();
 
   // Unregister icon change callback.
   EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
 
-  iconDatabase->unwatchChanges(EwkViewImpl::onFaviconChanged);
+  iconDatabase->unwatchChanges(EwkView::onFaviconChanged);
 
-  EwkViewImpl::removeFromPageViewMap(this);
+  EwkView::removeFromPageViewMap(this);
 }
 
-Ewk_View_Smart_Data* EwkViewImpl::smartData() const {
-  return static_cast<Ewk_View_Smart_Data*>(evas_object_smart_data_get(m_view));
+Ewk_View_Smart_Data* EwkView::smartData() const {
+  return static_cast<Ewk_View_Smart_Data*>(
+      evas_object_smart_data_get(m_evasObject));
 }
 
-EwkViewImpl* EwkViewImpl::fromEvasObject(const Evas_Object* view) {
+EwkView* EwkView::fromEvasObject(const Evas_Object* view) {
   ASSERT(view);
   Ewk_View_Smart_Data* sd =
       static_cast<Ewk_View_Smart_Data*>(evas_object_smart_data_get(view));
@@ -224,11 +225,11 @@ EwkViewImpl* EwkViewImpl::fromEvasObject(const Evas_Object* view) {
  * @internal
  * Retrieves the internal WKPage for this view.
  */
-WKPageRef EwkViewImpl::wkPage() {
+WKPageRef EwkView::wkPage() {
   return toAPI(m_pageProxy.get());
 }
 
-void EwkViewImpl::setCursor(const Cursor& cursor) {
+void EwkView::setCursor(const Cursor& cursor) {
   if (cursor.image()) {
     // Custom cursor.
     if (cursor.image() == m_cursorIdentifier)
@@ -305,15 +306,15 @@ void EwkViewImpl::setCursor(const Cursor& cursor) {
                                EVAS_LAYER_MAX, hotspotX, hotspotY);
 }
 
-void EwkViewImpl::setDeviceScaleFactor(float scale) {
+void EwkView::setDeviceScaleFactor(float scale) {
   page()->setIntrinsicDeviceScaleFactor(scale);
 }
 
-float EwkViewImpl::deviceScaleFactor() const {
+float EwkView::deviceScaleFactor() const {
   return m_pageProxy->deviceScaleFactor();
 }
 
-AffineTransform EwkViewImpl::transformFromScene() const {
+AffineTransform EwkView::transformFromScene() const {
   AffineTransform transform;
 
 #if USE(TILED_BACKING_STORE)
@@ -329,11 +330,11 @@ AffineTransform EwkViewImpl::transformFromScene() const {
   return transform;
 }
 
-AffineTransform EwkViewImpl::transformToScene() const {
+AffineTransform EwkView::transformToScene() const {
   return transformFromScene().inverse();
 }
 
-AffineTransform EwkViewImpl::transformToScreen() const {
+AffineTransform EwkView::transformToScreen() const {
   AffineTransform transform;
 
   int windowGlobalX = 0;
@@ -369,7 +370,7 @@ AffineTransform EwkViewImpl::transformToScreen() const {
 }
 
 #if USE(COORDINATED_GRAPHICS)
-LayerTreeRenderer* EwkViewImpl::layerTreeRenderer() {
+LayerTreeRenderer* EwkView::layerTreeRenderer() {
   DrawingAreaProxy* drawingArea = page()->drawingArea();
   if (!drawingArea)
     return 0;
@@ -383,7 +384,7 @@ LayerTreeRenderer* EwkViewImpl::layerTreeRenderer() {
 }
 #endif
 
-void EwkViewImpl::displayTimerFired(Timer<EwkViewImpl>*) {
+void EwkView::displayTimerFired(Timer<EwkView>*) {
 #if USE(COORDINATED_GRAPHICS)
   Ewk_View_Smart_Data* sd = smartData();
 
@@ -434,7 +435,7 @@ void EwkViewImpl::displayTimerFired(Timer<EwkViewImpl>*) {
 #endif
 }
 
-void EwkViewImpl::update(const IntRect& rect) {
+void EwkView::update(const IntRect& rect) {
   Ewk_View_Smart_Data* sd = smartData();
 #if USE(COORDINATED_GRAPHICS)
   // Coordinated graphices needs to schedule an full update, not
@@ -462,7 +463,7 @@ void EwkViewImpl::update(const IntRect& rect) {
  * Calls fullscreen_enter callback or falls back to default behavior and enables
  * fullscreen mode.
  */
-void EwkViewImpl::enterFullScreen() {
+void EwkView::enterFullScreen() {
   Ewk_View_Smart_Data* sd = smartData();
 
   RefPtr<EwkSecurityOrigin> origin =
@@ -480,7 +481,7 @@ void EwkViewImpl::enterFullScreen() {
  * Calls fullscreen_exit callback or falls back to default behavior and disables
  * fullscreen mode.
  */
-void EwkViewImpl::exitFullScreen() {
+void EwkView::exitFullScreen() {
   Ewk_View_Smart_Data* sd = smartData();
 
   if (!sd->api->fullscreen_exit || !sd->api->fullscreen_exit(sd)) {
@@ -490,7 +491,7 @@ void EwkViewImpl::exitFullScreen() {
 }
 #endif
 
-WKRect EwkViewImpl::windowGeometry() const {
+WKRect EwkView::windowGeometry() const {
   Evas_Coord x, y, width, height;
   Ewk_View_Smart_Data* sd = smartData();
 
@@ -503,7 +504,7 @@ WKRect EwkViewImpl::windowGeometry() const {
   return WKRectMake(x, y, width, height);
 }
 
-void EwkViewImpl::setWindowGeometry(const WKRect& rect) {
+void EwkView::setWindowGeometry(const WKRect& rect) {
   Ewk_View_Smart_Data* sd = smartData();
 
   if (!sd->api->window_geometry_set ||
@@ -515,7 +516,7 @@ void EwkViewImpl::setWindowGeometry(const WKRect& rect) {
   }
 }
 
-void EwkViewImpl::setImageData(void* imageData, const IntSize& size) {
+void EwkView::setImageData(void* imageData, const IntSize& size) {
   Ewk_View_Smart_Data* sd = smartData();
   if (!imageData || !sd->image)
     return;
@@ -525,21 +526,21 @@ void EwkViewImpl::setImageData(void* imageData, const IntSize& size) {
   evas_object_image_data_copy_set(sd->image, imageData);
 }
 
-IntSize EwkViewImpl::size() const {
+IntSize EwkView::size() const {
   int width, height;
-  evas_object_geometry_get(m_view, 0, 0, &width, &height);
+  evas_object_geometry_get(m_evasObject, 0, 0, &width, &height);
   return IntSize(width, height);
 }
 
-bool EwkViewImpl::isFocused() const {
-  return evas_object_focus_get(m_view);
+bool EwkView::isFocused() const {
+  return evas_object_focus_get(m_evasObject);
 }
 
-bool EwkViewImpl::isVisible() const {
-  return evas_object_visible_get(m_view);
+bool EwkView::isVisible() const {
+  return evas_object_visible_get(m_evasObject);
 }
 
-const char* EwkViewImpl::title() const {
+const char* EwkView::title() const {
   m_title = m_pageProxy->pageTitle().utf8().data();
 
   return m_title;
@@ -549,22 +550,22 @@ const char* EwkViewImpl::title() const {
  * @internal
  * This function may return @c NULL.
  */
-InputMethodContextEfl* EwkViewImpl::inputMethodContext() {
+InputMethodContextEfl* EwkView::inputMethodContext() {
   return m_inputMethodContext.get();
 }
 
-const char* EwkViewImpl::themePath() const {
+const char* EwkView::themePath() const {
   return m_theme;
 }
 
-void EwkViewImpl::setThemePath(const char* theme) {
+void EwkView::setThemePath(const char* theme) {
   if (m_theme != theme) {
     m_theme = theme;
     m_pageProxy->setThemePath(theme);
   }
 }
 
-const char* EwkViewImpl::customTextEncodingName() const {
+const char* EwkView::customTextEncodingName() const {
   String customEncoding = m_pageProxy->customTextEncodingName();
   if (customEncoding.isEmpty())
     return 0;
@@ -574,34 +575,35 @@ const char* EwkViewImpl::customTextEncodingName() const {
   return m_customEncoding;
 }
 
-void EwkViewImpl::setCustomTextEncodingName(const String& encoding) {
+void EwkView::setCustomTextEncodingName(const String& encoding) {
   m_pageProxy->setCustomTextEncodingName(encoding);
 }
 
-void EwkViewImpl::setMouseEventsEnabled(bool enabled) {
+void EwkView::setMouseEventsEnabled(bool enabled) {
   if (m_mouseEventsEnabled == enabled)
     return;
 
   m_mouseEventsEnabled = enabled;
   if (enabled) {
     Ewk_View_Smart_Data* sd = smartData();
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_DOWN,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_DOWN,
                                    onMouseDown, sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_UP, onMouseUp,
-                                   sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_MOVE,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_UP,
+                                   onMouseUp, sd);
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_MOVE,
                                    onMouseMove, sd);
   } else {
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_DOWN,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_DOWN,
                                    onMouseDown);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_UP, onMouseUp);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_MOVE,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_UP,
+                                   onMouseUp);
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_MOVE,
                                    onMouseMove);
   }
 }
 
 #if ENABLE(TOUCH_EVENTS)
-void EwkViewImpl::setTouchEventsEnabled(bool enabled) {
+void EwkView::setTouchEventsEnabled(bool enabled) {
   if (m_touchEventsEnabled == enabled)
     return;
 
@@ -614,28 +616,30 @@ void EwkViewImpl::setTouchEventsEnabled(bool enabled) {
     // supports the touch events.
     // See https://bugs.webkit.org/show_bug.cgi?id=97785 for details.
     Ewk_View_Smart_Data* sd = smartData();
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_DOWN,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_DOWN,
                                    onTouchDown, sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_UP, onTouchUp,
-                                   sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MOUSE_MOVE,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_UP,
+                                   onTouchUp, sd);
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MOUSE_MOVE,
                                    onTouchMove, sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MULTI_DOWN,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MULTI_DOWN,
                                    onTouchDown, sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MULTI_UP, onTouchUp,
-                                   sd);
-    evas_object_event_callback_add(m_view, EVAS_CALLBACK_MULTI_MOVE,
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MULTI_UP,
+                                   onTouchUp, sd);
+    evas_object_event_callback_add(m_evasObject, EVAS_CALLBACK_MULTI_MOVE,
                                    onTouchMove, sd);
   } else {
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_DOWN,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_DOWN,
                                    onTouchDown);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_UP, onTouchUp);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MOUSE_MOVE,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_UP,
+                                   onTouchUp);
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MOUSE_MOVE,
                                    onTouchMove);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MULTI_DOWN,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MULTI_DOWN,
                                    onTouchDown);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MULTI_UP, onTouchUp);
-    evas_object_event_callback_del(m_view, EVAS_CALLBACK_MULTI_MOVE,
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MULTI_UP,
+                                   onTouchUp);
+    evas_object_event_callback_del(m_evasObject, EVAS_CALLBACK_MULTI_MOVE,
                                    onTouchMove);
   }
 }
@@ -649,7 +653,7 @@ void EwkViewImpl::setTouchEventsEnabled(bool enabled) {
  * This function is called whenever the URL has changed or when the icon for
  * the current page URL has changed.
  */
-void EwkViewImpl::informIconChange() {
+void EwkView::informIconChange() {
   EwkFaviconDatabase* iconDatabase = m_context->faviconDatabase();
   ASSERT(iconDatabase);
 
@@ -658,12 +662,12 @@ void EwkViewImpl::informIconChange() {
 }
 
 #if USE(ACCELERATED_COMPOSITING)
-bool EwkViewImpl::createGLSurface(const IntSize& viewSize) {
+bool EwkView::createGLSurface(const IntSize& viewSize) {
   if (!m_isHardwareAccelerated)
     return true;
 
   if (!m_evasGL) {
-    Evas* evas = evas_object_evas_get(m_view);
+    Evas* evas = evas_object_evas_get(m_evasObject);
     m_evasGL = adoptPtr(evas_gl_new(evas));
     if (!m_evasGL) {
       WARN("Failed to create Evas_GL, falling back to software mode.");
@@ -710,7 +714,7 @@ bool EwkViewImpl::createGLSurface(const IntSize& viewSize) {
   return true;
 }
 
-bool EwkViewImpl::enterAcceleratedCompositingMode() {
+bool EwkView::enterAcceleratedCompositingMode() {
   layerTreeRenderer()->setActive(true);
 
   if (!m_isHardwareAccelerated)
@@ -726,7 +730,7 @@ bool EwkViewImpl::enterAcceleratedCompositingMode() {
   return true;
 }
 
-bool EwkViewImpl::exitAcceleratedCompositingMode() {
+bool EwkView::exitAcceleratedCompositingMode() {
   return true;
 }
 #endif
@@ -736,8 +740,8 @@ bool EwkViewImpl::exitAcceleratedCompositingMode() {
  * @internal
  * Requests to show external color picker.
  */
-void EwkViewImpl::requestColorPicker(WKColorPickerResultListenerRef listener,
-                                     const WebCore::Color& color) {
+void EwkView::requestColorPicker(WKColorPickerResultListenerRef listener,
+                                 const WebCore::Color& color) {
   Ewk_View_Smart_Data* sd = smartData();
   EINA_SAFETY_ON_NULL_RETURN(sd->api->input_picker_color_request);
 
@@ -756,7 +760,7 @@ void EwkViewImpl::requestColorPicker(WKColorPickerResultListenerRef listener,
  * @internal
  * Requests to hide external color picker.
  */
-void EwkViewImpl::dismissColorPicker() {
+void EwkView::dismissColorPicker() {
   if (!m_colorPicker)
     return;
 
@@ -773,9 +777,9 @@ void EwkViewImpl::dismissColorPicker() {
 COMPILE_ASSERT_MATCHING_ENUM(EWK_TEXT_DIRECTION_RIGHT_TO_LEFT, RTL);
 COMPILE_ASSERT_MATCHING_ENUM(EWK_TEXT_DIRECTION_LEFT_TO_RIGHT, LTR);
 
-void EwkViewImpl::showContextMenu(WebContextMenuProxyEfl* contextMenuProxy,
-                                  const WebCore::IntPoint& position,
-                                  const Vector<WebContextMenuItemData>& items) {
+void EwkView::showContextMenu(WebContextMenuProxyEfl* contextMenuProxy,
+                              const WebCore::IntPoint& position,
+                              const Vector<WebContextMenuItemData>& items) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -793,7 +797,7 @@ void EwkViewImpl::showContextMenu(WebContextMenuProxyEfl* contextMenuProxy,
                              m_contextMenu.get());
 }
 
-void EwkViewImpl::hideContextMenu() {
+void EwkView::hideContextMenu() {
   if (!m_contextMenu)
     return;
 
@@ -806,12 +810,12 @@ void EwkViewImpl::hideContextMenu() {
   m_contextMenu.clear();
 }
 
-void EwkViewImpl::requestPopupMenu(WebPopupMenuProxyEfl* popupMenuProxy,
-                                   const IntRect& rect,
-                                   TextDirection textDirection,
-                                   double pageScaleFactor,
-                                   const Vector<WebPopupItem>& items,
-                                   int32_t selectedIndex) {
+void EwkView::requestPopupMenu(WebPopupMenuProxyEfl* popupMenuProxy,
+                               const IntRect& rect,
+                               TextDirection textDirection,
+                               double pageScaleFactor,
+                               const Vector<WebPopupItem>& items,
+                               int32_t selectedIndex) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -831,7 +835,7 @@ void EwkViewImpl::requestPopupMenu(WebPopupMenuProxyEfl* popupMenuProxy,
                            pageScaleFactor, m_popupMenu.get());
 }
 
-void EwkViewImpl::closePopupMenu() {
+void EwkView::closePopupMenu() {
   if (!m_popupMenu)
     return;
 
@@ -848,7 +852,7 @@ void EwkViewImpl::closePopupMenu() {
  * @internal
  * Calls a smart member function for javascript alert().
  */
-void EwkViewImpl::requestJSAlertPopup(const WKEinaSharedString& message) {
+void EwkView::requestJSAlertPopup(const WKEinaSharedString& message) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -863,7 +867,7 @@ void EwkViewImpl::requestJSAlertPopup(const WKEinaSharedString& message) {
  * Calls a smart member function for javascript confirm() and returns a value
  * from the function. Returns false by default.
  */
-bool EwkViewImpl::requestJSConfirmPopup(const WKEinaSharedString& message) {
+bool EwkView::requestJSConfirmPopup(const WKEinaSharedString& message) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -878,7 +882,7 @@ bool EwkViewImpl::requestJSConfirmPopup(const WKEinaSharedString& message) {
  * Calls a smart member function for javascript prompt() and returns a value
  * from the function. Returns null string by default.
  */
-WKEinaSharedString EwkViewImpl::requestJSPromptPopup(
+WKEinaSharedString EwkView::requestJSPromptPopup(
     const WKEinaSharedString& message,
     const WKEinaSharedString& defaultValue) {
   Ewk_View_Smart_Data* sd = smartData();
@@ -897,7 +901,7 @@ WKEinaSharedString EwkViewImpl::requestJSPromptPopup(
  * Calls exceeded_database_quota callback or falls back to default behavior
  * returns default database quota.
  */
-unsigned long long EwkViewImpl::informDatabaseQuotaReached(
+unsigned long long EwkView::informDatabaseQuotaReached(
     const String& databaseName,
     const String& displayName,
     unsigned long long currentQuota,
@@ -923,7 +927,7 @@ unsigned long long EwkViewImpl::informDatabaseQuotaReached(
  *
  * Emits signal: "url,changed" with pointer to new url string.
  */
-void EwkViewImpl::informURLChange() {
+void EwkView::informURLChange() {
   String activeURL = m_pageProxy->activeURL();
   if (activeURL.isEmpty())
     return;
@@ -939,15 +943,15 @@ void EwkViewImpl::informURLChange() {
   informIconChange();
 }
 
-EwkWindowFeatures* EwkViewImpl::windowFeatures() {
+EwkWindowFeatures* EwkView::windowFeatures() {
   if (!m_windowFeatures)
     m_windowFeatures = EwkWindowFeatures::create(0, this);
 
   return m_windowFeatures.get();
 }
 
-WKPageRef EwkViewImpl::createNewPage(PassRefPtr<EwkUrlRequest> request,
-                                     ImmutableDictionary* windowFeatures) {
+WKPageRef EwkView::createNewPage(PassRefPtr<EwkUrlRequest> request,
+                                 ImmutableDictionary* windowFeatures) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -962,7 +966,7 @@ WKPageRef EwkViewImpl::createNewPage(PassRefPtr<EwkUrlRequest> request,
   if (!newEwkView)
     return 0;
 
-  EwkViewImpl* newViewImpl = EwkViewImpl::fromEvasObject(newEwkView);
+  EwkView* newViewImpl = EwkView::fromEvasObject(newEwkView);
   ASSERT(newViewImpl);
 
   newViewImpl->m_windowFeatures = ewkWindowFeatures;
@@ -970,7 +974,7 @@ WKPageRef EwkViewImpl::createNewPage(PassRefPtr<EwkUrlRequest> request,
   return static_cast<WKPageRef>(WKRetain(newViewImpl->page()));
 }
 
-void EwkViewImpl::close() {
+void EwkView::close() {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 
@@ -980,10 +984,7 @@ void EwkViewImpl::close() {
   sd->api->window_close(sd);
 }
 
-void EwkViewImpl::onMouseDown(void* data,
-                              Evas*,
-                              Evas_Object*,
-                              void* eventInfo) {
+void EwkView::onMouseDown(void* data, Evas*, Evas_Object*, void* eventInfo) {
   Evas_Event_Mouse_Down* downEvent =
       static_cast<Evas_Event_Mouse_Down*>(eventInfo);
   Ewk_View_Smart_Data* sd = static_cast<Ewk_View_Smart_Data*>(data);
@@ -992,7 +993,7 @@ void EwkViewImpl::onMouseDown(void* data,
   sd->api->mouse_down(sd, downEvent);
 }
 
-void EwkViewImpl::onMouseUp(void* data, Evas*, Evas_Object*, void* eventInfo) {
+void EwkView::onMouseUp(void* data, Evas*, Evas_Object*, void* eventInfo) {
   Evas_Event_Mouse_Up* upEvent = static_cast<Evas_Event_Mouse_Up*>(eventInfo);
   Ewk_View_Smart_Data* sd = static_cast<Ewk_View_Smart_Data*>(data);
   EINA_SAFETY_ON_NULL_RETURN(sd->api);
@@ -1000,10 +1001,7 @@ void EwkViewImpl::onMouseUp(void* data, Evas*, Evas_Object*, void* eventInfo) {
   sd->api->mouse_up(sd, upEvent);
 }
 
-void EwkViewImpl::onMouseMove(void* data,
-                              Evas*,
-                              Evas_Object*,
-                              void* eventInfo) {
+void EwkView::onMouseMove(void* data, Evas*, Evas_Object*, void* eventInfo) {
   Evas_Event_Mouse_Move* moveEvent =
       static_cast<Evas_Event_Mouse_Move*>(eventInfo);
   Ewk_View_Smart_Data* sd = static_cast<Ewk_View_Smart_Data*>(data);
@@ -1013,7 +1011,7 @@ void EwkViewImpl::onMouseMove(void* data,
 }
 
 #if ENABLE(TOUCH_EVENTS)
-void EwkViewImpl::feedTouchEvents(Ewk_Touch_Event_Type type) {
+void EwkView::feedTouchEvents(Ewk_Touch_Event_Type type) {
   Ewk_View_Smart_Data* sd = smartData();
 
   unsigned count = evas_touch_point_list_count(sd->base.evas);
@@ -1029,7 +1027,7 @@ void EwkViewImpl::feedTouchEvents(Ewk_Touch_Event_Type type) {
     points = eina_list_append(points, point);
   }
 
-  ewk_view_feed_touch_event(m_view, type, points,
+  ewk_view_feed_touch_event(m_evasObject, type, points,
                             evas_key_modifier_get(sd->base.evas));
 
   void* data;
@@ -1037,41 +1035,41 @@ void EwkViewImpl::feedTouchEvents(Ewk_Touch_Event_Type type) {
   delete static_cast<Ewk_Touch_Point*>(data);
 }
 
-void EwkViewImpl::onTouchDown(void* /* data */,
-                              Evas* /* canvas */,
-                              Evas_Object* ewkView,
-                              void* /* eventInfo */) {
-  EwkViewImpl* viewImpl = EwkViewImpl::fromEvasObject(ewkView);
-  viewImpl->feedTouchEvents(EWK_TOUCH_START);
+void EwkView::onTouchDown(void* /* data */,
+                          Evas* /* canvas */,
+                          Evas_Object* ewkView,
+                          void* /* eventInfo */) {
+  EwkView* view = EwkView::fromEvasObject(ewkView);
+  view->feedTouchEvents(EWK_TOUCH_START);
 }
 
-void EwkViewImpl::onTouchUp(void* /* data */,
-                            Evas* /* canvas */,
-                            Evas_Object* ewkView,
-                            void* /* eventInfo */) {
-  EwkViewImpl* viewImpl = EwkViewImpl::fromEvasObject(ewkView);
-  viewImpl->feedTouchEvents(EWK_TOUCH_END);
+void EwkView::onTouchUp(void* /* data */,
+                        Evas* /* canvas */,
+                        Evas_Object* ewkView,
+                        void* /* eventInfo */) {
+  EwkView* view = EwkView::fromEvasObject(ewkView);
+  view->feedTouchEvents(EWK_TOUCH_END);
 }
 
-void EwkViewImpl::onTouchMove(void* /* data */,
-                              Evas* /* canvas */,
-                              Evas_Object* ewkView,
-                              void* /* eventInfo */) {
-  EwkViewImpl* viewImpl = EwkViewImpl::fromEvasObject(ewkView);
-  viewImpl->feedTouchEvents(EWK_TOUCH_MOVE);
+void EwkView::onTouchMove(void* /* data */,
+                          Evas* /* canvas */,
+                          Evas_Object* ewkView,
+                          void* /* eventInfo */) {
+  EwkView* view = EwkView::fromEvasObject(ewkView);
+  view->feedTouchEvents(EWK_TOUCH_MOVE);
 }
 #endif
 
-void EwkViewImpl::onFaviconChanged(const char* pageURL, void* eventInfo) {
-  EwkViewImpl* viewImpl = static_cast<EwkViewImpl*>(eventInfo);
+void EwkView::onFaviconChanged(const char* pageURL, void* eventInfo) {
+  EwkView* view = static_cast<EwkView*>(eventInfo);
 
-  if (!viewImpl->url() || strcasecmp(viewImpl->url(), pageURL))
+  if (!view->url() || strcasecmp(view->url(), pageURL))
     return;
 
-  viewImpl->informIconChange();
+  view->informIconChange();
 }
 
-PassRefPtr<cairo_surface_t> EwkViewImpl::takeSnapshot() {
+PassRefPtr<cairo_surface_t> EwkView::takeSnapshot() {
   // Suspend all animations before taking the snapshot.
   m_pageProxy->suspendActiveDOMObjectsAndAnimations();
 

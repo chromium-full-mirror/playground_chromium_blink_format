@@ -26,7 +26,7 @@
 #include "config.h"
 #include "FormClientEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WKPage.h"
 #include "ewk_form_submission_request_private.h"
 
@@ -49,12 +49,12 @@ void FormClientEfl::willSubmitForm(WKPageRef,
 
   RefPtr<EwkFormSubmissionRequest> request =
       EwkFormSubmissionRequest::create(values, listener);
-  formClient->m_viewImpl->smartCallback<NewFormSubmissionRequest>().call(
+  formClient->m_view->smartCallback<NewFormSubmissionRequest>().call(
       request.get());
 }
 
-FormClientEfl::FormClientEfl(EwkViewImpl* viewImpl) : m_viewImpl(viewImpl) {
-  WKPageRef pageRef = m_viewImpl->wkPage();
+FormClientEfl::FormClientEfl(EwkView* viewImpl) : m_view(viewImpl) {
+  WKPageRef pageRef = m_view->wkPage();
   ASSERT(pageRef);
 
   WKPageFormClient formClient;

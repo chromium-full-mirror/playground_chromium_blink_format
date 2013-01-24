@@ -26,7 +26,7 @@
 #include "config.h"
 #include "PagePolicyClientEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WKFrame.h"
 #include "WKFramePolicyListener.h"
 #include "WebFrameProxy.h"
@@ -59,7 +59,7 @@ void PagePolicyClientEfl::decidePolicyForNavigationAction(
   RefPtr<EwkNavigationPolicyDecision> decision =
       EwkNavigationPolicyDecision::create(navigationType, mouseButton,
                                           modifiers, request, 0, listener);
-  policyClient->m_viewImpl->smartCallback<NavigationPolicyDecision>().call(
+  policyClient->m_view->smartCallback<NavigationPolicyDecision>().call(
       decision.get());
 }
 
@@ -80,7 +80,7 @@ void PagePolicyClientEfl::decidePolicyForNewWindowAction(
       EwkNavigationPolicyDecision::create(
           navigationType, mouseButton, modifiers, request,
           toImpl(frameName)->string().utf8().data(), listener);
-  policyClient->m_viewImpl->smartCallback<NewWindowPolicyDecision>().call(
+  policyClient->m_view->smartCallback<NewWindowPolicyDecision>().call(
       decision.get());
 }
 
@@ -137,9 +137,8 @@ void PagePolicyClientEfl::decidePolicyForResponseCallback(
   WKFramePolicyListenerUse(listener);
 }
 
-PagePolicyClientEfl::PagePolicyClientEfl(EwkViewImpl* viewImpl)
-    : m_viewImpl(viewImpl) {
-  WKPageRef pageRef = m_viewImpl->wkPage();
+PagePolicyClientEfl::PagePolicyClientEfl(EwkView* view) : m_view(view) {
+  WKPageRef pageRef = m_view->wkPage();
   ASSERT(pageRef);
 
   WKPagePolicyClient policyClient;

@@ -27,7 +27,7 @@
 #include "DownloadManagerEfl.h"
 
 #include "DownloadProxy.h"
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WKContext.h"
 #include "WKString.h"
 #include "ewk_context_private.h"
@@ -58,7 +58,7 @@ WKStringRef DownloadManagerEfl::decideDestinationWithSuggestedFilename(
   // We send the new download signal on the Ewk_View only once we have received
   // the response
   // and the suggested file name.
-  download->viewImpl()->smartCallback<DownloadJobRequested>().call(download);
+  download->view()->smartCallback<DownloadJobRequested>().call(download);
 
   // DownloadSoup expects the destination to be a URL.
   String destination =
@@ -113,7 +113,7 @@ void DownloadManagerEfl::didFail(WKContextRef,
   OwnPtr<EwkError> ewkError = EwkError::create(error);
   download->setState(EWK_DOWNLOAD_JOB_STATE_FAILED);
   Ewk_Download_Job_Error downloadError = {download, ewkError.get()};
-  download->viewImpl()->smartCallback<DownloadJobFailed>().call(&downloadError);
+  download->view()->smartCallback<DownloadJobFailed>().call(&downloadError);
   downloadManager->unregisterDownloadJob(downloadId);
 }
 
@@ -126,7 +126,7 @@ void DownloadManagerEfl::didCancel(WKContextRef,
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_CANCELLED);
-  download->viewImpl()->smartCallback<DownloadJobCancelled>().call(download);
+  download->view()->smartCallback<DownloadJobCancelled>().call(download);
   downloadManager->unregisterDownloadJob(downloadId);
 }
 
@@ -139,7 +139,7 @@ void DownloadManagerEfl::didFinish(WKContextRef,
   ASSERT(download);
 
   download->setState(EWK_DOWNLOAD_JOB_STATE_FINISHED);
-  download->viewImpl()->smartCallback<DownloadJobFinished>().call(download);
+  download->view()->smartCallback<DownloadJobFinished>().call(download);
   downloadManager->unregisterDownloadJob(downloadId);
 }
 
@@ -168,7 +168,7 @@ DownloadManagerEfl::~DownloadManagerEfl() {
 }
 
 void DownloadManagerEfl::registerDownload(DownloadProxy* download,
-                                          EwkViewImpl* viewImpl) {
+                                          EwkView* viewImpl) {
   uint64_t downloadId = download->downloadID();
   if (m_downloadJobs.contains(downloadId))
     return;

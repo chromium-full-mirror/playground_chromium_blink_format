@@ -31,18 +31,18 @@
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
 
-class EwkViewImpl;
+class EwkView;
 
 namespace WebKit {
 
 class PagePolicyClientEfl {
  public:
-  static PassOwnPtr<PagePolicyClientEfl> create(EwkViewImpl* viewImpl) {
-    return adoptPtr(new PagePolicyClientEfl(viewImpl));
+  static PassOwnPtr<PagePolicyClientEfl> create(EwkView* view) {
+    return adoptPtr(new PagePolicyClientEfl(view));
   }
 
  private:
-  explicit PagePolicyClientEfl(EwkViewImpl*);
+  explicit PagePolicyClientEfl(EwkView*);
 
   static void decidePolicyForNavigationAction(WKPageRef,
                                               WKFrameRef,
@@ -71,7 +71,7 @@ class PagePolicyClientEfl {
                                               WKTypeRef,
                                               const void*);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_view;
 };
 
 }  // namespace WebKit

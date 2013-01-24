@@ -27,7 +27,7 @@
 #include "config.h"
 #include "FindClientEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WKPage.h"
 
 using namespace EwkViewCallbacks;
@@ -43,7 +43,7 @@ void FindClientEfl::didFindString(WKPageRef,
                                   unsigned matchCount,
                                   const void* clientInfo) {
   FindClientEfl* findClient = toFindClientEfl(clientInfo);
-  findClient->m_viewImpl->smartCallback<TextFound>().call(&matchCount);
+  findClient->m_view->smartCallback<TextFound>().call(&matchCount);
 }
 
 void FindClientEfl::didFailToFindString(WKPageRef,
@@ -51,11 +51,11 @@ void FindClientEfl::didFailToFindString(WKPageRef,
                                         const void* clientInfo) {
   FindClientEfl* findClient = toFindClientEfl(clientInfo);
   unsigned matchCount = 0;
-  findClient->m_viewImpl->smartCallback<TextFound>().call(&matchCount);
+  findClient->m_view->smartCallback<TextFound>().call(&matchCount);
 }
 
-FindClientEfl::FindClientEfl(EwkViewImpl* viewImpl) : m_viewImpl(viewImpl) {
-  WKPageRef pageRef = m_viewImpl->wkPage();
+FindClientEfl::FindClientEfl(EwkView* viewImpl) : m_view(viewImpl) {
+  WKPageRef pageRef = m_view->wkPage();
   ASSERT(pageRef);
 
   WKPageFindClient findClient;

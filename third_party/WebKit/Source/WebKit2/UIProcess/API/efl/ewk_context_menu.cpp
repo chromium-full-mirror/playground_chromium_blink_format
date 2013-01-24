@@ -27,7 +27,7 @@
 #include "ewk_context_menu.h"
 
 #include "APIObject.h"
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WebContextMenuItemData.h"
 #include "WebContextMenuProxyEfl.h"
 #include "ewk_context_menu_item.h"
@@ -37,10 +37,10 @@
 using namespace WebKit;
 
 EwkContextMenu::EwkContextMenu(
-    EwkViewImpl* viewImpl,
+    EwkView* view,
     WebContextMenuProxyEfl* contextMenuProxy,
     const Vector<WebKit::WebContextMenuItemData>& items)
-    : m_viewImpl(viewImpl),
+    : m_viewImpl(view),
       m_contextMenuProxy(contextMenuProxy),
       m_contextMenuItems(0) {
   const size_t size = items.size();

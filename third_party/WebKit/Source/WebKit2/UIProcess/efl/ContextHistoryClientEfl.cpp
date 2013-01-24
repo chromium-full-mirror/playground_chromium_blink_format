@@ -27,7 +27,7 @@
 #include "ContextHistoryClientEfl.h"
 
 #include "DownloadProxy.h"
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "WKAPICast.h"
 #include "WKContext.h"
 #include "WKEinaSharedString.h"
@@ -60,7 +60,7 @@ void ContextHistoryClientEfl::didNavigateWithNavigationData(
 
   RefPtr<EwkNavigationData> navigationDataEwk =
       EwkNavigationData::create(navigationData);
-  historyClient->m_navigate(EwkViewImpl::viewFromPageViewMap(page),
+  historyClient->m_navigate(EwkView::viewFromPageViewMap(page),
                             navigationDataEwk.get(), historyClient->m_userData);
 }
 
@@ -79,7 +79,7 @@ void ContextHistoryClientEfl::didPerformClientRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_clientRedirect(EwkViewImpl::viewFromPageViewMap(page),
+  historyClient->m_clientRedirect(EwkView::viewFromPageViewMap(page),
                                   sourceURLString, destinationURLString,
                                   historyClient->m_userData);
 }
@@ -99,7 +99,7 @@ void ContextHistoryClientEfl::didPerformServerRedirect(WKContextRef,
   WKEinaSharedString sourceURLString(sourceURL);
   WKEinaSharedString destinationURLString(destinationURL);
 
-  historyClient->m_serverRedirect(EwkViewImpl::viewFromPageViewMap(page),
+  historyClient->m_serverRedirect(EwkView::viewFromPageViewMap(page),
                                   sourceURLString, destinationURLString,
                                   historyClient->m_userData);
 }
@@ -119,9 +119,8 @@ void ContextHistoryClientEfl::didUpdateHistoryTitle(WKContextRef,
   WKEinaSharedString titleString(title);
   WKEinaSharedString stringURL(URL);
 
-  historyClient->m_titleUpdated(EwkViewImpl::viewFromPageViewMap(page),
-                                titleString, stringURL,
-                                historyClient->m_userData);
+  historyClient->m_titleUpdated(EwkView::viewFromPageViewMap(page), titleString,
+                                stringURL, historyClient->m_userData);
 }
 
 void ContextHistoryClientEfl::populateVisitedLinks(WKContextRef,

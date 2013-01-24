@@ -26,7 +26,7 @@
 #include "config.h"
 #include "PageLoadClientEfl.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "PageClientBase.h"
 #include "WKAPICast.h"
 #include "WKFrame.h"
@@ -54,8 +54,8 @@ void PageLoadClientEfl::didReceiveTitleForFrame(WKPageRef,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->smartCallback<TitleChange>().call(toImpl(title)->string());
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->smartCallback<TitleChange>().call(toImpl(title)->string());
 }
 
 #if ENABLE(WEB_INTENTS)
@@ -64,9 +64,9 @@ void PageLoadClientEfl::didReceiveIntentForFrame(WKPageRef,
                                                  WKIntentDataRef intent,
                                                  WKTypeRef,
                                                  const void* clientInfo) {
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   RefPtr<EwkIntent> ewkIntent = EwkIntent::create(intent);
-  viewImpl->smartCallback<IntentRequest>().call(ewkIntent.get());
+  view->smartCallback<IntentRequest>().call(ewkIntent.get());
 }
 #endif
 
@@ -77,19 +77,18 @@ void PageLoadClientEfl::registerIntentServiceForFrame(
     WKIntentServiceInfoRef serviceInfo,
     WKTypeRef,
     const void* clientInfo) {
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   RefPtr<EwkIntentService> ewkIntentService =
       EwkIntentService::create(serviceInfo);
-  viewImpl->smartCallback<IntentServiceRegistration>().call(
-      ewkIntentService.get());
+  view->smartCallback<IntentServiceRegistration>().call(ewkIntentService.get());
 }
 #endif
 
 void PageLoadClientEfl::didChangeProgress(WKPageRef page,
                                           const void* clientInfo) {
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   double progress = WKPageGetEstimatedProgress(page);
-  viewImpl->smartCallback<LoadProgress>().call(&progress);
+  view->smartCallback<LoadProgress>().call(&progress);
 }
 
 void PageLoadClientEfl::didFinishLoadForFrame(WKPageRef,
@@ -99,8 +98,8 @@ void PageLoadClientEfl::didFinishLoadForFrame(WKPageRef,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->smartCallback<LoadFinished>().call();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->smartCallback<LoadFinished>().call();
 }
 
 void PageLoadClientEfl::didFailLoadWithErrorForFrame(WKPageRef,
@@ -111,10 +110,10 @@ void PageLoadClientEfl::didFailLoadWithErrorForFrame(WKPageRef,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   OwnPtr<EwkError> ewkError = EwkError::create(error);
-  viewImpl->smartCallback<LoadError>().call(ewkError.get());
-  viewImpl->smartCallback<LoadFinished>().call();
+  view->smartCallback<LoadError>().call(ewkError.get());
+  view->smartCallback<LoadFinished>().call();
 }
 
 void PageLoadClientEfl::didStartProvisionalLoadForFrame(
@@ -125,9 +124,9 @@ void PageLoadClientEfl::didStartProvisionalLoadForFrame(
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informURLChange();
-  viewImpl->smartCallback<ProvisionalLoadStarted>().call();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->informURLChange();
+  view->smartCallback<ProvisionalLoadStarted>().call();
 }
 
 void PageLoadClientEfl::didReceiveServerRedirectForProvisionalLoadForFrame(
@@ -138,9 +137,9 @@ void PageLoadClientEfl::didReceiveServerRedirectForProvisionalLoadForFrame(
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informURLChange();
-  viewImpl->smartCallback<ProvisionalLoadRedirect>().call();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->informURLChange();
+  view->smartCallback<ProvisionalLoadRedirect>().call();
 }
 
 void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
@@ -152,9 +151,9 @@ void PageLoadClientEfl::didFailProvisionalLoadWithErrorForFrame(
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
   OwnPtr<EwkError> ewkError = EwkError::create(error);
-  viewImpl->smartCallback<ProvisionalLoadFailed>().call(ewkError.get());
+  view->smartCallback<ProvisionalLoadFailed>().call(ewkError.get());
 }
 
 #if USE(TILED_BACKING_STORE)
@@ -165,8 +164,8 @@ void PageLoadClientEfl::didCommitLoadForFrame(WKPageRef,
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->pageClient()->didCommitLoad();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->pageClient()->didCommitLoad();
 }
 #endif
 
@@ -175,15 +174,14 @@ void PageLoadClientEfl::didChangeBackForwardList(
     WKBackForwardListItemRef addedItem,
     WKArrayRef removedItems,
     const void* clientInfo) {
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  ASSERT(viewImpl);
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  ASSERT(view);
 
-  Ewk_Back_Forward_List* list =
-      ewk_view_back_forward_list_get(viewImpl->view());
+  Ewk_Back_Forward_List* list = ewk_view_back_forward_list_get(view->view());
   ASSERT(list);
   list->update(addedItem, removedItems);
 
-  viewImpl->smartCallback<BackForwardListChange>().call();
+  view->smartCallback<BackForwardListChange>().call();
 }
 
 void PageLoadClientEfl::didSameDocumentNavigationForFrame(
@@ -195,8 +193,8 @@ void PageLoadClientEfl::didSameDocumentNavigationForFrame(
   if (!WKFrameIsMainFrame(frame))
     return;
 
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
-  viewImpl->informURLChange();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
+  view->informURLChange();
 }
 
 void PageLoadClientEfl::didReceiveAuthenticationChallengeInFrame(
@@ -204,17 +202,16 @@ void PageLoadClientEfl::didReceiveAuthenticationChallengeInFrame(
     WKFrameRef,
     WKAuthenticationChallengeRef authenticationChallenge,
     const void* clientInfo) {
-  EwkViewImpl* viewImpl = toPageLoadClientEfl(clientInfo)->viewImpl();
+  EwkView* view = toPageLoadClientEfl(clientInfo)->view();
 
   RefPtr<EwkAuthRequest> authenticationRequest =
       EwkAuthRequest::create(toImpl(authenticationChallenge));
-  viewImpl->smartCallback<AuthenticationRequest>().call(
+  view->smartCallback<AuthenticationRequest>().call(
       authenticationRequest.get());
 }
 
-PageLoadClientEfl::PageLoadClientEfl(EwkViewImpl* viewImpl)
-    : m_viewImpl(viewImpl) {
-  WKPageRef pageRef = m_viewImpl->wkPage();
+PageLoadClientEfl::PageLoadClientEfl(EwkView* view) : m_view(view) {
+  WKPageRef pageRef = m_view->wkPage();
   ASSERT(pageRef);
 
   WKPageLoaderClient loadClient;

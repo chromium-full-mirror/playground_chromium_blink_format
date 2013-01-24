@@ -21,7 +21,7 @@
 #include "config.h"
 #include "ewk_view.h"
 
-#include "EwkViewImpl.h"
+#include "EwkView.h"
 #include "FindClientEfl.h"
 #include "FormClientEfl.h"
 #include "InputMethodContextEfl.h"
@@ -123,7 +123,7 @@ static const char EWK_VIEW_TYPE_STR[] = "EWK2_View";
     EINA_LOG_CRIT("smart data is null");                                   \
     return __VA_ARGS__;                                                    \
   }                                                                        \
-  EwkViewImpl* impl = smartData->priv;                                     \
+  EwkView* impl = smartData->priv;                                         \
   do {                                                                     \
     if (!impl) {                                                           \
       EINA_LOG_CRIT("no private data for object %p (%s)", smartData->self, \
@@ -133,7 +133,7 @@ static const char EWK_VIEW_TYPE_STR[] = "EWK2_View";
   } while (0)
 
 #define EWK_VIEW_IMPL_GET_OR_RETURN(ewkView, impl, ...)                    \
-  EwkViewImpl* impl = 0;                                                   \
+  EwkView* impl = 0;                                                       \
   do {                                                                     \
     EWK_VIEW_SD_GET_OR_RETURN(ewkView, smartData, __VA_ARGS__);            \
     impl = smartData->priv;                                                \
@@ -535,7 +535,7 @@ static inline Evas_Object* createEwkView(
     Evas_Smart* smart,
     PassRefPtr<EwkContext> context,
     WKPageGroupRef pageGroupRef = 0,
-    EwkViewImpl::ViewBehavior behavior = EwkViewImpl::DefaultBehavior) {
+    EwkView::ViewBehavior behavior = EwkView::DefaultBehavior) {
   EINA_SAFETY_ON_NULL_RETURN_VAL(canvas, 0);
   EINA_SAFETY_ON_NULL_RETURN_VAL(smart, 0);
   EINA_SAFETY_ON_NULL_RETURN_VAL(context, 0);
@@ -555,7 +555,7 @@ static inline Evas_Object* createEwkView(
   // pageGroupRef is 0,
   // so we do not need to create it here.
   smartData->priv =
-      new EwkViewImpl(ewkView, context, toImpl(pageGroupRef), behavior);
+      new EwkView(ewkView, context, toImpl(pageGroupRef), behavior);
   return ewkView;
 }
 
@@ -566,7 +566,7 @@ static inline Evas_Object* createEwkView(
 Evas_Object* ewk_view_base_add(Evas* canvas,
                                WKContextRef contextRef,
                                WKPageGroupRef pageGroupRef,
-                               EwkViewImpl::ViewBehavior behavior) {
+                               EwkView::ViewBehavior behavior) {
   return createEwkView(canvas, createEwkViewSmartClass(),
                        contextRef ? EwkContext::create(toImpl(contextRef))
                                   : EwkContext::defaultContext(),

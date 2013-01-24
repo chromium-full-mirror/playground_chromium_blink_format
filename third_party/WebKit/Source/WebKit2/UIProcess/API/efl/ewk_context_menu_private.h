@@ -37,12 +37,12 @@ class WebContextMenuItemData;
 class WebContextMenuProxyEfl;
 }
 
-class EwkViewImpl;
+class EwkView;
 
 class EwkContextMenu {
  public:
   static PassOwnPtr<EwkContextMenu> create(
-      EwkViewImpl* viewImpl,
+      EwkView* viewImpl,
       WebKit::WebContextMenuProxyEfl* contextMenuProxy,
       const Vector<WebKit::WebContextMenuItemData>& items) {
     return adoptPtr(new EwkContextMenu(viewImpl, contextMenuProxy, items));
@@ -68,11 +68,11 @@ class EwkContextMenu {
  private:
   EwkContextMenu();
   EwkContextMenu(Eina_List* items);
-  EwkContextMenu(EwkViewImpl* viewImpl,
+  EwkContextMenu(EwkView* viewImpl,
                  WebKit::WebContextMenuProxyEfl*,
                  const Vector<WebKit::WebContextMenuItemData>& items);
 
-  EwkViewImpl* m_viewImpl;
+  EwkView* m_viewImpl;
   WebKit::WebContextMenuProxyEfl* m_contextMenuProxy;
   Eina_List* m_contextMenuItems;
 };
