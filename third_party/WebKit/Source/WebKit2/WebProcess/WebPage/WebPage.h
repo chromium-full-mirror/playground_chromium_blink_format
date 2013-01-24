@@ -78,9 +78,13 @@
 #include <QNetworkRequest>
 #endif
 
+#if HAVE(ACCESSIBILITY) && (PLATFORM(GTK) || PLATFORM(EFL))
+#include "WebPageAccessibilityObject.h"
+#include <wtf/gobject/GRefPtr.h>
+#endif
+
 #if PLATFORM(GTK)
 #include "ArgumentCodersGtk.h"
-#include "WebPageAccessibilityObject.h"
 #include "WebPrintOperationGtk.h"
 #endif
 
@@ -558,10 +562,13 @@ class WebPage : public APIObject,
       uint64_t cursorPosition);
   void cancelComposition();
 #elif PLATFORM(GTK)
-  void updateAccessibilityTree();
 #if USE(TEXTURE_MAPPER_GL)
   void setAcceleratedCompositingWindowId(int64_t nativeWindowHandle);
 #endif
+#endif
+
+#if HAVE(ACCESSIBILITY) && (PLATFORM(GTK) || PLATFORM(EFL))
+  void updateAccessibilityTree();
 #endif
 
   void setCompositionForTesting(const String& compositionString,
@@ -1066,7 +1073,7 @@ class WebPage : public APIObject,
 
   WebCore::KeyboardEvent* m_keyboardEventBeingInterpreted;
 
-#elif PLATFORM(GTK)
+#elif HAVE(ACCESSIBILITY) && (PLATFORM(GTK) || PLATFORM(EFL))
   GRefPtr<WebPageAccessibilityObject> m_accessibilityObject;
 
 #if USE(TEXTURE_MAPPER_GL)

@@ -80,7 +80,7 @@ static void webPageAccessibilityObjectInitialize(AtkObject* atkObject,
   atk_object_set_role(atkObject, ATK_ROLE_FILLER);
 }
 
-static gint webPageAccessibilityObjectGetIndexInParent(AtkObject* atkObject) {
+static gint webPageAccessibilityObjectGetIndexInParent(AtkObject*) {
   // An AtkPlug is the only child an AtkSocket can have.
   return 0;
 }
@@ -109,8 +109,7 @@ static AtkObject* webPageAccessibilityObjectRefChild(AtkObject* atkObject,
   return rootObject;
 }
 
-static void web_page_accessibility_object_init(
-    WebPageAccessibilityObject* accessible) {}
+static void web_page_accessibility_object_init(WebPageAccessibilityObject*) {}
 
 static void web_page_accessibility_object_class_init(
     WebPageAccessibilityObjectClass* klass) {
