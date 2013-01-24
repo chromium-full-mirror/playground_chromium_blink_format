@@ -97,8 +97,8 @@ static v8::Handle<v8::Value> v8HTMLImageElementConstructorCallback(
   return wrapper;
 }
 
-v8::Persistent<v8::FunctionTemplate>
-V8HTMLImageElementConstructor::GetTemplate() {
+v8::Persistent<v8::FunctionTemplate> V8HTMLImageElementConstructor::GetTemplate(
+    v8::Isolate* isolate) {
   static v8::Persistent<v8::FunctionTemplate> cachedTemplate;
   if (!cachedTemplate.IsEmpty())
     return cachedTemplate;

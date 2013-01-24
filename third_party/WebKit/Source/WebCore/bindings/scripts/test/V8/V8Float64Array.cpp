@@ -129,8 +129,11 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8Float64ArrayTemplate(
   return desc;
 }
 
-v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetRawTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetRawTemplate(
+    v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
@@ -142,8 +145,11 @@ v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetRawTemplate() {
   return templ;
 }
 
-v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+v8::Persistent<v8::FunctionTemplate> V8Float64Array::GetTemplate(
+    v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())

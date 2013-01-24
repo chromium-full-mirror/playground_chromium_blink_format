@@ -164,8 +164,10 @@ ConfigureV8TestOverloadedConstructorsTemplate(
 }
 
 v8::Persistent<v8::FunctionTemplate>
-V8TestOverloadedConstructors::GetRawTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+V8TestOverloadedConstructors::GetRawTemplate(v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
@@ -177,9 +179,11 @@ V8TestOverloadedConstructors::GetRawTemplate() {
   return templ;
 }
 
-v8::Persistent<v8::FunctionTemplate>
-V8TestOverloadedConstructors::GetTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+v8::Persistent<v8::FunctionTemplate> V8TestOverloadedConstructors::GetTemplate(
+    v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())

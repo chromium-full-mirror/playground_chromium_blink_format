@@ -91,8 +91,10 @@ ConfigureV8TestMediaQueryListListenerTemplate(
 }
 
 v8::Persistent<v8::FunctionTemplate>
-V8TestMediaQueryListListener::GetRawTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+V8TestMediaQueryListListener::GetRawTemplate(v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->rawTemplateMap().find(&info);
   if (result != data->rawTemplateMap().end())
@@ -104,9 +106,11 @@ V8TestMediaQueryListListener::GetRawTemplate() {
   return templ;
 }
 
-v8::Persistent<v8::FunctionTemplate>
-V8TestMediaQueryListListener::GetTemplate() {
-  V8PerIsolateData* data = V8PerIsolateData::current();
+v8::Persistent<v8::FunctionTemplate> V8TestMediaQueryListListener::GetTemplate(
+    v8::Isolate* isolate) {
+  if (!isolate)
+    isolate = v8::Isolate::GetCurrent();
+  V8PerIsolateData* data = V8PerIsolateData::from(isolate);
   V8PerIsolateData::TemplateMap::iterator result =
       data->templateMap().find(&info);
   if (result != data->templateMap().end())
