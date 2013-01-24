@@ -26,33 +26,41 @@
 #include "config.h"
 #include "StorageAreaProxy.h"
 
+#include <WebCore/SecurityOrigin.h>
+
+using namespace WebCore;
+
 namespace WebKit {
 
-PassRefPtr<StorageAreaProxy> StorageAreaProxy::create() {
-  return adoptRef(new StorageAreaProxy);
+PassRefPtr<StorageAreaProxy> StorageAreaProxy::create(
+    StorageNamespaceProxy* storageNamespaceProxy,
+    PassRefPtr<SecurityOrigin> securityOrigin) {
+  return adoptRef(new StorageAreaProxy(storageNamespaceProxy, securityOrigin));
 }
 
-StorageAreaProxy::StorageAreaProxy() {}
+StorageAreaProxy::StorageAreaProxy(StorageNamespaceProxy*,
+                                   PassRefPtr<SecurityOrigin>) {
+  // FIXME: Implement.
+}
 
 StorageAreaProxy::~StorageAreaProxy() {}
 
-unsigned StorageAreaProxy::length(WebCore::ExceptionCode&,
-                                  WebCore::Frame* sourceFrame) const {
+unsigned StorageAreaProxy::length(ExceptionCode&, Frame* sourceFrame) const {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
 }
 
 String StorageAreaProxy::key(unsigned index,
-                             WebCore::ExceptionCode&,
-                             WebCore::Frame* sourceFrame) const {
+                             ExceptionCode&,
+                             Frame* sourceFrame) const {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
   return String();
 }
 
 String StorageAreaProxy::getItem(const String& key,
-                                 WebCore::ExceptionCode&,
-                                 WebCore::Frame* sourceFrame) const {
+                                 ExceptionCode&,
+                                 Frame* sourceFrame) const {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
   return String();
@@ -60,34 +68,33 @@ String StorageAreaProxy::getItem(const String& key,
 
 void StorageAreaProxy::setItem(const String& key,
                                const String& value,
-                               WebCore::ExceptionCode&,
-                               WebCore::Frame* sourceFrame) {
+                               ExceptionCode&,
+                               Frame* sourceFrame) {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
 }
 
 void StorageAreaProxy::removeItem(const String& key,
-                                  WebCore::ExceptionCode&,
-                                  WebCore::Frame* sourceFrame) {
+                                  ExceptionCode&,
+                                  Frame* sourceFrame) {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
 }
 
-void StorageAreaProxy::clear(WebCore::ExceptionCode&,
-                             WebCore::Frame* sourceFrame) {
+void StorageAreaProxy::clear(ExceptionCode&, Frame* sourceFrame) {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
 }
 
 bool StorageAreaProxy::contains(const String& key,
-                                WebCore::ExceptionCode&,
-                                WebCore::Frame* sourceFrame) const {
+                                ExceptionCode&,
+                                Frame* sourceFrame) const {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
   return false;
 }
 
-bool StorageAreaProxy::canAccessStorage(WebCore::Frame*) const {
+bool StorageAreaProxy::canAccessStorage(Frame*) const {
   // FIXME: Implement this.
   ASSERT_NOT_REACHED();
   return false;
