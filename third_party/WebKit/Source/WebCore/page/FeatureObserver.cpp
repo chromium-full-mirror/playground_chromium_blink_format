@@ -33,7 +33,7 @@
 
 namespace WebCore {
 
-FeatureObserver::FeatureObserver() : m_featureMask(0) {}
+FeatureObserver::FeatureObserver() {}
 
 FeatureObserver::~FeatureObserver() {
   // We always log PageDestruction so that we have a scale for the rest of the
@@ -41,20 +41,17 @@ FeatureObserver::~FeatureObserver() {
   HistogramSupport::histogramEnumeration("WebCore.FeatureObserver",
                                          PageDestruction, NumberOfFeatures);
 
-  if (!m_featureMask)
+  if (!m_featureBits)
     return;
 
-  for (int i = 0; i < NumberOfFeatures; ++i) {
-    if (m_featureMask & (1 << i))
+  for (unsigned i = 0; i < NumberOfFeatures; ++i) {
+    if (m_featureBits->quickGet(i))
       HistogramSupport::histogramEnumeration("WebCore.FeatureObserver", i,
                                              NumberOfFeatures);
   }
 }
 
-void FeatureObserver::observe(DOMWindow* domWindow, Feature feature) {
-  ASSERT(domWindow);
-
-  Document* document = domWindow->document();
+void FeatureObserver::observe(Document* document, Feature feature) {
   if (!document)
     return;
 
@@ -63,6 +60,11 @@ void FeatureObserver::observe(DOMWindow* domWindow, Feature feature) {
     return;
 
   page->featureObserver()->didObserve(feature);
+}
+
+void FeatureObserver::observe(DOMWindow* domWindow, Feature feature) {
+  ASSERT(domWindow);
+  observe(domWindow->document(), feature);
 }
 
 }  // namespace WebCore

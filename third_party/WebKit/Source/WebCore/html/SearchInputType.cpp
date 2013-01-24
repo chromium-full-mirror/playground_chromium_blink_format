@@ -31,6 +31,7 @@
 #include "config.h"
 #include "SearchInputType.h"
 
+#include "FeatureObserver.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "InputTypeNames.h"
@@ -51,6 +52,8 @@ inline SearchInputType::SearchInputType(HTMLInputElement* element)
       m_searchEventTimer(this, &SearchInputType::searchEventTimerFired) {}
 
 PassOwnPtr<InputType> SearchInputType::create(HTMLInputElement* element) {
+  FeatureObserver::observe(element->document(),
+                           FeatureObserver::InputTypeSearch);
   return adoptPtr(new SearchInputType(element));
 }
 
