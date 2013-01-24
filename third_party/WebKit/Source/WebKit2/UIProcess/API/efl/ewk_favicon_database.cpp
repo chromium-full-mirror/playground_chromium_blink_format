@@ -30,7 +30,6 @@
 #include "WKIconDatabase.h"
 #include "WKURL.h"
 #include "WebIconDatabase.h"
-#include "WebURL.h"
 #include "ewk_favicon_database_private.h"
 #include <WebCore/CairoUtilitiesEfl.h>
 #include <WebCore/RefPtrCairo.h>
@@ -39,7 +38,7 @@
 
 using namespace WebKit;
 
-EwkFaviconDatabase::EwkFaviconDatabase(WebIconDatabase* iconDatabase)
+EwkFaviconDatabase::EwkFaviconDatabase(WKIconDatabaseRef iconDatabase)
     : m_iconDatabase(iconDatabase) {
   WKIconDatabaseClient iconDatabaseClient;
   memset(&iconDatabaseClient, 0, sizeof(WKIconDatabaseClient));
@@ -47,17 +46,17 @@ EwkFaviconDatabase::EwkFaviconDatabase(WebIconDatabase* iconDatabase)
   iconDatabaseClient.clientInfo = this;
   iconDatabaseClient.didChangeIconForPageURL = didChangeIconForPageURL;
   iconDatabaseClient.iconDataReadyForPageURL = iconDataReadyForPageURL;
-  WKIconDatabaseSetIconDatabaseClient(toAPI(m_iconDatabase.get()),
+  WKIconDatabaseSetIconDatabaseClient(m_iconDatabase.get(),
                                       &iconDatabaseClient);
 }
 
 EwkFaviconDatabase::~EwkFaviconDatabase() {
-  WKIconDatabaseSetIconDatabaseClient(toAPI(m_iconDatabase.get()), 0);
+  WKIconDatabaseSetIconDatabaseClient(m_iconDatabase.get(), 0);
 }
 
 String EwkFaviconDatabase::iconURLForPageURL(const String& pageURL) const {
   String iconURL;
-  m_iconDatabase->synchronousIconURLForPageURL(pageURL, iconURL);
+  toImpl(m_iconDatabase.get())->synchronousIconURLForPageURL(pageURL, iconURL);
 
   return iconURL;
 }
@@ -106,28 +105,31 @@ static Eina_Bool respond_icon_request_idle(void* data) {
 }
 
 void EwkFaviconDatabase::iconForPageURL(
-    const String& pageURL,
+    const char* pageURL,
     const IconRequestCallbackData& callbackData) {
   // We ask for the icon directly. If we don't get the icon data now,
   // we'll be notified later (even if the database is still importing icons).
-  RefPtr<cairo_surface_t> surface = getIconSurfaceSynchronously(pageURL);
+  WKRetainPtr<WKURLRef> wkPageURL(AdoptWK, WKURLCreateWithUTF8CString(pageURL));
+  RefPtr<cairo_surface_t> surface =
+      getIconSurfaceSynchronously(wkPageURL.get());
 
   // If there's no valid icon, but there's an iconURL registered,
   // or it's still not registered but the import process hasn't
   // finished yet, we need to wait for iconDataReadyForPageURL to be
   // called before making and informed decision.
-  String iconURL = iconURLForPageURL(pageURL);
-  if (!surface &&
-      (!iconURL.isEmpty() || !m_iconDatabase->isUrlImportCompleted())) {
-    PendingIconRequestVector requests = m_iconRequests.get(pageURL);
+  String pageURLString = String::fromUTF8(pageURL);
+  String iconURL = iconURLForPageURL(pageURLString);
+  if (!surface && (!iconURL.isEmpty() ||
+                   !toImpl(m_iconDatabase.get())->isUrlImportCompleted())) {
+    PendingIconRequestVector requests = m_iconRequests.get(pageURLString);
     requests.append(callbackData);
-    m_iconRequests.set(pageURL, requests);
+    m_iconRequests.set(pageURLString, requests);
     return;
   }
 
   // Respond when idle.
-  AsyncIconRequestResponse* response =
-      new AsyncIconRequestResponse(pageURL, surface.release(), callbackData);
+  AsyncIconRequestResponse* response = new AsyncIconRequestResponse(
+      pageURLString, surface.release(), callbackData);
   ecore_idler_add(respond_icon_request_idle, response);
 }
 
@@ -151,12 +153,13 @@ void EwkFaviconDatabase::didChangeIconForPageURL(WKIconDatabaseRef,
 }
 
 PassRefPtr<cairo_surface_t> EwkFaviconDatabase::getIconSurfaceSynchronously(
-    const String& pageURL) const {
-  m_iconDatabase->retainIconForPageURL(pageURL);
+    WKURLRef pageURL) const {
+  WKIconDatabaseRetainIconForURL(m_iconDatabase.get(), pageURL);
 
-  WebCore::NativeImagePtr icon = m_iconDatabase->nativeImageForPageURL(pageURL);
+  WebCore::NativeImagePtr icon =
+      toImpl(m_iconDatabase.get())->nativeImageForPageURL(toWTFString(pageURL));
   if (!icon) {
-    m_iconDatabase->releaseIconForPageURL(pageURL);
+    WKIconDatabaseReleaseIconForURL(m_iconDatabase.get(), pageURL);
     return 0;
   }
 
@@ -176,7 +179,7 @@ void EwkFaviconDatabase::iconDataReadyForPageURL(WKIconDatabaseRef,
     return;
 
   RefPtr<cairo_surface_t> surface =
-      ewkIconDatabase->getIconSurfaceSynchronously(urlString);
+      ewkIconDatabase->getIconSurfaceSynchronously(pageURL);
 
   PendingIconRequestVector requestsForURL =
       ewkIconDatabase->m_iconRequests.take(urlString);
@@ -216,8 +219,7 @@ Eina_Bool ewk_favicon_database_async_icon_get(
   EINA_SAFETY_ON_NULL_RETURN_VAL(callback, false);
 
   ewkIconDatabase->iconForPageURL(
-      String::fromUTF8(page_url),
-      IconRequestCallbackData(callback, userData, evas));
+      page_url, IconRequestCallbackData(callback, userData, evas));
 
   return true;
 }
