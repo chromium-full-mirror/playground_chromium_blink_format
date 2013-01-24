@@ -152,8 +152,8 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::reloadCallback, v8Undefined(),
           v8::Signature::New(V8Location::GetRawTemplate())));
-  v8::Handle<v8::Object> holder =
-      info.This()->FindInstanceInPrototypeChain(V8Location::GetTemplate());
+  v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
+      V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -178,8 +178,8 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::replaceCallback, v8Undefined(),
           v8::Signature::New(V8Location::GetRawTemplate())));
-  v8::Handle<v8::Object> holder =
-      info.This()->FindInstanceInPrototypeChain(V8Location::GetTemplate());
+  v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
+      V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -204,8 +204,8 @@ v8::Handle<v8::Value> V8Location::assignAccessorGetter(
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::assignCallback, v8Undefined(),
           v8::Signature::New(V8Location::GetRawTemplate())));
-  v8::Handle<v8::Object> holder =
-      info.This()->FindInstanceInPrototypeChain(V8Location::GetTemplate());
+  v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
+      V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already

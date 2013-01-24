@@ -56,7 +56,8 @@ static Frame* retrieveFrameWithGlobalObjectCheck(
   if (global.IsEmpty())
     return 0;
 
-  global = global->FindInstanceInPrototypeChain(V8DOMWindow::GetTemplate());
+  global = global->FindInstanceInPrototypeChain(
+      V8DOMWindow::GetTemplate(context->GetIsolate()));
   if (global.IsEmpty())
     return 0;
 
