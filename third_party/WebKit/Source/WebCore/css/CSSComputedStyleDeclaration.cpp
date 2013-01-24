@@ -478,7 +478,23 @@ static PassRefPtr<CSSValue> valueForReflection(
   else
     offset = zoomAdjustedPixelValue(reflection->offset().value(), style);
 
-  return CSSReflectValue::create(reflection->direction(), offset.release(),
+  RefPtr<CSSPrimitiveValue> direction;
+  switch (reflection->direction()) {
+    case ReflectionBelow:
+      direction = cssValuePool().createIdentifierValue(CSSValueBelow);
+      break;
+    case ReflectionAbove:
+      direction = cssValuePool().createIdentifierValue(CSSValueAbove);
+      break;
+    case ReflectionLeft:
+      direction = cssValuePool().createIdentifierValue(CSSValueLeft);
+      break;
+    case ReflectionRight:
+      direction = cssValuePool().createIdentifierValue(CSSValueRight);
+      break;
+  }
+
+  return CSSReflectValue::create(direction.release(), offset.release(),
                                  valueForNinePieceImage(reflection->mask()));
 }
 

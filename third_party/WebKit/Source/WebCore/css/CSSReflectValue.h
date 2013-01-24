@@ -38,17 +38,21 @@ class CSSPrimitiveValue;
 class CSSReflectValue : public CSSValue {
  public:
   static PassRefPtr<CSSReflectValue> create(
-      CSSReflectionDirection direction,
+      PassRefPtr<CSSPrimitiveValue> direction,
       PassRefPtr<CSSPrimitiveValue> offset,
       PassRefPtr<CSSValue> mask) {
     return adoptRef(new CSSReflectValue(direction, offset, mask));
   }
 
-  CSSReflectionDirection direction() const { return m_direction; }
+  CSSPrimitiveValue* direction() const { return m_direction.get(); }
   CSSPrimitiveValue* offset() const { return m_offset.get(); }
   CSSValue* mask() const { return m_mask.get(); }
 
   String customCssText() const;
+#if ENABLE(CSS_VARIABLES)
+  String customSerializeResolvingVariables(
+      const HashMap<AtomicString, String>&) const;
+#endif
 
   void addSubresourceStyleURLs(ListHashSet<KURL>&,
                                const StyleSheetContents*) const;
@@ -56,7 +60,7 @@ class CSSReflectValue : public CSSValue {
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
  private:
-  CSSReflectValue(CSSReflectionDirection direction,
+  CSSReflectValue(PassRefPtr<CSSPrimitiveValue> direction,
                   PassRefPtr<CSSPrimitiveValue> offset,
                   PassRefPtr<CSSValue> mask)
       : CSSValue(ReflectClass),
@@ -64,7 +68,7 @@ class CSSReflectValue : public CSSValue {
         m_offset(offset),
         m_mask(mask) {}
 
-  CSSReflectionDirection m_direction;
+  RefPtr<CSSPrimitiveValue> m_direction;
   RefPtr<CSSPrimitiveValue> m_offset;
   RefPtr<CSSValue> m_mask;
 };
