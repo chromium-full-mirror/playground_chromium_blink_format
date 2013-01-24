@@ -93,6 +93,7 @@ class InspectorCanvasAgent
   virtual void getTraceLog(ErrorString*,
                            const String&,
                            const int*,
+                           const int*,
                            RefPtr<TypeBuilder::Canvas::TraceLog>&);
   virtual void replayTraceLog(ErrorString*,
                               const String&,

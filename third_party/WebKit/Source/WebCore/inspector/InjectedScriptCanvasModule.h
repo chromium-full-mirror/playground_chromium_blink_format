@@ -63,6 +63,7 @@ class InjectedScriptCanvasModule : public InjectedScriptModule {
   void traceLog(ErrorString*,
                 const String&,
                 const int*,
+                const int*,
                 RefPtr<TypeBuilder::Canvas::TraceLog>*);
   void replayTraceLog(ErrorString*,
                       const String&,
