@@ -76,13 +76,13 @@ class RenderSVGInlineText : public RenderText {
 };
 
 inline RenderSVGInlineText* toRenderSVGInlineText(RenderObject* object) {
-  ASSERT(!object || object->isSVGInlineText());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isSVGInlineText());
   return static_cast<RenderSVGInlineText*>(object);
 }
 
 inline const RenderSVGInlineText* toRenderSVGInlineText(
     const RenderObject* object) {
-  ASSERT(!object || object->isSVGInlineText());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isSVGInlineText());
   return static_cast<const RenderSVGInlineText*>(object);
 }
 

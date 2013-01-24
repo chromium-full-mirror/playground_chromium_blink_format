@@ -67,13 +67,13 @@ class RenderFileUploadControl : public RenderBlock {
 
 inline RenderFileUploadControl* toRenderFileUploadControl(
     RenderObject* object) {
-  ASSERT(!object || object->isFileUploadControl());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isFileUploadControl());
   return static_cast<RenderFileUploadControl*>(object);
 }
 
 inline const RenderFileUploadControl* toRenderFileUploadControl(
     const RenderObject* object) {
-  ASSERT(!object || object->isFileUploadControl());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isFileUploadControl());
   return static_cast<const RenderFileUploadControl*>(object);
 }
 

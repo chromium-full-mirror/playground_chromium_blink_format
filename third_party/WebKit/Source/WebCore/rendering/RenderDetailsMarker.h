@@ -45,13 +45,13 @@ class RenderDetailsMarker : public RenderBlock {
 };
 
 inline RenderDetailsMarker* toRenderDetailsMarker(RenderObject* object) {
-  ASSERT(!object || object->isDetailsMarker());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isDetailsMarker());
   return static_cast<RenderDetailsMarker*>(object);
 }
 
 inline const RenderDetailsMarker* toRenderDetailsMarker(
     const RenderObject* object) {
-  ASSERT(!object || object->isDetailsMarker());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isDetailsMarker());
   return static_cast<const RenderDetailsMarker*>(object);
 }
 

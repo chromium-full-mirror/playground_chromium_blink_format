@@ -53,7 +53,7 @@ class RenderFieldset : public RenderBlock {
 };
 
 inline RenderFieldset* toRenderFieldset(RenderObject* object) {
-  ASSERT(!object || object->isFieldset());
+  ASSERT_WITH_SECURITY_IMPLICATION(!object || object->isFieldset());
   return static_cast<RenderFieldset*>(object);
 }
 
