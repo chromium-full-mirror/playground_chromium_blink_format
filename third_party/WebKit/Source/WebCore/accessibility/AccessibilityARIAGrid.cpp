@@ -56,9 +56,7 @@ void AccessibilityARIAGrid::init() {
 
 PassRefPtr<AccessibilityARIAGrid> AccessibilityARIAGrid::create(
     RenderObject* renderer) {
-  AccessibilityARIAGrid* obj = new AccessibilityARIAGrid(renderer);
-  obj->init();
-  return adoptRef(obj);
+  return adoptRef(new AccessibilityARIAGrid(renderer));
 }
 
 bool AccessibilityARIAGrid::addTableCellChild(

@@ -119,9 +119,7 @@ void AccessibilityRenderObject::init() {
 
 PassRefPtr<AccessibilityRenderObject> AccessibilityRenderObject::create(
     RenderObject* renderer) {
-  AccessibilityRenderObject* obj = new AccessibilityRenderObject(renderer);
-  obj->init();
-  return adoptRef(obj);
+  return adoptRef(new AccessibilityRenderObject(renderer));
 }
 
 void AccessibilityRenderObject::detach() {
@@ -1170,6 +1168,10 @@ AccessibilityRenderObject::accessibilityIsIgnoredBase() const {
 }
 
 bool AccessibilityRenderObject::accessibilityIsIgnored() const {
+#ifndef NDEBUG
+  ASSERT(m_initialized);
+#endif
+
   // Check first if any of the common reasons cause this element to be ignored.
   // Then process other use cases that need to be applied to all the various
   // roles
