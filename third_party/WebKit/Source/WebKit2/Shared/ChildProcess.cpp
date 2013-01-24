@@ -26,7 +26,7 @@
 #include "config.h"
 #include "ChildProcess.h"
 
-#include "WebKit2Initialize.h"
+#include "SandboxInitializationParameters.h"
 
 #if !OS(WINDOWS)
 #include <unistd.h>
@@ -71,7 +71,9 @@ void ChildProcess::initialize(
 
   initializeProcess(parameters);
   initializeProcessName(parameters);
-  initializeSandbox(parameters);
+
+  SandboxInitializationParameters sandboxParameters;
+  initializeSandbox(parameters, sandboxParameters);
 
   m_connection = CoreIPC::Connection::createClientConnection(
       parameters.connectionIdentifier, this, RunLoop::main());
@@ -86,15 +88,6 @@ void ChildProcess::initializeProcess(
 
 void ChildProcess::initializeProcessName(
     const ChildProcessInitializationParameters&) {}
-
-#if !PLATFORM(MAC)
-void ChildProcess::initializeSandbox(
-    const ChildProcessInitializationParameters&) {}
-#endif
-
-void ChildProcess::processUpdateSandboxInitializationParameters(
-    const ChildProcessInitializationParameters&,
-    SandboxInitializationParameters&) {}
 
 void ChildProcess::initializeConnection(CoreIPC::Connection*) {}
 
@@ -154,6 +147,10 @@ void ChildProcess::terminate() {
 
 #if !PLATFORM(MAC)
 void ChildProcess::platformInitialize() {}
+
+void ChildProcess::initializeSandbox(
+    const ChildProcessInitializationParameters&,
+    SandboxInitializationParameters&) {}
 #endif
 
 }  // namespace WebKit

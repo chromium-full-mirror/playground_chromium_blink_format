@@ -1155,9 +1155,8 @@ void WebProcess::didGetPlugins(CoreIPC::Connection*,
 void WebProcess::initializeProcessName(
     const ChildProcessInitializationParameters&) {}
 
-void WebProcess::processUpdateSandboxInitializationParameters(
-    const ChildProcessInitializationParameters&,
-    SandboxInitializationParameters&) {}
+void WebProcess::initializeSandbox(const ChildProcessInitializationParameters&,
+                                   SandboxInitializationParameters&) {}
 
 void WebProcess::platformInitializeProcess(
     const ChildProcessInitializationParameters&) {}

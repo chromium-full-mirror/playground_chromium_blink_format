@@ -210,7 +210,7 @@ void NetworkProcess::setCacheModel(uint32_t cm) {
 void NetworkProcess::initializeProcessName(
     const ChildProcessInitializationParameters&) {}
 
-void NetworkProcess::processUpdateSandboxInitializationParameters(
+void NetworkProcess::initializeSandbox(
     const ChildProcessInitializationParameters&,
     SandboxInitializationParameters&) {}
 #endif

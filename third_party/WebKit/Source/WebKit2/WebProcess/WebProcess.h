@@ -220,6 +220,7 @@ class WebProcess : public ChildProcess,
                             CoreIPC::MessageDecoder&);
   void platformInitializeWebProcess(const WebProcessCreationParameters&,
                                     CoreIPC::MessageDecoder&);
+
   void platformTerminate();
   void registerURLSchemeAsEmptyDocument(const String&);
   void registerURLSchemeAsSecure(const String&) const;
@@ -294,12 +295,11 @@ class WebProcess : public ChildProcess,
       const ChildProcessInitializationParameters&) OVERRIDE;
   virtual void initializeProcessName(
       const ChildProcessInitializationParameters&) OVERRIDE;
+  virtual void initializeSandbox(const ChildProcessInitializationParameters&,
+                                 SandboxInitializationParameters&) OVERRIDE;
   virtual void initializeConnection(CoreIPC::Connection*) OVERRIDE;
   virtual bool shouldTerminate() OVERRIDE;
   virtual void terminate() OVERRIDE;
-  virtual void processUpdateSandboxInitializationParameters(
-      const ChildProcessInitializationParameters&,
-      SandboxInitializationParameters&) OVERRIDE;
 
   void platformInitializeProcess(const ChildProcessInitializationParameters&);
 
