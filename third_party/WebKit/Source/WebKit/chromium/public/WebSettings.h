@@ -189,9 +189,6 @@ class WebSettings {
     setApplyDeviceScaleFactorInCompositor(enabled);
   }
 
-  // DEPRECATED
-  void setExperimentalCSSRegionsEnabled(bool) {}
-
  protected:
   ~WebSettings() {}
 };
