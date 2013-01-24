@@ -300,7 +300,10 @@ void HTMLDocumentParser::processTokensFromBackgroundParser(
   // but we need to ensure it isn't deleted yet.
   RefPtr<HTMLDocumentParser> protect(this);
 
-  // FIXME: Add support for InspectorInstrumentation.
+  // FIXME: Pass in current input length.
+  InspectorInstrumentationCookie cookie =
+      InspectorInstrumentation::willWriteHTML(document(), 0,
+                                              lineNumber().zeroBasedInt());
 
   for (Vector<CompactHTMLToken>::const_iterator it = tokens->begin();
        it != tokens->end(); ++it) {
@@ -311,7 +314,7 @@ void HTMLDocumentParser::processTokensFromBackgroundParser(
     constructTreeFromCompactHTMLToken(*it);
 
     if (isStopped())
-      return;
+      break;
 
     // FIXME: We'll probably need to check
     // document()->frame()->navigationScheduler()->locationChangePending())
@@ -321,16 +324,18 @@ void HTMLDocumentParser::processTokensFromBackgroundParser(
       ASSERT(it + 1 == tokens->end());  // The </script> is assumed to be the
                                         // last token of this bunch.
       runScriptsForPausedTreeBuilder();
-      return;
+      break;
     }
 
     if (it->type() == HTMLTokenTypes::EndOfFile) {
       ASSERT(it + 1 == tokens->end());  // The EOF is assumed to be the last
                                         // token of this bunch.
       prepareToStopParsing();
-      return;
+      break;
     }
   }
+
+  InspectorInstrumentation::didWriteHTML(cookie, lineNumber().zeroBasedInt());
 }
 
 #endif  // ENABLE(THREADED_HTML_PARSER)
