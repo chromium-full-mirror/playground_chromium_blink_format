@@ -1035,19 +1035,11 @@ void WebViewHost::displayInvalidatedRegion() {
 // Public functions -----------------------------------------------------------
 
 WebViewHost::WebViewHost(TestShell* shell)
-    : m_shell(shell), m_proxy(0), m_webWidget(0), m_shutdownWasInvoked(false) {
+    : m_shell(shell), m_proxy(0), m_webWidget(0) {
   reset();
 }
 
 WebViewHost::~WebViewHost() {
-  ASSERT(m_shutdownWasInvoked);
-  if (m_inModalLoop)
-    webkit_support::QuitMessageLoop();
-}
-
-void WebViewHost::shutdown() {
-  ASSERT(!m_shutdownWasInvoked);
-
   // DevTools frontend page is supposed to be navigated only once and
   // loading another URL in that Page is an error.
   if (m_shell->devToolsWebView() != this) {
@@ -1062,8 +1054,8 @@ void WebViewHost::shutdown() {
 
   m_layerTreeView.clear();
   webWidget()->close();
-  m_webWidget = 0;
-  m_shutdownWasInvoked = true;
+  if (m_inModalLoop)
+    webkit_support::QuitMessageLoop();
 }
 
 void WebViewHost::setWebWidget(WebKit::WebWidget* widget) {
