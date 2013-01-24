@@ -85,6 +85,8 @@ void SpellingHandler::createSpellCheckRequest(
   RefPtr<WebCore::Range> rangeForSpellChecking = rangeForSpellCheckingPtr;
   rangeForSpellChecking =
       DOMSupport::trimWhitespaceFromRange(rangeForSpellChecking);
+  if (!rangeForSpellChecking)
+    return;
 
   SpellingLog(Platform::LogLevelInfo,
               "SpellingHandler::createSpellCheckRequest Substring text is "
