@@ -86,7 +86,7 @@ using namespace HTMLNames;
 using namespace std;
 
 typedef PassOwnPtr<InputType> (*InputTypeFactoryFunction)(HTMLInputElement*);
-typedef HashMap<String, InputTypeFactoryFunction, CaseFoldingHash>
+typedef HashMap<AtomicString, InputTypeFactoryFunction, CaseFoldingHash>
     InputTypeFactoryMap;
 
 static PassOwnPtr<InputTypeFactoryMap> createInputTypeFactoryMap() {
@@ -138,7 +138,7 @@ static PassOwnPtr<InputTypeFactoryMap> createInputTypeFactoryMap() {
 }
 
 PassOwnPtr<InputType> InputType::create(HTMLInputElement* element,
-                                        const String& typeName) {
+                                        const AtomicString& typeName) {
   static const InputTypeFactoryMap* factoryMap =
       createInputTypeFactoryMap().leakPtr();
   PassOwnPtr<InputType> (*factory)(HTMLInputElement*) =
