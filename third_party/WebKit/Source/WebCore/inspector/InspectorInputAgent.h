@@ -77,10 +77,10 @@ class InspectorInputAgent
                                 const bool* isSystemKey);
   virtual void dispatchMouseEvent(ErrorString*,
                                   const String& type,
-                                  int x,
-                                  int y,
                                   const int* modifiers,
                                   const double* timestamp,
+                                  int x,
+                                  int y,
                                   const String* button,
                                   const int* clickCount);
 

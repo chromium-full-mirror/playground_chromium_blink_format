@@ -103,10 +103,10 @@ void InspectorInputAgent::dispatchKeyEvent(ErrorString* error,
 
 void InspectorInputAgent::dispatchMouseEvent(ErrorString* error,
                                              const String& type,
-                                             int x,
-                                             int y,
                                              const int* modifiers,
                                              const double* timestamp,
+                                             int x,
+                                             int y,
                                              const String* button,
                                              const int* clickCount) {
   PlatformEvent::Type convertedType;
@@ -120,6 +120,8 @@ void InspectorInputAgent::dispatchMouseEvent(ErrorString* error,
     *error = "Unrecognized type: " + type;
     return;
   }
+
+  int convertedModifiers = modifiers ? *modifiers : 0;
 
   MouseButton convertedButton = NoButton;
   if (button) {
@@ -144,7 +146,7 @@ void InspectorInputAgent::dispatchMouseEvent(ErrorString* error,
       m_page->chrome()
           ->rootViewToScreen(IntRect(IntPoint(x, y), IntSize(0, 0)))
           .location();
-  int convertedModifiers = modifiers ? *modifiers : 0;
+
   PlatformMouseEvent event(convertedPoint, globalPoint, convertedButton,
                            convertedType, clickCount ? *clickCount : 0,
                            convertedModifiers & PlatformEvent::ShiftKey,
