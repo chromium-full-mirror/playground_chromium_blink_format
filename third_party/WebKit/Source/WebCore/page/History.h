@@ -49,7 +49,7 @@ class History : public ScriptWrappable,
   }
 
   unsigned length() const;
-  SerializedScriptValue* state();
+  PassRefPtr<SerializedScriptValue> state();
   void back();
   void forward();
   void go(int distance);
@@ -73,9 +73,9 @@ class History : public ScriptWrappable,
 
   KURL urlForState(const String& url);
 
-  SerializedScriptValue* stateInternal() const;
+  PassRefPtr<SerializedScriptValue> stateInternal() const;
 
-  SerializedScriptValue* m_lastStateObjectRequested;
+  RefPtr<SerializedScriptValue> m_lastStateObjectRequested;
 };
 
 }  // namespace WebCore

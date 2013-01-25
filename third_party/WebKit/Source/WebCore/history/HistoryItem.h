@@ -28,6 +28,7 @@
 #define HistoryItem_h
 
 #include "IntPoint.h"
+#include "SerializedScriptValue.h"
 #include <wtf/HashMap.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -58,7 +59,6 @@ class HistoryItem;
 class Image;
 class KURL;
 class ResourceRequest;
-class SerializedScriptValue;
 
 typedef Vector<RefPtr<HistoryItem>> HistoryItemVector;
 
@@ -152,7 +152,9 @@ class HistoryItem : public RefCounted<HistoryItem> {
   void setIsTargetItem(bool);
 
   void setStateObject(PassRefPtr<SerializedScriptValue> object);
-  SerializedScriptValue* stateObject() const { return m_stateObject.get(); }
+  PassRefPtr<SerializedScriptValue> stateObject() const {
+    return m_stateObject;
+  }
 
   void setItemSequenceNumber(long long number) {
     m_itemSequenceNumber = number;

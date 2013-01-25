@@ -465,7 +465,7 @@ class FrameLoader {
   void closeAndRemoveChild(Frame*);
 
   void loadInSameDocument(const KURL&,
-                          SerializedScriptValue* stateObject,
+                          PassRefPtr<SerializedScriptValue> stateObject,
                           bool isNewNavigation);
 
   void prepareForLoadStart();
