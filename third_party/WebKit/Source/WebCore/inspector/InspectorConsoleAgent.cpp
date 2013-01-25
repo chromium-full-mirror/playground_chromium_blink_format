@@ -251,8 +251,9 @@ void InspectorConsoleAgent::stopTiming(const String& title,
   double elapsed = monotonicallyIncreasingTime() - startTime;
   String message = title + String::format(": %.3fms", elapsed * 1000);
   const ScriptCallFrame& lastCaller = callStack->at(0);
-  addMessageToConsole(JSMessageSource, TimingMessageType, DebugMessageLevel,
-                      message, lastCaller.sourceURL(), lastCaller.lineNumber());
+  addMessageToConsole(ConsoleAPIMessageSource, TimingMessageType,
+                      DebugMessageLevel, message, lastCaller.sourceURL(),
+                      lastCaller.lineNumber());
 }
 
 void InspectorConsoleAgent::count(ScriptState* state,
@@ -278,8 +279,8 @@ void InspectorConsoleAgent::count(ScriptState* state,
   m_counts.add(identifier, count);
 
   String message = title + ": " + String::number(count);
-  addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      callStack);
+  addMessageToConsole(ConsoleAPIMessageSource, LogMessageType,
+                      DebugMessageLevel, message, callStack);
 }
 
 void InspectorConsoleAgent::frameWindowDiscarded(DOMWindow* window) {
