@@ -110,12 +110,7 @@ class ContainerNode : public Node {
   void parserRemoveChild(Node*);
   void parserInsertBefore(PassRefPtr<Node> newChild, Node* refChild);
 
-  // FIXME: It's not good to have two functions with such similar names,
-  // especially public functions.
-  // How do removeChildren and removeAllChildren differ?
   void removeChildren();
-  void removeAllChildren();
-
   void takeAllChildrenFrom(ContainerNode*);
 
   void cloneChildNodes(ContainerNode* clone);
@@ -174,6 +169,7 @@ class ContainerNode : public Node {
                                                     GenericNode*& tail,
                                                     GenericNodeContainer*);
 
+  void removeDetachedChildren();
   void setFirstChild(Node* child) { m_firstChild = child; }
   void setLastChild(Node* child) { m_lastChild = child; }
 

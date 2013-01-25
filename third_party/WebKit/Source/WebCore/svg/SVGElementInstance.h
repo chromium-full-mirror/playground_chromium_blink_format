@@ -190,7 +190,7 @@ class SVGElementInstance : public EventTarget,
                                      GenericNodeContainer* container);
 
   template <class GenericNode, class GenericNodeContainer>
-  friend void removeAllChildrenInContainer(GenericNodeContainer* container);
+  friend void removeDetachedChildrenInContainer(GenericNodeContainer*);
 
   template <class GenericNode, class GenericNodeContainer>
   friend void Private::addChildNodesToDeletionQueue(

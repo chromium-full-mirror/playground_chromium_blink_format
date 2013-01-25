@@ -76,7 +76,7 @@ void addChildNodesToDeletionQueue(GenericNode*& head,
 // interface
 // This applies to 'ContainerNode' and 'SVGElementInstance'
 template <class GenericNode, class GenericNodeContainer>
-inline void removeAllChildrenInContainer(GenericNodeContainer* container) {
+inline void removeDetachedChildrenInContainer(GenericNodeContainer* container) {
   // List of nodes to be deleted.
   GenericNode* head = 0;
   GenericNode* tail = 0;
@@ -119,7 +119,7 @@ inline void appendChildToContainer(GenericNode* child,
   container->setLastChild(child);
 }
 
-// Helper methods for removeAllChildrenInContainer, hidden from WebCore
+// Helper methods for removeDetachedChildrenInContainer, hidden from WebCore
 // namespace
 namespace Private {
 
