@@ -103,10 +103,10 @@ void InspectorInputAgent::dispatchKeyEvent(ErrorString* error,
 
 void InspectorInputAgent::dispatchMouseEvent(ErrorString* error,
                                              const String& type,
-                                             const int* modifiers,
-                                             const double* timestamp,
                                              int x,
                                              int y,
+                                             const int* modifiers,
+                                             const double* timestamp,
                                              const String* button,
                                              const int* clickCount) {
   PlatformEvent::Type convertedType;
