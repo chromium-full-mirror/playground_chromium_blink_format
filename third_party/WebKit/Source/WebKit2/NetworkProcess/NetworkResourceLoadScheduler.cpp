@@ -42,8 +42,8 @@ void NetworkResourceLoadScheduler::requestTimerFired(
 
 void NetworkResourceLoadScheduler::scheduleLoader(
     PassRefPtr<SchedulableLoader> loader) {
-  ResourceLoadPriority priority = loader->loadParameters().priority();
-  const ResourceRequest& resourceRequest = loader->loadParameters().request();
+  ResourceLoadPriority priority = loader->priority();
+  const ResourceRequest& resourceRequest = loader->request();
 
   LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::scheduleLoader resource "
@@ -93,7 +93,7 @@ void NetworkResourceLoadScheduler::removeLoader(SchedulableLoader* loader) {
   LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::removeLoadIdentifier "
       "removing loader %s",
-      loader->loadParameters().request().url().string().utf8().data());
+      loader->request().url().string().utf8().data());
 
   HostRecord* host = loader->hostRecord();
 
@@ -114,7 +114,7 @@ void NetworkResourceLoadScheduler::receivedRedirect(
   LOG(NetworkScheduling,
       "(NetworkProcess) NetworkResourceLoadScheduler::receivedRedirect loader "
       "originally for '%s' redirected to '%s'",
-      loader->loadParameters().request().url().string().utf8().data(),
+      loader->request().url().string().utf8().data(),
       redirectURL.string().utf8().data());
 
   HostRecord* oldHost = loader->hostRecord();

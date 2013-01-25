@@ -62,17 +62,18 @@ void SyncNetworkResourceLoader::start() {
   ResourceResponse response;
   Vector<char> data;
 
-  const NetworkResourceLoadParameters& parameters = loadParameters();
-
   // FIXME (NetworkProcess): Create RemoteNetworkingContext with actual
   // settings.
   RefPtr<RemoteNetworkingContext> networkingContext =
-      RemoteNetworkingContext::create(false, false,
-                                      parameters.inPrivateBrowsingMode());
+      RemoteNetworkingContext::create(false, false, inPrivateBrowsingMode());
 
-  ResourceHandle::loadResourceSynchronously(
-      networkingContext.get(), parameters.request(),
-      parameters.allowStoredCredentials(), error, response, data);
+  consumeSandboxExtensions();
+
+  ResourceHandle::loadResourceSynchronously(networkingContext.get(), request(),
+                                            allowStoredCredentials(), error,
+                                            response, data);
+
+  invalidateSandboxExtensions();
 
   m_delayedReply->send(
       error, response,

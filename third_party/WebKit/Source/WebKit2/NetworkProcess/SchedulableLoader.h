@@ -40,9 +40,16 @@ class SchedulableLoader : public RefCounted<SchedulableLoader> {
  public:
   virtual ~SchedulableLoader();
 
-  const NetworkResourceLoadParameters& loadParameters() const {
-    return m_networkResourceLoadParameters;
+  ResourceLoadIdentifier identifier() const { return m_identifier; }
+  const WebCore::ResourceRequest& request() const { return m_request; }
+  WebCore::ResourceLoadPriority priority() const { return m_priority; }
+  WebCore::ContentSniffingPolicy contentSniffingPolicy() const {
+    return m_contentSniffingPolicy;
   }
+  WebCore::StoredCredentials allowStoredCredentials() const {
+    return m_allowStoredCredentials;
+  }
+  bool inPrivateBrowsingMode() const { return m_inPrivateBrowsingMode; }
 
   NetworkConnectionToWebProcess* connectionToWebProcess() const {
     return m_connection.get();
@@ -66,8 +73,20 @@ class SchedulableLoader : public RefCounted<SchedulableLoader> {
   SchedulableLoader(const NetworkResourceLoadParameters&,
                     NetworkConnectionToWebProcess*);
 
+  void consumeSandboxExtensions();
+  void invalidateSandboxExtensions();
+
  private:
-  NetworkResourceLoadParameters m_networkResourceLoadParameters;
+  ResourceLoadIdentifier m_identifier;
+  WebCore::ResourceRequest m_request;
+  WebCore::ResourceLoadPriority m_priority;
+  WebCore::ContentSniffingPolicy m_contentSniffingPolicy;
+  WebCore::StoredCredentials m_allowStoredCredentials;
+  bool m_inPrivateBrowsingMode;
+
+  Vector<RefPtr<SandboxExtension>> m_requestBodySandboxExtensions;
+  RefPtr<SandboxExtension> m_resourceSandboxExtension;
+
   RefPtr<NetworkConnectionToWebProcess> m_connection;
 
   RefPtr<HostRecord> m_hostRecord;
