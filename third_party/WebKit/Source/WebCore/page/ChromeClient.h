@@ -442,6 +442,9 @@ class ChromeClient {
       RenderSnapshottedPlugIn::LabelSize) const {
     return 0;
   }
+  virtual String plugInStartLabelTitle() const { return String(); }
+  virtual String plugInStartLabelSubtitle() const { return String(); }
+  virtual String plugInExtraStyleSheet() const { return String(); }
 
   // FIXME: Port should return true using heuristic based on
   // scrollable(RenderBox).

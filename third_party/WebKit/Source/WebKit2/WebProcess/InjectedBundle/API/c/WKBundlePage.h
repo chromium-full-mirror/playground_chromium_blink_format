@@ -515,11 +515,11 @@ typedef uint64_t (*WKBundlePageExceededDatabaseQuotaCallback)(
 typedef WKImageRef (*WKBundlePagePlugInStartLabelImageCallback)(
     WKBundlePageLabelSize size,
     const void* clientInfo);
-typedef WKStringRef (*WKBundlePagePlugInStartLabelTitleCallback)(
+typedef WKStringRef (*WKBundlePagePlugInCreateStartLabelTitleCallback)(
     const void* clientInfo);
-typedef WKStringRef (*WKBundlePagePlugInStartLabelSubtitleCallback)(
+typedef WKStringRef (*WKBundlePagePlugInCreateStartLabelSubtitleCallback)(
     const void* clientInfo);
-typedef WKStringRef (*WKBundlePagePlugInExtraStyleSheetCallback)(
+typedef WKStringRef (*WKBundlePagePlugInCreateExtraStyleSheetCallback)(
     const void* clientInfo);
 
 struct WKBundlePageUIClient {
@@ -547,9 +547,10 @@ struct WKBundlePageUIClient {
   // Version 2.
   WKBundlePageExceededDatabaseQuotaCallback didExceedDatabaseQuota;
   WKBundlePagePlugInStartLabelImageCallback plugInStartLabelImage;
-  WKBundlePagePlugInStartLabelTitleCallback plugInStartLabelTitle;
-  WKBundlePagePlugInStartLabelSubtitleCallback plugInStartLabelSubtitle;
-  WKBundlePagePlugInExtraStyleSheetCallback plugInExtraStyleSheet;
+  WKBundlePagePlugInCreateStartLabelTitleCallback createPlugInStartLabelTitle;
+  WKBundlePagePlugInCreateStartLabelSubtitleCallback
+      createPlugInStartLabelSubtitle;
+  WKBundlePagePlugInCreateExtraStyleSheetCallback createPlugInExtraStyleSheet;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 
