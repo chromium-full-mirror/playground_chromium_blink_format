@@ -46,6 +46,7 @@ class DateTimeSymbolicFieldElement : public DateTimeFieldElement,
                                int maximum);
   size_t symbolsSize() const { return m_symbols.size(); }
   virtual bool hasValue() const OVERRIDE FINAL;
+  void initialize(const AtomicString& pseudo, const String& axHelpText);
   virtual void setEmptyValue(EventBehavior = DispatchNoEvent) OVERRIDE FINAL;
   virtual void setValueAsInteger(int, EventBehavior = DispatchNoEvent)
       OVERRIDE FINAL;
@@ -61,9 +62,7 @@ class DateTimeSymbolicFieldElement : public DateTimeFieldElement,
 
   // DateTimeFieldElement functions.
   virtual void handleKeyboardEvent(KeyboardEvent*) OVERRIDE FINAL;
-  virtual int maximum() const OVERRIDE FINAL;
   virtual float maximumWidth(const Font&) OVERRIDE;
-  virtual int minimum() const OVERRIDE FINAL;
   virtual void stepDown() OVERRIDE FINAL;
   virtual void stepUp() OVERRIDE FINAL;
   virtual String value() const OVERRIDE FINAL;
