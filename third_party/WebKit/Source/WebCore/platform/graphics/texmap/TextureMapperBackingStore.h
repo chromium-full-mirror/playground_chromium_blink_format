@@ -45,6 +45,11 @@ class TextureMapperBackingStore : public TextureMapperPlatformLayer,
                                     const TransformationMatrix&,
                                     float,
                                     BitmapTexture*) = 0;
+  virtual void drawRepaintCounter(TextureMapper*,
+                                  int /* repaintCount */,
+                                  const Color&,
+                                  const FloatRect&,
+                                  const TransformationMatrix&) {}
   virtual ~TextureMapperBackingStore() {}
 
  protected:
@@ -119,6 +124,16 @@ class TextureMapperTiledBackingStore : public TextureMapperBackingStore {
                                     const TransformationMatrix&,
                                     float,
                                     BitmapTexture*) OVERRIDE;
+  virtual void drawBorder(TextureMapper*,
+                          const Color&,
+                          float borderWidth,
+                          const FloatRect&,
+                          const TransformationMatrix&) OVERRIDE;
+  virtual void drawRepaintCounter(TextureMapper*,
+                                  int repaintCount,
+                                  const Color&,
+                                  const FloatRect&,
+                                  const TransformationMatrix&) OVERRIDE;
   void updateContents(TextureMapper*,
                       Image*,
                       const FloatSize&,
@@ -131,10 +146,6 @@ class TextureMapperTiledBackingStore : public TextureMapperBackingStore {
                       BitmapTexture::UpdateContentsFlag);
 
   void setContentsToImage(Image* image) { m_image = image; }
-  void setShowDebugBorders(bool drawsDebugBorders) {
-    m_drawsDebugBorders = drawsDebugBorders;
-  }
-  void setDebugBorder(const Color&, float width);
 
  private:
   TextureMapperTiledBackingStore();
@@ -142,6 +153,7 @@ class TextureMapperTiledBackingStore : public TextureMapperBackingStore {
                                     const IntSize& tileSize,
                                     bool hasAlpha);
   void updateContentsFromImageIfNeeded(TextureMapper*);
+  TransformationMatrix adjustedTransformForRect(const FloatRect&);
   inline FloatRect rect() const {
     return FloatRect(FloatPoint::zero(), m_size);
   }
@@ -149,10 +161,6 @@ class TextureMapperTiledBackingStore : public TextureMapperBackingStore {
   Vector<TextureMapperTile> m_tiles;
   FloatSize m_size;
   RefPtr<Image> m_image;
-
-  bool m_drawsDebugBorders;
-  Color m_debugBorderColor;
-  float m_debugBorderWidth;
 };
 }
 #endif

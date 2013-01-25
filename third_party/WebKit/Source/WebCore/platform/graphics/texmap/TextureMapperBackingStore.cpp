@@ -123,8 +123,7 @@ void TextureMapperTile::paint(TextureMapper* textureMapper,
                                mask, exposedEdges);
 }
 
-TextureMapperTiledBackingStore::TextureMapperTiledBackingStore()
-    : m_drawsDebugBorders(false) {}
+TextureMapperTiledBackingStore::TextureMapperTiledBackingStore() {}
 
 void TextureMapperTiledBackingStore::updateContentsFromImageIfNeeded(
     TextureMapper* textureMapper) {
@@ -151,6 +150,11 @@ unsigned TextureMapperBackingStore::calculateExposedTileEdges(
   return exposedEdges;
 }
 
+TransformationMatrix TextureMapperTiledBackingStore::adjustedTransformForRect(
+    const FloatRect& targetRect) {
+  return TransformationMatrix::rectToRect(rect(), targetRect);
+}
+
 void TextureMapperTiledBackingStore::paintToTextureMapper(
     TextureMapper* textureMapper,
     const FloatRect& targetRect,
@@ -158,16 +162,38 @@ void TextureMapperTiledBackingStore::paintToTextureMapper(
     float opacity,
     BitmapTexture* mask) {
   updateContentsFromImageIfNeeded(textureMapper);
-  TransformationMatrix adjustedTransform = transform;
-  adjustedTransform.multiply(
-      TransformationMatrix::rectToRect(rect(), targetRect));
-  for (size_t i = 0; i < m_tiles.size(); ++i) {
+  TransformationMatrix adjustedTransform =
+      transform * adjustedTransformForRect(targetRect);
+  for (size_t i = 0; i < m_tiles.size(); ++i)
     m_tiles[i].paint(textureMapper, adjustedTransform, opacity, mask,
                      calculateExposedTileEdges(rect(), m_tiles[i].rect()));
-    if (m_drawsDebugBorders)
-      textureMapper->drawBorder(m_debugBorderColor, m_debugBorderWidth,
-                                m_tiles[i].rect(), adjustedTransform);
-  }
+}
+
+void TextureMapperTiledBackingStore::drawBorder(
+    TextureMapper* textureMapper,
+    const Color& borderColor,
+    float borderWidth,
+    const FloatRect& targetRect,
+    const TransformationMatrix& transform) {
+  TransformationMatrix adjustedTransform =
+      transform * adjustedTransformForRect(targetRect);
+  for (size_t i = 0; i < m_tiles.size(); ++i)
+    textureMapper->drawBorder(borderColor, borderWidth, m_tiles[i].rect(),
+                              adjustedTransform);
+}
+
+void TextureMapperTiledBackingStore::drawRepaintCounter(
+    TextureMapper* textureMapper,
+    int repaintCount,
+    const Color& borderColor,
+    const FloatRect& targetRect,
+    const TransformationMatrix& transform) {
+  TransformationMatrix adjustedTransform =
+      transform * adjustedTransformForRect(targetRect);
+  for (size_t i = 0; i < m_tiles.size(); ++i)
+    textureMapper->drawRepaintCounter(repaintCount, borderColor,
+                                      m_tiles[i].rect().location(),
+                                      adjustedTransform);
 }
 
 void TextureMapperTiledBackingStore::createOrDestroyTilesIfNeeded(
@@ -274,12 +300,6 @@ PassRefPtr<BitmapTexture> TextureMapperTiledBackingStore::texture() const {
   }
 
   return PassRefPtr<BitmapTexture>();
-}
-
-void TextureMapperTiledBackingStore::setDebugBorder(const Color& color,
-                                                    float width) {
-  m_debugBorderColor = color;
-  m_debugBorderWidth = width;
 }
 }
 #endif
