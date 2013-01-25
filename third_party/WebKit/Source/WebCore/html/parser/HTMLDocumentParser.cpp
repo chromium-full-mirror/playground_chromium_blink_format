@@ -515,9 +515,10 @@ void HTMLDocumentParser::append(const SegmentedString& source) {
       startBackgroundParser();
 
     ParserIdentifier identifier = ParserMap::identifierForParser(this);
-    HTMLParserThread::shared()->postTask(
+    const Closure& appendPartial =
         bind(&BackgroundHTMLParser::appendPartial, identifier,
-             source.toString().isolatedCopy()));
+             source.toString().isolatedCopy());
+    HTMLParserThread::shared()->postTask(appendPartial);
     return;
   }
 #endif
