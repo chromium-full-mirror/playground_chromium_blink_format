@@ -323,6 +323,10 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
                                 selectionBackgroundColor(),
                                 style()->colorSpace());
   }
+
+  if (style()->resize() != RESIZE_NONE)
+    layer()->paintResizer(paintInfo.context,
+                          roundedIntPoint(adjustedPaintOffset), paintInfo.rect);
 }
 
 void RenderWidget::setOverlapTestResult(bool isOverlapped) {

@@ -2537,19 +2537,25 @@ void RenderLayer::autoscroll(const IntPoint& position) {
                       ScrollAlignment::alignToEdgeIfNeeded);
 }
 
+bool RenderLayer::canResize() const {
+  if (!renderer())
+    return false;
+  // We need a special case for <iframe> because they never have
+  // hasOverflowClip(). However, they do "implicitly" clip their contents, so
+  // we want to allow resizing them also.
+  return (renderer()->hasOverflowClip() || renderer()->isRenderIFrame()) &&
+         renderer()->style()->resize() != RESIZE_NONE;
+}
+
 void RenderLayer::resize(const PlatformMouseEvent& evt,
                          const LayoutSize& oldOffset) {
   // FIXME: This should be possible on generated content but is not right now.
-  if (!inResizeMode() || !renderer()->hasOverflowClip() || !renderer()->node())
+  if (!inResizeMode() || !canResize() || !renderer()->node())
     return;
 
   ASSERT(renderer()->node()->isElementNode());
   Element* element = static_cast<Element*>(renderer()->node());
   RenderBox* renderer = toRenderBox(element->renderer());
-
-  EResize resize = renderer->style()->resize();
-  if (resize == RESIZE_NONE)
-    return;
 
   Document* document = element->document();
   if (!document->frame()->eventHandler()->mousePressed())
@@ -2583,6 +2589,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
   StyledElement* styledElement = static_cast<StyledElement*>(element);
   bool isBoxSizingBorder = renderer->style()->boxSizing() == BORDER_BOX;
 
+  EResize resize = renderer->style()->resize();
   if (resize != RESIZE_VERTICAL && difference.width()) {
     if (element->isFormControlElement()) {
       // Make implicit margins from the theme explicit (see
@@ -3109,8 +3116,7 @@ bool RenderLayer::hasOverflowControls() const {
 }
 
 void RenderLayer::positionOverflowControls(const IntSize& offsetFromRoot) {
-  if (!m_hBar && !m_vBar && (!renderer()->hasOverflowClip() ||
-                             renderer()->style()->resize() == RESIZE_NONE))
+  if (!m_hBar && !m_vBar && !canResize())
     return;
 
   RenderBox* box = renderBox();
@@ -3554,8 +3560,7 @@ void RenderLayer::paintResizer(GraphicsContext* context,
 }
 
 bool RenderLayer::isPointInResizeControl(const IntPoint& absolutePoint) const {
-  if (!renderer()->hasOverflowClip() ||
-      renderer()->style()->resize() == RESIZE_NONE)
+  if (!canResize())
     return false;
 
   RenderBox* box = renderBox();
@@ -3570,8 +3575,7 @@ bool RenderLayer::isPointInResizeControl(const IntPoint& absolutePoint) const {
 
 bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
                                           const IntPoint& localPoint) {
-  if (!m_hBar && !m_vBar && (!renderer()->hasOverflowClip() ||
-                             renderer()->style()->resize() == RESIZE_NONE))
+  if (!m_hBar && !m_vBar && !canResize())
     return false;
 
   RenderBox* box = renderBox();
@@ -4788,6 +4792,14 @@ RenderLayer* RenderLayer::hitTestLayer(
     if (!depthSortDescendants)
       return hitLayer;
     candidateLayer = hitLayer;
+  }
+
+  // Check for the resizer
+  if (canResize() &&
+      resizerCornerRect(this, pixelSnappedIntRect(layerBounds))
+          .contains(hitTestLocation.roundedPoint())) {
+    renderer()->updateHitTestResult(result, hitTestLocation.point());
+    return this;
   }
 
   // Next we want to see if the mouse pos is inside the child RenderObjects of

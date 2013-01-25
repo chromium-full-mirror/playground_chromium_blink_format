@@ -54,6 +54,8 @@ class RenderIFrame : public RenderFrameBase {
     return "RenderPartObject";
   }  // Lying for now to avoid breaking tests
 
+  virtual bool requiresLayer() const OVERRIDE;
+
   void layoutSeamlessly();
 
   RenderView* contentRootRenderer() const;
