@@ -5753,8 +5753,8 @@ void WebPagePrivate::setCompositorBackgroundColor(
     m_compositor->setBackgroundColor(backgroundColor);
 }
 
-void WebPagePrivate::commitRootLayer(const IntRect& layoutRectForCompositing,
-                                     const IntSize& contentsSizeForCompositing,
+void WebPagePrivate::commitRootLayer(const IntRect& layoutRect,
+                                     const IntRect& documentRect,
                                      bool drawsRootLayer) {
 #if DEBUG_AC_COMMIT
   Platform::logAlways(Platform::LogLevelCritical, "%s: m_compositor = 0x%p",
@@ -5782,8 +5782,8 @@ void WebPagePrivate::commitRootLayer(const IntRect& layoutRectForCompositing,
       overlayLayer->layerCompositingThread() != m_compositor->overlayLayer())
     m_compositor->setOverlayLayer(overlayLayer->layerCompositingThread());
 
-  m_compositor->setLayoutRectForCompositing(layoutRectForCompositing);
-  m_compositor->setContentsSizeForCompositing(contentsSizeForCompositing);
+  m_compositor->setLayoutRect(layoutRect);
+  m_compositor->setDocumentRect(documentRect);
   m_compositor->setDrawsRootLayer(drawsRootLayer);
 
   if (rootLayer)
@@ -5858,16 +5858,16 @@ bool WebPagePrivate::commitRootLayerIfNeeded() {
   // Stash the visible content rect according to webkit thread
   // This is the rectangle used to layout fixed positioned elements,
   // and that's what the layer renderer wants.
-  IntRect layoutRectForCompositing(scrollPosition(), actualVisibleSize());
-  IntSize contentsSizeForCompositing = contentsSize();
+  IntRect layoutRect(scrollPosition(), actualVisibleSize());
+  IntRect documentRect(view->minimumScrollPosition(), view->contentsSize());
   bool drawsRootLayer = compositorDrawsRootLayer();
 
   // Commit changes made to the layers synchronously with the compositing
   // thread.
   Platform::userInterfaceThreadMessageClient()->dispatchSyncMessage(
-      Platform::createMethodCallMessage(
-          &WebPagePrivate::commitRootLayer, this, layoutRectForCompositing,
-          contentsSizeForCompositing, drawsRootLayer));
+      Platform::createMethodCallMessage(&WebPagePrivate::commitRootLayer, this,
+                                        layoutRect, documentRect,
+                                        drawsRootLayer));
 
   didComposite();
   return true;
