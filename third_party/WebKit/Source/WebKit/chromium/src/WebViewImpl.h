@@ -145,6 +145,7 @@ class WebViewImpl : public WebView,
   virtual void didEnterFullScreen();
   virtual void willExitFullScreen();
   virtual void didExitFullScreen();
+  virtual void setCompositorSurfaceReady();
   virtual void animate(double);
   virtual void layout();  // Also implements WebLayerTreeViewClient::layout()
   virtual void enterForceCompositingMode(bool enable) OVERRIDE;
@@ -155,6 +156,7 @@ class WebViewImpl : public WebView,
   virtual void themeChanged();
   virtual void composite(bool finish);
   virtual void setNeedsRedraw();
+  virtual bool isInputThrottled() const;
   virtual bool handleInputEvent(const WebInputEvent&);
   virtual bool hasTouchEventHandlersAt(const WebPoint&);
   virtual void mouseCaptureLost();
@@ -190,6 +192,7 @@ class WebViewImpl : public WebView,
   virtual void didChangeWindowResizerRect();
   virtual void instrumentBeginFrame();
   virtual void instrumentCancelFrame();
+  virtual void renderingStats(WebRenderingStats&) const;
 
   // WebView methods:
   virtual void initializeMainFrame(WebFrameClient*);
@@ -823,6 +826,7 @@ class WebViewImpl : public WebView,
   WebCore::IntRect m_rootLayerScrollDamage;
   OwnPtr<NonCompositedContentHost> m_nonCompositedContentHost;
   WebLayerTreeView* m_layerTreeView;
+  bool m_ownsLayerTreeView;
   WebLayer* m_rootLayer;
   WebCore::GraphicsLayer* m_rootGraphicsLayer;
   bool m_isAcceleratedCompositingActive;
@@ -830,6 +834,7 @@ class WebViewImpl : public WebView,
   bool m_compositorCreationFailed;
   // If true, the graphics context is being restored.
   bool m_recreatingGraphicsContext;
+  bool m_compositorSurfaceReady;
   int m_inputHandlerIdentifier;
 #endif
   static const WebInputEvent* m_currentInputEvent;
