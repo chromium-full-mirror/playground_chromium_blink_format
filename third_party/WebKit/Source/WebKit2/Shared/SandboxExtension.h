@@ -45,11 +45,7 @@ namespace WebKit {
 
 class SandboxExtension : public RefCounted<SandboxExtension> {
  public:
-  enum Type {
-    ReadOnly,
-    WriteOnly,
-    ReadWrite,
-  };
+  enum Type { ReadOnly, ReadWrite };
 
   class Handle {
     WTF_MAKE_NONCOPYABLE(Handle);

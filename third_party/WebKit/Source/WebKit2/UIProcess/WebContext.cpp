@@ -489,8 +489,8 @@ WebProcessProxy* WebContext::createNewWebProcess() {
 
   parameters.cookieStorageDirectory = cookieStorageDirectory();
   if (!parameters.cookieStorageDirectory.isEmpty())
-    SandboxExtension::createHandle(
-        parameters.cookieStorageDirectory, SandboxExtension::ReadWrite,
+    SandboxExtension::createHandleForReadWriteDirectory(
+        parameters.cookieStorageDirectory,
         parameters.cookieStorageDirectoryExtensionHandle);
 
   parameters.shouldTrackVisitedLinks =
@@ -644,7 +644,7 @@ void WebContext::processDidFinishLaunching(WebProcessProxy* process) {
         "WebProcess%llupid%d", static_cast<unsigned long long>(now),
         process->processIdentifier());
     sampleLogFilePath = SandboxExtension::createHandleForTemporaryFile(
-        sampleLogFilePath, SandboxExtension::WriteOnly, sampleLogSandboxHandle);
+        sampleLogFilePath, SandboxExtension::ReadWrite, sampleLogSandboxHandle);
 
     process->send(
         Messages::WebProcess::StartMemorySampler(
@@ -1054,7 +1054,7 @@ void WebContext::startMemorySampler(const double interval) {
   String sampleLogFilePath =
       String::format("WebProcess%llu", static_cast<unsigned long long>(now));
   sampleLogFilePath = SandboxExtension::createHandleForTemporaryFile(
-      sampleLogFilePath, SandboxExtension::WriteOnly, sampleLogSandboxHandle);
+      sampleLogFilePath, SandboxExtension::ReadWrite, sampleLogSandboxHandle);
 
   sendToAllProcesses(Messages::WebProcess::StartMemorySampler(
       sampleLogSandboxHandle, sampleLogFilePath, interval));

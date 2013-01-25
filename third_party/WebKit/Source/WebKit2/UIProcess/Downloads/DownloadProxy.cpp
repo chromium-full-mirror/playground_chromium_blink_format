@@ -171,7 +171,7 @@ void DownloadProxy::decideDestinationWithSuggestedFilename(
           m_webContext.get(), this, filename, allowOverwrite);
 
   if (!destination.isNull())
-    SandboxExtension::createHandle(destination, SandboxExtension::WriteOnly,
+    SandboxExtension::createHandle(destination, SandboxExtension::ReadWrite,
                                    sandboxExtensionHandle);
 }
 
