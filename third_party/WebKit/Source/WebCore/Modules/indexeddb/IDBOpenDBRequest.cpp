@@ -55,7 +55,7 @@ IDBOpenDBRequest::IDBOpenDBRequest(
     int64_t version)
     : IDBRequest(context,
                  IDBAny::createNull(),
-                 IDBTransactionBackendInterface::NormalTask,
+                 IDBDatabaseBackendInterface::NormalTask,
                  0),
       m_databaseCallbacks(callbacks),
       m_transactionId(transactionId),

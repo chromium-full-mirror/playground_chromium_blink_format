@@ -1157,7 +1157,7 @@ void IDBDatabaseBackendImpl::setIndexesReady(int64_t transactionId,
     return;
 
   if (!transaction->scheduleTask(
-          IDBTransactionBackendInterface::PreemptiveTask,
+          IDBDatabaseBackendInterface::PreemptiveTask,
           SetIndexesReadyOperation::create(indexIds.size())))
     ASSERT_NOT_REACHED();
 }
@@ -1222,8 +1222,8 @@ void OpenCursorOperation::perform(IDBTransactionBackendImpl* transaction) {
     return;
   }
 
-  IDBTransactionBackendInterface::TaskType taskType(
-      static_cast<IDBTransactionBackendInterface::TaskType>(m_taskType));
+  IDBDatabaseBackendInterface::TaskType taskType(
+      static_cast<IDBDatabaseBackendInterface::TaskType>(m_taskType));
   RefPtr<IDBCursorBackendImpl> cursor =
       IDBCursorBackendImpl::create(backingStoreCursor.get(), m_cursorType,
                                    taskType, transaction, m_objectStoreId);

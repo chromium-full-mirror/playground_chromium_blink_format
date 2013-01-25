@@ -74,9 +74,10 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   bool isFinished() const { return m_state == Finished; }
   bool scheduleTask(PassOwnPtr<Operation> task,
                     PassOwnPtr<Operation> abortTask = nullptr) {
-    return scheduleTask(NormalTask, task, abortTask);
+    return scheduleTask(IDBDatabaseBackendInterface::NormalTask, task,
+                        abortTask);
   }
-  bool scheduleTask(TaskType,
+  bool scheduleTask(IDBDatabaseBackendInterface::TaskType,
                     PassOwnPtr<Operation>,
                     PassOwnPtr<Operation> abortTask = nullptr);
   void registerOpenCursor(IDBCursorBackendImpl*);
