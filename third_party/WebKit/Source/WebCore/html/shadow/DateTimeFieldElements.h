@@ -108,7 +108,6 @@ class DateTimeHourFieldElement : public DateTimeNumericFieldElement {
       const DateTimeFieldsState&) OVERRIDE FINAL;
   virtual void setValueAsInteger(int, EventBehavior = DispatchNoEvent)
       OVERRIDE FINAL;
-  virtual int valueAsInteger() const OVERRIDE FINAL;
 
   const int m_alignment;
 };
