@@ -100,9 +100,6 @@ class RenderThemeChromiumMac : public RenderThemeMacShared {
 #if ENABLE(DATALIST_ELEMENT)
   virtual LayoutUnit sliderTickSnappingThreshold() const OVERRIDE;
 #endif
-#if ENABLE(CALENDAR_PICKER)
-  virtual CString extraCalendarPickerStyleSheet() OVERRIDE;
-#endif
 #if ENABLE(INPUT_MULTIPLE_FIELDS_UI)
   virtual bool supportsCalendarPicker(const AtomicString& type) const OVERRIDE;
 #endif
