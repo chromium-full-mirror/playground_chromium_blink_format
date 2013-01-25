@@ -396,6 +396,8 @@ void WebViewHost::initializeLayerTreeView(
   m_layerTreeView =
       adoptPtr(Platform::current()->compositorSupport()->createLayerTreeView(
           client, rootLayer, settings));
+  if (m_layerTreeView)
+    m_layerTreeView->setSurfaceReady();
 }
 
 WebLayerTreeView* WebViewHost::layerTreeView() {
@@ -1070,7 +1072,6 @@ void WebViewHost::setWebWidget(WebKit::WebWidget* widget) {
   m_webWidget = widget;
   webView()->setSpellCheckClient(proxy()->spellCheckClient());
   webView()->setPrerendererClient(this);
-  webView()->setCompositorSurfaceReady();
 }
 
 WebView* WebViewHost::webView() const {
