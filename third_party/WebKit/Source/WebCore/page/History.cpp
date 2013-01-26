@@ -70,7 +70,8 @@ bool History::stateChanged() const {
   return m_lastStateObjectRequested != stateInternal();
 }
 
-bool History::isSameAsCurrentState(SerializedScriptValue* state) const {
+bool History::isSameAsCurrentState(
+    PassRefPtr<SerializedScriptValue> state) const {
   return state == stateInternal();
 }
 

@@ -59,7 +59,7 @@ class History : public ScriptWrappable,
   void go(ScriptExecutionContext*, int distance);
 
   bool stateChanged() const;
-  bool isSameAsCurrentState(SerializedScriptValue*) const;
+  bool isSameAsCurrentState(PassRefPtr<SerializedScriptValue>) const;
 
   enum StateObjectType { StateObjectPush, StateObjectReplace };
   void stateObjectAdded(PassRefPtr<SerializedScriptValue>,
