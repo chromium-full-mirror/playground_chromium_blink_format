@@ -440,6 +440,7 @@ void WKCAContextSetLayer(WKCAContextRef, CALayer*);
 CALayer* WKCAContextGetLayer(WKCAContextRef);
 void WKCAContextSetColorSpace(WKCAContextRef, CGColorSpaceRef);
 CGColorSpaceRef WKCAContextGetColorSpace(WKCAContextRef);
+void WKCABackingStoreCollectBlocking(void);
 
 void WKCALayerEnumerateRectsBeingDrawnWithBlock(CALayer* layer,
                                                 CGContextRef context,
@@ -535,7 +536,6 @@ CIFormat WKCIGetRGBA8Format(void);
 
 typedef enum {
   WKSandboxExtensionTypeReadOnly,
-  WKSandboxExtensionTypeWriteOnly,
   WKSandboxExtensionTypeReadWrite,
 } WKSandboxExtensionType;
 typedef struct __WKSandboxExtension* WKSandboxExtensionRef;
@@ -601,10 +601,10 @@ void WKCFURLRequestAllowAllPostCaching(CFURLRequestRef);
 
 BOOL WKFilterIsManagedSession(void);
 WebFilterEvaluator* WKFilterCreateInstance(NSURLResponse*);
-void WKFilterRelease(WebFilterEvaluator*);
+BOOL WKFilterIsBuffering(WebFilterEvaluator*);
 BOOL WKFilterWasBlocked(WebFilterEvaluator*);
-const char* WKFilterAddData(WebFilterEvaluator*, const char* data, int* length);
-const char* WKFilterDataComplete(WebFilterEvaluator*, int* length);
+NSData* WKFilterAddData(WebFilterEvaluator*, NSData*);
+NSData* WKFilterDataComplete(WebFilterEvaluator*);
 
 CGFloat WKNSElasticDeltaForTimeDelta(CGFloat initialPosition,
                                      CGFloat initialVelocity,
