@@ -39,7 +39,7 @@ class WebSerializedScriptValue : public APIObject {
   static const Type APIType = TypeSerializedScriptValue;
 
   static PassRefPtr<WebSerializedScriptValue> create(
-      WebCore::SerializedScriptValue* serializedValue) {
+      PassRefPtr<WebCore::SerializedScriptValue> serializedValue) {
     return adoptRef(new WebSerializedScriptValue(serializedValue));
   }
 
