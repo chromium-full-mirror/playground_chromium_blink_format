@@ -27,8 +27,7 @@
 #define ewk_storage_manager_private_h
 
 #include "WKKeyValueStorageManager.h"
-#include "WebContext.h"
-#include "WebKeyValueStorageManagerProxy.h"
+#include "WKRetainPtr.h"
 #include "ewk_security_origin_private.h"
 #include <WebKit2/WKBase.h>
 #include <wtf/PassOwnPtr.h>
@@ -37,10 +36,10 @@ using namespace WebKit;
 
 class EwkStorageManager {
  public:
-  static PassOwnPtr<EwkStorageManager> create(PassRefPtr<WebContext> context) {
-    ASSERT(context);
-    return adoptPtr(new EwkStorageManager(
-        context->supplement<WebKeyValueStorageManagerProxy>()));
+  static PassOwnPtr<EwkStorageManager> create(
+      WKKeyValueStorageManagerRef storageManager) {
+    ASSERT(storageManager);
+    return adoptPtr(new EwkStorageManager(storageManager));
   }
 
   Eina_List* createOriginList(WKArrayRef wkList) const;
@@ -49,10 +48,9 @@ class EwkStorageManager {
       WKKeyValueStorageManagerGetKeyValueStorageOriginsFunction callback) const;
 
  private:
-  explicit EwkStorageManager(
-      WebKeyValueStorageManagerProxy* storageManagerProxy);
+  explicit EwkStorageManager(WKKeyValueStorageManagerRef);
 
-  RefPtr<WebKeyValueStorageManagerProxy> m_storageManager;
+  WKRetainPtr<WKKeyValueStorageManagerRef> m_storageManager;
   mutable HashMap<WKSecurityOriginRef, RefPtr<EwkSecurityOrigin>>
       m_wrapperCache;
 };
