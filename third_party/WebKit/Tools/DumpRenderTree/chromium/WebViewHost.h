@@ -92,7 +92,6 @@ class WebViewHost : public WebKit::WebViewClient,
   void reset();
   void waitForPolicyDelegate();
   void setCustomPolicyDelegate(bool, bool);
-  WebKit::WebFrame* topLoadingFrame() { return m_topLoadingFrame; }
   void setPendingExtraData(PassOwnPtr<TestShellExtraData>);
 
   void paintRect(const WebKit::WebRect&);
@@ -330,18 +329,12 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void unableToImplementPolicyWithError(WebKit::WebFrame*,
                                                 const WebKit::WebURLError&);
   virtual void didCreateDataSource(WebKit::WebFrame*, WebKit::WebDataSource*);
-  virtual void didStartProvisionalLoad(WebKit::WebFrame*);
-  virtual void didReceiveServerRedirectForProvisionalLoad(WebKit::WebFrame*);
-  virtual void didFailProvisionalLoad(WebKit::WebFrame*,
-                                      const WebKit::WebURLError&);
   virtual void didCommitProvisionalLoad(WebKit::WebFrame*,
                                         bool isNewNavigation);
   virtual void didClearWindowObject(WebKit::WebFrame*);
   virtual void didReceiveTitle(WebKit::WebFrame*,
                                const WebKit::WebString&,
                                WebKit::WebTextDirection);
-  virtual void didFailLoad(WebKit::WebFrame*, const WebKit::WebURLError&);
-  virtual void didFinishLoad(WebKit::WebFrame*);
   virtual void didNavigateWithinPage(WebKit::WebFrame*, bool isNewNavigation);
   virtual void willSendRequest(WebKit::WebFrame*,
                                unsigned identifier,
@@ -390,21 +383,8 @@ class WebViewHost : public WebKit::WebViewClient,
   // Can be used to update the title of the window.
   void setPageTitle(const WebKit::WebString&);
 
-  // Called when the URL of the page changes.
-  // Extracts the URL and forwards on to SetAddressBarURL().
-  void updateAddressBar(WebKit::WebView*);
-
-  // Called when the URL of the page changes.
-  // Should be used to update the text of the URL bar.
-  void setAddressBarURL(const WebKit::WebURL&);
-
   void enterFullScreenNow();
   void exitFullScreenNow();
-
-  // In the Mac code, this is called to trigger the end of a test after the
-  // page has finished loading. From here, we can generate the dump for the
-  // test.
-  void locationChangeDone(WebKit::WebFrame*);
 
   void updateForCommittedLoad(WebKit::WebFrame*, bool isNewNavigation);
   void updateURL(WebKit::WebFrame*);
@@ -444,9 +424,6 @@ class WebViewHost : public WebKit::WebViewClient,
 
   // This delegate works for the following widget.
   WebKit::WebWidget* m_webWidget;
-
-  // This is non-0 IFF a load is in progress.
-  WebKit::WebFrame* m_topLoadingFrame;
 
   // For tracking session history. See RenderView.
   int m_pageId;
