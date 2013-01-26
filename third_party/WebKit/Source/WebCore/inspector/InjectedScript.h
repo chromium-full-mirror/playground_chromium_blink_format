@@ -113,9 +113,6 @@ class InjectedScript : public InjectedScriptBase {
   PassRefPtr<TypeBuilder::Runtime::RemoteObject> wrapNode(
       Node*,
       const String& groupName);
-  PassRefPtr<TypeBuilder::Runtime::RemoteObject> wrapSerializedObject(
-      SerializedScriptValue*,
-      const String& groupName) const;
   ScriptValue findObjectById(const String& objectId) const;
 
   void inspectNode(Node*);
