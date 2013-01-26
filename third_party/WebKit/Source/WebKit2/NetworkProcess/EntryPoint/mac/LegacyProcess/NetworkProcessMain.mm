@@ -24,20 +24,24 @@
  */
 
 #import "config.h"
-#import "NetworkProcessMain.h"
 
 #if ENABLE(NETWORK_PROCESS)
 
 #import "ChildProcessMain.h"
 #import "NetworkProcess.h"
+#import "WKBase.h"
 
-namespace WebKit {
+using namespace WebKit;
 
-int NetworkProcessMain(const CommandLine& commandLine)
+extern "C" WK_EXPORT int NetworkProcessMain(int argc, char** argv);
+
+int NetworkProcessMain(int argc, char** argv)
 {
+    CommandLine commandLine;
+    if (!commandLine.parse(argc, argv))
+        return EXIT_FAILURE;
+
     return ChildProcessMain<NetworkProcess, ChildProcessMainDelegate>(commandLine);
 }
-
-} // namespace WebKit
 
 #endif // ENABLE(NETWORK_PROCESS)

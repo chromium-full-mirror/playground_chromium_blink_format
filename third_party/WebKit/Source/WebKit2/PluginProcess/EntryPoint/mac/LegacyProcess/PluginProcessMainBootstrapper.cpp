@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,19 +23,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef NetworkProcessMain_h
-#define NetworkProcessMain_h
+#include "ChildProcessMainBootstrapper.h"
 
-#if ENABLE(NETWORK_PROCESS)
-
-namespace WebKit {
-
-class CommandLine;
-
-int NetworkProcessMain(const CommandLine&);
-
-}  // namespace WebKit
-
-#endif  // ENABLE(NETWORK_PROCESS)
-
-#endif  // NetworkProcessMain_h
+int main(int argc, char** argv) {
+  WebKitMainFunction mainFunction =
+      getBootstrapMainFunction(argc, argv, "PluginProcessMain");
+  return mainFunction(argc, argv);
+}

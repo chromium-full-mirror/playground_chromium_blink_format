@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,17 +23,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WebProcessMain_h
-#define WebProcessMain_h
+#include "ChildProcessMainBootstrapper.h"
 
-#include "WKBase.h"
-
-namespace WebKit {
-
-class CommandLine;
-
-int WebProcessMain(const CommandLine&);
-
-}  // namespace WebKit
-
-#endif  // WebProcessMain_h
+int main(int argc, char** argv) {
+  WebKitMainFunction mainFunction =
+      getBootstrapMainFunction(argc, argv, "NetworkProcessMain");
+  return mainFunction(argc, argv);
+}

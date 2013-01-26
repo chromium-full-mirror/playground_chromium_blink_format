@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010, 2011, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011, 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,20 +24,24 @@
  */
 
 #import "config.h"
-#import "SharedWorkerProcessMain.h"
 
 #if ENABLE(SHARED_WORKER_PROCESS)
 
 #import "ChildProcessMain.h"
 #import "SharedWorkerProcess.h"
+#import "WKBase.h"
 
-namespace WebKit {
+using namespace WebKit;
 
-int SharedWorkerProcessMain(const CommandLine& commandLine)
+extern "C" WK_EXPORT int SharedWorkerProcessMain(int argc, char** argv);
+
+int SharedWorkerProcessMain(int argc, char** argv)
 {
+    CommandLine commandLine;
+    if (!commandLine.parse(argc, argv))
+        return EXIT_FAILURE;
+
     return ChildProcessMain<SharedWorkerProcess, ChildProcessMainDelegate>(commandLine);
 }
-
-} // namespace WebKit
 
 #endif // ENABLE(SHARED_WORKER_PROCESS)
