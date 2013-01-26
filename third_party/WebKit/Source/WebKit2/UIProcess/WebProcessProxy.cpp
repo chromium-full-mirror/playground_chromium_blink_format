@@ -77,6 +77,12 @@ static uint64_t generatePageID() {
   return uniquePageID++;
 }
 
+static WebProcessProxy::WebPageProxyMap& globalPageMap() {
+  ASSERT(isMainThread());
+  DEFINE_STATIC_LOCAL(WebProcessProxy::WebPageProxyMap, pageMap, ());
+  return pageMap;
+}
+
 #if ENABLE(NETSCAPE_PLUGIN_API)
 static WorkQueue& pluginWorkQueue() {
   DEFINE_STATIC_LOCAL(WorkQueue, queue, ("com.apple.CoreIPC.PluginQueue"));
@@ -157,8 +163,8 @@ void WebProcessProxy::removeMessageReceiver(
                                              destinationID);
 }
 
-WebPageProxy* WebProcessProxy::webPage(uint64_t pageID) const {
-  return m_pageMap.get(pageID);
+WebPageProxy* WebProcessProxy::webPage(uint64_t pageID) {
+  return globalPageMap().get(pageID);
 }
 
 PassRefPtr<WebPageProxy> WebProcessProxy::createWebPage(
@@ -169,16 +175,19 @@ PassRefPtr<WebPageProxy> WebProcessProxy::createWebPage(
   RefPtr<WebPageProxy> webPage =
       WebPageProxy::create(pageClient, this, pageGroup, pageID);
   m_pageMap.set(pageID, webPage.get());
+  globalPageMap().set(pageID, webPage.get());
   return webPage.release();
 }
 
 void WebProcessProxy::addExistingWebPage(WebPageProxy* webPage,
                                          uint64_t pageID) {
   m_pageMap.set(pageID, webPage);
+  globalPageMap().set(pageID, webPage);
 }
 
 void WebProcessProxy::removeWebPage(uint64_t pageID) {
   m_pageMap.remove(pageID);
+  globalPageMap().remove(pageID);
 }
 
 Vector<WebPageProxy*> WebProcessProxy::pages() const {

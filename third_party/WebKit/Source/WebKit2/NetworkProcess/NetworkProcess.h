@@ -69,6 +69,7 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
     return m_networkResourceLoadScheduler;
   }
 
+  AuthenticationManager& authenticationManager();
   DownloadManager& downloadManager();
 
  private:

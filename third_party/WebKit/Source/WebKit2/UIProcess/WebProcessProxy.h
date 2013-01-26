@@ -62,9 +62,10 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
                         ResponsivenessTimer::Client,
                         CoreIPC::Connection::QueueClient {
  public:
-  typedef HashMap<uint64_t, RefPtr<WebFrameProxy>> WebFrameProxyMap;
   typedef HashMap<uint64_t, RefPtr<WebBackForwardListItem>>
       WebBackForwardListItemMap;
+  typedef HashMap<uint64_t, RefPtr<WebFrameProxy>> WebFrameProxyMap;
+  typedef HashMap<uint64_t, WebPageProxy*> WebPageProxyMap;
 
   static PassRefPtr<WebProcessProxy> create(PassRefPtr<WebContext>);
   ~WebProcessProxy();
@@ -86,7 +87,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   WebContext* context() const { return m_context.get(); }
 
-  WebPageProxy* webPage(uint64_t pageID) const;
+  static WebPageProxy* webPage(uint64_t pageID);
   PassRefPtr<WebPageProxy> createWebPage(PageClient*,
                                          WebContext*,
                                          WebPageGroup*);
@@ -255,7 +256,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
                                                     // WebProcess still has it.
   HashSet<String> m_localPathsWithAssumedReadAccess;
 
-  HashMap<uint64_t, WebPageProxy*> m_pageMap;
+  WebPageProxyMap m_pageMap;
   WebFrameProxyMap m_frameMap;
   WebBackForwardListItemMap m_backForwardListItemMap;
 

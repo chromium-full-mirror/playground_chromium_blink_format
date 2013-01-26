@@ -264,7 +264,7 @@ void WebPlatformStrategies::loadResourceSynchronously(
   CoreIPC::DataReference dataReference;
 
   NetworkResourceLoadParameters loadParameters(
-      resourceLoadIdentifier, request, ResourceLoadPriorityHighest,
+      resourceLoadIdentifier, 0, 0, request, ResourceLoadPriorityHighest,
       SniffContent, storedCredentials,
       context->storageSession().isPrivateBrowsingSession());
   if (!WebProcess::shared().networkConnection()->connection()->sendSync(

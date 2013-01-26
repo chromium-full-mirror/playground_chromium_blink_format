@@ -32,6 +32,9 @@
 #include "NetworkResourceLoadParameters.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebErrors.h"
+#include "WebFrame.h"
+#include "WebFrameLoaderClient.h"
+#include "WebPage.h"
 #include "WebProcess.h"
 #include "WebResourceLoader.h"
 #include <WebCore/DocumentLoader.h>
@@ -117,8 +120,14 @@ void WebResourceLoadScheduler::scheduleLoad(ResourceLoader* resourceLoader,
                                     ->settings()
                                     ->privateBrowsingEnabled();
 
+  WebFrame* webFrame = static_cast<WebFrameLoaderClient*>(
+                           resourceLoader->frameLoader()->client())
+                           ->webFrame();
+  WebPage* webPage = webFrame->page();
+
   NetworkResourceLoadParameters loadParameters(
-      identifier, resourceLoader->request(), priority, contentSniffingPolicy,
+      identifier, webPage->pageID(), webFrame->frameID(),
+      resourceLoader->request(), priority, contentSniffingPolicy,
       allowStoredCredentials, privateBrowsingEnabled);
   if (!WebProcess::shared().networkConnection()->connection()->send(
           Messages::NetworkConnectionToWebProcess::ScheduleResourceLoad(

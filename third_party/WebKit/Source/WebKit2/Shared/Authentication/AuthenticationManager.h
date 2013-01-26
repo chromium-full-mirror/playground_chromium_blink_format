@@ -55,9 +55,16 @@ class AuthenticationManager : public WebProcessSupplement,
 
   static const AtomicString& supplementName();
 
+  // Called for resources in the WebProcess (NetworkProcess disabled)
   void didReceiveAuthenticationChallenge(
       WebFrame*,
       const WebCore::AuthenticationChallenge&);
+  // Called for resources in the NetworkProcess (NetworkProcess enabled)
+  void didReceiveAuthenticationChallenge(
+      uint64_t pageID,
+      uint64_t frameID,
+      const WebCore::AuthenticationChallenge&);
+  // Called for downloads with or without the NetworkProcess
   void didReceiveAuthenticationChallenge(
       Download*,
       const WebCore::AuthenticationChallenge&);
@@ -80,6 +87,9 @@ class AuthenticationManager : public WebProcessSupplement,
   bool tryUsePlatformCertificateInfoForChallenge(
       const WebCore::AuthenticationChallenge&,
       const PlatformCertificateInfo&);
+
+  uint64_t establishIdentifierForChallenge(
+      const WebCore::AuthenticationChallenge&);
 
   ChildProcess* m_process;
 
