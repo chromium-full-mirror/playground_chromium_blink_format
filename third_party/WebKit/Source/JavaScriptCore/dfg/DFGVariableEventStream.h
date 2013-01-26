@@ -55,6 +55,10 @@ class VariableEventStream : public Vector<VariableEvent> {
                    Operands<ValueRecovery>&) const;
 
  private:
+  bool tryToSetConstantRecovery(ValueRecovery&,
+                                CodeBlock*,
+                                MinifiedNode*) const;
+
   void logEvent(const VariableEvent&);
 };
 }

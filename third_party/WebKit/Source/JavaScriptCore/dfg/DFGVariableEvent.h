@@ -31,6 +31,7 @@
 #if ENABLE(DFG_JIT)
 
 #include "DFGCommon.h"
+#include "DFGMinifiedID.h"
 #include "DataFormat.h"
 #include "MacroAssembler.h"
 #include <stdio.h>
@@ -93,7 +94,7 @@ class VariableEvent {
   }
 
   static VariableEvent fillGPR(VariableEventKind kind,
-                               NodeIndex nodeIndex,
+                               MinifiedID id,
                                MacroAssembler::RegisterID gpr,
                                DataFormat dataFormat) {
     ASSERT(kind == BirthToFill || kind == Fill);
@@ -102,7 +103,7 @@ class VariableEvent {
     ASSERT(!(dataFormat & DataFormatJS));
 #endif
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.u.gpr = gpr;
     event.m_kind = kind;
     event.m_dataFormat = dataFormat;
@@ -111,12 +112,12 @@ class VariableEvent {
 
 #if USE(JSVALUE32_64)
   static VariableEvent fillPair(VariableEventKind kind,
-                                NodeIndex nodeIndex,
+                                MinifiedID id,
                                 MacroAssembler::RegisterID tagGPR,
                                 MacroAssembler::RegisterID payloadGPR) {
     ASSERT(kind == BirthToFill || kind == Fill);
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.u.pair.tagGPR = tagGPR;
     event.u.pair.payloadGPR = payloadGPR;
     event.m_kind = kind;
@@ -126,11 +127,11 @@ class VariableEvent {
 #endif  // USE(JSVALUE32_64)
 
   static VariableEvent fillFPR(VariableEventKind kind,
-                               NodeIndex nodeIndex,
+                               MinifiedID id,
                                MacroAssembler::FPRegisterID fpr) {
     ASSERT(kind == BirthToFill || kind == Fill);
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.u.fpr = fpr;
     event.m_kind = kind;
     event.m_dataFormat = DataFormatDouble;
@@ -138,21 +139,21 @@ class VariableEvent {
   }
 
   static VariableEvent spill(VariableEventKind kind,
-                             NodeIndex nodeIndex,
+                             MinifiedID id,
                              VirtualRegister virtualRegister,
                              DataFormat format) {
     ASSERT(kind == BirthToSpill || kind == Spill);
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.u.virtualReg = virtualRegister;
     event.m_kind = kind;
     event.m_dataFormat = format;
     return event;
   }
 
-  static VariableEvent death(NodeIndex nodeIndex) {
+  static VariableEvent death(MinifiedID id) {
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.m_kind = Death;
     return event;
   }
@@ -165,9 +166,9 @@ class VariableEvent {
     return event;
   }
 
-  static VariableEvent movHint(NodeIndex nodeIndex, int operand) {
+  static VariableEvent movHint(MinifiedID id, int operand) {
     VariableEvent event;
-    event.m_index = nodeIndex;
+    event.m_id = id;
     event.u.virtualReg = operand;
     event.m_kind = MovHint;
     return event;
@@ -177,10 +178,10 @@ class VariableEvent {
     return static_cast<VariableEventKind>(m_kind);
   }
 
-  NodeIndex nodeIndex() const {
+  MinifiedID id() const {
     ASSERT(m_kind == BirthToFill || m_kind == Fill || m_kind == BirthToSpill ||
            m_kind == Spill || m_kind == Death || m_kind == MovHint);
-    return m_index;
+    return m_id;
   }
 
   DataFormat dataFormat() const {
@@ -236,7 +237,7 @@ class VariableEvent {
   void dumpFillInfo(const char* name, PrintStream&) const;
   void dumpSpillInfo(const char* name, PrintStream&) const;
 
-  NodeIndex m_index;
+  MinifiedID m_id;
 
   // For BirthToFill, Fill:
   //   - The GPR or FPR, or a GPR pair.
