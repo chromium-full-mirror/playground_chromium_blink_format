@@ -59,7 +59,7 @@ v8::Handle<v8::Value> V8MessageEvent::dataAccessorGetter(
     }
 
     case MessageEvent::DataTypeSerializedScriptValue:
-      if (SerializedScriptValue* serializedValue =
+      if (RefPtr<SerializedScriptValue> serializedValue =
               event->dataAsSerializedScriptValue())
         result =
             serializedValue->deserialize(info.GetIsolate(), event->ports());

@@ -139,9 +139,9 @@ class MessageEvent : public Event {
     ASSERT(m_dataType == DataTypeScriptValue);
     return m_dataAsScriptValue;
   }
-  SerializedScriptValue* dataAsSerializedScriptValue() const {
+  PassRefPtr<SerializedScriptValue> dataAsSerializedScriptValue() const {
     ASSERT(m_dataType == DataTypeSerializedScriptValue);
-    return m_dataAsSerializedScriptValue.get();
+    return m_dataAsSerializedScriptValue;
   }
   String dataAsString() const {
     ASSERT(m_dataType == DataTypeString);
