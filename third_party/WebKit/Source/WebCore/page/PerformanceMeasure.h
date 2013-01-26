@@ -42,6 +42,8 @@ class PerformanceMeasure : public PerformanceEntry {
     return adoptRef(new PerformanceMeasure(name, startTime, duration));
   }
 
+  virtual bool isMeasure() { return true; }
+
  private:
   PerformanceMeasure(const String& name, double startTime, double duration)
       : PerformanceEntry(name, "measure", startTime, duration) {}
