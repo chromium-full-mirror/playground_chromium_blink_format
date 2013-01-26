@@ -321,7 +321,8 @@ fail:
 }
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -343,7 +344,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestInterfaceTemplate(
   const int supplementalMethod2Argc = 2;
   v8::Handle<v8::FunctionTemplate>
       supplementalMethod2Argv[supplementalMethod2Argc] = {
-          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+          v8::Handle<v8::FunctionTemplate>(),
+          V8TestObj::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> supplementalMethod2Signature = v8::Signature::New(
       desc, supplementalMethod2Argc, supplementalMethod2Argv);
 #if ENABLE(Condition11) || ENABLE(Condition12)
@@ -396,7 +398,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestInterface::GetTemplate(
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestInterfaceTemplate(GetRawTemplate());
+      ConfigureV8TestInterfaceTemplate(GetRawTemplate(isolate), isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

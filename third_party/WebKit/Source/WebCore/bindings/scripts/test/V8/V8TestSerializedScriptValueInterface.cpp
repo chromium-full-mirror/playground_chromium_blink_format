@@ -306,7 +306,8 @@ v8::Handle<v8::Value> V8TestSerializedScriptValueInterface::constructorCallback(
 
 static v8::Persistent<v8::FunctionTemplate>
 ConfigureV8TestSerializedScriptValueInterfaceTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -360,7 +361,8 @@ V8TestSerializedScriptValueInterface::GetTemplate(v8::Isolate* isolate) {
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestSerializedScriptValueInterfaceTemplate(GetRawTemplate());
+      ConfigureV8TestSerializedScriptValueInterfaceTemplate(
+          GetRawTemplate(isolate), isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

@@ -69,7 +69,8 @@ static const V8DOMConfiguration::BatchedCallback
 
 static v8::Persistent<v8::FunctionTemplate>
 ConfigureV8TestMediaQueryListListenerTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -119,7 +120,8 @@ v8::Persistent<v8::FunctionTemplate> V8TestMediaQueryListListener::GetTemplate(
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestMediaQueryListListenerTemplate(GetRawTemplate());
+      ConfigureV8TestMediaQueryListListenerTemplate(GetRawTemplate(isolate),
+                                                    isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

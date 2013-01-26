@@ -90,7 +90,8 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
-          v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
+          v8::Signature::New(
+              V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8TestActiveDOMObject::GetTemplate());
   if (holder.IsEmpty()) {
@@ -104,7 +105,8 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
             TestActiveDOMObjectV8Internal::postMessageCallback, v8Undefined(),
-            v8::Signature::New(V8TestActiveDOMObject::GetRawTemplate())));
+            v8::Signature::New(
+                V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
     return sharedTemplate->GetFunction();
   }
 
@@ -143,7 +145,8 @@ static const V8DOMConfiguration::BatchedAttribute V8TestActiveDOMObjectAttrs[] =
 
 static v8::Persistent<v8::FunctionTemplate>
 ConfigureV8TestActiveDOMObjectTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -164,7 +167,7 @@ ConfigureV8TestActiveDOMObjectTemplate(
   // Custom Signature 'excitingFunction'
   const int excitingFunctionArgc = 1;
   v8::Handle<v8::FunctionTemplate> excitingFunctionArgv[excitingFunctionArgc] =
-      {V8Node::GetRawTemplate()};
+      {V8Node::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> excitingFunctionSignature =
       v8::Signature::New(desc, excitingFunctionArgc, excitingFunctionArgv);
   proto->Set(v8::String::NewSymbol("excitingFunction"),
@@ -214,7 +217,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestActiveDOMObject::GetTemplate(
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestActiveDOMObjectTemplate(GetRawTemplate());
+      ConfigureV8TestActiveDOMObjectTemplate(GetRawTemplate(isolate), isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

@@ -133,7 +133,8 @@ static const V8DOMConfiguration::BatchedCallback V8TestEventTargetCallbacks[] =
 };
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -155,7 +156,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestEventTargetTemplate(
   // Custom Signature 'dispatchEvent'
   const int dispatchEventArgc = 1;
   v8::Handle<v8::FunctionTemplate> dispatchEventArgv[dispatchEventArgc] = {
-      V8Event::GetRawTemplate()};
+      V8Event::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> dispatchEventSignature =
       v8::Signature::New(desc, dispatchEventArgc, dispatchEventArgv);
   proto->Set(v8::String::NewSymbol("dispatchEvent"),
@@ -197,7 +198,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestEventTarget::GetTemplate(
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestEventTargetTemplate(GetRawTemplate());
+      ConfigureV8TestEventTargetTemplate(GetRawTemplate(isolate), isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

@@ -2655,7 +2655,8 @@ v8::Handle<v8::Value> V8TestObj::constructorCallback(
 }
 
 static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
-    v8::Persistent<v8::FunctionTemplate> desc) {
+    v8::Persistent<v8::FunctionTemplate> desc,
+    v8::Isolate* isolate) {
   desc->ReadOnlyPrototype();
 
   v8::Local<v8::Signature> defaultSignature;
@@ -2703,7 +2704,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::FunctionTemplate>
       voidMethodWithArgsArgv[voidMethodWithArgsArgc] = {
           v8::Handle<v8::FunctionTemplate>(),
-          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+          v8::Handle<v8::FunctionTemplate>(),
+          V8TestObj::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> voidMethodWithArgsSignature =
       v8::Signature::New(desc, voidMethodWithArgsArgc, voidMethodWithArgsArgv);
   proto->Set(
@@ -2716,7 +2718,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::FunctionTemplate>
       longMethodWithArgsArgv[longMethodWithArgsArgc] = {
           v8::Handle<v8::FunctionTemplate>(),
-          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+          v8::Handle<v8::FunctionTemplate>(),
+          V8TestObj::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> longMethodWithArgsSignature =
       v8::Signature::New(desc, longMethodWithArgsArgc, longMethodWithArgsArgv);
   proto->Set(
@@ -2729,7 +2732,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   v8::Handle<v8::FunctionTemplate>
       objMethodWithArgsArgv[objMethodWithArgsArgc] = {
           v8::Handle<v8::FunctionTemplate>(),
-          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+          v8::Handle<v8::FunctionTemplate>(),
+          V8TestObj::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> objMethodWithArgsSignature =
       v8::Signature::New(desc, objMethodWithArgsArgc, objMethodWithArgsArgv);
   proto->Set(
@@ -2741,7 +2745,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   const int methodWithSequenceArgArgc = 1;
   v8::Handle<v8::FunctionTemplate>
       methodWithSequenceArgArgv[methodWithSequenceArgArgc] = {
-          V8sequence<ScriptProfile>::GetRawTemplate()};
+          V8sequence<ScriptProfile>::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> methodWithSequenceArgSignature = v8::Signature::New(
       desc, methodWithSequenceArgArgc, methodWithSequenceArgArgv);
   proto->Set(v8::String::NewSymbol("methodWithSequenceArg"),
@@ -2753,7 +2757,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   const int methodThatRequiresAllArgsAndThrowsArgc = 2;
   v8::Handle<v8::FunctionTemplate> methodThatRequiresAllArgsAndThrowsArgv
       [methodThatRequiresAllArgsAndThrowsArgc] = {
-          v8::Handle<v8::FunctionTemplate>(), V8TestObj::GetRawTemplate()};
+          v8::Handle<v8::FunctionTemplate>(),
+          V8TestObj::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> methodThatRequiresAllArgsAndThrowsSignature =
       v8::Signature::New(desc, methodThatRequiresAllArgsAndThrowsArgc,
                          methodThatRequiresAllArgsAndThrowsArgv);
@@ -2794,7 +2799,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   const int stringArrayFunctionArgc = 1;
   v8::Handle<v8::FunctionTemplate>
       stringArrayFunctionArgv[stringArrayFunctionArgc] = {
-          V8DOMString[] ::GetRawTemplate()};
+          V8DOMString[] ::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> stringArrayFunctionSignature = v8::Signature::New(
       desc, stringArrayFunctionArgc, stringArrayFunctionArgv);
   proto->Set(
@@ -2806,7 +2811,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   const int domStringListFunctionArgc = 1;
   v8::Handle<v8::FunctionTemplate>
       domStringListFunctionArgv[domStringListFunctionArgc] = {
-          V8DOMStringList::GetRawTemplate()};
+          V8DOMStringList::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> domStringListFunctionSignature = v8::Signature::New(
       desc, domStringListFunctionArgc, domStringListFunctionArgv);
   proto->Set(v8::String::NewSymbol("domStringListFunction"),
@@ -2817,7 +2822,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   // Custom Signature 'convert1'
   const int convert1Argc = 1;
   v8::Handle<v8::FunctionTemplate> convert1Argv[convert1Argc] = {
-      V8a::GetRawTemplate()};
+      V8a::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> convert1Signature =
       v8::Signature::New(desc, convert1Argc, convert1Argv);
   proto->Set(v8::String::NewSymbol("convert1"),
@@ -2827,7 +2832,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   // Custom Signature 'convert2'
   const int convert2Argc = 1;
   v8::Handle<v8::FunctionTemplate> convert2Argv[convert2Argc] = {
-      V8b::GetRawTemplate()};
+      V8b::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> convert2Signature =
       v8::Signature::New(desc, convert2Argc, convert2Argv);
   proto->Set(v8::String::NewSymbol("convert2"),
@@ -2837,7 +2842,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   // Custom Signature 'convert4'
   const int convert4Argc = 1;
   v8::Handle<v8::FunctionTemplate> convert4Argv[convert4Argc] = {
-      V8d::GetRawTemplate()};
+      V8d::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> convert4Signature =
       v8::Signature::New(desc, convert4Argc, convert4Argv);
   proto->Set(v8::String::NewSymbol("convert4"),
@@ -2847,7 +2852,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   // Custom Signature 'convert5'
   const int convert5Argc = 1;
   v8::Handle<v8::FunctionTemplate> convert5Argv[convert5Argc] = {
-      V8e::GetRawTemplate()};
+      V8e::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> convert5Signature =
       v8::Signature::New(desc, convert5Argc, convert5Argv);
   proto->Set(v8::String::NewSymbol("convert5"),
@@ -2858,7 +2863,7 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestObjTemplate(
   const int variadicNodeMethodArgc = 2;
   v8::Handle<v8::FunctionTemplate>
       variadicNodeMethodArgv[variadicNodeMethodArgc] = {
-          V8Node::GetRawTemplate(), V8Node::GetRawTemplate()};
+          V8Node::GetRawTemplate(isolate), V8Node::GetRawTemplate(isolate)};
   v8::Handle<v8::Signature> variadicNodeMethodSignature =
       v8::Signature::New(desc, variadicNodeMethodArgc, variadicNodeMethodArgv);
   proto->Set(
@@ -2902,7 +2907,7 @@ v8::Persistent<v8::FunctionTemplate> V8TestObj::GetTemplate(
 
   v8::HandleScope handleScope;
   v8::Persistent<v8::FunctionTemplate> templ =
-      ConfigureV8TestObjTemplate(GetRawTemplate());
+      ConfigureV8TestObjTemplate(GetRawTemplate(isolate), isolate);
   data->templateMap().add(&info, templ);
   return templ;
 }

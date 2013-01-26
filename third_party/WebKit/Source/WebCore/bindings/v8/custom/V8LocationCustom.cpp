@@ -151,7 +151,7 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::reloadCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate())));
+          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
@@ -165,7 +165,7 @@ v8::Handle<v8::Value> V8Location::reloadAccessorGetter(
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
             V8Location::reloadCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate())));
+            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
@@ -177,7 +177,7 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::replaceCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate())));
+          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
@@ -191,7 +191,7 @@ v8::Handle<v8::Value> V8Location::replaceAccessorGetter(
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
             V8Location::replaceCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate())));
+            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
@@ -203,7 +203,7 @@ v8::Handle<v8::Value> V8Location::assignAccessorGetter(
   static v8::Persistent<v8::FunctionTemplate> privateTemplate =
       v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
           V8Location::assignCallback, v8Undefined(),
-          v8::Signature::New(V8Location::GetRawTemplate())));
+          v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
       V8Location::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
@@ -217,7 +217,7 @@ v8::Handle<v8::Value> V8Location::assignAccessorGetter(
     static v8::Persistent<v8::FunctionTemplate> sharedTemplate =
         v8::Persistent<v8::FunctionTemplate>::New(v8::FunctionTemplate::New(
             V8Location::assignCallback, v8Undefined(),
-            v8::Signature::New(V8Location::GetRawTemplate())));
+            v8::Signature::New(V8Location::GetRawTemplate(info.GetIsolate()))));
     return sharedTemplate->GetFunction();
   }
   return privateTemplate->GetFunction();
