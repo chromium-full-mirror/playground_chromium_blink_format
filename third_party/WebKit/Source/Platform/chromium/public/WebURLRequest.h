@@ -60,6 +60,15 @@ class WebURLRequest {
                               // use cache
   };
 
+  enum Priority {
+    PriorityUnresolved = -1,
+    PriorityVeryLow,
+    PriorityLow,
+    PriorityMedium,
+    PriorityHigh,
+    PriorityVeryHigh,
+  };
+
   enum TargetType {
     TargetIsMainFrame = 0,
     TargetIsSubframe = 1,
@@ -184,6 +193,8 @@ class WebURLRequest {
   // dissociated from any existing non-null extra data pointer.
   WEBKIT_EXPORT ExtraData* extraData() const;
   WEBKIT_EXPORT void setExtraData(ExtraData*);
+
+  WEBKIT_EXPORT Priority priority() const;
 
 #if WEBKIT_IMPLEMENTATION
   WebCore::ResourceRequest& toMutableResourceRequest();
