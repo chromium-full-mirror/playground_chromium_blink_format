@@ -70,6 +70,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   NetworkProcessProxy(WebContext*);
 
   virtual void getLaunchOptions(ProcessLauncher::LaunchOptions&) OVERRIDE;
+  void platformGetLaunchOptions(ProcessLauncher::LaunchOptions&);
 
   void networkProcessCrashedOrFailedToLaunch();
 

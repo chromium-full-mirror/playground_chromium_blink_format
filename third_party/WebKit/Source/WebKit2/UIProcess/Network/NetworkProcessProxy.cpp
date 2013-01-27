@@ -62,21 +62,13 @@ NetworkProcessProxy::NetworkProcessProxy(WebContext* webContext)
   connect();
 }
 
+NetworkProcessProxy::~NetworkProcessProxy() {}
+
 void NetworkProcessProxy::getLaunchOptions(
     ProcessLauncher::LaunchOptions& launchOptions) {
   launchOptions.processType = ProcessLauncher::NetworkProcess;
-
-#if PLATFORM(MAC)
-  launchOptions.architecture =
-      ProcessLauncher::LaunchOptions::MatchCurrentArchitecture;
-  launchOptions.executableHeap = false;
-#if HAVE(XPC)
-  launchOptions.useXPC = false;
-#endif
-#endif
+  platformGetLaunchOptions(launchOptions);
 }
-
-NetworkProcessProxy::~NetworkProcessProxy() {}
 
 void NetworkProcessProxy::getNetworkProcessConnection(
     PassRefPtr<
