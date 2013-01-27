@@ -44,25 +44,17 @@
 
 namespace WebCore {
 
-static uint64_t generateUniqueIdentifier() {
-  static uint64_t uniqueIdentifier;
-  return ++uniqueIdentifier;
-}
-
 AuthenticationChallenge::AuthenticationChallenge(
     const ProtectionSpace& protectionSpace,
     const Credential& proposedCredential,
     unsigned previousFailureCount,
     const ResourceResponse& response,
-    const ResourceError& error,
-    uint64_t identifier)
+    const ResourceError& error)
     : AuthenticationChallengeBase(protectionSpace,
                                   proposedCredential,
                                   previousFailureCount,
                                   response,
-                                  error) {
-  m_identifier = identifier;
-}
+                                  error) {}
 
 AuthenticationChallenge::AuthenticationChallenge(
     CFURLAuthChallengeRef cfChallenge,
@@ -74,9 +66,7 @@ AuthenticationChallenge::AuthenticationChallenge(
           (CFURLResponseRef)CFURLAuthChallengeGetFailureResponse(cfChallenge),
           CFURLAuthChallengeGetError(cfChallenge)),
       m_authenticationClient(authenticationClient),
-      m_cfChallenge(cfChallenge) {
-  m_identifier = generateUniqueIdentifier();
-}
+      m_cfChallenge(cfChallenge) {}
 
 AuthenticationClient* AuthenticationChallenge::authenticationClient() const {
   return m_authenticationClient.get();

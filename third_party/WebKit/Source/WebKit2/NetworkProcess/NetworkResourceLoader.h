@@ -31,7 +31,6 @@
 #include "MessageSender.h"
 #include "NetworkConnectionToWebProcess.h"
 #include "SchedulableLoader.h"
-#include <WebCore/AuthenticationChallenge.h>
 #include <WebCore/ResourceHandleClient.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
@@ -61,10 +60,6 @@ class NetworkResourceLoader
   // Used by MessageSender.
   CoreIPC::Connection* connection() const;
   uint64_t destinationID() const;
-
-  void didReceiveNetworkResourceLoaderMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
-                                              CoreIPC::MessageDecoder&);
 
   virtual void start();
 
@@ -96,9 +91,6 @@ class NetworkResourceLoader
       WebCore::ResourceHandle*,
       const WebCore::AuthenticationChallenge&) OVERRIDE;
   virtual void didCancelAuthenticationChallenge(
-      WebCore::ResourceHandle*,
-      const WebCore::AuthenticationChallenge&) OVERRIDE;
-  virtual void receivedCancellation(
       WebCore::ResourceHandle*,
       const WebCore::AuthenticationChallenge&) OVERRIDE;
 
@@ -137,13 +129,6 @@ class NetworkResourceLoader
   NetworkResourceLoader(const NetworkResourceLoadParameters&,
                         NetworkConnectionToWebProcess*);
 
-  void receivedAuthenticationCredential(const WebCore::AuthenticationChallenge&,
-                                        const WebCore::Credential&);
-  void receivedRequestToContinueWithoutAuthenticationCredential(
-      const WebCore::AuthenticationChallenge&);
-  void receivedAuthenticationCancellation(
-      const WebCore::AuthenticationChallenge&);
-
   void scheduleStopOnMainThread();
   static void performStops(void*);
 
@@ -151,8 +136,6 @@ class NetworkResourceLoader
 
   RefPtr<RemoteNetworkingContext> m_networkingContext;
   RefPtr<WebCore::ResourceHandle> m_handle;
-
-  OwnPtr<WebCore::AuthenticationChallenge> m_currentAuthenticationChallenge;
 };
 
 }  // namespace WebKit

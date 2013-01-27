@@ -53,8 +53,7 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
                           const Credential& proposedCredential,
                           unsigned previousFailureCount,
                           const ResourceResponse&,
-                          const ResourceError&,
-                          uint64_t identifier);
+                          const ResourceError&);
 #if USE(CFNETWORK)
   AuthenticationChallenge(CFURLAuthChallengeRef, AuthenticationClient*);
 

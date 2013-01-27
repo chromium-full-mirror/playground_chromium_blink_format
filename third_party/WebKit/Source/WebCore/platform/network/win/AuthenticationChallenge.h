@@ -37,15 +37,12 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
                           const Credential& proposedCredential,
                           unsigned previousFailureCount,
                           const ResourceResponse& response,
-                          const ResourceError& error,
-                          uint64_t identifier)
+                          const ResourceError& error)
       : AuthenticationChallengeBase(protectionSpace,
                                     proposedCredential,
                                     previousFailureCount,
                                     response,
-                                    error) {
-    m_identifier = identifier;
-  }
+                                    error) {}
 };
 
 }  // namespace WebCore

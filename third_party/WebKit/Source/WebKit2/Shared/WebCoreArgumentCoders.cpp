@@ -196,7 +196,7 @@ void ArgumentCoder<AuthenticationChallenge>::encode(
     const AuthenticationChallenge& challenge) {
   encoder << challenge.protectionSpace() << challenge.proposedCredential()
           << challenge.previousFailureCount() << challenge.failureResponse()
-          << challenge.error() << challenge.identifier();
+          << challenge.error();
 }
 
 bool ArgumentCoder<AuthenticationChallenge>::decode(
@@ -222,13 +222,9 @@ bool ArgumentCoder<AuthenticationChallenge>::decode(
   if (!decoder->decode(error))
     return false;
 
-  uint64_t identifier;
-  if (!decoder->decode(identifier))
-    return false;
-
-  challenge = AuthenticationChallenge(protectionSpace, proposedCredential,
-                                      previousFailureCount, failureResponse,
-                                      error, identifier);
+  challenge =
+      AuthenticationChallenge(protectionSpace, proposedCredential,
+                              previousFailureCount, failureResponse, error);
   return true;
 }
 
