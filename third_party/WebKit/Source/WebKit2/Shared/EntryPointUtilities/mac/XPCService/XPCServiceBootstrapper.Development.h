@@ -142,8 +142,9 @@ static void XPCServiceEventHandler(xpc_connection_t peer) {
             const char* clientIdentifer, xpc_connection_t connection,
             mach_port_t serverPort, const char* uiProcessName);
         InitializerFunction initializerFunctionPtr =
-            reinterpret_cast<InitializerFunction>(dlsym(
-                frameworkLibrary, STRINGIZE(WEBKIT_XPC_SERVICE_INITIALIZER)));
+            reinterpret_cast<InitializerFunction>(
+                dlsym(frameworkLibrary,
+                      STRINGIZE_VALUE_OF(WEBKIT_XPC_SERVICE_INITIALIZER)));
         if (!initializerFunctionPtr) {
           NSLog(@"Unable to find entry point in WebKit2.framework loaded from "
                 @"path: %s (Error: %s)",
