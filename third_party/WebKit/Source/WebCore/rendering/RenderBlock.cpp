@@ -333,7 +333,7 @@ void RenderBlock::willBeDestroyed() {
     lineGridBox()->destroy(renderArena());
 
 #if ENABLE(CSS_EXCLUSIONS)
-  ExclusionShapeInsideInfo::removeExclusionShapeInsideInfoForRenderBlock(this);
+  ExclusionShapeInsideInfo::removeInfo(this);
 #endif
 
   if (UNLIKELY(gDelayedUpdateScrollInfoSet != 0))
@@ -1554,11 +1554,8 @@ void RenderBlock::layout() {
 
 #if ENABLE(CSS_EXCLUSIONS)
 ExclusionShapeInsideInfo* RenderBlock::exclusionShapeInsideInfo() const {
-  return style()->shapeInside() &&
-                 ExclusionShapeInsideInfo::
-                     isExclusionShapeInsideInfoEnabledForRenderBlock(this)
-             ? ExclusionShapeInsideInfo::exclusionShapeInsideInfoForRenderBlock(
-                   this)
+  return style()->shapeInside() && ExclusionShapeInsideInfo::isEnabledFor(this)
+             ? ExclusionShapeInsideInfo::info(this)
              : 0;
 }
 
@@ -1571,12 +1568,10 @@ void RenderBlock::updateExclusionShapeInsideInfoAfterStyleChange(
 
   if (shapeInside) {
     ExclusionShapeInsideInfo* exclusionShapeInsideInfo =
-        ExclusionShapeInsideInfo::ensureExclusionShapeInsideInfoForRenderBlock(
-            this);
+        ExclusionShapeInsideInfo::ensureInfo(this);
     exclusionShapeInsideInfo->dirtyShapeSize();
   } else
-    ExclusionShapeInsideInfo::removeExclusionShapeInsideInfoForRenderBlock(
-        this);
+    ExclusionShapeInsideInfo::removeInfo(this);
 }
 #endif
 
@@ -1618,7 +1613,7 @@ void RenderBlock::computeExclusionShapeSize() {
   if (exclusionShapeInsideInfo) {
     bool percentageLogicalHeightResolvable =
         percentageLogicalHeightIsResolvableFromBlock(this, false);
-    exclusionShapeInsideInfo->computeShapeSize(
+    exclusionShapeInsideInfo->setShapeSize(
         logicalWidth(),
         percentageLogicalHeightResolvable ? logicalHeight() : LayoutUnit());
   }

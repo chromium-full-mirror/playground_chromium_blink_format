@@ -861,8 +861,8 @@ class RenderBox : public RenderBoxModelObject {
 #if ENABLE(CSS_EXCLUSIONS)
   ExclusionShapeOutsideInfo* exclusionShapeOutsideInfo() const {
     return style()->shapeOutside() &&
-                   ExclusionShapeOutsideInfo::isInfoEnabledForRenderBox(this)
-               ? ExclusionShapeOutsideInfo::infoForRenderBox(this)
+                   ExclusionShapeOutsideInfo::isEnabledFor(this)
+               ? ExclusionShapeOutsideInfo::info(this)
                : 0;
   }
 #endif
