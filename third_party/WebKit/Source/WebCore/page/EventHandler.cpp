@@ -1914,6 +1914,32 @@ void EventHandler::invalidateClick() {
   m_clickNode = 0;
 }
 
+inline static bool mouseIsReleasedOnPressedElement(Node* targetNode,
+                                                   Node* clickNode) {
+  if (targetNode == clickNode)
+    return true;
+
+  if (!targetNode)
+    return false;
+
+  ShadowRoot* containingShadowRoot = targetNode->containingShadowRoot();
+  if (!containingShadowRoot)
+    return false;
+
+  // FIXME: When an element in UA ShadowDOM (e.g. inner element in <input>) is
+  // clicked,
+  // we assume that the host element is clicked. This is necessary for
+  // implementing <input type="range"> etc.
+  // However, we should not check ShadowRoot type basically.
+  // https://bugs.webkit.org/show_bug.cgi?id=108047
+  if (containingShadowRoot->type() != ShadowRoot::UserAgentShadowRoot)
+    return false;
+
+  Node* adjustedTargetNode = targetNode->shadowHost();
+  Node* adjustedClickNode = clickNode ? clickNode->shadowHost() : 0;
+  return adjustedTargetNode == adjustedClickNode;
+}
+
 bool EventHandler::handleMouseReleaseEvent(
     const PlatformMouseEvent& mouseEvent) {
   RefPtr<FrameView> protector(m_frame->view());
@@ -1977,12 +2003,6 @@ bool EventHandler::handleMouseReleaseEvent(
       !dispatchMouseEvent(eventNames().mouseupEvent, mev.targetNode(), true,
                           m_clickCount, mouseEvent, false);
 
-  Node* clickTarget = mev.targetNode();
-  if (clickTarget)
-    clickTarget = clickTarget->deprecatedShadowAncestorNode();
-  Node* adjustedClickNode =
-      m_clickNode ? m_clickNode->deprecatedShadowAncestorNode() : 0;
-
   bool contextMenuEvent = mouseEvent.button() == RightButton;
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
   // FIXME: The Mac port achieves the same behavior by checking whether the
@@ -1992,9 +2012,10 @@ bool EventHandler::handleMouseReleaseEvent(
       mouseEvent.modifiers() & PlatformEvent::CtrlKey)
     contextMenuEvent = true;
 #endif
+
   bool swallowClickEvent =
       m_clickCount > 0 && !contextMenuEvent &&
-      clickTarget == adjustedClickNode &&
+      mouseIsReleasedOnPressedElement(mev.targetNode(), m_clickNode.get()) &&
       !dispatchMouseEvent(eventNames().clickEvent, mev.targetNode(), true,
                           m_clickCount, mouseEvent, true);
 
