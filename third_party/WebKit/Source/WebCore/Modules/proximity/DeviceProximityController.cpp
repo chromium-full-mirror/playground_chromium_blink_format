@@ -66,9 +66,8 @@ PassRefPtr<Event> DeviceProximityController::getLastEvent() {
       deviceProximityClient()->min(), deviceProximityClient()->max());
 }
 
-const AtomicString& DeviceProximityController::supplementName() {
-  DEFINE_STATIC_LOCAL(AtomicString, name, ("DeviceProximityController"));
-  return name;
+const char* DeviceProximityController::supplementName() {
+  return "DeviceProximityController";
 }
 
 DeviceProximityController* DeviceProximityController::from(Page* page) {
