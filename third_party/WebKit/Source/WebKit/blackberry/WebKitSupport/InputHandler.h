@@ -182,8 +182,6 @@ class InputHandler {
     m_globalSpellCheckStatus = enabled;
   }
 
-  void callRequestCheckingFor(PassRefPtr<WebCore::SpellCheckRequest>);
-
  private:
   enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };
 
