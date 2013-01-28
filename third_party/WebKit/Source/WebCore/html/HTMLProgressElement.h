@@ -37,8 +37,6 @@ class HTMLProgressElement : public LabelableElement {
   static PassRefPtr<HTMLProgressElement> create(const QualifiedName&,
                                                 Document*);
 
-  bool hasAuthorShadowRoot() const { return m_hasAuthorShadowRoot; }
-
   double value() const;
   void setValue(double, ExceptionCode&);
 
@@ -55,7 +53,6 @@ class HTMLProgressElement : public LabelableElement {
   HTMLProgressElement(const QualifiedName&, Document*);
   virtual ~HTMLProgressElement();
 
-  virtual void willAddAuthorShadowRoot() OVERRIDE;
   virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   virtual bool supportLabels() const OVERRIDE { return true; }
@@ -76,7 +73,6 @@ class HTMLProgressElement : public LabelableElement {
   void createShadowSubtree();
 
   ProgressValueElement* m_value;
-  bool m_hasAuthorShadowRoot;
 };
 
 inline bool isHTMLProgressElement(Node* node) {

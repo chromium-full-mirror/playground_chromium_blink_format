@@ -39,8 +39,6 @@ class HTMLMeterElement : public LabelableElement {
     GaugeRegionEvenLessGood
   };
 
-  bool hasAuthorShadowRoot() const { return m_hasAuthorShadowRoot; }
-
   double min() const;
   void setMin(double, ExceptionCode&);
 
@@ -68,7 +66,6 @@ class HTMLMeterElement : public LabelableElement {
   HTMLMeterElement(const QualifiedName&, Document*);
   virtual ~HTMLMeterElement();
 
-  virtual void willAddAuthorShadowRoot() OVERRIDE;
   virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
   RenderMeter* renderMeter() const;
 
@@ -87,7 +84,6 @@ class HTMLMeterElement : public LabelableElement {
   void createShadowSubtree();
 
   RefPtr<MeterValueElement> m_value;
-  bool m_hasAuthorShadowRoot;
 };
 
 inline bool isHTMLMeterElement(Node* node) {
