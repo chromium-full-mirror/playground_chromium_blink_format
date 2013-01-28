@@ -230,6 +230,9 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
     return false;
   }
 
+  virtual bool getResourceData(const unsigned char*& bytes,
+                               unsigned& length) const OVERRIDE;
+
   WebCore::IntSize m_scrollOffset;
 
  private:
