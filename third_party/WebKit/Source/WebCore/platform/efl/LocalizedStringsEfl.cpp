@@ -307,12 +307,16 @@ String searchMenuClearRecentSearchesText() {
   return String::fromUTF8("Clear recent searches");
 }
 
-String AXDefinitionListTermText() {
+String AXDefinitionText() {
+  return String::fromUTF8("definition");
+}
+
+String AXDescriptionListTermText() {
   return String::fromUTF8("term");
 }
 
-String AXDefinitionListDefinitionText() {
-  return String::fromUTF8("definition");
+String AXDescriptionListDetailText() {
+  return String::fromUTF8("description");
 }
 
 String AXFooterRoleDescriptionText() {

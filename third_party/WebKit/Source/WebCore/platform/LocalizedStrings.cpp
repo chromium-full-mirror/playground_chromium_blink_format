@@ -537,12 +537,17 @@ String AXHeadingText() {
                        "accessibility role description for headings");
 }
 
-String AXDefinitionListTermText() {
-  return WEB_UI_STRING("term", "term word of a definition");
+String AXDefinitionText() {
+  return WEB_UI_STRING("definition",
+                       "role description of ARIA definition role");
 }
 
-String AXDefinitionListDefinitionText() {
-  return WEB_UI_STRING("definition", "definition phrase");
+String AXDescriptionListTermText() {
+  return WEB_UI_STRING("term", "term word of a description list");
+}
+
+String AXDescriptionListDetailText() {
+  return WEB_UI_STRING("description", "description detail");
 }
 
 String AXFooterRoleDescriptionText() {

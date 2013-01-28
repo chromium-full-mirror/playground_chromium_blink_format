@@ -50,7 +50,7 @@ class AccessibilityList : public AccessibilityRenderObject {
   virtual bool isList() const { return true; }
   bool isUnorderedList() const;
   bool isOrderedList() const;
-  bool isDefinitionList() const;
+  bool isDescriptionList() const;
 
   virtual AccessibilityRole roleValue() const { return ListRole; }
   virtual bool accessibilityIsIgnored() const;
