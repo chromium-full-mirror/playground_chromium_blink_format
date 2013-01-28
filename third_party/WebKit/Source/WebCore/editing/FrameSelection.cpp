@@ -1991,9 +1991,6 @@ void FrameSelection::notifyRendererOfSelectionChange(
     EUserTriggered userTriggered) {
   m_frame->document()->updateStyleIfNeeded();
 
-  if (!rootEditableElement())
-    return;
-
   if (HTMLTextFormControlElement* textControl =
           enclosingTextFormControl(start()))
     textControl->selectionChanged(userTriggered == UserTriggered);
