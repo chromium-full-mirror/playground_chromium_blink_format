@@ -1013,11 +1013,10 @@ String InspectorPageAgent::loaderId(DocumentLoader* loader) {
 }
 
 Frame* InspectorPageAgent::assertFrame(ErrorString* errorString,
-                                       String frameId) {
+                                       const String& frameId) {
   Frame* frame = frameForId(frameId);
   if (!frame)
     *errorString = "No frame for given id found";
-
   return frame;
 }
 
@@ -1030,7 +1029,6 @@ DocumentLoader* InspectorPageAgent::assertDocumentLoader(
       frameLoader ? frameLoader->documentLoader() : 0;
   if (!documentLoader)
     *errorString = "No documentLoader for given frame found";
-
   return documentLoader;
 }
 

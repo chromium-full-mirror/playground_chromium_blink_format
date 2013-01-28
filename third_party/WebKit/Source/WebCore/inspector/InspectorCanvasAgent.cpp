@@ -106,7 +106,7 @@ void InspectorCanvasAgent::disable(ErrorString*) {
 void InspectorCanvasAgent::dropTraceLog(ErrorString* errorString,
                                         const String& traceLogId) {
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, traceLogId);
+      injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
     module.dropTraceLog(errorString, traceLogId);
 }
@@ -121,40 +121,24 @@ void InspectorCanvasAgent::hasUninstrumentedCanvases(ErrorString* errorString,
 
 void InspectorCanvasAgent::captureFrame(ErrorString* errorString,
                                         String* traceLogId) {
-  if (!checkIsEnabled(errorString))
-    return;
-  ScriptState* scriptState = mainWorldScriptState(m_inspectedPage->mainFrame());
-  InjectedScriptCanvasModule module =
-      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
-                                                 scriptState);
-  if (module.hasNoValue()) {
-    *errorString = "Inspected frame has gone";
-    return;
-  }
-  module.captureFrame(errorString, traceLogId);
+  InjectedScriptCanvasModule module = injectedScriptCanvasModule(
+      errorString, mainWorldScriptState(m_inspectedPage->mainFrame()));
+  if (!module.hasNoValue())
+    module.captureFrame(errorString, traceLogId);
 }
 
 void InspectorCanvasAgent::startCapturing(ErrorString* errorString,
                                           String* traceLogId) {
-  if (!checkIsEnabled(errorString))
-    return;
-  ScriptState* scriptState = mainWorldScriptState(m_inspectedPage->mainFrame());
-  InjectedScriptCanvasModule module =
-      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
-                                                 scriptState);
-  if (module.hasNoValue()) {
-    *errorString = "Inspected frame has gone";
-    return;
-  }
-  module.startCapturing(errorString, traceLogId);
+  InjectedScriptCanvasModule module = injectedScriptCanvasModule(
+      errorString, mainWorldScriptState(m_inspectedPage->mainFrame()));
+  if (!module.hasNoValue())
+    module.startCapturing(errorString, traceLogId);
 }
 
 void InspectorCanvasAgent::stopCapturing(ErrorString* errorString,
                                          const String& traceLogId) {
-  if (!checkIsEnabled(errorString))
-    return;
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, traceLogId);
+      injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
     module.stopCapturing(errorString, traceLogId);
 }
@@ -165,10 +149,8 @@ void InspectorCanvasAgent::getTraceLog(
     const int* startOffset,
     const int* maxLength,
     RefPtr<TypeBuilder::Canvas::TraceLog>& traceLog) {
-  if (!checkIsEnabled(errorString))
-    return;
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, traceLogId);
+      injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
     module.traceLog(errorString, traceLogId, startOffset, maxLength, &traceLog);
 }
@@ -178,10 +160,8 @@ void InspectorCanvasAgent::replayTraceLog(
     const String& traceLogId,
     int stepNo,
     RefPtr<TypeBuilder::Canvas::ResourceState>& result) {
-  if (!checkIsEnabled(errorString))
-    return;
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, traceLogId);
+      injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
     module.replayTraceLog(errorString, traceLogId, stepNo, &result);
 }
@@ -190,10 +170,8 @@ void InspectorCanvasAgent::getResourceInfo(
     ErrorString* errorString,
     const String& resourceId,
     RefPtr<TypeBuilder::Canvas::ResourceInfo>& result) {
-  if (!checkIsEnabled(errorString))
-    return;
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, resourceId);
+      injectedScriptCanvasModule(errorString, resourceId);
   if (!module.hasNoValue())
     module.resourceInfo(errorString, resourceId, &result);
 }
@@ -203,10 +181,8 @@ void InspectorCanvasAgent::getResourceState(
     const String& traceLogId,
     const String& resourceId,
     RefPtr<TypeBuilder::Canvas::ResourceState>& result) {
-  if (!checkIsEnabled(errorString))
-    return;
   InjectedScriptCanvasModule module =
-      injectedScriptCanvasModuleForTraceLogId(errorString, traceLogId);
+      injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
     module.resourceState(errorString, traceLogId, resourceId, &result);
 }
@@ -214,68 +190,73 @@ void InspectorCanvasAgent::getResourceState(
 ScriptObject
 InspectorCanvasAgent::wrapCanvas2DRenderingContextForInstrumentation(
     const ScriptObject& context) {
-  if (context.hasNoValue()) {
-    ASSERT_NOT_REACHED();
-    return ScriptObject();
-  }
+  ErrorString error;
   InjectedScriptCanvasModule module =
-      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
-                                                 context.scriptState());
-  if (module.hasNoValue()) {
-    ASSERT_NOT_REACHED();
+      injectedScriptCanvasModule(&error, context);
+  if (module.hasNoValue())
     return ScriptObject();
-  }
   return module.wrapCanvas2DContext(context);
 }
 
 #if ENABLE(WEBGL)
 ScriptObject InspectorCanvasAgent::wrapWebGLRenderingContextForInstrumentation(
     const ScriptObject& glContext) {
-  if (glContext.hasNoValue()) {
-    ASSERT_NOT_REACHED();
-    return ScriptObject();
-  }
+  ErrorString error;
   InjectedScriptCanvasModule module =
-      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
-                                                 glContext.scriptState());
-  if (module.hasNoValue()) {
-    ASSERT_NOT_REACHED();
+      injectedScriptCanvasModule(&error, glContext);
+  if (module.hasNoValue())
     return ScriptObject();
-  }
   return module.wrapWebGLContext(glContext);
 }
 #endif
 
-InjectedScriptCanvasModule
-InspectorCanvasAgent::injectedScriptCanvasModuleForTraceLogId(
+InjectedScriptCanvasModule InspectorCanvasAgent::injectedScriptCanvasModule(
     ErrorString* errorString,
-    const String& traceLogId) {
+    ScriptState* scriptState) {
+  if (!checkIsEnabled(errorString))
+    return InjectedScriptCanvasModule();
+  InjectedScriptCanvasModule module =
+      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
+                                                 scriptState);
+  if (module.hasNoValue()) {
+    ASSERT_NOT_REACHED();
+    *errorString = "Internal error: no Canvas module";
+  }
+  return module;
+}
+
+InjectedScriptCanvasModule InspectorCanvasAgent::injectedScriptCanvasModule(
+    ErrorString* errorString,
+    const ScriptObject& scriptObject) {
+  if (!checkIsEnabled(errorString))
+    return InjectedScriptCanvasModule();
+  if (scriptObject.hasNoValue()) {
+    ASSERT_NOT_REACHED();
+    *errorString = "Internal error: original ScriptObject has no value";
+    return InjectedScriptCanvasModule();
+  }
+  return injectedScriptCanvasModule(errorString, scriptObject.scriptState());
+}
+
+InjectedScriptCanvasModule InspectorCanvasAgent::injectedScriptCanvasModule(
+    ErrorString* errorString,
+    const String& objectId) {
+  if (!checkIsEnabled(errorString))
+    return InjectedScriptCanvasModule();
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptForObjectId(traceLogId);
+      m_injectedScriptManager->injectedScriptForObjectId(objectId);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return InjectedScriptCanvasModule();
   }
-  InjectedScriptCanvasModule module =
-      InjectedScriptCanvasModule::moduleForState(m_injectedScriptManager,
-                                                 injectedScript.scriptState());
-  if (module.hasNoValue()) {
-    ASSERT_NOT_REACHED();
-    *errorString = "Internal error: no Canvas module";
-    return InjectedScriptCanvasModule();
-  }
-  return module;
+  return injectedScriptCanvasModule(errorString, injectedScript.scriptState());
 }
 
 void InspectorCanvasAgent::findFramesWithUninstrumentedCanvases() {
   class NodeVisitor : public WrappedNodeVisitor {
    public:
-    NodeVisitor(
-        Page* page,
-        FramesWithUninstrumentedCanvases& hasUninstrumentedCanvasesResults)
-        : m_page(page),
-          m_framesWithUninstrumentedCanvases(hasUninstrumentedCanvasesResults) {
-    }
+    NodeVisitor(Page* page, HashSet<Frame*>& result)
+        : m_page(page), m_framesWithUninstrumentedCanvases(result) {}
 
     virtual void visitNode(Node* node) OVERRIDE {
       if (!node->hasTagName(HTMLNames::canvasTag) || !node->document() ||
@@ -293,7 +274,7 @@ void InspectorCanvasAgent::findFramesWithUninstrumentedCanvases() {
 
    private:
     Page* m_page;
-    FramesWithUninstrumentedCanvases& m_framesWithUninstrumentedCanvases;
+    HashSet<Frame*>& m_framesWithUninstrumentedCanvases;
   } nodeVisitor(m_inspectedPage, m_framesWithUninstrumentedCanvases);
 
   ScriptProfiler::visitNodeWrappers(&nodeVisitor);
