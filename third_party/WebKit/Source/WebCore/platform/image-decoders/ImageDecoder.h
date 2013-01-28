@@ -159,6 +159,12 @@ class ImageFrame {
   }
 
   const SkBitmap& getSkBitmap() const { return m_bitmap.bitmap(); }
+
+  void setMemoryAllocator(SkBitmap::Allocator* allocator) {
+    m_allocator = allocator;
+  }
+
+  SkBitmap::Allocator* allocator() const { return m_allocator; }
 #endif
 
   // Use fix point multiplier instead of integer division or floating point
@@ -218,6 +224,7 @@ class ImageFrame {
 
 #if USE(SKIA)
   NativeImageSkia m_bitmap;
+  SkBitmap::Allocator* m_allocator;
 #else
   Vector<PixelData> m_backingStore;
   PixelData* m_bytes;  // The memory is backed by m_backingStore.
@@ -417,6 +424,14 @@ class ImageDecoder {
 
   virtual void reportMemoryUsage(MemoryObjectInfo*) const;
 
+#if USE(SKIA)
+  virtual void setMemoryAllocator(SkBitmap::Allocator* allocator) {
+    // FIXME: this doesn't work for images with multiple frames.
+    if (m_frameBufferCache.isEmpty())
+      m_frameBufferCache.resize(1);
+    m_frameBufferCache[0].setMemoryAllocator(allocator);
+  }
+#endif
  protected:
   void prepareScaleDataIfNecessary();
   int upperBoundScaledX(int origX, int searchStart = 0);

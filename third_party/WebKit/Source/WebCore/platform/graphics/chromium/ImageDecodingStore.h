@@ -26,6 +26,7 @@
 #ifndef ImageDecodingStore_h
 #define ImageDecodingStore_h
 
+#include "DiscardablePixelRef.h"
 #include "ImageDecoder.h"
 #include "ScaledImageFragment.h"
 #include "SkTypes.h"
@@ -107,7 +108,9 @@ class ImageDecodingStore {
           m_generator(generator),
           m_cachedImage(image),
           m_cachedDecoder(decoder),
-          m_useCount(count) {}
+          m_useCount(count),
+          m_isDiscardable(DiscardablePixelRef::isDiscardable(
+              m_cachedImage->bitmap().pixelRef())) {}
 
     ~CacheEntry() { ASSERT(!m_useCount); }
 
@@ -121,6 +124,8 @@ class ImageDecodingStore {
     ImageDecoder* cachedDecoder() const { return m_cachedDecoder.get(); }
     PassOwnPtr<ImageDecoder> overwriteCachedImage(
         PassOwnPtr<ScaledImageFragment> image) {
+      m_isDiscardable =
+          DiscardablePixelRef::isDiscardable(image->bitmap().pixelRef());
       m_cachedImage = image;
       if (m_cachedImage->isComplete())
         return m_cachedDecoder.release();
@@ -132,6 +137,7 @@ class ImageDecodingStore {
       --m_useCount;
       ASSERT(m_useCount >= 0);
     }
+    bool isDiscardable() const { return m_isDiscardable; }
 
     // FIXME: getSafeSize() returns size in bytes truncated to a 32-bits
     // integer.
@@ -147,6 +153,7 @@ class ImageDecodingStore {
     OwnPtr<ScaledImageFragment> m_cachedImage;
     OwnPtr<ImageDecoder> m_cachedDecoder;
     int m_useCount;
+    bool m_isDiscardable;
   };
 
   ImageDecodingStore();
