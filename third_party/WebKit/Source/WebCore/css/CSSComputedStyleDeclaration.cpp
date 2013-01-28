@@ -2023,6 +2023,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return cssValuePool().createValue(style->order(),
                                         CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyFloat:
+      if (style->display() != NONE && style->hasOutOfFlowPosition())
+        return cssValuePool().createIdentifierValue(CSSValueNone);
       return cssValuePool().createValue(style->floating());
     case CSSPropertyFont: {
       RefPtr<FontValue> computedFont = FontValue::create();
