@@ -110,6 +110,14 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   virtual void getPluginInfo(const WebCore::Page*,
                              Vector<WebCore::PluginInfo>&) OVERRIDE;
 
+  // WebCore::StorageStrategy.
+  virtual PassRefPtr<WebCore::StorageNamespace> localStorageNamespace(
+      const String& path,
+      unsigned quota) OVERRIDE;
+  virtual PassRefPtr<WebCore::StorageNamespace> sessionStorageNamespace(
+      WebCore::Page*,
+      unsigned quota) OVERRIDE;
+
   // WebCore::VisitedLinkStrategy
   virtual bool isLinkVisited(WebCore::Page*,
                              WebCore::LinkHash,
