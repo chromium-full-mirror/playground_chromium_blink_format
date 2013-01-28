@@ -89,6 +89,7 @@ class MockIDBCallbacks : public IDBCallbacks {
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<SerializedScriptValue>>&) OVERRIDE {}
+  virtual void onBlocked() OVERRIDE {}
 
  private:
   MockIDBCallbacks() : m_wasSuccessDBCalled(false) {}

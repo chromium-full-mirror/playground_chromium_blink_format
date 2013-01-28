@@ -76,7 +76,6 @@ class WebIDBCallbacks {
                          const WebSerializedScriptValue&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-  // FIXME: Remove the following overload once callers are updated:
   virtual void onBlocked() { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onBlocked(long long oldVersion) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccessWithPrefetch(

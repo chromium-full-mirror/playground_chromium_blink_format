@@ -73,6 +73,7 @@ class MockIDBCallbacks : public IDBCallbacks {
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<IDBKey>>&,
       const Vector<RefPtr<SerializedScriptValue>>&) {}
+  virtual void onBlocked() {}
 
  private:
   MockIDBCallbacks() : m_wasErrorCalled(false) {}

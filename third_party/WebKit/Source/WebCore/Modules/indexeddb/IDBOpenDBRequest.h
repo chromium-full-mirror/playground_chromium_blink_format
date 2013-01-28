@@ -38,6 +38,7 @@ class IDBOpenDBRequest : public IDBRequest {
  public:
   static PassRefPtr<IDBOpenDBRequest> create(
       ScriptExecutionContext*,
+      PassRefPtr<IDBAny> source,
       PassRefPtr<IDBDatabaseCallbacksImpl>,
       int64_t transactionId,
       int64_t version);
@@ -64,6 +65,7 @@ class IDBOpenDBRequest : public IDBRequest {
 
  private:
   IDBOpenDBRequest(ScriptExecutionContext*,
+                   PassRefPtr<IDBAny> source,
                    PassRefPtr<IDBDatabaseCallbacksImpl>,
                    int64_t transactionId,
                    int64_t version);

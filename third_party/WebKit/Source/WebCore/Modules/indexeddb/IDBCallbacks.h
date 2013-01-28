@@ -81,6 +81,7 @@ class IDBCallbacks : public RefCounted<IDBCallbacks> {
       const Vector<RefPtr<IDBKey>>& primaryKeys,
       const Vector<RefPtr<SerializedScriptValue>>& values) = 0;
   // From IDBFactory.open()/deleteDatabase()
+  virtual void onBlocked() { ASSERT_NOT_REACHED(); }
   virtual void onBlocked(int64_t existingVersion) { ASSERT_NOT_REACHED(); }
   // From IDBFactory.open()
   virtual void onUpgradeNeeded(int64_t oldVersion,

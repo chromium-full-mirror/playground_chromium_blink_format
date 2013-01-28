@@ -39,22 +39,24 @@ namespace WebCore {
 
 PassRefPtr<IDBOpenDBRequest> IDBOpenDBRequest::create(
     ScriptExecutionContext* context,
+    PassRefPtr<IDBAny> source,
     PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
     int64_t transactionId,
     int64_t version) {
-  RefPtr<IDBOpenDBRequest> request(adoptRef(
-      new IDBOpenDBRequest(context, callbacks, transactionId, version)));
+  RefPtr<IDBOpenDBRequest> request(adoptRef(new IDBOpenDBRequest(
+      context, source, callbacks, transactionId, version)));
   request->suspendIfNeeded();
   return request.release();
 }
 
 IDBOpenDBRequest::IDBOpenDBRequest(
     ScriptExecutionContext* context,
+    PassRefPtr<IDBAny> source,
     PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
     int64_t transactionId,
     int64_t version)
     : IDBRequest(context,
-                 IDBAny::createNull(),
+                 source,
                  IDBTransactionBackendInterface::NormalTask,
                  0),
       m_databaseCallbacks(callbacks),
@@ -165,7 +167,6 @@ bool IDBOpenDBRequest::dispatchEvent(PassRefPtr<Event> event) {
   // "success" event,
   // an "error" event should be fired instead.
   if (event->type() == eventNames().successEvent &&
-      m_result->type() == IDBAny::IDBDatabaseType &&
       m_result->idbDatabase()->isClosePending()) {
     m_result.clear();
     onError(IDBDatabaseError::create(IDBDatabaseException::AbortError,

@@ -43,6 +43,7 @@ namespace WebCore {
 class IDBKey;
 class IDBKeyRange;
 class IDBFactoryBackendInterface;
+class IDBVersionChangeRequest;
 class ScriptExecutionContext;
 
 typedef int ExceptionCode;
@@ -63,9 +64,9 @@ class IDBFactory : public ScriptWrappable, public RefCounted<IDBFactory> {
                                     const String& name,
                                     int64_t version,
                                     ExceptionCode&);
-  PassRefPtr<IDBOpenDBRequest> deleteDatabase(ScriptExecutionContext*,
-                                              const String& name,
-                                              ExceptionCode&);
+  PassRefPtr<IDBVersionChangeRequest> deleteDatabase(ScriptExecutionContext*,
+                                                     const String& name,
+                                                     ExceptionCode&);
 
   short cmp(ScriptExecutionContext*,
             const ScriptValue& first,
