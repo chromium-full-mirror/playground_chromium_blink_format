@@ -41,6 +41,7 @@
 #include "IDBObjectStore.h"
 #include "IDBTracing.h"
 #include "IDBTransaction.h"
+#include "IDBUpgradeNeededEvent.h"
 #include "IDBVersionChangeEvent.h"
 #include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
@@ -319,23 +320,19 @@ void IDBDatabase::onVersionChange(int64_t oldVersion, int64_t newVersion) {
   if (m_closePending)
     return;
 
-  enqueueEvent(IDBVersionChangeEvent::create(IDBAny::create(oldVersion),
-                                             IDBAny::create(newVersion),
+  enqueueEvent(IDBUpgradeNeededEvent::create(oldVersion, newVersion,
                                              eventNames().versionchangeEvent));
 }
 
-void IDBDatabase::onVersionChange(const String& newVersion) {
+void IDBDatabase::onVersionChange(const String& version) {
   if (m_contextStopped || !scriptExecutionContext())
     return;
 
   if (m_closePending)
     return;
 
-  RefPtr<IDBAny> newVersionAny = newVersion.isEmpty()
-                                     ? IDBAny::createNull()
-                                     : IDBAny::createString(newVersion);
-  enqueueEvent(IDBVersionChangeEvent::create(version(), newVersionAny.release(),
-                                             eventNames().versionchangeEvent));
+  enqueueEvent(
+      IDBVersionChangeEvent::create(version, eventNames().versionchangeEvent));
 }
 
 void IDBDatabase::enqueueEvent(PassRefPtr<Event> event) {
