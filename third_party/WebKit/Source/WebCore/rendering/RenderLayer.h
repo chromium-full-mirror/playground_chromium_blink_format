@@ -461,8 +461,12 @@ class RenderLayer : public ScrollableArea {
   }
 
   // A stacking container can have z-order lists. All stacking contexts are
-  // stacking containers, but the converse is not true.
-  bool isStackingContainer() const { return isStackingContext(); }
+  // stacking containers, but the converse is not true. Layers that use
+  // composited scrolling are stacking containers, but they may not
+  // necessarily be stacking contexts.
+  bool isStackingContainer() const {
+    return isStackingContext() || needsCompositedScrolling();
+  }
 
   // Gets the enclosing stacking container for this layer.
   RenderLayer* stackingContainer() const;
@@ -880,8 +884,16 @@ class RenderLayer : public ScrollableArea {
 #endif
 
  private:
+  enum CollectLayersBehavior {
+    StopAtStackingContexts,
+    StopAtStackingContainers
+  };
+
   void updateZOrderLists();
   void rebuildZOrderLists();
+  void rebuildZOrderLists(CollectLayersBehavior,
+                          OwnPtr<Vector<RenderLayer*>>&,
+                          OwnPtr<Vector<RenderLayer*>>&);
   void clearZOrderLists();
 
   void updateNormalFlowList();
@@ -975,6 +987,7 @@ class RenderLayer : public ScrollableArea {
   LayoutUnit renderBoxY() const { return renderBoxLocation().y(); }
 
   void collectLayers(bool includeHiddenLayers,
+                     CollectLayersBehavior,
                      OwnPtr<Vector<RenderLayer*>>&,
                      OwnPtr<Vector<RenderLayer*>>&);
 
