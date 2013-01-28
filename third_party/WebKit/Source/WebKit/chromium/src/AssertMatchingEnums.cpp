@@ -680,9 +680,9 @@ COMPILE_ASSERT_MATCHING_ENUM(WebIDBCursor::PrevNoDuplicate,
                              IDBCursor::PREV_NO_DUPLICATE);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBTransaction::PreemptiveTask,
-                             IDBDatabaseBackendInterface::PreemptiveTask);
+                             IDBTransactionBackendInterface::PreemptiveTask);
 COMPILE_ASSERT_MATCHING_ENUM(WebIDBTransaction::NormalTask,
-                             IDBDatabaseBackendInterface::NormalTask);
+                             IDBTransactionBackendInterface::NormalTask);
 #endif
 
 #if ENABLE(FILE_SYSTEM)

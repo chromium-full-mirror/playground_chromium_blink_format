@@ -472,7 +472,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(
 
   RefPtr<IDBRequest> indexRequest = openCursor(
       context, static_cast<IDBKeyRange*>(0), IDBCursor::directionNext(),
-      IDBDatabaseBackendInterface::PreemptiveTask, ec);
+      IDBTransactionBackendInterface::PreemptiveTask, ec);
   ASSERT(!ec);
   if (ec)
     return 0;
@@ -556,7 +556,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     ScriptExecutionContext* context,
     PassRefPtr<IDBKeyRange> range,
     const String& directionString,
-    IDBDatabaseBackendInterface::TaskType taskType,
+    IDBTransactionBackendInterface::TaskType taskType,
     ExceptionCode& ec) {
   IDB_TRACE("IDBObjectStore::openCursor");
   if (m_deleted) {

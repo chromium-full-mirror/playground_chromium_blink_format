@@ -90,12 +90,12 @@ class IDBObjectStore : public ScriptWrappable,
                                     const String& direction,
                                     ExceptionCode& ec) {
     return openCursor(context, range, direction,
-                      IDBDatabaseBackendInterface::NormalTask, ec);
+                      IDBTransactionBackendInterface::NormalTask, ec);
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
                                     PassRefPtr<IDBKeyRange>,
                                     const String& direction,
-                                    IDBDatabaseBackendInterface::TaskType,
+                                    IDBTransactionBackendInterface::TaskType,
                                     ExceptionCode&);
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
                                     const ScriptValue& key,

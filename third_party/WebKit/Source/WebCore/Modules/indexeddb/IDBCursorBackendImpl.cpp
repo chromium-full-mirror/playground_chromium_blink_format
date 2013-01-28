@@ -113,7 +113,7 @@ class IDBCursorBackendImpl::CursorPrefetchIterationOperation
 IDBCursorBackendImpl::IDBCursorBackendImpl(
     PassRefPtr<IDBBackingStore::Cursor> cursor,
     CursorType cursorType,
-    IDBDatabaseBackendInterface::TaskType taskType,
+    IDBTransactionBackendInterface::TaskType taskType,
     IDBTransactionBackendImpl* transaction,
     int64_t objectStoreId)
     : m_taskType(taskType),

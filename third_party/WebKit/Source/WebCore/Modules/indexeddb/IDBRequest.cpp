@@ -48,8 +48,9 @@ namespace WebCore {
 PassRefPtr<IDBRequest> IDBRequest::create(ScriptExecutionContext* context,
                                           PassRefPtr<IDBAny> source,
                                           IDBTransaction* transaction) {
-  RefPtr<IDBRequest> request(adoptRef(new IDBRequest(
-      context, source, IDBDatabaseBackendInterface::NormalTask, transaction)));
+  RefPtr<IDBRequest> request(adoptRef(
+      new IDBRequest(context, source,
+                     IDBTransactionBackendInterface::NormalTask, transaction)));
   request->suspendIfNeeded();
   // Requests associated with IDBFactory (open/deleteDatabase/getDatabaseNames)
   // are not associated with transactions.
@@ -61,7 +62,7 @@ PassRefPtr<IDBRequest> IDBRequest::create(ScriptExecutionContext* context,
 PassRefPtr<IDBRequest> IDBRequest::create(
     ScriptExecutionContext* context,
     PassRefPtr<IDBAny> source,
-    IDBDatabaseBackendInterface::TaskType taskType,
+    IDBTransactionBackendInterface::TaskType taskType,
     IDBTransaction* transaction) {
   RefPtr<IDBRequest> request(
       adoptRef(new IDBRequest(context, source, taskType, transaction)));
@@ -75,7 +76,7 @@ PassRefPtr<IDBRequest> IDBRequest::create(
 
 IDBRequest::IDBRequest(ScriptExecutionContext* context,
                        PassRefPtr<IDBAny> source,
-                       IDBDatabaseBackendInterface::TaskType taskType,
+                       IDBTransactionBackendInterface::TaskType taskType,
                        IDBTransaction* transaction)
     : ActiveDOMObject(context, this),
       m_result(0),

@@ -50,13 +50,13 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
       IDBTransactionBackendImpl* transaction,
       int64_t objectStoreId) {
     return adoptRef(new IDBCursorBackendImpl(
-        cursor, cursorType, IDBDatabaseBackendInterface::NormalTask,
+        cursor, cursorType, IDBTransactionBackendInterface::NormalTask,
         transaction, objectStoreId));
   }
   static PassRefPtr<IDBCursorBackendImpl> create(
       PassRefPtr<IDBBackingStore::Cursor> cursor,
       CursorType cursorType,
-      IDBDatabaseBackendInterface::TaskType taskType,
+      IDBTransactionBackendInterface::TaskType taskType,
       IDBTransactionBackendImpl* transaction,
       int64_t objectStoreId) {
     return adoptRef(new IDBCursorBackendImpl(cursor, cursorType, taskType,
@@ -88,7 +88,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
  private:
   IDBCursorBackendImpl(PassRefPtr<IDBBackingStore::Cursor>,
                        CursorType,
-                       IDBDatabaseBackendInterface::TaskType,
+                       IDBTransactionBackendInterface::TaskType,
                        IDBTransactionBackendImpl*,
                        int64_t objectStoreId);
 
@@ -96,7 +96,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   class CursorAdvanceOperation;
   class CursorPrefetchIterationOperation;
 
-  IDBDatabaseBackendInterface::TaskType m_taskType;
+  IDBTransactionBackendInterface::TaskType m_taskType;
   CursorType m_cursorType;
   const RefPtr<IDBDatabaseBackendImpl> m_database;
   const RefPtr<IDBTransactionBackendImpl> m_transaction;
