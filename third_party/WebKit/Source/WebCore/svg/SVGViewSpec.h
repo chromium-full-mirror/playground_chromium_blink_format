@@ -51,7 +51,6 @@ class SVGViewSpec : public RefCounted<SVGViewSpec>,
   SVGElement* viewTarget() const;
   String viewBoxString() const;
 
-  void setPreserveAspectRatioString(const String&);
   String preserveAspectRatioString() const;
 
   void setTransformString(const String&);
@@ -79,21 +78,13 @@ class SVGViewSpec : public RefCounted<SVGViewSpec>,
   SVGTransformList transformBaseValue() const { return m_transform; }
 
   // Custom animated 'viewBox' property.
-  PassRefPtr<SVGAnimatedRect> viewBoxAnimated() {
-    return static_pointer_cast<SVGAnimatedRect>(
-        lookupOrCreateViewBoxWrapper(this));
-  }
-
+  PassRefPtr<SVGAnimatedRect> viewBoxAnimated();
   FloatRect& viewBox() { return m_viewBox; }
   FloatRect viewBoxBaseValue() const { return m_viewBox; }
   void setViewBoxBaseValue(const FloatRect& viewBox) { m_viewBox = viewBox; }
 
   // Custom animated 'preserveAspectRatio' property.
-  PassRefPtr<SVGAnimatedPreserveAspectRatio> preserveAspectRatioAnimated() {
-    return static_pointer_cast<SVGAnimatedPreserveAspectRatio>(
-        lookupOrCreatePreserveAspectRatioWrapper(this));
-  }
-
+  PassRefPtr<SVGAnimatedPreserveAspectRatio> preserveAspectRatioAnimated();
   SVGPreserveAspectRatio& preserveAspectRatio() {
     return m_preserveAspectRatio;
   }
