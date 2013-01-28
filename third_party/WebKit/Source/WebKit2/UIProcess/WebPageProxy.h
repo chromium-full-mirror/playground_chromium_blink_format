@@ -553,6 +553,8 @@ class WebPageProxy : public APIObject
 
   void listenForLayoutMilestones(WebCore::LayoutMilestones);
 
+  void setVisibilityState(WebCore::PageVisibilityState, bool isInitialState);
+
   bool hasHorizontalScrollbar() const {
     return m_mainFrameHasHorizontalScrollbar;
   }
