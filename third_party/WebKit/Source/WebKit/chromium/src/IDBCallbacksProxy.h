@@ -67,7 +67,6 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
       const Vector<RefPtr<WebCore::IDBKey>>& keys,
       const Vector<RefPtr<WebCore::IDBKey>>& primaryKeys,
       const Vector<RefPtr<WebCore::SerializedScriptValue>>& values);
-  virtual void onBlocked();
   virtual void onBlocked(int64_t existingVersion);
   virtual void onUpgradeNeeded(
       int64_t oldVersion,

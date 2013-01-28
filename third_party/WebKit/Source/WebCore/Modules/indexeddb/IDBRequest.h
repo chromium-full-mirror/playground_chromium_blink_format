@@ -64,7 +64,7 @@ class IDBRequest : public ScriptWrappable,
                                        IDBTransaction*);
   static PassRefPtr<IDBRequest> create(ScriptExecutionContext*,
                                        PassRefPtr<IDBAny> source,
-                                       IDBTransactionBackendInterface::TaskType,
+                                       IDBDatabaseBackendInterface::TaskType,
                                        IDBTransaction*);
   virtual ~IDBRequest();
 
@@ -132,14 +132,14 @@ class IDBRequest : public ScriptWrappable,
   using RefCounted<IDBCallbacks>::ref;
   using RefCounted<IDBCallbacks>::deref;
 
-  IDBTransactionBackendInterface::TaskType taskType() { return m_taskType; }
+  IDBDatabaseBackendInterface::TaskType taskType() { return m_taskType; }
 
   DOMRequestState* requestState() { return &m_requestState; }
 
  protected:
   IDBRequest(ScriptExecutionContext*,
              PassRefPtr<IDBAny> source,
-             IDBTransactionBackendInterface::TaskType,
+             IDBDatabaseBackendInterface::TaskType,
              IDBTransaction*);
   void enqueueEvent(PassRefPtr<Event>);
   virtual bool shouldEnqueueEvent() const;
@@ -169,7 +169,7 @@ class IDBRequest : public ScriptWrappable,
                        const ScriptValue&);
 
   RefPtr<IDBAny> m_source;
-  const IDBTransactionBackendInterface::TaskType m_taskType;
+  const IDBDatabaseBackendInterface::TaskType m_taskType;
 
   bool m_hasPendingActivity;
   Vector<RefPtr<Event>> m_enqueuedEvents;

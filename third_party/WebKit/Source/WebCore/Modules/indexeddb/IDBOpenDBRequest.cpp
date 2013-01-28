@@ -32,32 +32,30 @@
 #include "IDBDatabaseCallbacksImpl.h"
 #include "IDBPendingTransactionMonitor.h"
 #include "IDBTracing.h"
-#include "IDBUpgradeNeededEvent.h"
+#include "IDBVersionChangeEvent.h"
 #include "ScriptExecutionContext.h"
 
 namespace WebCore {
 
 PassRefPtr<IDBOpenDBRequest> IDBOpenDBRequest::create(
     ScriptExecutionContext* context,
-    PassRefPtr<IDBAny> source,
     PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
     int64_t transactionId,
     int64_t version) {
-  RefPtr<IDBOpenDBRequest> request(adoptRef(new IDBOpenDBRequest(
-      context, source, callbacks, transactionId, version)));
+  RefPtr<IDBOpenDBRequest> request(adoptRef(
+      new IDBOpenDBRequest(context, callbacks, transactionId, version)));
   request->suspendIfNeeded();
   return request.release();
 }
 
 IDBOpenDBRequest::IDBOpenDBRequest(
     ScriptExecutionContext* context,
-    PassRefPtr<IDBAny> source,
     PassRefPtr<IDBDatabaseCallbacksImpl> callbacks,
     int64_t transactionId,
     int64_t version)
     : IDBRequest(context,
-                 source,
-                 IDBTransactionBackendInterface::NormalTask,
+                 IDBAny::createNull(),
+                 IDBDatabaseBackendInterface::NormalTask,
                  0),
       m_databaseCallbacks(callbacks),
       m_transactionId(transactionId),
@@ -74,7 +72,12 @@ const AtomicString& IDBOpenDBRequest::interfaceName() const {
 void IDBOpenDBRequest::onBlocked(int64_t oldVersion) {
   if (!shouldEnqueueEvent())
     return;
-  enqueueEvent(IDBUpgradeNeededEvent::create(oldVersion, m_version,
+  RefPtr<IDBAny> newVersionAny =
+      (m_version == IDBDatabaseMetadata::DefaultIntVersion)
+          ? IDBAny::createNull()
+          : IDBAny::create(m_version);
+  enqueueEvent(IDBVersionChangeEvent::create(IDBAny::create(oldVersion),
+                                             newVersionAny.release(),
                                              eventNames().blockedEvent));
 }
 
@@ -120,7 +123,8 @@ void IDBOpenDBRequest::onUpgradeNeeded(
 
   if (m_version == IDBDatabaseMetadata::NoIntVersion)
     m_version = 1;
-  enqueueEvent(IDBUpgradeNeededEvent::create(oldVersion, m_version,
+  enqueueEvent(IDBVersionChangeEvent::create(IDBAny::create(oldVersion),
+                                             IDBAny::create(m_version),
                                              eventNames().upgradeneededEvent));
 }
 
@@ -167,6 +171,7 @@ bool IDBOpenDBRequest::dispatchEvent(PassRefPtr<Event> event) {
   // "success" event,
   // an "error" event should be fired instead.
   if (event->type() == eventNames().successEvent &&
+      m_result->type() == IDBAny::IDBDatabaseType &&
       m_result->idbDatabase()->isClosePending()) {
     m_result.clear();
     onError(IDBDatabaseError::create(IDBDatabaseException::AbortError,

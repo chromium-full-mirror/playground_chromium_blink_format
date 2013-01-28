@@ -34,21 +34,20 @@
 namespace WebCore {
 
 PassRefPtr<IDBVersionChangeEvent> IDBVersionChangeEvent::create(
-    const String& version,
+    PassRefPtr<IDBAny> oldVersion,
+    PassRefPtr<IDBAny> newVersion,
     const AtomicString& eventType) {
-  return adoptRef(new IDBVersionChangeEvent(version, eventType));
+  return adoptRef(new IDBVersionChangeEvent(oldVersion, newVersion, eventType));
 }
 
-IDBVersionChangeEvent::IDBVersionChangeEvent(const String& version,
+IDBVersionChangeEvent::IDBVersionChangeEvent(PassRefPtr<IDBAny> oldVersion,
+                                             PassRefPtr<IDBAny> newVersion,
                                              const AtomicString& eventType)
     : Event(eventType, false /*canBubble*/, false /*cancelable*/),
-      m_version(version) {}
+      m_oldVersion(oldVersion),
+      m_newVersion(newVersion) {}
 
 IDBVersionChangeEvent::~IDBVersionChangeEvent() {}
-
-String IDBVersionChangeEvent::version() {
-  return m_version;
-}
 
 const AtomicString& IDBVersionChangeEvent::interfaceName() const {
   return eventNames().interfaceForIDBVersionChangeEvent;
