@@ -27,17 +27,20 @@
 #include "StorageNamespaceProxy.h"
 
 #include "StorageAreaProxy.h"
+#include "WebPage.h"
 #include <WebCore/SecurityOrigin.h>
 
 using namespace WebCore;
 
 namespace WebKit {
 
-PassRefPtr<StorageNamespaceProxy> StorageNamespaceProxy::create() {
-  return adoptRef(new StorageNamespaceProxy);
+PassRefPtr<StorageNamespaceProxy>
+StorageNamespaceProxy::createSessionStorageNamespace(WebPage* webPage) {
+  return adoptRef(new StorageNamespaceProxy(webPage));
 }
 
-StorageNamespaceProxy::StorageNamespaceProxy() {}
+StorageNamespaceProxy::StorageNamespaceProxy(WebPage* webPage)
+    : m_storageNamespaceID(webPage->pageID()) {}
 
 StorageNamespaceProxy::~StorageNamespaceProxy() {}
 
