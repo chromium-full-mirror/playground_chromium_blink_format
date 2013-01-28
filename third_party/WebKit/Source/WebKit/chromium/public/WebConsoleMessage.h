@@ -36,7 +36,7 @@
 namespace WebKit {
 
 struct WebConsoleMessage {
-  enum Level { LevelTip, LevelLog, LevelWarning, LevelError };
+  enum Level { LevelTip, LevelLog, LevelWarning, LevelError, LevelDebug };
 
   Level level;
   WebString text;
