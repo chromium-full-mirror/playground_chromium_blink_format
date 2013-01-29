@@ -301,7 +301,6 @@ class RenderLayerBacking : public GraphicsLayerClient {
   void updateBackgroundColor(bool isSimpleContainer);
   void updateContentsRect(bool isSimpleContainer);
 
-  bool containsNonEmptyRenderers() const;
   bool hasVisibleNonCompositingDescendantLayers() const;
 
   bool shouldClipCompositedBounds() const;

@@ -76,8 +76,6 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static bool hasBoxDecorations(const RenderStyle*);
-static bool hasBoxDecorationsOrBackground(const RenderObject*);
 static bool hasBoxDecorationsOrBackgroundImage(const RenderStyle*);
 static IntRect clipBox(RenderBox* renderer);
 
@@ -495,6 +493,7 @@ bool RenderLayerBacking::updateGraphicsLayerConfiguration() {
   RenderLayerCompositor* compositor = this->compositor();
   RenderObject* renderer = this->renderer();
 
+  m_owningLayer->updateDescendantDependentFlags();
   m_owningLayer->updateZOrderLists();
 
   bool layerConfigChanged = false;
@@ -1022,7 +1021,7 @@ void RenderLayerBacking::updateDrawsContent(bool isSimpleContainer) {
     // contents need to paint.
     bool hasNonScrollingPaintedContent =
         m_owningLayer->hasVisibleContent() &&
-        hasBoxDecorationsOrBackground(renderer());
+        m_owningLayer->hasBoxDecorationsOrBackground();
     m_graphicsLayer->setDrawsContent(hasNonScrollingPaintedContent);
 
     bool hasScrollingPaintedContent =
@@ -1405,10 +1404,6 @@ static bool hasBoxDecorations(const RenderStyle* style) {
          style->hasFilter();
 }
 
-static bool hasBoxDecorationsOrBackground(const RenderObject* renderer) {
-  return hasBoxDecorations(renderer->style()) || renderer->hasBackground();
-}
-
 static bool hasBoxDecorationsOrBackgroundImage(const RenderStyle* style) {
   return hasBoxDecorations(style) || style->hasBackgroundImage();
 }
@@ -1482,23 +1477,18 @@ static bool supportsDirectBoxDecorationsComposition(
 }
 
 bool RenderLayerBacking::paintsBoxDecorations() const {
-  if (!m_owningLayer->hasVisibleContent())
-    return false;
-
-  if (!hasBoxDecorationsOrBackground(renderer()))
+  if (!m_owningLayer->hasVisibleBoxDecorations())
     return false;
 
   if (!supportsDirectBoxDecorationsComposition(renderer()))
-    return true;
-
-  if (m_owningLayer->hasOverflowControls())
     return true;
 
   return false;
 }
 
 bool RenderLayerBacking::paintsChildren() const {
-  if (m_owningLayer->hasVisibleContent() && containsNonEmptyRenderers())
+  if (m_owningLayer->hasVisibleContent() &&
+      m_owningLayer->hasNonEmptyChildRenderers())
     return true;
 
   if (hasVisibleNonCompositingDescendantLayers())
@@ -1558,25 +1548,6 @@ bool RenderLayerBacking::isSimpleContainerCompositingLayer() const {
   }
 
   return true;
-}
-
-bool RenderLayerBacking::containsNonEmptyRenderers() const {
-  // Some HTML can cause whitespace text nodes to have renderers, like:
-  // <div>
-  // <img src=...>
-  // </div>
-  // so test for 0x0 RenderTexts here
-  for (RenderObject* child = renderer()->firstChild(); child;
-       child = child->nextSibling()) {
-    if (!child->hasLayer()) {
-      if (child->isRenderInline() || !child->isBox())
-        return true;
-
-      if (toRenderBox(child)->width() > 0 || toRenderBox(child)->height() > 0)
-        return true;
-    }
-  }
-  return false;
 }
 
 // Conservative test for having no rendered children.
@@ -1639,13 +1610,13 @@ bool RenderLayerBacking::containsPaintedContent() const {
 // backing store and painting.
 #if ENABLE(VIDEO)
   if (renderer()->isVideo() && toRenderVideo(renderer())->shouldDisplayVideo())
-    return hasBoxDecorationsOrBackground(renderer());
+    return m_owningLayer->hasBoxDecorationsOrBackground();
 #endif
 #if PLATFORM(MAC) && USE(CA) && \
     (PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1070)
 #elif ENABLE(WEBGL) || ENABLE(ACCELERATED_2D_CANVAS)
   if (isAcceleratedCanvas(renderer()))
-    return hasBoxDecorationsOrBackground(renderer());
+    return m_owningLayer->hasBoxDecorationsOrBackground();
 #endif
 
   return true;
@@ -1657,8 +1628,8 @@ bool RenderLayerBacking::containsPaintedContent() const {
 bool RenderLayerBacking::isDirectlyCompositedImage() const {
   RenderObject* renderObject = renderer();
 
-  if (!renderObject->isImage() || hasBoxDecorationsOrBackground(renderObject) ||
-      renderObject->hasClip())
+  if (!renderObject->isImage() ||
+      m_owningLayer->hasBoxDecorationsOrBackground() || renderObject->hasClip())
     return false;
 
   RenderImage* imageRenderer = toRenderImage(renderObject);
