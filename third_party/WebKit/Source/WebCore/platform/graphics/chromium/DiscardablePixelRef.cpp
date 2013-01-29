@@ -44,8 +44,7 @@ bool DiscardablePixelRefAllocator::allocPixelRef(SkBitmap* dst,
   if (size.isNeg() || !size.is32())
     return false;
 
-  SkAutoTUnref<DiscardablePixelRef> pixelRef(
-      new DiscardablePixelRef(ctable, adoptPtr(new SkMutex())));
+  SkAutoTUnref<DiscardablePixelRef> pixelRef(new DiscardablePixelRef(ctable));
   if (pixelRef->allocAndLockDiscardableMemory(size.get32())) {
     pixelRef->setURI(labelDiscardable);
     dst->setPixelRef(pixelRef.get());
@@ -64,12 +63,8 @@ bool DiscardablePixelRefAllocator::allocPixelRef(SkBitmap* dst,
   return dst->allocPixels(ctable);
 }
 
-DiscardablePixelRef::DiscardablePixelRef(SkColorTable* ctable,
-                                         PassOwnPtr<SkMutex> mutex)
-    : SkPixelRef(mutex.get()),
-      m_colorTable(ctable),
-      m_lockedMemory(0),
-      m_mutex(mutex) {}
+DiscardablePixelRef::DiscardablePixelRef(SkColorTable* ctable)
+    : m_colorTable(ctable), m_lockedMemory(0) {}
 
 DiscardablePixelRef::~DiscardablePixelRef() {
   SkSafeUnref(m_colorTable);
