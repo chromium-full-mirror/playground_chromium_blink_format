@@ -722,7 +722,7 @@ String HTMLMediaElement::canPlayType(const String& mimeType,
   // 4.8.10.3
   switch (support) {
     case MediaPlayer::IsNotSupported:
-      canPlay = ASCIILiteral("");
+      canPlay = emptyString();
       break;
     case MediaPlayer::MayBeSupported:
       canPlay = ASCIILiteral("maybe");
