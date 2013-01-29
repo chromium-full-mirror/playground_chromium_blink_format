@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011, 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2011, 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -41,7 +41,7 @@ namespace DFG {
 SpeculativeJIT::SpeculativeJIT(JITCompiler& jit)
     : m_compileOkay(true),
       m_jit(jit),
-      m_compileIndex(0),
+      m_currentNode(0),
       m_indexInBlock(0),
       m_generationInfo(m_jit.codeBlock()->m_numCalleeRegisters),
       m_blockHeads(jit.graph().m_blocks.size()),
@@ -123,39 +123,37 @@ void SpeculativeJIT::emitAllocateJSArray(GPRReg resultGPR,
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       JSValueSource jsValueSource,
-                                      NodeIndex nodeIndex,
+                                      Node* node,
                                       MacroAssembler::Jump jumpToFail) {
   if (!m_compileOkay)
     return;
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
   m_jit.appendExitInfo(jumpToFail);
-  m_jit.codeBlock()->appendOSRExit(
-      OSRExit(kind, jsValueSource,
-              m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), this,
-              m_stream->size()));
+  m_jit.codeBlock()->appendOSRExit(OSRExit(
+      kind, jsValueSource, m_jit.graph().methodOfGettingAValueProfileFor(node),
+      this, m_stream->size()));
 }
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       JSValueSource jsValueSource,
                                       Edge nodeUse,
                                       MacroAssembler::Jump jumpToFail) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  speculationCheck(kind, jsValueSource, nodeUse.node(), jumpToFail);
 }
 
 OSRExitJumpPlaceholder SpeculativeJIT::speculationCheck(
     ExitKind kind,
     JSValueSource jsValueSource,
-    NodeIndex nodeIndex) {
+    Node* node) {
   if (!m_compileOkay)
     return OSRExitJumpPlaceholder();
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
   unsigned index = m_jit.codeBlock()->numberOfOSRExits();
   m_jit.appendExitInfo();
-  m_jit.codeBlock()->appendOSRExit(
-      OSRExit(kind, jsValueSource,
-              m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), this,
-              m_stream->size()));
+  m_jit.codeBlock()->appendOSRExit(OSRExit(
+      kind, jsValueSource, m_jit.graph().methodOfGettingAValueProfileFor(node),
+      this, m_stream->size()));
   return OSRExitJumpPlaceholder(index);
 }
 
@@ -163,23 +161,22 @@ OSRExitJumpPlaceholder SpeculativeJIT::speculationCheck(
     ExitKind kind,
     JSValueSource jsValueSource,
     Edge nodeUse) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  return speculationCheck(kind, jsValueSource, nodeUse.index());
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  return speculationCheck(kind, jsValueSource, nodeUse.node());
 }
 
 void SpeculativeJIT::speculationCheck(
     ExitKind kind,
     JSValueSource jsValueSource,
-    NodeIndex nodeIndex,
+    Node* node,
     const MacroAssembler::JumpList& jumpsToFail) {
   if (!m_compileOkay)
     return;
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
   m_jit.appendExitInfo(jumpsToFail);
-  m_jit.codeBlock()->appendOSRExit(
-      OSRExit(kind, jsValueSource,
-              m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), this,
-              m_stream->size()));
+  m_jit.codeBlock()->appendOSRExit(OSRExit(
+      kind, jsValueSource, m_jit.graph().methodOfGettingAValueProfileFor(node),
+      this, m_stream->size()));
 }
 
 void SpeculativeJIT::speculationCheck(
@@ -187,24 +184,24 @@ void SpeculativeJIT::speculationCheck(
     JSValueSource jsValueSource,
     Edge nodeUse,
     const MacroAssembler::JumpList& jumpsToFail) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  speculationCheck(kind, jsValueSource, nodeUse.index(), jumpsToFail);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  speculationCheck(kind, jsValueSource, nodeUse.node(), jumpsToFail);
 }
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       JSValueSource jsValueSource,
-                                      NodeIndex nodeIndex,
+                                      Node* node,
                                       MacroAssembler::Jump jumpToFail,
                                       const SpeculationRecovery& recovery) {
   if (!m_compileOkay)
     return;
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
   m_jit.codeBlock()->appendSpeculationRecovery(recovery);
   m_jit.appendExitInfo(jumpToFail);
   m_jit.codeBlock()->appendOSRExit(OSRExit(
-      kind, jsValueSource,
-      m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), this,
-      m_stream->size(), m_jit.codeBlock()->numberOfSpeculationRecoveries()));
+      kind, jsValueSource, m_jit.graph().methodOfGettingAValueProfileFor(node),
+      this, m_stream->size(),
+      m_jit.codeBlock()->numberOfSpeculationRecoveries()));
 }
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
@@ -212,17 +209,17 @@ void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       Edge nodeUse,
                                       MacroAssembler::Jump jumpToFail,
                                       const SpeculationRecovery& recovery) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  speculationCheck(kind, jsValueSource, nodeUse.index(), jumpToFail, recovery);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  speculationCheck(kind, jsValueSource, nodeUse.node(), jumpToFail, recovery);
 }
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       JSValueSource jsValueSource,
-                                      NodeIndex nodeIndex,
+                                      Node* node,
                                       MacroAssembler::Jump jumpToFail,
                                       const SpeculationRecovery& recovery,
                                       SpeculationDirection direction) {
-  speculationCheck(kind, jsValueSource, nodeIndex, jumpToFail, recovery);
+  speculationCheck(kind, jsValueSource, node, jumpToFail, recovery);
   if (direction == ForwardSpeculation)
     convertLastOSRExitToForward();
 }
@@ -230,14 +227,14 @@ void SpeculativeJIT::speculationCheck(ExitKind kind,
 JumpReplacementWatchpoint* SpeculativeJIT::speculationWatchpoint(
     ExitKind kind,
     JSValueSource jsValueSource,
-    NodeIndex nodeIndex) {
+    Node* node) {
   if (!m_compileOkay)
     return 0;
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
   m_jit.appendExitInfo(JITCompiler::JumpList());
   OSRExit& exit = m_jit.codeBlock()->osrExit(m_jit.codeBlock()->appendOSRExit(
       OSRExit(kind, jsValueSource,
-              m_jit.graph().methodOfGettingAValueProfileFor(nodeIndex), this,
+              m_jit.graph().methodOfGettingAValueProfileFor(node), this,
               m_stream->size())));
   exit.m_watchpointIndex = m_jit.codeBlock()->appendWatchpoint(
       JumpReplacementWatchpoint(m_jit.watchpointLabel()));
@@ -246,7 +243,7 @@ JumpReplacementWatchpoint* SpeculativeJIT::speculationWatchpoint(
 
 JumpReplacementWatchpoint* SpeculativeJIT::speculationWatchpoint(
     ExitKind kind) {
-  return speculationWatchpoint(kind, JSValueSource(), NoNode);
+  return speculationWatchpoint(kind, JSValueSource(), 0);
 }
 
 void SpeculativeJIT::convertLastOSRExitToForward(
@@ -255,12 +252,11 @@ void SpeculativeJIT::convertLastOSRExitToForward(
     // Check that either the current node is a SetLocal, or the preceding node
     // was a
     // SetLocal with the same code origin.
-    if (at(m_compileIndex).op() != SetLocal) {
-      Node* setLocal =
-          &at(m_jit.graph().m_blocks[m_block]->at(m_indexInBlock - 1));
+    if (m_currentNode->op() != SetLocal) {
+      Node* setLocal = m_jit.graph().m_blocks[m_block]->at(m_indexInBlock - 1);
       ASSERT_UNUSED(setLocal, setLocal->op() == SetLocal);
       ASSERT_UNUSED(setLocal,
-                    setLocal->codeOrigin == at(m_compileIndex).codeOrigin);
+                    setLocal->codeOrigin == m_currentNode->codeOrigin);
     }
 
     // Find the next node.
@@ -276,13 +272,13 @@ void SpeculativeJIT::convertLastOSRExitToForward(
         ASSERT(node->op() == Jump);
         return;
       }
-      node = &at(m_jit.graph().m_blocks[m_block]->at(indexInBlock));
-      if (node->codeOrigin != at(m_compileIndex).codeOrigin)
+      node = m_jit.graph().m_blocks[m_block]->at(indexInBlock);
+      if (node->codeOrigin != m_currentNode->codeOrigin)
         break;
       indexInBlock++;
     }
 
-    ASSERT(node->codeOrigin != at(m_compileIndex).codeOrigin);
+    ASSERT(node->codeOrigin != m_currentNode->codeOrigin);
     OSRExit& exit = m_jit.codeBlock()->lastOSRExit();
     exit.m_codeOrigin = node->codeOrigin;
     return;
@@ -290,32 +286,31 @@ void SpeculativeJIT::convertLastOSRExitToForward(
 
   unsigned setLocalIndexInBlock = m_indexInBlock + 1;
 
-  Node* setLocal =
-      &at(m_jit.graph().m_blocks[m_block]->at(setLocalIndexInBlock));
+  Node* setLocal = m_jit.graph().m_blocks[m_block]->at(setLocalIndexInBlock);
   bool hadInt32ToDouble = false;
 
   if (setLocal->op() == Int32ToDouble) {
-    setLocal = &at(m_jit.graph().m_blocks[m_block]->at(++setLocalIndexInBlock));
+    setLocal = m_jit.graph().m_blocks[m_block]->at(++setLocalIndexInBlock);
     hadInt32ToDouble = true;
   }
   if (setLocal->op() == Flush || setLocal->op() == Phantom)
-    setLocal = &at(m_jit.graph().m_blocks[m_block]->at(++setLocalIndexInBlock));
+    setLocal = m_jit.graph().m_blocks[m_block]->at(++setLocalIndexInBlock);
 
   if (hadInt32ToDouble)
-    ASSERT(at(setLocal->child1()).child1() == m_compileIndex);
+    ASSERT(setLocal->child1()->child1() == m_currentNode);
   else
-    ASSERT(setLocal->child1() == m_compileIndex);
+    ASSERT(setLocal->child1() == m_currentNode);
   ASSERT(setLocal->op() == SetLocal);
-  ASSERT(setLocal->codeOrigin == at(m_compileIndex).codeOrigin);
+  ASSERT(setLocal->codeOrigin == m_currentNode->codeOrigin);
 
   Node* nextNode =
-      &at(m_jit.graph().m_blocks[m_block]->at(setLocalIndexInBlock + 1));
+      m_jit.graph().m_blocks[m_block]->at(setLocalIndexInBlock + 1);
   if (nextNode->op() == Jump &&
-      nextNode->codeOrigin == at(m_compileIndex).codeOrigin) {
+      nextNode->codeOrigin == m_currentNode->codeOrigin) {
     // We're at an inlined return. Use a backward speculation instead.
     return;
   }
-  ASSERT(nextNode->codeOrigin != at(m_compileIndex).codeOrigin);
+  ASSERT(nextNode->codeOrigin != m_currentNode->codeOrigin);
 
   OSRExit& exit = m_jit.codeBlock()->lastOSRExit();
   exit.m_codeOrigin = nextNode->codeOrigin;
@@ -344,68 +339,68 @@ JumpReplacementWatchpoint* SpeculativeJIT::speculationWatchpoint(
 void SpeculativeJIT::forwardSpeculationCheck(
     ExitKind kind,
     JSValueSource jsValueSource,
-    NodeIndex nodeIndex,
+    Node* node,
     MacroAssembler::Jump jumpToFail,
     const ValueRecovery& valueRecovery) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  speculationCheck(kind, jsValueSource, nodeIndex, jumpToFail);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  speculationCheck(kind, jsValueSource, node, jumpToFail);
   convertLastOSRExitToForward(valueRecovery);
 }
 
 void SpeculativeJIT::forwardSpeculationCheck(
     ExitKind kind,
     JSValueSource jsValueSource,
-    NodeIndex nodeIndex,
+    Node* node,
     const MacroAssembler::JumpList& jumpsToFail,
     const ValueRecovery& valueRecovery) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  speculationCheck(kind, jsValueSource, nodeIndex, jumpsToFail);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  speculationCheck(kind, jsValueSource, node, jumpsToFail);
   convertLastOSRExitToForward(valueRecovery);
 }
 
 void SpeculativeJIT::speculationCheck(ExitKind kind,
                                       JSValueSource jsValueSource,
-                                      NodeIndex nodeIndex,
+                                      Node* node,
                                       MacroAssembler::Jump jumpToFail,
                                       SpeculationDirection direction) {
   if (direction == ForwardSpeculation)
-    forwardSpeculationCheck(kind, jsValueSource, nodeIndex, jumpToFail);
+    forwardSpeculationCheck(kind, jsValueSource, node, jumpToFail);
   else
-    speculationCheck(kind, jsValueSource, nodeIndex, jumpToFail);
+    speculationCheck(kind, jsValueSource, node, jumpToFail);
 }
 
 void SpeculativeJIT::terminateSpeculativeExecution(ExitKind kind,
                                                    JSValueRegs jsValueRegs,
-                                                   NodeIndex nodeIndex) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+                                                   Node* node) {
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLogF("SpeculativeJIT was terminated.\n");
 #endif
   if (!m_compileOkay)
     return;
-  speculationCheck(kind, jsValueRegs, nodeIndex, m_jit.jump());
+  speculationCheck(kind, jsValueRegs, node, m_jit.jump());
   m_compileOkay = false;
 }
 
 void SpeculativeJIT::terminateSpeculativeExecution(ExitKind kind,
                                                    JSValueRegs jsValueRegs,
                                                    Edge nodeUse) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
-  terminateSpeculativeExecution(kind, jsValueRegs, nodeUse.index());
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
+  terminateSpeculativeExecution(kind, jsValueRegs, nodeUse.node());
 }
 
 void SpeculativeJIT::terminateSpeculativeExecution(
     ExitKind kind,
     JSValueRegs jsValueRegs,
-    NodeIndex nodeIndex,
+    Node* node,
     SpeculationDirection direction) {
-  ASSERT(at(m_compileIndex).canExit() || m_isCheckingArgumentTypes);
+  ASSERT(m_isCheckingArgumentTypes || m_currentNode->canExit());
 #if DFG_ENABLE(DEBUG_VERBOSE)
   dataLogF("SpeculativeJIT was terminated.\n");
 #endif
   if (!m_compileOkay)
     return;
-  speculationCheck(kind, jsValueRegs, nodeIndex, m_jit.jump(), direction);
+  speculationCheck(kind, jsValueRegs, node, m_jit.jump(), direction);
   m_compileOkay = false;
 }
 
@@ -444,8 +439,7 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
     VirtualRegister spillMe,
     GPRReg source) {
   GenerationInfo& info = m_generationInfo[spillMe];
-  NodeIndex nodeIndex = info.nodeIndex();
-  Node& node = at(nodeIndex);
+  Node* node = info.node();
   DataFormat registerFormat = info.registerFormat();
   ASSERT(registerFormat != DataFormatNone);
   ASSERT(registerFormat != DataFormatDouble);
@@ -481,8 +475,8 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
   if (registerFormat == DataFormatInteger) {
     ASSERT(info.gpr() == source);
     ASSERT(isJSInteger(info.registerFormat()));
-    if (node.hasConstant()) {
-      ASSERT(isInt32Constant(nodeIndex));
+    if (node->hasConstant()) {
+      ASSERT(isInt32Constant(node));
       fillAction = SetInt32Constant;
     } else
       fillAction = Load32Payload;
@@ -492,16 +486,16 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
     fillAction = DoNothingForFill;
 #elif USE(JSVALUE32_64)
     ASSERT(info.gpr() == source);
-    if (node.hasConstant()) {
-      ASSERT(isBooleanConstant(nodeIndex));
+    if (node->hasConstant()) {
+      ASSERT(isBooleanConstant(node));
       fillAction = SetBooleanConstant;
     } else
       fillAction = Load32Payload;
 #endif
   } else if (registerFormat == DataFormatCell) {
     ASSERT(info.gpr() == source);
-    if (node.hasConstant()) {
-      JSValue value = valueOfJSConstant(nodeIndex);
+    if (node->hasConstant()) {
+      JSValue value = valueOfJSConstant(node);
       ASSERT_UNUSED(value, value.isCell());
       fillAction = SetCellConstant;
     } else {
@@ -518,8 +512,8 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
     ASSERT(registerFormat & DataFormatJS);
 #if USE(JSVALUE64)
     ASSERT(info.gpr() == source);
-    if (node.hasConstant()) {
-      if (valueOfJSConstant(nodeIndex).isCell())
+    if (node->hasConstant()) {
+      if (valueOfJSConstant(node).isCell())
         fillAction = SetTrustedJSConstant;
       else
         fillAction = SetJSConstant;
@@ -533,7 +527,7 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
       fillAction = Load64;
 #else
     ASSERT(info.tagGPR() == source || info.payloadGPR() == source);
-    if (node.hasConstant())
+    if (node->hasConstant())
       fillAction =
           info.tagGPR() == source ? SetJSConstantTag : SetJSConstantPayload;
     else if (info.payloadGPR() == source)
@@ -560,15 +554,14 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForGPR(
 #endif
   }
 
-  return SilentRegisterSavePlan(spillAction, fillAction, nodeIndex, source);
+  return SilentRegisterSavePlan(spillAction, fillAction, node, source);
 }
 
 SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForFPR(
     VirtualRegister spillMe,
     FPRReg source) {
   GenerationInfo& info = m_generationInfo[spillMe];
-  NodeIndex nodeIndex = info.nodeIndex();
-  Node& node = at(nodeIndex);
+  Node* node = info.node();
   ASSERT(info.registerFormat() == DataFormatDouble);
 
   SilentSpillAction spillAction;
@@ -577,15 +570,15 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForFPR(
   if (!info.needsSpill())
     spillAction = DoNothingForSpill;
   else {
-    ASSERT(!at(info.nodeIndex()).hasConstant());
+    ASSERT(!node->hasConstant());
     ASSERT(info.spillFormat() == DataFormatNone);
     ASSERT(info.fpr() == source);
     spillAction = StoreDouble;
   }
 
 #if USE(JSVALUE64)
-  if (node.hasConstant()) {
-    ASSERT(isNumberConstant(nodeIndex));
+  if (node->hasConstant()) {
+    ASSERT(isNumberConstant(node));
     fillAction = SetDoubleConstant;
   } else if (info.spillFormat() != DataFormatNone &&
              info.spillFormat() != DataFormatDouble) {
@@ -598,14 +591,14 @@ SilentRegisterSavePlan SpeculativeJIT::silentSavePlanForFPR(
 #elif USE(JSVALUE32_64)
   ASSERT(info.registerFormat() == DataFormatDouble ||
          info.registerFormat() == DataFormatJSDouble);
-  if (node.hasConstant()) {
-    ASSERT(isNumberConstant(nodeIndex));
+  if (node->hasConstant()) {
+    ASSERT(isNumberConstant(node));
     fillAction = SetDoubleConstant;
   } else
     fillAction = LoadDouble;
 #endif
 
-  return SilentRegisterSavePlan(spillAction, fillAction, nodeIndex, source);
+  return SilentRegisterSavePlan(spillAction, fillAction, node, source);
 }
 
 void SpeculativeJIT::silentSpill(const SilentRegisterSavePlan& plan) {
@@ -613,27 +606,26 @@ void SpeculativeJIT::silentSpill(const SilentRegisterSavePlan& plan) {
     case DoNothingForSpill:
       break;
     case Store32Tag:
-      m_jit.store32(plan.gpr(), JITCompiler::tagFor(
-                                    at(plan.nodeIndex()).virtualRegister()));
+      m_jit.store32(plan.gpr(),
+                    JITCompiler::tagFor(plan.node()->virtualRegister()));
       break;
     case Store32Payload:
-      m_jit.store32(plan.gpr(), JITCompiler::payloadFor(
-                                    at(plan.nodeIndex()).virtualRegister()));
+      m_jit.store32(plan.gpr(),
+                    JITCompiler::payloadFor(plan.node()->virtualRegister()));
       break;
     case StorePtr:
-      m_jit.storePtr(plan.gpr(), JITCompiler::addressFor(
-                                     at(plan.nodeIndex()).virtualRegister()));
+      m_jit.storePtr(plan.gpr(),
+                     JITCompiler::addressFor(plan.node()->virtualRegister()));
       break;
 #if USE(JSVALUE64)
     case Store64:
-      m_jit.store64(plan.gpr(), JITCompiler::addressFor(
-                                    at(plan.nodeIndex()).virtualRegister()));
+      m_jit.store64(plan.gpr(),
+                    JITCompiler::addressFor(plan.node()->virtualRegister()));
       break;
 #endif
     case StoreDouble:
       m_jit.storeDouble(
-          plan.fpr(),
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()));
+          plan.fpr(), JITCompiler::addressFor(plan.node()->virtualRegister()));
       break;
     default:
       RELEASE_ASSERT_NOT_REACHED();
@@ -649,55 +641,50 @@ void SpeculativeJIT::silentFill(const SilentRegisterSavePlan& plan,
     case DoNothingForFill:
       break;
     case SetInt32Constant:
-      m_jit.move(Imm32(valueOfInt32Constant(plan.nodeIndex())), plan.gpr());
+      m_jit.move(Imm32(valueOfInt32Constant(plan.node())), plan.gpr());
       break;
     case SetBooleanConstant:
-      m_jit.move(TrustedImm32(valueOfBooleanConstant(plan.nodeIndex())),
-                 plan.gpr());
+      m_jit.move(TrustedImm32(valueOfBooleanConstant(plan.node())), plan.gpr());
       break;
     case SetCellConstant:
-      m_jit.move(TrustedImmPtr(valueOfJSConstant(plan.nodeIndex()).asCell()),
+      m_jit.move(TrustedImmPtr(valueOfJSConstant(plan.node()).asCell()),
                  plan.gpr());
       break;
 #if USE(JSVALUE64)
     case SetTrustedJSConstant:
-      m_jit.move(valueOfJSConstantAsImm64(plan.nodeIndex()).asTrustedImm64(),
+      m_jit.move(valueOfJSConstantAsImm64(plan.node()).asTrustedImm64(),
                  plan.gpr());
       break;
     case SetJSConstant:
-      m_jit.move(valueOfJSConstantAsImm64(plan.nodeIndex()), plan.gpr());
+      m_jit.move(valueOfJSConstantAsImm64(plan.node()), plan.gpr());
       break;
     case SetDoubleConstant:
-      m_jit.move(Imm64(reinterpretDoubleToInt64(
-                     valueOfNumberConstant(plan.nodeIndex()))),
-                 canTrample);
+      m_jit.move(
+          Imm64(reinterpretDoubleToInt64(valueOfNumberConstant(plan.node()))),
+          canTrample);
       m_jit.move64ToDouble(canTrample, plan.fpr());
       break;
     case Load32PayloadBoxInt:
-      m_jit.load32(
-          JITCompiler::payloadFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.gpr());
+      m_jit.load32(JITCompiler::payloadFor(plan.node()->virtualRegister()),
+                   plan.gpr());
       m_jit.or64(GPRInfo::tagTypeNumberRegister, plan.gpr());
       break;
     case LoadDoubleBoxDouble:
-      m_jit.load64(
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.gpr());
+      m_jit.load64(JITCompiler::addressFor(plan.node()->virtualRegister()),
+                   plan.gpr());
       m_jit.sub64(GPRInfo::tagTypeNumberRegister, plan.gpr());
       break;
     case LoadJSUnboxDouble:
-      m_jit.load64(
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()),
-          canTrample);
+      m_jit.load64(JITCompiler::addressFor(plan.node()->virtualRegister()),
+                   canTrample);
       unboxDouble(canTrample, plan.fpr());
       break;
 #else
     case SetJSConstantTag:
-      m_jit.move(Imm32(valueOfJSConstant(plan.nodeIndex()).tag()), plan.gpr());
+      m_jit.move(Imm32(valueOfJSConstant(plan.node()).tag()), plan.gpr());
       break;
     case SetJSConstantPayload:
-      m_jit.move(Imm32(valueOfJSConstant(plan.nodeIndex()).payload()),
-                 plan.gpr());
+      m_jit.move(Imm32(valueOfJSConstant(plan.node()).payload()), plan.gpr());
       break;
     case SetInt32Tag:
       m_jit.move(TrustedImm32(JSValue::Int32Tag), plan.gpr());
@@ -709,34 +696,30 @@ void SpeculativeJIT::silentFill(const SilentRegisterSavePlan& plan,
       m_jit.move(TrustedImm32(JSValue::BooleanTag), plan.gpr());
       break;
     case SetDoubleConstant:
-      m_jit.loadDouble(addressOfDoubleConstant(plan.nodeIndex()), plan.fpr());
+      m_jit.loadDouble(addressOfDoubleConstant(plan.node()), plan.fpr());
       break;
 #endif
     case Load32Tag:
-      m_jit.load32(JITCompiler::tagFor(at(plan.nodeIndex()).virtualRegister()),
+      m_jit.load32(JITCompiler::tagFor(plan.node()->virtualRegister()),
                    plan.gpr());
       break;
     case Load32Payload:
-      m_jit.load32(
-          JITCompiler::payloadFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.gpr());
+      m_jit.load32(JITCompiler::payloadFor(plan.node()->virtualRegister()),
+                   plan.gpr());
       break;
     case LoadPtr:
-      m_jit.loadPtr(
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.gpr());
+      m_jit.loadPtr(JITCompiler::addressFor(plan.node()->virtualRegister()),
+                    plan.gpr());
       break;
 #if USE(JSVALUE64)
     case Load64:
-      m_jit.load64(
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.gpr());
+      m_jit.load64(JITCompiler::addressFor(plan.node()->virtualRegister()),
+                   plan.gpr());
       break;
 #endif
     case LoadDouble:
-      m_jit.loadDouble(
-          JITCompiler::addressFor(at(plan.nodeIndex()).virtualRegister()),
-          plan.fpr());
+      m_jit.loadDouble(JITCompiler::addressFor(plan.node()->virtualRegister()),
+                       plan.fpr());
       break;
     default:
       RELEASE_ASSERT_NOT_REACHED();
@@ -874,24 +857,24 @@ JITCompiler::JumpList SpeculativeJIT::jumpSlowForUnwantedArrayMode(
   return result;
 }
 
-void SpeculativeJIT::checkArray(Node& node) {
-  ASSERT(node.arrayMode().isSpecific());
-  ASSERT(!node.arrayMode().doesConversion());
+void SpeculativeJIT::checkArray(Node* node) {
+  ASSERT(node->arrayMode().isSpecific());
+  ASSERT(!node->arrayMode().doesConversion());
 
-  SpeculateCellOperand base(this, node.child1());
+  SpeculateCellOperand base(this, node->child1());
   GPRReg baseReg = base.gpr();
 
-  const TypedArrayDescriptor* result = typedArrayDescriptor(node.arrayMode());
+  const TypedArrayDescriptor* result = typedArrayDescriptor(node->arrayMode());
 
-  if (node.arrayMode().alreadyChecked(m_jit.graph(), node,
-                                      m_state.forNode(node.child1()))) {
-    noResult(m_compileIndex);
+  if (node->arrayMode().alreadyChecked(m_jit.graph(), node,
+                                       m_state.forNode(node->child1()))) {
+    noResult(m_currentNode);
     return;
   }
 
   const ClassInfo* expectedClassInfo = 0;
 
-  switch (node.arrayMode().type()) {
+  switch (node->arrayMode().type()) {
     case Array::String:
       expectedClassInfo = &JSString::s_info;
       break;
@@ -907,11 +890,11 @@ void SpeculativeJIT::checkArray(Node& node) {
       m_jit.load8(
           MacroAssembler::Address(tempGPR, Structure::indexingTypeOffset()),
           tempGPR);
-      speculationCheck(BadIndexingType, JSValueSource::unboxedCell(baseReg),
-                       NoNode,
-                       jumpSlowForUnwantedArrayMode(tempGPR, node.arrayMode()));
+      speculationCheck(
+          BadIndexingType, JSValueSource::unboxedCell(baseReg), 0,
+          jumpSlowForUnwantedArrayMode(tempGPR, node->arrayMode()));
 
-      noResult(m_compileIndex);
+      noResult(m_currentNode);
       return;
     }
     case Array::Arguments:
@@ -937,24 +920,24 @@ void SpeculativeJIT::checkArray(Node& node) {
   m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
                 temp.gpr());
   speculationCheck(
-      Uncountable, JSValueRegs(), NoNode,
+      Uncountable, JSValueRegs(), 0,
       m_jit.branchPtr(
           MacroAssembler::NotEqual,
           MacroAssembler::Address(temp.gpr(), Structure::classInfoOffset()),
           MacroAssembler::TrustedImmPtr(expectedClassInfo)));
 
-  noResult(m_compileIndex);
+  noResult(m_currentNode);
 }
 
-void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
-  ASSERT(node.arrayMode().doesConversion());
+void SpeculativeJIT::arrayify(Node* node, GPRReg baseReg, GPRReg propertyReg) {
+  ASSERT(node->arrayMode().doesConversion());
 
   GPRTemporary temp(this);
   GPRTemporary structure;
   GPRReg tempGPR = temp.gpr();
   GPRReg structureGPR = InvalidGPRReg;
 
-  if (node.op() != ArrayifyToStructure) {
+  if (node->op() != ArrayifyToStructure) {
     GPRTemporary realStructure(this);
     structure.adopt(realStructure);
     structureGPR = structure.gpr();
@@ -963,11 +946,11 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
   // We can skip all that comes next if we already have array storage.
   MacroAssembler::JumpList slowPath;
 
-  if (node.op() == ArrayifyToStructure) {
+  if (node->op() == ArrayifyToStructure) {
     slowPath.append(m_jit.branchWeakPtr(
         JITCompiler::NotEqual,
         JITCompiler::Address(baseReg, JSCell::structureOffset()),
-        node.structure()));
+        node->structure()));
   } else {
     m_jit.loadPtr(MacroAssembler::Address(baseReg, JSCell::structureOffset()),
                   structureGPR);
@@ -976,33 +959,32 @@ void SpeculativeJIT::arrayify(Node& node, GPRReg baseReg, GPRReg propertyReg) {
         MacroAssembler::Address(structureGPR, Structure::indexingTypeOffset()),
         tempGPR);
 
-    slowPath.append(jumpSlowForUnwantedArrayMode(tempGPR, node.arrayMode()));
+    slowPath.append(jumpSlowForUnwantedArrayMode(tempGPR, node->arrayMode()));
   }
 
   addSlowPathGenerator(adoptPtr(new ArrayifySlowPathGenerator(
       slowPath, this, node, baseReg, propertyReg, tempGPR, structureGPR)));
 
-  noResult(m_compileIndex);
+  noResult(m_currentNode);
 }
 
-void SpeculativeJIT::arrayify(Node& node) {
-  ASSERT(node.arrayMode().isSpecific());
+void SpeculativeJIT::arrayify(Node* node) {
+  ASSERT(node->arrayMode().isSpecific());
 
-  SpeculateCellOperand base(this, node.child1());
+  SpeculateCellOperand base(this, node->child1());
 
-  if (!node.child2()) {
+  if (!node->child2()) {
     arrayify(node, base.gpr(), InvalidGPRReg);
     return;
   }
 
-  SpeculateIntegerOperand property(this, node.child2());
+  SpeculateIntegerOperand property(this, node->child2());
 
   arrayify(node, base.gpr(), property.gpr());
 }
 
-GPRReg SpeculativeJIT::fillStorage(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
-  VirtualRegister virtualRegister = node.virtualRegister();
+GPRReg SpeculativeJIT::fillStorage(Node* node) {
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
   switch (info.registerFormat()) {
@@ -1016,7 +998,7 @@ GPRReg SpeculativeJIT::fillStorage(NodeIndex nodeIndex) {
       }
 
       // Must be a cell; fill it as a cell and then return the pointer.
-      return fillSpeculateCell(nodeIndex, BackwardSpeculation);
+      return fillSpeculateCell(node, BackwardSpeculation);
     }
 
     case DataFormatStorage: {
@@ -1026,107 +1008,98 @@ GPRReg SpeculativeJIT::fillStorage(NodeIndex nodeIndex) {
     }
 
     default:
-      return fillSpeculateCell(nodeIndex, BackwardSpeculation);
+      return fillSpeculateCell(node, BackwardSpeculation);
   }
 }
 
-void SpeculativeJIT::useChildren(Node& node) {
-  if (node.flags() & NodeHasVarArgs) {
-    for (unsigned childIdx = node.firstChild();
-         childIdx < node.firstChild() + node.numChildren(); childIdx++) {
+void SpeculativeJIT::useChildren(Node* node) {
+  if (node->flags() & NodeHasVarArgs) {
+    for (unsigned childIdx = node->firstChild();
+         childIdx < node->firstChild() + node->numChildren(); childIdx++) {
       if (!!m_jit.graph().m_varArgChildren[childIdx])
         use(m_jit.graph().m_varArgChildren[childIdx]);
     }
   } else {
-    Edge child1 = node.child1();
+    Edge child1 = node->child1();
     if (!child1) {
-      ASSERT(!node.child2() && !node.child3());
+      ASSERT(!node->child2() && !node->child3());
       return;
     }
     use(child1);
 
-    Edge child2 = node.child2();
+    Edge child2 = node->child2();
     if (!child2) {
-      ASSERT(!node.child3());
+      ASSERT(!node->child3());
       return;
     }
     use(child2);
 
-    Edge child3 = node.child3();
+    Edge child3 = node->child3();
     if (!child3)
       return;
     use(child3);
   }
 }
 
-bool SpeculativeJIT::isStrictInt32(NodeIndex nodeIndex) {
-  if (isInt32Constant(nodeIndex))
+bool SpeculativeJIT::isStrictInt32(Node* node) {
+  if (isInt32Constant(node))
     return true;
 
-  Node& node = m_jit.graph()[nodeIndex];
-  GenerationInfo& info = m_generationInfo[node.virtualRegister()];
+  GenerationInfo& info = m_generationInfo[node->virtualRegister()];
 
   return info.registerFormat() == DataFormatInteger;
 }
 
-bool SpeculativeJIT::isKnownInteger(NodeIndex nodeIndex) {
-  if (isInt32Constant(nodeIndex))
+bool SpeculativeJIT::isKnownInteger(Node* node) {
+  if (isInt32Constant(node))
     return true;
 
-  Node& node = m_jit.graph()[nodeIndex];
-
-  if (node.hasInt32Result())
+  if (node->hasInt32Result())
     return true;
 
-  GenerationInfo& info = m_generationInfo[node.virtualRegister()];
+  GenerationInfo& info = m_generationInfo[node->virtualRegister()];
 
   return info.isJSInteger();
 }
 
-bool SpeculativeJIT::isKnownNumeric(NodeIndex nodeIndex) {
-  if (isInt32Constant(nodeIndex) || isNumberConstant(nodeIndex))
+bool SpeculativeJIT::isKnownNumeric(Node* node) {
+  if (isInt32Constant(node) || isNumberConstant(node))
     return true;
 
-  Node& node = m_jit.graph()[nodeIndex];
-
-  if (node.hasNumberResult())
+  if (node->hasNumberResult())
     return true;
 
-  GenerationInfo& info = m_generationInfo[node.virtualRegister()];
+  GenerationInfo& info = m_generationInfo[node->virtualRegister()];
 
   return info.isJSInteger() || info.isJSDouble();
 }
 
-bool SpeculativeJIT::isKnownCell(NodeIndex nodeIndex) {
-  return m_generationInfo[m_jit.graph()[nodeIndex].virtualRegister()]
-      .isJSCell();
+bool SpeculativeJIT::isKnownCell(Node* node) {
+  return m_generationInfo[node->virtualRegister()].isJSCell();
 }
 
-bool SpeculativeJIT::isKnownNotCell(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
-  VirtualRegister virtualRegister = node.virtualRegister();
+bool SpeculativeJIT::isKnownNotCell(Node* node) {
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
-  if (node.hasConstant() && !valueOfJSConstant(nodeIndex).isCell())
+  if (node->hasConstant() && !valueOfJSConstant(node).isCell())
     return true;
   return !(info.isJSCell() || info.isUnknownJS());
 }
 
-bool SpeculativeJIT::isKnownNotInteger(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
-  VirtualRegister virtualRegister = node.virtualRegister();
+bool SpeculativeJIT::isKnownNotInteger(Node* node) {
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
   return info.isJSDouble() || info.isJSCell() || info.isJSBoolean() ||
-         (node.hasConstant() && !valueOfJSConstant(nodeIndex).isInt32());
+         (node->hasConstant() && !valueOfJSConstant(node).isInt32());
 }
 
-bool SpeculativeJIT::isKnownNotNumber(NodeIndex nodeIndex) {
-  Node& node = m_jit.graph()[nodeIndex];
-  VirtualRegister virtualRegister = node.virtualRegister();
+bool SpeculativeJIT::isKnownNotNumber(Node* node) {
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
   return (!info.isJSDouble() && !info.isJSInteger() && !info.isUnknownJS()) ||
-         (node.hasConstant() && !isNumberConstant(nodeIndex));
+         (node->hasConstant() && !isNumberConstant(node));
 }
 
 void SpeculativeJIT::writeBarrier(MacroAssembler& jit,
@@ -1192,7 +1165,7 @@ void SpeculativeJIT::writeBarrier(GPRReg ownerGPR,
   UNUSED_PARAM(scratch2);
   UNUSED_PARAM(useKind);
 
-  if (isKnownNotCell(valueUse.index()))
+  if (isKnownNotCell(valueUse.node()))
     return;
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
@@ -1215,8 +1188,8 @@ void SpeculativeJIT::writeBarrier(GPRReg ownerGPR,
 
   JITCompiler::Jump rhsNotCell;
   bool hadCellCheck = false;
-  if (!isKnownCell(valueUse.index()) &&
-      !isCellSpeculation(m_jit.getSpeculation(valueUse.index()))) {
+  if (!isKnownCell(valueUse.node()) &&
+      !isCellSpeculation(m_jit.getSpeculation(valueUse.node()))) {
     hadCellCheck = true;
     rhsNotCell = m_jit.branchIfNotCell(valueGPR);
   }
@@ -1274,7 +1247,7 @@ void SpeculativeJIT::writeBarrier(JSCell* owner,
   UNUSED_PARAM(scratch);
   UNUSED_PARAM(useKind);
 
-  if (isKnownNotCell(valueUse.index()))
+  if (isKnownNotCell(valueUse.node()))
     return;
 
 #if ENABLE(WRITE_BARRIER_PROFILING)
@@ -1284,8 +1257,8 @@ void SpeculativeJIT::writeBarrier(JSCell* owner,
 #if ENABLE(GGC)
   JITCompiler::Jump rhsNotCell;
   bool hadCellCheck = false;
-  if (!isKnownCell(valueUse.index()) &&
-      !isCellSpeculation(m_jit.getSpeculation(valueUse.index()))) {
+  if (!isKnownCell(valueUse.node()) &&
+      !isCellSpeculation(m_jit.getSpeculation(valueUse.node()))) {
     hadCellCheck = true;
     rhsNotCell = m_jit.branchIfNotCell(valueGPR);
   }
@@ -1307,20 +1280,19 @@ void SpeculativeJIT::writeBarrier(JSCell* owner,
 }
 
 bool SpeculativeJIT::nonSpeculativeCompare(
-    Node& node,
+    Node* node,
     MacroAssembler::RelationalCondition cond,
     S_DFGOperation_EJJ helperFunction) {
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock != UINT_MAX) {
-    NodeIndex branchNodeIndex =
-        m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
+    Node* branchNode = m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
 
-    ASSERT(node.adjustedRefCount() == 1);
+    ASSERT(node->adjustedRefCount() == 1);
 
-    nonSpeculativePeepholeBranch(node, branchNodeIndex, cond, helperFunction);
+    nonSpeculativePeepholeBranch(node, branchNode, cond, helperFunction);
 
     m_indexInBlock = branchIndexInBlock;
-    m_compileIndex = branchNodeIndex;
+    m_currentNode = branchNode;
 
     return true;
   }
@@ -1330,18 +1302,17 @@ bool SpeculativeJIT::nonSpeculativeCompare(
   return false;
 }
 
-bool SpeculativeJIT::nonSpeculativeStrictEq(Node& node, bool invert) {
+bool SpeculativeJIT::nonSpeculativeStrictEq(Node* node, bool invert) {
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock != UINT_MAX) {
-    NodeIndex branchNodeIndex =
-        m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
+    Node* branchNode = m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
 
-    ASSERT(node.adjustedRefCount() == 1);
+    ASSERT(node->adjustedRefCount() == 1);
 
-    nonSpeculativePeepholeStrictEq(node, branchNodeIndex, invert);
+    nonSpeculativePeepholeStrictEq(node, branchNode, invert);
 
     m_indexInBlock = branchIndexInBlock;
-    m_compileIndex = branchNodeIndex;
+    m_currentNode = branchNode;
 
     return true;
   }
@@ -1530,7 +1501,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit, GPRReg specific)
 
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, SpeculateIntegerOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1540,9 +1511,9 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
                            SpeculateIntegerOperand& op1,
                            SpeculateIntegerOperand& op2)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
-  else if (m_jit->canReuse(op2.index()))
+  else if (m_jit->canReuse(op2.node()))
     m_gpr = m_jit->reuse(op2.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1551,7 +1522,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
                            SpeculateStrictInt32Operand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1559,7 +1530,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
 
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, IntegerOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1569,9 +1540,9 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
                            IntegerOperand& op1,
                            IntegerOperand& op2)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
-  else if (m_jit->canReuse(op2.index()))
+  else if (m_jit->canReuse(op2.node()))
     m_gpr = m_jit->reuse(op2.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1579,7 +1550,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit,
 
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, SpeculateCellOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1587,7 +1558,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit, SpeculateCellOperand& op1)
 
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, SpeculateBooleanOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1596,7 +1567,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit, SpeculateBooleanOperand& op1)
 #if USE(JSVALUE64)
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1604,7 +1575,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1)
 #else
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1, bool tag)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (!op1.isDouble() && m_jit->canReuse(op1.index()))
+  if (!op1.isDouble() && m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(tag ? op1.tagGPR() : op1.payloadGPR());
   else
     m_gpr = m_jit->allocate();
@@ -1613,7 +1584,7 @@ GPRTemporary::GPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1, bool tag)
 
 GPRTemporary::GPRTemporary(SpeculativeJIT* jit, StorageOperand& op1)
     : m_jit(jit), m_gpr(InvalidGPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_gpr = m_jit->reuse(op1.gpr());
   else
     m_gpr = m_jit->allocate();
@@ -1637,7 +1608,7 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit)
 
 FPRTemporary::FPRTemporary(SpeculativeJIT* jit, DoubleOperand& op1)
     : m_jit(jit), m_fpr(InvalidFPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_fpr = m_jit->reuse(op1.fpr());
   else
     m_fpr = m_jit->fprAllocate();
@@ -1647,9 +1618,9 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit,
                            DoubleOperand& op1,
                            DoubleOperand& op2)
     : m_jit(jit), m_fpr(InvalidFPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_fpr = m_jit->reuse(op1.fpr());
-  else if (m_jit->canReuse(op2.index()))
+  else if (m_jit->canReuse(op2.node()))
     m_fpr = m_jit->reuse(op2.fpr());
   else
     m_fpr = m_jit->fprAllocate();
@@ -1657,7 +1628,7 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit,
 
 FPRTemporary::FPRTemporary(SpeculativeJIT* jit, SpeculateDoubleOperand& op1)
     : m_jit(jit), m_fpr(InvalidFPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_fpr = m_jit->reuse(op1.fpr());
   else
     m_fpr = m_jit->fprAllocate();
@@ -1667,9 +1638,9 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit,
                            SpeculateDoubleOperand& op1,
                            SpeculateDoubleOperand& op2)
     : m_jit(jit), m_fpr(InvalidFPRReg) {
-  if (m_jit->canReuse(op1.index()))
+  if (m_jit->canReuse(op1.node()))
     m_fpr = m_jit->reuse(op1.fpr());
-  else if (m_jit->canReuse(op2.index()))
+  else if (m_jit->canReuse(op2.node()))
     m_fpr = m_jit->reuse(op2.fpr());
   else
     m_fpr = m_jit->fprAllocate();
@@ -1678,7 +1649,7 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit,
 #if USE(JSVALUE32_64)
 FPRTemporary::FPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1)
     : m_jit(jit), m_fpr(InvalidFPRReg) {
-  if (op1.isDouble() && m_jit->canReuse(op1.index()))
+  if (op1.isDouble() && m_jit->canReuse(op1.node()))
     m_fpr = m_jit->reuse(op1.fpr());
   else
     m_fpr = m_jit->fprAllocate();
@@ -1686,25 +1657,23 @@ FPRTemporary::FPRTemporary(SpeculativeJIT* jit, JSValueOperand& op1)
 #endif
 
 void SpeculativeJIT::compilePeepHoleDoubleBranch(
-    Node& node,
-    NodeIndex branchNodeIndex,
+    Node* node,
+    Node* branchNode,
     JITCompiler::DoubleCondition condition) {
-  Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = branchNode.takenBlockIndex();
-  BlockIndex notTaken = branchNode.notTakenBlockIndex();
+  BlockIndex taken = branchNode->takenBlockIndex();
+  BlockIndex notTaken = branchNode->notTakenBlockIndex();
 
-  SpeculateDoubleOperand op1(this, node.child1());
-  SpeculateDoubleOperand op2(this, node.child2());
+  SpeculateDoubleOperand op1(this, node->child1());
+  SpeculateDoubleOperand op2(this, node->child2());
 
   branchDouble(condition, op1.fpr(), op2.fpr(), taken);
   jump(notTaken);
 }
 
-void SpeculativeJIT::compilePeepHoleObjectEquality(Node& node,
-                                                   NodeIndex branchNodeIndex) {
-  Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = branchNode.takenBlockIndex();
-  BlockIndex notTaken = branchNode.notTakenBlockIndex();
+void SpeculativeJIT::compilePeepHoleObjectEquality(Node* node,
+                                                   Node* branchNode) {
+  BlockIndex taken = branchNode->takenBlockIndex();
+  BlockIndex notTaken = branchNode->notTakenBlockIndex();
 
   MacroAssembler::RelationalCondition condition = MacroAssembler::Equal;
 
@@ -1715,29 +1684,29 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node& node,
     notTaken = tmp;
   }
 
-  SpeculateCellOperand op1(this, node.child1());
-  SpeculateCellOperand op2(this, node.child2());
+  SpeculateCellOperand op1(this, node->child1());
+  SpeculateCellOperand op2(this, node->child2());
 
   GPRReg op1GPR = op1.gpr();
   GPRReg op2GPR = op2.gpr();
 
   if (m_jit.graph()
-          .globalObjectFor(node.codeOrigin)
+          .globalObjectFor(node->codeOrigin)
           ->masqueradesAsUndefinedWatchpoint()
           ->isStillValid()) {
     m_jit.graph()
-        .globalObjectFor(node.codeOrigin)
+        .globalObjectFor(node->codeOrigin)
         ->masqueradesAsUndefinedWatchpoint()
         ->add(speculationWatchpoint());
     speculationCheck(
-        BadType, JSValueSource::unboxedCell(op1GPR), node.child1().index(),
+        BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
         m_jit.branchPtr(
             MacroAssembler::Equal,
             MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
             MacroAssembler::TrustedImmPtr(
                 m_jit.globalData()->stringStructure.get())));
     speculationCheck(
-        BadType, JSValueSource::unboxedCell(op2GPR), node.child2().index(),
+        BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
         m_jit.branchPtr(
             MacroAssembler::Equal,
             MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
@@ -1750,12 +1719,12 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node& node,
     m_jit.loadPtr(MacroAssembler::Address(op1GPR, JSCell::structureOffset()),
                   structureGPR);
     speculationCheck(
-        BadType, JSValueSource::unboxedCell(op1GPR), node.child1().index(),
+        BadType, JSValueSource::unboxedCell(op1GPR), node->child1(),
         m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
                         MacroAssembler::TrustedImmPtr(
                             m_jit.globalData()->stringStructure.get())));
     speculationCheck(BadType, JSValueSource::unboxedCell(op1GPR),
-                     node.child1().index(),
+                     node->child1(),
                      m_jit.branchTest8(
                          MacroAssembler::NonZero,
                          MacroAssembler::Address(
@@ -1765,12 +1734,12 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node& node,
     m_jit.loadPtr(MacroAssembler::Address(op2GPR, JSCell::structureOffset()),
                   structureGPR);
     speculationCheck(
-        BadType, JSValueSource::unboxedCell(op2GPR), node.child2().index(),
+        BadType, JSValueSource::unboxedCell(op2GPR), node->child2(),
         m_jit.branchPtr(MacroAssembler::Equal, structureGPR,
                         MacroAssembler::TrustedImmPtr(
                             m_jit.globalData()->stringStructure.get())));
     speculationCheck(BadType, JSValueSource::unboxedCell(op2GPR),
-                     node.child2().index(),
+                     node->child2(),
                      m_jit.branchTest8(
                          MacroAssembler::NonZero,
                          MacroAssembler::Address(
@@ -1783,12 +1752,11 @@ void SpeculativeJIT::compilePeepHoleObjectEquality(Node& node,
 }
 
 void SpeculativeJIT::compilePeepHoleIntegerBranch(
-    Node& node,
-    NodeIndex branchNodeIndex,
+    Node* node,
+    Node* branchNode,
     JITCompiler::RelationalCondition condition) {
-  Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = branchNode.takenBlockIndex();
-  BlockIndex notTaken = branchNode.notTakenBlockIndex();
+  BlockIndex taken = branchNode->takenBlockIndex();
+  BlockIndex notTaken = branchNode->notTakenBlockIndex();
 
   // The branch instruction will branch to the taken block.
   // If taken is next, switch taken with notTaken & invert the branch condition
@@ -1800,17 +1768,17 @@ void SpeculativeJIT::compilePeepHoleIntegerBranch(
     notTaken = tmp;
   }
 
-  if (isInt32Constant(node.child1().index())) {
-    int32_t imm = valueOfInt32Constant(node.child1().index());
-    SpeculateIntegerOperand op2(this, node.child2());
+  if (isInt32Constant(node->child1().node())) {
+    int32_t imm = valueOfInt32Constant(node->child1().node());
+    SpeculateIntegerOperand op2(this, node->child2());
     branch32(condition, JITCompiler::Imm32(imm), op2.gpr(), taken);
-  } else if (isInt32Constant(node.child2().index())) {
-    SpeculateIntegerOperand op1(this, node.child1());
-    int32_t imm = valueOfInt32Constant(node.child2().index());
+  } else if (isInt32Constant(node->child2().node())) {
+    SpeculateIntegerOperand op1(this, node->child1());
+    int32_t imm = valueOfInt32Constant(node->child2().node());
     branch32(condition, op1.gpr(), JITCompiler::Imm32(imm), taken);
   } else {
-    SpeculateIntegerOperand op1(this, node.child1());
-    SpeculateIntegerOperand op2(this, node.child2());
+    SpeculateIntegerOperand op1(this, node->child1());
+    SpeculateIntegerOperand op2(this, node->child2());
     branch32(condition, op1.gpr(), op2.gpr(), taken);
   }
 
@@ -1819,85 +1787,84 @@ void SpeculativeJIT::compilePeepHoleIntegerBranch(
 
 // Returns true if the compare is fused with a subsequent branch.
 bool SpeculativeJIT::compilePeepHoleBranch(
-    Node& node,
+    Node* node,
     MacroAssembler::RelationalCondition condition,
     MacroAssembler::DoubleCondition doubleCondition,
     S_DFGOperation_EJJ operation) {
   // Fused compare & branch.
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock != UINT_MAX) {
-    NodeIndex branchNodeIndex =
-        m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
+    Node* branchNode = m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
 
     // detectPeepHoleBranch currently only permits the branch to be the very
     // next node,
     // so can be no intervening nodes to also reference the compare.
-    ASSERT(node.adjustedRefCount() == 1);
+    ASSERT(node->adjustedRefCount() == 1);
 
-    if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2())))
-      compilePeepHoleIntegerBranch(node, branchNodeIndex, condition);
-    else if (Node::shouldSpeculateNumber(at(node.child1()), at(node.child2())))
-      compilePeepHoleDoubleBranch(node, branchNodeIndex, doubleCondition);
-    else if (node.op() == CompareEq) {
-      if (at(node.child1()).shouldSpeculateString() ||
-          at(node.child2()).shouldSpeculateString()) {
-        nonSpeculativePeepholeBranch(node, branchNodeIndex, condition,
-                                     operation);
+    if (Node::shouldSpeculateInteger(node->child1().node(),
+                                     node->child2().node()))
+      compilePeepHoleIntegerBranch(node, branchNode, condition);
+    else if (Node::shouldSpeculateNumber(node->child1().node(),
+                                         node->child2().node()))
+      compilePeepHoleDoubleBranch(node, branchNode, doubleCondition);
+    else if (node->op() == CompareEq) {
+      if (node->child1()->shouldSpeculateString() ||
+          node->child2()->shouldSpeculateString()) {
+        nonSpeculativePeepholeBranch(node, branchNode, condition, operation);
         return true;
       }
-      if (at(node.child1()).shouldSpeculateNonStringCell() &&
-          at(node.child2()).shouldSpeculateNonStringCellOrOther())
+      if (node->child1()->shouldSpeculateNonStringCell() &&
+          node->child2()->shouldSpeculateNonStringCellOrOther())
         compilePeepHoleObjectToObjectOrOtherEquality(
-            node.child1(), node.child2(), branchNodeIndex);
-      else if (at(node.child1()).shouldSpeculateNonStringCellOrOther() &&
-               at(node.child2()).shouldSpeculateNonStringCell())
+            node->child1(), node->child2(), branchNode);
+      else if (node->child1()->shouldSpeculateNonStringCellOrOther() &&
+               node->child2()->shouldSpeculateNonStringCell())
         compilePeepHoleObjectToObjectOrOtherEquality(
-            node.child2(), node.child1(), branchNodeIndex);
-      else if (at(node.child1()).shouldSpeculateNonStringCell() &&
-               at(node.child2()).shouldSpeculateNonStringCell())
-        compilePeepHoleObjectEquality(node, branchNodeIndex);
+            node->child2(), node->child1(), branchNode);
+      else if (node->child1()->shouldSpeculateNonStringCell() &&
+               node->child2()->shouldSpeculateNonStringCell())
+        compilePeepHoleObjectEquality(node, branchNode);
       else {
-        nonSpeculativePeepholeBranch(node, branchNodeIndex, condition,
-                                     operation);
+        nonSpeculativePeepholeBranch(node, branchNode, condition, operation);
         return true;
       }
     } else {
-      nonSpeculativePeepholeBranch(node, branchNodeIndex, condition, operation);
+      nonSpeculativePeepholeBranch(node, branchNode, condition, operation);
       return true;
     }
 
-    use(node.child1());
-    use(node.child2());
+    use(node->child1());
+    use(node->child2());
     m_indexInBlock = branchIndexInBlock;
-    m_compileIndex = branchNodeIndex;
+    m_currentNode = branchNode;
     return true;
   }
   return false;
 }
 
-void SpeculativeJIT::noticeOSRBirth(NodeIndex nodeIndex, Node& node) {
-  if (!node.hasVirtualRegister())
+void SpeculativeJIT::noticeOSRBirth(Node* node) {
+  if (!node->hasVirtualRegister())
     return;
 
-  VirtualRegister virtualRegister = node.virtualRegister();
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
-  info.noticeOSRBirth(*m_stream, nodeIndex, virtualRegister);
+  info.noticeOSRBirth(*m_stream, node, virtualRegister);
 }
 
-void SpeculativeJIT::compileMovHint(Node& node) {
-  ASSERT(node.op() == SetLocal);
+void SpeculativeJIT::compileMovHint(Node* node) {
+  ASSERT(node->op() == SetLocal);
 
-  m_lastSetOperand = node.local();
+  m_lastSetOperand = node->local();
 
-  Node& child = at(node.child1());
-  noticeOSRBirth(node.child1().index(), child);
+  Node* child = node->child1().node();
+  noticeOSRBirth(child);
 
-  if (child.op() == UInt32ToNumber)
-    noticeOSRBirth(child.child1().index(), at(child.child1()));
+  if (child->op() == UInt32ToNumber)
+    noticeOSRBirth(child->child1().node());
 
   m_stream->appendAndLog(
-      VariableEvent::movHint(MinifiedID(node.child1().index()), node.local()));
+      VariableEvent::movHint(MinifiedID(child), node->local()));
 }
 
 void SpeculativeJIT::compile(BasicBlock& block) {
@@ -1942,22 +1909,24 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 
   ASSERT(m_variables.size() == block.variablesAtHead.numberOfLocals());
   for (size_t i = 0; i < m_variables.size(); ++i) {
-    NodeIndex nodeIndex = block.variablesAtHead.local(i);
+    Node* node = block.variablesAtHead.local(i);
     ValueSource valueSource;
-    if (nodeIndex == NoNode)
+    if (!node)
       valueSource = ValueSource(SourceIsDead);
-    else if (at(nodeIndex).variableAccessData()->isArgumentsAlias())
+    else if (node->variableAccessData()->isArgumentsAlias())
       valueSource = ValueSource(ArgumentsSource);
-    else if (at(nodeIndex).variableAccessData()->isCaptured())
+    else if (node->variableAccessData()->isCaptured())
       valueSource = ValueSource(ValueInJSStack);
-    else if (!at(nodeIndex).refCount())
+    else if (!node->refCount())
       valueSource = ValueSource(SourceIsDead);
-    else if (at(nodeIndex).variableAccessData()->shouldUseDoubleFormat())
+    else if (node->variableAccessData()->shouldUseDoubleFormat())
       valueSource = ValueSource(DoubleInJSStack);
     else
       valueSource = ValueSource::forSpeculation(
-          at(nodeIndex).variableAccessData()->argumentAwarePrediction());
+          node->variableAccessData()->argumentAwarePrediction());
     m_variables[i] = valueSource;
+    // FIXME: Don't emit SetLocal(Dead).
+    // https://bugs.webkit.org/show_bug.cgi?id=108019
     m_stream->appendAndLog(
         VariableEvent::setLocal(i, valueSource.dataFormat()));
   }
@@ -1977,35 +1946,36 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 #endif
 
   for (m_indexInBlock = 0; m_indexInBlock < block.size(); ++m_indexInBlock) {
-    m_compileIndex = block[m_indexInBlock];
-    m_jit.setForNode(m_compileIndex);
-    Node& node = at(m_compileIndex);
-    m_codeOriginForOSR = node.codeOrigin;
-    if (!node.shouldGenerate()) {
+    m_currentNode = block[m_indexInBlock];
+    m_jit.setForNode(m_currentNode);
+    m_codeOriginForOSR = m_currentNode->codeOrigin;
+    if (!m_currentNode->shouldGenerate()) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
       dataLogF(
           "SpeculativeJIT skipping Node @%d (bc#%u) at JIT offset 0x%x     ",
-          (int)m_compileIndex, node.codeOrigin.bytecodeIndex,
+          m_currentNode->index(), m_currentNode->codeOrigin.bytecodeIndex,
           m_jit.debugOffset());
 #endif
-      switch (node.op()) {
+      switch (m_currentNode->op()) {
         case JSConstant:
-          m_minifiedGraph->append(MinifiedNode::fromNode(m_compileIndex, node));
+          m_minifiedGraph->append(MinifiedNode::fromNode(m_currentNode));
           break;
 
         case WeakJSConstant:
-          m_jit.addWeakReference(node.weakConstant());
-          m_minifiedGraph->append(MinifiedNode::fromNode(m_compileIndex, node));
+          m_jit.addWeakReference(m_currentNode->weakConstant());
+          m_minifiedGraph->append(MinifiedNode::fromNode(m_currentNode));
           break;
 
         case SetLocal:
-          compileMovHint(node);
+          compileMovHint(m_currentNode);
           break;
 
         case InlineStart: {
-          InlineCallFrame* inlineCallFrame = node.codeOrigin.inlineCallFrame;
+          InlineCallFrame* inlineCallFrame =
+              m_currentNode->codeOrigin.inlineCallFrame;
           int argumentCountIncludingThis = inlineCallFrame->arguments.size();
-          unsigned argumentPositionStart = node.argumentPositionStart();
+          unsigned argumentPositionStart =
+              m_currentNode->argumentPositionStart();
           CodeBlock* codeBlock =
               baselineCodeBlockForInlineCallFrame(inlineCallFrame);
           for (int i = 0; i < argumentCountIncludingThis; ++i) {
@@ -2043,43 +2013,45 @@ void SpeculativeJIT::compile(BasicBlock& block) {
         }
 
         default:
-          if (belongsInMinifiedGraph(node.op()))
-            m_minifiedGraph->append(
-                MinifiedNode::fromNode(m_compileIndex, node));
+          if (belongsInMinifiedGraph(m_currentNode->op()))
+            m_minifiedGraph->append(MinifiedNode::fromNode(m_currentNode));
           break;
       }
     } else {
 #if DFG_ENABLE(DEBUG_VERBOSE)
       dataLogF(
           "SpeculativeJIT generating Node @%d (bc#%u) at JIT offset 0x%x   ",
-          (int)m_compileIndex, node.codeOrigin.bytecodeIndex,
+          (int)m_currentNode->index(), m_curretNode->codeOrigin.bytecodeIndex,
           m_jit.debugOffset());
 #endif
 #if DFG_ENABLE(JIT_BREAK_ON_EVERY_NODE)
       m_jit.breakpoint();
 #endif
 #if DFG_ENABLE(XOR_DEBUG_AID)
-      m_jit.xorPtr(JITCompiler::TrustedImm32(m_compileIndex), GPRInfo::regT0);
-      m_jit.xorPtr(JITCompiler::TrustedImm32(m_compileIndex), GPRInfo::regT0);
+      m_jit.xorPtr(JITCompiler::TrustedImm32(m_currentNode->index()),
+                   GPRInfo::regT0);
+      m_jit.xorPtr(JITCompiler::TrustedImm32(m_currentNode->index()),
+                   GPRInfo::regT0);
 #endif
       checkConsistency();
-      compile(node);
+      compile(m_currentNode);
       if (!m_compileOkay) {
         m_compileOkay = true;
         clearGenerationInfo();
         return;
       }
 
-      if (belongsInMinifiedGraph(node.op())) {
-        m_minifiedGraph->append(MinifiedNode::fromNode(m_compileIndex, node));
-        noticeOSRBirth(m_compileIndex, node);
+      if (belongsInMinifiedGraph(m_currentNode->op())) {
+        m_minifiedGraph->append(MinifiedNode::fromNode(m_currentNode));
+        noticeOSRBirth(m_currentNode);
       }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-      if (node.hasResult()) {
-        GenerationInfo& info = m_generationInfo[node.virtualRegister()];
+      if (m_currentNode->hasResult()) {
+        GenerationInfo& info =
+            m_generationInfo[m_currentNode->virtualRegister()];
         dataLogF("-> %s, vr#%d", dataFormatToString(info.registerFormat()),
-                 (int)node.virtualRegister());
+                 (int)m_currentNode->virtualRegister());
         if (info.registerFormat() != DataFormatNone) {
           if (info.registerFormat() == DataFormatDouble)
             dataLogF(", %s", FPRInfo::debugName(info.fpr()));
@@ -2104,7 +2076,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
     // Make sure that the abstract state is rematerialized for the next node.
     m_state.execute(m_indexInBlock);
 
-    if (node.shouldGenerate())
+    if (m_currentNode->shouldGenerate())
       checkConsistency();
   }
 
@@ -2120,7 +2092,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
 // If we are making type predictions about our arguments then
 // we need to check that they are correct on function entry.
 void SpeculativeJIT::checkArgumentTypes() {
-  ASSERT(!m_compileIndex);
+  ASSERT(!m_currentNode);
   m_isCheckingArgumentTypes = true;
   m_codeOriginForOSR = CodeOrigin(0);
 
@@ -2130,15 +2102,14 @@ void SpeculativeJIT::checkArgumentTypes() {
     m_variables[i] = ValueSource(ValueInJSStack);
 
   for (int i = 0; i < m_jit.codeBlock()->numParameters(); ++i) {
-    NodeIndex nodeIndex = m_jit.graph().m_arguments[i];
-    Node& node = at(nodeIndex);
-    ASSERT(node.op() == SetArgument);
-    if (!node.shouldGenerate()) {
+    Node* node = m_jit.graph().m_arguments[i];
+    ASSERT(node->op() == SetArgument);
+    if (!node->shouldGenerate()) {
       // The argument is dead. We don't do any checks for such arguments.
       continue;
     }
 
-    VariableAccessData* variableAccessData = node.variableAccessData();
+    VariableAccessData* variableAccessData = node->variableAccessData();
     VirtualRegister virtualRegister = variableAccessData->local();
     SpeculatedType predictedType = variableAccessData->prediction();
 
@@ -2147,7 +2118,7 @@ void SpeculativeJIT::checkArgumentTypes() {
 
 #if USE(JSVALUE64)
     if (isInt32Speculation(predictedType))
-      speculationCheck(BadType, valueSource, nodeIndex,
+      speculationCheck(BadType, valueSource, node,
                        m_jit.branch64(MacroAssembler::Below,
                                       JITCompiler::addressFor(virtualRegister),
                                       GPRInfo::tagTypeNumberRegister));
@@ -2156,28 +2127,28 @@ void SpeculativeJIT::checkArgumentTypes() {
       m_jit.load64(JITCompiler::addressFor(virtualRegister), temp.gpr());
       m_jit.xor64(TrustedImm32(static_cast<int32_t>(ValueFalse)), temp.gpr());
       speculationCheck(
-          BadType, valueSource, nodeIndex,
+          BadType, valueSource, node,
           m_jit.branchTest64(MacroAssembler::NonZero, temp.gpr(),
                              TrustedImm32(static_cast<int32_t>(~1))));
     } else if (isCellSpeculation(predictedType))
       speculationCheck(
-          BadType, valueSource, nodeIndex,
+          BadType, valueSource, node,
           m_jit.branchTest64(MacroAssembler::NonZero,
                              JITCompiler::addressFor(virtualRegister),
                              GPRInfo::tagMaskRegister));
 #else
     if (isInt32Speculation(predictedType))
-      speculationCheck(BadType, valueSource, nodeIndex,
+      speculationCheck(BadType, valueSource, node,
                        m_jit.branch32(MacroAssembler::NotEqual,
                                       JITCompiler::tagFor(virtualRegister),
                                       TrustedImm32(JSValue::Int32Tag)));
     else if (isBooleanSpeculation(predictedType))
-      speculationCheck(BadType, valueSource, nodeIndex,
+      speculationCheck(BadType, valueSource, node,
                        m_jit.branch32(MacroAssembler::NotEqual,
                                       JITCompiler::tagFor(virtualRegister),
                                       TrustedImm32(JSValue::BooleanTag)));
     else if (isCellSpeculation(predictedType))
-      speculationCheck(BadType, valueSource, nodeIndex,
+      speculationCheck(BadType, valueSource, node,
                        m_jit.branch32(MacroAssembler::NotEqual,
                                       JITCompiler::tagFor(virtualRegister),
                                       TrustedImm32(JSValue::CellTag)));
@@ -2192,7 +2163,7 @@ bool SpeculativeJIT::compile() {
   if (DFG_ENABLE_EDGE_CODE_VERIFICATION)
     m_jit.move(TrustedImm32(0), GPRInfo::regT0);
 
-  ASSERT(!m_compileIndex);
+  ASSERT(!m_currentNode);
   for (m_block = 0; m_block < m_jit.graph().m_blocks.size(); ++m_block) {
     m_jit.setForBlock(m_block);
     BasicBlock* block = m_jit.graph().m_blocks[m_block].get();
@@ -2249,21 +2220,21 @@ ValueRecovery SpeculativeJIT::computeValueRecoveryFor(
     return valueSource.valueRecovery();
 
   ASSERT(valueSource.kind() == HaveNode);
-  NodeIndex nodeIndex = valueSource.id().nodeIndex(m_jit.graph());
-  if (isConstant(nodeIndex))
-    return ValueRecovery::constant(valueOfJSConstant(nodeIndex));
+  Node* node = valueSource.id().node(m_jit.graph());
+  if (isConstant(node))
+    return ValueRecovery::constant(valueOfJSConstant(node));
 
   return ValueRecovery();
 }
 
 void SpeculativeJIT::compileDoublePutByVal(
-    Node& node,
+    Node* node,
     SpeculateCellOperand& base,
     SpeculateStrictInt32Operand& property) {
   Edge child3 = m_jit.graph().varArgChild(node, 2);
   Edge child4 = m_jit.graph().varArgChild(node, 3);
 
-  ArrayMode arrayMode = node.arrayMode();
+  ArrayMode arrayMode = node->arrayMode();
 
   GPRReg baseReg = base.gpr();
   GPRReg propertyReg = property.gpr();
@@ -2276,7 +2247,7 @@ void SpeculativeJIT::compileDoublePutByVal(
     // FIXME: We need a way of profiling these, and we need to hoist them into
     // SpeculateDoubleOperand.
     speculationCheck(
-        BadType, JSValueRegs(), NoNode,
+        BadType, JSValueRegs(), 0,
         m_jit.branchDouble(MacroAssembler::DoubleNotEqualOrUnordered, valueReg,
                            valueReg));
   }
@@ -2287,7 +2258,7 @@ void SpeculativeJIT::compileDoublePutByVal(
   StorageOperand storage(this, child4);
   GPRReg storageReg = storage.gpr();
 
-  if (node.op() == PutByValAlias) {
+  if (node->op() == PutByValAlias) {
     // Store the value to the array.
     GPRReg propertyReg = property.gpr();
     FPRReg valueReg = value.fpr();
@@ -2295,7 +2266,7 @@ void SpeculativeJIT::compileDoublePutByVal(
                       MacroAssembler::BaseIndex(storageReg, propertyReg,
                                                 MacroAssembler::TimesEight));
 
-    noResult(m_compileIndex);
+    noResult(m_currentNode);
     return;
   }
 
@@ -2306,7 +2277,7 @@ void SpeculativeJIT::compileDoublePutByVal(
 
   if (arrayMode.isInBounds()) {
     speculationCheck(
-        StoreToHoleOrOutOfBounds, JSValueRegs(), NoNode,
+        StoreToHoleOrOutOfBounds, JSValueRegs(), 0,
         m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                        MacroAssembler::Address(
                            storageReg, Butterfly::offsetOfPublicLength())));
@@ -2320,7 +2291,7 @@ void SpeculativeJIT::compileDoublePutByVal(
         MacroAssembler::Address(storageReg, Butterfly::offsetOfVectorLength()));
 
     if (!arrayMode.isOutOfBounds())
-      speculationCheck(OutOfBounds, JSValueRegs(), NoNode, slowCase);
+      speculationCheck(OutOfBounds, JSValueRegs(), 0, slowCase);
 
     m_jit.add32(TrustedImm32(1), propertyReg, temporaryReg);
     m_jit.store32(
@@ -2347,23 +2318,24 @@ void SpeculativeJIT::compileDoublePutByVal(
         NoResult, baseReg, propertyReg, valueReg));
   }
 
-  noResult(m_compileIndex, UseChildrenCalledExplicitly);
+  noResult(m_currentNode, UseChildrenCalledExplicitly);
 }
 
-void SpeculativeJIT::compileGetCharCodeAt(Node& node) {
-  SpeculateCellOperand string(this, node.child1());
-  SpeculateStrictInt32Operand index(this, node.child2());
-  StorageOperand storage(this, node.child3());
+void SpeculativeJIT::compileGetCharCodeAt(Node* node) {
+  SpeculateCellOperand string(this, node->child1());
+  SpeculateStrictInt32Operand index(this, node->child2());
+  StorageOperand storage(this, node->child3());
 
   GPRReg stringReg = string.gpr();
   GPRReg indexReg = index.gpr();
   GPRReg storageReg = storage.gpr();
 
-  ASSERT(speculationChecked(m_state.forNode(node.child1()).m_type, SpecString));
+  ASSERT(
+      speculationChecked(m_state.forNode(node->child1()).m_type, SpecString));
 
   // unsigned comparison so we can filter out negative indices and indices that
   // are too large
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, indexReg,
                                   MacroAssembler::Address(
                                       stringReg, JSString::offsetOfLength())));
@@ -2393,24 +2365,24 @@ void SpeculativeJIT::compileGetCharCodeAt(Node& node) {
 
   cont8Bit.link(&m_jit);
 
-  integerResult(scratchReg, m_compileIndex);
+  integerResult(scratchReg, m_currentNode);
 }
 
-void SpeculativeJIT::compileGetByValOnString(Node& node) {
-  SpeculateCellOperand base(this, node.child1());
-  SpeculateStrictInt32Operand property(this, node.child2());
-  StorageOperand storage(this, node.child3());
+void SpeculativeJIT::compileGetByValOnString(Node* node) {
+  SpeculateCellOperand base(this, node->child1());
+  SpeculateStrictInt32Operand property(this, node->child2());
+  StorageOperand storage(this, node->child3());
   GPRReg baseReg = base.gpr();
   GPRReg propertyReg = property.gpr();
   GPRReg storageReg = storage.gpr();
 
-  ASSERT(
-      ArrayMode(Array::String)
-          .alreadyChecked(m_jit.graph(), node, m_state.forNode(node.child1())));
+  ASSERT(ArrayMode(Array::String)
+             .alreadyChecked(m_jit.graph(), node,
+                             m_state.forNode(node->child1())));
 
   // unsigned comparison so we can filter out negative indices and indices that
   // are too large
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                   MacroAssembler::Address(
                                       baseReg, JSString::offsetOfLength())));
@@ -2439,7 +2411,7 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
                scratchReg);
 
   // We only support ascii characters
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, scratchReg,
                                   TrustedImm32(0x100)));
 
@@ -2454,29 +2426,27 @@ void SpeculativeJIT::compileGetByValOnString(Node& node) {
   m_jit.loadPtr(MacroAssembler::BaseIndex(smallStringsReg, scratchReg,
                                           MacroAssembler::ScalePtr, 0),
                 scratchReg);
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branchTest32(MacroAssembler::Zero, scratchReg));
-  cellResult(scratchReg, m_compileIndex);
+  cellResult(scratchReg, m_currentNode);
 }
 
-GeneratedOperandType SpeculativeJIT::checkGeneratedTypeForToInt32(
-    NodeIndex nodeIndex) {
+GeneratedOperandType SpeculativeJIT::checkGeneratedTypeForToInt32(Node* node) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLogF("checkGeneratedTypeForToInt32@%d   ", nodeIndex);
+  dataLogF("checkGeneratedTypeForToInt32@%d   ", node->index());
 #endif
-  Node& node = at(nodeIndex);
-  VirtualRegister virtualRegister = node.virtualRegister();
+  VirtualRegister virtualRegister = node->virtualRegister();
   GenerationInfo& info = m_generationInfo[virtualRegister];
 
   if (info.registerFormat() == DataFormatNone) {
-    if (node.hasConstant()) {
-      if (isInt32Constant(nodeIndex))
+    if (node->hasConstant()) {
+      if (isInt32Constant(node))
         return GeneratedOperandInteger;
 
-      if (isNumberConstant(nodeIndex))
+      if (isNumberConstant(node))
         return GeneratedOperandDouble;
 
-      terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
+      terminateSpeculativeExecution(Uncountable, JSValueRegs(), 0);
       return GeneratedOperandTypeUnknown;
     }
 
@@ -2490,7 +2460,7 @@ GeneratedOperandType SpeculativeJIT::checkGeneratedTypeForToInt32(
       RELEASE_ASSERT_NOT_REACHED();
 
     case DataFormatCell:
-      terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
+      terminateSpeculativeExecution(Uncountable, JSValueRegs(), 0);
       return GeneratedOperandTypeUnknown;
 
     case DataFormatNone:
@@ -2513,27 +2483,27 @@ GeneratedOperandType SpeculativeJIT::checkGeneratedTypeForToInt32(
   }
 }
 
-void SpeculativeJIT::compileValueToInt32(Node& node) {
-  if (at(node.child1()).shouldSpeculateInteger()) {
-    SpeculateIntegerOperand op1(this, node.child1());
+void SpeculativeJIT::compileValueToInt32(Node* node) {
+  if (node->child1()->shouldSpeculateInteger()) {
+    SpeculateIntegerOperand op1(this, node->child1());
     GPRTemporary result(this, op1);
     m_jit.move(op1.gpr(), result.gpr());
-    integerResult(result.gpr(), m_compileIndex, op1.format());
+    integerResult(result.gpr(), node, op1.format());
     return;
   }
 
-  if (at(node.child1()).shouldSpeculateNumber()) {
-    switch (checkGeneratedTypeForToInt32(node.child1().index())) {
+  if (node->child1()->shouldSpeculateNumber()) {
+    switch (checkGeneratedTypeForToInt32(node->child1().node())) {
       case GeneratedOperandInteger: {
-        SpeculateIntegerOperand op1(this, node.child1());
+        SpeculateIntegerOperand op1(this, node->child1());
         GPRTemporary result(this, op1);
         m_jit.move(op1.gpr(), result.gpr());
-        integerResult(result.gpr(), m_compileIndex, op1.format());
+        integerResult(result.gpr(), node, op1.format());
         return;
       }
       case GeneratedOperandDouble: {
         GPRTemporary result(this);
-        DoubleOperand op1(this, node.child1());
+        DoubleOperand op1(this, node->child1());
         FPRReg fpr = op1.fpr();
         GPRReg gpr = result.gpr();
         JITCompiler::Jump notTruncatedToInteger =
@@ -2543,13 +2513,13 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
         addSlowPathGenerator(
             slowPathCall(notTruncatedToInteger, this, toInt32, gpr, fpr));
 
-        integerResult(gpr, m_compileIndex);
+        integerResult(gpr, node);
         return;
       }
       case GeneratedOperandJSValue: {
         GPRTemporary result(this);
 #if USE(JSVALUE64)
-        JSValueOperand op1(this, node.child1());
+        JSValueOperand op1(this, node->child1());
 
         GPRReg gpr = op1.gpr();
         GPRReg resultGpr = result.gpr();
@@ -2559,8 +2529,8 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
         JITCompiler::Jump isInteger = m_jit.branch64(
             MacroAssembler::AboveOrEqual, gpr, GPRInfo::tagTypeNumberRegister);
 
-        if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type))
-          speculationCheck(BadType, JSValueRegs(gpr), node.child1().index(),
+        if (!isNumberSpeculation(m_state.forNode(node->child1()).m_type))
+          speculationCheck(BadType, JSValueRegs(gpr), node->child1(),
                            m_jit.branchTest64(MacroAssembler::Zero, gpr,
                                               GPRInfo::tagTypeNumberRegister));
 
@@ -2579,11 +2549,11 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
 
         converted.link(&m_jit);
 #else
-        Node& childNode = at(node.child1().index());
-        VirtualRegister virtualRegister = childNode.virtualRegister();
+        Node* childNode = node->child1().node();
+        VirtualRegister virtualRegister = childNode->virtualRegister();
         GenerationInfo& info = m_generationInfo[virtualRegister];
 
-        JSValueOperand op1(this, node.child1());
+        JSValueOperand op1(this, node->child1());
 
         GPRReg payloadGPR = op1.payloadGPR();
         GPRReg resultGpr = result.gpr();
@@ -2599,9 +2569,9 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
           JITCompiler::Jump isInteger = m_jit.branch32(
               MacroAssembler::Equal, tagGPR, TrustedImm32(JSValue::Int32Tag));
 
-          if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type))
+          if (!isNumberSpeculation(m_state.forNode(node->child1()).m_type))
             speculationCheck(
-                BadType, JSValueRegs(tagGPR, payloadGPR), node.child1().index(),
+                BadType, JSValueRegs(tagGPR, payloadGPR), node->child1(),
                 m_jit.branch32(MacroAssembler::AboveOrEqual, tagGPR,
                                TrustedImm32(JSValue::LowestTag)));
 
@@ -2619,7 +2589,7 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
           converted.link(&m_jit);
         }
 #endif
-        integerResult(resultGpr, m_compileIndex);
+        integerResult(resultGpr, node);
         return;
       }
       case GeneratedOperandTypeUnknown:
@@ -2628,14 +2598,14 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
     }
   }
 
-  if (at(node.child1()).shouldSpeculateBoolean()) {
-    SpeculateBooleanOperand op1(this, node.child1());
+  if (node->child1()->shouldSpeculateBoolean()) {
+    SpeculateBooleanOperand op1(this, node->child1());
     GPRTemporary result(this, op1);
 
     m_jit.move(op1.gpr(), result.gpr());
     m_jit.and32(JITCompiler::TrustedImm32(1), result.gpr());
 
-    integerResult(result.gpr(), m_compileIndex);
+    integerResult(result.gpr(), node);
     return;
   }
 
@@ -2644,13 +2614,13 @@ void SpeculativeJIT::compileValueToInt32(Node& node) {
   return;
 }
 
-void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
-  if (!nodeCanSpeculateInteger(node.arithNodeFlags())) {
+void SpeculativeJIT::compileUInt32ToNumber(Node* node) {
+  if (!nodeCanSpeculateInteger(node->arithNodeFlags())) {
     // We know that this sometimes produces doubles. So produce a double every
     // time. This at least allows subsequent code to not have weird
     // conditionals.
 
-    IntegerOperand op1(this, node.child1());
+    IntegerOperand op1(this, node->child1());
     FPRTemporary result(this);
 
     GPRReg inputGPR = op1.gpr();
@@ -2664,11 +2634,11 @@ void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
                     outputFPR);
     positive.link(&m_jit);
 
-    doubleResult(outputFPR, m_compileIndex);
+    doubleResult(outputFPR, node);
     return;
   }
 
-  IntegerOperand op1(this, node.child1());
+  IntegerOperand op1(this, node->child1());
   GPRTemporary result(this);  // For the benefit of OSR exit, force these to be
                               // in different registers. In reality the OSR exit
                               // compiler could find cases where you have
@@ -2688,15 +2658,15 @@ void SpeculativeJIT::compileUInt32ToNumber(Node& node) {
   // whatever
   // operation the UInt32ToNumber originated from might be dead.
   forwardSpeculationCheck(
-      Overflow, JSValueRegs(), NoNode,
+      Overflow, JSValueRegs(), 0,
       m_jit.branch32(MacroAssembler::LessThan, result.gpr(), TrustedImm32(0)),
       ValueRecovery::uint32InGPR(result.gpr()));
 
-  integerResult(result.gpr(), m_compileIndex, op1.format());
+  integerResult(result.gpr(), node, op1.format());
 }
 
-void SpeculativeJIT::compileDoubleAsInt32(Node& node) {
-  SpeculateDoubleOperand op1(this, node.child1());
+void SpeculativeJIT::compileDoubleAsInt32(Node* node) {
+  SpeculateDoubleOperand op1(this, node->child1());
   FPRTemporary scratch(this);
   GPRTemporary result(this);
 
@@ -2707,13 +2677,13 @@ void SpeculativeJIT::compileDoubleAsInt32(Node& node) {
   JITCompiler::JumpList failureCases;
   m_jit.branchConvertDoubleToInt32(valueFPR, resultGPR, failureCases,
                                    scratchFPR);
-  forwardSpeculationCheck(Overflow, JSValueRegs(), NoNode, failureCases,
+  forwardSpeculationCheck(Overflow, JSValueRegs(), 0, failureCases,
                           ValueRecovery::inFPR(valueFPR));
 
-  integerResult(resultGPR, m_compileIndex);
+  integerResult(resultGPR, node);
 }
 
-void SpeculativeJIT::compileInt32ToDouble(Node& node) {
+void SpeculativeJIT::compileInt32ToDouble(Node* node) {
 #if USE(JSVALUE64)
   // On JSVALUE64 we have a way of loading double constants in a more direct
   // manner
@@ -2722,27 +2692,27 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
   // any such mechanism - though we could have it, if we just provisioned some
   // memory
   // in CodeBlock for the double form of integer constants.
-  if (isInt32Constant(node.child1().index())) {
+  if (isInt32Constant(node->child1().node())) {
     FPRTemporary result(this);
     GPRTemporary temp(this);
     m_jit.move(MacroAssembler::Imm64(reinterpretDoubleToInt64(
-                   valueOfNumberConstant(node.child1().index()))),
+                   valueOfNumberConstant(node->child1().node()))),
                temp.gpr());
     m_jit.move64ToDouble(temp.gpr(), result.fpr());
-    doubleResult(result.fpr(), m_compileIndex);
+    doubleResult(result.fpr(), node);
     return;
   }
 #endif
 
-  if (isInt32Speculation(m_state.forNode(node.child1()).m_type)) {
-    SpeculateIntegerOperand op1(this, node.child1());
+  if (isInt32Speculation(m_state.forNode(node->child1()).m_type)) {
+    SpeculateIntegerOperand op1(this, node->child1());
     FPRTemporary result(this);
     m_jit.convertInt32ToDouble(op1.gpr(), result.fpr());
-    doubleResult(result.fpr(), m_compileIndex);
+    doubleResult(result.fpr(), node);
     return;
   }
 
-  JSValueOperand op1(this, node.child1());
+  JSValueOperand op1(this, node->child1());
   FPRTemporary result(this);
 
 #if USE(JSVALUE64)
@@ -2755,8 +2725,8 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
   JITCompiler::Jump isInteger = m_jit.branch64(
       MacroAssembler::AboveOrEqual, op1GPR, GPRInfo::tagTypeNumberRegister);
 
-  if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type)) {
-    speculationCheck(BadType, JSValueRegs(op1GPR), node.child1(),
+  if (!isNumberSpeculation(m_state.forNode(node->child1()).m_type)) {
+    speculationCheck(BadType, JSValueRegs(op1GPR), node->child1(),
                      m_jit.branchTest64(MacroAssembler::Zero, op1GPR,
                                         GPRInfo::tagTypeNumberRegister));
   }
@@ -2779,9 +2749,9 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
   JITCompiler::Jump isInteger = m_jit.branch32(MacroAssembler::Equal, op1TagGPR,
                                                TrustedImm32(JSValue::Int32Tag));
 
-  if (!isNumberSpeculation(m_state.forNode(node.child1()).m_type)) {
+  if (!isNumberSpeculation(m_state.forNode(node->child1()).m_type)) {
     speculationCheck(BadType, JSValueRegs(op1TagGPR, op1PayloadGPR),
-                     node.child1(),
+                     node->child1(),
                      m_jit.branch32(MacroAssembler::AboveOrEqual, op1TagGPR,
                                     TrustedImm32(JSValue::LowestTag)));
   }
@@ -2794,7 +2764,7 @@ void SpeculativeJIT::compileInt32ToDouble(Node& node) {
   done.link(&m_jit);
 #endif
 
-  doubleResult(resultFPR, m_compileIndex);
+  doubleResult(resultFPR, node);
 }
 
 static double clampDoubleToByte(double d) {
@@ -2854,12 +2824,12 @@ static void compileClampDoubleToByte(JITCompiler& jit,
 
 void SpeculativeJIT::compileGetByValOnIntTypedArray(
     const TypedArrayDescriptor& descriptor,
-    Node& node,
+    Node* node,
     size_t elementSize,
     TypedArraySignedness signedness) {
-  SpeculateCellOperand base(this, node.child1());
-  SpeculateStrictInt32Operand property(this, node.child2());
-  StorageOperand storage(this, node.child3());
+  SpeculateCellOperand base(this, node->child1());
+  SpeculateStrictInt32Operand property(this, node->child2());
+  StorageOperand storage(this, node->child3());
 
   GPRReg baseReg = base.gpr();
   GPRReg propertyReg = property.gpr();
@@ -2868,10 +2838,10 @@ void SpeculativeJIT::compileGetByValOnIntTypedArray(
   GPRTemporary result(this);
   GPRReg resultReg = result.gpr();
 
-  ASSERT(node.arrayMode().alreadyChecked(m_jit.graph(), node,
-                                         m_state.forNode(node.child1())));
+  ASSERT(node->arrayMode().alreadyChecked(m_jit.graph(), node,
+                                          m_state.forNode(node->child1())));
 
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                   MacroAssembler::Address(
                                       baseReg, descriptor.m_lengthOffset)));
@@ -2905,17 +2875,17 @@ void SpeculativeJIT::compileGetByValOnIntTypedArray(
       CRASH();
   }
   if (elementSize < 4 || signedness == SignedTypedArray) {
-    integerResult(resultReg, m_compileIndex);
+    integerResult(resultReg, node);
     return;
   }
 
   ASSERT(elementSize == 4 && signedness == UnsignedTypedArray);
-  if (node.shouldSpeculateInteger()) {
+  if (node->shouldSpeculateInteger()) {
     forwardSpeculationCheck(
-        Overflow, JSValueRegs(), NoNode,
+        Overflow, JSValueRegs(), 0,
         m_jit.branch32(MacroAssembler::LessThan, resultReg, TrustedImm32(0)),
         ValueRecovery::uint32InGPR(resultReg));
-    integerResult(resultReg, m_compileIndex);
+    integerResult(resultReg, node);
     return;
   }
 
@@ -2926,14 +2896,14 @@ void SpeculativeJIT::compileGetByValOnIntTypedArray(
   m_jit.addDouble(JITCompiler::AbsoluteAddress(&AssemblyHelpers::twoToThe32),
                   fresult.fpr());
   positive.link(&m_jit);
-  doubleResult(fresult.fpr(), m_compileIndex);
+  doubleResult(fresult.fpr(), node);
 }
 
 void SpeculativeJIT::compilePutByValForIntTypedArray(
     const TypedArrayDescriptor& descriptor,
     GPRReg base,
     GPRReg property,
-    Node& node,
+    Node* node,
     size_t elementSize,
     TypedArraySignedness signedness,
     TypedArrayRounding rounding) {
@@ -2945,11 +2915,11 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
   GPRTemporary value;
   GPRReg valueGPR;
 
-  if (at(valueUse).isConstant()) {
-    JSValue jsValue = valueOfJSConstant(valueUse.index());
+  if (valueUse->isConstant()) {
+    JSValue jsValue = valueOfJSConstant(valueUse.node());
     if (!jsValue.isNumber()) {
-      terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
-      noResult(m_compileIndex);
+      terminateSpeculativeExecution(Uncountable, JSValueRegs(), 0);
+      noResult(node);
       return;
     }
     double d = jsValue.asNumber();
@@ -2962,7 +2932,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     m_jit.move(Imm32(toInt32(d)), scratchReg);
     value.adopt(scratch);
     valueGPR = scratchReg;
-  } else if (at(valueUse).shouldSpeculateInteger()) {
+  } else if (valueUse->shouldSpeculateInteger()) {
     SpeculateIntegerOperand valueOp(this, valueUse);
     GPRTemporary scratch(this);
     GPRReg scratchReg = scratch.gpr();
@@ -3012,7 +2982,7 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
   ASSERT(valueGPR != base);
   ASSERT(valueGPR != storageReg);
   MacroAssembler::Jump outOfBounds;
-  if (node.op() == PutByVal)
+  if (node->op() == PutByVal)
     outOfBounds = m_jit.branch32(
         MacroAssembler::AboveOrEqual, property,
         MacroAssembler::Address(base, descriptor.m_lengthOffset));
@@ -3036,29 +3006,29 @@ void SpeculativeJIT::compilePutByValForIntTypedArray(
     default:
       CRASH();
   }
-  if (node.op() == PutByVal)
+  if (node->op() == PutByVal)
     outOfBounds.link(&m_jit);
-  noResult(m_compileIndex);
+  noResult(node);
 }
 
 void SpeculativeJIT::compileGetByValOnFloatTypedArray(
     const TypedArrayDescriptor& descriptor,
-    Node& node,
+    Node* node,
     size_t elementSize) {
-  SpeculateCellOperand base(this, node.child1());
-  SpeculateStrictInt32Operand property(this, node.child2());
-  StorageOperand storage(this, node.child3());
+  SpeculateCellOperand base(this, node->child1());
+  SpeculateStrictInt32Operand property(this, node->child2());
+  StorageOperand storage(this, node->child3());
 
   GPRReg baseReg = base.gpr();
   GPRReg propertyReg = property.gpr();
   GPRReg storageReg = storage.gpr();
 
-  ASSERT(node.arrayMode().alreadyChecked(m_jit.graph(), node,
-                                         m_state.forNode(node.child1())));
+  ASSERT(node->arrayMode().alreadyChecked(m_jit.graph(), node,
+                                          m_state.forNode(node->child1())));
 
   FPRTemporary result(this);
   FPRReg resultReg = result.fpr();
-  speculationCheck(Uncountable, JSValueRegs(), NoNode,
+  speculationCheck(Uncountable, JSValueRegs(), 0,
                    m_jit.branch32(MacroAssembler::AboveOrEqual, propertyReg,
                                   MacroAssembler::Address(
                                       baseReg, descriptor.m_lengthOffset)));
@@ -3083,14 +3053,14 @@ void SpeculativeJIT::compileGetByValOnFloatTypedArray(
     default:
       RELEASE_ASSERT_NOT_REACHED();
   }
-  doubleResult(resultReg, m_compileIndex);
+  doubleResult(resultReg, node);
 }
 
 void SpeculativeJIT::compilePutByValForFloatTypedArray(
     const TypedArrayDescriptor& descriptor,
     GPRReg base,
     GPRReg property,
-    Node& node,
+    Node* node,
     size_t elementSize) {
   StorageOperand storage(this, m_jit.graph().varArgChild(node, 3));
   GPRReg storageReg = storage.gpr();
@@ -3100,14 +3070,13 @@ void SpeculativeJIT::compilePutByValForFloatTypedArray(
 
   SpeculateDoubleOperand valueOp(this, valueUse);
 
-  ASSERT_UNUSED(baseUse, node.arrayMode().alreadyChecked(
-                             m_jit.graph(), m_jit.graph()[m_compileIndex],
-                             m_state.forNode(baseUse)));
+  ASSERT_UNUSED(baseUse, node->arrayMode().alreadyChecked(
+                             m_jit.graph(), node, m_state.forNode(baseUse)));
 
   GPRTemporary result(this);
 
   MacroAssembler::Jump outOfBounds;
-  if (node.op() == PutByVal)
+  if (node->op() == PutByVal)
     outOfBounds = m_jit.branch32(
         MacroAssembler::AboveOrEqual, property,
         MacroAssembler::Address(base, descriptor.m_lengthOffset));
@@ -3130,12 +3099,12 @@ void SpeculativeJIT::compilePutByValForFloatTypedArray(
     default:
       RELEASE_ASSERT_NOT_REACHED();
   }
-  if (node.op() == PutByVal)
+  if (node->op() == PutByVal)
     outOfBounds.link(&m_jit);
-  noResult(m_compileIndex);
+  noResult(node);
 }
 
-void SpeculativeJIT::compileInstanceOfForObject(Node&,
+void SpeculativeJIT::compileInstanceOfForObject(Node*,
                                                 GPRReg valueReg,
                                                 GPRReg prototypeReg,
                                                 GPRReg scratchReg) {
@@ -3143,7 +3112,7 @@ void SpeculativeJIT::compileInstanceOfForObject(Node&,
   m_jit.loadPtr(
       MacroAssembler::Address(prototypeReg, JSCell::structureOffset()),
       scratchReg);
-  speculationCheck(BadType, JSValueRegs(), NoNode,
+  speculationCheck(BadType, JSValueRegs(), 0,
                    m_jit.branchIfNotObject(scratchReg));
 
   // Initialize scratchReg with the value being checked.
@@ -3192,16 +3161,16 @@ void SpeculativeJIT::compileInstanceOfForObject(Node&,
   putResult.link(&m_jit);
 }
 
-void SpeculativeJIT::compileInstanceOf(Node& node) {
-  if ((!!(at(node.child1()).prediction() & ~SpecCell) &&
-       !!(m_state.forNode(node.child1()).m_type & ~SpecCell)) ||
-      at(node.child1()).adjustedRefCount() == 1) {
+void SpeculativeJIT::compileInstanceOf(Node* node) {
+  if ((!!(node->child1()->prediction() & ~SpecCell) &&
+       !!(m_state.forNode(node->child1()).m_type & ~SpecCell)) ||
+      node->child1()->adjustedRefCount() == 1) {
     // It might not be a cell. Speculate less aggressively.
     // Or: it might only be used once (i.e. by us), so we get zero benefit
     // from speculating any more aggressively than we absolutely need to.
 
-    JSValueOperand value(this, node.child1());
-    SpeculateCellOperand prototype(this, node.child2());
+    JSValueOperand value(this, node->child1());
+    SpeculateCellOperand prototype(this, node->child2());
     GPRTemporary scratch(this);
 
     GPRReg prototypeReg = prototype.gpr();
@@ -3230,15 +3199,15 @@ void SpeculativeJIT::compileInstanceOf(Node& node) {
     done.link(&m_jit);
 
 #if USE(JSVALUE64)
-    jsValueResult(scratchReg, m_compileIndex, DataFormatJSBoolean);
+    jsValueResult(scratchReg, node, DataFormatJSBoolean);
 #else
-    booleanResult(scratchReg, m_compileIndex);
+    booleanResult(scratchReg, node);
 #endif
     return;
   }
 
-  SpeculateCellOperand value(this, node.child1());
-  SpeculateCellOperand prototype(this, node.child2());
+  SpeculateCellOperand value(this, node->child1());
+  SpeculateCellOperand prototype(this, node->child2());
 
   GPRTemporary scratch(this);
 
@@ -3249,19 +3218,19 @@ void SpeculativeJIT::compileInstanceOf(Node& node) {
   compileInstanceOfForObject(node, valueReg, prototypeReg, scratchReg);
 
 #if USE(JSVALUE64)
-  jsValueResult(scratchReg, m_compileIndex, DataFormatJSBoolean);
+  jsValueResult(scratchReg, node, DataFormatJSBoolean);
 #else
-  booleanResult(scratchReg, m_compileIndex);
+  booleanResult(scratchReg, node);
 #endif
 }
 
-void SpeculativeJIT::compileSoftModulo(Node& node) {
+void SpeculativeJIT::compileSoftModulo(Node* node) {
   // In the fast path, the dividend value could be the final result
   // (in case of |dividend| < |divisor|), so we speculate it as strict int32.
-  SpeculateStrictInt32Operand op1(this, node.child1());
+  SpeculateStrictInt32Operand op1(this, node->child1());
 #if CPU(X86) || CPU(X86_64)
-  if (isInt32Constant(node.child2().index())) {
-    int32_t divisor = valueOfInt32Constant(node.child2().index());
+  if (isInt32Constant(node->child2().node())) {
+    int32_t divisor = valueOfInt32Constant(node->child2().node());
     if (divisor) {
       GPRReg op1Gpr = op1.gpr();
 
@@ -3283,7 +3252,7 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
       m_jit.move(op1Gpr, eax.gpr());
       m_jit.move(TrustedImm32(divisor), scratchGPR);
       if (divisor == -1)
-        speculationCheck(Overflow, JSValueRegs(), NoNode,
+        speculationCheck(Overflow, JSValueRegs(), 0,
                          m_jit.branch32(JITCompiler::Equal, eax.gpr(),
                                         TrustedImm32(-2147483647 - 1)));
       m_jit.assembler().cdq();
@@ -3293,20 +3262,20 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
       // easily.
       JITCompiler::Jump numeratorPositive = m_jit.branch32(
           JITCompiler::GreaterThanOrEqual, op1SaveGPR, TrustedImm32(0));
-      speculationCheck(Overflow, JSValueRegs(), NoNode,
+      speculationCheck(Overflow, JSValueRegs(), 0,
                        m_jit.branchTest32(JITCompiler::Zero, edx.gpr()));
       numeratorPositive.link(&m_jit);
 
       if (op1SaveGPR != op1Gpr)
         unlock(op1SaveGPR);
 
-      integerResult(edx.gpr(), m_compileIndex);
+      integerResult(edx.gpr(), node);
       return;
     }
   }
 #endif
 
-  SpeculateIntegerOperand op2(this, node.child2());
+  SpeculateIntegerOperand op2(this, node->child2());
 #if CPU(X86) || CPU(X86_64)
   GPRTemporary eax(this, X86Registers::eax);
   GPRTemporary edx(this, X86Registers::edx);
@@ -3347,9 +3316,9 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
 
   JITCompiler::Jump done;
   // FIXME: if the node is not used as number then we can do this more easily.
-  speculationCheck(Overflow, JSValueRegs(), NoNode,
+  speculationCheck(Overflow, JSValueRegs(), 0,
                    m_jit.branchTest32(JITCompiler::Zero, op2GPR));
-  speculationCheck(Overflow, JSValueRegs(), NoNode,
+  speculationCheck(Overflow, JSValueRegs(), 0,
                    m_jit.branch32(JITCompiler::Equal, op1GPR,
                                   TrustedImm32(-2147483647 - 1)));
 
@@ -3372,14 +3341,14 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
   // easily.
   JITCompiler::Jump numeratorPositive = m_jit.branch32(
       JITCompiler::GreaterThanOrEqual, op1SaveGPR, TrustedImm32(0));
-  speculationCheck(Overflow, JSValueRegs(), NoNode,
+  speculationCheck(Overflow, JSValueRegs(), 0,
                    m_jit.branchTest32(JITCompiler::Zero, edx.gpr()));
   numeratorPositive.link(&m_jit);
 
   if (op1SaveGPR != op1GPR)
     unlock(op1SaveGPR);
 
-  integerResult(edx.gpr(), m_compileIndex);
+  integerResult(edx.gpr(), node);
 #else   // CPU(X86) || CPU(X86_64) --> so not X86
   // Do this the *safest* way possible: call out to a C function that will do
   // the modulo,
@@ -3397,57 +3366,57 @@ void SpeculativeJIT::compileSoftModulo(Node& node) {
   JITCompiler::JumpList failureCases;
   m_jit.branchConvertDoubleToInt32(result.fpr(), intResult.gpr(), failureCases,
                                    scratch.fpr());
-  speculationCheck(Overflow, JSValueRegs(), NoNode, failureCases);
+  speculationCheck(Overflow, JSValueRegs(), 0, failureCases);
 
-  integerResult(intResult.gpr(), m_compileIndex);
+  integerResult(intResult.gpr(), node);
 #endif  // CPU(X86) || CPU(X86_64)
 }
 
-void SpeculativeJIT::compileAdd(Node& node) {
+void SpeculativeJIT::compileAdd(Node* node) {
   if (m_jit.graph().addShouldSpeculateInteger(node)) {
-    if (isNumberConstant(node.child1().index())) {
-      int32_t imm1 = valueOfNumberConstantAsInt32(node.child1().index());
-      SpeculateIntegerOperand op2(this, node.child2());
+    if (isNumberConstant(node->child1().node())) {
+      int32_t imm1 = valueOfNumberConstantAsInt32(node->child1().node());
+      SpeculateIntegerOperand op2(this, node->child2());
       GPRTemporary result(this);
 
-      if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+      if (nodeCanTruncateInteger(node->arithNodeFlags())) {
         m_jit.move(op2.gpr(), result.gpr());
         m_jit.add32(Imm32(imm1), result.gpr());
       } else
-        speculationCheck(Overflow, JSValueRegs(), NoNode,
+        speculationCheck(Overflow, JSValueRegs(), 0,
                          m_jit.branchAdd32(MacroAssembler::Overflow, op2.gpr(),
                                            Imm32(imm1), result.gpr()));
 
-      integerResult(result.gpr(), m_compileIndex);
+      integerResult(result.gpr(), node);
       return;
     }
 
-    if (isNumberConstant(node.child2().index())) {
-      SpeculateIntegerOperand op1(this, node.child1());
-      int32_t imm2 = valueOfNumberConstantAsInt32(node.child2().index());
+    if (isNumberConstant(node->child2().node())) {
+      SpeculateIntegerOperand op1(this, node->child1());
+      int32_t imm2 = valueOfNumberConstantAsInt32(node->child2().node());
       GPRTemporary result(this);
 
-      if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+      if (nodeCanTruncateInteger(node->arithNodeFlags())) {
         m_jit.move(op1.gpr(), result.gpr());
         m_jit.add32(Imm32(imm2), result.gpr());
       } else
-        speculationCheck(Overflow, JSValueRegs(), NoNode,
+        speculationCheck(Overflow, JSValueRegs(), 0,
                          m_jit.branchAdd32(MacroAssembler::Overflow, op1.gpr(),
                                            Imm32(imm2), result.gpr()));
 
-      integerResult(result.gpr(), m_compileIndex);
+      integerResult(result.gpr(), node);
       return;
     }
 
-    SpeculateIntegerOperand op1(this, node.child1());
-    SpeculateIntegerOperand op2(this, node.child2());
+    SpeculateIntegerOperand op1(this, node->child1());
+    SpeculateIntegerOperand op2(this, node->child2());
     GPRTemporary result(this, op1, op2);
 
     GPRReg gpr1 = op1.gpr();
     GPRReg gpr2 = op2.gpr();
     GPRReg gprResult = result.gpr();
 
-    if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+    if (nodeCanTruncateInteger(node->arithNodeFlags())) {
       if (gpr1 == gprResult)
         m_jit.add32(gpr2, gprResult);
       else {
@@ -3459,149 +3428,149 @@ void SpeculativeJIT::compileAdd(Node& node) {
           m_jit.branchAdd32(MacroAssembler::Overflow, gpr1, gpr2, gprResult);
 
       if (gpr1 == gprResult)
-        speculationCheck(Overflow, JSValueRegs(), NoNode, check,
+        speculationCheck(Overflow, JSValueRegs(), 0, check,
                          SpeculationRecovery(SpeculativeAdd, gprResult, gpr2));
       else if (gpr2 == gprResult)
-        speculationCheck(Overflow, JSValueRegs(), NoNode, check,
+        speculationCheck(Overflow, JSValueRegs(), 0, check,
                          SpeculationRecovery(SpeculativeAdd, gprResult, gpr1));
       else
-        speculationCheck(Overflow, JSValueRegs(), NoNode, check);
+        speculationCheck(Overflow, JSValueRegs(), 0, check);
     }
 
-    integerResult(gprResult, m_compileIndex);
+    integerResult(gprResult, node);
     return;
   }
 
-  if (Node::shouldSpeculateNumberExpectingDefined(at(node.child1()),
-                                                  at(node.child2()))) {
-    SpeculateDoubleOperand op1(this, node.child1());
-    SpeculateDoubleOperand op2(this, node.child2());
+  if (Node::shouldSpeculateNumberExpectingDefined(node->child1().node(),
+                                                  node->child2().node())) {
+    SpeculateDoubleOperand op1(this, node->child1());
+    SpeculateDoubleOperand op2(this, node->child2());
     FPRTemporary result(this, op1, op2);
 
     FPRReg reg1 = op1.fpr();
     FPRReg reg2 = op2.fpr();
     m_jit.addDouble(reg1, reg2, result.fpr());
 
-    doubleResult(result.fpr(), m_compileIndex);
+    doubleResult(result.fpr(), node);
     return;
   }
 
-  if (node.op() == ValueAdd) {
+  if (node->op() == ValueAdd) {
     compileValueAdd(node);
     return;
   }
 
   // We don't handle this yet. :-(
-  terminateSpeculativeExecution(Uncountable, JSValueRegs(), NoNode);
+  terminateSpeculativeExecution(Uncountable, JSValueRegs(), 0);
 }
 
-void SpeculativeJIT::compileArithSub(Node& node) {
+void SpeculativeJIT::compileArithSub(Node* node) {
   if (m_jit.graph().addShouldSpeculateInteger(node)) {
-    if (isNumberConstant(node.child2().index())) {
-      SpeculateIntegerOperand op1(this, node.child1());
-      int32_t imm2 = valueOfNumberConstantAsInt32(node.child2().index());
+    if (isNumberConstant(node->child2().node())) {
+      SpeculateIntegerOperand op1(this, node->child1());
+      int32_t imm2 = valueOfNumberConstantAsInt32(node->child2().node());
       GPRTemporary result(this);
 
-      if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+      if (nodeCanTruncateInteger(node->arithNodeFlags())) {
         m_jit.move(op1.gpr(), result.gpr());
         m_jit.sub32(Imm32(imm2), result.gpr());
       } else {
 #if ENABLE(JIT_CONSTANT_BLINDING)
         GPRTemporary scratch(this);
         speculationCheck(
-            Overflow, JSValueRegs(), NoNode,
+            Overflow, JSValueRegs(), 0,
             m_jit.branchSub32(MacroAssembler::Overflow, op1.gpr(), Imm32(imm2),
                               result.gpr(), scratch.gpr()));
 #else
-        speculationCheck(Overflow, JSValueRegs(), NoNode,
+        speculationCheck(Overflow, JSValueRegs(), 0,
                          m_jit.branchSub32(MacroAssembler::Overflow, op1.gpr(),
                                            Imm32(imm2), result.gpr()));
 #endif
       }
 
-      integerResult(result.gpr(), m_compileIndex);
+      integerResult(result.gpr(), node);
       return;
     }
 
-    if (isNumberConstant(node.child1().index())) {
-      int32_t imm1 = valueOfNumberConstantAsInt32(node.child1().index());
-      SpeculateIntegerOperand op2(this, node.child2());
+    if (isNumberConstant(node->child1().node())) {
+      int32_t imm1 = valueOfNumberConstantAsInt32(node->child1().node());
+      SpeculateIntegerOperand op2(this, node->child2());
       GPRTemporary result(this);
 
       m_jit.move(Imm32(imm1), result.gpr());
-      if (nodeCanTruncateInteger(node.arithNodeFlags()))
+      if (nodeCanTruncateInteger(node->arithNodeFlags()))
         m_jit.sub32(op2.gpr(), result.gpr());
       else
-        speculationCheck(Overflow, JSValueRegs(), NoNode,
+        speculationCheck(Overflow, JSValueRegs(), 0,
                          m_jit.branchSub32(MacroAssembler::Overflow, op2.gpr(),
                                            result.gpr()));
 
-      integerResult(result.gpr(), m_compileIndex);
+      integerResult(result.gpr(), node);
       return;
     }
 
-    SpeculateIntegerOperand op1(this, node.child1());
-    SpeculateIntegerOperand op2(this, node.child2());
+    SpeculateIntegerOperand op1(this, node->child1());
+    SpeculateIntegerOperand op2(this, node->child2());
     GPRTemporary result(this);
 
-    if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+    if (nodeCanTruncateInteger(node->arithNodeFlags())) {
       m_jit.move(op1.gpr(), result.gpr());
       m_jit.sub32(op2.gpr(), result.gpr());
     } else
-      speculationCheck(Overflow, JSValueRegs(), NoNode,
+      speculationCheck(Overflow, JSValueRegs(), 0,
                        m_jit.branchSub32(MacroAssembler::Overflow, op1.gpr(),
                                          op2.gpr(), result.gpr()));
 
-    integerResult(result.gpr(), m_compileIndex);
+    integerResult(result.gpr(), node);
     return;
   }
 
-  SpeculateDoubleOperand op1(this, node.child1());
-  SpeculateDoubleOperand op2(this, node.child2());
+  SpeculateDoubleOperand op1(this, node->child1());
+  SpeculateDoubleOperand op2(this, node->child2());
   FPRTemporary result(this, op1);
 
   FPRReg reg1 = op1.fpr();
   FPRReg reg2 = op2.fpr();
   m_jit.subDouble(reg1, reg2, result.fpr());
 
-  doubleResult(result.fpr(), m_compileIndex);
+  doubleResult(result.fpr(), node);
 }
 
-void SpeculativeJIT::compileArithNegate(Node& node) {
+void SpeculativeJIT::compileArithNegate(Node* node) {
   if (m_jit.graph().negateShouldSpeculateInteger(node)) {
-    SpeculateIntegerOperand op1(this, node.child1());
+    SpeculateIntegerOperand op1(this, node->child1());
     GPRTemporary result(this);
 
     m_jit.move(op1.gpr(), result.gpr());
 
-    if (nodeCanTruncateInteger(node.arithNodeFlags()))
+    if (nodeCanTruncateInteger(node->arithNodeFlags()))
       m_jit.neg32(result.gpr());
     else {
       speculationCheck(
-          Overflow, JSValueRegs(), NoNode,
+          Overflow, JSValueRegs(), 0,
           m_jit.branchNeg32(MacroAssembler::Overflow, result.gpr()));
-      if (!nodeCanIgnoreNegativeZero(node.arithNodeFlags()))
+      if (!nodeCanIgnoreNegativeZero(node->arithNodeFlags()))
         speculationCheck(
-            Overflow, JSValueRegs(), NoNode,
+            Overflow, JSValueRegs(), 0,
             m_jit.branchTest32(MacroAssembler::Zero, result.gpr()));
     }
 
-    integerResult(result.gpr(), m_compileIndex);
+    integerResult(result.gpr(), node);
     return;
   }
 
-  SpeculateDoubleOperand op1(this, node.child1());
+  SpeculateDoubleOperand op1(this, node->child1());
   FPRTemporary result(this);
 
   m_jit.negateDouble(op1.fpr(), result.fpr());
 
-  doubleResult(result.fpr(), m_compileIndex);
+  doubleResult(result.fpr(), node);
 }
 
-void SpeculativeJIT::compileArithMul(Node& node) {
+void SpeculativeJIT::compileArithMul(Node* node) {
   if (m_jit.graph().mulShouldSpeculateInteger(node)) {
-    SpeculateIntegerOperand op1(this, node.child1());
-    SpeculateIntegerOperand op2(this, node.child2());
+    SpeculateIntegerOperand op1(this, node->child1());
+    SpeculateIntegerOperand op2(this, node->child2());
     GPRTemporary result(this);
 
     GPRReg reg1 = op1.gpr();
@@ -3612,35 +3581,35 @@ void SpeculativeJIT::compileArithMul(Node& node) {
     // fixup phase could not prove that it would be safe, it would have turned
     // us into
     // a double multiplication.
-    if (nodeCanTruncateInteger(node.arithNodeFlags())) {
+    if (nodeCanTruncateInteger(node->arithNodeFlags())) {
       m_jit.move(reg1, result.gpr());
       m_jit.mul32(reg2, result.gpr());
     } else {
-      speculationCheck(Overflow, JSValueRegs(), NoNode,
+      speculationCheck(Overflow, JSValueRegs(), 0,
                        m_jit.branchMul32(MacroAssembler::Overflow, reg1, reg2,
                                          result.gpr()));
     }
 
     // Check for negative zero, if the users of this node care about such
     // things.
-    if (!nodeCanIgnoreNegativeZero(node.arithNodeFlags())) {
+    if (!nodeCanIgnoreNegativeZero(node->arithNodeFlags())) {
       MacroAssembler::Jump resultNonZero =
           m_jit.branchTest32(MacroAssembler::NonZero, result.gpr());
       speculationCheck(
-          NegativeZero, JSValueRegs(), NoNode,
+          NegativeZero, JSValueRegs(), 0,
           m_jit.branch32(MacroAssembler::LessThan, reg1, TrustedImm32(0)));
       speculationCheck(
-          NegativeZero, JSValueRegs(), NoNode,
+          NegativeZero, JSValueRegs(), 0,
           m_jit.branch32(MacroAssembler::LessThan, reg2, TrustedImm32(0)));
       resultNonZero.link(&m_jit);
     }
 
-    integerResult(result.gpr(), m_compileIndex);
+    integerResult(result.gpr(), node);
     return;
   }
 
-  SpeculateDoubleOperand op1(this, node.child1());
-  SpeculateDoubleOperand op2(this, node.child2());
+  SpeculateDoubleOperand op1(this, node->child1());
+  SpeculateDoubleOperand op2(this, node->child2());
   FPRTemporary result(this, op1, op2);
 
   FPRReg reg1 = op1.fpr();
@@ -3648,13 +3617,13 @@ void SpeculativeJIT::compileArithMul(Node& node) {
 
   m_jit.mulDouble(reg1, reg2, result.fpr());
 
-  doubleResult(result.fpr(), m_compileIndex);
+  doubleResult(result.fpr(), node);
 }
 
 #if CPU(X86) || CPU(X86_64)
-void SpeculativeJIT::compileIntegerArithDivForX86(Node& node) {
-  SpeculateIntegerOperand op1(this, node.child1());
-  SpeculateIntegerOperand op2(this, node.child2());
+void SpeculativeJIT::compileIntegerArithDivForX86(Node* node) {
+  SpeculateIntegerOperand op1(this, node->child1());
+  SpeculateIntegerOperand op2(this, node->child2());
   GPRTemporary eax(this, X86Registers::eax);
   GPRTemporary edx(this, X86Registers::edx);
   GPRReg op1GPR = op1.gpr();
@@ -3682,10 +3651,10 @@ void SpeculativeJIT::compileIntegerArithDivForX86(Node& node) {
       m_jit.branch32(JITCompiler::Above, temp, JITCompiler::TrustedImm32(1));
 
   JITCompiler::Jump done;
-  if (nodeUsedAsNumber(node.arithNodeFlags())) {
-    speculationCheck(Overflow, JSValueRegs(), NoNode,
+  if (nodeUsedAsNumber(node->arithNodeFlags())) {
+    speculationCheck(Overflow, JSValueRegs(), 0,
                      m_jit.branchTest32(JITCompiler::Zero, op2GPR));
-    speculationCheck(Overflow, JSValueRegs(), NoNode,
+    speculationCheck(Overflow, JSValueRegs(), 0,
                      m_jit.branch32(JITCompiler::Equal, op1GPR,
                                     TrustedImm32(-2147483647 - 1)));
   } else {
@@ -3702,11 +3671,11 @@ void SpeculativeJIT::compileIntegerArithDivForX86(Node& node) {
 
   // If the user cares about negative zero, then speculate that we're not about
   // to produce negative zero.
-  if (!nodeCanIgnoreNegativeZero(node.arithNodeFlags())) {
+  if (!nodeCanIgnoreNegativeZero(node->arithNodeFlags())) {
     MacroAssembler::Jump numeratorNonZero =
         m_jit.branchTest32(MacroAssembler::NonZero, op1GPR);
     speculationCheck(
-        NegativeZero, JSValueRegs(), NoNode,
+        NegativeZero, JSValueRegs(), 0,
         m_jit.branch32(MacroAssembler::LessThan, op2GPR, TrustedImm32(0)));
     numeratorNonZero.link(&m_jit);
   }
@@ -3726,26 +3695,26 @@ void SpeculativeJIT::compileIntegerArithDivForX86(Node& node) {
   // Check that there was no remainder. If there had been, then we'd be
   // obligated to
   // produce a double result instead.
-  if (nodeUsedAsNumber(node.arithNodeFlags()))
-    speculationCheck(Overflow, JSValueRegs(), NoNode,
+  if (nodeUsedAsNumber(node->arithNodeFlags()))
+    speculationCheck(Overflow, JSValueRegs(), 0,
                      m_jit.branchTest32(JITCompiler::NonZero, edx.gpr()));
   else
     done.link(&m_jit);
 
-  integerResult(eax.gpr(), m_compileIndex);
+  integerResult(eax.gpr(), node);
 }
 #endif  // CPU(X86) || CPU(X86_64)
 
-void SpeculativeJIT::compileArithMod(Node& node) {
-  if (Node::shouldSpeculateIntegerForArithmetic(at(node.child1()),
-                                                at(node.child2())) &&
-      node.canSpeculateInteger()) {
+void SpeculativeJIT::compileArithMod(Node* node) {
+  if (Node::shouldSpeculateIntegerForArithmetic(node->child1().node(),
+                                                node->child2().node()) &&
+      node->canSpeculateInteger()) {
     compileSoftModulo(node);
     return;
   }
 
-  SpeculateDoubleOperand op1(this, node.child1());
-  SpeculateDoubleOperand op2(this, node.child2());
+  SpeculateDoubleOperand op1(this, node->child1());
+  SpeculateDoubleOperand op2(this, node->child2());
 
   FPRReg op1FPR = op1.fpr();
   FPRReg op2FPR = op2.fpr();
@@ -3756,48 +3725,50 @@ void SpeculativeJIT::compileArithMod(Node& node) {
 
   callOperation(fmodAsDFGOperation, result.fpr(), op1FPR, op2FPR);
 
-  doubleResult(result.fpr(), m_compileIndex);
+  doubleResult(result.fpr(), node);
 }
 
 // Returns true if the compare is fused with a subsequent branch.
-bool SpeculativeJIT::compare(Node& node,
+bool SpeculativeJIT::compare(Node* node,
                              MacroAssembler::RelationalCondition condition,
                              MacroAssembler::DoubleCondition doubleCondition,
                              S_DFGOperation_EJJ operation) {
   if (compilePeepHoleBranch(node, condition, doubleCondition, operation))
     return true;
 
-  if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2()))) {
+  if (Node::shouldSpeculateInteger(node->child1().node(),
+                                   node->child2().node())) {
     compileIntegerCompare(node, condition);
     return false;
   }
 
-  if (Node::shouldSpeculateNumber(at(node.child1()), at(node.child2()))) {
+  if (Node::shouldSpeculateNumber(node->child1().node(),
+                                  node->child2().node())) {
     compileDoubleCompare(node, doubleCondition);
     return false;
   }
 
-  if (node.op() == CompareEq) {
-    if (at(node.child1()).shouldSpeculateString() ||
-        at(node.child2()).shouldSpeculateString()) {
+  if (node->op() == CompareEq) {
+    if (node->child1()->shouldSpeculateString() ||
+        node->child2()->shouldSpeculateString()) {
       nonSpeculativeNonPeepholeCompare(node, condition, operation);
       return false;
     }
 
-    if (at(node.child1()).shouldSpeculateNonStringCell() &&
-        at(node.child2()).shouldSpeculateNonStringCellOrOther()) {
-      compileObjectToObjectOrOtherEquality(node.child1(), node.child2());
+    if (node->child1()->shouldSpeculateNonStringCell() &&
+        node->child2()->shouldSpeculateNonStringCellOrOther()) {
+      compileObjectToObjectOrOtherEquality(node->child1(), node->child2());
       return false;
     }
 
-    if (at(node.child1()).shouldSpeculateNonStringCellOrOther() &&
-        at(node.child2()).shouldSpeculateNonStringCell()) {
-      compileObjectToObjectOrOtherEquality(node.child2(), node.child1());
+    if (node->child1()->shouldSpeculateNonStringCellOrOther() &&
+        node->child2()->shouldSpeculateNonStringCell()) {
+      compileObjectToObjectOrOtherEquality(node->child2(), node->child1());
       return false;
     }
 
-    if (at(node.child1()).shouldSpeculateNonStringCell() &&
-        at(node.child2()).shouldSpeculateNonStringCell()) {
+    if (node->child1()->shouldSpeculateNonStringCell() &&
+        node->child2()->shouldSpeculateNonStringCell()) {
       compileObjectEquality(node);
       return false;
     }
@@ -3807,18 +3778,16 @@ bool SpeculativeJIT::compare(Node& node,
   return false;
 }
 
-bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
+bool SpeculativeJIT::compileStrictEqForConstant(Node* node,
                                                 Edge value,
                                                 JSValue constant) {
   JSValueOperand op1(this, value);
 
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock != UINT_MAX) {
-    NodeIndex branchNodeIndex =
-        m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
-    Node& branchNode = at(branchNodeIndex);
-    BlockIndex taken = branchNode.takenBlockIndex();
-    BlockIndex notTaken = branchNode.notTakenBlockIndex();
+    Node* branchNode = m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
+    BlockIndex taken = branchNode->takenBlockIndex();
+    BlockIndex notTaken = branchNode->notTakenBlockIndex();
     MacroAssembler::RelationalCondition condition = MacroAssembler::Equal;
 
     // The branch instruction will branch to the taken block.
@@ -3856,10 +3825,10 @@ bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
 
     jump(notTaken);
 
-    use(node.child1());
-    use(node.child2());
+    use(node->child1());
+    use(node->child2());
     m_indexInBlock = branchIndexInBlock;
-    m_compileIndex = branchNodeIndex;
+    m_currentNode = branchNode;
     return true;
   }
 
@@ -3874,7 +3843,7 @@ bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
                      MacroAssembler::TrustedImm64(JSValue::encode(constant)));
   m_jit.or32(MacroAssembler::TrustedImm32(1), resultGPR);
   notEqual.link(&m_jit);
-  jsValueResult(resultGPR, m_compileIndex, DataFormatJSBoolean);
+  jsValueResult(resultGPR, node, DataFormatJSBoolean);
 #else
   GPRReg op1PayloadGPR = op1.payloadGPR();
   GPRReg op1TagGPR = op1.tagGPR();
@@ -3887,42 +3856,42 @@ bool SpeculativeJIT::compileStrictEqForConstant(Node& node,
                                  MacroAssembler::Imm32(constant.payload())));
   m_jit.move(TrustedImm32(1), resultGPR);
   notEqual.link(&m_jit);
-  booleanResult(resultGPR, m_compileIndex);
+  booleanResult(resultGPR, node);
 #endif
 
   return false;
 }
 
-bool SpeculativeJIT::compileStrictEq(Node& node) {
+bool SpeculativeJIT::compileStrictEq(Node* node) {
   // 1) If either operand is a constant and that constant is not a double,
   // integer,
   //    or string, then do a JSValue comparison.
 
-  if (isJSConstant(node.child1().index())) {
-    JSValue value = valueOfJSConstant(node.child1().index());
+  if (isJSConstant(node->child1().node())) {
+    JSValue value = valueOfJSConstant(node->child1().node());
     if (!value.isNumber() && !value.isString())
-      return compileStrictEqForConstant(node, node.child2(), value);
+      return compileStrictEqForConstant(node, node->child2(), value);
   }
 
-  if (isJSConstant(node.child2().index())) {
-    JSValue value = valueOfJSConstant(node.child2().index());
+  if (isJSConstant(node->child2().node())) {
+    JSValue value = valueOfJSConstant(node->child2().node());
     if (!value.isNumber() && !value.isString())
-      return compileStrictEqForConstant(node, node.child1(), value);
+      return compileStrictEqForConstant(node, node->child1(), value);
   }
 
   // 2) If the operands are predicted integer, do an integer comparison.
 
-  if (Node::shouldSpeculateInteger(at(node.child1()), at(node.child2()))) {
+  if (Node::shouldSpeculateInteger(node->child1().node(),
+                                   node->child2().node())) {
     unsigned branchIndexInBlock = detectPeepHoleBranch();
     if (branchIndexInBlock != UINT_MAX) {
-      NodeIndex branchNodeIndex =
+      Node* branchNode =
           m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
-      compilePeepHoleIntegerBranch(node, branchNodeIndex,
-                                   MacroAssembler::Equal);
-      use(node.child1());
-      use(node.child2());
+      compilePeepHoleIntegerBranch(node, branchNode, MacroAssembler::Equal);
+      use(node->child1());
+      use(node->child2());
       m_indexInBlock = branchIndexInBlock;
-      m_compileIndex = branchNodeIndex;
+      m_currentNode = branchNode;
       return true;
     }
     compileIntegerCompare(node, MacroAssembler::Equal);
@@ -3931,37 +3900,38 @@ bool SpeculativeJIT::compileStrictEq(Node& node) {
 
   // 3) If the operands are predicted double, do a double comparison.
 
-  if (Node::shouldSpeculateNumber(at(node.child1()), at(node.child2()))) {
+  if (Node::shouldSpeculateNumber(node->child1().node(),
+                                  node->child2().node())) {
     unsigned branchIndexInBlock = detectPeepHoleBranch();
     if (branchIndexInBlock != UINT_MAX) {
-      NodeIndex branchNodeIndex =
+      Node* branchNode =
           m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
-      compilePeepHoleDoubleBranch(node, branchNodeIndex,
+      compilePeepHoleDoubleBranch(node, branchNode,
                                   MacroAssembler::DoubleEqual);
-      use(node.child1());
-      use(node.child2());
+      use(node->child1());
+      use(node->child2());
       m_indexInBlock = branchIndexInBlock;
-      m_compileIndex = branchNodeIndex;
+      m_currentNode = branchNode;
       return true;
     }
     compileDoubleCompare(node, MacroAssembler::DoubleEqual);
     return false;
   }
 
-  if (at(node.child1()).shouldSpeculateString() ||
-      at(node.child2()).shouldSpeculateString())
+  if (node->child1()->shouldSpeculateString() ||
+      node->child2()->shouldSpeculateString())
     return nonSpeculativeStrictEq(node);
-  if (at(node.child1()).shouldSpeculateNonStringCell() &&
-      at(node.child2()).shouldSpeculateNonStringCell()) {
+  if (node->child1()->shouldSpeculateNonStringCell() &&
+      node->child2()->shouldSpeculateNonStringCell()) {
     unsigned branchIndexInBlock = detectPeepHoleBranch();
     if (branchIndexInBlock != UINT_MAX) {
-      NodeIndex branchNodeIndex =
+      Node* branchNode =
           m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
-      compilePeepHoleObjectEquality(node, branchNodeIndex);
-      use(node.child1());
-      use(node.child2());
+      compilePeepHoleObjectEquality(node, branchNode);
+      use(node->child1());
+      use(node->child2());
       m_indexInBlock = branchIndexInBlock;
-      m_compileIndex = branchNodeIndex;
+      m_currentNode = branchNode;
       return true;
     }
     compileObjectEquality(node);
@@ -3973,17 +3943,17 @@ bool SpeculativeJIT::compileStrictEq(Node& node) {
   return nonSpeculativeStrictEq(node);
 }
 
-void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
-  SpeculateCellOperand base(this, node.child1());
+void SpeculativeJIT::compileGetIndexedPropertyStorage(Node* node) {
+  SpeculateCellOperand base(this, node->child1());
   GPRReg baseReg = base.gpr();
 
   GPRTemporary storage(this);
   GPRReg storageReg = storage.gpr();
 
   const TypedArrayDescriptor* descriptor =
-      typedArrayDescriptor(node.arrayMode());
+      typedArrayDescriptor(node->arrayMode());
 
-  switch (node.arrayMode().type()) {
+  switch (node->arrayMode().type()) {
     case Array::String:
       m_jit.loadPtr(MacroAssembler::Address(baseReg, JSString::offsetOfValue()),
                     storageReg);
@@ -4005,12 +3975,12 @@ void SpeculativeJIT::compileGetIndexedPropertyStorage(Node& node) {
       break;
   }
 
-  storageResult(storageReg, m_compileIndex);
+  storageResult(storageReg, node);
 }
 
-void SpeculativeJIT::compileGetByValOnArguments(Node& node) {
-  SpeculateCellOperand base(this, node.child1());
-  SpeculateStrictInt32Operand property(this, node.child2());
+void SpeculativeJIT::compileGetByValOnArguments(Node* node) {
+  SpeculateCellOperand base(this, node->child1());
+  SpeculateStrictInt32Operand property(this, node->child2());
   GPRTemporary result(this);
 #if USE(JSVALUE32_64)
   GPRTemporary resultTag(this);
@@ -4028,19 +3998,19 @@ void SpeculativeJIT::compileGetByValOnArguments(Node& node) {
   if (!m_compileOkay)
     return;
 
-  ASSERT(
-      ArrayMode(Array::Arguments)
-          .alreadyChecked(m_jit.graph(), node, m_state.forNode(node.child1())));
+  ASSERT(ArrayMode(Array::Arguments)
+             .alreadyChecked(m_jit.graph(), node,
+                             m_state.forNode(node->child1())));
 
   // Two really lame checks.
   speculationCheck(
-      Uncountable, JSValueSource(), NoNode,
+      Uncountable, JSValueSource(), 0,
       m_jit.branchPtr(
           MacroAssembler::AboveOrEqual, propertyReg,
           MacroAssembler::Address(baseReg,
                                   OBJECT_OFFSETOF(Arguments, m_numArguments))));
   speculationCheck(
-      Uncountable, JSValueSource(), NoNode,
+      Uncountable, JSValueSource(), 0,
       m_jit.branchTestPtr(
           MacroAssembler::NonZero,
           MacroAssembler::Address(
@@ -4066,19 +4036,19 @@ void SpeculativeJIT::compileGetByValOnArguments(Node& node) {
           CallFrame::thisArgumentOffset() * sizeof(Register) -
               sizeof(Register) + OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
       resultReg);
-  jsValueResult(resultTagReg, resultReg, m_compileIndex);
+  jsValueResult(resultTagReg, resultReg, node);
 #else
   m_jit.load64(MacroAssembler::BaseIndex(
                    scratchReg, resultReg, MacroAssembler::TimesEight,
                    CallFrame::thisArgumentOffset() * sizeof(Register) -
                        sizeof(Register)),
                resultReg);
-  jsValueResult(resultReg, m_compileIndex);
+  jsValueResult(resultReg, node);
 #endif
 }
 
-void SpeculativeJIT::compileGetArgumentsLength(Node& node) {
-  SpeculateCellOperand base(this, node.child1());
+void SpeculativeJIT::compileGetArgumentsLength(Node* node) {
+  SpeculateCellOperand base(this, node->child1());
   GPRTemporary result(this, base);
 
   GPRReg baseReg = base.gpr();
@@ -4087,12 +4057,12 @@ void SpeculativeJIT::compileGetArgumentsLength(Node& node) {
   if (!m_compileOkay)
     return;
 
-  ASSERT(
-      ArrayMode(Array::Arguments)
-          .alreadyChecked(m_jit.graph(), node, m_state.forNode(node.child1())));
+  ASSERT(ArrayMode(Array::Arguments)
+             .alreadyChecked(m_jit.graph(), node,
+                             m_state.forNode(node->child1())));
 
   speculationCheck(
-      Uncountable, JSValueSource(), NoNode,
+      Uncountable, JSValueSource(), 0,
       m_jit.branchTest8(
           MacroAssembler::NonZero,
           MacroAssembler::Address(
@@ -4101,18 +4071,18 @@ void SpeculativeJIT::compileGetArgumentsLength(Node& node) {
   m_jit.load32(MacroAssembler::Address(
                    baseReg, OBJECT_OFFSETOF(Arguments, m_numArguments)),
                resultReg);
-  integerResult(resultReg, m_compileIndex);
+  integerResult(resultReg, node);
 }
 
-void SpeculativeJIT::compileGetArrayLength(Node& node) {
+void SpeculativeJIT::compileGetArrayLength(Node* node) {
   const TypedArrayDescriptor* descriptor =
-      typedArrayDescriptor(node.arrayMode());
+      typedArrayDescriptor(node->arrayMode());
 
-  switch (node.arrayMode().type()) {
+  switch (node->arrayMode().type()) {
     case Array::Int32:
     case Array::Double:
     case Array::Contiguous: {
-      StorageOperand storage(this, node.child2());
+      StorageOperand storage(this, node->child2());
       GPRTemporary result(this, storage);
       GPRReg storageReg = storage.gpr();
       GPRReg resultReg = result.gpr();
@@ -4120,12 +4090,12 @@ void SpeculativeJIT::compileGetArrayLength(Node& node) {
                                            Butterfly::offsetOfPublicLength()),
                    resultReg);
 
-      integerResult(resultReg, m_compileIndex);
+      integerResult(resultReg, node);
       break;
     }
     case Array::ArrayStorage:
     case Array::SlowPutArrayStorage: {
-      StorageOperand storage(this, node.child2());
+      StorageOperand storage(this, node->child2());
       GPRTemporary result(this, storage);
       GPRReg storageReg = storage.gpr();
       GPRReg resultReg = result.gpr();
@@ -4133,21 +4103,21 @@ void SpeculativeJIT::compileGetArrayLength(Node& node) {
                                            Butterfly::offsetOfPublicLength()),
                    resultReg);
 
-      speculationCheck(Uncountable, JSValueRegs(), NoNode,
+      speculationCheck(Uncountable, JSValueRegs(), 0,
                        m_jit.branch32(MacroAssembler::LessThan, resultReg,
                                       MacroAssembler::TrustedImm32(0)));
 
-      integerResult(resultReg, m_compileIndex);
+      integerResult(resultReg, node);
       break;
     }
     case Array::String: {
-      SpeculateCellOperand base(this, node.child1());
+      SpeculateCellOperand base(this, node->child1());
       GPRTemporary result(this, base);
       GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
       m_jit.load32(MacroAssembler::Address(baseGPR, JSString::offsetOfLength()),
                    resultGPR);
-      integerResult(resultGPR, m_compileIndex);
+      integerResult(resultGPR, node);
       break;
     }
     case Array::Arguments: {
@@ -4155,47 +4125,45 @@ void SpeculativeJIT::compileGetArrayLength(Node& node) {
       break;
     }
     default:
-      SpeculateCellOperand base(this, node.child1());
+      SpeculateCellOperand base(this, node->child1());
       GPRTemporary result(this, base);
       GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
       ASSERT(descriptor);
       m_jit.load32(MacroAssembler::Address(baseGPR, descriptor->m_lengthOffset),
                    resultGPR);
-      integerResult(resultGPR, m_compileIndex);
+      integerResult(resultGPR, node);
       break;
   }
 }
 
-void SpeculativeJIT::compileNewFunctionNoCheck(Node& node) {
+void SpeculativeJIT::compileNewFunctionNoCheck(Node* node) {
   GPRResult result(this);
   GPRReg resultGPR = result.gpr();
   flushRegisters();
   callOperation(operationNewFunction, resultGPR,
-                m_jit.codeBlock()->functionDecl(node.functionDeclIndex()));
-  cellResult(resultGPR, m_compileIndex);
+                m_jit.codeBlock()->functionDecl(node->functionDeclIndex()));
+  cellResult(resultGPR, node);
 }
 
-void SpeculativeJIT::compileNewFunctionExpression(Node& node) {
+void SpeculativeJIT::compileNewFunctionExpression(Node* node) {
   GPRResult result(this);
   GPRReg resultGPR = result.gpr();
   flushRegisters();
   callOperation(operationNewFunctionExpression, resultGPR,
-                m_jit.codeBlock()->functionExpr(node.functionExprIndex()));
-  cellResult(resultGPR, m_compileIndex);
+                m_jit.codeBlock()->functionExpr(node->functionExprIndex()));
+  cellResult(resultGPR, node);
 }
 
-bool SpeculativeJIT::compileRegExpExec(Node& node) {
+bool SpeculativeJIT::compileRegExpExec(Node* node) {
   unsigned branchIndexInBlock = detectPeepHoleBranch();
   if (branchIndexInBlock == UINT_MAX)
     return false;
-  NodeIndex branchNodeIndex =
-      m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
-  ASSERT(node.adjustedRefCount() == 1);
+  Node* branchNode = m_jit.graph().m_blocks[m_block]->at(branchIndexInBlock);
+  ASSERT(node->adjustedRefCount() == 1);
 
-  Node& branchNode = at(branchNodeIndex);
-  BlockIndex taken = branchNode.takenBlockIndex();
-  BlockIndex notTaken = branchNode.notTakenBlockIndex();
+  BlockIndex taken = branchNode->takenBlockIndex();
+  BlockIndex notTaken = branchNode->notTakenBlockIndex();
 
   bool invert = false;
   if (taken == nextBlock()) {
@@ -4205,8 +4173,8 @@ bool SpeculativeJIT::compileRegExpExec(Node& node) {
     notTaken = tmp;
   }
 
-  SpeculateCellOperand base(this, node.child1());
-  SpeculateCellOperand argument(this, node.child2());
+  SpeculateCellOperand base(this, node->child1());
+  SpeculateCellOperand argument(this, node->child2());
   GPRReg baseGPR = base.gpr();
   GPRReg argumentGPR = argument.gpr();
 
@@ -4218,18 +4186,18 @@ bool SpeculativeJIT::compileRegExpExec(Node& node) {
                taken);
   jump(notTaken);
 
-  use(node.child1());
-  use(node.child2());
+  use(node->child1());
+  use(node->child2());
   m_indexInBlock = branchIndexInBlock;
-  m_compileIndex = branchNodeIndex;
+  m_currentNode = branchNode;
 
   return true;
 }
 
-void SpeculativeJIT::compileAllocatePropertyStorage(Node& node) {
+void SpeculativeJIT::compileAllocatePropertyStorage(Node* node) {
   if (hasIndexingHeader(
-          node.structureTransitionData().previousStructure->indexingType())) {
-    SpeculateCellOperand base(this, node.child1());
+          node->structureTransitionData().previousStructure->indexingType())) {
+    SpeculateCellOperand base(this, node->child1());
 
     GPRReg baseGPR = base.gpr();
 
@@ -4240,20 +4208,20 @@ void SpeculativeJIT::compileAllocatePropertyStorage(Node& node) {
         operationReallocateButterflyToHavePropertyStorageWithInitialCapacity,
         result.gpr(), baseGPR);
 
-    storageResult(result.gpr(), m_compileIndex);
+    storageResult(result.gpr(), node);
     return;
   }
 
-  SpeculateCellOperand base(this, node.child1());
+  SpeculateCellOperand base(this, node->child1());
   GPRTemporary scratch(this);
 
   GPRReg baseGPR = base.gpr();
   GPRReg scratchGPR = scratch.gpr();
 
   ASSERT(
-      !node.structureTransitionData().previousStructure->outOfLineCapacity());
+      !node->structureTransitionData().previousStructure->outOfLineCapacity());
   ASSERT(initialOutOfLineCapacity ==
-         node.structureTransitionData().newStructure->outOfLineCapacity());
+         node->structureTransitionData().newStructure->outOfLineCapacity());
 
   JITCompiler::Jump slowPath = emitAllocateBasicStorage(
       TrustedImm32(initialOutOfLineCapacity * sizeof(JSValue)), scratchGPR);
@@ -4267,21 +4235,21 @@ void SpeculativeJIT::compileAllocatePropertyStorage(Node& node) {
   m_jit.storePtr(scratchGPR,
                  JITCompiler::Address(baseGPR, JSObject::butterflyOffset()));
 
-  storageResult(scratchGPR, m_compileIndex);
+  storageResult(scratchGPR, node);
 }
 
-void SpeculativeJIT::compileReallocatePropertyStorage(Node& node) {
+void SpeculativeJIT::compileReallocatePropertyStorage(Node* node) {
   size_t oldSize =
-      node.structureTransitionData().previousStructure->outOfLineCapacity() *
+      node->structureTransitionData().previousStructure->outOfLineCapacity() *
       sizeof(JSValue);
   size_t newSize = oldSize * outOfLineGrowthFactor;
   ASSERT(newSize ==
-         node.structureTransitionData().newStructure->outOfLineCapacity() *
+         node->structureTransitionData().newStructure->outOfLineCapacity() *
              sizeof(JSValue));
 
   if (hasIndexingHeader(
-          node.structureTransitionData().previousStructure->indexingType())) {
-    SpeculateCellOperand base(this, node.child1());
+          node->structureTransitionData().previousStructure->indexingType())) {
+    SpeculateCellOperand base(this, node->child1());
 
     GPRReg baseGPR = base.gpr();
 
@@ -4291,12 +4259,12 @@ void SpeculativeJIT::compileReallocatePropertyStorage(Node& node) {
     callOperation(operationReallocateButterflyToGrowPropertyStorage,
                   result.gpr(), baseGPR, newSize / sizeof(JSValue));
 
-    storageResult(result.gpr(), m_compileIndex);
+    storageResult(result.gpr(), node);
     return;
   }
 
-  SpeculateCellOperand base(this, node.child1());
-  StorageOperand oldStorage(this, node.child2());
+  SpeculateCellOperand base(this, node->child1());
+  StorageOperand oldStorage(this, node->child2());
   GPRTemporary scratch1(this);
   GPRTemporary scratch2(this);
 
@@ -4327,7 +4295,7 @@ void SpeculativeJIT::compileReallocatePropertyStorage(Node& node) {
   m_jit.storePtr(scratchGPR2,
                  JITCompiler::Address(baseGPR, JSObject::butterflyOffset()));
 
-  storageResult(scratchGPR2, m_compileIndex);
+  storageResult(scratchGPR2, node);
 }
 
 GPRReg SpeculativeJIT::temporaryRegisterForPutByVal(GPRTemporary& temporary,

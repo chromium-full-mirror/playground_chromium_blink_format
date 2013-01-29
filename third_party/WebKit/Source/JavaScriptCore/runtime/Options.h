@@ -69,22 +69,26 @@ namespace JSC {
                                                                                                      \
       /* showDisassembly implies showDFGDisassembly. */                                              \
       v(bool, showDisassembly, false) v(bool, showDFGDisassembly, false) v(                          \
-          bool, showAllDFGNodes, false) v(bool, dumpBytecodeAtDFGTime,                               \
-                                          false) v(bool, printEachOSRExit,                           \
-                                                   false)                                            \
+          bool, showAllDFGNodes,                                                                     \
+          false) v(bool, dumpBytecodeAtDFGTime,                                                      \
+                   false) v(bool, dumpGraphAtEachPhase,                                              \
+                            false) v(bool, verboseCompilation, false)                                \
+          v(bool, printEachOSRExit, false) v(bool, validateGraph, false) v(                          \
+              bool, validateGraphAtEachPhase, false)                                                 \
                                                                                                      \
-          v(bool, enableProfiler, false)                                                             \
+              v(bool, enableProfiler, false)                                                         \
                                                                                                      \
-              v(unsigned, maximumOptimizationCandidateInstructionCount, 10000)                       \
+                  v(unsigned, maximumOptimizationCandidateInstructionCount,                          \
+                    10000)                                                                           \
                                                                                                      \
-                  v(unsigned,                                                                        \
-                    maximumFunctionForCallInlineCandidateInstructionCount,                           \
-                    180) v(unsigned,                                                                 \
-                           maximumFunctionForClosureCallInlineCandidateInstructionCount,             \
-                           100)                                                                      \
                       v(unsigned,                                                                    \
-                        maximumFunctionForConstructInlineCandidateInstructionCount,                  \
-                        100)                                                                         \
+                        maximumFunctionForCallInlineCandidateInstructionCount,                       \
+                        180) v(unsigned,                                                             \
+                               maximumFunctionForClosureCallInlineCandidateInstructionCount,         \
+                               100)                                                                  \
+                          v(unsigned,                                                                \
+                            maximumFunctionForConstructInlineCandidateInstructionCount,              \
+                            100)                                                                     \
                                                                                                      \
       /* Depth of inline stack, so 1 = no inlining, 2 = one level, etc. */                           \
       v(unsigned, maximumInliningDepth, 5)                                                           \

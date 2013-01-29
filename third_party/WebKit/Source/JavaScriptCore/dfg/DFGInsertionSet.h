@@ -40,35 +40,34 @@ class Insertion {
  public:
   Insertion() {}
 
-  Insertion(size_t index, NodeIndex element)
-      : m_index(index), m_element(element) {}
+  Insertion(size_t index, Node* element) : m_index(index), m_element(element) {}
 
   size_t index() const { return m_index; }
-  NodeIndex element() const { return m_element; }
+  Node* element() const { return m_element; }
 
  private:
   size_t m_index;
-  NodeIndex m_element;
+  Node* m_element;
 };
 
 class InsertionSet {
  public:
   InsertionSet(Graph& graph) : m_graph(graph) {}
 
-  NodeIndex insert(const Insertion& insertion) {
+  Node* insert(const Insertion& insertion) {
     ASSERT(!m_insertions.size() ||
            m_insertions.last().index() <= insertion.index());
     m_insertions.append(insertion);
     return insertion.element();
   }
 
-  NodeIndex insert(size_t index, NodeIndex element) {
+  Node* insert(size_t index, Node* element) {
     return insert(Insertion(index, element));
   }
 
 #define DFG_DEFINE_INSERT_NODE(templatePre, templatePost, typeParams,         \
                                valueParamsComma, valueParams, valueArgs)      \
-  templatePre typeParams templatePost NodeIndex insertNode(                   \
+  templatePre typeParams templatePost Node* insertNode(                       \
       size_t index, RefChildrenMode refChildrenMode, RefNodeMode refNodeMode, \
       SpeculatedType type valueParamsComma valueParams) {                     \
     return insert(index, m_graph.addNode(refChildrenMode, refNodeMode,        \

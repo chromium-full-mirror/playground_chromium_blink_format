@@ -115,7 +115,7 @@ class ValueSource {
     ASSERT(kind() != HaveNode);
   }
 
-  explicit ValueSource(MinifiedID id) : m_value(id.m_id) {
+  explicit ValueSource(MinifiedID id) : m_value(id) {
     ASSERT(!!id);
     ASSERT(kind() == HaveNode);
   }

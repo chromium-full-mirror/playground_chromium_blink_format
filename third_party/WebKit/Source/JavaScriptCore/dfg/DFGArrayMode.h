@@ -203,7 +203,7 @@ class ArrayMode {
                    SpeculatedType value = SpecNone,
                    NodeFlags = 0) const;
 
-  bool alreadyChecked(Graph&, Node&, AbstractValue&) const;
+  bool alreadyChecked(Graph&, Node*, AbstractValue&) const;
 
   void dump(PrintStream&) const;
 
@@ -325,7 +325,7 @@ class ArrayMode {
 
   // Returns 0 if this is not OriginalArray.
   Structure* originalArrayStructure(Graph&, const CodeOrigin&) const;
-  Structure* originalArrayStructure(Graph&, Node&) const;
+  Structure* originalArrayStructure(Graph&, Node*) const;
 
   bool benefitsFromStructureCheck() const {
     switch (type()) {
@@ -390,7 +390,7 @@ class ArrayMode {
     }
   }
 
-  bool alreadyChecked(Graph&, Node&, AbstractValue&, IndexingType shape) const;
+  bool alreadyChecked(Graph&, Node*, AbstractValue&, IndexingType shape) const;
 
   union {
     struct {

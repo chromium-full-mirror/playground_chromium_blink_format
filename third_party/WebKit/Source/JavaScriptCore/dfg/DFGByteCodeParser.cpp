@@ -158,13 +158,13 @@ class ByteCodeParser {
                   NodeType op,
                   CodeSpecializationKind);
   void emitFunctionChecks(const CallLinkStatus&,
-                          NodeIndex callTarget,
+                          Node* callTarget,
                           int registerOffset,
                           CodeSpecializationKind);
   // Handle inlining. Return true if it succeeded, false if we need to plant a
   // call.
   bool handleInlining(bool usesResult,
-                      NodeIndex callTargetNodeIndex,
+                      Node* callTargetNode,
                       int resultOperand,
                       const CallLinkStatus&,
                       int registerOffset,
@@ -172,7 +172,7 @@ class ByteCodeParser {
                       unsigned nextOffset,
                       CodeSpecializationKind);
   // Handle setting the result of an intrinsic.
-  void setIntrinsicResult(bool usesResult, int resultOperand, NodeIndex);
+  void setIntrinsicResult(bool usesResult, int resultOperand, Node*);
   // Handle intrinsic functions. Return true if it succeeded, false if we need
   // to plant a call.
   bool handleIntrinsic(bool usesResult,
@@ -188,30 +188,30 @@ class ByteCodeParser {
                                       int argumentCountIncludingThis,
                                       SpeculatedType prediction,
                                       CodeSpecializationKind);
-  NodeIndex handleGetByOffset(SpeculatedType,
-                              NodeIndex base,
-                              unsigned identifierNumber,
-                              PropertyOffset);
+  Node* handleGetByOffset(SpeculatedType,
+                          Node* base,
+                          unsigned identifierNumber,
+                          PropertyOffset);
   void handleGetByOffset(int destinationOperand,
                          SpeculatedType,
-                         NodeIndex base,
+                         Node* base,
                          unsigned identifierNumber,
                          PropertyOffset);
   void handleGetById(int destinationOperand,
                      SpeculatedType,
-                     NodeIndex base,
+                     Node* base,
                      unsigned identifierNumber,
                      const GetByIdStatus&);
 
-  NodeIndex getScope(bool skipTop, unsigned skipCount);
+  Node* getScope(bool skipTop, unsigned skipCount);
 
   // Convert a set of ResolveOperations into graph nodes
   bool parseResolveOperations(SpeculatedType,
                               unsigned identifierNumber,
                               unsigned operations,
                               unsigned putToBaseOperation,
-                              NodeIndex* base,
-                              NodeIndex* value);
+                              Node** base,
+                              Node** value);
 
   // Prepare to parse a block.
   void prepareToParseBlock();
@@ -239,7 +239,7 @@ class ByteCodeParser {
   }
 
   // Get/Set the operands/result of a bytecode instruction.
-  NodeIndex getDirect(int operand) {
+  Node* getDirect(int operand) {
     // Is this a constant?
     if (operand >= FirstConstantRegisterIndex) {
       unsigned constant = operand - FirstConstantRegisterIndex;
@@ -256,7 +256,7 @@ class ByteCodeParser {
     // Must be a local.
     return getLocal((unsigned)operand);
   }
-  NodeIndex get(int operand) {
+  Node* get(int operand) {
     if (operand == JSStack::Callee) {
       if (m_inlineStackTop->m_inlineCallFrame &&
           m_inlineStackTop->m_inlineCallFrame->callee)
@@ -268,7 +268,7 @@ class ByteCodeParser {
     return getDirect(m_inlineStackTop->remapOperand(operand));
   }
   enum SetMode { NormalSet, SetOnEntry };
-  void setDirect(int operand, NodeIndex value, SetMode setMode = NormalSet) {
+  void setDirect(int operand, Node* value, SetMode setMode = NormalSet) {
     // Is this an argument?
     if (operandIsArgument(operand)) {
       setArgument(operand, value, setMode);
@@ -278,11 +278,11 @@ class ByteCodeParser {
     // Must be a local.
     setLocal((unsigned)operand, value, setMode);
   }
-  void set(int operand, NodeIndex value, SetMode setMode = NormalSet) {
+  void set(int operand, Node* value, SetMode setMode = NormalSet) {
     setDirect(m_inlineStackTop->remapOperand(operand), value, setMode);
   }
 
-  void setPair(int operand1, NodeIndex value1, int operand2, NodeIndex value2) {
+  void setPair(int operand1, Node* value1, int operand2, Node* value2) {
     // First emit dead SetLocals for the benefit of OSR.
     set(operand1, value1);
     set(operand2, value2);
@@ -292,50 +292,44 @@ class ByteCodeParser {
     set(operand2, value2);
   }
 
-  NodeIndex injectLazyOperandSpeculation(NodeIndex nodeIndex) {
-    Node& node = m_graph[nodeIndex];
-    ASSERT(node.op() == GetLocal);
-    ASSERT(node.codeOrigin.bytecodeIndex == m_currentIndex);
+  Node* injectLazyOperandSpeculation(Node* node) {
+    ASSERT(node->op() == GetLocal);
+    ASSERT(node->codeOrigin.bytecodeIndex == m_currentIndex);
     SpeculatedType prediction = m_inlineStackTop->m_lazyOperands.prediction(
-        LazyOperandValueProfileKey(m_currentIndex, node.local()));
+        LazyOperandValueProfileKey(m_currentIndex, node->local()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Lazy operand [@", nodeIndex, ", bc#", m_currentIndex, ", r",
-            node.local(), "] prediction: ", SpeculationDump(prediction), "\n");
+    dataLog("Lazy operand [@", node->index(), ", bc#", m_currentIndex, ", r",
+            node->local(), "] prediction: ", SpeculationDump(prediction), "\n");
 #endif
-    node.variableAccessData()->predict(prediction);
-    return nodeIndex;
+    node->variableAccessData()->predict(prediction);
+    return node;
   }
 
   // Used in implementing get/set, above, where the operand is a local variable.
-  NodeIndex getLocal(unsigned operand) {
-    NodeIndex nodeIndex = m_currentBlock->variablesAtTail.local(operand);
+  Node* getLocal(unsigned operand) {
+    Node* node = m_currentBlock->variablesAtTail.local(operand);
     bool isCaptured =
         m_codeBlock->isCaptured(operand, m_inlineStackTop->m_inlineCallFrame);
 
-    if (nodeIndex != NoNode) {
-      Node* nodePtr = &m_graph[nodeIndex];
-      if (nodePtr->op() == Flush) {
+    if (node) {
+      if (node->op() == Flush) {
         // Two possibilities: either the block wants the local to be live
         // but has not loaded its value, or it has loaded its value, in
         // which case we're done.
-        nodeIndex = nodePtr->child1().index();
-        Node& flushChild = m_graph[nodeIndex];
-        if (flushChild.op() == Phi) {
-          VariableAccessData* variableAccessData =
-              flushChild.variableAccessData();
+        node = node->child1().node();
+        if (node->op() == Phi) {
+          VariableAccessData* variableAccessData = node->variableAccessData();
           variableAccessData->mergeIsCaptured(isCaptured);
-          nodeIndex = injectLazyOperandSpeculation(
-              addToGraph(GetLocal, OpInfo(variableAccessData), nodeIndex));
-          m_currentBlock->variablesAtTail.local(operand) = nodeIndex;
-          return nodeIndex;
+          node = injectLazyOperandSpeculation(
+              addToGraph(GetLocal, OpInfo(variableAccessData), node));
+          m_currentBlock->variablesAtTail.local(operand) = node;
+          return node;
         }
-        nodePtr = &flushChild;
       }
 
-      ASSERT(&m_graph[nodeIndex] == nodePtr);
-      ASSERT(nodePtr->op() != Flush);
+      ASSERT(node->op() != Flush);
 
-      nodePtr->variableAccessData()->mergeIsCaptured(isCaptured);
+      node->variableAccessData()->mergeIsCaptured(isCaptured);
 
       if (isCaptured) {
         // We wish to use the same variable access data as the previous access,
@@ -343,19 +337,19 @@ class ByteCodeParser {
         // know, at this stage of compilation, the local has been clobbered.
 
         // Make sure we link to the Phi node, not to the GetLocal.
-        if (nodePtr->op() == GetLocal)
-          nodeIndex = nodePtr->child1().index();
+        if (node->op() == GetLocal)
+          node = node->child1().node();
 
-        NodeIndex newGetLocal = injectLazyOperandSpeculation(addToGraph(
-            GetLocal, OpInfo(nodePtr->variableAccessData()), nodeIndex));
+        Node* newGetLocal = injectLazyOperandSpeculation(
+            addToGraph(GetLocal, OpInfo(node->variableAccessData()), node));
         m_currentBlock->variablesAtTail.local(operand) = newGetLocal;
         return newGetLocal;
       }
 
-      if (nodePtr->op() == GetLocal)
-        return nodeIndex;
-      ASSERT(nodePtr->op() == SetLocal);
-      return nodePtr->child1().index();
+      if (node->op() == GetLocal)
+        return node;
+      ASSERT(node->op() == SetLocal);
+      return node->child1().node();
     }
 
     // Check for reads of temporaries from prior blocks,
@@ -365,19 +359,17 @@ class ByteCodeParser {
     VariableAccessData* variableAccessData =
         newVariableAccessData(operand, isCaptured);
 
-    NodeIndex phi = addToGraph(Phi, OpInfo(variableAccessData));
+    Node* phi = addToGraph(Phi, OpInfo(variableAccessData));
     m_localPhiStack.append(PhiStackEntry(m_currentBlock, phi, operand));
-    nodeIndex = injectLazyOperandSpeculation(
+    node = injectLazyOperandSpeculation(
         addToGraph(GetLocal, OpInfo(variableAccessData), phi));
-    m_currentBlock->variablesAtTail.local(operand) = nodeIndex;
+    m_currentBlock->variablesAtTail.local(operand) = node;
 
-    m_currentBlock->variablesAtHead.setLocalFirstTime(operand, nodeIndex);
+    m_currentBlock->variablesAtHead.setLocalFirstTime(operand, node);
 
-    return nodeIndex;
+    return node;
   }
-  void setLocal(unsigned operand,
-                NodeIndex value,
-                SetMode setMode = NormalSet) {
+  void setLocal(unsigned operand, Node* value, SetMode setMode = NormalSet) {
     bool isCaptured =
         m_codeBlock->isCaptured(operand, m_inlineStackTop->m_inlineCallFrame);
 
@@ -392,83 +384,77 @@ class ByteCodeParser {
         newVariableAccessData(operand, isCaptured);
     variableAccessData->mergeStructureCheckHoistingFailed(
         m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex, BadCache));
-    NodeIndex nodeIndex =
-        addToGraph(SetLocal, OpInfo(variableAccessData), value);
-    m_currentBlock->variablesAtTail.local(operand) = nodeIndex;
+    Node* node = addToGraph(SetLocal, OpInfo(variableAccessData), value);
+    m_currentBlock->variablesAtTail.local(operand) = node;
   }
 
   // Used in implementing get/set, above, where the operand is an argument.
-  NodeIndex getArgument(unsigned operand) {
+  Node* getArgument(unsigned operand) {
     unsigned argument = operandToArgument(operand);
     ASSERT(argument < m_numArguments);
 
-    NodeIndex nodeIndex = m_currentBlock->variablesAtTail.argument(argument);
+    Node* node = m_currentBlock->variablesAtTail.argument(argument);
     bool isCaptured = m_codeBlock->isCaptured(operand);
 
-    if (nodeIndex != NoNode) {
-      Node* nodePtr = &m_graph[nodeIndex];
-      if (nodePtr->op() == Flush) {
+    if (node) {
+      if (node->op() == Flush) {
         // Two possibilities: either the block wants the local to be live
         // but has not loaded its value, or it has loaded its value, in
         // which case we're done.
-        nodeIndex = nodePtr->child1().index();
-        Node& flushChild = m_graph[nodeIndex];
-        if (flushChild.op() == Phi) {
-          VariableAccessData* variableAccessData =
-              flushChild.variableAccessData();
+        node = node->child1().node();
+        if (node->op() == Phi) {
+          VariableAccessData* variableAccessData = node->variableAccessData();
           variableAccessData->mergeIsCaptured(isCaptured);
-          nodeIndex = injectLazyOperandSpeculation(
-              addToGraph(GetLocal, OpInfo(variableAccessData), nodeIndex));
-          m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
-          return nodeIndex;
+          node = injectLazyOperandSpeculation(
+              addToGraph(GetLocal, OpInfo(variableAccessData), node));
+          m_currentBlock->variablesAtTail.argument(argument) = node;
+          return node;
         }
-        nodePtr = &flushChild;
       }
 
-      ASSERT(&m_graph[nodeIndex] == nodePtr);
-      ASSERT(nodePtr->op() != Flush);
+      ASSERT(node->op() != Flush);
 
-      nodePtr->variableAccessData()->mergeIsCaptured(isCaptured);
+      node->variableAccessData()->mergeIsCaptured(isCaptured);
 
-      if (nodePtr->op() == SetArgument) {
+      if (node->op() == SetArgument) {
         // We're getting an argument in the first basic block; link
         // the GetLocal to the SetArgument.
-        ASSERT(nodePtr->local() == static_cast<VirtualRegister>(operand));
-        VariableAccessData* variable = nodePtr->variableAccessData();
-        nodeIndex = injectLazyOperandSpeculation(
-            addToGraph(GetLocal, OpInfo(variable), nodeIndex));
-        m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
-        return nodeIndex;
+        ASSERT(node->local() == static_cast<VirtualRegister>(operand));
+        VariableAccessData* variable = node->variableAccessData();
+        node = injectLazyOperandSpeculation(
+            addToGraph(GetLocal, OpInfo(variable), node));
+        m_currentBlock->variablesAtTail.argument(argument) = node;
+        return node;
       }
 
       if (isCaptured) {
-        if (nodePtr->op() == GetLocal)
-          nodeIndex = nodePtr->child1().index();
-        return injectLazyOperandSpeculation(addToGraph(
-            GetLocal, OpInfo(nodePtr->variableAccessData()), nodeIndex));
+        if (node->op() == GetLocal)
+          node = node->child1().node();
+        return injectLazyOperandSpeculation(
+            addToGraph(GetLocal, OpInfo(node->variableAccessData()), node));
       }
 
-      if (nodePtr->op() == GetLocal)
-        return nodeIndex;
+      if (node->op() == GetLocal)
+        return node;
 
-      ASSERT(nodePtr->op() == SetLocal);
-      return nodePtr->child1().index();
+      ASSERT(node->op() == SetLocal);
+      return node->child1().node();
     }
 
     VariableAccessData* variableAccessData =
         newVariableAccessData(operand, isCaptured);
 
-    NodeIndex phi = addToGraph(Phi, OpInfo(variableAccessData));
+    Node* phi = addToGraph(Phi, OpInfo(variableAccessData));
     m_argumentPhiStack.append(PhiStackEntry(m_currentBlock, phi, argument));
-    nodeIndex = injectLazyOperandSpeculation(
+    node = injectLazyOperandSpeculation(
         addToGraph(GetLocal, OpInfo(variableAccessData), phi));
-    m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
+    m_currentBlock->variablesAtTail.argument(argument) = node;
 
-    m_currentBlock->variablesAtHead.setArgumentFirstTime(argument, nodeIndex);
+    m_currentBlock->variablesAtHead.setArgumentFirstTime(argument, node);
 
-    return nodeIndex;
+    return node;
   }
-  void setArgument(int operand, NodeIndex value, SetMode setMode = NormalSet) {
+  void setArgument(int operand, Node* value, SetMode setMode = NormalSet) {
     unsigned argument = operandToArgument(operand);
     ASSERT(argument < m_numArguments);
 
@@ -482,9 +468,8 @@ class ByteCodeParser {
         newVariableAccessData(operand, isCaptured);
     variableAccessData->mergeStructureCheckHoistingFailed(
         m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex, BadCache));
-    NodeIndex nodeIndex =
-        addToGraph(SetLocal, OpInfo(variableAccessData), value);
-    m_currentBlock->variablesAtTail.argument(argument) = nodeIndex;
+    Node* node = addToGraph(SetLocal, OpInfo(variableAccessData), value);
+    m_currentBlock->variablesAtTail.argument(argument) = node;
   }
 
   ArgumentPosition* findArgumentPositionForArgument(int argument) {
@@ -538,40 +523,38 @@ class ByteCodeParser {
 
     ASSERT(operand < FirstConstantRegisterIndex);
 
-    NodeIndex nodeIndex;
+    Node* node;
     int index;
     if (operandIsArgument(operand)) {
       index = operandToArgument(operand);
-      nodeIndex = m_currentBlock->variablesAtTail.argument(index);
+      node = m_currentBlock->variablesAtTail.argument(index);
     } else {
       index = operand;
-      nodeIndex = m_currentBlock->variablesAtTail.local(index);
+      node = m_currentBlock->variablesAtTail.local(index);
       m_preservedVars.set(operand);
     }
 
-    if (nodeIndex != NoNode) {
-      Node& node = m_graph[nodeIndex];
-      switch (node.op()) {
+    if (node) {
+      switch (node->op()) {
         case Flush:
-          nodeIndex = node.child1().index();
+          node = node->child1().node();
           break;
         case GetLocal:
-          nodeIndex = node.child1().index();
+          node = node->child1().node();
           break;
         default:
           break;
       }
 
-      ASSERT(m_graph[nodeIndex].op() != Flush &&
-             m_graph[nodeIndex].op() != GetLocal);
+      ASSERT(node->op() != Flush && node->op() != GetLocal);
 
       // Emit a Flush regardless of whether we already flushed it.
       // This gives us guidance to see that the variable also needs to be
       // flushed
       // for arguments, even if it already had to be flushed for other reasons.
-      VariableAccessData* variableAccessData = node.variableAccessData();
+      VariableAccessData* variableAccessData = node->variableAccessData();
       variableAccessData->mergeIsCaptured(isCaptured);
-      addToGraph(Flush, OpInfo(variableAccessData), nodeIndex);
+      addToGraph(Flush, OpInfo(variableAccessData), node);
       if (argumentPosition)
         argumentPosition->addVariable(variableAccessData);
       return;
@@ -579,16 +562,16 @@ class ByteCodeParser {
 
     VariableAccessData* variableAccessData =
         newVariableAccessData(operand, isCaptured);
-    NodeIndex phi = addToGraph(Phi, OpInfo(variableAccessData));
-    nodeIndex = addToGraph(Flush, OpInfo(variableAccessData), phi);
+    Node* phi = addToGraph(Phi, OpInfo(variableAccessData));
+    node = addToGraph(Flush, OpInfo(variableAccessData), phi);
     if (operandIsArgument(operand)) {
       m_argumentPhiStack.append(PhiStackEntry(m_currentBlock, phi, index));
-      m_currentBlock->variablesAtTail.argument(index) = nodeIndex;
-      m_currentBlock->variablesAtHead.setArgumentFirstTime(index, nodeIndex);
+      m_currentBlock->variablesAtTail.argument(index) = node;
+      m_currentBlock->variablesAtHead.setArgumentFirstTime(index, node);
     } else {
       m_localPhiStack.append(PhiStackEntry(m_currentBlock, phi, index));
-      m_currentBlock->variablesAtTail.local(index) = nodeIndex;
-      m_currentBlock->variablesAtHead.setLocalFirstTime(index, nodeIndex);
+      m_currentBlock->variablesAtTail.local(index) = node;
+      m_currentBlock->variablesAtHead.setLocalFirstTime(index, node);
     }
     if (argumentPosition)
       argumentPosition->addVariable(variableAccessData);
@@ -611,31 +594,29 @@ class ByteCodeParser {
   }
 
   // Get an operand, and perform a ToInt32/ToNumber conversion on it.
-  NodeIndex getToInt32(int operand) { return toInt32(get(operand)); }
+  Node* getToInt32(int operand) { return toInt32(get(operand)); }
 
   // Perform an ES5 ToInt32 operation - returns a node of type NodeResultInt32.
-  NodeIndex toInt32(NodeIndex index) {
-    Node& node = m_graph[index];
+  Node* toInt32(Node* node) {
+    if (node->hasInt32Result())
+      return node;
 
-    if (node.hasInt32Result())
-      return index;
-
-    if (node.op() == UInt32ToNumber)
-      return node.child1().index();
+    if (node->op() == UInt32ToNumber)
+      return node->child1().node();
 
     // Check for numeric constants boxed as JSValues.
-    if (node.op() == JSConstant) {
-      JSValue v = valueOfJSConstant(index);
+    if (node->op() == JSConstant) {
+      JSValue v = valueOfJSConstant(node);
       if (v.isInt32())
-        return getJSConstant(node.constantNumber());
+        return getJSConstant(node->constantNumber());
       if (v.isNumber())
         return getJSConstantForValue(JSValue(JSC::toInt32(v.asNumber())));
     }
 
-    return addToGraph(ValueToInt32, index);
+    return addToGraph(ValueToInt32, node);
   }
 
-  NodeIndex getJSConstantForValue(JSValue constantValue) {
+  Node* getJSConstantForValue(JSValue constantValue) {
     unsigned constantIndex = m_codeBlock->addOrFindConstant(constantValue);
     if (constantIndex >= m_constants.size())
       m_constants.append(ConstantRecord());
@@ -645,46 +626,42 @@ class ByteCodeParser {
     return getJSConstant(constantIndex);
   }
 
-  NodeIndex getJSConstant(unsigned constant) {
-    NodeIndex index = m_constants[constant].asJSValue;
-    if (index != NoNode)
-      return index;
+  Node* getJSConstant(unsigned constant) {
+    Node* node = m_constants[constant].asJSValue;
+    if (node)
+      return node;
 
-    NodeIndex resultIndex = addToGraph(JSConstant, OpInfo(constant));
-    m_constants[constant].asJSValue = resultIndex;
-    return resultIndex;
+    Node* result = addToGraph(JSConstant, OpInfo(constant));
+    m_constants[constant].asJSValue = result;
+    return result;
   }
 
-  NodeIndex getCallee() { return addToGraph(GetCallee); }
+  Node* getCallee() { return addToGraph(GetCallee); }
 
   // Helper functions to get/set the this value.
-  NodeIndex getThis() {
-    return get(m_inlineStackTop->m_codeBlock->thisRegister());
-  }
-  void setThis(NodeIndex value) {
+  Node* getThis() { return get(m_inlineStackTop->m_codeBlock->thisRegister()); }
+  void setThis(Node* value) {
     set(m_inlineStackTop->m_codeBlock->thisRegister(), value);
   }
 
   // Convenience methods for checking nodes for constants.
-  bool isJSConstant(NodeIndex index) {
-    return m_graph[index].op() == JSConstant;
-  }
-  bool isInt32Constant(NodeIndex nodeIndex) {
-    return isJSConstant(nodeIndex) && valueOfJSConstant(nodeIndex).isInt32();
+  bool isJSConstant(Node* node) { return node->op() == JSConstant; }
+  bool isInt32Constant(Node* node) {
+    return isJSConstant(node) && valueOfJSConstant(node).isInt32();
   }
   // Convenience methods for getting constant values.
-  JSValue valueOfJSConstant(NodeIndex index) {
-    ASSERT(isJSConstant(index));
+  JSValue valueOfJSConstant(Node* node) {
+    ASSERT(isJSConstant(node));
     return m_codeBlock->getConstant(FirstConstantRegisterIndex +
-                                    m_graph[index].constantNumber());
+                                    node->constantNumber());
   }
-  int32_t valueOfInt32Constant(NodeIndex nodeIndex) {
-    ASSERT(isInt32Constant(nodeIndex));
-    return valueOfJSConstant(nodeIndex).asInt32();
+  int32_t valueOfInt32Constant(Node* node) {
+    ASSERT(isInt32Constant(node));
+    return valueOfJSConstant(node).asInt32();
   }
 
   // This method returns a JSConstant with the value 'undefined'.
-  NodeIndex constantUndefined() {
+  Node* constantUndefined() {
     // Has m_constantUndefined been set up yet?
     if (m_constantUndefined == UINT_MAX) {
       // Search the constant pool for undefined, if we find it, we can just
@@ -715,7 +692,7 @@ class ByteCodeParser {
   }
 
   // This method returns a JSConstant with the value 'null'.
-  NodeIndex constantNull() {
+  Node* constantNull() {
     // Has m_constantNull been set up yet?
     if (m_constantNull == UINT_MAX) {
       // Search the constant pool for null, if we find it, we can just reuse
@@ -745,7 +722,7 @@ class ByteCodeParser {
   }
 
   // This method returns a DoubleConstant with the value 1.
-  NodeIndex one() {
+  Node* one() {
     // Has m_constant1 been set up yet?
     if (m_constant1 == UINT_MAX) {
       // Search the constant pool for the value 1, if we find it, we can just
@@ -776,7 +753,7 @@ class ByteCodeParser {
   }
 
   // This method returns a DoubleConstant with the value NaN.
-  NodeIndex constantNaN() {
+  Node* constantNaN() {
     JSValue nan = jsNaN();
 
     // Has m_constantNaN been set up yet?
@@ -810,9 +787,9 @@ class ByteCodeParser {
     return getJSConstant(m_constantNaN);
   }
 
-  NodeIndex cellConstant(JSCell* cell) {
-    HashMap<JSCell*, NodeIndex>::AddResult result =
-        m_cellConstantNodes.add(cell, NoNode);
+  Node* cellConstant(JSCell* cell) {
+    HashMap<JSCell*, Node*>::AddResult result =
+        m_cellConstantNodes.add(cell, 0);
     if (result.isNewEntry)
       result.iterator->value = addToGraph(WeakJSConstant, OpInfo(cell));
 
@@ -828,86 +805,85 @@ class ByteCodeParser {
   // are
   // 'mustGenerate' then the node  will implicitly be ref'ed to ensure
   // generation.
-  NodeIndex addToGraph(NodeType op,
-                       NodeIndex child1 = NoNode,
-                       NodeIndex child2 = NoNode,
-                       NodeIndex child3 = NoNode) {
-    NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(op, currentCodeOrigin(), child1, child2, child3));
+  Node* addToGraph(NodeType op,
+                   Node* child1 = 0,
+                   Node* child2 = 0,
+                   Node* child3 = 0) {
+    Node* result = m_graph.addNode(DontRefChildren, DontRefNode, SpecNone, op,
+                                   currentCodeOrigin(), child1, child2, child3);
     ASSERT(op != Phi);
-    m_currentBlock->append(resultIndex);
+    m_currentBlock->append(result);
 
     if (defaultFlags(op) & NodeMustGenerate)
-      m_graph.ref(resultIndex);
-    return resultIndex;
+      m_graph.refChildren(result);
+    return result;
   }
-  NodeIndex addToGraph(NodeType op,
-                       OpInfo info,
-                       NodeIndex child1 = NoNode,
-                       NodeIndex child2 = NoNode,
-                       NodeIndex child3 = NoNode) {
-    NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(op, currentCodeOrigin(), info, child1, child2, child3));
+  Node* addToGraph(NodeType op,
+                   OpInfo info,
+                   Node* child1 = 0,
+                   Node* child2 = 0,
+                   Node* child3 = 0) {
+    Node* result =
+        m_graph.addNode(DontRefChildren, DontRefNode, SpecNone, op,
+                        currentCodeOrigin(), info, child1, child2, child3);
     if (op == Phi)
-      m_currentBlock->phis.append(resultIndex);
+      m_currentBlock->phis.append(result);
     else
-      m_currentBlock->append(resultIndex);
+      m_currentBlock->append(result);
 
     if (defaultFlags(op) & NodeMustGenerate)
-      m_graph.ref(resultIndex);
-    return resultIndex;
+      m_graph.refChildren(result);
+    return result;
   }
-  NodeIndex addToGraph(NodeType op,
-                       OpInfo info1,
-                       OpInfo info2,
-                       NodeIndex child1 = NoNode,
-                       NodeIndex child2 = NoNode,
-                       NodeIndex child3 = NoNode) {
-    NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(
-        Node(op, currentCodeOrigin(), info1, info2, child1, child2, child3));
+  Node* addToGraph(NodeType op,
+                   OpInfo info1,
+                   OpInfo info2,
+                   Node* child1 = 0,
+                   Node* child2 = 0,
+                   Node* child3 = 0) {
+    Node* result = m_graph.addNode(DontRefChildren, DontRefNode, SpecNone, op,
+                                   currentCodeOrigin(), info1, info2, child1,
+                                   child2, child3);
     ASSERT(op != Phi);
-    m_currentBlock->append(resultIndex);
+    m_currentBlock->append(result);
 
     if (defaultFlags(op) & NodeMustGenerate)
-      m_graph.ref(resultIndex);
-    return resultIndex;
+      m_graph.refChildren(result);
+    return result;
   }
 
-  NodeIndex addToGraph(Node::VarArgTag,
-                       NodeType op,
-                       OpInfo info1,
-                       OpInfo info2) {
-    NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(Node::VarArg, op, currentCodeOrigin(), info1, info2,
+  Node* addToGraph(Node::VarArgTag, NodeType op, OpInfo info1, OpInfo info2) {
+    Node* result =
+        m_graph.addNode(DontRefChildren, DontRefNode, SpecNone, Node::VarArg,
+                        op, currentCodeOrigin(), info1, info2,
                         m_graph.m_varArgChildren.size() - m_numPassedVarArgs,
-                        m_numPassedVarArgs));
+                        m_numPassedVarArgs);
     ASSERT(op != Phi);
-    m_currentBlock->append(resultIndex);
+    m_currentBlock->append(result);
 
     m_numPassedVarArgs = 0;
 
     if (defaultFlags(op) & NodeMustGenerate)
-      m_graph.ref(resultIndex);
-    return resultIndex;
+      m_graph.refChildren(result);
+    return result;
   }
 
-  NodeIndex insertPhiNode(OpInfo info, BasicBlock* block) {
-    NodeIndex resultIndex = (NodeIndex)m_graph.size();
-    m_graph.append(Node(Phi, currentCodeOrigin(), info));
-    block->phis.append(resultIndex);
+  Node* insertPhiNode(OpInfo info, BasicBlock* block) {
+    Node* result = m_graph.addNode(DontRefChildren, DontRefNode, SpecNone, Phi,
+                                   currentCodeOrigin(), info);
+    block->phis.append(result);
 
-    return resultIndex;
+    return result;
   }
 
-  void addVarArgChild(NodeIndex child) {
+  void addVarArgChild(Node* child) {
     m_graph.m_varArgChildren.append(Edge(child));
     m_numPassedVarArgs++;
   }
 
-  NodeIndex addCall(Interpreter* interpreter,
-                    Instruction* currentInstruction,
-                    NodeType op) {
+  Node* addCall(Interpreter* interpreter,
+                Instruction* currentInstruction,
+                NodeType op) {
     Instruction* putInstruction = currentInstruction + OPCODE_LENGTH(op_call);
 
     SpeculatedType prediction = SpecNone;
@@ -927,53 +903,41 @@ class ByteCodeParser {
     for (int i = 0 + dummyThisArgument; i < argCount; ++i)
       addVarArgChild(get(registerOffset + argumentToOperand(i)));
 
-    NodeIndex call =
-        addToGraph(Node::VarArg, op, OpInfo(0), OpInfo(prediction));
+    Node* call = addToGraph(Node::VarArg, op, OpInfo(0), OpInfo(prediction));
     if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
         op_call_put_result)
       set(putInstruction[1].u.operand, call);
     return call;
   }
 
-  NodeIndex addStructureTransitionCheck(JSCell* object, Structure* structure) {
+  Node* addStructureTransitionCheck(JSCell* object, Structure* structure) {
     // Add a weak JS constant for the object regardless, since the code should
     // be jettisoned if the object ever dies.
-    NodeIndex objectIndex = cellConstant(object);
+    Node* objectNode = cellConstant(object);
 
     if (object->structure() == structure &&
         structure->transitionWatchpointSetIsStillValid()) {
-      addToGraph(StructureTransitionWatchpoint, OpInfo(structure), objectIndex);
-      return objectIndex;
+      addToGraph(StructureTransitionWatchpoint, OpInfo(structure), objectNode);
+      return objectNode;
     }
 
     addToGraph(CheckStructure, OpInfo(m_graph.addStructureSet(structure)),
-               objectIndex);
+               objectNode);
 
-    return objectIndex;
+    return objectNode;
   }
 
-  NodeIndex addStructureTransitionCheck(JSCell* object) {
+  Node* addStructureTransitionCheck(JSCell* object) {
     return addStructureTransitionCheck(object, object->structure());
   }
 
-  SpeculatedType getPredictionWithoutOSRExit(NodeIndex nodeIndex,
-                                             unsigned bytecodeIndex) {
-    UNUSED_PARAM(nodeIndex);
-
-    SpeculatedType prediction =
-        m_inlineStackTop->m_profiledBlock
-            ->valueProfilePredictionForBytecodeOffset(bytecodeIndex);
-#if DFG_ENABLE(DEBUG_VERBOSE)
-    dataLog("Dynamic [@", nodeIndex, ", bc#", bytecodeIndex, "] prediction: ",
-            SpeculationDump(prediction), "\n");
-#endif
-
-    return prediction;
+  SpeculatedType getPredictionWithoutOSRExit(unsigned bytecodeIndex) {
+    return m_inlineStackTop->m_profiledBlock
+        ->valueProfilePredictionForBytecodeOffset(bytecodeIndex);
   }
 
-  SpeculatedType getPrediction(NodeIndex nodeIndex, unsigned bytecodeIndex) {
-    SpeculatedType prediction =
-        getPredictionWithoutOSRExit(nodeIndex, bytecodeIndex);
+  SpeculatedType getPrediction(unsigned bytecodeIndex) {
+    SpeculatedType prediction = getPredictionWithoutOSRExit(bytecodeIndex);
 
     if (prediction == SpecNone) {
       // We have no information about what values this node generates. Give up
@@ -985,11 +949,11 @@ class ByteCodeParser {
   }
 
   SpeculatedType getPredictionWithoutOSRExit() {
-    return getPredictionWithoutOSRExit(m_graph.size(), m_currentProfilingIndex);
+    return getPredictionWithoutOSRExit(m_currentProfilingIndex);
   }
 
   SpeculatedType getPrediction() {
-    return getPrediction(m_graph.size(), m_currentProfilingIndex);
+    return getPrediction(m_currentProfilingIndex);
   }
 
   ArrayMode getArrayMode(ArrayProfile* profile, Array::Action action) {
@@ -1003,7 +967,7 @@ class ByteCodeParser {
 
   ArrayMode getArrayModeAndEmitChecks(ArrayProfile* profile,
                                       Array::Action action,
-                                      NodeIndex base) {
+                                      Node* base) {
     profile->computeUpdatedPrediction(m_inlineStackTop->m_codeBlock);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
@@ -1035,11 +999,9 @@ class ByteCodeParser {
     return result;
   }
 
-  NodeIndex makeSafe(NodeIndex nodeIndex) {
-    Node& node = m_graph[nodeIndex];
-
+  Node* makeSafe(Node* node) {
     bool likelyToTakeSlowCase;
-    if (!isX86() && node.op() == ArithMod)
+    if (!isX86() && node->op() == ArithMod)
       likelyToTakeSlowCase = false;
     else
       likelyToTakeSlowCase =
@@ -1051,9 +1013,9 @@ class ByteCodeParser {
                                                      Overflow) &&
         !m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                      NegativeZero))
-      return nodeIndex;
+      return node;
 
-    switch (m_graph[nodeIndex].op()) {
+    switch (node->op()) {
       case UInt32ToNumber:
       case ArithAdd:
       case ArithSub:
@@ -1061,7 +1023,7 @@ class ByteCodeParser {
       case ValueAdd:
       case ArithMod:  // for ArithMod "MayOverflow" means we tried to divide by
                       // zero, or we saw double.
-        m_graph[nodeIndex].mergeFlags(NodeMayOverflow);
+        node->mergeFlags(NodeMayOverflow);
         break;
 
       case ArithMul:
@@ -1070,17 +1032,19 @@ class ByteCodeParser {
             m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                         Overflow)) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLogF("Making ArithMul @%u take deepest slow case.\n", nodeIndex);
+          dataLogF("Making ArithMul @%u take deepest slow case.\n",
+                   node->index());
 #endif
-          m_graph[nodeIndex].mergeFlags(NodeMayOverflow | NodeMayNegZero);
+          node->mergeFlags(NodeMayOverflow | NodeMayNegZero);
         } else if (m_inlineStackTop->m_profiledBlock->likelyToTakeSlowCase(
                        m_currentIndex) ||
                    m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                                NegativeZero)) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLogF("Making ArithMul @%u take faster slow case.\n", nodeIndex);
+          dataLogF("Making ArithMul @%u take faster slow case.\n",
+                   node->index());
 #endif
-          m_graph[nodeIndex].mergeFlags(NodeMayNegZero);
+          node->mergeFlags(NodeMayNegZero);
         }
         break;
 
@@ -1089,11 +1053,11 @@ class ByteCodeParser {
         break;
     }
 
-    return nodeIndex;
+    return node;
   }
 
-  NodeIndex makeDivSafe(NodeIndex nodeIndex) {
-    ASSERT(m_graph[nodeIndex].op() == ArithDiv);
+  Node* makeDivSafe(Node* node) {
+    ASSERT(node->op() == ArithDiv);
 
     // The main slow case counter for op_div in the old JIT counts only when
     // the operands are not numbers. We don't care about that since we already
@@ -1107,13 +1071,13 @@ class ByteCodeParser {
                                                      Overflow) &&
         !m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                      NegativeZero))
-      return nodeIndex;
+      return node;
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
     dataLogF(
         "Making %s @%u safe at bc#%u because special fast-case counter is at "
         "%u and exit profiles say %d, %d\n",
-        Graph::opName(m_graph[nodeIndex].op()), nodeIndex, m_currentIndex,
+        Graph::opName(node->op()), node->index(), m_currentIndex,
         m_inlineStackTop->m_profiledBlock
             ->specialFastCaseProfileForBytecodeOffset(m_currentIndex)
             ->m_counter,
@@ -1125,31 +1089,9 @@ class ByteCodeParser {
     // FIXME: It might be possible to make this more granular. The DFG certainly
     // can
     // distinguish between negative zero and overflow in its exit profiles.
-    m_graph[nodeIndex].mergeFlags(NodeMayOverflow | NodeMayNegZero);
+    node->mergeFlags(NodeMayOverflow | NodeMayNegZero);
 
-    return nodeIndex;
-  }
-
-  bool willNeedFlush(StructureStubInfo& stubInfo) {
-    PolymorphicAccessStructureList* list;
-    int listSize;
-    switch (stubInfo.accessType) {
-      case access_get_by_id_self_list:
-        list = stubInfo.u.getByIdSelfList.structureList;
-        listSize = stubInfo.u.getByIdSelfList.listSize;
-        break;
-      case access_get_by_id_proto_list:
-        list = stubInfo.u.getByIdProtoList.structureList;
-        listSize = stubInfo.u.getByIdProtoList.listSize;
-        break;
-      default:
-        return false;
-    }
-    for (int i = 0; i < listSize; ++i) {
-      if (!list->list[i].isDirect)
-        return true;
-    }
-    return false;
+    return node;
   }
 
   bool structureChainIsStillValid(bool direct,
@@ -1198,16 +1140,16 @@ class ByteCodeParser {
   unsigned m_constantNaN;
   unsigned m_constant1;
   HashMap<JSCell*, unsigned> m_cellConstants;
-  HashMap<JSCell*, NodeIndex> m_cellConstantNodes;
+  HashMap<JSCell*, Node*> m_cellConstantNodes;
 
   // A constant in the constant pool may be represented by more than one
   // node in the graph, depending on the context in which it is being used.
   struct ConstantRecord {
-    ConstantRecord() : asInt32(NoNode), asNumeric(NoNode), asJSValue(NoNode) {}
+    ConstantRecord() : asInt32(0), asNumeric(0), asJSValue(0) {}
 
-    NodeIndex asInt32;
-    NodeIndex asNumeric;
-    NodeIndex asJSValue;
+    Node* asInt32;
+    Node* asNumeric;
+    Node* asJSValue;
   };
 
   // Track the index of the node whose result is the current value for every
@@ -1233,11 +1175,11 @@ class ByteCodeParser {
   unsigned m_globalResolveNumber;
 
   struct PhiStackEntry {
-    PhiStackEntry(BasicBlock* block, NodeIndex phi, unsigned varNo)
+    PhiStackEntry(BasicBlock* block, Node* phi, unsigned varNo)
         : m_block(block), m_phi(phi), m_varNo(varNo) {}
 
     BasicBlock* m_block;
-    NodeIndex m_phi;
+    Node* m_phi;
     unsigned m_varNo;
   };
   Vector<PhiStackEntry, 16> m_argumentPhiStack;
@@ -1368,7 +1310,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
                                 CodeSpecializationKind kind) {
   ASSERT(OPCODE_LENGTH(op_call) == OPCODE_LENGTH(op_construct));
 
-  NodeIndex callTarget = get(currentInstruction[1].u.operand);
+  Node* callTarget = get(currentInstruction[1].u.operand);
 
   CallLinkStatus callLinkStatus;
 
@@ -1389,8 +1331,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
   }
 
 #if DFG_ENABLE(DEBUG_VERBOSE)
-  dataLog("For call at @", m_graph.size(), " bc#", m_currentIndex, ": ",
-          callLinkStatus, "\n");
+  dataLog("For call at bc#", m_currentIndex, ": ", callLinkStatus, "\n");
 #endif
 
   if (!callLinkStatus.canOptimize()) {
@@ -1456,7 +1397,7 @@ void ByteCodeParser::handleCall(Interpreter* interpreter,
 }
 
 void ByteCodeParser::emitFunctionChecks(const CallLinkStatus& callLinkStatus,
-                                        NodeIndex callTarget,
+                                        Node* callTarget,
                                         int registerOffset,
                                         CodeSpecializationKind kind) {
   if (callLinkStatus.isProved())
@@ -1464,11 +1405,11 @@ void ByteCodeParser::emitFunctionChecks(const CallLinkStatus& callLinkStatus,
 
   ASSERT(callLinkStatus.canOptimize());
 
-  NodeIndex thisArgument;
+  Node* thisArgument;
   if (kind == CodeForCall)
     thisArgument = get(registerOffset + argumentToOperand(0));
   else
-    thisArgument = NoNode;
+    thisArgument = 0;
 
   if (JSFunction* function = callLinkStatus.function())
     addToGraph(CheckFunction, OpInfo(function), callTarget, thisArgument);
@@ -1485,7 +1426,7 @@ void ByteCodeParser::emitFunctionChecks(const CallLinkStatus& callLinkStatus,
 }
 
 bool ByteCodeParser::handleInlining(bool usesResult,
-                                    NodeIndex callTargetNodeIndex,
+                                    Node* callTargetNode,
                                     int resultOperand,
                                     const CallLinkStatus& callLinkStatus,
                                     int registerOffset,
@@ -1550,7 +1491,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   // by checking the callee (if necessary) and making sure that arguments and
   // the callee
   // are flushed.
-  emitFunctionChecks(callLinkStatus, callTargetNodeIndex, registerOffset, kind);
+  emitFunctionChecks(callLinkStatus, callTargetNode, registerOffset, kind);
 
   // FIXME: Don't flush constants!
 
@@ -1589,8 +1530,8 @@ bool ByteCodeParser::handleInlining(bool usesResult,
 
   addToGraph(InlineStart, OpInfo(argumentPositionStart));
   if (callLinkStatus.isClosureCall()) {
-    addToGraph(SetCallee, callTargetNodeIndex);
-    addToGraph(SetMyScope, addToGraph(GetScope, callTargetNodeIndex));
+    addToGraph(SetCallee, callTargetNode);
+    addToGraph(SetMyScope, addToGraph(GetScope, callTargetNode));
   }
 
   parseCodeBlock();
@@ -1634,12 +1575,12 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   } else
     ASSERT(inlineStackEntry.m_unlinkedBlocks.isEmpty());
 
+  BasicBlock* lastBlock = m_graph.m_blocks.last().get();
   // If there was a return, but no early returns, then we're done. We allow
   // parsing of
   // the caller to continue in whatever basic block we're in right now.
   if (!inlineStackEntry.m_didEarlyReturn && inlineStackEntry.m_didReturn) {
-    BasicBlock* lastBlock = m_graph.m_blocks.last().get();
-    ASSERT(lastBlock->isEmpty() || !m_graph.last().isTerminal());
+    ASSERT(lastBlock->isEmpty() || !lastBlock->last()->isTerminal());
 
     // If we created new blocks then the last block needs linking, but in the
     // caller. It doesn't need to be linked to, but it needs outgoing links.
@@ -1672,7 +1613,7 @@ bool ByteCodeParser::handleInlining(bool usesResult,
   }
 
   // If we get to this point then all blocks must end in some sort of terminals.
-  ASSERT(m_graph.last().isTerminal());
+  ASSERT(lastBlock->last()->isTerminal());
 
   // Link the early returns to the basic block we're about to create.
   for (size_t i = 0; i < inlineStackEntry.m_unlinkedBlocks.size(); ++i) {
@@ -1682,10 +1623,10 @@ bool ByteCodeParser::handleInlining(bool usesResult,
         m_graph.m_blocks[inlineStackEntry.m_unlinkedBlocks[i].m_blockIndex]
             .get();
     ASSERT(!block->isLinked);
-    Node& node = m_graph[block->last()];
-    ASSERT(node.op() == Jump);
-    ASSERT(node.takenBlockIndex() == NoBlock);
-    node.setTakenBlockIndex(m_graph.m_blocks.size());
+    Node* node = block->last();
+    ASSERT(node->op() == Jump);
+    ASSERT(node->takenBlockIndex() == NoBlock);
+    node->setTakenBlockIndex(m_graph.m_blocks.size());
     inlineStackEntry.m_unlinkedBlocks[i].m_needsEarlyReturnLinking = false;
 #if !ASSERT_DISABLED
     block->isLinked = true;
@@ -1727,10 +1668,10 @@ bool ByteCodeParser::handleInlining(bool usesResult,
 
 void ByteCodeParser::setIntrinsicResult(bool usesResult,
                                         int resultOperand,
-                                        NodeIndex nodeIndex) {
+                                        Node* node) {
   if (!usesResult)
     return;
-  set(resultOperand, nodeIndex);
+  set(resultOperand, node);
 }
 
 bool ByteCodeParser::handleMinMax(bool usesResult,
@@ -1746,7 +1687,7 @@ bool ByteCodeParser::handleMinMax(bool usesResult,
   if (argumentCountIncludingThis == 2) {  // Math.min(x)
     // FIXME: what we'd really like is a ValueToNumber, except we don't support
     // that right now. Oh well.
-    NodeIndex result = get(registerOffset + argumentToOperand(1));
+    Node* result = get(registerOffset + argumentToOperand(1));
     addToGraph(CheckNumber, result);
     setIntrinsicResult(usesResult, resultOperand, result);
     return true;
@@ -1783,11 +1724,11 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
       if (!MacroAssembler::supportsFloatingPointAbs())
         return false;
 
-      NodeIndex nodeIndex =
+      Node* node =
           addToGraph(ArithAbs, get(registerOffset + argumentToOperand(1)));
       if (m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex, Overflow))
-        m_graph[nodeIndex].mergeFlags(NodeMayOverflow);
-      setIntrinsicResult(usesResult, resultOperand, nodeIndex);
+        node->mergeFlags(NodeMayOverflow);
+      setIntrinsicResult(usesResult, resultOperand, node);
       return true;
     }
 
@@ -1828,7 +1769,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         case Array::Double:
         case Array::Contiguous:
         case Array::ArrayStorage: {
-          NodeIndex arrayPush = addToGraph(
+          Node* arrayPush = addToGraph(
               ArrayPush, OpInfo(arrayMode.asWord()), OpInfo(prediction),
               get(registerOffset + argumentToOperand(0)),
               get(registerOffset + argumentToOperand(1)));
@@ -1856,7 +1797,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
         case Array::Double:
         case Array::Contiguous:
         case Array::ArrayStorage: {
-          NodeIndex arrayPop = addToGraph(
+          Node* arrayPop = addToGraph(
               ArrayPop, OpInfo(arrayMode.asWord()), OpInfo(prediction),
               get(registerOffset + argumentToOperand(0)));
           if (usesResult)
@@ -1875,9 +1816,9 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
 
       int thisOperand = registerOffset + argumentToOperand(0);
       int indexOperand = registerOffset + argumentToOperand(1);
-      NodeIndex charCode = addToGraph(
-          StringCharCodeAt, OpInfo(ArrayMode(Array::String).asWord()),
-          get(thisOperand), getToInt32(indexOperand));
+      Node* charCode = addToGraph(StringCharCodeAt,
+                                  OpInfo(ArrayMode(Array::String).asWord()),
+                                  get(thisOperand), getToInt32(indexOperand));
 
       if (usesResult)
         set(resultOperand, charCode);
@@ -1890,7 +1831,7 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
 
       int thisOperand = registerOffset + argumentToOperand(0);
       int indexOperand = registerOffset + argumentToOperand(1);
-      NodeIndex charCode =
+      Node* charCode =
           addToGraph(StringCharAt, OpInfo(ArrayMode(Array::String).asWord()),
                      get(thisOperand), getToInt32(indexOperand));
 
@@ -1903,10 +1844,9 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
       if (argumentCountIncludingThis != 2)
         return false;
 
-      NodeIndex regExpExec =
-          addToGraph(RegExpExec, OpInfo(0), OpInfo(prediction),
-                     get(registerOffset + argumentToOperand(0)),
-                     get(registerOffset + argumentToOperand(1)));
+      Node* regExpExec = addToGraph(RegExpExec, OpInfo(0), OpInfo(prediction),
+                                    get(registerOffset + argumentToOperand(0)),
+                                    get(registerOffset + argumentToOperand(1)));
       if (usesResult)
         set(resultOperand, regExpExec);
 
@@ -1917,10 +1857,9 @@ bool ByteCodeParser::handleIntrinsic(bool usesResult,
       if (argumentCountIncludingThis != 2)
         return false;
 
-      NodeIndex regExpExec =
-          addToGraph(RegExpTest, OpInfo(0), OpInfo(prediction),
-                     get(registerOffset + argumentToOperand(0)),
-                     get(registerOffset + argumentToOperand(1)));
+      Node* regExpExec = addToGraph(RegExpTest, OpInfo(0), OpInfo(prediction),
+                                    get(registerOffset + argumentToOperand(0)),
+                                    get(registerOffset + argumentToOperand(1)));
       if (usesResult)
         set(resultOperand, regExpExec);
 
@@ -1974,11 +1913,11 @@ bool ByteCodeParser::handleConstantInternalFunction(
   return false;
 }
 
-NodeIndex ByteCodeParser::handleGetByOffset(SpeculatedType prediction,
-                                            NodeIndex base,
-                                            unsigned identifierNumber,
-                                            PropertyOffset offset) {
-  NodeIndex propertyStorage;
+Node* ByteCodeParser::handleGetByOffset(SpeculatedType prediction,
+                                        Node* base,
+                                        unsigned identifierNumber,
+                                        PropertyOffset offset) {
+  Node* propertyStorage;
   if (isInlineOffset(offset))
     propertyStorage = base;
   else
@@ -1988,7 +1927,7 @@ NodeIndex ByteCodeParser::handleGetByOffset(SpeculatedType prediction,
   // loading
   // from, and if we could load eliminate a GetByOffset even if the butterfly
   // had changed. That would be a great success.
-  NodeIndex getByOffset =
+  Node* getByOffset =
       addToGraph(GetByOffset, OpInfo(m_graph.m_storageAccessData.size()),
                  OpInfo(prediction), propertyStorage);
 
@@ -2002,7 +1941,7 @@ NodeIndex ByteCodeParser::handleGetByOffset(SpeculatedType prediction,
 
 void ByteCodeParser::handleGetByOffset(int destinationOperand,
                                        SpeculatedType prediction,
-                                       NodeIndex base,
+                                       Node* base,
                                        unsigned identifierNumber,
                                        PropertyOffset offset) {
   set(destinationOperand,
@@ -2011,7 +1950,7 @@ void ByteCodeParser::handleGetByOffset(int destinationOperand,
 
 void ByteCodeParser::handleGetById(int destinationOperand,
                                    SpeculatedType prediction,
-                                   NodeIndex base,
+                                   Node* base,
                                    unsigned identifierNumber,
                                    const GetByIdStatus& getByIdStatus) {
   if (!getByIdStatus.isSimple() ||
@@ -2029,7 +1968,7 @@ void ByteCodeParser::handleGetById(int destinationOperand,
   if (prediction == SpecNone)
     addToGraph(ForceOSRExit);
 
-  NodeIndex originalBaseForBaselineJIT = base;
+  Node* originalBaseForBaselineJIT = base;
 
   addToGraph(CheckStructure,
              OpInfo(m_graph.addStructureSet(getByIdStatus.structureSet())),
@@ -2079,8 +2018,8 @@ void ByteCodeParser::prepareToParseBlock() {
   m_cellConstantNodes.clear();
 }
 
-NodeIndex ByteCodeParser::getScope(bool skipTop, unsigned skipCount) {
-  NodeIndex localBase;
+Node* ByteCodeParser::getScope(bool skipTop, unsigned skipCount) {
+  Node* localBase;
   if (m_inlineStackTop->m_inlineCallFrame &&
       !m_inlineStackTop->m_inlineCallFrame->isClosureCall()) {
     ASSERT(m_inlineStackTop->m_inlineCallFrame->callee);
@@ -2101,8 +2040,8 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
                                             unsigned identifier,
                                             unsigned operations,
                                             unsigned putToBaseOperation,
-                                            NodeIndex* base,
-                                            NodeIndex* value) {
+                                            Node** base,
+                                            Node** value) {
   ResolveOperations* resolveOperations =
       m_codeBlock->resolveOperations(operations);
   if (resolveOperations->isEmpty()) {
@@ -2115,7 +2054,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
   bool skippedScopes = false;
   bool setBase = false;
   ResolveOperation* pc = resolveOperations->data();
-  NodeIndex localBase = 0;
+  Node* localBase = 0;
   bool resolvingBase = true;
   while (resolvingBase) {
     switch (pc->m_operation) {
@@ -2193,7 +2132,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
       if (status.isSimple()) {
         ASSERT(status.structure());
 
-        NodeIndex globalObjectNode =
+        Node* globalObjectNode =
             addStructureTransitionCheck(globalObject, status.structure());
 
         if (status.specificValue()) {
@@ -2205,7 +2144,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
         return true;
       }
 
-      NodeIndex resolve =
+      Node* resolve =
           addToGraph(ResolveGlobal, OpInfo(m_graph.m_resolveGlobalData.size()),
                      OpInfo(prediction));
       m_graph.m_resolveGlobalData.append(ResolveGlobalData());
@@ -2278,7 +2217,7 @@ bool ByteCodeParser::parseResolveOperations(SpeculatedType prediction,
       return true;
     }
     case ResolveOperation::GetAndReturnScopedVar: {
-      NodeIndex getScopeRegisters = addToGraph(GetScopeRegisters, localBase);
+      Node* getScopeRegisters = addToGraph(GetScopeRegisters, localBase);
       *value = addToGraph(GetScopedVar, OpInfo(resolveValueOperation->m_offset),
                           OpInfo(prediction), getScopeRegisters);
       return true;
@@ -2311,7 +2250,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       variable->mergeStructureCheckHoistingFailed(
           m_inlineStackTop->m_exitProfile.hasExitSite(m_currentIndex,
                                                       BadCache));
-      NodeIndex setArgument = addToGraph(SetArgument, OpInfo(variable));
+      Node* setArgument = addToGraph(SetArgument, OpInfo(variable));
       m_graph.m_arguments[argument] = setArgument;
       m_currentBlock->variablesAtHead.setArgumentFirstTime(argument,
                                                            setArgument);
@@ -2374,15 +2313,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NEXT_OPCODE(op_enter);
 
       case op_convert_this: {
-        NodeIndex op1 = getThis();
-        if (m_graph[op1].op() != ConvertThis) {
+        Node* op1 = getThis();
+        if (op1->op() != ConvertThis) {
           ValueProfile* profile =
               m_inlineStackTop->m_profiledBlock->valueProfileForBytecodeOffset(
                   m_currentProfilingIndex);
           profile->computeUpdatedPrediction();
 #if DFG_ENABLE(DEBUG_VERBOSE)
-          dataLogF("[@%lu bc#%u]: profile %p: ", m_graph.size(),
-                   m_currentProfilingIndex, profile);
+          dataLogF("[bc#%u]: profile %p: ", m_currentProfilingIndex, profile);
           profile->dump(WTF::dataFile());
           dataLogF("\n");
 #endif
@@ -2403,10 +2341,10 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_create_this: {
         int calleeOperand = currentInstruction[2].u.operand;
-        NodeIndex callee = get(calleeOperand);
+        Node* callee = get(calleeOperand);
         bool alreadyEmitted = false;
-        if (m_graph[callee].op() == WeakJSConstant) {
-          JSCell* cell = m_graph[callee].weakConstant();
+        if (callee->op() == WeakJSConstant) {
+          JSCell* cell = callee->weakConstant();
           ASSERT(cell->inherits(&JSFunction::s_info));
 
           JSFunction* function = jsCast<JSFunction*>(cell);
@@ -2499,7 +2437,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         else {
           ASSERT(profile->m_singletonValue.asCell()->inherits(
               &JSFunction::s_info));
-          NodeIndex actualCallee = get(JSStack::Callee);
+          Node* actualCallee = get(JSStack::Callee);
           addToGraph(CheckFunction, OpInfo(profile->m_singletonValue.asCell()),
                      actualCallee);
           set(currentInstruction[1].u.operand,
@@ -2512,30 +2450,30 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       // === Bitwise operations ===
 
       case op_bitand: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(BitAnd, op1, op2));
         NEXT_OPCODE(op_bitand);
       }
 
       case op_bitor: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(BitOr, op1, op2));
         NEXT_OPCODE(op_bitor);
       }
 
       case op_bitxor: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(BitXor, op1, op2));
         NEXT_OPCODE(op_bitxor);
       }
 
       case op_rshift: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
-        NodeIndex result;
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* result;
         // Optimize out shifts by zero.
         if (isInt32Constant(op2) && !(valueOfInt32Constant(op2) & 0x1f))
           result = op1;
@@ -2546,9 +2484,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_lshift: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
-        NodeIndex result;
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* result;
         // Optimize out shifts by zero.
         if (isInt32Constant(op2) && !(valueOfInt32Constant(op2) & 0x1f))
           result = op1;
@@ -2559,9 +2497,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_urshift: {
-        NodeIndex op1 = getToInt32(currentInstruction[2].u.operand);
-        NodeIndex op2 = getToInt32(currentInstruction[3].u.operand);
-        NodeIndex result;
+        Node* op1 = getToInt32(currentInstruction[2].u.operand);
+        Node* op2 = getToInt32(currentInstruction[3].u.operand);
+        Node* result;
         // The result of a zero-extending right shift is treated as an unsigned
         // value.
         // This means that if the top bit is set, the result is not in the int32
@@ -2597,7 +2535,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_pre_inc: {
         unsigned srcDst = currentInstruction[1].u.operand;
-        NodeIndex op = get(srcDst);
+        Node* op = get(srcDst);
         set(srcDst, makeSafe(addToGraph(ArithAdd, op, one())));
         NEXT_OPCODE(op_pre_inc);
       }
@@ -2607,14 +2545,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         unsigned srcDst = currentInstruction[2].u.operand;
         ASSERT(result !=
                srcDst);  // Required for assumptions we make during OSR.
-        NodeIndex op = get(srcDst);
+        Node* op = get(srcDst);
         setPair(result, op, srcDst, makeSafe(addToGraph(ArithAdd, op, one())));
         NEXT_OPCODE(op_post_inc);
       }
 
       case op_pre_dec: {
         unsigned srcDst = currentInstruction[1].u.operand;
-        NodeIndex op = get(srcDst);
+        Node* op = get(srcDst);
         set(srcDst, makeSafe(addToGraph(ArithSub, op, one())));
         NEXT_OPCODE(op_pre_dec);
       }
@@ -2622,7 +2560,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       case op_post_dec: {
         unsigned result = currentInstruction[1].u.operand;
         unsigned srcDst = currentInstruction[2].u.operand;
-        NodeIndex op = get(srcDst);
+        Node* op = get(srcDst);
         setPair(result, op, srcDst, makeSafe(addToGraph(ArithSub, op, one())));
         NEXT_OPCODE(op_post_dec);
       }
@@ -2630,9 +2568,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       // === Arithmetic operations ===
 
       case op_add: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
-        if (m_graph[op1].hasNumberResult() && m_graph[op2].hasNumberResult())
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
+        if (op1->hasNumberResult() && op2->hasNumberResult())
           set(currentInstruction[1].u.operand,
               makeSafe(addToGraph(ArithAdd, op1, op2)));
         else
@@ -2642,15 +2580,15 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_sub: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             makeSafe(addToGraph(ArithSub, op1, op2)));
         NEXT_OPCODE(op_sub);
       }
 
       case op_negate: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand,
             makeSafe(addToGraph(ArithNegate, op1)));
         NEXT_OPCODE(op_negate);
@@ -2658,24 +2596,24 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_mul: {
         // Multiply requires that the inputs are not truncated, unfortunately.
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             makeSafe(addToGraph(ArithMul, op1, op2)));
         NEXT_OPCODE(op_mul);
       }
 
       case op_mod: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             makeSafe(addToGraph(ArithMod, op1, op2)));
         NEXT_OPCODE(op_mod);
       }
 
       case op_div: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             makeDivSafe(addToGraph(ArithDiv, op1, op2)));
         NEXT_OPCODE(op_div);
@@ -2689,7 +2627,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NEXT_OPCODE(op_debug);
 #endif
       case op_mov: {
-        NodeIndex op = get(currentInstruction[2].u.operand);
+        Node* op = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, op);
         NEXT_OPCODE(op_mov);
       }
@@ -2699,57 +2637,57 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         NEXT_OPCODE(op_check_has_instance);
 
       case op_instanceof: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
-        NodeIndex prototype = get(currentInstruction[3].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
+        Node* prototype = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(InstanceOf, value, prototype));
         NEXT_OPCODE(op_instanceof);
       }
 
       case op_is_undefined: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsUndefined, value));
         NEXT_OPCODE(op_is_undefined);
       }
 
       case op_is_boolean: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsBoolean, value));
         NEXT_OPCODE(op_is_boolean);
       }
 
       case op_is_number: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsNumber, value));
         NEXT_OPCODE(op_is_number);
       }
 
       case op_is_string: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsString, value));
         NEXT_OPCODE(op_is_string);
       }
 
       case op_is_object: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsObject, value));
         NEXT_OPCODE(op_is_object);
       }
 
       case op_is_function: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(IsFunction, value));
         NEXT_OPCODE(op_is_function);
       }
 
       case op_not: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(LogicalNot, value));
         NEXT_OPCODE(op_not);
       }
 
       case op_to_primitive: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(ToPrimitive, value));
         NEXT_OPCODE(op_to_primitive);
       }
@@ -2766,68 +2704,68 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_less: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(CompareLess, op1, op2));
         NEXT_OPCODE(op_less);
       }
 
       case op_lesseq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(CompareLessEq, op1, op2));
         NEXT_OPCODE(op_lesseq);
       }
 
       case op_greater: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(CompareGreater, op1, op2));
         NEXT_OPCODE(op_greater);
       }
 
       case op_greatereq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(CompareGreaterEq, op1, op2));
         NEXT_OPCODE(op_greatereq);
       }
 
       case op_eq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand, addToGraph(CompareEq, op1, op2));
         NEXT_OPCODE(op_eq);
       }
 
       case op_eq_null: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(CompareEq, value, constantNull()));
         NEXT_OPCODE(op_eq_null);
       }
 
       case op_stricteq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(CompareStrictEq, op1, op2));
         NEXT_OPCODE(op_stricteq);
       }
 
       case op_neq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(LogicalNot, addToGraph(CompareEq, op1, op2)));
         NEXT_OPCODE(op_neq);
       }
 
       case op_neq_null: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(LogicalNot,
                        addToGraph(CompareEq, value, constantNull())));
@@ -2835,8 +2773,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_nstricteq: {
-        NodeIndex op1 = get(currentInstruction[2].u.operand);
-        NodeIndex op2 = get(currentInstruction[3].u.operand);
+        Node* op1 = get(currentInstruction[2].u.operand);
+        Node* op2 = get(currentInstruction[3].u.operand);
         set(currentInstruction[1].u.operand,
             addToGraph(LogicalNot, addToGraph(CompareStrictEq, op1, op2)));
         NEXT_OPCODE(op_nstricteq);
@@ -2847,30 +2785,30 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       case op_get_by_val: {
         SpeculatedType prediction = getPrediction();
 
-        NodeIndex base = get(currentInstruction[2].u.operand);
+        Node* base = get(currentInstruction[2].u.operand);
         ArrayMode arrayMode = getArrayModeAndEmitChecks(
             currentInstruction[4].u.arrayProfile, Array::Read, base);
-        NodeIndex property = get(currentInstruction[3].u.operand);
-        NodeIndex getByVal = addToGraph(GetByVal, OpInfo(arrayMode.asWord()),
-                                        OpInfo(prediction), base, property);
+        Node* property = get(currentInstruction[3].u.operand);
+        Node* getByVal = addToGraph(GetByVal, OpInfo(arrayMode.asWord()),
+                                    OpInfo(prediction), base, property);
         set(currentInstruction[1].u.operand, getByVal);
 
         NEXT_OPCODE(op_get_by_val);
       }
 
       case op_put_by_val: {
-        NodeIndex base = get(currentInstruction[1].u.operand);
+        Node* base = get(currentInstruction[1].u.operand);
 
         ArrayMode arrayMode = getArrayModeAndEmitChecks(
             currentInstruction[4].u.arrayProfile, Array::Write, base);
 
-        NodeIndex property = get(currentInstruction[2].u.operand);
-        NodeIndex value = get(currentInstruction[3].u.operand);
+        Node* property = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[3].u.operand);
 
         addVarArgChild(base);
         addVarArgChild(property);
         addVarArgChild(value);
-        addVarArgChild(NoNode);  // Leave room for property storage.
+        addVarArgChild(0);  // Leave room for property storage.
         addToGraph(Node::VarArg, PutByVal, OpInfo(arrayMode.asWord()),
                    OpInfo(0));
 
@@ -2882,7 +2820,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       case op_get_array_length: {
         SpeculatedType prediction = getPrediction();
 
-        NodeIndex base = get(currentInstruction[2].u.operand);
+        Node* base = get(currentInstruction[2].u.operand);
         unsigned identifierNumber =
             m_inlineStackTop
                 ->m_identifierRemap[currentInstruction[3].u.operand];
@@ -2902,8 +2840,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       case op_put_by_id_transition_normal:
       case op_put_by_id_transition_direct_out_of_line:
       case op_put_by_id_transition_normal_out_of_line: {
-        NodeIndex value = get(currentInstruction[3].u.operand);
-        NodeIndex base = get(currentInstruction[1].u.operand);
+        Node* value = get(currentInstruction[3].u.operand);
+        Node* base = get(currentInstruction[1].u.operand);
         unsigned identifierNumber =
             m_inlineStackTop
                 ->m_identifierRemap[currentInstruction[2].u.operand];
@@ -2923,7 +2861,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               CheckStructure,
               OpInfo(m_graph.addStructureSet(putByIdStatus.oldStructure())),
               base);
-          NodeIndex propertyStorage;
+          Node* propertyStorage;
           if (isInlineOffset(putByIdStatus.offset()))
             propertyStorage = base;
           else
@@ -2963,7 +2901,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
           ASSERT(putByIdStatus.oldStructure()
                      ->transitionWatchpointSetHasBeenInvalidated());
 
-          NodeIndex propertyStorage;
+          Node* propertyStorage;
           StructureTransitionData* transitionData =
               m_graph.addStructureTransitionData(StructureTransitionData(
                   putByIdStatus.oldStructure(), putByIdStatus.newStructure()));
@@ -3015,7 +2953,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_init_global_const: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         addToGraph(PutGlobalVar,
                    OpInfo(m_inlineStackTop->m_codeBlock->globalObject()
                               ->assertRegisterIsInThisObject(
@@ -3025,7 +2963,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
       }
 
       case op_init_global_const_check: {
-        NodeIndex value = get(currentInstruction[2].u.operand);
+        Node* value = get(currentInstruction[2].u.operand);
         CodeBlock* codeBlock = m_inlineStackTop->m_codeBlock;
         JSGlobalObject* globalObject = codeBlock->globalObject();
         unsigned identifierNumber =
@@ -3065,7 +3003,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jtrue: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex condition = get(currentInstruction[1].u.operand);
+        Node* condition = get(currentInstruction[1].u.operand);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jtrue)), condition);
         LAST_OPCODE(op_jtrue);
@@ -3073,7 +3011,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jfalse: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex condition = get(currentInstruction[1].u.operand);
+        Node* condition = get(currentInstruction[1].u.operand);
         addToGraph(Branch, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jfalse)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
         LAST_OPCODE(op_jfalse);
@@ -3081,7 +3019,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_true: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex condition = get(currentInstruction[1].u.operand);
+        Node* condition = get(currentInstruction[1].u.operand);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_true)),
                    condition);
@@ -3090,7 +3028,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_false: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex condition = get(currentInstruction[1].u.operand);
+        Node* condition = get(currentInstruction[1].u.operand);
         addToGraph(Branch,
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_false)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
@@ -3099,8 +3037,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jeq_null: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex value = get(currentInstruction[1].u.operand);
-        NodeIndex condition = addToGraph(CompareEq, value, constantNull());
+        Node* value = get(currentInstruction[1].u.operand);
+        Node* condition = addToGraph(CompareEq, value, constantNull());
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jeq_null)),
                    condition);
@@ -3109,8 +3047,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jneq_null: {
         unsigned relativeOffset = currentInstruction[2].u.operand;
-        NodeIndex value = get(currentInstruction[1].u.operand);
-        NodeIndex condition = addToGraph(CompareEq, value, constantNull());
+        Node* value = get(currentInstruction[1].u.operand);
+        Node* condition = addToGraph(CompareEq, value, constantNull());
         addToGraph(Branch, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jneq_null)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
         LAST_OPCODE(op_jneq_null);
@@ -3118,9 +3056,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jless: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLess, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLess, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jless)), condition);
         LAST_OPCODE(op_jless);
@@ -3128,9 +3066,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jlesseq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLessEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLessEq, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jlesseq)),
                    condition);
@@ -3139,9 +3077,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jgreater: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreater, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreater, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jgreater)),
                    condition);
@@ -3150,9 +3088,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jgreatereq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreaterEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreaterEq, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jgreatereq)),
                    condition);
@@ -3161,9 +3099,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jnless: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLess, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLess, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jnless)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
         LAST_OPCODE(op_jnless);
@@ -3171,9 +3109,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jnlesseq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLessEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLessEq, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jnlesseq)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
         LAST_OPCODE(op_jnlesseq);
@@ -3181,9 +3119,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jngreater: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreater, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreater, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + OPCODE_LENGTH(op_jngreater)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
         LAST_OPCODE(op_jngreater);
@@ -3191,9 +3129,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_jngreatereq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreaterEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreaterEq, op1, op2);
         addToGraph(Branch,
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_jngreatereq)),
                    OpInfo(m_currentIndex + relativeOffset), condition);
@@ -3202,9 +3140,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_less: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLess, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLess, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_less)),
                    condition);
@@ -3213,9 +3151,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_lesseq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareLessEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareLessEq, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_lesseq)),
                    condition);
@@ -3224,9 +3162,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_greater: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreater, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreater, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_greater)),
                    condition);
@@ -3235,9 +3173,9 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_loop_if_greatereq: {
         unsigned relativeOffset = currentInstruction[3].u.operand;
-        NodeIndex op1 = get(currentInstruction[1].u.operand);
-        NodeIndex op2 = get(currentInstruction[2].u.operand);
-        NodeIndex condition = addToGraph(CompareGreaterEq, op1, op2);
+        Node* op1 = get(currentInstruction[1].u.operand);
+        Node* op2 = get(currentInstruction[2].u.operand);
+        Node* condition = addToGraph(CompareGreaterEq, op1, op2);
         addToGraph(Branch, OpInfo(m_currentIndex + relativeOffset),
                    OpInfo(m_currentIndex + OPCODE_LENGTH(op_loop_if_greatereq)),
                    condition);
@@ -3342,7 +3280,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         for (unsigned argument = 1; argument < argCount; ++argument)
           addVarArgChild(get(argumentToOperand(argument)));
 
-        NodeIndex call =
+        Node* call =
             addToGraph(Node::VarArg, Call, OpInfo(0), OpInfo(prediction));
         if (interpreter->getOpcodeID(putInstruction->u.opcode) ==
             op_call_put_result)
@@ -3381,14 +3319,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         unsigned operations =
             m_inlineStackTop
                 ->m_resolveOperationRemap[currentInstruction[3].u.operand];
-        NodeIndex value = 0;
+        Node* value = 0;
         if (parseResolveOperations(prediction, identifier, operations, 0, 0,
                                    &value)) {
           set(currentInstruction[1].u.operand, value);
           NEXT_OPCODE(op_resolve);
         }
 
-        NodeIndex resolve =
+        Node* resolve =
             addToGraph(Resolve, OpInfo(m_graph.m_resolveOperationsData.size()),
                        OpInfo(prediction));
         m_graph.m_resolveOperationsData.append(ResolveOperationData());
@@ -3448,8 +3386,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
                        get(value));
             break;
           case PutToBaseOperation::VariablePut: {
-            NodeIndex scope = get(base);
-            NodeIndex scopeRegisters = addToGraph(GetScopeRegisters, scope);
+            Node* scope = get(base);
+            Node* scopeRegisters = addToGraph(GetScopeRegisters, scope);
             addToGraph(PutScopedVar, OpInfo(putToBase->m_offset), scope,
                        scopeRegisters, get(value));
             break;
@@ -3460,12 +3398,12 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
               addToGraph(Phantom, get(base));
               NEXT_OPCODE(op_put_to_base);
             }
-            NodeIndex baseNode = get(base);
+            Node* baseNode = get(base);
             addToGraph(
                 CheckStructure,
                 OpInfo(m_graph.addStructureSet(putToBase->m_structure.get())),
                 baseNode);
-            NodeIndex propertyStorage;
+            Node* propertyStorage;
             if (isInlineOffset(putToBase->m_offset))
               propertyStorage = baseNode;
             else
@@ -3503,14 +3441,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             m_inlineStackTop
                 ->m_putToBaseOperationRemap[currentInstruction[5].u.operand];
 
-        NodeIndex base = 0;
+        Node* base = 0;
         if (parseResolveOperations(prediction, identifier, operations, 0, &base,
                                    0)) {
           set(currentInstruction[1].u.operand, base);
           NEXT_OPCODE(op_resolve_base);
         }
 
-        NodeIndex resolve = addToGraph(
+        Node* resolve = addToGraph(
             currentInstruction[3].u.operand ? ResolveBaseStrictPut
                                             : ResolveBase,
             OpInfo(m_graph.m_resolveOperationsData.size()), OpInfo(prediction));
@@ -3538,8 +3476,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             m_inlineStackTop
                 ->m_putToBaseOperationRemap[currentInstruction[5].u.operand];
 
-        NodeIndex base = 0;
-        NodeIndex value = 0;
+        Node* base = 0;
+        Node* value = 0;
         if (parseResolveOperations(prediction, identifier, operations,
                                    putToBaseOperation, &base, &value))
           setPair(baseDst, base, valueDst, value);
@@ -3562,8 +3500,8 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
             m_inlineStackTop
                 ->m_resolveOperationRemap[currentInstruction[4].u.operand];
 
-        NodeIndex base = 0;
-        NodeIndex value = 0;
+        Node* base = 0;
+        Node* value = 0;
         if (parseResolveOperations(prediction, identifier, operations, 0, &base,
                                    &value))
           setPair(baseDst, base, valueDst, value);
@@ -3613,7 +3551,7 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
 
       case op_create_arguments: {
         m_graph.m_hasArguments = true;
-        NodeIndex createArguments =
+        Node* createArguments =
             addToGraph(CreateArguments, get(currentInstruction[1].u.operand));
         set(currentInstruction[1].u.operand, createArguments);
         set(unmodifiedArgumentsRegister(currentInstruction[1].u.operand),
@@ -3698,12 +3636,9 @@ void ByteCodeParser::processPhiStack() {
     if (!entry.m_block->isReachable)
       continue;
 
-    if (!entry.m_block->isReachable)
-      continue;
-
     PredecessorList& predecessors = entry.m_block->m_predecessors;
     unsigned varNo = entry.m_varNo;
-    VariableAccessData* dataForPhi = m_graph[entry.m_phi].variableAccessData();
+    VariableAccessData* dataForPhi = entry.m_phi->variableAccessData();
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
     dataLogF("   Handling phi entry for var %u, phi @%u.\n", entry.m_varNo,
@@ -3717,12 +3652,12 @@ void ByteCodeParser::processPhiStack() {
 
       BasicBlock* predecessorBlock = m_graph.m_blocks[predecessors[i]].get();
 
-      NodeIndex& var = (stackType == ArgumentPhiStack)
-                           ? predecessorBlock->variablesAtTail.argument(varNo)
-                           : predecessorBlock->variablesAtTail.local(varNo);
+      Node*& var = (stackType == ArgumentPhiStack)
+                       ? predecessorBlock->variablesAtTail.argument(varNo)
+                       : predecessorBlock->variablesAtTail.local(varNo);
 
-      NodeIndex valueInPredecessor = var;
-      if (valueInPredecessor == NoNode) {
+      Node* valueInPredecessor = var;
+      if (!valueInPredecessor) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
         dataLogF("      Did not find node, adding phi.\n");
 #endif
@@ -3742,9 +3677,9 @@ void ByteCodeParser::processPhiStack() {
               varNo, valueInPredecessor);
         phiStack.append(
             PhiStackEntry(predecessorBlock, valueInPredecessor, varNo));
-      } else if (m_graph[valueInPredecessor].op() == GetLocal) {
+      } else if (valueInPredecessor->op() == GetLocal) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Found GetLocal @%u.\n", valueInPredecessor);
+        dataLogF("      Found GetLocal @%u.\n", valueInPredecessor->index());
 #endif
 
         // We want to ensure that the VariableAccessDatas are identical between
@@ -3754,30 +3689,29 @@ void ByteCodeParser::processPhiStack() {
         // to be unified. But for efficiency, we want the code that creates
         // GetLocals
         // and Phis to try to reuse VariableAccessDatas as much as possible.
-        ASSERT(m_graph[valueInPredecessor].variableAccessData() ==
-               m_graph[m_graph[valueInPredecessor].child1().index()]
-                   .variableAccessData());
+        ASSERT(valueInPredecessor->variableAccessData() ==
+               valueInPredecessor->child1()->variableAccessData());
 
-        valueInPredecessor = m_graph[valueInPredecessor].child1().index();
+        valueInPredecessor = valueInPredecessor->child1().node();
       } else {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Found @%u.\n", valueInPredecessor);
+        dataLogF("      Found @%u.\n", valueInPredecessor->index());
 #endif
       }
-      ASSERT(m_graph[valueInPredecessor].op() == SetLocal ||
-             m_graph[valueInPredecessor].op() == Phi ||
-             m_graph[valueInPredecessor].op() == Flush ||
-             (m_graph[valueInPredecessor].op() == SetArgument &&
+      ASSERT(valueInPredecessor->op() == SetLocal ||
+             valueInPredecessor->op() == Phi ||
+             valueInPredecessor->op() == Flush ||
+             (valueInPredecessor->op() == SetArgument &&
               stackType == ArgumentPhiStack));
 
       VariableAccessData* dataForPredecessor =
-          m_graph[valueInPredecessor].variableAccessData();
+          valueInPredecessor->variableAccessData();
 
       dataForPredecessor->unify(dataForPhi);
 
-      Node* phiNode = &m_graph[entry.m_phi];
+      Node* phiNode = entry.m_phi;
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLogF("      Ref count of @%u = %u.\n", entry.m_phi,
+      dataLogF("      Ref count of @%u = %u.\n", phiNode->index(),
                phiNode->refCount());
 #endif
       if (phiNode->refCount()) {
@@ -3789,12 +3723,12 @@ void ByteCodeParser::processPhiStack() {
 
       if (!phiNode->child1()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Setting @%u->child1 = @%u.\n", entry.m_phi,
+        dataLogF("      Setting @%u->child1 = @%u.\n", phiNode->index(),
                  valueInPredecessor);
 #endif
         phiNode->children.setChild1(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", phiNode->index());
         phiNode->dumpChildren(WTF::dataFile());
         dataLogF(".\n");
 #endif
@@ -3802,12 +3736,12 @@ void ByteCodeParser::processPhiStack() {
       }
       if (!phiNode->child2()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Setting @%u->child2 = @%u.\n", entry.m_phi,
+        dataLogF("      Setting @%u->child2 = @%u.\n", phiNode->index(),
                  valueInPredecessor);
 #endif
         phiNode->children.setChild2(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", phiNode->index());
         phiNode->dumpChildren(WTF::dataFile());
         dataLogF(".\n");
 #endif
@@ -3815,41 +3749,40 @@ void ByteCodeParser::processPhiStack() {
       }
       if (!phiNode->child3()) {
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Setting @%u->child3 = @%u.\n", entry.m_phi,
+        dataLogF("      Setting @%u->child3 = @%u.\n", phiNode->index(),
                  valueInPredecessor);
 #endif
         phiNode->children.setChild3(Edge(valueInPredecessor));
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-        dataLogF("      Children of @%u: ", entry.m_phi);
+        dataLogF("      Children of @%u: ", phiNode->index());
         phiNode->dumpChildren(WTF::dataFile());
         dataLogF(".\n");
 #endif
         continue;
       }
 
-      NodeIndex newPhi = insertPhiNode(OpInfo(dataForPhi), entry.m_block);
+      Node* newPhi = insertPhiNode(OpInfo(dataForPhi), entry.m_block);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLogF("      Splitting @%u, created @%u.\n", entry.m_phi, newPhi);
+      dataLogF("      Splitting @%u, created @%u.\n", phiNode->index(),
+               newPhi->index());
 #endif
 
-      phiNode = &m_graph[entry.m_phi];  // reload after vector resize
-      Node& newPhiNode = m_graph[newPhi];
       if (phiNode->refCount())
         m_graph.ref(newPhi);
 
-      newPhiNode.children = phiNode->children;
+      newPhi->children = phiNode->children;
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLogF("      Children of @%u: ", newPhi);
-      newPhiNode.dumpChildren(WTF::dataFile());
+      dataLogF("      Children of @%u: ", newPhi->index());
+      newPhi->dumpChildren(WTF::dataFile());
       dataLogF(".\n");
 #endif
 
-      phiNode->children.initialize(newPhi, valueInPredecessor, NoNode);
+      phiNode->children.initialize(newPhi, valueInPredecessor, 0);
 
 #if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-      dataLogF("      Children of @%u: ", entry.m_phi);
+      dataLogF("      Children of @%u: ", phiNode->index());
       phiNode->dumpChildren(WTF::dataFile());
       dataLogF(".\n");
 #endif
@@ -3871,31 +3804,31 @@ void ByteCodeParser::linkBlock(BasicBlock* block,
                                Vector<BlockIndex>& possibleTargets) {
   ASSERT(!block->isLinked);
   ASSERT(!block->isEmpty());
-  Node& node = m_graph[block->last()];
-  ASSERT(node.isTerminal());
+  Node* node = block->last();
+  ASSERT(node->isTerminal());
 
-  switch (node.op()) {
+  switch (node->op()) {
     case Jump:
-      node.setTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
-          possibleTargets, node.takenBytecodeOffsetDuringParsing()));
+      node->setTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
+          possibleTargets, node->takenBytecodeOffsetDuringParsing()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
       dataLogF("Linked basic block %p to %p, #%u.\n", block,
-               m_graph.m_blocks[node.takenBlockIndex()].get(),
-               node.takenBlockIndex());
+               m_graph.m_blocks[node->takenBlockIndex()].get(),
+               node->takenBlockIndex());
 #endif
       break;
 
     case Branch:
-      node.setTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
-          possibleTargets, node.takenBytecodeOffsetDuringParsing()));
-      node.setNotTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
-          possibleTargets, node.notTakenBytecodeOffsetDuringParsing()));
+      node->setTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
+          possibleTargets, node->takenBytecodeOffsetDuringParsing()));
+      node->setNotTakenBlockIndex(m_graph.blockIndexForBytecodeOffset(
+          possibleTargets, node->notTakenBytecodeOffsetDuringParsing()));
 #if DFG_ENABLE(DEBUG_VERBOSE)
       dataLogF("Linked basic block %p to %p, #%u and %p, #%u.\n", block,
-               m_graph.m_blocks[node.takenBlockIndex()].get(),
-               node.takenBlockIndex(),
-               m_graph.m_blocks[node.notTakenBlockIndex()].get(),
-               node.notTakenBlockIndex());
+               m_graph.m_blocks[node->takenBlockIndex()].get(),
+               node->takenBlockIndex(),
+               m_graph.m_blocks[node->notTakenBlockIndex()].get(),
+               node->notTakenBlockIndex());
 #endif
       break;
 
@@ -4264,7 +4197,8 @@ void ByteCodeParser::parseCodeBlock() {
       // are at the end of an inline function, or we realized that we
       // should stop parsing because there was a return in the first
       // basic block.
-      ASSERT(m_currentBlock->isEmpty() || m_graph.last().isTerminal() ||
+      ASSERT(m_currentBlock->isEmpty() ||
+             m_currentBlock->last()->isTerminal() ||
              (m_currentIndex == codeBlock->instructions().size() &&
               m_inlineStackTop->m_inlineCallFrame) ||
              !shouldContinueParsing);
@@ -4330,13 +4264,12 @@ bool ByteCodeParser::parse() {
     if (block->bytecodeBegin != m_graph.m_osrEntryBytecodeIndex)
       continue;
     for (size_t i = 0; i < m_graph.m_mustHandleValues.size(); ++i) {
-      NodeIndex nodeIndex = block->variablesAtHead.operand(
+      Node* node = block->variablesAtHead.operand(
           m_graph.m_mustHandleValues.operandForIndex(i));
-      if (nodeIndex == NoNode)
+      if (!node)
         continue;
-      Node& node = m_graph[nodeIndex];
-      ASSERT(node.hasLocal());
-      node.variableAccessData()->predict(
+      ASSERT(node->hasLocal());
+      node->variableAccessData()->predict(
           speculationFromValue(m_graph.m_mustHandleValues[i]));
     }
   }

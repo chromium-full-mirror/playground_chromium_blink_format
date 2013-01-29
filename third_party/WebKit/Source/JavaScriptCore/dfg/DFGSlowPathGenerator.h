@@ -43,8 +43,7 @@ class SlowPathGenerator {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  SlowPathGenerator(SpeculativeJIT* jit)
-      : m_compileIndex(jit->m_compileIndex) {}
+  SlowPathGenerator(SpeculativeJIT* jit) : m_currentNode(jit->m_currentNode) {}
   virtual ~SlowPathGenerator() {}
   void generate(SpeculativeJIT* jit) {
 #if DFG_ENABLE(DEBUG_VERBOSE)
@@ -52,7 +51,7 @@ class SlowPathGenerator {
              jit->m_jit.debugOffset());
 #endif
     m_label = jit->m_jit.label();
-    jit->m_compileIndex = m_compileIndex;
+    jit->m_currentNode = m_currentNode;
     generateInternal(jit);
 #if !ASSERT_DISABLED
     jit->m_jit
@@ -69,7 +68,7 @@ class SlowPathGenerator {
  protected:
   virtual void generateInternal(SpeculativeJIT*) = 0;
   MacroAssembler::Label m_label;
-  NodeIndex m_compileIndex;
+  Node* m_currentNode;
 };
 
 template <typename JumpType>

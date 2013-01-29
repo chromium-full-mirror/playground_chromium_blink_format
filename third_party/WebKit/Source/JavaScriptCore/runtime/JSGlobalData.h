@@ -91,6 +91,12 @@ class UnlinkedEvalCodeBlock;
 class UnlinkedFunctionExecutable;
 class UnlinkedProgramCodeBlock;
 
+#if ENABLE(DFG_JIT)
+namespace DFG {
+class LongLivedState;
+}
+#endif  // ENABLE(DFG_JIT)
+
 struct HashTable;
 struct Instruction;
 
@@ -191,6 +197,10 @@ class JSGlobalData : public ThreadSafeRefCounted<JSGlobalData> {
   // to ensure that it's
   // destructed after all the objects that reference it.
   Heap heap;
+
+#if ENABLE(DFG_JIT)
+  OwnPtr<DFG::LongLivedState> m_dfgState;
+#endif  // ENABLE(DFG_JIT)
 
   GlobalDataType globalDataType;
   ClientData* clientData;

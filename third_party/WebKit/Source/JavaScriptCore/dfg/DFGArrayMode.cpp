@@ -297,12 +297,12 @@ Structure* ArrayMode::originalArrayStructure(
   }
 }
 
-Structure* ArrayMode::originalArrayStructure(Graph& graph, Node& node) const {
-  return originalArrayStructure(graph, node.codeOrigin);
+Structure* ArrayMode::originalArrayStructure(Graph& graph, Node* node) const {
+  return originalArrayStructure(graph, node->codeOrigin);
 }
 
 bool ArrayMode::alreadyChecked(Graph& graph,
-                               Node& node,
+                               Node* node,
                                AbstractValue& value,
                                IndexingType shape) const {
   switch (arrayClass()) {
@@ -312,7 +312,7 @@ bool ArrayMode::alreadyChecked(Graph& graph,
               IndexingShapeMask) == shape &&
              (value.m_currentKnownStructure.singleton()->indexingType() &
               IsArray) &&
-             graph.globalObjectFor(node.codeOrigin)
+             graph.globalObjectFor(node->codeOrigin)
                  ->isOriginalArrayStructure(
                      value.m_currentKnownStructure.singleton());
 
@@ -338,7 +338,7 @@ bool ArrayMode::alreadyChecked(Graph& graph,
 }
 
 bool ArrayMode::alreadyChecked(Graph& graph,
-                               Node& node,
+                               Node* node,
                                AbstractValue& value) const {
   switch (type()) {
     case Array::Generic:

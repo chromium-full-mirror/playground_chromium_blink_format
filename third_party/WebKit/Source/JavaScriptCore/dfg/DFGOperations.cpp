@@ -1860,8 +1860,7 @@ void DFG_OPERATION debugOperationPrintSpeculationFailure(ExecState* exec,
       static_cast<SpeculationFailureDebugInfo*>(debugInfoRaw);
   CodeBlock* codeBlock = debugInfo->codeBlock;
   CodeBlock* alternative = codeBlock->alternative();
-  dataLog("Speculation failure in ", *codeBlock, " at @", debugInfo->nodeIndex,
-          " with ");
+  dataLog("Speculation failure in ", *codeBlock, " with ");
   if (alternative) {
     dataLog("executeCounter = ", alternative->jitExecuteCounter(),
             ", reoptimizationRetryCounter = ",

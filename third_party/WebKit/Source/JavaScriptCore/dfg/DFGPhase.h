@@ -59,26 +59,16 @@ class Phase {
   const char* m_name;
 
  private:
-// Call these hooks when starting and finishing.
-#if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
+  // Call these hooks when starting and finishing.
   void beginPhase();
-#else
-  void beginPhase() {}
-#endif
-#if DFG_ENABLE(PER_PHASE_VALIDATION)
   void endPhase();
-#else
-  void endPhase() {}
-#endif
 };
 
 template <typename PhaseType>
 bool runAndLog(PhaseType& phase) {
   bool result = phase.run();
-#if DFG_ENABLE(DEBUG_VERBOSE)
-  if (result)
+  if (Options::dumpGraphAtEachPhase())
     dataLogF("Phase %s changed the IR.\n", phase.name());
-#endif
   return result;
 }
 
