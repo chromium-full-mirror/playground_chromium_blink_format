@@ -256,6 +256,8 @@ QList<ItemType> convertToList(
     JSObjectRef object,
     JSValueRef value,
     int* distance,
+    HashSet<JSObjectRef>* visitedObjects,
+    int recursionLimit,
     JSValueRef* exception,
     const QMetaType::Type typeId =
         static_cast<QMetaType::Type>(qMetaTypeId<ItemType>())) {
@@ -270,8 +272,9 @@ QList<ItemType> convertToList(
       JSValueRef value =
           JSObjectGetPropertyAtIndex(context, object, i, exception);
       int itemDistance = -1;
-      QVariant variant = convertValueToQVariant(context, value, typeId,
-                                                &itemDistance, exception);
+      QVariant variant =
+          convertValueToQVariant(context, value, typeId, &itemDistance,
+                                 visitedObjects, recursionLimit, exception);
       if (itemDistance >= 0)
         list << variant.value<ItemType>();
       else
@@ -283,8 +286,9 @@ QList<ItemType> convertToList(
       *distance = 5;
   } else {
     int itemDistance = -1;
-    QVariant variant = convertValueToQVariant(context, value, typeId,
-                                              &itemDistance, exception);
+    QVariant variant =
+        convertValueToQVariant(context, value, typeId, &itemDistance,
+                               visitedObjects, recursionLimit, exception);
     if (itemDistance >= 0) {
       list << variant.value<ItemType>();
       if (distance)
@@ -527,11 +531,13 @@ QVariant convertValueToQVariant(JSContextRef context,
 
     case QMetaType::QVariantList:
       ret = QVariant(convertToList<QVariant>(
-          context, type, object, value, &dist, exception, QMetaType::Void));
+          context, type, object, value, &dist, visitedObjects, recursionLimit,
+          exception, QMetaType::Void));
       break;
 
     case QMetaType::QStringList: {
       ret = QVariant(convertToList<QString>(context, type, object, value, &dist,
+                                            visitedObjects, recursionLimit,
                                             exception));
       break;
     }
@@ -667,13 +673,15 @@ QVariant convertValueToQVariant(JSContextRef context,
     default:
       // Non const type ids
       if (hint == (QMetaType::Type)qMetaTypeId<QObjectList>()) {
-        ret = QVariant::fromValue(convertToList<QObject*>(
-            context, type, object, value, &dist, exception));
+        ret = QVariant::fromValue(
+            convertToList<QObject*>(context, type, object, value, &dist,
+                                    visitedObjects, recursionLimit, exception));
         break;
       }
       if (hint == (QMetaType::Type)qMetaTypeId<QList<int>>()) {
         ret = QVariant::fromValue(
-            convertToList<int>(context, type, object, value, &dist, exception));
+            convertToList<int>(context, type, object, value, &dist,
+                               visitedObjects, recursionLimit, exception));
         break;
       }
       if (QtPixmapRuntime::canHandle(static_cast<QMetaType::Type>(hint))) {
