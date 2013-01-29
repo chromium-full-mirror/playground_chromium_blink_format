@@ -40,6 +40,7 @@ class WebIDBKeyPath;
 class WebIDBIndex;
 class WebIDBTransaction;
 class WebSerializedScriptValue;
+struct WebIDBMetadata;
 
 class WebIDBCallbacks {
  public:
@@ -60,6 +61,9 @@ class WebIDBCallbacks {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onSuccess(WebIDBDatabase*) { WEBKIT_ASSERT_NOT_REACHED(); }
+  virtual void onSuccess(WebIDBDatabase*, const WebIDBMetadata&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void onSuccess(const WebIDBKey&) { WEBKIT_ASSERT_NOT_REACHED(); }
   virtual void onSuccess(const WebSerializedScriptValue&) {
     WEBKIT_ASSERT_NOT_REACHED();
@@ -88,6 +92,11 @@ class WebIDBCallbacks {
   virtual void onUpgradeNeeded(long long oldVersion,
                                WebIDBTransaction*,
                                WebIDBDatabase*) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void onUpgradeNeeded(long long oldVersion,
+                               WebIDBDatabase*,
+                               const WebIDBMetadata&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 };

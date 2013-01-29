@@ -1355,7 +1355,7 @@ void IDBDatabaseBackendImpl::VersionChangeOperation::perform(
   ASSERT(!m_database->m_pendingSecondHalfOpen);
   m_database->m_pendingSecondHalfOpen = PendingOpenCall::create(
       m_callbacks, m_databaseCallbacks, m_transactionId, m_version);
-  m_callbacks->onUpgradeNeeded(oldVersion, transaction, m_database);
+  m_callbacks->onUpgradeNeeded(oldVersion, m_database, m_database->metadata());
 }
 
 void IDBDatabaseBackendImpl::transactionStarted(
@@ -1414,7 +1414,7 @@ void IDBDatabaseBackendImpl::processPendingCalls() {
   if (m_pendingSecondHalfOpen) {
     ASSERT(m_pendingSecondHalfOpen->version() == m_metadata.intVersion);
     ASSERT(m_metadata.id != InvalidId);
-    m_pendingSecondHalfOpen->callbacks()->onSuccess(this);
+    m_pendingSecondHalfOpen->callbacks()->onSuccess(this, this->metadata());
     m_pendingSecondHalfOpen.release();
     // Fall through when complete, as pending deletes may be (partially)
     // unblocked.
@@ -1521,7 +1521,7 @@ void IDBDatabaseBackendImpl::openConnection(
     // DefaultIntVersion throws exception.
     ASSERT(isNewDatabase);
     m_databaseCallbacksSet.add(databaseCallbacks);
-    callbacks->onSuccess(this);
+    callbacks->onSuccess(this, this->metadata());
     return;
   }
 
@@ -1529,7 +1529,7 @@ void IDBDatabaseBackendImpl::openConnection(
     if (!isNewDatabase) {
       m_databaseCallbacksSet.add(
           RefPtr<IDBDatabaseCallbacks>(databaseCallbacks));
-      callbacks->onSuccess(this);
+      callbacks->onSuccess(this, this->metadata());
       return;
     }
     // Spec says: If no version is specified and no database exists, set
@@ -1553,7 +1553,7 @@ void IDBDatabaseBackendImpl::openConnection(
   }
   ASSERT(version == m_metadata.intVersion);
   m_databaseCallbacksSet.add(databaseCallbacks);
-  callbacks->onSuccess(this);
+  callbacks->onSuccess(this, this->metadata());
 }
 
 void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(

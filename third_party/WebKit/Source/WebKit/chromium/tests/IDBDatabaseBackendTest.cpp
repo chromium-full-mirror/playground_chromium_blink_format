@@ -72,7 +72,8 @@ class MockIDBCallbacks : public IDBCallbacks {
                          PassRefPtr<IDBKey>,
                          PassRefPtr<IDBKey>,
                          PassRefPtr<SerializedScriptValue>) OVERRIDE {}
-  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>) OVERRIDE {
+  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>,
+                         const IDBDatabaseMetadata&) OVERRIDE {
     m_wasSuccessDBCalled = true;
   }
   virtual void onSuccess(PassRefPtr<IDBKey>) OVERRIDE {}
