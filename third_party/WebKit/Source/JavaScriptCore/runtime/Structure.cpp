@@ -171,7 +171,7 @@ Structure::Structure(JSGlobalData& globalData,
                      const TypeInfo& typeInfo,
                      const ClassInfo* classInfo,
                      IndexingType indexingType,
-                     PropertyOffset inlineCapacity)
+                     unsigned inlineCapacity)
     : JSCell(globalData, globalData.structureStructure.get()),
       m_typeInfo(typeInfo),
       m_indexingType(indexingType),
@@ -194,7 +194,10 @@ Structure::Structure(JSGlobalData& globalData,
       m_specificFunctionThrashCount(0),
       m_preventExtensions(false),
       m_didTransition(false),
-      m_staticFunctionReified(false) {}
+      m_staticFunctionReified(false) {
+  ASSERT(inlineCapacity <= JSFinalObject::maxInlineCapacity());
+  ASSERT(inlineCapacity < firstOutOfLineOffset);
+}
 
 const ClassInfo Structure::s_info = {"Structure", 0, 0, 0,
                                      CREATE_METHOD_TABLE(Structure)};
@@ -267,7 +270,7 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
 
       m_propertyTable = structure->m_propertyTable->copy(
           globalData, 0,
-          numberOfSlotsForLastOffset(m_offset, m_typeInfo.type()));
+          numberOfSlotsForLastOffset(m_offset, m_inlineCapacity));
       break;
     }
 
@@ -275,7 +278,7 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
   }
 
   if (!m_propertyTable)
-    createPropertyMap(numberOfSlotsForLastOffset(m_offset, m_typeInfo.type()));
+    createPropertyMap(numberOfSlotsForLastOffset(m_offset, m_inlineCapacity));
 
   for (ptrdiff_t i = structures.size() - 2; i >= 0; --i) {
     structure = structures[i];
@@ -432,6 +435,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     transition->growOutOfLineCapacity();
 
   transition->m_offset = offset;
+  checkOffset(transition->m_offset, transition->inlineCapacity());
   structure->m_transitionTable.add(globalData, transition);
   return transition;
 }
@@ -628,6 +632,7 @@ Structure* Structure::nonPropertyTransition(
   transition->m_attributesInPrevious = attributes;
   transition->m_indexingType = indexingType;
   transition->m_offset = structure->m_offset;
+  checkOffset(transition->m_offset, transition->inlineCapacity());
 
   if (structure->m_propertyTable) {
     if (structure->m_isPinnedPropertyTable)
@@ -795,7 +800,7 @@ PassOwnPtr<PropertyTable> Structure::copyPropertyTableForPinning(
   return adoptPtr(m_propertyTable
                       ? new PropertyTable(globalData, owner, *m_propertyTable)
                       : new PropertyTable(numberOfSlotsForLastOffset(
-                            m_offset, m_typeInfo.type())));
+                            m_offset, m_inlineCapacity)));
 }
 
 PropertyOffset Structure::get(JSGlobalData& globalData,

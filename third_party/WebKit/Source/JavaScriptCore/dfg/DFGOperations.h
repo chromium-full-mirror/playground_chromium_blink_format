@@ -130,6 +130,9 @@ typedef JSCell* DFG_OPERATION (*C_DFGOperation_ECC)(ExecState*,
                                                     JSCell*);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_EIcf)(ExecState*,
                                                      InlineCallFrame*);
+typedef JSCell* DFG_OPERATION (*C_DFGOperation_EOZ)(ExecState*,
+                                                    JSObject*,
+                                                    int32_t);
 typedef JSCell* DFG_OPERATION (*C_DFGOperation_ESt)(ExecState*, Structure*);
 typedef double DFG_OPERATION (*D_DFGOperation_DD)(double, double);
 typedef double DFG_OPERATION (*D_DFGOperation_ZZ)(int32_t, int32_t);
@@ -212,7 +215,8 @@ typedef StringImpl* DFG_OPERATION (*Str_DFGOperation_EJss)(ExecState*,
 // too complex to JIT.
 JSCell* DFG_OPERATION operationNewObject(ExecState*, Structure*) WTF_INTERNAL;
 JSCell* DFG_OPERATION operationCreateThis(ExecState*,
-                                          JSCell* constructor) WTF_INTERNAL;
+                                          JSObject* constructor,
+                                          int32_t inlineCapacity) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION
 operationConvertThis(ExecState*, EncodedJSValue encodedOp1) WTF_INTERNAL;
 EncodedJSValue DFG_OPERATION operationValueAdd(ExecState*,

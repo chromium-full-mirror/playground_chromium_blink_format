@@ -58,6 +58,7 @@ class UnlinkedFunctionCodeBlock;
 typedef unsigned UnlinkedValueProfile;
 typedef unsigned UnlinkedArrayProfile;
 typedef unsigned UnlinkedArrayAllocationProfile;
+typedef unsigned UnlinkedObjectAllocationProfile;
 typedef unsigned UnlinkedLLIntCallLinkInfo;
 
 struct ExecutableInfo {
@@ -486,6 +487,12 @@ class UnlinkedCodeBlock : public JSCell {
   unsigned numberOfArrayAllocationProfiles() {
     return m_arrayAllocationProfileCount;
   }
+  UnlinkedObjectAllocationProfile addObjectAllocationProfile() {
+    return m_objectAllocationProfileCount++;
+  }
+  unsigned numberOfObjectAllocationProfiles() {
+    return m_objectAllocationProfileCount;
+  }
   UnlinkedValueProfile addValueProfile() { return m_valueProfileCount++; }
   unsigned numberOfValueProfiles() { return m_valueProfileCount; }
 
@@ -620,6 +627,7 @@ class UnlinkedCodeBlock : public JSCell {
   unsigned m_putToBaseOperationCount;
   unsigned m_arrayProfileCount;
   unsigned m_arrayAllocationProfileCount;
+  unsigned m_objectAllocationProfileCount;
   unsigned m_valueProfileCount;
   unsigned m_llintCallLinkInfoCount;
 

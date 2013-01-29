@@ -435,7 +435,7 @@ static bool tryCacheGetByID(ExecState* exec,
   if (slot.slotBase() == baseValue) {
     if ((slot.cachedPropertyType() != PropertySlot::Value) ||
         !MacroAssembler::isCompactPtrAlignedAddressOffset(
-            offsetRelativeToPatchedStorage(slot.cachedOffset()))) {
+            maxOffsetRelativeToPatchedStorage(slot.cachedOffset()))) {
       dfgRepatchCall(codeBlock, stubInfo.callReturnLocation,
                      operationGetByIdBuildList);
       return true;

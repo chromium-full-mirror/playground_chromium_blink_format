@@ -54,6 +54,7 @@ namespace JSC {
 class ArrayAllocationProfile;
 class ArrayProfile;
 class JSCell;
+class ObjectAllocationProfile;
 class Structure;
 class StructureChain;
 struct LLIntCallLinkInfo;
@@ -217,6 +218,9 @@ struct Instruction {
   Instruction(ArrayAllocationProfile* profile) {
     u.arrayAllocationProfile = profile;
   }
+  Instruction(ObjectAllocationProfile* profile) {
+    u.objectAllocationProfile = profile;
+  }
 
   Instruction(WriteBarrier<Unknown>* registerPointer) {
     u.registerPointer = registerPointer;
@@ -239,6 +243,7 @@ struct Instruction {
     ValueProfile* profile;
     ArrayProfile* arrayProfile;
     ArrayAllocationProfile* arrayAllocationProfile;
+    ObjectAllocationProfile* objectAllocationProfile;
     void* pointer;
     bool* predicatePointer;
   } u;

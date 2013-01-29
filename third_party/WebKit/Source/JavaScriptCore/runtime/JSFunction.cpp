@@ -36,6 +36,7 @@
 #include "JSGlobalObject.h"
 #include "JSNotAnObject.h"
 #include "Interpreter.h"
+#include "ObjectConstructor.h"
 #include "ObjectPrototype.h"
 #include "Operations.h"
 #include "Parser.h"
@@ -101,8 +102,8 @@ JSFunction::JSFunction(ExecState* exec,
       // deoptimization and disable
       // future attempts to optimize. This is necessary because we are
       // guaranteed that the
-      // inheritorID is changed exactly once prior to optimizations kicking in.
-      // We could be
+      // allocation profile is changed exactly once prior to optimizations
+      // kicking in. We could be
       // smarter and count the number of times the prototype is clobbered and
       // only optimize if it
       // was clobbered exactly once, but that seems like overkill. In almost all
@@ -111,7 +112,7 @@ JSFunction::JSFunction(ExecState* exec,
       // probably only occur
       // before we started optimizing, anyway.
       ,
-      m_inheritorIDWatchpoint(InitializedBlind) {}
+      m_allocationProfileWatchpoint(InitializedBlind) {}
 
 void JSFunction::finishCreation(ExecState* exec,
                                 NativeExecutable* executable,
@@ -126,20 +127,17 @@ void JSFunction::finishCreation(ExecState* exec,
             DontDelete | ReadOnly | DontEnum);
 }
 
-Structure* JSFunction::cacheInheritorID(ExecState* exec) {
+ObjectAllocationProfile* JSFunction::createAllocationProfile(
+    ExecState* exec,
+    size_t inlineCapacity) {
   JSGlobalData& globalData = exec->globalData();
-  JSValue prototype = get(exec, globalData.propertyNames->prototype);
-  if (prototype.isObject())
-    m_cachedInheritorID.set(
-        globalData, this,
-        globalData.prototypeMap.emptyObjectStructureForPrototype(
-            asObject(prototype)));
-  else
-    m_cachedInheritorID.set(
-        globalData, this,
-        globalData.prototypeMap.emptyObjectStructureForPrototype(
-            globalObject()->objectPrototype()));
-  return m_cachedInheritorID.get();
+  JSObject* prototype =
+      jsDynamicCast<JSObject*>(get(exec, globalData.propertyNames->prototype));
+  if (!prototype)
+    prototype = globalObject()->objectPrototype();
+  m_allocationProfile.initialize(globalObject()->globalData(), this, prototype,
+                                 inlineCapacity);
+  return &m_allocationProfile;
 }
 
 String JSFunction::name(ExecState* exec) {
@@ -185,7 +183,7 @@ void JSFunction::visitChildren(JSCell* cell, SlotVisitor& visitor) {
 
   visitor.append(&thisObject->m_scope);
   visitor.append(&thisObject->m_executable);
-  visitor.append(&thisObject->m_cachedInheritorID);
+  thisObject->m_allocationProfile.visitAggregate(visitor);
 }
 
 CallType JSFunction::getCallData(JSCell* cell, CallData& callData) {
@@ -246,17 +244,16 @@ bool JSFunction::getOwnPropertySlot(JSCell* cell,
     return Base::getOwnPropertySlot(thisObject, exec, propertyName, slot);
 
   if (propertyName == exec->propertyNames().prototype) {
+    JSGlobalData& globalData = exec->globalData();
     PropertyOffset offset =
-        thisObject->getDirectOffset(exec->globalData(), propertyName);
+        thisObject->getDirectOffset(globalData, propertyName);
     if (!isValidOffset(offset)) {
-      JSObject* prototype = constructEmptyObject(
-          exec, thisObject->globalObject()->emptyObjectStructure());
-      prototype->putDirect(exec->globalData(),
-                           exec->propertyNames().constructor, thisObject,
-                           DontEnum);
-      thisObject->putDirect(exec->globalData(), exec->propertyNames().prototype,
+      JSObject* prototype = constructEmptyObject(exec);
+      prototype->putDirect(globalData, exec->propertyNames().constructor,
+                           thisObject, DontEnum);
+      thisObject->putDirect(globalData, exec->propertyNames().prototype,
                             prototype, DontDelete | DontEnum);
-      offset = thisObject->getDirectOffset(exec->globalData(),
+      offset = thisObject->getDirectOffset(globalData,
                                            exec->propertyNames().prototype);
       ASSERT(isValidOffset(offset));
     }
@@ -425,10 +422,10 @@ void JSFunction::put(JSCell* cell,
     PropertySlot slot;
     thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
                                                   propertyName, slot);
-    thisObject->m_cachedInheritorID.clear();
-    thisObject->m_inheritorIDWatchpoint.notifyWrite();
+    thisObject->m_allocationProfile.clear();
+    thisObject->m_allocationProfileWatchpoint.notifyWrite();
     // Don't allow this to be cached, since a [[Put]] must clear
-    // m_cachedInheritorID.
+    // m_allocationProfile.
     PutPropertySlot dontCache;
     Base::put(thisObject, exec, propertyName, value, dontCache);
     return;
@@ -488,8 +485,8 @@ bool JSFunction::defineOwnProperty(JSObject* object,
     PropertySlot slot;
     thisObject->methodTable()->getOwnPropertySlot(thisObject, exec,
                                                   propertyName, slot);
-    thisObject->m_cachedInheritorID.clear();
-    thisObject->m_inheritorIDWatchpoint.notifyWrite();
+    thisObject->m_allocationProfile.clear();
+    thisObject->m_allocationProfileWatchpoint.notifyWrite();
     return Base::defineOwnProperty(object, exec, propertyName, descriptor,
                                    throwException);
   }

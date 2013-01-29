@@ -51,6 +51,7 @@
 #include "ExecutionCounter.h"
 #include "ExpressionRangeInfo.h"
 #include "HandlerInfo.h"
+#include "ObjectAllocationProfile.h"
 #include "Options.h"
 #include "Instruction.h"
 #include "JITCode.h"
@@ -806,14 +807,6 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   }
   ArrayProfile* getArrayProfile(unsigned bytecodeOffset);
   ArrayProfile* getOrAddArrayProfile(unsigned bytecodeOffset);
-
-  unsigned numberOfArrayAllocationProfiles() const {
-    return m_arrayAllocationProfiles.size();
-  }
-  ArrayAllocationProfile* addArrayAllocationProfile() {
-    m_arrayAllocationProfiles.append(ArrayAllocationProfile());
-    return &m_arrayAllocationProfiles.last();
-  }
 #endif
 
   // Exception handling support
@@ -1419,6 +1412,7 @@ class CodeBlock : public UnconditionalFinalizer, public WeakReferenceHarvester {
   SegmentedVector<ArrayAllocationProfile, 8> m_arrayAllocationProfiles;
   ArrayProfileVector m_arrayProfiles;
 #endif
+  SegmentedVector<ObjectAllocationProfile, 8> m_objectAllocationProfiles;
 
   // Constant Pool
   Vector<Identifier> m_identifiers;

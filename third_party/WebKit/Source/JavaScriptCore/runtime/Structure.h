@@ -78,7 +78,7 @@ class Structure : public JSCell {
                            const TypeInfo&,
                            const ClassInfo*,
                            IndexingType = NonArray,
-                           PropertyOffset inlineCapacity = 0);
+                           unsigned inlineCapacity = 0);
 
  protected:
   void finishCreation(JSGlobalData& globalData) {
@@ -257,7 +257,7 @@ class Structure : public JSCell {
   unsigned totalStorageSize() const {
     if (m_propertyTable)
       return m_propertyTable->propertyStorageSize();
-    return numberOfSlotsForLastOffset(m_offset, m_typeInfo.type());
+    return numberOfSlotsForLastOffset(m_offset, m_inlineCapacity);
   }
   unsigned totalStorageCapacity() const {
     ASSERT(structure()->classInfo() == &s_info);
@@ -395,7 +395,7 @@ class Structure : public JSCell {
                               const TypeInfo&,
                               const ClassInfo*,
                               IndexingType,
-                              PropertyOffset inlineCapacity);
+                              unsigned inlineCapacity);
   Structure(JSGlobalData&);
   Structure(JSGlobalData&, const Structure*);
 
@@ -440,7 +440,7 @@ class Structure : public JSCell {
   int transitionCount() const {
     // Since the number of transitions is always the same as m_offset, we keep
     // the size of Structure down by not storing both.
-    return numberOfSlotsForLastOffset(m_offset, m_typeInfo.type());
+    return numberOfSlotsForLastOffset(m_offset, m_inlineCapacity);
   }
 
   bool isValid(JSGlobalObject*, StructureChain* cachedPrototypeChain) const;
@@ -500,7 +500,7 @@ inline Structure* Structure::create(JSGlobalData& globalData,
                                     const TypeInfo& typeInfo,
                                     const ClassInfo* classInfo,
                                     IndexingType indexingType,
-                                    PropertyOffset inlineCapacity) {
+                                    unsigned inlineCapacity) {
   ASSERT(globalData.structureStructure);
   ASSERT(classInfo);
   Structure* structure = new (NotNull, allocateCell<Structure>(globalData.heap))

@@ -287,13 +287,10 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       JSWithScope::createStructure(exec->globalData(), this, jsNull()));
 
-  m_emptyObjectStructure.set(
-      exec->globalData(), this,
-      globalData().prototypeMap.emptyObjectStructureForPrototype(
-          m_objectPrototype.get()));
   m_nullPrototypeObjectStructure.set(
       exec->globalData(), this,
-      JSFinalObject::createStructure(globalData(), this, jsNull()));
+      JSFinalObject::createStructure(globalData(), this, jsNull(),
+                                     JSFinalObject::defaultInlineCapacity()));
 
   m_callbackFunctionStructure.set(
       exec->globalData(), this,
@@ -796,7 +793,6 @@ void JSGlobalObject::visitChildren(JSCell* cell, SlotVisitor& visitor) {
   visitor.append(&thisObject->m_callbackFunctionStructure);
   visitor.append(&thisObject->m_callbackObjectStructure);
   visitor.append(&thisObject->m_dateStructure);
-  visitor.append(&thisObject->m_emptyObjectStructure);
   visitor.append(&thisObject->m_nullPrototypeObjectStructure);
   visitor.append(&thisObject->m_errorStructure);
   visitor.append(&thisObject->m_functionStructure);
