@@ -27,11 +27,12 @@
 #include "MessageEncoder.h"
 
 #include "ArgumentCoders.h"
+#include "MessageFlags.h"
 #include "StringReference.h"
 
 namespace CoreIPC {
 
-static uint8_t messageSendFlagsPlaceholderValue = 0xff;
+static uint8_t defaultMessageFlags = 0;
 
 PassOwnPtr<MessageEncoder> MessageEncoder::create(
     StringReference messageReceiverName,
@@ -46,21 +47,27 @@ MessageEncoder::MessageEncoder(StringReference messageReceiverName,
                                uint64_t destinationID) {
   ASSERT(!messageReceiverName.isEmpty());
 
-  encode(messageSendFlagsPlaceholderValue);
+  encode(defaultMessageFlags);
   encode(messageReceiverName);
   encode(messageName);
   encode(destinationID);
 }
 
-MessageEncoder::~MessageEncoder() {
-  ASSERT(*buffer() != messageSendFlagsPlaceholderValue);
+MessageEncoder::~MessageEncoder() {}
+
+void MessageEncoder::setIsSyncMessage(bool isSyncMessage) {
+  if (isSyncMessage)
+    *buffer() |= SyncMessage;
+  else
+    *buffer() &= ~SyncMessage;
 }
 
-void MessageEncoder::setMessageSendFlags(uint8_t messageSendFlags) {
-  ASSERT(messageSendFlags != messageSendFlagsPlaceholderValue);
-  ASSERT(*buffer() == messageSendFlagsPlaceholderValue);
-
-  *buffer() = messageSendFlags;
+void MessageEncoder::setShouldDispatchMessageWhenWaitingForSyncReply(
+    bool shouldDispatchMessageWhenWaitingForSyncReply) {
+  if (shouldDispatchMessageWhenWaitingForSyncReply)
+    *buffer() |= DispatchMessageWhenWaitingForSyncReply;
+  else
+    *buffer() &= ~DispatchMessageWhenWaitingForSyncReply;
 }
 
 }  // namespace CoreIPC

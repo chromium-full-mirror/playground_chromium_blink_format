@@ -40,7 +40,8 @@ class MessageEncoder : public ArgumentEncoder {
                                            uint64_t destinationID);
   virtual ~MessageEncoder();
 
-  void setMessageSendFlags(uint8_t);
+  void setIsSyncMessage(bool);
+  void setShouldDispatchMessageWhenWaitingForSyncReply(bool);
 
  private:
   MessageEncoder(StringReference messageReceiverName,
