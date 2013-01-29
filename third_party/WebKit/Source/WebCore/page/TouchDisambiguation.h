@@ -40,7 +40,6 @@ class IntRect;
 
 void findGoodTouchTargets(const IntRect& touchBox,
                           Frame* mainFrame,
-                          float pageScaleFactor,
                           Vector<IntRect>& goodTargets);
 
 }  // namespace WebCore

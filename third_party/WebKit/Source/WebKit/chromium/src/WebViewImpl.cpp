@@ -786,7 +786,7 @@ bool WebViewImpl::handleGestureEvent(const WebGestureEvent& event) {
                             event.data.tap.width, event.data.tap.height);
         Vector<IntRect> goodTargets;
         findGoodTouchTargets(boundingBox, mainFrameImpl()->frame(),
-                             pageScaleFactor(), goodTargets);
+                             goodTargets);
         // FIXME: replace touch adjustment code when numberOfGoodTargets == 1?
         // Single candidate case is currently handled by:
         // https://bugs.webkit.org/show_bug.cgi?id=85101
@@ -2181,6 +2181,8 @@ bool WebViewImpl::handleInputEvent(const WebInputEvent& inputEvent) {
       gestureEvent = *static_cast<const WebGestureEvent*>(&inputEvent);
       gestureEvent.x = gestureEvent.x / pageScaleFactor();
       gestureEvent.y = gestureEvent.y / pageScaleFactor();
+      gestureEvent.data.tap.width /= pageScaleFactor();
+      gestureEvent.data.tap.height /= pageScaleFactor();
       inputEventTransformed = static_cast<const WebInputEvent*>(&gestureEvent);
     }
   }
