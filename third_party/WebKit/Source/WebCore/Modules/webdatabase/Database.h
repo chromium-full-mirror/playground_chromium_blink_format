@@ -40,7 +40,6 @@
 namespace WebCore {
 
 class DatabaseCallback;
-class ScriptExecutionContext;
 class SecurityOrigin;
 class SQLTransaction;
 class SQLTransactionCallback;
@@ -94,7 +93,7 @@ class Database : public AbstractDatabase {
   class DatabaseTransactionTask;
   class DatabaseTableNamesTask;
 
-  Database(ScriptExecutionContext*,
+  Database(PassRefPtr<DatabaseContext>,
            const String& name,
            const String& expectedVersion,
            const String& displayName,

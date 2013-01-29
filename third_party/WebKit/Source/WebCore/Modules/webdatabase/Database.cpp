@@ -65,12 +65,12 @@
 
 namespace WebCore {
 
-Database::Database(ScriptExecutionContext* context,
+Database::Database(PassRefPtr<DatabaseContext> databaseContext,
                    const String& name,
                    const String& expectedVersion,
                    const String& displayName,
                    unsigned long estimatedSize)
-    : AbstractDatabase(context,
+    : AbstractDatabase(databaseContext,
                        name,
                        expectedVersion,
                        displayName,
@@ -83,7 +83,7 @@ Database::Database(ScriptExecutionContext* context,
       m_contextThreadSecurityOrigin->isolatedCopy();
 
   ScriptController::initializeThreading();
-  ASSERT(databaseContext()->databaseThread());
+  ASSERT(m_databaseContext->databaseThread());
 }
 
 class DerefContextTask : public ScriptExecutionContext::Task {

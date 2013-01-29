@@ -47,7 +47,6 @@ namespace WebCore {
 class DatabaseCallback;
 class SQLTransactionSync;
 class SQLTransactionSyncCallback;
-class ScriptExecutionContext;
 class SecurityOrigin;
 
 // Instances of this class should be created and used only on the worker's
@@ -81,7 +80,7 @@ class DatabaseSync : public AbstractDatabase {
   }
 
  private:
-  DatabaseSync(ScriptExecutionContext*,
+  DatabaseSync(PassRefPtr<DatabaseContext>,
                const String& name,
                const String& expectedVersion,
                const String& displayName,

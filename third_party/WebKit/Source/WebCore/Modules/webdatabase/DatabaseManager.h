@@ -30,13 +30,17 @@
 
 #include "AbstractDatabaseServer.h"
 #include "DatabaseBasicTypes.h"
+#include <wtf/Assertions.h>
+#include <wtf/HashMap.h>
 #include <wtf/PassRefPtr.h>
+#include <wtf/Threading.h>
 
 namespace WebCore {
 
 class AbstractDatabaseServer;
 class Database;
 class DatabaseCallback;
+class DatabaseContext;
 class DatabaseManagerClient;
 class DatabaseSync;
 class DatabaseTaskSynchronizer;
@@ -58,6 +62,23 @@ class DatabaseManager {
   bool isAvailable();
   void setIsAvailable(bool);
 
+  // This gets a DatabaseContext for the specified ScriptExecutionContext.
+  // If one doesn't already exist, it will create a new one.
+  PassRefPtr<DatabaseContext> databaseContextFor(ScriptExecutionContext*);
+
+  // These 2 methods are for DatabaseContext (un)registration, and should only
+  // be called by the DatabaseContext constructor and destructor.
+  void registerDatabaseContext(DatabaseContext*);
+  void unregisterDatabaseContext(DatabaseContext*);
+
+#if !ASSERT_DISABLED
+  void didConstructDatabaseContext();
+  void didDestructDatabaseContext();
+#else
+  void didConstructDatabaseContext() {}
+  void didDestructDatabaseContext() {}
+#endif
+
   PassRefPtr<Database> openDatabase(ScriptExecutionContext*,
                                     const String& name,
                                     const String& expectedVersion,
@@ -74,7 +95,6 @@ class DatabaseManager {
                                             ExceptionCode&);
 
   bool hasOpenDatabases(ScriptExecutionContext*);
-  void setHasOpenDatabases(ScriptExecutionContext*);
   void stopDatabases(ScriptExecutionContext*, DatabaseTaskSynchronizer*);
 
   String fullPathForDatabase(SecurityOrigin*,
@@ -106,7 +126,7 @@ class DatabaseManager {
                                  const String& name);
 #endif  // PLATFORM(CHROMIUM)
 
-  void interruptAllDatabasesForContext(const ScriptExecutionContext*);
+  void interruptAllDatabasesForContext(ScriptExecutionContext*);
 
   bool canEstablishDatabase(ScriptExecutionContext*,
                             const String& name,
@@ -125,9 +145,23 @@ class DatabaseManager {
   DatabaseManager();
   ~DatabaseManager() {}
 
+  // This gets a DatabaseContext for the specified ScriptExecutionContext if
+  // it already exist previously. Otherwise, it returns 0.
+  PassRefPtr<DatabaseContext> existingDatabaseContextFor(
+      ScriptExecutionContext*);
+
   AbstractDatabaseServer* m_server;
   DatabaseManagerClient* m_client;
   bool m_databaseIsAvailable;
+
+  // Access to the following fields require locking m_contextMapLock:
+  typedef HashMap<ScriptExecutionContext*, DatabaseContext*> ContextMap;
+  ContextMap m_contextMap;
+#if !ASSERT_DISABLED
+  int m_databaseContextRegisteredCount;
+  int m_databaseContextInstanceCount;
+#endif
+  Mutex m_contextMapLock;
 };
 
 }  // namespace WebCore

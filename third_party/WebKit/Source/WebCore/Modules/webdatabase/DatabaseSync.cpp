@@ -34,6 +34,7 @@
 #if ENABLE(SQL_DATABASE)
 
 #include "DatabaseCallback.h"
+#include "DatabaseContext.h"
 #include "DatabaseManager.h"
 #include "Logging.h"
 #include "SQLException.h"
@@ -47,12 +48,12 @@
 
 namespace WebCore {
 
-DatabaseSync::DatabaseSync(ScriptExecutionContext* context,
+DatabaseSync::DatabaseSync(PassRefPtr<DatabaseContext> databaseContext,
                            const String& name,
                            const String& expectedVersion,
                            const String& displayName,
                            unsigned long estimatedSize)
-    : AbstractDatabase(context,
+    : AbstractDatabase(databaseContext,
                        name,
                        expectedVersion,
                        displayName,
