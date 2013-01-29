@@ -207,8 +207,10 @@ class JSArray : public JSNonFinalObject {
                          CallType,
                          const CallData&);
 
-  template <IndexingType indexingType>
-  void sortCompactedVector(ExecState*, void* begin, unsigned relevantLength);
+  template <IndexingType indexingType, typename StorageType>
+  void sortCompactedVector(ExecState*,
+                           ContiguousData<StorageType>,
+                           unsigned relevantLength);
 
   template <IndexingType indexingType>
   void sortVector(ExecState*,
