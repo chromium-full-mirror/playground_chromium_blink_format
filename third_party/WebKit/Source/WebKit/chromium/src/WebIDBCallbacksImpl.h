@@ -53,6 +53,7 @@ class WebIDBCallbacksImpl : public WebIDBCallbacks {
                          const WebIDBKey& primaryKey,
                          const WebSerializedScriptValue&);
   virtual void onSuccess(WebIDBDatabase*);
+  virtual void onSuccess(WebIDBDatabase*, const WebIDBMetadata&);
   virtual void onSuccess(const WebIDBKey&);
   virtual void onSuccess(const WebSerializedScriptValue&);
   virtual void onSuccess(const WebSerializedScriptValue&,
@@ -67,6 +68,9 @@ class WebIDBCallbacksImpl : public WebIDBCallbacks {
   virtual void onUpgradeNeeded(long long oldVersion,
                                WebIDBTransaction*,
                                WebIDBDatabase*);
+  virtual void onUpgradeNeeded(long long oldVersion,
+                               WebIDBDatabase*,
+                               const WebIDBMetadata&);
 
  private:
   RefPtr<WebCore::IDBCallbacks> m_callbacks;

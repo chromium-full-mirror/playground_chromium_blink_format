@@ -84,11 +84,12 @@ class IDBCallbacks : public RefCounted<IDBCallbacks> {
   virtual void onBlocked(int64_t existingVersion) { ASSERT_NOT_REACHED(); }
   // From IDBFactory.open()
   virtual void onUpgradeNeeded(int64_t oldVersion,
-                               PassRefPtr<IDBTransactionBackendInterface>,
-                               PassRefPtr<IDBDatabaseBackendInterface>) {
+                               PassRefPtr<IDBDatabaseBackendInterface>,
+                               const IDBDatabaseMetadata&) {
     ASSERT_NOT_REACHED();
   }
-  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>) {
+  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>,
+                         const IDBDatabaseMetadata&) {
     ASSERT_NOT_REACHED();
   }
 };

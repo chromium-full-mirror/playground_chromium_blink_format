@@ -83,8 +83,8 @@ void IDBOpenDBRequest::onBlocked(int64_t oldVersion) {
 
 void IDBOpenDBRequest::onUpgradeNeeded(
     int64_t oldVersion,
-    PassRefPtr<IDBTransactionBackendInterface>,
-    PassRefPtr<IDBDatabaseBackendInterface> prpDatabaseBackend) {
+    PassRefPtr<IDBDatabaseBackendInterface> prpDatabaseBackend,
+    const IDBDatabaseMetadata& metadata) {
   IDB_TRACE("IDBOpenDBRequest::onUpgradeNeeded()");
   if (m_contextStopped || !scriptExecutionContext()) {
     RefPtr<IDBDatabaseBackendInterface> db = prpDatabaseBackend;
@@ -98,11 +98,6 @@ void IDBOpenDBRequest::onUpgradeNeeded(
   ASSERT(m_databaseCallbacks);
 
   RefPtr<IDBDatabaseBackendInterface> databaseBackend = prpDatabaseBackend;
-  // FIXME: This potentially expensive (synchronous) call into the backend could
-  // be removed if the metadata
-  // were passed in during the (asynchronous) onUpgradeNeeded call from the
-  // backend. http://wkbug.com/103920
-  IDBDatabaseMetadata metadata = databaseBackend->metadata();
 
   RefPtr<IDBDatabase> idbDatabase = IDBDatabase::create(
       scriptExecutionContext(), databaseBackend, m_databaseCallbacks);
@@ -114,11 +109,12 @@ void IDBOpenDBRequest::onUpgradeNeeded(
     // This database hasn't had an integer version before.
     oldVersion = IDBDatabaseMetadata::DefaultIntVersion;
   }
-  metadata.intVersion = oldVersion;
+  IDBDatabaseMetadata oldMetadata(metadata);
+  oldMetadata.intVersion = oldVersion;
 
   m_transaction =
       IDBTransaction::create(scriptExecutionContext(), m_transactionId,
-                             idbDatabase.get(), this, metadata);
+                             idbDatabase.get(), this, oldMetadata);
   m_result = IDBAny::create(idbDatabase.release());
 
   if (m_version == IDBDatabaseMetadata::NoIntVersion)
@@ -129,17 +125,13 @@ void IDBOpenDBRequest::onUpgradeNeeded(
 }
 
 void IDBOpenDBRequest::onSuccess(
-    PassRefPtr<IDBDatabaseBackendInterface> prpBackend) {
+    PassRefPtr<IDBDatabaseBackendInterface> prpBackend,
+    const IDBDatabaseMetadata& metadata) {
   IDB_TRACE("IDBOpenDBRequest::onSuccess()");
   if (!shouldEnqueueEvent())
     return;
 
   RefPtr<IDBDatabaseBackendInterface> backend = prpBackend;
-  // FIXME: This potentially expensive (synchronous) call into the backend could
-  // be removed if the metadata
-  // were passed in during the (asynchronous) onSuccess call from the backend.
-  // http://wkbug.com/103920
-  IDBDatabaseMetadata metadata = backend->metadata();
   RefPtr<IDBDatabase> idbDatabase;
   if (m_result) {
     idbDatabase = m_result->idbDatabase();
