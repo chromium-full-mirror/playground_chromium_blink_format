@@ -311,7 +311,7 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 #if ENABLE(NETWORK_PROCESS)
   void ensureNetworkProcess();
   NetworkProcessProxy* networkProcess() { return m_networkProcess.get(); }
-  void removeNetworkProcessProxy(NetworkProcessProxy*);
+  void networkProcessCrashed(NetworkProcessProxy*);
 
   void getNetworkProcessConnection(
       PassRefPtr<Messages::WebProcessProxy::GetNetworkProcessConnection::

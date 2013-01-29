@@ -37,6 +37,7 @@ class WebContextClient
     : public APIClient<WKContextClient, kWKContextClientCurrentVersion> {
  public:
   void plugInAutoStartOriginHashesChanged(WebContext*);
+  void networkProcessDidCrash(WebContext*);
 };
 
 }  // namespace WebKit

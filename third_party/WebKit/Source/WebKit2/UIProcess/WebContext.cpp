@@ -378,7 +378,7 @@ void WebContext::ensureNetworkProcess() {
       Messages::NetworkProcess::InitializeNetworkProcess(parameters), 0);
 }
 
-void WebContext::removeNetworkProcessProxy(
+void WebContext::networkProcessCrashed(
     NetworkProcessProxy* networkProcessProxy) {
   ASSERT(m_networkProcess);
   ASSERT(networkProcessProxy == m_networkProcess.get());
@@ -389,6 +389,8 @@ void WebContext::removeNetworkProcessProxy(
     it->value->processDidClose(networkProcessProxy);
 
   m_networkProcess = nullptr;
+
+  m_client.networkProcessDidCrash(this);
 }
 
 void WebContext::getNetworkProcessConnection(
