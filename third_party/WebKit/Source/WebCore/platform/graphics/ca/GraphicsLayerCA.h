@@ -138,7 +138,12 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void setMaintainsPixelAlignment(bool);
   virtual void deviceOrPageScaleFactorChanged();
 
+  struct CommitState {
+    bool ancestorHasTransformAnimation;
+    CommitState() : ancestorHasTransformAnimation(false) {}
+  };
   void recursiveCommitChanges(
+      const CommitState&,
       const TransformState&,
       float pageScaleFactor = 1,
       const FloatPoint& positionRelativeToBase = FloatPoint(),
@@ -280,6 +285,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                    FilterOperation::OperationType);
 #endif
 
+  bool isRunningTransformAnimation() const;
+
   bool animationIsRunning(const String& animationName) const {
     return m_runningAnimations.find(animationName) != m_runningAnimations.end();
   }
@@ -414,7 +421,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateMaskLayer();
   void updateReplicatedLayers();
 
-  void updateLayerAnimations();
+  void updateAnimations();
   void updateContentsNeedsDisplay();
   void updateAcceleratesDrawing();
   void updateDebugBorder();

@@ -969,7 +969,7 @@ FloatPoint GraphicsLayerCA::computePositionRelativeToBase(
 void GraphicsLayerCA::flushCompositingState(const FloatRect& clipRect) {
   TransformState state(TransformState::UnapplyInverseTransformDirection,
                        FloatQuad(clipRect));
-  recursiveCommitChanges(state);
+  recursiveCommitChanges(CommitState(), state);
 }
 
 void GraphicsLayerCA::flushCompositingStateForThisLayerOnly() {
@@ -1042,11 +1042,14 @@ FloatRect GraphicsLayerCA::computeVisibleRect(TransformState& state) const {
 }
 
 void GraphicsLayerCA::recursiveCommitChanges(
+    const CommitState& commitState,
     const TransformState& state,
     float pageScaleFactor,
     const FloatPoint& positionRelativeToBase,
     bool affectedByPageScale) {
   TransformState localState = state;
+  CommitState childCommitState = commitState;
+  bool affectedByTransformAnimation = commitState.ancestorHasTransformAnimation;
 
   FloatRect visibleRect = computeVisibleRect(localState);
   FloatRect oldVisibleRect = m_visibleRect;
@@ -1095,6 +1098,11 @@ void GraphicsLayerCA::recursiveCommitChanges(
   commitLayerChangesBeforeSublayers(pageScaleFactor, baseRelativePosition,
                                     oldVisibleRect);
 
+  if (isRunningTransformAnimation()) {
+    childCommitState.ancestorHasTransformAnimation = true;
+    affectedByTransformAnimation = true;
+  }
+
   if (m_maskLayer) {
     GraphicsLayerCA* maskLayerCA = static_cast<GraphicsLayerCA*>(m_maskLayer);
     maskLayerCA->commitLayerChangesBeforeSublayers(
@@ -1106,13 +1114,14 @@ void GraphicsLayerCA::recursiveCommitChanges(
 
   for (size_t i = 0; i < numChildren; ++i) {
     GraphicsLayerCA* curChild = static_cast<GraphicsLayerCA*>(childLayers[i]);
-    curChild->recursiveCommitChanges(localState, pageScaleFactor,
-                                     baseRelativePosition, affectedByPageScale);
+    curChild->recursiveCommitChanges(childCommitState, localState,
+                                     pageScaleFactor, baseRelativePosition,
+                                     affectedByPageScale);
   }
 
   if (m_replicaLayer)
     static_cast<GraphicsLayerCA*>(m_replicaLayer)
-        ->recursiveCommitChanges(localState, pageScaleFactor,
+        ->recursiveCommitChanges(childCommitState, localState, pageScaleFactor,
                                  baseRelativePosition, affectedByPageScale);
 
   if (m_maskLayer)
@@ -1121,7 +1130,7 @@ void GraphicsLayerCA::recursiveCommitChanges(
 
   commitLayerChangesAfterSublayers();
 
-  if (client() &&
+  if (affectedByTransformAnimation && client() &&
       m_layer->layerType() == PlatformCALayer::LayerTypeTileCacheLayer)
     client()->notifyFlushBeforeDisplayRefresh(this);
 
@@ -1231,7 +1240,7 @@ void GraphicsLayerCA::commitLayerChangesBeforeSublayers(
 #endif
 
   if (m_uncommittedChanges & AnimationChanged)
-    updateLayerAnimations();
+    updateAnimations();
 
   // Updating the contents scale can cause parts of the layer to be invalidated,
   // so make sure to update the contents scale before updating the dirty rects.
@@ -1922,7 +1931,7 @@ PassRefPtr<PlatformCALayer> GraphicsLayerCA::replicatedLayerRoot(
   return clonedLayerRoot;
 }
 
-void GraphicsLayerCA::updateLayerAnimations() {
+void GraphicsLayerCA::updateAnimations() {
   if (m_animationsToProcess.size()) {
     AnimationsToProcessMap::const_iterator end = m_animationsToProcess.end();
     for (AnimationsToProcessMap::const_iterator it =
@@ -1983,6 +1992,21 @@ void GraphicsLayerCA::updateLayerAnimations() {
 
     m_uncomittedAnimations.clear();
   }
+}
+
+bool GraphicsLayerCA::isRunningTransformAnimation() const {
+  AnimationsMap::const_iterator end = m_runningAnimations.end();
+  for (AnimationsMap::const_iterator it = m_runningAnimations.begin();
+       it != end; ++it) {
+    const Vector<LayerPropertyAnimation>& propertyAnimations = it->value;
+    size_t numAnimations = propertyAnimations.size();
+    for (size_t i = 0; i < numAnimations; ++i) {
+      const LayerPropertyAnimation& currAnimation = propertyAnimations[i];
+      if (currAnimation.m_property == AnimatedPropertyWebkitTransform)
+        return true;
+    }
+  }
+  return false;
 }
 
 void GraphicsLayerCA::setAnimationOnLayer(PlatformCAAnimation* caAnim,
