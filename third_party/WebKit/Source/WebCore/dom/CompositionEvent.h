@@ -31,16 +31,30 @@
 
 namespace WebCore {
 
+struct CompositionEventInit : UIEventInit {
+  CompositionEventInit();
+
+  String data;
+};
+
 class CompositionEvent : public UIEvent {
  public:
   static PassRefPtr<CompositionEvent> create() {
     return adoptRef(new CompositionEvent);
   }
+
   static PassRefPtr<CompositionEvent> create(const AtomicString& type,
                                              PassRefPtr<AbstractView> view,
                                              const String& data) {
     return adoptRef(new CompositionEvent(type, view, data));
   }
+
+  static PassRefPtr<CompositionEvent> create(
+      const AtomicString& type,
+      const CompositionEventInit& initializer) {
+    return adoptRef(new CompositionEvent(type, initializer));
+  }
+
   virtual ~CompositionEvent();
 
   void initCompositionEvent(const AtomicString& type,
@@ -56,8 +70,9 @@ class CompositionEvent : public UIEvent {
  private:
   CompositionEvent();
   CompositionEvent(const AtomicString& type,
-                   PassRefPtr<AbstractView> view,
-                   const String& data);
+                   PassRefPtr<AbstractView>,
+                   const String&);
+  CompositionEvent(const AtomicString& type, const CompositionEventInit&);
 
   String m_data;
 };
