@@ -40,8 +40,6 @@ class SVGTRefElement : public SVGTextPositioningElement,
   SVGTRefElement(const QualifiedName&, Document*);
   virtual ~SVGTRefElement();
 
-  void createShadowSubtree();
-
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseAttribute(const QualifiedName&,
                               const AtomicString&) OVERRIDE;

@@ -399,7 +399,7 @@ PassRefPtr<MediaControlFullscreenPlayButtonElement>
 MediaControlFullscreenPlayButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenPlayButtonElement> button =
       adoptRef(new MediaControlFullscreenPlayButtonElement(document));
-  button->createShadowSubtree();
+  button->ensureUserAgentShadowRoot();
   button->setType("button");
   return button.release();
 }
@@ -438,7 +438,7 @@ PassRefPtr<MediaControlFullscreenFullscreenButtonElement>
 MediaControlFullscreenFullscreenButtonElement::create(Document* document) {
   RefPtr<MediaControlFullscreenFullscreenButtonElement> button =
       adoptRef(new MediaControlFullscreenFullscreenButtonElement(document));
-  button->createShadowSubtree();
+  button->ensureUserAgentShadowRoot();
   button->setType("button");
   button->hide();
   return button.release();
@@ -515,7 +515,7 @@ MediaControlFullscreenTimelineElement::create(Document* document,
 
   RefPtr<MediaControlFullscreenTimelineElement> timeline =
       adoptRef(new MediaControlFullscreenTimelineElement(document, controls));
-  timeline->createShadowSubtree();
+  timeline->ensureUserAgentShadowRoot();
   timeline->setType("range");
   timeline->setAttribute(precisionAttr, "float");
   return timeline.release();
@@ -627,7 +627,7 @@ MediaControlAudioMuteButtonElement::create(Document* document,
 
   RefPtr<MediaControlAudioMuteButtonElement> button =
       adoptRef(new MediaControlAudioMuteButtonElement(document, controls));
-  button->createShadowSubtree();
+  button->ensureUserAgentShadowRoot();
   button->setType("button");
   return button.release();
 }

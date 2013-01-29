@@ -82,25 +82,24 @@ class DetailsSummaryElement : public HTMLContentElement {
 
 PassRefPtr<DetailsSummaryElement> DetailsSummaryElement::create(
     Document* document) {
-  RefPtr<HTMLSummaryElement> defaultSummary =
+  RefPtr<HTMLSummaryElement> summary =
       HTMLSummaryElement::create(summaryTag, document);
-  defaultSummary->appendChild(
-      Text::create(document, defaultDetailsSummaryText()), ASSERT_NO_EXCEPTION);
+  summary->appendChild(Text::create(document, defaultDetailsSummaryText()),
+                       ASSERT_NO_EXCEPTION);
 
-  RefPtr<DetailsSummaryElement> elem =
+  RefPtr<DetailsSummaryElement> detailsSummary =
       adoptRef(new DetailsSummaryElement(document));
-  elem->appendChild(defaultSummary);
-  return elem.release();
+  detailsSummary->appendChild(summary);
+  return detailsSummary.release();
 }
 
 PassRefPtr<HTMLDetailsElement> HTMLDetailsElement::create(
     const QualifiedName& tagName,
     Document* document) {
-  RefPtr<HTMLDetailsElement> elem =
+  RefPtr<HTMLDetailsElement> details =
       adoptRef(new HTMLDetailsElement(tagName, document));
-  elem->createShadowSubtree();
-
-  return elem.release();
+  details->ensureUserAgentShadowRoot();
+  return details.release();
 }
 
 HTMLDetailsElement::HTMLDetailsElement(const QualifiedName& tagName,
@@ -114,11 +113,7 @@ RenderObject* HTMLDetailsElement::createRenderer(RenderArena* arena,
   return new (arena) RenderBlock(this);
 }
 
-void HTMLDetailsElement::createShadowSubtree() {
-  ASSERT(!shadow());
-
-  RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
+void HTMLDetailsElement::didAddUserAgentShadowRoot(ShadowRoot* root) {
   root->appendChild(DetailsSummaryElement::create(document()),
                     ASSERT_NO_EXCEPTION, true);
   root->appendChild(DetailsContentElement::create(document()),

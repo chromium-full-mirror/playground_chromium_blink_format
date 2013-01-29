@@ -54,8 +54,8 @@ PassRefPtr<HTMLProgressElement> HTMLProgressElement::create(
     Document* document) {
   RefPtr<HTMLProgressElement> progress =
       adoptRef(new HTMLProgressElement(tagName, document));
-  progress->createShadowSubtree();
-  return progress;
+  progress->ensureUserAgentShadowRoot();
+  return progress.release();
 }
 
 RenderObject* HTMLProgressElement::createRenderer(RenderArena* arena,
@@ -147,12 +147,8 @@ void HTMLProgressElement::didElementStateChange() {
   }
 }
 
-void HTMLProgressElement::createShadowSubtree() {
-  ASSERT(!userAgentShadowRoot());
+void HTMLProgressElement::didAddUserAgentShadowRoot(ShadowRoot* root) {
   ASSERT(!m_value);
-
-  RefPtr<ShadowRoot> root = ShadowRoot::create(
-      this, ShadowRoot::UserAgentShadowRoot, ASSERT_NO_EXCEPTION);
 
   RefPtr<ProgressInnerElement> inner = ProgressInnerElement::create(document());
   root->appendChild(inner);

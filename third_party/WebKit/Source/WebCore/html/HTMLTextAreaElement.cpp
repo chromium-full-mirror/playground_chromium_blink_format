@@ -102,14 +102,11 @@ PassRefPtr<HTMLTextAreaElement> HTMLTextAreaElement::create(
     HTMLFormElement* form) {
   RefPtr<HTMLTextAreaElement> textArea =
       adoptRef(new HTMLTextAreaElement(tagName, document, form));
-  textArea->createShadowSubtree();
+  textArea->ensureUserAgentShadowRoot();
   return textArea.release();
 }
 
-void HTMLTextAreaElement::createShadowSubtree() {
-  ASSERT(!shadow());
-  RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
+void HTMLTextAreaElement::didAddUserAgentShadowRoot(ShadowRoot* root) {
   root->appendChild(TextControlInnerTextElement::create(document()),
                     ASSERT_NO_EXCEPTION);
 }

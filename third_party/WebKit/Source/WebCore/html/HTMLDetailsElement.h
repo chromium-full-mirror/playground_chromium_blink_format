@@ -42,7 +42,7 @@ class HTMLDetailsElement : public HTMLElement {
   virtual void parseAttribute(const QualifiedName&,
                               const AtomicString&) OVERRIDE;
 
-  void createShadowSubtree();
+  virtual void didAddUserAgentShadowRoot(ShadowRoot*) OVERRIDE;
 
   bool m_isOpen;
 };

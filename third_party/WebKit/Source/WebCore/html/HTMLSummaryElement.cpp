@@ -54,10 +54,10 @@ PassRefPtr<SummaryContentElement> SummaryContentElement::create(
 PassRefPtr<HTMLSummaryElement> HTMLSummaryElement::create(
     const QualifiedName& tagName,
     Document* document) {
-  RefPtr<HTMLSummaryElement> result =
+  RefPtr<HTMLSummaryElement> summary =
       adoptRef(new HTMLSummaryElement(tagName, document));
-  result->createShadowSubtree();
-  return result;
+  summary->ensureUserAgentShadowRoot();
+  return summary.release();
 }
 
 HTMLSummaryElement::HTMLSummaryElement(const QualifiedName& tagName,
@@ -77,10 +77,7 @@ bool HTMLSummaryElement::childShouldCreateRenderer(
          HTMLElement::childShouldCreateRenderer(childContext);
 }
 
-void HTMLSummaryElement::createShadowSubtree() {
-  ASSERT(!shadow());
-  RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
+void HTMLSummaryElement::didAddUserAgentShadowRoot(ShadowRoot* root) {
   root->appendChild(DetailsMarkerControl::create(document()),
                     ASSERT_NO_EXCEPTION, true);
   root->appendChild(SummaryContentElement::create(document()),

@@ -54,7 +54,7 @@ PassRefPtr<HTMLMeterElement> HTMLMeterElement::create(
     Document* document) {
   RefPtr<HTMLMeterElement> meter =
       adoptRef(new HTMLMeterElement(tagName, document));
-  meter->createShadowSubtree();
+  meter->ensureUserAgentShadowRoot();
   return meter;
 }
 
@@ -224,11 +224,8 @@ RenderMeter* HTMLMeterElement::renderMeter() const {
   return static_cast<RenderMeter*>(renderObject);
 }
 
-void HTMLMeterElement::createShadowSubtree() {
-  ASSERT(!userAgentShadowRoot());
-
-  RefPtr<ShadowRoot> root = ShadowRoot::create(
-      this, ShadowRoot::UserAgentShadowRoot, ASSERT_NO_EXCEPTION);
+void HTMLMeterElement::didAddUserAgentShadowRoot(ShadowRoot* root) {
+  ASSERT(!m_value);
 
   RefPtr<MeterInnerElement> inner = MeterInnerElement::create(document());
   root->appendChild(inner);

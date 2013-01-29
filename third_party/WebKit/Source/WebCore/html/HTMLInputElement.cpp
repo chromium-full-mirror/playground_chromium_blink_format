@@ -152,15 +152,11 @@ PassRefPtr<HTMLInputElement> HTMLInputElement::create(
     bool createdByParser) {
   RefPtr<HTMLInputElement> inputElement =
       adoptRef(new HTMLInputElement(tagName, document, form, createdByParser));
-  inputElement->createShadowSubtree();
+  inputElement->ensureUserAgentShadowRoot();
   return inputElement.release();
 }
 
-void HTMLInputElement::createShadowSubtree() {
-  ASSERT(!shadow());
-  ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot,
-                     ASSERT_NO_EXCEPTION);
-
+void HTMLInputElement::didAddUserAgentShadowRoot(ShadowRoot*) {
   m_inputType->createShadowSubtree();
 }
 

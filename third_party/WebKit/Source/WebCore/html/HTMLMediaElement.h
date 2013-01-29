@@ -98,7 +98,6 @@ class HTMLMediaElement : public HTMLElement,
  public:
   MediaPlayer* player() const { return m_player.get(); }
 
-  void createShadowSubtree();
   virtual void willAddAuthorShadowRoot() OVERRIDE;
   virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
