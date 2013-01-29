@@ -33,22 +33,25 @@
 
 namespace WebCore {
 
-TransitionEventInit::TransitionEventInit() : propertyName(), elapsedTime(0) {}
+TransitionEventInit::TransitionEventInit() : elapsedTime(0) {}
 
-TransitionEvent::TransitionEvent() : m_propertyName(), m_elapsedTime(0) {}
+TransitionEvent::TransitionEvent() : m_elapsedTime(0) {}
 
 TransitionEvent::TransitionEvent(const AtomicString& type,
                                  const String& propertyName,
-                                 double elapsedTime)
+                                 double elapsedTime,
+                                 const String& pseudoElement)
     : Event(type, true, true),
       m_propertyName(propertyName),
-      m_elapsedTime(elapsedTime) {}
+      m_elapsedTime(elapsedTime),
+      m_pseudoElement(pseudoElement) {}
 
 TransitionEvent::TransitionEvent(const AtomicString& type,
                                  const TransitionEventInit& initializer)
     : Event(type, initializer),
       m_propertyName(initializer.propertyName),
-      m_elapsedTime(initializer.elapsedTime) {}
+      m_elapsedTime(initializer.elapsedTime),
+      m_pseudoElement(initializer.pseudoElement) {}
 
 TransitionEvent::~TransitionEvent() {}
 
@@ -58,6 +61,10 @@ const String& TransitionEvent::propertyName() const {
 
 double TransitionEvent::elapsedTime() const {
   return m_elapsedTime;
+}
+
+const String& TransitionEvent::pseudoElement() const {
+  return m_pseudoElement;
 }
 
 const AtomicString& TransitionEvent::interfaceName() const {

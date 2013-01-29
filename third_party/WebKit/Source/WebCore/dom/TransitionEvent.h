@@ -38,6 +38,7 @@ struct TransitionEventInit : public EventInit {
 
   String propertyName;
   double elapsedTime;
+  String pseudoElement;
 };
 
 class TransitionEvent : public Event {
@@ -47,8 +48,10 @@ class TransitionEvent : public Event {
   }
   static PassRefPtr<TransitionEvent> create(const AtomicString& type,
                                             const String& propertyName,
-                                            double elapsedTime) {
-    return adoptRef(new TransitionEvent(type, propertyName, elapsedTime));
+                                            double elapsedTime,
+                                            const String& pseudoElement) {
+    return adoptRef(
+        new TransitionEvent(type, propertyName, elapsedTime, pseudoElement));
   }
   static PassRefPtr<TransitionEvent> create(
       const AtomicString& type,
@@ -60,6 +63,7 @@ class TransitionEvent : public Event {
 
   const String& propertyName() const;
   double elapsedTime() const;
+  const String& pseudoElement() const;
 
   virtual const AtomicString& interfaceName() const;
 
@@ -67,12 +71,14 @@ class TransitionEvent : public Event {
   TransitionEvent();
   TransitionEvent(const AtomicString& type,
                   const String& propertyName,
-                  double elapsedTime);
+                  double elapsedTime,
+                  const String& pseudoElement);
   TransitionEvent(const AtomicString& type,
                   const TransitionEventInit& initializer);
 
   String m_propertyName;
   double m_elapsedTime;
+  String m_pseudoElement;
 };
 
 }  // namespace WebCore

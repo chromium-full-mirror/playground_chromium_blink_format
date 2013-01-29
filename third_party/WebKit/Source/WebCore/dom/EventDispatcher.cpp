@@ -143,9 +143,12 @@ bool EventDispatcher::dispatchEvent(
   return mediator->dispatchEvent(&dispatcher);
 }
 
-inline static EventTarget* eventTargetRespectingSVGTargetRules(
+inline static EventTarget* eventTargetRespectingTargetRules(
     Node* referenceNode) {
   ASSERT(referenceNode);
+
+  if (referenceNode->isPseudoElement())
+    return referenceNode->parentNode();
 
 #if ENABLE(SVG)
   if (!referenceNode->isSVGElement() || !referenceNode->isInShadowTree())
@@ -207,11 +210,11 @@ void EventDispatcher::ensureEventAncestors(Event* event) {
        walker.parent()) {
     Node* node = walker.get();
     if (targetStack.isEmpty())
-      targetStack.append(eventTargetRespectingSVGTargetRules(node));
+      targetStack.append(eventTargetRespectingTargetRules(node));
     else if (walker.crossingInsertionPoint())
       targetStack.append(targetStack.last());
     m_ancestors.append(EventContext(
-        node, eventTargetRespectingSVGTargetRules(node), targetStack.last()));
+        node, eventTargetRespectingTargetRules(node), targetStack.last()));
     if (!inDocument)
       return;
     if (!node->isShadowRoot())
@@ -231,7 +234,7 @@ void EventDispatcher::dispatchScopedEvent(
     PassRefPtr<EventDispatchMediator> mediator) {
   // We need to set the target here because it can go away by the time we
   // actually fire the event.
-  mediator->event()->setTarget(eventTargetRespectingSVGTargetRules(node));
+  mediator->event()->setTarget(eventTargetRespectingTargetRules(node));
   ScopedEventQueue::instance()->enqueueEventDispatchMediator(mediator);
 }
 
@@ -282,7 +285,7 @@ bool EventDispatcher::dispatchEvent(PassRefPtr<Event> prpEvent) {
   RefPtr<Event> event = prpEvent;
   ChildNodesLazySnapshot::takeChildNodesLazySnapshot();
 
-  event->setTarget(eventTargetRespectingSVGTargetRules(m_node.get()));
+  event->setTarget(eventTargetRespectingTargetRules(m_node.get()));
   ASSERT(!NoEventDispatchAssertion::isEventDispatchForbidden());
   ASSERT(event->target());
   ASSERT(!event->type().isNull());  // JavaScript code can create an event with
@@ -385,7 +388,7 @@ inline EventDispatchContinuation EventDispatcher::dispatchEventAtBubbling(
 inline void EventDispatcher::dispatchEventPostProcess(
     PassRefPtr<Event> event,
     void* preDispatchEventHandlerResult) {
-  event->setTarget(eventTargetRespectingSVGTargetRules(m_node.get()));
+  event->setTarget(eventTargetRespectingTargetRules(m_node.get()));
   event->setCurrentTarget(0);
   event->setEventPhase(0);
 

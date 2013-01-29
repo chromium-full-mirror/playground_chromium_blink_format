@@ -30,25 +30,26 @@
 
 namespace WebCore {
 
-WebKitTransitionEventInit::WebKitTransitionEventInit()
-    : propertyName(), elapsedTime(0) {}
+WebKitTransitionEventInit::WebKitTransitionEventInit() : elapsedTime(0) {}
 
-WebKitTransitionEvent::WebKitTransitionEvent()
-    : m_propertyName(), m_elapsedTime(0) {}
+WebKitTransitionEvent::WebKitTransitionEvent() : m_elapsedTime(0) {}
 
 WebKitTransitionEvent::WebKitTransitionEvent(const AtomicString& type,
                                              const String& propertyName,
-                                             double elapsedTime)
+                                             double elapsedTime,
+                                             const String& pseudoElement)
     : Event(type, true, true),
       m_propertyName(propertyName),
-      m_elapsedTime(elapsedTime) {}
+      m_elapsedTime(elapsedTime),
+      m_pseudoElement(pseudoElement) {}
 
 WebKitTransitionEvent::WebKitTransitionEvent(
     const AtomicString& type,
     const WebKitTransitionEventInit& initializer)
     : Event(type, initializer),
       m_propertyName(initializer.propertyName),
-      m_elapsedTime(initializer.elapsedTime) {}
+      m_elapsedTime(initializer.elapsedTime),
+      m_pseudoElement(initializer.pseudoElement) {}
 
 WebKitTransitionEvent::~WebKitTransitionEvent() {}
 
@@ -58,6 +59,10 @@ const String& WebKitTransitionEvent::propertyName() const {
 
 double WebKitTransitionEvent::elapsedTime() const {
   return m_elapsedTime;
+}
+
+const String& WebKitTransitionEvent::pseudoElement() const {
+  return m_pseudoElement;
 }
 
 const AtomicString& WebKitTransitionEvent::interfaceName() const {

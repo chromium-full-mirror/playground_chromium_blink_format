@@ -158,7 +158,7 @@ static PassRefPtr<Event> createMatchingPrefixedEvent(const Event* event) {
         static_cast<const WebKitTransitionEvent*>(event);
     RefPtr<Event> prefixedEvent = WebKitTransitionEvent::create(
         eventNames().webkitTransitionEndEvent, transitionEvent->propertyName(),
-        transitionEvent->elapsedTime());
+        transitionEvent->elapsedTime(), transitionEvent->pseudoElement());
     prefixedEvent->setTarget(event->target());
     prefixedEvent->setCurrentTarget(event->currentTarget());
     prefixedEvent->setEventPhase(event->eventPhase());
