@@ -4267,7 +4267,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     if (pointState == PlatformTouchPoint::TouchPressed) {
       HitTestResult result;
       if (freshTouchEvents) {
-        result = hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ false,
+        result = hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ true,
                                       false, DontHitTestScrollbars, hitType);
         m_originatingTouchPointTargetKey = touchPointTargetKey;
       } else if (m_originatingTouchPointDocument.get() &&
@@ -4309,7 +4309,7 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
       // We only perform a hittest on release or cancel to unset :active or
       // :hover state.
       if (touchPointTargetKey == m_originatingTouchPointTargetKey) {
-        hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ false, false,
+        hitTestResultAtPoint(pagePoint, /*allowShadowContent*/ true, false,
                              DontHitTestScrollbars, hitType);
         m_originatingTouchPointTargetKey = 0;
       } else if (m_originatingTouchPointDocument.get() &&
@@ -4352,8 +4352,13 @@ bool EventHandler::handleTouchEvent(const PlatformTouchEvent& event) {
     int adjustedPageX = lroundf(pagePoint.x() / scaleFactor);
     int adjustedPageY = lroundf(pagePoint.y() / scaleFactor);
 
+    // FIXME: Instead of taking shadow ancestor, event retargetting algorithm
+    // should run.
+    // https://bugs.webkit.org/show_bug.cgi?id=107800
+    EventTarget* adjustedTouchTarget =
+        doc->ancestorInThisScope(touchTarget.get()->toNode());
     RefPtr<Touch> touch = Touch::create(
-        targetFrame, touchTarget.get(), point.id(), point.screenPos().x(),
+        targetFrame, adjustedTouchTarget, point.id(), point.screenPos().x(),
         point.screenPos().y(), adjustedPageX, adjustedPageY, point.radiusX(),
         point.radiusY(), point.rotationAngle(), point.force());
 
