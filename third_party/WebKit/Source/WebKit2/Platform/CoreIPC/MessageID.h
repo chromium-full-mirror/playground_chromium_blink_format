@@ -172,12 +172,6 @@ class MessageID {
             flags << 24 | (MessageKindTraits<EnumType>::messageClass) << 16 |
             messageKind)) {}
 
-  template <typename EnumType>
-  EnumType get() const {
-    ASSERT(getClass() == MessageKindTraits<EnumType>::messageClass);
-    return static_cast<EnumType>(m_messageID & 0xffff);
-  }
-
   template <MessageClass K>
   bool is() const {
     return getClass() == K;
