@@ -41,7 +41,7 @@ namespace WebCore {
 
 #if (PLATFORM(MAC) &&                                               \
      (PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060)) || \
-    PLATFORM(BLACKBERRY)
+    PLATFORM(BLACKBERRY) || PLATFORM(EFL)
 #define WTF_USE_UNIFIED_TEXT_CHECKING 1
 #endif
 #if PLATFORM(MAC) && (PLATFORM(IOS) || __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060)
