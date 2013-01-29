@@ -47,14 +47,13 @@ class ElementShadow {
     return adoptPtr(new ElementShadow());
   }
 
-  ~ElementShadow() { ASSERT(m_shadowRoots.isEmpty()); }
+  ~ElementShadow() { removeAllShadowRoots(); }
 
   Element* host() const;
   ShadowRoot* youngestShadowRoot() const { return m_shadowRoots.head(); }
   ShadowRoot* oldestShadowRoot() const { return m_shadowRoots.tail(); }
   ElementShadow* containingShadow() const;
 
-  void removeAllShadowRoots();
   void addShadowRoot(Element* shadowHost,
                      PassRefPtr<ShadowRoot>,
                      ShadowRoot::ShadowRootType,
@@ -82,6 +81,8 @@ class ElementShadow {
 
  private:
   ElementShadow() {}
+
+  void removeAllShadowRoots();
 
   DoublyLinkedList<ShadowRoot> m_shadowRoots;
   ContentDistributor m_distributor;
