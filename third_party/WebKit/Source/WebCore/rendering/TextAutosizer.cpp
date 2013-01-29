@@ -83,7 +83,7 @@ bool TextAutosizer::processSubtree(RenderObject* layoutRoot) {
     bool includeScrollbars =
         !InspectorInstrumentation::shouldApplyScreenWidthOverride(mainFrame);
     windowInfo.windowSize =
-        mainFrame->view()->visibleContentRect(includeScrollbars).size();
+        mainFrame->view()->unscaledVisibleContentSize(includeScrollbars);
     if (!m_document->settings()->applyDeviceScaleFactorInCompositor())
       windowInfo.windowSize.scale(1 / m_document->page()->deviceScaleFactor());
   }

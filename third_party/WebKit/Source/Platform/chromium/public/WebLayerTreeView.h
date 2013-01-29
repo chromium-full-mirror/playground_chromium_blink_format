@@ -103,11 +103,11 @@ class WebLayerTreeView {
   // mode).
   virtual WebSize deviceViewportSize() const = 0;
 
-  // Gives the corrected location for an event, accounting for the pinch-zoom
-  // transformation
-  // in the compositor.
+  // FIXME: remove this after WebKit roll
   virtual WebFloatPoint adjustEventPointForPinchZoom(
-      const WebFloatPoint&) const = 0;
+      const WebFloatPoint& p) const {
+    return p;
+  }
 
   virtual void setDeviceScaleFactor(float) = 0;
   virtual float deviceScaleFactor() const = 0;
