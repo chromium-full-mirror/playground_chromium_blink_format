@@ -64,9 +64,6 @@ class RenderGrid : public RenderBlock {
       Vector<GridTrack>& columnTracks,
       Vector<GridTrack>& rowTracks,
       LayoutUnit& availableLogicalSpace);
-  void distributeSpaceToTracks(TrackSizingDirection,
-                               Vector<GridTrack>&,
-                               LayoutUnit availableLogicalSpace);
   void layoutGridItems();
 
   typedef LayoutUnit (RenderGrid::*SizingFunction)(RenderBox*,
@@ -82,6 +79,12 @@ class RenderGrid : public RenderBlock {
       SizingFunction,
       AccumulatorGetter,
       AccumulatorGrowFunction);
+  void distributeSpaceToTracks(
+      Vector<GridTrack*>&,
+      Vector<GridTrack*>* tracksForGrowthAboveMaxBreadth,
+      AccumulatorGetter,
+      AccumulatorGrowFunction,
+      LayoutUnit& availableLogicalSpace);
 
   LayoutUnit minContentForChild(RenderBox*,
                                 TrackSizingDirection,
