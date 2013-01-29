@@ -264,6 +264,11 @@ void LayerTreeRenderer::destroyCanvas(CoordinatedLayerID id) {
 }
 #endif
 
+void LayerTreeRenderer::setLayerRepaintCount(CoordinatedLayerID id, int value) {
+  GraphicsLayer* layer = layerByID(id);
+  toGraphicsLayerTextureMapper(layer)->setRepaintCount(value);
+}
+
 void LayerTreeRenderer::setLayerChildren(
     CoordinatedLayerID id,
     const Vector<CoordinatedLayerID>& childIDs) {
@@ -350,6 +355,9 @@ void LayerTreeRenderer::setLayerState(CoordinatedLayerID id,
   layer->setContentsVisible(layerInfo.contentsVisible);
   toGraphicsLayerTextureMapper(layer)->setFixedToViewport(
       layerInfo.fixedToViewport);
+  layer->setShowDebugBorder(layerInfo.showDebugBorders);
+  layer->setDebugBorder(layerInfo.debugBorderColor, layerInfo.debugBorderWidth);
+  layer->setShowRepaintCounter(layerInfo.showRepaintCounter);
 
   if (layerInfo.fixedToViewport)
     m_fixedLayers.add(id, layer);
