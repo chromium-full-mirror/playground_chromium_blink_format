@@ -50,7 +50,6 @@ class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
                          public MediaStreamSource::Observer {
  public:
   static PassRefPtr<MediaStreamTrack> create(ScriptExecutionContext*,
-                                             PassRefPtr<MediaStreamDescriptor>,
                                              MediaStreamComponent*);
   virtual ~MediaStreamTrack();
 
@@ -67,7 +66,6 @@ class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(unmute);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(ended);
 
-  MediaStreamDescriptor* streamDescriptor();
   MediaStreamComponent* component();
   bool ended() const;
 
@@ -82,9 +80,7 @@ class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
   using RefCounted<MediaStreamTrack>::deref;
 
  private:
-  MediaStreamTrack(ScriptExecutionContext*,
-                   PassRefPtr<MediaStreamDescriptor>,
-                   MediaStreamComponent*);
+  MediaStreamTrack(ScriptExecutionContext*, MediaStreamComponent*);
 
   // EventTarget
   virtual EventTargetData* eventTargetData() OVERRIDE;
@@ -97,7 +93,6 @@ class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
   virtual void sourceChangedState() OVERRIDE;
 
   bool m_stopped;
-  RefPtr<MediaStreamDescriptor> m_streamDescriptor;
   RefPtr<MediaStreamComponent> m_component;
 };
 

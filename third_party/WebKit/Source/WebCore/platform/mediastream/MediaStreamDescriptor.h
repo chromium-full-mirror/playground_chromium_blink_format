@@ -108,10 +108,12 @@ class MediaStreamDescriptor : public RefCounted<MediaStreamDescriptor> {
                         const MediaStreamSourceVector& videoSources)
       : m_client(0), m_id(id), m_ended(false) {
     for (size_t i = 0; i < audioSources.size(); i++)
-      m_audioComponents.append(MediaStreamComponent::create(audioSources[i]));
+      m_audioComponents.append(
+          MediaStreamComponent::create(this, audioSources[i]));
 
     for (size_t i = 0; i < videoSources.size(); i++)
-      m_videoComponents.append(MediaStreamComponent::create(videoSources[i]));
+      m_videoComponents.append(
+          MediaStreamComponent::create(this, videoSources[i]));
   }
 
   MediaStreamDescriptorClient* m_client;
