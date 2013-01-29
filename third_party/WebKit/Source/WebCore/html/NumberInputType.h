@@ -41,6 +41,7 @@ class NumberInputType : public TextFieldInputType {
 
  private:
   NumberInputType(HTMLInputElement* element) : TextFieldInputType(element) {}
+  virtual void attach() OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual void setValue(const String&,
                         bool valueChanged,

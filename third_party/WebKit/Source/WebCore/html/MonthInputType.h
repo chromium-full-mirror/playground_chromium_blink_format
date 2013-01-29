@@ -49,6 +49,7 @@ class MonthInputType : public BaseMonthInputType {
 
  private:
   MonthInputType(HTMLInputElement* element) : BaseMonthInputType(element) {}
+  virtual void attach() OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual DateComponents::Type dateType() const OVERRIDE;
   virtual double valueAsDate() const OVERRIDE;

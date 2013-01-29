@@ -41,6 +41,7 @@ class TextInputType : public BaseTextInputType {
 
  private:
   TextInputType(HTMLInputElement* element) : BaseTextInputType(element) {}
+  virtual void attach() OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual bool shouldRespectSpeechAttribute() OVERRIDE;
 };

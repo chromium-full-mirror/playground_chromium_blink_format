@@ -59,6 +59,7 @@ class TextFieldInputType : public InputType,
 #endif
 
  protected:
+  virtual void attach() OVERRIDE;
   virtual bool needsContainer() const;
   virtual bool shouldHaveSpinButton() const;
   virtual void createShadowSubtree() OVERRIDE;
@@ -92,7 +93,6 @@ class TextFieldInputType : public InputType,
   virtual HTMLElement* placeholderElement() const OVERRIDE;
   virtual void updatePlaceholderText() OVERRIDE;
   virtual bool appendFormData(FormDataList&, bool multipart) const OVERRIDE;
-  virtual void attach() OVERRIDE;
   virtual void subtreeHasChanged() OVERRIDE;
 
   // SpinButtonElement::SpinButtonOwner functions.

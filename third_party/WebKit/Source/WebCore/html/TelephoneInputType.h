@@ -41,6 +41,7 @@ class TelephoneInputType : public BaseTextInputType {
 
  private:
   TelephoneInputType(HTMLInputElement* element) : BaseTextInputType(element) {}
+  virtual void attach() OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual bool shouldRespectSpeechAttribute() OVERRIDE;
   virtual bool isTelephoneField() const OVERRIDE;

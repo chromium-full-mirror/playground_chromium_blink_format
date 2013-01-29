@@ -52,6 +52,7 @@ class DateTimeInputType : public BaseDateTimeInputType {
  private:
   DateTimeInputType(HTMLInputElement* element)
       : BaseDateTimeInputType(element) {}
+  virtual void attach() OVERRIDE;
   virtual const AtomicString& formControlType() const OVERRIDE;
   virtual DateComponents::Type dateType() const OVERRIDE;
   virtual StepRange createStepRange(AnyStepHandling) const OVERRIDE;
