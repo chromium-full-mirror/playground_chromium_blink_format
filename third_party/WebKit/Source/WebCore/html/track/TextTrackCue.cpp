@@ -229,7 +229,9 @@ TextTrackCue::TextTrackCue(ScriptExecutionContext* context,
   m_displayWritingModeMap[VerticalGrowingRight] = CSSValueVerticalLr;
 }
 
-TextTrackCue::~TextTrackCue() {}
+TextTrackCue::~TextTrackCue() {
+  removeDisplayTree();
+}
 
 PassRefPtr<TextTrackCueBox> TextTrackCue::createDisplayTree() {
   return TextTrackCueBox::create(ownerDocument(), this);

@@ -1527,6 +1527,7 @@ void HTMLMediaElement::textTrackRemoveCue(TextTrack*,
   if (index != notFound)
     m_currentlyActiveCues.remove(index);
 
+  cue->removeDisplayTree();
   updateActiveTextTrackCues(currentTime());
 }
 
