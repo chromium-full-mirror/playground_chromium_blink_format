@@ -40,7 +40,7 @@
 
 namespace JSC {
 
-#if USE(CF)
+#if USE(CF) || PLATFORM(QT)
 
 const double gcTimeSlicePerMB =
     0.01;  // Percentage of CPU time we will spend to reclaim 1 MB
@@ -52,8 +52,9 @@ const double timerSlop =
 const double pagingTimeOut = 0.1;  // Time in seconds to allow opportunistic
                                    // timer to iterate over all blocks to see if
                                    // the Heap is paged out.
-const CFTimeInterval hour = 60 * 60;
+const double hour = 60 * 60;
 
+#if USE(CF)
 DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap)
     : GCActivityCallback(heap->globalData(), CFRunLoopGetCurrent()),
       m_delay(s_decade) {}
@@ -61,6 +62,10 @@ DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap)
 DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap,
                                                      CFRunLoopRef runLoop)
     : GCActivityCallback(heap->globalData(), runLoop), m_delay(s_decade) {}
+#elif PLATFORM(QT)
+DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap)
+    : GCActivityCallback(heap->globalData()), m_delay(hour) {}
+#endif
 
 void DefaultGCActivityCallback::doWork() {
   Heap* heap = &m_globalData->heap;
@@ -79,6 +84,7 @@ void DefaultGCActivityCallback::doWork() {
   heap->collect(Heap::DoNotSweep);
 }
 
+#if USE(CF)
 void DefaultGCActivityCallback::scheduleTimer(double newDelay) {
   if (newDelay * timerSlop > m_delay)
     return;
@@ -93,6 +99,20 @@ void DefaultGCActivityCallback::cancelTimer() {
   CFRunLoopTimerSetNextFireDate(m_timer.get(),
                                 CFAbsoluteTimeGetCurrent() + s_decade);
 }
+#elif PLATFORM(QT)
+
+void DefaultGCActivityCallback::scheduleTimer(double newDelay) {
+  if (newDelay * timerSlop > m_delay)
+    return;
+  m_delay = newDelay;
+  m_timer.start(newDelay * 1000, this);
+}
+
+void DefaultGCActivityCallback::cancelTimer() {
+  m_delay = hour;
+  m_timer.stop();
+}
+#endif
 
 void DefaultGCActivityCallback::didAllocate(size_t bytes) {
   // The first byte allocated in an allocation cycle will report 0 bytes to
