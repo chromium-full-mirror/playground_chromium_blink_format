@@ -173,12 +173,12 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
            isExecutingScript();
   }
 
+  HTMLToken& token() { return *m_token.get(); }
+
   HTMLParserOptions m_options;
   HTMLInputStream m_input;
 
-  // We hold m_token here because it might be partially complete.
-  HTMLToken m_token;
-
+  OwnPtr<HTMLToken> m_token;
   OwnPtr<HTMLTokenizer> m_tokenizer;
   OwnPtr<HTMLScriptRunner> m_scriptRunner;
   OwnPtr<HTMLTreeBuilder> m_treeBuilder;
