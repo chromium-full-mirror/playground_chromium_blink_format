@@ -63,7 +63,7 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
   DownloadProxy* createDownloadProxy();
 
 #if PLATFORM(MAC)
-  void setApplicationIsOccluded(bool);
+  void setProcessSuppressionEnabled(bool);
 #endif
 
  private:

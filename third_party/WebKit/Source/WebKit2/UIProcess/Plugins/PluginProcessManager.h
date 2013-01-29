@@ -71,7 +71,7 @@ class PluginProcessManager {
                      uint64_t callbackID);
 
 #if PLATFORM(MAC)
-  void setApplicationIsOccluded(bool);
+  void setProcessSuppressionEnabled(bool);
 #endif
 
  private:

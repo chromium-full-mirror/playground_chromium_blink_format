@@ -1018,3 +1018,15 @@ bool WKPreferencesGetLogsPageMessagesToSystemConsoleEnabled(
     WKPreferencesRef preferencesRef) {
   return toImpl(preferencesRef)->logsPageMessagesToSystemConsoleEnabled();
 }
+
+void WKPreferencesSetPageVisibilityBasedProcessSuppressionEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled) {
+  toImpl(preferencesRef)
+      ->setPageVisibilityBasedProcessSuppressionEnabled(enabled);
+}
+
+bool WKPreferencesGetPageVisibilityBasedProcessSuppressionEnabled(
+    WKPreferencesRef preferencesRef) {
+  return toImpl(preferencesRef)->pageVisibilityBasedProcessSuppressionEnabled();
+}
