@@ -716,7 +716,12 @@ void InspectorIndexedDBAgent::requestDatabaseNamesForFrame(
   v8::Context::Scope contextScope(context);
 #endif
 
-  RefPtr<IDBRequest> idbRequest = idbFactory->getDatabaseNames(document);
+  ExceptionCode ec = 0;
+  RefPtr<IDBRequest> idbRequest = idbFactory->getDatabaseNames(document, ec);
+  if (ec) {
+    requestCallback->sendFailure("Could not obtain database names.");
+    return;
+  }
   idbRequest->addEventListener(
       eventNames().successEvent,
       GetDatabaseNamesCallback::create(requestCallback,

@@ -54,7 +54,8 @@ class IDBFactory : public ScriptWrappable, public RefCounted<IDBFactory> {
   }
   ~IDBFactory();
 
-  PassRefPtr<IDBRequest> getDatabaseNames(ScriptExecutionContext*);
+  PassRefPtr<IDBRequest> getDatabaseNames(ScriptExecutionContext*,
+                                          ExceptionCode&);
 
   PassRefPtr<IDBOpenDBRequest> open(ScriptExecutionContext*,
                                     const String& name,
