@@ -55,8 +55,7 @@ class MockIDBCallbacks : public IDBCallbacks {
                          PassRefPtr<IDBKey>,
                          PassRefPtr<IDBKey>,
                          PassRefPtr<SerializedScriptValue>) {}
-  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>,
-                         const IDBDatabaseMetadata&) {
+  virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>) {
     EXPECT_TRUE(false);
   }
   virtual void onSuccess(PassRefPtr<IDBKey>) {}
