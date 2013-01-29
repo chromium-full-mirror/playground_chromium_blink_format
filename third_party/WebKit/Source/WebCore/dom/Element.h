@@ -380,6 +380,8 @@ class Element : public ContainerNode {
     return hasRareData() ? rareDataChildIndex() : 0;
   }
 
+  bool hasFlagsSetDuringStylingOfChildren() const;
+
   void setStyleAffectedByEmpty();
   void setChildrenAffectedByHover(bool);
   void setChildrenAffectedByActive(bool);
