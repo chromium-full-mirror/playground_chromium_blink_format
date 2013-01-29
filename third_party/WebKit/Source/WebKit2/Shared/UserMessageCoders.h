@@ -35,6 +35,7 @@
 #include "WebCertificateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebData.h"
+#include "WebError.h"
 #include "WebGeometry.h"
 #include "WebImage.h"
 #include "WebNumber.h"
@@ -44,6 +45,7 @@
 #include "WebString.h"
 #include "WebURL.h"
 #include "WebURLRequest.h"
+#include "WebURLResponse.h"
 #include "WebUserContentURLPattern.h"
 
 namespace WebKit {
@@ -63,6 +65,8 @@ namespace WebKit {
 //   - WebUInt64 -> WebUInt64
 //   - WebURL -> WebURL
 //   - WebURLRequest -> WebURLRequest
+//   - WebURLResponse -> WebURLResponse
+//   - WebError -> WebError
 
 template <typename Owner>
 class UserMessageEncoder {
@@ -179,6 +183,12 @@ class UserMessageEncoder {
         encoder << urlRequestObject->resourceRequest();
         return true;
       }
+      case APIObject::TypeURLResponse: {
+        WebURLResponse* urlResponseObject =
+            static_cast<WebURLResponse*>(m_root);
+        encoder << urlResponseObject->resourceResponse();
+        return true;
+      }
       case APIObject::TypeUserContentURLPattern: {
         WebUserContentURLPattern* urlPattern =
             static_cast<WebUserContentURLPattern*>(m_root);
@@ -214,6 +224,11 @@ class UserMessageEncoder {
         encoder << certificateInfo->platformCertificateInfo();
         return true;
       }
+      case APIObject::TypeError: {
+        WebError* errorObject = static_cast<WebError*>(m_root);
+        encoder << errorObject->platformError();
+        return true;
+      }
       default:
         break;
     }
@@ -241,6 +256,8 @@ class UserMessageEncoder {
 //   - WebUInt64 -> WebUInt64
 //   - WebURL -> WebURL
 //   - WebURLRequest -> WebURLRequest
+//   - WebURLResponse -> WebURLResponse
+//   - WebError -> WebError
 
 template <typename Owner>
 class UserMessageDecoder {
@@ -464,6 +481,13 @@ class UserMessageDecoder {
         coder.m_root = WebURLRequest::create(request);
         break;
       }
+      case APIObject::TypeURLResponse: {
+        WebCore::ResourceResponse response;
+        if (!decoder->decode(response))
+          return false;
+        coder.m_root = WebURLResponse::create(response);
+        break;
+      }
       case APIObject::TypeUserContentURLPattern: {
         String string;
         if (!decoder->decode(string))
@@ -499,6 +523,13 @@ class UserMessageDecoder {
         if (!decoder->decode(platformCertificateInfo))
           return false;
         coder.m_root = WebCertificateInfo::create(platformCertificateInfo);
+        break;
+      }
+      case APIObject::TypeError: {
+        WebCore::ResourceError resourceError;
+        if (!decoder->decode(resourceError))
+          return false;
+        coder.m_root = WebError::create(resourceError);
         break;
       }
       default:
