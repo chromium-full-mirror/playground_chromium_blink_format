@@ -65,6 +65,7 @@ class IDBDatabaseBackendProxy : public WebCore::IDBDatabaseBackendInterface {
 
   virtual void commit(int64_t);
   virtual void abort(int64_t);
+  virtual void abort(int64_t, PassRefPtr<WebCore::IDBDatabaseError>);
 
   virtual void get(int64_t transactionId,
                    int64_t objectStoreId,

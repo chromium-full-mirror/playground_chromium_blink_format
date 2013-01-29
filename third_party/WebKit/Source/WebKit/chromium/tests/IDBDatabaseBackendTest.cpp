@@ -178,6 +178,8 @@ class MockIDBDatabaseBackendProxy : public IDBDatabaseBackendInterface {
   }
 
   virtual void abort(int64_t transactionId) OVERRIDE {}
+  virtual void abort(int64_t transactionId,
+                     PassRefPtr<IDBDatabaseError>) OVERRIDE {}
   virtual void commit(int64_t transactionId) OVERRIDE {}
 
   virtual void openCursor(int64_t transactionId,

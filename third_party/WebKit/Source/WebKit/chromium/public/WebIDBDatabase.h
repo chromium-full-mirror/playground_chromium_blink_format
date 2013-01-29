@@ -37,6 +37,7 @@ namespace WebKit {
 class WebFrame;
 class WebIDBCallbacks;
 class WebIDBDatabaseCallbacks;
+class WebIDBDatabaseError;
 class WebIDBKey;
 class WebIDBKeyPath;
 class WebIDBKeyRange;
@@ -80,6 +81,9 @@ class WebIDBDatabase {
   virtual void forceClose() { WEBKIT_ASSERT_NOT_REACHED(); }
 
   virtual void abort(long long transactionId) { WEBKIT_ASSERT_NOT_REACHED(); }
+  virtual void abort(long long transactionId, const WebIDBDatabaseError&) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
   virtual void commit(long long transactionId) { WEBKIT_ASSERT_NOT_REACHED(); }
 
   virtual void createIndex(long long transactionId,

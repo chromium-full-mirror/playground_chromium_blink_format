@@ -44,6 +44,7 @@ class WebIDBDatabaseError {
  public:
   ~WebIDBDatabaseError() { reset(); }
 
+  WebIDBDatabaseError(unsigned short code) { assign(code); }
   WebIDBDatabaseError(unsigned short code, const WebString& message) {
     assign(code, message);
   }
@@ -67,6 +68,7 @@ class WebIDBDatabaseError {
 #endif
 
  private:
+  WEBKIT_EXPORT void assign(unsigned short code);
   WEBKIT_EXPORT void assign(unsigned short code, const WebString& message);
 
   WebPrivatePtr<WebCore::IDBDatabaseError> m_private;

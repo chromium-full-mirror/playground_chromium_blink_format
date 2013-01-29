@@ -77,6 +77,7 @@ class IDBDatabaseBackendInterface
   // Transaction-specific operations.
   virtual void commit(int64_t transactionId) = 0;
   virtual void abort(int64_t transactionId) = 0;
+  virtual void abort(int64_t transactionId, PassRefPtr<IDBDatabaseError>) = 0;
 
   virtual void createIndex(int64_t transactionId,
                            int64_t objectStoreId,

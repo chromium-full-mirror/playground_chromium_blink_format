@@ -43,6 +43,7 @@ class IDBDatabaseBackendInterface;
 namespace WebKit {
 
 class WebIDBDatabaseCallbacks;
+class WebIDBDatabaseError;
 class WebIDBDatabaseMetadata;
 class WebIDBTransaction;
 
@@ -74,6 +75,7 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
   virtual void forceClose();
   virtual void close();
   virtual void abort(long long transactionId);
+  virtual void abort(long long transactionId, const WebIDBDatabaseError&);
   virtual void commit(long long transactionId);
 
   virtual void get(long long transactionId,
