@@ -32,27 +32,26 @@
 #include "ShadowRoot.h"
 #include <wtf/DoublyLinkedList.h>
 #include <wtf/Noncopyable.h>
-#include <wtf/OwnPtr.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-class Node;
-class Element;
-class TreeScope;
 
 class ElementShadow {
   WTF_MAKE_NONCOPYABLE(ElementShadow);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  ElementShadow();
-  ~ElementShadow();
+  static PassOwnPtr<ElementShadow> create() {
+    return adoptPtr(new ElementShadow());
+  }
+
+  ~ElementShadow() { ASSERT(m_shadowRoots.isEmpty()); }
 
   Element* host() const;
-  ShadowRoot* youngestShadowRoot() const;
-  ShadowRoot* oldestShadowRoot() const;
+  ShadowRoot* youngestShadowRoot() const { return m_shadowRoots.head(); }
+  ShadowRoot* oldestShadowRoot() const { return m_shadowRoots.tail(); }
   ElementShadow* containingShadow() const;
 
   void removeAllShadowRoots();
@@ -64,8 +63,8 @@ class ElementShadow {
   void attach();
   void detach();
 
-  bool childNeedsStyleRecalc();
-  bool needsStyleRecalc();
+  bool childNeedsStyleRecalc() const;
+  bool needsStyleRecalc() const;
   void recalcStyle(Node::StyleChange);
 
   void invalidateDistribution() {
@@ -76,31 +75,17 @@ class ElementShadow {
   }
   void willAffectSelector() { m_distributor.willAffectSelector(host()); }
 
-  ContentDistributor& distributor();
-  const ContentDistributor& distributor() const;
+  ContentDistributor& distributor() { return m_distributor; }
+  const ContentDistributor& distributor() const { return m_distributor; }
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
 
  private:
+  ElementShadow() {}
+
   DoublyLinkedList<ShadowRoot> m_shadowRoots;
   ContentDistributor m_distributor;
 };
-
-inline ShadowRoot* ElementShadow::youngestShadowRoot() const {
-  return m_shadowRoots.head();
-}
-
-inline ShadowRoot* ElementShadow::oldestShadowRoot() const {
-  return m_shadowRoots.tail();
-}
-
-inline ContentDistributor& ElementShadow::distributor() {
-  return m_distributor;
-}
-
-inline const ContentDistributor& ElementShadow::distributor() const {
-  return m_distributor;
-}
 
 inline Element* ElementShadow::host() const {
   ASSERT(!m_shadowRoots.isEmpty());
@@ -116,10 +101,9 @@ inline ShadowRoot* Node::youngestShadowRoot() const {
 }
 
 inline ElementShadow* ElementShadow::containingShadow() const {
-  ShadowRoot* parentRoot = host()->containingShadowRoot();
-  if (!parentRoot)
-    return 0;
-  return parentRoot->owner();
+  if (ShadowRoot* parentRoot = host()->containingShadowRoot())
+    return parentRoot->owner();
+  return 0;
 }
 
 class ShadowRootVector : public Vector<RefPtr<ShadowRoot>> {
