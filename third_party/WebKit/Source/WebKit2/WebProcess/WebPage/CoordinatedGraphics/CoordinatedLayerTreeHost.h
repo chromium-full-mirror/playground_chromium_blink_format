@@ -85,7 +85,7 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
     m_isSuspended = false;
     scheduleLayerFlush();
   }
-  virtual void deviceScaleFactorDidChange() {}
+  virtual void deviceOrPageScaleFactorChanged() {}
   virtual PassRefPtr<CoordinatedImageBacking> createImageBackingIfNeeded(
       WebCore::Image*) OVERRIDE;
 
