@@ -306,8 +306,8 @@ class NetscapePlugin : public Plugin {
   bool convertFromRootView(const WebCore::IntPoint& pointInRootViewCoordinates,
                            WebCore::IntPoint& pointInPluginCoordinates);
 
-  virtual bool getResourceData(const unsigned char*& bytes,
-                               unsigned& length) const OVERRIDE {
+  virtual bool getResourceData(const unsigned char*& /* bytes */,
+                               unsigned& /* length */) const OVERRIDE {
     return false;
   }
 
