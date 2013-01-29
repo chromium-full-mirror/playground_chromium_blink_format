@@ -311,7 +311,8 @@ bool HarfBuzzShaper::collectHarfBuzzRuns() {
       if (U_FAILURE(errorCode))
         return false;
       if ((nextFontData != currentFontData) ||
-          ((currentScript != nextScript) && (nextScript != USCRIPT_INHERITED)))
+          ((currentScript != nextScript) && (nextScript != USCRIPT_INHERITED) &&
+           (!uscript_hasScript(character, currentScript))))
         break;
       if (nextScript == USCRIPT_INHERITED)
         nextScript = currentScript;
