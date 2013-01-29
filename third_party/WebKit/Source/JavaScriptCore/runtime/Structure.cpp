@@ -196,7 +196,7 @@ Structure::Structure(JSGlobalData& globalData,
       m_didTransition(false),
       m_staticFunctionReified(false) {
   ASSERT(inlineCapacity <= JSFinalObject::maxInlineCapacity());
-  ASSERT(inlineCapacity < firstOutOfLineOffset);
+  ASSERT(static_cast<PropertyOffset>(inlineCapacity) < firstOutOfLineOffset);
 }
 
 const ClassInfo Structure::s_info = {"Structure", 0, 0, 0,
