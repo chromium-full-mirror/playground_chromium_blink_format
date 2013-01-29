@@ -31,6 +31,8 @@
 
 namespace CoreIPC {
 
+static uint8_t messageSendFlagsPlaceholderValue = 0xff;
+
 PassOwnPtr<MessageEncoder> MessageEncoder::create(
     StringReference messageReceiverName,
     StringReference messageName,
@@ -44,11 +46,21 @@ MessageEncoder::MessageEncoder(StringReference messageReceiverName,
                                uint64_t destinationID) {
   ASSERT(!messageReceiverName.isEmpty());
 
+  encode(messageSendFlagsPlaceholderValue);
   encode(messageReceiverName);
   encode(messageName);
   encode(destinationID);
 }
 
-MessageEncoder::~MessageEncoder() {}
+MessageEncoder::~MessageEncoder() {
+  ASSERT(*buffer() != messageSendFlagsPlaceholderValue);
+}
+
+void MessageEncoder::setMessageSendFlags(uint8_t messageSendFlags) {
+  ASSERT(messageSendFlags != messageSendFlagsPlaceholderValue);
+  ASSERT(*buffer() == messageSendFlagsPlaceholderValue);
+
+  *buffer() = messageSendFlags;
+}
 
 }  // namespace CoreIPC

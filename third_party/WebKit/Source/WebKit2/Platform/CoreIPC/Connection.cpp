@@ -341,6 +341,8 @@ PassOwnPtr<MessageEncoder> Connection::createSyncMessageEncoder(
 bool Connection::sendMessage(MessageID messageID,
                              PassOwnPtr<MessageEncoder> encoder,
                              unsigned messageSendFlags) {
+  encoder->setMessageSendFlags(messageSendFlags);
+
   if (!isValid())
     return false;
 
