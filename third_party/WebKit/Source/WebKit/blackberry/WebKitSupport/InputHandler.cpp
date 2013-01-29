@@ -107,6 +107,8 @@ using namespace WebCore;
 namespace BlackBerry {
 namespace WebKit {
 
+static const float zoomAnimationThreshold = 0.5;
+
 class ProcessingChangeGuard {
  public:
   ProcessingChangeGuard(InputHandler* inputHandler)
@@ -1301,6 +1303,12 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
   else
     zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
 
+  // Zoom level difference must exceed the given threshold before we perform a
+  // zoom animation.
+  if (abs(zoomScaleRequired - m_webPage->currentScale()) <
+      zoomAnimationThreshold)
+    zoomScaleRequired = m_webPage->currentScale();  // Don't scale.
+
   // The scroll location we should go to given the zoom required, could be
   // adjusted later.
   WebCore::FloatPoint offset(
@@ -1417,11 +1425,13 @@ void InputHandler::ensureFocusTextElementVisible(CaretScrollType scrollType) {
 
   if (destinationScrollLocation != mainFrameView->scrollPosition() ||
       zoomScaleRequired != m_webPage->currentScale()) {
-    InputLog(Platform::LogLevelInfo,
-             "InputHandler::ensureFocusTextElementVisible zooming in to %f and "
-             "scrolling to point %s",
-             zoomScaleRequired,
-             Platform::IntPoint(destinationScrollLocation).toString().c_str());
+    InputLog(
+        Platform::LogLevelInfo,
+        "InputHandler::ensureFocusTextElementVisible zooming in to %f from %f "
+        "and scrolling to point %s from %s",
+        zoomScaleRequired, m_webPage->currentScale(),
+        Platform::IntPoint(destinationScrollLocation).toString().c_str(),
+        Platform::IntPoint(mainFrameView->scrollPosition()).toString().c_str());
 
     // Animate to given scroll position & zoom level
     m_webPage->m_finalBlockPoint =
