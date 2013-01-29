@@ -1154,6 +1154,9 @@ void InspectorInstrumentation::loadEventFiredImpl(
 void InspectorInstrumentation::frameDetachedFromParentImpl(
     InstrumentingAgents* instrumentingAgents,
     Frame* frame) {
+  if (InspectorCanvasAgent* canvasAgent =
+          instrumentingAgents->inspectorCanvasAgent())
+    canvasAgent->frameDetached(frame);
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->frameDetached(frame);
 }
@@ -1197,11 +1200,11 @@ void InspectorInstrumentation::didCommitLoadImpl(
             instrumentingAgents->inspectorLayerTreeAgent())
       layerTreeAgent->reset();
 #endif
-    if (InspectorCanvasAgent* canvasAgent =
-            instrumentingAgents->inspectorCanvasAgent())
-      canvasAgent->reset();
     inspectorAgent->didCommitLoad();
   }
+  if (InspectorCanvasAgent* canvasAgent =
+          instrumentingAgents->inspectorCanvasAgent())
+    canvasAgent->frameNavigated(loader->frame());
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->frameNavigated(loader);
 }

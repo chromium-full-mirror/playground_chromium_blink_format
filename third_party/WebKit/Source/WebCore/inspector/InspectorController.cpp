@@ -191,7 +191,7 @@ InspectorController::InspectorController(Page* page,
 #endif
 
   m_agents.append(InspectorCanvasAgent::create(m_instrumentingAgents.get(),
-                                               m_state.get(), page,
+                                               m_state.get(), pageAgent,
                                                m_injectedScriptManager.get()));
 
   m_agents.append(InspectorInputAgent::create(m_instrumentingAgents.get(),
