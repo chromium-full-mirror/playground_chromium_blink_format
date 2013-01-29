@@ -441,6 +441,9 @@ void RenderLayerCompositor::updateCompositingLayers(
 
       needGeometryUpdate = true;
       break;
+    case CompositingUpdateOnCompositedScroll:
+      needGeometryUpdate = true;
+      break;
   }
 
   if (!checkForHierarchyUpdate && !needGeometryUpdate)
