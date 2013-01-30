@@ -50,35 +50,31 @@ namespace CoreIPC {
 static const size_t messageMaxSize = 4096;
 static const size_t attachmentMaxAmount = 255;
 
-enum { MessageBodyIsOOL = 1U << 31 };
+enum { MessageBodyIsOutOfLine = 1U << 31 };
 
 class MessageInfo {
  public:
   MessageInfo() {}
 
-  MessageInfo(MessageID messageID,
-              size_t bodySize,
-              size_t initialAttachmentCount)
-      : m_messageID(messageID.toInt()),
+  MessageInfo(MessageID, size_t bodySize, size_t initialAttachmentCount)
+      : m_messageID(0),
         m_bodySize(bodySize),
         m_attachmentCount(initialAttachmentCount) {
-    ASSERT(!(m_messageID & MessageBodyIsOOL));
+    ASSERT(!(m_messageID & MessageBodyIsOutOfLine));
   }
 
-  void setMessageBodyOOL() {
-    ASSERT(!isMessageBodyOOL());
+  void setMessageBodyIsOutOfLine() {
+    ASSERT(!isMessageBodyIsOutOfLine());
 
-    m_messageID |= MessageBodyIsOOL;
+    m_messageID |= MessageBodyIsOutOfLine;
     m_attachmentCount++;
   }
 
-  bool isMessageBodyOOL() const { return m_messageID & MessageBodyIsOOL; }
+  bool isMessageBodyIsOutOfLine() const {
+    return m_messageID & MessageBodyIsOutOfLine;
+  }
 
   size_t bodySize() const { return m_bodySize; }
-
-  MessageID messageID() const {
-    return MessageID::fromInt(m_messageID & ~MessageBodyIsOOL);
-  }
 
   size_t attachmentCount() const { return m_attachmentCount; }
 
@@ -196,7 +192,7 @@ bool Connection::processMessage() {
   size_t messageLength =
       sizeof(MessageInfo) +
       messageInfo.attachmentCount() * sizeof(AttachmentInfo) +
-      (messageInfo.isMessageBodyOOL() ? 0 : messageInfo.bodySize());
+      (messageInfo.isMessageBodyIsOutOfLine() ? 0 : messageInfo.bodySize());
   if (m_readBufferSize < messageLength)
     return false;
 
@@ -226,7 +222,7 @@ bool Connection::processMessage() {
       }
     }
 
-    if (messageInfo.isMessageBodyOOL())
+    if (messageInfo.isMessageBodyIsOutOfLine())
       attachmentCount--;
 
     size_t fdIndex = 0;
@@ -250,7 +246,7 @@ bool Connection::processMessage() {
       }
     }
 
-    if (messageInfo.isMessageBodyOOL()) {
+    if (messageInfo.isMessageBodyIsOutOfLine()) {
       ASSERT(messageInfo.bodySize());
 
       if (attachmentInfo[attachmentCount].isNull()) {
@@ -272,12 +268,12 @@ bool Connection::processMessage() {
     }
   }
 
-  ASSERT(attachments.size() == messageInfo.isMessageBodyOOL()
+  ASSERT(attachments.size() == messageInfo.isMessageBodyIsOutOfLine()
              ? messageInfo.attachmentCount() - 1
              : messageInfo.attachmentCount());
 
   uint8_t* messageBody = messageData;
-  if (messageInfo.isMessageBodyOOL())
+  if (messageInfo.isMessageBodyIsOutOfLine())
     messageBody = reinterpret_cast<uint8_t*>(oolMessageBody->data());
 
   OwnPtr<MessageDecoder> decoder;
@@ -288,7 +284,7 @@ bool Connection::processMessage() {
     decoder = MessageDecoder::create(
         DataReference(messageBody, messageInfo.bodySize()), attachments);
 
-  processIncomingMessage(messageInfo.messageID(), decoder.release());
+  processIncomingMessage(MessageID(), decoder.release());
 
   if (m_readBufferSize > messageLength) {
     memmove(m_readBuffer.data(), m_readBuffer.data() + messageLength,
@@ -492,7 +488,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     if (!oolMessageBody->createHandle(handle, WebKit::SharedMemory::ReadOnly))
       return false;
 
-    messageInfo.setMessageBodyOOL();
+    messageInfo.setMessageBodyIsOutOfLine();
 
     memcpy(oolMessageBody->data(), encoder->buffer(), encoder->bufferSize());
 
@@ -567,7 +563,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     ++iovLength;
   }
 
-  if (!messageInfo.isMessageBodyOOL() && encoder->bufferSize()) {
+  if (!messageInfo.isMessageBodyIsOutOfLine() && encoder->bufferSize()) {
     iov[iovLength].iov_base = reinterpret_cast<void*>(encoder->buffer());
     iov[iovLength].iov_len = encoder->bufferSize();
     ++iovLength;
