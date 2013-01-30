@@ -72,7 +72,8 @@ JSValue JSPopStateEvent::state(ExecState* exec) const {
   // of using the correct one, and always share the same deserialization with
   // history.state.
 
-  bool isSameState = history->isSameAsCurrentState(event->serializedState());
+  bool isSameState =
+      history->isSameAsCurrentState(event->serializedState().get());
   JSValue result;
 
   if (isSameState) {
