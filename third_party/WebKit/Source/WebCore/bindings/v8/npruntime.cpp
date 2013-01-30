@@ -321,6 +321,8 @@ void _NPN_InitializeVariantWithStringCopy(NPVariant* variant,
          value->UTF8Characters, sizeof(NPUTF8) * value->UTF8Length);
 }
 
+}  // extern "C"
+
 // NPN_Registry
 //
 // The registry is designed for quick lookup of NPObjects.
@@ -355,6 +357,8 @@ static NPRootObjectMap& rootObjectMap() {
   DEFINE_STATIC_LOCAL(NPRootObjectMap, objectMap, ());
   return objectMap;
 }
+
+extern "C" {
 
 void _NPN_RegisterObject(NPObject* npObject, NPObject* owner) {
   ASSERT(npObject);
