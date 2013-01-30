@@ -685,11 +685,12 @@ void IDBDatabaseBackendImpl::createObjectStore(int64_t transactionId,
                                                const IDBKeyPath& keyPath,
                                                bool autoIncrement) {
   IDB_TRACE("IDBDatabaseBackendImpl::createObjectStore");
-  ASSERT(!m_metadata.objectStores.contains(objectStoreId));
-
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
+  ASSERT(!m_metadata.objectStores.contains(objectStoreId));
   IDBObjectStoreMetadata objectStoreMetadata(
       name, objectStoreId, keyPath, autoIncrement,
       IDBDatabaseBackendInterface::MinimumIndexId);
@@ -720,13 +721,14 @@ void CreateObjectStoreOperation::perform(
 void IDBDatabaseBackendImpl::deleteObjectStore(int64_t transactionId,
                                                int64_t objectStoreId) {
   IDB_TRACE("IDBDatabaseBackendImpl::deleteObjectStore");
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   ASSERT(m_metadata.objectStores.contains(objectStoreId));
   const IDBObjectStoreMetadata& objectStoreMetadata =
       m_metadata.objectStores.get(objectStoreId);
-
-  ASSERT(m_transactions.contains(transactionId));
-  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
   transaction->scheduleTask(
       DeleteObjectStoreOperation::create(m_backingStore, objectStoreMetadata),
@@ -742,6 +744,11 @@ void IDBDatabaseBackendImpl::createIndex(int64_t transactionId,
                                          bool unique,
                                          bool multiEntry) {
   IDB_TRACE("IDBDatabaseBackendImpl::createIndex");
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   ASSERT(m_metadata.objectStores.contains(objectStoreId));
   const IDBObjectStoreMetadata objectStore =
       m_metadata.objectStores.get(objectStoreId);
@@ -749,10 +756,6 @@ void IDBDatabaseBackendImpl::createIndex(int64_t transactionId,
   ASSERT(!objectStore.indexes.contains(indexId));
   const IDBIndexMetadata indexMetadata(name, indexId, keyPath, unique,
                                        multiEntry);
-
-  ASSERT(m_transactions.contains(transactionId));
-  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
   transaction->scheduleTask(
       CreateIndexOperation::create(m_backingStore, objectStoreId,
@@ -788,16 +791,17 @@ void IDBDatabaseBackendImpl::deleteIndex(int64_t transactionId,
                                          int64_t objectStoreId,
                                          int64_t indexId) {
   IDB_TRACE("IDBDatabaseBackendImpl::deleteIndex");
+  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
+
   ASSERT(m_metadata.objectStores.contains(objectStoreId));
   const IDBObjectStoreMetadata objectStore =
       m_metadata.objectStores.get(objectStoreId);
 
   ASSERT(objectStore.indexes.contains(indexId));
   const IDBIndexMetadata& indexMetadata = objectStore.indexes.get(indexId);
-
-  ASSERT(m_transactions.contains(transactionId));
-  IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
   transaction->scheduleTask(
       DeleteIndexOperation::create(m_backingStore, objectStoreId, indexId),
@@ -851,8 +855,9 @@ void IDBDatabaseBackendImpl::get(int64_t transactionId,
                                  bool keyOnly,
                                  PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBDatabaseBackendImpl::get");
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
 
   transaction->scheduleTask(GetOperation::create(
       m_backingStore, m_metadata, objectStoreId, indexId, keyRange,
@@ -973,9 +978,9 @@ void IDBDatabaseBackendImpl::put(int64_t transactionId,
                                  const Vector<int64_t>& indexIds,
                                  const Vector<IndexKeys>& indexKeys) {
   IDB_TRACE("IDBDatabaseBackendImpl::put");
-
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   const IDBObjectStoreMetadata objectStoreMetadata =
@@ -1093,12 +1098,10 @@ void IDBDatabaseBackendImpl::setIndexKeys(int64_t transactionId,
                                           const Vector<int64_t>& indexIds,
                                           const Vector<IndexKeys>& indexKeys) {
   IDB_TRACE("IDBDatabaseBackendImpl::setIndexKeys");
-  if (!m_transactions.contains(transactionId))
-    return;
-
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  if (transaction->isFinished())
+  if (!transaction || transaction->isFinished())
     return;
+  ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
   RefPtr<IDBKey> primaryKey = prpPrimaryKey;
   RefPtr<IDBBackingStore> store = backingStore();
@@ -1157,11 +1160,8 @@ void IDBDatabaseBackendImpl::setIndexesReady(int64_t transactionId,
                                              const Vector<int64_t>& indexIds) {
   IDB_TRACE("IDBObjectStoreBackendImpl::setIndexesReady");
 
-  if (!m_transactions.contains(transactionId))
-    return;
-
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  if (transaction->isFinished())
+  if (!transaction || transaction->isFinished())
     return;
 
   if (!transaction->scheduleTask(
@@ -1185,8 +1185,9 @@ void IDBDatabaseBackendImpl::openCursor(int64_t transactionId,
                                         TaskType taskType,
                                         PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBDatabaseBackendImpl::openCursor");
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
 
   transaction->scheduleTask(OpenCursorOperation::create(
       m_backingStore, id(), objectStoreId, indexId, keyRange, direction,
@@ -1245,8 +1246,10 @@ void IDBDatabaseBackendImpl::count(int64_t transactionId,
                                    PassRefPtr<IDBKeyRange> keyRange,
                                    PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBDatabaseBackendImpl::count");
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
+
   ASSERT(m_metadata.objectStores.contains(objectStoreId));
   transaction->scheduleTask(CountOperation::create(
       m_backingStore, id(), objectStoreId, indexId, keyRange, callbacks));
@@ -1282,9 +1285,9 @@ void IDBDatabaseBackendImpl::deleteRange(int64_t transactionId,
                                          PassRefPtr<IDBKeyRange> keyRange,
                                          PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBDatabaseBackendImpl::deleteRange");
-
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   transaction->scheduleTask(DeleteRangeOperation::create(
@@ -1312,9 +1315,9 @@ void IDBDatabaseBackendImpl::clear(int64_t transactionId,
                                    int64_t objectStoreId,
                                    PassRefPtr<IDBCallbacks> callbacks) {
   IDB_TRACE("IDBDatabaseBackendImpl::clear");
-
-  ASSERT(m_transactions.contains(transactionId));
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
+  if (!transaction)
+    return;
   ASSERT(transaction->mode() != IDBTransaction::READ_ONLY);
 
   transaction->scheduleTask(
