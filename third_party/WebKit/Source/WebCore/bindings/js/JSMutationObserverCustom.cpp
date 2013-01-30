@@ -35,6 +35,7 @@
 #include "JSMutationCallback.h"
 #include "MutationObserver.h"
 #include <runtime/Error.h>
+#include <runtime/PrivateName.h>
 
 using namespace JSC;
 
@@ -53,11 +54,15 @@ JSMutationObserverConstructor::constructJSMutationObserver(ExecState* exec) {
 
   JSMutationObserverConstructor* jsConstructor =
       jsCast<JSMutationObserverConstructor*>(exec->callee());
-  RefPtr<MutationCallback> callback =
+  RefPtr<JSMutationCallback> callback =
       JSMutationCallback::create(object, jsConstructor->globalObject());
-  return JSValue::encode(
+  JSObject* jsObserver =
       asObject(toJS(exec, jsConstructor->globalObject(),
-                    MutationObserver::create(callback.release()))));
+                    MutationObserver::create(callback.release())));
+  PrivateName propertyName;
+  jsObserver->putDirect(jsConstructor->globalObject()->globalData(),
+                        propertyName, object);
+  return JSValue::encode(jsObserver);
 }
 
 bool JSMutationObserverOwner::isReachableFromOpaqueRoots(
