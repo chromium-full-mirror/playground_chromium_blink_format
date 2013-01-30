@@ -48,9 +48,8 @@ class SVGImage : public Image {
   enum ShouldClearBuffer { ClearImageBuffer, DontClearImageBuffer };
 
   void drawSVGToImageBuffer(ImageBuffer*,
-                            const IntSize&,
-                            float zoom,
-                            float scale,
+                            const FloatSize&,
+                            float,
                             ShouldClearBuffer);
   RenderBox* embeddedContentBox() const;
   FrameView* frameView() const;
