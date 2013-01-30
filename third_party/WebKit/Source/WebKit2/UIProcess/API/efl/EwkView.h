@@ -174,7 +174,7 @@ class EwkView {
 #endif
 
   WKPageRef createNewPage(PassRefPtr<EwkUrlRequest>,
-                          WebKit::ImmutableDictionary* windowFeatures);
+                          WKDictionaryRef windowFeatures);
   void close();
 
   void requestPopupMenu(WebKit::WebPopupMenuProxyEfl*,

@@ -962,7 +962,7 @@ EwkWindowFeatures* EwkView::windowFeatures() {
 }
 
 WKPageRef EwkView::createNewPage(PassRefPtr<EwkUrlRequest> request,
-                                 ImmutableDictionary* windowFeatures) {
+                                 WKDictionaryRef windowFeatures) {
   Ewk_View_Smart_Data* sd = smartData();
   ASSERT(sd->api);
 

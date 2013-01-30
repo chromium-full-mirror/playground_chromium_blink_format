@@ -241,7 +241,7 @@ WKPageRef PageUIClientEfl::createNewPage(WKPageRef,
                                          const void* clientInfo) {
   RefPtr<EwkUrlRequest> request = EwkUrlRequest::create(wkRequest);
   return toPageUIClientEfl(clientInfo)
-      ->m_view->createNewPage(request, toImpl(wkWindowFeatures));
+      ->m_view->createNewPage(request, wkWindowFeatures);
 }
 
 #if ENABLE(INPUT_TYPE_COLOR)
