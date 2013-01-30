@@ -148,6 +148,7 @@ class WebSettings {
                                        UScriptCode = USCRIPT_COMMON) = 0;
   virtual void setPluginsEnabled(bool) = 0;
   virtual void setPrivilegedWebGLExtensionsEnabled(bool) = 0;
+  virtual void setRecordRenderingStats(bool) = 0;
   virtual void setRenderVSyncEnabled(bool) = 0;
   virtual void setRenderVSyncNotificationEnabled(bool) = 0;
   virtual void setSansSerifFontFamily(const WebString&,

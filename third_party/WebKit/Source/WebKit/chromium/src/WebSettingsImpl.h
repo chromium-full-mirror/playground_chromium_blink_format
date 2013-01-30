@@ -139,6 +139,7 @@ class WebSettingsImpl : public WebSettings {
                                        UScriptCode = USCRIPT_COMMON);
   virtual void setPluginsEnabled(bool);
   virtual void setPrivilegedWebGLExtensionsEnabled(bool);
+  virtual void setRecordRenderingStats(bool);
   virtual void setRenderVSyncEnabled(bool);
   virtual void setRenderVSyncNotificationEnabled(bool);
   virtual void setSansSerifFontFamily(const WebString&,
@@ -197,6 +198,7 @@ class WebSettingsImpl : public WebSettings {
   bool acceleratedAnimationEnabled() const {
     return m_acceleratedAnimationEnabled;
   }
+  bool recordRenderingStats() const { return m_recordRenderingStats; }
   WebSize defaultTileSize() const { return m_defaultTileSize; }
   WebSize maxUntiledLayerSize() const { return m_maxUntiledLayerSize; }
 
@@ -214,6 +216,7 @@ class WebSettingsImpl : public WebSettings {
   bool m_doubleTapToZoomEnabled;
   bool m_perTilePaintingEnabled;
   bool m_acceleratedAnimationEnabled;
+  bool m_recordRenderingStats;
   WebSize m_defaultTileSize;
   WebSize m_maxUntiledLayerSize;
 };

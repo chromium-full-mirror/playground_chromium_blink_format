@@ -4173,6 +4173,8 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         settingsImpl()->acceleratedAnimationEnabled();
     layerTreeViewSettings.pageScalePinchZoomEnabled =
         settingsImpl()->applyPageScaleFactorInCompositor();
+    layerTreeViewSettings.recordRenderingStats =
+        settingsImpl()->recordRenderingStats();
 
     layerTreeViewSettings.defaultTileSize = settingsImpl()->defaultTileSize();
     layerTreeViewSettings.maxUntiledLayerSize =
