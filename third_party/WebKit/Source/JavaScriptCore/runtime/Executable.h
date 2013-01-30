@@ -169,15 +169,6 @@ class ExecutableBase : public JSCell,
     return hasJITCodeForConstruct();
   }
 
-  // Intrinsics are only for calls, currently.
-  Intrinsic intrinsic() const;
-
-  Intrinsic intrinsicFor(CodeSpecializationKind kind) const {
-    if (isCall(kind))
-      return intrinsic();
-    return NoIntrinsic;
-  }
-
   static ptrdiff_t offsetOfJITCodeFor(CodeSpecializationKind kind) {
     if (kind == CodeForCall)
       return OBJECT_OFFSETOF(ExecutableBase, m_jitCodeForCall);
@@ -200,6 +191,15 @@ class ExecutableBase : public JSCell,
     return OBJECT_OFFSETOF(ExecutableBase, m_numParametersForConstruct);
   }
 #endif  // ENABLE(JIT)
+
+  // Intrinsics are only for calls, currently.
+  Intrinsic intrinsic() const;
+
+  Intrinsic intrinsicFor(CodeSpecializationKind kind) const {
+    if (isCall(kind))
+      return intrinsic();
+    return NoIntrinsic;
+  }
 
 #if ENABLE(JIT) || ENABLE(LLINT_C_LOOP)
   MacroAssemblerCodePtr hostCodeEntryFor(CodeSpecializationKind kind) {
