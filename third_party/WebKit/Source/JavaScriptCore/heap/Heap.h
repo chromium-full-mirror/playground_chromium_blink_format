@@ -117,9 +117,6 @@ class Heap {
   // true if an allocation or collection is in progress
   inline bool isBusy();
 
-  MarkedAllocator& firstAllocatorWithoutDestructors() {
-    return m_objectSpace.firstAllocator();
-  }
   MarkedAllocator& allocatorForObjectWithoutDestructor(size_t bytes) {
     return m_objectSpace.allocatorFor(bytes);
   }
