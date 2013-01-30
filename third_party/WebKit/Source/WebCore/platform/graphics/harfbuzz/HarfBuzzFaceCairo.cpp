@@ -30,7 +30,7 @@
  */
 
 #include "config.h"
-#include "HarfBuzzNGFace.h"
+#include "HarfBuzzFace.h"
 
 #include "FontPlatformData.h"
 #include "GlyphBuffer.h"
@@ -86,7 +86,7 @@ static void CairoGetGlyphWidthAndExtents(cairo_scaled_font_t* scaledFont,
   }
 }
 
-static hb_bool_t harfbuzzGetGlyph(hb_font_t*,
+static hb_bool_t harfBuzzGetGlyph(hb_font_t*,
                                   void* fontData,
                                   hb_codepoint_t unicode,
                                   hb_codepoint_t,
@@ -113,7 +113,7 @@ static hb_bool_t harfbuzzGetGlyph(hb_font_t*,
   return true;
 }
 
-static hb_position_t harfbuzzGetGlyphHorizontalAdvance(hb_font_t*,
+static hb_position_t harfBuzzGetGlyphHorizontalAdvance(hb_font_t*,
                                                        void* fontData,
                                                        hb_codepoint_t glyph,
                                                        void*) {
@@ -127,7 +127,7 @@ static hb_position_t harfbuzzGetGlyphHorizontalAdvance(hb_font_t*,
   return advance;
 }
 
-static hb_bool_t harfbuzzGetGlyphHorizontalOrigin(hb_font_t*,
+static hb_bool_t harfBuzzGetGlyphHorizontalOrigin(hb_font_t*,
                                                   void*,
                                                   hb_codepoint_t,
                                                   hb_position_t*,
@@ -138,7 +138,7 @@ static hb_bool_t harfbuzzGetGlyphHorizontalOrigin(hb_font_t*,
   return true;
 }
 
-static hb_bool_t harfbuzzGetGlyphExtents(hb_font_t*,
+static hb_bool_t harfBuzzGetGlyphExtents(hb_font_t*,
                                          void* fontData,
                                          hb_codepoint_t glyph,
                                          hb_glyph_extents_t* extents,
@@ -152,27 +152,27 @@ static hb_bool_t harfbuzzGetGlyphExtents(hb_font_t*,
   return true;
 }
 
-static hb_font_funcs_t* harfbuzzCairoTextGetFontFuncs() {
-  static hb_font_funcs_t* harfbuzzCairoFontFuncs = 0;
+static hb_font_funcs_t* harfBuzzCairoTextGetFontFuncs() {
+  static hb_font_funcs_t* harfBuzzCairoFontFuncs = 0;
 
   // We don't set callback functions which we can't support.
   // Harfbuzz will use the fallback implementation if they aren't set.
-  if (!harfbuzzCairoFontFuncs) {
-    harfbuzzCairoFontFuncs = hb_font_funcs_create();
-    hb_font_funcs_set_glyph_func(harfbuzzCairoFontFuncs, harfbuzzGetGlyph, 0,
+  if (!harfBuzzCairoFontFuncs) {
+    harfBuzzCairoFontFuncs = hb_font_funcs_create();
+    hb_font_funcs_set_glyph_func(harfBuzzCairoFontFuncs, harfBuzzGetGlyph, 0,
                                  0);
     hb_font_funcs_set_glyph_h_advance_func(
-        harfbuzzCairoFontFuncs, harfbuzzGetGlyphHorizontalAdvance, 0, 0);
+        harfBuzzCairoFontFuncs, harfBuzzGetGlyphHorizontalAdvance, 0, 0);
     hb_font_funcs_set_glyph_h_origin_func(
-        harfbuzzCairoFontFuncs, harfbuzzGetGlyphHorizontalOrigin, 0, 0);
-    hb_font_funcs_set_glyph_extents_func(harfbuzzCairoFontFuncs,
-                                         harfbuzzGetGlyphExtents, 0, 0);
-    hb_font_funcs_make_immutable(harfbuzzCairoFontFuncs);
+        harfBuzzCairoFontFuncs, harfBuzzGetGlyphHorizontalOrigin, 0, 0);
+    hb_font_funcs_set_glyph_extents_func(harfBuzzCairoFontFuncs,
+                                         harfBuzzGetGlyphExtents, 0, 0);
+    hb_font_funcs_make_immutable(harfBuzzCairoFontFuncs);
   }
-  return harfbuzzCairoFontFuncs;
+  return harfBuzzCairoFontFuncs;
 }
 
-static hb_blob_t* harfbuzzCairoGetTable(hb_face_t*,
+static hb_blob_t* harfBuzzCairoGetTable(hb_face_t*,
                                         hb_tag_t tag,
                                         void* userData) {
   cairo_scaled_font_t* scaledFont =
@@ -204,16 +204,16 @@ static hb_blob_t* harfbuzzCairoGetTable(hb_face_t*,
                         HB_MEMORY_MODE_WRITABLE, buffer, fastFree);
 }
 
-hb_face_t* HarfBuzzNGFace::createFace() {
-  hb_face_t* face = hb_face_create_for_tables(harfbuzzCairoGetTable,
+hb_face_t* HarfBuzzFace::createFace() {
+  hb_face_t* face = hb_face_create_for_tables(harfBuzzCairoGetTable,
                                               m_platformData->scaledFont(), 0);
   ASSERT(face);
   return face;
 }
 
-hb_font_t* HarfBuzzNGFace::createFont() {
+hb_font_t* HarfBuzzFace::createFont() {
   hb_font_t* font = hb_font_create(m_face);
-  hb_font_set_funcs(font, harfbuzzCairoTextGetFontFuncs(), m_platformData, 0);
+  hb_font_set_funcs(font, harfBuzzCairoTextGetFontFuncs(), m_platformData, 0);
   const float size = m_platformData->size();
   if (floorf(size) == size)
     hb_font_set_ppem(font, size, size);

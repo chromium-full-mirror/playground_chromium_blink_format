@@ -90,7 +90,7 @@ class FontDescription;
 class SharedBuffer;
 
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
-class HarfBuzzNGFace;
+class HarfBuzzFace;
 #endif
 
 #if OS(DARWIN)
@@ -191,7 +191,7 @@ class FontPlatformData {
 #endif
 
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
-  HarfBuzzNGFace* harfbuzzFace();
+  HarfBuzzFace* harfBuzzFace();
 #endif
 
   unsigned hash() const {
@@ -304,7 +304,7 @@ class FontPlatformData {
 
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
   RefPtr<MemoryActivatedFont> m_inMemoryFont;
-  RefPtr<HarfBuzzNGFace> m_harfbuzzFace;
+  RefPtr<HarfBuzzFace> m_harfBuzzFace;
 #endif
 
   bool m_isColorBitmapFont;
