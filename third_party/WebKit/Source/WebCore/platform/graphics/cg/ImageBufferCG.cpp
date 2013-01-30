@@ -62,7 +62,6 @@ namespace WebCore {
 
 #if USE(IOSURFACE_CANVAS_BACKING_STORE)
 static const int maxIOSurfaceDimension = 4096;
-static const int minIOSurfaceArea = 50 * 100;
 
 static RetainPtr<IOSurfaceRef> createIOSurface(const IntSize& size) {
   unsigned pixelFormat = 'BGRA';
@@ -146,8 +145,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
 
 #if USE(IOSURFACE_CANVAS_BACKING_STORE)
   if (width.unsafeGet() >= maxIOSurfaceDimension ||
-      height.unsafeGet() >= maxIOSurfaceDimension ||
-      (width * height).unsafeGet() < minIOSurfaceArea)
+      height.unsafeGet() >= maxIOSurfaceDimension)
     accelerateRendering = false;
 #else
   ASSERT(renderingMode == Unaccelerated);
