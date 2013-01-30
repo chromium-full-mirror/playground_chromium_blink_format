@@ -81,8 +81,9 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
                                        bool reportErrors)
     : ScriptableDocumentParser(document),
       m_options(document),
-      m_token(adoptPtr(new HTMLToken)),
-      m_tokenizer(HTMLTokenizer::create(m_options)),
+      m_token(m_options.useThreading ? nullptr : adoptPtr(new HTMLToken)),
+      m_tokenizer(m_options.useThreading ? nullptr
+                                         : HTMLTokenizer::create(m_options)),
       m_scriptRunner(HTMLScriptRunner::create(document, this)),
       m_treeBuilder(
           HTMLTreeBuilder::create(this, document, reportErrors, m_options)),
@@ -96,6 +97,7 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
       m_endWasDelayed(false),
       m_haveBackgroundParser(false),
       m_pumpSessionNestingLevel(0) {
+  ASSERT(shouldUseThreading() || (m_token && m_tokenizer));
 }
 
 // FIXME: Member variables should be grouped into self-initializing structs to
@@ -122,6 +124,7 @@ HTMLDocumentParser::HTMLDocumentParser(
       m_endWasDelayed(false),
       m_haveBackgroundParser(false),
       m_pumpSessionNestingLevel(0) {
+  ASSERT(!shouldUseThreading());
   bool reportErrors =
       false;  // For now document fragment parsing never reports errors.
   m_tokenizer->setState(
@@ -291,6 +294,12 @@ void HTMLDocumentParser::didReceiveTokensFromBackgroundParser(
   }
   ASSERT(m_pendingTokens.isEmpty());
   processTokensFromBackgroundParser(tokens);
+}
+
+void HTMLDocumentParser::didFailSpeculation(PassOwnPtr<HTMLToken>,
+                                            PassOwnPtr<HTMLTokenizer>) {
+  // FIXME: Tell the background parser to resume parsing with this token and
+  // tokenizer.
 }
 
 void HTMLDocumentParser::processTokensFromBackgroundParser(
@@ -463,10 +472,29 @@ void HTMLDocumentParser::insert(const SegmentedString& source) {
   // but we need to ensure it isn't deleted yet.
   RefPtr<HTMLDocumentParser> protect(this);
 
+#if ENABLE(THREADED_HTML_PARSER)
+  if (!m_tokenizer) {
+    ASSERT(!inPumpSession());
+    ASSERT(m_haveBackgroundParser || wasCreatedByScript());
+    m_token = adoptPtr(new HTMLToken);
+    m_tokenizer = HTMLTokenizer::create(m_options);
+  }
+#endif
+
   SegmentedString excludedLineNumberSource(source);
   excludedLineNumberSource.setExcludeLineNumbers();
   m_input.insertAtCurrentInsertionPoint(excludedLineNumberSource);
   pumpTokenizerIfPossible(ForceSynchronous);
+
+#if ENABLE(THREADED_HTML_PARSER)
+  if (!inPumpSession() && m_haveBackgroundParser) {
+    // FIXME: If the tokenizer is in the same state as when we started this
+    // function,
+    // then we haven't necessarily failed our speculation.
+    didFailSpeculation(m_token.release(), m_tokenizer.release());
+    return;
+  }
+#endif
 
   if (isWaitingForScripts()) {
     // Check the document.write() output with a separate preload scanner as
@@ -623,6 +651,14 @@ void HTMLDocumentParser::finish() {
              ParserMap::identifierForParser(this)));
     return;
   }
+  if (shouldUseThreading() && !wasCreatedByScript()) {
+    ASSERT(!m_tokenizer && !m_token);
+    // We're finishing before receiving any data. Rather than booting up
+    // the background parser just to spin it down, we finish parsing
+    // synchronously.
+    m_token = adoptPtr(new HTMLToken);
+    m_tokenizer = HTMLTokenizer::create(m_options);
+  }
 #endif
 
   attemptToEnd();
@@ -687,7 +723,7 @@ void HTMLDocumentParser::resumeParsingAfterScriptExecution() {
   if (shouldUseThreading()) {
     while (!m_pendingTokens.isEmpty()) {
       processTokensFromBackgroundParser(m_pendingTokens.takeFirst());
-      if (isWaitingForScripts())
+      if (isWaitingForScripts() || isStopped())
         return;
     }
     return;
