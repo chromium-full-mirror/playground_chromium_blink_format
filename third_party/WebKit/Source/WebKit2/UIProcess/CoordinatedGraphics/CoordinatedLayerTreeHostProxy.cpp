@@ -71,12 +71,11 @@ void CoordinatedLayerTreeHostProxy::updateTileForLayer(
     uint32_t tileID,
     const IntRect& tileRect,
     const WebKit::SurfaceUpdateInfo& updateInfo) {
-  SurfaceMap::iterator it = m_surfaces.find(updateInfo.atlasID);
-  ASSERT(it != m_surfaces.end());
   dispatchUpdate(
       bind(&LayerTreeRenderer::updateTile, m_renderer.get(), layerID, tileID,
            LayerTreeRenderer::TileUpdate(updateInfo.updateRect, tileRect,
-                                         it->value, updateInfo.surfaceOffset)));
+                                         updateInfo.atlasID,
+                                         updateInfo.surfaceOffset)));
 }
 
 void CoordinatedLayerTreeHostProxy::removeTileForLayer(
@@ -89,13 +88,13 @@ void CoordinatedLayerTreeHostProxy::removeTileForLayer(
 void CoordinatedLayerTreeHostProxy::createUpdateAtlas(
     uint32_t atlasID,
     const WebCoordinatedSurface::Handle& handle) {
-  ASSERT(!m_surfaces.contains(atlasID));
-  m_surfaces.add(atlasID, WebCoordinatedSurface::create(handle));
+  dispatchUpdate(bind(&LayerTreeRenderer::createUpdateAtlas, m_renderer.get(),
+                      atlasID, WebCoordinatedSurface::create(handle)));
 }
 
 void CoordinatedLayerTreeHostProxy::removeUpdateAtlas(uint32_t atlasID) {
-  ASSERT(m_surfaces.contains(atlasID));
-  m_surfaces.remove(atlasID);
+  dispatchUpdate(
+      bind(&LayerTreeRenderer::removeUpdateAtlas, m_renderer.get(), atlasID));
 }
 
 void CoordinatedLayerTreeHostProxy::createCompositingLayers(
@@ -281,7 +280,6 @@ void CoordinatedLayerTreeHostProxy::setLayerRepaintCount(CoordinatedLayerID id,
 }
 
 void CoordinatedLayerTreeHostProxy::purgeBackingStores() {
-  m_surfaces.clear();
   m_drawingAreaProxy->page()->process()->send(
       Messages::CoordinatedLayerTreeHost::PurgeBackingStores(),
       m_drawingAreaProxy->page()->pageID());
