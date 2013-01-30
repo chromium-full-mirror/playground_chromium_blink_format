@@ -407,7 +407,7 @@ struct Node {
   // ignored. In particular, anything other than ArithMul does not need
   // to know if it can speculate on negative zero.
   NodeFlags arithNodeFlags() {
-    NodeFlags result = m_flags;
+    NodeFlags result = m_flags & NodeArithFlagsMask;
     if (op() == ArithMul || op() == ArithDiv || op() == ArithMod)
       return result;
     return result & ~NodeNeedsNegZero;
