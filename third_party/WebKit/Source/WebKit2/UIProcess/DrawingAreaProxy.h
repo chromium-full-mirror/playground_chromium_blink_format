@@ -94,7 +94,6 @@ class DrawingAreaProxy {
   }
   virtual void setVisibleContentsRect(
       const WebCore::FloatRect& /* visibleContentsRect */,
-      float /* scale */,
       const WebCore::FloatPoint& /* trajectoryVector */) {}
   virtual void didReceiveCoordinatedLayerTreeHostProxyMessage(
       CoreIPC::Connection*,

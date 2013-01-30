@@ -85,7 +85,7 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
     m_isSuspended = false;
     scheduleLayerFlush();
   }
-  virtual void deviceOrPageScaleFactorChanged() {}
+  virtual void deviceOrPageScaleFactorChanged() OVERRIDE;
   virtual PassRefPtr<CoordinatedImageBacking> createImageBackingIfNeeded(
       WebCore::Image*) OVERRIDE;
 
@@ -105,7 +105,6 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   virtual void renderNextFrame();
   virtual void purgeBackingStores();
   virtual void setVisibleContentsRect(const WebCore::FloatRect&,
-                                      float scale,
                                       const WebCore::FloatPoint&);
   virtual void didReceiveCoordinatedLayerTreeHostMessage(
       CoreIPC::Connection*,
@@ -160,6 +159,8 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& clipRect);
+  virtual float deviceScaleFactor() const OVERRIDE;
+  virtual float pageScaleFactor() const OVERRIDE;
 
   // CoordinatedImageBacking::Coordinator
   virtual void createImageBacking(CoordinatedImageBackingID) OVERRIDE;
@@ -236,7 +237,6 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
   bool m_waitingForUIProcess;
   bool m_isSuspended;
   WebCore::FloatRect m_visibleContentsRect;
-  float m_contentsScale;
   bool m_shouldSendScrollPositionUpdate;
 
   LayerTreeContext m_layerTreeContext;

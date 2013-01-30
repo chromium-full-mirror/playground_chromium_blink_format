@@ -71,7 +71,6 @@ class CoordinatedLayerTreeHostProxy {
   void setRootCompositingLayer(CoordinatedLayerID);
   void setContentsSize(const WebCore::FloatSize&);
   void setVisibleContentsRect(const WebCore::FloatRect&,
-                              float pageScaleFactor,
                               const WebCore::FloatPoint& trajectoryVector);
   void didRenderFrame(const WebCore::IntSize& contentsSize,
                       const WebCore::IntRect& coveredRect);
@@ -117,15 +116,12 @@ class CoordinatedLayerTreeHostProxy {
 #endif
   void setBackgroundColor(const WebCore::Color&);
 
-  float deviceScaleFactor() const;
-
  protected:
   void dispatchUpdate(const Function<void()>&);
 
   DrawingAreaProxy* m_drawingAreaProxy;
   RefPtr<LayerTreeRenderer> m_renderer;
   WebCore::FloatRect m_lastSentVisibleRect;
-  float m_lastSentScale;
   WebCore::FloatPoint m_lastSentTrajectoryVector;
   typedef HashMap<uint32_t /* atlasID */, RefPtr<CoordinatedSurface>>
       SurfaceMap;

@@ -425,11 +425,10 @@ void DrawingAreaProxyImpl::didReceiveCoordinatedLayerTreeHostProxyMessage(
 
 void DrawingAreaProxyImpl::setVisibleContentsRect(
     const WebCore::FloatRect& visibleContentsRect,
-    float scale,
     const WebCore::FloatPoint& trajectoryVector) {
   if (m_coordinatedLayerTreeHostProxy)
-    m_coordinatedLayerTreeHostProxy->setVisibleContentsRect(
-        visibleContentsRect, scale, trajectoryVector);
+    m_coordinatedLayerTreeHostProxy->setVisibleContentsRect(visibleContentsRect,
+                                                            trajectoryVector);
 }
 
 #endif

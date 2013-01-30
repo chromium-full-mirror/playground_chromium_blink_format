@@ -208,6 +208,9 @@ void PageViewportController::didRenderFrame(const IntSize& contentsSize,
     FloatPoint currentDiscretePos = roundedIntPoint(m_contentsPosition);
     FloatPoint pixelAlignedPos = pixelAlignedFloatPoint(currentDiscretePos);
     m_contentsPosition = boundContentsPosition(pixelAlignedPos);
+
+    m_webPageProxy->scalePage(m_pageScaleFactor,
+                              roundedIntPoint(m_contentsPosition));
   }
 
   // There might be rendered frames not covering our requested position yet,
@@ -277,7 +280,7 @@ void PageViewportController::didChangeContentsVisibility(
   if (!m_pendingPositionChange)
     m_contentsPosition = position;
   if (!m_pendingScaleChange)
-    m_pageScaleFactor = scale;
+    applyScaleAfterRenderingContents(scale);
 
   syncVisibleContents(trajectoryVector);
 }
@@ -291,8 +294,7 @@ void PageViewportController::syncVisibleContents(
   FloatRect visibleContentsRect(boundContentsPosition(m_contentsPosition),
                                 visibleContentsSize());
   visibleContentsRect.intersect(FloatRect(FloatPoint::zero(), m_contentsSize));
-  drawingArea->setVisibleContentsRect(visibleContentsRect, m_pageScaleFactor,
-                                      trajectoryVector);
+  drawingArea->setVisibleContentsRect(visibleContentsRect, trajectoryVector);
 
   m_client->didChangeVisibleContents();
 }
@@ -348,6 +350,9 @@ void PageViewportController::resumeContent() {
 }
 
 void PageViewportController::applyScaleAfterRenderingContents(float scale) {
+  if (m_pageScaleFactor == scale)
+    return;
+
   m_pageScaleFactor = scale;
   m_pendingScaleChange = true;
   syncVisibleContents();
@@ -355,6 +360,9 @@ void PageViewportController::applyScaleAfterRenderingContents(float scale) {
 
 void PageViewportController::applyPositionAfterRenderingContents(
     const FloatPoint& pos) {
+  if (m_contentsPosition == pos)
+    return;
+
   m_contentsPosition = pos;
   m_pendingPositionChange = true;
   syncVisibleContents();

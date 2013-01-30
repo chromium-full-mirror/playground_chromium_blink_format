@@ -137,6 +137,7 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   virtual void setNeedsDisplay() OVERRIDE;
   virtual void setNeedsDisplayInRect(const FloatRect&) OVERRIDE;
   virtual void setContentsNeedsDisplay() OVERRIDE;
+  virtual void deviceOrPageScaleFactorChanged() OVERRIDE;
   virtual void flushCompositingState(const FloatRect&) OVERRIDE;
   virtual void flushCompositingStateForThisLayerOnly() OVERRIDE;
 #if ENABLE(CSS_FILTERS)
@@ -158,7 +159,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
                              FloatPoint3D& anchorPoint,
                              FloatSize& alignmentOffset);
 
-  void setContentsScale(float);
   void setVisibleContentRectTrajectoryVector(const FloatPoint&);
 
   void setRootLayer(bool);
@@ -286,7 +286,6 @@ class CoordinatedGraphicsLayer : public GraphicsLayer,
   WebKit::CoordinatedGraphicsLayerClient* m_coordinator;
   OwnPtr<TiledBackingStore> m_mainBackingStore;
   OwnPtr<TiledBackingStore> m_previousBackingStore;
-  float m_contentsScale;
 
   RefPtr<Image> m_compositedImage;
   NativeImagePtr m_compositedNativeImagePtr;

@@ -878,7 +878,7 @@ void QQuickWebViewLegacyPrivate::updateViewportSize() {
   // ratio
   // of the underlying window, thus we set the effective scale to 1 here.
   webPageProxy->drawingArea()->setVisibleContentsRect(
-      FloatRect(FloatPoint(), FloatSize(viewportSize)), 1, FloatPoint());
+      FloatRect(FloatPoint(), FloatSize(viewportSize)), FloatPoint());
 }
 
 qreal QQuickWebViewLegacyPrivate::zoomFactor() const {

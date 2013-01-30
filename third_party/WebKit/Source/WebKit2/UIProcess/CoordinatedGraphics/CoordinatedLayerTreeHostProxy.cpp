@@ -41,8 +41,7 @@ using namespace WebCore;
 CoordinatedLayerTreeHostProxy::CoordinatedLayerTreeHostProxy(
     DrawingAreaProxy* drawingAreaProxy)
     : m_drawingAreaProxy(drawingAreaProxy),
-      m_renderer(adoptRef(new LayerTreeRenderer(this))),
-      m_lastSentScale(0) {}
+      m_renderer(adoptRef(new LayerTreeRenderer(this))) {}
 
 CoordinatedLayerTreeHostProxy::~CoordinatedLayerTreeHostProxy() {
   m_renderer->detach();
@@ -50,10 +49,6 @@ CoordinatedLayerTreeHostProxy::~CoordinatedLayerTreeHostProxy() {
 
 void CoordinatedLayerTreeHostProxy::updateViewport() {
   m_drawingAreaProxy->updateViewport();
-}
-
-float CoordinatedLayerTreeHostProxy::deviceScaleFactor() const {
-  return m_drawingAreaProxy->page()->deviceScaleFactor();
 }
 
 void CoordinatedLayerTreeHostProxy::dispatchUpdate(
@@ -213,24 +208,20 @@ void CoordinatedLayerTreeHostProxy::setAnimationsLocked(bool locked) {
 
 void CoordinatedLayerTreeHostProxy::setVisibleContentsRect(
     const FloatRect& rect,
-    float pageScaleFactor,
     const FloatPoint& trajectoryVector) {
   // Inform the renderer to adjust viewport-fixed layers.
   dispatchUpdate(
       bind(&LayerTreeRenderer::setVisibleContentsRect, m_renderer.get(), rect));
 
-  const float effectiveScale = deviceScaleFactor() * pageScaleFactor;
-
-  if (rect == m_lastSentVisibleRect && effectiveScale == m_lastSentScale &&
+  if (rect == m_lastSentVisibleRect &&
       trajectoryVector == m_lastSentTrajectoryVector)
     return;
 
   m_drawingAreaProxy->page()->process()->send(
       Messages::CoordinatedLayerTreeHost::SetVisibleContentsRect(
-          rect, effectiveScale, trajectoryVector),
+          rect, trajectoryVector),
       m_drawingAreaProxy->page()->pageID());
   m_lastSentVisibleRect = rect;
-  m_lastSentScale = effectiveScale;
   m_lastSentTrajectoryVector = trajectoryVector;
 }
 
