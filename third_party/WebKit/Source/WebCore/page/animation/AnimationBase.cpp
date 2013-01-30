@@ -78,7 +78,6 @@ AnimationBase::AnimationBase(const Animation* transition,
                              RenderObject* renderer,
                              CompositeAnimation* compAnim)
     : m_animState(AnimationStateNew),
-      m_isAnimating(false),
       m_isAccelerated(false),
       m_transformFunctionListValid(false)
 #if ENABLE(CSS_FILTERS)
