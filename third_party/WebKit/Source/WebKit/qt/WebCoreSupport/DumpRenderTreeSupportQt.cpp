@@ -1104,6 +1104,8 @@ QString DumpRenderTreeSupportQt::frameRenderTreeDump(
 }
 
 void DumpRenderTreeSupportQt::clearNotificationPermissions() {
+#if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
   WebCore::NotificationPresenterClientQt::notificationPresenter()
       ->clearCachedPermissions();
+#endif
 }
