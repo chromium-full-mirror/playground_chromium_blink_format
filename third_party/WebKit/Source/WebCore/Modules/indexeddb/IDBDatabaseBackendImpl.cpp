@@ -1099,7 +1099,7 @@ void IDBDatabaseBackendImpl::setIndexKeys(int64_t transactionId,
                                           const Vector<IndexKeys>& indexKeys) {
   IDB_TRACE("IDBDatabaseBackendImpl::setIndexKeys");
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  if (!transaction || transaction->isFinished())
+  if (!transaction)
     return;
   ASSERT(transaction->mode() == IDBTransaction::VERSION_CHANGE);
 
@@ -1161,13 +1161,11 @@ void IDBDatabaseBackendImpl::setIndexesReady(int64_t transactionId,
   IDB_TRACE("IDBObjectStoreBackendImpl::setIndexesReady");
 
   IDBTransactionBackendImpl* transaction = m_transactions.get(transactionId);
-  if (!transaction || transaction->isFinished())
+  if (!transaction)
     return;
 
-  if (!transaction->scheduleTask(
-          IDBDatabaseBackendInterface::PreemptiveTask,
-          SetIndexesReadyOperation::create(indexIds.size())))
-    ASSERT_NOT_REACHED();
+  transaction->scheduleTask(IDBDatabaseBackendInterface::PreemptiveTask,
+                            SetIndexesReadyOperation::create(indexIds.size()));
 }
 
 void SetIndexesReadyOperation::perform(IDBTransactionBackendImpl* transaction) {
@@ -1604,13 +1602,12 @@ void IDBDatabaseBackendImpl::runIntVersionChangeTransaction(
   RefPtr<IDBTransactionBackendImpl> transaction =
       m_transactions.get(transactionId);
 
-  if (!transaction->scheduleTask(
-          VersionChangeOperation::create(this, transactionId, requestedVersion,
-                                         callbacks, databaseCallbacks),
-          VersionChangeAbortOperation::create(this, m_metadata.version,
-                                              m_metadata.intVersion))) {
-    ASSERT_NOT_REACHED();
-  }
+  transaction->scheduleTask(
+      VersionChangeOperation::create(this, transactionId, requestedVersion,
+                                     callbacks, databaseCallbacks),
+      VersionChangeAbortOperation::create(this, m_metadata.version,
+                                          m_metadata.intVersion));
+
   ASSERT(!m_pendingSecondHalfOpen);
   m_databaseCallbacksSet.add(databaseCallbacks);
 }

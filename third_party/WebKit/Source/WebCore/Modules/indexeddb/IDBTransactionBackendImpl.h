@@ -71,13 +71,11 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   void run();
   IDBTransaction::Mode mode() const { return m_mode; }
   const HashSet<int64_t>& scope() const { return m_objectStoreIds; }
-  bool isFinished() const { return m_state == Finished; }
-  bool scheduleTask(PassOwnPtr<Operation> task,
+  void scheduleTask(PassOwnPtr<Operation> task,
                     PassOwnPtr<Operation> abortTask = nullptr) {
-    return scheduleTask(IDBDatabaseBackendInterface::NormalTask, task,
-                        abortTask);
+    scheduleTask(IDBDatabaseBackendInterface::NormalTask, task, abortTask);
   }
-  bool scheduleTask(IDBDatabaseBackendInterface::TaskType,
+  void scheduleTask(IDBDatabaseBackendInterface::TaskType,
                     PassOwnPtr<Operation>,
                     PassOwnPtr<Operation> abortTask = nullptr);
   void registerOpenCursor(IDBCursorBackendImpl*);
