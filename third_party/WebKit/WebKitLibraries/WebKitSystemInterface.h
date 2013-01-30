@@ -556,11 +556,6 @@ WKSandboxExtensionRef WKSandboxExtensionCreateFromSerializedFormat(
 
 OSStatus WKEnableSandboxStyleFileQuarantine(void);
 
-bool WKEnterPluginSandbox(const char* profile,
-                          const char* parameters[],
-                          const char* readOnlyPaths[],
-                          const char* readWritePaths[]);
-
 int WKRecommendedScrollerStyle(void);
 
 bool WKExecutableWasLinkedOnOrBeforeSnowLeopard(void);
