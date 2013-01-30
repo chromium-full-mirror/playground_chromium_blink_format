@@ -104,7 +104,7 @@ class NotificationPresenterClientQt : public NotificationClient {
 
   void cancel(NotificationWrapper*);
 
-  void allowNotificationForFrame(Frame*);
+  void setNotificationsAllowedForFrame(Frame*, bool allowed);
 
   static bool dumpNotification;
 

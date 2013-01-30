@@ -1324,9 +1324,10 @@ QString QWebPageAdapter::contextMenuItemTagForAction(
 }
 
 #if ENABLE(NOTIFICATIONS) || ENABLE(LEGACY_NOTIFICATIONS)
-void QWebPageAdapter::allowNotificationsForFrame(QWebFrameAdapter* frame) {
+void QWebPageAdapter::setNotificationsAllowedForFrame(QWebFrameAdapter* frame,
+                                                      bool allowed) {
   NotificationPresenterClientQt::notificationPresenter()
-      ->allowNotificationForFrame(frame->frame);
+      ->setNotificationsAllowedForFrame(frame->frame, allowed);
 }
 
 void QWebPageAdapter::addNotificationPresenterClient() {

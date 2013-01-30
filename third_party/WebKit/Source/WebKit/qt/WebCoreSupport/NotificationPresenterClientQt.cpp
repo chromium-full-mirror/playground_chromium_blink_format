@@ -319,6 +319,13 @@ void NotificationPresenterClientQt::requestPermission(
     printf("DESKTOP NOTIFICATION PERMISSION REQUESTED: %s\n",
            QString(context->securityOrigin()->toString()).toUtf8().constData());
 
+  NotificationClient::Permission permission = checkPermission(context);
+  if (permission != NotificationClient::PermissionNotAllowed) {
+    if (callback)
+      callback->handleEvent();
+    return;
+  }
+
   QHash<ScriptExecutionContext*, CallbacksInfo>::iterator iter =
       m_pendingPermissionRequests.find(context);
   if (iter != m_pendingPermissionRequests.end())
@@ -344,6 +351,13 @@ void NotificationPresenterClientQt::requestPermission(
   if (dumpNotification)
     printf("DESKTOP NOTIFICATION PERMISSION REQUESTED: %s\n",
            QString(context->securityOrigin()->toString()).toUtf8().constData());
+
+  NotificationClient::Permission permission = checkPermission(context);
+  if (permission != NotificationClient::PermissionNotAllowed) {
+    if (callback)
+      callback->handleEvent(Notification::permissionString(permission));
+    return;
+  }
 
   QHash<ScriptExecutionContext*, CallbacksInfo>::iterator iter =
       m_pendingPermissionRequests.find(context);
@@ -394,9 +408,17 @@ void NotificationPresenterClientQt::cancelRequestsForPermission(
   page->notificationsPermissionRequestCancelled(frame);
 }
 
-void NotificationPresenterClientQt::allowNotificationForFrame(Frame* frame) {
-  m_cachedPermissions.insert(frame->document(),
-                             NotificationClient::PermissionAllowed);
+void NotificationPresenterClientQt::setNotificationsAllowedForFrame(
+    Frame* frame,
+    bool allowed) {
+  ASSERT(frame->document());
+  if (!frame->document())
+    return;
+
+  NotificationClient::Permission permission =
+      allowed ? NotificationClient::PermissionAllowed
+              : NotificationClient::PermissionDenied;
+  m_cachedPermissions.insert(frame->document(), permission);
 
   QHash<ScriptExecutionContext*, CallbacksInfo>::iterator iter =
       m_pendingPermissionRequests.begin();
@@ -421,8 +443,7 @@ void NotificationPresenterClientQt::allowNotificationForFrame(Frame* frame) {
   Q_FOREACH (const RefPtr<NotificationPermissionCallback>& callback,
              callbacks) {
     if (callback)
-      callback->handleEvent(Notification::permissionString(
-          NotificationClient::PermissionAllowed));
+      callback->handleEvent(Notification::permissionString(permission));
   }
 #endif
   m_pendingPermissionRequests.remove(iter.key());
