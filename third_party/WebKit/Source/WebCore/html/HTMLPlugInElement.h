@@ -84,7 +84,6 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
   virtual bool isPresentationAttribute(const QualifiedName&) const OVERRIDE;
   virtual void collectStyleForPresentationAttribute(const Attribute&,
                                                     StylePropertySet*) OVERRIDE;
-  virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   // Subclasses should use guardedDispatchBeforeLoadEvent instead of calling
   // dispatchBeforeLoadEvent directly.
@@ -101,6 +100,8 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
                                                           // call this by
                                                           // mistake.
 
+  virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
+
   virtual void defaultEventHandler(Event*);
 
   virtual RenderWidget* renderWidgetForJSBindings() const = 0;
@@ -108,7 +109,6 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isPluginElement() const;
 
- private:
   mutable ScriptInstance m_instance;
 #if ENABLE(NETSCAPE_PLUGIN_API)
   NPObject* m_NPObject;
