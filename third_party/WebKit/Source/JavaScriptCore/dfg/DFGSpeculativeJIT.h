@@ -262,10 +262,6 @@ class SpeculativeJIT {
     return result;
   }
 
-  static void markCellCard(MacroAssembler&,
-                           GPRReg ownerGPR,
-                           GPRReg scratchGPR1,
-                           GPRReg scratchGPR2);
   static void writeBarrier(MacroAssembler&,
                            GPRReg ownerGPR,
                            GPRReg scratchGPR1,
