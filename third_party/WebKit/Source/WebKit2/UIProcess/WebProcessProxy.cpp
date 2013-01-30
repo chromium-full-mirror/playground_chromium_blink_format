@@ -26,6 +26,7 @@
 #include "config.h"
 #include "WebProcessProxy.h"
 
+#include "CustomProtocolManagerProxyMessages.h"
 #include "DataReference.h"
 #include "DownloadProxyMap.h"
 #include "PluginInfoStore.h"
@@ -462,13 +463,15 @@ void WebProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
   if (m_context->dispatchMessage(connection, messageID, decoder))
     return;
 
-  if (messageID.is<CoreIPC::MessageClassWebProcessProxy>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::WebProcessProxy::messageReceiverName()) {
     didReceiveWebProcessProxyMessage(connection, messageID, decoder);
     return;
   }
 
 #if ENABLE(CUSTOM_PROTOCOLS)
-  if (messageID.is<CoreIPC::MessageClassCustomProtocolManagerProxy>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::CustomProtocolManagerProxy::messageReceiverName()) {
 #if ENABLE(NETWORK_PROCESS)
     ASSERT(!context()->usesNetworkProcess());
 #endif
@@ -502,7 +505,8 @@ void WebProcessProxy::didReceiveSyncMessage(
                                      replyEncoder))
     return;
 
-  if (messageID.is<CoreIPC::MessageClassWebProcessProxy>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::WebProcessProxy::messageReceiverName()) {
     didReceiveSyncWebProcessProxyMessage(connection, messageID, decoder,
                                          replyEncoder);
     return;
@@ -525,7 +529,8 @@ void WebProcessProxy::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     bool& didHandleMessage) {
-  if (messageID.is<CoreIPC::MessageClassWebProcessProxy>())
+  if (decoder.messageReceiverName() ==
+      Messages::WebProcessProxy::messageReceiverName())
     didReceiveWebProcessProxyMessageOnConnectionWorkQueue(
         connection, messageID, decoder, didHandleMessage);
 }

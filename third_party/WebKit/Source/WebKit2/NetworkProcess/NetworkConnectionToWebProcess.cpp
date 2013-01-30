@@ -27,6 +27,7 @@
 #include "NetworkConnectionToWebProcess.h"
 
 #include "ConnectionStack.h"
+#include "NetworkConnectionToWebProcessMessages.h"
 #include "NetworkProcess.h"
 #include "NetworkResourceLoader.h"
 #include "RemoteNetworkingContext.h"
@@ -64,7 +65,8 @@ void NetworkConnectionToWebProcess::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
-  if (messageID.is<CoreIPC::MessageClassNetworkConnectionToWebProcess>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::NetworkConnectionToWebProcess::messageReceiverName()) {
     didReceiveNetworkConnectionToWebProcessMessage(connection, messageID,
                                                    decoder);
     return;
@@ -78,7 +80,8 @@ void NetworkConnectionToWebProcess::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& reply) {
-  if (messageID.is<CoreIPC::MessageClassNetworkConnectionToWebProcess>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::NetworkConnectionToWebProcess::messageReceiverName()) {
     didReceiveSyncNetworkConnectionToWebProcessMessage(connection, messageID,
                                                        decoder, reply);
     return;

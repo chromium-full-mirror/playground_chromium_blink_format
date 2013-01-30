@@ -33,6 +33,7 @@
 #include "SecItemRequestData.h"
 #include "SecItemResponseData.h"
 #include "SecItemShimLibrary.h"
+#include "SecItemShimMessages.h"
 #include "SecItemShimProxyMessages.h"
 #include <Security/Security.h>
 #include <dlfcn.h>
@@ -139,7 +140,8 @@ void SecItemShim::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     bool& didHandleMessage) {
-  if (messageID.is<CoreIPC::MessageClassSecItemShim>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::SecItemShim::messageReceiverName()) {
     didReceiveSecItemShimMessageOnConnectionWorkQueue(
         connection, messageID, decoder, didHandleMessage);
     return;

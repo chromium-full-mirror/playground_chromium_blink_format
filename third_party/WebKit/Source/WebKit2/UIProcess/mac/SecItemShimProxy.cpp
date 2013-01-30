@@ -31,6 +31,7 @@
 #include "SecItemRequestData.h"
 #include "SecItemResponseData.h"
 #include "SecItemShimMessages.h"
+#include "SecItemShimProxyMessages.h"
 #include <Security/SecItem.h>
 
 namespace WebKit {
@@ -115,7 +116,8 @@ void SecItemShimProxy::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     bool& didHandleMessage) {
-  if (messageID.is<CoreIPC::MessageClassSecItemShimProxy>()) {
+  if (decoder.messageReceiverName() ==
+      Messages::SecItemShimProxy::messageReceiverName()) {
     didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(
         connection, messageID, decoder, didHandleMessage);
     return;

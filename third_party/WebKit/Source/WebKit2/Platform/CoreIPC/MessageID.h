@@ -172,11 +172,6 @@ class MessageID {
             flags << 24 | (MessageKindTraits<EnumType>::messageClass) << 16 |
             messageKind)) {}
 
-  template <MessageClass K>
-  bool is() const {
-    return getClass() == K;
-  }
-
   static MessageID fromInt(unsigned i) {
     MessageID messageID;
     messageID.m_messageID = stripMostSignificantBit(i);
