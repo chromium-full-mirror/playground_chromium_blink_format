@@ -142,8 +142,8 @@ void SecItemShim::didReceiveMessageOnConnectionWorkQueue(
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==
       Messages::SecItemShim::messageReceiverName()) {
-    didReceiveSecItemShimMessageOnConnectionWorkQueue(
-        connection, messageID, decoder, didHandleMessage);
+    didReceiveSecItemShimMessageOnConnectionWorkQueue(connection, decoder,
+                                                      didHandleMessage);
     return;
   }
 }

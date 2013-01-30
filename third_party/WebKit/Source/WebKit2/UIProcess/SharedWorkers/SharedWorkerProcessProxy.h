@@ -92,7 +92,6 @@ class SharedWorkerProcessProxy : public RefCounted<SharedWorkerProcessProxy>,
 
   // Message handlers
   void didReceiveSharedWorkerProcessProxyMessage(CoreIPC::Connection*,
-                                                 CoreIPC::MessageID,
                                                  CoreIPC::MessageDecoder&);
   void didCreateWebProcessConnection(const CoreIPC::Attachment&);
 

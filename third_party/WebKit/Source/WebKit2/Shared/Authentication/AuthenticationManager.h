@@ -81,7 +81,6 @@ class AuthenticationManager : public WebProcessSupplement,
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveAuthenticationManagerMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&);
 
   bool tryUsePlatformCertificateInfoForChallenge(

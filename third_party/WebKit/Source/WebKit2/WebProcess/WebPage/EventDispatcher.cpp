@@ -76,8 +76,8 @@ void EventDispatcher::didReceiveMessageOnConnectionWorkQueue(
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==
       Messages::EventDispatcher::messageReceiverName()) {
-    didReceiveEventDispatcherMessageOnConnectionWorkQueue(
-        connection, messageID, decoder, didHandleMessage);
+    didReceiveEventDispatcherMessageOnConnectionWorkQueue(connection, decoder,
+                                                          didHandleMessage);
     return;
   }
 }

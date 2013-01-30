@@ -52,7 +52,6 @@ class NPObjectMessageReceiver {
 
   void didReceiveSyncNPObjectMessageReceiverMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
 

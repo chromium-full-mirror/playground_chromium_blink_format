@@ -109,7 +109,6 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
 
   // Message Handlers
   void didReceiveNetworkProcessMessage(CoreIPC::Connection*,
-                                       CoreIPC::MessageID,
                                        CoreIPC::MessageDecoder&);
   void initializeNetworkProcess(const NetworkProcessCreationParameters&);
   void createNetworkConnectionToWebProcess();

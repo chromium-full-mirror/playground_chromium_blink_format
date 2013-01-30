@@ -129,7 +129,7 @@ void WebProcessConnection::didReceiveMessage(CoreIPC::Connection* connection,
 
   if (decoder.messageReceiverName() ==
       Messages::WebProcessConnection::messageReceiverName()) {
-    didReceiveWebProcessConnectionMessage(connection, messageID, decoder);
+    didReceiveWebProcessConnectionMessage(connection, decoder);
     return;
   }
 
@@ -145,8 +145,8 @@ void WebProcessConnection::didReceiveMessage(CoreIPC::Connection* connection,
 
   PluginController::PluginDestructionProtector protector(
       pluginControllerProxy->asPluginController());
-  pluginControllerProxy->didReceivePluginControllerProxyMessage(
-      connection, messageID, decoder);
+  pluginControllerProxy->didReceivePluginControllerProxyMessage(connection,
+                                                                decoder);
 }
 
 void WebProcessConnection::didReceiveSyncMessage(
@@ -160,7 +160,7 @@ void WebProcessConnection::didReceiveSyncMessage(
   uint64_t destinationID = decoder.destinationID();
 
   if (!destinationID) {
-    didReceiveSyncWebProcessConnectionMessage(connection, messageID, decoder,
+    didReceiveSyncWebProcessConnectionMessage(connection, decoder,
                                               replyEncoder);
     return;
   }
@@ -180,7 +180,7 @@ void WebProcessConnection::didReceiveSyncMessage(
   PluginController::PluginDestructionProtector protector(
       pluginControllerProxy->asPluginController());
   pluginControllerProxy->didReceiveSyncPluginControllerProxyMessage(
-      connection, messageID, decoder, replyEncoder);
+      connection, decoder, replyEncoder);
 }
 
 void WebProcessConnection::didClose(CoreIPC::Connection*) {

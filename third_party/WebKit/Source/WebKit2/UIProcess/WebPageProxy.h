@@ -935,10 +935,8 @@ class WebPageProxy : public APIObject
 
   // Implemented in generated WebPageProxyMessageReceiver.cpp
   void didReceiveWebPageProxyMessage(CoreIPC::Connection*,
-                                     CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&);
   void didReceiveSyncWebPageProxyMessage(CoreIPC::Connection*,
-                                         CoreIPC::MessageID,
                                          CoreIPC::MessageDecoder&,
                                          OwnPtr<CoreIPC::MessageEncoder>&);
 

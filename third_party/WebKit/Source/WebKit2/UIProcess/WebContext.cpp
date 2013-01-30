@@ -976,7 +976,7 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
                                    CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::WebContext::messageReceiverName()) {
-    didReceiveWebContextMessage(connection, messageID, decoder);
+    didReceiveWebContextMessage(connection, decoder);
     return;
   }
 
@@ -1007,8 +1007,7 @@ void WebContext::didReceiveSyncMessage(
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   if (decoder.messageReceiverName() ==
       Messages::WebContext::messageReceiverName()) {
-    didReceiveSyncWebContextMessage(connection, messageID, decoder,
-                                    replyEncoder);
+    didReceiveSyncWebContextMessage(connection, decoder, replyEncoder);
     return;
   }
 

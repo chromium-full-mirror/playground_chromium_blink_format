@@ -86,7 +86,6 @@ class WebApplicationCacheManagerProxy : public APIObject,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebApplicationCacheManagerProxyMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&);
 
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;

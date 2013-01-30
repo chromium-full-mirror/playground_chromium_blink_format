@@ -63,7 +63,6 @@ class SharedWorkerProcess : public ChildProcess {
 
   // Message handlers.
   void didReceiveSharedWorkerProcessMessage(CoreIPC::Connection*,
-                                            CoreIPC::MessageID,
                                             CoreIPC::MessageDecoder&);
   void initializeSharedWorkerProcess(
       const SharedWorkerProcessCreationParameters&);

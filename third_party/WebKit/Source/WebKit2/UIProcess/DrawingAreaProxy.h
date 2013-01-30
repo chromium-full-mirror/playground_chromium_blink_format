@@ -61,7 +61,6 @@ class DrawingAreaProxy {
   DrawingAreaType type() const { return m_type; }
 
   void didReceiveDrawingAreaProxyMessage(CoreIPC::Connection*,
-                                         CoreIPC::MessageID,
                                          CoreIPC::MessageDecoder&);
 
   virtual void deviceScaleFactorDidChange() = 0;

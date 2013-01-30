@@ -2058,8 +2058,7 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::DrawingAreaProxy::messageReceiverName()) {
-    m_drawingArea->didReceiveDrawingAreaProxyMessage(connection, messageID,
-                                                     decoder);
+    m_drawingArea->didReceiveDrawingAreaProxyMessage(connection, decoder);
     return;
   }
 
@@ -2076,8 +2075,7 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
   if (decoder.messageReceiverName() ==
       Messages::WebInspectorProxy::messageReceiverName()) {
     if (WebInspectorProxy* inspector = this->inspector())
-      inspector->didReceiveWebInspectorProxyMessage(connection, messageID,
-                                                    decoder);
+      inspector->didReceiveWebInspectorProxyMessage(connection, decoder);
     return;
   }
 #endif
@@ -2090,7 +2088,7 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
   }
 #endif
 
-  didReceiveWebPageProxyMessage(connection, messageID, decoder);
+  didReceiveWebPageProxyMessage(connection, decoder);
 }
 
 void WebPageProxy::didReceiveSyncMessage(
@@ -2102,8 +2100,8 @@ void WebPageProxy::didReceiveSyncMessage(
   if (decoder.messageReceiverName() ==
       Messages::WebInspectorProxy::messageReceiverName()) {
     if (WebInspectorProxy* inspector = this->inspector())
-      inspector->didReceiveSyncWebInspectorProxyMessage(connection, messageID,
-                                                        decoder, replyEncoder);
+      inspector->didReceiveSyncWebInspectorProxyMessage(connection, decoder,
+                                                        replyEncoder);
     return;
   }
 #endif
@@ -2118,8 +2116,7 @@ void WebPageProxy::didReceiveSyncMessage(
 #endif
 
   // FIXME: Do something with reply.
-  didReceiveSyncWebPageProxyMessage(connection, messageID, decoder,
-                                    replyEncoder);
+  didReceiveSyncWebPageProxyMessage(connection, decoder, replyEncoder);
 }
 
 void WebPageProxy::didCreateMainFrame(uint64_t frameID) {

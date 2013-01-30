@@ -63,10 +63,8 @@ class DownloadProxy : public APIObject, public CoreIPC::MessageReceiver {
   void processDidClose();
 
   void didReceiveDownloadProxyMessage(CoreIPC::Connection*,
-                                      CoreIPC::MessageID,
                                       CoreIPC::MessageDecoder&);
   void didReceiveSyncDownloadProxyMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
                                           CoreIPC::MessageDecoder&,
                                           OwnPtr<CoreIPC::MessageEncoder>&);
 

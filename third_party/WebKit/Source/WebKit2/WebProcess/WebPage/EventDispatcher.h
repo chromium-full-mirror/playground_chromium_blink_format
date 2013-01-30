@@ -69,7 +69,6 @@ class EventDispatcher : public CoreIPC::Connection::QueueClient {
   // Implemented in generated EventDispatcherMessageReceiver.cpp
   void didReceiveEventDispatcherMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 

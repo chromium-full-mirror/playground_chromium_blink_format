@@ -64,11 +64,9 @@ class PluginControllerProxy : PluginController {
   void destroy();
 
   void didReceivePluginControllerProxyMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&);
   void didReceiveSyncPluginControllerProxyMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
 

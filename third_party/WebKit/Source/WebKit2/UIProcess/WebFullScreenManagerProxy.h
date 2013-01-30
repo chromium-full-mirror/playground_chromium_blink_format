@@ -106,11 +106,9 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
   PlatformWebView* m_webView;
 
   void didReceiveWebFullScreenManagerProxyMessage(CoreIPC::Connection*,
-                                                  CoreIPC::MessageID,
                                                   CoreIPC::MessageDecoder&);
   void didReceiveSyncWebFullScreenManagerProxyMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
 };

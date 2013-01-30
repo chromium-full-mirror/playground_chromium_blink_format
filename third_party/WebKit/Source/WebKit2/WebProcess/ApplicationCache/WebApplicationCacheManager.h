@@ -56,7 +56,6 @@ class WebApplicationCacheManager : public WebProcessSupplement,
                          CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebApplicationCacheManagerMessage(CoreIPC::Connection*,
-                                                   CoreIPC::MessageID,
                                                    CoreIPC::MessageDecoder&);
 
   ChildProcess* m_childProcess;

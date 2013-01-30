@@ -61,7 +61,7 @@ void NetworkProcessConnection::didReceiveMessage(
                 .webResourceLoadScheduler()
                 .webResourceLoaderForIdentifier(decoder.destinationID()))
       webResourceLoader->didReceiveWebResourceLoaderMessage(connection,
-                                                            messageID, decoder);
+                                                            decoder);
 
     return;
   }
@@ -81,7 +81,7 @@ void NetworkProcessConnection::didReceiveSyncMessage(
                 .webResourceLoadScheduler()
                 .webResourceLoaderForIdentifier(decoder.destinationID()))
       webResourceLoader->didReceiveSyncWebResourceLoaderMessage(
-          connection, messageID, decoder, replyEncoder);
+          connection, decoder, replyEncoder);
 
     return;
   }

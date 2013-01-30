@@ -244,7 +244,7 @@ void NPRemoteObjectMap::didReceiveSyncMessage(
     return;
 
   messageReceiver->didReceiveSyncNPObjectMessageReceiverMessage(
-      connection, messageID, decoder, replyEncoder);
+      connection, decoder, replyEncoder);
 }
 
 }  // namespace WebKit

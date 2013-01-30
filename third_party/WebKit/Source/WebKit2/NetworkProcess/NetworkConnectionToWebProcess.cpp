@@ -67,8 +67,7 @@ void NetworkConnectionToWebProcess::didReceiveMessage(
     CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::NetworkConnectionToWebProcess::messageReceiverName()) {
-    didReceiveNetworkConnectionToWebProcessMessage(connection, messageID,
-                                                   decoder);
+    didReceiveNetworkConnectionToWebProcessMessage(connection, decoder);
     return;
   }
 
@@ -82,8 +81,8 @@ void NetworkConnectionToWebProcess::didReceiveSyncMessage(
     OwnPtr<CoreIPC::MessageEncoder>& reply) {
   if (decoder.messageReceiverName() ==
       Messages::NetworkConnectionToWebProcess::messageReceiverName()) {
-    didReceiveSyncNetworkConnectionToWebProcessMessage(connection, messageID,
-                                                       decoder, reply);
+    didReceiveSyncNetworkConnectionToWebProcessMessage(connection, decoder,
+                                                       reply);
     return;
   }
   ASSERT_NOT_REACHED();

@@ -102,7 +102,7 @@ void PluginProcessConnection::didReceiveMessage(
   if (!pluginProxy)
     return;
 
-  pluginProxy->didReceivePluginProxyMessage(connection, messageID, decoder);
+  pluginProxy->didReceivePluginProxyMessage(connection, decoder);
 }
 
 void PluginProcessConnection::didReceiveSyncMessage(
@@ -120,7 +120,7 @@ void PluginProcessConnection::didReceiveSyncMessage(
   uint64_t destinationID = decoder.destinationID();
 
   if (!destinationID) {
-    didReceiveSyncPluginProcessConnectionMessage(connection, messageID, decoder,
+    didReceiveSyncPluginProcessConnectionMessage(connection, decoder,
                                                  replyEncoder);
     return;
   }
@@ -129,7 +129,7 @@ void PluginProcessConnection::didReceiveSyncMessage(
   if (!pluginProxy)
     return;
 
-  pluginProxy->didReceiveSyncPluginProxyMessage(connection, messageID, decoder,
+  pluginProxy->didReceiveSyncPluginProxyMessage(connection, decoder,
                                                 replyEncoder);
 }
 

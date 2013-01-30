@@ -617,7 +617,7 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
 
   if (decoder.messageReceiverName() ==
       Messages::WebProcess::messageReceiverName()) {
-    didReceiveWebProcessMessage(connection, messageID, decoder);
+    didReceiveWebProcessMessage(connection, decoder);
     return;
   }
 
@@ -669,8 +669,8 @@ void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==
       Messages::WebProcess::messageReceiverName()) {
-    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, messageID,
-                                                     decoder, didHandleMessage);
+    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, decoder,
+                                                     didHandleMessage);
     return;
   }
 }

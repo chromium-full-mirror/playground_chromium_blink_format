@@ -64,10 +64,8 @@ class PluginProxy : public Plugin {
   void pluginProcessCrashed();
 
   void didReceivePluginProxyMessage(CoreIPC::Connection*,
-                                    CoreIPC::MessageID,
                                     CoreIPC::MessageDecoder&);
   void didReceiveSyncPluginProxyMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID,
                                         CoreIPC::MessageDecoder&,
                                         OwnPtr<CoreIPC::MessageEncoder>&);
 

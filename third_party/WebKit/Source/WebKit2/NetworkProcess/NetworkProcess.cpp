@@ -94,7 +94,7 @@ void NetworkProcess::didReceiveMessage(CoreIPC::Connection* connection,
   if (messageReceiverMap().dispatchMessage(connection, messageID, decoder))
     return;
 
-  didReceiveNetworkProcessMessage(connection, messageID, decoder);
+  didReceiveNetworkProcessMessage(connection, decoder);
 }
 
 void NetworkProcess::didReceiveSyncMessage(

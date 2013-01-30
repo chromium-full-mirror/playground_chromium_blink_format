@@ -55,7 +55,6 @@ class WebInspector : public APIObject {
 
   // Implemented in generated WebInspectorMessageReceiver.cpp
   void didReceiveWebInspectorMessage(CoreIPC::Connection*,
-                                     CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&);
 
   // Called by WebInspector messages

@@ -57,7 +57,7 @@ void WebApplicationCacheManager::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebApplicationCacheManagerMessage(connection, messageID, decoder);
+  didReceiveWebApplicationCacheManagerMessage(connection, decoder);
 }
 
 void WebApplicationCacheManager::getApplicationCacheOrigins(

@@ -118,10 +118,8 @@ class WebInspectorProxy : public APIObject {
 #if ENABLE(INSPECTOR)
   // Implemented in generated WebInspectorProxyMessageReceiver.cpp
   void didReceiveWebInspectorProxyMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
                                           CoreIPC::MessageDecoder&);
   void didReceiveSyncWebInspectorProxyMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&,
                                               OwnPtr<CoreIPC::MessageEncoder>&);
 #endif

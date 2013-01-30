@@ -110,7 +110,6 @@ class WebCookieManagerProxy : public APIObject,
                                  CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebCookieManagerProxyMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&);
 
 #if PLATFORM(MAC)

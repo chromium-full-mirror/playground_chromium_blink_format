@@ -118,8 +118,8 @@ void SecItemShimProxy::didReceiveMessageOnConnectionWorkQueue(
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==
       Messages::SecItemShimProxy::messageReceiverName()) {
-    didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(
-        connection, messageID, decoder, didHandleMessage);
+    didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(connection, decoder,
+                                                           didHandleMessage);
     return;
   }
 }

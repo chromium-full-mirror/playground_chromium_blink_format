@@ -90,7 +90,6 @@ class NetworkProcessProxy : public RefCounted<NetworkProcessProxy>,
 
   // Message handlers
   void didReceiveNetworkProcessProxyMessage(CoreIPC::Connection*,
-                                            CoreIPC::MessageID,
                                             CoreIPC::MessageDecoder&);
   void didCreateNetworkConnectionToWebProcess(const CoreIPC::Attachment&);
   void didReceiveAuthenticationChallenge(

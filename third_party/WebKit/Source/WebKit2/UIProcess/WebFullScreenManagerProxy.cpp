@@ -52,7 +52,7 @@ void WebFullScreenManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebFullScreenManagerProxyMessage(connection, messageID, decoder);
+  didReceiveWebFullScreenManagerProxyMessage(connection, decoder);
 }
 
 void WebFullScreenManagerProxy::didReceiveSyncMessage(
@@ -60,7 +60,7 @@ void WebFullScreenManagerProxy::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  didReceiveSyncWebFullScreenManagerProxyMessage(connection, messageID, decoder,
+  didReceiveSyncWebFullScreenManagerProxyMessage(connection, decoder,
                                                  replyEncoder);
 }
 

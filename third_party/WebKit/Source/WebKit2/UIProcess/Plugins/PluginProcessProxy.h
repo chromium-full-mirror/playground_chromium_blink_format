@@ -136,7 +136,6 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
 
   // Message handlers
   void didReceivePluginProcessProxyMessage(CoreIPC::Connection*,
-                                           CoreIPC::MessageID,
                                            CoreIPC::MessageDecoder&);
   void didCreateWebProcessConnection(
       const CoreIPC::Attachment&,

@@ -3230,8 +3230,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   if (decoder.messageReceiverName() ==
       Messages::DrawingArea::messageReceiverName()) {
     if (m_drawingArea)
-      m_drawingArea->didReceiveDrawingAreaMessage(connection, messageID,
-                                                  decoder);
+      m_drawingArea->didReceiveDrawingAreaMessage(connection, decoder);
     return;
   }
 
@@ -3249,7 +3248,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   if (decoder.messageReceiverName() ==
       Messages::WebInspector::messageReceiverName()) {
     if (WebInspector* inspector = this->inspector())
-      inspector->didReceiveWebInspectorMessage(connection, messageID, decoder);
+      inspector->didReceiveWebInspectorMessage(connection, decoder);
     return;
   }
 #endif
@@ -3262,7 +3261,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   }
 #endif
 
-  didReceiveWebPageMessage(connection, messageID, decoder);
+  didReceiveWebPageMessage(connection, decoder);
 }
 
 void WebPage::didReceiveSyncMessage(
@@ -3270,7 +3269,7 @@ void WebPage::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  didReceiveSyncWebPageMessage(connection, messageID, decoder, replyEncoder);
+  didReceiveSyncWebPageMessage(connection, decoder, replyEncoder);
 }
 
 InjectedBundleBackForwardList* WebPage::backForwardList() {

@@ -76,7 +76,6 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
   void requestExitFullScreen();
 
   void didReceiveWebFullScreenManagerMessage(CoreIPC::Connection*,
-                                             CoreIPC::MessageID,
                                              CoreIPC::MessageDecoder&);
 
   WebCore::IntRect m_initialFrame;

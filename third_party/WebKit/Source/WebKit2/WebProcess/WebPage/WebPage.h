@@ -789,11 +789,8 @@ class WebPage : public APIObject,
 
   void platformInitialize();
 
-  void didReceiveWebPageMessage(CoreIPC::Connection*,
-                                CoreIPC::MessageID,
-                                CoreIPC::MessageDecoder&);
+  void didReceiveWebPageMessage(CoreIPC::Connection*, CoreIPC::MessageDecoder&);
   void didReceiveSyncWebPageMessage(CoreIPC::Connection*,
-                                    CoreIPC::MessageID,
                                     CoreIPC::MessageDecoder&,
                                     OwnPtr<CoreIPC::MessageEncoder>&);
 

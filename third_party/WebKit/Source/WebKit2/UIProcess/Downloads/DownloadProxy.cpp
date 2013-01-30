@@ -97,7 +97,7 @@ void DownloadProxy::processDidClose() {
 void DownloadProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                       CoreIPC::MessageID messageID,
                                       CoreIPC::MessageDecoder& decoder) {
-  didReceiveDownloadProxyMessage(connection, messageID, decoder);
+  didReceiveDownloadProxyMessage(connection, decoder);
 }
 
 void DownloadProxy::didReceiveSyncMessage(
@@ -105,8 +105,7 @@ void DownloadProxy::didReceiveSyncMessage(
     CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  didReceiveSyncDownloadProxyMessage(connection, messageID, decoder,
-                                     replyEncoder);
+  didReceiveSyncDownloadProxyMessage(connection, decoder, replyEncoder);
 }
 
 void DownloadProxy::didStart(const ResourceRequest& request) {

@@ -65,7 +65,6 @@ class WebConnection : public APIObject,
 
   // Implemented in generated WebConnectionMessageReceiver.cpp
   void didReceiveWebConnectionMessage(CoreIPC::Connection*,
-                                      CoreIPC::MessageID,
                                       CoreIPC::MessageDecoder&);
 
   // Mesage handling implementation functions.

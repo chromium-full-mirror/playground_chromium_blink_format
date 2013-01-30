@@ -240,15 +240,12 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
 
   // Implemented in generated WebProcessProxyMessageReceiver.cpp
   void didReceiveWebProcessProxyMessage(CoreIPC::Connection*,
-                                        CoreIPC::MessageID,
                                         CoreIPC::MessageDecoder&);
   void didReceiveSyncWebProcessProxyMessage(CoreIPC::Connection*,
-                                            CoreIPC::MessageID,
                                             CoreIPC::MessageDecoder&,
                                             OwnPtr<CoreIPC::MessageEncoder>&);
   void didReceiveWebProcessProxyMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 

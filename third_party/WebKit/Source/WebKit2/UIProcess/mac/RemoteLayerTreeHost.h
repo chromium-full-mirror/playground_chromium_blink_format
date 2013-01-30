@@ -58,7 +58,6 @@ class RemoteLayerTreeHost : private CoreIPC::MessageReceiver,
 
   // Implemented in generated RemoteLayerTreeHostMessageReceiver.cpp
   void didReceiveRemoteLayerTreeHostMessage(CoreIPC::Connection*,
-                                            CoreIPC::MessageID,
                                             CoreIPC::MessageDecoder&);
 
   // Message handlers.

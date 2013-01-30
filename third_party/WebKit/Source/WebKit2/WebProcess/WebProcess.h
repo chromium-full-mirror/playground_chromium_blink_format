@@ -327,11 +327,9 @@ class WebProcess : public ChildProcess,
 
   // Implemented in generated WebProcessMessageReceiver.cpp
   void didReceiveWebProcessMessage(CoreIPC::Connection*,
-                                   CoreIPC::MessageID,
                                    CoreIPC::MessageDecoder&);
   void didReceiveWebProcessMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage);
 

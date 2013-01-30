@@ -61,7 +61,6 @@ class CustomProtocolManagerProxy {
 
  private:
   void didReceiveCustomProtocolManagerProxyMessage(CoreIPC::Connection*,
-                                                   CoreIPC::MessageID,
                                                    CoreIPC::MessageDecoder&);
 
   ChildProcessProxy* m_childProcessProxy;

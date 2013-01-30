@@ -93,7 +93,6 @@ class PluginProcess : public ChildProcess {
 
   // Message handlers.
   void didReceivePluginProcessMessage(CoreIPC::Connection*,
-                                      CoreIPC::MessageID,
                                       CoreIPC::MessageDecoder&);
   void initializePluginProcess(const PluginProcessCreationParameters&);
   void createWebProcessConnection();

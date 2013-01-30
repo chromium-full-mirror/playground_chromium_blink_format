@@ -77,11 +77,9 @@ class NetworkConnectionToWebProcess
 
   // Message handlers.
   void didReceiveNetworkConnectionToWebProcessMessage(CoreIPC::Connection*,
-                                                      CoreIPC::MessageID,
                                                       CoreIPC::MessageDecoder&);
   void didReceiveSyncNetworkConnectionToWebProcessMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
 

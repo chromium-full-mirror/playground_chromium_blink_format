@@ -131,7 +131,7 @@ void NetworkProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
   }
 #endif
 
-  didReceiveNetworkProcessProxyMessage(connection, messageID, decoder);
+  didReceiveNetworkProcessProxyMessage(connection, decoder);
 }
 
 void NetworkProcessProxy::didReceiveSyncMessage(

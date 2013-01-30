@@ -61,7 +61,6 @@ class DrawingArea {
   virtual ~DrawingArea();
 
   void didReceiveDrawingAreaMessage(CoreIPC::Connection*,
-                                    CoreIPC::MessageID,
                                     CoreIPC::MessageDecoder&);
 
   virtual void setNeedsDisplay(const WebCore::IntRect&) = 0;

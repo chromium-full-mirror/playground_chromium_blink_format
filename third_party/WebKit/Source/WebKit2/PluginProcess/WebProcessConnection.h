@@ -81,11 +81,9 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
 
   // Message handlers.
   void didReceiveWebProcessConnectionMessage(CoreIPC::Connection*,
-                                             CoreIPC::MessageID,
                                              CoreIPC::MessageDecoder&);
   void didReceiveSyncWebProcessConnectionMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
   void createPlugin(

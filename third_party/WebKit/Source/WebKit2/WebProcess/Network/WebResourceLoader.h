@@ -66,10 +66,8 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
   uint64_t destinationID() const;
 
   void didReceiveWebResourceLoaderMessage(CoreIPC::Connection*,
-                                          CoreIPC::MessageID,
                                           CoreIPC::MessageDecoder&);
   void didReceiveSyncWebResourceLoaderMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageID,
                                               CoreIPC::MessageDecoder&,
                                               OwnPtr<CoreIPC::MessageEncoder>&);
 

@@ -98,7 +98,6 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   // Message handlers.
   void didReceiveSyncPluginProcessConnectionMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       OwnPtr<CoreIPC::MessageEncoder>&);
   void setException(const String&);

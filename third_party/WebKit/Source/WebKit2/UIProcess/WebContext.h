@@ -397,10 +397,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   // Implemented in generated WebContextMessageReceiver.cpp
   void didReceiveWebContextMessage(CoreIPC::Connection*,
-                                   CoreIPC::MessageID,
                                    CoreIPC::MessageDecoder&);
   void didReceiveSyncWebContextMessage(CoreIPC::Connection*,
-                                       CoreIPC::MessageID,
                                        CoreIPC::MessageDecoder&,
                                        OwnPtr<CoreIPC::MessageEncoder>&);
 
