@@ -128,13 +128,15 @@ class WebTestProxyBase {
                              const WebKit::WebIntentServiceInfo&);
   void dispatchIntent(WebKit::WebFrame* source,
                       const WebKit::WebIntentRequest&);
-  WebKit::WebView* createView(WebKit::WebFrame* creator,
-                              const WebKit::WebURLRequest&,
-                              const WebKit::WebWindowFeatures&,
-                              const WebKit::WebString& frameName,
-                              WebKit::WebNavigationPolicy);
+  bool createView(WebKit::WebFrame* creator,
+                  const WebKit::WebURLRequest&,
+                  const WebKit::WebWindowFeatures&,
+                  const WebKit::WebString& frameName,
+                  WebKit::WebNavigationPolicy);
   void setStatusText(const WebKit::WebString&);
   void didStopLoading();
+  bool isSmartInsertDeleteEnabled();
+  bool isSelectTrailingWhitespaceEnabled();
 
   void willPerformClientRedirect(WebKit::WebFrame*,
                                  const WebKit::WebURL& from,
@@ -326,7 +328,9 @@ class WebTestProxy : public Base, public WebTestProxyBase {
                                       const WebKit::WebWindowFeatures& features,
                                       const WebKit::WebString& frameName,
                                       WebKit::WebNavigationPolicy policy) {
-    WebTestProxyBase::createView(creator, request, features, frameName, policy);
+    if (!WebTestProxyBase::createView(creator, request, features, frameName,
+                                      policy))
+      return 0;
     return Base::createView(creator, request, features, frameName, policy);
   }
   virtual void setStatusText(const WebKit::WebString& text) {
@@ -336,6 +340,12 @@ class WebTestProxy : public Base, public WebTestProxyBase {
   virtual void didStopLoading() {
     WebTestProxyBase::didStopLoading();
     Base::didStopLoading();
+  }
+  virtual bool isSmartInsertDeleteEnabled() {
+    return WebTestProxyBase::isSmartInsertDeleteEnabled();
+  }
+  virtual bool isSelectTrailingWhitespaceEnabled() {
+    return WebTestProxyBase::isSelectTrailingWhitespaceEnabled();
   }
 
   // WebFrameClient implementation.

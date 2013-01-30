@@ -144,8 +144,6 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual std::string makeURLErrorDescription(
       const WebKit::WebURLError&) OVERRIDE;
   virtual std::string normalizeLayoutTestURL(const std::string&) OVERRIDE;
-  virtual void setSelectTrailingWhitespaceEnabled(bool) OVERRIDE;
-  virtual void setSmartInsertDeleteEnabled(bool) OVERRIDE;
   virtual void setClientWindowRect(const WebKit::WebRect&) OVERRIDE;
   virtual void showDevTools() OVERRIDE;
   virtual void closeDevTools() OVERRIDE;
@@ -451,12 +449,6 @@ class WebViewHost : public WebKit::WebViewClient,
   bool m_shutdownWasInvoked;
 
   WebKit::WebRect m_windowRect;
-
-  // true if we want to enable smart insert/delete.
-  bool m_smartInsertDeleteEnabled;
-
-  // true if we want to enable selection of trailing whitespaces
-  bool m_selectTrailingWhitespaceEnabled;
 
   // Edit command associated to the current keyboard event.
   std::string m_editCommandName;

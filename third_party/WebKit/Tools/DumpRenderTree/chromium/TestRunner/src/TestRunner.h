@@ -102,6 +102,8 @@ class TestRunner : public CppBoundClass, public WebTestRunner {
   virtual WebKit::WebFrame* topLoadingFrame() const OVERRIDE;
   virtual void policyDelegateDone() OVERRIDE;
   virtual bool shouldInterceptPostMessage() const OVERRIDE;
+  virtual bool isSmartInsertDeleteEnabled() const OVERRIDE;
+  virtual bool isSelectTrailingWhitespaceEnabled() const OVERRIDE;
 
   // A single item in the work queue.
   class WorkItem {
@@ -659,6 +661,10 @@ class TestRunner : public CppBoundClass, public WebTestRunner {
   bool m_shouldBlockRedirects;
 
   bool m_willSendRequestShouldReturnNull;
+
+  bool m_smartInsertDeleteEnabled;
+
+  bool m_selectTrailingWhitespaceEnabled;
 
   std::set<std::string> m_httpHeadersToClear;
 

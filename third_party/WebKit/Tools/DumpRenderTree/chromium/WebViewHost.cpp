@@ -152,8 +152,6 @@ WebView* WebViewHost::createView(WebFrame* creator,
                                  const WebWindowFeatures&,
                                  const WebString&,
                                  WebNavigationPolicy) {
-  if (!testRunner()->canOpenWindows())
-    return 0;
   creator->consumeUserGesture();
   return m_shell->createNewWindow(WebURL())->webView();
 }
@@ -203,13 +201,9 @@ void WebViewHost::didAddMessageToConsole(const WebConsoleMessage& message,
                                          const WebString& sourceName,
                                          unsigned sourceLine) {}
 
-void WebViewHost::didStartLoading() {
-  m_shell->setIsLoading(true);
-}
+void WebViewHost::didStartLoading() {}
 
-void WebViewHost::didStopLoading() {
-  m_shell->setIsLoading(false);
-}
+void WebViewHost::didStopLoading() {}
 
 bool WebViewHost::shouldBeginEditing(const WebRange& range) {
   return true;
@@ -248,11 +242,15 @@ bool WebViewHost::shouldApplyStyle(const WebString& style,
 }
 
 bool WebViewHost::isSmartInsertDeleteEnabled() {
-  return m_smartInsertDeleteEnabled;
+  return true;
 }
 
 bool WebViewHost::isSelectTrailingWhitespaceEnabled() {
-  return m_selectTrailingWhitespaceEnabled;
+#if OS(WINDOWS)
+  return true;
+#else
+  return false;
+#endif
 }
 
 bool WebViewHost::handleCurrentKeyboardEvent() {
@@ -1130,12 +1128,6 @@ void WebViewHost::reset() {
   m_lastPageIdUpdated = -1;
   m_hasWindow = false;
   m_inModalLoop = false;
-  m_smartInsertDeleteEnabled = true;
-#if OS(WINDOWS)
-  m_selectTrailingWhitespaceEnabled = true;
-#else
-  m_selectTrailingWhitespaceEnabled = false;
-#endif
   m_isPainting = false;
   m_canvas.clear();
 #if ENABLE(POINTER_LOCK)
@@ -1168,20 +1160,6 @@ void WebViewHost::reset() {
     webView()->settings()->setMinimumTimerInterval(
         webkit_support::GetForegroundTabTimerInterval());
   }
-}
-
-void WebViewHost::setSelectTrailingWhitespaceEnabled(bool enabled) {
-  m_selectTrailingWhitespaceEnabled = enabled;
-  // In upstream WebKit, smart insert/delete is mutually exclusive with select
-  // trailing whitespace, however, we allow both because Chromium on Windows
-  // allows both.
-}
-
-void WebViewHost::setSmartInsertDeleteEnabled(bool enabled) {
-  m_smartInsertDeleteEnabled = enabled;
-  // In upstream WebKit, smart insert/delete is mutually exclusive with select
-  // trailing whitespace, however, we allow both because Chromium on Windows
-  // allows both.
 }
 
 void WebViewHost::setClientWindowRect(const WebKit::WebRect& rect) {
