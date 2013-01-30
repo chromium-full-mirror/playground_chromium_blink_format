@@ -86,6 +86,7 @@ class DateTimeEditElement : public HTMLDivElement,
   void blurByOwner();
   virtual void defaultEventHandler(Event*) OVERRIDE;
   void disabledStateChanged();
+  Element* fieldsWrapperElement() const;
   void focusIfNoFocus();
   void focusByOwner();
   bool hasFocusedField();
