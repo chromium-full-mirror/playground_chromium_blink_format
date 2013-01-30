@@ -2606,7 +2606,7 @@ bool WebViewImpl::caretOrSelectionRange(size_t* location, size_t* length) {
     return false;
 
   if (TextIterator::getLocationAndLengthFromRange(
-          selection->rootEditableElementOrDocumentElement(), range.get(),
+          selection->rootEditableElementOrTreeScopeRootNode(), range.get(),
           *location, *length))
     return true;
   return false;

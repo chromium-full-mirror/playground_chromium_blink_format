@@ -2632,7 +2632,7 @@ PassRefPtr<Range> TextIterator::rangeFromLocationAndLength(
   return resultRange.release();
 }
 
-bool TextIterator::getLocationAndLengthFromRange(Element* scope,
+bool TextIterator::getLocationAndLengthFromRange(Node* scope,
                                                  const Range* range,
                                                  size_t& location,
                                                  size_t& length) {

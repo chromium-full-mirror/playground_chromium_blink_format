@@ -116,7 +116,7 @@ class TextIterator {
       int rangeLocation,
       int rangeLength,
       bool spacesForReplacedElements = false);
-  static bool getLocationAndLengthFromRange(Element* scope,
+  static bool getLocationAndLengthFromRange(Node* scope,
                                             const Range*,
                                             size_t& location,
                                             size_t& length);
