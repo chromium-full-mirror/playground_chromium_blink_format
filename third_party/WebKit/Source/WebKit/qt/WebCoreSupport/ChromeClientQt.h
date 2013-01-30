@@ -175,7 +175,8 @@ class ChromeClientQt : public ChromeClient {
   virtual void needTouchEvents(bool) {}
 #endif
 
-#if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA) || USE(QTKIT))
+#if ENABLE(VIDEO) && ((USE(GSTREAMER) && USE(NATIVE_FULLSCREEN_VIDEO)) || \
+                      USE(QT_MULTIMEDIA) || USE(QTKIT))
   virtual bool supportsFullscreenForNode(const Node*);
   virtual void enterFullscreenForNode(Node*);
   virtual void exitFullscreenForNode(Node*);

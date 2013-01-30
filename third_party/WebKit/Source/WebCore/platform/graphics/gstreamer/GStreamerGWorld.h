@@ -19,7 +19,7 @@
 
 #ifndef GStreamerGWorld_h
 #define GStreamerGWorld_h
-#if ENABLE(VIDEO) && USE(GSTREAMER) && !defined(GST_API_VERSION_1)
+#if ENABLE(VIDEO) && USE(GSTREAMER) && USE(NATIVE_FULLSCREEN_VIDEO)
 
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -52,6 +52,7 @@ class GStreamerGWorld : public RefCounted<GStreamerGWorld> {
   ~GStreamerGWorld();
 
   GstElement* pipeline() const { return m_pipeline; }
+  void removePlatformVideoSink();
 
   // Returns the full-screen window created
   bool enterFullscreen();
@@ -71,5 +72,5 @@ class GStreamerGWorld : public RefCounted<GStreamerGWorld> {
   GOwnPtr<gchar> m_dynamicPadName;
 };
 }
-#endif  // ENABLE(VIDEO) && USE(GSTREAMER) && !defined(GST_API_VERSION_1)
+#endif  // ENABLE(VIDEO) && USE(GSTREAMER) && USE(NATIVE_FULLSCREEN_VIDEO)
 #endif
