@@ -864,14 +864,7 @@ String AccessibilityObject::listMarkerTextForNodeAndPosition(
   // because a RenderListMarker does not have a Node equivalent and thus does
   // not appear
   // when iterating text.
-  const String& markerText = listItem->markerText();
-  if (markerText.isEmpty())
-    return String();
-
-  // Append text, plus the period that follows the text.
-  // FIXME: Not all list marker styles are followed by a period, but this
-  // sounds much better when there is a synthesized pause because of a period.
-  return markerText + ". ";
+  return listItem->markerTextWithSuffix();
 }
 
 String AccessibilityObject::stringForVisiblePositionRange(
