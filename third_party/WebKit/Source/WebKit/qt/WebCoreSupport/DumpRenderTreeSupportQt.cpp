@@ -1102,3 +1102,8 @@ QString DumpRenderTreeSupportQt::frameRenderTreeDump(
 
   return externalRepresentation(adapter->frame);
 }
+
+void DumpRenderTreeSupportQt::clearNotificationPermissions() {
+  WebCore::NotificationPresenterClientQt::notificationPresenter()
+      ->clearCachedPermissions();
+}

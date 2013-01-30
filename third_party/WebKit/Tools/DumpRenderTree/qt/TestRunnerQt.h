@@ -120,6 +120,7 @@ class TestRunner : public QObject {
     m_dumpApplicationCacheDelegateCallbacks = true;
   }
   void dumpStatusCallbacks() { m_dumpStatusCallbacks = true; }
+  void dumpNotifications();
   void setCanOpenWindows() { m_canOpenWindows = true; }
   void setPrinting() { m_isPrinting = true; }
   void waitUntilDone();
@@ -356,7 +357,6 @@ class TestRunner : public QObject {
   QWebFrame* m_topLoadingFrame;
   WebCore::DumpRenderTree* m_drt;
   QWebHistory* m_webHistory;
-  QStringList m_desktopNotificationAllowedOrigins;
   bool m_ignoreDesktopNotification;
 
   QByteArray m_audioData;

@@ -462,6 +462,10 @@ void NotificationPresenterClientQt::sendEvent(Notification* notification,
     notification->dispatchEvent(Event::create(eventName, false, true));
 }
 
+void NotificationPresenterClientQt::clearCachedPermissions() {
+  m_cachedPermissions.clear();
+}
+
 void NotificationPresenterClientQt::removeReplacedNotificationFromQueue(
     Notification* notification) {
   Notification* oldNotification = 0;
