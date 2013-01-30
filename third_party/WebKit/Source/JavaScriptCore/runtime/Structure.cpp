@@ -182,7 +182,6 @@ Structure::Structure(JSGlobalData& globalData,
       m_prototype(globalData, this, prototype),
       m_classInfo(classInfo),
       m_transitionWatchpointSet(InitializedWatching),
-      m_outOfLineCapacity(0),
       m_inlineCapacity(inlineCapacity),
       m_offset(invalidOffset),
       m_dictionaryKind(NoneDictionaryKind),
@@ -209,7 +208,6 @@ Structure::Structure(JSGlobalData& globalData)
       m_prototype(globalData, this, jsNull()),
       m_classInfo(&s_info),
       m_transitionWatchpointSet(InitializedWatching),
-      m_outOfLineCapacity(0),
       m_inlineCapacity(0),
       m_offset(invalidOffset),
       m_dictionaryKind(NoneDictionaryKind),
@@ -230,7 +228,6 @@ Structure::Structure(JSGlobalData& globalData, const Structure* previous)
       m_prototype(globalData, this, previous->storedPrototype()),
       m_classInfo(previous->m_classInfo),
       m_transitionWatchpointSet(InitializedWatching),
-      m_outOfLineCapacity(previous->m_outOfLineCapacity),
       m_inlineCapacity(previous->m_inlineCapacity),
       m_offset(invalidOffset),
       m_dictionaryKind(previous->m_dictionaryKind),
@@ -298,12 +295,8 @@ inline size_t nextOutOfLineStorageCapacity(size_t currentCapacity) {
   return currentCapacity * outOfLineGrowthFactor;
 }
 
-void Structure::growOutOfLineCapacity() {
-  m_outOfLineCapacity = nextOutOfLineStorageCapacity(m_outOfLineCapacity);
-}
-
 size_t Structure::suggestedNewOutOfLineStorageCapacity() {
-  return nextOutOfLineStorageCapacity(m_outOfLineCapacity);
+  return nextOutOfLineStorageCapacity(outOfLineCapacity());
 }
 
 void Structure::despecifyDictionaryFunction(JSGlobalData& globalData,
@@ -401,8 +394,6 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     ASSERT(structure != transition);
     offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                           specificValue);
-    if (transition->outOfLineSize() > transition->outOfLineCapacity())
-      transition->growOutOfLineCapacity();
     return transition;
   }
 
@@ -431,8 +422,6 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 
   offset = transition->putSpecificValue(globalData, propertyName, attributes,
                                         specificValue);
-  if (transition->outOfLineSize() > transition->outOfLineCapacity())
-    transition->growOutOfLineCapacity();
 
   transition->m_offset = offset;
   checkOffset(transition->m_offset, transition->inlineCapacity());
@@ -736,11 +725,7 @@ PropertyOffset Structure::addPropertyWithoutTransition(
 
   pin();
 
-  PropertyOffset offset =
-      putSpecificValue(globalData, propertyName, attributes, specificValue);
-  if (outOfLineSize() > outOfLineCapacity())
-    growOutOfLineCapacity();
-  return offset;
+  return putSpecificValue(globalData, propertyName, attributes, specificValue);
 }
 
 PropertyOffset Structure::removePropertyWithoutTransition(
