@@ -31,8 +31,16 @@
 
 namespace WebCore {
 
+WheelEventInit::WheelEventInit() : wheelDeltaX(0), wheelDeltaY(0) {}
+
 WheelEvent::WheelEvent()
     : m_granularity(Pixel), m_directionInvertedFromDevice(false) {}
+
+WheelEvent::WheelEvent(const AtomicString& type,
+                       const WheelEventInit& initializer)
+    : MouseEvent(type, initializer),
+      m_wheelDelta(IntPoint(initializer.wheelDeltaX, initializer.wheelDeltaY)) {
+}
 
 WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                        const FloatPoint& rawDelta,
@@ -66,8 +74,8 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                  0,
                  0,
                  false),
-      m_wheelDelta(IntPoint(static_cast<int>(wheelTicks.x() * tickMultiplier),
-                            static_cast<int>(wheelTicks.y() * tickMultiplier))),
+      m_wheelDelta(IntPoint(static_cast<int>(wheelTicks.x() * TickMultiplier),
+                            static_cast<int>(wheelTicks.y() * TickMultiplier))),
       m_rawDelta(roundedIntPoint(rawDelta)),
       m_granularity(granularity),
       m_directionInvertedFromDevice(directionInvertedFromDevice) {
@@ -97,7 +105,7 @@ void WheelEvent::initWheelEvent(int rawDeltaX,
 
   // Normalize to the Windows 120 multiple
   m_wheelDelta =
-      IntPoint(rawDeltaX * tickMultiplier, rawDeltaY * tickMultiplier);
+      IntPoint(rawDeltaX * TickMultiplier, rawDeltaY * TickMultiplier);
 
   m_rawDelta = IntPoint(rawDeltaX, rawDeltaY);
   m_granularity = Pixel;

@@ -31,14 +31,26 @@
 
 namespace WebCore {
 
-// extension: mouse wheel event
+struct WheelEventInit : public MouseEventInit {
+  WheelEventInit();
+
+  int wheelDeltaX;
+  int wheelDeltaY;
+};
+
 class WheelEvent : public MouseEvent {
  public:
-  enum { tickMultiplier = 120 };
+  enum { TickMultiplier = 120 };
 
   enum Granularity { Pixel, Line, Page };
 
   static PassRefPtr<WheelEvent> create() { return adoptRef(new WheelEvent); }
+
+  static PassRefPtr<WheelEvent> create(const AtomicString& type,
+                                       const WheelEventInit& initializer) {
+    return adoptRef(new WheelEvent(type, initializer));
+  }
+
   static PassRefPtr<WheelEvent> create(const FloatPoint& wheelTicks,
                                        const FloatPoint& rawDelta,
                                        Granularity granularity,
@@ -99,6 +111,7 @@ class WheelEvent : public MouseEvent {
 
  private:
   WheelEvent();
+  WheelEvent(const AtomicString&, const WheelEventInit&);
   WheelEvent(const FloatPoint& wheelTicks,
              const FloatPoint& rawDelta,
              Granularity,
