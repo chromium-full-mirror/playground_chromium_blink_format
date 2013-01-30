@@ -56,7 +56,11 @@ class ShadowRoot : public DocumentFragment,
   // in several elements for a while.
   // See https://bugs.webkit.org/show_bug.cgi?id=77503 and related bugs.
   enum ShadowRootType { UserAgentShadowRoot = 0, AuthorShadowRoot };
-  static PassRefPtr<ShadowRoot> create(Element*, ShadowRootType);
+
+  static PassRefPtr<ShadowRoot> create(Document* document,
+                                       ShadowRootType type) {
+    return adoptRef(new ShadowRoot(document, type));
+  }
 
   void recalcStyle(StyleChange);
 
@@ -128,6 +132,8 @@ inline Element* ShadowRoot::host() const {
 
 inline void ShadowRoot::setHost(Element* host) {
   setParentOrHostNode(host);
+  if (host)
+    setParentTreeScope(host->treeScope());
 }
 
 inline Element* ShadowRoot::activeElement() const {
