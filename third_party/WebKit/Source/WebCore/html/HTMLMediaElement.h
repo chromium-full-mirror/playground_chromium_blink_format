@@ -98,8 +98,6 @@ class HTMLMediaElement : public HTMLElement,
  public:
   MediaPlayer* player() const { return m_player.get(); }
 
-  virtual void willAddAuthorShadowRoot() OVERRIDE;
-
   virtual bool isVideo() const = 0;
   virtual bool hasVideo() const { return false; }
   virtual bool hasAudio() const;
@@ -441,6 +439,7 @@ class HTMLMediaElement : public HTMLElement,
  private:
   void createMediaPlayer();
 
+  virtual bool alwaysCreateUserAgentShadowRoot() const OVERRIDE { return true; }
   virtual bool areAuthorShadowsAllowed() const OVERRIDE { return false; }
 
   virtual bool hasCustomFocusLogic() const OVERRIDE;

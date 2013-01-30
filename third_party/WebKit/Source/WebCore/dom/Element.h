@@ -604,6 +604,7 @@ class Element : public ContainerNode {
 
   virtual bool areAuthorShadowsAllowed() const { return true; }
   virtual void didAddUserAgentShadowRoot(ShadowRoot*) {}
+  virtual bool alwaysCreateUserAgentShadowRoot() const { return false; }
 
   // FIXME: Remove the need for Attr to call
   // willModifyAttribute/didModifyAttribute.

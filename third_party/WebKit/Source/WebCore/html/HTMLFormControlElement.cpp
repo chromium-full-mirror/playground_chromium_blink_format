@@ -69,10 +69,6 @@ HTMLFormControlElement::HTMLFormControlElement(const QualifiedName& tagName,
 
 HTMLFormControlElement::~HTMLFormControlElement() {}
 
-void HTMLFormControlElement::willAddAuthorShadowRoot() {
-  ensureUserAgentShadowRoot();
-}
-
 String HTMLFormControlElement::formEnctype() const {
   return FormSubmission::Attributes::parseEncodingType(
       fastGetAttribute(formenctypeAttr));
