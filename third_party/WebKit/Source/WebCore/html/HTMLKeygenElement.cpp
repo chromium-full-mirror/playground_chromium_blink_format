@@ -82,10 +82,7 @@ inline HTMLKeygenElement::HTMLKeygenElement(const QualifiedName& tagName,
     option->appendChild(Text::create(document, keys[i]), ec);
   }
 
-  ASSERT(!shadow());
-  RefPtr<ShadowRoot> root =
-      ShadowRoot::create(this, ShadowRoot::UserAgentShadowRoot);
-  root->appendChild(select, ec);
+  ensureUserAgentShadowRoot()->appendChild(select, ec);
 }
 
 PassRefPtr<HTMLKeygenElement> HTMLKeygenElement::create(

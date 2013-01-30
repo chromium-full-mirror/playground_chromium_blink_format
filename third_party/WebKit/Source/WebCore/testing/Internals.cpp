@@ -585,7 +585,7 @@ Internals::ShadowRootIfShadowDOMEnabledOrNode* Internals::ensureShadowRoot(
   if (ElementShadow* shadow = host->shadow())
     return shadow->youngestShadowRoot();
 
-  return ShadowRoot::create(host, ec).get();
+  return host->createShadowRoot(ec).get();
 }
 
 Internals::ShadowRootIfShadowDOMEnabledOrNode* Internals::createShadowRoot(
@@ -595,7 +595,7 @@ Internals::ShadowRootIfShadowDOMEnabledOrNode* Internals::createShadowRoot(
     ec = INVALID_ACCESS_ERR;
     return 0;
   }
-  return ShadowRoot::create(host, ec).get();
+  return host->createShadowRoot(ec).get();
 }
 
 Internals::ShadowRootIfShadowDOMEnabledOrNode* Internals::shadowRoot(

@@ -56,8 +56,7 @@ class ElementShadow {
 
   void addShadowRoot(Element* shadowHost,
                      PassRefPtr<ShadowRoot>,
-                     ShadowRoot::ShadowRootType,
-                     ExceptionCode&);
+                     ShadowRoot::ShadowRootType);
 
   void attach();
   void detach();
