@@ -110,9 +110,7 @@ void InjectedBundle::postMessage(const String& messageName,
   encoder->encode(messageName);
   encoder->encode(InjectedBundleUserMessageEncoder(messageBody));
 
-  WebProcess::shared().connection()->sendMessage(
-      CoreIPC::MessageID(WebContextLegacyMessage::PostMessage),
-      encoder.release());
+  WebProcess::shared().connection()->sendMessage(encoder.release());
 }
 
 void InjectedBundle::postSynchronousMessage(const String& messageName,
@@ -131,7 +129,6 @@ void InjectedBundle::postSynchronousMessage(const String& messageName,
 
   OwnPtr<CoreIPC::MessageDecoder> replyDecoder =
       WebProcess::shared().connection()->sendSyncMessage(
-          CoreIPC::MessageID(WebContextLegacyMessage::PostSynchronousMessage),
           syncRequestID, encoder.release(), CoreIPC::Connection::NoTimeout);
   if (!replyDecoder || !replyDecoder->decode(messageDecoder)) {
     returnData = nullptr;

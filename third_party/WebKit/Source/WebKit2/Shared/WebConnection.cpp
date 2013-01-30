@@ -53,7 +53,7 @@ void WebConnection::postMessage(const String& messageName,
   encoder->encode(messageName);
   encodeMessageBody(*encoder, messageBody);
 
-  sendMessage(CoreIPC::MessageID(), encoder.release());
+  sendMessage(encoder.release());
 }
 
 void WebConnection::didClose() {

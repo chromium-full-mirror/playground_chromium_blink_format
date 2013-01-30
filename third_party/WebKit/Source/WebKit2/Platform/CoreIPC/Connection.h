@@ -215,16 +215,12 @@ class Connection : public ThreadSafeRefCounted<Connection> {
       StringReference messageName,
       uint64_t destinationID,
       uint64_t& syncRequestID);
-  bool sendMessage(MessageID,
-                   PassOwnPtr<MessageEncoder>,
-                   unsigned messageSendFlags = 0);
-  PassOwnPtr<MessageDecoder> sendSyncMessage(MessageID,
-                                             uint64_t syncRequestID,
+  bool sendMessage(PassOwnPtr<MessageEncoder>, unsigned messageSendFlags = 0);
+  PassOwnPtr<MessageDecoder> sendSyncMessage(uint64_t syncRequestID,
                                              PassOwnPtr<MessageEncoder>,
                                              double timeout,
                                              unsigned syncSendFlags = 0);
   PassOwnPtr<MessageDecoder> sendSyncMessageFromSecondaryThread(
-      MessageID,
       uint64_t syncRequestID,
       PassOwnPtr<MessageEncoder>,
       double timeout);
@@ -460,7 +456,7 @@ bool Connection::send(const T& message,
       MessageEncoder::create(T::receiverName(), T::name(), destinationID);
   encoder->encode(message);
 
-  return sendMessage(MessageID(), encoder.release(), messageSendFlags);
+  return sendMessage(encoder.release(), messageSendFlags);
 }
 
 template <typename T>
@@ -479,8 +475,8 @@ bool Connection::sendSync(const T& message,
   encoder->encode(message);
 
   // Now send the message and wait for a reply.
-  OwnPtr<MessageDecoder> replyDecoder = sendSyncMessage(
-      MessageID(), syncRequestID, encoder.release(), timeout, syncSendFlags);
+  OwnPtr<MessageDecoder> replyDecoder =
+      sendSyncMessage(syncRequestID, encoder.release(), timeout, syncSendFlags);
   if (!replyDecoder)
     return false;
 

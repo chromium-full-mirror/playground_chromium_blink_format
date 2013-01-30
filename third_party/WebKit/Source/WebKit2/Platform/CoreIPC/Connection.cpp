@@ -339,8 +339,7 @@ PassOwnPtr<MessageEncoder> Connection::createSyncMessageEncoder(
   return encoder.release();
 }
 
-bool Connection::sendMessage(MessageID messageID,
-                             PassOwnPtr<MessageEncoder> encoder,
+bool Connection::sendMessage(PassOwnPtr<MessageEncoder> encoder,
                              unsigned messageSendFlags) {
   if (!isValid())
     return false;
@@ -352,7 +351,7 @@ bool Connection::sendMessage(MessageID messageID,
 
   {
     MutexLocker locker(m_outgoingMessagesLock);
-    m_outgoingMessages.append(OutgoingMessage(messageID, encoder));
+    m_outgoingMessages.append(OutgoingMessage(MessageID(), encoder));
   }
 
   // FIXME: We should add a boolean flag so we don't call this when work has
@@ -363,7 +362,7 @@ bool Connection::sendMessage(MessageID messageID,
 }
 
 bool Connection::sendSyncReply(PassOwnPtr<MessageEncoder> encoder) {
-  return sendMessage(MessageID(), encoder);
+  return sendMessage(encoder);
 }
 
 PassOwnPtr<MessageDecoder> Connection::waitForMessage(
@@ -435,7 +434,6 @@ PassOwnPtr<MessageDecoder> Connection::waitForMessage(
 }
 
 PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
-    MessageID messageID,
     uint64_t syncRequestID,
     PassOwnPtr<MessageEncoder> encoder,
     double timeout,
@@ -444,8 +442,7 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
     // No flags are supported for synchronous messages sent from secondary
     // threads.
     ASSERT(!syncSendFlags);
-    return sendSyncMessageFromSecondaryThread(messageID, syncRequestID, encoder,
-                                              timeout);
+    return sendSyncMessageFromSecondaryThread(syncRequestID, encoder, timeout);
   }
 
   if (!isValid()) {
@@ -465,7 +462,7 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
   }
 
   // First send the message.
-  sendMessage(messageID, encoder, DispatchMessageEvenWhenWaitingForSyncReply);
+  sendMessage(encoder, DispatchMessageEvenWhenWaitingForSyncReply);
 
   // Then wait for a reply. Waiting for a reply could involve dispatching
   // incoming sync messages, so
@@ -488,7 +485,6 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessage(
 }
 
 PassOwnPtr<MessageDecoder> Connection::sendSyncMessageFromSecondaryThread(
-    MessageID messageID,
     uint64_t syncRequestID,
     PassOwnPtr<MessageEncoder> encoder,
     double timeout) {
@@ -509,7 +505,7 @@ PassOwnPtr<MessageDecoder> Connection::sendSyncMessageFromSecondaryThread(
     m_secondaryThreadPendingSyncReplyMap.add(syncRequestID, &pendingReply);
   }
 
-  sendMessage(messageID, encoder, 0);
+  sendMessage(encoder, 0);
 
   // Use a really long timeout.
   if (timeout == NoTimeout)

@@ -89,7 +89,7 @@ bool ChildProcessProxy::sendMessage(CoreIPC::MessageID messageID,
   if (!m_connection)
     return false;
 
-  return connection()->sendMessage(messageID, encoder, messageSendFlags);
+  return connection()->sendMessage(encoder, messageSendFlags);
 }
 
 bool ChildProcessProxy::isLaunching() const {
@@ -121,8 +121,7 @@ void ChildProcessProxy::didFinishLaunching(
     CoreIPC::Connection::OutgoingMessage& outgoingMessage =
         m_pendingMessages[i].first;
     unsigned messageSendFlags = m_pendingMessages[i].second;
-    m_connection->sendMessage(outgoingMessage.messageID(),
-                              adoptPtr(outgoingMessage.arguments()),
+    m_connection->sendMessage(adoptPtr(outgoingMessage.arguments()),
                               messageSendFlags);
   }
 
