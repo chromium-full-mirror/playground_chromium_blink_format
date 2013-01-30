@@ -460,8 +460,7 @@ bool Connection::send(const T& message,
       MessageEncoder::create(T::receiverName(), T::name(), destinationID);
   encoder->encode(message);
 
-  return sendMessage(MessageID(T::messageID), encoder.release(),
-                     messageSendFlags);
+  return sendMessage(MessageID(), encoder.release(), messageSendFlags);
 }
 
 template <typename T>
@@ -480,9 +479,8 @@ bool Connection::sendSync(const T& message,
   encoder->encode(message);
 
   // Now send the message and wait for a reply.
-  OwnPtr<MessageDecoder> replyDecoder =
-      sendSyncMessage(MessageID(T::messageID), syncRequestID, encoder.release(),
-                      timeout, syncSendFlags);
+  OwnPtr<MessageDecoder> replyDecoder = sendSyncMessage(
+      MessageID(), syncRequestID, encoder.release(), timeout, syncSendFlags);
   if (!replyDecoder)
     return false;
 
@@ -499,7 +497,7 @@ bool Connection::waitForAndDispatchImmediately(uint64_t destinationID,
     return false;
 
   ASSERT(decoder->destinationID() == destinationID);
-  m_client->didReceiveMessage(this, MessageID(T::messageID), *decoder);
+  m_client->didReceiveMessage(this, MessageID(), *decoder);
   return true;
 }
 
