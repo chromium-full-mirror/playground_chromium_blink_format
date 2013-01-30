@@ -44,7 +44,7 @@
 
 namespace WebCore {
 
-class AbstractDatabase;
+class DatabaseBackend;
 class ScriptExecutionContext;
 class SecurityOrigin;
 
@@ -86,14 +86,14 @@ class DatabaseTracker {
                              const String& name,
                              bool createIfDoesNotExist = true);
 
-  void addOpenDatabase(AbstractDatabase*);
-  void removeOpenDatabase(AbstractDatabase*);
-  void getOpenDatabases(SecurityOrigin* origin,
+  void addOpenDatabase(DatabaseBackend*);
+  void removeOpenDatabase(DatabaseBackend*);
+  void getOpenDatabases(SecurityOrigin*,
                         const String& name,
-                        HashSet<RefPtr<AbstractDatabase>>* databases);
+                        HashSet<RefPtr<DatabaseBackend>>* databases);
 
-  unsigned long long getMaxSizeForDatabase(const AbstractDatabase*);
-  void databaseChanged(AbstractDatabase*);
+  unsigned long long getMaxSizeForDatabase(const DatabaseBackend*);
+  void databaseChanged(DatabaseBackend*);
 
   void interruptAllDatabasesForContext(const ScriptExecutionContext*);
 
@@ -148,7 +148,7 @@ class DatabaseTracker {
 
   bool deleteDatabaseFile(SecurityOrigin*, const String& name);
 
-  typedef HashSet<AbstractDatabase*> DatabaseSet;
+  typedef HashSet<DatabaseBackend*> DatabaseSet;
   typedef HashMap<String, DatabaseSet*> DatabaseNameMap;
   typedef HashMap<RefPtr<SecurityOrigin>, DatabaseNameMap*, SecurityOriginHash>
       DatabaseOriginMap;
@@ -199,14 +199,14 @@ class DatabaseTracker {
                                  const String& name);
 
  private:
-  typedef HashSet<AbstractDatabase*> DatabaseSet;
+  typedef HashSet<DatabaseBackend*> DatabaseSet;
   typedef HashMap<String, DatabaseSet*> DatabaseNameMap;
   typedef HashMap<String, DatabaseNameMap*> DatabaseOriginMap;
   class CloseOneDatabaseImmediatelyTask;
 
   void closeOneDatabaseImmediately(const String& originIdentifier,
                                    const String& name,
-                                   AbstractDatabase* database);
+                                   DatabaseBackend*);
 
   Mutex m_openDatabaseMapGuard;
   mutable OwnPtr<DatabaseOriginMap> m_openDatabaseMap;

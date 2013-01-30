@@ -35,7 +35,7 @@
 #include "WebSecurityOrigin.h"
 
 namespace WebCore {
-class AbstractDatabase;
+class DatabaseBackend;
 }
 
 namespace WebKit {
@@ -69,12 +69,12 @@ class WebDatabase {
       const WebString& databaseName);
 
 #if WEBKIT_IMPLEMENTATION
-  WebDatabase(const WebCore::AbstractDatabase*);
+  WebDatabase(const WebCore::DatabaseBackend*);
 #endif
 
  private:
   WebDatabase() {}
-  const WebCore::AbstractDatabase* m_database;
+  const WebCore::DatabaseBackend* m_database;
 };
 
 }  // namespace WebKit

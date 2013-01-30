@@ -38,7 +38,7 @@
 
 namespace WebCore {
 
-class AbstractDatabase;
+class DatabaseBackend;
 class OriginUsageRecord;
 
 class OriginQuotaManager {
@@ -61,7 +61,7 @@ class OriginQuotaManager {
   void removeOrigin(SecurityOrigin*);
 
   void markDatabase(
-      AbstractDatabase*);  // Mark dirtiness of a specific database.
+      DatabaseBackend*);  // Mark dirtiness of a specific database.
   unsigned long long diskUsage(SecurityOrigin*) const;
 
  private:

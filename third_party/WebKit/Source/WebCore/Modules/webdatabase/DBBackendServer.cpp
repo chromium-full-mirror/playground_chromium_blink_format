@@ -120,7 +120,7 @@ void Server::scheduleNotifyDatabaseChanged(SecurityOrigin* origin,
   DatabaseTracker::tracker().scheduleNotifyDatabaseChanged(origin, name);
 }
 
-void Server::databaseChanged(AbstractDatabase* database) {
+void Server::databaseChanged(DatabaseBackend* database) {
   DatabaseTracker::tracker().databaseChanged(database);
 }
 
@@ -144,11 +144,11 @@ bool Server::canEstablishDatabase(ScriptExecutionContext* context,
       context, name, displayName, estimatedSize);
 }
 
-void Server::addOpenDatabase(AbstractDatabase* database) {
+void Server::addOpenDatabase(DatabaseBackend* database) {
   DatabaseTracker::tracker().addOpenDatabase(database);
 }
 
-void Server::removeOpenDatabase(AbstractDatabase* database) {
+void Server::removeOpenDatabase(DatabaseBackend* database) {
   DatabaseTracker::tracker().removeOpenDatabase(database);
 }
 
@@ -161,7 +161,7 @@ void Server::setDatabaseDetails(SecurityOrigin* origin,
 }
 
 unsigned long long Server::getMaxSizeForDatabase(
-    const AbstractDatabase* database) {
+    const DatabaseBackend* database) {
   return DatabaseTracker::tracker().getMaxSizeForDatabase(database);
 }
 
