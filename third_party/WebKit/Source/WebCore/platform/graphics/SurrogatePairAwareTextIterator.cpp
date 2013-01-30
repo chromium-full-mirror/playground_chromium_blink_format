@@ -98,12 +98,6 @@ UChar32 SurrogatePairAwareTextIterator::normalizeVoicingMarks() {
                         &normalizedCharacters[0], 2, &uStatus);
     if (resultLength == 1 && !uStatus)
       return normalizedCharacters[0];
-#elif USE(QT4_UNICODE)
-    QString tmp(reinterpret_cast<const QChar*>(m_characters), 2);
-    QString res =
-        tmp.normalized(QString::NormalizationForm_C, QChar::Unicode_3_2);
-    if (res.length() == 1)
-      return res.at(0).unicode();
 #endif
   }
 
