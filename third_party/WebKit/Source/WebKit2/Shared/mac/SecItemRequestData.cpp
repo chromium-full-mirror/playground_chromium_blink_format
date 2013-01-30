@@ -62,7 +62,7 @@ bool SecItemRequestData::decode(CoreIPC::ArgumentDecoder* decoder,
     return false;
 
   bool expectAttributes;
-  if (!decoder->decodeBool(expectAttributes))
+  if (!decoder->decode(expectAttributes))
     return false;
 
   if (expectAttributes &&

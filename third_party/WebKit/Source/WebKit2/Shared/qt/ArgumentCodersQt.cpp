@@ -73,7 +73,7 @@ bool ArgumentCoder<WebCore::DragData>::decode(ArgumentDecoder* decoder,
     return false;
 
   bool hasPlatformData;
-  if (!decoder->decodeBool(hasPlatformData))
+  if (!decoder->decode(hasPlatformData))
     return false;
 
   QMimeData* mimeData = 0;
