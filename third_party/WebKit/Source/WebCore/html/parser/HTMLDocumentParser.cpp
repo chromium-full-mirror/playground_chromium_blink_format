@@ -88,7 +88,8 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
       m_treeBuilder(
           HTMLTreeBuilder::create(this, document, reportErrors, m_options)),
       m_parserScheduler(HTMLParserScheduler::create(this)),
-      m_xssAuditor(this)
+      m_xssAuditor(this),
+      m_xssAuditorDelegate(document)
 #if ENABLE(THREADED_HTML_PARSER)
       ,
       m_weakFactory(this)
@@ -115,7 +116,8 @@ HTMLDocumentParser::HTMLDocumentParser(
                                             contextElement,
                                             scriptingPermission,
                                             m_options)),
-      m_xssAuditor(this)
+      m_xssAuditor(this),
+      m_xssAuditorDelegate(fragment->document())
 #if ENABLE(THREADED_HTML_PARSER)
       ,
       m_weakFactory(this)
@@ -331,7 +333,8 @@ void HTMLDocumentParser::processParsedChunkFromBackgroundParser(
        it != tokens->end(); ++it) {
     ASSERT(!isWaitingForScripts());
 
-    // FIXME: Call m_xssAuditor.filterToken(*it).
+    // FIXME: Call m_xssAuditorDelegate.didBlockScript() with
+    // DidBlockScriptRequest from the CompactHTMLToken.
     m_textPosition = it->textPosition();
     constructTreeFromCompactHTMLToken(*it);
 
@@ -395,7 +398,9 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
 
       // We do not XSS filter innerHTML, which means we (intentionally) fail
       // http/tests/security/xssAuditor/dom-write-innerHTML.html
-      m_xssAuditor.filterToken(token());
+      OwnPtr<DidBlockScriptRequest> request = m_xssAuditor.filterToken(token());
+      if (request)
+        m_xssAuditorDelegate.didBlockScript(request.release());
     }
 
     constructTreeFromHTMLToken(token());

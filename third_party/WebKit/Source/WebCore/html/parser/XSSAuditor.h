@@ -29,9 +29,11 @@
 #include "HTMLToken.h"
 #include "HTTPParsers.h"
 #include "SuffixTree.h"
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
+class DidBlockScriptRequest;
 class HTMLDocumentParser;
 
 class XSSAuditor {
@@ -40,7 +42,7 @@ class XSSAuditor {
  public:
   explicit XSSAuditor(HTMLDocumentParser*);
 
-  void filterToken(HTMLToken&);
+  PassOwnPtr<DidBlockScriptRequest> filterToken(HTMLToken&);
 
  private:
   static const size_t kMaximumFragmentLengthTarget = 100;
@@ -80,6 +82,7 @@ class XSSAuditor {
   bool isContainedInRequest(const String&);
   bool isLikelySafeResource(const String& url);
 
+  // FIXME: Remove this dependency.
   HTMLDocumentParser* m_parser;
   bool m_isEnabled;
   XSSProtectionDisposition m_xssProtection;
@@ -94,7 +97,6 @@ class XSSAuditor {
   String m_cachedDecodedSnippet;
   bool m_shouldAllowCDATA;
   unsigned m_scriptTagNestingLevel;
-  bool m_notifyClient;
   KURL m_reportURL;
 };
 }
