@@ -1733,7 +1733,7 @@ void QtConnectionObject::execute(void** argv) {
 
   JSValueRef* ignoredException = 0;
   JSRetainPtr<JSStringRef> lengthProperty(
-      JSStringCreateWithUTF8CString("length"));
+      Adopt, JSStringCreateWithUTF8CString("length"));
   int receiverLength = int(JSValueToNumber(
       m_context, JSObjectGetProperty(m_context, m_receiverFunction,
                                      lengthProperty.get(), ignoredException),
