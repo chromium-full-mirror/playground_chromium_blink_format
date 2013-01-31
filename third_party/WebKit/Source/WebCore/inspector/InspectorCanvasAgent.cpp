@@ -51,6 +51,8 @@
 #include "ScriptProfiler.h"
 #include "ScriptState.h"
 
+using WebCore::TypeBuilder::Array;
+using WebCore::TypeBuilder::Canvas::ResourceId;
 using WebCore::TypeBuilder::Canvas::ResourceInfo;
 using WebCore::TypeBuilder::Canvas::ResourceState;
 using WebCore::TypeBuilder::Canvas::TraceLog;
@@ -112,7 +114,7 @@ void InspectorCanvasAgent::disable(ErrorString*) {
 }
 
 void InspectorCanvasAgent::dropTraceLog(ErrorString* errorString,
-                                        const String& traceLogId) {
+                                        const TraceLogId& traceLogId) {
   InjectedScriptCanvasModule module =
       injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
@@ -153,7 +155,7 @@ void InspectorCanvasAgent::startCapturing(ErrorString* errorString,
 }
 
 void InspectorCanvasAgent::stopCapturing(ErrorString* errorString,
-                                         const String& traceLogId) {
+                                         const TraceLogId& traceLogId) {
   InjectedScriptCanvasModule module =
       injectedScriptCanvasModule(errorString, traceLogId);
   if (!module.hasNoValue())
@@ -161,7 +163,7 @@ void InspectorCanvasAgent::stopCapturing(ErrorString* errorString,
 }
 
 void InspectorCanvasAgent::getTraceLog(ErrorString* errorString,
-                                       const String& traceLogId,
+                                       const TraceLogId& traceLogId,
                                        const int* startOffset,
                                        const int* maxLength,
                                        RefPtr<TraceLog>& traceLog) {
@@ -172,7 +174,7 @@ void InspectorCanvasAgent::getTraceLog(ErrorString* errorString,
 }
 
 void InspectorCanvasAgent::replayTraceLog(ErrorString* errorString,
-                                          const String& traceLogId,
+                                          const TraceLogId& traceLogId,
                                           int stepNo,
                                           RefPtr<ResourceState>& result) {
   InjectedScriptCanvasModule module =
@@ -182,7 +184,7 @@ void InspectorCanvasAgent::replayTraceLog(ErrorString* errorString,
 }
 
 void InspectorCanvasAgent::getResourceInfo(ErrorString* errorString,
-                                           const String& resourceId,
+                                           const ResourceId& resourceId,
                                            RefPtr<ResourceInfo>& result) {
   InjectedScriptCanvasModule module =
       injectedScriptCanvasModule(errorString, resourceId);
@@ -191,8 +193,8 @@ void InspectorCanvasAgent::getResourceInfo(ErrorString* errorString,
 }
 
 void InspectorCanvasAgent::getResourceState(ErrorString* errorString,
-                                            const String& traceLogId,
-                                            const String& resourceId,
+                                            const TraceLogId& traceLogId,
+                                            const ResourceId& resourceId,
                                             RefPtr<ResourceState>& result) {
   InjectedScriptCanvasModule module =
       injectedScriptCanvasModule(errorString, traceLogId);
@@ -325,11 +327,16 @@ bool InspectorCanvasAgent::checkIsEnabled(ErrorString* errorString) const {
 void InspectorCanvasAgent::frameNavigated(Frame* frame) {
   if (!m_enabled)
     return;
-  if (frame == m_pageAgent->mainFrame())
+  if (frame == m_pageAgent->mainFrame()) {
     m_framesWithUninstrumentedCanvases.clear();
-  else {
+    m_frontend->traceLogsRemoved(0, 0);
+  } else {
     while (frame) {
       m_framesWithUninstrumentedCanvases.remove(frame);
+      if (m_pageAgent->hasIdForFrame(frame)) {
+        String frameId = m_pageAgent->frameId(frame);
+        m_frontend->traceLogsRemoved(&frameId, 0);
+      }
       frame = frame->tree()->traverseNext();
     }
   }
