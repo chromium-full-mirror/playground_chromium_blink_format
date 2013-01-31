@@ -459,6 +459,9 @@ class WebViewImpl : public WebView,
   // (which may not be 1 in the device metrics emulation mode).
   float emulatedTextZoomFactor() const { return m_emulatedTextZoomFactor; }
 
+  void setInitialPageScaleFactor(float initialPageScaleFactor) {
+    m_initialPageScaleFactor = initialPageScaleFactor;
+  }
   bool ignoreViewportTagMaximumScale() const {
     return m_ignoreViewportTagMaximumScale;
   }
@@ -598,7 +601,7 @@ class WebViewImpl : public WebView,
   WebSettingsImpl* settingsImpl();
 
  private:
-  bool computePageScaleFactorLimits();
+  void computePageScaleFactorLimits();
   float clampPageScaleFactorToLimits(float scale);
   WebCore::IntPoint clampOffsetAtScale(const WebCore::IntPoint& offset,
                                        float scale) const;
@@ -739,6 +742,7 @@ class WebViewImpl : public WebView,
   float m_pageDefinedMaximumPageScaleFactor;
   float m_minimumPageScaleFactor;
   float m_maximumPageScaleFactor;
+  float m_initialPageScaleFactor;
   bool m_ignoreViewportTagMaximumScale;
   bool m_pageScaleFactorIsSet;
 
