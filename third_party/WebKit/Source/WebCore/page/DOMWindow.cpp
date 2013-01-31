@@ -715,7 +715,7 @@ Storage* DOMWindow::sessionStorage(ExceptionCode& ec) const {
     return 0;
 
   if (!document->securityOrigin()->canAccessLocalStorage(
-          document->topDocument()->securityOrigin())) {
+          document->topOrigin())) {
     ec = SECURITY_ERR;
     return 0;
   }
@@ -754,7 +754,7 @@ Storage* DOMWindow::localStorage(ExceptionCode& ec) const {
     return 0;
 
   if (!document->securityOrigin()->canAccessLocalStorage(
-          document->topDocument()->securityOrigin())) {
+          document->topOrigin())) {
     ec = SECURITY_ERR;
     return 0;
   }

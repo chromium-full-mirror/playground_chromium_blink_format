@@ -75,7 +75,7 @@ PassRefPtr<SharedWorker> SharedWorker::create(ScriptExecutionContext* context,
   ASSERT(context->isDocument());
   Document* document = static_cast<Document*>(context);
   if (!document->securityOrigin()->canAccessSharedWorkers(
-          document->topDocument()->securityOrigin())) {
+          document->topOrigin())) {
     ec = SECURITY_ERR;
     return 0;
   }

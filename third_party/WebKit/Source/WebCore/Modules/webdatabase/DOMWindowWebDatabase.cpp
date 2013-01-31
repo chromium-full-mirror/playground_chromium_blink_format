@@ -55,7 +55,7 @@ PassRefPtr<Database> DOMWindowWebDatabase::openDatabase(
   DatabaseManager& dbManager = DatabaseManager::manager();
   if (dbManager.isAvailable() &&
       window->document()->securityOrigin()->canAccessDatabase(
-          window->document()->topDocument()->securityOrigin()))
+          window->document()->topOrigin()))
     database =
         dbManager.openDatabase(window->document(), name, version, displayName,
                                estimatedSize, creationCallback, ec);

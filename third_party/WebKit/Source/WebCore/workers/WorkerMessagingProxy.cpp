@@ -300,7 +300,7 @@ void WorkerMessagingProxy::startWorkerContext(const KURL& scriptURL,
       scriptURL, userAgent, settings, sourceCode, *this, *this, startMode,
       document->contentSecurityPolicy()->deprecatedHeader(),
       document->contentSecurityPolicy()->deprecatedHeaderType(),
-      document->topDocument()->securityOrigin());
+      document->topOrigin());
   workerThreadCreated(thread);
   thread->start();
   InspectorInstrumentation::didStartWorkerContext(

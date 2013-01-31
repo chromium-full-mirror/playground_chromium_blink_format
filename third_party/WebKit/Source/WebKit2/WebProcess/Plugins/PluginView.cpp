@@ -655,7 +655,7 @@ void PluginView::storageBlockingStateChanged() {
 
   bool storageBlockingPolicy =
       !frame()->document()->securityOrigin()->canAccessPluginStorage(
-          frame()->tree()->top()->document()->securityOrigin());
+          frame()->document()->topOrigin());
 
   m_plugin->storageBlockingStateChanged(storageBlockingPolicy);
 }
@@ -1510,7 +1510,7 @@ bool PluginView::isPrivateBrowsingEnabled() {
     return true;
 
   if (!frame()->document()->securityOrigin()->canAccessPluginStorage(
-          frame()->tree()->top()->document()->securityOrigin()))
+          frame()->document()->topOrigin()))
     return true;
 
   Settings* settings = frame()->settings();
