@@ -55,7 +55,7 @@ using namespace WebKit;
 
 namespace {
 
-class MockWebViewClient : public WebViewClient {
+class FakeWebViewClient : public WebViewClient {
  public:
   virtual WebCompositorOutputSurface* createOutputSurface() OVERRIDE {
     return Platform::current()->compositorSupport()->createOutputSurfaceFor3D(
@@ -63,14 +63,28 @@ class MockWebViewClient : public WebViewClient {
             WebGraphicsContext3D::Attributes())
             .leakPtr());
   }
+
+  virtual void initializeLayerTreeView(
+      WebLayerTreeViewClient* client,
+      const WebLayer& rootLayer,
+      const WebLayerTreeView::Settings& settings) {
+    m_layerTreeView =
+        adoptPtr(Platform::current()->compositorSupport()->createLayerTreeView(
+            client, rootLayer, settings));
+    ASSERT(m_layerTreeView);
+  }
+
+  virtual WebLayerTreeView* layerTreeView() { return m_layerTreeView.get(); }
+
+ private:
+  OwnPtr<WebLayerTreeView> m_layerTreeView;
 };
 
 class MockWebFrameClient : public WebFrameClient {};
 
 class ScrollingCoordinatorChromiumTest : public testing::Test {
  public:
-  ScrollingCoordinatorChromiumTest()
-      : m_baseURL("http://www.test.com/"), m_webCompositorInitializer(0) {
+  ScrollingCoordinatorChromiumTest() : m_baseURL("http://www.test.com/") {
     Platform::current()->compositorSupport()->initialize(0);
 
     // We cannot reuse FrameTestHelpers::createWebViewAndLoad here because the
@@ -122,8 +136,7 @@ class ScrollingCoordinatorChromiumTest : public testing::Test {
  protected:
   std::string m_baseURL;
   MockWebFrameClient m_mockWebFrameClient;
-  MockWebViewClient m_mockWebViewClient;
-  WebKitTests::WebCompositorInitializer m_webCompositorInitializer;
+  FakeWebViewClient m_mockWebViewClient;
   WebViewImpl* m_webViewImpl;
 };
 
