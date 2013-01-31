@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2009, 2010, 2011 Research In Motion Limited. All rights
- * reserved.
+ * Copyright (C) 2009, 2010, 2011, 2012, 2013 Research In Motion Limited. All
+ * rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -82,6 +82,7 @@ class NetworkJob : public AuthenticationChallengeClient,
                                              const char* value);
   virtual void notifyAuthReceived(
       BlackBerry::Platform::NetworkRequest::AuthType,
+      BlackBerry::Platform::NetworkRequest::AuthProtocol,
       BlackBerry::Platform::NetworkRequest::AuthScheme,
       const char* realm,
       AuthResult,
@@ -160,12 +161,16 @@ class NetworkJob : public AuthenticationChallengeClient,
                                   bool requireCredentials = true);
 
   void storeCredentials();
-
+  void storeCredentials(AuthenticationChallenge&);
   void purgeCredentials();
+  void purgeCredentials(AuthenticationChallenge&);
 
   bool isError(int statusCode) const {
     return statusCode < 0 || (400 <= statusCode && statusCode < 600);
   }
+
+  void updateCurrentWebChallenge(const AuthenticationChallenge&,
+                                 bool allowOverwrite = true);
 
  private:
   int m_playerId;
