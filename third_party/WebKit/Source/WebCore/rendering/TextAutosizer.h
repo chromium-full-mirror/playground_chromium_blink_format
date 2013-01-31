@@ -39,6 +39,7 @@ class RenderBlock;
 class RenderObject;
 class RenderText;
 struct TextAutosizingWindowInfo;
+struct TextAutosizingClusterInfo;
 
 class TextAutosizer {
   WTF_MAKE_NONCOPYABLE(TextAutosizer);
@@ -59,13 +60,13 @@ class TextAutosizer {
 
   explicit TextAutosizer(Document*);
 
-  void processCluster(RenderBlock* cluster,
+  void processCluster(TextAutosizingClusterInfo*,
                       RenderBlock* container,
                       RenderObject* subtreeRoot,
                       const TextAutosizingWindowInfo&);
   void processContainer(float multiplier,
                         RenderBlock* container,
-                        const RenderBlock* blockContainingAllText,
+                        const TextAutosizingClusterInfo*,
                         RenderObject* subtreeRoot,
                         const TextAutosizingWindowInfo&);
 
@@ -74,7 +75,7 @@ class TextAutosizer {
   static bool isAutosizingContainer(const RenderObject*);
   static bool isAutosizingCluster(
       const RenderBlock*,
-      const RenderBlock* parentBlockContainingAllText);
+      const TextAutosizingClusterInfo* parentClusterInfo);
   static bool isAutosizingCluster(const RenderObject*);
 
   static bool containerShouldBeAutosized(const RenderBlock* container);
@@ -82,14 +83,12 @@ class TextAutosizer {
                                          const Vector<QualifiedName>& tags);
   static bool containerIsRowOfLinks(const RenderObject* container);
   static bool contentHeightIsConstrained(const RenderBlock* container);
-  static bool clusterShouldBeAutosized(
-      const RenderBlock* blockContainingAllText,
-      float blockWidth);
-  static void measureDescendantTextWidth(
-      const RenderBlock* container,
-      const RenderBlock* blockContainingAllText,
-      float minTextWidth,
-      float& textWidth);
+  static bool clusterShouldBeAutosized(const TextAutosizingClusterInfo*,
+                                       float blockWidth);
+  static void measureDescendantTextWidth(const RenderBlock* container,
+                                         const TextAutosizingClusterInfo*,
+                                         float minTextWidth,
+                                         float& textWidth);
 
   // Use to traverse the tree of descendants, excluding descendants of
   // containers (but returning the containers themselves).
