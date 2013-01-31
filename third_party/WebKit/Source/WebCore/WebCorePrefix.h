@@ -39,7 +39,7 @@
 #endif
 #endif
 
-#if defined(WIN32) || defined(_WIN32)
+#if OS(WINDOWS)
 
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0502
@@ -49,7 +49,7 @@
 #define WINVER 0x0502
 #endif
 
-#ifndef WTF_USE_CURL
+#if !USE(CURL)
 #ifndef _WINSOCKAPI_
 #define _WINSOCKAPI_  // Prevent inclusion of winsock.h in windows.h
 #endif
@@ -66,7 +66,7 @@
 
 #include <pthread.h>
 
-#endif  // defined(WIN32) || defined(_WIN32)
+#endif  // OS(WINDOWS)
 
 #include <sys/types.h>
 #include <fcntl.h>
@@ -77,7 +77,7 @@
 // On Linux this causes conflicts with libpng because there are two impls. of
 // longjmp - see here:
 // https://bugs.launchpad.net/ubuntu/+source/libpng/+bug/218409
-#ifndef BUILDING_WX__
+#if !PLATFORM(WX)
 #include <setjmp.h>
 #endif
 
@@ -133,14 +133,14 @@ _LIBCPP_END_NAMESPACE_STD
 #include <sys/resource.h>
 #endif
 
-#if !defined(BUILDING_WX__)
+#if !PLATFORM(WX)
 #include <CoreFoundation/CoreFoundation.h>
-#ifdef WTF_PLATFORM_WIN_CAIRO
+#if PLATFORM(WIN_CAIRO)
 #include <ConditionalMacros.h>
 #include <windows.h>
 #else
 
-#if defined(WIN32) || defined(_WIN32)
+#if OS(WINDOWS)
 // FIXME <rdar://problem/8208868> Remove support for obsolete ColorSync API,
 // CoreServices header in CoreGraphics
 // We can remove this once the new ColorSync APIs are available in an internal
@@ -158,10 +158,10 @@ _LIBCPP_END_NAMESPACE_STD
 #if !PLATFORM(IOS)
 #include <CoreServices/CoreServices.h>
 #endif  // !PLATFORM(IOS)
-#endif  // defined(WIN32) || defined(_WIN32)
+#endif  // OS(WINDOWS)
 
 #endif
-#endif  // !defined(BUILDING_WX__)
+#endif  // !PLATFORM(WX)
 
 #ifdef __OBJC__
 #if PLATFORM(IOS)
