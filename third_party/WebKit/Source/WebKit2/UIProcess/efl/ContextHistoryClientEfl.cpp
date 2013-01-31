@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ContextHistoryClientEfl.h"
 
-#include "DownloadProxy.h"
 #include "EwkView.h"
 #include "WKAPICast.h"
 #include "WKContext.h"
@@ -134,7 +133,7 @@ void ContextHistoryClientEfl::populateVisitedLinks(WKContextRef,
   historyClient->m_populateVisitedLinks(historyClient->m_userData);
 }
 
-ContextHistoryClientEfl::ContextHistoryClientEfl(PassRefPtr<WebContext> context)
+ContextHistoryClientEfl::ContextHistoryClientEfl(WKContextRef context)
     : m_context(context),
       m_userData(0),
       m_navigate(0),
@@ -156,11 +155,11 @@ ContextHistoryClientEfl::ContextHistoryClientEfl(PassRefPtr<WebContext> context)
   wkHistoryClient.didUpdateHistoryTitle = didUpdateHistoryTitle;
   wkHistoryClient.populateVisitedLinks = populateVisitedLinks;
 
-  m_context->initializeHistoryClient(&wkHistoryClient);
+  WKContextSetHistoryClient(m_context.get(), &wkHistoryClient);
 }
 
 ContextHistoryClientEfl::~ContextHistoryClientEfl() {
-  m_context->initializeHistoryClient(0);
+  WKContextSetHistoryClient(m_context.get(), 0);
 }
 
 void ContextHistoryClientEfl::setCallbacks(
