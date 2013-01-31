@@ -251,8 +251,6 @@ class WebViewHost : public WebKit::WebViewClient,
                                     const WebKit::WebString& message,
                                     const WebKit::WebString& defaultValue,
                                     WebKit::WebString* actualValue);
-  virtual bool runModalBeforeUnloadDialog(WebKit::WebFrame*,
-                                          const WebKit::WebString&);
   virtual void showContextMenu(WebKit::WebFrame*,
                                const WebKit::WebContextMenuData&);
   virtual void didUpdateLayout();
@@ -382,8 +380,6 @@ class WebViewHost : public WebKit::WebViewClient,
    private:
     CallbackMethodType m_callback;
   };
-
-  WebTestRunner::WebTestRunner* testRunner() const;
 
   // Called the title of the page changes.
   // Can be used to update the title of the window.
