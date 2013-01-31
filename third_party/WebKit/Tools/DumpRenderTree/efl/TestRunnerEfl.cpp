@@ -890,19 +890,16 @@ void TestRunner::setAutomaticLinkDetectionEnabled(bool) {
   notImplemented();
 }
 
-void TestRunner::sendWebIntentResponse(JSStringRef response) {
-  Ewk_Intent_Request* request = browser->currentIntentRequest();
-  if (!request)
-    return;
-
-  DumpRenderTreeSupportEfl::sendWebIntentResponse(request, response);
+void TestRunner::sendWebIntentResponse(JSStringRef) {
+  // No plan to support Web Intents. The feature will likely
+  // be removed from WebKit.
+  notImplemented();
 }
 
-void TestRunner::deliverWebIntent(JSStringRef action,
-                                  JSStringRef type,
-                                  JSStringRef data) {
-  DumpRenderTreeSupportEfl::deliverWebIntent(browser->mainFrame(), action, type,
-                                             data);
+void TestRunner::deliverWebIntent(JSStringRef, JSStringRef, JSStringRef) {
+  // No plan to support Web Intents. The feature will likely
+  // be removed from WebKit.
+  notImplemented();
 }
 
 void TestRunner::setStorageDatabaseIdleInterval(double) {

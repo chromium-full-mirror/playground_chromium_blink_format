@@ -50,20 +50,6 @@ class PageLoadClientEfl {
                                       WKFrameRef,
                                       WKTypeRef,
                                       const void* clientInfo);
-#if ENABLE(WEB_INTENTS)
-  static void didReceiveIntentForFrame(WKPageRef,
-                                       WKFrameRef,
-                                       WKIntentDataRef,
-                                       WKTypeRef,
-                                       const void* clientInfo);
-#endif
-#if ENABLE(WEB_INTENTS_TAG)
-  static void registerIntentServiceForFrame(WKPageRef,
-                                            WKFrameRef,
-                                            WKIntentServiceInfoRef,
-                                            WKTypeRef,
-                                            const void* clientInfo);
-#endif
   static void didChangeProgress(WKPageRef, const void* clientInfo);
   static void didFinishLoadForFrame(WKPageRef,
                                     WKFrameRef,
