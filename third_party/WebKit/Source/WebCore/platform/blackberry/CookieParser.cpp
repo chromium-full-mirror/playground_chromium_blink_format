@@ -246,7 +246,8 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
     switch (cookie[tokenStartSvg]) {
       case 'P':
       case 'p': {
-        if (length >= 4 && cookie.find("ath", tokenStartSvg + 1, false)) {
+        if (length >= 4 && ((cookie.find("ath", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1)) {
           // We need the path to be decoded to match those returned from
           // KURL::path().
           // The path attribute may or may not include percent-encoded
@@ -260,17 +261,18 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
 #if 0
                 // Check if path attribute is a prefix of the request URI.
                 if (!m_defaultCookieURL.path().startsWith(res->path()))
-                    LOG_AND_DELETE("Invalid cookie %s (path): it does not math the URL", cookie.ascii().data());
+                    LOG_AND_DELETE("Invalid cookie attribute %s (path): it does not math the URL", cookie.ascii().data());
 #endif
-
         } else
-          LOG_AND_DELETE("Invalid cookie %s (path)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (path)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'D':
       case 'd': {
-        if (length >= 6 && cookie.find("omain", tokenStartSvg + 1, false)) {
+        if (length >= 6 && ((cookie.find("omain", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1)) {
           if (parsedValue.length() > 1 && parsedValue[0] == '"' &&
               parsedValue[parsedValue.length() - 1] == '"')
             parsedValue = parsedValue.substring(1, parsedValue.length() - 2);
@@ -279,8 +281,8 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
           size_t dotPosition = parsedValue.find(".", 1);
           if (dotPosition == notFound || dotPosition == parsedValue.length())
             LOG_AND_DELETE(
-                "Invalid cookie %s (domain): it does not contain an embedded "
-                "dot",
+                "Invalid cookie attribute %s (domain): it does not contain an "
+                "embedded dot",
                 cookie.ascii().data());
 
           // If the domain does not start with a dot, add one for security
@@ -308,8 +310,8 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
             if (realDomainCanonical.isEmpty() ||
                 realDomainCanonical != m_defaultCookieHost)
               LOG_AND_DELETE(
-                  "Invalid cookie %s (domain): domain is IP but does not match "
-                  "host's IP",
+                  "Invalid cookie attribute %s (domain): domain is IP but does "
+                  "not match host's IP",
                   cookie.ascii().data());
             realDomain = realDomainCanonical;
             isIPAddress = true;
@@ -328,8 +330,8 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
             // with the m_defaultCookieHost
             if (!m_defaultCookieHost.endsWith(realDomain, false))
               LOG_AND_DELETE(
-                  "Invalid cookie %s (domain): it does not domain match the "
-                  "host",
+                  "Invalid cookie attribute %s (domain): it does not domain "
+                  "match the host",
                   cookie.ascii().data());
             // We should check for an embedded dot in the portion of string in
             // the host not in the domain
@@ -341,49 +343,57 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
             if (BlackBerry::Platform::isTopLevelDomain(
                     realDomain.utf8().data()))
               LOG_AND_DELETE(
-                  "Invalid cookie %s (domain): it did not pass the top level "
-                  "domain check",
+                  "Invalid cookie attribute %s (domain): it did not pass the "
+                  "top level domain check",
                   cookie.ascii().data());
           }
           res->setDomain(realDomain, isIPAddress);
         } else
-          LOG_AND_DELETE("Invalid cookie %s (domain)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (domain)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'E':
       case 'e': {
-        if (length >= 7 && cookie.find("xpires", tokenStartSvg + 1, false))
+        if (length >= 7 && ((cookie.find("xpires", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1))
           res->setExpiry(parsedValue);
         else
-          LOG_AND_DELETE("Invalid cookie %s (expires)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (expires)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'M':
       case 'm': {
-        if (length >= 7 && cookie.find("ax-age", tokenStartSvg + 1, false))
+        if (length >= 7 && ((cookie.find("ax-age", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1))
           res->setMaxAge(parsedValue);
         else
-          LOG_AND_DELETE("Invalid cookie %s (max-age)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (max-age)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'C':
       case 'c': {
-        if (length >= 7 && cookie.find("omment", tokenStartSvg + 1, false))
+        if (length >= 7 && ((cookie.find("omment", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1))
           // We do not have room for the comment part (and so do Mozilla) so
           // just log the comment.
           LOG(Network, "Comment %s for ParsedCookie : %s\n",
               parsedValue.ascii().data(), cookie.ascii().data());
         else
-          LOG_AND_DELETE("Invalid cookie %s (comment)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (comment)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'V':
       case 'v': {
-        if (length >= 7 && cookie.find("ersion", tokenStartSvg + 1, false)) {
+        if (length >= 7 && ((cookie.find("ersion", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1)) {
           // Although the out-of-dated Cookie Spec(RFC2965,
           // http://tools.ietf.org/html/rfc2965) defined
           // the value of version can only contain DIGIT, some random sites,
@@ -400,26 +410,31 @@ ParsedCookie* CookieParser::parseOneCookie(const String& cookie,
                 "version=1)",
                 parsedValue.toInt());
         } else
-          LOG_AND_DELETE("Invalid cookie %s (version)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (version)",
+                    cookie.ascii().data());
         break;
       }
 
       case 'S':
       case 's': {
         // Secure is a standalone token ("Secure;")
-        if (length >= 6 && cookie.find("ecure", tokenStartSvg + 1, false))
+        if (length >= 6 && ((cookie.find("ecure", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1))
           res->setSecureFlag(true);
         else
-          LOG_AND_DELETE("Invalid cookie %s (secure)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (secure)",
+                    cookie.ascii().data());
         break;
       }
       case 'H':
       case 'h': {
         // HttpOnly is a standalone token ("HttpOnly;")
-        if (length >= 8 && cookie.find("ttpOnly", tokenStartSvg + 1, false))
+        if (length >= 8 && ((cookie.find("ttpOnly", tokenStartSvg + 1, false) -
+                             tokenStartSvg) == 1))
           res->setIsHttpOnly(true);
         else
-          LOG_AND_DELETE("Invalid cookie %s (HttpOnly)", cookie.ascii().data());
+          LOG_ERROR("Invalid cookie attribute %s (HttpOnly)",
+                    cookie.ascii().data());
         break;
       }
 
