@@ -34,11 +34,11 @@
 #include "MockWebMediaStreamCenter.h"
 
 #include <public/WebAudioDestinationConsumer.h>
+#include <public/WebMediaStream.h>
 #include <public/WebMediaStreamCenterClient.h>
-#include <public/WebMediaStreamComponent.h>
-#include <public/WebMediaStreamDescriptor.h>
 #include <public/WebMediaStreamSource.h>
 #include <public/WebMediaStreamSourcesRequest.h>
+#include <public/WebMediaStreamTrack.h>
 #include <public/WebVector.h>
 
 using namespace WebKit;
@@ -53,38 +53,38 @@ void MockWebMediaStreamCenter::queryMediaStreamSources(
 }
 
 void MockWebMediaStreamCenter::didEnableMediaStreamTrack(
-    const WebMediaStreamDescriptor&,
-    const WebMediaStreamComponent& component) {
+    const WebMediaStream&,
+    const WebMediaStreamTrack& component) {
   component.source().setReadyState(WebMediaStreamSource::ReadyStateLive);
 }
 
 void MockWebMediaStreamCenter::didDisableMediaStreamTrack(
-    const WebMediaStreamDescriptor&,
-    const WebMediaStreamComponent& component) {
+    const WebMediaStream&,
+    const WebMediaStreamTrack& component) {
   component.source().setReadyState(WebMediaStreamSource::ReadyStateMuted);
 }
 
 bool MockWebMediaStreamCenter::didAddMediaStreamTrack(
-    const WebMediaStreamDescriptor&,
-    const WebMediaStreamComponent&) {
+    const WebMediaStream&,
+    const WebMediaStreamTrack&) {
   return true;
 };
 
 bool MockWebMediaStreamCenter::didRemoveMediaStreamTrack(
-    const WebMediaStreamDescriptor&,
-    const WebMediaStreamComponent&) {
+    const WebMediaStream&,
+    const WebMediaStreamTrack&) {
   return true;
 };
 
 void MockWebMediaStreamCenter::didStopLocalMediaStream(
-    const WebMediaStreamDescriptor& stream) {
-  WebVector<WebMediaStreamComponent> audioComponents;
+    const WebMediaStream& stream) {
+  WebVector<WebMediaStreamTrack> audioComponents;
   stream.audioSources(audioComponents);
   for (size_t i = 0; i < audioComponents.size(); ++i)
     audioComponents[i].source().setReadyState(
         WebMediaStreamSource::ReadyStateEnded);
 
-  WebVector<WebMediaStreamComponent> videoComponents;
+  WebVector<WebMediaStreamTrack> videoComponents;
   stream.videoSources(videoComponents);
   for (size_t i = 0; i < videoComponents.size(); ++i)
     videoComponents[i].source().setReadyState(
@@ -99,9 +99,8 @@ class MockWebAudioDestinationConsumer : public WebAudioDestinationConsumer {
                             size_t number_of_frames) OVERRIDE {}
 };
 
-void MockWebMediaStreamCenter::didCreateMediaStream(
-    WebMediaStreamDescriptor& stream) {
-  WebVector<WebMediaStreamComponent> audioComponents;
+void MockWebMediaStreamCenter::didCreateMediaStream(WebMediaStream& stream) {
+  WebVector<WebMediaStreamTrack> audioComponents;
   stream.audioSources(audioComponents);
   for (size_t i = 0; i < audioComponents.size(); ++i) {
     WebMediaStreamSource source = audioComponents[i].source();

@@ -46,7 +46,7 @@
 #include "RTCVoidRequest.h"
 #include <public/Platform.h>
 #include <public/WebMediaConstraints.h>
-#include <public/WebMediaStreamDescriptor.h>
+#include <public/WebMediaStream.h>
 #include <public/WebRTCConfiguration.h>
 #include <public/WebRTCDataChannelHandler.h>
 #include <public/WebRTCICECandidate.h>
@@ -199,12 +199,12 @@ void RTCPeerConnectionHandlerChromium::didChangeICEConnectionState(
 }
 
 void RTCPeerConnectionHandlerChromium::didAddRemoteStream(
-    const WebKit::WebMediaStreamDescriptor& webMediaStreamDescriptor) {
+    const WebKit::WebMediaStream& webMediaStreamDescriptor) {
   m_client->didAddRemoteStream(webMediaStreamDescriptor);
 }
 
 void RTCPeerConnectionHandlerChromium::didRemoveRemoteStream(
-    const WebKit::WebMediaStreamDescriptor& webMediaStreamDescriptor) {
+    const WebKit::WebMediaStream& webMediaStreamDescriptor) {
   m_client->didRemoveRemoteStream(webMediaStreamDescriptor);
 }
 

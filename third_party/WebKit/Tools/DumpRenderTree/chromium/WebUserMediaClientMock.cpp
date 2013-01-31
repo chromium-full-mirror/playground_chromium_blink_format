@@ -39,7 +39,7 @@
 #include "WebMediaStreamRegistry.h"
 #include "WebUserMediaRequest.h"
 #include <public/WebMediaConstraints.h>
-#include <public/WebMediaStreamDescriptor.h>
+#include <public/WebMediaStream.h>
 #include <public/WebMediaStreamSource.h>
 #include <public/WebVector.h>
 #include <wtf/Assertions.h>
@@ -51,7 +51,7 @@ class UserMediaRequestTask : public WebMethodTask<WebUserMediaClientMock> {
  public:
   UserMediaRequestTask(WebUserMediaClientMock* object,
                        const WebUserMediaRequest& request,
-                       const WebMediaStreamDescriptor result)
+                       const WebMediaStream result)
       : WebMethodTask<WebUserMediaClientMock>(object),
         m_request(request),
         m_result(result) {}
@@ -65,12 +65,12 @@ class UserMediaRequestTask : public WebMethodTask<WebUserMediaClientMock> {
 
  private:
   WebUserMediaRequest m_request;
-  WebMediaStreamDescriptor m_result;
+  WebMediaStream m_result;
 };
 
 ////////////////////////////////
 
-class MockExtraData : public WebMediaStreamDescriptor::ExtraData {
+class MockExtraData : public WebMediaStream::ExtraData {
  public:
   int foo;
 };
@@ -87,23 +87,20 @@ void WebUserMediaClientMock::requestUserMedia(
   WebUserMediaRequest request = streamRequest;
 
   if (request.ownerDocument().isNull() || !request.ownerDocument().frame()) {
-    postTask(
-        new UserMediaRequestTask(this, request, WebMediaStreamDescriptor()));
+    postTask(new UserMediaRequestTask(this, request, WebMediaStream()));
     return;
   }
 
   WebMediaConstraints constraints = request.audioConstraints();
   if (!constraints.isNull() &&
       !MockConstraints::verifyConstraints(constraints)) {
-    postTask(
-        new UserMediaRequestTask(this, request, WebMediaStreamDescriptor()));
+    postTask(new UserMediaRequestTask(this, request, WebMediaStream()));
     return;
   }
   constraints = request.videoConstraints();
   if (!constraints.isNull() &&
       !MockConstraints::verifyConstraints(constraints)) {
-    postTask(
-        new UserMediaRequestTask(this, request, WebMediaStreamDescriptor()));
+    postTask(new UserMediaRequestTask(this, request, WebMediaStream()));
     return;
   }
 
@@ -122,7 +119,7 @@ void WebUserMediaClientMock::requestUserMedia(
                                WebMediaStreamSource::TypeVideo,
                                "Mock video device");
 
-  WebMediaStreamDescriptor stream;
+  WebMediaStream stream;
   stream.initialize("foobar", audioSources, videoSources);
 
   stream.setExtraData(new MockExtraData());
