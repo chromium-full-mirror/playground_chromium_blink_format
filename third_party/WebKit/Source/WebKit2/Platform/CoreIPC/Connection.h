@@ -266,10 +266,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
     T* m_arguments;
   };
 
- public:
-  typedef Message<MessageEncoder> OutgoingMessage;
-
- private:
   Connection(Identifier,
              bool isServer,
              Client*,
@@ -339,7 +335,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
   // Outgoing messages.
   Mutex m_outgoingMessagesLock;
-  Deque<OutgoingMessage> m_outgoingMessages;
+  Deque<OwnPtr<MessageEncoder>> m_outgoingMessages;
 
   ThreadCondition m_waitForMessageCondition;
   Mutex m_waitForMessageMutex;

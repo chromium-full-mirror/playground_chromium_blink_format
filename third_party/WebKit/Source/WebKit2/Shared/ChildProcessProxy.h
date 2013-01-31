@@ -82,7 +82,7 @@ class ChildProcessProxy : ProcessLauncher::Client,
   bool sendMessage(PassOwnPtr<CoreIPC::MessageEncoder>,
                    unsigned messageSendFlags);
 
-  Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
+  Vector<std::pair<OwnPtr<CoreIPC::MessageEncoder>, unsigned>>
       m_pendingMessages;
   RefPtr<ProcessLauncher> m_processLauncher;
   RefPtr<CoreIPC::Connection> m_connection;
