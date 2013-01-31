@@ -60,25 +60,25 @@ int getModifiersForKeyLocationCode(
 TEST(WebInputEventConversionTest, WebKeyboardEventBuilder) {
   // Test key location conversion.
   int modifiers = getModifiersForKeyLocationCode(
-      WebCore::KeyboardEvent::DOM_KEY_LOCATION_STANDARD);
+      WebCore::KeyboardEvent::DOMKeyLocationStandard);
   EXPECT_FALSE(modifiers & WebInputEvent::IsKeyPad ||
                modifiers & WebInputEvent::IsLeft ||
                modifiers & WebInputEvent::IsRight);
 
   modifiers = getModifiersForKeyLocationCode(
-      WebCore::KeyboardEvent::DOM_KEY_LOCATION_LEFT);
+      WebCore::KeyboardEvent::DOMKeyLocationLeft);
   EXPECT_TRUE(modifiers & WebInputEvent::IsLeft);
   EXPECT_FALSE(modifiers & WebInputEvent::IsKeyPad ||
                modifiers & WebInputEvent::IsRight);
 
   modifiers = getModifiersForKeyLocationCode(
-      WebCore::KeyboardEvent::DOM_KEY_LOCATION_RIGHT);
+      WebCore::KeyboardEvent::DOMKeyLocationRight);
   EXPECT_TRUE(modifiers & WebInputEvent::IsRight);
   EXPECT_FALSE(modifiers & WebInputEvent::IsKeyPad ||
                modifiers & WebInputEvent::IsLeft);
 
   modifiers = getModifiersForKeyLocationCode(
-      WebCore::KeyboardEvent::DOM_KEY_LOCATION_NUMPAD);
+      WebCore::KeyboardEvent::DOMKeyLocationNumpad);
   EXPECT_TRUE(modifiers & WebInputEvent::IsKeyPad);
   EXPECT_FALSE(modifiers & WebInputEvent::IsLeft ||
                modifiers & WebInputEvent::IsRight);

@@ -54,24 +54,42 @@ struct KeypressCommand {
 };
 #endif
 
-// Introduced in DOM Level 3
+struct KeyboardEventInit : public UIEventInit {
+  KeyboardEventInit();
+
+  String keyIdentifier;
+  unsigned keyLocation;
+  bool ctrlKey;
+  bool altKey;
+  bool shiftKey;
+  bool metaKey;
+};
+
 class KeyboardEvent : public UIEventWithKeyState {
  public:
   enum KeyLocationCode {
-    DOM_KEY_LOCATION_STANDARD = 0x00,
-    DOM_KEY_LOCATION_LEFT = 0x01,
-    DOM_KEY_LOCATION_RIGHT = 0x02,
-    DOM_KEY_LOCATION_NUMPAD = 0x03
+    DOMKeyLocationStandard = 0x00,
+    DOMKeyLocationLeft = 0x01,
+    DOMKeyLocationRight = 0x02,
+    DOMKeyLocationNumpad = 0x03
   };
 
   static PassRefPtr<KeyboardEvent> create() {
     return adoptRef(new KeyboardEvent);
   }
+
   static PassRefPtr<KeyboardEvent> create(
       const PlatformKeyboardEvent& platformEvent,
       AbstractView* view) {
     return adoptRef(new KeyboardEvent(platformEvent, view));
   }
+
+  static PassRefPtr<KeyboardEvent> create(
+      const AtomicString& type,
+      const KeyboardEventInit& initializer) {
+    return adoptRef(new KeyboardEvent(type, initializer));
+  }
+
   static PassRefPtr<KeyboardEvent> create(const AtomicString& type,
                                           bool canBubble,
                                           bool cancelable,
@@ -87,6 +105,7 @@ class KeyboardEvent : public UIEventWithKeyState {
                                       keyIdentifier, keyLocation, ctrlKey,
                                       altKey, shiftKey, metaKey, altGraphKey));
   }
+
   virtual ~KeyboardEvent();
 
   void initKeyboardEvent(const AtomicString& type,
@@ -126,6 +145,7 @@ class KeyboardEvent : public UIEventWithKeyState {
  private:
   KeyboardEvent();
   KeyboardEvent(const PlatformKeyboardEvent&, AbstractView*);
+  KeyboardEvent(const AtomicString&, const KeyboardEventInit&);
   KeyboardEvent(const AtomicString& type,
                 bool canBubble,
                 bool cancelable,

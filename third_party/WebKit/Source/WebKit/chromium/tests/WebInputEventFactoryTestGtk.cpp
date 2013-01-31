@@ -197,7 +197,7 @@ TEST(WebInputEventFactoryTest, NumPadConversion) {
   RefPtr<WebCore::KeyboardEvent> keypress =
       WebCore::KeyboardEvent::create(platformBuilder, 0);
   EXPECT_TRUE(keypress->keyLocation() ==
-              WebCore::KeyboardEvent::DOM_KEY_LOCATION_NUMPAD);
+              WebCore::KeyboardEvent::DOMKeyLocationNumpad);
 
   WebKit::WebKeyboardEventBuilder builder(*keypress);
   EXPECT_TRUE(builder.modifiers & WebInputEvent::IsKeyPad);
