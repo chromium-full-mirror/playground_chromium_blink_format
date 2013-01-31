@@ -69,7 +69,7 @@ class CanvasPathMethods {
            ExceptionCode&);
   void rect(float x, float y, float width, float height);
 
-  virtual bool transformIsInvertible() { return true; }
+  virtual bool isTransformInvertible() const { return true; }
 
  protected:
   CanvasPathMethods() {}
