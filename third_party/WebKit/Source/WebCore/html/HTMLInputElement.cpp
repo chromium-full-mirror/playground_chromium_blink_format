@@ -1214,6 +1214,10 @@ bool HTMLInputElement::isURLAttribute(const Attribute& attribute) const {
          HTMLTextFormControlElement::isURLAttribute(attribute);
 }
 
+bool HTMLInputElement::isFocusableByClickOnLabel() const {
+  return m_inputType->isFocusableByClickOnLabel();
+}
+
 String HTMLInputElement::defaultValue() const {
   return fastGetAttribute(valueAttr);
 }

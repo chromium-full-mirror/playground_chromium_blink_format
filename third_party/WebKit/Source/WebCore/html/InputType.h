@@ -212,6 +212,7 @@ class InputType {
   virtual bool shouldSubmitImplicitly(Event*);
   virtual PassRefPtr<HTMLFormElement> formForSubmission() const;
   virtual bool hasCustomFocusLogic() const;
+  virtual bool isFocusableByClickOnLabel() const;
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
   virtual bool shouldUseInputMethod() const;

@@ -277,6 +277,10 @@ bool BaseMultipleFieldsDateAndTimeInputType::hasBadInput() const {
          m_dateTimeEditElement->anyEditableFieldsHaveValues();
 }
 
+bool BaseMultipleFieldsDateAndTimeInputType::isFocusableByClickOnLabel() const {
+  return element()->isTextFormControlFocusable();
+}
+
 bool BaseMultipleFieldsDateAndTimeInputType::isKeyboardFocusable(
     KeyboardEvent*) const {
   return false;

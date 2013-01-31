@@ -1266,6 +1266,10 @@ void HTMLElement::addHTMLColorToStyle(StylePropertySet* style,
                      cssValuePool().createColorValue(parsedColor.rgb()));
 }
 
+bool HTMLElement::isFocusableByClickOnLabel() const {
+  return isMouseFocusable();
+}
+
 }  // namespace WebCore
 
 #ifndef NDEBUG

@@ -128,5 +128,9 @@ void BaseChooserOnlyDateAndTimeInputType::accessKeyAction(
   BaseDateAndTimeInputType::accessKeyAction(sendMouseEvents);
   BaseClickableWithKeyInputType::accessKeyAction(element(), sendMouseEvents);
 }
+
+bool BaseChooserOnlyDateAndTimeInputType::isMouseFocusable() const {
+  return element()->isTextFormControlFocusable();
+}
 }
 #endif
