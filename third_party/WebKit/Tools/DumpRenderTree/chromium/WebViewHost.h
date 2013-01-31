@@ -200,8 +200,9 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual int windowCount() OVERRIDE;
   virtual void goToOffset(int) OVERRIDE;
   virtual void reload() OVERRIDE;
-  void loadURLForFrame(const WebKit::WebURL&,
-                       const std::string& frameName) OVERRIDE;
+  virtual void loadURLForFrame(const WebKit::WebURL&,
+                               const std::string& frameName) OVERRIDE;
+  virtual bool allowExternalPages() OVERRIDE;
 
   // NavigationHost
   virtual bool navigate(const TestNavigationEntry&, bool reload);
@@ -329,9 +330,6 @@ class WebViewHost : public WebKit::WebViewClient,
       bool isRedirect);
   virtual bool canHandleRequest(WebKit::WebFrame*,
                                 const WebKit::WebURLRequest&);
-  virtual WebKit::WebURLError cannotHandleRequestError(
-      WebKit::WebFrame*,
-      const WebKit::WebURLRequest&);
   virtual WebKit::WebURLError cancelledError(WebKit::WebFrame*,
                                              const WebKit::WebURLRequest&);
   virtual void unableToImplementPolicyWithError(WebKit::WebFrame*,

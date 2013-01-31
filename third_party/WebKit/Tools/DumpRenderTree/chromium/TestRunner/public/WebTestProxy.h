@@ -32,6 +32,7 @@
 #define WebTestProxy_h
 
 #include "Platform/chromium/public/WebRect.h"
+#include "Platform/chromium/public/WebURLError.h"
 #include "WebKit/chromium/public/WebAccessibilityNotification.h"
 #include "WebKit/chromium/public/WebDragOperation.h"
 #include "WebKit/chromium/public/WebEditingAction.h"
@@ -45,6 +46,7 @@
 namespace WebKit {
 class WebAccessibilityObject;
 class WebCachedURLRequest;
+class WebDataSource;
 class WebDragData;
 class WebFrame;
 class WebImage;
@@ -63,7 +65,6 @@ class WebView;
 struct WebConsoleMessage;
 struct WebPoint;
 struct WebSize;
-struct WebURLError;
 struct WebWindowFeatures;
 }
 
@@ -169,6 +170,10 @@ class WebTestProxyBase {
                                  const WebKit::WebURLRequest&);
   void willRequestResource(WebKit::WebFrame*,
                            const WebKit::WebCachedURLRequest&);
+  bool canHandleRequest(WebKit::WebFrame*, const WebKit::WebURLRequest&);
+  WebKit::WebURLError cannotHandleRequestError(WebKit::WebFrame*,
+                                               const WebKit::WebURLRequest&);
+  void didCreateDataSource(WebKit::WebFrame*, WebKit::WebDataSource*);
   void willSendRequest(WebKit::WebFrame*,
                        unsigned identifier,
                        WebKit::WebURLRequest&,
@@ -442,6 +447,22 @@ class WebTestProxy : public Base, public WebTestProxyBase {
                                    const WebKit::WebCachedURLRequest& request) {
     WebTestProxyBase::willRequestResource(frame, request);
     Base::willRequestResource(frame, request);
+  }
+  virtual bool canHandleRequest(WebKit::WebFrame* frame,
+                                const WebKit::WebURLRequest& request) {
+    if (!WebTestProxyBase::canHandleRequest(frame, request))
+      return false;
+    return Base::canHandleRequest(frame, request);
+  }
+  virtual WebKit::WebURLError cannotHandleRequestError(
+      WebKit::WebFrame* frame,
+      const WebKit::WebURLRequest& request) {
+    return WebTestProxyBase::cannotHandleRequestError(frame, request);
+  }
+  virtual void didCreateDataSource(WebKit::WebFrame* frame,
+                                   WebKit::WebDataSource* ds) {
+    WebTestProxyBase::didCreateDataSource(frame, ds);
+    Base::didCreateDataSource(frame, ds);
   }
   virtual void willSendRequest(WebKit::WebFrame* frame,
                                unsigned identifier,
