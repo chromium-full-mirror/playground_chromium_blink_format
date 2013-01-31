@@ -57,6 +57,8 @@ class APIObject : public ThreadSafeRefCounted<APIObject> {
     TypeURLRequest,
     TypeURLResponse,
     TypeUserContentURLPattern,
+    TypeWebArchive,
+    TypeWebArchiveResource,
 
     // Base numeric types
     TypeBoolean,

@@ -74,6 +74,11 @@ const size_t
         offsetof(WKBundlePageFormClient, willSendSubmitEvent),
         sizeof(WKBundlePageFormClient)};
 
+const size_t
+    APIClientTraits<WKBundlePageEditorClient>::interfaceSizesByVersion[] = {
+        offsetof(WKBundlePageEditorClient, willWriteToPasteboard),
+        sizeof(WKBundlePageEditorClient)};
+
 const size_t APIClientTraits<WKBundlePageUIClient>::interfaceSizesByVersion[] =
     {offsetof(WKBundlePageUIClient, didReachApplicationCacheOriginQuota),
      sizeof(WKBundlePageUIClient)};

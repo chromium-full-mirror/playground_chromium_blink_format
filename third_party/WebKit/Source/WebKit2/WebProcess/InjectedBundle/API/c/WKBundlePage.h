@@ -583,6 +583,17 @@ typedef bool (*WKBundlePageShouldApplyStyle)(
 typedef void (*WKBundlePageEditingNotification)(WKBundlePageRef page,
                                                 WKStringRef notificationName,
                                                 const void* clientInfo);
+typedef void (*WKBundlePageWillWriteToPasteboard)(WKBundlePageRef page,
+                                                  WKBundleRangeHandleRef range,
+                                                  const void* clientInfo);
+typedef void (*WKBundlePageGetPasteboardDataForRange)(
+    WKBundlePageRef page,
+    WKBundleRangeHandleRef range,
+    WKArrayRef* pasteboardTypes,
+    WKArrayRef* pasteboardData,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidWriteToPasteboard)(WKBundlePageRef page,
+                                                 const void* clientInfo);
 
 struct WKBundlePageEditorClient {
   int version;
@@ -598,10 +609,14 @@ struct WKBundlePageEditorClient {
   WKBundlePageEditingNotification didEndEditing;
   WKBundlePageEditingNotification didChange;
   WKBundlePageEditingNotification didChangeSelection;
+  // Version 1.
+  WKBundlePageWillWriteToPasteboard willWriteToPasteboard;
+  WKBundlePageGetPasteboardDataForRange getPasteboardDataForRange;
+  WKBundlePageDidWriteToPasteboard didWriteToPasteboard;
 };
 typedef struct WKBundlePageEditorClient WKBundlePageEditorClient;
 
-enum { kWKBundlePageEditorClientCurrentVersion = 0 };
+enum { kWKBundlePageEditorClientCurrentVersion = 1 };
 
 // Form client
 typedef void (*WKBundlePageTextFieldDidBeginEditingCallback)(

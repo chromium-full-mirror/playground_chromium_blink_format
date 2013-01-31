@@ -258,6 +258,13 @@ void EditorClientImpl::didEndEditing() {
 
 void EditorClientImpl::didWriteSelectionToPasteboard() {}
 
+void EditorClientImpl::willWriteSelectionToPasteboard(WebCore::Range*) {}
+
+void EditorClientImpl::getClientPasteboardDataForRange(
+    WebCore::Range*,
+    Vector<String>& pasteboardTypes,
+    Vector<RefPtr<WebCore::SharedBuffer>>& pasteboardData) {}
+
 void EditorClientImpl::didSetSelectionTypesForPasteboard() {}
 
 void EditorClientImpl::registerUndoStep(PassRefPtr<UndoStep> step) {

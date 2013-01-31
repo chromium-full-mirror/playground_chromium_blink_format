@@ -88,6 +88,11 @@ struct APIClientTraits<WKBundlePageFormClient> {
 };
 
 template <>
+struct APIClientTraits<WKBundlePageEditorClient> {
+  static const size_t interfaceSizesByVersion[2];
+};
+
+template <>
 struct APIClientTraits<WKContextInjectedBundleClient> {
   static const size_t interfaceSizesByVersion[2];
 };
