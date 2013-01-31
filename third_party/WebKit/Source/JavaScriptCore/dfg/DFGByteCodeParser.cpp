@@ -324,7 +324,8 @@ class ByteCodeParser {
               addToGraph(GetLocal, OpInfo(variableAccessData), node));
           m_currentBlock->variablesAtTail.local(operand) = node;
           return node;
-        }
+        } else
+          ASSERT(node->op() == SetLocal);
       }
 
       ASSERT(node->op() != Flush);
@@ -339,6 +340,10 @@ class ByteCodeParser {
         // Make sure we link to the Phi node, not to the GetLocal.
         if (node->op() == GetLocal)
           node = node->child1().node();
+        else
+          ASSERT(node->op() == SetLocal);
+
+        ASSERT(node->op() == SetLocal || node->op() == Phi);
 
         Node* newGetLocal = injectLazyOperandSpeculation(
             addToGraph(GetLocal, OpInfo(node->variableAccessData()), node));
@@ -409,7 +414,8 @@ class ByteCodeParser {
               addToGraph(GetLocal, OpInfo(variableAccessData), node));
           m_currentBlock->variablesAtTail.argument(argument) = node;
           return node;
-        }
+        } else
+          ASSERT(node->op() == SetLocal || node->op() == SetArgument);
       }
 
       ASSERT(node->op() != Flush);
@@ -430,6 +436,10 @@ class ByteCodeParser {
       if (isCaptured) {
         if (node->op() == GetLocal)
           node = node->child1().node();
+        else
+          ASSERT(node->op() == SetLocal || node->op() == SetArgument);
+        ASSERT(node->op() == SetLocal || node->op() == SetArgument ||
+               node->op() == Phi);
         return injectLazyOperandSpeculation(
             addToGraph(GetLocal, OpInfo(node->variableAccessData()), node));
       }
