@@ -336,6 +336,7 @@ class Editor : public FrameDestructionObserver {
   void confirmComposition(
       const String&);  // if no existing composition, replaces selection
   void cancelComposition();
+  bool cancelCompositionIfSelectionIsInvalid();
   PassRefPtr<Range> compositionRange() const;
   bool getCompositionSelection(unsigned& selectionStart,
                                unsigned& selectionEnd) const;
