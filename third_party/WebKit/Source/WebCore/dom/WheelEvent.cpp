@@ -34,7 +34,7 @@ namespace WebCore {
 WheelEventInit::WheelEventInit() : wheelDeltaX(0), wheelDeltaY(0) {}
 
 WheelEvent::WheelEvent()
-    : m_granularity(Pixel), m_directionInvertedFromDevice(false) {}
+    : m_deltaMode(DOMDeltaPixel), m_directionInvertedFromDevice(false) {}
 
 WheelEvent::WheelEvent(const AtomicString& type,
                        const WheelEventInit& initializer)
@@ -44,7 +44,7 @@ WheelEvent::WheelEvent(const AtomicString& type,
 
 WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
                        const FloatPoint& rawDelta,
-                       Granularity granularity,
+                       DeltaMode deltaMode,
                        PassRefPtr<AbstractView> view,
                        const IntPoint& screenLocation,
                        const IntPoint& pageLocation,
@@ -77,7 +77,7 @@ WheelEvent::WheelEvent(const FloatPoint& wheelTicks,
       m_wheelDelta(IntPoint(static_cast<int>(wheelTicks.x() * TickMultiplier),
                             static_cast<int>(wheelTicks.y() * TickMultiplier))),
       m_rawDelta(roundedIntPoint(rawDelta)),
-      m_granularity(granularity),
+      m_deltaMode(deltaMode),
       m_directionInvertedFromDevice(directionInvertedFromDevice) {
 }
 
@@ -108,7 +108,7 @@ void WheelEvent::initWheelEvent(int rawDeltaX,
       IntPoint(rawDeltaX * TickMultiplier, rawDeltaY * TickMultiplier);
 
   m_rawDelta = IntPoint(rawDeltaX, rawDeltaY);
-  m_granularity = Pixel;
+  m_deltaMode = DOMDeltaPixel;
   m_directionInvertedFromDevice = false;
 
   initCoordinates(IntPoint(pageX, pageY));
@@ -137,10 +137,10 @@ bool WheelEvent::isMouseEvent() const {
   return false;
 }
 
-inline static WheelEvent::Granularity granularity(
-    const PlatformWheelEvent& event) {
-  return event.granularity() == ScrollByPageWheelEvent ? WheelEvent::Page
-                                                       : WheelEvent::Pixel;
+inline static WheelEvent::DeltaMode deltaMode(const PlatformWheelEvent& event) {
+  return event.granularity() == ScrollByPageWheelEvent
+             ? WheelEvent::DOMDeltaPage
+             : WheelEvent::DOMDeltaPixel;
 }
 
 PassRefPtr<WheelEventDispatchMediator> WheelEventDispatchMediator::create(
@@ -157,7 +157,7 @@ WheelEventDispatchMediator::WheelEventDispatchMediator(
 
   setEvent(WheelEvent::create(
       FloatPoint(event.wheelTicksX(), event.wheelTicksY()),
-      FloatPoint(event.deltaX(), event.deltaY()), granularity(event), view,
+      FloatPoint(event.deltaX(), event.deltaY()), deltaMode(event), view,
       event.globalPosition(), event.position(), event.ctrlKey(), event.altKey(),
       event.shiftKey(), event.metaKey(), event.directionInvertedFromDevice()));
 }

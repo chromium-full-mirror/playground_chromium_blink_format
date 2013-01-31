@@ -258,13 +258,13 @@ class SyntheticSingleTouchEvent : public PlatformTouchEvent {
 #endif
 
 static inline ScrollGranularity wheelGranularityToScrollGranularity(
-    WheelEvent::Granularity granularity) {
-  switch (granularity) {
-    case WheelEvent::Page:
+    WheelEvent::DeltaMode deltaMode) {
+  switch (deltaMode) {
+    case WheelEvent::DOMDeltaPage:
       return ScrollByPage;
-    case WheelEvent::Line:
+    case WheelEvent::DOMDeltaLine:
       return ScrollByLine;
-    case WheelEvent::Pixel:
+    case WheelEvent::DOMDeltaPixel:
       return ScrollByPixel;
   }
   return ScrollByPixel;
@@ -2621,7 +2621,7 @@ void EventHandler::defaultWheelEventHandler(Node* startNode,
 
   Node* stopNode = m_previousWheelScrolledNode.get();
   ScrollGranularity granularity =
-      wheelGranularityToScrollGranularity(wheelEvent->granularity());
+      wheelGranularityToScrollGranularity(wheelEvent->deltaMode());
 
   // Break up into two scrolls if we need to.  Diagonal movement on
   // a MacBook pro is an example of a 2-dimensional mouse wheel event (where

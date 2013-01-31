@@ -42,7 +42,7 @@ class WheelEvent : public MouseEvent {
  public:
   enum { TickMultiplier = 120 };
 
-  enum Granularity { Pixel, Line, Page };
+  enum DeltaMode { DOMDeltaPixel, DOMDeltaLine, DOMDeltaPage };
 
   static PassRefPtr<WheelEvent> create() { return adoptRef(new WheelEvent); }
 
@@ -53,7 +53,7 @@ class WheelEvent : public MouseEvent {
 
   static PassRefPtr<WheelEvent> create(const FloatPoint& wheelTicks,
                                        const FloatPoint& rawDelta,
-                                       Granularity granularity,
+                                       DeltaMode deltaMode,
                                        PassRefPtr<AbstractView> view,
                                        const IntPoint& screenLocation,
                                        const IntPoint& pageLocation,
@@ -63,7 +63,7 @@ class WheelEvent : public MouseEvent {
                                        bool metaKey,
                                        bool directionInvertedFromDevice) {
     return adoptRef(new WheelEvent(
-        wheelTicks, rawDelta, granularity, view, screenLocation, pageLocation,
+        wheelTicks, rawDelta, deltaMode, view, screenLocation, pageLocation,
         ctrlKey, altKey, shiftKey, metaKey, directionInvertedFromDevice));
   }
 
@@ -98,7 +98,7 @@ class WheelEvent : public MouseEvent {
   int wheelDeltaY() const { return m_wheelDelta.y(); }
   int rawDeltaX() const { return m_rawDelta.x(); }
   int rawDeltaY() const { return m_rawDelta.y(); }
-  Granularity granularity() const { return m_granularity; }
+  DeltaMode deltaMode() const { return m_deltaMode; }
 
   bool webkitDirectionInvertedFromDevice() const {
     return m_directionInvertedFromDevice;
@@ -114,7 +114,7 @@ class WheelEvent : public MouseEvent {
   WheelEvent(const AtomicString&, const WheelEventInit&);
   WheelEvent(const FloatPoint& wheelTicks,
              const FloatPoint& rawDelta,
-             Granularity,
+             DeltaMode,
              PassRefPtr<AbstractView>,
              const IntPoint& screenLocation,
              const IntPoint& pageLocation,
@@ -126,7 +126,7 @@ class WheelEvent : public MouseEvent {
 
   IntPoint m_wheelDelta;
   IntPoint m_rawDelta;
-  Granularity m_granularity;
+  DeltaMode m_deltaMode;
   bool m_directionInvertedFromDevice;
 };
 
