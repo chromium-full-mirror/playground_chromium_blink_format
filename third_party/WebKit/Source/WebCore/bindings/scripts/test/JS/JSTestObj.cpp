@@ -36,6 +36,7 @@
 #include "JSSVGPoint.h"
 #include "JSScriptProfile.h"
 #include "JSTestCallback.h"
+#include "JSTestEnumType.h"
 #include "JSTestObj.h"
 #include "JSTestSubObj.h"
 #include "JSa.h"
@@ -50,6 +51,7 @@
 #include "ScriptCallStackFactory.h"
 #include "ScriptProfile.h"
 #include "SerializedScriptValue.h"
+#include "TestEnumType.h"
 #include "TestObj.h"
 #include "bool.h"
 #include <runtime/Error.h>
@@ -89,6 +91,9 @@ static const HashTableValue JSTestObjTableValues[] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReadOnlyTestObjAttr),
      (intptr_t)0, NoIntrinsic},
+    {"enumAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjEnumAttr),
+     (intptr_t)setJSTestObjEnumAttr, NoIntrinsic},
     {"shortAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(jsTestObjShortAttr),
      (intptr_t)setJSTestObjShortAttr, NoIntrinsic},
@@ -884,6 +889,15 @@ JSValue jsTestObjConstructorTestSubObj(ExecState* exec,
   return JSTestSubObj::getConstructor(exec, castedThis->globalObject());
 }
 
+JSValue jsTestObjEnumAttr(ExecState* exec, JSValue slotBase, PropertyName) {
+  JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
+  UNUSED_PARAM(exec);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  JSValue result =
+      toJS(exec, castedThis->globalObject(), WTF::getPtr(impl->enumAttr()));
+  return result;
+}
+
 JSValue jsTestObjShortAttr(ExecState* exec, JSValue slotBase, PropertyName) {
   JSTestObj* castedThis = jsCast<JSTestObj*>(asObject(slotBase));
   UNUSED_PARAM(exec);
@@ -1465,6 +1479,15 @@ void setJSTestObjConstructorStaticStringAttr(ExecState* exec,
   UNUSED_PARAM(exec);
   TestObj::setStaticStringAttr(
       value.isEmpty() ? String() : value.toString(exec)->value(exec));
+}
+
+void setJSTestObjEnumAttr(ExecState* exec,
+                          JSObject* thisObject,
+                          JSValue value) {
+  UNUSED_PARAM(exec);
+  JSTestObj* castedThis = jsCast<JSTestObj*>(thisObject);
+  TestObj* impl = static_cast<TestObj*>(castedThis->impl());
+  impl->setEnumAttr(toTestEnumType(value));
 }
 
 void setJSTestObjShortAttr(ExecState* exec,

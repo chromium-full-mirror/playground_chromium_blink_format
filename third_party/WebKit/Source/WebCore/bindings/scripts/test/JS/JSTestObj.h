@@ -366,6 +366,10 @@ void setJSTestObjConstructorStaticStringAttr(JSC::ExecState*,
 JSC::JSValue jsTestObjConstructorTestSubObj(JSC::ExecState*,
                                             JSC::JSValue,
                                             JSC::PropertyName);
+JSC::JSValue jsTestObjEnumAttr(JSC::ExecState*,
+                               JSC::JSValue,
+                               JSC::PropertyName);
+void setJSTestObjEnumAttr(JSC::ExecState*, JSC::JSObject*, JSC::JSValue);
 JSC::JSValue jsTestObjShortAttr(JSC::ExecState*,
                                 JSC::JSValue,
                                 JSC::PropertyName);
