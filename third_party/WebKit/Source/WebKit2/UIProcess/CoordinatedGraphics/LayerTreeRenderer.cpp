@@ -25,7 +25,6 @@
 #include "LayerTreeRenderer.h"
 
 #include "CoordinatedBackingStore.h"
-#include "CoordinatedLayerTreeHostProxy.h"
 #include "GraphicsLayerTextureMapper.h"
 #include "MessageID.h"
 #include "TextureMapper.h"
@@ -73,9 +72,8 @@ static bool layerShouldHaveBackingStore(GraphicsLayer* layer) {
          !layer->size().isEmpty();
 }
 
-LayerTreeRenderer::LayerTreeRenderer(
-    CoordinatedLayerTreeHostProxy* coordinatedLayerTreeHostProxy)
-    : m_coordinatedLayerTreeHostProxy(coordinatedLayerTreeHostProxy),
+LayerTreeRenderer::LayerTreeRenderer(LayerTreeRendererClient* client)
+    : m_client(client),
       m_isActive(false),
       m_rootLayerID(InvalidCoordinatedLayerID),
       m_animationsLocked(false)
@@ -154,8 +152,8 @@ void LayerTreeRenderer::paintToCurrentGLContext(
 #if ENABLE(REQUEST_ANIMATION_FRAME)
 void LayerTreeRenderer::animationFrameReady() {
   ASSERT(isMainThread());
-  if (m_coordinatedLayerTreeHostProxy)
-    m_coordinatedLayerTreeHostProxy->animationFrameReady();
+  if (m_client)
+    m_client->animationFrameReady();
 }
 
 void LayerTreeRenderer::requestAnimationFrame() {
@@ -198,8 +196,8 @@ void LayerTreeRenderer::setVisibleContentsRect(const FloatRect& rect) {
 
 void LayerTreeRenderer::updateViewport() {
   ASSERT(isMainThread());
-  if (m_coordinatedLayerTreeHostProxy)
-    m_coordinatedLayerTreeHostProxy->updateViewport();
+  if (m_client)
+    m_client->updateViewport();
 }
 
 void LayerTreeRenderer::adjustPositionForFixedLayers() {
@@ -594,8 +592,8 @@ void LayerTreeRenderer::flushLayerChanges() {
 }
 
 void LayerTreeRenderer::renderNextFrame() {
-  if (m_coordinatedLayerTreeHostProxy)
-    m_coordinatedLayerTreeHostProxy->renderNextFrame();
+  if (m_client)
+    m_client->renderNextFrame();
 }
 
 void LayerTreeRenderer::ensureRootLayer() {
@@ -653,8 +651,8 @@ void LayerTreeRenderer::purgeGLResources() {
 }
 
 void LayerTreeRenderer::purgeBackingStores() {
-  if (m_coordinatedLayerTreeHostProxy)
-    m_coordinatedLayerTreeHostProxy->purgeBackingStores();
+  if (m_client)
+    m_client->purgeBackingStores();
 }
 
 void LayerTreeRenderer::setLayerAnimations(
@@ -684,7 +682,7 @@ void LayerTreeRenderer::setAnimationsLocked(bool locked) {
 
 void LayerTreeRenderer::detach() {
   ASSERT(isMainThread());
-  m_coordinatedLayerTreeHostProxy = 0;
+  m_client = 0;
 }
 
 void LayerTreeRenderer::appendUpdate(const Function<void()>& function) {
