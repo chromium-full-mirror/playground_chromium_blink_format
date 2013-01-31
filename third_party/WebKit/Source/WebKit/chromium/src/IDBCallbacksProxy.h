@@ -52,7 +52,6 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
                          PassRefPtr<WebCore::IDBKey>,
                          PassRefPtr<WebCore::IDBKey> primaryKey,
                          PassRefPtr<WebCore::SerializedScriptValue>);
-  virtual void onSuccess(PassRefPtr<WebCore::IDBDatabaseBackendInterface>);
   virtual void onSuccess(PassRefPtr<WebCore::IDBDatabaseBackendInterface>,
                          const WebCore::IDBDatabaseMetadata&);
   virtual void onSuccess(PassRefPtr<WebCore::IDBKey>);
@@ -70,10 +69,6 @@ class IDBCallbacksProxy : public WebCore::IDBCallbacks {
       const Vector<RefPtr<WebCore::IDBKey>>& primaryKeys,
       const Vector<RefPtr<WebCore::SerializedScriptValue>>& values);
   virtual void onBlocked(int64_t existingVersion);
-  virtual void onUpgradeNeeded(
-      int64_t oldVersion,
-      PassRefPtr<WebCore::IDBTransactionBackendInterface>,
-      PassRefPtr<WebCore::IDBDatabaseBackendInterface>);
   virtual void onUpgradeNeeded(int64_t oldVersion,
                                PassRefPtr<WebCore::IDBDatabaseBackendInterface>,
                                const WebCore::IDBDatabaseMetadata&);

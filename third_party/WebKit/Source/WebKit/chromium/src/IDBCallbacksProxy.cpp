@@ -84,24 +84,14 @@ void IDBCallbacksProxy::onSuccess(
 }
 
 void IDBCallbacksProxy::onSuccess(
-    PassRefPtr<IDBDatabaseBackendInterface> backend) {
-  ASSERT(m_databaseCallbacks.get());
-  m_didComplete = true;
-  WebIDBDatabaseImpl* impl =
-      m_didCreateProxy ? 0 : new WebIDBDatabaseImpl(
-                                 backend, m_databaseCallbacks.release());
-  m_callbacks->onSuccess(impl);
-}
-
-void IDBCallbacksProxy::onSuccess(
     PassRefPtr<IDBDatabaseBackendInterface> backend,
-    const IDBDatabaseMetadata&) {
+    const IDBDatabaseMetadata& metadata) {
   ASSERT(m_databaseCallbacks.get());
   m_didComplete = true;
   WebIDBDatabaseImpl* impl =
       m_didCreateProxy ? 0 : new WebIDBDatabaseImpl(
                                  backend, m_databaseCallbacks.release());
-  m_callbacks->onSuccess(impl);
+  m_callbacks->onSuccess(impl, metadata);
 }
 
 void IDBCallbacksProxy::onSuccess(PassRefPtr<IDBKey> idbKey) {
@@ -171,23 +161,13 @@ void IDBCallbacksProxy::onBlocked(int64_t existingVersion) {
 
 void IDBCallbacksProxy::onUpgradeNeeded(
     int64_t oldVersion,
-    PassRefPtr<IDBTransactionBackendInterface> transaction,
-    PassRefPtr<IDBDatabaseBackendInterface> database) {
-  ASSERT(m_databaseCallbacks);
-  ASSERT(!transaction);
-  m_didCreateProxy = true;
-  m_callbacks->onUpgradeNeeded(
-      oldVersion, 0, new WebIDBDatabaseImpl(database, m_databaseCallbacks));
-}
-
-void IDBCallbacksProxy::onUpgradeNeeded(
-    int64_t oldVersion,
     PassRefPtr<IDBDatabaseBackendInterface> database,
-    const IDBDatabaseMetadata&) {
+    const IDBDatabaseMetadata& metadata) {
   ASSERT(m_databaseCallbacks);
   m_didCreateProxy = true;
   m_callbacks->onUpgradeNeeded(
-      oldVersion, 0, new WebIDBDatabaseImpl(database, m_databaseCallbacks));
+      oldVersion, new WebIDBDatabaseImpl(database, m_databaseCallbacks),
+      metadata);
 }
 
 void IDBCallbacksProxy::setDatabaseCallbacks(
