@@ -87,6 +87,14 @@ static CString certificatePath() {
   return CString();
 }
 
+static char* cookieJarPath() {
+  char* cookieJarPath = getenv("CURL_COOKIE_JAR_PATH");
+  if (cookieJarPath)
+    return fastStrDup(cookieJarPath);
+
+  return fastStrDup("cookies.dat");
+}
+
 static Mutex* sharedResourceMutex(curl_lock_data data) {
   DEFINE_STATIC_LOCAL(Mutex, cookieMutex, ());
   DEFINE_STATIC_LOCAL(Mutex, dnsMutex, ());
@@ -125,7 +133,7 @@ static void curl_unlock_callback(CURL* handle,
 
 ResourceHandleManager::ResourceHandleManager()
     : m_downloadTimer(this, &ResourceHandleManager::downloadTimerCallback),
-      m_cookieJarFileName(0),
+      m_cookieJarFileName(cookieJarPath()),
       m_certificatePath(certificatePath()),
       m_runningJobs(0)
 
