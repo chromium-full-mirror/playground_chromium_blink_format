@@ -1963,8 +1963,9 @@ static WebGestureEvent fatTap(int x, int y) {
   return event;
 }
 
-TEST_F(WebFrameTest, DISABLED_DisambiguationPopup) {
-  registerMockedHttpURLLoad("disambiguation_popup.html");
+TEST_F(WebFrameTest, DisambiguationPopup) {
+  const std::string htmlFile = "disambiguation_popup.html";
+  registerMockedHttpURLLoad(htmlFile);
 
   DisambiguationPopupTestWebViewClient client;
 
@@ -1972,7 +1973,7 @@ TEST_F(WebFrameTest, DISABLED_DisambiguationPopup) {
   // only becomes available after the load begins.
   WebViewImpl* webViewImpl =
       static_cast<WebViewImpl*>(FrameTestHelpers::createWebViewAndLoad(
-          m_baseURL + "disambiguation_popup.html", true, 0, &client));
+          m_baseURL + htmlFile, true, 0, &client));
   webViewImpl->resize(WebSize(1000, 1000));
   webViewImpl->layout();
 
@@ -2026,8 +2027,9 @@ TEST_F(WebFrameTest, DisambiguationPopupNoContainer) {
   EXPECT_FALSE(client.triggered());
 }
 
-TEST_F(WebFrameTest, DISABLED_DisambiguationPopupMobileSite) {
-  registerMockedHttpURLLoad("disambiguation_popup_mobile_site.html");
+TEST_F(WebFrameTest, DisambiguationPopupMobileSite) {
+  const std::string htmlFile = "disambiguation_popup_mobile_site.html";
+  registerMockedHttpURLLoad(htmlFile);
 
   DisambiguationPopupTestWebViewClient client;
 
@@ -2035,7 +2037,7 @@ TEST_F(WebFrameTest, DISABLED_DisambiguationPopupMobileSite) {
   // only becomes available after the load begins.
   WebViewImpl* webViewImpl =
       static_cast<WebViewImpl*>(FrameTestHelpers::createWebViewAndLoad(
-          m_baseURL + "disambiguation_popup.html", true, 0, &client));
+          m_baseURL + htmlFile, true, 0, &client));
   webViewImpl->resize(WebSize(1000, 1000));
   webViewImpl->layout();
 
