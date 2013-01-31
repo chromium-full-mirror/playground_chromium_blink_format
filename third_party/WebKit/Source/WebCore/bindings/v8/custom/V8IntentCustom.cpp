@@ -39,6 +39,8 @@
 #include "V8MessagePort.h"
 #include <wtf/ArrayBuffer.h>
 
+#if ENABLE(WEB_INTENTS)
+
 namespace WebCore {
 
 v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
@@ -94,3 +96,5 @@ v8::Handle<v8::Value> V8Intent::constructorCallbackCustom(
 }
 
 }  // namespace WebCore
+
+#endif
