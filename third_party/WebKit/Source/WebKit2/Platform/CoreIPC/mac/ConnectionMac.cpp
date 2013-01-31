@@ -104,11 +104,11 @@ void Connection::platformInitialize(Identifier identifier) {
 
 static dispatch_source_t createDataAvailableSource(
     mach_port_t receivePort,
-    const WorkQueue& workQueue,
+    WorkQueue* workQueue,
     const Function<void()>& function) {
   dispatch_source_t source =
       dispatch_source_create(DISPATCH_SOURCE_TYPE_MACH_RECV, receivePort, 0,
-                             workQueue.dispatchQueue());
+                             workQueue->dispatchQueue());
   dispatch_source_set_event_handler(source, function);
   dispatch_source_set_cancel_handler(source, ^{
     mach_port_mod_refs(mach_task_self(), receivePort, MACH_PORT_RIGHT_RECEIVE,
@@ -150,7 +150,7 @@ bool Connection::open() {
 
   // Register the data available handler.
   m_receivePortDataAvailableSource = createDataAvailableSource(
-      m_receivePort, m_connectionQueue,
+      m_receivePort, m_connectionQueue.get(),
       bind(&Connection::receiveSourceEventHandler, this));
   dispatch_resume(m_receivePortDataAvailableSource);
 
@@ -158,7 +158,7 @@ bool Connection::open() {
   // over the port to the other end.
   if (m_exceptionPort) {
     m_exceptionPortDataAvailableSource = createDataAvailableSource(
-        m_exceptionPort, m_connectionQueue,
+        m_exceptionPort, m_connectionQueue.get(),
         bind(&Connection::exceptionSourceEventHandler, this));
     dispatch_resume(m_exceptionPortDataAvailableSource);
 
@@ -293,7 +293,7 @@ bool Connection::sendOutgoingMessage(PassOwnPtr<MessageEncoder> encoder) {
 void Connection::initializeDeadNameSource() {
   m_deadNameSource =
       dispatch_source_create(DISPATCH_SOURCE_TYPE_MACH_SEND, m_sendPort, 0,
-                             m_connectionQueue.dispatchQueue());
+                             m_connectionQueue->dispatchQueue());
   dispatch_source_set_event_handler(
       m_deadNameSource, bind(&Connection::connectionDidClose, this));
 

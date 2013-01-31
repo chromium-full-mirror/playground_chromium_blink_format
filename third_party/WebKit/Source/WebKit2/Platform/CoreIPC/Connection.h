@@ -180,7 +180,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   // on the work queue, for example if we want to handle them on some other
   // thread we could avoid
   // handling the message on the client thread first.
-  typedef void (*DidCloseOnConnectionWorkQueueCallback)(WorkQueue&,
+  typedef void (*DidCloseOnConnectionWorkQueueCallback)(WorkQueue*,
                                                         Connection*);
   void setDidCloseOnConnectionWorkQueueCallback(
       DidCloseOnConnectionWorkQueueCallback callback);
@@ -287,7 +287,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   DidCloseOnConnectionWorkQueueCallback m_didCloseOnConnectionWorkQueueCallback;
 
   bool m_isConnected;
-  WorkQueue m_connectionQueue;
+  RefPtr<WorkQueue> m_connectionQueue;
   WebCore::RunLoop* m_clientRunLoop;
 
   Vector<QueueClient*> m_connectionQueueClients;

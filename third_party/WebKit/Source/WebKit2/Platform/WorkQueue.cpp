@@ -26,22 +26,14 @@
 #include "config.h"
 #include "WorkQueue.h"
 
-WorkQueue::WorkQueue(const char* name) : m_isValid(true) {
+PassRefPtr<WorkQueue> WorkQueue::create(const char* name) {
+  return adoptRef(new WorkQueue(name));
+}
+
+WorkQueue::WorkQueue(const char* name) {
   platformInitialize(name);
 }
 
 WorkQueue::~WorkQueue() {
-#if !ASSERT_DISABLED
-  MutexLocker locker(m_isValidMutex);
-  ASSERT(!m_isValid);
-#endif
-}
-
-void WorkQueue::invalidate() {
-  {
-    MutexLocker locker(m_isValidMutex);
-    m_isValid = false;
-  }
-
   platformInvalidate();
 }

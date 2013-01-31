@@ -244,7 +244,7 @@ Connection::Connection(Identifier identifier,
       m_shouldExitOnSyncMessageSendFailure(false),
       m_didCloseOnConnectionWorkQueueCallback(0),
       m_isConnected(false),
-      m_connectionQueue("com.apple.CoreIPC.ReceiveQueue"),
+      m_connectionQueue(WorkQueue::create("com.apple.CoreIPC.ReceiveQueue")),
       m_clientRunLoop(clientRunLoop),
       m_inDispatchMessageCount(0),
       m_inDispatchMessageMarkedDispatchWhenWaitingForSyncReplyCount(0),
@@ -258,8 +258,6 @@ Connection::Connection(Identifier identifier,
 
 Connection::~Connection() {
   ASSERT(!isValid());
-
-  m_connectionQueue.invalidate();
 }
 
 void Connection::
@@ -279,12 +277,12 @@ void Connection::setShouldExitOnSyncMessageSendFailure(
 }
 
 void Connection::addQueueClient(QueueClient* queueClient) {
-  m_connectionQueue.dispatch(
+  m_connectionQueue->dispatch(
       WTF::bind(&Connection::addQueueClientOnWorkQueue, this, queueClient));
 }
 
 void Connection::removeQueueClient(QueueClient* queueClient) {
-  m_connectionQueue.dispatch(
+  m_connectionQueue->dispatch(
       WTF::bind(&Connection::removeQueueClientOnWorkQueue, this, queueClient));
 }
 
@@ -315,7 +313,7 @@ void Connection::invalidate() {
   // Reset the client.
   m_client = 0;
 
-  m_connectionQueue.dispatch(WTF::bind(&Connection::platformInvalidate, this));
+  m_connectionQueue->dispatch(WTF::bind(&Connection::platformInvalidate, this));
 }
 
 void Connection::markCurrentlyDispatchedMessageAsInvalid() {
@@ -361,7 +359,7 @@ bool Connection::sendMessage(PassOwnPtr<MessageEncoder> encoder,
 
   // FIXME: We should add a boolean flag so we don't call this when work has
   // already been scheduled.
-  m_connectionQueue.dispatch(
+  m_connectionQueue->dispatch(
       WTF::bind(&Connection::sendOutgoingMessages, this));
   return true;
 }
@@ -684,7 +682,7 @@ void Connection::processIncomingMessage(
 }
 
 void Connection::postConnectionDidCloseOnConnectionWorkQueue() {
-  m_connectionQueue.dispatch(WTF::bind(&Connection::connectionDidClose, this));
+  m_connectionQueue->dispatch(WTF::bind(&Connection::connectionDidClose, this));
 }
 
 void Connection::connectionDidClose() {
@@ -707,7 +705,7 @@ void Connection::connectionDidClose() {
   }
 
   if (m_didCloseOnConnectionWorkQueueCallback)
-    m_didCloseOnConnectionWorkQueueCallback(m_connectionQueue, this);
+    m_didCloseOnConnectionWorkQueueCallback(m_connectionQueue.get(), this);
 
   m_clientRunLoop->dispatch(
       WTF::bind(&Connection::dispatchConnectionDidClose, this));
