@@ -56,7 +56,6 @@ class WebNetworkInfoManager : private CoreIPC::MessageReceiver {
  private:
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
   void didChangeNetworkInformation(const AtomicString& eventType,

@@ -92,7 +92,6 @@ class CoordinatedLayerTreeHostProxy {
   void clearImageBackingContents(CoordinatedImageBackingID);
   void removeImageBacking(CoordinatedImageBackingID);
   void didReceiveCoordinatedLayerTreeHostProxyMessage(CoreIPC::Connection*,
-                                                      CoreIPC::MessageID,
                                                       CoreIPC::MessageDecoder&);
   void updateViewport();
   void renderNextFrame();

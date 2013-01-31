@@ -3237,8 +3237,8 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   if (decoder.messageReceiverName() ==
       Messages::CoordinatedLayerTreeHost::messageReceiverName()) {
     if (m_drawingArea)
-      m_drawingArea->didReceiveCoordinatedLayerTreeHostMessage(
-          connection, messageID, decoder);
+      m_drawingArea->didReceiveCoordinatedLayerTreeHostMessage(connection,
+                                                               decoder);
     return;
   }
 #endif

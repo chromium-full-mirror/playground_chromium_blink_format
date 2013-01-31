@@ -108,7 +108,6 @@ class CoordinatedLayerTreeHost : public LayerTreeHost,
                                       const WebCore::FloatPoint&);
   virtual void didReceiveCoordinatedLayerTreeHostMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&);
   virtual WebCore::GraphicsLayerFactory* graphicsLayerFactory() OVERRIDE;
 

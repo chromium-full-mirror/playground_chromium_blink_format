@@ -51,7 +51,6 @@ class WebSoupRequestManager : private CoreIPC::MessageReceiver {
  private:
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
   void didHandleURIRequest(const CoreIPC::DataReference&,

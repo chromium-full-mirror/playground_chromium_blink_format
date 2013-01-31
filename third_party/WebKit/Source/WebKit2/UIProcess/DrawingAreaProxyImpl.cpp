@@ -418,8 +418,7 @@ void DrawingAreaProxyImpl::didReceiveCoordinatedLayerTreeHostProxyMessage(
     CoreIPC::MessageDecoder& decoder) {
   if (m_coordinatedLayerTreeHostProxy)
     m_coordinatedLayerTreeHostProxy
-        ->didReceiveCoordinatedLayerTreeHostProxyMessage(connection, messageID,
-                                                         decoder);
+        ->didReceiveCoordinatedLayerTreeHostProxyMessage(connection, decoder);
 }
 
 void DrawingAreaProxyImpl::setVisibleContentsRect(

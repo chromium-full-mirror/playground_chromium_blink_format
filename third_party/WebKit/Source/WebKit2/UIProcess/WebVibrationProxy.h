@@ -55,7 +55,6 @@ class WebVibrationProxy : public APIObject, private CoreIPC::MessageReceiver {
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void vibrate(uint32_t vibrationTime);
