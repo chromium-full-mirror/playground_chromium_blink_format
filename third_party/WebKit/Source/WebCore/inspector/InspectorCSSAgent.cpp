@@ -1040,7 +1040,8 @@ void InspectorCSSAgent::willMatchRule(StyleRule* rule,
                                       StyleResolver* styleResolver) {
   if (m_currentSelectorProfile)
     m_currentSelectorProfile->startSelector(
-        styleResolver->ensureFullCSSOMWrapperForInspector(rule));
+        styleResolver->inspectorCSSOMWrappers().getWrapperForRuleInSheets(
+            rule, styleResolver->document()->styleSheetCollection()));
 }
 
 void InspectorCSSAgent::didMatchRule(bool matched) {
@@ -1052,7 +1053,8 @@ void InspectorCSSAgent::willProcessRule(StyleRule* rule,
                                         StyleResolver* styleResolver) {
   if (m_currentSelectorProfile)
     m_currentSelectorProfile->startSelector(
-        styleResolver->ensureFullCSSOMWrapperForInspector(rule));
+        styleResolver->inspectorCSSOMWrappers().getWrapperForRuleInSheets(
+            rule, styleResolver->document()->styleSheetCollection()));
 }
 
 void InspectorCSSAgent::didProcessRule() {
@@ -1233,7 +1235,8 @@ PassRefPtr<TypeBuilder::CSS::CSSRule> InspectorCSSAgent::buildObjectForRule(
   // FIXME: This could be factored better. StyleResolver::styleRulesForElement
   // should return a StyleRule vector, not a CSSRuleList.
   if (!rule->parentStyleSheet()) {
-    rule = styleResolver->ensureFullCSSOMWrapperForInspector(rule->styleRule());
+    rule = styleResolver->inspectorCSSOMWrappers().getWrapperForRuleInSheets(
+        rule->styleRule(), styleResolver->document()->styleSheetCollection());
     if (!rule)
       return 0;
   }
