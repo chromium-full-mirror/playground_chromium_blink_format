@@ -124,10 +124,6 @@ typedef GtkWidget* PlatformWidget;
 typedef Evas_Object* PlatformWidget;
 #endif
 
-#if ENABLE(WEB_INTENTS)
-class WebIntentData;
-#endif
-
 namespace WebKit {
 
 class NativeWebKeyboardEvent;
@@ -165,14 +161,6 @@ class WebGestureEvent;
 
 #if ENABLE(VIBRATION)
 class WebVibrationProxy;
-#endif
-
-#if ENABLE(WEB_INTENTS)
-struct IntentData;
-#endif
-
-#if ENABLE(WEB_INTENTS_TAG)
-struct IntentServiceInfo;
 #endif
 
 typedef GenericCallback<WKStringRef, StringImpl*> StringCallback;
@@ -644,10 +632,6 @@ class WebPageProxy : public APIObject
   void runJavaScriptInMainFrame(const String&, PassRefPtr<ScriptValueCallback>);
   void forceRepaint(PassRefPtr<VoidCallback>);
 
-#if ENABLE(WEB_INTENTS)
-  void deliverIntentToFrame(WebFrameProxy*, WebIntentData*);
-#endif
-
   float headerHeight(WebFrameProxy*);
   float footerHeight(WebFrameProxy*);
   void drawHeader(WebFrameProxy*, const WebCore::FloatRect&);
@@ -987,17 +971,6 @@ class WebPageProxy : public APIObject
   void didStartProgress();
   void didChangeProgress(double);
   void didFinishProgress();
-
-#if ENABLE(WEB_INTENTS)
-  void didReceiveIntentForFrame(uint64_t frameID,
-                                const IntentData&,
-                                CoreIPC::MessageDecoder&);
-#endif
-#if ENABLE(WEB_INTENTS_TAG)
-  void registerIntentServiceForFrame(uint64_t frameID,
-                                     const IntentServiceInfo&,
-                                     CoreIPC::MessageDecoder&);
-#endif
 
   void decidePolicyForNavigationAction(uint64_t frameID,
                                        uint32_t navigationType,

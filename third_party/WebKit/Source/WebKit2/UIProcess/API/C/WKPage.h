@@ -158,17 +158,6 @@ typedef void (*WKPagePluginDidFailCallback)(WKPageRef page,
                                             WKStringRef pluginIdentifier,
                                             WKStringRef pluginVersion,
                                             const void* clientInfo);
-typedef void (*WKPageDidReceiveIntentForFrameCallback)(WKPageRef page,
-                                                       WKFrameRef frame,
-                                                       WKIntentDataRef intent,
-                                                       WKTypeRef userData,
-                                                       const void* clientInfo);
-typedef void (*WKPageRegisterIntentServiceForFrameCallback)(
-    WKPageRef page,
-    WKFrameRef frame,
-    WKIntentServiceInfoRef serviceInfo,
-    WKTypeRef userData,
-    const void* clientInfo);
 typedef void (*WKPageDidLayoutCallback)(WKPageRef page,
                                         WKLayoutMilestones milestones,
                                         WKTypeRef userData,
@@ -236,8 +225,8 @@ struct WKPageLoaderClient {
   WKPagePluginDidFailCallback pluginDidFail;
 
   // Version 2
-  WKPageDidReceiveIntentForFrameCallback didReceiveIntentForFrame;
-  WKPageRegisterIntentServiceForFrameCallback registerIntentServiceForFrame;
+  void (*didReceiveIntentForFrame_unavailable)(void);
+  void (*registerIntentServiceForFrame_unavailable)(void);
 
   WKPageDidLayoutCallback didLayout;
 };
@@ -871,10 +860,6 @@ typedef void (*WKPageForceRepaintFunction)(WKErrorRef, void*);
 WK_EXPORT void WKPageForceRepaint(WKPageRef page,
                                   void* context,
                                   WKPageForceRepaintFunction function);
-
-WK_EXPORT void WKPageDeliverIntentToFrame(WKPageRef page,
-                                          WKFrameRef frame,
-                                          WKIntentDataRef intent);
 
 /*
     Some of the more common command name strings include the following, although

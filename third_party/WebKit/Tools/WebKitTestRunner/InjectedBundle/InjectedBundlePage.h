@@ -40,12 +40,6 @@ class InjectedBundlePage {
 
   WKBundlePageRef page() const { return m_page; }
 
-#if ENABLE(WEB_INTENTS)
-  WKBundleIntentRequestRef currentIntentRequest() const {
-    return m_currentIntentRequest.get();
-  }
-#endif
-
   void dump();
 
   void stopLoading();
@@ -162,16 +156,6 @@ class InjectedBundlePage {
                                   WKBundleFrameRef,
                                   uint64_t identifier,
                                   const void*);
-  static void didReceiveIntentForFrame(WKBundlePageRef,
-                                       WKBundleFrameRef,
-                                       WKBundleIntentRequestRef,
-                                       WKTypeRef*,
-                                       const void*);
-  static void registerIntentServiceForFrame(WKBundlePageRef,
-                                            WKBundleFrameRef,
-                                            WKIntentServiceInfoRef,
-                                            WKTypeRef*,
-                                            const void*);
 
   void didStartProvisionalLoadForFrame(WKBundleFrameRef);
   void didReceiveServerRedirectForProvisionalLoadForFrame(WKBundleFrameRef);
@@ -416,10 +400,6 @@ class InjectedBundlePage {
   WKBundlePageRef m_page;
   WKRetainPtr<WKBundleScriptWorldRef> m_world;
   WKRetainPtr<WKBundleBackForwardListItemRef> m_previousTestBackForwardListItem;
-
-#if ENABLE(WEB_INTENTS)
-  WKRetainPtr<WKBundleIntentRequestRef> m_currentIntentRequest;
-#endif
 };
 
 }  // namespace WTR
