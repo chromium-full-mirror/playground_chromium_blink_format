@@ -158,9 +158,7 @@ WebContext::WebContext(ProcessModel processModel,
   platformInitialize();
 
   addMessageReceiver(Messages::WebContext::messageReceiverName(), this);
-  addMessageReceiver(CoreIPC::MessageKindTraits<
-                         WebContextLegacyMessage::Kind>::messageReceiverName(),
-                     this);
+  addMessageReceiver(WebContextLegacyMessages::messageReceiverName(), this);
 
 // NOTE: These sub-objects must be initialized after m_messageReceiverMap..
 #if ENABLE(BATTERY_STATUS)
@@ -978,9 +976,9 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
   }
 
   if (decoder.messageReceiverName() ==
-          WebContextLegacyMessage::messageReceiverName() &&
+          WebContextLegacyMessages::messageReceiverName() &&
       decoder.messageName() ==
-          WebContextLegacyMessage::postMessageMessageName()) {
+          WebContextLegacyMessages::postMessageMessageName()) {
     String messageName;
     RefPtr<APIObject> messageBody;
     WebContextUserMessageDecoder messageBodyDecoder(
@@ -1008,9 +1006,9 @@ void WebContext::didReceiveSyncMessage(
   }
 
   if (decoder.messageReceiverName() ==
-          WebContextLegacyMessage::messageReceiverName() &&
+          WebContextLegacyMessages::messageReceiverName() &&
       decoder.messageName() ==
-          WebContextLegacyMessage::postSynchronousMessageMessageName()) {
+          WebContextLegacyMessages::postSynchronousMessageMessageName()) {
     // FIXME: We should probably encode something in the case that the arguments
     // do not decode correctly.
 
