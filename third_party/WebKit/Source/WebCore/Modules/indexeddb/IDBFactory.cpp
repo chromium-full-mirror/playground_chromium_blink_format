@@ -92,9 +92,13 @@ static String getIndexedDBDatabasePath(ScriptExecutionContext* context) {
 
 PassRefPtr<IDBRequest> IDBFactory::getDatabaseNames(
     ScriptExecutionContext* context,
-    ExceptionCode&) {
+    ExceptionCode& ec) {
   if (!isContextValid(context))
     return 0;
+  if (!context->securityOrigin()->canAccessDatabase(context->topOrigin())) {
+    ec = SECURITY_ERR;
+    return 0;
+  }
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), 0);
@@ -128,6 +132,10 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
   }
   if (!isContextValid(context))
     return 0;
+  if (!context->securityOrigin()->canAccessDatabase(context->topOrigin())) {
+    ec = SECURITY_ERR;
+    return 0;
+  }
 
   RefPtr<IDBDatabaseCallbacksImpl> databaseCallbacks =
       IDBDatabaseCallbacksImpl::create();
@@ -156,6 +164,10 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::deleteDatabase(
   }
   if (!isContextValid(context))
     return 0;
+  if (!context->securityOrigin()->canAccessDatabase(context->topOrigin())) {
+    ec = SECURITY_ERR;
+    return 0;
+  }
 
   RefPtr<IDBOpenDBRequest> request = IDBOpenDBRequest::create(
       context, 0, 0, IDBDatabaseMetadata::DefaultIntVersion);

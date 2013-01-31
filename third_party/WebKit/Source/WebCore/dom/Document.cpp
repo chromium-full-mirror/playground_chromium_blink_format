@@ -4909,6 +4909,10 @@ void Document::addMessage(MessageSource source,
   }
 }
 
+const SecurityOrigin* Document::topOrigin() const {
+  return topDocument()->securityOrigin();
+}
+
 struct PerformTaskContext {
   WTF_MAKE_NONCOPYABLE(PerformTaskContext);
   WTF_MAKE_FAST_ALLOCATED;

@@ -106,6 +106,8 @@ class ScriptExecutionContext : public SecurityContext,
                                  const String& message,
                                  unsigned long requestIdentifier = 0) = 0;
 
+  virtual const SecurityOrigin* topOrigin() const = 0;
+
 #if ENABLE(BLOB)
   PublicURLManager& publicURLManager();
 #endif
