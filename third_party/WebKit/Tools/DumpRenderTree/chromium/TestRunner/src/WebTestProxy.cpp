@@ -1108,4 +1108,17 @@ WebNavigationPolicy WebTestProxyBase::decidePolicyForNavigation(
     m_testInterfaces->testRunner()->policyDelegateDone();
   return result;
 }
+
+bool WebTestProxyBase::willCheckAndDispatchMessageEvent(WebFrame*,
+                                                        WebFrame*,
+                                                        WebSecurityOrigin,
+                                                        WebDOMMessageEvent) {
+  if (m_testInterfaces->testRunner() &&
+      m_testInterfaces->testRunner()->shouldInterceptPostMessage()) {
+    m_delegate->printMessage("intercepted postMessage\n");
+    return true;
+  }
+
+  return false;
+}
 }

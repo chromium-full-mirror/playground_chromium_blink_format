@@ -623,11 +623,6 @@ bool WebViewHost::willCheckAndDispatchMessageEvent(WebFrame* sourceFrame,
                                                    WebFrame* targetFrame,
                                                    WebSecurityOrigin target,
                                                    WebDOMMessageEvent event) {
-  if (m_shell->testRunner()->shouldInterceptPostMessage()) {
-    fputs("intercepted postMessage\n", stdout);
-    return true;
-  }
-
   return false;
 }
 
