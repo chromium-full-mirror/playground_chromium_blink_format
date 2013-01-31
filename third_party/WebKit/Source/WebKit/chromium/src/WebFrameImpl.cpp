@@ -619,6 +619,10 @@ bool WebFrameImpl::hasVisibleContent() const {
          frame()->view()->visibleHeight() > 0;
 }
 
+WebRect WebFrameImpl::visibleContentRect() const {
+  return frame()->view()->visibleContentRect();
+}
+
 bool WebFrameImpl::hasHorizontalScrollbar() const {
   return frame() && frame()->view() && frame()->view()->horizontalScrollbar();
 }

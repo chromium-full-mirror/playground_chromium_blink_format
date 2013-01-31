@@ -171,6 +171,9 @@ class WebFrame {
   // Returns true if the contents (minus scrollbars) has non-zero area.
   virtual bool hasVisibleContent() const = 0;
 
+  // Returns the visible content rect (minus scrollbars, in absolute coordinate)
+  virtual WebRect visibleContentRect() const = 0;
+
   virtual bool hasHorizontalScrollbar() const = 0;
   virtual bool hasVerticalScrollbar() const = 0;
 
