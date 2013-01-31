@@ -959,6 +959,8 @@ class RenderBox : public RenderBoxModelObject {
       const RenderBoxModelObject* containingBlock,
       bool checkForPerpendicularWritingMode = true) const;
 
+  LayoutUnit viewLogicalHeightForPercentages() const;
+
   void computePositionedLogicalHeight(LogicalExtentComputedValues&) const;
   void computePositionedLogicalWidthUsing(
       SizeType,
