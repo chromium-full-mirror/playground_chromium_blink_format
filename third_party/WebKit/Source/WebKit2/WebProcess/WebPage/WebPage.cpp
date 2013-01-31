@@ -3225,7 +3225,6 @@ bool WebPage::windowAndWebPageAreFocused() const {
 }
 
 void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
-                                CoreIPC::MessageID messageID,
                                 CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::DrawingArea::messageReceiverName()) {
@@ -3256,7 +3255,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
 #if ENABLE(FULLSCREEN_API)
   if (decoder.messageReceiverName() ==
       Messages::WebFullScreenManager::messageReceiverName()) {
-    fullScreenManager()->didReceiveMessage(connection, messageID, decoder);
+    fullScreenManager()->didReceiveMessage(connection, decoder);
     return;
   }
 #endif
@@ -3266,7 +3265,6 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
 
 void WebPage::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   didReceiveSyncWebPageMessage(connection, decoder, replyEncoder);

@@ -91,7 +91,6 @@ bool SharedWorkerProcess::shouldTerminate() {
 }
 
 void SharedWorkerProcess::didReceiveMessage(CoreIPC::Connection* connection,
-                                            CoreIPC::MessageID messageID,
                                             CoreIPC::MessageDecoder& decoder) {
   didReceiveSharedWorkerProcessMessage(connection, decoder);
 }

@@ -193,10 +193,8 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   // CoreIPC::Connection::Client
   friend class WebConnectionToWebProcess;
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
-                                     CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*) OVERRIDE;
@@ -208,7 +206,6 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
   // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage) OVERRIDE;
 

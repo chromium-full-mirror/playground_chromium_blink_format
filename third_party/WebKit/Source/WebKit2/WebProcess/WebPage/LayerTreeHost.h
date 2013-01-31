@@ -94,7 +94,6 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void purgeBackingStores() {}
   virtual void didReceiveCoordinatedLayerTreeHostMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&) = 0;
 #endif
 

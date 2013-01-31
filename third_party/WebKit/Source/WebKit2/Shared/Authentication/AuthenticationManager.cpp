@@ -65,7 +65,6 @@ AuthenticationManager::AuthenticationManager(ChildProcess* process)
 
 void AuthenticationManager::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   didReceiveAuthenticationManagerMessage(connection, decoder);
 }

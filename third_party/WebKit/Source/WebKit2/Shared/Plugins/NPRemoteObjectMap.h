@@ -67,7 +67,6 @@ class NPRemoteObjectMap : public RefCounted<NPRemoteObjectMap> {
   void pluginDestroyed(Plugin*);
 
   void didReceiveSyncMessage(CoreIPC::Connection*,
-                             CoreIPC::MessageID,
                              CoreIPC::MessageDecoder&,
                              OwnPtr<CoreIPC::MessageEncoder>&);
 

@@ -110,11 +110,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
   void removeMessageReceiver(CoreIPC::StringReference messageReceiverName,
                              uint64_t destinationID);
 
-  bool dispatchMessage(CoreIPC::Connection*,
-                       CoreIPC::MessageID,
-                       CoreIPC::MessageDecoder&);
+  bool dispatchMessage(CoreIPC::Connection*, CoreIPC::MessageDecoder&);
   bool dispatchSyncMessage(CoreIPC::Connection*,
-                           CoreIPC::MessageID,
                            CoreIPC::MessageDecoder&,
                            OwnPtr<CoreIPC::MessageEncoder>&);
 
@@ -200,10 +197,8 @@ class WebContext : public APIObject, private CoreIPC::MessageReceiver {
 
   // MessageReceiver.
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
-                                     CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 

@@ -235,7 +235,6 @@ void NPRemoteObjectMap::pluginDestroyed(Plugin* plugin) {
 
 void NPRemoteObjectMap::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   NPObjectMessageReceiver* messageReceiver =

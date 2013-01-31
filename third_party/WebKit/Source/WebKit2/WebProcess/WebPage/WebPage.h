@@ -254,10 +254,8 @@ class WebPage : public APIObject,
   void setActiveOpenPanelResultListener(PassRefPtr<WebOpenPanelResultListener>);
 
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveSyncMessage(CoreIPC::Connection*,
-                             CoreIPC::MessageID,
                              CoreIPC::MessageDecoder&,
                              OwnPtr<CoreIPC::MessageEncoder>&) OVERRIDE;
 

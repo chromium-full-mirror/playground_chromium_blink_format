@@ -58,9 +58,7 @@ class WebPageGroupProxy : public APIObject {
     return m_data.visibleToHistoryClient;
   }
 
-  void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
-                         CoreIPC::MessageDecoder&);
+  void didReceiveMessage(CoreIPC::Connection*, CoreIPC::MessageDecoder&);
 
  private:
   WebPageGroupProxy(const WebPageGroupData&);

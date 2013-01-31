@@ -140,7 +140,6 @@ void WebDatabaseManagerProxy::derefWebContextSupplement() {
 
 void WebDatabaseManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   didReceiveWebDatabaseManagerProxyMessage(connection, decoder);
 }

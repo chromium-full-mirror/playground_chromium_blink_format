@@ -602,17 +602,14 @@ void WebProcess::terminate() {
 
 void WebProcess::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  messageReceiverMap().dispatchSyncMessage(connection, messageID, decoder,
-                                           replyEncoder);
+  messageReceiverMap().dispatchSyncMessage(connection, decoder, replyEncoder);
 }
 
 void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
-                                   CoreIPC::MessageID messageID,
                                    CoreIPC::MessageDecoder& decoder) {
-  if (messageReceiverMap().dispatchMessage(connection, messageID, decoder))
+  if (messageReceiverMap().dispatchMessage(connection, decoder))
     return;
 
   if (decoder.messageReceiverName() ==
@@ -631,7 +628,7 @@ void WebProcess::didReceiveMessage(CoreIPC::Connection* connection,
     if (!pageGroupProxy)
       return;
 
-    pageGroupProxy->didReceiveMessage(connection, messageID, decoder);
+    pageGroupProxy->didReceiveMessage(connection, decoder);
   }
 }
 
@@ -664,7 +661,6 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 
 void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==

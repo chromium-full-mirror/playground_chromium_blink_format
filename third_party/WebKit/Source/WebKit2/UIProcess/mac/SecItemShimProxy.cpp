@@ -113,7 +113,6 @@ void SecItemShimProxy::secItemRequest(CoreIPC::Connection* connection,
 
 void SecItemShimProxy::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     bool& didHandleMessage) {
   if (decoder.messageReceiverName() ==

@@ -77,7 +77,6 @@ class WebNotificationManager : public WebProcessSupplement,
   // CoreIPC::MessageReceiver
   // Implemented in generated WebNotificationManagerMessageReceiver.cpp
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void didShowNotification(uint64_t notificationID);

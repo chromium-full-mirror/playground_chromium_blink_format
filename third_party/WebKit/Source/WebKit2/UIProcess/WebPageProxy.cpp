@@ -2054,7 +2054,6 @@ void WebPageProxy::preferencesDidChange() {
 }
 
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
-                                     CoreIPC::MessageID messageID,
                                      CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::DrawingAreaProxy::messageReceiverName()) {
@@ -2083,7 +2082,7 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
 #if ENABLE(FULLSCREEN_API)
   if (decoder.messageReceiverName() ==
       Messages::WebFullScreenManagerProxy::messageReceiverName()) {
-    fullScreenManager()->didReceiveMessage(connection, messageID, decoder);
+    fullScreenManager()->didReceiveMessage(connection, decoder);
     return;
   }
 #endif
@@ -2093,7 +2092,6 @@ void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
 
 void WebPageProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
 #if ENABLE(INSPECTOR)
@@ -2109,7 +2107,7 @@ void WebPageProxy::didReceiveSyncMessage(
 #if ENABLE(FULLSCREEN_API)
   if (decoder.messageReceiverName() ==
       Messages::WebFullScreenManagerProxy::messageReceiverName()) {
-    fullScreenManager()->didReceiveSyncMessage(connection, messageID, decoder,
+    fullScreenManager()->didReceiveSyncMessage(connection, decoder,
                                                replyEncoder);
     return;
   }

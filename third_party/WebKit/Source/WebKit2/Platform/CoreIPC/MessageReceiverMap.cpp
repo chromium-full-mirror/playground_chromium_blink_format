@@ -74,19 +74,18 @@ void MessageReceiverMap::invalidate() {
 }
 
 bool MessageReceiverMap::dispatchMessage(Connection* connection,
-                                         MessageID messageID,
                                          MessageDecoder& decoder) {
   if (MessageReceiver* messageReceiver =
           m_globalMessageReceivers.get(decoder.messageReceiverName())) {
     ASSERT(!decoder.destinationID());
 
-    messageReceiver->didReceiveMessage(connection, messageID, decoder);
+    messageReceiver->didReceiveMessage(connection, decoder);
     return true;
   }
 
   if (MessageReceiver* messageReceiver = m_messageReceivers.get(std::make_pair(
           decoder.messageReceiverName(), decoder.destinationID()))) {
-    messageReceiver->didReceiveMessage(connection, messageID, decoder);
+    messageReceiver->didReceiveMessage(connection, decoder);
     return true;
   }
 
@@ -95,22 +94,19 @@ bool MessageReceiverMap::dispatchMessage(Connection* connection,
 
 bool MessageReceiverMap::dispatchSyncMessage(
     Connection* connection,
-    MessageID messageID,
     MessageDecoder& decoder,
     OwnPtr<MessageEncoder>& replyEncoder) {
   if (MessageReceiver* messageReceiver =
           m_globalMessageReceivers.get(decoder.messageReceiverName())) {
     ASSERT(!decoder.destinationID());
 
-    messageReceiver->didReceiveSyncMessage(connection, messageID, decoder,
-                                           replyEncoder);
+    messageReceiver->didReceiveSyncMessage(connection, decoder, replyEncoder);
     return true;
   }
 
   if (MessageReceiver* messageReceiver = m_messageReceivers.get(std::make_pair(
           decoder.messageReceiverName(), decoder.destinationID()))) {
-    messageReceiver->didReceiveSyncMessage(connection, messageID, decoder,
-                                           replyEncoder);
+    messageReceiver->didReceiveSyncMessage(connection, decoder, replyEncoder);
     return true;
   }
 

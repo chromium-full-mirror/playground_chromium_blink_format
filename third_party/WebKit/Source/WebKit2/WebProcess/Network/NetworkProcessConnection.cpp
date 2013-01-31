@@ -52,7 +52,6 @@ NetworkProcessConnection::~NetworkProcessConnection() {}
 
 void NetworkProcessConnection::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::WebResourceLoader::messageReceiverName()) {
@@ -71,7 +70,6 @@ void NetworkProcessConnection::didReceiveMessage(
 
 void NetworkProcessConnection::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   if (decoder.messageReceiverName() ==

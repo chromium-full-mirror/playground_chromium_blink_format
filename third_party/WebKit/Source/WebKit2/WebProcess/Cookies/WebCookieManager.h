@@ -74,7 +74,6 @@ class WebCookieManager : public WebProcessSupplement,
   void dispatchCookiesDidChange();
 
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebCookieManagerMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageDecoder&);

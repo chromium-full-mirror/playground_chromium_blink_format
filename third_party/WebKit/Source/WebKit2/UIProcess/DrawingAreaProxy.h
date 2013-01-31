@@ -96,7 +96,6 @@ class DrawingAreaProxy {
       const WebCore::FloatPoint& /* trajectoryVector */) {}
   virtual void didReceiveCoordinatedLayerTreeHostProxyMessage(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&);
 
   WebPageProxy* page() { return m_webPageProxy; }

@@ -122,7 +122,6 @@ class PluginProcessProxy : public RefCounted<PluginProcessProxy>,
 
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   virtual void didClose(CoreIPC::Connection*) OVERRIDE;
   virtual void didReceiveInvalidMessage(

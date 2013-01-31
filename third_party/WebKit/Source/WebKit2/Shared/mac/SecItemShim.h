@@ -49,7 +49,6 @@ class SecItemShim : public CoreIPC::Connection::QueueClient {
   // QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage) OVERRIDE;
 

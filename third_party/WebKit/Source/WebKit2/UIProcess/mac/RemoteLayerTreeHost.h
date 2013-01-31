@@ -44,7 +44,6 @@ class RemoteLayerTreeHost : private CoreIPC::MessageReceiver,
  private:
   // CoreIPC::MessageReceiver.
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   // WebCore::GraphicsLayerClient.

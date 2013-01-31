@@ -73,7 +73,6 @@ class WebIconDatabaseProxy : public WebCore::IconDatabaseBase,
  private:
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
   // Callbacks from the UIProcess

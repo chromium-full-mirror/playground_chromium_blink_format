@@ -26,7 +26,6 @@
 #ifndef MessageReceiverMap_h
 #define MessageReceiverMap_h
 
-#include "MessageID.h"
 #include "StringReference.h"
 #include <wtf/HashMap.h>
 #include <wtf/text/CString.h>
@@ -55,9 +54,8 @@ class MessageReceiverMap {
 
   void invalidate();
 
-  bool dispatchMessage(Connection*, MessageID, MessageDecoder&);
+  bool dispatchMessage(Connection*, MessageDecoder&);
   bool dispatchSyncMessage(Connection*,
-                           MessageID,
                            MessageDecoder&,
                            OwnPtr<MessageEncoder>&);
 

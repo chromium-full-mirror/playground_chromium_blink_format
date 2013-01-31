@@ -95,14 +95,12 @@ void DownloadProxy::processDidClose() {
 }
 
 void DownloadProxy::didReceiveMessage(CoreIPC::Connection* connection,
-                                      CoreIPC::MessageID messageID,
                                       CoreIPC::MessageDecoder& decoder) {
   didReceiveDownloadProxyMessage(connection, decoder);
 }
 
 void DownloadProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   didReceiveSyncDownloadProxyMessage(connection, decoder, replyEncoder);

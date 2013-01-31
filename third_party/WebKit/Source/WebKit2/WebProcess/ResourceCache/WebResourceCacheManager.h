@@ -51,7 +51,6 @@ class WebResourceCacheManager : public WebProcessSupplement,
   // CoreIPC::MessageReceiver
   // Implemented in generated WebResourceCacheManagerMessageReceiver.cpp
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void getCacheOrigins(uint64_t callbackID) const;

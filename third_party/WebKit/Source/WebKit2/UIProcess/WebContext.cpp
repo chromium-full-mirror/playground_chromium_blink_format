@@ -957,22 +957,19 @@ void WebContext::removeMessageReceiver(
 }
 
 bool WebContext::dispatchMessage(CoreIPC::Connection* connection,
-                                 CoreIPC::MessageID messageID,
                                  CoreIPC::MessageDecoder& decoder) {
-  return m_messageReceiverMap.dispatchMessage(connection, messageID, decoder);
+  return m_messageReceiverMap.dispatchMessage(connection, decoder);
 }
 
 bool WebContext::dispatchSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
-  return m_messageReceiverMap.dispatchSyncMessage(connection, messageID,
-                                                  decoder, replyEncoder);
+  return m_messageReceiverMap.dispatchSyncMessage(connection, decoder,
+                                                  replyEncoder);
 }
 
 void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
-                                   CoreIPC::MessageID messageID,
                                    CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::WebContext::messageReceiverName()) {
@@ -1002,7 +999,6 @@ void WebContext::didReceiveMessage(CoreIPC::Connection* connection,
 
 void WebContext::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   if (decoder.messageReceiverName() ==

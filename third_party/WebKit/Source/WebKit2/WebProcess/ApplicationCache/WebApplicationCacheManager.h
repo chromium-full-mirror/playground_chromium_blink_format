@@ -53,7 +53,6 @@ class WebApplicationCacheManager : public WebProcessSupplement,
   void deleteEntriesForOrigin(const SecurityOriginData&);
 
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveWebApplicationCacheManagerMessage(CoreIPC::Connection*,
                                                    CoreIPC::MessageDecoder&);

@@ -96,7 +96,6 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
       const WebCore::FloatRect& visibleContentsRect,
       const WebCore::FloatPoint& trajectory) OVERRIDE;
   void didReceiveCoordinatedLayerTreeHostProxyMessage(CoreIPC::Connection*,
-                                                      CoreIPC::MessageID,
                                                       CoreIPC::MessageDecoder&);
 #endif
 #else

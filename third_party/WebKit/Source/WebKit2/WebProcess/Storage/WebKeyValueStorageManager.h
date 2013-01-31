@@ -63,7 +63,6 @@ class WebKeyValueStorageManager : public WebCore::StorageTrackerClient,
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void getKeyValueStorageOrigins(uint64_t callbackID);

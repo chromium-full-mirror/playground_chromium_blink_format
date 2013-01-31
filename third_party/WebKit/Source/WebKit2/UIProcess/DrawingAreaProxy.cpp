@@ -66,7 +66,6 @@ WebCore::IntRect DrawingAreaProxy::contentsRect() const {
 
 void DrawingAreaProxy::didReceiveCoordinatedLayerTreeHostProxyMessage(
     CoreIPC::Connection*,
-    CoreIPC::MessageID,
     CoreIPC::MessageDecoder&) {}
 #endif
 

@@ -179,7 +179,6 @@ void PluginProcessProxy::pluginProcessCrashedOrFailedToLaunch() {
 }
 
 void PluginProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
-                                           CoreIPC::MessageID messageID,
                                            CoreIPC::MessageDecoder& decoder) {
   didReceivePluginProcessProxyMessage(connection, decoder);
 }

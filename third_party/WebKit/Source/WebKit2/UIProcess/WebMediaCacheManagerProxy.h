@@ -77,7 +77,6 @@ class WebMediaCacheManagerProxy : public APIObject,
 
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;

@@ -94,7 +94,6 @@ void PluginProcessConnection::removePluginProxy(PluginProxy* plugin) {
 
 void PluginProcessConnection::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   ASSERT(decoder.destinationID());
 
@@ -107,12 +106,11 @@ void PluginProcessConnection::didReceiveMessage(
 
 void PluginProcessConnection::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   if (decoder.messageReceiverName() ==
       Messages::NPObjectMessageReceiver::messageReceiverName()) {
-    m_npRemoteObjectMap->didReceiveSyncMessage(connection, messageID, decoder,
+    m_npRemoteObjectMap->didReceiveSyncMessage(connection, decoder,
                                                replyEncoder);
     return;
   }

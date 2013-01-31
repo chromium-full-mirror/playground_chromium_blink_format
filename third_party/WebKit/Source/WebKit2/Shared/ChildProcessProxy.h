@@ -79,8 +79,7 @@ class ChildProcessProxy : ProcessLauncher::Client,
  private:
   virtual void getLaunchOptions(ProcessLauncher::LaunchOptions&) = 0;
 
-  bool sendMessage(CoreIPC::MessageID,
-                   PassOwnPtr<CoreIPC::MessageEncoder>,
+  bool sendMessage(PassOwnPtr<CoreIPC::MessageEncoder>,
                    unsigned messageSendFlags);
 
   Vector<std::pair<CoreIPC::Connection::OutgoingMessage, unsigned>>
@@ -100,7 +99,7 @@ bool ChildProcessProxy::send(const T& message,
       T::receiverName(), T::name(), destinationID);
   encoder->encode(message);
 
-  return sendMessage(CoreIPC::MessageID(), encoder.release(), messageSendFlags);
+  return sendMessage(encoder.release(), messageSendFlags);
 }
 
 template <typename U>

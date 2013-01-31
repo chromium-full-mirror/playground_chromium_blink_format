@@ -63,7 +63,6 @@ NetworkConnectionToWebProcess::~NetworkConnectionToWebProcess() {}
 
 void NetworkConnectionToWebProcess::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   if (decoder.messageReceiverName() ==
       Messages::NetworkConnectionToWebProcess::messageReceiverName()) {
@@ -76,7 +75,6 @@ void NetworkConnectionToWebProcess::didReceiveMessage(
 
 void NetworkConnectionToWebProcess::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& reply) {
   if (decoder.messageReceiverName() ==

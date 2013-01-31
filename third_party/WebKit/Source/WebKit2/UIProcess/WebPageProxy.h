@@ -701,11 +701,8 @@ class WebPageProxy : public APIObject
 #endif
 #endif
 
-  void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
-                         CoreIPC::MessageDecoder&);
+  void didReceiveMessage(CoreIPC::Connection*, CoreIPC::MessageDecoder&);
   void didReceiveSyncMessage(CoreIPC::Connection*,
-                             CoreIPC::MessageID,
                              CoreIPC::MessageDecoder&,
                              OwnPtr<CoreIPC::MessageEncoder>&);
 

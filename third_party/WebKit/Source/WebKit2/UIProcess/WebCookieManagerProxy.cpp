@@ -98,7 +98,6 @@ void WebCookieManagerProxy::derefWebContextSupplement() {
 
 void WebCookieManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   didReceiveWebCookieManagerProxyMessage(connection, decoder);
 }

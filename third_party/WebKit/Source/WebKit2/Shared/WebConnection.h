@@ -60,7 +60,6 @@ class WebConnection : public APIObject,
 
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
 
   // Implemented in generated WebConnectionMessageReceiver.cpp

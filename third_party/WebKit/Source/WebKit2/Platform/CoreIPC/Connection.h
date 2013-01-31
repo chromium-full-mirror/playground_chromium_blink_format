@@ -31,6 +31,7 @@
 #include "Arguments.h"
 #include "MessageDecoder.h"
 #include "MessageEncoder.h"
+#include "MessageID.h"
 #include "MessageReceiver.h"
 #include "WorkQueue.h"
 #include <wtf/PassRefPtr.h>
@@ -100,7 +101,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
    public:
     virtual void didReceiveMessageOnConnectionWorkQueue(
         Connection*,
-        MessageID,
         MessageDecoder&,
         bool& didHandleMessage) = 0;
 
@@ -493,7 +493,7 @@ bool Connection::waitForAndDispatchImmediately(uint64_t destinationID,
     return false;
 
   ASSERT(decoder->destinationID() == destinationID);
-  m_client->didReceiveMessage(this, MessageID(), *decoder);
+  m_client->didReceiveMessage(this, *decoder);
   return true;
 }
 

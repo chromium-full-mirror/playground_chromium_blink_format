@@ -61,7 +61,6 @@ class WebGeolocationManager : public WebProcessSupplement,
  private:
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void didChangePosition(const WebGeolocationPosition::Data&);

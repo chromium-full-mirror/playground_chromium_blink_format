@@ -78,7 +78,6 @@ class AuthenticationManager : public WebProcessSupplement,
  private:
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
   void didReceiveAuthenticationManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageDecoder&);

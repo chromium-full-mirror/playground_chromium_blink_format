@@ -58,7 +58,6 @@ class WebDatabaseManager : public WebCore::DatabaseManagerClient,
 
   // CoreIPC::MessageReceiver
   void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageID,
                          CoreIPC::MessageDecoder&) OVERRIDE;
   // Implemented in generated WebDatabaseManagerMessageReceiver.cpp
   void didReceiveWebDatabaseManagerMessage(CoreIPC::Connection*,

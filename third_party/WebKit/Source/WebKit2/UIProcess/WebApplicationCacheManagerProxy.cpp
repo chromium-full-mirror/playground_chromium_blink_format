@@ -76,7 +76,6 @@ void WebApplicationCacheManagerProxy::derefWebContextSupplement() {
 
 void WebApplicationCacheManagerProxy::didReceiveMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder) {
   didReceiveWebApplicationCacheManagerProxyMessage(connection, decoder);
 }

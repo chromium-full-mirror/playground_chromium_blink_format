@@ -306,10 +306,8 @@ class WebProcess : public ChildProcess,
   // CoreIPC::Connection::Client
   friend class WebConnectionToUIProcess;
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&);
   virtual void didReceiveSyncMessage(CoreIPC::Connection*,
-                                     CoreIPC::MessageID,
                                      CoreIPC::MessageDecoder&,
                                      OwnPtr<CoreIPC::MessageEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
@@ -321,7 +319,6 @@ class WebProcess : public ChildProcess,
   // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageID,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage) OVERRIDE;
 

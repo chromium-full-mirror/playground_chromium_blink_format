@@ -122,7 +122,6 @@ void WebProcessConnection::setGlobalException(const String& exceptionString) {
 }
 
 void WebProcessConnection::didReceiveMessage(CoreIPC::Connection* connection,
-                                             CoreIPC::MessageID messageID,
                                              CoreIPC::MessageDecoder& decoder) {
   ConnectionStack::CurrentConnectionPusher currentConnection(
       ConnectionStack::shared(), connection);
@@ -151,7 +150,6 @@ void WebProcessConnection::didReceiveMessage(CoreIPC::Connection* connection,
 
 void WebProcessConnection::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
     CoreIPC::MessageDecoder& decoder,
     OwnPtr<CoreIPC::MessageEncoder>& replyEncoder) {
   ConnectionStack::CurrentConnectionPusher currentConnection(
@@ -167,7 +165,7 @@ void WebProcessConnection::didReceiveSyncMessage(
 
   if (decoder.messageReceiverName() ==
       Messages::NPObjectMessageReceiver::messageReceiverName()) {
-    m_npRemoteObjectMap->didReceiveSyncMessage(connection, messageID, decoder,
+    m_npRemoteObjectMap->didReceiveSyncMessage(connection, decoder,
                                                replyEncoder);
     return;
   }

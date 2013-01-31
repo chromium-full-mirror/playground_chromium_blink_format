@@ -47,7 +47,6 @@ class WebMediaCacheManager : public WebProcessSupplement,
 
  private:
   virtual void didReceiveMessage(CoreIPC::Connection*,
-                                 CoreIPC::MessageID,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
 
   void getHostnamesWithMediaCache(uint64_t callbackID);
