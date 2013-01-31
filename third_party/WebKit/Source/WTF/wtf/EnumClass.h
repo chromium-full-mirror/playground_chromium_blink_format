@@ -23,18 +23,51 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WTF_TypeSafeEnum_h
-#define WTF_TypeSafeEnum_h
+#ifndef WTF_EnumClass_h
+#define WTF_EnumClass_h
+
+#include <wtf/Compiler.h>
 
 namespace WTF {
 
-// How to define a type safe enum list using TypeSafeEnum?
-// ======================================================
+// How to define a type safe enum list using the ENUM_CLASS macros?
+// ===============================================================
+// To get an enum list like this:
+//
+//     enum class MyEnums {
+//         Value1,
+//         Value2,
+//         ...
+//         ValueN
+//     };
+//
+// ... write this:
+//
+//     ENUM_CLASS_BEGIN(MyEnums) {
+//         Value1,
+//         Value2,
+//         ...
+//         ValueN
+//     } ENUM_CLASS_END(MyEnums);
+//
+// The ENUM_CLASS macros will use C++11's enum class if the compiler supports
+// it.
+// Otherwise, it will use the EnumClass template below.
+
+#if COMPILER_SUPPORTS(CXX_STRONG_ENUMS)
+#define ENUM_CLASS_BEGIN(__enumName) enum class __enumName
+
+#define ENUM_CLASS_END(__enumName)
+
+#else  // !COMPILER_SUPPORTS(CXX_STRONG_ENUMS)
+
+// How to define a type safe enum list using the EnumClass template?
+// ================================================================
 // Definition should be a struct that encapsulates an enum list.
 // The enum list should be names Enums.
 //
 // Here's an example of how to define a type safe enum named MyEnum using
-// the TypeSafeEnum template:
+// the EnumClass template:
 //
 //     struct MyEnumDefinition {
 //         enum Enums {
@@ -44,7 +77,7 @@ namespace WTF {
 //             ValueN
 //         };
 //     };
-//     typedef TypeSafeEnum<MyEnumDefinition, MyEnumDefinition::ValueDefault>
+//     typedef EnumClass<MyEnumDefinition, MyEnumDefinition::ValueDefault>
 //     MyEnum;
 //
 // With that, you can now use MyEnum enum values as follow:
@@ -52,32 +85,32 @@ namespace WTF {
 //     MyEnum value1; // value1 is assigned MyEnum::ValueDefault by default.
 //     MyEnum value2 = MyEnum::Value1; // value2 is assigned MyEnum::Value1;
 
-template <typename Definition, typename Definition::Enums defaultValue>
-class TypeSafeEnum : public Definition {
+template <typename Definition>
+class EnumClass : public Definition {
   typedef enum Definition::Enums Value;
 
  public:
-  ALWAYS_INLINE TypeSafeEnum() : m_value(defaultValue) {}
-  ALWAYS_INLINE TypeSafeEnum(Value value) : m_value(value) {}
+  ALWAYS_INLINE EnumClass() {}
+  ALWAYS_INLINE EnumClass(Value value) : m_value(value) {}
 
   ALWAYS_INLINE Value value() const { return m_value; }
 
-  ALWAYS_INLINE bool operator==(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator==(const EnumClass other) {
     return m_value == other.m_value;
   }
-  ALWAYS_INLINE bool operator!=(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator!=(const EnumClass other) {
     return m_value != other.m_value;
   }
-  ALWAYS_INLINE bool operator<(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator<(const EnumClass other) {
     return m_value < other.m_value;
   }
-  ALWAYS_INLINE bool operator<=(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator<=(const EnumClass other) {
     return m_value <= other.m_value;
   }
-  ALWAYS_INLINE bool operator>(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator>(const EnumClass other) {
     return m_value > other.m_value;
   }
-  ALWAYS_INLINE bool operator>=(const TypeSafeEnum other) {
+  ALWAYS_INLINE bool operator>=(const EnumClass other) {
     return m_value >= other.m_value;
   }
 
@@ -85,8 +118,22 @@ class TypeSafeEnum : public Definition {
   Value m_value;
 };
 
+#define ENUM_CLASS_BEGIN(__enumName) \
+  struct __enumName##Definition {    \
+  enum Enums
+
+#define ENUM_CLASS_END(__enumName) \
+  ;                                \
+  }                                \
+  ;                                \
+  typedef EnumClass<__enumName##Definition> __enumName
+
+#endif  // !COMPILER_SUPPORTS(CXX_STRONG_ENUMS)
+
 }  // namespace WTF
 
-using WTF::TypeSafeEnum;
+#if !COMPILER_SUPPORTS(CXX_STRONG_ENUMS)
+using WTF::EnumClass;
+#endif
 
-#endif  // WTF_TypeSafeEnum_h
+#endif  // WTF_EnumClass_h
