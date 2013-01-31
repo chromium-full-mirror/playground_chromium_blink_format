@@ -251,6 +251,7 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
       0,  // unavailablePluginButtonClicked
       0,  // showColorPicker
       0,  // hideColorPicker
+      0,  // shouldInstantiatePlugin
   };
   WKPageSetPageUIClient(newPage, &otherPageUIClient);
 
@@ -445,6 +446,7 @@ void TestController::createWebViewWithOptions(WKDictionaryRef options) {
       unavailablePluginButtonClicked,
       0,  // showColorPicker
       0,  // hideColorPicker
+      0,  // shouldInstantiatePlugin
   };
   WKPageSetPageUIClient(m_mainWebView->page(), &pageUIClient);
 

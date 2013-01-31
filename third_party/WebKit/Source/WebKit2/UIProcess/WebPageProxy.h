@@ -1321,6 +1321,13 @@ class WebPageProxy : public APIObject
   void processNextQueuedWheelEvent();
   void sendWheelEvent(const WebWheelEvent&);
 
+#if ENABLE(NETSCAPE_PLUGIN_API)
+  void getPluginPath(const String& mimeType,
+                     const String& urlString,
+                     String& pluginPath,
+                     uint32_t& pluginLoadPolicy);
+#endif
+
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;
   WebPolicyClient m_policyClient;

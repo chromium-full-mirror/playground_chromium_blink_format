@@ -447,6 +447,10 @@ typedef void (*WKPageShowColorPickerCallback)(
     const void* clientInfo);
 typedef void (*WKPageHideColorPickerCallback)(WKPageRef page,
                                               const void* clientInfo);
+typedef bool (*WKPageShouldInstantiatePluginCallback)(WKPageRef page,
+                                                      WKStringRef identifier,
+                                                      WKStringRef displayName,
+                                                      const void* clientInfo);
 
 // Deprecated
 typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
@@ -526,6 +530,7 @@ struct WKPageUIClient {
   // Version 2
   WKPageShowColorPickerCallback showColorPicker;
   WKPageHideColorPickerCallback hideColorPicker;
+  WKPageShouldInstantiatePluginCallback shouldInstantiatePlugin;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

@@ -713,7 +713,8 @@ class WebPage : public APIObject,
 #endif
 
   bool shouldUseCustomRepresentationForResponse(
-      const WebCore::ResourceResponse&) const;
+      const WebCore::ResourceResponse&);
+  bool canPluginHandleResponse(const WebCore::ResourceResponse& response);
 
   bool asynchronousPluginInitializationEnabled() const {
     return m_asynchronousPluginInitializationEnabled;

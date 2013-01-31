@@ -163,6 +163,10 @@ class WebUIClient
                        WebColorPickerResultListenerProxy*);
   bool hideColorPicker(WebPageProxy*);
 #endif
+
+  bool shouldInstantiatePlugin(WebPageProxy*,
+                               const String& identifier,
+                               const String& displayName);
 };
 
 }  // namespace WebKit
