@@ -142,6 +142,15 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::bound(ScriptExecutionContext* context,
                              upperOpen ? UpperBoundOpen : UpperBoundClosed);
 }
 
+bool IDBKeyRange::isOnlyKey() const {
+  if (m_lowerType != LowerBoundClosed || m_upperType != UpperBoundClosed)
+    return false;
+
+  ASSERT(m_lower);
+  ASSERT(m_upper);
+  return m_lower->isEqual(m_upper.get());
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(INDEXED_DATABASE)
