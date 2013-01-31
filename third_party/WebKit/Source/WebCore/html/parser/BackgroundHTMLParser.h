@@ -28,6 +28,7 @@
 
 #if ENABLE(THREADED_HTML_PARSER)
 
+#include "BackgroundHTMLInputStream.h"
 #include "CompactHTMLToken.h"
 #include "HTMLParserOptions.h"
 #include "HTMLToken.h"
@@ -44,6 +45,10 @@ class BackgroundHTMLParser {
 
  public:
   void append(const String&);
+  void resumeFrom(const WeakPtr<HTMLDocumentParser>&,
+                  PassOwnPtr<HTMLToken>,
+                  PassOwnPtr<HTMLTokenizer>,
+                  HTMLInputCheckpoint);
   void finish();
 
   static PassOwnPtr<BackgroundHTMLParser> create(
@@ -57,6 +62,11 @@ class BackgroundHTMLParser {
                             const WeakPtr<HTMLDocumentParser>&);
   static void stopPartial(ParserIdentifier);
   static void appendPartial(ParserIdentifier, const String& input);
+  static void resumeFromPartial(ParserIdentifier,
+                                const WeakPtr<HTMLDocumentParser>&,
+                                PassOwnPtr<HTMLToken>,
+                                PassOwnPtr<HTMLTokenizer>,
+                                HTMLInputCheckpoint);
   static void finishPartial(ParserIdentifier);
 
  private:
@@ -71,7 +81,7 @@ class BackgroundHTMLParser {
 
   bool
       m_inForeignContent;  // FIXME: We need a stack of foreign content markers.
-  SegmentedString m_input;
+  BackgroundHTMLInputStream m_input;
   OwnPtr<HTMLToken> m_token;
   OwnPtr<HTMLTokenizer> m_tokenizer;
   HTMLParserOptions m_options;
