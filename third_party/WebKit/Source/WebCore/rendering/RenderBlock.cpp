@@ -2688,7 +2688,8 @@ void RenderBlock::updateBlockChildDirtyBitsBeforeLayout(bool relayoutChildren,
   // an auto value. Add a method to determine this, so that we can avoid the
   // relayout.
   if (relayoutChildren ||
-      (child->hasRelativeLogicalHeight() && !isRenderView()))
+      (child->hasRelativeLogicalHeight() && !isRenderView()) ||
+      child->hasViewportPercentageLogicalHeight())
     child->setChildNeedsLayout(true, MarkOnlyThis);
 
   // If relayoutChildren is set and the child has percentage padding or an
