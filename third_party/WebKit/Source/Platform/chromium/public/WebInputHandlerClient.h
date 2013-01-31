@@ -40,7 +40,11 @@ class WebInputHandlerClient {
     ScrollStatusStarted,
     ScrollStatusIgnored
   };
-  enum ScrollInputType { ScrollInputTypeGesture, ScrollInputTypeWheel };
+  enum ScrollInputType {
+    ScrollInputTypeGesture,
+    ScrollInputTypeWheel,
+    ScrollInputTypeNonBubblingGesture
+  };
 
   // Selects a layer to be scrolled at a given point in window coordinates.
   // Returns ScrollStarted if the layer at the coordinates can be scrolled,

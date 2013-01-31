@@ -249,7 +249,7 @@ WebCompositorInputHandlerImpl::handleGestureFling(
   WebInputHandlerClient::ScrollStatus scrollStatus =
       m_inputHandlerClient->scrollBegin(
           WebPoint(gestureEvent.x, gestureEvent.y),
-          WebInputHandlerClient::ScrollInputTypeGesture);
+          WebInputHandlerClient::ScrollInputTypeNonBubblingGesture);
   switch (scrollStatus) {
     case WebInputHandlerClient::ScrollStatusStarted: {
       if (gestureEvent.sourceDevice == WebGestureEvent::Touchpad)
