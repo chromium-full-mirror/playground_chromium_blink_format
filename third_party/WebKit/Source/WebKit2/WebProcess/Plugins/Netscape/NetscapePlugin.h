@@ -311,6 +311,11 @@ class NetscapePlugin : public Plugin {
     return false;
   }
 
+  virtual bool performDictionaryLookupAtLocation(
+      const WebCore::FloatPoint&) OVERRIDE {
+    return false;
+  }
+
   void updateNPNPrivateMode();
 
 #if PLUGIN_ARCHITECTURE(WIN)

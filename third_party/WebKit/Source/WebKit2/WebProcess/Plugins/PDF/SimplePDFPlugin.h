@@ -232,6 +232,10 @@ class SimplePDFPlugin : public Plugin, protected WebCore::ScrollableArea {
 
   virtual bool getResourceData(const unsigned char*& bytes,
                                unsigned& length) const OVERRIDE;
+  virtual bool performDictionaryLookupAtLocation(
+      const WebCore::FloatPoint&) OVERRIDE {
+    return false;
+  }
 
   WebCore::IntSize m_scrollOffset;
 

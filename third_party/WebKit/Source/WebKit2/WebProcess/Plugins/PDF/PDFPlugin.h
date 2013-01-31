@@ -121,6 +121,9 @@ class PDFPlugin : public SimplePDFPlugin {
                                    PDFSelection* initialSelection,
                                    BOOL startInSelection);
 
+  virtual bool performDictionaryLookupAtLocation(
+      const WebCore::FloatPoint&) OVERRIDE;
+
   // ScrollableArea functions.
   virtual void setScrollOffset(const WebCore::IntPoint&) OVERRIDE;
   virtual void invalidateScrollbarRect(WebCore::Scrollbar*,

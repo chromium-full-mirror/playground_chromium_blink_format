@@ -173,6 +173,10 @@ class PluginProxy : public Plugin {
                                unsigned& /* length */) const OVERRIDE {
     return false;
   }
+  virtual bool performDictionaryLookupAtLocation(
+      const WebCore::FloatPoint&) OVERRIDE {
+    return false;
+  }
 
   float contentsScaleFactor();
   bool needsBackingStore() const;

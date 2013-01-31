@@ -117,6 +117,7 @@ class PluginView : public WebCore::PluginViewBase,
   bool shouldAllowScripting();
 
   bool getResourceData(const unsigned char*& bytes, unsigned& length) const;
+  bool performDictionaryLookupAtLocation(const WebCore::FloatPoint&);
 
  private:
   PluginView(PassRefPtr<WebCore::HTMLPlugInElement>,

@@ -923,6 +923,14 @@ bool PluginView::getResourceData(const unsigned char*& bytes,
   return m_plugin->getResourceData(bytes, length);
 }
 
+bool PluginView::performDictionaryLookupAtLocation(
+    const WebCore::FloatPoint& point) {
+  if (!m_isInitialized || !m_plugin)
+    return false;
+
+  return m_plugin->performDictionaryLookupAtLocation(point);
+}
+
 void PluginView::notifyWidget(WidgetNotification notification) {
   switch (notification) {
     case WillPaintFlattened:
