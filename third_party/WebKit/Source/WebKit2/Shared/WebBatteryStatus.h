@@ -41,7 +41,7 @@ class WebBatteryStatus : public APIObject {
 
   struct Data {
     void encode(CoreIPC::ArgumentEncoder&) const;
-    static bool decode(CoreIPC::ArgumentDecoder*, Data&);
+    static bool decode(CoreIPC::ArgumentDecoder&, Data&);
 
     bool isCharging;
     double chargingTime;

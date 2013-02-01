@@ -45,10 +45,10 @@ void ArgumentCoder<ResourceRequest>::encodePlatformData(
 }
 
 bool ArgumentCoder<ResourceRequest>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceRequest& resourceRequest) {
   uint32_t soupMessageFlags;
-  if (!decoder->decode(soupMessageFlags))
+  if (!decoder.decode(soupMessageFlags))
     return false;
   resourceRequest.setSoupMessageFlags(
       static_cast<SoupMessageFlags>(soupMessageFlags));
@@ -62,10 +62,10 @@ void ArgumentCoder<ResourceResponse>::encodePlatformData(
 }
 
 bool ArgumentCoder<ResourceResponse>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceResponse& resourceResponse) {
   uint32_t soupMessageFlags;
-  if (!decoder->decode(soupMessageFlags))
+  if (!decoder.decode(soupMessageFlags))
     return false;
   resourceResponse.setSoupMessageFlags(
       static_cast<SoupMessageFlags>(soupMessageFlags));
@@ -79,10 +79,10 @@ void ArgumentCoder<ResourceError>::encodePlatformData(
 }
 
 bool ArgumentCoder<ResourceError>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceError& resourceError) {
   PlatformCertificateInfo certificateInfo;
-  if (!decoder->decode(certificateInfo))
+  if (!decoder.decode(certificateInfo))
     return false;
 
   resourceError.setCertificate(certificateInfo.certificate());

@@ -45,11 +45,11 @@ void WebNetworkInfo::Data::encode(CoreIPC::ArgumentEncoder& encoder) const {
   encoder.encode(metered);
 }
 
-bool WebNetworkInfo::Data::decode(CoreIPC::ArgumentDecoder* decoder,
+bool WebNetworkInfo::Data::decode(CoreIPC::ArgumentDecoder& decoder,
                                   Data& result) {
-  if (!decoder->decode(result.bandwidth))
+  if (!decoder.decode(result.bandwidth))
     return false;
-  if (!decoder->decode(result.metered))
+  if (!decoder.decode(result.metered))
     return false;
 
   return true;
