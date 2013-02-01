@@ -43,7 +43,7 @@ void SharedMemory::Handle::encode(CoreIPC::ArgumentEncoder& encoder) const {
   notImplemented();
 }
 
-bool SharedMemory::Handle::decode(CoreIPC::ArgumentDecoder* decoder,
+bool SharedMemory::Handle::decode(CoreIPC::ArgumentDecoder& decoder,
                                   Handle& handle) {
   notImplemented();
   return false;

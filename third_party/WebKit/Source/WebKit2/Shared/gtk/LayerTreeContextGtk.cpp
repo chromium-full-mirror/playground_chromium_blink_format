@@ -39,9 +39,9 @@ void LayerTreeContext::encode(CoreIPC::ArgumentEncoder& encoder) const {
   encoder.encode(windowHandle);
 }
 
-bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder* decoder,
+bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder& decoder,
                               LayerTreeContext& context) {
-  return decoder->decode(context.windowHandle);
+  return decoder.decode(context.windowHandle);
 }
 
 bool LayerTreeContext::isEmpty() const {
