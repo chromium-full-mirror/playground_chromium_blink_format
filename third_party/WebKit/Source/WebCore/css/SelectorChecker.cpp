@@ -997,12 +997,10 @@ bool SelectorChecker::checkOne(
 #if ENABLE(VIDEO_TRACK)
       case CSSSelector::PseudoFutureCue:
         return (element->isWebVTTElement() &&
-                toWebVTTElement(element)->webVTTNodeType() ==
-                    WebVTTNodeTypeFuture);
+                !toWebVTTElement(element)->isPastNode());
       case CSSSelector::PseudoPastCue:
         return (element->isWebVTTElement() &&
-                toWebVTTElement(element)->webVTTNodeType() ==
-                    WebVTTNodeTypePast);
+                toWebVTTElement(element)->isPastNode());
 #endif
 
       case CSSSelector::PseudoHorizontal:

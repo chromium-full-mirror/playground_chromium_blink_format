@@ -721,8 +721,7 @@ void StyleResolver::collectMatchingRules(const MatchRequest& matchRequest,
   }
 
 #if ENABLE(VIDEO_TRACK)
-  if (m_element->isWebVTTElement() &&
-      toWebVTTElement(m_element)->webVTTNodeType())
+  if (m_element->isWebVTTElement())
     collectMatchingRulesForList(matchRequest.ruleSet->cuePseudoRules(),
                                 matchRequest, ruleRange);
 #endif
@@ -1405,8 +1404,8 @@ bool StyleResolver::canShareStyleWithElement(StyledElement* element) const {
     return false;
 
   if (element->isWebVTTElement() && m_element->isWebVTTElement() &&
-      toWebVTTElement(element)->webVTTNodeType() !=
-          toWebVTTElement(m_element)->webVTTNodeType())
+      toWebVTTElement(element)->isPastNode() !=
+          toWebVTTElement(m_element)->isPastNode())
     return false;
 #endif
 
