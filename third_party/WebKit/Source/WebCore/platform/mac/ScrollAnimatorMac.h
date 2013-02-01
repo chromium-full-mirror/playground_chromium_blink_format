@@ -65,7 +65,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
   void startScrollbarPaintTimer();
   void stopScrollbarPaintTimer();
 
-  void sendContentAreaScrolledSoon();
+  void sendContentAreaScrolledSoon(const FloatSize& scrollDelta);
 
   void setVisibleScrollerThumbRect(const IntRect&);
 
@@ -84,6 +84,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   void sendContentAreaScrolledTimerFired(Timer<ScrollAnimatorMac>*);
   Timer<ScrollAnimatorMac> m_sendContentAreaScrolledTimer;
+  FloatSize m_contentAreaScrolledTimerScrollDelta;
 
   virtual bool scroll(ScrollbarOrientation,
                       ScrollGranularity,
@@ -100,7 +101,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
   virtual void cancelAnimations();
   virtual void setIsActive();
 
-  virtual void notifyPositionChanged();
+  virtual void notifyPositionChanged(const FloatSize& delta);
   virtual void contentAreaWillPaint() const;
   virtual void mouseEnteredContentArea() const;
   virtual void mouseExitedContentArea() const;
@@ -125,7 +126,7 @@ class ScrollAnimatorMac : public ScrollAnimator,
 
   virtual bool shouldScrollbarParticipateInHitTesting(Scrollbar*);
 
-  virtual void notifyContentAreaScrolled() OVERRIDE;
+  virtual void notifyContentAreaScrolled(const FloatSize& delta) OVERRIDE;
 
   FloatPoint adjustScrollPositionIfNecessary(const FloatPoint&) const;
 
