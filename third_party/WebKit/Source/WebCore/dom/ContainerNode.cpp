@@ -248,7 +248,7 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
                                  bool shouldLazyAttach) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentOrHostNode());
+  ASSERT(refCount() || parentOrShadowHostNode());
 
   RefPtr<Node> protect(this);
 
@@ -335,7 +335,7 @@ void ContainerNode::insertBeforeCommon(Node* nextChild, Node* newChild) {
     ASSERT(m_firstChild == nextChild);
     m_firstChild = newChild;
   }
-  newChild->setParentOrHostNode(this);
+  newChild->setParentOrShadowHostNode(this);
   newChild->setPreviousSibling(prev);
   newChild->setNextSibling(nextChild);
 }
@@ -371,7 +371,7 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
                                  bool shouldLazyAttach) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentOrHostNode());
+  ASSERT(refCount() || parentOrShadowHostNode());
 
   RefPtr<Node> protect(this);
 
@@ -495,7 +495,7 @@ void ContainerNode::disconnectDescendantFrames() {
 bool ContainerNode::removeChild(Node* oldChild, ExceptionCode& ec) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentOrHostNode());
+  ASSERT(refCount() || parentOrShadowHostNode());
 
   RefPtr<Node> protect(this);
 
@@ -573,7 +573,7 @@ void ContainerNode::removeBetween(Node* previousChild,
 
   oldChild->setPreviousSibling(0);
   oldChild->setNextSibling(0);
-  oldChild->setParentOrHostNode(0);
+  oldChild->setParentOrShadowHostNode(0);
 
   document()->adoptIfNeeded(oldChild);
 }
@@ -633,7 +633,7 @@ void ContainerNode::removeChildren() {
         // removeChildren().
         n->setPreviousSibling(0);
         n->setNextSibling(0);
-        n->setParentOrHostNode(0);
+        n->setParentOrShadowHostNode(0);
         document()->adoptIfNeeded(n.get());
 
         m_firstChild = next;
@@ -671,7 +671,7 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
 
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentOrHostNode());
+  ASSERT(refCount() || parentOrShadowHostNode());
 
   ec = 0;
 

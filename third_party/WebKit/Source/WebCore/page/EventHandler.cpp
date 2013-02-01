@@ -2496,7 +2496,7 @@ bool EventHandler::dispatchMouseEvent(const AtomicString& eventType,
 
         break;
       }
-      node = node->parentOrHostNode();
+      node = node->parentOrShadowHostNode();
     }
 
     // Only change the focus when clicking scrollbars if it can transfered to a

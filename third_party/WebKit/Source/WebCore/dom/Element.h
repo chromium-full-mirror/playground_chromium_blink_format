@@ -929,7 +929,7 @@ inline Node::InsertionNotificationRequest Node::insertedInto(
   ASSERT(insertionPoint->inDocument() || isContainerNode());
   if (insertionPoint->inDocument())
     setFlag(InDocumentFlag);
-  if (parentOrHostNode()->isInShadowTree())
+  if (parentOrShadowHostNode()->isInShadowTree())
     setFlag(IsInShadowTreeFlag);
   return InsertionDone;
 }

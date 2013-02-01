@@ -699,7 +699,7 @@ class RenderObject : public CachedImageClient {
   // This is the same as node() except for renderers of :before and :after
   // pseudo elements for which their parent node is returned.
   Node* generatingNode() const {
-    return isPseudoElement() ? node()->parentOrHostNode() : node();
+    return isPseudoElement() ? node()->parentOrShadowHostNode() : node();
   }
 
   Document* document() const { return m_node->document(); }

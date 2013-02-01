@@ -41,8 +41,8 @@ static bool isViewportElement(Node* node) {
 
 SVGElement* SVGLocatable::nearestViewportElement(const SVGElement* element) {
   ASSERT(element);
-  for (Element* current = element->parentOrHostElement(); current;
-       current = current->parentOrHostElement()) {
+  for (Element* current = element->parentOrShadowHostElement(); current;
+       current = current->parentOrShadowHostElement()) {
     if (isViewportElement(current))
       return static_cast<SVGElement*>(current);
   }
@@ -53,8 +53,8 @@ SVGElement* SVGLocatable::nearestViewportElement(const SVGElement* element) {
 SVGElement* SVGLocatable::farthestViewportElement(const SVGElement* element) {
   ASSERT(element);
   SVGElement* farthest = 0;
-  for (Element* current = element->parentOrHostElement(); current;
-       current = current->parentOrHostElement()) {
+  for (Element* current = element->parentOrShadowHostElement(); current;
+       current = current->parentOrShadowHostElement()) {
     if (isViewportElement(current))
       farthest = static_cast<SVGElement*>(current);
   }
@@ -87,7 +87,7 @@ AffineTransform SVGLocatable::computeCTM(
   SVGElement* stopAtElement =
       mode == NearestViewportScope ? nearestViewportElement(element) : 0;
   for (Element* currentElement = element; currentElement;
-       currentElement = currentElement->parentOrHostElement()) {
+       currentElement = currentElement->parentOrShadowHostElement()) {
     if (!currentElement->isSVGElement())
       break;
 

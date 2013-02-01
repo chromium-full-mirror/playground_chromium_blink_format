@@ -1860,7 +1860,8 @@ void WebPage::highlightPotentialActivation(const IntPoint& point,
     // the tap gesture, because many
     // pages has a global click handler and we do not want to highlight the
     // body.
-    for (Node* node = adjustedNode; node; node = node->parentOrHostNode()) {
+    for (Node* node = adjustedNode; node;
+         node = node->parentOrShadowHostNode()) {
       if (node->isDocumentNode() || node->isFrameOwnerElement())
         break;
 

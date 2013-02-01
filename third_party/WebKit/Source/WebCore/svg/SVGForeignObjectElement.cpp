@@ -171,7 +171,7 @@ bool SVGForeignObjectElement::rendererIsNeeded(
   // <use>, hence it is safe
   // to use parentElement() here. If that changes, this method should be updated
   // to use
-  // parentOrHostElement() instead.
+  // parentOrShadowHostElement() instead.
   Element* ancestor = parentElement();
   while (ancestor && ancestor->isSVGElement()) {
     if (ancestor->renderer() && ancestor->renderer()->isSVGHiddenContainer())

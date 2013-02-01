@@ -53,7 +53,7 @@ class SVGElementInstance : public EventTarget,
 
   virtual ~SVGElementInstance();
 
-  void setParentOrHostNode(SVGElementInstance* instance) {
+  void setParentOrShadowHostNode(SVGElementInstance* instance) {
     m_parentInstance = instance;
   }
 

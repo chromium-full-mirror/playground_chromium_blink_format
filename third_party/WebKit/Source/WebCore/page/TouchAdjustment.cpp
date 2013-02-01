@@ -259,7 +259,7 @@ void compileSubtargetList(const NodeList& intersectedNodes,
     Vector<Node*> visitedNodes;
     Node* respondingNode = 0;
     for (Node* visitedNode = node; visitedNode;
-         visitedNode = visitedNode->parentOrHostNode()) {
+         visitedNode = visitedNode->parentOrShadowHostNode()) {
       // Check if we already have a result for a common ancestor from another
       // candidate.
       respondingNode = responderMap.get(visitedNode);
@@ -272,8 +272,8 @@ void compileSubtargetList(const NodeList& intersectedNodes,
         respondingNode = visitedNode;
         // Continue the iteration to collect the ancestors of the responder,
         // which we will need later.
-        for (visitedNode = visitedNode->parentOrHostNode(); visitedNode;
-             visitedNode = visitedNode->parentOrHostNode()) {
+        for (visitedNode = visitedNode->parentOrShadowHostNode(); visitedNode;
+             visitedNode = visitedNode->parentOrShadowHostNode()) {
           HashSet<Node*>::AddResult addResult =
               ancestorsToRespondersSet.add(visitedNode);
           if (!addResult.isNewEntry)
@@ -310,7 +310,7 @@ void compileSubtargetList(const NodeList& intersectedNodes,
       continue;
     if (candidate->isContentEditable()) {
       Node* replacement = candidate;
-      Node* parent = candidate->parentOrHostNode();
+      Node* parent = candidate->parentOrShadowHostNode();
       while (parent && parent->isContentEditable()) {
         replacement = parent;
         if (editableAncestors.contains(replacement)) {
@@ -318,7 +318,7 @@ void compileSubtargetList(const NodeList& intersectedNodes,
           break;
         }
         editableAncestors.add(replacement);
-        parent = parent->parentOrHostNode();
+        parent = parent->parentOrShadowHostNode();
       }
       candidate = replacement;
     }
