@@ -249,8 +249,9 @@ v8::Persistent<v8::FunctionTemplate> V8TestActiveDOMObject::GetTemplate(
   return templ;
 }
 
-bool V8TestActiveDOMObject::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestActiveDOMObject::HasInstance(v8::Handle<v8::Value> value,
+                                        v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 v8::Handle<v8::Object> V8TestActiveDOMObject::createWrapper(

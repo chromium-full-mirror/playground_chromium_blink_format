@@ -145,8 +145,9 @@ v8::Persistent<v8::FunctionTemplate> V8TestNode::GetTemplate(
   return templ;
 }
 
-bool V8TestNode::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestNode::HasInstance(v8::Handle<v8::Value> value,
+                             v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 EventTarget* V8TestNode::toEventTarget(v8::Handle<v8::Object> object) {

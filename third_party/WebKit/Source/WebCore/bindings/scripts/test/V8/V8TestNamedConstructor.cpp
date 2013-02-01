@@ -204,8 +204,9 @@ v8::Persistent<v8::FunctionTemplate> V8TestNamedConstructor::GetTemplate(
   return templ;
 }
 
-bool V8TestNamedConstructor::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestNamedConstructor::HasInstance(v8::Handle<v8::Value> value,
+                                         v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 ActiveDOMObject* V8TestNamedConstructor::toActiveDOMObject(

@@ -154,8 +154,9 @@ v8::Persistent<v8::FunctionTemplate> V8TestMediaQueryListListener::GetTemplate(
   return templ;
 }
 
-bool V8TestMediaQueryListListener::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestMediaQueryListListener::HasInstance(v8::Handle<v8::Value> value,
+                                               v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 v8::Handle<v8::Object> V8TestMediaQueryListListener::createWrapper(

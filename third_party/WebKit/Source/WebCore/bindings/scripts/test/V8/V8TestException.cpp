@@ -139,8 +139,9 @@ v8::Persistent<v8::FunctionTemplate> V8TestException::GetTemplate(
   return templ;
 }
 
-bool V8TestException::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestException::HasInstance(v8::Handle<v8::Value> value,
+                                  v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 v8::Handle<v8::Object> V8TestException::createWrapper(

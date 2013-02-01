@@ -1865,14 +1865,17 @@ static v8::Handle<v8::Value> overloadedMethod11Callback(
 static v8::Handle<v8::Value> overloadedMethodCallback(
     const v8::Arguments& args) {
   if ((args.Length() == 2 &&
-       (args[0]->IsNull() || V8TestObj::HasInstance(args[0])) &&
+       (args[0]->IsNull() ||
+        V8TestObj::HasInstance(args[0], args.GetIsolate())) &&
        (args[1]->IsNull() || args[1]->IsUndefined() || args[1]->IsString() ||
         args[1]->IsObject())))
     return overloadedMethod1Callback(args);
   if ((args.Length() == 1 &&
-       (args[0]->IsNull() || V8TestObj::HasInstance(args[0]))) ||
+       (args[0]->IsNull() ||
+        V8TestObj::HasInstance(args[0], args.GetIsolate()))) ||
       (args.Length() == 2 &&
-       (args[0]->IsNull() || V8TestObj::HasInstance(args[0]))))
+       (args[0]->IsNull() ||
+        V8TestObj::HasInstance(args[0], args.GetIsolate()))))
     return overloadedMethod2Callback(args);
   if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsUndefined() ||
                               args[0]->IsString() || args[0]->IsObject())))
@@ -1882,11 +1885,13 @@ static v8::Handle<v8::Value> overloadedMethodCallback(
   if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsFunction())))
     return overloadedMethod5Callback(args);
   if ((args.Length() == 1 &&
-       (args[0]->IsNull() || V8DOMStringList::HasInstance(args[0]))))
+       (args[0]->IsNull() ||
+        V8DOMStringList::HasInstance(args[0], args.GetIsolate()))))
     return overloadedMethod6Callback(args);
   if ((args.Length() == 1 && (args[0]->IsNull() || args[0]->IsArray())))
     return overloadedMethod7Callback(args);
-  if ((args.Length() == 1 && (V8TestObj::HasInstance(args[0]))))
+  if ((args.Length() == 1 &&
+       (V8TestObj::HasInstance(args[0], args.GetIsolate()))))
     return overloadedMethod8Callback(args);
   if ((args.Length() == 1 && (args[0]->IsArray())))
     return overloadedMethod9Callback(args);
@@ -2216,7 +2221,7 @@ static v8::Handle<v8::Value> variadicNodeMethodCallback(
           : 0);
   Vector<RefPtr<Node>> tail;
   for (int i = 1; i < args.Length(); ++i) {
-    if (!V8Node::HasInstance(args[i]))
+    if (!V8Node::HasInstance(args[i], args.GetIsolate()))
       return throwTypeError(0, args.GetIsolate());
     tail.append(V8Node::toNative(v8::Handle<v8::Object>::Cast(args[i])));
   }
@@ -2963,8 +2968,8 @@ v8::Persistent<v8::FunctionTemplate> V8TestObj::GetTemplate(
   return templ;
 }
 
-bool V8TestObj::HasInstance(v8::Handle<v8::Value> value) {
-  return GetRawTemplate()->HasInstance(value);
+bool V8TestObj::HasInstance(v8::Handle<v8::Value> value, v8::Isolate* isolate) {
+  return GetRawTemplate(isolate)->HasInstance(value);
 }
 
 void V8TestObj::installPerContextProperties(v8::Handle<v8::Object> instance,
