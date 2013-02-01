@@ -491,7 +491,7 @@ void MainResourceLoader::responseReceived(CachedResource* resource,
 
   m_response = r;
 
-  if (!loader())
+  if (m_identifierForLoadWithoutResourceLoader)
     frameLoader()->notifier()->dispatchDidReceiveResponse(
         documentLoader(), identifier(), m_response, 0);
 
@@ -567,7 +567,7 @@ void MainResourceLoader::dataReceived(CachedResource* resource,
   }
 #endif
 
-  if (!loader())
+  if (m_identifierForLoadWithoutResourceLoader)
     frameLoader()->notifier()->dispatchDidReceiveData(
         documentLoader(), identifier(), data, length, -1);
 
@@ -604,7 +604,7 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
   RefPtr<MainResourceLoader> protect(this);
   RefPtr<DocumentLoader> dl = documentLoader();
 
-  if (!loader()) {
+  if (m_identifierForLoadWithoutResourceLoader) {
     frameLoader()->notifier()->dispatchDidFinishLoading(
         documentLoader(), identifier(), finishTime);
     m_identifierForLoadWithoutResourceLoader = 0;
