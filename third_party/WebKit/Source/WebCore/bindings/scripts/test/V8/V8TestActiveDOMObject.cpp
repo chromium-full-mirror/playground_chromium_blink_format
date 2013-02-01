@@ -120,7 +120,7 @@ static v8::Handle<v8::Value> postMessageAttrGetter(
           v8::Signature::New(
               V8TestActiveDOMObject::GetRawTemplate(info.GetIsolate()))));
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
-      V8TestActiveDOMObject::GetTemplate());
+      V8TestActiveDOMObject::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty()) {
     // can only reach here by 'object.__proto__.func', and it should passed
     // domain security check already
@@ -149,7 +149,7 @@ static void TestActiveDOMObjectDomainSafeFunctionSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   v8::Handle<v8::Object> holder = info.This()->FindInstanceInPrototypeChain(
-      V8TestActiveDOMObject::GetTemplate());
+      V8TestActiveDOMObject::GetTemplate(info.GetIsolate()));
   if (holder.IsEmpty())
     return;
   TestActiveDOMObject* imp = V8TestActiveDOMObject::toNative(holder);

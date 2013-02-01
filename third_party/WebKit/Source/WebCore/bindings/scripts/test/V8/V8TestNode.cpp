@@ -101,8 +101,8 @@ static v8::Persistent<v8::FunctionTemplate> ConfigureV8TestNodeTemplate(
 
   v8::Local<v8::Signature> defaultSignature;
   defaultSignature = V8DOMConfiguration::configureTemplate(
-      desc, "TestNode", V8Node::GetTemplate(), V8TestNode::internalFieldCount,
-      0, 0, 0, 0);
+      desc, "TestNode", V8Node::GetTemplate(isolate),
+      V8TestNode::internalFieldCount, 0, 0, 0, 0);
   UNUSED_PARAM(defaultSignature);  // In some cases, it will not be used.
   desc->SetCallHandler(V8TestNode::constructorCallback);
 
