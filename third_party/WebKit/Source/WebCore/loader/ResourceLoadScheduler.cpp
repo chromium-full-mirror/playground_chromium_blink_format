@@ -371,9 +371,4 @@ bool ResourceLoadScheduler::HostInformation::limitRequests(
               : m_maxRequestsInFlight);
 }
 
-void ResourceLoadScheduler::startResourceLoader(ResourceLoader* loader) {
-  ASSERT(loader);
-  loader->start();
-}
-
 }  // namespace WebCore
