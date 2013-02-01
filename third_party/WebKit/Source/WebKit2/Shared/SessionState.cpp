@@ -36,8 +36,8 @@ struct ArgumentCoder<RefPtr<T>> {
     item->encode(encoder);
   }
 
-  static bool decode(ArgumentDecoder* decoder, RefPtr<T>& item) {
-    item = T::decode(*decoder);
+  static bool decode(ArgumentDecoder& decoder, RefPtr<T>& item) {
+    item = T::decode(decoder);
     return item;
   }
 };
@@ -63,11 +63,11 @@ void SessionState::encode(CoreIPC::ArgumentEncoder& encoder) const {
   encoder << m_currentIndex;
 }
 
-bool SessionState::decode(CoreIPC::ArgumentDecoder* decoder,
+bool SessionState::decode(CoreIPC::ArgumentDecoder& decoder,
                           SessionState& state) {
-  if (!decoder->decode(state.m_list))
+  if (!decoder.decode(state.m_list))
     return false;
-  if (!decoder->decode(state.m_currentIndex))
+  if (!decoder.decode(state.m_currentIndex))
     return false;
   return true;
 }

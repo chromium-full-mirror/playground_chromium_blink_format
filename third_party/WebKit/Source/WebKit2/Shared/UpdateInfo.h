@@ -44,7 +44,7 @@ class UpdateInfo {
   UpdateInfo() {}
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, UpdateInfo&);
+  static bool decode(CoreIPC::ArgumentDecoder&, UpdateInfo&);
 
   // The size of the web view.
   WebCore::IntSize viewSize;

@@ -55,7 +55,7 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
     ~Handle();
 
     void encode(CoreIPC::ArgumentEncoder&) const;
-    static bool decode(CoreIPC::ArgumentDecoder*, Handle&);
+    static bool decode(CoreIPC::ArgumentDecoder&, Handle&);
 
    private:
     friend class SandboxExtension;
@@ -75,7 +75,7 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
     const Handle& operator[](size_t i) const;
     size_t size() const;
     void encode(CoreIPC::ArgumentEncoder&) const;
-    static bool decode(CoreIPC::ArgumentDecoder*, HandleArray&);
+    static bool decode(CoreIPC::ArgumentDecoder&, HandleArray&);
 
    private:
 #if ENABLE(WEB_PROCESS_SANDBOX)
@@ -114,7 +114,7 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
 inline SandboxExtension::Handle::Handle() {}
 inline SandboxExtension::Handle::~Handle() {}
 inline void SandboxExtension::Handle::encode(CoreIPC::ArgumentEncoder&) const {}
-inline bool SandboxExtension::Handle::decode(CoreIPC::ArgumentDecoder*,
+inline bool SandboxExtension::Handle::decode(CoreIPC::ArgumentDecoder&,
                                              Handle&) {
   return true;
 }
@@ -134,7 +134,7 @@ inline SandboxExtension::Handle& SandboxExtension::HandleArray::operator[](
 }
 inline void SandboxExtension::HandleArray::encode(
     CoreIPC::ArgumentEncoder&) const {}
-inline bool SandboxExtension::HandleArray::decode(CoreIPC::ArgumentDecoder*,
+inline bool SandboxExtension::HandleArray::decode(CoreIPC::ArgumentDecoder&,
                                                   HandleArray&) {
   return true;
 }

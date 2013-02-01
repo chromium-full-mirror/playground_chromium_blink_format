@@ -102,7 +102,7 @@ class InjectedBundleUserMessageDecoder
                                    RefPtr<APIObject>& root)
       : Base(root) {}
 
-  static bool decode(CoreIPC::ArgumentDecoder* decoder,
+  static bool decode(CoreIPC::ArgumentDecoder& decoder,
                      InjectedBundleUserMessageDecoder& coder) {
     APIObject::Type type = APIObject::TypeNull;
     if (!Base::baseDecode(decoder, coder, type))
@@ -114,21 +114,21 @@ class InjectedBundleUserMessageDecoder
     switch (type) {
       case APIObject::TypePage: {
         uint64_t pageID;
-        if (!decoder->decode(pageID))
+        if (!decoder.decode(pageID))
           return false;
         coder.m_root = WebProcess::shared().webPage(pageID);
         break;
       }
       case APIObject::TypeFrame: {
         uint64_t frameID;
-        if (!decoder->decode(frameID))
+        if (!decoder.decode(frameID))
           return false;
         coder.m_root = WebProcess::shared().webFrame(frameID);
         break;
       }
       case APIObject::TypePageGroup: {
         WebPageGroupData pageGroupData;
-        if (!decoder->decode(pageGroupData))
+        if (!decoder.decode(pageGroupData))
           return false;
         coder.m_root = WebProcess::shared().webPageGroup(pageGroupData);
         break;
@@ -138,7 +138,7 @@ class InjectedBundleUserMessageDecoder
         RefPtr<ObjCObjectGraph> objectGraph;
         InjectedBundleObjCObjectGraphDecoder objectGraphDecoder(
             objectGraph, &WebProcess::shared());
-        if (!decoder->decode(objectGraphDecoder))
+        if (!decoder.decode(objectGraphDecoder))
           return false;
         coder.m_root = objectGraph.get();
         break;

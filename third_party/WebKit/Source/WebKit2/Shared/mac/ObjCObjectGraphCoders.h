@@ -49,7 +49,7 @@ class WebContextObjCObjectGraphDecoder {
  public:
   explicit WebContextObjCObjectGraphDecoder(RefPtr<ObjCObjectGraph>&,
                                             WebProcessProxy*);
-  static bool decode(CoreIPC::ArgumentDecoder*,
+  static bool decode(CoreIPC::ArgumentDecoder&,
                      WebContextObjCObjectGraphDecoder&);
 
  private:
@@ -70,7 +70,7 @@ class InjectedBundleObjCObjectGraphDecoder {
  public:
   explicit InjectedBundleObjCObjectGraphDecoder(RefPtr<ObjCObjectGraph>&,
                                                 WebProcess*);
-  static bool decode(CoreIPC::ArgumentDecoder*,
+  static bool decode(CoreIPC::ArgumentDecoder&,
                      InjectedBundleObjCObjectGraphDecoder&);
 
  private:

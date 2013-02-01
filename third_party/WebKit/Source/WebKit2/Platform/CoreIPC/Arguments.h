@@ -37,7 +37,7 @@ struct Arguments0 {
 
   void encode(ArgumentEncoder&) const {}
 
-  static bool decode(ArgumentDecoder*, Arguments0&) { return true; }
+  static bool decode(ArgumentDecoder&, Arguments0&) { return true; }
 };
 
 template <typename T1>
@@ -52,8 +52,8 @@ struct Arguments1 {
 
   void encode(ArgumentEncoder& encoder) const { encoder.encode(argument1); }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments1& result) {
-    return decoder->decode(result.argument1);
+  static bool decode(ArgumentDecoder& decoder, Arguments1& result) {
+    return decoder.decode(result.argument1);
   }
 
   T1 argument1;
@@ -75,11 +75,11 @@ struct Arguments2 : Arguments1<T1> {
     encoder.encode(argument2);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments2& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments2& result) {
     if (!Arguments1<T1>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument2);
+    return decoder.decode(result.argument2);
   }
 
   T2 argument2;
@@ -102,11 +102,11 @@ struct Arguments3 : Arguments2<T1, T2> {
     encoder.encode(argument3);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments3& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments3& result) {
     if (!Arguments2<T1, T2>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument3);
+    return decoder.decode(result.argument3);
   }
 
   T3 argument3;
@@ -131,11 +131,11 @@ struct Arguments4 : Arguments3<T1, T2, T3> {
     encoder.encode(argument4);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments4& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments4& result) {
     if (!Arguments3<T1, T2, T3>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument4);
+    return decoder.decode(result.argument4);
   }
 
   T4 argument4;
@@ -161,11 +161,11 @@ struct Arguments5 : Arguments4<T1, T2, T3, T4> {
     encoder.encode(argument5);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments5& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments5& result) {
     if (!Arguments4<T1, T2, T3, T4>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument5);
+    return decoder.decode(result.argument5);
   }
 
   T5 argument5;
@@ -197,11 +197,11 @@ struct Arguments6 : Arguments5<T1, T2, T3, T4, T5> {
     encoder.encode(argument6);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments6& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments6& result) {
     if (!Arguments5<T1, T2, T3, T4, T5>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument6);
+    return decoder.decode(result.argument6);
   }
 
   T6 argument6;
@@ -236,11 +236,11 @@ struct Arguments7 : Arguments6<T1, T2, T3, T4, T5, T6> {
     encoder.encode(argument7);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments7& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments7& result) {
     if (!Arguments6<T1, T2, T3, T4, T5, T6>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument7);
+    return decoder.decode(result.argument7);
   }
 
   T7 argument7;
@@ -277,11 +277,11 @@ struct Arguments8 : Arguments7<T1, T2, T3, T4, T5, T6, T7> {
     encoder.encode(argument8);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments8& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments8& result) {
     if (!Arguments7<T1, T2, T3, T4, T5, T6, T7>::decode(decoder, result))
       return false;
 
-    return decoder->decode(result.argument8);
+    return decoder.decode(result.argument8);
   }
 
   T8 argument8;
@@ -340,12 +340,12 @@ struct Arguments10 : Arguments8<T1, T2, T3, T4, T5, T6, T7, T8> {
     encoder.encode(argument10);
   }
 
-  static bool decode(ArgumentDecoder* decoder, Arguments10& result) {
+  static bool decode(ArgumentDecoder& decoder, Arguments10& result) {
     if (!Arguments8<T1, T2, T3, T4, T5, T6, T7, T8>::decode(decoder, result))
       return false;
 
-    decoder->decode(result.argument9);
-    return decoder->decode(result.argument10);
+    decoder.decode(result.argument9);
+    return decoder.decode(result.argument10);
   }
 
   T9 argument9;

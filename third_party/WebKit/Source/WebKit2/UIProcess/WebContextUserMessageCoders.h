@@ -101,7 +101,7 @@ class WebContextUserMessageDecoder
                                RefPtr<APIObject>& root)
       : Base(root), m_process(userMessageDecoder.m_process) {}
 
-  static bool decode(CoreIPC::ArgumentDecoder* decoder,
+  static bool decode(CoreIPC::ArgumentDecoder& decoder,
                      WebContextUserMessageDecoder& coder) {
     APIObject::Type type = APIObject::TypeNull;
     if (!Base::baseDecode(decoder, coder, type))
@@ -113,21 +113,21 @@ class WebContextUserMessageDecoder
     switch (type) {
       case APIObject::TypeBundlePage: {
         uint64_t pageID;
-        if (!decoder->decode(pageID))
+        if (!decoder.decode(pageID))
           return false;
         coder.m_root = coder.m_process->webPage(pageID);
         break;
       }
       case APIObject::TypeBundleFrame: {
         uint64_t frameID;
-        if (!decoder->decode(frameID))
+        if (!decoder.decode(frameID))
           return false;
         coder.m_root = coder.m_process->webFrame(frameID);
         break;
       }
       case APIObject::TypeBundlePageGroup: {
         uint64_t pageGroupID;
-        if (!decoder->decode(pageGroupID))
+        if (!decoder.decode(pageGroupID))
           return false;
         coder.m_root = WebPageGroup::get(pageGroupID);
         break;
@@ -137,7 +137,7 @@ class WebContextUserMessageDecoder
         RefPtr<ObjCObjectGraph> objectGraph;
         WebContextObjCObjectGraphDecoder objectGraphDecoder(objectGraph,
                                                             coder.m_process);
-        if (!decoder->decode(objectGraphDecoder))
+        if (!decoder.decode(objectGraphDecoder))
           return false;
         coder.m_root = objectGraph.get();
         break;

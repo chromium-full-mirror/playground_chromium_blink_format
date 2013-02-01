@@ -55,7 +55,7 @@ class NetworkResourceLoadParameters {
                                 bool inPrivateBrowsingMode);
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, NetworkResourceLoadParameters&);
+  static bool decode(CoreIPC::ArgumentDecoder&, NetworkResourceLoadParameters&);
 
   ResourceLoadIdentifier identifier() const { return m_identifier; }
   uint64_t webPageID() const { return m_webPageID; }

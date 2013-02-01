@@ -45,7 +45,7 @@ struct PluginProcessCreationParameters {
   PluginProcessCreationParameters();
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*,
+  static bool decode(CoreIPC::ArgumentDecoder&,
                      PluginProcessCreationParameters&);
 
   PluginProcess::Type processType;

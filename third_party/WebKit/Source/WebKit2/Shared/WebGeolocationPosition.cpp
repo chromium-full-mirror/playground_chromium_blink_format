@@ -65,7 +65,7 @@ void WebGeolocationPosition::Data::encode(
                                                                      *this);
 }
 
-bool WebGeolocationPosition::Data::decode(CoreIPC::ArgumentDecoder* decoder,
+bool WebGeolocationPosition::Data::decode(CoreIPC::ArgumentDecoder& decoder,
                                           Data& data) {
   return CoreIPC::SimpleArgumentCoder<WebGeolocationPosition::Data>::decode(
       decoder, data);

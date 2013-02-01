@@ -105,7 +105,7 @@ class WebEvent {
   WebEvent(Type, Modifiers, double timestamp);
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebEvent&);
 
  private:
   uint32_t m_type;       // Type
@@ -140,7 +140,7 @@ class WebMouseEvent : public WebEvent {
   int32_t clickCount() const { return m_clickCount; }
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebMouseEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebMouseEvent&);
 
  private:
   static bool isMouseEventType(Type);
@@ -219,7 +219,7 @@ class WebWheelEvent : public WebEvent {
 #endif
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebWheelEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebWheelEvent&);
 
  private:
   static bool isWheelEventType(Type);
@@ -268,7 +268,7 @@ class WebKeyboardEvent : public WebEvent {
   bool isSystemKey() const { return m_isSystemKey; }
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebKeyboardEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebKeyboardEvent&);
 
   static bool isKeyboardEventType(Type);
 
@@ -308,7 +308,7 @@ class WebGestureEvent : public WebEvent {
   const WebCore::FloatPoint delta() const { return m_delta; }
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebGestureEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebGestureEvent&);
 
  private:
   static bool isGestureEventType(Type);
@@ -364,7 +364,7 @@ class WebPlatformTouchPoint {
   void setState(TouchPointState state) { m_state = state; }
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebPlatformTouchPoint&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebPlatformTouchPoint&);
 
  private:
   uint32_t m_id;
@@ -392,7 +392,7 @@ class WebTouchEvent : public WebEvent {
   }
 
   void encode(CoreIPC::ArgumentEncoder&) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, WebTouchEvent&);
+  static bool decode(CoreIPC::ArgumentDecoder&, WebTouchEvent&);
 
  private:
   static bool isTouchEventType(Type);

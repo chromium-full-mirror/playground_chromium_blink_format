@@ -63,7 +63,7 @@ void ArgumentCoder<AffineTransform>::encode(
   SimpleArgumentCoder<AffineTransform>::encode(encoder, affineTransform);
 }
 
-bool ArgumentCoder<AffineTransform>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<AffineTransform>::decode(ArgumentDecoder& decoder,
                                             AffineTransform& affineTransform) {
   return SimpleArgumentCoder<AffineTransform>::decode(decoder, affineTransform);
 }
@@ -73,7 +73,7 @@ void ArgumentCoder<FloatPoint>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<FloatPoint>::encode(encoder, floatPoint);
 }
 
-bool ArgumentCoder<FloatPoint>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<FloatPoint>::decode(ArgumentDecoder& decoder,
                                        FloatPoint& floatPoint) {
   return SimpleArgumentCoder<FloatPoint>::decode(decoder, floatPoint);
 }
@@ -83,7 +83,7 @@ void ArgumentCoder<FloatRect>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<FloatRect>::encode(encoder, floatRect);
 }
 
-bool ArgumentCoder<FloatRect>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<FloatRect>::decode(ArgumentDecoder& decoder,
                                       FloatRect& floatRect) {
   return SimpleArgumentCoder<FloatRect>::decode(decoder, floatRect);
 }
@@ -93,7 +93,7 @@ void ArgumentCoder<FloatSize>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<FloatSize>::encode(encoder, floatSize);
 }
 
-bool ArgumentCoder<FloatSize>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<FloatSize>::decode(ArgumentDecoder& decoder,
                                       FloatSize& floatSize) {
   return SimpleArgumentCoder<FloatSize>::decode(decoder, floatSize);
 }
@@ -103,7 +103,7 @@ void ArgumentCoder<IntPoint>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<IntPoint>::encode(encoder, intPoint);
 }
 
-bool ArgumentCoder<IntPoint>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<IntPoint>::decode(ArgumentDecoder& decoder,
                                      IntPoint& intPoint) {
   return SimpleArgumentCoder<IntPoint>::decode(decoder, intPoint);
 }
@@ -113,7 +113,7 @@ void ArgumentCoder<IntRect>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<IntRect>::encode(encoder, intRect);
 }
 
-bool ArgumentCoder<IntRect>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<IntRect>::decode(ArgumentDecoder& decoder,
                                     IntRect& intRect) {
   return SimpleArgumentCoder<IntRect>::decode(decoder, intRect);
 }
@@ -123,7 +123,7 @@ void ArgumentCoder<IntSize>::encode(ArgumentEncoder& encoder,
   SimpleArgumentCoder<IntSize>::encode(encoder, intSize);
 }
 
-bool ArgumentCoder<IntSize>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<IntSize>::decode(ArgumentDecoder& decoder,
                                     IntSize& intSize) {
   return SimpleArgumentCoder<IntSize>::decode(decoder, intSize);
 }
@@ -135,7 +135,7 @@ void ArgumentCoder<ViewportAttributes>::encode(
 }
 
 bool ArgumentCoder<ViewportAttributes>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ViewportAttributes& viewportAttributes) {
   return SimpleArgumentCoder<ViewportAttributes>::decode(decoder,
                                                          viewportAttributes);
@@ -147,13 +147,13 @@ void ArgumentCoder<MimeClassInfo>::encode(ArgumentEncoder& encoder,
           << mimeClassInfo.extensions;
 }
 
-bool ArgumentCoder<MimeClassInfo>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<MimeClassInfo>::decode(ArgumentDecoder& decoder,
                                           MimeClassInfo& mimeClassInfo) {
-  if (!decoder->decode(mimeClassInfo.type))
+  if (!decoder.decode(mimeClassInfo.type))
     return false;
-  if (!decoder->decode(mimeClassInfo.desc))
+  if (!decoder.decode(mimeClassInfo.desc))
     return false;
-  if (!decoder->decode(mimeClassInfo.extensions))
+  if (!decoder.decode(mimeClassInfo.extensions))
     return false;
 
   return true;
@@ -165,15 +165,15 @@ void ArgumentCoder<PluginInfo>::encode(ArgumentEncoder& encoder,
           << pluginInfo.mimes;
 }
 
-bool ArgumentCoder<PluginInfo>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<PluginInfo>::decode(ArgumentDecoder& decoder,
                                        PluginInfo& pluginInfo) {
-  if (!decoder->decode(pluginInfo.name))
+  if (!decoder.decode(pluginInfo.name))
     return false;
-  if (!decoder->decode(pluginInfo.file))
+  if (!decoder.decode(pluginInfo.file))
     return false;
-  if (!decoder->decode(pluginInfo.desc))
+  if (!decoder.decode(pluginInfo.desc))
     return false;
-  if (!decoder->decode(pluginInfo.mimes))
+  if (!decoder.decode(pluginInfo.mimes))
     return false;
 
   return true;
@@ -185,9 +185,9 @@ void ArgumentCoder<HTTPHeaderMap>::encode(ArgumentEncoder& encoder,
       headerMap);
 }
 
-bool ArgumentCoder<HTTPHeaderMap>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<HTTPHeaderMap>::decode(ArgumentDecoder& decoder,
                                           HTTPHeaderMap& headerMap) {
-  return decoder->decode(
+  return decoder.decode(
       static_cast<HashMap<AtomicString, String, CaseFoldingHash>&>(headerMap));
 }
 
@@ -200,26 +200,26 @@ void ArgumentCoder<AuthenticationChallenge>::encode(
 }
 
 bool ArgumentCoder<AuthenticationChallenge>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     AuthenticationChallenge& challenge) {
   ProtectionSpace protectionSpace;
-  if (!decoder->decode(protectionSpace))
+  if (!decoder.decode(protectionSpace))
     return false;
 
   Credential proposedCredential;
-  if (!decoder->decode(proposedCredential))
+  if (!decoder.decode(proposedCredential))
     return false;
 
   unsigned previousFailureCount;
-  if (!decoder->decode(previousFailureCount))
+  if (!decoder.decode(previousFailureCount))
     return false;
 
   ResourceResponse failureResponse;
-  if (!decoder->decode(failureResponse))
+  if (!decoder.decode(failureResponse))
     return false;
 
   ResourceError error;
-  if (!decoder->decode(error))
+  if (!decoder.decode(error))
     return false;
 
   challenge =
@@ -235,26 +235,26 @@ void ArgumentCoder<ProtectionSpace>::encode(ArgumentEncoder& encoder,
   encoder.encodeEnum(space.serverType());
 }
 
-bool ArgumentCoder<ProtectionSpace>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<ProtectionSpace>::decode(ArgumentDecoder& decoder,
                                             ProtectionSpace& space) {
   String host;
-  if (!decoder->decode(host))
+  if (!decoder.decode(host))
     return false;
 
   int port;
-  if (!decoder->decode(port))
+  if (!decoder.decode(port))
     return false;
 
   String realm;
-  if (!decoder->decode(realm))
+  if (!decoder.decode(realm))
     return false;
 
   ProtectionSpaceAuthenticationScheme authenticationScheme;
-  if (!decoder->decodeEnum(authenticationScheme))
+  if (!decoder.decodeEnum(authenticationScheme))
     return false;
 
   ProtectionSpaceServerType serverType;
-  if (!decoder->decodeEnum(serverType))
+  if (!decoder.decodeEnum(serverType))
     return false;
 
   space = ProtectionSpace(host, port, serverType, realm, authenticationScheme);
@@ -267,18 +267,18 @@ void ArgumentCoder<Credential>::encode(ArgumentEncoder& encoder,
   encoder.encodeEnum(credential.persistence());
 }
 
-bool ArgumentCoder<Credential>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<Credential>::decode(ArgumentDecoder& decoder,
                                        Credential& credential) {
   String user;
-  if (!decoder->decode(user))
+  if (!decoder.decode(user))
     return false;
 
   String password;
-  if (!decoder->decode(password))
+  if (!decoder.decode(password))
     return false;
 
   CredentialPersistence persistence;
-  if (!decoder->decodeEnum(persistence))
+  if (!decoder.decodeEnum(persistence))
     return false;
 
   credential = Credential(user, password, persistence);
@@ -297,9 +297,9 @@ static void encodeImage(ArgumentEncoder& encoder, Image* image) {
   encoder << handle;
 }
 
-static bool decodeImage(ArgumentDecoder* decoder, RefPtr<Image>& image) {
+static bool decodeImage(ArgumentDecoder& decoder, RefPtr<Image>& image) {
   ShareableBitmap::Handle handle;
-  if (!decoder->decode(handle))
+  if (!decoder.decode(handle))
     return false;
 
   RefPtr<ShareableBitmap> bitmap = ShareableBitmap::create(handle);
@@ -328,9 +328,9 @@ void ArgumentCoder<Cursor>::encode(ArgumentEncoder& encoder,
   encoder << cursor.hotSpot();
 }
 
-bool ArgumentCoder<Cursor>::decode(ArgumentDecoder* decoder, Cursor& cursor) {
+bool ArgumentCoder<Cursor>::decode(ArgumentDecoder& decoder, Cursor& cursor) {
   Cursor::Type type;
-  if (!decoder->decodeEnum(type))
+  if (!decoder.decodeEnum(type))
     return false;
 
   if (type > Cursor::Custom)
@@ -348,7 +348,7 @@ bool ArgumentCoder<Cursor>::decode(ArgumentDecoder* decoder, Cursor& cursor) {
   }
 
   bool isValidImagePresent;
-  if (!decoder->decode(isValidImagePresent))
+  if (!decoder.decode(isValidImagePresent))
     return false;
 
   if (!isValidImagePresent) {
@@ -361,7 +361,7 @@ bool ArgumentCoder<Cursor>::decode(ArgumentDecoder* decoder, Cursor& cursor) {
     return false;
 
   IntPoint hotSpot;
-  if (!decoder->decode(hotSpot))
+  if (!decoder.decode(hotSpot))
     return false;
 
   if (!image->rect().contains(hotSpot))
@@ -394,38 +394,38 @@ void ArgumentCoder<ResourceRequest>::encode(
   encodePlatformData(encoder, resourceRequest);
 }
 
-bool ArgumentCoder<ResourceRequest>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<ResourceRequest>::decode(ArgumentDecoder& decoder,
                                             ResourceRequest& resourceRequest) {
   if (kShouldSerializeWebCoreData) {
     ResourceRequest request;
 
     String url;
-    if (!decoder->decode(url))
+    if (!decoder.decode(url))
       return false;
     request.setURL(KURL(KURL(), url));
 
     String httpMethod;
-    if (!decoder->decode(httpMethod))
+    if (!decoder.decode(httpMethod))
       return false;
     request.setHTTPMethod(httpMethod);
 
     HTTPHeaderMap headers;
-    if (!decoder->decode(headers))
+    if (!decoder.decode(headers))
       return false;
     request.addHTTPHeaderFields(headers);
 
     bool hasHTTPBody;
-    if (!decoder->decode(hasHTTPBody))
+    if (!decoder.decode(hasHTTPBody))
       return false;
     if (hasHTTPBody) {
       String httpBody;
-      if (!decoder->decode(httpBody))
+      if (!decoder.decode(httpBody))
         return false;
       request.setHTTPBody(FormData::create(httpBody.utf8()));
     }
 
     String firstPartyForCookies;
-    if (!decoder->decode(firstPartyForCookies))
+    if (!decoder.decode(firstPartyForCookies))
       return false;
     request.setFirstPartyForCookies(KURL(KURL(), firstPartyForCookies));
 
@@ -459,11 +459,11 @@ void ArgumentCoder<ResourceResponse>::encode(
 }
 
 bool ArgumentCoder<ResourceResponse>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceResponse& resourceResponse) {
   if (kShouldSerializeWebCoreData) {
     bool responseIsNull;
-    if (!decoder->decode(responseIsNull))
+    if (!decoder.decode(responseIsNull))
       return false;
     if (responseIsNull) {
       resourceResponse = ResourceResponse();
@@ -473,17 +473,17 @@ bool ArgumentCoder<ResourceResponse>::decode(
     ResourceResponse response;
 
     String url;
-    if (!decoder->decode(url))
+    if (!decoder.decode(url))
       return false;
     response.setURL(KURL(KURL(), url));
 
     int32_t httpStatusCode;
-    if (!decoder->decode(httpStatusCode))
+    if (!decoder.decode(httpStatusCode))
       return false;
     response.setHTTPStatusCode(httpStatusCode);
 
     HTTPHeaderMap headers;
-    if (!decoder->decode(headers))
+    if (!decoder.decode(headers))
       return false;
     for (HTTPHeaderMap::const_iterator it = headers.begin(),
                                        end = headers.end();
@@ -491,27 +491,27 @@ bool ArgumentCoder<ResourceResponse>::decode(
       response.setHTTPHeaderField(it->key, it->value);
 
     String mimeType;
-    if (!decoder->decode(mimeType))
+    if (!decoder.decode(mimeType))
       return false;
     response.setMimeType(mimeType);
 
     String textEncodingName;
-    if (!decoder->decode(textEncodingName))
+    if (!decoder.decode(textEncodingName))
       return false;
     response.setTextEncodingName(textEncodingName);
 
     int64_t contentLength;
-    if (!decoder->decode(contentLength))
+    if (!decoder.decode(contentLength))
       return false;
     response.setExpectedContentLength(contentLength);
 
     String httpStatusText;
-    if (!decoder->decode(httpStatusText))
+    if (!decoder.decode(httpStatusText))
       return false;
     response.setHTTPStatusText(httpStatusText);
 
     String suggestedFilename;
-    if (!decoder->decode(suggestedFilename))
+    if (!decoder.decode(suggestedFilename))
       return false;
     response.setSuggestedFilename(suggestedFilename);
 
@@ -540,11 +540,11 @@ void ArgumentCoder<ResourceError>::encode(ArgumentEncoder& encoder,
   encodePlatformData(encoder, resourceError);
 }
 
-bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder& decoder,
                                           ResourceError& resourceError) {
   if (kShouldSerializeWebCoreData) {
     bool errorIsNull;
-    if (!decoder->decode(errorIsNull))
+    if (!decoder.decode(errorIsNull))
       return false;
     if (errorIsNull) {
       resourceError = ResourceError();
@@ -552,27 +552,27 @@ bool ArgumentCoder<ResourceError>::decode(ArgumentDecoder* decoder,
     }
 
     String domain;
-    if (!decoder->decode(domain))
+    if (!decoder.decode(domain))
       return false;
 
     int errorCode;
-    if (!decoder->decode(errorCode))
+    if (!decoder.decode(errorCode))
       return false;
 
     String failingURL;
-    if (!decoder->decode(failingURL))
+    if (!decoder.decode(failingURL))
       return false;
 
     String localizedDescription;
-    if (!decoder->decode(localizedDescription))
+    if (!decoder.decode(localizedDescription))
       return false;
 
     bool isCancellation;
-    if (!decoder->decode(isCancellation))
+    if (!decoder.decode(isCancellation))
       return false;
 
     bool isTimeout;
-    if (!decoder->decode(isTimeout))
+    if (!decoder.decode(isTimeout))
       return false;
 
     resourceError =
@@ -605,39 +605,39 @@ void ArgumentCoder<WindowFeatures>::encode(
   encoder << windowFeatures.dialog;
 }
 
-bool ArgumentCoder<WindowFeatures>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<WindowFeatures>::decode(ArgumentDecoder& decoder,
                                            WindowFeatures& windowFeatures) {
-  if (!decoder->decode(windowFeatures.x))
+  if (!decoder.decode(windowFeatures.x))
     return false;
-  if (!decoder->decode(windowFeatures.y))
+  if (!decoder.decode(windowFeatures.y))
     return false;
-  if (!decoder->decode(windowFeatures.width))
+  if (!decoder.decode(windowFeatures.width))
     return false;
-  if (!decoder->decode(windowFeatures.height))
+  if (!decoder.decode(windowFeatures.height))
     return false;
-  if (!decoder->decode(windowFeatures.xSet))
+  if (!decoder.decode(windowFeatures.xSet))
     return false;
-  if (!decoder->decode(windowFeatures.ySet))
+  if (!decoder.decode(windowFeatures.ySet))
     return false;
-  if (!decoder->decode(windowFeatures.widthSet))
+  if (!decoder.decode(windowFeatures.widthSet))
     return false;
-  if (!decoder->decode(windowFeatures.heightSet))
+  if (!decoder.decode(windowFeatures.heightSet))
     return false;
-  if (!decoder->decode(windowFeatures.menuBarVisible))
+  if (!decoder.decode(windowFeatures.menuBarVisible))
     return false;
-  if (!decoder->decode(windowFeatures.statusBarVisible))
+  if (!decoder.decode(windowFeatures.statusBarVisible))
     return false;
-  if (!decoder->decode(windowFeatures.toolBarVisible))
+  if (!decoder.decode(windowFeatures.toolBarVisible))
     return false;
-  if (!decoder->decode(windowFeatures.locationBarVisible))
+  if (!decoder.decode(windowFeatures.locationBarVisible))
     return false;
-  if (!decoder->decode(windowFeatures.scrollbarsVisible))
+  if (!decoder.decode(windowFeatures.scrollbarsVisible))
     return false;
-  if (!decoder->decode(windowFeatures.resizable))
+  if (!decoder.decode(windowFeatures.resizable))
     return false;
-  if (!decoder->decode(windowFeatures.fullscreen))
+  if (!decoder.decode(windowFeatures.fullscreen))
     return false;
-  if (!decoder->decode(windowFeatures.dialog))
+  if (!decoder.decode(windowFeatures.dialog))
     return false;
   return true;
 }
@@ -653,9 +653,9 @@ void ArgumentCoder<Color>::encode(ArgumentEncoder& encoder,
   encoder << color.rgb();
 }
 
-bool ArgumentCoder<Color>::decode(ArgumentDecoder* decoder, Color& color) {
+bool ArgumentCoder<Color>::decode(ArgumentDecoder& decoder, Color& color) {
   bool isValid;
-  if (!decoder->decode(isValid))
+  if (!decoder.decode(isValid))
     return false;
 
   if (!isValid) {
@@ -664,7 +664,7 @@ bool ArgumentCoder<Color>::decode(ArgumentDecoder* decoder, Color& color) {
   }
 
   RGBA32 rgba;
-  if (!decoder->decode(rgba))
+  if (!decoder.decode(rgba))
     return false;
 
   color = Color(rgba);
@@ -681,15 +681,15 @@ void ArgumentCoder<CompositionUnderline>::encode(
 }
 
 bool ArgumentCoder<CompositionUnderline>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     CompositionUnderline& underline) {
-  if (!decoder->decode(underline.startOffset))
+  if (!decoder.decode(underline.startOffset))
     return false;
-  if (!decoder->decode(underline.endOffset))
+  if (!decoder.decode(underline.endOffset))
     return false;
-  if (!decoder->decode(underline.thick))
+  if (!decoder.decode(underline.thick))
     return false;
-  if (!decoder->decode(underline.color))
+  if (!decoder.decode(underline.color))
     return false;
 
   return true;
@@ -707,22 +707,22 @@ void ArgumentCoder<Cookie>::encode(ArgumentEncoder& encoder,
   encoder << cookie.session;
 }
 
-bool ArgumentCoder<Cookie>::decode(ArgumentDecoder* decoder, Cookie& cookie) {
-  if (!decoder->decode(cookie.name))
+bool ArgumentCoder<Cookie>::decode(ArgumentDecoder& decoder, Cookie& cookie) {
+  if (!decoder.decode(cookie.name))
     return false;
-  if (!decoder->decode(cookie.value))
+  if (!decoder.decode(cookie.value))
     return false;
-  if (!decoder->decode(cookie.domain))
+  if (!decoder.decode(cookie.domain))
     return false;
-  if (!decoder->decode(cookie.path))
+  if (!decoder.decode(cookie.path))
     return false;
-  if (!decoder->decode(cookie.expires))
+  if (!decoder.decode(cookie.expires))
     return false;
-  if (!decoder->decode(cookie.httpOnly))
+  if (!decoder.decode(cookie.httpOnly))
     return false;
-  if (!decoder->decode(cookie.secure))
+  if (!decoder.decode(cookie.secure))
     return false;
-  if (!decoder->decode(cookie.session))
+  if (!decoder.decode(cookie.session))
     return false;
 
   return true;
@@ -737,22 +737,22 @@ void ArgumentCoder<DatabaseDetails>::encode(ArgumentEncoder& encoder,
   encoder << details.currentUsage();
 }
 
-bool ArgumentCoder<DatabaseDetails>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<DatabaseDetails>::decode(ArgumentDecoder& decoder,
                                             DatabaseDetails& details) {
   String name;
-  if (!decoder->decode(name))
+  if (!decoder.decode(name))
     return false;
 
   String displayName;
-  if (!decoder->decode(displayName))
+  if (!decoder.decode(displayName))
     return false;
 
   uint64_t expectedUsage;
-  if (!decoder->decode(expectedUsage))
+  if (!decoder.decode(expectedUsage))
     return false;
 
   uint64_t currentUsage;
-  if (!decoder->decode(currentUsage))
+  if (!decoder.decode(currentUsage))
     return false;
 
   details = DatabaseDetails(name, displayName, expectedUsage, currentUsage);
@@ -769,13 +769,13 @@ void ArgumentCoder<DictationAlternative>::encode(
 }
 
 bool ArgumentCoder<DictationAlternative>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     DictationAlternative& dictationAlternative) {
-  if (!decoder->decode(dictationAlternative.rangeStart))
+  if (!decoder.decode(dictationAlternative.rangeStart))
     return false;
-  if (!decoder->decode(dictationAlternative.rangeLength))
+  if (!decoder.decode(dictationAlternative.rangeLength))
     return false;
-  if (!decoder->decode(dictationAlternative.dictationContext))
+  if (!decoder.decode(dictationAlternative.dictationContext))
     return false;
   return true;
 }
@@ -794,20 +794,20 @@ void ArgumentCoder<FileChooserSettings>::encode(
 #endif
 }
 
-bool ArgumentCoder<FileChooserSettings>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<FileChooserSettings>::decode(ArgumentDecoder& decoder,
                                                 FileChooserSettings& settings) {
-  if (!decoder->decode(settings.allowsMultipleFiles))
+  if (!decoder.decode(settings.allowsMultipleFiles))
     return false;
 #if ENABLE(DIRECTORY_UPLOAD)
-  if (!decoder->decode(settings.allowsDirectoryUpload))
+  if (!decoder.decode(settings.allowsDirectoryUpload))
     return false;
 #endif
-  if (!decoder->decode(settings.acceptMIMETypes))
+  if (!decoder.decode(settings.acceptMIMETypes))
     return false;
-  if (!decoder->decode(settings.selectedFiles))
+  if (!decoder.decode(settings.selectedFiles))
     return false;
 #if ENABLE(MEDIA_CAPTURE)
-  if (!decoder->decode(settings.capture))
+  if (!decoder.decode(settings.capture))
     return false;
 #endif
 
@@ -822,15 +822,15 @@ void ArgumentCoder<GrammarDetail>::encode(ArgumentEncoder& encoder,
   encoder << detail.userDescription;
 }
 
-bool ArgumentCoder<GrammarDetail>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<GrammarDetail>::decode(ArgumentDecoder& decoder,
                                           GrammarDetail& detail) {
-  if (!decoder->decode(detail.location))
+  if (!decoder.decode(detail.location))
     return false;
-  if (!decoder->decode(detail.length))
+  if (!decoder.decode(detail.length))
     return false;
-  if (!decoder->decode(detail.guesses))
+  if (!decoder.decode(detail.guesses))
     return false;
-  if (!decoder->decode(detail.userDescription))
+  if (!decoder.decode(detail.userDescription))
     return false;
 
   return true;
@@ -846,17 +846,17 @@ void ArgumentCoder<TextCheckingResult>::encode(
   encoder << result.replacement;
 }
 
-bool ArgumentCoder<TextCheckingResult>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<TextCheckingResult>::decode(ArgumentDecoder& decoder,
                                                TextCheckingResult& result) {
-  if (!decoder->decodeEnum(result.type))
+  if (!decoder.decodeEnum(result.type))
     return false;
-  if (!decoder->decode(result.location))
+  if (!decoder.decode(result.location))
     return false;
-  if (!decoder->decode(result.length))
+  if (!decoder.decode(result.length))
     return false;
-  if (!decoder->decode(result.details))
+  if (!decoder.decode(result.details))
     return false;
-  if (!decoder->decode(result.replacement))
+  if (!decoder.decode(result.replacement))
     return false;
   return true;
 }
@@ -868,13 +868,13 @@ void ArgumentCoder<DragSession>::encode(ArgumentEncoder& encoder,
   encoder << result.numberOfItemsToBeAccepted;
 }
 
-bool ArgumentCoder<DragSession>::decode(ArgumentDecoder* decoder,
+bool ArgumentCoder<DragSession>::decode(ArgumentDecoder& decoder,
                                         DragSession& result) {
-  if (!decoder->decodeEnum(result.operation))
+  if (!decoder.decodeEnum(result.operation))
     return false;
-  if (!decoder->decode(result.mouseIsOverFileInput))
+  if (!decoder.decode(result.mouseIsOverFileInput))
     return false;
-  if (!decoder->decode(result.numberOfItemsToBeAccepted))
+  if (!decoder.decode(result.numberOfItemsToBeAccepted))
     return false;
   return true;
 }
@@ -883,9 +883,9 @@ void ArgumentCoder<KURL>::encode(ArgumentEncoder& encoder, const KURL& result) {
   encoder << result.string();
 }
 
-bool ArgumentCoder<KURL>::decode(ArgumentDecoder* decoder, KURL& result) {
+bool ArgumentCoder<KURL>::decode(ArgumentDecoder& decoder, KURL& result) {
   String urlAsString;
-  if (!decoder->decode(urlAsString))
+  if (!decoder.decode(urlAsString))
     return false;
   result = KURL(WebCore::ParsedURLString, urlAsString);
   return true;
@@ -903,30 +903,30 @@ void ArgumentCoder<WebCore::UserStyleSheet>::encode(
 }
 
 bool ArgumentCoder<WebCore::UserStyleSheet>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     WebCore::UserStyleSheet& userStyleSheet) {
   String source;
-  if (!decoder->decode(source))
+  if (!decoder.decode(source))
     return false;
 
   KURL url;
-  if (!decoder->decode(url))
+  if (!decoder.decode(url))
     return false;
 
   Vector<String> whitelist;
-  if (!decoder->decode(whitelist))
+  if (!decoder.decode(whitelist))
     return false;
 
   Vector<String> blacklist;
-  if (!decoder->decode(blacklist))
+  if (!decoder.decode(blacklist))
     return false;
 
   WebCore::UserContentInjectedFrames injectedFrames;
-  if (!decoder->decodeEnum(injectedFrames))
+  if (!decoder.decodeEnum(injectedFrames))
     return false;
 
   WebCore::UserStyleLevel level;
-  if (!decoder->decodeEnum(level))
+  if (!decoder.decodeEnum(level))
     return false;
 
   userStyleSheet = WebCore::UserStyleSheet(source, url, whitelist, blacklist,
@@ -946,30 +946,30 @@ void ArgumentCoder<WebCore::UserScript>::encode(
 }
 
 bool ArgumentCoder<WebCore::UserScript>::decode(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     WebCore::UserScript& userScript) {
   String source;
-  if (!decoder->decode(source))
+  if (!decoder.decode(source))
     return false;
 
   KURL url;
-  if (!decoder->decode(url))
+  if (!decoder.decode(url))
     return false;
 
   Vector<String> whitelist;
-  if (!decoder->decode(whitelist))
+  if (!decoder.decode(whitelist))
     return false;
 
   Vector<String> blacklist;
-  if (!decoder->decode(blacklist))
+  if (!decoder.decode(blacklist))
     return false;
 
   WebCore::UserScriptInjectionTime injectionTime;
-  if (!decoder->decodeEnum(injectionTime))
+  if (!decoder.decodeEnum(injectionTime))
     return false;
 
   WebCore::UserContentInjectedFrames injectedFrames;
-  if (!decoder->decodeEnum(injectedFrames))
+  if (!decoder.decodeEnum(injectedFrames))
     return false;
 
   userScript = WebCore::UserScript(source, url, whitelist, blacklist,

@@ -44,9 +44,9 @@ struct SimpleArgumentCoder {
                                   sizeof(T), __alignof(T));
   }
 
-  static bool decode(ArgumentDecoder* decoder, T& t) {
-    return decoder->decodeFixedLengthData(reinterpret_cast<uint8_t*>(&t),
-                                          sizeof(T), __alignof(T));
+  static bool decode(ArgumentDecoder& decoder, T& t) {
+    return decoder.decodeFixedLengthData(reinterpret_cast<uint8_t*>(&t),
+                                         sizeof(T), __alignof(T));
   }
 };
 
@@ -56,13 +56,13 @@ struct ArgumentCoder<std::pair<T, U>> {
     encoder << pair.first << pair.second;
   }
 
-  static bool decode(ArgumentDecoder* decoder, std::pair<T, U>& pair) {
+  static bool decode(ArgumentDecoder& decoder, std::pair<T, U>& pair) {
     T first;
-    if (!decoder->decode(first))
+    if (!decoder.decode(first))
       return false;
 
     U second;
-    if (!decoder->decode(second))
+    if (!decoder.decode(second))
       return false;
 
     pair.first = first;
@@ -78,14 +78,14 @@ struct ArgumentCoder<WTF::KeyValuePair<KeyType, ValueType>> {
     encoder << pair.key << pair.value;
   }
 
-  static bool decode(ArgumentDecoder* decoder,
+  static bool decode(ArgumentDecoder& decoder,
                      WTF::KeyValuePair<KeyType, ValueType>& pair) {
     KeyType key;
-    if (!decoder->decode(key))
+    if (!decoder.decode(key))
       return false;
 
     ValueType value;
-    if (!decoder->decode(value))
+    if (!decoder.decode(value))
       return false;
 
     pair.key = key;
@@ -105,15 +105,15 @@ struct VectorArgumentCoder<false, T> {
       encoder << vector[i];
   }
 
-  static bool decode(ArgumentDecoder* decoder, Vector<T>& vector) {
+  static bool decode(ArgumentDecoder& decoder, Vector<T>& vector) {
     uint64_t size;
-    if (!decoder->decode(size))
+    if (!decoder.decode(size))
       return false;
 
     Vector<T> tmp;
     for (size_t i = 0; i < size; ++i) {
       T element;
-      if (!decoder->decode(element))
+      if (!decoder.decode(element))
         return false;
 
       tmp.append(element);
@@ -134,9 +134,9 @@ struct VectorArgumentCoder<true, T> {
         vector.size() * sizeof(T), __alignof(T));
   }
 
-  static bool decode(ArgumentDecoder* decoder, Vector<T>& vector) {
+  static bool decode(ArgumentDecoder& decoder, Vector<T>& vector) {
     uint64_t size;
-    if (!decoder->decode(size))
+    if (!decoder.decode(size))
       return false;
 
     // Since we know the total size of the elements, we can allocate the vector
@@ -144,16 +144,16 @@ struct VectorArgumentCoder<true, T> {
     // one fell swoop. Before allocating we must however make sure that the
     // decoder buffer
     // is big enough.
-    if (!decoder->bufferIsLargeEnoughToContain<T>(size)) {
-      decoder->markInvalid();
+    if (!decoder.bufferIsLargeEnoughToContain<T>(size)) {
+      decoder.markInvalid();
       return false;
     }
 
     Vector<T> temp;
     temp.resize(size);
 
-    decoder->decodeFixedLengthData(reinterpret_cast<uint8_t*>(temp.data()),
-                                   size * sizeof(T), __alignof(T));
+    decoder.decodeFixedLengthData(reinterpret_cast<uint8_t*>(temp.data()),
+                                  size * sizeof(T), __alignof(T));
 
     vector.swap(temp);
     return true;
@@ -182,23 +182,23 @@ struct ArgumentCoder<
       encoder << *it;
   }
 
-  static bool decode(ArgumentDecoder* decoder, HashMapType& hashMap) {
+  static bool decode(ArgumentDecoder& decoder, HashMapType& hashMap) {
     uint64_t hashMapSize;
-    if (!decoder->decode(hashMapSize))
+    if (!decoder.decode(hashMapSize))
       return false;
 
     HashMapType tempHashMap;
     for (uint64_t i = 0; i < hashMapSize; ++i) {
       KeyArg key;
       MappedArg value;
-      if (!decoder->decode(key))
+      if (!decoder.decode(key))
         return false;
-      if (!decoder->decode(value))
+      if (!decoder.decode(value))
         return false;
 
       if (!tempHashMap.add(key, value).isNewEntry) {
         // The hash map already has the specified key, bail.
-        decoder->markInvalid();
+        decoder.markInvalid();
         return false;
       }
     }
@@ -211,19 +211,19 @@ struct ArgumentCoder<
 template <>
 struct ArgumentCoder<AtomicString> {
   static void encode(ArgumentEncoder&, const AtomicString&);
-  static bool decode(ArgumentDecoder*, AtomicString&);
+  static bool decode(ArgumentDecoder&, AtomicString&);
 };
 
 template <>
 struct ArgumentCoder<CString> {
   static void encode(ArgumentEncoder&, const CString&);
-  static bool decode(ArgumentDecoder*, CString&);
+  static bool decode(ArgumentDecoder&, CString&);
 };
 
 template <>
 struct ArgumentCoder<String> {
   static void encode(ArgumentEncoder&, const String&);
-  static bool decode(ArgumentDecoder*, String&);
+  static bool decode(ArgumentDecoder&, String&);
 };
 
 }  // namespace CoreIPC
