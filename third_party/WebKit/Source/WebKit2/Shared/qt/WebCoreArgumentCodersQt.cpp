@@ -39,7 +39,7 @@ void ArgumentCoder<ResourceRequest>::encodePlatformData(
     const ResourceRequest& resourceRequest) {}
 
 bool ArgumentCoder<ResourceRequest>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceRequest& resourceRequest) {
   return true;
 }
@@ -49,7 +49,7 @@ void ArgumentCoder<ResourceResponse>::encodePlatformData(
     const ResourceResponse& resourceResponse) {}
 
 bool ArgumentCoder<ResourceResponse>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceResponse& resourceResponse) {
   return true;
 }
@@ -59,7 +59,7 @@ void ArgumentCoder<ResourceError>::encodePlatformData(
     const ResourceError& resourceError) {}
 
 bool ArgumentCoder<ResourceError>::decodePlatformData(
-    ArgumentDecoder* decoder,
+    ArgumentDecoder& decoder,
     ResourceError& resourceError) {
   return true;
 }
