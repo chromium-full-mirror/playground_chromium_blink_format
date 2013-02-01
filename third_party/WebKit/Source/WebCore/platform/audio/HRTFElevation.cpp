@@ -83,6 +83,10 @@ static AudioBus* getConcatenatedImpulseResponsesForSubject(
     OwnPtr<AudioBus> concatenatedImpulseResponses =
         AudioBus::loadPlatformResource(subjectName.utf8().data(),
                                        ResponseSampleRate);
+    ASSERT(concatenatedImpulseResponses);
+    if (!concatenatedImpulseResponses)
+      return 0;
+
     bus = concatenatedImpulseResponses.leakPtr();
     audioBusMap.set(subjectName, bus);
   } else
