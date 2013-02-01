@@ -86,6 +86,9 @@ class RenderGrid : public RenderBlock {
       AccumulatorGrowFunction,
       LayoutUnit& availableLogicalSpace);
 
+  const GridTrackSize& gridTrackSize(TrackSizingDirection, size_t);
+  size_t maximumIndexInDirection(TrackSizingDirection) const;
+
   LayoutUnit minContentForChild(RenderBox*,
                                 TrackSizingDirection,
                                 Vector<GridTrack>& columnTracks);

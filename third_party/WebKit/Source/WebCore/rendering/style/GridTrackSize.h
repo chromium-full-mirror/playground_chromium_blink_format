@@ -39,10 +39,10 @@ enum GridTrackSizeType { LengthTrackSizing, MinMaxTrackSizing };
 
 class GridTrackSize {
  public:
-  GridTrackSize()
+  GridTrackSize(LengthType type = Undefined)
       : m_type(LengthTrackSizing),
-        m_minTrackBreadth(Undefined),
-        m_maxTrackBreadth(Undefined) {}
+        m_minTrackBreadth(type),
+        m_maxTrackBreadth(type) {}
 
   const Length& length() const {
     ASSERT(m_type == LengthTrackSizing);
