@@ -1502,6 +1502,7 @@ class QtPluginWidget : public Widget {
     handleVisibility();
   }
   virtual void hide() {
+    Widget::hide();
     if (platformWidget())
       widgetAdapter()->setVisible(false);
   }
