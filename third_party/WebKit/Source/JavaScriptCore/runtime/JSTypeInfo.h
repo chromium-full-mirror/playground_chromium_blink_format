@@ -50,6 +50,7 @@ static const unsigned OverridesVisitChildren = 1 << 7;
 static const unsigned OverridesGetPropertyNames = 1 << 8;
 static const unsigned ProhibitsPropertyCaching = 1 << 9;
 static const unsigned HasImpureGetOwnPropertySlot = 1 << 10;
+static const unsigned StructureHasRareData = 1 << 11;
 
 class TypeInfo {
  public:
@@ -73,6 +74,10 @@ class TypeInfo {
   bool isNumberObject() const { return type() == NumberObjectType; }
   bool isName() const { return type() == NameInstanceType; }
 
+  unsigned flags() const {
+    return (static_cast<unsigned>(m_flags2) << 8) |
+           static_cast<unsigned>(m_flags);
+  }
   bool masqueradesAsUndefined() const {
     return isSetOnFlags1(MasqueradesAsUndefined);
   }
@@ -106,6 +111,9 @@ class TypeInfo {
   }
   bool hasImpureGetOwnPropertySlot() const {
     return isSetOnFlags2(HasImpureGetOwnPropertySlot);
+  }
+  bool structureHasRareData() const {
+    return isSetOnFlags2(StructureHasRareData);
   }
 
   static ptrdiff_t flagsOffset() { return OBJECT_OFFSETOF(TypeInfo, m_flags); }

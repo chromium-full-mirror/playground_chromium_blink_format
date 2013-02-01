@@ -39,6 +39,7 @@
 #include "JSString.h"
 #include "Operations.h"
 #include "SamplingTool.h"
+#include "StructureRareDataInlines.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

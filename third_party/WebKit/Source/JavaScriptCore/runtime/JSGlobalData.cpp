@@ -226,6 +226,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType, HeapType heapType)
   IdentifierTable* existingEntryIdentifierTable =
       wtfThreadData().setCurrentIdentifierTable(identifierTable);
   structureStructure.set(*this, Structure::createStructure(*this));
+  structureRareDataStructure.set(
+      *this, StructureRareData::createStructure(*this, 0, jsNull()));
   debuggerActivationStructure.set(
       *this, DebuggerActivation::createStructure(*this, 0, jsNull()));
   interruptedExecutionErrorStructure.set(

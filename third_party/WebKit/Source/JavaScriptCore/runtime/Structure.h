@@ -35,6 +35,7 @@
 #include "PropertyName.h"
 #include "PropertyNameArray.h"
 #include "Protect.h"
+#include "StructureRareData.h"
 #include "StructureTransitionTable.h"
 #include "JSTypeInfo.h"
 #include "Watchpoint.h"
@@ -224,7 +225,9 @@ class Structure : public JSCell {
 
   Structure* previousID() const {
     ASSERT(structure()->classInfo() == &s_info);
-    return m_previous.get();
+    if (typeInfo().structureHasRareData())
+      return rareData()->previousID();
+    return previous();
   }
   bool transitivelyTransitionedFrom(Structure* structureToFind);
 
@@ -334,12 +337,18 @@ class Structure : public JSCell {
                                      PropertyNameArray&,
                                      EnumerationMode);
 
-  JSString* objectToStringValue() { return m_objectToStringValue.get(); }
+  JSString* objectToStringValue() {
+    if (!typeInfo().structureHasRareData())
+      return 0;
+    return rareData()->objectToStringValue();
+  }
 
   void setObjectToStringValue(JSGlobalData& globalData,
                               const JSCell* owner,
                               JSString* value) {
-    m_objectToStringValue.set(globalData, owner, value);
+    if (!typeInfo().structureHasRareData())
+      allocateRareData(globalData);
+    rareData()->setObjectToStringValue(globalData, owner, value);
   }
 
   bool staticFunctionsReified() { return m_staticFunctionReified; }
@@ -435,13 +444,29 @@ class Structure : public JSCell {
   JS_EXPORT_PRIVATE void materializePropertyMap(JSGlobalData&);
   void materializePropertyMapIfNecessary(JSGlobalData& globalData) {
     ASSERT(structure()->classInfo() == &s_info);
-    if (!m_propertyTable && m_previous)
+    if (!m_propertyTable && previousID())
       materializePropertyMap(globalData);
   }
   void materializePropertyMapIfNecessaryForPinning(JSGlobalData& globalData) {
     ASSERT(structure()->classInfo() == &s_info);
     if (!m_propertyTable)
       materializePropertyMap(globalData);
+  }
+
+  void setPreviousID(JSGlobalData& globalData,
+                     Structure* transition,
+                     Structure* structure) {
+    if (typeInfo().structureHasRareData())
+      rareData()->setPreviousID(globalData, transition, structure);
+    else
+      m_previousOrRareData.set(globalData, transition, structure);
+  }
+
+  void clearPreviousID() {
+    if (typeInfo().structureHasRareData())
+      rareData()->clearPreviousID();
+    else
+      m_previousOrRareData.clear();
   }
 
   int transitionCount() const {
@@ -455,6 +480,19 @@ class Structure : public JSCell {
 
   void pin();
 
+  Structure* previous() const {
+    ASSERT(!typeInfo().structureHasRareData());
+    return static_cast<Structure*>(m_previousOrRareData.get());
+  }
+
+  StructureRareData* rareData() const {
+    ASSERT(typeInfo().structureHasRareData());
+    return static_cast<StructureRareData*>(m_previousOrRareData.get());
+  }
+
+  void allocateRareData(JSGlobalData&);
+  void cloneRareDataFrom(JSGlobalData&, const Structure*);
+
   static const int s_maxTransitionLength = 64;
 
   static const unsigned maxSpecificFunctionThrashCount = 3;
@@ -466,7 +504,8 @@ class Structure : public JSCell {
   WriteBarrier<Unknown> m_prototype;
   mutable WriteBarrier<StructureChain> m_cachedPrototypeChain;
 
-  WriteBarrier<Structure> m_previous;
+  WriteBarrier<JSCell> m_previousOrRareData;
+
   RefPtr<StringImpl> m_nameInPrevious;
   WriteBarrier<JSCell> m_specificValueInPrevious;
 
@@ -477,8 +516,6 @@ class Structure : public JSCell {
   WriteBarrier<JSPropertyNameIterator> m_enumerationCache;
 
   OwnPtr<PropertyTable> m_propertyTable;
-
-  WriteBarrier<JSString> m_objectToStringValue;
 
   mutable InlineWatchpointSet m_transitionWatchpointSet;
 
@@ -531,6 +568,8 @@ inline Structure* Structure::create(JSGlobalData& globalData,
       new (NotNull, allocateCell<Structure>(globalData.heap))
           Structure(globalData, structure);
   newStructure->finishCreation(globalData);
+  if (structure->typeInfo().structureHasRareData())
+    newStructure->cloneRareDataFrom(globalData, structure);
   return newStructure;
 }
 
