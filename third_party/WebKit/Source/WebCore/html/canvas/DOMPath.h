@@ -30,6 +30,9 @@
 
 #if ENABLE(CANVAS_PATH)
 #include "CanvasPathMethods.h"
+#if ENABLE(SVG)
+#include "SVGPathUtilities.h"
+#endif
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 
@@ -41,6 +44,13 @@ class DOMPath : public RefCounted<DOMPath>, public CanvasPathMethods {
 
  public:
   static PassRefPtr<DOMPath> create() { return adoptRef(new DOMPath); }
+  static PassRefPtr<DOMPath> create(const String& pathData) {
+    return adoptRef(new DOMPath(pathData));
+  }
+  static PassRefPtr<DOMPath> create(DOMPath* path) {
+    return adoptRef(new DOMPath(path));
+  }
+
   static PassRefPtr<DOMPath> create(const Path& path) {
     return adoptRef(new DOMPath(path));
   }
@@ -52,6 +62,12 @@ class DOMPath : public RefCounted<DOMPath>, public CanvasPathMethods {
  private:
   DOMPath() : CanvasPathMethods() {}
   DOMPath(const Path& path) : CanvasPathMethods() { m_path = path; }
+  DOMPath(DOMPath* path) : CanvasPathMethods() { m_path = path->path(); }
+#if ENABLE(SVG)
+  DOMPath(const String& pathData) : CanvasPathMethods() {
+    buildPathFromString(pathData, m_path);
+  }
+#endif
 };
 }
 #endif
