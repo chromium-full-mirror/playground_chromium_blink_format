@@ -204,12 +204,12 @@ class MemoryInstrumentation {
   void addRawBuffer(const void* buffer,
                     MemoryObjectType ownerObjectType,
                     size_t size,
-                    const char* nodeName = 0,
+                    const char* className = 0,
                     const char* edgeName = 0) {
     if (!buffer || visited(buffer))
       return;
     countObjectSize(buffer, ownerObjectType, size);
-    reportLinkToBuffer(buffer, ownerObjectType, size, nodeName, edgeName);
+    reportLinkToBuffer(buffer, ownerObjectType, size, className, edgeName);
   }
   WTF_EXPORT_PRIVATE void reportLinkToBuffer(const void* buffer,
                                              MemoryObjectType ownerObjectType,
@@ -309,11 +309,11 @@ class MemoryClassInfo {
 
   WTF_EXPORT_PRIVATE void addRawBuffer(const void* buffer,
                                        size_t,
-                                       const char* nodeName = 0,
+                                       const char* className = 0,
                                        const char* edgeName = 0);
   WTF_EXPORT_PRIVATE void addPrivateBuffer(size_t,
                                            MemoryObjectType ownerObjectType = 0,
-                                           const char* nodeName = 0,
+                                           const char* className = 0,
                                            const char* edgeName = 0);
   WTF_EXPORT_PRIVATE void setCustomAllocation(bool);
 

@@ -68,11 +68,11 @@ void MemoryInstrumentation::callReportObjectInfo(
 void MemoryInstrumentation::reportLinkToBuffer(const void* buffer,
                                                MemoryObjectType ownerObjectType,
                                                size_t size,
-                                               const char* nodeName,
+                                               const char* className,
                                                const char* edgeName) {
   MemoryObjectInfo memoryObjectInfo(this, ownerObjectType, 0);
   memoryObjectInfo.reportObjectInfo(buffer, ownerObjectType, size);
-  memoryObjectInfo.setName(nodeName);
+  memoryObjectInfo.setClassName(className);
   m_client->reportLeaf(memoryObjectInfo, edgeName);
 }
 
@@ -141,16 +141,16 @@ void MemoryClassInfo::init(const void* objectAddress,
 
 void MemoryClassInfo::addRawBuffer(const void* buffer,
                                    size_t size,
-                                   const char* nodeName,
+                                   const char* className,
                                    const char* edgeName) {
   if (!m_skipMembers)
-    m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size, nodeName,
+    m_memoryInstrumentation->addRawBuffer(buffer, m_objectType, size, className,
                                           edgeName);
 }
 
 void MemoryClassInfo::addPrivateBuffer(size_t size,
                                        MemoryObjectType ownerObjectType,
-                                       const char* nodeName,
+                                       const char* className,
                                        const char* edgeName) {
   if (!size)
     return;
@@ -160,7 +160,7 @@ void MemoryClassInfo::addPrivateBuffer(size_t size,
     ownerObjectType = m_objectType;
   m_memoryInstrumentation->countObjectSize(0, ownerObjectType, size);
   m_memoryInstrumentation->reportLinkToBuffer(0, ownerObjectType, size,
-                                              nodeName, edgeName);
+                                              className, edgeName);
 }
 
 void MemoryClassInfo::setCustomAllocation(bool customAllocation) {
