@@ -26,6 +26,7 @@
 #include "config.h"
 #include "StorageAreaProxy.h"
 
+#include <WebCore/Frame.h>
 #include <WebCore/SecurityOrigin.h>
 
 using namespace WebCore;
@@ -43,7 +44,9 @@ StorageAreaProxy::StorageAreaProxy(StorageNamespaceProxy*,
   // FIXME: Implement.
 }
 
-StorageAreaProxy::~StorageAreaProxy() {}
+StorageAreaProxy::~StorageAreaProxy() {
+  // FIXME: Implement.
+}
 
 unsigned StorageAreaProxy::length(ExceptionCode&, Frame* sourceFrame) const {
   // FIXME: Implement this.
@@ -95,10 +98,8 @@ bool StorageAreaProxy::contains(const String& key,
   return false;
 }
 
-bool StorageAreaProxy::canAccessStorage(Frame*) const {
-  // FIXME: Implement this.
-  ASSERT_NOT_REACHED();
-  return false;
+bool StorageAreaProxy::canAccessStorage(Frame* frame) const {
+  return frame && frame->page();
 }
 
 size_t StorageAreaProxy::memoryBytesUsedByCache() const {
@@ -108,13 +109,11 @@ size_t StorageAreaProxy::memoryBytesUsedByCache() const {
 }
 
 void StorageAreaProxy::incrementAccessCount() {
-  // FIXME: Implement this.
-  ASSERT_NOT_REACHED();
+  // Storage access is handled in the UI process, so there's nothing to do here.
 }
 
 void StorageAreaProxy::decrementAccessCount() {
-  // FIXME: Implement this.
-  ASSERT_NOT_REACHED();
+  // Storage access is handled in the UI process, so there's nothing to do here.
 }
 
 void StorageAreaProxy::closeDatabaseIfIdle() {
