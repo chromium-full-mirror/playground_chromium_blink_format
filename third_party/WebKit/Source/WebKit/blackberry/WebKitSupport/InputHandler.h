@@ -182,6 +182,8 @@ class InputHandler {
     m_globalSpellCheckStatus = enabled;
   }
 
+  void restoreViewState();
+
  private:
   enum PendingKeyboardStateChange { NoChange, Visible, NotVisible };
 

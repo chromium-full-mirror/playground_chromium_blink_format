@@ -2712,5 +2712,10 @@ int32_t InputHandler::commitText(spannable_string_t* spannableString,
              ? 0
              : -1;
 }
+
+void InputHandler::restoreViewState() {
+  setInputModeEnabled();
+  focusedNodeChanged();
+}
 }
 }

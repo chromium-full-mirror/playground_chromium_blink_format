@@ -1279,6 +1279,8 @@ void FrameLoaderClientBlackBerry::restoreViewState() {
   bool orientationChanged = viewState.orientation % 180 !=
                             m_webPagePrivate->mainFrame()->orientation() % 180;
 
+  m_webPagePrivate->m_inputHandler->restoreViewState();
+
   if (!scrollChanged && !scaleChanged && !reflowChanged && !orientationChanged)
     return;
 
