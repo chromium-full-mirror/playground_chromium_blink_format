@@ -240,11 +240,10 @@ template <typename ArrayElementType,
           typename KeyType,
           typename ArrayType,
           typename ExtractKey>
-inline ArrayElementType* binarySearch(
-    ArrayType& array,
-    size_t size,
-    KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+inline ArrayElementType* binarySearch(ArrayType& array,
+                                      size_t size,
+                                      KeyType key,
+                                      ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           KeyMustBePresentInArray>(array, size, key,
                                                    extractKey);
@@ -255,11 +254,10 @@ template <typename ArrayElementType,
           typename KeyType,
           typename ArrayType,
           typename ExtractKey>
-inline ArrayElementType* tryBinarySearch(
-    ArrayType& array,
-    size_t size,
-    KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+inline ArrayElementType* tryBinarySearch(ArrayType& array,
+                                         size_t size,
+                                         KeyType key,
+                                         ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           KeyMightNotBePresentInArray>(array, size, key,
                                                        extractKey);
@@ -269,13 +267,13 @@ inline ArrayElementType* tryBinarySearch(
 // element would have been found.
 template <typename ArrayElementType,
           typename KeyType,
-          typename ExtractKey,
-          typename ArrayType>
+          typename ArrayType,
+          typename ExtractKey>
 inline ArrayElementType* approximateBinarySearch(
     ArrayType& array,
     size_t size,
     KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+    ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           ReturnAdjacentElementIfKeyIsNotPresent>(
       array, size, key, extractKey);
@@ -286,11 +284,10 @@ template <typename ArrayElementType,
           typename KeyType,
           typename ArrayType,
           typename ExtractKey>
-inline ArrayElementType* binarySearch(
-    const ArrayType& array,
-    size_t size,
-    KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+inline ArrayElementType* binarySearch(const ArrayType& array,
+                                      size_t size,
+                                      KeyType key,
+                                      ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           KeyMustBePresentInArray>(
       const_cast<ArrayType&>(array), size, key, extractKey);
@@ -299,24 +296,23 @@ template <typename ArrayElementType,
           typename KeyType,
           typename ArrayType,
           typename ExtractKey>
-inline ArrayElementType* tryBinarySearch(
-    const ArrayType& array,
-    size_t size,
-    KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+inline ArrayElementType* tryBinarySearch(const ArrayType& array,
+                                         size_t size,
+                                         KeyType key,
+                                         ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           KeyMightNotBePresentInArray>(
       const_cast<ArrayType&>(array), size, key, extractKey);
 }
 template <typename ArrayElementType,
           typename KeyType,
-          typename ExtractKey,
-          typename ArrayType>
+          typename ArrayType,
+          typename ExtractKey>
 inline ArrayElementType* approximateBinarySearch(
     const ArrayType& array,
     size_t size,
     KeyType key,
-    const ExtractKey& extractKey = ExtractKey()) {
+    ExtractKey extractKey = ExtractKey()) {
   return binarySearchImpl<ArrayElementType, KeyType, ArrayType, ExtractKey,
                           ReturnAdjacentElementIfKeyIsNotPresent>(
       const_cast<ArrayType&>(array), size, key, extractKey);
