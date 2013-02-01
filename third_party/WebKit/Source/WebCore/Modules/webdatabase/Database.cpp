@@ -38,6 +38,7 @@
 #include "DatabaseManager.h"
 #include "DatabaseTask.h"
 #include "DatabaseThread.h"
+#include "DatabaseTracker.h"
 #include "Document.h"
 #include "Logging.h"
 #include "NotImplemented.h"
@@ -137,6 +138,9 @@ bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
       databaseContext()->databaseThread()->terminationRequested(&synchronizer))
     return false;
 
+#if PLATFORM(CHROMIUM)
+  DatabaseTracker::tracker().prepareToOpenDatabase(this);
+#endif
   bool success = false;
   OwnPtr<DatabaseOpenTask> task = DatabaseOpenTask::create(
       this, setVersionInNewDatabase, &synchronizer, e, errorMessage, success);
@@ -187,7 +191,6 @@ void Database::close() {
   RefPtr<Database> protect = this;
   databaseContext()->databaseThread()->recordDatabaseClosed(this);
   databaseContext()->databaseThread()->unscheduleDatabaseTasks(this);
-  DatabaseManager::manager().removeOpenDatabase(this);
 }
 
 void Database::closeImmediately() {

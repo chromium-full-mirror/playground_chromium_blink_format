@@ -86,8 +86,6 @@ class AbstractDatabaseServer {
                                     const String& name,
                                     const String& displayName,
                                     unsigned long estimatedSize) = 0;
-  virtual void addOpenDatabase(DatabaseBackend*) = 0;
-  virtual void removeOpenDatabase(DatabaseBackend*) = 0;
 
   virtual void setDatabaseDetails(SecurityOrigin*,
                                   const String& name,

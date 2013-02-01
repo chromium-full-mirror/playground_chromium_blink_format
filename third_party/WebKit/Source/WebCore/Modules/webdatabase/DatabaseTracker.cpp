@@ -540,6 +540,12 @@ unsigned long long DatabaseTracker::usageForDatabase(const String& name,
   return SQLiteFileSystem::getDatabaseFileSize(path);
 }
 
+void DatabaseTracker::doneCreatingDatabase(DatabaseBackend* database) {
+  MutexLocker lockDatabase(m_databaseGuard);
+  doneCreatingDatabase(database->securityOrigin(),
+                       database->stringIdentifier());
+}
+
 void DatabaseTracker::addOpenDatabase(DatabaseBackend* database) {
   if (!database)
     return;
@@ -578,10 +584,6 @@ void DatabaseTracker::addOpenDatabase(DatabaseBackend* database) {
                                        database->fileName());
     }
   }
-
-  MutexLocker lockDatabase(m_databaseGuard);
-  doneCreatingDatabase(database->securityOrigin(),
-                       database->stringIdentifier());
 }
 
 void DatabaseTracker::removeOpenDatabase(DatabaseBackend* database) {

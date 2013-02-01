@@ -89,6 +89,10 @@ class DatabaseSync : public DatabaseBackend {
                       bool readOnly,
                       ExceptionCode&);
 
+  bool openAndVerifyVersion(bool setVersionInNewDatabase,
+                            ExceptionCode&,
+                            String& errorMessage);
+
   String m_lastErrorMessage;
 
   friend class DatabaseManager;
