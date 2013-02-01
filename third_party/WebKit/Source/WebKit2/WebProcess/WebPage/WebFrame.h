@@ -129,7 +129,7 @@ class WebFrame : public APIObject {
   static String markerText(JSObjectRef element);
 
   unsigned numberOfActiveAnimations() const;
-  bool pauseAnimationOnElementWithId(const String& animationName,
+  bool pauseAnimationOnElementWithId(const AtomicString& animationName,
                                      const String& elementID,
                                      double time);
   bool pauseTransitionOnElementWithId(const String& propertyName,

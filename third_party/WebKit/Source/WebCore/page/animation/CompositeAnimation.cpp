@@ -553,9 +553,6 @@ bool CompositeAnimation::isAnimatingProperty(CSSPropertyID property,
 
 bool CompositeAnimation::pauseAnimationAtTime(const AtomicString& name,
                                               double t) {
-  if (!name)
-    return false;
-
   m_keyframeAnimations.checkConsistency();
 
   RefPtr<KeyframeAnimation> keyframeAnim =

@@ -59,7 +59,7 @@ class AnimationController {
   void notifyAnimationStarted(RenderObject*, double startTime);
 
   bool pauseAnimationAtTime(RenderObject*,
-                            const String& name,
+                            const AtomicString& name,
                             double t);  // To be used only for testing
   bool pauseTransitionAtTime(RenderObject*,
                              const String& property,

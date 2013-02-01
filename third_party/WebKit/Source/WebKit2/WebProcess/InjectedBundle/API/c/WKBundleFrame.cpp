@@ -94,7 +94,7 @@ bool WKBundleFramePauseAnimationOnElementWithId(WKBundleFrameRef frameRef,
                                                 WKStringRef elementID,
                                                 double time) {
   return toImpl(frameRef)->pauseAnimationOnElementWithId(
-      toWTFString(animationName), toWTFString(elementID), time);
+      AtomicString(toWTFString(animationName)), toWTFString(elementID), time);
 }
 
 bool WKBundleFramePauseTransitionOnElementWithId(WKBundleFrameRef frameRef,

@@ -346,7 +346,7 @@ void AnimationControllerPrivate::resumeAnimationsForDocument(
 }
 
 bool AnimationControllerPrivate::pauseAnimationAtTime(RenderObject* renderer,
-                                                      const String& name,
+                                                      const AtomicString& name,
                                                       double t) {
   if (!renderer)
     return false;
@@ -608,7 +608,7 @@ void AnimationController::notifyAnimationStarted(RenderObject*,
 }
 
 bool AnimationController::pauseAnimationAtTime(RenderObject* renderer,
-                                               const String& name,
+                                               const AtomicString& name,
                                                double t) {
   return m_data->pauseAnimationAtTime(renderer, name, t);
 }
