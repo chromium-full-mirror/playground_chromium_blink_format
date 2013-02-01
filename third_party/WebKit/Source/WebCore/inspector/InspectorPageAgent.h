@@ -188,6 +188,7 @@ class InspectorPageAgent
   virtual void getCompositingBordersVisible(ErrorString*, bool* out_param);
   virtual void setCompositingBordersVisible(ErrorString*, bool);
   virtual void captureScreenshot(ErrorString*, String* data);
+  virtual void handleJavaScriptDialog(ErrorString*, bool accept);
 
   // Geolocation override helpers.
   GeolocationPosition* overrideGeolocationPosition(GeolocationPosition*);
@@ -206,6 +207,8 @@ class InspectorPageAgent
   void frameStoppedLoading(Frame*);
   void frameScheduledNavigation(Frame*, double delay);
   void frameClearedScheduledNavigation(Frame*);
+  void willRunJavaScriptDialog(const String& message);
+  void didRunJavaScriptDialog();
   void applyScreenWidthOverride(long*);
   void applyScreenHeightOverride(long*);
   void applyEmulatedMedia(String*);
