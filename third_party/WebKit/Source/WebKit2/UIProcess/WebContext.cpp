@@ -134,7 +134,8 @@ WebContext::WebContext(ProcessModel processModel,
       m_shouldUseFontSmoothing(true),
       m_cacheModel(CacheModelDocumentViewer),
       m_memorySamplerEnabled(false),
-      m_memorySamplerInterval(1400.0)
+      m_memorySamplerInterval(1400.0),
+      m_storageManager(StorageManager::create())
 #if USE(SOUP)
       ,
       m_initialHTTPCookieAcceptPolicy(
