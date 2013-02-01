@@ -27,9 +27,7 @@
 #include "IntRect.h"
 #include <wtf/MathExtras.h>
 
-using namespace WebCore;
-
-namespace WebKit {
+namespace WebCore {
 
 UpdateAtlas::UpdateAtlas(UpdateAtlasClient* client,
                          int dimension,
@@ -64,7 +62,7 @@ void UpdateAtlas::didSwapBuffers() {
 
 PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
     uint32_t& atlasID,
-    const WebCore::IntSize& size,
+    const IntSize& size,
     IntPoint& offset) {
   m_inactivityInSeconds = 0;
   buildLayoutIfNeeded();
@@ -93,5 +91,6 @@ PassOwnPtr<GraphicsContext> UpdateAtlas::beginPaintingOnAvailableBuffer(
 
   return graphicsContext.release();
 }
-}
-#endif
+
+}  // namespace WebCore
+#endif  // USE(COORDINATED_GRAPHICS)

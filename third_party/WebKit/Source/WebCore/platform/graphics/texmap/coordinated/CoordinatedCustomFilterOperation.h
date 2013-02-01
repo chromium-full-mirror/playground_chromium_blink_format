@@ -27,8 +27,8 @@
  * SUCH DAMAGE.
  */
 
-#ifndef WebCustomFilterOperation_h
-#define WebCustomFilterOperation_h
+#ifndef CoordinatedCustomFilterOperation_h
+#define CoordinatedCustomFilterOperation_h
 
 #if ENABLE(CSS_SHADERS)
 #include "CustomFilterOperation.h"
@@ -43,28 +43,29 @@ namespace WebCore {
 // receiver is supposed to
 // iterate on this structure and inject the right CustomFilterPrograms.
 
-class WebCustomFilterOperation : public CustomFilterOperation {
+class CoordinatedCustomFilterOperation : public CustomFilterOperation {
  public:
-  static PassRefPtr<WebCustomFilterOperation> create(
+  static PassRefPtr<CoordinatedCustomFilterOperation> create(
       PassRefPtr<CustomFilterProgram> program,
       int programID,
       const CustomFilterParameterList& sortedParameters,
       unsigned meshRows,
       unsigned meshColumns,
       CustomFilterMeshType meshType) {
-    return adoptRef(new WebCustomFilterOperation(
+    return adoptRef(new CoordinatedCustomFilterOperation(
         program, programID, sortedParameters, meshRows, meshColumns, meshType));
   }
 
   int programID() const { return m_programID; }
 
  private:
-  WebCustomFilterOperation(PassRefPtr<CustomFilterProgram> program,
-                           int programID,
-                           const CustomFilterParameterList& sortedParameters,
-                           unsigned meshRows,
-                           unsigned meshColumns,
-                           CustomFilterMeshType meshType)
+  CoordinatedCustomFilterOperation(
+      PassRefPtr<CustomFilterProgram> program,
+      int programID,
+      const CustomFilterParameterList& sortedParameters,
+      unsigned meshRows,
+      unsigned meshColumns,
+      CustomFilterMeshType meshType)
       : CustomFilterOperation(program,
                               sortedParameters,
                               meshRows,
@@ -79,4 +80,4 @@ class WebCustomFilterOperation : public CustomFilterOperation {
 
 #endif  // ENABLE(CSS_SHADERS)
 
-#endif  // CustomFilterOperation_h
+#endif  // CoordinatedCustomFilterOperation_h

@@ -25,8 +25,6 @@
 #if USE(COORDINATED_GRAPHICS)
 #include "CoordinatedGraphicsLayer.h"
 
-#include "BackingStore.h"
-#include "CoordinatedLayerTreeHostProxyMessages.h"
 #include "CoordinatedTile.h"
 #include "FloatQuad.h"
 #include "Frame.h"
@@ -35,15 +33,12 @@
 #include "GraphicsLayer.h"
 #include "Page.h"
 #include "TextureMapperPlatformLayer.h"
-#include "WebPage.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/HashMap.h>
 #ifndef NDEBUG
 #include <wtf/TemporaryChange.h>
 #endif
 #include <wtf/text/CString.h>
-
-using namespace WebKit;
 
 namespace WebCore {
 
@@ -421,9 +416,9 @@ bool CoordinatedGraphicsLayer::shouldDirectlyCompositeImage(
   if (!image || !image->isBitmapImage())
     return false;
 
-  enum { kMaxDimenstionForDirectCompositing = 2000 };
-  if (image->width() > kMaxDimenstionForDirectCompositing ||
-      image->height() > kMaxDimenstionForDirectCompositing)
+  enum { MaxDimenstionForDirectCompositing = 2000 };
+  if (image->width() > MaxDimenstionForDirectCompositing ||
+      image->height() > MaxDimenstionForDirectCompositing)
     return false;
 
   return true;
@@ -779,7 +774,7 @@ PassOwnPtr<GraphicsContext> CoordinatedGraphicsLayer::beginContentUpdate(
 
 void CoordinatedGraphicsLayer::createTile(uint32_t tileID,
                                           const SurfaceUpdateInfo& updateInfo,
-                                          const WebCore::IntRect& tileRect) {
+                                          const IntRect& tileRect) {
   ASSERT(m_coordinator);
   ASSERT(m_coordinator->isFlushingLayerChanges());
   m_coordinator->createTile(id(), tileID, updateInfo, tileRect);
@@ -843,7 +838,7 @@ void CoordinatedGraphicsLayer::purgeBackingStores() {
 }
 
 void CoordinatedGraphicsLayer::setCoordinator(
-    WebKit::CoordinatedGraphicsLayerClient* coordinator) {
+    CoordinatedGraphicsLayerClient* coordinator) {
   m_coordinator = coordinator;
 }
 
@@ -1057,5 +1052,5 @@ void CoordinatedGraphicsLayer::animationStartedTimerFired(
     Timer<CoordinatedGraphicsLayer>*) {
   client()->notifyAnimationStarted(this, m_lastAnimationStartTime);
 }
-}
-#endif
+}  // namespace WebCore
+#endif  // USE(COORDINATED_GRAPHICS)

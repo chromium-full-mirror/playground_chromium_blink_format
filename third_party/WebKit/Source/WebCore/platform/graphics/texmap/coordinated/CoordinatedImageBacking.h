@@ -30,11 +30,11 @@
 #include "CoordinatedLayerInfo.h"
 #include "CoordinatedSurface.h"
 #include "Image.h"
-#include <WebCore/Timer.h>
+#include "Timer.h"
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 
-namespace WebKit {
+namespace WebCore {
 
 class CoordinatedImageBacking : public RefCounted<CoordinatedImageBacking> {
  public:
@@ -53,11 +53,10 @@ class CoordinatedImageBacking : public RefCounted<CoordinatedImageBacking> {
   };
 
   static PassRefPtr<CoordinatedImageBacking> create(Coordinator*,
-                                                    PassRefPtr<WebCore::Image>);
+                                                    PassRefPtr<Image>);
   virtual ~CoordinatedImageBacking();
 
-  static CoordinatedImageBackingID getCoordinatedImageBackingID(
-      WebCore::Image*);
+  static CoordinatedImageBackingID getCoordinatedImageBackingID(Image*);
   CoordinatedImageBackingID id() const { return m_id; }
 
   void addHost(Host*);
@@ -71,26 +70,27 @@ class CoordinatedImageBacking : public RefCounted<CoordinatedImageBacking> {
   void update();
 
  private:
-  CoordinatedImageBacking(Coordinator*, PassRefPtr<WebCore::Image>);
+  CoordinatedImageBacking(Coordinator*, PassRefPtr<Image>);
 
   void releaseSurfaceIfNeeded();
   void updateVisibilityIfNeeded(bool& changedToVisible);
-  void clearContentsTimerFired(WebCore::Timer<CoordinatedImageBacking>*);
+  void clearContentsTimerFired(Timer<CoordinatedImageBacking>*);
 
   Coordinator* m_coordinator;
-  RefPtr<WebCore::Image> m_image;
-  WebCore::NativeImagePtr m_nativeImagePtr;
+  RefPtr<Image> m_image;
+  NativeImagePtr m_nativeImagePtr;
   CoordinatedImageBackingID m_id;
   Vector<Host*> m_hosts;
 
   RefPtr<CoordinatedSurface> m_surface;
 
-  WebCore::Timer<CoordinatedImageBacking> m_clearContentsTimer;
+  Timer<CoordinatedImageBacking> m_clearContentsTimer;
 
   bool m_isDirty;
   bool m_isVisible;
 };
-}
-#endif
 
-#endif  // CoordinatedImageBacking_H
+}  // namespace WebCore
+#endif  // USE(COORDINATED_GRAPHICS)
+
+#endif  // CoordinatedImageBacking_h

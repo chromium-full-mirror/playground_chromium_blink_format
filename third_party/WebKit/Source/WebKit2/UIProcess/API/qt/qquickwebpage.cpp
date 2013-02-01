@@ -22,7 +22,6 @@
 #include "qquickwebpage_p.h"
 
 #include "CoordinatedLayerTreeHostProxy.h"
-#include "LayerTreeRenderer.h"
 #include "QtWebPageEventHandler.h"
 #include "QtWebPageSGNode.h"
 #include "TransformationMatrix.h"
@@ -31,6 +30,7 @@
 #include "qquickwebview_p.h"
 #include "qwebkittest_p.h"
 #include <QQuickWindow>
+#include <WebCore/CoordinatedGraphicsScene.h>
 
 using namespace WebKit;
 
@@ -68,9 +68,9 @@ void QQuickWebPagePrivate::paint(QPainter* painter) {
   if (!webPageProxy->drawingArea())
     return;
 
-  if (coordinatedLayerTreeHostProxy()->layerTreeRenderer())
+  if (coordinatedLayerTreeHostProxy()->coordinatedGraphicsScene())
     coordinatedLayerTreeHostProxy()
-        ->layerTreeRenderer()
+        ->coordinatedGraphicsScene()
         ->paintToGraphicsContext(painter);
 }
 
@@ -87,8 +87,8 @@ QSGNode* QQuickWebPage::updatePaintNode(QSGNode* oldNode,
   if (!d->webPageProxy->drawingArea())
     return oldNode;
 
-  LayerTreeRenderer* renderer =
-      d->coordinatedLayerTreeHostProxy()->layerTreeRenderer();
+  WebCore::CoordinatedGraphicsScene* scene =
+      d->coordinatedLayerTreeHostProxy()->coordinatedGraphicsScene();
 
   QtWebPageSGNode* node = static_cast<QtWebPageSGNode*>(oldNode);
 
@@ -108,7 +108,7 @@ QSGNode* QQuickWebPage::updatePaintNode(QSGNode* oldNode,
   if (!node)
     node = new QtWebPageSGNode;
 
-  node->setRenderer(renderer);
+  node->setCoordinatedGraphicsScene(scene);
 
   node->setScale(d->contentsScale);
   node->setDevicePixelRatio(window->devicePixelRatio());

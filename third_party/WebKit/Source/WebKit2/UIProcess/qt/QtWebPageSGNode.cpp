@@ -21,11 +21,11 @@
 #include "config.h"
 #include "QtWebPageSGNode.h"
 
-#include "LayerTreeRenderer.h"
 #include <QtGui/QPolygonF>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtQuick/QSGSimpleRectNode>
+#include <WebCore/CoordinatedGraphicsScene.h>
 #include <WebCore/TransformationMatrix.h>
 #include <private/qsgrendernode_p.h>
 
@@ -35,9 +35,8 @@ namespace WebKit {
 
 class ContentsSGNode : public QSGRenderNode {
  public:
-  ContentsSGNode(PassRefPtr<LayerTreeRenderer> renderer)
-      : m_renderer(renderer) {
-    layerTreeRenderer()->setActive(true);
+  ContentsSGNode(PassRefPtr<CoordinatedGraphicsScene> scene) : m_scene(scene) {
+    coordinatedGraphicsScene()->setActive(true);
   }
 
   virtual StateFlags changedStates() {
@@ -62,12 +61,12 @@ class ContentsSGNode : public QSGRenderNode {
                         0;
 
     // FIXME: Support non-rectangular clippings.
-    layerTreeRenderer()->paintToCurrentGLContext(
+    coordinatedGraphicsScene()->paintToCurrentGLContext(
         renderMatrix, inheritedOpacity(), clipRect(),
         mirrored ? TextureMapper::PaintingMirrored : 0);
   }
 
-  ~ContentsSGNode() { layerTreeRenderer()->purgeGLResources(); }
+  ~ContentsSGNode() { coordinatedGraphicsScene()->purgeGLResources(); }
 
   const QtWebPageSGNode* pageNode() const {
     const QtWebPageSGNode* parent =
@@ -76,7 +75,9 @@ class ContentsSGNode : public QSGRenderNode {
     return parent;
   }
 
-  LayerTreeRenderer* layerTreeRenderer() const { return m_renderer.get(); }
+  WebCore::CoordinatedGraphicsScene* coordinatedGraphicsScene() const {
+    return m_scene.get();
+  }
 
  private:
   QRectF clipRect() const {
@@ -126,7 +127,7 @@ class ContentsSGNode : public QSGRenderNode {
     return resultRect;
   }
 
-  RefPtr<LayerTreeRenderer> m_renderer;
+  RefPtr<WebCore::CoordinatedGraphicsScene> m_scene;
 };
 
 QtWebPageSGNode::QtWebPageSGNode()
@@ -147,12 +148,13 @@ void QtWebPageSGNode::setScale(float scale) {
   setMatrix(matrix);
 }
 
-void QtWebPageSGNode::setRenderer(PassRefPtr<LayerTreeRenderer> renderer) {
-  if (m_contentsNode && m_contentsNode->layerTreeRenderer() == renderer)
+void QtWebPageSGNode::setCoordinatedGraphicsScene(
+    PassRefPtr<WebCore::CoordinatedGraphicsScene> scene) {
+  if (m_contentsNode && m_contentsNode->coordinatedGraphicsScene() == scene)
     return;
 
   delete m_contentsNode;
-  m_contentsNode = new ContentsSGNode(renderer);
+  m_contentsNode = new ContentsSGNode(scene);
   // This sets the parent node of the content to QtWebPageSGNode.
   appendChildNode(m_contentsNode);
 }

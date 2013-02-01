@@ -49,8 +49,8 @@ QT_END_NAMESPACE
 
 class QRawWebViewPrivate;
 
-namespace WebKit {
-class LayerTreeRenderer;
+namespace WebCore {
+class CoordinatedGraphicsScene;
 }
 
 class QRawWebViewClient {
@@ -103,7 +103,7 @@ class QWEBKIT_EXPORT QRawWebView {
   void sendTouchEvent(QTouchEvent*);
 
  private:
-  WebKit::LayerTreeRenderer* layerTreeRenderer() const;
+  WebCore::CoordinatedGraphicsScene* coordinatedGraphicsScene() const;
 
   QRawWebViewPrivate* d;
 };
