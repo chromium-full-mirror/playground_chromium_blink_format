@@ -177,7 +177,7 @@ void PageLoadClientEfl::didReceiveAuthenticationChallengeInFrame(
   EwkView* view = toPageLoadClientEfl(clientInfo)->view();
 
   RefPtr<EwkAuthRequest> authenticationRequest =
-      EwkAuthRequest::create(toImpl(authenticationChallenge));
+      EwkAuthRequest::create(authenticationChallenge);
   view->smartCallback<AuthenticationRequest>().call(
       authenticationRequest.get());
 }
