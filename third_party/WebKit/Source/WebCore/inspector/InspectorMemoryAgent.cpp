@@ -395,7 +395,7 @@ class ExternalStringsRoot : public ExternalStringVisitor {
 
  private:
   virtual void visitJSExternalString(StringImpl* string) {
-    m_memoryClassInfo->addMember(string);
+    m_memoryClassInfo->addMember(string, "externalString");
   }
 
   mutable MemoryClassInfo* m_memoryClassInfo;
@@ -416,7 +416,7 @@ class ExternalArraysRoot : public ExternalArrayVisitor {
 
  private:
   virtual void visitJSExternalArray(ArrayBufferView* arrayBufferView) {
-    m_memoryClassInfo->addMember(arrayBufferView);
+    m_memoryClassInfo->addMember(arrayBufferView, "externalArray");
   }
 
   mutable MemoryClassInfo* m_memoryClassInfo;
@@ -575,7 +575,7 @@ void InspectorMemoryAgent::reportMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::Inspector);
   InspectorBaseAgent<InspectorMemoryAgent>::reportMemoryUsage(memoryObjectInfo);
   info.addWeakPointer(m_inspectorClient);
-  info.addMember(m_page);
+  info.addMember(m_page, "page");
 }
 
 void InspectorMemoryAgent::getProcessMemoryDistributionAsMap(

@@ -183,9 +183,9 @@ void CSSCrossfadeValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSImageGeneratorValue::reportBaseClassMemoryUsage(memoryObjectInfo);
-  info.addMember(m_fromValue);
-  info.addMember(m_toValue);
-  info.addMember(m_percentageValue);
+  info.addMember(m_fromValue, "fromValue");
+  info.addMember(m_toValue, "toValue");
+  info.addMember(m_percentageValue, "percentageValue");
   // FIXME: add instrumentation for
   // m_cachedFromImage
   // m_cachedToImage

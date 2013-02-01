@@ -98,8 +98,8 @@ void CSSCanvasValue::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
   CSSImageGeneratorValue::reportBaseClassMemoryUsage(memoryObjectInfo);
-  info.addMember(m_name);
-  info.addMember(m_element);
+  info.addMember(m_name, "name");
+  info.addMember(m_element, "element");
 }
 
 }  // namespace WebCore

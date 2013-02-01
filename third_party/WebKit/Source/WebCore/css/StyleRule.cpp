@@ -312,8 +312,8 @@ unsigned StyleRule::averageSizeInBytes() {
 void StyleRule::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_properties);
-  info.addMember(m_selectorList);
+  info.addMember(m_properties, "properties");
+  info.addMember(m_selectorList, "selectorList");
 }
 
 StyleRule::StyleRule(int sourceLine) : StyleRuleBase(Style, sourceLine) {}
@@ -357,8 +357,8 @@ void StyleRulePage::setProperties(PassRefPtr<StylePropertySet> properties) {
 void StyleRulePage::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_properties);
-  info.addMember(m_selectorList);
+  info.addMember(m_properties, "properties");
+  info.addMember(m_selectorList, "selectorList");
 }
 
 StyleRuleFontFace::StyleRuleFontFace() : StyleRuleBase(FontFace, 0) {}
@@ -381,7 +381,7 @@ void StyleRuleFontFace::setProperties(PassRefPtr<StylePropertySet> properties) {
 void StyleRuleFontFace::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_properties);
+  info.addMember(m_properties, "properties");
 }
 
 StyleRuleGroup::StyleRuleGroup(Type type,
@@ -408,7 +408,7 @@ void StyleRuleGroup::wrapperRemoveRule(unsigned index) {
 void StyleRuleGroup::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_childRules);
+  info.addMember(m_childRules, "childRules");
 }
 
 StyleRuleMedia::StyleRuleMedia(PassRefPtr<MediaQuerySet> media,
@@ -423,7 +423,7 @@ StyleRuleMedia::StyleRuleMedia(const StyleRuleMedia& o) : StyleRuleGroup(o) {
 void StyleRuleMedia::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_mediaQueries);
+  info.addMember(m_mediaQueries, "mediaQueries");
 }
 
 #if ENABLE(CSS3_CONDITIONAL_RULES)
@@ -452,7 +452,7 @@ StyleRuleRegion::StyleRuleRegion(const StyleRuleRegion& o)
 void StyleRuleRegion::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_selectorList);
+  info.addMember(m_selectorList, "selectorList");
 }
 
 #if ENABLE(CSS_DEVICE_ADAPTATION)
@@ -476,7 +476,7 @@ void StyleRuleViewport::setProperties(PassRefPtr<StylePropertySet> properties) {
 void StyleRuleViewport::reportDescendantMemoryUsage(
     MemoryObjectInfo* memoryObjectInfo) const {
   MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-  info.addMember(m_properties);
+  info.addMember(m_properties, "properties");
 }
 #endif  // ENABLE(CSS_DEVICE_ADAPTATION)
 

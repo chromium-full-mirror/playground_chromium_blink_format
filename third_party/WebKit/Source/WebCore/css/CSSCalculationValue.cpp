@@ -216,7 +216,7 @@ class CSSCalcPrimitiveValue : public CSSCalcExpressionNode {
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
     MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-    info.addMember(m_value);
+    info.addMember(m_value, "value");
   }
 
  private:
@@ -327,8 +327,8 @@ class CSSCalcBinaryOperation : public CSSCalcExpressionNode {
   virtual void reportMemoryUsage(
       MemoryObjectInfo* memoryObjectInfo) const OVERRIDE {
     MemoryClassInfo info(memoryObjectInfo, this, WebCoreMemoryTypes::CSS);
-    info.addMember(m_leftSide);
-    info.addMember(m_rightSide);
+    info.addMember(m_leftSide, "leftSide");
+    info.addMember(m_rightSide, "rightSide");
   }
 
   static String buildCssText(const String& leftExpression,

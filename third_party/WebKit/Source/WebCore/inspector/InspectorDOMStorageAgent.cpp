@@ -251,7 +251,7 @@ void InspectorDOMStorageAgent::reportMemoryUsage(
                        WebCoreMemoryTypes::InspectorDOMStorageAgent);
   InspectorBaseAgent<InspectorDOMStorageAgent>::reportMemoryUsage(
       memoryObjectInfo);
-  info.addMember(m_resources);
+  info.addMember(m_resources, "resources");
   info.addWeakPointer(m_frontend);
 }
 
