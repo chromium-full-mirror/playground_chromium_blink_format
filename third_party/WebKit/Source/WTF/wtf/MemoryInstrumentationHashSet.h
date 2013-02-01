@@ -43,7 +43,8 @@ void reportMemoryUsage(const HashSet<ValueArg, HashArg, TraitsArg>* hashSet,
   info.addPrivateBuffer(
       sizeof(typename HashTable<ValueArg, ValueArg, IdentityExtractor, HashArg,
                                 TraitsArg, TraitsArg>::ValueType) *
-      hashSet->capacity());
+          hashSet->capacity(),
+      0, "ValueType[]", "data");
   SequenceMemoryInstrumentationTraits<ValueArg>::reportMemoryUsage(
       hashSet->begin(), hashSet->end(), info);
 }

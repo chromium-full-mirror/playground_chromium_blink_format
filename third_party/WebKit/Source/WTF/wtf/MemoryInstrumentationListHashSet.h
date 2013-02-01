@@ -41,7 +41,8 @@ void reportMemoryUsage(
     const ListHashSet<ValueArg, inlineCapacity, HashArg>* set,
     MemoryObjectInfo* memoryObjectInfo) {
   MemoryClassInfo info(memoryObjectInfo, set);
-  info.addPrivateBuffer(set->sizeInBytes() - sizeof(*set));
+  info.addPrivateBuffer(set->sizeInBytes() - sizeof(*set), 0, "ValueType[]",
+                        "data");
   SequenceMemoryInstrumentationTraits<ValueArg>::reportMemoryUsage(
       set->begin(), set->end(), info);
 }

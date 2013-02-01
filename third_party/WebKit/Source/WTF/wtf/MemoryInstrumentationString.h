@@ -60,26 +60,27 @@ inline void reportMemoryUsage(const StringImpl* stringImpl,
   MemoryClassInfo info(memoryObjectInfo, stringImpl, 0, selfSize);
 
   if (StringImpl* baseString = stringImpl->baseString())
-    info.addMember(baseString);
+    info.addMember(baseString, "baseString");
   else {
     if (stringImpl->hasOwnedBuffer())
-      info.addRawBuffer(buffer, bufferSize);
+      info.addRawBuffer(buffer, bufferSize, "char[]", "ownedBuffer");
 
     if (stringImpl->has16BitShadow())
-      info.addRawBuffer(stringImpl->characters(), length * sizeof(UChar));
+      info.addRawBuffer(stringImpl->characters(), length * sizeof(UChar),
+                        "UChar[]", "16bitShadow");
   }
 }
 
 inline void reportMemoryUsage(const String* string,
                               MemoryObjectInfo* memoryObjectInfo) {
   MemoryClassInfo info(memoryObjectInfo, string);
-  info.addMember(string->impl());
+  info.addMember(string->impl(), "stringImpl");
 }
 
 inline void reportMemoryUsage(const AtomicString* atomicString,
                               MemoryObjectInfo* memoryObjectInfo) {
   MemoryClassInfo info(memoryObjectInfo, atomicString);
-  info.addMember(atomicString->string());
+  info.addMember(atomicString->string(), "string");
 }
 
 inline void reportMemoryUsage(const CStringBuffer* cStringBuffer,
@@ -91,7 +92,7 @@ inline void reportMemoryUsage(const CStringBuffer* cStringBuffer,
 inline void reportMemoryUsage(const CString* cString,
                               MemoryObjectInfo* memoryObjectInfo) {
   MemoryClassInfo info(memoryObjectInfo, cString);
-  info.addMember(cString->buffer());
+  info.addMember(cString->buffer(), "buffer");
 }
 }
 

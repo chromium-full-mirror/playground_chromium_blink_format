@@ -48,8 +48,9 @@ void reportMemoryUsage(
   MemoryClassInfo info(memoryObjectInfo, hashMap);
   typedef HashMap<KeyArg, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg>
       HashMapType;
-  info.addPrivateBuffer(sizeof(typename HashMapType::ValueType) *
-                        hashMap->capacity());
+  info.addPrivateBuffer(
+      sizeof(typename HashMapType::ValueType) * hashMap->capacity(), 0,
+      "ValueType[]", "data");
 
   SequenceMemoryInstrumentationTraits<KeyArg>::reportMemoryUsage(
       hashMap->begin().keys(), hashMap->end().keys(), info);
