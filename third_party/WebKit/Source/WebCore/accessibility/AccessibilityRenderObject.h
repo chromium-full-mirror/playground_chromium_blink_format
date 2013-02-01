@@ -286,6 +286,8 @@ class AccessibilityRenderObject : public AccessibilityNodeObject {
 
   bool inheritsPresentationalRole() const;
 
+  bool computeAccessibilityIsIgnored() const;
+
 #if ENABLE(MATHML)
   // All math elements return true for isMathElement().
   virtual bool isMathElement() const;
