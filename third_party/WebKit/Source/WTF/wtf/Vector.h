@@ -229,11 +229,10 @@ class VectorBufferBase {
  public:
   void allocateBuffer(size_t newCapacity) {
     ASSERT(newCapacity);
+    m_capacity = newCapacity;
     if (newCapacity > std::numeric_limits<size_t>::max() / sizeof(T))
       CRASH();
-    size_t sizeToAllocate = fastMallocGoodSize(newCapacity * sizeof(T));
-    m_capacity = sizeToAllocate / sizeof(T);
-    m_buffer = static_cast<T*>(fastMalloc(sizeToAllocate));
+    m_buffer = static_cast<T*>(fastMalloc(newCapacity * sizeof(T)));
   }
 
   bool tryAllocateBuffer(size_t newCapacity) {
@@ -241,10 +240,9 @@ class VectorBufferBase {
     if (newCapacity > std::numeric_limits<size_t>::max() / sizeof(T))
       return false;
 
-    size_t sizeToAllocate = fastMallocGoodSize(newCapacity * sizeof(T));
     T* newBuffer;
-    if (tryFastMalloc(sizeToAllocate).getValue(newBuffer)) {
-      m_capacity = sizeToAllocate / sizeof(T);
+    if (tryFastMalloc(newCapacity * sizeof(T)).getValue(newBuffer)) {
+      m_capacity = newCapacity;
       m_buffer = newBuffer;
       return true;
     }
@@ -257,11 +255,10 @@ class VectorBufferBase {
 
   void reallocateBuffer(size_t newCapacity) {
     ASSERT(shouldReallocateBuffer(newCapacity));
+    m_capacity = newCapacity;
     if (newCapacity > std::numeric_limits<size_t>::max() / sizeof(T))
       CRASH();
-    size_t sizeToAllocate = fastMallocGoodSize(newCapacity * sizeof(T));
-    m_capacity = sizeToAllocate / sizeof(T);
-    m_buffer = static_cast<T*>(fastRealloc(m_buffer, sizeToAllocate));
+    m_buffer = static_cast<T*>(fastRealloc(m_buffer, newCapacity * sizeof(T)));
   }
 
   void deallocateBuffer(T* bufferToDeallocate) {
