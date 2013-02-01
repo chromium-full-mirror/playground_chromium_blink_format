@@ -68,6 +68,8 @@ class TestImage : public Image {
 
   virtual unsigned int decodedSize() const { return 0u; }
 
+  virtual bool currentFrameKnownToBeOpaque() { return false; }
+
   virtual void draw(WebCore::GraphicsContext*,
                     const WebCore::FloatRect&,
                     const WebCore::FloatRect&,

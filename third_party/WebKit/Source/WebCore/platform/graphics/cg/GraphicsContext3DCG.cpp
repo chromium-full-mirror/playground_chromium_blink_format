@@ -125,8 +125,7 @@ bool GraphicsContext3D::ImageExtractor::extractImage(
     bool ignoreGammaAndColorProfile) {
   if (!m_image)
     return false;
-  bool hasAlpha =
-      m_image->isBitmapImage() ? m_image->currentFrameHasAlpha() : true;
+  bool hasAlpha = !m_image->currentFrameKnownToBeOpaque();
   if ((ignoreGammaAndColorProfile || (hasAlpha && !premultiplyAlpha)) &&
       m_image->data()) {
     ImageSource decoder(ImageSource::AlphaNotPremultiplied,

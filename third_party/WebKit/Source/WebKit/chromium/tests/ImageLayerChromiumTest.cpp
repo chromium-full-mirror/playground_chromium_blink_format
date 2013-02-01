@@ -65,8 +65,8 @@ class TestImage : public Image {
 
   virtual bool isBitmapImage() const { return true; }
 
-  virtual bool currentFrameHasAlpha() {
-    return !m_nativeImage->bitmap().isOpaque();
+  virtual bool currentFrameKnownToBeOpaque() {
+    return m_nativeImage->bitmap().isOpaque();
   }
 
   virtual IntSize size() const { return m_size; }

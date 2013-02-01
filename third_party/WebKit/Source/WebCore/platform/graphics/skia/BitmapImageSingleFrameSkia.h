@@ -54,7 +54,7 @@ class BitmapImageSingleFrameSkia : public Image {
 
   virtual bool isBitmapImage() const;
 
-  virtual bool currentFrameHasAlpha();
+  virtual bool currentFrameKnownToBeOpaque() OVERRIDE;
 
   virtual IntSize size() const;
 

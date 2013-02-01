@@ -101,7 +101,7 @@ PassRefPtr<Image> StyleCachedImage::image(RenderObject* renderer,
   return m_image->imageForRenderer(renderer);
 }
 
-bool StyleCachedImage::hasAlpha(const RenderObject* renderer) const {
-  return m_image->currentFrameHasAlpha(renderer);
+bool StyleCachedImage::knownToBeOpaque(const RenderObject* renderer) const {
+  return m_image->currentFrameKnownToBeOpaque(renderer);
 }
 }

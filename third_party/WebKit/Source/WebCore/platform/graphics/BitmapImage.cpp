@@ -311,8 +311,8 @@ bool BitmapImage::frameHasAlphaAtIndex(size_t index) {
   return m_source.frameHasAlphaAtIndex(index);
 }
 
-bool BitmapImage::currentFrameHasAlpha() {
-  return frameHasAlphaAtIndex(currentFrame());
+bool BitmapImage::currentFrameKnownToBeOpaque() {
+  return !frameHasAlphaAtIndex(currentFrame());
 }
 
 ImageOrientation BitmapImage::currentFrameOrientation() {

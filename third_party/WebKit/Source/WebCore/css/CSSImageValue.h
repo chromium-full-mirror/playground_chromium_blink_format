@@ -58,7 +58,7 @@ class CSSImageValue : public CSSValue {
 
   void reportDescendantMemoryUsage(MemoryObjectInfo*) const;
 
-  bool hasAlpha(const RenderObject*) const;
+  bool knownToBeOpaque(const RenderObject*) const;
 
   void setInitiator(const AtomicString& name) { m_initiatorName = name; }
 

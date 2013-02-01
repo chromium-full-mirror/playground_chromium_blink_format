@@ -115,8 +115,8 @@ PassRefPtr<Image> StyleCachedImageSet::image(RenderObject* renderer,
   return m_bestFitImage->imageForRenderer(renderer);
 }
 
-bool StyleCachedImageSet::hasAlpha(const RenderObject* renderer) const {
-  return m_bestFitImage->currentFrameHasAlpha(renderer);
+bool StyleCachedImageSet::knownToBeOpaque(const RenderObject* renderer) const {
+  return m_bestFitImage->currentFrameKnownToBeOpaque(renderer);
 }
 
 }  // namespace WebCore

@@ -8,8 +8,8 @@ bool BitmapImageSingleFrameSkia::isBitmapImage() const {
   return true;
 }
 
-bool BitmapImageSingleFrameSkia::currentFrameHasAlpha() {
-  return !m_nativeImage.bitmap().isOpaque();
+bool BitmapImageSingleFrameSkia::currentFrameKnownToBeOpaque() {
+  return m_nativeImage.bitmap().isOpaque();
 }
 
 IntSize BitmapImageSingleFrameSkia::size() const {

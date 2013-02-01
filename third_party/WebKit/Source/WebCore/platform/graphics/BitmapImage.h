@@ -179,7 +179,7 @@ class BitmapImage : public Image {
 #endif
 
   virtual NativeImagePtr nativeImageForCurrentFrame();
-  virtual bool currentFrameHasAlpha();
+  virtual bool currentFrameKnownToBeOpaque() OVERRIDE;
 
   ImageOrientation currentFrameOrientation();
 

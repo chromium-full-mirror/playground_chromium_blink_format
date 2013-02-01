@@ -71,6 +71,9 @@ class PDFDocumentImage : public Image {
                     CompositeOperator,
                     BlendMode);
 
+  // FIXME: Implement this to be less conservative.
+  virtual bool currentFrameKnownToBeOpaque() OVERRIDE { return false; }
+
   void setCurrentPage(int);
   int pageCount() const;
   void adjustCTM(GraphicsContext*) const;

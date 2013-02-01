@@ -58,7 +58,7 @@ class StyleGeneratedImage : public StyleImage {
   virtual void addClient(RenderObject*);
   virtual void removeClient(RenderObject*);
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const;
-  virtual bool hasAlpha(const RenderObject*) const OVERRIDE;
+  virtual bool knownToBeOpaque(const RenderObject*) const OVERRIDE;
 
  private:
   StyleGeneratedImage(PassRefPtr<CSSImageGeneratorValue>);
