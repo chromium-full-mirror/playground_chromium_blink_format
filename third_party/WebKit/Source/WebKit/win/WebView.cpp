@@ -5533,11 +5533,15 @@ void WebView::resetIME(Frame* targetFrame) {
 
 void WebView::updateSelectionForIME() {
   Frame* targetFrame = m_page->focusController()->focusedOrMainFrame();
-
-  if (!targetFrame)
+  if (!targetFrame || !targetFrame->editor()->hasComposition())
     return;
 
-  if (!targetFrame->editor()->cancelCompositionIfSelectionIsInvalid())
+  if (targetFrame->editor()->ignoreCompositionSelectionChange())
+    return;
+
+  unsigned start;
+  unsigned end;
+  if (!targetFrame->editor()->getCompositionSelection(start, end))
     resetIME(targetFrame);
 }
 
