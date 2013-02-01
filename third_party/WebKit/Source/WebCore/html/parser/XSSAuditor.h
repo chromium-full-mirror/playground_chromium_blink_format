@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class DidBlockScriptRequest;
+class Document;
 class HTMLDocumentParser;
 
 class XSSAuditor {
@@ -42,6 +43,7 @@ class XSSAuditor {
  public:
   explicit XSSAuditor(HTMLDocumentParser*);
 
+  void init(Document*);
   PassOwnPtr<DidBlockScriptRequest> filterToken(HTMLToken&);
 
  private:
@@ -50,8 +52,6 @@ class XSSAuditor {
   enum State { Uninitialized, Initialized };
 
   enum AttributeKind { NormalAttribute, SrcLikeAttribute, ScriptLikeAttribute };
-
-  void init();
 
   bool filterStartToken(HTMLToken&);
   void filterEndToken(HTMLToken&);
