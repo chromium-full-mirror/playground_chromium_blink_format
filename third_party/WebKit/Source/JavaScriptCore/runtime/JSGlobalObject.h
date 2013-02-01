@@ -492,11 +492,6 @@ class JSGlobalObject : public JSSegmentedVariableObject {
   UnlinkedEvalCodeBlock* createEvalCodeBlock(CallFrame*,
                                              EvalExecutable*,
                                              JSObject** exception);
-  UnlinkedFunctionExecutable* createFunctionExecutableFromGlobalCode(
-      CallFrame*,
-      const Identifier&,
-      const SourceCode&,
-      JSObject** exception);
 
  protected:
   static const unsigned StructureFlags =
