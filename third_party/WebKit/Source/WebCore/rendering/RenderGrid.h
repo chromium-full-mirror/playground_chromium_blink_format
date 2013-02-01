@@ -49,6 +49,8 @@ class RenderGrid : public RenderBlock {
   virtual bool isRenderGrid() const OVERRIDE { return true; }
   virtual void computePreferredLogicalWidths() OVERRIDE;
 
+  LayoutUnit computePreferredTrackWidth(const Length&, size_t) const;
+
   enum TrackSizingDirection { ForColumns, ForRows };
   void computedUsedBreadthOfGridTracks(TrackSizingDirection,
                                        Vector<GridTrack>& columnTracks,
