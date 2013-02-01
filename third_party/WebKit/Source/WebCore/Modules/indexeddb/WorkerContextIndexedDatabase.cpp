@@ -38,9 +38,7 @@
 
 namespace WebCore {
 
-WorkerContextIndexedDatabase::WorkerContextIndexedDatabase(
-    ScriptExecutionContext* context)
-    : m_context(context) {}
+WorkerContextIndexedDatabase::WorkerContextIndexedDatabase() {}
 
 WorkerContextIndexedDatabase::~WorkerContextIndexedDatabase() {}
 
@@ -54,7 +52,7 @@ WorkerContextIndexedDatabase* WorkerContextIndexedDatabase::from(
       static_cast<WorkerContextIndexedDatabase*>(
           Supplement<ScriptExecutionContext>::from(context, supplementName()));
   if (!supplement) {
-    supplement = new WorkerContextIndexedDatabase(context);
+    supplement = new WorkerContextIndexedDatabase();
     provideTo(context, supplementName(), adoptPtr(supplement));
   }
   return supplement;
@@ -66,8 +64,6 @@ IDBFactory* WorkerContextIndexedDatabase::indexedDB(
 }
 
 IDBFactory* WorkerContextIndexedDatabase::indexedDB() {
-  if (!m_context->securityOrigin()->canAccessDatabase())
-    return 0;
   if (!m_factoryBackend)
     m_factoryBackend = IDBFactoryBackendInterface::create();
   if (!m_idbFactory)
