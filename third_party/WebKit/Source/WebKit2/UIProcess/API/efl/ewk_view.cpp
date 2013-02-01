@@ -567,7 +567,7 @@ Evas_Object* ewk_view_base_add(Evas* canvas,
                                WKPageGroupRef pageGroupRef,
                                EwkView::ViewBehavior behavior) {
   return createEwkView(canvas, createEwkViewSmartClass(),
-                       contextRef ? EwkContext::create(toImpl(contextRef))
+                       contextRef ? EwkContext::create(contextRef)
                                   : EwkContext::defaultContext(),
                        pageGroupRef, behavior);
 }
