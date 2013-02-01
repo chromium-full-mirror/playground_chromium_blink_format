@@ -50,12 +50,9 @@ class WorkQueue::WorkItemQt : public QObject {
     connect(m_source, m_signal, SLOT(execute()), Qt::QueuedConnection);
   }
 
-  ~WorkItemQt() {}
+  ~WorkItemQt() { m_queue->deref(); }
 
-  Q_SLOT void execute() {
-    if (m_queue->m_isValid)
-      m_function();
-  }
+  Q_SLOT void execute() { m_function(); }
 
   Q_SLOT void executeAndDelete() {
     execute();
@@ -98,6 +95,7 @@ void WorkQueue::platformInvalidate() {
 }
 
 void WorkQueue::dispatch(const Function<void()>& function) {
+  ref();
   WorkQueue::WorkItemQt* itemQt = new WorkQueue::WorkItemQt(this, function);
   itemQt->moveToThread(m_workThread);
   QMetaObject::invokeMethod(itemQt, "executeAndDelete", Qt::QueuedConnection);
@@ -105,6 +103,7 @@ void WorkQueue::dispatch(const Function<void()>& function) {
 
 void WorkQueue::dispatchAfterDelay(const Function<void()>& function,
                                    double delayInSecond) {
+  ref();
   WorkQueue::WorkItemQt* itemQt = new WorkQueue::WorkItemQt(this, function);
   itemQt->startTimer(static_cast<int>(delayInSecond * 1000));
   itemQt->moveToThread(m_workThread);
