@@ -2366,8 +2366,10 @@ void Editor::markAndReplaceFor(PassRefPtr<SpellCheckRequest> request,
       VisibleSelection selectionToReplace(rangeToReplace.get(), DOWNSTREAM);
 
       // adding links should be done only immediately after they are typed
+      int resultEnd = resultLocation + resultLength;
       if (result->type == TextCheckingTypeLink &&
-          selectionOffset > resultLocation + resultLength + 1)
+          (selectionOffset > resultEnd + 1 ||
+           selectionOffset <= resultLocation))
         continue;
 
       if (!(shouldPerformReplacement || shouldCheckForCorrection ||
