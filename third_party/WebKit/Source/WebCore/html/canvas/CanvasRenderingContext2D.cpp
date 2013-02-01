@@ -913,6 +913,11 @@ void CanvasRenderingContext2D::fill(const String& windingRuleString) {
   if (!state().m_invertibleCTM)
     return;
 
+  // If gradient size is zero, then paint nothing.
+  Gradient* gradient = c->fillGradient();
+  if (gradient && gradient->isZeroSize())
+    return;
+
   if (!m_path.isEmpty()) {
     WindRule windRule = c->fillRule();
     WindRule newWindRule = RULE_NONZERO;
@@ -945,6 +950,11 @@ void CanvasRenderingContext2D::stroke() {
   if (!c)
     return;
   if (!state().m_invertibleCTM)
+    return;
+
+  // If gradient size is zero, then paint nothing.
+  Gradient* gradient = c->strokeGradient();
+  if (gradient && gradient->isZeroSize())
     return;
 
   if (!m_path.isEmpty()) {
@@ -1121,6 +1131,11 @@ void CanvasRenderingContext2D::strokeRect(float x,
   if (!c)
     return;
   if (!state().m_invertibleCTM)
+    return;
+
+  // If gradient size is zero, then paint nothing.
+  Gradient* gradient = c->strokeGradient();
+  if (gradient && gradient->isZeroSize())
     return;
 
   FloatRect rect(x, y, width, height);
@@ -2370,6 +2385,15 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
   if (!isfinite(x) | !isfinite(y))
     return;
   if (useMaxWidth && !isfinite(maxWidth))
+    return;
+
+  // If gradient size is zero, then paint nothing.
+  Gradient* gradient = c->strokeGradient();
+  if (!fill && gradient && gradient->isZeroSize())
+    return;
+
+  gradient = c->fillGradient();
+  if (fill && gradient && gradient->isZeroSize())
     return;
 
   FontCachePurgePreventer fontCachePurgePreventer;
