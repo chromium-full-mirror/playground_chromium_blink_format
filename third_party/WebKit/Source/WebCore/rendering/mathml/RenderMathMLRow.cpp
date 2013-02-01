@@ -53,6 +53,13 @@ RenderMathMLRow* RenderMathMLRow::createAnonymousWithParentRenderer(
 void RenderMathMLRow::computePreferredLogicalWidths() {
   ASSERT(preferredLogicalWidthsDirty() && needsLayout());
 
+#ifndef NDEBUG
+  // FIXME: Remove the setNeedsLayoutIsForbidden calls once mathml stops
+  // modifying the render tree here.
+  bool oldSetNeedsLayoutIsForbidden = isSetNeedsLayoutForbidden();
+  setNeedsLayoutIsForbidden(false);
+#endif
+
   computeChildrenPreferredLogicalHeights();
   int stretchLogicalHeight = 0;
   for (RenderObject* child = firstChild(); child;
@@ -81,6 +88,10 @@ void RenderMathMLRow::computePreferredLogicalWidths() {
         renderMo->stretchToHeight(stretchLogicalHeight);
     }
   }
+
+#ifndef NDEBUG
+  setNeedsLayoutIsForbidden(oldSetNeedsLayoutIsForbidden);
+#endif
 
   RenderMathMLBlock::computePreferredLogicalWidths();
 
