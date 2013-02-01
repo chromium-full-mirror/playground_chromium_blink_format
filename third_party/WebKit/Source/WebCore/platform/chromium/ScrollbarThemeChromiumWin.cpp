@@ -65,7 +65,9 @@ int ScrollbarThemeChromiumWin::scrollbarThickness(
   if (!thickness) {
     if (isRunningLayoutTest())
       return kMacScrollbarSize[controlSize];
-    thickness = GetSystemMetrics(SM_CXVSCROLL);
+    thickness = IntSize(WebKit::Platform::current()->themeEngine()->getSize(
+                            SBP_ARROWBTN))
+                    .width();
   }
   return thickness;
 }
