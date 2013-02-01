@@ -23,6 +23,10 @@
 
 #include "FullscreenVideoControllerGStreamer.h"
 
+#if PLATFORM(GTK)
+#include "FullscreenVideoControllerGtk.h"
+#endif
+
 #include "GStreamerGWorld.h"
 #include "MediaPlayer.h"
 #include "MediaPlayerPrivateGStreamer.h"
@@ -45,6 +49,16 @@ void playerMuteChangedCallback(GObject* element,
                                GParamSpec* pspec,
                                FullscreenVideoControllerGStreamer* controller) {
   controller->muteChanged();
+}
+
+PassOwnPtr<FullscreenVideoControllerGStreamer>
+FullscreenVideoControllerGStreamer::create(
+    MediaPlayerPrivateGStreamer* player) {
+#if PLATFORM(GTK)
+  return adoptPtr(new FullscreenVideoControllerGtk(player));
+#else
+  return nullptr;
+#endif
 }
 
 FullscreenVideoControllerGStreamer::FullscreenVideoControllerGStreamer(

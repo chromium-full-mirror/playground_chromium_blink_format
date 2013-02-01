@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2010 Igalia S.L
+ *  Copyright (C) 2013 Igalia S.L
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Library General Public
@@ -19,42 +19,42 @@
 
 #include "config.h"
 
-#if ENABLE(VIDEO) && !defined(GST_API_VERSION_1)
+#if ENABLE(VIDEO) && USE(GSTREAMER) && USE(NATIVE_FULLSCREEN_VIDEO)
 
-#include "FullscreenVideoController.h"
+#include "FullscreenVideoControllerGtk.h"
 
+#include "FullscreenVideoControllerGStreamer.h"
 #include "GRefPtrGtk.h"
+#include "GStreamerGWorld.h"
 #include "GtkVersioning.h"
 #include "MediaPlayer.h"
+#include "MediaPlayerPrivateGStreamer.h"
 
 #include <gdk/gdk.h>
 #include <gdk/gdkkeysyms.h>
 #include <glib/gi18n-lib.h>
-#include <gst/gst.h>
 #include <gtk/gtk.h>
-
-using namespace std;
-using namespace WebCore;
+#include <wtf/text/CString.h>
 
 #define HUD_AUTO_HIDE_INTERVAL 3000       // 3 seconds
 #define PROGRESS_BAR_UPDATE_INTERVAL 150  // 150ms
-#define VOLUME_UP_OFFSET 0.05             // 5%
-#define VOLUME_DOWN_OFFSET 0.05           // 5%
 
 // Use symbolic icons only if we build with GTK+-3 support. They could
 // be enabled for the GTK+2 build but we'd need to bump the required
 // version to at least 2.22.
-#if GTK_MAJOR_VERSION < 3
-#define PLAY_ICON_NAME "media-playback-start"
-#define PAUSE_ICON_NAME "media-playback-pause"
-#define EXIT_FULLSCREEN_ICON_NAME "view-restore"
+#if GTK_MAJOR_VERSION > 2
+#define ICON_NAME_SUFFIX "-symbolic"
 #else
-#define PLAY_ICON_NAME "media-playback-start-symbolic"
-#define PAUSE_ICON_NAME "media-playback-pause-symbolic"
-#define EXIT_FULLSCREEN_ICON_NAME "view-restore-symbolic"
+#define ICON_NAME_SUFFIX
 #endif
 
-static gboolean hideHudCallback(FullscreenVideoController* controller) {
+#define PLAY_ICON_NAME "media-playback-start" ICON_NAME_SUFFIX
+#define PAUSE_ICON_NAME "media-playback-pause" ICON_NAME_SUFFIX
+#define EXIT_FULLSCREEN_ICON_NAME "view-restore" ICON_NAME_SUFFIX
+
+namespace WebCore {
+
+static gboolean hideHudCallback(FullscreenVideoControllerGtk* controller) {
   controller->hideHud();
   return FALSE;
 }
@@ -62,7 +62,7 @@ static gboolean hideHudCallback(FullscreenVideoController* controller) {
 static gboolean onFullscreenGtkMotionNotifyEvent(
     GtkWidget* widget,
     GdkEventMotion* event,
-    FullscreenVideoController* controller) {
+    FullscreenVideoControllerGtk* controller) {
   controller->showHud(true);
   return TRUE;
 }
@@ -70,7 +70,7 @@ static gboolean onFullscreenGtkMotionNotifyEvent(
 static void onFullscreenGtkActiveNotification(
     GtkWidget* widget,
     GParamSpec* property,
-    FullscreenVideoController* controller) {
+    FullscreenVideoControllerGtk* controller) {
   if (!gtk_window_is_active(GTK_WINDOW(widget)))
     controller->hideHud();
 }
@@ -78,34 +78,35 @@ static void onFullscreenGtkActiveNotification(
 static gboolean onFullscreenGtkConfigureEvent(
     GtkWidget* widget,
     GdkEventConfigure* event,
-    FullscreenVideoController* controller) {
+    FullscreenVideoControllerGtk* controller) {
   controller->gtkConfigure(event);
   return TRUE;
 }
 
 static void onFullscreenGtkDestroy(GtkWidget* widget,
-                                   FullscreenVideoController* controller) {
+                                   FullscreenVideoControllerGtk* controller) {
   controller->exitFullscreen();
 }
 
 static void togglePlayPauseActivated(GtkAction* action,
-                                     FullscreenVideoController* controller) {
+                                     FullscreenVideoControllerGtk* controller) {
   controller->togglePlay();
 }
 
 static void exitFullscreenActivated(GtkAction* action,
-                                    FullscreenVideoController* controller) {
+                                    FullscreenVideoControllerGtk* controller) {
   controller->exitOnUserRequest();
 }
 
 static gboolean progressBarUpdateCallback(
-    FullscreenVideoController* controller) {
+    FullscreenVideoControllerGtk* controller) {
   return controller->updateHudProgressBar();
 }
 
-static gboolean timeScaleButtonPressed(GtkWidget* widget,
-                                       GdkEventButton* event,
-                                       FullscreenVideoController* controller) {
+static gboolean timeScaleButtonPressed(
+    GtkWidget* widget,
+    GdkEventButton* event,
+    FullscreenVideoControllerGtk* controller) {
   if (event->type != GDK_BUTTON_PRESS)
     return FALSE;
 
@@ -113,64 +114,49 @@ static gboolean timeScaleButtonPressed(GtkWidget* widget,
   return FALSE;
 }
 
-static gboolean timeScaleButtonReleased(GtkWidget* widget,
-                                        GdkEventButton* event,
-                                        FullscreenVideoController* controller) {
+static gboolean timeScaleButtonReleased(
+    GtkWidget* widget,
+    GdkEventButton* event,
+    FullscreenVideoControllerGtk* controller) {
   controller->endSeek();
   return FALSE;
 }
 
 static void timeScaleValueChanged(GtkWidget* widget,
-                                  FullscreenVideoController* controller) {
+                                  FullscreenVideoControllerGtk* controller) {
   controller->doSeek();
 }
 
 static void volumeValueChanged(GtkScaleButton* button,
                                gdouble value,
-                               FullscreenVideoController* controller) {
+                               FullscreenVideoControllerGtk* controller) {
   controller->setVolume(static_cast<float>(value));
 }
 
-void playerVolumeChangedCallback(GObject* element,
-                                 GParamSpec* pspec,
-                                 FullscreenVideoController* controller) {
-  controller->volumeChanged();
-}
-
-void playerMuteChangedCallback(GObject* element,
-                               GParamSpec* pspec,
-                               FullscreenVideoController* controller) {
-  controller->muteChanged();
-}
-
-FullscreenVideoController::FullscreenVideoController()
-    : m_hudTimeoutId(0),
+FullscreenVideoControllerGtk::FullscreenVideoControllerGtk(
+    MediaPlayerPrivateGStreamer* player)
+    : FullscreenVideoControllerGStreamer(player),
+      m_hudTimeoutId(0),
       m_progressBarUpdateId(0),
       m_seekLock(false),
       m_window(0),
-      m_hudWindow(0) {}
+      m_hudWindow(0),
+      m_keyPressSignalId(0),
+      m_destroySignalId(0),
+      m_isActiveSignalId(0),
+      m_motionNotifySignalId(0),
+      m_configureEventSignalId(0),
+      m_hudMotionNotifySignalId(0),
+      m_timeScaleButtonPressedSignalId(0),
+      m_timeScaleButtonReleasedSignalId(0),
+      m_playActionActivateSignalId(0),
+      m_exitFullcreenActionActivateSignalId(0) {}
 
-FullscreenVideoController::~FullscreenVideoController() {
-  exitFullscreen();
-}
-
-void FullscreenVideoController::setMediaElement(
-    HTMLMediaElement* mediaElement) {
-  if (mediaElement == m_mediaElement)
-    return;
-
-  m_mediaElement = mediaElement;
-  if (!m_mediaElement) {
-    // Can't do full-screen, just get out
-    exitFullscreen();
-  }
-}
-
-void FullscreenVideoController::gtkConfigure(GdkEventConfigure* event) {
+void FullscreenVideoControllerGtk::gtkConfigure(GdkEventConfigure* event) {
   updateHudPosition();
 }
 
-void FullscreenVideoController::showHud(bool autoHide) {
+void FullscreenVideoControllerGtk::showHud(bool autoHide) {
   if (!m_hudWindow)
     return;
 
@@ -201,7 +187,7 @@ void FullscreenVideoController::showHud(bool autoHide) {
                       reinterpret_cast<GSourceFunc>(hideHudCallback), this);
 }
 
-void FullscreenVideoController::hideHud() {
+void FullscreenVideoControllerGtk::hideHud() {
   if (m_hudTimeoutId) {
     g_source_remove(m_hudTimeoutId);
     m_hudTimeoutId = 0;
@@ -234,11 +220,9 @@ void FullscreenVideoController::hideHud() {
 static gboolean onFullscreenGtkKeyPressEvent(
     GtkWidget* widget,
     GdkEventKey* event,
-    FullscreenVideoController* controller) {
+    FullscreenVideoControllerGtk* controller) {
   switch (event->keyval) {
     case GDK_Escape:
-    case 'f':
-    case 'F':
       controller->exitOnUserRequest();
       break;
     case GDK_space:
@@ -246,12 +230,10 @@ static gboolean onFullscreenGtkKeyPressEvent(
       controller->togglePlay();
       break;
     case GDK_Up:
-      // volume up
-      controller->setVolume(controller->volume() + VOLUME_UP_OFFSET);
+      controller->increaseVolume();
       break;
     case GDK_Down:
-      // volume down
-      controller->setVolume(controller->volume() - VOLUME_DOWN_OFFSET);
+      controller->decreaseVolume();
       break;
     default:
       break;
@@ -260,26 +242,9 @@ static gboolean onFullscreenGtkKeyPressEvent(
   return TRUE;
 }
 
-void FullscreenVideoController::enterFullscreen() {
-  if (!m_mediaElement)
-    return;
-
-  if (m_mediaElement->platformMedia().type !=
-      WebCore::PlatformMedia::GStreamerGWorldType)
-    return;
-
-  m_gstreamerGWorld = m_mediaElement->platformMedia().media.gstreamerGWorld;
-  if (!m_gstreamerGWorld->enterFullscreen())
-    return;
-
+void FullscreenVideoControllerGtk::initializeWindow() {
   m_window = reinterpret_cast<GtkWidget*>(
       m_gstreamerGWorld->platformVideoWindow()->window());
-
-  GstElement* pipeline = m_gstreamerGWorld->pipeline();
-  g_signal_connect(pipeline, "notify::volume",
-                   G_CALLBACK(playerVolumeChangedCallback), this);
-  g_signal_connect(pipeline, "notify::mute",
-                   G_CALLBACK(playerMuteChangedCallback), this);
 
   if (!m_hudWindow)
     createHud();
@@ -294,12 +259,14 @@ void FullscreenVideoController::enterFullscreen() {
 #endif
   gtk_widget_set_double_buffered(m_window, FALSE);
 
-  g_signal_connect(m_window, "key-press-event",
-                   G_CALLBACK(onFullscreenGtkKeyPressEvent), this);
-  g_signal_connect(m_window, "destroy", G_CALLBACK(onFullscreenGtkDestroy),
-                   this);
-  g_signal_connect(m_window, "notify::is-active",
-                   G_CALLBACK(onFullscreenGtkActiveNotification), this);
+  m_keyPressSignalId =
+      g_signal_connect(m_window, "key-press-event",
+                       G_CALLBACK(onFullscreenGtkKeyPressEvent), this);
+  m_destroySignalId = g_signal_connect(
+      m_window, "destroy", G_CALLBACK(onFullscreenGtkDestroy), this);
+  m_isActiveSignalId =
+      g_signal_connect(m_window, "notify::is-active",
+                       G_CALLBACK(onFullscreenGtkActiveNotification), this);
 
   gtk_widget_show_all(m_window);
 
@@ -307,16 +274,18 @@ void FullscreenVideoController::enterFullscreen() {
   GRefPtr<GdkCursor> cursor(adoptGRef(blankCursor()));
   gdk_window_set_cursor(window, cursor.get());
 
-  g_signal_connect(m_window, "motion-notify-event",
-                   G_CALLBACK(onFullscreenGtkMotionNotifyEvent), this);
-  g_signal_connect(m_window, "configure-event",
-                   G_CALLBACK(onFullscreenGtkConfigureEvent), this);
+  m_motionNotifySignalId =
+      g_signal_connect(m_window, "motion-notify-event",
+                       G_CALLBACK(onFullscreenGtkMotionNotifyEvent), this);
+  m_configureEventSignalId =
+      g_signal_connect(m_window, "configure-event",
+                       G_CALLBACK(onFullscreenGtkConfigureEvent), this);
 
   gtk_window_fullscreen(GTK_WINDOW(m_window));
   showHud(true);
 }
 
-void FullscreenVideoController::updateHudPosition() {
+void FullscreenVideoControllerGtk::updateHudPosition() {
   if (!m_hudWindow)
     return;
 
@@ -342,30 +311,23 @@ void FullscreenVideoController::updateHudPosition() {
       fullscreenRectangle.height + fullscreenRectangle.y - hudHeight);
 }
 
-void FullscreenVideoController::exitOnUserRequest() {
-  m_mediaElement->exitFullscreen();
-}
-
-void FullscreenVideoController::exitFullscreen() {
+void FullscreenVideoControllerGtk::destroyWindow() {
   if (!m_hudWindow)
     return;
 
-  g_signal_handlers_disconnect_by_func(
-      m_window, reinterpret_cast<void*>(onFullscreenGtkKeyPressEvent), this);
-  g_signal_handlers_disconnect_by_func(
-      m_window, reinterpret_cast<void*>(onFullscreenGtkDestroy), this);
-  g_signal_handlers_disconnect_by_func(
-      m_window, reinterpret_cast<void*>(onFullscreenGtkMotionNotifyEvent),
-      this);
-  g_signal_handlers_disconnect_by_func(
-      m_window, reinterpret_cast<void*>(onFullscreenGtkConfigureEvent), this);
-
-  GstElement* pipeline =
-      m_mediaElement->platformMedia().media.gstreamerGWorld->pipeline();
-  g_signal_handlers_disconnect_by_func(
-      pipeline, reinterpret_cast<void*>(playerVolumeChangedCallback), this);
-  g_signal_handlers_disconnect_by_func(
-      pipeline, reinterpret_cast<void*>(playerMuteChangedCallback), this);
+  g_signal_handler_disconnect(m_window, m_keyPressSignalId);
+  g_signal_handler_disconnect(m_window, m_destroySignalId);
+  g_signal_handler_disconnect(m_window, m_isActiveSignalId);
+  g_signal_handler_disconnect(m_window, m_motionNotifySignalId);
+  g_signal_handler_disconnect(m_window, m_configureEventSignalId);
+  g_signal_handler_disconnect(m_hudWindow, m_hudMotionNotifySignalId);
+  g_signal_handler_disconnect(m_timeHScale, m_timeScaleButtonPressedSignalId);
+  g_signal_handler_disconnect(m_timeHScale, m_timeScaleButtonReleasedSignalId);
+  g_signal_handler_disconnect(m_timeHScale, m_hscaleUpdateId);
+  g_signal_handler_disconnect(m_volumeButton, m_volumeUpdateId);
+  g_signal_handler_disconnect(m_playPauseAction, m_playActionActivateSignalId);
+  g_signal_handler_disconnect(m_exitFullscreenAction,
+                              m_exitFullcreenActionActivateSignalId);
 
   if (m_hudTimeoutId) {
     g_source_remove(m_hudTimeoutId);
@@ -377,146 +339,56 @@ void FullscreenVideoController::exitFullscreen() {
     m_progressBarUpdateId = 0;
   }
 
-  if (m_mediaElement->platformMedia().type ==
-      WebCore::PlatformMedia::GStreamerGWorldType)
-    m_mediaElement->platformMedia().media.gstreamerGWorld->exitFullscreen();
-
   gtk_widget_hide(m_window);
 
-  gtk_widget_destroy(m_hudWindow);
+  if (m_hudWindow)
+    gtk_widget_destroy(m_hudWindow);
   m_hudWindow = 0;
 }
 
-bool FullscreenVideoController::canPlay() const {
-  return m_mediaElement && m_mediaElement->canPlay();
-}
-
-void FullscreenVideoController::play() {
-  if (m_mediaElement)
-    m_mediaElement->play();
-
-  playStateChanged();
-  showHud(true);
-}
-
-void FullscreenVideoController::pause() {
-  if (m_mediaElement)
-    m_mediaElement->pause();
-
-  playStateChanged();
-  showHud(false);
-}
-
-void FullscreenVideoController::playStateChanged() {
-  if (canPlay())
+void FullscreenVideoControllerGtk::playStateChanged() {
+  if (m_client->mediaPlayerIsPaused())
     g_object_set(m_playPauseAction, "tooltip", _("Play"), "icon-name",
                  PLAY_ICON_NAME, NULL);
   else
     g_object_set(m_playPauseAction, "tooltip", _("Pause"), "icon-name",
                  PAUSE_ICON_NAME, NULL);
+  showHud(!m_client->mediaPlayerIsPaused());
 }
 
-void FullscreenVideoController::togglePlay() {
-  if (canPlay())
-    play();
-  else
-    pause();
-}
-
-float FullscreenVideoController::volume() const {
-  return m_mediaElement ? m_mediaElement->volume() : 0;
-}
-
-bool FullscreenVideoController::muted() const {
-  return m_mediaElement ? m_mediaElement->muted() : false;
-}
-
-void FullscreenVideoController::setVolume(float volume) {
-  if (volume < 0.0 || volume > 1.0)
-    return;
-
-  if (m_mediaElement) {
-    ExceptionCode ec;
-    m_mediaElement->setVolume(volume, ec);
-  }
-}
-
-void FullscreenVideoController::volumeChanged() {
-  g_signal_handler_block(m_volumeButton, m_volumeUpdateId);
-  gtk_scale_button_set_value(GTK_SCALE_BUTTON(m_volumeButton), volume());
-  g_signal_handler_unblock(m_volumeButton, m_volumeUpdateId);
-}
-
-void FullscreenVideoController::muteChanged() {
+void FullscreenVideoControllerGtk::volumeChanged() {
   g_signal_handler_block(m_volumeButton, m_volumeUpdateId);
   gtk_scale_button_set_value(GTK_SCALE_BUTTON(m_volumeButton),
-                             muted() ? 0 : volume());
+                             m_player->volume());
   g_signal_handler_unblock(m_volumeButton, m_volumeUpdateId);
 }
 
-float FullscreenVideoController::currentTime() const {
-  return m_mediaElement ? m_mediaElement->currentTime() : 0;
+void FullscreenVideoControllerGtk::muteChanged() {
+  g_signal_handler_block(m_volumeButton, m_volumeUpdateId);
+  gtk_scale_button_set_value(GTK_SCALE_BUTTON(m_volumeButton),
+                             m_player->muted() ? 0 : m_player->volume());
+  g_signal_handler_unblock(m_volumeButton, m_volumeUpdateId);
 }
 
-void FullscreenVideoController::setCurrentTime(float value) {
-  if (m_mediaElement) {
-    ExceptionCode ec;
-    m_mediaElement->setCurrentTime(value, ec);
-  }
-}
-
-float FullscreenVideoController::duration() const {
-  return m_mediaElement ? m_mediaElement->duration() : 0;
-}
-
-float FullscreenVideoController::percentLoaded() const {
-  return m_mediaElement ? m_mediaElement->percentLoaded() : 0;
-}
-
-void FullscreenVideoController::beginSeek() {
+void FullscreenVideoControllerGtk::beginSeek() {
   m_seekLock = true;
-
-  if (m_mediaElement)
-    m_mediaElement->beginScrubbing();
 }
 
-void FullscreenVideoController::doSeek() {
+void FullscreenVideoControllerGtk::doSeek() {
   if (!m_seekLock)
     return;
 
-  setCurrentTime(gtk_range_get_value(GTK_RANGE(m_timeHScale)) * duration() /
-                 100);
+  m_player->seek(gtk_range_get_value(GTK_RANGE(m_timeHScale)) *
+                 m_player->duration() / 100);
 }
 
-void FullscreenVideoController::endSeek() {
-  if (m_mediaElement)
-    m_mediaElement->endScrubbing();
-
+void FullscreenVideoControllerGtk::endSeek() {
   m_seekLock = false;
 }
 
-static String timeToString(float time) {
-  if (!isfinite(time))
-    time = 0;
-  int seconds = fabsf(time);
-  int hours = seconds / (60 * 60);
-  int minutes = (seconds / 60) % 60;
-  seconds %= 60;
-
-  if (hours) {
-    if (hours > 9)
-      return String::format("%s%02d:%02d:%02d", (time < 0 ? "-" : ""), hours,
-                            minutes, seconds);
-    return String::format("%s%01d:%02d:%02d", (time < 0 ? "-" : ""), hours,
-                          minutes, seconds);
-  }
-
-  return String::format("%s%02d:%02d", (time < 0 ? "-" : ""), minutes, seconds);
-}
-
-gboolean FullscreenVideoController::updateHudProgressBar() {
-  float mediaDuration(duration());
-  float mediaPosition(currentTime());
+gboolean FullscreenVideoControllerGtk::updateHudProgressBar() {
+  float mediaDuration(m_player->duration());
+  float mediaPosition(m_player->currentTime());
 
   if (!m_seekLock) {
     gdouble value = 0.0;
@@ -529,7 +401,8 @@ gboolean FullscreenVideoController::updateHudProgressBar() {
     gtk_adjustment_set_value(adjustment, value);
   }
 
-  gtk_range_set_fill_level(GTK_RANGE(m_timeHScale), percentLoaded() * 100);
+  gtk_range_set_fill_level(GTK_RANGE(m_timeHScale),
+                           (m_player->maxTimeLoaded() / mediaDuration) * 100);
 
   gchar* label =
       g_strdup_printf("%s / %s", timeToString(mediaPosition).utf8().data(),
@@ -539,14 +412,15 @@ gboolean FullscreenVideoController::updateHudProgressBar() {
   return TRUE;
 }
 
-void FullscreenVideoController::createHud() {
+void FullscreenVideoControllerGtk::createHud() {
   m_hudWindow = gtk_window_new(GTK_WINDOW_POPUP);
   gtk_window_set_gravity(GTK_WINDOW(m_hudWindow), GDK_GRAVITY_SOUTH_WEST);
   gtk_window_set_type_hint(GTK_WINDOW(m_hudWindow),
                            GDK_WINDOW_TYPE_HINT_NORMAL);
 
-  g_signal_connect(m_hudWindow, "motion-notify-event",
-                   G_CALLBACK(onFullscreenGtkMotionNotifyEvent), this);
+  m_hudMotionNotifySignalId =
+      g_signal_connect(m_hudWindow, "motion-notify-event",
+                       G_CALLBACK(onFullscreenGtkMotionNotifyEvent), this);
 
 #ifdef GTK_API_VERSION_2
   GtkWidget* hbox = gtk_hbox_new(FALSE, 4);
@@ -557,10 +431,9 @@ void FullscreenVideoController::createHud() {
 
   m_playPauseAction = gtk_action_new(
       "play", _("Play / Pause"), _("Play or pause the media"), PAUSE_ICON_NAME);
-  g_signal_connect(m_playPauseAction, "activate",
-                   G_CALLBACK(togglePlayPauseActivated), this);
-
-  playStateChanged();
+  m_playActionActivateSignalId =
+      g_signal_connect(m_playPauseAction, "activate",
+                       G_CALLBACK(togglePlayPauseActivated), this);
 
   GtkWidget* item = gtk_action_create_tool_item(m_playPauseAction);
   gtk_box_pack_start(GTK_BOX(hbox), item, FALSE, TRUE, 0);
@@ -577,10 +450,12 @@ void FullscreenVideoController::createHud() {
 #endif
   gtk_scale_set_draw_value(GTK_SCALE(m_timeHScale), FALSE);
   gtk_range_set_show_fill_level(GTK_RANGE(m_timeHScale), TRUE);
-  g_signal_connect(m_timeHScale, "button-press-event",
-                   G_CALLBACK(timeScaleButtonPressed), this);
-  g_signal_connect(m_timeHScale, "button-release-event",
-                   G_CALLBACK(timeScaleButtonReleased), this);
+  m_timeScaleButtonPressedSignalId =
+      g_signal_connect(m_timeHScale, "button-press-event",
+                       G_CALLBACK(timeScaleButtonPressed), this);
+  m_timeScaleButtonReleasedSignalId =
+      g_signal_connect(m_timeHScale, "button-release-event",
+                       G_CALLBACK(timeScaleButtonReleased), this);
   m_hscaleUpdateId = g_signal_connect(m_timeHScale, "value-changed",
                                       G_CALLBACK(timeScaleValueChanged), this);
 
@@ -592,15 +467,17 @@ void FullscreenVideoController::createHud() {
   // Volume button.
   m_volumeButton = gtk_volume_button_new();
   gtk_box_pack_start(GTK_BOX(hbox), m_volumeButton, FALSE, TRUE, 0);
-  gtk_scale_button_set_value(GTK_SCALE_BUTTON(m_volumeButton), volume());
+  gtk_scale_button_set_value(GTK_SCALE_BUTTON(m_volumeButton),
+                             m_player->volume());
   m_volumeUpdateId = g_signal_connect(m_volumeButton, "value-changed",
                                       G_CALLBACK(volumeValueChanged), this);
 
   m_exitFullscreenAction =
       gtk_action_new("exit", _("Exit Fullscreen"),
                      _("Exit from fullscreen mode"), EXIT_FULLSCREEN_ICON_NAME);
-  g_signal_connect(m_exitFullscreenAction, "activate",
-                   G_CALLBACK(exitFullscreenActivated), this);
+  m_exitFullcreenActionActivateSignalId =
+      g_signal_connect(m_exitFullscreenAction, "activate",
+                       G_CALLBACK(exitFullscreenActivated), this);
   g_object_set(m_exitFullscreenAction, "icon-name", EXIT_FULLSCREEN_ICON_NAME,
                NULL);
   item = gtk_action_create_tool_item(m_exitFullscreenAction);
@@ -609,6 +486,9 @@ void FullscreenVideoController::createHud() {
   m_progressBarUpdateId = g_timeout_add(
       PROGRESS_BAR_UPDATE_INTERVAL,
       reinterpret_cast<GSourceFunc>(progressBarUpdateCallback), this);
+
+  playStateChanged();
 }
 
+}  // namespace WebCore
 #endif

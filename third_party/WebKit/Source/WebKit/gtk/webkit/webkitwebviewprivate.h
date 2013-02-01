@@ -24,7 +24,6 @@
 #define webkitwebviewprivate_h
 
 #include "AcceleratedCompositingContext.h"
-#include "FullscreenVideoController.h"
 #include "GeolocationClientMock.h"
 #include "GtkClickCounter.h"
 #include "GtkDragAndDropHelper.h"
@@ -93,10 +92,6 @@ struct _WebKitWebViewPrivate {
 
   gboolean disposing;
 
-#if ENABLE(VIDEO) && !defined(GST_API_VERSION_1)
-  FullscreenVideoController* fullscreenVideoController;
-#endif
-
   // These are hosted here because the DataSource object is
   // created too late in the frame loading process.
   GRefPtr<WebKitWebResource> mainResource;
@@ -152,9 +147,6 @@ GList* webkit_web_view_get_subresources(WebKitWebView*);
 
 void webkit_web_view_set_tooltip_text(WebKitWebView*, const char*);
 GtkMenu* webkit_web_view_get_context_menu(WebKitWebView*);
-
-void webViewEnterFullscreen(WebKitWebView* webView, WebCore::Node*);
-void webViewExitFullscreen(WebKitWebView* webView);
 
 void webkitWebViewRunFileChooserRequest(WebKitWebView*,
                                         WebKitFileChooserRequest*);
