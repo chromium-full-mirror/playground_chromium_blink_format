@@ -60,7 +60,6 @@ class MockIDBCallbacks : public IDBCallbacks {
     EXPECT_TRUE(false);
   }
   virtual void onSuccess(PassRefPtr<IDBKey>) {}
-  virtual void onSuccess(PassRefPtr<IDBTransactionBackendInterface>) {}
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>) {}
   virtual void onSuccess(PassRefPtr<SerializedScriptValue>,
                          PassRefPtr<IDBKey>,

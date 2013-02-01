@@ -38,7 +38,6 @@ class WebIDBDatabaseError;
 class WebIDBKey;
 class WebIDBKeyPath;
 class WebIDBIndex;
-class WebIDBTransaction;
 class WebSerializedScriptValue;
 struct WebIDBMetadata;
 
@@ -87,11 +86,6 @@ class WebIDBCallbacks {
       const WebVector<WebIDBKey>& keys,
       const WebVector<WebIDBKey>& primaryKeys,
       const WebVector<WebSerializedScriptValue>& values) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
-  virtual void onUpgradeNeeded(long long oldVersion,
-                               WebIDBTransaction*,
-                               WebIDBDatabase*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void onUpgradeNeeded(long long oldVersion,
