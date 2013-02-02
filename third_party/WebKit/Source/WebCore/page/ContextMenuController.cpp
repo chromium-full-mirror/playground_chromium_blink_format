@@ -139,6 +139,8 @@ void ContextMenuController::showContextMenu(
 }
 
 PassOwnPtr<ContextMenu> ContextMenuController::createContextMenu(Event* event) {
+  ASSERT(event);
+
   if (!event->isMouseEvent())
     return nullptr;
 
