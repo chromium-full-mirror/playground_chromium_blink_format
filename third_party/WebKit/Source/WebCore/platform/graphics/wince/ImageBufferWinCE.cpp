@@ -34,6 +34,9 @@ class BufferedImage : public Image {
  public:
   BufferedImage(const ImageBufferData* data) : m_data(data) {}
 
+  virtual bool currentFrameKnownToBeOpaque() {
+    return !m_data->m_bitmap->hasAlpha();
+  }
   virtual IntSize size() const {
     return IntSize(m_data->m_bitmap->width(), m_data->m_bitmap->height());
   }
