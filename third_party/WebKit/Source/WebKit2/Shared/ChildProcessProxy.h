@@ -36,7 +36,7 @@ class ChildProcessProxy : ProcessLauncher::Client,
   WTF_MAKE_NONCOPYABLE(ChildProcessProxy);
 
  public:
-  ChildProcessProxy(CoreIPC::Connection::QueueClient* = 0);
+  ChildProcessProxy();
   virtual ~ChildProcessProxy();
 
   // FIXME: This function does an unchecked upcast, and it is only used in a
@@ -78,6 +78,8 @@ class ChildProcessProxy : ProcessLauncher::Client,
 
  private:
   virtual void getLaunchOptions(ProcessLauncher::LaunchOptions&) = 0;
+  virtual void connectionWillOpen(CoreIPC::Connection*);
+  virtual void connectionWillClose(CoreIPC::Connection*);
 
   bool sendMessage(PassOwnPtr<CoreIPC::MessageEncoder>,
                    unsigned messageSendFlags);
@@ -86,7 +88,6 @@ class ChildProcessProxy : ProcessLauncher::Client,
       m_pendingMessages;
   RefPtr<ProcessLauncher> m_processLauncher;
   RefPtr<CoreIPC::Connection> m_connection;
-  CoreIPC::Connection::QueueClient* m_queueClient;
 };
 
 template <typename T>
@@ -114,6 +115,7 @@ bool ChildProcessProxy::sendSync(const U& message,
 
   return connection()->sendSync(message, reply, destinationID, timeout);
 }
-}
+
+}  // namespace WebKit
 
 #endif  // ChildProcessProxy_h
