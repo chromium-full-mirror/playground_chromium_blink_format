@@ -992,7 +992,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatR8,
                                  uint8_t* destination,
                                  unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     destination[0] = sourceR;
@@ -1043,7 +1043,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRA8,
                                  uint8_t* destination,
                                  unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     destination[0] = sourceR;
@@ -1101,7 +1101,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGB8,
                                  uint8_t* destination,
                                  unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     uint8_t sourceG =
@@ -1159,7 +1159,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGBA8,
                                  uint8_t* destination,
                                  unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     uint8_t sourceG =
@@ -1224,7 +1224,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGBA4444,
                                   uint16_t* destination,
                                   unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     uint8_t sourceG =
@@ -1287,7 +1287,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGBA5551,
                                   uint16_t* destination,
                                   unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     uint8_t sourceG =
@@ -1350,7 +1350,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGB565,
                                   uint16_t* destination,
                                   unsigned pixelsPerRow) {
   for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    float scaleFactor = 1.0f / (source[3] ? source[3] / 255.0f : 1.0f);
+    float scaleFactor = source[3] ? 255.0f / source[3] : 1.0f;
     uint8_t sourceR =
         static_cast<uint8_t>(static_cast<float>(source[0]) * scaleFactor);
     uint8_t sourceG =
@@ -1422,14 +1422,7 @@ ALWAYS_INLINE void pack<GraphicsContext3D::DataFormatRGBA32F,
                         float>(const float* source,
                                float* destination,
                                unsigned pixelsPerRow) {
-  for (unsigned int i = 0; i < pixelsPerRow; ++i) {
-    destination[0] = source[0];
-    destination[1] = source[1];
-    destination[2] = source[2];
-    destination[3] = source[3];
-    source += 4;
-    destination += 4;
-  }
+  memcpy(destination, source, pixelsPerRow * 4 * sizeof(float));
 }
 
 template <>
