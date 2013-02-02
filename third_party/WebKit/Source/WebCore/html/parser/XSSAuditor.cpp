@@ -510,11 +510,11 @@ bool XSSAuditor::eraseAttributeIfInjected(HTMLToken& token,
         token.attributes().at(indexOfAttribute);
     if (isContainedInRequest(
             decodedSnippetForAttribute(token, attribute, treatment))) {
-      if (attributeName == srcAttr &&
+      if (threadSafeMatch(attributeName, srcAttr) &&
           isLikelySafeResource(
               String(attribute.m_value.data(), attribute.m_value.size())))
         return false;
-      if (attributeName == http_equivAttr &&
+      if (threadSafeMatch(attributeName, http_equivAttr) &&
           !isDangerousHTTPEquiv(
               String(attribute.m_value.data(), attribute.m_value.size())))
         return false;

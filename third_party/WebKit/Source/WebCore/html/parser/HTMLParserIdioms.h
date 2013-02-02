@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class Decimal;
+class QualifiedName;
 
 // Space characters as defined by the HTML specification.
 bool isHTMLSpace(UChar);
@@ -94,6 +95,9 @@ inline bool isHTMLLineBreak(UChar character) {
 inline bool isNotHTMLSpace(UChar character) {
   return !isHTMLSpace(character);
 }
+
+bool threadSafeMatch(const QualifiedName&, const QualifiedName&);
+bool threadSafeMatch(const String&, const QualifiedName&);
 }
 
 #endif
