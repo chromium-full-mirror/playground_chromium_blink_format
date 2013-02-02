@@ -33,6 +33,7 @@
 
 #include "DatabaseBackend.h"
 #include "DatabaseBasicTypes.h"
+#include "DatabaseError.h"
 #include <wtf/Deque.h>
 #include <wtf/Forward.h>
 #include <wtf/text/WTFString.h>
@@ -105,10 +106,10 @@ class Database : public DatabaseBackend {
                       bool readOnly);
 
   bool openAndVerifyVersion(bool setVersionInNewDatabase,
-                            ExceptionCode&,
+                            DatabaseError&,
                             String& errorMessage);
   virtual bool performOpenAndVerify(bool setVersionInNewDatabase,
-                                    ExceptionCode&,
+                                    DatabaseError&,
                                     String& errorMessage);
 
   void inProgressTransactionCompleted();

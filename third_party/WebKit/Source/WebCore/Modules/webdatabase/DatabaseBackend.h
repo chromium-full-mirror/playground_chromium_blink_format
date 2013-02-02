@@ -33,6 +33,7 @@
 
 #include "DatabaseBasicTypes.h"
 #include "DatabaseDetails.h"
+#include "DatabaseError.h"
 #include "SQLiteDatabase.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
@@ -108,7 +109,7 @@ class DatabaseBackend : public ThreadSafeRefCounted<DatabaseBackend> {
   void closeDatabase();
 
   virtual bool performOpenAndVerify(bool shouldSetVersionInNewDatabase,
-                                    ExceptionCode&,
+                                    DatabaseError&,
                                     String& errorMessage);
 
   bool getVersionFromDatabase(String& version, bool shouldCacheVersion = true);

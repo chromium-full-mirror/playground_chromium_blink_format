@@ -90,7 +90,7 @@ class DatabaseSync : public DatabaseBackend {
                       ExceptionCode&);
 
   bool openAndVerifyVersion(bool setVersionInNewDatabase,
-                            ExceptionCode&,
+                            DatabaseError&,
                             String& errorMessage);
 
   String m_lastErrorMessage;

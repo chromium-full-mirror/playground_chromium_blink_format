@@ -103,12 +103,12 @@ Database::DatabaseOpenTask::DatabaseOpenTask(
     Database* database,
     bool setVersionInNewDatabase,
     DatabaseTaskSynchronizer* synchronizer,
-    ExceptionCode& code,
+    DatabaseError& error,
     String& errorMessage,
     bool& success)
     : DatabaseTask(database, synchronizer),
       m_setVersionInNewDatabase(setVersionInNewDatabase),
-      m_code(code),
+      m_error(error),
       m_errorMessage(errorMessage),
       m_success(success) {
   ASSERT(synchronizer);  // A task with output parameters is supposed to be
@@ -118,7 +118,7 @@ Database::DatabaseOpenTask::DatabaseOpenTask(
 void Database::DatabaseOpenTask::doPerformTask() {
   String errorMessage;
   m_success = database()->performOpenAndVerify(m_setVersionInNewDatabase,
-                                               m_code, errorMessage);
+                                               m_error, errorMessage);
   if (!m_success)
     m_errorMessage = errorMessage.isolatedCopy();
 }

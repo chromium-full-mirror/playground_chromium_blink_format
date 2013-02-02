@@ -172,12 +172,12 @@ void DatabaseSync::runTransaction(
 }
 
 bool DatabaseSync::openAndVerifyVersion(bool setVersionInNewDatabase,
-                                        ExceptionCode& ec,
+                                        DatabaseError& error,
                                         String& errorMessage) {
 #if PLATFORM(CHROMIUM)
   DatabaseTracker::tracker().prepareToOpenDatabase(this);
 #endif
-  return performOpenAndVerify(setVersionInNewDatabase, ec, errorMessage);
+  return performOpenAndVerify(setVersionInNewDatabase, error, errorMessage);
 }
 
 void DatabaseSync::markAsDeletedAndClose() {

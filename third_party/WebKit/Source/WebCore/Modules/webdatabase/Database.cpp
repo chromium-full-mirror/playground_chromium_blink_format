@@ -131,7 +131,7 @@ String Database::version() const {
 }
 
 bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
-                                    ExceptionCode& e,
+                                    DatabaseError& error,
                                     String& errorMessage) {
   DatabaseTaskSynchronizer synchronizer;
   if (!databaseContext()->databaseThread() ||
@@ -142,8 +142,9 @@ bool Database::openAndVerifyVersion(bool setVersionInNewDatabase,
   DatabaseTracker::tracker().prepareToOpenDatabase(this);
 #endif
   bool success = false;
-  OwnPtr<DatabaseOpenTask> task = DatabaseOpenTask::create(
-      this, setVersionInNewDatabase, &synchronizer, e, errorMessage, success);
+  OwnPtr<DatabaseOpenTask> task =
+      DatabaseOpenTask::create(this, setVersionInNewDatabase, &synchronizer,
+                               error, errorMessage, success);
   databaseContext()->databaseThread()->scheduleImmediateTask(task.release());
   synchronizer.waitForTaskCompletion();
 
@@ -207,9 +208,9 @@ unsigned long long Database::maximumSize() const {
 }
 
 bool Database::performOpenAndVerify(bool setVersionInNewDatabase,
-                                    ExceptionCode& e,
+                                    DatabaseError& error,
                                     String& errorMessage) {
-  if (DatabaseBackend::performOpenAndVerify(setVersionInNewDatabase, e,
+  if (DatabaseBackend::performOpenAndVerify(setVersionInNewDatabase, error,
                                             errorMessage)) {
     if (databaseContext()->databaseThread())
       databaseContext()->databaseThread()->recordDatabaseOpen(this);

@@ -32,6 +32,7 @@
 
 #include "Database.h"
 #include "DatabaseBasicTypes.h"
+#include "DatabaseError.h"
 #include "SQLTransaction.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -108,11 +109,11 @@ class Database::DatabaseOpenTask : public DatabaseTask {
       Database* db,
       bool setVersionInNewDatabase,
       DatabaseTaskSynchronizer* synchronizer,
-      ExceptionCode& code,
+      DatabaseError& error,
       String& errorMessage,
       bool& success) {
     return adoptPtr(new DatabaseOpenTask(db, setVersionInNewDatabase,
-                                         synchronizer, code, errorMessage,
+                                         synchronizer, error, errorMessage,
                                          success));
   }
 
@@ -120,7 +121,7 @@ class Database::DatabaseOpenTask : public DatabaseTask {
   DatabaseOpenTask(Database*,
                    bool setVersionInNewDatabase,
                    DatabaseTaskSynchronizer*,
-                   ExceptionCode&,
+                   DatabaseError&,
                    String& errorMessage,
                    bool& success);
 
@@ -130,7 +131,7 @@ class Database::DatabaseOpenTask : public DatabaseTask {
 #endif
 
   bool m_setVersionInNewDatabase;
-  ExceptionCode& m_code;
+  DatabaseError& m_error;
   String& m_errorMessage;
   bool& m_success;
 };

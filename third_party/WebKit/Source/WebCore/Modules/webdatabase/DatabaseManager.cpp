@@ -194,8 +194,9 @@ PassRefPtr<Database> DatabaseManager::openDatabase(
     const String& displayName,
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
-    ExceptionCode& e) {
+    DatabaseError& error) {
   RefPtr<DatabaseContext> databaseContext = databaseContextFor(context);
+  ASSERT(error == DatabaseError::None);
 
   if (!canEstablishDatabase(context, name, displayName, estimatedSize)) {
     LOG(StorageAPI, "Database %s for origin %s not allowed to be established",
@@ -208,7 +209,7 @@ PassRefPtr<Database> DatabaseManager::openDatabase(
       databaseContext, name, expectedVersion, displayName, estimatedSize));
 
   String errorMessage;
-  if (!database->openAndVerifyVersion(!creationCallback, e, errorMessage)) {
+  if (!database->openAndVerifyVersion(!creationCallback, error, errorMessage)) {
     database->logErrorMessage(errorMessage);
     return 0;
   }
@@ -238,9 +239,10 @@ PassRefPtr<DatabaseSync> DatabaseManager::openDatabaseSync(
     const String& displayName,
     unsigned long estimatedSize,
     PassRefPtr<DatabaseCallback> creationCallback,
-    ExceptionCode& ec) {
+    DatabaseError& error) {
   RefPtr<DatabaseContext> databaseContext = databaseContextFor(context);
   ASSERT(context->isContextThread());
+  ASSERT(error == DatabaseError::None);
 
   if (!canEstablishDatabase(context, name, displayName, estimatedSize)) {
     LOG(StorageAPI, "Database %s for origin %s not allowed to be established",
@@ -253,7 +255,7 @@ PassRefPtr<DatabaseSync> DatabaseManager::openDatabaseSync(
       databaseContext, name, expectedVersion, displayName, estimatedSize));
 
   String errorMessage;
-  if (!database->openAndVerifyVersion(!creationCallback, ec, errorMessage)) {
+  if (!database->openAndVerifyVersion(!creationCallback, error, errorMessage)) {
     database->logErrorMessage(errorMessage);
     return 0;
   }

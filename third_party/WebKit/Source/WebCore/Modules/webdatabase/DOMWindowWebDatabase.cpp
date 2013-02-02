@@ -53,13 +53,18 @@ PassRefPtr<Database> DOMWindowWebDatabase::openDatabase(
 
   RefPtr<Database> database = 0;
   DatabaseManager& dbManager = DatabaseManager::manager();
+  DatabaseError error = DatabaseError::None;
   if (dbManager.isAvailable() &&
       window->document()->securityOrigin()->canAccessDatabase(
           window->document()->topOrigin()))
     database =
         dbManager.openDatabase(window->document(), name, version, displayName,
-                               estimatedSize, creationCallback, ec);
+                               estimatedSize, creationCallback, error);
 
+  ASSERT(error == DatabaseError::None ||
+         error == DatabaseError::CannotOpenDatabase);
+  if (error == DatabaseError::CannotOpenDatabase)
+    ec = INVALID_STATE_ERR;
   if (!database && !ec)
     ec = SECURITY_ERR;
 
