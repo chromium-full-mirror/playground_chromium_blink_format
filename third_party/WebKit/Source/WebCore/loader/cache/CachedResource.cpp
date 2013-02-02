@@ -917,8 +917,12 @@ unsigned CachedResource::overheadSize() const {
 
 void CachedResource::setLoadPriority(ResourceLoadPriority loadPriority) {
   if (loadPriority == ResourceLoadPriorityUnresolved)
+    loadPriority = defaultPriorityForResourceType(type());
+  if (loadPriority == m_loadPriority)
     return;
   m_loadPriority = loadPriority;
+  if (m_loader && m_loader->handle())
+    m_loader->handle()->didChangePriority(loadPriority);
 }
 
 CachedResource::CachedResourceCallback::CachedResourceCallback(
