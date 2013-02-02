@@ -330,8 +330,9 @@ inline Element* AXObjectCache::rootAXEditableElement(Node*) {
 inline bool nodeHasRole(Node*, const String&) {
   return false;
 }
-inline void startCachingComputedObjectAttributesUntilTreeMutates() {}
-inline void stopCachingComputedObjectAttributes() {}
+inline void
+AXObjectCache::startCachingComputedObjectAttributesUntilTreeMutates() {}
+inline void AXObjectCache::stopCachingComputedObjectAttributes() {}
 inline bool isNodeAriaVisible(Node*) {
   return true;
 }
