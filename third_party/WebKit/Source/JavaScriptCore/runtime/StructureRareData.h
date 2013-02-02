@@ -32,6 +32,7 @@
 
 namespace JSC {
 
+class JSPropertyNameIterator;
 class Structure;
 
 class StructureRareData : public JSCell {
@@ -57,6 +58,11 @@ class StructureRareData : public JSCell {
                               const JSCell* owner,
                               JSString* value);
 
+  JSPropertyNameIterator* enumerationCache();
+  void setEnumerationCache(JSGlobalData&,
+                           const Structure* owner,
+                           JSPropertyNameIterator* value);
+
   static JS_EXPORTDATA const ClassInfo s_info;
 
  private:
@@ -68,6 +74,7 @@ class StructureRareData : public JSCell {
 
   WriteBarrier<Structure> m_previous;
   WriteBarrier<JSString> m_objectToStringValue;
+  WriteBarrier<JSPropertyNameIterator> m_enumerationCache;
 };
 
 }  // namespace JSC

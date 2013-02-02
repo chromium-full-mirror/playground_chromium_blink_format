@@ -80,7 +80,7 @@ class JSPropertyNameIterator : public JSCell {
     return m_cachedPrototypeChain.get();
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
   void finishCreation(ExecState* exec,
@@ -110,19 +110,19 @@ class JSPropertyNameIterator : public JSCell {
   OwnArrayPtr<WriteBarrier<Unknown>> m_jsStrings;
 };
 
-inline void Structure::setEnumerationCache(
-    JSGlobalData& globalData,
-    JSPropertyNameIterator* enumerationCache) {
-  ASSERT(!isDictionary());
-  m_enumerationCache.set(globalData, this, enumerationCache);
+ALWAYS_INLINE JSPropertyNameIterator* Register::propertyNameIterator() const {
+  return jsCast<JSPropertyNameIterator*>(jsValue().asCell());
 }
 
-inline JSPropertyNameIterator* Structure::enumerationCache() {
+inline JSPropertyNameIterator* StructureRareData::enumerationCache() {
   return m_enumerationCache.get();
 }
 
-ALWAYS_INLINE JSPropertyNameIterator* Register::propertyNameIterator() const {
-  return jsCast<JSPropertyNameIterator*>(jsValue().asCell());
+inline void StructureRareData::setEnumerationCache(
+    JSGlobalData& globalData,
+    const Structure* owner,
+    JSPropertyNameIterator* value) {
+  m_enumerationCache.set(globalData, owner, value);
 }
 
 }  // namespace JSC
