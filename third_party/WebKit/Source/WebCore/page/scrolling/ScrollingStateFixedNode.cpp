@@ -43,14 +43,13 @@ PassOwnPtr<ScrollingStateFixedNode> ScrollingStateFixedNode::create(
 
 ScrollingStateFixedNode::ScrollingStateFixedNode(ScrollingStateTree* tree,
                                                  ScrollingNodeID nodeID)
-    : ScrollingStateNode(tree, nodeID), m_changedProperties(0) {}
+    : ScrollingStateNode(tree, nodeID) {}
 
 ScrollingStateFixedNode::ScrollingStateFixedNode(
     const ScrollingStateFixedNode& node)
     : ScrollingStateNode(node),
       m_constraints(
-          FixedPositionViewportConstraints(node.viewportConstraints())),
-      m_changedProperties(node.changedProperties()) {}
+          FixedPositionViewportConstraints(node.viewportConstraints())) {}
 
 ScrollingStateFixedNode::~ScrollingStateFixedNode() {}
 
@@ -64,7 +63,7 @@ void ScrollingStateFixedNode::updateConstraints(
     return;
 
   m_constraints = constraints;
-  m_changedProperties = ViewportConstraints;
+  setPropertyChanged(ViewportConstraints);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 

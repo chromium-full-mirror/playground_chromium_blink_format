@@ -43,14 +43,13 @@ PassOwnPtr<ScrollingStateStickyNode> ScrollingStateStickyNode::create(
 
 ScrollingStateStickyNode::ScrollingStateStickyNode(ScrollingStateTree* tree,
                                                    ScrollingNodeID nodeID)
-    : ScrollingStateNode(tree, nodeID), m_changedProperties(0) {}
+    : ScrollingStateNode(tree, nodeID) {}
 
 ScrollingStateStickyNode::ScrollingStateStickyNode(
     const ScrollingStateStickyNode& node)
     : ScrollingStateNode(node),
       m_constraints(
-          StickyPositionViewportConstraints(node.viewportConstraints())),
-      m_changedProperties(node.changedProperties()) {}
+          StickyPositionViewportConstraints(node.viewportConstraints())) {}
 
 ScrollingStateStickyNode::~ScrollingStateStickyNode() {}
 
@@ -64,7 +63,7 @@ void ScrollingStateStickyNode::updateConstraints(
     return;
 
   m_constraints = constraints;
-  m_changedProperties = ViewportConstraints;
+  setPropertyChanged(ViewportConstraints);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 

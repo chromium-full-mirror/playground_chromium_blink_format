@@ -44,7 +44,6 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
     ScrollingStateTree* stateTree,
     ScrollingNodeID nodeID)
     : ScrollingStateNode(stateTree, nodeID),
-      m_changedProperties(0),
       m_counterScrollingLayer(0),
       m_frameScaleFactor(1),
       m_wheelEventHandlerCount(0),
@@ -54,14 +53,12 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
       m_hasEnabledHorizontalScrollbar(false),
       m_hasEnabledVerticalScrollbar(false),
       m_requestedScrollPositionRepresentsProgrammaticScroll(false),
-      m_counterScrollingLayerDidChange(false),
       m_horizontalScrollbarMode(ScrollbarAuto),
       m_verticalScrollbarMode(ScrollbarAuto) {}
 
 ScrollingStateScrollingNode::ScrollingStateScrollingNode(
     const ScrollingStateScrollingNode& stateNode)
     : ScrollingStateNode(stateNode),
-      m_changedProperties(stateNode.changedProperties()),
       m_viewportRect(stateNode.viewportRect()),
       m_contentsSize(stateNode.contentsSize()),
       m_frameScaleFactor(stateNode.frameScaleFactor()),
@@ -76,8 +73,6 @@ ScrollingStateScrollingNode::ScrollingStateScrollingNode(
       m_hasEnabledVerticalScrollbar(stateNode.hasEnabledVerticalScrollbar()),
       m_requestedScrollPositionRepresentsProgrammaticScroll(
           stateNode.requestedScrollPositionRepresentsProgrammaticScroll()),
-      m_counterScrollingLayerDidChange(
-          stateNode.counterScrollingLayerDidChange()),
       m_horizontalScrollbarMode(stateNode.horizontalScrollbarMode()),
       m_verticalScrollbarMode(stateNode.verticalScrollbarMode()),
       m_requestedScrollPosition(stateNode.requestedScrollPosition()),
@@ -96,7 +91,7 @@ void ScrollingStateScrollingNode::setViewportRect(const IntRect& viewportRect) {
     return;
 
   m_viewportRect = viewportRect;
-  m_changedProperties |= ViewportRect;
+  setPropertyChanged(ViewportRect);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -105,7 +100,7 @@ void ScrollingStateScrollingNode::setContentsSize(const IntSize& contentsSize) {
     return;
 
   m_contentsSize = contentsSize;
-  m_changedProperties |= ContentsSize;
+  setPropertyChanged(ContentsSize);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -115,7 +110,7 @@ void ScrollingStateScrollingNode::setFrameScaleFactor(float scaleFactor) {
 
   m_frameScaleFactor = scaleFactor;
 
-  m_changedProperties |= FrameScaleFactor;
+  setPropertyChanged(FrameScaleFactor);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -125,7 +120,7 @@ void ScrollingStateScrollingNode::setNonFastScrollableRegion(
     return;
 
   m_nonFastScrollableRegion = nonFastScrollableRegion;
-  m_changedProperties |= NonFastScrollableRegion;
+  setPropertyChanged(NonFastScrollableRegion);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -135,7 +130,7 @@ void ScrollingStateScrollingNode::setWheelEventHandlerCount(
     return;
 
   m_wheelEventHandlerCount = wheelEventHandlerCount;
-  m_changedProperties |= WheelEventHandlerCount;
+  setPropertyChanged(WheelEventHandlerCount);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -146,7 +141,7 @@ void ScrollingStateScrollingNode::
     return;
 
   m_shouldUpdateScrollLayerPositionOnMainThread = reasons;
-  m_changedProperties |= ShouldUpdateScrollLayerPositionOnMainThread;
+  setPropertyChanged(ShouldUpdateScrollLayerPositionOnMainThread);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -156,7 +151,7 @@ void ScrollingStateScrollingNode::setHorizontalScrollElasticity(
     return;
 
   m_horizontalScrollElasticity = horizontalScrollElasticity;
-  m_changedProperties |= HorizontalScrollElasticity;
+  setPropertyChanged(HorizontalScrollElasticity);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -166,7 +161,7 @@ void ScrollingStateScrollingNode::setVerticalScrollElasticity(
     return;
 
   m_verticalScrollElasticity = verticalScrollElasticity;
-  m_changedProperties |= VerticalScrollElasticity;
+  setPropertyChanged(VerticalScrollElasticity);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -176,7 +171,7 @@ void ScrollingStateScrollingNode::setHasEnabledHorizontalScrollbar(
     return;
 
   m_hasEnabledHorizontalScrollbar = hasEnabledHorizontalScrollbar;
-  m_changedProperties |= HasEnabledHorizontalScrollbar;
+  setPropertyChanged(HasEnabledHorizontalScrollbar);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -186,7 +181,7 @@ void ScrollingStateScrollingNode::setHasEnabledVerticalScrollbar(
     return;
 
   m_hasEnabledVerticalScrollbar = hasEnabledVerticalScrollbar;
-  m_changedProperties |= HasEnabledVerticalScrollbar;
+  setPropertyChanged(HasEnabledVerticalScrollbar);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -196,7 +191,7 @@ void ScrollingStateScrollingNode::setHorizontalScrollbarMode(
     return;
 
   m_horizontalScrollbarMode = horizontalScrollbarMode;
-  m_changedProperties |= HorizontalScrollbarMode;
+  setPropertyChanged(HorizontalScrollbarMode);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -206,7 +201,7 @@ void ScrollingStateScrollingNode::setVerticalScrollbarMode(
     return;
 
   m_verticalScrollbarMode = verticalScrollbarMode;
-  m_changedProperties |= VerticalScrollbarMode;
+  setPropertyChanged(VerticalScrollbarMode);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -216,7 +211,7 @@ void ScrollingStateScrollingNode::setRequestedScrollPosition(
   m_requestedScrollPosition = requestedScrollPosition;
   m_requestedScrollPositionRepresentsProgrammaticScroll =
       representsProgrammaticScroll;
-  m_changedProperties |= RequestedScrollPosition;
+  setPropertyChanged(RequestedScrollPosition);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
@@ -226,7 +221,7 @@ void ScrollingStateScrollingNode::setScrollOrigin(
     return;
 
   m_scrollOrigin = scrollOrigin;
-  m_changedProperties |= ScrollOrigin;
+  setPropertyChanged(ScrollOrigin);
   m_scrollingStateTree->setHasChangedProperties(true);
 }
 
