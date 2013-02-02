@@ -109,7 +109,8 @@ class WebProcess : public ChildProcess,
 
   template <typename T>
   void addSupplement() {
-    m_supplements.add(T::supplementName(), new T(this));
+    m_supplements.add(T::supplementName(),
+                      adoptPtr<WebProcessSupplement>(new T(this)));
   }
 
   WebConnectionToUIProcess* webConnectionToUIProcess() const {
@@ -361,7 +362,10 @@ class WebProcess : public ChildProcess,
 
   HashMap<uint64_t, WebFrame*> m_frameMap;
 
-  typedef HashMap<AtomicString, WebProcessSupplement*> WebProcessSupplementMap;
+  typedef HashMap<const char*,
+                  OwnPtr<WebProcessSupplement>,
+                  PtrHash<const char*>>
+      WebProcessSupplementMap;
   WebProcessSupplementMap m_supplements;
 
   TextCheckerState m_textCheckerState;

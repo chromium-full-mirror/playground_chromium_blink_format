@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2012 Apple Inc. All rights reserved.
+ * Copyright (C) 2012, 2013 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -60,7 +60,8 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
 
   template <typename T>
   void addSupplement() {
-    m_supplements.add(T::supplementName(), new T(this));
+    m_supplements.add(T::supplementName(),
+                      adoptPtr<NetworkProcessSupplement>(new T(this)));
   }
 
   void removeNetworkConnectionToWebProcess(NetworkConnectionToWebProcess*);
@@ -131,7 +132,9 @@ class NetworkProcess : public ChildProcess, private DownloadManager::Client {
   bool m_hasSetCacheModel;
   CacheModel m_cacheModel;
 
-  typedef HashMap<AtomicString, NetworkProcessSupplement*>
+  typedef HashMap<const char*,
+                  OwnPtr<NetworkProcessSupplement>,
+                  PtrHash<const char*>>
       NetworkProcessSupplementMap;
   NetworkProcessSupplementMap m_supplements;
 };

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2012 Igalia S.L.
+ * Copyright (C) 2013 Apple Inc. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -39,7 +40,7 @@ class WebSoupRequestManagerProxy : public APIObject,
  public:
   static const Type APIType = TypeSoupRequestManager;
 
-  static const AtomicString& supplementName();
+  static const char* supplementName();
 
   static PassRefPtr<WebSoupRequestManagerProxy> create(WebContext*);
   virtual ~WebSoupRequestManagerProxy();
