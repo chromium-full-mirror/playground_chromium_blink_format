@@ -4246,14 +4246,6 @@ bool ByteCodeParser::parse() {
   dataLogF("Processing local variable phis.\n");
 #endif
 
-  m_currentProfilingIndex = m_currentIndex;
-
-  processPhiStack<LocalPhiStack>();
-#if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
-  dataLogF("Processing argument phis.\n");
-#endif
-  processPhiStack<ArgumentPhiStack>();
-
   for (BlockIndex blockIndex = 0; blockIndex < m_graph.m_blocks.size();
        ++blockIndex) {
     BasicBlock* block = m_graph.m_blocks[blockIndex].get();
@@ -4261,6 +4253,14 @@ bool ByteCodeParser::parse() {
     if (!block->isReachable)
       m_graph.m_blocks[blockIndex].clear();
   }
+
+  m_currentProfilingIndex = m_currentIndex;
+
+  processPhiStack<LocalPhiStack>();
+#if DFG_ENABLE(DEBUG_PROPAGATION_VERBOSE)
+  dataLogF("Processing argument phis.\n");
+#endif
+  processPhiStack<ArgumentPhiStack>();
 
   fixVariableAccessPredictions();
 
