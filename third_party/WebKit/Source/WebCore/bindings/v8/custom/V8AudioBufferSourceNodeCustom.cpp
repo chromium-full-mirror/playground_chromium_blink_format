@@ -47,7 +47,7 @@ void V8AudioBufferSourceNode::bufferAccessorSetter(
   AudioBufferSourceNode* imp = V8AudioBufferSourceNode::toNative(holder);
 
   AudioBuffer* buffer = 0;
-  if (V8AudioBuffer::HasInstance(value)) {
+  if (V8AudioBuffer::HasInstance(value, info.GetIsolate())) {
     buffer = V8AudioBuffer::toNative(value->ToObject());
     if (buffer && !imp->setBuffer(buffer)) {
       throwTypeError("AudioBuffer unsupported number of channels",

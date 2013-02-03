@@ -60,12 +60,13 @@ static v8::Handle<v8::Value> toV8Object(CanvasStyle* style,
   return v8String(style->color(), isolate);
 }
 
-static PassRefPtr<CanvasStyle> toCanvasStyle(v8::Handle<v8::Value> value) {
-  if (V8CanvasGradient::HasInstance(value))
+static PassRefPtr<CanvasStyle> toCanvasStyle(v8::Handle<v8::Value> value,
+                                             v8::Isolate* isolate) {
+  if (V8CanvasGradient::HasInstance(value, isolate))
     return CanvasStyle::createFromGradient(
         V8CanvasGradient::toNative(v8::Handle<v8::Object>::Cast(value)));
 
-  if (V8CanvasPattern::HasInstance(value))
+  if (V8CanvasPattern::HasInstance(value, isolate))
     return CanvasStyle::createFromPattern(
         V8CanvasPattern::toNative(v8::Handle<v8::Object>::Cast(value)));
 
@@ -89,7 +90,7 @@ void V8CanvasRenderingContext2D::strokeStyleAccessorSetter(
   if (value->IsString())
     impl->setStrokeColor(toWebCoreString(value));
   else
-    impl->setStrokeStyle(toCanvasStyle(value));
+    impl->setStrokeStyle(toCanvasStyle(value, info.GetIsolate()));
 }
 
 v8::Handle<v8::Value> V8CanvasRenderingContext2D::fillStyleAccessorGetter(
@@ -109,7 +110,7 @@ void V8CanvasRenderingContext2D::fillStyleAccessorSetter(
   if (value->IsString())
     impl->setFillColor(toWebCoreString(value));
   else
-    impl->setFillStyle(toCanvasStyle(value));
+    impl->setFillStyle(toCanvasStyle(value, info.GetIsolate()));
 }
 
 }  // namespace WebCore

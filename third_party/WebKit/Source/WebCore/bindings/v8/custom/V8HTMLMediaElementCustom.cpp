@@ -39,7 +39,7 @@ void V8HTMLMediaElement::controllerAccessorSetter(
     const v8::AccessorInfo& info) {
   HTMLMediaElement* imp = V8HTMLMediaElement::toNative(info.Holder());
   MediaController* controller = 0;
-  if (V8MediaController::HasInstance(value))
+  if (V8MediaController::HasInstance(value, info.GetIsolate()))
     controller = V8MediaController::toNative(value->ToObject());
 
   if (!controller) {
