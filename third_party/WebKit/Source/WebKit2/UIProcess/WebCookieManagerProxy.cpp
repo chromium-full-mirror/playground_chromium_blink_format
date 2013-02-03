@@ -92,14 +92,6 @@ void WebCookieManagerProxy::derefWebContextSupplement() {
   APIObject::deref();
 }
 
-// CoreIPC::MessageReceiver
-
-void WebCookieManagerProxy::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebCookieManagerProxyMessage(connection, decoder);
-}
-
 void WebCookieManagerProxy::getHostnamesWithCookies(
     PassRefPtr<ArrayCallback> prpCallback) {
   RefPtr<ArrayCallback> callback = prpCallback;

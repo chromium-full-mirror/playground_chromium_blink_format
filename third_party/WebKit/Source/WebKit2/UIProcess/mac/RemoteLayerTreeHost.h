@@ -55,10 +55,6 @@ class RemoteLayerTreeHost : private CoreIPC::MessageReceiver,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& clipRect) OVERRIDE;
 
-  // Implemented in generated RemoteLayerTreeHostMessageReceiver.cpp
-  void didReceiveRemoteLayerTreeHostMessage(CoreIPC::Connection*,
-                                            CoreIPC::MessageDecoder&);
-
   // Message handlers.
   void commit(const RemoteLayerTreeTransaction&);
 

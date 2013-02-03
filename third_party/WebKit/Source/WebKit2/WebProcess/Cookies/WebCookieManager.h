@@ -59,6 +59,10 @@ class WebCookieManager : public WebProcessSupplement,
 #endif
 
  private:
+  // CoreIPC::MessageReceiver
+  virtual void didReceiveMessage(CoreIPC::Connection*,
+                                 CoreIPC::MessageDecoder&) OVERRIDE;
+
   void getHostnamesWithCookies(uint64_t callbackID);
   void deleteCookiesForHostname(const String&);
   void deleteAllCookies();
@@ -72,11 +76,6 @@ class WebCookieManager : public WebProcessSupplement,
 
   static void cookiesDidChange();
   void dispatchCookiesDidChange();
-
-  void didReceiveMessage(CoreIPC::Connection*,
-                         CoreIPC::MessageDecoder&) OVERRIDE;
-  void didReceiveWebCookieManagerMessage(CoreIPC::Connection*,
-                                         CoreIPC::MessageDecoder&);
 
   ChildProcess* m_process;
 };

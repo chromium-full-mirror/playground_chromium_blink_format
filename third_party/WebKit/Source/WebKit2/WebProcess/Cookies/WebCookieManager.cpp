@@ -55,11 +55,6 @@ WebCookieManager::WebCookieManager(ChildProcess* process) : m_process(process) {
   sharedCookieManager = this;
 }
 
-void WebCookieManager::didReceiveMessage(CoreIPC::Connection* connection,
-                                         CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebCookieManagerMessage(connection, decoder);
-}
-
 void WebCookieManager::getHostnamesWithCookies(uint64_t callbackID) {
   HashSet<String> hostnames;
   WebCore::getHostnamesWithCookies(

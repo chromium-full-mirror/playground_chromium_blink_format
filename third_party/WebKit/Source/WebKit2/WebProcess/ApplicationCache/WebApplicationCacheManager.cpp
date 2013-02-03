@@ -51,12 +51,6 @@ WebApplicationCacheManager::WebApplicationCacheManager(
       Messages::WebApplicationCacheManager::messageReceiverName(), this);
 }
 
-void WebApplicationCacheManager::didReceiveMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder) {
-  didReceiveWebApplicationCacheManagerMessage(connection, decoder);
-}
-
 void WebApplicationCacheManager::getApplicationCacheOrigins(
     uint64_t callbackID) {
   HashSet<RefPtr<SecurityOrigin>, SecurityOriginHash> origins;

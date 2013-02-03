@@ -40,10 +40,6 @@
 #include "SoupCookiePersistentStorageType.h"
 #endif
 
-namespace CoreIPC {
-class Connection;
-}
-
 namespace WebKit {
 
 class WebContext;
@@ -107,8 +103,6 @@ class WebCookieManagerProxy : public APIObject,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
-  void didReceiveWebCookieManagerProxyMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageDecoder&);
 
 #if PLATFORM(MAC)
   void persistHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
