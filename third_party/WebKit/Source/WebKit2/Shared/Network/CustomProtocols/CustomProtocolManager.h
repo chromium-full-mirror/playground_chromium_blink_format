@@ -87,8 +87,6 @@ class CustomProtocolManager : public WebProcessSupplement,
   // CoreIPC::MessageReceiver
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageDecoder&) OVERRIDE;
-  void didReceiveCustomProtocolManagerMessage(CoreIPC::Connection*,
-                                              CoreIPC::MessageDecoder&);
 
   void didFailWithError(uint64_t customProtocolID,
                         const WebCore::ResourceError&);
