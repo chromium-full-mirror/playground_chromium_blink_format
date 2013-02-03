@@ -229,7 +229,7 @@ void PageUIClientEfl::runOpenPanel(WKPageRef,
                                    const void* clientInfo) {
   EwkView* view = toPageUIClientEfl(clientInfo)->m_view;
   RefPtr<EwkFileChooserRequest> fileChooserRequest =
-      EwkFileChooserRequest::create(toImpl(parameters), toImpl(listener));
+      EwkFileChooserRequest::create(parameters, listener);
   view->smartCallback<FileChooserRequest>().call(fileChooserRequest.get());
 }
 
