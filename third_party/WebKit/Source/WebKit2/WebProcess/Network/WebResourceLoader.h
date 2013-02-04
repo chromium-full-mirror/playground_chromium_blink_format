@@ -71,7 +71,7 @@ class WebResourceLoader : public RefCounted<WebResourceLoader>,
                                               CoreIPC::MessageDecoder&,
                                               OwnPtr<CoreIPC::MessageEncoder>&);
 
-  void networkProcessCrashed();
+  WebCore::ResourceLoader* resourceLoader() const { return m_coreLoader.get(); }
 
  private:
   WebResourceLoader(PassRefPtr<WebCore::ResourceLoader>);
