@@ -91,8 +91,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
     return v8Null(args.GetIsolate());
   else if (result->is2d()) {
     v8::Handle<v8::Value> v8Result =
-        toV8(static_cast<CanvasRenderingContext2D*>(result), args.Holder(),
-             args.GetIsolate());
+        toV8Fast(static_cast<CanvasRenderingContext2D*>(result), args, imp);
     if (InspectorInstrumentation::canvasAgentEnabled(imp->document())) {
       ScriptState* scriptState =
           ScriptState::forContext(v8::Context::GetCurrent());
@@ -108,8 +107,7 @@ v8::Handle<v8::Value> V8HTMLCanvasElement::getContextCallback(
 #if ENABLE(WEBGL)
   else if (result->is3d()) {
     v8::Handle<v8::Value> v8Result =
-        toV8(static_cast<WebGLRenderingContext*>(result), args.Holder(),
-             args.GetIsolate());
+        toV8Fast(static_cast<WebGLRenderingContext*>(result), args, imp);
     if (InspectorInstrumentation::canvasAgentEnabled(imp->document())) {
       ScriptState* scriptState =
           ScriptState::forContext(v8::Context::GetCurrent());

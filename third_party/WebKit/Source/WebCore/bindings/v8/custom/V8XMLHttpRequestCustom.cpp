@@ -93,7 +93,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       Document* document = xmlHttpRequest->responseXML(ec);
       if (ec)
         return setDOMException(ec, info.GetIsolate());
-      return toV8(document, info.Holder(), info.GetIsolate());
+      return toV8Fast(document, info, xmlHttpRequest);
     }
 
     case XMLHttpRequest::ResponseTypeBlob: {
@@ -101,7 +101,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       Blob* blob = xmlHttpRequest->responseBlob(ec);
       if (ec)
         return setDOMException(ec, info.GetIsolate());
-      return toV8(blob, info.Holder(), info.GetIsolate());
+      return toV8Fast(blob, info, xmlHttpRequest);
     }
 
     case XMLHttpRequest::ResponseTypeArrayBuffer: {
@@ -109,7 +109,7 @@ v8::Handle<v8::Value> V8XMLHttpRequest::responseAccessorGetter(
       ArrayBuffer* arrayBuffer = xmlHttpRequest->responseArrayBuffer(ec);
       if (ec)
         return setDOMException(ec, info.GetIsolate());
-      return toV8(arrayBuffer, info.Holder(), info.GetIsolate());
+      return toV8Fast(arrayBuffer, info, xmlHttpRequest);
     }
   }
 

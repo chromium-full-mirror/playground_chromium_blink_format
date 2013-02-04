@@ -41,7 +41,7 @@ v8::Handle<v8::Value> V8HTMLLinkElement::sizesAccessorGetter(
     v8::Local<v8::String> name,
     const v8::AccessorInfo& info) {
   HTMLLinkElement* imp = V8HTMLLinkElement::toNative(info.Holder());
-  return toV8(imp->sizes(), info.Holder(), info.GetIsolate());
+  return toV8Fast(imp->sizes(), info, imp);
 }
 
 void V8HTMLLinkElement::sizesAccessorSetter(v8::Local<v8::String> name,

@@ -63,13 +63,13 @@ v8::Handle<v8::Value> V8HTMLCollection::namedPropertyGetter(
             toWebCoreAtomicString(name));
     if (!item)
       return v8Undefined();
-    return toV8(item.release(), info.Holder(), info.GetIsolate());
+    return toV8Fast(item.release(), info, imp);
   }
 #endif
   Node* item = imp->namedItem(toWebCoreAtomicString(name));
   if (!item)
     return v8Undefined();
-  return toV8(item, info.Holder(), info.GetIsolate());
+  return toV8Fast(item, info, imp);
 }
 
 v8::Handle<v8::Object> wrap(HTMLCollection* impl,

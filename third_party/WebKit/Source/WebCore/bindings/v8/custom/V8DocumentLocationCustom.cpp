@@ -41,7 +41,7 @@ v8::Handle<v8::Value> V8Document::locationAccessorGetter(
     return v8Null(info.GetIsolate());
 
   DOMWindow* window = document->domWindow();
-  return toV8(window->location(), info.Holder(), info.GetIsolate());
+  return toV8Fast(window->location(), info, document);
 }
 
 void V8Document::locationAccessorSetter(v8::Local<v8::String> name,
