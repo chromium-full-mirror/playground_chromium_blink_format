@@ -197,8 +197,8 @@ HarfBuzzShaper::HarfBuzzShaper(const Font* font, const TextRun& run)
 HarfBuzzShaper::~HarfBuzzShaper() {}
 
 void HarfBuzzShaper::setDrawRange(int from, int to) {
-  ASSERT(from >= 0);
-  ASSERT(to <= m_run.length());
+  ASSERT_WITH_SECURITY_IMPLICATION(from >= 0);
+  ASSERT_WITH_SECURITY_IMPLICATION(to <= m_run.length());
   m_fromIndex = from;
   m_toIndex = to;
 }

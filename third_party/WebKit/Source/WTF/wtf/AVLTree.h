@@ -67,7 +67,7 @@ template <unsigned maxDepth>
 class AVLTreeDefaultBSet {
  public:
   bool& operator[](unsigned i) {
-    ASSERT(i < maxDepth);
+    ASSERT_WITH_SECURITY_IMPLICATION(i < maxDepth);
     return m_data[i];
   }
   void set() {

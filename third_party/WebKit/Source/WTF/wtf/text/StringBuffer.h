@@ -67,7 +67,7 @@ class StringBuffer {
   CharType* characters() { return m_data; }
 
   CharType& operator[](unsigned i) {
-    ASSERT(i < m_length);
+    ASSERT_WITH_SECURITY_IMPLICATION(i < m_length);
     return m_data[i];
   }
 

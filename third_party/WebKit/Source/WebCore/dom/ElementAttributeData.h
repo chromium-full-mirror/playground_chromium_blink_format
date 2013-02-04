@@ -288,14 +288,14 @@ inline Attribute* ElementAttributeData::getAttributeItem(
 
 inline const Attribute* ElementAttributeData::attributeItem(
     unsigned index) const {
-  ASSERT(index < length());
+  ASSERT_WITH_SECURITY_IMPLICATION(index < length());
   if (m_isMutable)
     return &mutableAttributeVector().at(index);
   return &immutableAttributeArray()[index];
 }
 
 inline Attribute* ElementAttributeData::attributeItem(unsigned index) {
-  ASSERT(index < length());
+  ASSERT_WITH_SECURITY_IMPLICATION(index < length());
   return &mutableAttributeVector().at(index);
 }
 

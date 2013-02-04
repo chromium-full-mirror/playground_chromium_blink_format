@@ -77,7 +77,7 @@ int TiledImageOpenVG::numRows() const {
 void TiledImageOpenVG::setTile(int xIndex, int yIndex, VGImage image) {
   ASSERT(xIndex < m_numColumns);
   int i = (yIndex * m_numColumns) + xIndex;
-  ASSERT(i < m_tiles.size());
+  ASSERT_WITH_SECURITY_IMPLICATION(i < m_tiles.size());
   m_tiles.at(i) = image;
 }
 
@@ -108,7 +108,7 @@ IntRect TiledImageOpenVG::tilesInRect(const FloatRect& rect) const {
 VGImage TiledImageOpenVG::tile(int xIndex, int yIndex) const {
   ASSERT(xIndex < m_numColumns);
   int i = (yIndex * m_numColumns) + xIndex;
-  ASSERT(i < m_tiles.size());
+  ASSERT_WITH_SECURITY_IMPLICATION(i < m_tiles.size());
   return m_tiles.at(i);
 }
 

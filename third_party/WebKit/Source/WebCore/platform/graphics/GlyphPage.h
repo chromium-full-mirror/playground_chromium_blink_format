@@ -72,12 +72,12 @@ class GlyphPage : public RefCounted<GlyphPage> {
   }
 
   GlyphData glyphDataForIndex(unsigned index) const {
-    ASSERT(index < size);
+    ASSERT_WITH_SECURITY_IMPLICATION(index < size);
     return GlyphData(m_glyphs[index], m_glyphFontData[index]);
   }
 
   Glyph glyphAt(unsigned index) const {
-    ASSERT(index < size);
+    ASSERT_WITH_SECURITY_IMPLICATION(index < size);
     return m_glyphs[index];
   }
 
@@ -90,7 +90,7 @@ class GlyphPage : public RefCounted<GlyphPage> {
   }
 
   void setGlyphDataForIndex(unsigned index, Glyph g, const SimpleFontData* f) {
-    ASSERT(index < size);
+    ASSERT_WITH_SECURITY_IMPLICATION(index < size);
     m_glyphs[index] = g;
     m_glyphFontData[index] = f;
   }

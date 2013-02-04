@@ -110,12 +110,12 @@ class RefCountedArray {
   const T* end() const { return const_cast<RefCountedArray*>(this)->end(); }
 
   T& at(size_t i) {
-    ASSERT(i < size());
+    ASSERT_WITH_SECURITY_IMPLICATION(i < size());
     return begin()[i];
   }
 
   const T& at(size_t i) const {
-    ASSERT(i < size());
+    ASSERT_WITH_SECURITY_IMPLICATION(i < size());
     return begin()[i];
   }
 

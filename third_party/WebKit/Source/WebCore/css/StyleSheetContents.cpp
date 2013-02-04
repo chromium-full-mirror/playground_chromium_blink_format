@@ -150,7 +150,7 @@ void StyleSheetContents::parserAppendRule(PassRefPtr<StyleRuleBase> rule) {
 }
 
 StyleRuleBase* StyleSheetContents::ruleAt(unsigned index) const {
-  ASSERT(index < ruleCount());
+  ASSERT_WITH_SECURITY_IMPLICATION(index < ruleCount());
 
   unsigned childVectorIndex = index;
   if (hasCharsetRule()) {
@@ -197,7 +197,7 @@ void StyleSheetContents::parserSetEncodingFromCharsetRule(
 bool StyleSheetContents::wrapperInsertRule(PassRefPtr<StyleRuleBase> rule,
                                            unsigned index) {
   ASSERT(m_isMutable);
-  ASSERT(index <= ruleCount());
+  ASSERT_WITH_SECURITY_IMPLICATION(index <= ruleCount());
   // Parser::parseRule doesn't currently allow @charset so we don't need to deal
   // with it.
   ASSERT(!rule->isCharsetRule());
@@ -237,7 +237,7 @@ bool StyleSheetContents::wrapperInsertRule(PassRefPtr<StyleRuleBase> rule,
 
 void StyleSheetContents::wrapperDeleteRule(unsigned index) {
   ASSERT(m_isMutable);
-  ASSERT(index < ruleCount());
+  ASSERT_WITH_SECURITY_IMPLICATION(index < ruleCount());
 
   unsigned childVectorIndex = index;
   if (hasCharsetRule()) {

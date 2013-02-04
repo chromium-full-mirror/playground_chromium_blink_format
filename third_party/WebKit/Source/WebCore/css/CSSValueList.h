@@ -99,7 +99,7 @@ class CSSValueListInspector {
                    ? static_cast<CSSValueList*>(value)
                    : 0) {}
   CSSValue* item(size_t index) const {
-    ASSERT(index < length());
+    ASSERT_WITH_SECURITY_IMPLICATION(index < length());
     return m_list->itemWithoutBoundsCheck(index);
   }
   CSSValue* first() const { return item(0); }
