@@ -1064,6 +1064,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const Vector<GridTrackSize>& gridRows() const {
     return rareNonInheritedData->m_grid->m_gridRows;
   }
+  GridAutoFlow gridAutoFlow() const {
+    return rareNonInheritedData->m_grid->m_gridAutoFlow;
+  }
 
   const GridPosition& gridItemColumn() const {
     return rareNonInheritedData->m_gridItem->m_gridColumn;
@@ -2046,6 +2049,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setGridRows(const Vector<GridTrackSize>& lengths) {
     SET_VAR(rareNonInheritedData.access()->m_grid, m_gridRows, lengths);
   }
+  void setGridAutoFlow(GridAutoFlow flow) {
+    SET_VAR(rareNonInheritedData.access()->m_grid, m_gridAutoFlow, flow);
+  }
   void setGridItemColumn(const GridPosition& columnPosition) {
     SET_VAR(rareNonInheritedData.access()->m_gridItem, m_gridColumn,
             columnPosition);
@@ -2701,6 +2707,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Vector<GridTrackSize> initialGridRows() {
     return Vector<GridTrackSize>();
   }
+
+  static GridAutoFlow initialGridAutoFlow() { return AutoFlowNone; }
 
   // 'auto' is the default.
   static GridPosition initialGridItemColumn() { return GridPosition(); }

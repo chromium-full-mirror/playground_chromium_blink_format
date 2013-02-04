@@ -3181,6 +3181,12 @@ StyleBuilder::StyleBuilder() {
                            &RenderStyle::setFlexWrap, EFlexWrap,
                            &RenderStyle::initialFlexWrap>::createHandler());
   setPropertyHandler(
+      CSSPropertyWebkitGridAutoFlow,
+      ApplyPropertyDefault<GridAutoFlow, &RenderStyle::gridAutoFlow,
+                           GridAutoFlow, &RenderStyle::setGridAutoFlow,
+                           GridAutoFlow,
+                           &RenderStyle::initialGridAutoFlow>::createHandler());
+  setPropertyHandler(
       CSSPropertyWebkitJustifyContent,
       ApplyPropertyDefault<
           EJustifyContent, &RenderStyle::justifyContent, EJustifyContent,

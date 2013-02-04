@@ -939,6 +939,11 @@ static inline bool isValidKeywordPropertyAndValue(
           valueID == CSSValueAuto)
         return true;
       break;
+    case CSSPropertyWebkitGridAutoFlow:
+      if (valueID == CSSValueNone || valueID == CSSValueRow ||
+          valueID == CSSValueColumn)
+        return true;
+      break;
     case CSSPropertyWebkitLineAlign:
       if (valueID == CSSValueNone || valueID == CSSValueEdges)
         return true;
@@ -1177,6 +1182,7 @@ static inline bool isKeywordPropertyID(CSSPropertyID propertyId) {
     case CSSPropertyWebkitFontKerning:
     case CSSPropertyWebkitFontSmoothing:
     case CSSPropertyWebkitHyphens:
+    case CSSPropertyWebkitGridAutoFlow:
     case CSSPropertyWebkitLineAlign:
     case CSSPropertyWebkitLineBreak:
     case CSSPropertyWebkitLineSnap:

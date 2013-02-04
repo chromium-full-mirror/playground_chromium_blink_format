@@ -189,25 +189,26 @@ static const CSSPropertyID computedProperties[] = {
     CSSPropertyWebkitFlexDirection, CSSPropertyWebkitFlexWrap,
     CSSPropertyWebkitJustifyContent, CSSPropertyWebkitFontKerning,
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitFontVariantLigatures,
-    CSSPropertyWebkitGridColumns, CSSPropertyWebkitGridRows,
-    CSSPropertyWebkitGridColumn, CSSPropertyWebkitGridRow,
-    CSSPropertyWebkitHighlight, CSSPropertyWebkitHyphenateCharacter,
-    CSSPropertyWebkitHyphenateLimitAfter, CSSPropertyWebkitHyphenateLimitBefore,
-    CSSPropertyWebkitHyphenateLimitLines, CSSPropertyWebkitHyphens,
-    CSSPropertyWebkitLineAlign, CSSPropertyWebkitLineBoxContain,
-    CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitLineGrid, CSSPropertyWebkitLineSnap,
-    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
-    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
-    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
-    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskBoxImageOutset, CSSPropertyWebkitMaskBoxImageRepeat,
-    CSSPropertyWebkitMaskBoxImageSlice, CSSPropertyWebkitMaskBoxImageSource,
-    CSSPropertyWebkitMaskBoxImageWidth, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitOrder,
+    CSSPropertyWebkitGridAutoFlow, CSSPropertyWebkitGridColumns,
+    CSSPropertyWebkitGridRows, CSSPropertyWebkitGridColumn,
+    CSSPropertyWebkitGridRow, CSSPropertyWebkitHighlight,
+    CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
+    CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphenateLimitLines,
+    CSSPropertyWebkitHyphens, CSSPropertyWebkitLineAlign,
+    CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
+    CSSPropertyWebkitLineClamp, CSSPropertyWebkitLineGrid,
+    CSSPropertyWebkitLineSnap, CSSPropertyWebkitLocale,
+    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
+    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
+    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskBoxImageOutset,
+    CSSPropertyWebkitMaskBoxImageRepeat, CSSPropertyWebkitMaskBoxImageSlice,
+    CSSPropertyWebkitMaskBoxImageSource, CSSPropertyWebkitMaskBoxImageWidth,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitOrder,
 #if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
     CSSPropertyWebkitOverflowScrolling,
 #endif
@@ -2068,14 +2069,14 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       }
       return list.release();
     }
-    case CSSPropertyWebkitGridColumns: {
+    case CSSPropertyWebkitGridAutoFlow:
+      return cssValuePool().createValue(style->gridAutoFlow());
+    case CSSPropertyWebkitGridColumns:
       return valueForGridTrackList(style->gridColumns(), style.get(),
                                    m_node->document()->renderView());
-    }
-    case CSSPropertyWebkitGridRows: {
+    case CSSPropertyWebkitGridRows:
       return valueForGridTrackList(style->gridRows(), style.get(),
                                    m_node->document()->renderView());
-    }
 
     case CSSPropertyWebkitGridColumn:
       return valueForGridPosition(style->gridItemColumn());
