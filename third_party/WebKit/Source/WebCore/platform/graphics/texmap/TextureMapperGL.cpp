@@ -639,14 +639,16 @@ static void swizzleBGRAToRGBA(uint32_t* data,
   }
 }
 
-static bool driverSupportsBGRASwizzling() {
-#if defined(TEXMAP_OPENGL_ES_2)
-  // FIXME: Implement reliable detection. See also
-  // https://bugs.webkit.org/show_bug.cgi?id=81103.
-  return false;
-#else
+// If GL_EXT_texture_format_BGRA8888 is supported in the OpenGLES
+// internal and external formats need to be BGRA
+static bool driverSupportsExternalTextureBGRA(GraphicsContext3D* context) {
+  if (context->isGLES2Compliant()) {
+    static bool supportsExternalTextureBGRA =
+        context->getExtensions()->supports("GL_EXT_texture_format_BGRA8888");
+    return supportsExternalTextureBGRA;
+  }
+
   return true;
-#endif
 }
 
 static bool driverSupportsSubImage() {
@@ -666,10 +668,6 @@ void BitmapTextureGL::didReset() {
   if (m_textureSize == contentSize())
     return;
 
-  Platform3DObject format = driverSupportsBGRASwizzling()
-                                ? GraphicsContext3D::BGRA
-                                : GraphicsContext3D::RGBA;
-
   m_textureSize = contentSize();
   m_context3D->bindTexture(GraphicsContext3D::TEXTURE_2D, m_id);
   m_context3D->texParameteri(GraphicsContext3D::TEXTURE_2D,
@@ -684,9 +682,19 @@ void BitmapTextureGL::didReset() {
   m_context3D->texParameteri(GraphicsContext3D::TEXTURE_2D,
                              GraphicsContext3D::TEXTURE_WRAP_T,
                              GraphicsContext3D::CLAMP_TO_EDGE);
+
+  Platform3DObject internalFormat = GraphicsContext3D::RGBA;
+  Platform3DObject externalFormat = GraphicsContext3D::BGRA;
+  if (m_context3D->isGLES2Compliant()) {
+    if (driverSupportsExternalTextureBGRA(m_context3D.get()))
+      internalFormat = GraphicsContext3D::BGRA;
+    else
+      externalFormat = GraphicsContext3D::RGBA;
+  }
+
   m_context3D->texImage2DDirect(GraphicsContext3D::TEXTURE_2D, 0,
-                                GraphicsContext3D::RGBA, m_textureSize.width(),
-                                m_textureSize.height(), 0, format,
+                                internalFormat, m_textureSize.width(),
+                                m_textureSize.height(), 0, externalFormat,
                                 DEFAULT_TEXTURE_PIXEL_TRANSFER_TYPE, 0);
 }
 
@@ -742,7 +750,7 @@ void BitmapTextureGL::updateContents(const void* srcData,
         adjustedSourceOffset == IntPoint::zero());
 
   // prepare temporaryData if necessary
-  if ((!driverSupportsBGRASwizzling() &&
+  if ((!driverSupportsExternalTextureBGRA(m_context3D.get()) &&
        updateContentsFlag == UpdateCannotModifyOriginalImageData) ||
       requireSubImageBuffer) {
     temporaryData.resize(targetRect.width() * targetRect.height() *
@@ -763,7 +771,7 @@ void BitmapTextureGL::updateContents(const void* srcData,
     adjustedSourceOffset = IntPoint(0, 0);
   }
 
-  if (driverSupportsBGRASwizzling())
+  if (driverSupportsExternalTextureBGRA(m_context3D.get()))
     glFormat = GraphicsContext3D::BGRA;
   else
     swizzleBGRAToRGBA(reinterpret_cast<uint32_t*>(data),
