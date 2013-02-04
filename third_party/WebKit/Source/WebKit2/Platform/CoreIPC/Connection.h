@@ -180,8 +180,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   // on the work queue, for example if we want to handle them on some other
   // thread we could avoid
   // handling the message on the client thread first.
-  typedef void (*DidCloseOnConnectionWorkQueueCallback)(WorkQueue*,
-                                                        Connection*);
+  typedef void (*DidCloseOnConnectionWorkQueueCallback)(Connection*);
   void setDidCloseOnConnectionWorkQueueCallback(
       DidCloseOnConnectionWorkQueueCallback callback);
 
