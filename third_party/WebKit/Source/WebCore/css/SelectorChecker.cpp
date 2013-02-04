@@ -937,7 +937,13 @@ bool SelectorChecker::checkOne(
           return true;
         break;
       case CSSSelector::PseudoLang: {
-        AtomicString value = element->computeInheritedLanguage();
+        AtomicString value;
+#if ENABLE(VIDEO_TRACK)
+        if (element->isWebVTTElement())
+          value = element->getAttribute(langAttr);
+        else
+#endif
+          value = element->computeInheritedLanguage();
         const AtomicString& argument = selector->argument();
         if (value.isEmpty() || !value.startsWith(argument, false))
           break;
