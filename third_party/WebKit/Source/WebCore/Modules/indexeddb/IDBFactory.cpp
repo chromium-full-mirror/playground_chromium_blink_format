@@ -35,11 +35,13 @@
 #include "ExceptionCode.h"
 #include "Frame.h"
 #include "GroupSettings.h"
+#include "HistogramSupport.h"
 #include "IDBBindingUtilities.h"
 #include "IDBDatabase.h"
 #include "IDBDatabaseCallbacksImpl.h"
 #include "IDBDatabaseException.h"
 #include "IDBFactoryBackendInterface.h"
+#include "IDBHistograms.h"
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBOpenDBRequest.h"
@@ -125,6 +127,8 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::openInternal(
     const String& name,
     int64_t version,
     ExceptionCode& ec) {
+  HistogramSupport::histogramEnumeration("WebCore.IndexedDB.FrontEndAPICalls",
+                                         IDBOpenCall, IDBMethodsMax);
   ASSERT(version >= 1 || version == IDBDatabaseMetadata::NoIntVersion);
   if (name.isNull()) {
     ec = TypeError;
@@ -158,6 +162,8 @@ PassRefPtr<IDBOpenDBRequest> IDBFactory::deleteDatabase(
     ScriptExecutionContext* context,
     const String& name,
     ExceptionCode& ec) {
+  HistogramSupport::histogramEnumeration("WebCore.IndexedDB.FrontEndAPICalls",
+                                         IDBDeleteDatabaseCall, IDBMethodsMax);
   if (name.isNull()) {
     ec = TypeError;
     return 0;

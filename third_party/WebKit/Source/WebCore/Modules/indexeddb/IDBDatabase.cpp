@@ -31,11 +31,13 @@
 #include "DOMStringList.h"
 #include "EventQueue.h"
 #include "ExceptionCode.h"
+#include "HistogramSupport.h"
 #include "IDBAny.h"
 #include "IDBDatabaseCallbacks.h"
 #include "IDBDatabaseError.h"
 #include "IDBDatabaseException.h"
 #include "IDBEventDispatcher.h"
+#include "IDBHistograms.h"
 #include "IDBIndex.h"
 #include "IDBKeyPath.h"
 #include "IDBObjectStore.h"
@@ -161,6 +163,9 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
     const IDBKeyPath& keyPath,
     bool autoIncrement,
     ExceptionCode& ec) {
+  HistogramSupport::histogramEnumeration("WebCore.IndexedDB.FrontEndAPICalls",
+                                         IDBCreateObjectStoreCall,
+                                         IDBMethodsMax);
   if (!m_versionChangeTransaction) {
     ec = IDBDatabaseException::InvalidStateError;
     return 0;
@@ -203,6 +208,9 @@ PassRefPtr<IDBObjectStore> IDBDatabase::createObjectStore(
 }
 
 void IDBDatabase::deleteObjectStore(const String& name, ExceptionCode& ec) {
+  HistogramSupport::histogramEnumeration("WebCore.IndexedDB.FrontEndAPICalls",
+                                         IDBDeleteObjectStoreCall,
+                                         IDBMethodsMax);
   if (!m_versionChangeTransaction) {
     ec = IDBDatabaseException::InvalidStateError;
     return;
@@ -228,6 +236,8 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     const Vector<String>& scope,
     const String& modeString,
     ExceptionCode& ec) {
+  HistogramSupport::histogramEnumeration("WebCore.IndexedDB.FrontEndAPICalls",
+                                         IDBTransactionCall, IDBMethodsMax);
   if (!scope.size()) {
     ec = IDBDatabaseException::InvalidAccessError;
     return 0;
