@@ -4221,7 +4221,7 @@ bool WebPage::mouseEvent(const Platform::MouseEvent& mouseEvent,
 
   // Create our event.
   PlatformMouseEvent platformMouseEvent(
-      d->mapFromTransformed(mouseEvent.position()), mouseEvent.screenPosition(),
+      mouseEvent.documentViewportPosition(), mouseEvent.screenPosition(),
       toWebCoreMouseEventType(mouseEvent.type()), clickCount, buttonType,
       mouseEvent.shiftActive(), mouseEvent.ctrlActive(), mouseEvent.altActive(),
       PointingDevice);
@@ -4230,11 +4230,10 @@ bool WebPage::mouseEvent(const Platform::MouseEvent& mouseEvent,
 
   if (mouseEvent.wheelTicks()) {
     PlatformWheelEvent wheelEvent(
-        d->mapFromTransformed(mouseEvent.position()),
-        mouseEvent.screenPosition(), 0, -mouseEvent.wheelDelta(), 0,
-        -mouseEvent.wheelTicks(), ScrollByPixelWheelEvent,
-        mouseEvent.shiftActive(), mouseEvent.ctrlActive(),
-        mouseEvent.altActive(), false /* metaKey */);
+        mouseEvent.documentViewportPosition(), mouseEvent.screenPosition(), 0,
+        -mouseEvent.wheelDelta(), 0, -mouseEvent.wheelTicks(),
+        ScrollByPixelWheelEvent, mouseEvent.shiftActive(),
+        mouseEvent.ctrlActive(), mouseEvent.altActive(), false /* metaKey */);
     if (wheelDeltaAccepted)
       *wheelDeltaAccepted = d->handleWheelEvent(wheelEvent);
   } else if (wheelDeltaAccepted)
