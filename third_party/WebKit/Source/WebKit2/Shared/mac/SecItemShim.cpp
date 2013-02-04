@@ -137,12 +137,14 @@ void SecItemShim::initialize(ChildProcess* process) {
 
 void SecItemShim::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder,
-    bool& didHandleMessage) {
-  if (decoder.messageReceiverName() ==
+    OwnPtr<CoreIPC::MessageDecoder>& decoder) {
+  if (decoder->messageReceiverName() ==
       Messages::SecItemShim::messageReceiverName()) {
-    didReceiveSecItemShimMessageOnConnectionWorkQueue(connection, decoder,
+    bool didHandleMessage = false;
+    didReceiveSecItemShimMessageOnConnectionWorkQueue(connection, *decoder,
                                                       didHandleMessage);
+    if (didHandleMessage)
+      decoder = nullptr;
     return;
   }
 }

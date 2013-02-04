@@ -30,7 +30,10 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/ThreadSafeRefCounted.h>
 
+class WorkQueue;
+
 namespace WebKit {
+
 struct SecurityOriginData;
 
 class StorageManager : public ThreadSafeRefCounted<StorageManager>,
@@ -45,8 +48,7 @@ class StorageManager : public ThreadSafeRefCounted<StorageManager>,
   // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageDecoder&,
-      bool& didHandleMessage) OVERRIDE;
+      OwnPtr<CoreIPC::MessageDecoder>&) OVERRIDE;
   virtual void didCloseOnConnectionWorkQueue(CoreIPC::Connection*) OVERRIDE;
 
   void didReceiveStorageManagerMessageOnConnectionWorkQueue(
@@ -60,6 +62,8 @@ class StorageManager : public ThreadSafeRefCounted<StorageManager>,
                          uint64_t storageNamespaceID,
                          const SecurityOriginData&);
   void destroyStorageArea(CoreIPC::Connection*, uint64_t storageAreaID);
+
+  RefPtr<WorkQueue> m_queue;
 };
 
 }  // namespace WebKit

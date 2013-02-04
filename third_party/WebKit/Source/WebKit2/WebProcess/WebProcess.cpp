@@ -657,12 +657,14 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 
 void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder,
-    bool& didHandleMessage) {
-  if (decoder.messageReceiverName() ==
+    OwnPtr<CoreIPC::MessageDecoder>& decoder) {
+  if (decoder->messageReceiverName() ==
       Messages::WebProcess::messageReceiverName()) {
-    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, decoder,
+    bool didHandleMessage = false;
+    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, *decoder,
                                                      didHandleMessage);
+    if (didHandleMessage)
+      decoder = nullptr;
     return;
   }
 }

@@ -71,12 +71,14 @@ void EventDispatcher::removeScrollingTreeForPage(WebPage* webPage) {
 
 void EventDispatcher::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder,
-    bool& didHandleMessage) {
-  if (decoder.messageReceiverName() ==
+    OwnPtr<CoreIPC::MessageDecoder>& decoder) {
+  if (decoder->messageReceiverName() ==
       Messages::EventDispatcher::messageReceiverName()) {
-    didReceiveEventDispatcherMessageOnConnectionWorkQueue(connection, decoder,
+    bool didHandleMessage = false;
+    didReceiveEventDispatcherMessageOnConnectionWorkQueue(connection, *decoder,
                                                           didHandleMessage);
+    if (didHandleMessage)
+      decoder = nullptr;
     return;
   }
 }

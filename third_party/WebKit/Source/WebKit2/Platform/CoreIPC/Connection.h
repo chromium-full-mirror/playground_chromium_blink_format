@@ -100,8 +100,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
    public:
     virtual void didReceiveMessageOnConnectionWorkQueue(
         Connection*,
-        MessageDecoder&,
-        bool& didHandleMessage) = 0;
+        OwnPtr<MessageDecoder>&) = 0;
     virtual void didCloseOnConnectionWorkQueue(Connection*) = 0;
 
    protected:

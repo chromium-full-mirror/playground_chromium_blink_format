@@ -500,12 +500,16 @@ void WebProcessProxy::didReceiveSyncMessage(
 
 void WebProcessProxy::didReceiveMessageOnConnectionWorkQueue(
     CoreIPC::Connection* connection,
-    CoreIPC::MessageDecoder& decoder,
-    bool& didHandleMessage) {
-  if (decoder.messageReceiverName() ==
-      Messages::WebProcessProxy::messageReceiverName())
-    didReceiveWebProcessProxyMessageOnConnectionWorkQueue(connection, decoder,
+    OwnPtr<CoreIPC::MessageDecoder>& decoder) {
+  if (decoder->messageReceiverName() ==
+      Messages::WebProcessProxy::messageReceiverName()) {
+    bool didHandleMessage = false;
+    didReceiveWebProcessProxyMessageOnConnectionWorkQueue(connection, *decoder,
                                                           didHandleMessage);
+    if (didHandleMessage)
+      decoder = nullptr;
+    return;
+  }
 }
 
 void WebProcessProxy::didCloseOnConnectionWorkQueue(CoreIPC::Connection*) {}
