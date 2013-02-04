@@ -291,12 +291,6 @@ LayoutUnit RenderGrid::computeUsedBreadthOfSpecifiedLength(
       view());
 }
 
-static bool sortByGridTrackGrowthPotential(GridTrack* track1,
-                                           GridTrack* track2) {
-  return (track1->m_maxBreadth - track1->m_usedBreadth) <=
-         (track2->m_maxBreadth - track2->m_usedBreadth);
-}
-
 const GridTrackSize& RenderGrid::gridTrackSize(TrackSizingDirection direction,
                                                size_t i) {
   const Vector<GridTrackSize>& trackStyles =
@@ -453,6 +447,12 @@ void RenderGrid::resolveContentBasedTrackSizingFunctionsForItems(
     distributeSpaceToTracks(tracks, &tracks, trackGetter, trackGrowthFunction,
                             additionalBreadthSpace);
   }
+}
+
+static bool sortByGridTrackGrowthPotential(const GridTrack* track1,
+                                           const GridTrack* track2) {
+  return (track1->m_maxBreadth - track1->m_usedBreadth) <
+         (track2->m_maxBreadth - track2->m_usedBreadth);
 }
 
 void RenderGrid::distributeSpaceToTracks(
