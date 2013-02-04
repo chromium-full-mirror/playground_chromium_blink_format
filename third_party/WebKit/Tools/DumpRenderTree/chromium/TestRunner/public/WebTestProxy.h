@@ -74,6 +74,7 @@ struct WebWindowFeatures;
 namespace WebTestRunner {
 
 class SpellCheckClient;
+class TestInterfaces;
 class WebTestDelegate;
 class WebTestInterfaces;
 class WebTestRunner;
@@ -217,7 +218,7 @@ class WebTestProxyBase {
  private:
   void locationChangeDone(WebKit::WebFrame*);
 
-  WebTestInterfaces* m_testInterfaces;
+  TestInterfaces* m_testInterfaces;
   WebTestDelegate* m_delegate;
 
   SpellCheckClient* m_spellcheck;

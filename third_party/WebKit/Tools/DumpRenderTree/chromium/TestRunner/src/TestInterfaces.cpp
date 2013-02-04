@@ -44,7 +44,7 @@ using WebKit::WebView;
 
 namespace WebTestRunner {
 
-TestInterfaces::TestInterfaces() {
+TestInterfaces::TestInterfaces() : m_webView(0) {
   m_accessibilityController = adoptPtr(new AccessibilityController());
   m_eventSender = adoptPtr(new EventSender());
   m_gamepadController = adoptPtr(new GamepadController());
@@ -67,6 +67,7 @@ TestInterfaces::~TestInterfaces() {
 }
 
 void TestInterfaces::setWebView(WebView* webView) {
+  m_webView = webView;
   m_accessibilityController->setWebView(webView);
   m_eventSender->setWebView(webView);
   // m_gamepadController doesn't depend on WebView.
@@ -117,5 +118,9 @@ EventSender* TestInterfaces::eventSender() {
 
 TestRunner* TestInterfaces::testRunner() {
   return m_testRunner.get();
+}
+
+WebView* TestInterfaces::webView() {
+  return m_webView;
 }
 }
