@@ -46,9 +46,7 @@
 #include <public/WebLayer.h>
 #include <webkit/support/webkit_support.h>
 
-#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
 #include "GraphicsLayerChromium.h"
-#endif
 
 using namespace WebCore;
 using namespace WebKit;
@@ -97,6 +95,8 @@ class ScrollingCoordinatorChromiumTest : public testing::Test {
     m_webViewImpl->settings()->setAcceleratedCompositingEnabled(true);
     m_webViewImpl->settings()->setAcceleratedCompositingForFixedPositionEnabled(
         true);
+    m_webViewImpl->settings()
+        ->setAcceleratedCompositingForOverflowScrollEnabled(true);
     m_webViewImpl->settings()->setFixedPositionCreatesStackingContext(true);
     m_webViewImpl->initializeMainFrame(&m_mockWebFrameClient);
     m_webViewImpl->resize(IntSize(320, 240));
@@ -217,10 +217,9 @@ TEST_F(ScrollingCoordinatorChromiumTest, clippedBodyTest) {
   ASSERT_EQ(0u, rootScrollLayer->nonFastScrollableRegion().size());
 }
 
-#if ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
-TEST_F(ScrollingCoordinatorChromiumTest, touchOverflowScrolling) {
-  registerMockedHttpURLLoad("touch-overflow-scrolling.html");
-  navigateTo(m_baseURL + "touch-overflow-scrolling.html");
+TEST_F(ScrollingCoordinatorChromiumTest, overflowScrolling) {
+  registerMockedHttpURLLoad("overflow-scrolling.html");
+  navigateTo(m_baseURL + "overflow-scrolling.html");
 
   // Verify the properties of the accelerated scrolling element starting from
   // the RenderObject
@@ -251,6 +250,5 @@ TEST_F(ScrollingCoordinatorChromiumTest, touchOverflowScrolling) {
       layerBacking->scrollingContentsLayer()->platformLayer());
   ASSERT_TRUE(webScrollLayer->scrollable());
 }
-#endif  // ENABLE(ACCELERATED_OVERFLOW_SCROLLING)
 
 }  // namespace
