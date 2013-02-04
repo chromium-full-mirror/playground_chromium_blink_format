@@ -26,9 +26,9 @@
 #include "config.h"
 #include "ewk_url_scheme_request.h"
 
-#include "GOwnPtrSoup.h"
 #include "WKData.h"
 #include "WKString.h"
+#include "WKURL.h"
 #include "ewk_url_scheme_request_private.h"
 
 using namespace WebKit;
@@ -36,11 +36,11 @@ using namespace WebKit;
 EwkUrlSchemeRequest::EwkUrlSchemeRequest(WKSoupRequestManagerRef manager,
                                          WKURLRef url,
                                          uint64_t requestID)
-    : m_wkRequestManager(manager), m_url(url), m_requestID(requestID) {
-  GOwnPtr<SoupURI> soupURI(soup_uri_new(m_url));
-  m_scheme = soupURI->scheme;
-  m_path = soupURI->path;
-}
+    : m_wkRequestManager(manager),
+      m_url(url),
+      m_requestID(requestID),
+      m_scheme(AdoptWK, WKURLCopyScheme(url)),
+      m_path(AdoptWK, WKURLCopyPath(url)) {}
 
 uint64_t EwkUrlSchemeRequest::id() const {
   return m_requestID;
