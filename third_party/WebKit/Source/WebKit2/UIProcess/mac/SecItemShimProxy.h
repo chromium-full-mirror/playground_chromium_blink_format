@@ -52,8 +52,7 @@ class SecItemShimProxy : public CoreIPC::Connection::QueueClient {
   // Implemented in generated SecItemShimProxyMessageReceiver.cpp.
   void didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageDecoder&,
-      bool& didHandleMessage);
+      OwnPtr<CoreIPC::MessageDecoder>&);
 
   void secItemRequest(CoreIPC::Connection*,
                       uint64_t requestID,

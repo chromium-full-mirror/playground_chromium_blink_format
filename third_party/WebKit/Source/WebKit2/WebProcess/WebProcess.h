@@ -317,8 +317,7 @@ class WebProcess : public ChildProcess,
                                    CoreIPC::MessageDecoder&);
   void didReceiveWebProcessMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageDecoder&,
-      bool& didHandleMessage);
+      OwnPtr<CoreIPC::MessageDecoder>&);
 
 #if ENABLE(NETSCAPE_PLUGIN_API)
   void didGetPlugins(CoreIPC::Connection*,

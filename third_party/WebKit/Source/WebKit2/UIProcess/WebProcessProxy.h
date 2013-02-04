@@ -238,8 +238,7 @@ class WebProcessProxy : public ThreadSafeRefCounted<WebProcessProxy>,
                                             OwnPtr<CoreIPC::MessageEncoder>&);
   void didReceiveWebProcessProxyMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageDecoder&,
-      bool& didHandleMessage);
+      OwnPtr<CoreIPC::MessageDecoder>&);
 
   ResponsivenessTimer m_responsivenessTimer;
 

@@ -116,11 +116,7 @@ void SecItemShimProxy::didReceiveMessageOnConnectionWorkQueue(
     OwnPtr<CoreIPC::MessageDecoder>& decoder) {
   if (decoder->messageReceiverName() ==
       Messages::SecItemShimProxy::messageReceiverName()) {
-    bool didHandleMessage = false;
-    didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(connection, *decoder,
-                                                           didHandleMessage);
-    if (didHandleMessage)
-      decoder = nullptr;
+    didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(connection, decoder);
     return;
   }
 }

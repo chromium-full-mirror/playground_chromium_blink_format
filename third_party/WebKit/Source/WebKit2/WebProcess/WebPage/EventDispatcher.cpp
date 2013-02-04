@@ -74,11 +74,7 @@ void EventDispatcher::didReceiveMessageOnConnectionWorkQueue(
     OwnPtr<CoreIPC::MessageDecoder>& decoder) {
   if (decoder->messageReceiverName() ==
       Messages::EventDispatcher::messageReceiverName()) {
-    bool didHandleMessage = false;
-    didReceiveEventDispatcherMessageOnConnectionWorkQueue(connection, *decoder,
-                                                          didHandleMessage);
-    if (didHandleMessage)
-      decoder = nullptr;
+    didReceiveEventDispatcherMessageOnConnectionWorkQueue(connection, decoder);
     return;
   }
 }

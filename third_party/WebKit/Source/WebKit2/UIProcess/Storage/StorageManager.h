@@ -53,8 +53,7 @@ class StorageManager : public ThreadSafeRefCounted<StorageManager>,
 
   void didReceiveStorageManagerMessageOnConnectionWorkQueue(
       CoreIPC::Connection*,
-      CoreIPC::MessageDecoder&,
-      bool& didHandleMessage);
+      OwnPtr<CoreIPC::MessageDecoder>&);
 
   // Message handlers.
   void createStorageArea(CoreIPC::Connection*,

@@ -660,11 +660,7 @@ void WebProcess::didReceiveMessageOnConnectionWorkQueue(
     OwnPtr<CoreIPC::MessageDecoder>& decoder) {
   if (decoder->messageReceiverName() ==
       Messages::WebProcess::messageReceiverName()) {
-    bool didHandleMessage = false;
-    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, *decoder,
-                                                     didHandleMessage);
-    if (didHandleMessage)
-      decoder = nullptr;
+    didReceiveWebProcessMessageOnConnectionWorkQueue(connection, decoder);
     return;
   }
 }
