@@ -112,12 +112,7 @@ bool WebHelperPluginImpl::initialize(WebViewImpl* webView,
   ASSERT(webView);
   m_webView = webView;
 
-  if (!initializePage(webView, pluginType))
-    return false;
-  m_widgetClient->show(WebNavigationPolicy());
-  setFocus(true);
-
-  return true;
+  return initializePage(webView, pluginType);
 }
 
 void WebHelperPluginImpl::closeHelperPlugin() {
@@ -221,12 +216,8 @@ void WebHelperPluginImpl::layout() {
   PageWidgetDelegate::layout(m_page.get());
 }
 
-void WebHelperPluginImpl::setFocus(bool enable) {
-  if (!m_page)
-    return;
-  m_page->focusController()->setFocused(enable);
-  if (enable)
-    m_page->focusController()->setActive(true);
+void WebHelperPluginImpl::setFocus(bool) {
+  ASSERT_NOT_REACHED();
 }
 
 void WebHelperPluginImpl::close() {
