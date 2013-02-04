@@ -92,7 +92,8 @@ static v8::Handle<v8::Value> excitingFunctionCallback(
     return v8Undefined();
   V8TRYCATCH(
       Node*, nextChild,
-      V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                          args.GetIsolate())
           ? V8Node::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);

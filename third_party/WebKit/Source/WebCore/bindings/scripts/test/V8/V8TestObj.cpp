@@ -298,7 +298,7 @@ static void testObjAttrAttrSetter(v8::Local<v8::String> name,
   FeatureObserver::observe(activeDOMWindow(BindingState::instance()),
                            FeatureObserver::TestFeature);
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   imp->setTestObjAttr(WTF::getPtr(v));
@@ -316,7 +316,7 @@ static void XMLObjAttrAttrSetter(v8::Local<v8::String> name,
                                  v8::Local<v8::Value> value,
                                  const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   imp->setXMLObjAttr(WTF::getPtr(v));
@@ -521,7 +521,7 @@ static void typedArrayAttrAttrSetter(v8::Local<v8::String> name,
                                      const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
   Float32Array* v =
-      V8Float32Array::HasInstance(value)
+      V8Float32Array::HasInstance(value, info.GetIsolate())
           ? V8Float32Array::toNative(v8::Handle<v8::Object>::Cast(value))
           : 0;
   imp->setTypedArrayAttr(WTF::getPtr(v));
@@ -649,7 +649,7 @@ static void withScriptExecutionContextAttributeAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
@@ -679,7 +679,7 @@ static void withScriptStateAttributeRaisesAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptState* currentState = ScriptState::current();
@@ -711,7 +711,7 @@ static void withScriptExecutionContextAttributeRaisesAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptExecutionContext* scriptContext = getScriptExecutionContext();
@@ -740,7 +740,7 @@ static void withScriptExecutionContextAndScriptStateAttributeAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptState* currentState = ScriptState::current();
@@ -781,7 +781,7 @@ static void withScriptExecutionContextAndScriptStateAttributeRaisesAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptState* currentState = ScriptState::current();
@@ -818,7 +818,7 @@ withScriptExecutionContextAndScriptStateWithSpacesAttributeAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   ScriptState* currentState = ScriptState::current();
@@ -845,7 +845,7 @@ static void withScriptArgumentsAndCallStackAttributeAttrSetter(
     v8::Local<v8::Value> value,
     const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
-  TestObj* v = V8TestObj::HasInstance(value)
+  TestObj* v = V8TestObj::HasInstance(value, info.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(value))
                    : 0;
   imp->setWithScriptArgumentsAndCallStackAttribute(WTF::getPtr(v));
@@ -1076,7 +1076,7 @@ static void mutablePointAttrSetter(v8::Local<v8::String> name,
                                    const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<SVGPropertyTearOff<FloatPoint>> v =
-      V8SVGPoint::HasInstance(value)
+      V8SVGPoint::HasInstance(value, info.GetIsolate())
           ? V8SVGPoint::toNative(v8::Handle<v8::Object>::Cast(value))
           : 0;
   imp->setMutablePoint(WTF::getPtr(v));
@@ -1097,7 +1097,7 @@ static void immutablePointAttrSetter(v8::Local<v8::String> name,
                                      const v8::AccessorInfo& info) {
   TestObj* imp = V8TestObj::toNative(info.Holder());
   RefPtr<SVGPropertyTearOff<FloatPoint>> v =
-      V8SVGPoint::HasInstance(value)
+      V8SVGPoint::HasInstance(value, info.GetIsolate())
           ? V8SVGPoint::toNative(v8::Handle<v8::Object>::Cast(value))
           : 0;
   imp->setImmutablePoint(WTF::getPtr(v));
@@ -1206,7 +1206,8 @@ static v8::Handle<v8::Value> voidMethodWithArgsCallback(
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
                  : 0);
@@ -1231,7 +1232,8 @@ static v8::Handle<v8::Value> longMethodWithArgsCallback(
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
                  : 0);
@@ -1258,7 +1260,8 @@ static v8::Handle<v8::Value> objMethodWithArgsCallback(
       MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined));
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 2, DefaultIsUndefined)))
                  : 0);
@@ -1301,7 +1304,8 @@ static v8::Handle<v8::Value> methodThatRequiresAllArgsAndThrowsCallback(
         MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
     V8TRYCATCH(TestObj*, objArg,
                V8TestObj::HasInstance(
-                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined))
+                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined),
+                   args.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                          MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
                    : 0);
@@ -1718,7 +1722,8 @@ static v8::Handle<v8::Value> overloadedMethod1Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
                  : 0);
@@ -1736,7 +1741,8 @@ static v8::Handle<v8::Value> overloadedMethod2Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
                  : 0);
@@ -1818,7 +1824,8 @@ static v8::Handle<v8::Value> overloadedMethod8Callback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(TestObj*, objArg,
              V8TestObj::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
                  : 0);
@@ -2086,7 +2093,8 @@ static v8::Handle<v8::Value> convert1Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(
       a*, value,
-      V8a::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8a::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                       args.GetIsolate())
           ? V8a::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
@@ -2100,7 +2108,8 @@ static v8::Handle<v8::Value> convert2Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(
       b*, value,
-      V8b::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8b::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                       args.GetIsolate())
           ? V8b::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
@@ -2114,7 +2123,8 @@ static v8::Handle<v8::Value> convert4Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(
       d*, value,
-      V8d::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8d::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                       args.GetIsolate())
           ? V8d::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
@@ -2128,7 +2138,8 @@ static v8::Handle<v8::Value> convert5Callback(const v8::Arguments& args) {
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(
       e*, value,
-      V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8e::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                       args.GetIsolate())
           ? V8e::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);
@@ -2215,7 +2226,8 @@ static v8::Handle<v8::Value> variadicNodeMethodCallback(
   TestObj* imp = V8TestObj::toNative(args.Holder());
   V8TRYCATCH(
       Node*, head,
-      V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+      V8Node::HasInstance(MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                          args.GetIsolate())
           ? V8Node::toNative(v8::Handle<v8::Object>::Cast(
                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
           : 0);

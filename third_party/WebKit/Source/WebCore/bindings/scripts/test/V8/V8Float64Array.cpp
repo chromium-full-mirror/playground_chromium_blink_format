@@ -90,7 +90,8 @@ static v8::Handle<v8::Value> fooCallback(const v8::Arguments& args) {
   Float64Array* imp = V8Float64Array::toNative(args.Holder());
   V8TRYCATCH(Float32Array*, array,
              V8Float32Array::HasInstance(
-                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined))
+                 MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined),
+                 args.GetIsolate())
                  ? V8Float32Array::toNative(v8::Handle<v8::Object>::Cast(
                        MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined)))
                  : 0);

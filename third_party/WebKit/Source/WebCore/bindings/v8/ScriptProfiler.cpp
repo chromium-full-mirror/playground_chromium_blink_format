@@ -220,16 +220,21 @@ void ScriptProfiler::initialize() {
 void ScriptProfiler::visitNodeWrappers(WrappedNodeVisitor* visitor) {
   v8::HandleScope scope;
 
+  // visitNodeWrappers() should receive a ScriptState and retrieve an Isolate
+  // from the ScriptState.
+  v8::Isolate* isolate = v8::Isolate::GetCurrent();
+
   class DOMNodeWrapperVisitor : public v8::PersistentHandleVisitor {
    public:
-    explicit DOMNodeWrapperVisitor(WrappedNodeVisitor* visitor)
-        : m_visitor(visitor) {}
+    DOMNodeWrapperVisitor(WrappedNodeVisitor* visitor, v8::Isolate* isolate)
+        : m_visitor(visitor), m_isolate(isolate) {}
 
     virtual void VisitPersistentHandle(v8::Persistent<v8::Value> value,
                                        uint16_t classId) OVERRIDE {
       if (classId != v8DOMNodeClassId)
         return;
-      ASSERT(V8Node::HasInstance(value));
+      UNUSED_PARAM(m_isolate);
+      ASSERT(V8Node::HasInstance(value, m_isolate));
       ASSERT(value->IsObject());
       v8::Persistent<v8::Object> wrapper =
           v8::Persistent<v8::Object>::Cast(value);
@@ -238,7 +243,8 @@ void ScriptProfiler::visitNodeWrappers(WrappedNodeVisitor* visitor) {
 
    private:
     WrappedNodeVisitor* m_visitor;
-  } wrapperVisitor(visitor);
+    v8::Isolate* m_isolate;
+  } wrapperVisitor(visitor, isolate);
 
   v8::V8::VisitHandlesWithClassIds(&wrapperVisitor);
 }

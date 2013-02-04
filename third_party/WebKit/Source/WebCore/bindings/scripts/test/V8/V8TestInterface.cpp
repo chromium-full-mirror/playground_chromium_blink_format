@@ -170,7 +170,7 @@ static void supplementalNodeAttrSetter(v8::Local<v8::String> name,
                                        v8::Local<v8::Value> value,
                                        const v8::AccessorInfo& info) {
   TestInterface* imp = V8TestInterface::toNative(info.Holder());
-  Node* v = V8Node::HasInstance(value)
+  Node* v = V8Node::HasInstance(value, info.GetIsolate())
                 ? V8Node::toNative(v8::Handle<v8::Object>::Cast(value))
                 : 0;
   TestSupplemental::setSupplementalNode(imp, WTF::getPtr(v));
@@ -204,7 +204,8 @@ static v8::Handle<v8::Value> supplementalMethod2Callback(
         MAYBE_MISSING_PARAMETER(args, 0, DefaultIsUndefined));
     V8TRYCATCH(TestObj*, objArg,
                V8TestObj::HasInstance(
-                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined))
+                   MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined),
+                   args.GetIsolate())
                    ? V8TestObj::toNative(v8::Handle<v8::Object>::Cast(
                          MAYBE_MISSING_PARAMETER(args, 1, DefaultIsUndefined)))
                    : 0);
