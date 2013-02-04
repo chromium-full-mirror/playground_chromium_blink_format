@@ -163,8 +163,8 @@ void EditorClientEfl::willWriteSelectionToPasteboard(WebCore::Range*) {}
 
 void EditorClientEfl::getClientPasteboardDataForRange(
     WebCore::Range*,
-    Vector<String>& pasteboardTypes,
-    Vector<RefPtr<WebCore::SharedBuffer>>& pasteboardData) {}
+    Vector<String>&,
+    Vector<RefPtr<WebCore::SharedBuffer>>&) {}
 
 void EditorClientEfl::didSetSelectionTypesForPasteboard() {
   notImplemented();

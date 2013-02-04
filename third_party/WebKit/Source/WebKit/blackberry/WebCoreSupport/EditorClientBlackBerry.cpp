@@ -252,8 +252,8 @@ void EditorClientBlackBerry::willWriteSelectionToPasteboard(WebCore::Range*) {
 
 void EditorClientBlackBerry::getClientPasteboardDataForRange(
     WebCore::Range*,
-    Vector<String>& pasteboardTypes,
-    Vector<RefPtr<WebCore::SharedBuffer>>& pasteboardData) {
+    Vector<String>&,
+    Vector<RefPtr<WebCore::SharedBuffer>>&) {
   notImplemented();
 }
 

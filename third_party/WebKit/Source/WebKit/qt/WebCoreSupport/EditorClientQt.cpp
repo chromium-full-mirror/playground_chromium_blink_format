@@ -236,8 +236,8 @@ void EditorClientQt::willWriteSelectionToPasteboard(Range*) {}
 
 void EditorClientQt::getClientPasteboardDataForRange(
     Range*,
-    Vector<String>& pasteboardTypes,
-    Vector<RefPtr<SharedBuffer>>& pasteboardData) {}
+    Vector<String>&,
+    Vector<RefPtr<SharedBuffer>>&) {}
 
 void EditorClientQt::didSetSelectionTypesForPasteboard() {}
 

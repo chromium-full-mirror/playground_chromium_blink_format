@@ -131,8 +131,8 @@ void EditorClientWinCE::willWriteSelectionToPasteboard(WebCore::Range*) {
 
 void EditorClientWinCE::getClientPasteboardDataForRange(
     WebCore::Range*,
-    Vector<String>& pasteboardTypes,
-    Vector<RefPtr<WebCore::SharedBuffer>>& pasteboardData) {
+    Vector<String>&,
+    Vector<RefPtr<WebCore::SharedBuffer>>&) {
   notImplemented();
 }
 
