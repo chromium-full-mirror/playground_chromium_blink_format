@@ -36,13 +36,14 @@ struct WheelEventInit : public MouseEventInit {
 
   int wheelDeltaX;
   int wheelDeltaY;
+  unsigned deltaMode;
 };
 
 class WheelEvent : public MouseEvent {
  public:
   enum { TickMultiplier = 120 };
 
-  enum DeltaMode { DOMDeltaPixel, DOMDeltaLine, DOMDeltaPage };
+  enum DeltaMode { DOM_DELTA_PIXEL = 0, DOM_DELTA_LINE, DOM_DELTA_PAGE };
 
   static PassRefPtr<WheelEvent> create() { return adoptRef(new WheelEvent); }
 
@@ -53,7 +54,7 @@ class WheelEvent : public MouseEvent {
 
   static PassRefPtr<WheelEvent> create(const FloatPoint& wheelTicks,
                                        const FloatPoint& rawDelta,
-                                       DeltaMode deltaMode,
+                                       unsigned deltaMode,
                                        PassRefPtr<AbstractView> view,
                                        const IntPoint& screenLocation,
                                        const IntPoint& pageLocation,
@@ -98,7 +99,7 @@ class WheelEvent : public MouseEvent {
   int wheelDeltaY() const { return m_wheelDelta.y(); }
   int rawDeltaX() const { return m_rawDelta.x(); }
   int rawDeltaY() const { return m_rawDelta.y(); }
-  DeltaMode deltaMode() const { return m_deltaMode; }
+  unsigned deltaMode() const { return m_deltaMode; }
 
   bool webkitDirectionInvertedFromDevice() const {
     return m_directionInvertedFromDevice;
@@ -114,7 +115,7 @@ class WheelEvent : public MouseEvent {
   WheelEvent(const AtomicString&, const WheelEventInit&);
   WheelEvent(const FloatPoint& wheelTicks,
              const FloatPoint& rawDelta,
-             DeltaMode,
+             unsigned,
              PassRefPtr<AbstractView>,
              const IntPoint& screenLocation,
              const IntPoint& pageLocation,
@@ -126,7 +127,7 @@ class WheelEvent : public MouseEvent {
 
   IntPoint m_wheelDelta;
   IntPoint m_rawDelta;
-  DeltaMode m_deltaMode;
+  unsigned m_deltaMode;
   bool m_directionInvertedFromDevice;
 };
 
