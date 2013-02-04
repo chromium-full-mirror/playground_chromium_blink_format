@@ -40,7 +40,7 @@ static void didFinishLoadForFrame(WKPageRef,
                                   WKTypeRef,
                                   const void*) {
   // Only mark finished when the main frame loads
-  if (WKFrameGetParentFrame(frame))
+  if (!WKFrameIsMainFrame(frame))
     return;
 
   finished = true;
