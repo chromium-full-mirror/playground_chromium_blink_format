@@ -66,7 +66,7 @@ class MessageWorkerContextTask : public ScriptExecutionContext::Task {
       : m_message(message), m_channels(channels) {}
 
   virtual void performTask(ScriptExecutionContext* scriptContext) {
-    ASSERT(scriptContext->isWorkerContext());
+    ASSERT_WITH_SECURITY_IMPLICATION(scriptContext->isWorkerContext());
     DedicatedWorkerContext* context =
         static_cast<DedicatedWorkerContext*>(scriptContext);
     OwnPtr<MessagePortArray> ports =
@@ -419,7 +419,7 @@ void WorkerMessagingProxy::workerObjectDestroyedInternal(
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 static void connectToWorkerContextInspectorTask(ScriptExecutionContext* context,
                                                 bool) {
-  ASSERT(context->isWorkerContext());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isWorkerContext());
   static_cast<WorkerContext*>(context)
       ->workerInspectorController()
       ->connectFrontend();
@@ -443,7 +443,7 @@ void WorkerMessagingProxy::connectToInspector(
 static void disconnectFromWorkerContextInspectorTask(
     ScriptExecutionContext* context,
     bool) {
-  ASSERT(context->isWorkerContext());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isWorkerContext());
   static_cast<WorkerContext*>(context)
       ->workerInspectorController()
       ->disconnectFrontend();
@@ -464,7 +464,7 @@ void WorkerMessagingProxy::disconnectFromInspector() {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 static void dispatchOnInspectorBackendTask(ScriptExecutionContext* context,
                                            const String& message) {
-  ASSERT(context->isWorkerContext());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isWorkerContext());
   static_cast<WorkerContext*>(context)
       ->workerInspectorController()
       ->dispatchMessageFromFrontend(message);

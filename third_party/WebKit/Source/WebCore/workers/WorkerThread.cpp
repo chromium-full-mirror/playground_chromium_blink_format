@@ -261,7 +261,7 @@ class WorkerThreadShutdownFinishTask : public ScriptExecutionContext::Task {
   }
 
   virtual void performTask(ScriptExecutionContext* context) {
-    ASSERT(context->isWorkerContext());
+    ASSERT_WITH_SECURITY_IMPLICATION(context->isWorkerContext());
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
 #if ENABLE(INSPECTOR)
     workerContext->clearInspector();
@@ -281,7 +281,7 @@ class WorkerThreadShutdownStartTask : public ScriptExecutionContext::Task {
   }
 
   virtual void performTask(ScriptExecutionContext* context) {
-    ASSERT(context->isWorkerContext());
+    ASSERT_WITH_SECURITY_IMPLICATION(context->isWorkerContext());
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
 
 #if ENABLE(SQL_DATABASE)

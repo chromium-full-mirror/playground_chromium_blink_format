@@ -55,7 +55,7 @@ PassRefPtr<ThreadableLoader> ThreadableLoader::create(
                                           request, options);
 #endif  // ENABLE(WORKERS)
 
-  ASSERT(context->isDocument());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isDocument());
   return DocumentThreadableLoader::create(static_cast<Document*>(context),
                                           client, request, options);
 }
@@ -75,7 +75,7 @@ void ThreadableLoader::loadResourceSynchronously(
   }
 #endif  // ENABLE(WORKERS)
 
-  ASSERT(context->isDocument());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isDocument());
   DocumentThreadableLoader::loadResourceSynchronously(
       static_cast<Document*>(context), request, client, options);
 }

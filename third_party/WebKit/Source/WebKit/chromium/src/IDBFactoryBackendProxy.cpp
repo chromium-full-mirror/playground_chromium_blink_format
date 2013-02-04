@@ -164,7 +164,8 @@ bool IDBFactoryBackendProxy::allowIndexedDB(
     const WebSecurityOrigin& origin,
     PassRefPtr<IDBCallbacks> callbacks) {
   bool allowed;
-  ASSERT(context->isDocument() || context->isWorkerContext());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isDocument() ||
+                                   context->isWorkerContext());
   if (context->isDocument()) {
     Document* document = static_cast<Document*>(context);
     WebFrameImpl* webFrame = WebFrameImpl::fromFrame(document->frame());
@@ -202,7 +203,8 @@ bool IDBFactoryBackendProxy::allowIndexedDB(
 }
 
 static WebFrameImpl* getWebFrame(ScriptExecutionContext* context) {
-  ASSERT(context->isDocument() || context->isWorkerContext());
+  ASSERT_WITH_SECURITY_IMPLICATION(context->isDocument() ||
+                                   context->isWorkerContext());
   if (context->isDocument()) {
     Document* document = static_cast<Document*>(context);
     return WebFrameImpl::fromFrame(document->frame());

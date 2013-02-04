@@ -69,7 +69,7 @@ AccessibilityMenuListPopup::menuListOptionAccessibilityObject(
 
   AccessibilityObject* object =
       document()->axObjectCache()->getOrCreate(MenuListOptionRole);
-  ASSERT(object->isMenuListOption());
+  ASSERT_WITH_SECURITY_IMPLICATION(object->isMenuListOption());
 
   AccessibilityMenuListOption* option =
       static_cast<AccessibilityMenuListOption*>(object);

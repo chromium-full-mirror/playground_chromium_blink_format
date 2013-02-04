@@ -554,7 +554,7 @@ void FatFingers::setSuccessfulFatFingersResult(
 
   bool isTextInputElement = false;
   if (m_targetType == ClickableElement) {
-    ASSERT(bestNode->isElementNode());
+    ASSERT_WITH_SECURITY_IMPLICATION(bestNode->isElementNode());
     Element* bestElement = static_cast<Element*>(bestNode);
     isTextInputElement = DOMSupport::isTextInputElement(bestElement);
   }
