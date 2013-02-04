@@ -88,11 +88,13 @@ Node::InsertionNotificationRequest HTMLTextFormControlElement::insertedInto(
 }
 
 void HTMLTextFormControlElement::dispatchFocusEvent(
-    PassRefPtr<Node> oldFocusedNode) {
+    PassRefPtr<Node> oldFocusedNode,
+    FocusDirection direction) {
   if (supportsPlaceholder())
     updatePlaceholderVisibility(false);
-  handleFocusEvent();
-  HTMLFormControlElementWithState::dispatchFocusEvent(oldFocusedNode);
+  handleFocusEvent(direction);
+  HTMLFormControlElementWithState::dispatchFocusEvent(oldFocusedNode,
+                                                      direction);
 }
 
 void HTMLTextFormControlElement::dispatchBlurEvent(

@@ -430,8 +430,8 @@ void InputType::blur() {
   element()->defaultBlur();
 }
 
-void InputType::focus(bool restorePreviousSelection) {
-  element()->defaultFocus(restorePreviousSelection);
+void InputType::focus(bool restorePreviousSelection, FocusDirection direction) {
+  element()->defaultFocus(restorePreviousSelection, direction);
 }
 
 void InputType::createShadowSubtree() {}

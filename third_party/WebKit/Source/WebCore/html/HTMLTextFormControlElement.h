@@ -138,7 +138,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   int computeSelectionEnd() const;
   TextFieldSelectionDirection computeSelectionDirection() const;
 
-  virtual void dispatchFocusEvent(PassRefPtr<Node> oldFocusedNode);
+  virtual void dispatchFocusEvent(PassRefPtr<Node> oldFocusedNode,
+                                  FocusDirection) OVERRIDE;
   virtual void dispatchBlurEvent(PassRefPtr<Node> newFocusedNode);
   virtual bool childShouldCreateRenderer(
       const NodeRenderingContext&) const OVERRIDE;
@@ -151,7 +152,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   virtual bool isEmptySuggestedValue() const { return true; }
   // Called in dispatchFocusEvent(), after placeholder process, before calling
   // parent's dispatchFocusEvent().
-  virtual void handleFocusEvent() {}
+  virtual void handleFocusEvent(FocusDirection) {}
   // Called in dispatchBlurEvent(), after placeholder process, before calling
   // parent's dispatchBlurEvent().
   virtual void handleBlurEvent() {}
