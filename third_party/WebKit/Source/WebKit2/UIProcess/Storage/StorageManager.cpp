@@ -49,11 +49,10 @@ void StorageManager::didReceiveMessageOnConnectionWorkQueue(
 }
 
 void StorageManager::createStorageArea(CoreIPC::Connection*,
-                                       uint64_t storageAreaID,
-                                       uint64_t storageNamespaceID,
+                                       uint64_t /* storageAreaID */,
+                                       uint64_t /* storageNamespaceID */,
                                        const SecurityOriginData&) {}
 
-void StorageManager::destroyStorageArea(CoreIPC::Connection*,
-                                        uint64_t storageAreaID) {}
+void StorageManager::destroyStorageArea(CoreIPC::Connection*, uint64_t) {}
 
 }  // namespace WebKit
