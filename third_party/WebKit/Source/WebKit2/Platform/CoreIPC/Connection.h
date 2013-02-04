@@ -102,6 +102,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
         Connection*,
         MessageDecoder&,
         bool& didHandleMessage) = 0;
+    virtual void didCloseOnConnectionWorkQueue(Connection*) = 0;
 
    protected:
     virtual ~QueueClient() {}

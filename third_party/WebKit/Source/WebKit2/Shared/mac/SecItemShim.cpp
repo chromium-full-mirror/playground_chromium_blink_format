@@ -146,6 +146,9 @@ void SecItemShim::didReceiveMessageOnConnectionWorkQueue(
     return;
   }
 }
-}
 
-#endif
+void SecItemShim::didCloseOnConnectionWorkQueue(CoreIPC::Connection*) {}
+
+}  // namespace WebKit
+
+#endif  // USE(SECURITY_FRAMEWORK)

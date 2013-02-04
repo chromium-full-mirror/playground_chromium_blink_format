@@ -48,6 +48,8 @@ void StorageManager::didReceiveMessageOnConnectionWorkQueue(
                                                          didHandleMessage);
 }
 
+void StorageManager::didCloseOnConnectionWorkQueue(CoreIPC::Connection*) {}
+
 void StorageManager::createStorageArea(CoreIPC::Connection*,
                                        uint64_t storageAreaID,
                                        uint64_t storageNamespaceID,

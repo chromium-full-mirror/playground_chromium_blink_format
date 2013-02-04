@@ -43,10 +43,11 @@ class SecItemShimProxy : public CoreIPC::Connection::QueueClient {
  private:
   SecItemShimProxy();
 
-  // QueueClient
+  // CoreIPC::Connection::QueueClient
   virtual void didReceiveMessageOnConnectionWorkQueue(CoreIPC::Connection*,
                                                       CoreIPC::MessageDecoder&,
                                                       bool& didHandleMessage);
+  virtual void didCloseOnConnectionWorkQueue(CoreIPC::Connection*) OVERRIDE;
 
   // Implemented in generated SecItemShimProxyMessageReceiver.cpp.
   void didReceiveSecItemShimProxyMessageOnConnectionWorkQueue(

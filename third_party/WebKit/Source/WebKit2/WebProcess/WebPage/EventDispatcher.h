@@ -64,6 +64,7 @@ class EventDispatcher : public CoreIPC::Connection::QueueClient {
       CoreIPC::Connection*,
       CoreIPC::MessageDecoder&,
       bool& didHandleMessage) OVERRIDE;
+  virtual void didCloseOnConnectionWorkQueue(CoreIPC::Connection*) OVERRIDE;
 
   // Implemented in generated EventDispatcherMessageReceiver.cpp
   void didReceiveEventDispatcherMessageOnConnectionWorkQueue(

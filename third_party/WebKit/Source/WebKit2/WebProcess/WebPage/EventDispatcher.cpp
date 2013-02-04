@@ -81,6 +81,8 @@ void EventDispatcher::didReceiveMessageOnConnectionWorkQueue(
   }
 }
 
+void EventDispatcher::didCloseOnConnectionWorkQueue(CoreIPC::Connection*) {}
+
 void EventDispatcher::wheelEvent(CoreIPC::Connection*,
                                  uint64_t pageID,
                                  const WebWheelEvent& wheelEvent,
