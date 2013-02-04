@@ -45,7 +45,8 @@
 
 namespace WebCore {
 
-static void WeakReferenceCallback(v8::Persistent<v8::Value> object,
+static void WeakReferenceCallback(v8::Isolate* isolate,
+                                  v8::Persistent<v8::Value> object,
                                   void* parameter) {
   InjectedScriptHost* nativeObject =
       static_cast<InjectedScriptHost*>(parameter);
@@ -74,7 +75,7 @@ static v8::Local<v8::Object> createInjectedScriptHostV8Wrapper(
   host->ref();
   v8::Persistent<v8::Object> weakHandle =
       v8::Persistent<v8::Object>::New(instance);
-  weakHandle.MakeWeak(host, &WeakReferenceCallback);
+  weakHandle.MakeWeak(isolate, host, &WeakReferenceCallback);
   return instance;
 }
 

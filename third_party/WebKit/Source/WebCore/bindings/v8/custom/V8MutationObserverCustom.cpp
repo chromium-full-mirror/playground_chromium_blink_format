@@ -54,7 +54,7 @@ v8::Handle<v8::Value> V8MutationObserver::constructorCallbackCustom(
   v8::Handle<v8::Object> wrapper = args.Holder();
 
   RefPtr<MutationCallback> callback =
-      V8MutationCallback::create(arg, context, wrapper);
+      V8MutationCallback::create(arg, context, wrapper, args.GetIsolate());
   RefPtr<MutationObserver> observer =
       MutationObserver::create(callback.release());
 

@@ -177,17 +177,22 @@ class V8NPTemplateMap {
            v8::Persistent<v8::FunctionTemplate> wrapper) {
     ASSERT(!m_map.contains(key));
     m_map.set(key, wrapper);
-    wrapper.MakeWeak(key, weakCallback);
+    wrapper.MakeWeak(m_isolate, key, weakCallback);
   }
 
-  static V8NPTemplateMap& sharedInstance() {
-    DEFINE_STATIC_LOCAL(V8NPTemplateMap, map, ());
+  static V8NPTemplateMap& sharedInstance(v8::Isolate* isolate) {
+    DEFINE_STATIC_LOCAL(V8NPTemplateMap, map, (isolate));
+    ASSERT(isolate == map.m_isolate);
     return map;
   }
 
  private:
-  static void weakCallback(v8::Persistent<v8::Value> object, void* context) {
-    sharedInstance().dispose(static_cast<PrivateIdentifier*>(context));
+  explicit V8NPTemplateMap(v8::Isolate* isolate) : m_isolate(isolate) {}
+
+  static void weakCallback(v8::Isolate* isolate,
+                           v8::Persistent<v8::Value> object,
+                           void* context) {
+    sharedInstance(isolate).dispose(static_cast<PrivateIdentifier*>(context));
   }
 
   void dispose(PrivateIdentifier* key) {
@@ -199,6 +204,7 @@ class V8NPTemplateMap {
   }
 
   MapType m_map;
+  v8::Isolate* m_isolate;
 };
 
 static v8::Handle<v8::Value> npObjectGetProperty(v8::Local<v8::Object> self,
@@ -239,14 +245,14 @@ static v8::Handle<v8::Value> npObjectGetProperty(v8::Local<v8::Object> self,
 
     PrivateIdentifier* id = static_cast<PrivateIdentifier*>(identifier);
     v8::Persistent<v8::FunctionTemplate> functionTemplate =
-        V8NPTemplateMap::sharedInstance().get(id);
+        V8NPTemplateMap::sharedInstance(isolate).get(id);
     // Cache templates using identifier as the key.
     if (functionTemplate.IsEmpty()) {
       // Create a new template.
       v8::Local<v8::FunctionTemplate> temp = v8::FunctionTemplate::New();
       temp->SetCallHandler(npObjectMethodHandler, key);
       functionTemplate = v8::Persistent<v8::FunctionTemplate>::New(temp);
-      V8NPTemplateMap::sharedInstance().set(id, functionTemplate);
+      V8NPTemplateMap::sharedInstance(isolate).set(id, functionTemplate);
     }
 
     // FunctionTemplate caches function for each context.
@@ -404,15 +410,19 @@ v8::Handle<v8::Array> npObjectIndexedPropertyEnumerator(
   return npObjectPropertyEnumerator(info, false);
 }
 
-static void weakNPObjectCallback(v8::Persistent<v8::Value>, void*);
+static void weakNPObjectCallback(v8::Isolate*,
+                                 v8::Persistent<v8::Value>,
+                                 void*);
 
 static DOMWrapperMap<NPObject>& staticNPObjectMap() {
   DEFINE_STATIC_LOCAL(DOMWrapperMap<NPObject>, npObjectMap,
-                      (&weakNPObjectCallback));
+                      (v8::Isolate::GetCurrent(), &weakNPObjectCallback));
   return npObjectMap;
 }
 
-static void weakNPObjectCallback(v8::Persistent<v8::Value> value, void*) {
+static void weakNPObjectCallback(v8::Isolate* isolate,
+                                 v8::Persistent<v8::Value> value,
+                                 void*) {
   ASSERT(value->IsObject());
   v8::Persistent<v8::Object> wrapper = v8::Persistent<v8::Object>::Cast(value);
   NPObject* npObject = static_cast<NPObject*>(toNative(wrapper));

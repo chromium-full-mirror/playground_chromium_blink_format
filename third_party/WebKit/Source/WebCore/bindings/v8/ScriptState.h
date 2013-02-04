@@ -76,7 +76,8 @@ class ScriptState {
   friend ScriptState* mainWorldScriptState(Frame*);
   explicit ScriptState(v8::Handle<v8::Context>);
 
-  static void weakReferenceCallback(v8::Persistent<v8::Value> object,
+  static void weakReferenceCallback(v8::Isolate*,
+                                    v8::Persistent<v8::Value>,
                                     void* parameter);
 
   v8::Local<v8::Value> m_exception;

@@ -48,6 +48,7 @@
 namespace WebCore {
 
 void V8AbstractEventListener::weakEventListenerCallback(
+    v8::Isolate* isolate,
     v8::Persistent<v8::Value>,
     void* parameter) {
   V8AbstractEventListener* listener =
@@ -57,10 +58,12 @@ void V8AbstractEventListener::weakEventListenerCallback(
 
 V8AbstractEventListener::V8AbstractEventListener(
     bool isAttribute,
-    const WorldContextHandle& worldContext)
+    const WorldContextHandle& worldContext,
+    v8::Isolate* isolate)
     : EventListener(JSEventListenerType),
       m_isAttribute(isAttribute),
-      m_worldContext(worldContext) {
+      m_worldContext(worldContext),
+      m_isolate(isolate) {
 #if ENABLE(INSPECTOR)
   ThreadLocalInspectorCounters::current().incrementCounter(
       ThreadLocalInspectorCounters::JSEventListenerCounter);
@@ -113,7 +116,7 @@ void V8AbstractEventListener::setListenerObject(
     v8::Handle<v8::Object> listener) {
   m_listener.set(listener);
   m_listener.get().MakeWeak(
-      this, &V8AbstractEventListener::weakEventListenerCallback);
+      m_isolate, this, &V8AbstractEventListener::weakEventListenerCallback);
 }
 
 void V8AbstractEventListener::invokeEventHandler(

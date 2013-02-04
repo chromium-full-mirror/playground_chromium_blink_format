@@ -101,7 +101,8 @@ class V8AbstractEventListener : public EventListener {
 
  protected:
   V8AbstractEventListener(bool isAttribute,
-                          const WorldContextHandle& worldContext);
+                          const WorldContextHandle&,
+                          v8::Isolate*);
 
   virtual void prepareListenerObject(ScriptExecutionContext*) {}
 
@@ -115,7 +116,8 @@ class V8AbstractEventListener : public EventListener {
   v8::Local<v8::Object> getReceiverObject(ScriptExecutionContext*, Event*);
 
  private:
-  static void weakEventListenerCallback(v8::Persistent<v8::Value>,
+  static void weakEventListenerCallback(v8::Isolate*,
+                                        v8::Persistent<v8::Value>,
                                         void* parameter);
 
   // Implementation of EventListener function.
@@ -134,6 +136,7 @@ class V8AbstractEventListener : public EventListener {
   bool m_isAttribute;
 
   WorldContextHandle m_worldContext;
+  v8::Isolate* m_isolate;
 };
 
 }  // namespace WebCore
