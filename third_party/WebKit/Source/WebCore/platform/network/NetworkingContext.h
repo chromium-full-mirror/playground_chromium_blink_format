@@ -81,8 +81,7 @@ class NetworkingContext : public RefCounted<NetworkingContext> {
   virtual ResourceError blockedError(const ResourceRequest&) const = 0;
 #endif
 
-#if PLATFORM(MAC) || USE(CFNETWORK)
-
+#if PLATFORM(MAC) || USE(CFNETWORK) || USE(SOUP)
   virtual NetworkStorageSession& storageSession() const = 0;
 #endif
 
@@ -102,9 +101,6 @@ class NetworkingContext : public RefCounted<NetworkingContext> {
 #endif
 
 #if USE(SOUP)
-  // FIXME: Wrap SoupSession into a NetworkStorageSession to make the code
-  // cross-platform.
-  virtual SoupSession* soupSession() const = 0;
   virtual uint64_t initiatingPageID() const = 0;
 #endif
 

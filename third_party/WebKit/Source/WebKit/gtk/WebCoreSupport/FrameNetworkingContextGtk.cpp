@@ -21,15 +21,15 @@
 #include "config.h"
 #include "FrameNetworkingContextGtk.h"
 
+#include "NetworkStorageSession.h"
 #include "NotImplemented.h"
-#include "ResourceHandle.h"
 
 using namespace WebCore;
 
 namespace WebKit {
 
-SoupSession* FrameNetworkingContextGtk::soupSession() const {
-  return ResourceHandle::defaultSession();
+NetworkStorageSession& FrameNetworkingContextGtk::storageSession() const {
+  return NetworkStorageSession::defaultStorageSession();
 }
 
 uint64_t FrameNetworkingContextGtk::initiatingPageID() const {
