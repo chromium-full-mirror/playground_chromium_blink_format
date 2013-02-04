@@ -1502,7 +1502,7 @@ static bool executeToggleBold(Frame* frame,
                               Event*,
                               EditorCommandSource source,
                               const String&) {
-  return executeToggleStyle(frame, source, EditActionChangeAttributes,
+  return executeToggleStyle(frame, source, EditActionBold,
                             CSSPropertyFontWeight, "normal", "bold");
 }
 
@@ -1510,7 +1510,7 @@ static bool executeToggleItalic(Frame* frame,
                                 Event*,
                                 EditorCommandSource source,
                                 const String&) {
-  return executeToggleStyle(frame, source, EditActionChangeAttributes,
+  return executeToggleStyle(frame, source, EditActionItalics,
                             CSSPropertyFontStyle, "normal", "italic");
 }
 

@@ -55,6 +55,8 @@ typedef enum {
   EditActionUnscript,
   EditActionDrag,
   EditActionCut,
+  EditActionBold,
+  EditActionItalics,
   EditActionPaste,
   EditActionPasteFont,
   EditActionPasteRuler,

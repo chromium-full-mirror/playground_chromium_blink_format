@@ -593,6 +593,12 @@ static String undoNameForEditAction(EditAction editAction) {
     case EditActionSuperscript:
       return WEB_UI_STRING_KEY("Superscript", "Superscript (Undo action name)",
                                "Undo action name");
+    case EditActionBold:
+      return WEB_UI_STRING_KEY("Bold", "Bold (Undo action name)",
+                               "Undo action name");
+    case EditActionItalics:
+      return WEB_UI_STRING_KEY("Italics", "Italics (Undo action name)",
+                               "Undo action name");
     case EditActionUnderline:
       return WEB_UI_STRING_KEY("Underline", "Underline (Undo action name)",
                                "Undo action name");
