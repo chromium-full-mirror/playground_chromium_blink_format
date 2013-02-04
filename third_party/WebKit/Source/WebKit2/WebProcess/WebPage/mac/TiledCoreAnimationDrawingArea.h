@@ -91,6 +91,8 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& clipRect) OVERRIDE;
   virtual float deviceScaleFactor() const OVERRIDE;
+  virtual void didCommitChangesForLayer(
+      const WebCore::GraphicsLayer*) const OVERRIDE;
 
   // WebCore::LayerFlushSchedulerClient
   virtual bool flushLayers() OVERRIDE;
@@ -123,6 +125,7 @@ class TiledCoreAnimationDrawingArea : public DrawingArea,
   RetainPtr<CALayer> m_debugInfoLayer;
 
   OwnPtr<WebCore::GraphicsLayer> m_pageOverlayLayer;
+  mutable RetainPtr<CALayer> m_pageOverlayPlatformLayer;
 
   bool m_isPaintingSuspended;
 
