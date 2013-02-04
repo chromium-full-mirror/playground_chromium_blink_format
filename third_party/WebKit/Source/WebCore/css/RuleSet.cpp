@@ -132,7 +132,7 @@ static inline PropertyWhitelistType determinePropertyWhitelistType(
   for (const CSSSelector* component = selector; component;
        component = component->tagHistory()) {
     if (component->pseudoType() == CSSSelector::PseudoCue ||
-        (component->m_match != CSSSelector::Tag &&
+        (component->m_match == CSSSelector::PseudoElement &&
          component->value() == TextTrackCue::cueShadowPseudoId()))
       return PropertyWhitelistCue;
   }
