@@ -293,7 +293,8 @@ void XSSAuditor::init(Document* document) {
   }
 }
 
-PassOwnPtr<XSSInfo> XSSAuditor::filterToken(const FilterTokenRequest& request) {
+PassOwnPtr<DidBlockScriptRequest> XSSAuditor::filterToken(
+    const FilterTokenRequest& request) {
   ASSERT(m_state == Initialized);
   if (!m_isEnabled || m_xssProtection == XSSProtectionDisabled)
     return nullptr;
@@ -310,14 +311,15 @@ PassOwnPtr<XSSInfo> XSSAuditor::filterToken(const FilterTokenRequest& request) {
 
   if (didBlockScript) {
     bool didBlockEntirePage = (m_xssProtection == XSSProtectionBlockEnabled);
-    OwnPtr<XSSInfo> xssInfo = XSSInfo::create(
-        m_reportURL, m_originalURL, m_originalHTTPBody, didBlockEntirePage);
+    OwnPtr<DidBlockScriptRequest> didBlockScriptRequest =
+        DidBlockScriptRequest::create(m_reportURL, m_originalURL,
+                                      m_originalHTTPBody, didBlockEntirePage);
     if (!m_reportURL.isEmpty()) {
       m_reportURL = KURL();
       m_originalURL = String();
       m_originalHTTPBody = String();
     }
-    return xssInfo.release();
+    return didBlockScriptRequest.release();
   }
   return nullptr;
 }

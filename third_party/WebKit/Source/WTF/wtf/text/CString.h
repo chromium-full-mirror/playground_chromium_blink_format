@@ -70,7 +70,6 @@ class CString {
   size_t length() const { return m_buffer ? m_buffer->length() : 0; }
 
   bool isNull() const { return !m_buffer; }
-  bool isSafeToSendToAnotherThread() const;
 
   CStringBuffer* buffer() const { return m_buffer.get(); }
 

@@ -237,7 +237,6 @@ class KURL {
 #endif
 
   void reportMemoryUsage(MemoryObjectInfo*) const;
-  bool isSafeToSendToAnotherThread() const;
 
  private:
   void invalidate();

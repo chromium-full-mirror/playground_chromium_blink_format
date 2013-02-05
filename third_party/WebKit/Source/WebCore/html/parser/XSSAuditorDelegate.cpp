@@ -32,18 +32,11 @@
 #include "FormData.h"
 #include "Frame.h"
 #include "FrameLoaderClient.h"
-#include "HTMLParserIdioms.h"
 #include "InspectorValues.h"
 #include "PingLoader.h"
 #include "SecurityOrigin.h"
 
 namespace WebCore {
-
-bool XSSInfo::isSafeToSendToAnotherThread() const {
-  return m_reportURL.isSafeToSendToAnotherThread() &&
-         m_originalURL.isSafeToSendToAnotherThread() &&
-         m_originalHTTPBody.isSafeToSendToAnotherThread();
-}
 
 XSSAuditorDelegate::XSSAuditorDelegate(Document* document)
     : m_document(document), m_didNotifyClient(false) {
@@ -51,7 +44,8 @@ XSSAuditorDelegate::XSSAuditorDelegate(Document* document)
   ASSERT(m_document);
 }
 
-void XSSAuditorDelegate::didBlockScript(const XSSInfo& xssInfo) {
+void XSSAuditorDelegate::didBlockScript(
+    PassOwnPtr<DidBlockScriptRequest> request) {
   ASSERT(isMainThread());
 
   // FIXME: Consider using a more helpful console message.
@@ -62,30 +56,30 @@ void XSSAuditorDelegate::didBlockScript(const XSSInfo& xssInfo) {
   m_document->addConsoleMessage(JSMessageSource, ErrorMessageLevel,
                                 consoleMessage);
 
-  if (xssInfo.m_didBlockEntirePage)
+  if (request->m_didBlockEntirePage)
     m_document->frame()->loader()->stopAllLoaders();
 
   if (!m_didNotifyClient) {
     m_document->frame()->loader()->client()->didDetectXSS(
-        m_document->url(), xssInfo.m_didBlockEntirePage);
+        m_document->url(), request->m_didBlockEntirePage);
     m_didNotifyClient = true;
   }
 
-  if (!xssInfo.m_reportURL.isEmpty()) {
+  if (!request->m_reportURL.isEmpty()) {
     RefPtr<InspectorObject> reportDetails = InspectorObject::create();
-    reportDetails->setString("request-url", xssInfo.m_originalURL);
-    reportDetails->setString("request-body", xssInfo.m_originalHTTPBody);
+    reportDetails->setString("request-url", request->m_originalURL);
+    reportDetails->setString("request-body", request->m_originalHTTPBody);
 
     RefPtr<InspectorObject> reportObject = InspectorObject::create();
     reportObject->setObject("xss-report", reportDetails.release());
 
     RefPtr<FormData> report =
         FormData::create(reportObject->toJSONString().utf8().data());
-    PingLoader::sendViolationReport(m_document->frame(), xssInfo.m_reportURL,
+    PingLoader::sendViolationReport(m_document->frame(), request->m_reportURL,
                                     report);
   }
 
-  if (xssInfo.m_didBlockEntirePage)
+  if (request->m_didBlockEntirePage)
     m_document->frame()->navigationScheduler()->scheduleLocationChange(
         m_document->securityOrigin(), blankURL(), String());
 }
