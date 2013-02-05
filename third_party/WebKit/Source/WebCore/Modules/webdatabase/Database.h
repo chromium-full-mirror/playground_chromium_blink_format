@@ -31,7 +31,8 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DatabaseBackend.h"
+#include "DatabaseBackendAsync.h"
+#include "DatabaseBase.h"
 #include "DatabaseBasicTypes.h"
 #include "DatabaseError.h"
 #include <wtf/Deque.h>
@@ -50,7 +51,7 @@ class SQLTransactionErrorCallback;
 class SQLTransactionWrapper;
 class VoidCallback;
 
-class Database : public DatabaseBackend {
+class Database : public DatabaseBase, public DatabaseBackendAsync {
  public:
   virtual ~Database();
 
@@ -94,11 +95,13 @@ class Database : public DatabaseBackend {
   class DatabaseTransactionTask;
   class DatabaseTableNamesTask;
 
-  Database(PassRefPtr<DatabaseContext>,
+  Database(PassRefPtr<DatabaseBackendContext>,
            const String& name,
            const String& expectedVersion,
            const String& displayName,
            unsigned long estimatedSize);
+  PassRefPtr<DatabaseBackendAsync> backend();
+
   void runTransaction(PassRefPtr<SQLTransactionCallback>,
                       PassRefPtr<SQLTransactionErrorCallback>,
                       PassRefPtr<VoidCallback> successCallback,
@@ -127,6 +130,8 @@ class Database : public DatabaseBackend {
   bool m_deleted;
 
   friend class DatabaseManager;
+  friend class DatabaseBackendAsync;  // FIXME: remove this when the backend has
+                                      // been split out.
 };
 
 }  // namespace WebCore

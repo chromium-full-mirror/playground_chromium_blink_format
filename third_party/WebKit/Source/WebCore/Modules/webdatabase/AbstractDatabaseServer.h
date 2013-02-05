@@ -36,8 +36,10 @@
 namespace WebCore {
 
 class DatabaseBackend;
+class DatabaseBackendAsync;
+class DatabaseBackendContext;
+class DatabaseBackendSync;
 class DatabaseManagerClient;
-class ScriptExecutionContext;
 class SecurityOrigin;
 
 class AbstractDatabaseServer {
@@ -80,9 +82,9 @@ class AbstractDatabaseServer {
 #endif  // PLATFORM(CHROMIUM)
 
   virtual void interruptAllDatabasesForContext(
-      const ScriptExecutionContext*) = 0;
+      const DatabaseBackendContext*) = 0;
 
-  virtual bool canEstablishDatabase(ScriptExecutionContext*,
+  virtual bool canEstablishDatabase(DatabaseBackendContext*,
                                     const String& name,
                                     const String& displayName,
                                     unsigned long estimatedSize) = 0;

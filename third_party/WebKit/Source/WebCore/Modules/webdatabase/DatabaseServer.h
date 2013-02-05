@@ -73,9 +73,9 @@ class DatabaseServer : public AbstractDatabaseServer {
                                          const String& name);
 #endif  // PLATFORM(CHROMIUM)
 
-  virtual void interruptAllDatabasesForContext(const ScriptExecutionContext*);
+  virtual void interruptAllDatabasesForContext(const DatabaseBackendContext*);
 
-  virtual bool canEstablishDatabase(ScriptExecutionContext*,
+  virtual bool canEstablishDatabase(DatabaseBackendContext*,
                                     const String& name,
                                     const String& displayName,
                                     unsigned long estimatedSize);

@@ -34,6 +34,7 @@
 #if ENABLE(SQL_DATABASE)
 
 #include "DatabaseBackend.h"
+#include "DatabaseBackendContext.h"
 #include "DatabaseObserver.h"
 #include "QuotaTracker.h"
 #include "ScriptExecutionContext.h"
@@ -56,10 +57,12 @@ DatabaseTracker::DatabaseTracker(const String&) {
 }
 
 bool DatabaseTracker::canEstablishDatabase(
-    ScriptExecutionContext* scriptExecutionContext,
+    DatabaseBackendContext* databaseContext,
     const String& name,
     const String& displayName,
     unsigned long estimatedSize) {
+  ScriptExecutionContext* scriptExecutionContext =
+      databaseContext->scriptExecutionContext();
   return DatabaseObserver::canEstablishDatabase(scriptExecutionContext, name,
                                                 displayName, estimatedSize);
 }
@@ -146,21 +149,26 @@ void DatabaseTracker::removeOpenDatabase(DatabaseBackend* database) {
     }
   }
 
-  if (!database->scriptExecutionContext()->isContextThread())
-    database->scriptExecutionContext()->postTask(
+  ScriptExecutionContext* scriptExecutionContext =
+      database->databaseContext()->scriptExecutionContext();
+  if (!scriptExecutionContext->isContextThread())
+    scriptExecutionContext->postTask(
         NotifyDatabaseObserverOnCloseTask::create(database));
   else
     DatabaseObserver::databaseClosed(database);
 }
 
 void DatabaseTracker::prepareToOpenDatabase(DatabaseBackend* database) {
-  ASSERT(database->scriptExecutionContext()->isContextThread());
+  ASSERT(
+      database->databaseContext()->scriptExecutionContext()->isContextThread());
   DatabaseObserver::databaseOpened(database);
 }
 
 void DatabaseTracker::failedToOpenDatabase(DatabaseBackend* database) {
-  if (!database->scriptExecutionContext()->isContextThread())
-    database->scriptExecutionContext()->postTask(
+  ScriptExecutionContext* scriptExecutionContext =
+      database->databaseContext()->scriptExecutionContext();
+  if (!scriptExecutionContext->isContextThread())
+    scriptExecutionContext->postTask(
         NotifyDatabaseObserverOnCloseTask::create(database));
   else
     DatabaseObserver::databaseClosed(database);
@@ -177,7 +185,7 @@ unsigned long long DatabaseTracker::getMaxSizeForDatabase(
 }
 
 void DatabaseTracker::interruptAllDatabasesForContext(
-    const ScriptExecutionContext* context) {
+    const DatabaseBackendContext* context) {
   MutexLocker openDatabaseMapLock(m_openDatabaseMapGuard);
 
   if (!m_openDatabaseMap)
@@ -195,7 +203,7 @@ void DatabaseTracker::interruptAllDatabasesForContext(
     DatabaseSet::const_iterator end = databaseSet->end();
     for (DatabaseSet::const_iterator it = databaseSet->begin(); it != end;
          ++it) {
-      if ((*it)->scriptExecutionContext() == context)
+      if ((*it)->databaseContext() == context)
         (*it)->interrupt();
     }
   }
@@ -251,7 +259,7 @@ void DatabaseTracker::closeDatabasesImmediately(const String& originIdentifier,
   // current usage).
   for (DatabaseSet::iterator it = databaseSet->begin();
        it != databaseSet->end(); ++it)
-    (*it)->scriptExecutionContext()->postTask(
+    (*it)->databaseContext()->scriptExecutionContext()->postTask(
         CloseOneDatabaseImmediatelyTask::create(originIdentifier, name, *it));
 }
 

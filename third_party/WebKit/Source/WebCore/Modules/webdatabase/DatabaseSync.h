@@ -33,7 +33,8 @@
 
 #if ENABLE(SQL_DATABASE)
 
-#include "DatabaseBackend.h"
+#include "DatabaseBackendSync.h"
+#include "DatabaseBase.h"
 #include "DatabaseBasicTypes.h"
 #include <wtf/Forward.h>
 #include <wtf/text/WTFString.h>
@@ -51,7 +52,7 @@ class SecurityOrigin;
 
 // Instances of this class should be created and used only on the worker's
 // context thread.
-class DatabaseSync : public DatabaseBackend {
+class DatabaseSync : public DatabaseBase, public DatabaseBackendSync {
  public:
   virtual ~DatabaseSync();
 
@@ -80,11 +81,13 @@ class DatabaseSync : public DatabaseBackend {
   }
 
  private:
-  DatabaseSync(PassRefPtr<DatabaseContext>,
+  DatabaseSync(PassRefPtr<DatabaseBackendContext>,
                const String& name,
                const String& expectedVersion,
                const String& displayName,
                unsigned long estimatedSize);
+  PassRefPtr<DatabaseBackendSync> backend();
+
   void runTransaction(PassRefPtr<SQLTransactionSyncCallback>,
                       bool readOnly,
                       ExceptionCode&);
@@ -96,6 +99,8 @@ class DatabaseSync : public DatabaseBackend {
   String m_lastErrorMessage;
 
   friend class DatabaseManager;
+  friend class DatabaseBackendSync;  // FIXME: remove this when the backend has
+                                     // been split out.
 };
 
 }  // namespace WebCore

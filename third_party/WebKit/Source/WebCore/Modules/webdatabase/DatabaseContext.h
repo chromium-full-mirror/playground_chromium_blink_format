@@ -38,6 +38,7 @@
 namespace WebCore {
 
 class Database;
+class DatabaseBackendContext;
 class DatabaseTaskSynchronizer;
 class DatabaseThread;
 class ScriptExecutionContext;
@@ -51,9 +52,7 @@ class DatabaseContext : public ThreadSafeRefCounted<DatabaseContext>,
   virtual void contextDestroyed();
   virtual void stop();
 
-  ScriptExecutionContext* scriptExecutionContext() {
-    return m_scriptExecutionContext;
-  }
+  PassRefPtr<DatabaseBackendContext> backend();
   DatabaseThread* databaseThread();
 
   void setHasOpenDatabases() { m_hasOpenDatabases = true; }
@@ -76,6 +75,7 @@ class DatabaseContext : public ThreadSafeRefCounted<DatabaseContext>,
   bool m_isRegistered;
   bool m_hasRequestedTermination;
 
+  friend class DatabaseBackendContext;
   friend class DatabaseManager;
 };
 

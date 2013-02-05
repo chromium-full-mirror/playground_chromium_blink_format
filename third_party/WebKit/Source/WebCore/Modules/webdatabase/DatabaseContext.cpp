@@ -33,6 +33,7 @@
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Database.h"
+#include "DatabaseBackendContext.h"
 #include "DatabaseManager.h"
 #include "DatabaseTask.h"
 #include "DatabaseThread.h"
@@ -155,6 +156,11 @@ void DatabaseContext::contextDestroyed() {
 // the associated databases.
 void DatabaseContext::stop() {
   stopDatabases();
+}
+
+PassRefPtr<DatabaseBackendContext> DatabaseContext::backend() {
+  DatabaseBackendContext* backend = static_cast<DatabaseBackendContext*>(this);
+  return backend;
 }
 
 DatabaseThread* DatabaseContext::databaseThread() {
