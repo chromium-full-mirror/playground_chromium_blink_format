@@ -308,6 +308,13 @@ enum {
 };
 typedef uint32_t WKPluginUnavailabilityReason;
 
+enum {
+  kWKPluginLoadPolicyLoadNormally = 0,
+  kWKPluginLoadPolicyBlocked,
+  kWKPluginLoadPolicyInactive,
+};
+typedef uint32_t WKPluginLoadPolicy;
+
 // UI Client
 typedef WKPageRef (*WKPageCreateNewPageCallback)(WKPageRef page,
                                                  WKURLRequestRef urlRequest,
@@ -447,10 +454,12 @@ typedef void (*WKPageShowColorPickerCallback)(
     const void* clientInfo);
 typedef void (*WKPageHideColorPickerCallback)(WKPageRef page,
                                               const void* clientInfo);
-typedef bool (*WKPageShouldInstantiatePluginCallback)(WKPageRef page,
-                                                      WKStringRef identifier,
-                                                      WKStringRef displayName,
-                                                      const void* clientInfo);
+typedef WKPluginLoadPolicy (*WKPagePluginLoadPolicyCallback)(
+    WKPageRef page,
+    WKStringRef identifier,
+    WKStringRef displayName,
+    WKPluginLoadPolicy currentPluginLoadPolicy,
+    const void* clientInfo);
 
 // Deprecated
 typedef WKPageRef (*WKPageCreateNewPageCallback_deprecatedForUseWithV0)(
@@ -530,7 +539,7 @@ struct WKPageUIClient {
   // Version 2
   WKPageShowColorPickerCallback showColorPicker;
   WKPageHideColorPickerCallback hideColorPicker;
-  WKPageShouldInstantiatePluginCallback shouldInstantiatePlugin;
+  WKPagePluginLoadPolicyCallback pluginLoadPolicy;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
