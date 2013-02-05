@@ -1607,7 +1607,11 @@ PassRefPtr<RenderStyle> StyleResolver::styleForElement(
     state.style->setInsideLink(linkState);
   }
 
-  CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(element);
+  bool needsCollection = false;
+  CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(element,
+                                                            needsCollection);
+  if (needsCollection)
+    collectFeatures();
 
   MatchResult matchResult;
   if (matchingBehavior == MatchOnlyUserAgentRules)
@@ -5984,8 +5988,10 @@ void StyleResolver::collectFeatures() {
   // in the current set of stylesheets. Style sharing code uses this information
   // to reject
   // sharing candidates.
-  m_features.add(CSSDefaultStyleSheets::defaultStyle->features());
-  m_features.add(m_authorStyle->features());
+  if (CSSDefaultStyleSheets::defaultStyle)
+    m_features.add(CSSDefaultStyleSheets::defaultStyle->features());
+  if (m_authorStyle)
+    m_features.add(m_authorStyle->features());
   if (document()->isViewSource())
     m_features.add(CSSDefaultStyleSheets::viewSourceStyle()->features());
 

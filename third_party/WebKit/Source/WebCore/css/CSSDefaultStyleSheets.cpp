@@ -163,9 +163,12 @@ RuleSet* CSSDefaultStyleSheets::viewSourceStyle() {
 }
 
 void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
-    Element* element) {
-  if (simpleDefaultStyleSheet && !elementCanUseSimpleDefaultStyle(element))
+    Element* element,
+    bool& changedDefaultStyle) {
+  if (simpleDefaultStyleSheet && !elementCanUseSimpleDefaultStyle(element)) {
     loadFullDefaultStyle();
+    changedDefaultStyle = true;
+  }
 
 #if ENABLE(SVG)
   if (element->isSVGElement() && !svgStyleSheet) {
@@ -174,6 +177,7 @@ void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
         parseUASheet(svgUserAgentStyleSheet, sizeof(svgUserAgentStyleSheet));
     defaultStyle->addRulesFromSheet(svgStyleSheet, screenEval());
     defaultPrintStyle->addRulesFromSheet(svgStyleSheet, printEval());
+    changedDefaultStyle = true;
   }
 #endif
 
@@ -184,6 +188,7 @@ void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
                                     sizeof(mathmlUserAgentStyleSheet));
     defaultStyle->addRulesFromSheet(mathMLStyleSheet, screenEval());
     defaultPrintStyle->addRulesFromSheet(mathMLStyleSheet, printEval());
+    changedDefaultStyle = true;
   }
 #endif
 
@@ -197,6 +202,7 @@ void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
     mediaControlsStyleSheet = parseUASheet(mediaRules);
     defaultStyle->addRulesFromSheet(mediaControlsStyleSheet, screenEval());
     defaultPrintStyle->addRulesFromSheet(mediaControlsStyleSheet, printEval());
+    changedDefaultStyle = true;
   }
 #endif
 
@@ -209,6 +215,7 @@ void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
     fullscreenStyleSheet = parseUASheet(fullscreenRules);
     defaultStyle->addRulesFromSheet(fullscreenStyleSheet, screenEval());
     defaultQuirksStyle->addRulesFromSheet(fullscreenStyleSheet, screenEval());
+    changedDefaultStyle = true;
   }
 #endif
 
@@ -225,6 +232,7 @@ void CSSDefaultStyleSheets::ensureDefaultStyleSheetsForElement(
             ->plugInExtraStyleSheet();
     plugInsStyleSheet = parseUASheet(plugInsRules);
     defaultStyle->addRulesFromSheet(plugInsStyleSheet, screenEval());
+    changedDefaultStyle = true;
   }
 
   ASSERT(defaultStyle->features().idsInRules.isEmpty());
