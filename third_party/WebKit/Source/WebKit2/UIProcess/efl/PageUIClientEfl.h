@@ -71,6 +71,10 @@ class PageUIClientEfl {
   static void setIsResizable(WKPageRef, bool, const void* clientInfo);
   static WKRect getWindowFrame(WKPageRef, const void*);
   static void setWindowFrame(WKPageRef, WKRect, const void*);
+  static bool runBeforeUnloadConfirmPanel(WKPageRef,
+                                          WKStringRef,
+                                          WKFrameRef,
+                                          const void*);
 #if ENABLE(SQL_DATABASE)
   static unsigned long long exceededDatabaseQuota(
       WKPageRef,

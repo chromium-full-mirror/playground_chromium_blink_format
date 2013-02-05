@@ -69,6 +69,7 @@ PageUIClientEfl::PageUIClientEfl(EwkView* view) : m_view(view) {
   uiClient.setIsResizable = setIsResizable;
   uiClient.getWindowFrame = getWindowFrame;
   uiClient.setWindowFrame = setWindowFrame;
+  uiClient.runBeforeUnloadConfirmPanel = runBeforeUnloadConfirmPanel;
 #if ENABLE(SQL_DATABASE)
   uiClient.exceededDatabaseQuota = exceededDatabaseQuota;
 #endif
@@ -201,6 +202,14 @@ void PageUIClientEfl::setWindowFrame(WKPageRef,
                                      WKRect frame,
                                      const void* clientInfo) {
   toPageUIClientEfl(clientInfo)->m_view->setWindowGeometry(frame);
+}
+
+bool PageUIClientEfl::runBeforeUnloadConfirmPanel(WKPageRef,
+                                                  WKStringRef message,
+                                                  WKFrameRef,
+                                                  const void* clientInfo) {
+  return toPageUIClientEfl(clientInfo)
+      ->m_view->requestJSConfirmPopup(WKEinaSharedString(message));
 }
 
 #if ENABLE(SQL_DATABASE)
