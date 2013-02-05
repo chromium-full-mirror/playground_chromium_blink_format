@@ -128,6 +128,7 @@ class PageGroup : public Supplementable<PageGroup> {
       CaptionPreferencesChangedListener*);
   void unregisterForCaptionPreferencesChangedCallbacks(
       CaptionPreferencesChangedListener*);
+  CaptionUserPreferences* captionPreferences();
 #endif
 
  private:
@@ -136,9 +137,6 @@ class PageGroup : public Supplementable<PageGroup> {
   void addVisitedLink(LinkHash stringHash);
   void invalidatedInjectedStyleSheetCacheInAllFrames();
 
-#if ENABLE(VIDEO_TRACK)
-  CaptionUserPreferences* captionPreferences();
-#endif
   String m_name;
 
   HashSet<Page*> m_pages;
